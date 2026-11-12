@@ -143,13 +143,22 @@ function useMaterialUploads({
             );
             const ordered = (ids: string[]) => {
               const values = ids.filter(id => id !== record.id);
-              values.splice(uploadBatchPosition(values, peers, job.destination.selectionIndex || 0), 0, record.id);
+              values.splice(
+                uploadBatchPosition(values, peers, job.destination.selectionIndex || 0),
+                0,
+                record.id
+              );
               return values;
             };
             return {
               ...next,
-              materialIds: data.materialIds.includes(record.id) ? next.materialIds : ordered(next.materialIds),
-              downloadIds: role === "download" && !data.downloadIds.includes(record.id) ? ordered(next.downloadIds) : next.downloadIds
+              materialIds: data.materialIds.includes(record.id)
+                ? next.materialIds
+                : ordered(next.materialIds),
+              downloadIds:
+                role === "download" && !data.downloadIds.includes(record.id)
+                  ? ordered(next.downloadIds)
+                  : next.downloadIds
             };
           });
           if (!alive.current || currentScope.current !== selectedScope) return;

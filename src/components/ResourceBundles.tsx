@@ -6,20 +6,17 @@ import { useExpansion, expansionServices } from "../app/expansion";
 
 import { Badge, DateLabel, ErrorBox, Field, Pending } from "./ui";
 import { DataState, dollars, MoneyInput, label } from "./ExpansionUI";
-export function ResourceBundles({
-  administrator = false,
-}: {
-  administrator?: boolean;
-}) {
-  const [page, setPage] = useState(1), [resourcePage, setResourcePage] = useState(1), [proposing, setProposing] = useState(false);
+export function ResourceBundles({ administrator = false }: { administrator?: boolean }) {
+  const [page, setPage] = useState(1),
+    [resourcePage, setResourcePage] = useState(1),
+    [proposing, setProposing] = useState(false);
   const person = usePerson(),
     task = useTask(),
-    state = useExpansion(`creator-bundles:${page}`, () =>
-      expansionServices.bundles.list(page),
-    ),
-    resources = useExpansion(`bundle-resources:${resourcePage}`, () =>
-      expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
-      { enabled: administrator && proposing },
+    state = useExpansion(`creator-bundles:${page}`, () => expansionServices.bundles.list(page)),
+    resources = useExpansion(
+      `bundle-resources:${resourcePage}`,
+      () => expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
+      { enabled: administrator && proposing }
     ),
     [resourceId, setResourceId] = useState(""),
     [terms, setTerms] = useState(""),
@@ -32,18 +29,20 @@ export function ResourceBundles({
     <section className="resource-bundles content-stack">
       <h2>Creator Resource Bundles</h2>
       <DataState
-        loading={state.loading} hasData={state.data !== undefined}
+        loading={state.loading}
+        hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
         {!state.data?.items.length ? (
           <p>No bundle proposals.</p>
         ) : (
-          state.data.items.map((b) => (
+          state.data.items.map(b => (
             <article className="panel form-stack" key={b.id}>
               <Link className="text-link" to={`/learning/${b.resourceId}`}>
-                {resources.data?.items.find((r) => r.id === b.resourceId)
-                  ?.title || b.resourceTitle || "Creator Resource"}
+                {resources.data?.items.find(r => r.id === b.resourceId)?.title ||
+                  b.resourceTitle ||
+                  "Creator Resource"}
               </Link>
               <Badge>{label(b.status)}</Badge>
               <p className="preserve-lines">{b.terms}</p>
@@ -72,28 +71,18 @@ export function ResourceBundles({
                       rows={3}
                       minLength={15}
                       value={references[b.id] || ""}
-                      onChange={(e) =>
-                        setReferences({ ...references, [b.id]: e.target.value })
-                      }
+                      onChange={e => setReferences({ ...references, [b.id]: e.target.value })}
                     />
                   </Field>
                   <p className="small muted">
-                    Record funding already provided. This action does not send
-                    money.
+                    Record funding already provided. This action does not send money.
                   </p>
                   <button
                     className="button subtle"
-                    disabled={
-                      task.pending ||
-                      (references[b.id] || "").trim().length < 15
-                    }
+                    disabled={task.pending || (references[b.id] || "").trim().length < 15}
                     onClick={() =>
                       void task.run(async () => {
-                        await expansionServices.bundles.action(
-                          b.id,
-                          "fund",
-                          references[b.id],
-                        );
+                        await expansionServices.bundles.action(b.id, "fund", references[b.id]);
                         await state.refresh();
                       })
                     }
@@ -126,7 +115,7 @@ export function ResourceBundles({
           <summary>Propose a Funded Resource Bundle</summary>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={e => {
               e.preventDefault();
               void task.run(async () => {
                 await expansionServices.bundles.propose({
@@ -134,7 +123,7 @@ export function ResourceBundles({
                   terms,
                   amount: amount.amount,
                   startsAt: startsAt + ":00.000Z",
-                  endsAt: endsAt + ":00.000Z",
+                  endsAt: endsAt + ":00.000Z"
                 });
                 setTerms("");
                 await state.refresh();
@@ -142,15 +131,11 @@ export function ResourceBundles({
             }}
           >
             <Field label="Creator Resource" required>
-              <select
-                required
-                value={resourceId}
-                onChange={(e) => setResourceId(e.target.value)}
-              >
+              <select required value={resourceId} onChange={e => setResourceId(e.target.value)}>
                 <option value="">Choose a Resource</option>
                 {resources.data?.items
-                  .filter((r) => r.authorKind === "member")
-                  .map((r) => (
+                  .filter(r => r.authorKind === "member")
+                  .map(r => (
                     <option key={r.id} value={r.id}>
                       {r.title}
                     </option>
@@ -158,14 +143,21 @@ export function ResourceBundles({
               </select>
             </Field>
             <ErrorBox error={resources.error} />
-            {resources.data && <PageNavigation {...resources.data} pending={resources.loading} onPage={setResourcePage} label="Resource Choices" />}
+            {resources.data && (
+              <PageNavigation
+                {...resources.data}
+                pending={resources.loading}
+                onPage={setResourcePage}
+                label="Resource Choices"
+              />
+            )}
             <Field label="Bundle Terms" required>
               <textarea
                 minLength={40}
                 required
                 rows={5}
                 value={terms}
-                onChange={(e) => setTerms(e.target.value)}
+                onChange={e => setTerms(e.target.value)}
               />
             </Field>
             <Field label="Agreed Creator Funding (USD)">
@@ -176,7 +168,7 @@ export function ResourceBundles({
                 type="datetime-local"
                 required
                 value={startsAt}
-                onChange={(e) => setStartsAt(e.target.value)}
+                onChange={e => setStartsAt(e.target.value)}
               />
             </Field>
             <Field label="Access Ends at (UTC)" required>
@@ -184,15 +176,11 @@ export function ResourceBundles({
                 type="datetime-local"
                 required
                 value={endsAt}
-                onChange={(e) => setEndsAt(e.target.value)}
+                onChange={e => setEndsAt(e.target.value)}
               />
             </Field>
             <button className="button" disabled={task.pending}>
-              {task.pending ? (
-                <Pending />
-              ) : (
-                "Save Proposal for Creator Acceptance"
-              )}
+              {task.pending ? <Pending /> : "Save Proposal for Creator Acceptance"}
             </button>
           </form>
         </details>

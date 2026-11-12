@@ -5,8 +5,13 @@ export const ALLOY_PRODUCTION_URL = ALLOY_ORIGIN;
 export function alloyDestination(href: string): string | null {
   try {
     const url = new URL(href, window.location.origin);
-    return !url.username && !url.password && (url.origin === ALLOY_ORIGIN || url.origin === window.location.origin && (isAlloyHostname(url.hostname) || /^\/alloy(?:\/|$)/.test(url.pathname)))
-      ? canonicalDestination(url.href) : null;
+    return !url.username &&
+      !url.password &&
+      (url.origin === ALLOY_ORIGIN ||
+        (url.origin === window.location.origin &&
+          (isAlloyHostname(url.hostname) || /^\/alloy(?:\/|$)/.test(url.pathname))))
+      ? canonicalDestination(url.href)
+      : null;
   } catch {
     return null;
   }
@@ -15,14 +20,15 @@ export function alloyDestination(href: string): string | null {
 /** Reserve the tab during the user gesture, before an asynchronous mutation. */
 export async function openAlloyTab(destination: () => Promise<string>) {
   const tab = window.open("about:blank", "_blank");
-  if (!tab)
-    throw new Error("Allow pop-ups for Foundry, then try opening Alloy again.");
+  if (!tab) throw new Error("Allow pop-ups for Foundry, then try opening Alloy again.");
   tab.opener = null;
   const referrer = tab.document.createElement("meta");
   referrer.name = "referrer";
   referrer.content = "no-referrer";
   tab.document.head.appendChild(referrer);
-  (window as Window & { applyApplicationBranding?: (path: string, target: Document) => void }).applyApplicationBranding?.("/alloy", tab.document);
+  (
+    window as Window & { applyApplicationBranding?: (path: string, target: Document) => void }
+  ).applyApplicationBranding?.("/alloy", tab.document);
   tab.document.body.textContent = "Opening your Alloy conversation…";
   try {
     const href = await destination();
@@ -42,12 +48,12 @@ export async function openAlloyTab(destination: () => Promise<string>) {
     throw error;
   }
 }
-export function openAlloyConversation(
-  start: () => Promise<{ id: string } | undefined>,
-) {
+export function openAlloyConversation(start: () => Promise<{ id: string } | undefined>) {
   return (async () => {
     const conversation = await start();
     if (!conversation) throw new Error("The conversation could not be opened. Please retry.");
-    window.location.assign(`/workspace/recruitment/conversations/${encodeURIComponent(conversation.id)}`);
+    window.location.assign(
+      `/workspace/recruitment/conversations/${encodeURIComponent(conversation.id)}`
+    );
   })();
 }

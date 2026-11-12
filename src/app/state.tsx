@@ -2,7 +2,13 @@ import { PageResourceCache, resourceEntity, resourceReferences } from "./resourc
 import { clearSetupReturn } from "../services/setupReturn";
 import { clearAccountRefundIntents } from "../services/refundIntent";
 import type { PublicSnapshot } from "./publicSnapshot";
-import { cancelApplicationRequests, currentApplication, dispatchAccountEvent, eventForApplication, type Application } from "../services/application";
+import {
+  cancelApplicationRequests,
+  currentApplication,
+  dispatchAccountEvent,
+  eventForApplication,
+  type Application
+} from "../services/application";
 import {
   createContext,
   useCallback,
@@ -11,27 +17,22 @@ import {
   useMemo,
   useRef,
   useState,
-  type ReactNode,
+  type ReactNode
 } from "react";
 import { ServiceError, type ViewData } from "../domain/models";
 import { services } from "../services";
-import { notificationServices, resourceAffected, subscribeMutations, type NotificationPage, type NotificationSummary } from "../services/data";
 import {
-  authClient,
-  isDemoMode,
-  isLocalMockMode,
-  type AuthSession,
-} from "../services/api";
+  notificationServices,
+  resourceAffected,
+  subscribeMutations,
+  type NotificationPage,
+  type NotificationSummary
+} from "../services/data";
+import { authClient, isDemoMode, isLocalMockMode, type AuthSession } from "../services/api";
 import { newestIdentity } from "../domain/identity";
-import {
-  type WorkspaceSummary,
-} from "../services/workspace";
+import { type WorkspaceSummary } from "../services/workspace";
 import type { FoundryServices } from "../services/contracts";
-import {
-  connectionRecovery,
-  isRequestCancelled,
-  withReadScope,
-} from "../services/connection";
+import { connectionRecovery, isRequestCancelled, withReadScope } from "../services/connection";
 export interface AppState {
   application: Application;
   resources: PageResourceCache;
@@ -75,7 +76,7 @@ const unloadedView: ViewData = {
   reports: [],
   blockedPeople: [],
   session: { profileId: null },
-  config: { latency: 0, failNext: null },
+  config: { latency: 0, failNext: null }
 };
 type BootstrapState = {
   data: ViewData;
@@ -86,8 +87,21 @@ type RefreshRun = {
   promise: Promise<void>;
   again: boolean;
 };
-export function AppProvider({ children, application = currentApplication(), publicSnapshot }: { children: ReactNode; application?: Application; publicSnapshot?: PublicSnapshot }) {
-  const [presentation] = useState(() => application === "foundry" && publicSnapshot?.location === window.location.pathname + window.location.search ? publicSnapshot : undefined);
+export function AppProvider({
+  children,
+  application = currentApplication(),
+  publicSnapshot
+}: {
+  children: ReactNode;
+  application?: Application;
+  publicSnapshot?: PublicSnapshot;
+}) {
+  const [presentation] = useState(() =>
+    application === "foundry" &&
+    publicSnapshot?.location === window.location.pathname + window.location.search
+      ? publicSnapshot
+      : undefined
+  );
   const [resources] = useState(() => {
     const cache = new PageResourceCache();
     if (presentation) cache.seedPublic(presentation.resources);
@@ -102,22 +116,39 @@ export function AppProvider({ children, application = currentApplication(), publ
     accountGeneration = useRef(0),
     notificationGeneration = useRef(0),
     notificationSummaryGeneration = useRef(0),
-    summaryRun = useRef<{ profileId: string; controller: AbortController; promise: Promise<void>; again: boolean }>(undefined),
+    summaryRun = useRef<{
+      profileId: string;
+      controller: AbortController;
+      promise: Promise<void>;
+      again: boolean;
+    }>(undefined),
     activeRun = useRef<RefreshRun>(undefined),
     auxiliary = useRef(new Set<AbortController>());
-  const install = useCallback((next: BootstrapState | undefined) => {
-    const previousProfile = installed.current?.data.session.profileId;
-    if (previousProfile && (!next || previousProfile !== next.data.session.profileId)) {
-      clearSetupReturn(application, previousProfile);
-      clearAccountRefundIntents(application, previousProfile);
-    }
-    if (!next || !initialPresentation.current && installed.current?.data.session.profileId !== next.data.session.profileId) resources.clear();
-    else if (installed.current && installed.current.session.account?.identityRevision !== next.session.account?.identityRevision)
-      void resources.invalidate(() => true, false, true, undefined, true);
-    installed.current = next;
-    initialPresentation.current = false;
-    setBootstrap(next);
-  }, [resources, application]);
+  const install = useCallback(
+    (next: BootstrapState | undefined) => {
+      const previousProfile = installed.current?.data.session.profileId;
+      if (previousProfile && (!next || previousProfile !== next.data.session.profileId)) {
+        clearSetupReturn(application, previousProfile);
+        clearAccountRefundIntents(application, previousProfile);
+      }
+      if (
+        !next ||
+        (!initialPresentation.current &&
+          installed.current?.data.session.profileId !== next.data.session.profileId)
+      )
+        resources.clear();
+      else if (
+        installed.current &&
+        installed.current.session.account?.identityRevision !==
+          next.session.account?.identityRevision
+      )
+        void resources.invalidate(() => true, false, true, undefined, true);
+      installed.current = next;
+      initialPresentation.current = false;
+      setBootstrap(next);
+    },
+    [resources, application]
+  );
   const reportError = useCallback((value?: string) => {
     errorRef.current = value;
     setError(value);
@@ -133,11 +164,10 @@ export function AppProvider({ children, application = currentApplication(), publ
       const run: RefreshRun = {
         controller: new AbortController(),
         promise: Promise.resolve(),
-        again: false,
+        again: false
       };
       activeRun.current = run;
-      const valid = () =>
-        epoch === scope.current && !run.controller.signal.aborted;
+      const valid = () => epoch === scope.current && !run.controller.signal.aborted;
       run.promise = (async () => {
         do {
           run.again = false;
@@ -147,20 +177,14 @@ export function AppProvider({ children, application = currentApplication(), publ
                 ? undefined
                 : await authClient.session(run.controller.signal, application);
               if (!valid()) return;
-              if (
-                nextSession?.mfaChallenge &&
-                (nextSession.profileId || nextSession.account)
-              ) {
+              if (nextSession?.mfaChallenge && (nextSession.profileId || nextSession.account)) {
                 install(undefined);
-                throw new Error(
-                  "Your sign-in could not be confirmed. Please retry.",
-                );
+                throw new Error("Your sign-in could not be confirmed. Please retry.");
               }
               if (
                 nextSession &&
                 installed.current &&
-                installed.current.data.session.profileId !==
-                  nextSession.profileId
+                installed.current.data.session.profileId !== nextSession.profileId
               ) {
                 accountGeneration.current++;
                 notificationGeneration.current++;
@@ -168,12 +192,19 @@ export function AppProvider({ children, application = currentApplication(), publ
                 install(undefined);
               }
               const loaded = await services.view(run.controller.signal);
-              const next = isLocalMockMode ? { ...unloadedView, revision: loaded.revision, config: loaded.config, session: loaded.session, profiles: loaded.profiles.filter(person => person.id === loaded.session.profileId) } : loaded;
+              const next = isLocalMockMode
+                ? {
+                    ...unloadedView,
+                    revision: loaded.revision,
+                    config: loaded.config,
+                    session: loaded.session,
+                    profiles: loaded.profiles.filter(
+                      person => person.id === loaded.session.profileId
+                    )
+                  }
+                : loaded;
               if (!valid()) return;
-              if (
-                nextSession &&
-                nextSession.profileId !== next.session.profileId
-              ) {
+              if (nextSession && nextSession.profileId !== next.session.profileId) {
                 accountGeneration.current++;
                 notificationGeneration.current++;
                 setNotificationSummary(undefined);
@@ -181,28 +212,23 @@ export function AppProvider({ children, application = currentApplication(), publ
                 throw new Error("Your session changed. Please retry.");
               }
               const previous = installed.current;
-              const sameAccount =
-                previous?.data.session.profileId === next.session.profileId;
+              const sameAccount = previous?.data.session.profileId === next.session.profileId;
               const session: AuthSession = nextSession || {
-                application, providers: [],
+                application,
+                providers: [],
                 profileId: next.session.profileId,
                 account: null,
-                csrfToken: "",
+                csrfToken: ""
               };
               install({
-                data: sameAccount
-                  ? { ...next, notifications: previous!.data.notifications }
-                  : next,
+                data: sameAccount ? { ...next, notifications: previous!.data.notifications } : next,
                 session: {
                   ...session,
                   account:
                     session.account && sameAccount
-                      ? newestIdentity(
-                          previous!.session.account,
-                          session.account,
-                        )
-                      : session.account,
-                },
+                      ? newestIdentity(previous!.session.account, session.account)
+                      : session.account
+                }
               });
               if (valid()) reportError();
             });
@@ -211,20 +237,16 @@ export function AppProvider({ children, application = currentApplication(), publ
             reportError(
               e instanceof Error
                 ? e.message
-                : `${application === "alloy" ? "Alloy" : "Foundry"} could not load. Please retry.`,
+                : `${application === "alloy" ? "Alloy" : "Foundry"} could not load. Please retry.`
             );
           }
-        } while (
-          valid() &&
-          run.again &&
-          connectionRecovery.getSnapshot().status !== "failed"
-        );
+        } while (valid() && run.again && connectionRecovery.getSnapshot().status !== "failed");
       })().finally(() => {
         if (activeRun.current === run) activeRun.current = undefined;
       });
       return run.promise;
     },
-    [application, install, reportError],
+    [application, install, reportError]
   );
   // Explicit refreshes following a mutation must run after any older read completes.
   const refresh = useCallback(async () => {
@@ -238,8 +260,7 @@ export function AppProvider({ children, application = currentApplication(), publ
         controller = new AbortController();
       auxiliary.current.add(controller);
       try {
-        if (reconcile && profileId && !isDemoMode)
-          await authClient.reconcileIdentity();
+        if (reconcile && profileId && !isDemoMode) await authClient.reconcileIdentity();
         if (controller.signal.aborted) return;
         const next = await authClient.session(controller.signal, application);
         const current = installed.current;
@@ -257,50 +278,90 @@ export function AppProvider({ children, application = currentApplication(), publ
           ...current,
           session: {
             ...next,
-            account: next.account
-              ? newestIdentity(current.session.account, next.account)
-              : null,
-          },
+            account: next.account ? newestIdentity(current.session.account, next.account) : null
+          }
         });
       } finally {
         auxiliary.current.delete(controller);
       }
     },
-    [application, install],
+    [application, install]
   );
   const [notificationSummary, setNotificationSummary] = useState<NotificationSummary>();
   const [notificationSummaryError, setNotificationSummaryError] = useState<Error>();
-  const refreshNotificationSummary = useCallback((fresh = false): Promise<void> => {
-    const profileId = installed.current?.data.session.profileId;
-    if (!profileId || application !== "foundry" || installed.current?.session.account?.onboardingRequired) return Promise.resolve();
-    const previous = summaryRun.current;
-    if (previous?.profileId === profileId) { if (fresh) previous.again = true; return previous.promise; }
-    const epoch = scope.current, run = { profileId, controller: new AbortController(), promise: Promise.resolve(), again: false };
-    summaryRun.current = run;
-    auxiliary.current.add(run.controller);
-    const valid = () => !run.controller.signal.aborted && epoch === scope.current && installed.current?.data.session.profileId === profileId;
-    run.promise = (async () => {
-      do {
-        run.again = false;
-        const generation = ++notificationSummaryGeneration.current;
-        try {
-          const next = await notificationServices.summary(run.controller.signal);
-          if (!valid()) return;
-          if (generation !== notificationSummaryGeneration.current) continue;
-          if (next.profileId !== profileId) { dispatchAccountEvent("foundry-account-changed", application); return; }
-          setNotificationSummary(next); setNotificationSummaryError(undefined);
-        } catch (error) {
-          if (valid() && generation === notificationSummaryGeneration.current && !isRequestCancelled(error)) setNotificationSummaryError(error instanceof Error ? error : new Error("Notification count could not load. Retry."));
-        }
-      } while (valid() && run.again);
-    })().finally(() => { auxiliary.current.delete(run.controller); if (summaryRun.current === run) summaryRun.current = undefined; });
-    return run.promise;
-  }, [application]);
+  const refreshNotificationSummary = useCallback(
+    (fresh = false): Promise<void> => {
+      const profileId = installed.current?.data.session.profileId;
+      if (
+        !profileId ||
+        application !== "foundry" ||
+        installed.current?.session.account?.onboardingRequired
+      )
+        return Promise.resolve();
+      const previous = summaryRun.current;
+      if (previous?.profileId === profileId) {
+        if (fresh) previous.again = true;
+        return previous.promise;
+      }
+      const epoch = scope.current,
+        run = {
+          profileId,
+          controller: new AbortController(),
+          promise: Promise.resolve(),
+          again: false
+        };
+      summaryRun.current = run;
+      auxiliary.current.add(run.controller);
+      const valid = () =>
+        !run.controller.signal.aborted &&
+        epoch === scope.current &&
+        installed.current?.data.session.profileId === profileId;
+      run.promise = (async () => {
+        do {
+          run.again = false;
+          const generation = ++notificationSummaryGeneration.current;
+          try {
+            const next = await notificationServices.summary(run.controller.signal);
+            if (!valid()) return;
+            if (generation !== notificationSummaryGeneration.current) continue;
+            if (next.profileId !== profileId) {
+              dispatchAccountEvent("foundry-account-changed", application);
+              return;
+            }
+            setNotificationSummary(next);
+            setNotificationSummaryError(undefined);
+          } catch (error) {
+            if (
+              valid() &&
+              generation === notificationSummaryGeneration.current &&
+              !isRequestCancelled(error)
+            )
+              setNotificationSummaryError(
+                error instanceof Error
+                  ? error
+                  : new Error("Notification count could not load. Retry.")
+              );
+          }
+        } while (valid() && run.again);
+      })().finally(() => {
+        auxiliary.current.delete(run.controller);
+        if (summaryRun.current === run) summaryRun.current = undefined;
+      });
+      return run.promise;
+    },
+    [application]
+  );
   const [notice, setNotice] = useState("");
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refreshNotifications = useCallback(
     async (signal?: AbortSignal) => {
-      if (application !== "foundry" || !installed.current || installed.current.session.account?.onboardingRequired || signal?.aborted) return;
+      if (
+        application !== "foundry" ||
+        !installed.current ||
+        installed.current.session.account?.onboardingRequired ||
+        signal?.aborted
+      )
+        return;
       const generation = ++notificationGeneration.current;
       notificationSummaryGeneration.current++;
       const profileId = installed.current.data.session.profileId;
@@ -310,7 +371,10 @@ export function AppProvider({ children, application = currentApplication(), publ
       auxiliary.current.add(controller);
       try {
         const resource = resources.get("notifications:recent");
-        if (resource.stale()) await resource.refresh(signal => notificationServices.list({ page: 1, pageSize: 6 }, signal));
+        if (resource.stale())
+          await resource.refresh(signal =>
+            notificationServices.list({ page: 1, pageSize: 6 }, signal)
+          );
         const snapshot = resource.snapshot();
         if (snapshot.error) throw snapshot.error;
         const next = snapshot.data as NotificationPage | undefined;
@@ -323,13 +387,21 @@ export function AppProvider({ children, application = currentApplication(), publ
           profileId !== current.data.session.profileId
         )
           return;
-        if (next.profileId !== profileId) { dispatchAccountEvent("foundry-account-changed", application); return; }
+        if (next.profileId !== profileId) {
+          dispatchAccountEvent("foundry-account-changed", application);
+          return;
+        }
         setNotificationSummaryError(undefined);
         install({
           ...current,
-          data: { ...current.data, notifications: next.items },
+          data: { ...current.data, notifications: next.items }
         });
-        setNotificationSummary({ profileId: next.profileId, unread: next.unread, total: next.total, cutoff: next.cutoff });
+        setNotificationSummary({
+          profileId: next.profileId,
+          unread: next.unread,
+          total: next.total,
+          cutoff: next.cutoff
+        });
       } catch (e) {
         if (!isRequestCancelled(e)) throw e;
       } finally {
@@ -337,7 +409,7 @@ export function AppProvider({ children, application = currentApplication(), publ
         auxiliary.current.delete(controller);
       }
     },
-    [application, install, resources],
+    [application, install, resources]
   );
   useEffect(() => {
     void requestRefresh();
@@ -352,17 +424,25 @@ export function AppProvider({ children, application = currentApplication(), publ
         if (installed.current) {
           await refreshAccount();
           if (epoch === scope.current) reportError();
-        }
-        else await requestRefresh();
+        } else await requestRefresh();
         if (epoch !== scope.current) return;
         const current = installed.current;
         if (!current || errorRef.current) return;
         resources.refreshActive();
-        window.dispatchEvent(new CustomEvent("foundry-focused", { detail: { application, profileId: current.data.session.profileId } }));
+        window.dispatchEvent(
+          new CustomEvent("foundry-focused", {
+            detail: { application, profileId: current.data.session.profileId }
+          })
+        );
         void refreshNotificationSummary();
       } catch (error) {
-        if (epoch === scope.current && !isRequestCancelled(error)) reportError(error instanceof Error ? error.message : "Your account could not refresh. Please retry.");
-      } finally { focusing = false; }
+        if (epoch === scope.current && !isRequestCancelled(error))
+          reportError(
+            error instanceof Error ? error.message : "Your account could not refresh. Please retry."
+          );
+      } finally {
+        focusing = false;
+      }
     };
     window.addEventListener("focus", focus);
     window.addEventListener("online", focus);
@@ -376,7 +456,7 @@ export function AppProvider({ children, application = currentApplication(), publ
       notificationGeneration.current++;
       activeRun.current?.controller.abort();
       activeRun.current = undefined;
-      auxiliary.current.forEach((controller) => controller.abort());
+      auxiliary.current.forEach(controller => controller.abort());
       auxiliary.current.clear();
       install(undefined);
       setNotificationSummary(undefined);
@@ -389,40 +469,90 @@ export function AppProvider({ children, application = currentApplication(), publ
     window.addEventListener("foundry-account-changed", accountChanged);
     let checkingOnboarding = false;
     const onboardingRequired = (event: Event) => {
-      if (!eventForApplication(event, application) || installed.current?.session.account?.onboardingRequired || checkingOnboarding) return;
+      if (
+        !eventForApplication(event, application) ||
+        installed.current?.session.account?.onboardingRequired ||
+        checkingOnboarding
+      )
+        return;
       checkingOnboarding = true;
       const epoch = scope.current;
-      void refreshAccount().catch(error => {
-        if (epoch === scope.current && !isRequestCancelled(error)) reportError(error instanceof Error ? error.message : "Account setup could not be checked. Retry.");
-      }).finally(() => { checkingOnboarding = false; });
+      void refreshAccount()
+        .catch(error => {
+          if (epoch === scope.current && !isRequestCancelled(error))
+            reportError(
+              error instanceof Error ? error.message : "Account setup could not be checked. Retry."
+            );
+        })
+        .finally(() => {
+          checkingOnboarding = false;
+        });
     };
     window.addEventListener("foundry-onboarding-required", onboardingRequired);
     resources.onDenied = (entry, error) => {
-      if ("code" in error && ["AUTH", "UNAUTHENTICATED"].includes(String(error.code))) dispatchAccountEvent("foundry-session-expired", application);
+      if ("code" in error && ["AUTH", "UNAUTHENTICATED"].includes(String(error.code)))
+        dispatchAccountEvent("foundry-session-expired", application);
       else {
         const id = [...entry.paths].map(resourceEntity).find(Boolean);
-        if (id) void resources.invalidate((key, data, other) => other !== entry && (key.split(":").includes(id) || resourceReferences(data, new Set([id])) || [...other.paths].some(path => resourceEntity(path) === id)), true, false, error);
+        if (id)
+          void resources.invalidate(
+            (key, data, other) =>
+              other !== entry &&
+              (key.split(":").includes(id) ||
+                resourceReferences(data, new Set([id])) ||
+                [...other.paths].some(path => resourceEntity(path) === id)),
+            true,
+            false,
+            error
+          );
       }
     };
     const unsubscribeMutations = subscribeMutations(({ path, method, waitUntil }) => {
       const id = resourceEntity(path);
-      if (method === "DELETE" && id) void resources.invalidate((key, data) => key.split(":").includes(id) || resourceReferences(data, new Set([id])), true, false);
-      waitUntil?.(resources.invalidate((key, data, entry) => {
-        if (!resourceAffected(key, path)) return false;
-        if (!path.startsWith("/alloy/") || !id || /^(?:alloy-search:|alloy-activity:)/.test(key)) return true;
-        return key.split(":").includes(id) || entry.scopes.has(`hub:${id}`) || entry.scopes.has(`room:${id}`) || resourceReferences(data, new Set([id])) || [...entry.paths].some(read => resourceEntity(read) === id);
-      }));
-      if (/^\/(?:profiles|availability|agreements)(?:\/|$)|^\/auth\/(?:identity|mfa)(?:\/|$)/.test(path)) { const read = requestRefresh(true); waitUntil?.(read); }
+      if (method === "DELETE" && id)
+        void resources.invalidate(
+          (key, data) => key.split(":").includes(id) || resourceReferences(data, new Set([id])),
+          true,
+          false
+        );
+      waitUntil?.(
+        resources.invalidate((key, data, entry) => {
+          if (!resourceAffected(key, path)) return false;
+          if (!path.startsWith("/alloy/") || !id || /^(?:alloy-search:|alloy-activity:)/.test(key))
+            return true;
+          return (
+            key.split(":").includes(id) ||
+            entry.scopes.has(`hub:${id}`) ||
+            entry.scopes.has(`room:${id}`) ||
+            resourceReferences(data, new Set([id])) ||
+            [...entry.paths].some(read => resourceEntity(read) === id)
+          );
+        })
+      );
+      if (
+        /^\/(?:profiles|availability|agreements)(?:\/|$)|^\/auth\/(?:identity|mfa)(?:\/|$)/.test(
+          path
+        )
+      ) {
+        const read = requestRefresh(true);
+        waitUntil?.(read);
+      }
     });
     const filesChanged = (event: Event) => {
-      if (!eventForApplication(event, application) || (event as CustomEvent<{ profileId?: string }>).detail?.profileId !== installed.current?.data.session.profileId) return;
-      void resources.invalidate(key => /^(?:my-files:|file-folder-picker:|existing-files:|uploads:|course-files:)/.test(key));
+      if (
+        !eventForApplication(event, application) ||
+        (event as CustomEvent<{ profileId?: string }>).detail?.profileId !==
+          installed.current?.data.session.profileId
+      )
+        return;
+      void resources.invalidate(key =>
+        /^(?:my-files:|file-folder-picker:|existing-files:|uploads:|course-files:)/.test(key)
+      );
     };
     window.addEventListener("foundry-files-changed", filesChanged);
     const unsubscribeRetry = connectionRecovery.subscribeRetry(() => {
       resources.refreshActive(true);
-      if (activeRun.current || !installed.current || errorRef.current)
-        void requestRefresh(true);
+      if (activeRun.current || !installed.current || errorRef.current) void requestRefresh(true);
     });
     return () => {
       cancelApplicationRequests(application);
@@ -432,7 +562,7 @@ export function AppProvider({ children, application = currentApplication(), publ
       notificationGeneration.current++;
       activeRun.current?.controller.abort();
       activeRun.current = undefined;
-      auxiliary.current.forEach((controller) => controller.abort());
+      auxiliary.current.forEach(controller => controller.abort());
       auxiliary.current.clear();
       clearTimeout(timeout.current);
       unsubscribeRetry();
@@ -445,7 +575,15 @@ export function AppProvider({ children, application = currentApplication(), publ
       window.removeEventListener("foundry-account-changed", accountChanged);
       window.removeEventListener("foundry-onboarding-required", onboardingRequired);
     };
-  }, [application, resources, install, reportError, requestRefresh, refreshAccount, refreshNotificationSummary]);
+  }, [
+    application,
+    resources,
+    install,
+    reportError,
+    requestRefresh,
+    refreshAccount,
+    refreshNotificationSummary
+  ]);
   const toast = useCallback((message: string) => {
     setNotice(message);
     clearTimeout(timeout.current);
@@ -456,35 +594,57 @@ export function AppProvider({ children, application = currentApplication(), publ
       const result = await task();
       if (isLocalMockMode) {
         await refresh();
-        window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { application, path: "*" } }));
+        window.dispatchEvent(
+          new CustomEvent("foundry-data-mutated", { detail: { application, path: "*" } })
+        );
       }
       if (message) toast(message);
       return result;
     },
-    [application, refresh, toast],
+    [application, refresh, toast]
   );
-  const publicPresentation = initialPresentation.current && presentation?.location === window.location.pathname + window.location.search;
+  const publicPresentation =
+    initialPresentation.current &&
+    presentation?.location === window.location.pathname + window.location.search;
   // Every routed consumer reads this context; recreate it only when application state changes.
-  const value = useMemo<AppState>(() => ({
-    application,
-    resources,
-    providers: bootstrap?.session.providers || [],
-    data: bootstrap?.data || (publicPresentation ? presentation!.data : unloadedView),
-    appLoading: !bootstrap,
-    publicPresentation,
-    loadError: error,
-    mfaChallenge: bootstrap?.session.mfaChallenge,
-    account: bootstrap?.session.account || null,
-    refreshAccount,
-    services,
-    refresh,
-    refreshNotifications,
-    notificationSummary,
-    notificationSummaryError,
-    refreshNotificationSummary,
-    act,
-    toast,
-  }), [application, resources, bootstrap, publicPresentation, presentation, error, refreshAccount, refresh, refreshNotifications, notificationSummary, notificationSummaryError, refreshNotificationSummary, act, toast]);
+  const value = useMemo<AppState>(
+    () => ({
+      application,
+      resources,
+      providers: bootstrap?.session.providers || [],
+      data: bootstrap?.data || (publicPresentation ? presentation!.data : unloadedView),
+      appLoading: !bootstrap,
+      publicPresentation,
+      loadError: error,
+      mfaChallenge: bootstrap?.session.mfaChallenge,
+      account: bootstrap?.session.account || null,
+      refreshAccount,
+      services,
+      refresh,
+      refreshNotifications,
+      notificationSummary,
+      notificationSummaryError,
+      refreshNotificationSummary,
+      act,
+      toast
+    }),
+    [
+      application,
+      resources,
+      bootstrap,
+      publicPresentation,
+      presentation,
+      error,
+      refreshAccount,
+      refresh,
+      refreshNotifications,
+      notificationSummary,
+      notificationSummaryError,
+      refreshNotificationSummary,
+      act,
+      toast
+    ]
+  );
   return (
     <AppContext.Provider value={value}>
       {children}
@@ -501,17 +661,14 @@ export function useApp() {
 }
 export function usePerson() {
   const { data } = useApp();
-  return data.profiles.find((p) => p.id === data.session.profileId);
+  return data.profiles.find(p => p.id === data.session.profileId);
 }
 export function useTask() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ServiceError>();
   const lock = useRef(false);
   const { act } = useApp();
-  async function run<T>(
-    task: () => Promise<T>,
-    message?: string,
-  ): Promise<T | undefined> {
+  async function run<T>(task: () => Promise<T>, message?: string): Promise<T | undefined> {
     if (lock.current) return;
     lock.current = true;
     setPending(true);
@@ -524,10 +681,8 @@ export function useTask() {
           ? e
           : new ServiceError(
               "SIMULATED",
-              e instanceof Error
-                ? e.message
-                : "The action failed. Please retry.",
-            ),
+              e instanceof Error ? e.message : "The action failed. Please retry."
+            )
       );
       return undefined;
     } finally {

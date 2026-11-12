@@ -1,11 +1,5 @@
 import { alloyPath, legacyAlloyPath } from "../domain/origins";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type FormEvent,
-  type SetStateAction,
-} from "react";
+import { useEffect, useRef, useState, type FormEvent, type SetStateAction } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
@@ -21,9 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
-import {
-  alloyApi,
-} from "./api";
+import { alloyApi } from "./api";
 import { useAction, useAlloy, useResource, useTaskScope, errorText } from "./state";
 import { useAlloyPreferences } from "./preferences";
 import {

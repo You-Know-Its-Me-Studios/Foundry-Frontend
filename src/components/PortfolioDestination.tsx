@@ -5,14 +5,14 @@ import { usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import {
   portfolioDestination,
-  type PortfolioDestinationState,
+  type PortfolioDestinationState
 } from "../services/portfolioDestination";
 import { Badge, Confirm, ErrorBox, Field, Pending } from "./ui";
 import { PageNavigation } from "./PageNavigation";
 import { SectionLoader } from "./loading/Loaders";
 
 export function PortfolioDestination({
-  onSaved,
+  onSaved
 }: {
   onSaved?: (state: PortfolioDestinationState) => void;
 }) {
@@ -26,27 +26,28 @@ export function PortfolioDestination({
     [saved, setSaved] = useState(false),
     [reload, setReload] = useState(false);
   const revision = useRef<number | undefined>(undefined);
-  const state = useExpansion(
-    `portfolio:destination:owner:${person.id}:${page}`,
-    () => portfolioDestination.owner(page),
+  const state = useExpansion(`portfolio:destination:owner:${person.id}:${page}`, () =>
+    portfolioDestination.owner(page)
   );
-  const install = useCallback((value: PortfolioDestinationState) => {
-    setMode(value.selection?.mode || "");
-    setPortfolioId(value.selection?.portfolioId || "");
-    setExternalUrl(value.externalUrl);
-    revision.current = value.revision;
-    setDirty(false);
-    onSaved?.(value);
-  }, [onSaved]);
+  const install = useCallback(
+    (value: PortfolioDestinationState) => {
+      setMode(value.selection?.mode || "");
+      setPortfolioId(value.selection?.portfolioId || "");
+      setExternalUrl(value.externalUrl);
+      revision.current = value.revision;
+      setDirty(false);
+      onSaved?.(value);
+    },
+    [onSaved]
+  );
   useEffect(() => {
-    if (state.data && revision.current !== state.data.revision && !dirty)
-      install(state.data);
+    if (state.data && revision.current !== state.data.revision && !dirty) install(state.data);
   }, [state.data, dirty, install]);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && currentLocation.pathname !== nextLocation.pathname,
+      dirty && currentLocation.pathname !== nextLocation.pathname
   );
-  useBeforeUnload((event) => {
+  useBeforeUnload(event => {
     if (dirty) {
       event.preventDefault();
       event.returnValue = "";
@@ -72,32 +73,28 @@ export function PortfolioDestination({
         )}
       </div>
       <p>
-        Choose one active destination: a Foundry-created presentation or a link
-        to your existing portfolio. Saved drafts and previous presentations
-        stay available to manage.
+        Choose one active destination: a Foundry-created presentation or a link to your existing
+        portfolio. Saved drafts and previous presentations stay available to manage.
       </p>
       {value?.selectionRequired && (
         <p className="info-box">
-          More than one previous destination is available. Choose explicitly
-          which one should be active; Foundry will not choose a winner or delete
-          the others.
+          More than one previous destination is available. Choose explicitly which one should be
+          active; Foundry will not choose a winner or delete the others.
         </p>
       )}
-      {state.loading && !value && (
-        <SectionLoader label="Loading Portfolio Destination…" />
-      )}
+      {state.loading && !value && <SectionLoader label="Loading Portfolio Destination…" />}
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
       {value && (
         <form
           className="form-stack"
-          onSubmit={(event) => {
+          onSubmit={event => {
             event.preventDefault();
             void task.run(async () => {
               if (revision.current === undefined || !mode) return;
               const current = await portfolioDestination.choose(
                 mode === "foundry"
                   ? { expectedRevision: revision.current, mode, portfolioId }
-                  : { expectedRevision: revision.current, mode, externalUrl },
+                  : { expectedRevision: revision.current, mode, externalUrl }
               );
               state.update(current);
               install(current);
@@ -110,7 +107,7 @@ export function PortfolioDestination({
               value={mode}
               required
               disabled={task.pending}
-              onChange={(event) => {
+              onChange={event => {
                 change();
                 setMode(event.target.value as typeof mode);
               }}
@@ -131,7 +128,7 @@ export function PortfolioDestination({
                 value={externalUrl}
                 required
                 disabled={task.pending}
-                onChange={(event) => {
+                onChange={event => {
                   change();
                   setExternalUrl(event.target.value);
                 }}
@@ -146,33 +143,26 @@ export function PortfolioDestination({
                   value={portfolioId}
                   required
                   disabled={task.pending}
-                  onChange={(event) => {
+                  onChange={event => {
                     change();
                     setPortfolioId(event.target.value);
                   }}
                 >
                   <option value="">Choose a Saved Presentation</option>
-                  {portfolioId &&
-                    !value.candidates.some(
-                      (item) => item.id === portfolioId,
-                    ) && (
-                      <option value={portfolioId}>
-                        Selected Foundry Presentation
-                      </option>
-                    )}
-                  {value.candidates.map((item) => (
+                  {portfolioId && !value.candidates.some(item => item.id === portfolioId) && (
+                    <option value={portfolioId}>Selected Foundry Presentation</option>
+                  )}
+                  {value.candidates.map(item => (
                     <option value={item.id} key={item.id}>
-                      {item.title} ·{" "}
-                      {item.state === "published" ? "Published" : "Draft"}
+                      {item.title} · {item.state === "published" ? "Published" : "Draft"}
                       {item.demo ? " · Demo" : ""}
                     </option>
                   ))}
                 </select>
               </Field>
               <p className="small muted">
-                A selected draft uses your Foundry profile publicly until the
-                presentation is eligible and published. Choosing it does not
-                publish it or grant a paid benefit.
+                A selected draft uses your Foundry profile publicly until the presentation is
+                eligible and published. Choosing it does not publish it or grant a paid benefit.
               </p>
             </>
           )}
@@ -191,14 +181,10 @@ export function PortfolioDestination({
           {task.error?.code === "CONFLICT" && (
             <div className="info-box">
               <p>
-                Your choice and URL are preserved. Review the latest saved
-                destination before replacing it.
+                Your choice and URL are preserved. Review the latest saved destination before
+                replacing it.
               </p>
-              <button
-                type="button"
-                className="button subtle"
-                onClick={() => setReload(true)}
-              >
+              <button type="button" className="button subtle" onClick={() => setReload(true)}>
                 Review Saved Destination
               </button>
             </div>
@@ -206,12 +192,7 @@ export function PortfolioDestination({
           <div className="actions">
             <button
               className="button"
-              disabled={
-                task.pending ||
-                !dirty ||
-                !mode ||
-                (mode === "foundry" && !portfolioId)
-              }
+              disabled={task.pending || !dirty || !mode || (mode === "foundry" && !portfolioId)}
             >
               {task.pending ? <Pending /> : "Save Portfolio Destination"}
             </button>

@@ -15,7 +15,7 @@ const project = (id: string, extra = {}) =>
     visibility: "public",
     status: "published",
     recruitment: "active",
-    ...extra,
+    ...extra
   }) as Project;
 it("selects genuine public recruitment opportunities with open seats", () => {
   const projects = [
@@ -26,39 +26,35 @@ it("selects genuine public recruitment opportunities with open seats", () => {
     project("paused", { recruitment: "paused" }),
     project("interest", { recruitment: "interest" }),
     project("blocked", { ownerId: "blocked" }),
-    project("no-opening"),
+    project("no-opening")
   ];
   const roles = projects
-    .filter((p) => p.id !== "no-opening")
-    .map((p) => ({
+    .filter(p => p.id !== "no-opening")
+    .map(p => ({
       id: `${p.id}-role`,
       projectId: p.id,
       status: "open",
-      seats: 1,
+      seats: 1
     })) as Role[];
+  expect(homeProjects(projects, roles, ["blocked"]).map(p => p.project.id)).toEqual([
+    "valid",
+    "interest"
+  ]);
   expect(
-    homeProjects(projects, roles, ["blocked"]).map((p) => p.project.id),
-  ).toEqual(["valid", "interest"]);
-  expect(
-    homeProjects([project("interest", { recruitment: "interest" })], []).map(
-      (p) => p.project.id,
-    ),
+    homeProjects([project("interest", { recruitment: "interest" })], []).map(p => p.project.id)
   ).toEqual([]);
-  expect(homeProjects([project("interest", { recruitment: "interest" })], [
-    { id: "interest-role", projectId: "interest", status: "open", seats: 1 },
-  ] as Role[]).map(({ project }) => project.id)).toEqual(["interest"]);
   expect(
-    homeProjects([project("no-opening")], [
-      { projectId: "no-opening", status: "closed" },
-    ] as Role[]),
+    homeProjects([project("interest", { recruitment: "interest" })], [
+      { id: "interest-role", projectId: "interest", status: "open", seats: 1 }
+    ] as Role[]).map(({ project }) => project.id)
+  ).toEqual(["interest"]);
+  expect(
+    homeProjects([project("no-opening")], [{ projectId: "no-opening", status: "closed" }] as Role[])
   ).toEqual([]);
 });
 it("preserves real project search terms in a safe destination", () => {
   expect(projectSearchPath("  ")).toBe("/projects");
-  const url = new URL(
-    projectSearchPath(" shader & tools "),
-    "https://joinfoundry.xyz",
-  );
+  const url = new URL(projectSearchPath(" shader & tools "), "https://joinfoundry.xyz");
   expect(url.pathname).toBe("/projects");
   expect(url.searchParams.get("search")).toBe("shader & tools");
 });
@@ -69,10 +65,10 @@ it("renders evergreen challenge routes and one-time prices without event dates",
     title: "A Rendering Challenge",
     summary: "Review the work",
     access: "paid",
-    price: { amount: 500, currency: "usd" },
+    price: { amount: 500, currency: "usd" }
   } as LearningSession;
   const html = renderToStaticMarkup(
-    createElement(MemoryRouter, {}, createElement(SessionCard, { session })),
+    createElement(MemoryRouter, {}, createElement(SessionCard, { session }))
   );
   expect(html).toContain("/learning/sessions/real-session");
   expect(html).toContain("View Challenge");
@@ -88,19 +84,16 @@ it("merges project progress and releases chronologically without changing record
       at: "2026-10-01T00:00:00Z",
       title: "Progress",
       body: "Actual update",
-      label: "Project Update",
+      label: "Project Update"
     },
     {
       id: "newer",
       at: "2026-10-26T00:00:00Z",
       title: "Release",
       body: "Actual release",
-      label: "Release",
-    },
+      label: "Release"
+    }
   ];
-  expect(chronologicalActivity(entries).map((e) => e.id)).toEqual([
-    "newer",
-    "older",
-  ]);
+  expect(chronologicalActivity(entries).map(e => e.id)).toEqual(["newer", "older"]);
   expect(entries[0].id).toBe("older");
 });

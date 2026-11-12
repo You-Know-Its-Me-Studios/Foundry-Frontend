@@ -21,10 +21,7 @@ import {
   X
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import {
-  alloyApi,
-  type Community
-} from "./api";
+import { alloyApi, type Community } from "./api";
 import { useAction, useAlloy, useResource, humanDate } from "./state";
 import {
   CommunityArtwork,

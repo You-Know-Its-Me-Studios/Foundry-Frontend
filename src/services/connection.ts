@@ -3,12 +3,19 @@ import type { Application } from "../domain/application";
 import { currentApplication } from "./application";
 
 export const API_ROOT = (
-  import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "http://localhost:3000/api" : "https://api.joinfoundry.xyz/api")
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? "http://localhost:3000/api" : "https://api.joinfoundry.xyz/api")
 ).replace(/\/+$/, "");
 const RECOVERY_LIMIT = 120_000;
 const REQUEST_LIMIT = 15_000;
 const transientStatuses = new Set([408, 429, 502, 503, 504]);
-type ReadScope = { application: Application; signal?: AbortSignal; cycle?: Cycle; settled: boolean; onRead?: (path: string) => void };
+type ReadScope = {
+  application: Application;
+  signal?: AbortSignal;
+  cycle?: Cycle;
+  settled: boolean;
+  onRead?: (path: string) => void;
+};
 export type RequestOptions = {
   application?: Application;
   signal?: AbortSignal;
@@ -25,8 +32,7 @@ export class ConnectionUnavailableError extends ServiceError {
 }
 export const isRequestCancelled = (error: unknown) =>
   error instanceof Error && error.name === "AbortError";
-const cancelled = () =>
-  new DOMException("The request was canceled.", "AbortError");
+const cancelled = () => new DOMException("The request was canceled.", "AbortError");
 
 type Cycle = {
   deadline: number;
@@ -42,32 +48,34 @@ let snapshot: ConnectionSnapshot = { status: "idle" };
 const retryListeners = new Set<() => void>();
 let currentScope: ReadScope | undefined;
 const scopesBySignal = new WeakMap<AbortSignal, ReadScope>();
-export function captureReadOptions(
-  options: RequestOptions = {},
-): RequestOptions {
+export function captureReadOptions(options: RequestOptions = {}): RequestOptions {
   const scope =
     options.scope ||
     currentScope ||
     (options.signal ? scopesBySignal.get(options.signal) : undefined);
-  if (
-    scope &&
-    !scope.cycle &&
-    !scope.settled &&
-    cycle &&
-    snapshot.status !== "failed"
-  ) {
+  if (scope && !scope.cycle && !scope.settled && cycle && snapshot.status !== "failed") {
     scope.cycle = cycle;
     cycle.consumers++;
   }
-  return { ...options, application: options.application || scope?.application, signal: options.signal || scope?.signal, scope };
+  return {
+    ...options,
+    application: options.application || scope?.application,
+    signal: options.signal || scope?.signal,
+    scope
+  };
 }
 export async function withReadScope<T>(
   signal: AbortSignal | undefined,
   loader: () => Promise<T>,
-  onRead?: (path: string) => void,
+  onRead?: (path: string) => void
 ): Promise<T> {
   const previous = currentScope,
-    scope: ReadScope = { application: currentApplication(), signal, settled: false, onRead: onRead || previous?.onRead };
+    scope: ReadScope = {
+      application: currentApplication(),
+      signal,
+      settled: false,
+      onRead: onRead || previous?.onRead
+    };
   const previousForSignal = signal ? scopesBySignal.get(signal) : undefined;
   if (signal) scopesBySignal.set(signal, scope);
   try {
@@ -106,9 +114,9 @@ export const connectionRecovery = {
     if (cycle) stop(cycle);
     cycle = undefined;
     snapshot = { status: "idle" };
-    retryListeners.forEach((listener) => listener());
+    retryListeners.forEach(listener => listener());
     return true;
-  },
+  }
 };
 function expire(active: Cycle) {
   if (cycle !== active) return;
@@ -127,7 +135,7 @@ function acquire(scope?: ReadScope) {
       controller: new AbortController(),
       consumers: 0,
       attempt: 0,
-      retryAfterAt: 0,
+      retryAfterAt: 0
     } as Cycle;
     active.expiry = setTimeout(() => expire(active), RECOVERY_LIMIT);
     cycle = active;
@@ -154,20 +162,14 @@ function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
     const abort = () => reject(signal.reason || cancelled());
     if (signal.aborted) abort();
     else signal.addEventListener("abort", abort, { once: true });
-    operation
-      .then(resolve, reject)
-      .finally(() => signal.removeEventListener("abort", abort));
+    operation.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
   });
 }
-function linkedSignal(
-  signals: (AbortSignal | undefined)[],
-  milliseconds: number,
-) {
+function linkedSignal(signals: (AbortSignal | undefined)[], milliseconds: number) {
   const controller = new AbortController();
   const timer = setTimeout(
-    () =>
-      controller.abort(new DOMException("Request timed out.", "TimeoutError")),
-    Math.max(0, milliseconds),
+    () => controller.abort(new DOMException("Request timed out.", "TimeoutError")),
+    Math.max(0, milliseconds)
   );
   const linked: [AbortSignal, () => void][] = [];
   for (const signal of signals)
@@ -183,19 +185,18 @@ function linkedSignal(
     signal: controller.signal,
     dispose() {
       clearTimeout(timer);
-      for (const [signal, abort] of linked)
-        signal.removeEventListener("abort", abort);
-    },
+      for (const [signal, abort] of linked) signal.removeEventListener("abort", abort);
+    }
   };
 }
 async function pause(milliseconds: number, signal: AbortSignal) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     await abortable(
-      new Promise<void>((resolve) => {
+      new Promise<void>(resolve => {
         timer = setTimeout(resolve, milliseconds);
       }),
-      signal,
+      signal
     );
   } finally {
     clearTimeout(timer);
@@ -213,14 +214,11 @@ async function fetchJson<T>(
   url: string,
   init: RequestInit,
   signals: (AbortSignal | undefined)[],
-  limit: number,
+  limit: number
 ) {
   const linked = linkedSignal(signals, limit);
   try {
-    const response = await abortable(
-      fetch(url, { ...init, signal: linked.signal }),
-      linked.signal,
-    );
+    const response = await abortable(fetch(url, { ...init, signal: linked.signal }), linked.signal);
     // Parse the body within the same deadline as fetch. An HTTP response alone
     // cannot turn a hanging body or an HTML gateway document into valid data.
     const data =
@@ -231,7 +229,7 @@ async function fetchJson<T>(
               if (response.ok) throw error;
               return undefined;
             }),
-            linked.signal,
+            linked.signal
           );
     return { response, data: data as T };
   } finally {
@@ -248,14 +246,8 @@ function remaining(active: Cycle) {
 }
 async function pollReady(active: Cycle) {
   while (true) {
-    const backoff = Math.min(
-      10_000,
-      1_000 * 2 ** Math.min(active.attempt++, 4),
-    );
-    const delay = Math.max(
-      backoff * (0.8 + Math.random() * 0.4),
-      active.retryAfterAt - Date.now(),
-    );
+    const backoff = Math.min(10_000, 1_000 * 2 ** Math.min(active.attempt++, 4));
+    const delay = Math.max(backoff * (0.8 + Math.random() * 0.4), active.retryAfterAt - Date.now());
     await pause(Math.min(delay, remaining(active)), active.controller.signal);
     remaining(active);
     try {
@@ -265,26 +257,22 @@ async function pollReady(active: Cycle) {
           credentials: "omit",
           cache: "no-store",
           redirect: "error",
-          headers: { Accept: "application/json" },
+          headers: { Accept: "application/json" }
         },
         [active.controller.signal],
-        Math.min(10_000, remaining(active)),
+        Math.min(10_000, remaining(active))
       );
-      active.retryAfterAt = Math.max(
-        active.retryAfterAt,
-        Date.now() + retryAfter(response),
-      );
+      active.retryAfterAt = Math.max(active.retryAfterAt, Date.now() + retryAfter(response));
       if (
         response.ok &&
         /^application\/(?:[\w.+-]+\+)?json(?:\s*;|$)/i.test(
-          response.headers.get("Content-Type") || "",
+          response.headers.get("Content-Type") || ""
         ) &&
         data?.status === "ready"
       )
         return;
     } catch (error) {
-      if (active.controller.signal.aborted)
-        throw active.controller.signal.reason || error;
+      if (active.controller.signal.aborted) throw active.controller.signal.reason || error;
       // The bounded next probe is the recovery for network, body and gateway failures.
     }
   }
@@ -303,7 +291,7 @@ function replayable(url: string, method: string, explicitlySafe: boolean) {
     .replace(/^\/showcase\/domain/, "");
   if (method === "GET")
     return !/^\/auth\/(?:google|github)(?:\/|$)|\/(?:download|callback|connect|unsubscribe)(?:\/|$)/.test(
-      path,
+      path
     );
   return (
     explicitlySafe &&
@@ -316,7 +304,7 @@ function replayable(url: string, method: string, explicitlySafe: boolean) {
 export async function fetchJsonWithRecovery<T>(
   url: string,
   init: RequestInit = {},
-  options: RequestOptions = {},
+  options: RequestOptions = {}
 ): Promise<{ response: Response; data: T }> {
   options = captureReadOptions(options);
   const signal = options.signal || init.signal || undefined;
@@ -331,7 +319,7 @@ export async function fetchJsonWithRecovery<T>(
         ? error
         : new ServiceError(
             "STORAGE",
-            "The request outcome could not be confirmed. Check whether it completed before trying again.",
+            "The request outcome could not be confirmed. Check whether it completed before trying again."
           );
     }
   }
@@ -344,17 +332,16 @@ export async function fetchJsonWithRecovery<T>(
           url,
           init,
           [signal, active.controller.signal],
-          Math.min(REQUEST_LIMIT, remaining(active)),
+          Math.min(REQUEST_LIMIT, remaining(active))
         );
         if (!transientStatuses.has(result.response.status)) return result;
         active.retryAfterAt = Math.max(
           active.retryAfterAt,
-          Date.now() + retryAfter(result.response),
+          Date.now() + retryAfter(result.response)
         );
       } catch (error) {
         if (signal?.aborted) throw signal.reason || cancelled();
-        if (active.controller.signal.aborted)
-          throw active.controller.signal.reason || error;
+        if (active.controller.signal.aborted) throw active.controller.signal.reason || error;
       }
       await recover(active, signal);
     }

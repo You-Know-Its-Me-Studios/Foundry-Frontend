@@ -74,12 +74,32 @@ html[data-experience="live"] .resource-section {
     grid-row: auto;
   }
 }
-.electronic-signing { margin-block: 1.5rem; }
-.electronic-signing input:not([type="checkbox"]) { width: 100%; }
-.identity-disclosure { margin-block: 1.2rem; padding: 1rem; border: 1px solid var(--line); }
-.identity-disclosure p { margin-block: .7rem; }
-.signed-agreement-history { margin-top: 1.4rem; }
-.signed-agreement-history summary { cursor: pointer; }
-html[data-experience="live"] .live-context-summary dt { margin: 0; }
-.identity-disclosure > :first-child { margin-top: 0; }
-.identity-disclosure > :last-child { margin-bottom: 0; }
+.electronic-signing {
+  margin-block: 1.5rem;
+}
+.electronic-signing input:not([type="checkbox"]) {
+  width: 100%;
+}
+.identity-disclosure {
+  margin-block: 1.2rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+}
+.identity-disclosure p {
+  margin-block: 0.7rem;
+}
+.signed-agreement-history {
+  margin-top: 1.4rem;
+}
+.signed-agreement-history summary {
+  cursor: pointer;
+}
+html[data-experience="live"] .live-context-summary dt {
+  margin: 0;
+}
+.identity-disclosure > :first-child {
+  margin-top: 0;
+}
+.identity-disclosure > :last-child {
+  margin-bottom: 0;
+}

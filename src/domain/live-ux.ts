@@ -1,9 +1,4 @@
-import type {
-  CollaborationTerms,
-  Compensation,
-  ProjectInput,
-  RoleInput,
-} from "./models";
+import type { CollaborationTerms, Compensation, ProjectInput, RoleInput } from "./models";
 import type { CommunityKind } from "./expansion";
 
 export const blankTerms = (): CollaborationTerms => ({
@@ -16,12 +11,12 @@ export const blankTerms = (): CollaborationTerms => ({
   deliverables: "",
   hours: 0,
   duration: "",
-  weeklyCommitment: { flexible: false },
+  weeklyCommitment: { flexible: false }
 });
 export const blankCompensation = (): Compensation => ({
   kinds: [],
   negotiable: false,
-  currency: "USD",
+  currency: "USD"
 });
 export function blankRole(): RoleInput {
   return {
@@ -37,7 +32,7 @@ export function blankRole(): RoleInput {
     terms: blankTerms(),
     ownershipOverride: false,
     seats: 1,
-    opportunities: [],
+    opportunities: []
   };
 }
 export function liveProjectDraft(input: ProjectInput): ProjectInput {
@@ -45,7 +40,7 @@ export function liveProjectDraft(input: ProjectInput): ProjectInput {
     ...input,
     visibility: "private",
     expectations: "",
-    terms: blankTerms(),
+    terms: blankTerms()
   };
 }
 export const editorTitles: Record<CommunityKind, string> = {
@@ -65,7 +60,7 @@ export const editorTitles: Record<CommunityKind, string> = {
   sponsorships: "Propose a Sponsorship",
   support: "Historical Project Payments",
   engagements: "Propose Paid Work",
-  alerts: "Create a Matching Alert",
+  alerts: "Create a Matching Alert"
 };
 const creatorKinds: CommunityKind[] = [
   "resources",
@@ -74,48 +69,35 @@ const creatorKinds: CommunityKind[] = [
   "campaigns",
   "sponsorships",
   "support",
-  "alerts",
+  "alerts"
 ];
 export function editorReturn(kind: CommunityKind): {
   to: string;
   label: string;
 } {
-  if (kind === "portfolios")
-    return { to: "/workspace/publishing", label: "Portfolio Publishing" };
-  if (kind === "partners")
-    return { to: "/administration?tab=partners", label: "Tools" };
+  if (kind === "portfolios") return { to: "/workspace/publishing", label: "Portfolio Publishing" };
+  if (kind === "partners") return { to: "/administration?tab=partners", label: "Tools" };
   if (
-    [
-      "contributions",
-      "references",
-      "rolePlans",
-      "wrapUps",
-      "support",
-      "engagements",
-    ].includes(kind)
+    ["contributions", "references", "rolePlans", "wrapUps", "support", "engagements"].includes(kind)
   )
     return {
       to: `/workspace/projects?activity=${kind}`,
-      label: "Your Projects",
+      label: "Your Projects"
     };
-  if (kind === "crews")
-    return { to: "/workspace/teams", label: "Hubs" };
-  if (kind === "alerts")
-    return { to: "/workspace/saved?tab=searches", label: "Saved Searches" };
+  if (kind === "crews") return { to: "/workspace/teams", label: "Hubs" };
+  if (kind === "alerts") return { to: "/workspace/saved?tab=searches", label: "Saved Searches" };
   const creator = creatorKinds.includes(kind);
   return {
     to: `/workspace/${creator ? "creator" : "learning"}?tab=${kind}`,
-    label: creator ? "Your Content" : "Learning Activity",
+    label: creator ? "Your Content" : "Learning Activity"
   };
 }
 export function safeReturnPath(value: string | null, fallback: string): string {
-  return value?.startsWith("/") &&
-    !value.startsWith("//") &&
-    !/[\\\u0000-\u001f\u007f]/.test(value)
+  return value?.startsWith("/") && !value.startsWith("//") && !/[\\\u0000-\u001f\u007f]/.test(value)
     ? value
     : fallback;
 }
 export { projectIssueStep as checklistDestination } from "./editor-workflow";
 export function interfaceLabel(text: string): string {
-  return text.replace(/\b(usd|utc)\b/gi, (word) => word.toUpperCase());
+  return text.replace(/\b(usd|utc)\b/gi, word => word.toUpperCase());
 }

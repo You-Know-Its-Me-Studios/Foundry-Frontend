@@ -5,18 +5,16 @@ export function focusProfileField(key?: string, options?: FocusOptions) {
   requestAnimationFrame(() => {
     const fields = [...document.querySelectorAll<HTMLElement>("[data-field]")];
     const field =
-      fields.find((el) => el.dataset.field === key) ||
-      fields.find((el) => el.querySelector("[aria-invalid=true]"));
-    field
-      ?.querySelector<HTMLElement>("input,textarea,select,summary,button")
-      ?.focus(options);
+      fields.find(el => el.dataset.field === key) ||
+      fields.find(el => el.querySelector("[aria-invalid=true]"));
+    field?.querySelector<HTMLElement>("input,textarea,select,summary,button")?.focus(options);
   });
 }
 export function ProfileBasics({
   value,
   onChange,
   errors,
-  publication,
+  publication
 }: {
   value: Profile;
   onChange: (v: Partial<Profile>) => void;
@@ -32,10 +30,7 @@ export function ProfileBasics({
         error={errors.headline}
         hint={`For example, Indie Game Developer. ${publication ? "3–200 characters." : "Up to 200 characters; at least 3 to publish."}`}
       >
-        <input
-          value={value.headline}
-          onChange={(e) => onChange({ headline: e.target.value })}
-        />
+        <input value={value.headline} onChange={e => onChange({ headline: e.target.value })} />
       </Field>
       <Field
         name="bio"
@@ -48,16 +43,12 @@ export function ProfileBasics({
             : "Up to 12,000 characters; at least 20 to publish."
         }
       >
-        <textarea
-          rows={5}
-          value={value.bio}
-          onChange={(e) => onChange({ bio: e.target.value })}
-        />
+        <textarea rows={5} value={value.bio} onChange={e => onChange({ bio: e.target.value })} />
       </Field>
       <DisciplineSelect
         name="disciplines"
         value={value.disciplines}
-        onChange={(disciplines) => onChange({ disciplines })}
+        onChange={disciplines => onChange({ disciplines })}
         error={errors.disciplines}
         required={publication && !value.portfolio.length}
         hint={

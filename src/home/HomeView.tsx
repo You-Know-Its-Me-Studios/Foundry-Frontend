@@ -6,7 +6,7 @@ import {
   useState,
   type ChangeEventHandler,
   type FormEventHandler,
-  type ReactNode,
+  type ReactNode
 } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import {
@@ -20,7 +20,7 @@ import {
   Newspaper,
   Play,
   Pause,
-  Stack,
+  Stack
 } from "@phosphor-icons/react";
 import { SectionLoader } from "../components/loading/Loaders";
 
@@ -62,24 +62,14 @@ function CollaborationExample() {
     >
       <div className="foundry-example-toolbar">
         <span className="foundry-example-brand">
-          <img
-            src="/media/alloy-mark.svg?v=copper"
-            alt=""
-            width="24"
-            height="24"
-          />
+          <img src="/media/alloy-mark.svg?v=copper" alt="" width="24" height="24" />
           Alloy
         </span>
-        <span className="foundry-example-project">
-          Night Signal / Workbench
-        </span>
+        <span className="foundry-example-project">Night Signal / Workbench</span>
         <span className="foundry-example-label">Illustrative workspace</span>
       </div>
       <div className="foundry-example-workspace">
-        <div
-          className="foundry-example-sidebar"
-          aria-label="Illustrated workspace sections"
-        >
+        <div className="foundry-example-sidebar" aria-label="Illustrated workspace sections">
           <span>
             <ChatCircle size={18} />
             Discussion
@@ -117,17 +107,11 @@ function CollaborationExample() {
               <button
                 type="button"
                 disabled={!ready || pending}
-                aria-label={
-                  playing ? "Pause Example Audio" : "Play Example Audio"
-                }
+                aria-label={playing ? "Pause Example Audio" : "Play Example Audio"}
                 aria-pressed={playing}
                 onClick={() => void toggle()}
               >
-                {playing ? (
-                  <Pause size={20} weight="fill" />
-                ) : (
-                  <Play size={20} weight="fill" />
-                )}
+                {playing ? <Pause size={20} weight="fill" /> : <Play size={20} weight="fill" />}
               </button>
               <svg
                 viewBox="0 0 640 150"
@@ -135,14 +119,7 @@ function CollaborationExample() {
                 role="img"
                 aria-label="Illustrative Audio Waveform"
               >
-                <line
-                  x1="0"
-                  x2="640"
-                  y1="75"
-                  y2="75"
-                  stroke="currentColor"
-                  opacity=".15"
-                />
+                <line x1="0" x2="640" y1="75" y2="75" stroke="currentColor" opacity=".15" />
                 {exampleWaveform.map((peak, index) => {
                   const height = 8 + peak * 108;
                   return (
@@ -169,16 +146,13 @@ function CollaborationExample() {
             <div>
               <small>Example feedback</small>
               <p>“Keep the dial clicks clear.”</p>
-              <span>
-                The next iteration separates the dial layer from the room tone.
-              </span>
+              <span>The next iteration separates the dial layer from the room tone.</span>
             </div>
           </div>
         </div>
       </div>
       <figcaption>
-        Illustrative Workbench · Authored Example Audio · Example Project: Night
-        Signal
+        Illustrative Workbench · Authored Example Audio · Example Project: Night Signal
       </figcaption>
     </figure>
   );
@@ -194,8 +168,7 @@ export function HomePeople({ state }: { state: HomePeopleState }) {
   if (state.status === "empty")
     return (
       <p>
-        No public profiles to display yet.{" "}
-        <Link to="/people">Explore People</Link>
+        No public profiles to display yet. <Link to="/people">Explore People</Link>
       </p>
     );
   if (state.status === "error")
@@ -221,7 +194,7 @@ export function HomeView({
   previewLinks,
   query = "",
   onQueryChange,
-  onSearch,
+  onSearch
 }: {
   start: string;
   alloy: string;
@@ -252,10 +225,7 @@ export function HomeView({
             <HomePeople state={peopleState} />
           </div>
         </section>
-        <section
-          className="foundry-home-discovery"
-          aria-labelledby="foundry-discovery-title"
-        >
+        <section className="foundry-home-discovery" aria-labelledby="foundry-discovery-title">
           <div className="foundry-section-copy">
             <p className="foundry-home-kicker">Built around the work</p>
             <h2 id="foundry-discovery-title">
@@ -265,9 +235,8 @@ export function HomeView({
             </h2>
             <span className="foundry-title-rule" aria-hidden="true" />
             <p>
-              Find projects to join or the people to bring yours to life. Start
-              with a clear brief, discover what others bring, and build a team
-              around something that matters.
+              Find projects to join or the people to bring yours to life. Start with a clear brief,
+              discover what others bring, and build a team around something that matters.
             </p>
             <Link className="foundry-home-link" to="/people">
               Discover people <ArrowRight size={18} />
@@ -308,10 +277,7 @@ export function HomeView({
                 <ArrowRight size={20} />
               </button>
             </form>
-            <nav
-              className="foundry-discovery-topics"
-              aria-label="Explore project topics"
-            >
+            <nav className="foundry-discovery-topics" aria-label="Explore project topics">
               <Link to="/projects?search=Development">Development</Link>
               <Link to="/projects?search=Design">Design</Link>
               <Link to="/projects?search=Games">Games</Link>
@@ -335,9 +301,8 @@ export function HomeView({
             </h2>
             <span className="foundry-title-rule" aria-hidden="true" />
             <p>
-              Keep the conversation, contributions, and next steps together.
-              Alloy connects your team’s discussions, shared work, feedback, and
-              tasks in one focused workspace.
+              Keep the conversation, contributions, and next steps together. Alloy connects your
+              team’s discussions, shared work, feedback, and tasks in one focused workspace.
             </p>
             <a
               className="foundry-home-secondary"
@@ -352,10 +317,7 @@ export function HomeView({
           <CollaborationExample />
         </section>
 
-        <section
-          className="foundry-home-resources"
-          aria-label="Learning, Marketplace and News"
-        >
+        <section className="foundry-home-resources" aria-label="Learning, Marketplace and News">
           <article className="foundry-home-resource">
             <h2>Marketplace</h2>
             <Link className="foundry-home-link" to="/marketplace">
@@ -368,8 +330,8 @@ export function HomeView({
               <div>
                 <h2>Learning</h2>
                 <p>
-                  Build the skills, workflows, and creative practice to do your
-                  best work with others.
+                  Build the skills, workflows, and creative practice to do your best work with
+                  others.
                 </p>
               </div>
             </div>
@@ -397,20 +359,10 @@ export function HomeView({
           </div>
         </section>
         <div className="foundry-home-next-steps">{nextSteps}</div>
-        <section
-          className="foundry-home-closing"
-          aria-labelledby="foundry-closing-heading"
-        >
-          <p className="foundry-home-kicker">
-            Your next chapter starts with a connection
-          </p>
-          <h2 id="foundry-closing-heading">
-            Ready to build with the right people?
-          </h2>
-          <p>
-            Post a project, find collaborators, or discover your next
-            opportunity on Foundry.
-          </p>
+        <section className="foundry-home-closing" aria-labelledby="foundry-closing-heading">
+          <p className="foundry-home-kicker">Your next chapter starts with a connection</p>
+          <h2 id="foundry-closing-heading">Ready to build with the right people?</h2>
+          <p>Post a project, find collaborators, or discover your next opportunity on Foundry.</p>
           <div className="foundry-home-actions">
             <Link className="button" to={start}>
               Post a project <ArrowRight size={18} />

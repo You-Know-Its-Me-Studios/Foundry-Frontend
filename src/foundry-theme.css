@@ -92,12 +92,7 @@ body {
   border-radius: 8px;
 }
 @media (max-width: 640px), (pointer: coarse) {
-  :where(
-    .button,
-    .icon-button,
-    select,
-    input:not([type="checkbox"], [type="radio"])
-  ) {
+  :where(.button, .icon-button, select, input:not([type="checkbox"], [type="radio"])) {
     min-height: 44px;
   }
   input,

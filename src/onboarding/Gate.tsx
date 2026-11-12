@@ -1,19 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import {
-  Link,
-  Navigate,
-  useNavigate,
-} from "../components/ApplicationNavigation";
+import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
 import { authClient } from "../services/api";
 import { ErrorBox } from "../components/ui";
 import { safeAuthenticationDestination } from "../domain/authentication";
-import {
-  authenticationPath,
-  onboardingPath,
-  setupReturnDestination,
-} from "../domain/application";
+import { authenticationPath, onboardingPath, setupReturnDestination } from "../domain/application";
 import { currentApplication } from "../services/application";
 import { alloyPath } from "../domain/origins";
 import { InlineLoader, PageLoader } from "../components/loading/Loaders";
@@ -30,14 +22,18 @@ const permitted = new Set([
   "/terms",
   "/privacy",
   "/guidelines",
-  "/marketplace/seller-agreement",
+  "/marketplace/seller-agreement"
 ]);
 
 export function OnboardingGate({ children }: { children: ReactNode }) {
   const { account, application, appLoading } = useApp(),
     location = useLocation();
   const path = location.pathname.replace(/\/+$/, "") || "/";
-  if (appLoading && !permitted.has(path) && /^\/(?:alloy|workspace|manage|moderation|administration)(?:\/|$)/.test(path))
+  if (
+    appLoading &&
+    !permitted.has(path) &&
+    /^\/(?:alloy|workspace|manage|moderation|administration)(?:\/|$)/.test(path)
+  )
     return <PageLoader label="Loading Account…" />;
   if (
     account?.onboardingRequired &&
@@ -51,8 +47,8 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
           application,
           safeAuthenticationDestination(
             location.pathname + location.search + location.hash,
-            application,
-          ),
+            application
+          )
         )}
       />
     );
@@ -66,14 +62,9 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState(false),
     [error, setError] = useState<Error>();
   const application = currentApplication(),
-    setupPath =
-      application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding";
+    setupPath = application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding";
   const setupReturn =
-    setupReturnDestination(
-      location.state,
-      application,
-      data.session.profileId,
-    ) || setupPath;
+    setupReturnDestination(location.state, application, data.session.profileId) || setupPath;
   const logout = async (both = false) => {
     if (pending) return;
     setPending(true);
@@ -84,9 +75,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
       navigate(authenticationPath("/sign-in", application), { replace: true });
     } catch (cause) {
       setError(
-        cause instanceof Error
-          ? cause
-          : new Error("Sign out could not be completed. Try again."),
+        cause instanceof Error ? cause : new Error("Sign out could not be completed. Try again.")
       );
     } finally {
       setPending(false);
@@ -103,18 +92,10 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
           <span>Alloy</span>
         </span>
         <div className="actions">
-          <button
-            className="button subtle"
-            disabled={pending}
-            onClick={() => void logout()}
-          >
+          <button className="button subtle" disabled={pending} onClick={() => void logout()}>
             {pending ? <InlineLoader label="Signing Out…" /> : "Sign Out"}
           </button>
-          <button
-            className="text-link"
-            disabled={pending}
-            onClick={() => void logout(true)}
-          >
+          <button className="text-link" disabled={pending} onClick={() => void logout(true)}>
             Sign Out of Both Apps
           </button>
         </div>

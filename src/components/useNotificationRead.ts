@@ -41,7 +41,7 @@ export function useNotificationRead() {
         setError(
           error instanceof Error
             ? error
-            : new Error("Could not mark this notification as read. Try again."),
+            : new Error("Could not mark this notification as read. Try again.")
         );
       }
     } finally {
@@ -78,7 +78,7 @@ export function useNotificationRead() {
         setError(
           error instanceof Error
             ? error
-            : new Error("Could not mark notifications as read. Try again."),
+            : new Error("Could not mark notifications as read. Try again.")
         );
       }
     } finally {

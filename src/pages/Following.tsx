@@ -10,12 +10,16 @@ import { DataState } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
 
 export function FollowingActivity() {
-  return <ScopedData scope="library" query={{ collection: "activity", pageSize: 5 }}><FollowingActivityBody /></ScopedData>;
+  return (
+    <ScopedData scope="library" query={{ collection: "activity", pageSize: 5 }}>
+      <FollowingActivityBody />
+    </ScopedData>
+  );
 }
 function FollowingActivityBody() {
   const { data } = useApp();
   const releases = data.notifications
-    .filter((n) => n.kind === "updates" && n.id.startsWith("market:"))
+    .filter(n => n.kind === "updates" && n.id.startsWith("market:"))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 5);
   return (
@@ -27,20 +31,18 @@ function FollowingActivityBody() {
         </Link>
       </div>
       {!releases.length && (
-        <p className="muted">
-          New releases from creators you follow appear here.
-        </p>
+        <p className="muted">New releases from creators you follow appear here.</p>
       )}
       <ActivityTimeline
         entries={[
-          ...releases.map((n) => ({
+          ...releases.map(n => ({
             id: `release:${n.id}`,
             at: n.createdAt,
             title: n.title,
             body: n.body,
             label: "Release",
-            href: n.href,
-          })),
+            href: n.href
+          }))
         ]}
       />
     </section>
@@ -51,19 +53,22 @@ export function FollowingCreators() {
   const person = usePerson()!,
     task = useTask();
   const [creatorPage, setCreatorPage] = useState(1);
-  const creators = useExpansion(`following:${person.id}:${creatorPage}`, () => market.saved({ collection: "stores", page: creatorPage, pageSize: 20 }));
+  const creators = useExpansion(`following:${person.id}:${creatorPage}`, () =>
+    market.saved({ collection: "stores", page: creatorPage, pageSize: 20 })
+  );
   return (
     <>
       <ErrorBox error={task.error} />
       <section className="operational-section">
         <h2>Creators</h2>
         <DataState
-          loading={creators.loading} hasData={creators.data !== undefined}
+          loading={creators.loading}
+          hasData={creators.data !== undefined}
           error={creators.error}
           retry={() => void creators.refresh()}
         >
           {creators.data?.stores.length ? (
-            creators.data.stores.map((s) => (
+            creators.data.stores.map(s => (
               <div className="setting-row" key={s.id}>
                 <Link to={`/stores/${s.id}`}>{s.name}</Link>
                 <button
@@ -83,7 +88,13 @@ export function FollowingCreators() {
           ) : (
             <p>No Followed Creators</p>
           )}
-          {creators.data?.pages?.stores && <PageNavigation {...creators.data.pages.stores} pending={creators.loading} onPage={setCreatorPage} />}
+          {creators.data?.pages?.stores && (
+            <PageNavigation
+              {...creators.data.pages.stores}
+              pending={creators.loading}
+              onPage={setCreatorPage}
+            />
+          )}
         </DataState>
       </section>
       <Link className="text-link" to="/workspace/notifications/preferences">

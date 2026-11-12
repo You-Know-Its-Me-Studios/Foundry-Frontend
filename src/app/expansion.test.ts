@@ -7,7 +7,7 @@ import { captureReadOptions } from "../services/connection";
 import { PageResourceCache } from "./resources";
 let resources: PageResourceCache;
 const state = vi.hoisted(() => ({
-  profileId: null as string | null,
+  profileId: null as string | null
 }));
 vi.mock("./state", () => ({
   useApp: () => ({
@@ -15,20 +15,14 @@ vi.mock("./state", () => ({
     account: null,
     application: "foundry",
     appLoading: false,
-    resources,
-  }),
+    resources
+  })
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));
 import { useExpansion } from "./expansion";
 let root: Root, container: HTMLDivElement;
 let view: ReturnType<typeof useExpansion<string>>;
-function Probe({
-  scope = "one",
-  loader,
-}: {
-  scope?: string;
-  loader: () => Promise<string>;
-}) {
+function Probe({ scope = "one", loader }: { scope?: string; loader: () => Promise<string> }) {
   view = useExpansion(scope, loader);
   return createElement(
     "div",
@@ -37,8 +31,8 @@ function Probe({
     view.error?.message,
     createElement("input", {
       "aria-label": "Unsubmitted Input",
-      defaultValue: "Keep this draft",
-    }),
+      defaultValue: "Keep this draft"
+    })
   );
 }
 beforeEach(() => {
@@ -56,7 +50,7 @@ afterEach(async () => {
 });
 function deferred() {
   let resolve!: (value: string) => void;
-  const promise = new Promise<string>((done) => {
+  const promise = new Promise<string>(done => {
     resolve = done;
   });
   return { promise, resolve };
@@ -70,9 +64,7 @@ it("retains obsolete scopes without installing their late results into the curre
   };
   await act(async () => root.render(createElement(Probe, { loader })));
   await act(async () =>
-    root.render(
-      createElement(Probe, { scope: "two", loader: async () => "Current" }),
-    ),
+    root.render(createElement(Probe, { scope: "two", loader: async () => "Current" }))
   );
   expect(signal?.aborted).toBe(false);
   await act(async () => old.resolve("Obsolete"));
@@ -80,10 +72,7 @@ it("retains obsolete scopes without installing their late results into the curre
 });
 it("deduplicates waiting refreshes and retains content and input during recovery", async () => {
   const pending = deferred();
-  const loader = vi
-    .fn()
-    .mockResolvedValueOnce("Loaded")
-    .mockReturnValue(pending.promise);
+  const loader = vi.fn().mockResolvedValueOnce("Loaded").mockReturnValue(pending.promise);
   await act(async () => root.render(createElement(Probe, { loader })));
   const input = container.querySelector("input")!;
   input.value = "Still editing";
@@ -115,7 +104,9 @@ it("supersedes a pending read after a successful mutation", async () => {
     })
     .mockResolvedValue("After Mutation");
   await act(async () => root.render(createElement(Probe, { scope: "catalog:projects", loader })));
-  await act(async () => { await resources.invalidate(key => key === "catalog:projects", false, true, undefined, true); });
+  await act(async () => {
+    await resources.invalidate(key => key === "catalog:projects", false, true, undefined, true);
+  });
   expect(oldSignal?.aborted).toBe(true);
   await act(async () => stale.resolve("Before Mutation"));
   expect(view.data).toBe("After Mutation");

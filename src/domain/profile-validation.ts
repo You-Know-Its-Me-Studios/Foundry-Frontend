@@ -1,20 +1,14 @@
 import type { OpennessKind, ProjectCategory } from "./labels";
 import { OPENNESS_OPTIONS, PROFICIENCIES, PROJECT_CATEGORIES } from "./labels";
-import {
-  ServiceError,
-  type Profile,
-} from "./models";
+import { ServiceError, type Profile } from "./models";
 import { safeUrl } from "./validation";
 export function validateCategories(values: ProjectCategory[]) {
   if (
     !Array.isArray(values) ||
     new Set(values).size !== values.length ||
-    values.some((x) => !PROJECT_CATEGORIES.some(([id]) => id === x))
+    values.some(x => !PROJECT_CATEGORIES.some(([id]) => id === x))
   )
-    throw new ServiceError(
-      "VALIDATION",
-      "Choose valid, distinct project categories.",
-    );
+    throw new ServiceError("VALIDATION", "Choose valid, distinct project categories.");
 }
 export function validateProfessionalProfile(p: Profile) {
   validateCategories(p.projectInterests);
@@ -27,11 +21,10 @@ export function validateProfessionalProfile(p: Profile) {
       errors[key] = "Use a valid month and year.";
   };
   const link = (value: string | undefined, key: string) => {
-    if (value && !safeUrl(value))
-      errors[key] = "Use an HTTP(S) or local demonstration link.";
+    if (value && !safeUrl(value)) errors[key] = "Use an HTTP(S) or local demonstration link.";
   };
   const unique = (records: { id: string }[], section: string) => {
-    if (new Set(records.map((r) => r.id)).size !== records.length)
+    if (new Set(records.map(r => r.id)).size !== records.length)
       errors[section] = "Each record needs a distinct identifier.";
   };
   for (const [section, records] of [
@@ -39,7 +32,7 @@ export function validateProfessionalProfile(p: Profile) {
     ["professionalExperience", p.professionalExperience],
     ["shippedWork", p.shippedWork],
     ["education", p.education],
-    ["portfolio", p.portfolio],
+    ["portfolio", p.portfolio]
   ] as const)
     unique(records, section);
   if (p.portfolioUrl && !/^https?:\/\//i.test(p.portfolioUrl))
@@ -53,24 +46,19 @@ export function validateProfessionalProfile(p: Profile) {
       errors[key + "-date"] = "The starting month cannot be in the future.";
     if (
       t.activeMonths !== undefined &&
-      (!Number.isInteger(t.activeMonths) ||
-        t.activeMonths < 0 ||
-        t.activeMonths > 600)
+      (!Number.isInteger(t.activeMonths) || t.activeMonths < 0 || t.activeMonths > 600)
     )
       errors[key + "-months"] = "Active usage must be 0–600 whole months.";
     if (!PROFICIENCIES.some(([id]) => id === t.proficiency))
       errors[key + "-level"] = "Select a self-assessed proficiency.";
     require(t.purpose, key + "-purpose", "Usage context");
-    if (
-      t.portfolioIds.some((id) => !p.portfolio.some((item) => item.id === id))
-    )
+    if (t.portfolioIds.some(id => !p.portfolio.some(item => item.id === id)))
       errors[key + "-examples"] = "Choose examples from the current portfolio.";
   });
   p.professionalExperience.forEach((x, i) => {
     const key = `experience-${i + 1}`;
     require(x.role, key, "Role");
-    require(x.organization, key +
-      "-organization", "Organization or independent work");
+    require(x.organization, key + "-organization", "Organization or independent work");
     date(x.startDate, key + "-start");
     if (!x.current) date(x.endDate, key + "-end");
     if (x.current && x.endDate)
@@ -78,8 +66,7 @@ export function validateProfessionalProfile(p: Profile) {
     if (x.endDate && x.endDate < x.startDate)
       errors[key + "-end"] = "End date must be after the start date.";
     require(x.responsibilities, key + "-responsibilities", "Responsibilities");
-    require(x.accomplishments, key +
-      "-accomplishments", "Specific contributions");
+    require(x.accomplishments, key + "-accomplishments", "Specific contributions");
     link(x.url, key + "-url");
   });
   p.shippedWork.forEach((x, i) => {
@@ -90,8 +77,7 @@ export function validateProfessionalProfile(p: Profile) {
       Number.isNaN(new Date(x.releasedAt).valueOf()) ||
       x.releasedAt > new Date().toISOString().slice(0, 10)
     )
-      errors[key + "-date"] =
-        "Use an actual release date, no later than today.";
+      errors[key + "-date"] = "Use an actual release date, no later than today.";
     require(x.platforms, key + "-platforms", "Release platforms");
     require(x.url, key + "-url", "Release or demonstration link");
     link(x.url, key + "-url");
@@ -103,13 +89,11 @@ export function validateProfessionalProfile(p: Profile) {
   p.education.forEach((x, i) => {
     const key = `education-${i + 1}`;
     require(x.title, key, "Education or training title");
-    require(x.provider, key +
-      "-provider", "Institution, provider or independent study");
+    require(x.provider, key + "-provider", "Institution, provider or independent study");
     date(x.startDate, key + "-start");
     if (x.endDate) {
       date(x.endDate, key + "-end");
-      if (x.endDate < x.startDate)
-        errors[key + "-end"] = "End date must be after the start date.";
+      if (x.endDate < x.startDate) errors[key + "-end"] = "End date must be after the start date.";
     }
     link(x.url, key + "-url");
   });
@@ -119,24 +103,14 @@ export function validateProfessionalProfile(p: Profile) {
     link(x.url, `portfolio-${i + 1}-url`);
   });
   if (
-    new Set(p.openness.map((x) => x.kind)).size !== p.openness.length ||
-    p.openness.some((x) => !OPENNESS_OPTIONS.some(([id]) => id === x.kind))
+    new Set(p.openness.map(x => x.kind)).size !== p.openness.length ||
+    p.openness.some(x => !OPENNESS_OPTIONS.some(([id]) => id === x.kind))
   )
     errors.openness = "Select distinct collaboration preferences.";
   if (Object.keys(errors).length)
-    throw new ServiceError(
-      "VALIDATION",
-      "Review your profile records.",
-      errors,
-    );
+    throw new ServiceError("VALIDATION", "Review your profile records.", errors);
 }
-export function includesOpenness(
-  p: Pick<Profile, "openness">,
-  selected: OpennessKind[] = [],
-) {
-  return (
-    !selected.length ||
-    selected.some((kind) => p.openness.some((item) => item.kind === kind))
-  );
+export function includesOpenness(p: Pick<Profile, "openness">, selected: OpennessKind[] = []) {
+  return !selected.length || selected.some(kind => p.openness.some(item => item.kind === kind));
 }
 export { validateOpportunities } from "./opportunities";

@@ -15,7 +15,7 @@ export function BrowseMedia({
   fallback,
   badge,
   kind = "image",
-  loading = "eager",
+  loading = "eager"
 }: {
   to: string;
   src?: string;
@@ -35,9 +35,23 @@ export function BrowseMedia({
       tabIndex={-1}
       aria-hidden={alt ? undefined : true}
     >
-      {children || (mediaId || src ? (
-        <ResponsiveMedia mediaId={mediaId} media={media} src={src} alt={alt} loading={loading} imageWidth={768} sizes="(max-width: 600px) calc(100vw - 64px), (max-width: 1100px) 42vw, 360px" retryable={false} />
-      ) : <span className="browse-media-fallback">{fallback || <ImageSquare size={38} weight="thin" />}</span>)}
+      {children ||
+        (mediaId || src ? (
+          <ResponsiveMedia
+            mediaId={mediaId}
+            media={media}
+            src={src}
+            alt={alt}
+            loading={loading}
+            imageWidth={768}
+            sizes="(max-width: 600px) calc(100vw - 64px), (max-width: 1100px) 42vw, 360px"
+            retryable={false}
+          />
+        ) : (
+          <span className="browse-media-fallback">
+            {fallback || <ImageSquare size={38} weight="thin" />}
+          </span>
+        ))}
       {badge && <span className="browse-media-badge">{badge}</span>}
     </BrowseLink>
   );
@@ -46,7 +60,7 @@ export function BrowseMedia({
 export function BrowseCardTitle({
   to,
   title,
-  action,
+  action
 }: {
   to: string;
   title: string;

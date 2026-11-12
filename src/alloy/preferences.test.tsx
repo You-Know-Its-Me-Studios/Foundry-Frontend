@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   app: { data: { session: { profileId: "alice" as string | null } } },
   state: {} as any,
-  save: vi.fn(),
+  save: vi.fn()
 }));
 vi.mock("../app/state", () => ({ useApp: () => mocks.app }));
 vi.mock("./api", () => ({ alloyApi: { savePreferences: mocks.save } }));
@@ -14,29 +14,23 @@ vi.mock("./state", () => ({
   errorText: (e: Error) => e.message,
   readDevicePreferences: () => ({ browserNotifications: false, sounds: false }),
   writeDevicePreferences: vi.fn(),
-  enableNotificationSound: vi.fn(),
+  enableNotificationSound: vi.fn()
 }));
-import {
-  AlloyPreferencesProvider,
-  DEFAULT_PREFERENCES,
-  useAlloyPreferences,
-} from "./preferences";
-let root: Root,
-  container: HTMLDivElement,
-  current: ReturnType<typeof useAlloyPreferences>;
+import { AlloyPreferencesProvider, DEFAULT_PREFERENCES, useAlloyPreferences } from "./preferences";
+let root: Root, container: HTMLDivElement, current: ReturnType<typeof useAlloyPreferences>;
 function Consumer() {
   current = useAlloyPreferences();
   return createElement(
     "p",
     null,
-    `${current.preferences.appearance.textSize}:${current.preferences.appearance.density}`,
+    `${current.preferences.appearance.textSize}:${current.preferences.appearance.density}`
   );
 }
 function render() {
   root.render(
     createElement(AlloyPreferencesProvider, {
-      children: createElement(Consumer),
-    }),
+      children: createElement(Consumer)
+    })
   );
 }
 beforeEach(() => {
@@ -44,7 +38,7 @@ beforeEach(() => {
   mocks.app.data.session.profileId = "alice";
   const bootstrap = {
     profileId: "alice",
-    preferences: structuredClone(DEFAULT_PREFERENCES),
+    preferences: structuredClone(DEFAULT_PREFERENCES)
   };
   mocks.state = {
     home: bootstrap,
@@ -53,7 +47,7 @@ beforeEach(() => {
     bootstrapError: "",
     refresh: vi.fn(async () => {}),
     loading: false,
-    error: "",
+    error: ""
   };
   mocks.save.mockReset();
   container = document.createElement("div");
@@ -73,15 +67,15 @@ it("uses authenticated server preferences and keeps a successful save over an ol
     appearance: {
       ...DEFAULT_PREFERENCES.appearance,
       textSize: "large",
-      density: "comfortable",
-    },
+      density: "comfortable"
+    }
   };
   mocks.save.mockResolvedValue(saved);
   await act(async () =>
-    current.update({ appearance: { textSize: "large", density: "comfortable" } }),
+    current.update({ appearance: { textSize: "large", density: "comfortable" } })
   );
   expect(mocks.save).toHaveBeenCalledWith({
-    appearance: { textSize: "large", density: "comfortable" },
+    appearance: { textSize: "large", density: "comfortable" }
   });
   expect(current.preferences.appearance.density).toBe("comfortable");
   expect(current.preferences.appearance.textSize).toBe("large");
@@ -89,7 +83,7 @@ it("uses authenticated server preferences and keeps a successful save over an ol
   mocks.state.home.preferences = {
     ...saved,
     revision: 2,
-    appearance: { ...saved.appearance, textSize: "small" },
+    appearance: { ...saved.appearance, textSize: "small" }
   };
   await act(async () => render());
   expect(current.preferences.appearance.textSize).toBe("small");
@@ -97,9 +91,9 @@ it("uses authenticated server preferences and keeps a successful save over an ol
 it("does not apply a late account A response to account B", async () => {
   let resolve!: (value: unknown) => void;
   mocks.save.mockReturnValue(
-    new Promise((r) => {
+    new Promise(r => {
       resolve = r;
-    }),
+    })
   );
   await act(async () => render());
   let pending!: Promise<void>;
@@ -109,7 +103,7 @@ it("does not apply a late account A response to account B", async () => {
   mocks.app.data.session.profileId = "bob";
   mocks.state.home = {
     profileId: "bob",
-    preferences: structuredClone(DEFAULT_PREFERENCES),
+    preferences: structuredClone(DEFAULT_PREFERENCES)
   };
   mocks.state.bootstrap = mocks.state.home;
   await act(async () => render());
@@ -117,7 +111,7 @@ it("does not apply a late account A response to account B", async () => {
     resolve({
       ...DEFAULT_PREFERENCES,
       revision: 1,
-      appearance: { ...DEFAULT_PREFERENCES.appearance, textSize: "large" },
+      appearance: { ...DEFAULT_PREFERENCES.appearance, textSize: "large" }
     });
     await pending;
   });
@@ -128,9 +122,9 @@ it("retains the saved value and exposes a failed mutation instead of claiming su
   await act(async () => render());
   mocks.save.mockRejectedValue(new Error("Saving is temporarily unavailable"));
   await act(async () => {
-    await expect(
-      current.update({ appearance: { density: "compact" } }),
-    ).rejects.toThrow("temporarily unavailable");
+    await expect(current.update({ appearance: { density: "compact" } })).rejects.toThrow(
+      "temporarily unavailable"
+    );
   });
   expect(current.preferences.appearance.density).toBe("comfortable");
   expect(current.error).toContain("temporarily unavailable");

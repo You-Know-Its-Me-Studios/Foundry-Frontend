@@ -17,7 +17,7 @@ const product = {
   previews: [{ kind: "image", url: "/preview.png", alt: "Tool overview" }],
   releaseState: "finished",
   platforms: ["Windows"],
-  demo: true,
+  demo: true
 } as MarketProduct;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -33,16 +33,10 @@ afterEach(async () => {
 it("uses contained public product previews and preserves a real destination after image failure", async () => {
   await act(() =>
     root.render(
-      createElement(
-        MemoryRouter,
-        {},
-        createElement(MarketCard, { product, variant: "gallery" }),
-      ),
-    ),
+      createElement(MemoryRouter, {}, createElement(MarketCard, { product, variant: "gallery" }))
+    )
   );
-  const image = host.querySelector<HTMLImageElement>(
-    ".browse-media-product img",
-  )!;
+  const image = host.querySelector<HTMLImageElement>(".browse-media-product img")!;
   expect(image.alt).toBe("Tool overview");
   expect(host.textContent).toContain("Demo");
   expect(host.textContent).not.toContain("Demo Product");
@@ -50,9 +44,7 @@ it("uses contained public product previews and preserves a real destination afte
   expect(host.querySelector(".browse-media img")).toBeNull();
   expect(host.querySelector('.browse-media-product [data-media-state="failed"]')).not.toBeNull();
   expect(
-    host.querySelector(
-      '.browse-card-title a[href="/marketplace/products/product"]',
-    ),
+    host.querySelector('.browse-card-title a[href="/marketplace/products/product"]')
   ).not.toBeNull();
   expect(host.textContent).toContain("From $5.00");
 });

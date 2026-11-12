@@ -1,19 +1,96 @@
-.alloy-app .alloy-global-search-field { min-height:var(--alloy-input-height); margin:20px 0 12px; padding-left:8px; }
-.alloy-app .alloy-global-search-field input { font-size:var(--alloy-input-size); height:var(--alloy-input-height); }
-.alloy-app .alloy-global-search .alloy-tabs { margin-bottom:20px; }
-.alloy-app .alloy-search-results { display:grid; gap:20px; }
-.alloy-app .alloy-search-section-label { font-size:var(--alloy-section-size); font-weight:400; margin-bottom:10px; }
-.alloy-app .alloy-search-message-row { display:flex; align-items:center; gap:12px; min-width:0; min-height:64px; padding:12px 6px; border-bottom:1px solid var(--alloy-border); }
-.alloy-search-message-row > .alloy-avatar { width:var(--alloy-avatar-size); height:var(--alloy-avatar-size); min-width:var(--alloy-avatar-size); }
-.alloy-search-message-row > div { flex:1; min-width:0; }
-.alloy-search-message-context { display:flex; align-items:baseline; flex-wrap:wrap; gap:9px; font-size:var(--alloy-body-size); line-height:var(--alloy-body-line); }
-.alloy-search-message-context strong { font-weight:600; }
-.alloy-search-excerpt { font-size:var(--alloy-body-size); line-height:var(--alloy-body-line); overflow-wrap:anywhere; }
-.alloy-search-message-row > a { flex-shrink:0; min-height:var(--alloy-button-height); font-size:var(--alloy-body-size); }
-.alloy-search-simple-row { display:flex; align-items:center; gap:12px; min-height:56px; padding:12px 6px; border-bottom:1px solid var(--alloy-border); }
-.alloy-search-simple-row > span:not(.alloy-avatar) { display:grid; flex:1; min-width:0; gap:4px; }
-.alloy-search-simple-row strong { font-size:var(--alloy-body-size); }
-.alloy-search-simple-row small { font-size:var(--alloy-meta-size); color:var(--alloy-secondary); }
-.alloy-search-more { display:flex; justify-content:center; }
-@media(max-width:767px) { .alloy-app .alloy-search-message-row { flex-wrap:wrap; } .alloy-search-message-row > a { margin-left:calc(var(--alloy-avatar-size) + 12px); } }
-.alloy-global-search-field input::-webkit-search-cancel-button { -webkit-appearance:none; }
+.alloy-app .alloy-global-search-field {
+  min-height: var(--alloy-input-height);
+  margin: 20px 0 12px;
+  padding-left: 8px;
+}
+.alloy-app .alloy-global-search-field input {
+  font-size: var(--alloy-input-size);
+  height: var(--alloy-input-height);
+}
+.alloy-app .alloy-global-search .alloy-tabs {
+  margin-bottom: 20px;
+}
+.alloy-app .alloy-search-results {
+  display: grid;
+  gap: 20px;
+}
+.alloy-app .alloy-search-section-label {
+  font-size: var(--alloy-section-size);
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+.alloy-app .alloy-search-message-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-search-message-row > .alloy-avatar {
+  width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
+  min-width: var(--alloy-avatar-size);
+}
+.alloy-search-message-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.alloy-search-message-context {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
+}
+.alloy-search-message-context strong {
+  font-weight: 600;
+}
+.alloy-search-excerpt {
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
+  overflow-wrap: anywhere;
+}
+.alloy-search-message-row > a {
+  flex-shrink: 0;
+  min-height: var(--alloy-button-height);
+  font-size: var(--alloy-body-size);
+}
+.alloy-search-simple-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 6px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-search-simple-row > span:not(.alloy-avatar) {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 4px;
+}
+.alloy-search-simple-row strong {
+  font-size: var(--alloy-body-size);
+}
+.alloy-search-simple-row small {
+  font-size: var(--alloy-meta-size);
+  color: var(--alloy-secondary);
+}
+.alloy-search-more {
+  display: flex;
+  justify-content: center;
+}
+@media (max-width: 767px) {
+  .alloy-app .alloy-search-message-row {
+    flex-wrap: wrap;
+  }
+  .alloy-search-message-row > a {
+    margin-left: calc(var(--alloy-avatar-size) + 12px);
+  }
+}
+.alloy-global-search-field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}

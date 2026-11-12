@@ -24,26 +24,20 @@ export function Home() {
   const start =
     person && !mfaChallenge
       ? "/projects/new"
-      : authenticationPath(
-          mfaChallenge ? "/sign-in/mfa" : "/register",
-          "foundry",
-          "/projects/new",
-        );
+      : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry", "/projects/new");
   const alloy = isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy";
   const excludedPeople = [
-    ...data.blockedPeople.map((person) => person.id),
-    ...(data.session.profileId ? [data.session.profileId] : []),
+    ...data.blockedPeople.map(person => person.id),
+    ...(data.session.profileId ? [data.session.profileId] : [])
   ];
   // One bounded public-directory read, independent of the spotlight's owners.
   // It starts in the same loading state as the server's anonymous first paint.
   const people = useExpansion("catalog:true:home", () =>
-    services.catalog.people({ page: 1, pageSize: 3, publicOnly: true, excludeSelf: true }),
+    services.catalog.people({ page: 1, pageSize: 3, publicOnly: true, excludeSelf: true })
   );
   const publicPeople =
     people.data?.items.filter(
-      (profile) =>
-        profile.visibility === "public" &&
-        !excludedPeople.includes(profile.id),
+      profile => profile.visibility === "public" && !excludedPeople.includes(profile.id)
     ) || [];
   const peopleState: HomePeopleState = people.error
     ? { status: "error", retry: () => void people.refresh() }
@@ -54,19 +48,16 @@ export function Home() {
             status: "populated",
             content: (
               <RelatedData related={people.data.related}>
-                {publicPeople.map((profile) => (
+                {publicPeople.map(profile => (
                   <PersonCard key={profile.id} person={profile} />
                 ))}
               </RelatedData>
-            ),
+            )
           }
         : { status: "empty" };
-  const featured = homeProjects(
-    data.projects,
-    data.roles,
-    excludedPeople,
-    route.counts,
-  ).map(({ project }) => project);
+  const featured = homeProjects(data.projects, data.roles, excludedPeople, route.counts).map(
+    ({ project }) => project
+  );
   return (
     <HomeView
       start={start}
@@ -75,14 +66,12 @@ export function Home() {
       peopleState={peopleState}
       nextSteps={<NextSteps key={data.session.profileId || "public"} />}
       query={query}
-      onQueryChange={(event) => setQuery(event.target.value)}
-      onSearch={(event) => {
+      onQueryChange={event => setQuery(event.target.value)}
+      onSearch={event => {
         event.preventDefault();
         navigate(projectSearchPath(query));
       }}
-      previewLinks={
-        <>{isDemoMode && <Link to="/preview">About This Preview</Link>}</>
-      }
+      previewLinks={<>{isDemoMode && <Link to="/preview">About This Preview</Link>}</>}
       showcase={
         route.error ? (
           <div className="foundry-home-load-state">
@@ -103,8 +92,8 @@ export function Home() {
             label="Projects Recruiting Now"
             itemLabel="Project"
             items={featured}
-            getKey={(project) => project.id}
-            render={(project) => <ProjectCard project={project} variant="spotlight" />}
+            getKey={project => project.id}
+            render={project => <ProjectCard project={project} variant="spotlight" />}
           />
         ) : (
           <div className="foundry-home-load-state">

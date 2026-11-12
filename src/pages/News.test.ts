@@ -11,11 +11,14 @@ vi.mock("../app/state", () => ({
     account: null,
     application: "foundry",
     appLoading: false,
-    resources: mocks.cache,
-  }),
+    resources: mocks.cache
+  })
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));
-const mocks = vi.hoisted(() => ({ list: vi.fn(), cache: undefined as unknown as PageResourceCache }));
+const mocks = vi.hoisted(() => ({
+  list: vi.fn(),
+  cache: undefined as unknown as PageResourceCache
+}));
 vi.mock("../services/news", () => ({ newsService: { list: mocks.list } }));
 import { News } from "./News";
 
@@ -26,9 +29,7 @@ beforeEach(() => {
   document.body.append(container);
   root = createRoot(container);
   mocks.cache = new PageResourceCache();
-  mocks.list
-    .mockReset()
-    .mockResolvedValue({ items: [], page: 1, pageSize: 12, total: 0 });
+  mocks.list.mockReset().mockResolvedValue({ items: [], page: 1, pageSize: 12, total: 0 });
 });
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -36,53 +37,43 @@ afterEach(async () => {
 });
 async function render(path: string) {
   await act(async () =>
-    root.render(
-      createElement(
-        MemoryRouter,
-        { initialEntries: [path] },
-        createElement(News),
-      ),
-    ),
+    root.render(createElement(MemoryRouter, { initialEntries: [path] }, createElement(News)))
   );
 }
 function categoryButtons() {
   return Array.from(
-    container.querySelectorAll<HTMLButtonElement>(
-      '[aria-label="News Topics"] button',
-    ),
+    container.querySelectorAll<HTMLButtonElement>('[aria-label="News Topics"] button')
   );
 }
 it("offers only All and the two development categories, restoring a valid filter", async () => {
   await render("/news?topic=game-development&page=2");
-  expect(categoryButtons().map((button) => button.textContent)).toEqual([
+  expect(categoryButtons().map(button => button.textContent)).toEqual([
     "All",
     "Game Development",
-    "Software Development",
+    "Software Development"
   ]);
   expect(categoryButtons()[1].getAttribute("aria-pressed")).toBe("true");
   expect(mocks.list).toHaveBeenCalledWith(["game-development"], 2);
 });
 it.each(["ai-news", "tools-models"])(
   "shows an invalid-filter error for retired %s and recovers through All",
-  async (topic) => {
+  async topic => {
     await render(`/news?topic=${topic}`);
     expect(mocks.list).not.toHaveBeenCalled();
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(
-      "Choose a supported news category.",
+      "Choose a supported news category."
     );
-    expect(
-      categoryButtons().every(
-        (button) => button.getAttribute("aria-pressed") === "false",
-      ),
-    ).toBe(true);
+    expect(categoryButtons().every(button => button.getAttribute("aria-pressed") === "false")).toBe(
+      true
+    );
     const reset = Array.from(container.querySelectorAll("button")).find(
-      (button) => button.textContent === "View All News",
+      button => button.textContent === "View All News"
     )!;
     await act(async () => reset.click());
     expect(mocks.list).toHaveBeenCalledWith([], 1);
     expect(container.querySelector('[role="alert"]')).toBeNull();
     expect(categoryButtons()[0].getAttribute("aria-pressed")).toBe("true");
-  },
+  }
 );
 it("recovers a mixed valid/invalid URL by selecting the clicked category rather than All", async () => {
   await render("/news?topic=game-development&topic=ai-news");
@@ -94,7 +85,24 @@ it("recovers a mixed valid/invalid URL by selecting the clicked category rather 
 });
 
 it("keeps loaded stories visible when an ordinary background refresh fails", async () => {
-  mocks.list.mockResolvedValueOnce({ items: [{ id: "retained", sourceId: "source", publisher: "Publisher", title: "Previously loaded story", url: "https://example.test/story", publishedAt: "2026-11-01T12:00:00Z", topics: ["game-development"] }], page: 1, pageSize: 12, total: 1 }).mockRejectedValue(new Error("News refresh failed."));
+  mocks.list
+    .mockResolvedValueOnce({
+      items: [
+        {
+          id: "retained",
+          sourceId: "source",
+          publisher: "Publisher",
+          title: "Previously loaded story",
+          url: "https://example.test/story",
+          publishedAt: "2026-11-01T12:00:00Z",
+          topics: ["game-development"]
+        }
+      ],
+      page: 1,
+      pageSize: 12,
+      total: 1
+    })
+    .mockRejectedValue(new Error("News refresh failed."));
   await render("/news");
   expect(container.textContent).toContain("Previously loaded story");
   await act(async () => mocks.cache.get("news::1:false").refresh());

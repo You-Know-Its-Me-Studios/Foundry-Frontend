@@ -3,7 +3,7 @@ import { ArrowUpRight } from "@phosphor-icons/react";
 import type { NewsArticle } from "../domain/news";
 export function NewsAttribution({
   article,
-  showAuthor = true,
+  showAuthor = true
 }: {
   article: NewsArticle;
   showAuthor?: boolean;
@@ -12,16 +12,14 @@ export function NewsAttribution({
   return (
     <div className="news-attribution">
       <span>{article.publisher}</span>
-      {showAuthor && article.author && (
-        <span className="news-author">{article.author}</span>
-      )}
+      {showAuthor && article.author && <span className="news-author">{article.author}</span>}
       {Number.isFinite(date.getTime()) && (
         <time dateTime={article.publishedAt}>
           {date.toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
             year: "numeric",
-            timeZone: "UTC",
+            timeZone: "UTC"
           })}
         </time>
       )}
@@ -32,7 +30,7 @@ export function NewsStory({
   article,
   featured = false,
   directory = false,
-  variant,
+  variant
 }: {
   article: NewsArticle;
   featured?: boolean;
@@ -42,9 +40,14 @@ export function NewsStory({
   const [failedImage, setFailedImage] = useState<string>();
   const image = article.sourceId !== "techrepublic" && article.image;
   const expanded = featured || directory;
-  const showImage = expanded && image && failedImage !== image.url && (!variant || variant === "lead");
-  const knownDimensions = image && Number.isSafeInteger(image.width) && Number(image.width) > 0 &&
-    Number.isSafeInteger(image.height) && Number(image.height) > 0;
+  const showImage =
+    expanded && image && failedImage !== image.url && (!variant || variant === "lead");
+  const knownDimensions =
+    image &&
+    Number.isSafeInteger(image.width) &&
+    Number(image.width) > 0 &&
+    Number.isSafeInteger(image.height) &&
+    Number(image.height) > 0;
   const excerpt = article.excerpt?.trim();
   const showExcerpt = expanded && variant !== "compact" && !!excerpt;
   return (
@@ -72,11 +75,7 @@ export function NewsStory({
           </a>
           <figcaption>
             {image.credit} ·{" "}
-            <a
-              href={image.licenseUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={image.licenseUrl} target="_blank" rel="noopener noreferrer">
               Image License
             </a>
           </figcaption>
@@ -98,24 +97,14 @@ export function NewsStory({
         {showExcerpt && <p className="news-excerpt">{excerpt}</p>}
         {article.license && (
           <small className="news-license">
-            <a
-              href={article.license.attributionUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={article.license.attributionUrl} target="_blank" rel="noopener noreferrer">
               {article.license.attribution}
             </a>
             {" · "}
-            <a
-              href={article.license.url}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+            <a href={article.license.url} target="_blank" rel="noopener noreferrer">
               {article.license.label}
             </a>
-            {showExcerpt &&
-              article.license.modified &&
-              " · Excerpt Adapted"}
+            {showExcerpt && article.license.modified && " · Excerpt Adapted"}
             {article.license.notice && <span>{article.license.notice}</span>}
           </small>
         )}

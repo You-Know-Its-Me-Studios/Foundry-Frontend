@@ -7,7 +7,7 @@ import {
   Routes,
   useLocation,
   useNavigate,
-  type NavigateFunction,
+  type NavigateFunction
 } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PageResourceCache } from "../app/resources";
@@ -18,29 +18,42 @@ const mocks = vi.hoisted(() => ({
   search: vi.fn(),
   personLookup: vi.fn(),
   flux: vi.fn(),
-  app: { data: { session: { profileId: "me" } }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false }, services: { media: { url: vi.fn() } }, resources: undefined as unknown as PageResourceCache, application: "alloy", appLoading: false },
-  person: { id: "me", name: "Me" },
+  app: {
+    data: { session: { profileId: "me" } },
+    account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false },
+    services: { media: { url: vi.fn() } },
+    resources: undefined as unknown as PageResourceCache,
+    application: "alloy",
+    appLoading: false
+  },
+  person: { id: "me", name: "Me" }
 }));
 vi.mock("../app/state", () => ({
   useApp: () => mocks.app,
-  usePerson: () => mocks.person,
+  usePerson: () => mocks.person
 }));
 vi.mock("../services/api", async importOriginal => ({
-  ...(await importOriginal<object>()), request: vi.fn(), isDemoMode: false, isLocalMockMode: false,
+  ...(await importOriginal<object>()),
+  request: vi.fn(),
+  isDemoMode: false,
+  isLocalMockMode: false
 }));
 vi.mock("./api", () => ({
-  alloyApi: { createConversation: mocks.create, startDirectMessage: mocks.direct, directory: mocks.search, person: mocks.personLookup, fluxConversation: mocks.flux },
+  alloyApi: {
+    createConversation: mocks.create,
+    startDirectMessage: mocks.direct,
+    directory: mocks.search,
+    person: mocks.personLookup,
+    fluxConversation: mocks.flux
+  }
 }));
-vi.mock("./state", async (importOriginal) => ({
+vi.mock("./state", async importOriginal => ({
   ...(await importOriginal<object>()),
-  useAlloy: () => mocks.alloy,
+  useAlloy: () => mocks.alloy
 }));
 import { NewConversationScreen } from "./Conversation";
 
-let root: Root,
-  container: HTMLDivElement,
-  navigate: NavigateFunction,
-  pathname: string;
+let root: Root, container: HTMLDivElement, navigate: NavigateFunction, pathname: string;
 const profile = { id: "bob", name: "Bob Example", handle: "bob" };
 const key = (person = "new") => `foundry:alloy:new-conversation:me:${person}`;
 function Navigation() {
@@ -59,24 +72,31 @@ function render(path = "/alloy/messages/new") {
         null,
         createElement(Route, {
           path: "/alloy/messages/new",
-          element: createElement(NewConversationScreen),
+          element: createElement(NewConversationScreen)
         }),
         createElement(Route, {
           path: "*",
-          element: createElement("p", null, "Another page"),
-        }),
-      ),
-    ),
+          element: createElement("p", null, "Another page")
+        })
+      )
+    )
   );
 }
 function recipientCheckbox() {
-  return [...container.querySelectorAll("label")].find(label => label.textContent?.includes(profile.name))?.querySelector<HTMLInputElement>('input[type="checkbox"]');
+  return [...container.querySelectorAll("label")]
+    .find(label => label.textContent?.includes(profile.name))
+    ?.querySelector<HTMLInputElement>('input[type="checkbox"]');
 }
-const openButton = () => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => /^(Open Conversation|Opening…)$/u.test(button.textContent || ""))!;
-async function openConversation() { await act(async () => openButton().click()); }
+const openButton = () =>
+  [...container.querySelectorAll<HTMLButtonElement>("button")].find(button =>
+    /^(Open Conversation|Opening…)$/u.test(button.textContent || "")
+  )!;
+async function openConversation() {
+  await act(async () => openButton().click());
+}
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((r) => {
+  const promise = new Promise<T>(r => {
     resolve = r;
   });
   return { promise, resolve };
@@ -96,7 +116,7 @@ beforeEach(() => {
     error: "",
     refresh: vi.fn(async () => {}),
     loadPage: vi.fn(async () => {}),
-    messaging: { onEvent: vi.fn(() => () => {}) },
+    messaging: { onEvent: vi.fn(() => () => {}) }
   };
   container = document.createElement("div");
   document.body.append(container);
@@ -118,9 +138,7 @@ it("waits for authorized navigation before resolving a recipient and opens the s
   mocks.alloy.loading = false;
   await act(async () => render("/alloy/messages/new?to=bob"));
   expect(container.textContent).toContain("Bob Example");
-  expect(
-    recipientCheckbox()?.checked,
-  ).toBe(true);
+  expect(recipientCheckbox()?.checked).toBe(true);
   expect(container.querySelector("textarea")).toBeNull();
   expect(mocks.create).not.toHaveBeenCalled();
   expect(mocks.direct).not.toHaveBeenCalled();
@@ -130,7 +148,7 @@ it("waits for authorized navigation before resolving a recipient and opens the s
     kind: "dm",
     participantIds: ["bob"],
     subject: "",
-    clientId: expect.any(String),
+    clientId: expect.any(String)
   });
   expect(mocks.direct).not.toHaveBeenCalled();
   expect(pathname).toBe("/alloy/messages/created");
@@ -143,34 +161,46 @@ it("keeps an initial load failure recoverable without creating an empty recipien
   expect(container.querySelector("form")).toBeNull();
   expect(container.textContent).toContain("Could not load conversations");
   expect(localStorage.getItem(key("bob"))).toBeNull();
-  const retry = [
-    ...container.querySelectorAll<HTMLButtonElement>("button"),
-  ].find((button) => button.textContent?.includes("Retry"));
+  const retry = [...container.querySelectorAll<HTMLButtonElement>("button")].find(button =>
+    button.textContent?.includes("Retry")
+  );
   expect(retry).toBeTruthy();
   await act(async () => retry!.click());
   expect(mocks.alloy.refresh).toHaveBeenCalledOnce();
   mocks.alloy.home = { profileId: "me", communities: [], requests: [], conversations: [] };
   mocks.alloy.error = "";
   await act(async () => render("/alloy/messages/new?to=bob"));
-  expect(
-    recipientCheckbox()?.checked,
-  ).toBe(true);
+  expect(recipientCheckbox()?.checked).toBe(true);
 });
 it("ignores obsolete saved recipients, message content and request IDs", async () => {
-  localStorage.setItem(key(), JSON.stringify({ clientId: "obsolete", selected: ["bob", "unavailable"], body: "Private old text", subject: "Saved topic", query: "Bob" }));
+  localStorage.setItem(
+    key(),
+    JSON.stringify({
+      clientId: "obsolete",
+      selected: ["bob", "unavailable"],
+      body: "Private old text",
+      subject: "Saved topic",
+      query: "Bob"
+    })
+  );
   await act(async () => render());
   expect(container.textContent).not.toContain("Private old text");
   expect(container.querySelector<HTMLInputElement>('input[type="search"]')?.value || "").toBe("");
   const open = openButton();
-  expect(open.disabled).toBe(true); expect(mocks.direct).not.toHaveBeenCalled();
+  expect(open.disabled).toBe(true);
+  expect(mocks.direct).not.toHaveBeenCalled();
 });
 it("retains selection and the idempotency ID after failed opening without creating a message draft", async () => {
-  mocks.create.mockRejectedValueOnce(new Error("Temporary opening failure")).mockResolvedValueOnce({id:"created"});
+  mocks.create
+    .mockRejectedValueOnce(new Error("Temporary opening failure"))
+    .mockResolvedValueOnce({ id: "created" });
   await act(async () => render("/alloy/messages/new?to=bob"));
   await openConversation();
   expect(recipientCheckbox()?.checked).toBe(true);
-  expect(container.textContent).toContain("Temporary opening failure"); expect(localStorage.getItem(key("bob"))).toBeNull();
-  await openConversation(); expect(mocks.create.mock.calls[1]).toEqual(mocks.create.mock.calls[0]);
+  expect(container.textContent).toContain("Temporary opening failure");
+  expect(localStorage.getItem(key("bob"))).toBeNull();
+  await openConversation();
+  expect(mocks.create.mock.calls[1]).toEqual(mocks.create.mock.calls[0]);
   expect(mocks.direct).not.toHaveBeenCalled();
 });
 it("prevents repeated opening while the canonical creation request is pending", async () => {
@@ -205,12 +235,20 @@ it("changes recipient selection without navigating or sending and deliberately o
   mocks.search.mockResolvedValue({ people: [profile, second], bots: [] });
   await act(async () => render());
   const inputs = [...container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
-  await act(async () => { inputs[0].click(); inputs[1].click(); });
+  await act(async () => {
+    inputs[0].click();
+    inputs[1].click();
+  });
   expect(pathname).toBe("/alloy/messages/new");
   expect(mocks.create).not.toHaveBeenCalled();
   expect(mocks.direct).not.toHaveBeenCalled();
   await openConversation();
-  expect(mocks.create).toHaveBeenCalledWith({ kind: "group", participantIds: ["bob", "jane"], subject: "", clientId: expect.any(String) });
+  expect(mocks.create).toHaveBeenCalledWith({
+    kind: "group",
+    participantIds: ["bob", "jane"],
+    subject: "",
+    clientId: expect.any(String)
+  });
 });
 
 it("sends an older Flux recipient link to the Flux page without showing the composer or creating anything", async () => {

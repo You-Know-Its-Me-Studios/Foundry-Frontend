@@ -24,9 +24,7 @@ const validAmount = (value: unknown) =>
 /** An account/application-bound retry pointer, never evidence of a completed refund. */
 export function readRefundIntent(scope: RefundScope): RefundIntent | undefined {
   try {
-    const value = JSON.parse(
-      sessionStorage.getItem(key(scope)) || "null",
-    ) as RefundIntent | null;
+    const value = JSON.parse(sessionStorage.getItem(key(scope)) || "null") as RefundIntent | null;
     if (
       !value ||
       typeof value.requestId !== "string" ||
@@ -39,9 +37,7 @@ export function readRefundIntent(scope: RefundScope): RefundIntent | undefined {
     if (
       value.allocations !== undefined &&
       (!Array.isArray(value.allocations) ||
-        value.allocations.some(
-          (row) => typeof row?.lineId !== "string" || !validAmount(row.amount),
-        ))
+        value.allocations.some(row => typeof row?.lineId !== "string" || !validAmount(row.amount)))
     )
       return;
     return value;
@@ -49,10 +45,7 @@ export function readRefundIntent(scope: RefundScope): RefundIntent | undefined {
     return;
   }
 }
-export function saveRefundIntent(
-  scope: RefundScope,
-  intent: RefundIntent,
-): boolean {
+export function saveRefundIntent(scope: RefundScope, intent: RefundIntent): boolean {
   try {
     sessionStorage.setItem(key(scope), JSON.stringify(intent));
     return true;
@@ -67,10 +60,7 @@ export function clearRefundIntent(scope: RefundScope): void {
     /* Session storage may be unavailable; the in-memory intent remains scoped to this page. */
   }
 }
-export function clearAccountRefundIntents(
-  application: Application,
-  profileId?: string,
-): void {
+export function clearAccountRefundIntents(application: Application, profileId?: string): void {
   try {
     const start = prefix(application, profileId);
     for (const name of Object.keys(sessionStorage))
@@ -80,6 +70,4 @@ export function clearAccountRefundIntents(
   }
 }
 export const definitiveRefundFailure = (error: unknown) =>
-  ["VALIDATION", "PERMISSION", "NOT_FOUND"].includes(
-    String((error as { code?: string })?.code),
-  );
+  ["VALIDATION", "PERMISSION", "NOT_FOUND"].includes(String((error as { code?: string })?.code));

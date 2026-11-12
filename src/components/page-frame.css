@@ -154,8 +154,7 @@
 .page-frame[data-layout="reading"] {
   max-width: 960px;
 }
-.page-frame[data-layout="reading"]
-  :is(.prose, .policy-content, .information-body) {
+.page-frame[data-layout="reading"] :is(.prose, .policy-content, .information-body) {
   max-width: 76ch;
 }
 .page-frame[data-layout="editor"] {

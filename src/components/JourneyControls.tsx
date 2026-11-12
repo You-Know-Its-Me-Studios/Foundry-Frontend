@@ -7,11 +7,11 @@ export const intentionOptions = [
   ["learn", "Learning"],
   ["publish-learning", "Publishing Learning Material"],
   ["buy", "Buying Products"],
-  ["sell", "Selling Products"],
+  ["sell", "Selling Products"]
 ] as const;
 export function Intentions({
   value,
-  onChange,
+  onChange
 }: {
   value: NonNullable<Profile["intentions"]>;
   onChange: (v: NonNullable<Profile["intentions"]>) => void;
@@ -24,12 +24,8 @@ export function Intentions({
           <input
             type="checkbox"
             checked={value.includes(id)}
-            onChange={(e) =>
-              onChange(
-                e.target.checked
-                  ? [...value, id]
-                  : value.filter((v) => v !== id),
-              )
+            onChange={e =>
+              onChange(e.target.checked ? [...value, id] : value.filter(v => v !== id))
             }
           />
           <span>{title}</span>
@@ -40,7 +36,7 @@ export function Intentions({
 }
 export function ProfileVisibility({
   value,
-  onChange,
+  onChange
 }: {
   value: Profile["visibility"];
   onChange: (v: Profile["visibility"]) => void;
@@ -51,7 +47,7 @@ export function ProfileVisibility({
       {[
         ["private", "Keep My Profile Private"],
         ["members", "Signed-In Members"],
-        ["public", "Everyone in People"],
+        ["public", "Everyone in People"]
       ].map(([id, title]) => (
         <label className="radio-option" key={id}>
           <input
@@ -72,7 +68,7 @@ export function ProfilePreview({
   onPublish,
   pending,
   error,
-  onCorrect,
+  onCorrect
 }: {
   profile: Profile;
   onClose: () => void;
@@ -90,7 +86,7 @@ export function ProfilePreview({
         <strong>{profile.headline || "Add a Headline"}</strong>
         {profile.bio && <p>{profile.bio}</p>}
         <div className="tags">
-          {profile.disciplines.map((v) => (
+          {profile.disciplines.map(v => (
             <span key={v}>{v}</span>
           ))}
         </div>
@@ -98,8 +94,8 @@ export function ProfilePreview({
           <>
             <h4>Work Samples</h4>
             {profile.portfolio
-              .filter((w) => w.title)
-              .map((w) => (
+              .filter(w => w.title)
+              .map(w => (
                 <article key={w.id}>
                   <strong>{w.title}</strong>
                   <p>{w.description}</p>
@@ -126,21 +122,11 @@ export function ProfilePreview({
         </button>
       )}
       <div className="actions">
-        <button
-          type="button"
-          className="button subtle"
-          disabled={pending}
-          onClick={onClose}
-        >
+        <button type="button" className="button subtle" disabled={pending} onClick={onClose}>
           Continue Editing
         </button>
         {onPublish && (
-          <button
-            type="button"
-            className="button"
-            disabled={pending}
-            onClick={onPublish}
-          >
+          <button type="button" className="button" disabled={pending} onClick={onPublish}>
             {pending ? (
               <Pending label="Publishing…" />
             ) : error && !Object.keys(error.fields || {}).length ? (
@@ -158,7 +144,7 @@ export function Prerequisite({
   title,
   body,
   to,
-  action,
+  action
 }: {
   title: string;
   body: string;

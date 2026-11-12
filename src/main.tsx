@@ -109,9 +109,7 @@ const SignIn = isDemoMode ? DemoSignIn : Authentication;
 const AlloyApp = React.lazy(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
 );
-const News = React.lazy(() =>
-  import("./pages/News").then(module => ({ default: module.News }))
-);
+const News = React.lazy(() => import("./pages/News").then(module => ({ default: module.News })));
 const Discovery = React.lazy(() =>
   import("./pages/Discovery").then(module => ({ default: module.Discovery }))
 );
@@ -128,7 +126,9 @@ const Pricing = React.lazy(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
 );
 const OpportunityComparison = React.lazy(() =>
-  import("./pages/OpportunityComparison").then(module => ({ default: module.OpportunityComparison }))
+  import("./pages/OpportunityComparison").then(module => ({
+    default: module.OpportunityComparison
+  }))
 );
 function LegacyProduct() {
   const { id } = useParams();

@@ -15,7 +15,7 @@ const mock = vi.hoisted(() => ({
   refreshSummary: vi.fn(),
   cache: undefined as unknown as PageResourceCache,
   unread: 3,
-  countError: undefined as Error | undefined,
+  countError: undefined as Error | undefined
 }));
 vi.mock("../app/state", () => ({
   useApp: () => ({
@@ -30,18 +30,18 @@ vi.mock("../app/state", () => ({
       profileId: "member",
       unread: mock.unread,
       total: 8,
-      cutoff: "boundary",
+      cutoff: "boundary"
     },
-    notificationSummaryError: mock.countError,
-  }),
+    notificationSummaryError: mock.countError
+  })
 }));
-vi.mock("../services/data", async (importOriginal) => ({
+vi.mock("../services/data", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/data")>()),
   notificationServices: {
     list: mock.list,
     summary: mock.summary,
-    readAll: mock.readAll,
-  },
+    readAll: mock.readAll
+  }
 }));
 import { NotificationMenu, notificationAge } from "./NotificationMenu";
 
@@ -55,7 +55,7 @@ const notices = [
     href: "/projects/one",
     read: false,
     kind: "recruitment",
-    createdAt: "2026-11-02T10:00:00Z",
+    createdAt: "2026-11-02T10:00:00Z"
   },
   {
     id: "two",
@@ -65,8 +65,8 @@ const notices = [
     href: "/projects/two",
     read: true,
     kind: "updates",
-    createdAt: "2026-11-02T09:00:00Z",
-  },
+    createdAt: "2026-11-02T09:00:00Z"
+  }
 ] satisfies Notification[];
 function Location() {
   return createElement("output", {}, useLocation().pathname);
@@ -78,37 +78,33 @@ async function render() {
         MemoryRouter,
         { initialEntries: ["/workspace/settings"] },
         createElement(NotificationMenu),
-        createElement(Location),
-      ),
-    ),
+        createElement(Location)
+      )
+    )
   );
 }
 const bell = () => host.querySelector<HTMLButtonElement>(".notification-link")!;
 const byText = (text: string) =>
   [...host.querySelectorAll<HTMLButtonElement>("button")].find(
-    (button) => button.textContent === text,
+    button => button.textContent === text
   )!;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   mock.cache = new PageResourceCache();
   mock.unread = 3;
   mock.countError = undefined;
-  mock.list
-    .mockReset()
-    .mockImplementation(async (query: { unread?: boolean }) => ({
-      profileId: "member",
-      items: query.unread ? [notices[0]] : notices,
-      total: query.unread ? 1 : 8,
-      unread: mock.unread,
-      cutoff: "boundary",
-      page: 1,
-      pageSize: 6,
-    }));
+  mock.list.mockReset().mockImplementation(async (query: { unread?: boolean }) => ({
+    profileId: "member",
+    items: query.unread ? [notices[0]] : notices,
+    total: query.unread ? 1 : 8,
+    unread: mock.unread,
+    cutoff: "boundary",
+    page: 1,
+    pageSize: 6
+  }));
   mock.read.mockReset().mockResolvedValue(undefined);
   mock.readAll.mockReset().mockResolvedValue(undefined);
-  mock.summary
-    .mockReset()
-    .mockResolvedValue({ unread: 3, cutoff: "original-boundary" });
+  mock.summary.mockReset().mockResolvedValue({ unread: 3, cutoff: "original-boundary" });
   mock.refresh.mockReset().mockResolvedValue(undefined);
   mock.refreshSummary.mockReset().mockResolvedValue(undefined);
   host = document.createElement("div");
@@ -130,11 +126,9 @@ it("opens in place, loads recent data only on open, and exposes the exact unread
   expect(host.textContent).toContain("Application received");
   expect(host.querySelector("output")?.textContent).toBe("/workspace/settings");
   await act(async () =>
-    host.querySelector<HTMLAnchorElement>(".notification-center-link")!.click(),
+    host.querySelector<HTMLAnchorElement>(".notification-center-link")!.click()
   );
-  expect(host.querySelector("output")?.textContent).toBe(
-    "/workspace/notifications",
-  );
+  expect(host.querySelector("output")?.textContent).toBe("/workspace/notifications");
   expect(host.querySelector("[role=dialog]")).toBeNull();
 });
 it("requests the server's unread page, supports tab keys and Escape focus return, and dismisses outside", async () => {
@@ -142,31 +136,23 @@ it("requests the server's unread page, supports tab keys and Escape focus return
   await act(async () => bell().click());
   const all = host.querySelector<HTMLButtonElement>("[role=tab]")!;
   await act(async () =>
-    all.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
-    ),
+    all.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }))
   );
   expect(mock.list).toHaveBeenLastCalledWith({
     page: 1,
     pageSize: 6,
-    unread: true,
+    unread: true
   });
-  expect(
-    host.querySelector('[role=tab][aria-selected="true"]')?.textContent,
-  ).toBe("Unread");
+  expect(host.querySelector('[role=tab][aria-selected="true"]')?.textContent).toBe("Unread");
   expect(host.textContent).not.toContain("Project updated");
   expect(document.activeElement?.textContent).toBe("Unread");
   await act(async () =>
-    document.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    ),
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
   );
   expect(host.querySelector("[role=dialog]")).toBeNull();
   expect(document.activeElement).toBe(bell());
   await act(async () => bell().click());
-  await act(async () =>
-    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })),
-  );
+  await act(async () => document.body.dispatchEvent(new Event("pointerdown", { bubbles: true })));
   expect(host.querySelector("[role=dialog]")).toBeNull();
 });
 it("navigates immediately while the independent read write is pending and exposes its failed retry", async () => {
@@ -175,13 +161,11 @@ it("navigates immediately while the independent read write is pending and expose
     () =>
       new Promise<void>((_, fail) => {
         reject = fail;
-      }),
+      })
   );
   await render();
   await act(async () => bell().click());
-  await act(async () =>
-    host.querySelector<HTMLAnchorElement>(".notification-preview")!.click(),
-  );
+  await act(async () => host.querySelector<HTMLAnchorElement>(".notification-preview")!.click());
   expect(host.querySelector("output")?.textContent).toBe("/projects/one");
   expect(mock.read).toHaveBeenCalledWith("one");
   await act(async () => reject(new Error("Read update unavailable")));
@@ -196,7 +180,7 @@ it("keeps a real Alloy destination as a native new-tab link without waiting for 
   mock.list.mockResolvedValue({
     profileId: "member",
     items: [{ ...notices[0], href }],
-    total: 1,
+    total: 1
   });
   mock.read.mockReturnValue(new Promise(() => {}));
   await render();
@@ -213,19 +197,17 @@ it("keeps a real Alloy destination as a native new-tab link without waiting for 
 it("marks all read once, exposes pending state and updates the unread count after confirmation", async () => {
   let finish!: () => void;
   mock.readAll.mockReturnValueOnce(
-    new Promise<void>((resolve) => {
+    new Promise<void>(resolve => {
       finish = resolve;
-    }),
+    })
   );
   mock.refresh.mockImplementation(async () => {
     mock.unread = 0;
-    mock.cache
-      .get("notifications:recent")
-      .set(() => ({
-        profileId: "member",
-        items: notices.map((n) => ({ ...n, read: true })),
-        total: 8,
-      }));
+    mock.cache.get("notifications:recent").set(() => ({
+      profileId: "member",
+      items: notices.map(n => ({ ...n, read: true })),
+      total: 8
+    }));
   });
   await render();
   await act(async () => bell().click());

@@ -8,7 +8,7 @@ import {
   useId,
   useRef,
   type ReactNode,
-  type SelectHTMLAttributes,
+  type SelectHTMLAttributes
 } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -19,7 +19,7 @@ import {
   UserCircle,
   UsersThree,
   ChatCircle,
-  CaretDown,
+  CaretDown
 } from "@phosphor-icons/react";
 import { Link } from "../components/ApplicationNavigation";
 import { useState } from "react";
@@ -31,7 +31,11 @@ import { hasCommandModifier } from "../app/keyboardShortcuts";
 
 export function Status({ value }: { value: string }) {
   const label = value.replace(/[-_]/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
-  return <span className="alloy-status" data-status={value}>{label}</span>;
+  return (
+    <span className="alloy-status" data-status={value}>
+      {label}
+    </span>
+  );
 }
 
 export function spaceTypeLabel(template?: string) {
@@ -40,30 +44,27 @@ export function spaceTypeLabel(template?: string) {
     community: "Community",
     "study-group": "Study Group",
     studio: "Studio",
-    blank: "Custom",
+    blank: "Custom"
   };
   return labels[template || ""] || "Hub";
 }
 export function spacePurposeLabel(
   space: Pick<Community, "template" | "purpose">,
-  templates: Home["templates"],
+  templates: Home["templates"]
 ) {
   return templates
-    ?.find((template) => template.id === space.template)
-    ?.purposes.find((purpose) => purpose.id === space.purpose)?.label;
+    ?.find(template => template.id === space.template)
+    ?.purposes.find(purpose => purpose.id === space.purpose)?.label;
 }
 
 export const membershipLabels: Record<Community["visibility"], string> = {
   private: "Invite Only",
   restricted: "Request to Join",
-  public: "Open Joining",
+  public: "Open Joining"
 };
-export function spaceListingLabel(
-  space: Pick<Community, "listingVisibility" | "visibility">,
-) {
+export function spaceListingLabel(space: Pick<Community, "listingVisibility" | "visibility">) {
   const listing =
-    space.listingVisibility ||
-    (space.visibility === "private" ? "unlisted" : "listed");
+    space.listingVisibility || (space.visibility === "private" ? "unlisted" : "listed");
   return listing === "listed" ? "Listed" : "Unlisted";
 }
 
@@ -92,7 +93,7 @@ export function Select({
     list = useRef<HTMLDivElement>(null);
   const options: { value: string; label: string; disabled: boolean }[] = [];
   function collect(nodes: ReactNode, groupDisabled = false) {
-    Children.forEach(nodes, (node) => {
+    Children.forEach(nodes, node => {
       if (
         !isValidElement<{
           value?: string;
@@ -105,7 +106,7 @@ export function Select({
         options.push({
           value: String(node.props.value ?? node.props.children ?? ""),
           label: Children.toArray(node.props.children).join(""),
-          disabled: groupDisabled || !!node.props.disabled,
+          disabled: groupDisabled || !!node.props.disabled
         });
       else collect(node.props.children, groupDisabled || !!node.props.disabled);
     });
@@ -117,28 +118,25 @@ export function Select({
       left: 0,
       top: 0,
       width: 0,
-      maxHeight: 240,
+      maxHeight: 240
     });
   const search = useRef({ text: "", at: 0 });
   function show() {
     if (disabled) return;
-    const selected = options.findIndex(
-      (option) => option.value === value && !option.disabled,
-    );
+    const selected = options.findIndex(option => option.value === value && !option.disabled);
     setActive(
       selected >= 0
         ? selected
         : Math.max(
             0,
-            options.findIndex((option) => !option.disabled),
-          ),
+            options.findIndex(option => !option.disabled)
+          )
     );
     setOpen(true);
   }
   function move(direction: number) {
     for (let step = 1; step <= options.length; step++) {
-      const index =
-        (active + direction * step + options.length) % options.length;
+      const index = (active + direction * step + options.length) % options.length;
       if (!options[index].disabled) {
         setActive(index);
         break;
@@ -159,17 +157,12 @@ export function Select({
       if (!box) return;
       const below = innerHeight - box.bottom - 12,
         above = box.top - 12;
-      const height = Math.min(
-        240,
-        Math.max(below, above),
-        options.length * 44 + 12,
-      );
+      const height = Math.min(240, Math.max(below, above), options.length * 44 + 12);
       setPosition({
         left: Math.max(8, Math.min(box.left, innerWidth - box.width - 8)),
-        top:
-          below >= height ? box.bottom + 6 : Math.max(8, box.top - height - 6),
+        top: below >= height ? box.bottom + 6 : Math.max(8, box.top - height - 6),
         width: Math.min(box.width, innerWidth - 16),
-        maxHeight: height,
+        maxHeight: height
       });
     }
     function outside(event: PointerEvent) {
@@ -190,14 +183,11 @@ export function Select({
     };
   }, [open, options.length]);
   useEffect(() => {
-    if (open)
-      document
-        .getElementById(`${listId}-${active}`)
-        ?.scrollIntoView({ block: "nearest" });
+    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, open, listId]);
   // Keep the popup in the nearest overlay's top layer and appearance scope.
   const host = trigger.current?.closest(
-    ".alloy-action-popover, .alloy-modal-content, dialog, .alloy-app",
+    ".alloy-action-popover, .alloy-modal-content, dialog, .alloy-app"
   );
   const label =
     props["aria-label"] ||
@@ -222,7 +212,7 @@ export function Select({
           data-active={active === index}
           className="alloy-select-option"
           onPointerMove={() => !option.disabled && setActive(index)}
-          onPointerDown={(event) => event.preventDefault()}
+          onPointerDown={event => event.preventDefault()}
           onClick={() => choose(index)}
         >
           {option.label}
@@ -251,8 +241,14 @@ export function Select({
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onBlur={() => setOpen(false)}
-        onKeyDown={(event) => {
-          if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229 || hasCommandModifier(event)) return;
+        onKeyDown={event => {
+          if (
+            event.defaultPrevented ||
+            event.nativeEvent.isComposing ||
+            event.keyCode === 229 ||
+            hasCommandModifier(event)
+          )
+            return;
           if (["ArrowDown", "ArrowUp"].includes(event.key)) {
             event.preventDefault();
             open ? move(event.key === "ArrowDown" ? 1 : -1) : show();
@@ -267,30 +263,24 @@ export function Select({
             event.preventDefault();
             setActive(
               event.key === "Home"
-                ? options.findIndex((o) => !o.disabled)
+                ? options.findIndex(o => !o.disabled)
                 : (options
                     .map((o, i) => (o.disabled ? -1 : i))
-                    .filter((i) => i >= 0)
-                    .at(-1) ?? 0),
+                    .filter(i => i >= 0)
+                    .at(-1) ?? 0)
             );
-          } else if (
-            event.key.length === 1 &&
-            !event.ctrlKey &&
-            !event.metaKey &&
-            !event.altKey
-          ) {
+          } else if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
             event.preventDefault();
             const now = Date.now();
             search.current = {
               text:
                 (now - search.current.at < 700 ? search.current.text : "") +
                 event.key.toLowerCase(),
-              at: now,
+              at: now
             };
             const index = options.findIndex(
-              (option) =>
-                !option.disabled &&
-                option.label.toLowerCase().startsWith(search.current.text),
+              option =>
+                !option.disabled && option.label.toLowerCase().startsWith(search.current.text)
             );
             if (!open) show();
             if (index >= 0) setActive(index);
@@ -298,8 +288,7 @@ export function Select({
         }}
       >
         <span className="alloy-select-value">
-          {options.find((option) => option.value === value)?.label ||
-            "Choose an Option"}
+          {options.find(option => option.value === value)?.label || "Choose an Option"}
         </span>
         <CaretDown size={16} aria-hidden="true" />
       </button>
@@ -316,7 +305,7 @@ export function TaskPage({
   backLabel = "Back to Conversation",
   description,
   actions,
-  className = "",
+  className = ""
 }: {
   title: string;
   close: () => void;
@@ -328,12 +317,16 @@ export function TaskPage({
   className?: string;
 }) {
   return (
-    <section
-      className={`alloy-task-page${fullWidth ? " alloy-task-page-wide" : ""} ${className}`}
-    >
-      <button type="button" className="alloy-back-link" onClick={close}><ArrowLeft size={18} />{backLabel}</button>
+    <section className={`alloy-task-page${fullWidth ? " alloy-task-page-wide" : ""} ${className}`}>
+      <button type="button" className="alloy-back-link" onClick={close}>
+        <ArrowLeft size={18} />
+        {backLabel}
+      </button>
       <header className="alloy-section-title">
-        <div><h1>{title}</h1>{description && <p className="alloy-page-description">{description}</p>}</div>
+        <div>
+          <h1>{title}</h1>
+          {description && <p className="alloy-page-description">{description}</p>}
+        </div>
         {actions}
       </header>
       {children}
@@ -346,25 +339,71 @@ export const FLUX_AVATAR = "/media/alloy-mark.svg?v=copper";
 export function Avatar({
   person,
   small = false,
-  initials = false,
+  initials = false
 }: {
   person?: Person;
   small?: boolean;
   initials?: boolean;
 }) {
   const className = `alloy-avatar${small ? " small" : ""}${person?.service === "flux" ? " alloy-avatar-flux" : ""}`;
-  const fallback = <span className={className} aria-hidden="true">{initials && person?.name ? person.name.trim().split(/\s+/u).slice(0, 2).map(part => Array.from(part)[0]).join("").toLocaleUpperCase() : <UserCircle size={small ? 28 : 38} weight="light" />}</span>;
+  const fallback = (
+    <span className={className} aria-hidden="true">
+      {initials && person?.name ? (
+        person.name
+          .trim()
+          .split(/\s+/u)
+          .slice(0, 2)
+          .map(part => Array.from(part)[0])
+          .join("")
+          .toLocaleUpperCase()
+      ) : (
+        <UserCircle size={small ? 28 : 38} weight="light" />
+      )}
+    </span>
+  );
   const src = person?.service === "flux" ? FLUX_AVATAR : person?.avatar;
-  return src || person?.avatarMediaId ? <ResponsiveMedia mediaId={person?.service === "flux" ? undefined : person?.avatarMediaId} src={src} imageWidth={128} sizes={small ? "28px" : "38px"} className={className} alt="" width={38} height={38} fallback={fallback} retryable={false} /> : fallback;
+  return src || person?.avatarMediaId ? (
+    <ResponsiveMedia
+      mediaId={person?.service === "flux" ? undefined : person?.avatarMediaId}
+      src={src}
+      imageWidth={128}
+      sizes={small ? "28px" : "38px"}
+      className={className}
+      alt=""
+      width={38}
+      height={38}
+      fallback={fallback}
+      retryable={false}
+    />
+  ) : (
+    fallback
+  );
 }
-export function CommunityArtwork({ mediaId, name, cover = false }: { mediaId?: string; name: string; cover?: boolean }) {
-  return mediaId ? <ResponsiveMedia mediaId={mediaId} imageWidth={cover ? 1920 : 256} sizes={cover ? "(max-width: 768px) 100vw, calc(100vw - 300px)" : "80px"} retryable={cover} className="alloy-community-artwork" alt={`${name} hub artwork`} /> : null;
+export function CommunityArtwork({
+  mediaId,
+  name,
+  cover = false
+}: {
+  mediaId?: string;
+  name: string;
+  cover?: boolean;
+}) {
+  return mediaId ? (
+    <ResponsiveMedia
+      mediaId={mediaId}
+      imageWidth={cover ? 1920 : 256}
+      sizes={cover ? "(max-width: 768px) 100vw, calc(100vw - 300px)" : "80px"}
+      retryable={cover}
+      className="alloy-community-artwork"
+      alt={`${name} hub artwork`}
+    />
+  ) : null;
 }
 
 export function ConversationAvatar({
   conversation,
   small = false,
-  initials = false,
+  initials = false
 }: {
   conversation: Conversation;
   small?: boolean;
@@ -378,20 +417,22 @@ export function ConversationAvatar({
       {conversation.kind === "dm" || conversation.service === "flux" ? (
         <Avatar person={conversation.peer} small={small} initials={initials} />
       ) : conversation.kind === "group" ? (
-        conversation.participantPreview?.length ? <span className="alloy-group-avatars">{conversation.participantPreview.slice(0,2).map(person => <Avatar key={person.id} person={person} small={small} />)}</span> : <UsersThree size={small ? 18 : 22} />
+        conversation.participantPreview?.length ? (
+          <span className="alloy-group-avatars">
+            {conversation.participantPreview.slice(0, 2).map(person => (
+              <Avatar key={person.id} person={person} small={small} />
+            ))}
+          </span>
+        ) : (
+          <UsersThree size={small ? 18 : 22} />
+        )
       ) : (
         <ChatCircle size={small ? 18 : 22} />
       )}
     </span>
   );
 }
-export function ErrorNotice({
-  error,
-  retry,
-}: {
-  error?: string;
-  retry?: () => void;
-}) {
+export function ErrorNotice({ error, retry }: { error?: string; retry?: () => void }) {
   return error ? (
     <div className="alloy-error" role="alert">
       <span>{error}</span>
@@ -405,7 +446,13 @@ export function ErrorNotice({
 }
 /** `page` when a whole screen is loading; otherwise a section-sized loader
  * that falls back to the icon in narrow spaces such as the room sidebar. */
-export function Loading({ label = "Opening Alloy…", page = false }: { label?: string; page?: boolean }) {
+export function Loading({
+  label = "Opening Alloy…",
+  page = false
+}: {
+  label?: string;
+  page?: boolean;
+}) {
   return page ? <PageLoader label={label} /> : <SectionLoader label={label} />;
 }
 /** A content-area placeholder sized like a page, used while the screen's own
@@ -423,7 +470,10 @@ export function PagePending({ label }: { label: string }) {
 export function ShellPending({ label, children }: { label: string; children?: ReactNode }) {
   return (
     <div className="alloy-app alloy-layout alloy-layout-pending">
-      <span className="alloy-shell-brand"><img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} /><span>alloy</span></span>
+      <span className="alloy-shell-brand">
+        <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
+        <span>alloy</span>
+      </span>
       <div className="alloy-toolbar alloy-context-toolbar" aria-hidden="true" />
       <div className="alloy-sidebar" aria-hidden="true" />
       <div className="alloy-sidebar-account" aria-hidden="true" />
@@ -435,13 +485,7 @@ export function ShellPending({ label, children }: { label: string; children?: Re
     </div>
   );
 }
-export function Empty({
-  title,
-  children,
-}: {
-  title: string;
-  children?: ReactNode;
-}) {
+export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="alloy-empty">
       <ChatCircle size={36} weight="light" />
@@ -453,7 +497,7 @@ export function Empty({
 export function Modal({
   title,
   close,
-  children,
+  children
 }: {
   title: string;
   close: () => void;
@@ -464,10 +508,7 @@ export function Modal({
   const titleId = useId();
   useEffect(() => {
     const node = dialog.current;
-    const previous =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     node?.showModal();
     return () => {
       node?.close();
@@ -481,14 +522,20 @@ export function Modal({
       data-font-scale={appearance?.textSize}
       data-density={appearance?.density}
       aria-labelledby={titleId}
-      onKeyDown={(e) => {
+      onKeyDown={e => {
         if (e.target instanceof Element && e.target.closest("dialog") !== e.currentTarget) return;
-        if (e.key !== "Tab" || e.defaultPrevented || e.nativeEvent.isComposing || hasCommandModifier(e)) return;
+        if (
+          e.key !== "Tab" ||
+          e.defaultPrevented ||
+          e.nativeEvent.isComposing ||
+          hasCommandModifier(e)
+        )
+          return;
         const fields = [
           ...e.currentTarget.querySelectorAll<HTMLElement>(
-            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-          ),
-        ].filter((node) => node.getClientRects().length > 0);
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ].filter(node => node.getClientRects().length > 0);
         const first = fields[0],
           last = fields.at(-1);
         if (e.shiftKey && document.activeElement === first) {
@@ -499,15 +546,21 @@ export function Modal({
           first?.focus();
         }
       }}
-      onCancel={(e) => {
+      onCancel={e => {
         e.preventDefault();
         e.stopPropagation();
         close();
       }}
-      onClick={(e) => {
+      onClick={e => {
         if (e.target === e.currentTarget) {
           const rect = e.currentTarget.getBoundingClientRect();
-          if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) close();
+          if (
+            e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom
+          )
+            close();
         }
       }}
     >
@@ -527,7 +580,7 @@ export function Field({
   label,
   children,
   hint,
-  required = false,
+  required = false
 }: {
   label: string;
   children: ReactNode;
@@ -536,7 +589,10 @@ export function Field({
 }) {
   return (
     <label className="alloy-field">
-      <span>{label}{required && <span aria-hidden="true"> *</span>}</span>
+      <span>
+        {label}
+        {required && <span aria-hidden="true"> *</span>}
+      </span>
       {children}
       {hint && <small>{hint}</small>}
     </label>
@@ -546,7 +602,7 @@ export function PageTitle({
   eyebrow,
   title,
   description,
-  children,
+  children
 }: {
   eyebrow?: string;
   title: string;
@@ -567,14 +623,22 @@ export function PageTitle({
 export function ConversationRow({
   conversation,
   selected = false,
-  showDestination = false,
+  showDestination = false
 }: {
   conversation: Conversation;
   selected?: boolean;
   showDestination?: boolean;
 }) {
-  const date=conversation.lastMessageAt?new Date(conversation.lastMessageAt):undefined;
-  const timestamp=date&&Number.isFinite(date.getTime())?new Intl.DateTimeFormat(undefined,date.toDateString()===new Date().toDateString()?{hour:"numeric",minute:"2-digit"}:{month:"short",day:"numeric",year:"numeric"}).format(date):"";
+  const date = conversation.lastMessageAt ? new Date(conversation.lastMessageAt) : undefined;
+  const timestamp =
+    date && Number.isFinite(date.getTime())
+      ? new Intl.DateTimeFormat(
+          undefined,
+          date.toDateString() === new Date().toDateString()
+            ? { hour: "numeric", minute: "2-digit" }
+            : { month: "short", day: "numeric", year: "numeric" }
+        ).format(date)
+      : "";
   return (
     <Link
       className="alloy-conversation-row"
@@ -586,17 +650,20 @@ export function ConversationRow({
       <span className="alloy-conversation-row-copy">
         <strong>
           {(conversation.kind === "dm" && conversation.peer?.name) ||
-            conversation.subject || "Conversation"}
-          {conversation.service === "flux" && <span className="alloy-status alloy-conversation-bot-label">AI assistant</span>}
+            conversation.subject ||
+            "Conversation"}
+          {conversation.service === "flux" && (
+            <span className="alloy-status alloy-conversation-bot-label">AI assistant</span>
+          )}
         </strong>
         <span>{conversation.lastMessage || "No messages yet"}</span>
       </span>
       <span className="alloy-conversation-row-meta">
-        {timestamp && (
-          <time dateTime={conversation.lastMessageAt}>{timestamp}</time>
+        {timestamp && <time dateTime={conversation.lastMessageAt}>{timestamp}</time>}
+        {conversation.unread > 0 && (
+          <span className="alloy-conversation-unread-dot" aria-hidden="true" />
         )}
-          {conversation.unread > 0 && <span className="alloy-conversation-unread-dot" aria-hidden="true" />}
-          {conversation.unread > 0 && (
+        {conversation.unread > 0 && (
           <span
             className="alloy-conversation-row-unread"
             aria-label={`${conversation.unread} unread`}
@@ -609,11 +676,7 @@ export function ConversationRow({
     </Link>
   );
 }
-export function ConversationCard({
-  conversation,
-}: {
-  conversation: Conversation;
-}) {
+export function ConversationCard({ conversation }: { conversation: Conversation }) {
   return (
     <Link className="alloy-room-card" to={alloyPath(`/alloy/messages/${conversation.id}`)}>
       <span className="alloy-room-icon">
@@ -621,19 +684,11 @@ export function ConversationCard({
       </span>
       <div>
         <h3>{conversation.subject || "Conversation"}</h3>
-        <p>
-          {conversation.lastMessage ||
-            `${conversation.participantIds.length} participants`}
-        </p>
-        {conversation.updatedAt && (
-          <small>{humanDate(conversation.updatedAt)}</small>
-        )}
+        <p>{conversation.lastMessage || `${conversation.participantIds.length} participants`}</p>
+        {conversation.updatedAt && <small>{humanDate(conversation.updatedAt)}</small>}
       </div>
       {conversation.unread > 0 && (
-        <span
-          className="alloy-badge"
-          aria-label={`${conversation.unread} unread`}
-        >
+        <span className="alloy-badge" aria-label={`${conversation.unread} unread`}>
           {conversation.unread}
         </span>
       )}

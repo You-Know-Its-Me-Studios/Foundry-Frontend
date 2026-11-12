@@ -6,7 +6,7 @@ import { isLocalMockMode } from "../services/api";
 export function SponsoredSlot({
   placement,
   categories = [],
-  disciplines = [],
+  disciplines = []
 }: {
   placement: "learning" | "people" | "project-discovery";
   categories?: string[];
@@ -17,11 +17,7 @@ export function SponsoredSlot({
       async () =>
         isLocalMockMode
           ? []
-          : expansionServices.promotion.placements(
-              placement,
-              categories,
-              disciplines,
-            ),
+          : expansionServices.promotion.placements(placement, categories, disciplines)
     ),
     ref = useRef<HTMLElement>(null),
     recorded = useRef<string>("");
@@ -31,17 +27,15 @@ export function SponsoredSlot({
     if (!ticket || !ref.current) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const observer = new IntersectionObserver(
-      (entries) => {
+      entries => {
         if (entries[0].isIntersecting && recorded.current !== ticket) {
           timer = setTimeout(() => {
             recorded.current = ticket;
-            void expansionServices.promotion
-              .event(ticket, "impression")
-              .catch(() => {});
+            void expansionServices.promotion.event(ticket, "impression").catch(() => {});
           }, 1000);
         } else if (timer) clearTimeout(timer);
       },
-      { threshold: 0.5 },
+      { threshold: 0.5 }
     );
     observer.observe(ref.current);
     return () => {
@@ -52,13 +46,12 @@ export function SponsoredSlot({
   if (!p) return null;
   return (
     <aside ref={ref} className="sponsored-slot">
-      <span className="eyebrow">Sponsored</span>{p.demo && <Badge>Demo</Badge>}
+      <span className="eyebrow">Sponsored</span>
+      {p.demo && <Badge>Demo</Badge>}
       <Link
         to={p.url}
         onClick={() => {
-          void expansionServices.promotion
-            .event(p.ticket, "click")
-            .catch(() => {});
+          void expansionServices.promotion.event(p.ticket, "click").catch(() => {});
         }}
       >
         <strong>{p.title}</strong>

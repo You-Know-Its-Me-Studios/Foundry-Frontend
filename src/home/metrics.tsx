@@ -19,10 +19,7 @@ function parseMetrics(value: unknown): PublicMetrics {
     if (!Number.isSafeInteger(record[key]) || Number(record[key]) < 0)
       throw new Error("Invalid total.");
   }
-  if (
-    typeof record.updatedAt !== "string" ||
-    !Number.isFinite(Date.parse(record.updatedAt))
-  )
+  if (typeof record.updatedAt !== "string" || !Number.isFinite(Date.parse(record.updatedAt)))
     throw new Error("Invalid update time.");
   return record as PublicMetrics;
 }
@@ -46,10 +43,7 @@ export function usePublicMetrics() {
         setError(false);
         timer = setTimeout(
           refresh,
-          Math.max(
-            1000,
-            interval - (Date.now() - Date.parse(cached.updatedAt)),
-          ),
+          Math.max(1000, interval - (Date.now() - Date.parse(cached.updatedAt)))
         );
         return;
       }
@@ -60,7 +54,7 @@ export function usePublicMetrics() {
         const response = await fetch(`${API_ROOT}/discovery/metrics`, {
           credentials: "omit",
           signal: request.signal,
-          headers: { Accept: "application/json" },
+          headers: { Accept: "application/json" }
         });
         if (!response.ok) throw new Error("Totals unavailable.");
         const next = parseMetrics(await response.json());
@@ -69,8 +63,7 @@ export function usePublicMetrics() {
         setData(next);
         setError(false);
       } catch {
-        if (!disposed && controller === request && !document.hidden)
-          setError(true);
+        if (!disposed && controller === request && !document.hidden) setError(true);
       } finally {
         clearTimeout(timeout);
         if (!disposed && controller === request && !document.hidden) {
@@ -94,13 +87,7 @@ export function usePublicMetrics() {
   return { data, error };
 }
 
-export function MetricTotal({
-  value,
-  failed,
-}: {
-  value?: number;
-  failed: boolean;
-}) {
+export function MetricTotal({ value, failed }: { value?: number; failed: boolean }) {
   return (
     <>
       <span className="foundry-stage-total" aria-hidden="true">

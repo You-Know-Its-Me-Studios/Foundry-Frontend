@@ -6,7 +6,7 @@ export function BrowseFilterSection({
   label,
   count = 0,
   children,
-  open = true,
+  open = true
 }: {
   label: string;
   count?: number;
@@ -18,7 +18,7 @@ export function BrowseFilterSection({
     <details
       className="browse-filter-section"
       open={expanded}
-      onToggle={(event) => setExpanded(event.currentTarget.open)}
+      onToggle={event => setExpanded(event.currentTarget.open)}
     >
       <summary>
         <span>{label}</span>
@@ -44,7 +44,7 @@ export function BrowseChoices({
   value,
   onChange,
   searchable = false,
-  resetKey,
+  resetKey
 }: Choices) {
   const [query, setQuery] = useState(""),
     [expanded, setExpanded] = useState(false),
@@ -53,20 +53,16 @@ export function BrowseChoices({
     setQuery("");
     setExpanded(false);
   }, [resetKey]);
-  const matching = options.filter((option) =>
-    `${option.label} ${option.group || ""}`
-      .toLowerCase()
-      .includes(query.toLowerCase()),
+  const matching = options.filter(option =>
+    `${option.label} ${option.group || ""}`.toLowerCase().includes(query.toLowerCase())
   );
   const visible =
     options.length <= 12 || expanded || query
       ? matching
-      : matching.filter(
-          (option, index) => index < 6 || value.includes(option.value),
-        );
+      : matching.filter((option, index) => index < 6 || value.includes(option.value));
   return (
     <BrowseFilterSection label={label} count={value.length}>
-      {(options.length > 12 && searchable) && (
+      {options.length > 12 && searchable && (
         <input
           className="browse-option-search"
           type="search"
@@ -74,20 +70,20 @@ export function BrowseChoices({
           aria-controls={id}
           placeholder="Search Options"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={event => setQuery(event.target.value)}
         />
       )}
       <div className="browse-options" id={id}>
-        {visible.map((option) => (
+        {visible.map(option => (
           <label key={option.value}>
             <input
               type="checkbox"
               checked={value.includes(option.value)}
-              onChange={(event) => {
+              onChange={event => {
                 onChange(
                   event.target.checked
                     ? [...value, option.value]
-                    : value.filter((item) => item !== option.value),
+                    : value.filter(item => item !== option.value)
                 );
                 if (event.target.checked) setQuery("");
               }}
@@ -96,9 +92,7 @@ export function BrowseChoices({
           </label>
         ))}
       </div>
-      {!matching.length && (
-        <p className="browse-filter-empty">No Matching Options</p>
-      )}
+      {!matching.length && <p className="browse-filter-empty">No Matching Options</p>}
       <div className="browse-filter-actions">
         {options.length > 12 && !query && matching.length > 6 && (
           <button
@@ -111,11 +105,7 @@ export function BrowseChoices({
           </button>
         )}
         {value.length > 0 && (
-          <button
-            type="button"
-            onClick={() => onChange([])}
-            aria-label={`Clear ${label}`}
-          >
+          <button type="button" onClick={() => onChange([])} aria-label={`Clear ${label}`}>
             Clear
           </button>
         )}
@@ -140,7 +130,7 @@ export function BrowseDisciplines({
         includeLegacy
           ? [
               ...DISCIPLINE_OPTIONS,
-              { value: "AI workflows", label: "AI Workflows", group: "Other" },
+              { value: "AI workflows", label: "AI Workflows", group: "Other" }
             ]
           : DISCIPLINE_OPTIONS
       }

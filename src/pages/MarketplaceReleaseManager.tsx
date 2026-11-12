@@ -545,4 +545,3 @@ export function ReleaseManager({
     </section>
   );
 }
-

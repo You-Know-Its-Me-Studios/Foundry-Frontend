@@ -1,5 +1,18 @@
-.seller-creator-program { margin: 24px 0; }
-.seller-creator-program h2 { margin: 0 0 12px; }
-.seller-creator-program p { max-width: 68ch; }
-.seller-creator-program form { display: grid; gap: 16px; max-width: 620px; margin-top: 20px; }
-.seller-creator-program form .button { justify-self: start; }
+.seller-creator-program {
+  margin: 24px 0;
+}
+.seller-creator-program h2 {
+  margin: 0 0 12px;
+}
+.seller-creator-program p {
+  max-width: 68ch;
+}
+.seller-creator-program form {
+  display: grid;
+  gap: 16px;
+  max-width: 620px;
+  margin-top: 20px;
+}
+.seller-creator-program form .button {
+  justify-self: start;
+}

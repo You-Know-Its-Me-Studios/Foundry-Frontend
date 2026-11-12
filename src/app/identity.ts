@@ -20,15 +20,13 @@ export function useIdentitySync(enabled = true) {
         setError(undefined);
       } catch (e) {
         setError(
-          e instanceof Error
-            ? e.message
-            : "Identity status could not be updated. Retry shortly.",
+          e instanceof Error ? e.message : "Identity status could not be updated. Retry shortly."
         );
       } finally {
         inFlight.current = false;
       }
     },
-    [personId, enabled, refreshAccount],
+    [personId, enabled, refreshAccount]
   );
   useEffect(() => {
     setError(undefined);
@@ -38,14 +36,13 @@ export function useIdentitySync(enabled = true) {
       startedAt = Date.now();
     const tick = async () => {
       if (cancelled || document.visibilityState === "hidden") return;
-      const pending =
-        !current.current?.identityVerified || current.current.identityPending;
+      const pending = !current.current?.identityVerified || current.current.identityPending;
       const reconcile = !!pending && Date.now() - startedAt < 10 * 60000;
       await retry(reconcile);
       if (!cancelled)
         timer = setTimeout(
           () => void tick(),
-          !reconcile ? 60000 : Date.now() - startedAt < 120000 ? 5000 : 15000,
+          !reconcile ? 60000 : Date.now() - startedAt < 120000 ? 5000 : 15000
         );
     };
     const focus = () => {

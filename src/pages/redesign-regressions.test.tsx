@@ -2,11 +2,7 @@
 import { act, createElement as h } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import {
-  createMemoryRouter,
-  RouterProvider,
-  MemoryRouter,
-} from "react-router-dom";
+import { createMemoryRouter, RouterProvider, MemoryRouter } from "react-router-dom";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { AppContext } from "../app/state";
 import { AlloyAppearanceContext } from "../alloy/appearance";
@@ -17,54 +13,49 @@ import { TemplateLibrary, CandidateNote } from "./MembershipWorkspace";
 const mock = vi.hoisted(() => ({
   tool: vi.fn(),
   refresh: vi.fn(async () => {}),
-  items: [] as any[],
+  items: [] as any[]
 }));
 vi.mock("../app/expansion", () => ({
   useExpansion: () => ({
     data: { items: mock.items, total: mock.items.length },
     loading: false,
-    refresh: mock.refresh,
+    refresh: mock.refresh
   }),
-  expansionServices: {},
+  expansionServices: {}
 }));
-vi.mock("../components/MembershipTools", async (original) => ({
+vi.mock("../components/MembershipTools", async original => ({
   ...(await original<any>()),
   tool: mock.tool,
-  useUpgradeDraft: () => {},
+  useUpgradeDraft: () => {}
 }));
 let root: ReturnType<typeof createRoot>, host: HTMLDivElement;
 const context: any = {
   application: "alloy",
   data: { session: { profileId: "actor" }, profiles: [], roles: [], media: [] },
   act: async (fn: any) => fn(),
-  toast: () => {},
+  toast: () => {}
 };
 async function mount(element: any) {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
   const router = createMemoryRouter([
-    { path: "*", element: h(AppContext.Provider, { value: context }, element) },
+    { path: "*", element: h(AppContext.Provider, { value: context }, element) }
   ]);
   await act(async () => root.render(h(RouterProvider, { router })));
 }
 async function click(label: string) {
-  const b = [...host.querySelectorAll("button")].find(
-    (b) => b.textContent?.trim() === label,
-  );
+  const b = [...host.querySelectorAll("button")].find(b => b.textContent?.trim() === label);
   expect(b, `button ${label}`).toBeTruthy();
   await act(async () => b!.click());
 }
-async function enter(
-  control: HTMLInputElement | HTMLTextAreaElement,
-  value: string,
-) {
+async function enter(control: HTMLInputElement | HTMLTextAreaElement, value: string) {
   await act(async () => {
     Object.getOwnPropertyDescriptor(
       control instanceof HTMLTextAreaElement
         ? HTMLTextAreaElement.prototype
         : HTMLInputElement.prototype,
-      "value",
+      "value"
     )!.set!.call(control, value);
     control.dispatchEvent(new Event("input", { bubbles: true }));
   });
@@ -89,17 +80,11 @@ it("renders explicit empty, loading, populated and retryable people states, incl
   await mount(h(HomePeople, { state: { status: "empty" } }));
   expect(host.textContent).toContain("No public profiles");
   await act(async () =>
-    root.render(
-      h(MemoryRouter, {}, h(HomePeople, { state: { status: "loading" } })),
-    ),
+    root.render(h(MemoryRouter, {}, h(HomePeople, { state: { status: "loading" } })))
   );
-  expect(host.querySelector('[role="status"]')?.textContent).toContain(
-    "Loading People",
-  );
+  expect(host.querySelector('[role="status"]')?.textContent).toContain("Loading People");
   await act(async () =>
-    root.render(
-      h(MemoryRouter, {}, h(HomePeople, { state: { status: "error", retry } })),
-    ),
+    root.render(h(MemoryRouter, {}, h(HomePeople, { state: { status: "error", retry } })))
   );
   await click("Retry People");
   expect(retry).toHaveBeenCalledOnce();
@@ -108,19 +93,15 @@ it("renders explicit empty, loading, populated and retryable people states, incl
       h(HomePeople, {
         state: {
           status: "populated",
-          content: h("p", {}, "Authorized profile"),
-        },
-      }),
-    ),
+          content: h("p", {}, "Authorized profile")
+        }
+      })
+    )
   );
   expect(host.textContent).toBe("Authorized profile");
 });
 it("hydrates the initial people state without replacement or hydration errors", async () => {
-  const element = h(
-    MemoryRouter,
-    {},
-    h(HomePeople, { state: { status: "loading" } }),
-  );
+  const element = h(MemoryRouter, {}, h(HomePeople, { state: { status: "loading" } }));
   host = document.createElement("div");
   host.innerHTML = renderToString(element);
   document.body.append(host);
@@ -128,7 +109,7 @@ it("hydrates the initial people state without replacement or hydration errors", 
     errors: any[] = [];
   await act(async () => {
     root = hydrateRoot(host, element, {
-      onRecoverableError: (error) => errors.push(error),
+      onRecoverableError: error => errors.push(error)
     });
   });
   expect(host.firstChild).toBe(original);
@@ -145,8 +126,8 @@ it("keeps selected template editing associated, retains failed drafts and suppor
         title: "Actual Role",
         description: "Brief",
         responsibilities: "",
-        skills: [],
-      },
+        skills: []
+      }
     },
     {
       id: "two",
@@ -159,38 +140,32 @@ it("keeps selected template editing associated, retains failed drafts and suppor
           description: "",
           priority: "medium",
           labels: [],
-          checklist: [],
-        },
-      },
-    },
+          checklist: []
+        }
+      }
+    }
   ];
   await mount(h(TemplateLibrary));
   expect(host.querySelector("form")).toBeNull();
-  await act(async () =>
-    host.querySelector<HTMLButtonElement>(".template-choice")!.click(),
-  );
-  expect(host.querySelector('[aria-current="true"]')?.textContent).toContain(
-    "First Template",
-  );
+  await act(async () => host.querySelector<HTMLButtonElement>(".template-choice")!.click());
+  expect(host.querySelector('[aria-current="true"]')?.textContent).toContain("First Template");
   const input = host.querySelector<HTMLInputElement>("form input")!;
   await enter(input, "Changed Template");
   mock.tool.mockRejectedValueOnce(new Error("Connection unavailable"));
   await act(async () =>
     host
       .querySelector("form")!
-      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
   );
   expect(mock.tool).toHaveBeenCalledWith(
     "/templates/one",
     "PATCH",
-    expect.objectContaining({ title: "Changed Template", revision: 2 }),
+    expect.objectContaining({ title: "Changed Template", revision: 2 })
   );
   expect(input.value).toBe("Changed Template");
   expect(host.textContent).toContain("Connection unavailable");
   await click("Cancel");
-  expect(host.querySelector<HTMLInputElement>("form input")!.value).toBe(
-    "First Template",
-  );
+  expect(host.querySelector<HTMLInputElement>("form input")!.value).toBe("First Template");
   mock.tool.mockResolvedValueOnce({ ...mock.items[0], revision: 3 });
   await click("Save Template");
   expect(host.textContent).not.toContain("Connection unavailable");
@@ -201,42 +176,36 @@ it("saves a private note against the selected candidate and retains it on failur
     personId: "person-one",
     person: { name: "Candidate One" },
     revision: 4,
-    note: "Original",
+    note: "Original"
   };
-  await mount(
-    h(CandidateNote, { project: "project-one", row, saved: mock.refresh }),
-  );
+  await mount(h(CandidateNote, { project: "project-one", row, saved: mock.refresh }));
   await click("Edit private note");
   const input = host.querySelector("textarea")!;
   await enter(input, "Retained private edit");
-  row.revision=5; row.note="Changed in another tab";
+  row.revision = 5;
+  row.note = "Changed in another tab";
   mock.tool.mockRejectedValueOnce(new Error("Try again"));
   await act(async () =>
     host
       .querySelector("form")!
-      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })),
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
   );
   expect(input.value).toBe("Retained private edit");
-  expect(mock.tool).toHaveBeenCalledWith(
-    "/projects/project-one/shortlists",
-    "POST",
-    { personId: "person-one", note: "Retained private edit", revision: 4 },
-  );
-  expect(host.querySelector("form")?.getAttribute("aria-label")).toContain(
-    "Candidate One",
-  );
+  expect(mock.tool).toHaveBeenCalledWith("/projects/project-one/shortlists", "POST", {
+    personId: "person-one",
+    note: "Retained private edit",
+    revision: 4
+  });
+  expect(host.querySelector("form")?.getAttribute("aria-label")).toContain("Candidate One");
   await click("Cancel");
   await act(async () => {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise(resolve => requestAnimationFrame(resolve));
   });
   expect(host.querySelector("form")).toBeNull();
   expect(host.querySelector("button")).toBe(document.activeElement);
 });
 it("carries live Alloy appearance into a stable portaled dialog", async () => {
-  const render = (
-    textSize: "small" | "large",
-    density: "compact" | "comfortable",
-  ) =>
+  const render = (textSize: "small" | "large", density: "compact" | "comfortable") =>
     h(
       AlloyAppearanceContext.Provider,
       { value: { textSize, density } },
@@ -244,36 +213,24 @@ it("carries live Alloy appearance into a stable portaled dialog", async () => {
         title: "Rename",
         onClose: () => {},
         portal: true,
-        children: h("input", { "aria-label": "Name" }),
-      }),
+        children: h("input", { "aria-label": "Name" })
+      })
     );
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
   await act(async () =>
-    root.render(
-      h(
-        AppContext.Provider,
-        { value: context },
-        render("small", "compact"),
-      ),
-    ),
+    root.render(h(AppContext.Provider, { value: context }, render("small", "compact")))
   );
   const dialog = document.querySelector("dialog")!;
   expect(dialog.dataset.fontScale).toBe("small");
   await act(async () =>
-    root.render(
-      h(
-        AppContext.Provider,
-        { value: context },
-        render("large", "comfortable"),
-      ),
-    ),
+    root.render(h(AppContext.Provider, { value: context }, render("large", "comfortable")))
   );
   expect(document.querySelector("dialog")).toBe(dialog);
   expect(dialog.dataset).toMatchObject({
     fontScale: "large",
-    density: "comfortable",
+    density: "comfortable"
   });
 });
 it("groups chronological messages without disclosing removed attachments or generic panels", async () => {
@@ -285,7 +242,7 @@ it("groups chronological messages without disclosing removed attachments or gene
           id: "a",
           senderId: "other",
           createdAt: "2026-11-08T10:00:00Z",
-          body: "First",
+          body: "First"
         },
         {
           id: "b",
@@ -293,10 +250,10 @@ it("groups chronological messages without disclosing removed attachments or gene
           createdAt: "2026-11-08T10:01:00Z",
           body: "Removed body",
           deletedAt: "2026-11-08T10:02:00Z",
-          mediaIds: ["private"],
-        },
-      ],
-    }),
+          mediaIds: ["private"]
+        }
+      ]
+    })
   );
   expect(host.querySelectorAll("article.panel")).toHaveLength(0);
   expect(host.querySelectorAll(".is-grouped")).toHaveLength(1);

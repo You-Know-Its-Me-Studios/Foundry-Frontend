@@ -1,4 +1,5 @@
-export type InspectionState = "pending" | "inspecting" | "passed" | "threat_detected" | "review_required" | "failed";
+export type InspectionState =
+  "pending" | "inspecting" | "passed" | "threat_detected" | "review_required" | "failed";
 
 export type InspectedFile = {
   state?: string;
@@ -8,26 +9,54 @@ export type InspectedFile = {
   validationError?: string;
 };
 
-const simpleMedia = new Set(["image/png", "image/jpeg", "image/webp", "image/gif", "text/plain", "text/markdown"]);
-const terminalStates = new Set(["deleted", "rejected", "threat_detected", "review_required", "inspection_failed", "failed"]);
+const simpleMedia = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "image/gif",
+  "text/plain",
+  "text/markdown"
+]);
+const terminalStates = new Set([
+  "deleted",
+  "rejected",
+  "threat_detected",
+  "review_required",
+  "inspection_failed",
+  "failed"
+]);
 
 /** New inspection decisions take precedence over all historical scan fields. */
 export function fileReady(file: InspectedFile): boolean {
   if (terminalStates.has(file.state || "") || file.scanState === "rejected") return false;
-  if (file.inspectionState) return file.inspectionState === "passed" && ["stored", "inspection_passed"].includes(file.state || "");
+  if (file.inspectionState)
+    return (
+      file.inspectionState === "passed" &&
+      ["stored", "inspection_passed"].includes(file.state || "")
+    );
   if (file.state === "clean") return true;
-  return file.state === "stored" && (file.scanState === "clean" || !file.scanState && simpleMedia.has(file.mime || ""));
+  return (
+    file.state === "stored" &&
+    (file.scanState === "clean" || (!file.scanState && simpleMedia.has(file.mime || "")))
+  );
 }
 
 export function inspectionPending(file: InspectedFile): boolean {
   if (file.scanState === "rejected") return false;
   if (file.inspectionState) return ["pending", "inspecting"].includes(file.inspectionState);
-  if (terminalStates.has(file.state || "") || ["failed", "rejected"].includes(file.scanState || "")) return false;
-  return ["quarantined", "scanning", "inspecting", "preparing"].includes(file.state || "") || file.scanState === "quarantined" || file.state === "stored" && !fileReady(file);
+  if (terminalStates.has(file.state || "") || ["failed", "rejected"].includes(file.scanState || ""))
+    return false;
+  return (
+    ["quarantined", "scanning", "inspecting", "preparing"].includes(file.state || "") ||
+    file.scanState === "quarantined" ||
+    (file.state === "stored" && !fileReady(file))
+  );
 }
 
 export function inspectionFailed(file: InspectedFile): boolean {
-  return file.inspectionState ? file.inspectionState === "failed" : ["inspection_failed", "failed"].includes(file.state || "") || file.scanState === "failed";
+  return file.inspectionState
+    ? file.inspectionState === "failed"
+    : ["inspection_failed", "failed"].includes(file.state || "") || file.scanState === "failed";
 }
 
 export function inspectionNeedsReview(file: InspectedFile): boolean {
@@ -39,7 +68,13 @@ export function inspectionThreat(file: InspectedFile): boolean {
 }
 
 export function inspectionBlocked(file: InspectedFile): boolean {
-  return inspectionFailed(file) || inspectionNeedsReview(file) || inspectionThreat(file) || ["rejected", "deleted"].includes(file.state || "") || file.scanState === "rejected";
+  return (
+    inspectionFailed(file) ||
+    inspectionNeedsReview(file) ||
+    inspectionThreat(file) ||
+    ["rejected", "deleted"].includes(file.state || "") ||
+    file.scanState === "rejected"
+  );
 }
 
 export function fileInspectionLabel(file: InspectedFile): string {
@@ -59,11 +94,19 @@ export function fileInspectionLabel(file: InspectedFile): string {
 
 export function fileInspectionMessage(file: InspectedFile): string {
   if (file.validationError) return file.validationError;
-  if (inspectionThreat(file)) return "A known threat was detected. This file cannot be used or downloaded.";
-  if (inspectionNeedsReview(file)) return "This file needs review before it can be used or downloaded. Contact Help & Support with the file name.";
-  if (inspectionFailed(file)) return "Inspection could not complete. Your upload is saved; retry inspection.";
-  if (file.state === "rejected" || file.scanState === "rejected") return "This file did not pass validation. Choose a corrected file.";
-  if (inspectionPending(file)) return "Your upload is saved and private while inspection completes.";
-  if (fileReady(file)) return file.inspectionState === "passed" ? "The defined file checks passed. This is not a guarantee that the file is safe." : "This file is ready to use.";
+  if (inspectionThreat(file))
+    return "A known threat was detected. This file cannot be used or downloaded.";
+  if (inspectionNeedsReview(file))
+    return "This file needs review before it can be used or downloaded. Contact Help & Support with the file name.";
+  if (inspectionFailed(file))
+    return "Inspection could not complete. Your upload is saved; retry inspection.";
+  if (file.state === "rejected" || file.scanState === "rejected")
+    return "This file did not pass validation. Choose a corrected file.";
+  if (inspectionPending(file))
+    return "Your upload is saved and private while inspection completes.";
+  if (fileReady(file))
+    return file.inspectionState === "passed"
+      ? "The defined file checks passed. This is not a guarantee that the file is safe."
+      : "This file is ready to use.";
   return "This file is not ready for preview or download.";
 }

@@ -1,39 +1,32 @@
 export type LayoutFamily =
-  | "public"
-  | "discovery"
-  | "reading"
-  | "detail"
-  | "operational"
-  | "editor"
-  | "conversation";
+  "public" | "discovery" | "reading" | "detail" | "operational" | "editor" | "conversation";
 export function layoutFamily(path: string, search = ""): LayoutFamily {
   const route = path.replace(/^\/alloy(?=\/|$)/, "") || "/";
   if (/^\/stores\/[^/]+$/.test(route)) return "discovery";
-  if (["/marketplace/cart", "/marketplace/sell"].includes(route))
-    return "detail";
-  if (/^\/workspace\/marketplace\/products\/[^/]+\/preview$/.test(route))
-    return "detail";
+  if (["/marketplace/cart", "/marketplace/sell"].includes(route)) return "detail";
+  if (/^\/workspace\/marketplace\/products\/[^/]+\/preview$/.test(route)) return "detail";
   if (
     /\/lessons\/|\/(?:terms|privacy|commercial-access-agreement|seller-agreement|guidelines|about|help)(?:\/|$)|^\/portfolio\//.test(
-      route,
+      route
     )
   )
     return "reading";
   if (/^\/workspace\/courses\/[^/]+\/preview$/.test(route)) return "detail";
   if (
     /\/(?:edit|editor)(?:\/|$)|^\/projects\/new$|^\/workspace\/(?:settings|portfolio\/|marketplace\/products\/[^/]+$)/.test(
-      route,
+      route
     )
   )
     return "editor";
   if (
     /\/(?:messages|conversations)\/[^/]+/.test(route) ||
     route === "/workspace/collaboration-history" ||
-    route === "/workspace/marketplace-support" && !!new URLSearchParams(search).get("case")
-  ) return "conversation";
+    (route === "/workspace/marketplace-support" && !!new URLSearchParams(search).get("case"))
+  )
+    return "conversation";
   if (
     /^\/(?:workspace|administration|manage|moderation)(?:\/|$)|^\/(?:settings|analytics|templates|flux|files)(?:\/|$)/.test(
-      route,
+      route
     )
   )
     return "operational";
@@ -50,13 +43,13 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
       "/crews",
       "/news",
       "/communities",
-      "/search",
+      "/search"
     ].includes(route)
   )
     return "discovery";
   if (
     /^\/(?:people|projects|marketplace\/products|learning|crews|community|communities)\/[^/]+/.test(
-      route,
+      route
     )
   )
     return "detail";

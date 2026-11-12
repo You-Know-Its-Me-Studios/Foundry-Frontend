@@ -1,3 +1,167 @@
-dialog:has(.upload-manager){max-width:760px;width:calc(100vw - 48px);max-height:calc(100dvh - 48px);overflow:auto}.upload-manager{display:grid;gap:14px;min-width:0}.upload-summary{font-size:13px;color:var(--muted);margin:0}.upload-queue{background:var(--bg,#FFFFFF);border:1px solid var(--line,#D9DCD2);border-radius:var(--foundry-radius, 6px);padding:0 14px;max-height:55vh;overflow:auto}.upload-queue-row{display:flex;align-items:center;gap:12px;padding:16px 0;min-width:0}.upload-queue-row+.upload-queue-row{border-top:1px solid var(--line,#D9DCD2)}.upload-queue-row>svg{flex:none;color:var(--muted)}.upload-queue-copy{flex:1;min-width:0;display:grid;gap:7px}.upload-queue-name{display:flex;gap:18px;justify-content:space-between;font-size:13px}.upload-queue-name strong{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upload-queue-name>span{flex:none;color:var(--muted);font-size:13px}.upload-queue-status{display:flex;gap:14px;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}.upload-queue-status>span,.upload-queue-status a{display:inline-flex;gap:5px;align-items:center}.upload-queue-status a{color:inherit;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.upload-queue-controls{display:flex;gap:3px}.upload-queue-controls button{width:34px;height:34px}.upload-queue-row progress{width:100%;height:5px;accent-color:var(--accent);border:0}.upload-queue-row p{font-size:13px;margin:0;color:var(--muted)}.upload-failed .upload-queue-copy p,.upload-inspection-failed .upload-queue-copy p,.upload-threat-detected .upload-queue-copy p{color:var(--danger,#B42318)}.upload-failed progress{accent-color:var(--danger,#B42318)}.upload-manager-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.upload-manager-footer>span{margin-right:auto;font-size:13px;color:var(--muted)}.upload-manager .button{font-size:13px;min-height:40px}.uploads-open{display:inline-flex;align-items:center;gap:7px}.uploads-open span{white-space:nowrap}.upload-manager :focus-visible{outline:var(--focus-ring-width) solid var(--focus-ring);outline-offset:3px;box-shadow:none}
-.upload-drop-zone{display:grid;justify-items:center;gap:10px;padding:28px 18px;border:1px dashed var(--line,#D9DCD2);border-radius:var(--foundry-radius, 6px);background:var(--bg,#FFFFFF);text-align:center}.upload-drop-zone small{font-size:13px;color:var(--muted);max-width:440px;line-height:1.5}.upload-drop-zone>svg{color:var(--muted)}
-.upload-destination{font-size:14px;font-weight:600;margin:0}.upload-drop-zone button{padding:4px 12px}.upload-field .button{justify-self:start}
+dialog:has(.upload-manager) {
+  max-width: 760px;
+  width: calc(100vw - 48px);
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+}
+.upload-manager {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.upload-summary {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.upload-queue {
+  background: var(--bg, #ffffff);
+  border: 1px solid var(--line, #d9dcd2);
+  border-radius: var(--foundry-radius, 6px);
+  padding: 0 14px;
+  max-height: 55vh;
+  overflow: auto;
+}
+.upload-queue-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  min-width: 0;
+}
+.upload-queue-row + .upload-queue-row {
+  border-top: 1px solid var(--line, #d9dcd2);
+}
+.upload-queue-row > svg {
+  flex: none;
+  color: var(--muted);
+}
+.upload-queue-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+}
+.upload-queue-name {
+  display: flex;
+  gap: 18px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.upload-queue-name strong {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.upload-queue-name > span {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
+}
+.upload-queue-status {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.upload-queue-status > span,
+.upload-queue-status a {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+}
+.upload-queue-status a {
+  color: inherit;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.upload-queue-controls {
+  display: flex;
+  gap: 3px;
+}
+.upload-queue-controls button {
+  width: 34px;
+  height: 34px;
+}
+.upload-queue-row progress {
+  width: 100%;
+  height: 5px;
+  accent-color: var(--accent);
+  border: 0;
+}
+.upload-queue-row p {
+  font-size: 13px;
+  margin: 0;
+  color: var(--muted);
+}
+.upload-failed .upload-queue-copy p,
+.upload-inspection-failed .upload-queue-copy p,
+.upload-threat-detected .upload-queue-copy p {
+  color: var(--danger, #b42318);
+}
+.upload-failed progress {
+  accent-color: var(--danger, #b42318);
+}
+.upload-manager-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.upload-manager-footer > span {
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.upload-manager .button {
+  font-size: 13px;
+  min-height: 40px;
+}
+.uploads-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.uploads-open span {
+  white-space: nowrap;
+}
+.upload-manager :focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+.upload-drop-zone {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 18px;
+  border: 1px dashed var(--line, #d9dcd2);
+  border-radius: var(--foundry-radius, 6px);
+  background: var(--bg, #ffffff);
+  text-align: center;
+}
+.upload-drop-zone small {
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 440px;
+  line-height: 1.5;
+}
+.upload-drop-zone > svg {
+  color: var(--muted);
+}
+.upload-destination {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+.upload-drop-zone button {
+  padding: 4px 12px;
+}
+.upload-field .button {
+  justify-self: start;
+}

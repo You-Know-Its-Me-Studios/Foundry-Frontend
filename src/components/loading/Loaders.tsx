@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode
+} from "react";
 import FoundryLoadingHorizontal from "./FoundryLoadingHorizontal";
 import FoundryLoadingIcon from "./FoundryLoadingIcon";
 import "./loaders.css";
@@ -26,14 +35,25 @@ const MAX_HOLD_MS = 12000;
 function useCoveredByPageScope(label: string) {
   const scope = useContext(LoadingScopeContext);
   const covered = !!scope?.active;
-  useLayoutEffect(() => (covered && scope ? scope.register(label) : undefined), [covered, scope, label]);
+  useLayoutEffect(
+    () => (covered && scope ? scope.register(label) : undefined),
+    [covered, scope, label]
+  );
   return covered;
 }
 
 /** `resetKey` (the route) starts a new first load when it changes. It is not a
  * React key, so a router transition can keep the current page on screen until
  * the next one is ready. */
-export function PageLoadingScope({ label = "Loading page…", resetKey, children }: { label?: string; resetKey?: string; children: ReactNode }) {
+export function PageLoadingScope({
+  label = "Loading page…",
+  resetKey,
+  children
+}: {
+  label?: string;
+  resetKey?: string;
+  children: ReactNode;
+}) {
   const pending = useRef<string[]>([]);
   const [tick, setTick] = useState(0);
   const [phase, setPhase] = useState<"checking" | "loading" | "ready">("checking");
@@ -43,19 +63,22 @@ export function PageLoadingScope({ label = "Loading page…", resetKey, children
     setSeenKey(resetKey);
     setPhase("checking");
   }
-  const scope = useMemo<Scope>(() => ({
-    active: phase !== "ready",
-    register: (name) => {
-      const entry = name;
-      pending.current = [...pending.current, entry];
-      setTick((n) => n + 1);
-      return () => {
-        const at = pending.current.indexOf(entry);
-        pending.current = pending.current.filter((_, i) => i !== at);
-        setTick((n) => n + 1);
-      };
-    },
-  }), [phase]);
+  const scope = useMemo<Scope>(
+    () => ({
+      active: phase !== "ready",
+      register: name => {
+        const entry = name;
+        pending.current = [...pending.current, entry];
+        setTick(n => n + 1);
+        return () => {
+          const at = pending.current.indexOf(entry);
+          pending.current = pending.current.filter((_, i) => i !== at);
+          setTick(n => n + 1);
+        };
+      }
+    }),
+    [phase]
+  );
   // Children's layout effects (their registrations and releases) run before
   // this one, so the page is revealed in the same commit its last loader
   // finishes, and a page with nothing loading never shows the loader at all.
@@ -72,8 +95,21 @@ export function PageLoadingScope({ label = "Loading page…", resetKey, children
   const covering = phase !== "ready";
   return (
     <LoadingScopeContext.Provider value={scope}>
-      {covering && <Wide label={pending.current[0] || label} width="max(320px, min(640px, 90%))" narrowSize={96} className="foundry-loader foundry-loader-page" />}
-      <div className="foundry-loading-scope" data-covered={covering || undefined} aria-hidden={covering || undefined}>{children}</div>
+      {covering && (
+        <Wide
+          label={pending.current[0] || label}
+          width="max(320px, min(640px, 90%))"
+          narrowSize={96}
+          className="foundry-loader foundry-loader-page"
+        />
+      )}
+      <div
+        className="foundry-loading-scope"
+        data-covered={covering || undefined}
+        aria-hidden={covering || undefined}
+      >
+        {children}
+      </div>
     </LoadingScopeContext.Provider>
   );
 }
@@ -95,37 +131,80 @@ type WideProps = {
   className?: string;
 };
 
-function Wide({ label, width, narrowSize, className }: Required<Omit<WideProps, "className">> & { className: string }) {
+function Wide({
+  label,
+  width,
+  narrowSize,
+  className
+}: Required<Omit<WideProps, "className">> & { className: string }) {
   // Both variants are rendered; a container query shows exactly one, so the
   // horizontal loader is never squeezed below its readable width.
   return (
     <div className={className} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
-      <span className="foundry-loader-wide" aria-hidden="true"><FoundryLoadingHorizontal width={width} style={{ width }} label={label} /></span>
-      <span className="foundry-loader-narrow" aria-hidden="true"><FoundryLoadingIcon size={narrowSize} label={label} /></span>
+      <span className="foundry-loader-wide" aria-hidden="true">
+        <FoundryLoadingHorizontal width={width} style={{ width }} label={label} />
+      </span>
+      <span className="foundry-loader-narrow" aria-hidden="true">
+        <FoundryLoadingIcon size={narrowSize} label={label} />
+      </span>
     </div>
   );
 }
 
 /** A whole page or route is loading. */
-export function PageLoader({ label, width = "max(320px, min(640px, 90%))", narrowSize = 96, className = "" }: WideProps) {
+export function PageLoader({
+  label,
+  width = "max(320px, min(640px, 90%))",
+  narrowSize = 96,
+  className = ""
+}: WideProps) {
   if (useCoveredByPageScope(label)) return null;
-  return <Wide label={label} width={width} narrowSize={narrowSize} className={`foundry-loader foundry-loader-page ${className}`.trim()} />;
+  return (
+    <Wide
+      label={label}
+      width={width}
+      narrowSize={narrowSize}
+      className={`foundry-loader foundry-loader-page ${className}`.trim()}
+    />
+  );
 }
 
 /** A panel, card, modal body or other major section is loading. */
-export function SectionLoader({ label, width = "min(440px, 100%)", narrowSize = 64, className = "" }: WideProps) {
+export function SectionLoader({
+  label,
+  width = "min(440px, 100%)",
+  narrowSize = 64,
+  className = ""
+}: WideProps) {
   if (useCoveredByPageScope(label)) return null;
-  return <Wide label={label} width={width} narrowSize={narrowSize} className={`foundry-loader foundry-loader-section ${className}`.trim()} />;
+  return (
+    <Wide
+      label={label}
+      width={width}
+      narrowSize={narrowSize}
+      className={`foundry-loader foundry-loader-section ${className}`.trim()}
+    />
+  );
 }
 
 /** A small block (sidebar group, list, small card) that is too narrow for the horizontal loader. */
-export function BlockLoader({ label, size = 56, className = "" }: { label: string; size?: number; className?: string }) {
+export function BlockLoader({
+  label,
+  size = 56,
+  className = ""
+}: {
+  label: string;
+  size?: number;
+  className?: string;
+}) {
   if (useCoveredByPageScope(label)) return null;
   return (
     <div className={`foundry-loader-block ${className}`.trim()} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
-      <span aria-hidden="true"><FoundryLoadingIcon size={size} label={label} /></span>
+      <span aria-hidden="true">
+        <FoundryLoadingIcon size={size} label={label} />
+      </span>
     </div>
   );
 }
@@ -133,13 +212,33 @@ export function BlockLoader({ label, size = 56, className = "" }: { label: strin
 /** The icon on its own, for spots that already provide their own text or status
  * region (for example an image placeholder). Hidden from assistive technology. */
 export function LoadingIcon({ size = 20, className = "" }: { size?: number; className?: string }) {
-  return <span className={`foundry-loader-glyph ${className}`.trim()} aria-hidden="true"><FoundryLoadingIcon size={size} label="" /></span>;
+  return (
+    <span className={`foundry-loader-glyph ${className}`.trim()} aria-hidden="true">
+      <FoundryLoadingIcon size={size} label="" />
+    </span>
+  );
 }
 
 /** Inline with text or inside a button. `text` keeps the label visible beside the
  * icon; without it the label is visually hidden but still announced. */
-export function InlineLoader({ label, size = 20, text = true, status = false, className = "" }: { label: string; size?: number; text?: boolean; status?: boolean; className?: string }) {
-  return status ? <StatusLine label={label} size={size} text={text} className={className} /> : <InlineMark label={label} size={size} text={text} className={className} />;
+export function InlineLoader({
+  label,
+  size = 20,
+  text = true,
+  status = false,
+  className = ""
+}: {
+  label: string;
+  size?: number;
+  text?: boolean;
+  status?: boolean;
+  className?: string;
+}) {
+  return status ? (
+    <StatusLine label={label} size={size} text={text} className={className} />
+  ) : (
+    <InlineMark label={label} size={size} text={text} className={className} />
+  );
 }
 /** A standalone "content is loading" line: part of the page's first load. */
 function StatusLine(props: { label: string; size: number; text: boolean; className: string }) {
@@ -147,9 +246,24 @@ function StatusLine(props: { label: string; size: number; text: boolean; classNa
   return <InlineMark {...props} status />;
 }
 /** Inside a button or beside text describing an action: never folded into the page loader. */
-function InlineMark({ label, size, text, status = false, className }: { label: string; size: number; text: boolean; status?: boolean; className: string }) {
+function InlineMark({
+  label,
+  size,
+  text,
+  status = false,
+  className
+}: {
+  label: string;
+  size: number;
+  text: boolean;
+  status?: boolean;
+  className: string;
+}) {
   return (
-    <span className={`foundry-loader-inline ${className}`.trim()} role={status ? "status" : undefined}>
+    <span
+      className={`foundry-loader-inline ${className}`.trim()}
+      role={status ? "status" : undefined}
+    >
       <LoadingIcon size={size} />
       <span className={text ? undefined : "sr-only"}>{label}</span>
     </span>

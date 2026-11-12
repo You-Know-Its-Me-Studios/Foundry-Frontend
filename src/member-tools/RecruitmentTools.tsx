@@ -16,9 +16,7 @@ type ResponseData = {
 };
 export function OwnerResponsiveness({ ownerId }: { ownerId: string }) {
   const state = useExpansion(`owner-response:${ownerId}`, () =>
-    request<ResponseData>(
-      `/public/owners/${encodeURIComponent(ownerId)}/responsiveness`,
-    ),
+    request<ResponseData>(`/public/owners/${encodeURIComponent(ownerId)}/responsiveness`)
   );
   const value = state.data;
   if (!value?.enough || value.rate === null) return null;
@@ -36,7 +34,7 @@ export function RecruitmentCardTools({ projectId }: { projectId: string }) {
       image: string;
       markdown: string;
       html: string;
-    }>(`/member-tools/projects/${encodeURIComponent(projectId)}/card`),
+    }>(`/member-tools/projects/${encodeURIComponent(projectId)}/card`)
   );
   const [message, setMessage] = useState(""),
     [error, setError] = useState<Error>();
@@ -46,20 +44,16 @@ export function RecruitmentCardTools({ projectId }: { projectId: string }) {
       await navigator.clipboard.writeText(text);
       setMessage("Snippet copied.");
     } catch {
-      setError(
-        new Error(
-          "Clipboard access is unavailable. Select and copy the snippet below.",
-        ),
-      );
+      setError(new Error("Clipboard access is unavailable. Select and copy the snippet below."));
     }
   };
   return (
     <details className="member-tools">
       <summary>Live Recruitment Card</summary>
       <p>
-        Use this public card on a README or website. Private, hidden, closed or
-        unavailable projects show an unavailable card. External image proxies,
-        including GitHub, can delay image refreshes.
+        Use this public card on a README or website. Private, hidden, closed or unavailable projects
+        show an unavailable card. External image proxies, including GitHub, can delay image
+        refreshes.
       </p>
       <DataState
         loading={state.loading}
@@ -76,18 +70,14 @@ export function RecruitmentCardTools({ projectId }: { projectId: string }) {
               height="190"
               className="recruitment-card-preview"
             />
-            {(["markdown", "html"] as const).map((kind) => (
+            {(["markdown", "html"] as const).map(kind => (
               <div key={kind}>
-                <Field
-                  label={
-                    kind === "markdown" ? "GitHub / Markdown" : "Website HTML"
-                  }
-                >
+                <Field label={kind === "markdown" ? "GitHub / Markdown" : "Website HTML"}>
                   <textarea
                     readOnly
                     rows={3}
                     value={state.data![kind]}
-                    onFocus={(event) => event.currentTarget.select()}
+                    onFocus={event => event.currentTarget.select()}
                   />
                 </Field>
                 <button

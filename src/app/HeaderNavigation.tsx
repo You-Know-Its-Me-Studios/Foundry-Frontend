@@ -10,7 +10,7 @@ export function HeaderNavigation({
   open = false,
   alloy,
   unread = 0,
-  unreadError,
+  unreadError
 }: {
   pathname: string;
   open?: boolean;
@@ -21,7 +21,9 @@ export function HeaderNavigation({
 }) {
   const more = useRef<HTMLDetailsElement>(null);
   const location = useLocation();
-  useEffect(() => { more.current?.removeAttribute("open"); }, [location.key, open]);
+  useEffect(() => {
+    more.current?.removeAttribute("open");
+  }, [location.key, open]);
   useEffect(() => {
     const outside = (event: PointerEvent) => {
       if (!more.current?.contains(event.target as Node)) more.current?.removeAttribute("open");
@@ -36,22 +38,17 @@ export function HeaderNavigation({
           ["/", "Home"],
           ["/projects", "Projects"],
           ["/people", "People"],
-          ["/learning", "Learning"],
-        ]
-          .map(([path, title]) => (
-            <Link
-              key={path}
-              to={path}
-              className={
-                publicDestination(pathname) === path ? "active" : undefined
-              }
-              aria-current={
-                publicDestination(pathname) === path ? "page" : undefined
-              }
-            >
-              {title}
-            </Link>
-          ))}
+          ["/learning", "Learning"]
+        ].map(([path, title]) => (
+          <Link
+            key={path}
+            to={path}
+            className={publicDestination(pathname) === path ? "active" : undefined}
+            aria-current={publicDestination(pathname) === path ? "page" : undefined}
+          >
+            {title}
+          </Link>
+        ))}
         {alloy && (
           <a
             href={alloy}
@@ -77,10 +74,15 @@ export function HeaderNavigation({
           className="site-more"
           ref={more}
           onBlur={event => {
-            if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.removeAttribute("open");
+            if (!event.currentTarget.contains(event.relatedTarget))
+              event.currentTarget.removeAttribute("open");
           }}
           onKeyDown={event => {
-            if (!event.currentTarget.open || !shouldDismissOnEscape(event.nativeEvent, event.currentTarget)) return;
+            if (
+              !event.currentTarget.open ||
+              !shouldDismissOnEscape(event.nativeEvent, event.currentTarget)
+            )
+              return;
             event.preventDefault();
             event.currentTarget.removeAttribute("open");
             event.currentTarget.querySelector("summary")?.focus({ preventScroll: true });

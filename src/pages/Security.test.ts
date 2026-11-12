@@ -18,10 +18,10 @@ const mocks = vi.hoisted(() => ({
   session: vi.fn(),
   reauthenticate: vi.fn(),
   qr: vi.fn(),
-  request: vi.fn(),
+  request: vi.fn()
 }));
 vi.mock("qrcode", () => ({ default: { toDataURL: mocks.qr } }));
-vi.mock("../services/api", async (importOriginal) => ({
+vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/api")>()),
   isDemoMode: false,
   request: mocks.request,
@@ -39,9 +39,9 @@ vi.mock("../services/api", async (importOriginal) => ({
       recoveryCodes: mocks.recoveryCodes,
       disable: mocks.disable,
       challenge: mocks.challenge,
-      cancel: mocks.cancel,
-    },
-  },
+      cancel: mocks.cancel
+    }
+  }
 }));
 import { MfaChallenge, Security } from "./Security";
 import { AppContext } from "../app/state";
@@ -55,53 +55,39 @@ const configured = {
   adminRequired: false,
   recentPrimaryAuthentication: true,
   setupPending: false,
-  revision: 0,
+  revision: 0
 };
 const pending = {
   enrollmentId: "isolated-enrollment",
   secret: "TESTONLYSETUPKEY",
   uri: "otpauth://totp/Foundry:isolated?secret=TESTONLYSETUPKEY&issuer=Foundry",
   expiresAt: new Date(Date.now() + 600_000).toISOString(),
-  replacing: false,
+  replacing: false
 };
 function Location() {
-  return createElement(
-    "output",
-    { "data-location": true },
-    useLocation().pathname,
-  );
+  return createElement("output", { "data-location": true }, useLocation().pathname);
 }
-async function render(
-  component = createElement(Security),
-  route = "/workspace/security",
-) {
+async function render(component = createElement(Security), route = "/workspace/security") {
   await act(async () => {
     root.render(
       createElement(
         MemoryRouter,
         { initialEntries: [route] },
         createElement(AppContext.Provider, { value: mocks.app }, component),
-        createElement(Location),
-      ),
+        createElement(Location)
+      )
     );
   });
 }
 const button = (label: string) =>
-  Array.from(container.querySelectorAll("button")).find(
-    (item) => item.textContent === label,
-  )!;
+  Array.from(container.querySelectorAll("button")).find(item => item.textContent === label)!;
 async function click(label: string) {
   await act(async () => button(label).click());
 }
 async function input(label: string, value: string) {
-  const field = container.querySelector<HTMLInputElement>(
-    `input[aria-label="${label}"]`,
-  )!;
+  const field = container.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
   await act(async () => {
-    Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      "value",
-    )!.set!.call(field, value);
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value);
     field.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
@@ -109,17 +95,24 @@ beforeEach(() => {
   vi.clearAllMocks();
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   mocks.app = {
-    application: "foundry", providers: ["google", "github"],
+    application: "foundry",
+    providers: ["google", "github"],
     data: { session: { profileId: "isolated-account" }, profiles: [] },
     account: { hasPassword: true, providers: ["google"] },
     resources: new PageResourceCache(),
     act: async (work: () => Promise<unknown>) => work(),
     refreshAccount: vi.fn().mockResolvedValue(undefined),
-    refresh: vi.fn().mockResolvedValue(undefined),
+    refresh: vi.fn().mockResolvedValue(undefined)
   };
   mocks.request.mockImplementation(async (path: string) => {
     if (path !== "/auth/identity") throw new Error(`Unexpected Security fixture request: ${path}`);
-    return { available: true, verified: true, identityRevision: 1, identityStatus: "verified", canResume: false };
+    return {
+      available: true,
+      verified: true,
+      identityRevision: 1,
+      identityStatus: "verified",
+      canResume: false
+    };
   });
   mocks.status.mockResolvedValue({ ...configured });
   mocks.enrollment.mockResolvedValue(pending);
@@ -127,15 +120,17 @@ beforeEach(() => {
   mocks.confirmEmail.mockResolvedValue({ confirmed: true });
   mocks.reauthenticate.mockResolvedValue({ confirmed: true });
   mocks.confirm.mockResolvedValue({
-    recoveryCodes: ["ISOLATED-RECOVERY-CODE"],
+    recoveryCodes: ["ISOLATED-RECOVERY-CODE"]
   });
   mocks.recoveryCodes.mockResolvedValue({
-    recoveryCodes: ["NEW-ISOLATED-CODE"],
+    recoveryCodes: ["NEW-ISOLATED-CODE"]
   });
   mocks.session.mockResolvedValue({
     account: null,
     profileId: null,
-    application: "foundry", providers: [], csrfToken: "isolated",
+    application: "foundry",
+    providers: [],
+    csrfToken: "isolated"
   });
   mocks.qr.mockResolvedValue("data:image/png;base64,AA==");
   container = document.createElement("div");
@@ -156,14 +151,12 @@ describe("Security Controls", () => {
       setupPending: true,
       emailConfirmation: {
         confirmationId: "bound-email",
-        expiresAt: new Date(Date.now() + 300_000).toISOString(),
-      },
+        expiresAt: new Date(Date.now() + 300_000).toISOString()
+      }
     });
     await render(createElement(Security), "/workspace/security?reauth=email");
     expect(mocks.enrollment).not.toHaveBeenCalled();
-    expect(
-      container.querySelector('input[aria-label="Email Confirmation Code"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('input[aria-label="Email Confirmation Code"]')).not.toBeNull();
     await input("Email Confirmation Code", "12345678");
     await click("Confirm Code");
     expect(mocks.confirmEmail).toHaveBeenCalledWith("bound-email", "12345678");
@@ -173,9 +166,7 @@ describe("Security Controls", () => {
   });
   it("does not expose email confirmation from a return parameter alone", async () => {
     await render(createElement(Security), "/workspace/security?reauth=email");
-    expect(
-      container.querySelector('input[aria-label="Email Confirmation Code"]'),
-    ).toBeNull();
+    expect(container.querySelector('input[aria-label="Email Confirmation Code"]')).toBeNull();
     expect(mocks.confirmEmail).not.toHaveBeenCalled();
     expect(mocks.enrollment).not.toHaveBeenCalled();
     expect(button("Set Up Authenticator App")).toBeTruthy();
@@ -188,18 +179,14 @@ describe("Security Controls", () => {
       setupPending: true,
       emailConfirmation: {
         confirmationId: "expired-email",
-        expiresAt: new Date(Date.now() - 1000).toISOString(),
-      },
+        expiresAt: new Date(Date.now() - 1000).toISOString()
+      }
     });
     await render(createElement(Security), "/workspace/security?reauth=email");
-    await act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
-    expect(
-      container.querySelector('input[aria-label="Email Confirmation Code"]'),
-    ).toBeNull();
+    await act(async () => new Promise(resolve => setTimeout(resolve, 10)));
+    expect(container.querySelector('input[aria-label="Email Confirmation Code"]')).toBeNull();
     expect(container.textContent).toContain("Your email confirmation expired.");
-    expect(
-      container.querySelector('a[href*="github?reauth=true"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('a[href*="github?reauth=true"]')).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
   });
   it("does not replace an enabled authenticator after email confirmation without its existing factor", async () => {
@@ -211,8 +198,8 @@ describe("Security Controls", () => {
         recentPrimaryAuthentication: false,
         emailConfirmation: {
           confirmationId: "bound-email",
-          expiresAt: new Date(Date.now() + 300_000).toISOString(),
-        },
+          expiresAt: new Date(Date.now() + 300_000).toISOString()
+        }
       })
       .mockResolvedValue({ ...configured, enabled: true });
     await render(createElement(Security), "/workspace/security?reauth=email");
@@ -222,9 +209,7 @@ describe("Security Controls", () => {
     expect(mocks.disable).not.toHaveBeenCalled();
     await click("Replace Authenticator");
     expect(
-      container.querySelector(
-        'input[aria-label="Authenticator or Recovery Code"]',
-      ),
+      container.querySelector('input[aria-label="Authenticator or Recovery Code"]')
     ).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
   });
@@ -237,26 +222,22 @@ describe("Security Controls", () => {
         setupPending: true,
         emailConfirmation: {
           confirmationId: "invalidated-email",
-          expiresAt: new Date(Date.now() + 300_000).toISOString(),
-        },
+          expiresAt: new Date(Date.now() + 300_000).toISOString()
+        }
       })
       .mockResolvedValue({
         ...configured,
         recentPrimaryAuthentication: false,
-        setupPending: true,
+        setupPending: true
       });
     mocks.confirmEmail.mockRejectedValueOnce(
-      new Error("Confirm with your connected account again."),
+      new Error("Confirm with your connected account again.")
     );
     await render();
     await input("Email Confirmation Code", "12345678");
     await click("Confirm Code");
-    expect(
-      container.querySelector('input[aria-label="Email Confirmation Code"]'),
-    ).toBeNull();
-    expect(
-      container.querySelector('a[href*="github?reauth=true"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('input[aria-label="Email Confirmation Code"]')).toBeNull();
+    expect(container.querySelector('a[href*="github?reauth=true"]')).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
   });
   it("requires a code before enrollment and keeps recovery codes visible if the subsequent refresh fails", async () => {
@@ -264,9 +245,7 @@ describe("Security Controls", () => {
     await click("Set Up Authenticator App");
     expect(mocks.confirm).not.toHaveBeenCalled();
     expect(mocks.qr).toHaveBeenCalledWith(pending.uri, expect.any(Object));
-    expect(container.querySelector("img")?.getAttribute("src")).toMatch(
-      /^data:image/,
-    );
+    expect(container.querySelector("img")?.getAttribute("src")).toMatch(/^data:image/);
     expect(container.textContent).not.toContain("ISOLATED-RECOVERY-CODE");
     await input("Authenticator Code", "123456");
     mocks.session.mockRejectedValueOnce(new Error("Connection interrupted."));
@@ -286,7 +265,7 @@ describe("Security Controls", () => {
     mocks.app.account = { hasPassword: false, providers: ["github"] };
     mocks.status.mockResolvedValue({
       ...configured,
-      recentPrimaryAuthentication: false,
+      recentPrimaryAuthentication: false
     });
     mocks.enrollment.mockResolvedValueOnce({ confirmationRequired: true });
     await render();
@@ -294,19 +273,19 @@ describe("Security Controls", () => {
     expect(button("Set Up Authenticator App")).toBeTruthy();
     await click("Set Up Authenticator App");
     expect(container.querySelector('input[type="password"]')).toBeNull();
-    expect(
-      container.querySelector('a[href*="github?reauth=true"]')?.textContent,
-    ).toBe("Confirm with GitHub");
+    expect(container.querySelector('a[href*="github?reauth=true"]')?.textContent).toBe(
+      "Confirm with GitHub"
+    );
     expect(button("Set Up Authenticator App")).toBeUndefined();
     expect(container.textContent).not.toContain("Set a Password");
     expect(container.textContent).toContain(
-      "Confirm it’s you before adding an authenticator to your account.",
+      "Confirm it’s you before adding an authenticator to your account."
     );
   });
   it("starts with one setup action for a stale session and goes straight to a QR code after password confirmation", async () => {
     mocks.status.mockResolvedValue({
       ...configured,
-      recentPrimaryAuthentication: false,
+      recentPrimaryAuthentication: false
     });
     mocks.enrollment.mockResolvedValueOnce({ confirmationRequired: true });
     await render();
@@ -328,15 +307,10 @@ describe("Security Controls", () => {
     mocks.status.mockResolvedValue({
       ...configured,
       setupPending: true,
-      recentPrimaryAuthentication: false,
+      recentPrimaryAuthentication: false
     });
-    await render(
-      createElement(Security),
-      "/workspace/security?reauth=password",
-    );
-    expect(container.textContent).toContain(
-      "Confirm your current Foundry password to continue.",
-    );
+    await render(createElement(Security), "/workspace/security?reauth=password");
+    expect(container.textContent).toContain("Confirm your current Foundry password to continue.");
     expect(container.querySelector('input[type="password"]')).not.toBeNull();
     expect(container.querySelector('a[href*="reauth=true"]')).toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
@@ -361,20 +335,17 @@ describe("Security Controls", () => {
     expect(mocks.confirm).not.toHaveBeenCalled();
   });
   it("does not treat provider-return parameters as proof of authentication or setup intent", async () => {
-    await render(
-      createElement(Security),
-      "/workspace/security?reauth=complete&setup=true",
-    );
+    await render(createElement(Security), "/workspace/security?reauth=complete&setup=true");
     expect(mocks.enrollment).not.toHaveBeenCalled();
     mocks.status.mockResolvedValue({
       ...configured,
       setupPending: true,
-      recentPrimaryAuthentication: false,
+      recentPrimaryAuthentication: false
     });
     await act(async () => window.dispatchEvent(new Event("focus")));
     expect(mocks.enrollment).not.toHaveBeenCalled();
     expect(container.textContent).toContain(
-      "Confirm it’s you before adding an authenticator to your account.",
+      "Confirm it’s you before adding an authenticator to your account."
     );
     expect(container.querySelector(".authenticator-secret")).toBeNull();
   });
@@ -382,12 +353,10 @@ describe("Security Controls", () => {
     mocks.status.mockResolvedValue({
       ...configured,
       setupPending: true,
-      recentPrimaryAuthentication: false,
+      recentPrimaryAuthentication: false
     });
     await render(createElement(Security), "/workspace/security?reauth=failed");
-    expect(container.textContent).toContain(
-      "We could not confirm your sign-in",
-    );
+    expect(container.textContent).toContain("We could not confirm your sign-in");
     expect(button("Confirm Password")).toBeTruthy();
     expect(button("Cancel Setup")).toBeTruthy();
     expect(mocks.enrollment).not.toHaveBeenCalled();
@@ -405,25 +374,19 @@ describe("Security Controls", () => {
   it("keeps cancellation failures visible after a setup key expires", async () => {
     mocks.enrollment.mockResolvedValueOnce({
       ...pending,
-      expiresAt: new Date(Date.now() - 1000).toISOString(),
+      expiresAt: new Date(Date.now() - 1000).toISOString()
     });
-    mocks.cancelEnrollment.mockRejectedValueOnce(
-      new Error("Cancellation could not be reached."),
-    );
+    mocks.cancelEnrollment.mockRejectedValueOnce(new Error("Cancellation could not be reached."));
     await render();
     await click("Set Up Authenticator App");
     await click("Return to Security");
-    expect(container.textContent).toContain(
-      "Cancellation could not be reached.",
-    );
+    expect(container.textContent).toContain("Cancellation could not be reached.");
     expect(button("Return to Security")).toBeTruthy();
     expect(container.querySelector(".authenticator-secret")).toBeNull();
   });
   it("offers an explicit retry instead of repeatedly resuming after a provider-return network failure", async () => {
     mocks.status.mockResolvedValue({ ...configured, setupPending: true });
-    mocks.enrollment.mockRejectedValueOnce(
-      new Error("Setup could not be reached."),
-    );
+    mocks.enrollment.mockRejectedValueOnce(new Error("Setup could not be reached."));
     await render();
     expect(mocks.enrollment).toHaveBeenCalledOnce();
     expect(container.textContent).toContain("Setup could not be reached.");
@@ -433,16 +396,12 @@ describe("Security Controls", () => {
     expect(container.querySelector(".authenticator-secret")).not.toBeNull();
   });
   it("retains a failed confirmation for correction and never displays recovery codes on failure", async () => {
-    mocks.confirm.mockRejectedValueOnce(
-      new Error("Enter a current authenticator code."),
-    );
+    mocks.confirm.mockRejectedValueOnce(new Error("Enter a current authenticator code."));
     await render();
     await click("Set Up Authenticator App");
     await input("Authenticator Code", "123456");
     await click("Enable MFA");
-    expect(container.textContent).toContain(
-      "Enter a current authenticator code.",
-    );
+    expect(container.textContent).toContain("Enter a current authenticator code.");
     expect(container.querySelector(".authenticator-secret")).not.toBeNull();
     expect(container.querySelector(".recovery-codes")).toBeNull();
   });
@@ -451,7 +410,7 @@ describe("Security Controls", () => {
       ...configured,
       enabled: true,
       adminRequired: true,
-      recoveryRemaining: 8,
+      recoveryRemaining: 8
     });
     await render();
     expect(button("Disable MFA")).toBeUndefined();
@@ -477,19 +436,15 @@ describe("Security Controls", () => {
     await render();
     expect(button("Set Up Authenticator App")).toBeUndefined();
     expect(container.querySelector('[role="alert"]')?.textContent).toContain(
-      "temporarily unavailable",
+      "temporarily unavailable"
     );
   });
   it("keeps Security in the shared account navigation with its active destination", async () => {
     await render();
     expect(
-      container
-        .querySelector('a[href="/workspace/security"]')
-        ?.getAttribute("aria-current"),
+      container.querySelector('a[href="/workspace/security"]')?.getAttribute("aria-current")
     ).toBe("page");
-    expect(
-      container.querySelector('a[href="/workspace/account"]'),
-    ).not.toBeNull();
+    expect(container.querySelector('a[href="/workspace/account"]')).not.toBeNull();
   });
 });
 
@@ -500,40 +455,34 @@ describe("Pending Sign-In", () => {
     mocks.app.account = null;
     mocks.app.mfaChallenge = {
       expiresAt: new Date(Date.now() + 600_000).toISOString(),
-      next: "/alloy/messages",
+      next: "/alloy/messages"
     };
   });
   it("accepts a recovery code, prevents concurrent submits, and returns to the server destination", async () => {
     let complete!: (value: { profileId: string; next: string }) => void;
     mocks.challenge.mockImplementation(
       () =>
-        new Promise((resolve) => {
+        new Promise(resolve => {
           complete = resolve;
-        }),
+        })
     );
     await render(createElement(MfaChallenge), "/sign-in/mfa");
     await input("Authenticator or Recovery Code", "isolated-code");
     await act(async () => {
       const form = container.querySelector("form")!;
-      form.dispatchEvent(
-        new Event("submit", { bubbles: true, cancelable: true }),
-      );
-      form.dispatchEvent(
-        new Event("submit", { bubbles: true, cancelable: true }),
-      );
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     });
     expect(mocks.challenge).toHaveBeenCalledTimes(1);
     expect(mocks.challenge).toHaveBeenCalledWith("isolated-code");
     await act(async () => {
       complete({ profileId: "isolated-account", next: "/alloy/messages" });
     });
-    expect(container.querySelector("[data-location]")?.textContent).toBe(
-      "/alloy/messages",
-    );
+    expect(container.querySelector("[data-location]")?.textContent).toBe("/alloy/messages");
   });
   it("shows a failed factor and allows retry without granting a session", async () => {
     mocks.challenge.mockRejectedValueOnce(
-      new Error("That code is invalid or has already been used."),
+      new Error("That code is invalid or has already been used.")
     );
     await render(createElement(MfaChallenge), "/sign-in/mfa");
     await input("Authenticator or Recovery Code", "123456");
@@ -545,7 +494,7 @@ describe("Pending Sign-In", () => {
   it("recovers a session-refresh failure without asking to reuse a consumed code", async () => {
     mocks.challenge.mockResolvedValueOnce({
       profileId: "isolated-account",
-      next: "/alloy/messages",
+      next: "/alloy/messages"
     });
     mocks.session.mockRejectedValueOnce(new Error("Connection interrupted."));
     await render(createElement(MfaChallenge), "/sign-in/mfa");
@@ -556,14 +505,10 @@ describe("Pending Sign-In", () => {
     expect(container.textContent).toContain("Connection interrupted.");
     await click("Continue to Your Account");
     expect(mocks.challenge).toHaveBeenCalledTimes(1);
-    expect(container.querySelector("[data-location]")?.textContent).toBe(
-      "/alloy/messages",
-    );
+    expect(container.querySelector("[data-location]")?.textContent).toBe("/alloy/messages");
   });
   it("does not expose a challenge form when the pending sign-in has expired", async () => {
-    mocks.app.mfaChallenge.expiresAt = new Date(
-      Date.now() - 1000,
-    ).toISOString();
+    mocks.app.mfaChallenge.expiresAt = new Date(Date.now() - 1000).toISOString();
     await render(createElement(MfaChallenge), "/sign-in/mfa");
     expect(container.querySelector("form")).toBeNull();
     expect(button("Return to Sign In")).toBeTruthy();

@@ -1,12 +1,12 @@
 import {
   BrowseChoices as MultiSelect,
-  BrowseDisciplines as DisciplineSelect,
+  BrowseDisciplines as DisciplineSelect
 } from "../components/browse/BrowseFilters";
 import {
   BrowseHeader,
   BrowseLayout,
   BrowseToolbar,
-  BrowseFilterToggle,
+  BrowseFilterToggle
 } from "../components/browse/BrowseLayout";
 import { FoundryHubCard } from "../components/FoundryHubCard";
 import { ActiveFilters } from "../components/LiveControls";
@@ -20,19 +20,14 @@ import { useEffect, useState } from "react";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  MagnifyingGlass,
-  Plus,
-} from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
 import {
   LEARNING_TABS,
   RESOURCE_TYPES,
   SESSION_TYPES,
-  directoryCountLabel,
+  directoryCountLabel
 } from "../domain/learning";
 import type {
   CommunityKind,
@@ -41,7 +36,7 @@ import type {
   Crew,
   LearningSession,
   Money,
-  RecordBase,
+  RecordBase
 } from "../domain/expansion";
 type DirectoryRecord = RecordBase & {
   kind?: string;
@@ -52,29 +47,24 @@ type DirectoryRecord = RecordBase & {
 };
 import { categoryOptions } from "../components/ProfileFeatures";
 import { Field, PageHead, DateLabel } from "../components/ui";
-import {
-  DataState,
-  ResourceCard,
-  label,
-  recordPath,
-  dollars,
-} from "../components/ExpansionUI";
+import { DataState, ResourceCard, label, recordPath, dollars } from "../components/ExpansionUI";
 import { InlineLoader } from "../components/loading/Loaders";
 export function Learning({
   kind = "resources",
-  challenges = false,
+  challenges = false
 }: {
   kind?: CommunityKind;
   challenges?: boolean;
 }) {
   const [params, setParams] = useSearchParams(),
-    person = usePerson(), location = useLocation();
+    person = usePerson(),
+    location = useLocation();
   const app = useApp();
   const publicBrowse = kind === "resources" || kind === "sessions" || kind === "crews";
   const Header = publicBrowse ? BrowseHeader : PageHead;
   const [browseFiltersOpen, setBrowseFiltersOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(
-    () => typeof window === "undefined" || window.matchMedia("(min-width:901px)").matches,
+    () => typeof window === "undefined" || window.matchMedia("(min-width:901px)").matches
   );
   useEffect(() => {
     const media = window.matchMedia("(min-width:901px)"),
@@ -82,8 +72,7 @@ export function Learning({
     media.addEventListener("change", change);
     return () => media.removeEventListener("change", change);
   }, []);
-  const get = (key: string) =>
-    params.get(key)?.split(",").filter(Boolean) || [];
+  const get = (key: string) => params.get(key)?.split(",").filter(Boolean) || [];
   const set = (key: string, value: string | string[]) => {
     const next = new URLSearchParams(params);
     const v = Array.isArray(value) ? value.join(",") : value;
@@ -96,9 +85,7 @@ export function Learning({
     scope: "directory",
     ...(kind === "sessions"
       ? {
-          sessionGroup: challenges
-            ? ("challenges" as const)
-            : ("sessions" as const),
+          sessionGroup: challenges ? ("challenges" as const) : ("sessions" as const)
         }
       : {}),
     ...(kind === "sessions" && !challenges ? { upcoming: true } : {}),
@@ -111,24 +98,24 @@ export function Learning({
     tools: get("tools"),
     page: Number(params.get("page") || 1),
     pageSize: 9,
-    sort: params.get("sort") === "title" ? "title" : "recent",
+    sort: params.get("sort") === "title" ? "title" : "recent"
   };
-  const state = useExpansion(`learning:${kind}:${challenges}:${params}`, () =>
-    expansionServices.community.list(kind, f),
-    { searchOnly: publicBrowse },
+  const state = useExpansion(
+    `learning:${kind}:${challenges}:${params}`,
+    () => expansionServices.community.list(kind, f),
+    { searchOnly: publicBrowse }
   );
   const account = useExpansion(`learning-account:${person?.id}`, async () =>
-    person ? expansionServices.commerce.account() : undefined,
+    person ? expansionServices.commerce.account() : undefined
   );
-  const filtered = ["q", "kind", "disciplines", "categories", "access", "difficulty", "tools"].some(key => get(key).some(value => value.trim()));
-  const canHost = !!person && !!app.account?.emailVerified && !app.account.onboardingRequired && !app.appLoading;
+  const filtered = ["q", "kind", "disciplines", "categories", "access", "difficulty", "tools"].some(
+    key => get(key).some(value => value.trim())
+  );
+  const canHost =
+    !!person && !!app.account?.emailVerified && !app.account.onboardingRequired && !app.appLoading;
   const directory = LEARNING_TABS[kind as keyof typeof LEARNING_TABS];
   const heading =
-    kind === "sessions"
-      ? challenges
-        ? "Challenges"
-        : "Sessions"
-      : directory?.title || "Hubs";
+    kind === "sessions" ? (challenges ? "Challenges" : "Sessions") : directory?.title || "Hubs";
   const canCreate = kind !== "partners" || !!account.data?.administrator;
   const createLabel =
     kind === "resources"
@@ -147,11 +134,7 @@ export function Learning({
   const sorting = (
     <label className="browse-sort">
       Sort By{" "}
-      <select
-        aria-label="Sort By"
-        value={f.sort}
-        onChange={(e) => set("sort", e.target.value)}
-      >
+      <select aria-label="Sort By" value={f.sort} onChange={e => set("sort", e.target.value)}>
         <option value="recent">Recently Updated</option>
         <option value="title">Title</option>
       </select>
@@ -162,70 +145,70 @@ export function Learning({
       {kind === "resources" && (
         <>
           <Field label="Resource Type">
-            <select
-              value={f.kind || ""}
-              onChange={(e) => set("kind", e.target.value)}
-            >
+            <select value={f.kind || ""} onChange={e => set("kind", e.target.value)}>
               <option value="">All Types</option>
-              {RESOURCE_TYPES.map((option) => (
+              {RESOURCE_TYPES.map(option => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
             </select>
           </Field>
-          <DisciplineSelect
-            value={f.discipline || []}
-            onChange={(v) => set("disciplines", v)}
-          />
+          <DisciplineSelect value={f.discipline || []} onChange={v => set("disciplines", v)} />
           <MultiSelect
             label="Project Categories"
             options={categoryOptions}
             value={f.categories || []}
-            onChange={(v) => set("categories", v)}
+            onChange={v => set("categories", v)}
             searchable
           />
           <MultiSelect
             label="Access"
-            options={["free", "paid", "plus"].map((value) => ({
+            options={["free", "paid", "plus"].map(value => ({
               value,
-              label: label(value),
+              label: label(value)
             }))}
             value={f.access || []}
-            onChange={(v) => set("access", v)}
+            onChange={v => set("access", v)}
           />
           <MultiSelect
             label="Difficulty"
-            options={["introductory", "intermediate", "advanced"].map(
-              (value) => ({ value, label: label(value) }),
-            )}
+            options={["introductory", "intermediate", "advanced"].map(value => ({
+              value,
+              label: label(value)
+            }))}
             value={f.difficulty || []}
-            onChange={(v) => set("difficulty", v)}
+            onChange={v => set("difficulty", v)}
           />
           <Field label="Tools">
             <input
               value={params.get("tools") || ""}
-              onChange={(e) => set("tools", e.target.value)}
+              onChange={e => set("tools", e.target.value)}
               placeholder="TypeScript, Blender"
             />
           </Field>
         </>
       )}
-      {kind === "sessions" && challenges && <MultiSelect label="Access" options={[{ value: "free", label: "Free" }, { value: "paid", label: "Paid" }]} value={f.access || []} onChange={value => set("access", value)} />}
+      {kind === "sessions" && challenges && (
+        <MultiSelect
+          label="Access"
+          options={[
+            { value: "free", label: "Free" },
+            { value: "paid", label: "Paid" }
+          ]}
+          value={f.access || []}
+          onChange={value => set("access", value)}
+        />
+      )}
       {kind === "sessions" && !challenges && (
         <Field label="Session Type">
-          <select
-            value={f.kind || ""}
-            onChange={(event) => set("kind", event.target.value)}
-          >
+          <select value={f.kind || ""} onChange={event => set("kind", event.target.value)}>
             <option value="">All Types</option>
-            {SESSION_TYPES.map(
-              (option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ),
-            )}
+            {SESSION_TYPES.map(option => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </Field>
       )}
@@ -238,7 +221,12 @@ export function Learning({
     <section aria-live="polite">
       <div className={publicBrowse ? "browse-toolbar" : "results-toolbar"}>
         <p className={publicBrowse ? "browse-result-count" : undefined}>
-          {state.data?.total ?? (state.loading ? <InlineLoader text={false} size={18} label="Loading results" /> : "")}{" "}
+          {state.data?.total ??
+            (state.loading ? (
+              <InlineLoader text={false} size={18} label="Loading results" />
+            ) : (
+              ""
+            ))}{" "}
           {kind === "sessions"
             ? challenges
               ? state.data?.total === 1
@@ -252,11 +240,7 @@ export function Learning({
         {!publicBrowse && (
           <label>
             Sort By{" "}
-            <select
-              aria-label="Sort By"
-              value={f.sort}
-              onChange={(e) => set("sort", e.target.value)}
-            >
+            <select aria-label="Sort By" value={f.sort} onChange={e => set("sort", e.target.value)}>
               <option value="recent">Recently Updated</option>
               <option value="title">Title</option>
             </select>
@@ -270,12 +254,13 @@ export function Learning({
             kind: "Type",
             access: "Access",
             difficulty: "Difficulty",
-            tools: "Tool",
+            tools: "Tool"
           }}
         />
       )}
       <DataState
-        loading={state.loading} hasData={state.data !== undefined}
+        loading={state.loading}
+        hasData={state.data !== undefined}
         retainContent={publicBrowse}
         error={state.error}
         retry={() => void state.refresh()}
@@ -283,22 +268,52 @@ export function Learning({
         {state.data &&
           (!state.data.items.length ? (
             <LearningEmpty
-              title={kind === "sessions" ? challenges ? "No challenges available yet." : "No upcoming sessions" : directory?.empty || "No Hubs available yet."}
-              matching={kind === "sessions" ? challenges ? "No matching challenges" : "No matching sessions" : kind === "resources" ? "No matching resources" : "No matching results"}
+              title={
+                kind === "sessions"
+                  ? challenges
+                    ? "No challenges available yet."
+                    : "No upcoming sessions"
+                  : directory?.empty || "No Hubs available yet."
+              }
+              matching={
+                kind === "sessions"
+                  ? challenges
+                    ? "No matching challenges"
+                    : "No matching sessions"
+                  : kind === "resources"
+                    ? "No matching resources"
+                    : "No matching results"
+              }
               filtered={filtered}
               pageEmpty={state.data.total > 0}
-              startSessionTo={kind === "sessions" && !challenges && canHost && !state.loading && !state.error && state.data.total === 0 && f.page === 1 ? entry() : undefined}
+              startSessionTo={
+                kind === "sessions" &&
+                !challenges &&
+                canHost &&
+                !state.loading &&
+                !state.error &&
+                state.data.total === 0 &&
+                f.page === 1
+                  ? entry()
+                  : undefined
+              }
             />
           ) : (
             <>
-              <div className={kind === "crews" ? "hub-directory-list" : publicBrowse ? "browse-grid learning-catalog-grid" : "directory-list"}>
+              <div
+                className={
+                  kind === "crews"
+                    ? "hub-directory-list"
+                    : publicBrowse
+                      ? "browse-grid learning-catalog-grid"
+                      : "directory-list"
+                }
+              >
                 {state.data.items.map((r: DirectoryRecord) =>
-                  kind === "crews" ? <FoundryHubCard key={r.id} hub={r as Crew} /> : kind === "resources" ? (
-                    <ResourceCard
-                      browse
-                      key={r.id}
-                      resource={r as LearningResource}
-                    />
+                  kind === "crews" ? (
+                    <FoundryHubCard key={r.id} hub={r as Crew} />
+                  ) : kind === "resources" ? (
+                    <ResourceCard browse key={r.id} resource={r as LearningResource} />
                   ) : kind === "sessions" ? (
                     <SessionCard browse session={r as LearningSession} key={r.id} />
                   ) : (
@@ -306,31 +321,23 @@ export function Learning({
                       <div>
                         <div className="tags">
                           {r.demo && <span>Demo</span>}
-                          <span>
-                            {label(r.kind || r.status || "published")}
-                          </span>
+                          <span>{label(r.kind || r.status || "published")}</span>
                           {r.price && (
-                            <span>
-                              {r.price.amount
-                                ? dollars(r.price.amount)
-                                : "Free"}
-                            </span>
+                            <span>{r.price.amount ? dollars(r.price.amount) : "Free"}</span>
                           )}
                         </div>
                         <h2>
                           <Link to={recordPath(kind, r.id)}>{r.title}</Link>
                         </h2>
-                        {kind === "partners" &&
-                          r.tool &&
-                          r.tool !== r.title && (
-                            <p className="small muted">{r.tool}</p>
-                          )}
+                        {kind === "partners" && r.tool && r.tool !== r.title && (
+                          <p className="small muted">{r.tool}</p>
+                        )}
                         <p>{r.summary}</p>
                         {r.startsAt && <DateLabel value={r.startsAt} />}
                       </div>
                       <ArrowUpRight size={20} />
                     </article>
-                  ),
+                  )
                 )}
               </div>
               {state.data.total > state.data.pageSize && (
@@ -347,14 +354,12 @@ export function Learning({
                     Previous
                   </button>
                   <span>
-                    Page {state.data.page} of{" "}
-                    {Math.ceil(state.data.total / state.data.pageSize)}
+                    Page {state.data.page} of {Math.ceil(state.data.total / state.data.pageSize)}
                   </span>
                   <button
                     className="button subtle"
                     disabled={
-                      state.data.page * state.data.pageSize >=
-                        state.data.total || state.loading
+                      state.data.page * state.data.pageSize >= state.data.total || state.loading
                     }
                     onClick={() => {
                       const n = new URLSearchParams(params);
@@ -376,11 +381,7 @@ export function Learning({
   return (
     <RelatedData related={state.data?.related}>
       <Container
-        className={
-          publicBrowse
-            ? "browse-page"
-            : "container section expansion-page learning-page"
-        }
+        className={publicBrowse ? "browse-page" : "container section expansion-page learning-page"}
       >
         <Header
           {...(!publicBrowse ? { eyebrow: "Community" } : {})}
@@ -403,14 +404,14 @@ export function Learning({
             ) : undefined
           }
         />
-        {!!state.data?.items.length && <SponsoredSlot
-          placement="learning"
-          categories={params.get("categories")?.split(",") || []}
-          disciplines={params.get("disciplines")?.split(",") || []}
-        />}
-        {!publicBrowse && (
-          <LearningNavigation active="resources" />
+        {!!state.data?.items.length && (
+          <SponsoredSlot
+            placement="learning"
+            categories={params.get("categories")?.split(",") || []}
+            disciplines={params.get("disciplines")?.split(",") || []}
+          />
         )}
+        {!publicBrowse && <LearningNavigation active="resources" />}
 
         {publicBrowse ? (
           <BrowseLayout
@@ -418,15 +419,13 @@ export function Learning({
             onClose={() => setBrowseFiltersOpen(false)}
             filters={
               <>
-                {kind !== "crews" && <LearningNavigation
-                  active={
-                    kind === "sessions"
-                      ? challenges
-                        ? "challenges"
-                        : "sessions"
-                      : "resources"
-                  }
-                />}
+                {kind !== "crews" && (
+                  <LearningNavigation
+                    active={
+                      kind === "sessions" ? (challenges ? "challenges" : "sessions") : "resources"
+                    }
+                  />
+                )}
                 {filters}
               </>
             }
@@ -437,7 +436,7 @@ export function Learning({
                 <span className="sr-only">Search {heading}</span>{" "}
                 <input
                   value={params.get("q") || ""}
-                  onChange={(e) => set("q", e.target.value)}
+                  onChange={e => set("q", e.target.value)}
                   placeholder={
                     kind === "sessions"
                       ? challenges
@@ -452,11 +451,7 @@ export function Learning({
                 onClick={() => setBrowseFiltersOpen(true)}
                 count={[...params]
                   .filter(([key]) => !["q", "sort", "page"].includes(key))
-                  .reduce(
-                    (count, [, value]) =>
-                      count + value.split(",").filter(Boolean).length,
-                    0,
-                  )}
+                  .reduce((count, [, value]) => count + value.split(",").filter(Boolean).length, 0)}
               />
               {sorting}
             </BrowseToolbar>
@@ -471,7 +466,7 @@ export function Learning({
                   <MagnifyingGlass size={18} />
                   <input
                     value={params.get("q") || ""}
-                    onChange={(e) => set("q", e.target.value)}
+                    onChange={e => set("q", e.target.value)}
                     placeholder={directory?.search || "Search Hubs"}
                   />
                 </div>
@@ -481,7 +476,7 @@ export function Learning({
               <details
                 className="learning-filters"
                 open={filtersOpen}
-                onToggle={(event) => setFiltersOpen(event.currentTarget.open)}
+                onToggle={event => setFiltersOpen(event.currentTarget.open)}
               >
                 <summary>Filters</summary>
                 {filters}

@@ -16,12 +16,7 @@ export type MembershipHistory = {
   id: string;
   projectId: string;
   projectName?: string;
-  kind:
-    | "leave"
-    | "remove"
-    | "ownership-proposed"
-    | "ownership-transferred"
-    | "ownership-withdrawn";
+  kind: "leave" | "remove" | "ownership-proposed" | "ownership-transferred" | "ownership-withdrawn";
   actorId: string;
   profileId?: string;
   membership?: Membership;
@@ -38,43 +33,32 @@ type Result = {
 };
 export const projectMembership = {
   leave: (id: string, requestId: string) =>
-    request<Result>(
-      `/projects/${encodeURIComponent(id)}/memberships/leave`,
-      "POST",
-      { requestId },
-    ),
+    request<Result>(`/projects/${encodeURIComponent(id)}/memberships/leave`, "POST", { requestId }),
   remove: (id: string, membershipId: string, requestId: string) =>
     request<Result>(
       `/projects/${encodeURIComponent(id)}/memberships/${encodeURIComponent(membershipId)}/remove`,
       "POST",
-      { requestId },
+      { requestId }
     ),
   propose: (id: string, targetProfileId: string, requestId: string) =>
-    request<Result>(
-      `/projects/${encodeURIComponent(id)}/ownership-transfers`,
-      "POST",
-      { requestId, targetProfileId },
-    ),
+    request<Result>(`/projects/${encodeURIComponent(id)}/ownership-transfers`, "POST", {
+      requestId,
+      targetProfileId
+    }),
   accept: (id: string, requestId: string) =>
-    request<Result>(
-      `/project-ownership-transfers/${encodeURIComponent(id)}/accept`,
-      "POST",
-      { requestId },
-    ),
+    request<Result>(`/project-ownership-transfers/${encodeURIComponent(id)}/accept`, "POST", {
+      requestId
+    }),
   withdraw: (id: string, requestId: string) =>
-    request<Result>(
-      `/project-ownership-transfers/${encodeURIComponent(id)}/withdraw`,
-      "POST",
-      { requestId },
-    ),
+    request<Result>(`/project-ownership-transfers/${encodeURIComponent(id)}/withdraw`, "POST", {
+      requestId
+    }),
   transfers: (page = 1) =>
-    request<Page<OwnershipTransfer>>(
-      `/project-ownership-transfers?page=${page}`,
-    ),
+    request<Page<OwnershipTransfer>>(`/project-ownership-transfers?page=${page}`),
   history: (projectId?: string, page = 1) =>
     request<Page<MembershipHistory>>(
       projectId
         ? `/projects/${encodeURIComponent(projectId)}/memberships/history?page=${page}`
-        : `/project-membership-history?page=${page}`,
-    ),
+        : `/project-membership-history?page=${page}`
+    )
 };

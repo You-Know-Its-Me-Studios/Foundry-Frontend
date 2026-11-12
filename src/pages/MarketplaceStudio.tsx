@@ -10,14 +10,7 @@ import { marketLabel } from "../components/MarketplaceUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
 import { StorePayouts } from "../components/StorePayouts";
-import {
-  Badge,
-  Empty,
-  ErrorBox,
-  Field,
-  MediaImage,
-  PageHead,
-} from "../components/ui";
+import { Badge, Empty, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
 import { marketplaceServices as market } from "../services/marketplace";
 import {
   StoreBilling,

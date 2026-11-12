@@ -7,7 +7,7 @@ export function ElectronicSigning({
   value,
   policy,
   pending,
-  onAction,
+  onAction
 }: {
   value: AgreementAccountStatus;
   policy: AgreementPolicy;
@@ -27,19 +27,15 @@ export function ElectronicSigning({
   return (
     <form
       className="electronic-signing form-stack"
-      onSubmit={(e) => {
+      onSubmit={e => {
         e.preventDefault();
-        if (!consent || !identity.attemptId || pending)
-          return;
+        if (!consent || !identity.attemptId || pending) return;
         onAction(async () => {
-          const result = await agreementClient.consent(
-            policy,
-            {
-              attemptId: identity.attemptId!,
-              consentText: identity.consentText,
-              authorization: identity.authorization,
-            },
-          );
+          const result = await agreementClient.consent(policy, {
+            attemptId: identity.attemptId!,
+            consentText: identity.consentText,
+            authorization: identity.authorization
+          });
           setConsent(false);
           return result;
         });
@@ -51,29 +47,17 @@ export function ElectronicSigning({
           checked={consent}
           required
           disabled={pending}
-          onChange={(e) => setConsent(e.target.checked)}
+          onChange={e => setConsent(e.target.checked)}
         />
         <span>
           I have read and agree to the{" "}
-          <a
-            className="text-link"
-            href={policy.url}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a className="text-link" href={policy.url} target="_blank" rel="noopener noreferrer">
             Foundry Commercial Access Agreement
           </a>
           . I consent to sign it electronically.
         </span>
       </label>
-      <button
-        className="button"
-        disabled={
-          pending ||
-          !identity.canSign ||
-          !consent
-        }
-      >
+      <button className="button" disabled={pending || !identity.canSign || !consent}>
         Sign Agreement
       </button>
       {!identity.canSign && (
@@ -81,7 +65,6 @@ export function ElectronicSigning({
           {identity.reason || "Signing could not be confirmed. Retry shortly."}
         </p>
       )}
-
     </form>
   );
 }

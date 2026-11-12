@@ -7,24 +7,24 @@ const mocks = vi.hoisted(() => ({
   state: {} as any,
   refresh: vi.fn(),
   repay: vi.fn(),
-  reconcile: vi.fn(),
+  reconcile: vi.fn()
 }));
 vi.mock("../app/expansion", () => ({
-  useExpansion: () => ({ ...mocks.state, refresh: mocks.refresh }),
+  useExpansion: () => ({ ...mocks.state, refresh: mocks.refresh })
 }));
 vi.mock("../app/state", () => ({
   usePerson: () => ({ id: "seller" }),
   useApp: () => ({ data: {} }),
   useTask: () => ({
     pending: false,
-    run: async (fn: () => Promise<void>) => fn(),
-  }),
+    run: async (fn: () => Promise<void>) => fn()
+  })
 }));
 vi.mock("../services/marketplace", () => ({
   marketplaceServices: {
     repaySellerBalance: mocks.repay,
-    reconcilePayouts: mocks.reconcile,
-  },
+    reconcilePayouts: mocks.reconcile
+  }
 }));
 import { StorePayouts } from "./StorePayouts";
 let container: HTMLDivElement, root: Root;
@@ -45,7 +45,7 @@ const summary = () => ({
   breakdown: { sales: 0, commission: 0, processingFees: 0, refunds: 0, tax: 0 },
   journal: [],
   debts: [],
-  repayments: [],
+  repayments: []
 });
 beforeEach(() => {
   vi.clearAllMocks();
@@ -62,12 +62,8 @@ afterEach(async () => {
 async function render() {
   await act(async () =>
     root.render(
-      createElement(
-        MemoryRouter,
-        null,
-        createElement(StorePayouts, { storeId: "store" }),
-      ),
-    ),
+      createElement(MemoryRouter, null, createElement(StorePayouts, { storeId: "store" }))
+    )
   );
 }
 it("shows loading and errors without inventing a zero balance", async () => {
@@ -77,7 +73,7 @@ it("shows loading and errors without inventing a zero balance", async () => {
   expect(container.textContent).not.toContain("$0.00");
   mocks.state = {
     loading: false,
-    error: new Error("Stripe could not confirm the balance."),
+    error: new Error("Stripe could not confirm the balance.")
   };
   await render();
   expect(container.textContent).toContain("Stripe could not confirm");
@@ -97,8 +93,8 @@ it("keeps a transfer distinct from a completed bank payout", async () => {
       stage: "transferred",
       transferredAt: "2026-10-26T09:01:00Z",
       destination: "•••• 6789",
-      attempts: [],
-    },
+      attempts: []
+    }
   ];
   await render();
   expect(container.textContent).toContain("$8.12");
@@ -111,14 +107,12 @@ it("requires deliberate repayment consent and offers an existing pending Checkou
   await render();
   const pay = () =>
     [...container.querySelectorAll("button")].find(
-      (b) => b.textContent === "Pay Outstanding Balance",
+      b => b.textContent === "Pay Outstanding Balance"
     )!;
   expect(pay().disabled).toBe(true);
   expect(mocks.repay).not.toHaveBeenCalled();
   await act(async () =>
-    container
-      .querySelector<HTMLInputElement>('input[type="checkbox"]')!
-      .click(),
+    container.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click()
   );
   expect(pay().disabled).toBe(false);
   mocks.state.data.repayments = [
@@ -128,14 +122,12 @@ it("requires deliberate repayment consent and offers an existing pending Checkou
       currency: "usd",
       state: "pending",
       createdAt: "2026-10-28T09:00:00Z",
-      checkoutUrl: "https://checkout.stripe.com/c/pay/isolated",
-    },
+      checkoutUrl: "https://checkout.stripe.com/c/pay/isolated"
+    }
   ];
   await render();
   expect(pay().disabled).toBe(true);
   expect(
-    container.querySelector(
-      'a[href="https://checkout.stripe.com/c/pay/isolated"]',
-    )?.textContent,
+    container.querySelector('a[href="https://checkout.stripe.com/c/pay/isolated"]')?.textContent
   ).toBe("Resume Payment");
 });

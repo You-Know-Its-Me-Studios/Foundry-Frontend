@@ -6,32 +6,67 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { ViewData } from "../domain/models";
 
 const mocks = vi.hoisted(() => ({ readData: vi.fn() }));
-vi.mock("../services/data", async importOriginal => ({ ...await importOriginal<typeof import("../services/data")>(), readData: mocks.readData }));
+vi.mock("../services/data", async importOriginal => ({
+  ...(await importOriginal<typeof import("../services/data")>()),
+  readData: mocks.readData
+}));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
-vi.mock("../alloy/access", async importOriginal => ({ ...await importOriginal<typeof import("../alloy/access")>(), useAlloyAccess: () => ({ data: undefined, enabled: true, refresh: async () => {} }) }));
+vi.mock("../alloy/access", async importOriginal => ({
+  ...(await importOriginal<typeof import("../alloy/access")>()),
+  useAlloyAccess: () => ({ data: undefined, enabled: true, refresh: async () => {} })
+}));
 import { AppContext, useApp, type AppState } from "./state";
 import { PageResourceCache } from "./resources";
 import { Layout, WorkspaceLayout } from "./Layout";
 
 const PROJECTS_KEY = 'data:workspace-projects:{"page":1,"pageSize":20,"collection":"all"}';
-function deferred<T>() { let resolve!: (value: T) => void, reject!: (error: unknown) => void; const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; }
+function deferred<T>() {
+  let resolve!: (value: T) => void, reject!: (error: unknown) => void;
+  const promise = new Promise<T>((yes, no) => {
+    resolve = yes;
+    reject = no;
+  });
+  return { promise, resolve, reject };
+}
 const project = (name: string) => ({ id: "orbit", name, ownerId: "member" });
 let root: Root, container: HTMLDivElement, app: AppState;
 
 function Projects() {
   const { data } = useApp();
-  return <section><h1>Your Projects</h1><ul>{data.projects.map(item => <li key={item.id}>{item.name}</li>)}</ul></section>;
+  return (
+    <section>
+      <h1>Your Projects</h1>
+      <ul>
+        {data.projects.map(item => (
+          <li key={item.id}>{item.name}</li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 function routes(editor?: ComponentType): RouteObject[] {
   const Editor = editor || (() => null);
-  return [{ element: <AppContext.Provider value={app}><Layout /></AppContext.Provider>, children: [
-    { path: "workspace", element: <WorkspaceLayout />, children: [
-      { path: "projects", element: <Projects /> },
-      { path: "notifications", element: <p>Notification history</p> },
-    ] },
-    { path: "pricing", element: <p>Membership pricing</p> },
-    { path: "projects/new", element: <Editor /> },
-  ] }];
+  return [
+    {
+      element: (
+        <AppContext.Provider value={app}>
+          <Layout />
+        </AppContext.Provider>
+      ),
+      children: [
+        {
+          path: "workspace",
+          element: <WorkspaceLayout />,
+          children: [
+            { path: "projects", element: <Projects /> },
+            { path: "notifications", element: <p>Notification history</p> }
+          ]
+        },
+        { path: "pricing", element: <p>Membership pricing</p> },
+        { path: "projects/new", element: <Editor /> }
+      ]
+    }
+  ];
 }
 async function mount(path: string, editor?: ComponentType) {
   const router = createMemoryRouter(routes(editor), { initialEntries: [path] });
@@ -44,27 +79,86 @@ const workspaceNavigation = () => container.querySelector('nav[aria-label="Works
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  );
   // Synchronous for one-off callbacks; a callback that requests another frame (an
   // animation loop such as the loading artwork) is not re-entered, as no browser would.
   let inFrame = false;
-  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { if (inFrame) return 1; inFrame = true; try { callback(0); } finally { inFrame = false; } return 1; });
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    if (inFrame) return 1;
+    inFrame = true;
+    try {
+      callback(0);
+    } finally {
+      inFrame = false;
+    }
+    return 1;
+  });
   vi.stubGlobal("cancelAnimationFrame", () => {});
-  Object.defineProperty(document, "fonts", { configurable: true, value: { ready: Promise.resolve() } });
+  Object.defineProperty(document, "fonts", {
+    configurable: true,
+    value: { ready: Promise.resolve() }
+  });
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   mocks.readData.mockReset();
   const person = { id: "member", name: "Test Member", avatar: "", moderator: false };
-  const collections = Object.fromEntries(["projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "notifications", "media", "reports", "blockedPeople"].map(key => [key, []]));
-  const data = { ...collections, profiles: [person], schemaVersion: 6, revision: 1, config: { latency: 0, failNext: null }, session: { profileId: person.id } } as unknown as ViewData;
+  const collections = Object.fromEntries(
+    [
+      "projects",
+      "roles",
+      "applications",
+      "expressionsOfInterest",
+      "savedSearches",
+      "invitations",
+      "offers",
+      "memberships",
+      "updates",
+      "milestones",
+      "saved",
+      "notifications",
+      "media",
+      "reports",
+      "blockedPeople"
+    ].map(key => [key, []])
+  );
+  const data = {
+    ...collections,
+    profiles: [person],
+    schemaVersion: 6,
+    revision: 1,
+    config: { latency: 0, failNext: null },
+    session: { profileId: person.id }
+  } as unknown as ViewData;
   const resources = new PageResourceCache();
-  const workspace = { profileId: person.id, areas: ["projects"], stores: [], ownedProjectIds: [], attention: [], counts: { projects: 1, resources: 0, sessions: 0, feedback: 0, submissions: 0, orders: 0 } };
+  const workspace = {
+    profileId: person.id,
+    areas: ["projects"],
+    stores: [],
+    ownedProjectIds: [],
+    attention: [],
+    counts: { projects: 1, resources: 0, sessions: 0, feedback: 0, submissions: 0, orders: 0 }
+  };
   resources.get("workspace-navigation").set(() => workspace);
   app = {
-    application: "foundry", resources, providers: [], data, appLoading: false,
-    workspace, account: null, services: {} as AppState["services"],
-    refresh: async () => {}, refreshAccount: async () => {},
-    refreshNotifications: async () => {}, refreshNotificationSummary: async () => {},
-    act: async task => task(), toast: () => {},
+    application: "foundry",
+    resources,
+    providers: [],
+    data,
+    appLoading: false,
+    workspace,
+    account: null,
+    services: {} as AppState["services"],
+    refresh: async () => {},
+    refreshAccount: async () => {},
+    refreshNotifications: async () => {},
+    refreshNotificationSummary: async () => {},
+    act: async task => task(),
+    toast: () => {}
   } as AppState;
   container = document.createElement("div");
   document.body.append(container);
@@ -84,14 +178,22 @@ it("keeps the header, workspace navigation and workspace frame mounted while rou
   const router = await mount("/workspace/notifications");
   const shell = { header: header(), navigation: workspaceNavigation(), frame: frame() };
   expect(shell.header && shell.navigation && shell.frame).toBeTruthy();
-  await act(async () => { await router.navigate("/workspace/projects"); });
-  expect(mocks.readData).toHaveBeenCalledWith("workspace-projects", { page: 1, pageSize: 20, collection: "all" });
+  await act(async () => {
+    await router.navigate("/workspace/projects");
+  });
+  expect(mocks.readData).toHaveBeenCalledWith("workspace-projects", {
+    page: 1,
+    pageSize: 20,
+    collection: "all"
+  });
   expect(header()).toBe(shell.header);
   expect(workspaceNavigation()).toBe(shell.navigation);
   expect(frame()).toBe(shell.frame);
   // One page loader covers the content area; the frame stays mounted beneath it.
   expect(container.querySelectorAll('main [role="status"][aria-busy="true"]')).toHaveLength(1);
-  const placeholder = container.querySelector('main .foundry-loader-page[role="status"][aria-busy="true"]');
+  const placeholder = container.querySelector(
+    'main .foundry-loader-page[role="status"][aria-busy="true"]'
+  );
   expect(placeholder?.textContent).toMatch(/^Loading .+…$/);
   expect(container.querySelector("main h1")).toBeNull();
   await act(async () => read.resolve({ projects: [project("Orbit Salvage")], pages: {} }));
@@ -107,20 +209,28 @@ it("keeps retained route content visible during a background refresh with an inl
   const list = container.querySelector("ul");
   const refresh = deferred<unknown>();
   mocks.readData.mockReturnValueOnce(refresh.promise);
-  await act(async () => { void app.resources.invalidate(key => key === PROJECTS_KEY); });
+  await act(async () => {
+    void app.resources.invalidate(key => key === PROJECTS_KEY);
+  });
   expect(mocks.readData).toHaveBeenCalledTimes(2);
   expect(container.querySelector("ul")).toBe(list);
   expect(container.querySelector("li")?.textContent).toBe("Orbit Salvage");
   expect(container.querySelector(".foundry-loader")).toBeNull();
-  expect(frame()!.querySelector('.refresh-indicator[role="status"]')?.textContent).toBe("Updating…");
-  await act(async () => refresh.resolve({ projects: [project("Orbit Salvage Revised")], pages: {} }));
+  expect(frame()!.querySelector('.refresh-indicator[role="status"]')?.textContent).toBe(
+    "Updating…"
+  );
+  await act(async () =>
+    refresh.resolve({ projects: [project("Orbit Salvage Revised")], pages: {} })
+  );
   expect(container.querySelector(".refresh-indicator")).toBeNull();
   expect(container.querySelector("ul")).toBe(list);
   expect(container.querySelector("li")?.textContent).toBe("Orbit Salvage Revised");
 });
 
 it("reports a failed route read inline with a working retry while the shell stays mounted", async () => {
-  mocks.readData.mockRejectedValueOnce(new Error("Your projects could not load. Check your connection and retry."));
+  mocks.readData.mockRejectedValueOnce(
+    new Error("Your projects could not load. Check your connection and retry.")
+  );
   await mount("/workspace/projects");
   const alert = frame()!.querySelector('[role="alert"]');
   expect(alert?.textContent).toContain("Your projects could not load.");
@@ -139,17 +249,28 @@ it("keeps the reader's position for preventScrollReset tab changes and restores 
   const router = await mount("/workspace/notifications");
   const scrollTo = vi.mocked(window.scrollTo);
   scrollTo.mockClear();
-  await act(async () => { await router.navigate("/workspace/notifications?filter=unread", { preventScrollReset: true }); });
+  await act(async () => {
+    await router.navigate("/workspace/notifications?filter=unread", { preventScrollReset: true });
+  });
   expect(scrollTo).not.toHaveBeenCalled();
-  await act(async () => { await router.navigate("/pricing"); });
+  await act(async () => {
+    await router.navigate("/pricing");
+  });
   expect(scrollTo).toHaveBeenCalledWith(0, 0);
 });
 
 it("keeps the current page visible while a lazily loaded tool downloads, then shows it", async () => {
   let finish!: () => void;
-  const Editor = lazy(() => new Promise<{ default: ComponentType }>(resolve => { finish = () => resolve({ default: () => <h1>Project Editor</h1> }); }));
+  const Editor = lazy(
+    () =>
+      new Promise<{ default: ComponentType }>(resolve => {
+        finish = () => resolve({ default: () => <h1>Project Editor</h1> });
+      })
+  );
   const router = await mount("/pricing", Editor);
-  await act(async () => { void router.navigate("/projects/new"); });
+  await act(async () => {
+    void router.navigate("/projects/new");
+  });
   expect(container.textContent).toContain("Membership pricing");
   expect(container.querySelector('main [aria-busy="true"]')).toBeNull();
   await act(async () => finish());
@@ -159,7 +280,12 @@ it("keeps the current page visible while a lazily loaded tool downloads, then sh
 
 it("shows a page-sized placeholder inside the content area when a lazy tool is entered directly", async () => {
   let finish!: () => void;
-  const Editor = lazy(() => new Promise<{ default: ComponentType }>(resolve => { finish = () => resolve({ default: () => <h1>Project Editor</h1> }); }));
+  const Editor = lazy(
+    () =>
+      new Promise<{ default: ComponentType }>(resolve => {
+        finish = () => resolve({ default: () => <h1>Project Editor</h1> });
+      })
+  );
   await mount("/projects/new", Editor);
   expect(header()).not.toBeNull();
   expect(container.querySelector('main .foundry-loader-page[aria-busy="true"]')).not.toBeNull();

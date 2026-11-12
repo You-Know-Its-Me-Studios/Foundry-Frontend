@@ -19,8 +19,14 @@ const listeners = new Set<(state: PlatformState | null) => void>();
 
 function valid(value: unknown): value is PlatformState {
   const row = value as PlatformState | null;
-  return !!row && typeof row === "object" && !!row.maintenance && typeof row.maintenance.active === "boolean" &&
-    typeof row.registrationOpen === "boolean" && Array.isArray(row.features);
+  return (
+    !!row &&
+    typeof row === "object" &&
+    !!row.maintenance &&
+    typeof row.maintenance.active === "boolean" &&
+    typeof row.registrationOpen === "boolean" &&
+    Array.isArray(row.features)
+  );
 }
 
 /** Fetch once for every subscriber. Failures keep the last known state. */
@@ -34,7 +40,9 @@ export function refreshPlatformState(): Promise<void> {
       for (const listener of listeners) listener(current);
     })
     .catch(() => undefined)
-    .finally(() => { inflight = null; });
+    .finally(() => {
+      inflight = null;
+    });
   return inflight;
 }
 
@@ -47,7 +55,10 @@ export function usePlatformState(): PlatformState | null {
     if (!timer) timer = setInterval(() => void refreshPlatformState(), PLATFORM_STATE_REFRESH_MS);
     return () => {
       listeners.delete(setState);
-      if (!listeners.size && timer) { clearInterval(timer); timer = null; }
+      if (!listeners.size && timer) {
+        clearInterval(timer);
+        timer = null;
+      }
     };
   }, []);
   return state;

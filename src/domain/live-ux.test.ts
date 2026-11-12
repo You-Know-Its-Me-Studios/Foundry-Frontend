@@ -6,20 +6,15 @@ import {
   checklistDestination,
   editorReturn,
   interfaceLabel,
-  safeReturnPath,
+  safeReturnPath
 } from "./live-ux";
 import {
   defaultCompensation,
   defaultTerms,
   validateCompensation,
-  validateTerms,
+  validateTerms
 } from "./validation";
-import {
-  localClock,
-  overlapHours,
-  timezoneOffset,
-  utcWindow,
-} from "./working-time";
+import { localClock, overlapHours, timezoneOffset, utcWindow } from "./working-time";
 describe("Live UX Defaults and Navigation", () => {
   it("requires deliberate compensation, discipline, hours and legal terms", () => {
     const role = blankRole();
@@ -35,7 +30,7 @@ describe("Live UX Defaults and Navigation", () => {
     expect(defaultCompensation()).toMatchObject({
       cashMin: 40,
       cashMax: 60,
-      kinds: ["cash"],
+      kinds: ["cash"]
     });
     expect(defaultTerms().hours).toBe(8);
     const a = blankRole();
@@ -44,9 +39,7 @@ describe("Live UX Defaults and Navigation", () => {
   });
   it("returns to the correct workspace section and preserves publishing as one destination", () => {
     expect(editorReturn("alerts").to).toBe("/workspace/saved?tab=searches");
-    expect(editorReturn("engagements").to).toBe(
-      "/workspace/projects?activity=engagements",
-    );
+    expect(editorReturn("engagements").to).toBe("/workspace/projects?activity=engagements");
     expect(editorReturn("portfolios").to).toBe("/workspace/publishing");
   });
   it("keeps return destinations on Foundry", () => {
@@ -54,45 +47,34 @@ describe("Live UX Defaults and Navigation", () => {
       "https://example.test",
       "//example.test",
       "/\\example.test",
-      "/\n/example.test",
+      "/\n/example.test"
     ])
       expect(safeReturnPath(path, "/workspace")).toBe("/workspace");
     expect(safeReturnPath("/people?search=TypeScript", "/workspace")).toBe(
-      "/people?search=TypeScript",
+      "/people?search=TypeScript"
     );
   });
   it("routes missing publication requirements to their actual steps", () => {
-    expect(checklistDestination("A public evidence artifact with a link")).toBe(
-      1,
-    );
+    expect(checklistDestination("A public evidence artifact with a link")).toBe(1);
     expect(
-      checklistDestination(
-        "Role “Engineer”: valid compensation and complete collaboration terms",
-      ),
+      checklistDestination("Role “Engineer”: valid compensation and complete collaboration terms")
     ).toBe(5);
     expect(checklistDestination("A defined next milestone")).toBe(2);
-    expect(
-      checklistDestination(
-        "AI tools, responsibilities and human review process",
-      ),
-    ).toBe(3);
+    expect(checklistDestination("AI tools, responsibilities and human review process")).toBe(3);
   });
   it("preserves product spellings while correcting unit labels", () =>
-    expect(
-      interfaceLabel("Price (usd), Starts At (utc), TypeScript, iOS and C++"),
-    ).toBe("Price (USD), Starts At (UTC), TypeScript, iOS and C++"));
+    expect(interfaceLabel("Price (usd), Starts At (utc), TypeScript, iOS and C++")).toBe(
+      "Price (USD), Starts At (UTC), TypeScript, iOS and C++"
+    ));
 });
 describe("Local Working Windows", () => {
   const winter = new Date("2026-01-15T12:00:00Z"),
     summer = new Date("2026-07-15T12:00:00Z");
   it("converts fractional fixed offsets and preserves local clocks", () => {
     expect(timezoneOffset("UTC+05:30", winter)).toBe(330);
-    expect(
-      utcWindow(
-        { start: "09:00", end: "17:00", timeZone: "UTC+05:30" },
-        winter,
-      ),
-    ).toEqual([3.5, 11.5]);
+    expect(utcWindow({ start: "09:00", end: "17:00", timeZone: "UTC+05:30" }, winter)).toEqual([
+      3.5, 11.5
+    ]);
     expect(localClock(3.5, "UTC+05:30", winter)).toBe("09:00");
   });
   it("recomputes IANA offsets for seasonal changes", () => {
@@ -109,7 +91,7 @@ describe("Local Working Windows", () => {
     for (const w of [
       { start: "25:00", end: "17:00", timeZone: "UTC" },
       { start: "09:00", end: "09:00", timeZone: "UTC" },
-      { start: "09:00", end: "17:00", timeZone: "Unknown/Place" },
+      { start: "09:00", end: "17:00", timeZone: "Unknown/Place" }
     ])
       expect(() => utcWindow(w)).toThrow();
   });

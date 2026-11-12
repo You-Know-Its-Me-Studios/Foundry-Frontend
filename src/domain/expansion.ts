@@ -3,7 +3,12 @@ import type { ViewData } from "./models";
 export type Money = { amount: number; currency: "usd" };
 export type RecordState = "draft" | "published" | "withdrawn" | "hidden";
 export type PaymentMode = "disabled" | "test" | "live";
-export interface CommunityReadOptions { page?: number; pageSize?: number; collection?: string; purpose?: "edit" }
+export interface CommunityReadOptions {
+  page?: number;
+  pageSize?: number;
+  collection?: string;
+  purpose?: "edit";
+}
 export interface RecordBase {
   imageMediaIds?: string[];
   images?: import("./models").MediaAttachment[];
@@ -49,7 +54,7 @@ export interface RubricCriterion {
   guidance: string;
 }
 export const RESOURCE_KINDS = ["starter-kit", "template", "guide", "example", "reference"] as const;
-export type ResourceKind = typeof RESOURCE_KINDS[number];
+export type ResourceKind = (typeof RESOURCE_KINDS)[number];
 export interface LearningResource extends RecordBase {
   thumbnailMediaId?: string;
   thumbnail?: import("./models").MediaAttachment;
@@ -145,7 +150,9 @@ export interface MemberSession extends RecordBase {
   booking?: { state: "open" | "closed" | "full"; reason?: string; availablePlaces?: number };
   cancellationPolicy?: string;
   cancelledAt?: string;
-  cancellationRefund?: { status: "not-applicable" | "not-eligible" | "pending" | "completed" | "needs-attention" };
+  cancellationRefund?: {
+    status: "not-applicable" | "not-eligible" | "pending" | "completed" | "needs-attention";
+  };
   taxCode?: string;
   kind: "demonstration" | "workshop" | "troubleshooting";
   projectId?: string;
@@ -250,8 +257,7 @@ export interface PortfolioSite extends RecordBase {
   contactUrl: string;
   description: string;
   domain: string;
-  domainState:
-    "none" | "pending" | "verified" | "hosting-pending" | "connected";
+  domainState: "none" | "pending" | "verified" | "hosting-pending" | "connected";
   domainToken?: string;
   domainExpiresAt?: string;
   hostingId?: string;
@@ -287,14 +293,7 @@ export interface Campaign extends RecordBase {
   startsAt: string;
   endsAt: string;
   budget: number;
-  status:
-    | "draft"
-    | "submitted"
-    | "approved"
-    | "running"
-    | "paused"
-    | "complete"
-    | "rejected";
+  status: "draft" | "submitted" | "approved" | "running" | "paused" | "complete" | "rejected";
   spent: number;
   funded: number;
   impressions: number;
@@ -312,7 +311,14 @@ export interface Sponsorship extends RecordBase {
   prize: string;
   price: Money;
   status:
-    "proposal" | "approved" | "invoiced" | "paid" | "fulfilled" | "refunded" | "disputed" | "closed";
+    | "proposal"
+    | "approved"
+    | "invoiced"
+    | "paid"
+    | "fulfilled"
+    | "refunded"
+    | "disputed"
+    | "closed";
   confirmed: boolean;
   fulfillment: string;
 }
@@ -444,14 +450,28 @@ export interface ListResult<T> {
   pageSize: number;
 }
 export interface MembershipBenefits {
-  purpose?: string; features?: string[];
-  id: "free" | "plus" | "pro"; name: string; monthly: number; annual: number;
-  introductions: number; fluxCredits: number; fluxActions: number | null;
-  storageBytes: number; paidProducts: number | null; productCommissionBps: number; premium: boolean;
+  purpose?: string;
+  features?: string[];
+  id: "free" | "plus" | "pro";
+  name: string;
+  monthly: number;
+  annual: number;
+  introductions: number;
+  fluxCredits: number;
+  fluxActions: number | null;
+  storageBytes: number;
+  paidProducts: number | null;
+  productCommissionBps: number;
+  premium: boolean;
 }
 export type MembershipTerms = { version: string; benefits: MembershipBenefits };
 export interface PricingConfig {
-  featureMatrix?: { id: string; minimum: "free" | "plus" | "pro"; title: string; description: string }[];
+  featureMatrix?: {
+    id: string;
+    minimum: "free" | "plus" | "pro";
+    title: string;
+    description: string;
+  }[];
   memberships?: Record<"free" | "plus" | "pro", MembershipBenefits>;
   id: string;
   version: number;
@@ -497,8 +517,17 @@ export type OrderKind =
   | "sponsorship"
   | "support";
 export interface Quote {
-  discountTerms?: { code: string; percent: number; redeemBy: string; recurringDuration?: { kind: "once" | "forever" } | { kind: "repeating"; months: number } };
-  membershipTerms?: { pricingVersion: number; introductionsPerMonth: number; membership?: MembershipTerms };
+  discountTerms?: {
+    code: string;
+    percent: number;
+    redeemBy: string;
+    recurringDuration?: { kind: "once" | "forever" } | { kind: "repeating"; months: number };
+  };
+  membershipTerms?: {
+    pricingVersion: number;
+    introductionsPerMonth: number;
+    membership?: MembershipTerms;
+  };
   summary?: string;
   taxCode?: string;
   id: string;
@@ -554,8 +583,7 @@ export interface Order {
   taxPaid: number;
   refunded: number;
   actualProcessingFee?: number;
-  payoutStatus:
-    "not-applicable" | "pending" | "provider-managed" | "paid" | "failed";
+  payoutStatus: "not-applicable" | "pending" | "provider-managed" | "paid" | "failed";
   anonymous?: boolean;
   donorName?: string;
   createdAt: string;
@@ -576,8 +604,26 @@ export interface CreditEntry {
 }
 export interface Subscription {
   orderId?: string;
-  fundedTerms?: { membership?: MembershipTerms; pricingVersion: number; introductionsPerMonth: number; through: string; orderId: string; renewalPrice?: number };
-  pendingTerms?: { membership?: MembershipTerms; pricingVersion: number; introductionsPerMonth: number; notifiedAt: string; effectiveAfter: string; renewalPrice?: number; changeId?: string; renewalPreparedAt?: string; transitionState?: "notified" | "awaiting-acceptance" | "prepared" | "needs-review"; transitionReason?: string };
+  fundedTerms?: {
+    membership?: MembershipTerms;
+    pricingVersion: number;
+    introductionsPerMonth: number;
+    through: string;
+    orderId: string;
+    renewalPrice?: number;
+  };
+  pendingTerms?: {
+    membership?: MembershipTerms;
+    pricingVersion: number;
+    introductionsPerMonth: number;
+    notifiedAt: string;
+    effectiveAfter: string;
+    renewalPrice?: number;
+    changeId?: string;
+    renewalPreparedAt?: string;
+    transitionState?: "notified" | "awaiting-acceptance" | "prepared" | "needs-review";
+    transitionReason?: string;
+  };
   profileId: string;
   providerId: string;
   customerId: string;
@@ -605,7 +651,13 @@ export interface Entitlements {
 }
 export interface CommerceAccount {
   storage?: { usedBytes: number; limitBytes: number | null; tier: string };
-  pagination?: { ordersTotal: number; creditsTotal: number; refundsTotal: number; page: number; pageSize: number };
+  pagination?: {
+    ordersTotal: number;
+    creditsTotal: number;
+    refundsTotal: number;
+    page: number;
+    pageSize: number;
+  };
   taxCodeOptions?: { id: string; label: string }[];
   administrator?: boolean;
   refunds: RefundRequest[];
@@ -709,25 +761,33 @@ export interface AdministrationReport {
     updatedAt: string;
   }[];
 }
-export interface AdministrationQuery { q?: string; status?: string; days?: number; orderId?: string }
-export type AdministrationOrder = Order & { buyer?: { id: string; name: string; handle?: string; avatarMediaId?: string } };
+export interface AdministrationQuery {
+  q?: string;
+  status?: string;
+  days?: number;
+  orderId?: string;
+}
+export type AdministrationOrder = Order & {
+  buyer?: { id: string; name: string; handle?: string; avatarMediaId?: string };
+};
 export interface ExpansionServices {
   bundles: {
     list(page?: number): Promise<ListResult<BundleAgreement>>;
     propose(
-      input: Pick<
-        BundleAgreement,
-        "resourceId" | "terms" | "amount" | "startsAt" | "endsAt"
-      >,
+      input: Pick<BundleAgreement, "resourceId" | "terms" | "amount" | "startsAt" | "endsAt">
     ): Promise<BundleAgreement>;
     action(
       id: string,
       action: "accept" | "fund" | "withdraw",
-      reference?: string,
+      reference?: string
     ): Promise<BundleAgreement>;
   };
   administration: {
-    report(section?: string, page?: number, query?: AdministrationQuery): Promise<AdministrationReport>;
+    report(
+      section?: string,
+      page?: number,
+      query?: AdministrationQuery
+    ): Promise<AdministrationReport>;
     credits(input: unknown): Promise<void>;
     reverse(spendId: string, reason: string): Promise<void>;
     reportAction(id: string, outcome: string, text: string): Promise<void>;
@@ -736,14 +796,8 @@ export interface ExpansionServices {
     fit(roleId: string, personId: string): Promise<FitExplanation>;
     reconfirm(): Promise<void>;
     reconfirmProject(id: string): Promise<void>;
-    feedback(
-      id: string,
-    ): Promise<{ text: string; resourceIds: string[] } | null>;
-    saveFeedback(
-      id: string,
-      text: string,
-      resourceIds: string[],
-    ): Promise<unknown>;
+    feedback(id: string): Promise<{ text: string; resourceIds: string[] } | null>;
+    saveFeedback(id: string, text: string, resourceIds: string[]): Promise<unknown>;
     breakdown(id: string): Promise<LearningResource>;
   };
   moderation: {
@@ -759,11 +813,11 @@ export interface ExpansionServices {
     placements(
       placement: string,
       categories?: string[],
-      disciplines?: string[],
+      disciplines?: string[]
     ): Promise<SponsoredPlacement[]>;
     event(
       ticket: string,
-      type: "impression" | "click",
+      type: "impression" | "click"
     ): Promise<{ billable: boolean; cost: number }>;
     partner(id: string): Promise<{ url: string }>;
   };
@@ -771,11 +825,14 @@ export interface ExpansionServices {
     view(kind: string, targetId: string): Promise<void>;
     read(
       kind: string,
-      id: string, page?: number,
+      id: string,
+      page?: number
     ): Promise<{
       kind: string;
       targetId: string;
-      totalDays: number; page: number; pageSize: number;
+      totalDays: number;
+      page: number;
+      pageSize: number;
       days: { _id: string; views: number }[];
     }>;
   };
@@ -788,30 +845,38 @@ export interface ExpansionServices {
   community: {
     list<K extends CommunityKind>(
       kind: K,
-      filters?: CommunityFilters,
+      filters?: CommunityFilters
     ): Promise<ListResult<CommunityMap[K]>>;
-    get<K extends CommunityKind>(kind: K, id: string, options?: CommunityReadOptions): Promise<CommunityMap[K]>;
+    get<K extends CommunityKind>(
+      kind: K,
+      id: string,
+      options?: CommunityReadOptions
+    ): Promise<CommunityMap[K]>;
     save<K extends CommunityKind>(
       kind: K,
       input: CommunityInput<K>,
-      id?: string,
+      id?: string
     ): Promise<CommunityMap[K]>;
     action<K extends CommunityKind>(
       kind: K,
       id: string,
       action: string,
-      input?: Record<string, unknown>,
+      input?: Record<string, unknown>
     ): Promise<CommunityMap[K]>;
     download(
       kind: "resources" | "products" | "sessions",
       id: string,
-      versionId: string,
+      versionId: string
     ): Promise<{ url: string; expiresAt: string }>;
   };
   commerce: {
     pricing(): Promise<{
       /** platformFeeBps is the signed-in member's current fee on their own paid sales. */
-      membership?: { tier: "free" | "plus" | "pro" | "legacy"; premium: boolean; platformFeeBps: number } | null;
+      membership?: {
+        tier: "free" | "plus" | "pro" | "legacy";
+        premium: boolean;
+        platformFeeBps: number;
+      } | null;
       pricing: PricingConfig;
       mode: PaymentMode;
       fullAccess?: boolean;
@@ -826,18 +891,20 @@ export interface ExpansionServices {
     checkout(
       quoteId: string,
       requestId: string,
-      anonymous?: boolean,
+      anonymous?: boolean
     ): Promise<{ order: Order; url: string }>;
     portal(): Promise<{ url: string }>;
     cancel(): Promise<void>;
-    seller(
-      action: "onboard" | "dashboard" | "refresh",
-    ): Promise<{ url?: string; status: string }>;
+    seller(action: "onboard" | "dashboard" | "refresh"): Promise<{ url?: string; status: string }>;
     refund(orderId: string, requestId: string, reason: string, amount?: number): Promise<Order>;
-    projectBids(): Promise<{ cost: number; remaining: number; unlimited: boolean; fullAccess: boolean; resetAt: string }>;
-    introduction(
-      recipientId: string,
-    ): Promise<{
+    projectBids(): Promise<{
+      cost: number;
+      remaining: number;
+      unlimited: boolean;
+      fullAccess: boolean;
+      resetAt: string;
+    }>;
+    introduction(recipientId: string): Promise<{
       cost: number;
       remaining: number;
       resetAt: string;

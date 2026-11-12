@@ -9,7 +9,7 @@ describe("hosting identity", () => {
       "alloy.joinfoundry.xyz",
       "admin.joinfoundry.xyz",
       "status.joinfoundry.xyz",
-      "localhost",
+      "localhost"
     ])
       expect(isFoundryHost(host)).toBe(true);
   });
@@ -20,9 +20,8 @@ describe("hosting identity", () => {
       "foundry-frontend.example.workers.dev",
       "review-foundry-frontend.example.workers.dev",
       "fakeworkers.dev",
-      "workers.dev.attacker.example",
+      "workers.dev.attacker.example"
     ])
       expect(isFoundryHost(host)).toBe(false);
   });
-
 });

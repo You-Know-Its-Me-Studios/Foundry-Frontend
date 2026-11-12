@@ -6,7 +6,7 @@ import {
   DISCIPLINE_OPTIONS,
   RECRUITMENT_OPTIONS,
   RECRUITMENT_TYPES,
-  STAGE_OPTIONS,
+  STAGE_OPTIONS
 } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { MultiSelect } from "./ProfileMultiSelect";
@@ -21,7 +21,7 @@ export function DisciplineSelect({
   name,
   error,
   hint,
-  required,
+  required
 }: {
   value: readonly string[];
   onChange: (value: string[]) => void;
@@ -44,7 +44,7 @@ export function DisciplineSelect({
         includeLegacy
           ? [
               ...DISCIPLINE_OPTIONS,
-              { value: "AI workflows", label: "AI Workflows", group: "Other" },
+              { value: "AI workflows", label: "AI Workflows", group: "Other" }
             ]
           : DISCIPLINE_OPTIONS
       }
@@ -57,7 +57,7 @@ export function DisciplineSelect({
 }
 export function WeeklyEditor({
   value,
-  onChange,
+  onChange
 }: {
   value: WeeklyCommitment;
   onChange: (value: WeeklyCommitment) => void;
@@ -69,7 +69,7 @@ export function WeeklyEditor({
         : "flexible"
       : value.min === value.max
         ? "exact"
-        : "range",
+        : "range"
   );
   return (
     <fieldset className="weekly-editor">
@@ -77,7 +77,7 @@ export function WeeklyEditor({
       <Field label="Commitment Format">
         <select
           value={mode}
-          onChange={(e) => {
+          onChange={e => {
             setMode(e.target.value);
             onChange(
               e.target.value === "unspecified"
@@ -88,18 +88,15 @@ export function WeeklyEditor({
                     ? {
                         min: value.max ?? (isDemoMode ? 8 : undefined),
                         max: value.max ?? (isDemoMode ? 8 : undefined),
-                        flexible: value.flexible,
+                        flexible: value.flexible
                       }
                     : {
                         min: value.min ?? (isDemoMode ? 1 : undefined),
                         max: isDemoMode
-                          ? Math.min(
-                              168,
-                              Math.max(value.max ?? 10, (value.min ?? 1) + 1),
-                            )
+                          ? Math.min(168, Math.max(value.max ?? 10, (value.min ?? 1) + 1))
                           : value.max,
-                        flexible: value.flexible,
-                      },
+                        flexible: value.flexible
+                      }
             );
           }}
         >
@@ -118,11 +115,11 @@ export function WeeklyEditor({
             step={1}
             required
             value={value.max ?? ""}
-            onChange={(e) =>
+            onChange={e =>
               onChange({
                 ...value,
                 min: e.target.value === "" ? undefined : Number(e.target.value),
-                max: e.target.value === "" ? undefined : Number(e.target.value),
+                max: e.target.value === "" ? undefined : Number(e.target.value)
               })
             }
           />
@@ -137,11 +134,10 @@ export function WeeklyEditor({
               step={1}
               required
               value={value.min ?? ""}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({
                   ...value,
-                  min:
-                    e.target.value === "" ? undefined : Number(e.target.value),
+                  min: e.target.value === "" ? undefined : Number(e.target.value)
                 })
               }
             />
@@ -154,11 +150,10 @@ export function WeeklyEditor({
               step={1}
               required
               value={value.max ?? ""}
-              onChange={(e) =>
+              onChange={e =>
                 onChange({
                   ...value,
-                  max:
-                    e.target.value === "" ? undefined : Number(e.target.value),
+                  max: e.target.value === "" ? undefined : Number(e.target.value)
                 })
               }
             />
@@ -170,7 +165,7 @@ export function WeeklyEditor({
           <input
             type="checkbox"
             checked={value.flexible}
-            onChange={(e) => onChange({ ...value, flexible: e.target.checked })}
+            onChange={e => onChange({ ...value, flexible: e.target.checked })}
           />
           Flexible / Negotiable
         </label>
@@ -180,7 +175,7 @@ export function WeeklyEditor({
 }
 export function StageFields({
   value,
-  onChange,
+  onChange
 }: {
   value: Pick<Project, "stage" | "earlyAccess">;
   onChange: (value: Partial<Project>) => void;
@@ -190,13 +185,11 @@ export function StageFields({
       <Field label="Development Stage">
         <select
           value={value.stage}
-          onChange={(e) =>
-            onChange({ stage: e.target.value as Project["stage"] })
-          }
+          onChange={e => onChange({ stage: e.target.value as Project["stage"] })}
         >
-          {![...STAGE_OPTIONS.map((o) => String(o[0]))].includes(
-            value.stage,
-          ) && <option value={value.stage}>{enumLabel(value.stage)}</option>}
+          {![...STAGE_OPTIONS.map(o => String(o[0]))].includes(value.stage) && (
+            <option value={value.stage}>{enumLabel(value.stage)}</option>
+          )}
           {STAGE_OPTIONS.map(([id, label]) => (
             <option value={id} key={id}>
               {label}
@@ -208,7 +201,7 @@ export function StageFields({
         <input
           type="checkbox"
           checked={!!value.earlyAccess}
-          onChange={(e) => onChange({ earlyAccess: e.target.checked })}
+          onChange={e => onChange({ earlyAccess: e.target.checked })}
         />
         Early Access
       </label>
@@ -217,22 +210,20 @@ export function StageFields({
 }
 export function RecruitmentFields({
   value,
-  onChange,
+  onChange
 }: {
-  value: Pick<
-    Project,
-    "recruitment" | "applicationAccess" | "recruitmentType" | "interestNeeds"
-  >;
+  value: Pick<Project, "recruitment" | "applicationAccess" | "recruitmentType" | "interestNeeds">;
   onChange: (value: Partial<Project>) => void;
 }) {
   return (
     <div className="recruitment-settings-fields">
-      <Field label="Recruitment Status" hint="Public discovery requires an available role and active recruitment or interest-only status. Closing recruitment keeps the project available to its owner and team.">
+      <Field
+        label="Recruitment Status"
+        hint="Public discovery requires an available role and active recruitment or interest-only status. Closing recruitment keeps the project available to its owner and team."
+      >
         <select
           value={value.recruitment}
-          onChange={(e) =>
-            onChange({ recruitment: e.target.value as Project["recruitment"] })
-          }
+          onChange={e => onChange({ recruitment: e.target.value as Project["recruitment"] })}
         >
           {RECRUITMENT_OPTIONS.map(([id, label]) => (
             <option value={id} key={id}>
@@ -249,7 +240,7 @@ export function RecruitmentFields({
           <textarea
             rows={3}
             value={value.interestNeeds || ""}
-            onChange={(e) => onChange({ interestNeeds: e.target.value })}
+            onChange={e => onChange({ interestNeeds: e.target.value })}
           />
         </Field>
       )}
@@ -257,10 +248,9 @@ export function RecruitmentFields({
         <Field label="Application Access">
           <select
             value={value.applicationAccess || "open-applications"}
-            onChange={(e) =>
+            onChange={e =>
               onChange({
-                applicationAccess: e.target
-                  .value as Project["applicationAccess"],
+                applicationAccess: e.target.value as Project["applicationAccess"]
               })
             }
           >
@@ -274,9 +264,9 @@ export function RecruitmentFields({
         <Field label="Recruitment Type">
           <select
             value={value.recruitmentType || "fixed"}
-            onChange={(e) =>
+            onChange={e =>
               onChange({
-                recruitmentType: e.target.value as Project["recruitmentType"],
+                recruitmentType: e.target.value as Project["recruitmentType"]
               })
             }
           >

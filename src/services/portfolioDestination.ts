@@ -44,22 +44,12 @@ export interface PortfolioDestinationState {
 }
 export const portfolioDestination = {
   owner: (page = 1) =>
-    request<PortfolioDestinationState>(
-      `/community/portfolio-destination?page=${page}`,
-    ),
+    request<PortfolioDestinationState>(`/community/portfolio-destination?page=${page}`),
   resolve: (profileId: string) =>
-    request<PortfolioResolution>(
-      `/portfolio-destination/${encodeURIComponent(profileId)}`,
-    ),
+    request<PortfolioResolution>(`/portfolio-destination/${encodeURIComponent(profileId)}`),
   choose: (
     input: { expectedRevision: number } & (
-      | { mode: "foundry"; portfolioId: string }
-      | { mode: "external"; externalUrl: string }
-    ),
-  ) =>
-    request<PortfolioDestinationState>(
-      "/community/portfolio-destination",
-      "PATCH",
-      input,
-    ),
+      { mode: "foundry"; portfolioId: string } | { mode: "external"; externalUrl: string }
+    )
+  ) => request<PortfolioDestinationState>("/community/portfolio-destination", "PATCH", input)
 };

@@ -9,7 +9,9 @@ describe("routed conversation families", () => {
   });
 
   it("classifies a selected support case without changing its list or unrelated query state", () => {
-    expect(layoutFamily("/workspace/marketplace-support", "?case=local-record")).toBe("conversation");
+    expect(layoutFamily("/workspace/marketplace-support", "?case=local-record")).toBe(
+      "conversation"
+    );
     expect(layoutFamily("/workspace/marketplace-support")).toBe("operational");
     expect(layoutFamily("/workspace/marketplace-support", "?page=2")).toBe("operational");
     expect(layoutFamily("/workspace/marketplace-support", "?case=")).toBe("operational");

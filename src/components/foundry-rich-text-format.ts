@@ -1,6 +1,12 @@
 import { Lexer, type Token, type Tokens } from "marked";
 import { decodeHTML } from "entities";
-import { parseFragment, serialize, defaultTreeAdapter, html as htmlConstants, type DefaultTreeAdapterTypes } from "parse5";
+import {
+  parseFragment,
+  serialize,
+  defaultTreeAdapter,
+  html as htmlConstants,
+  type DefaultTreeAdapterTypes
+} from "parse5";
 import type { JSONContent } from "@tiptap/core";
 
 /** Only navigable links are supported; document text never becomes executable HTML. */
@@ -18,27 +24,112 @@ export function foundryTextLink(value: string): string | undefined {
 
 /** Parse clipboard markup as data, then rebuild only supported formatting. No browser DOM sink or resource loading. */
 export function sanitizeFoundryPaste(html: string): string {
-  const parsed = parseFragment(html), clean = defaultTreeAdapter.createDocumentFragment();
-  const allowed = new Set(["p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "blockquote", "pre", "code", "hr", "strong", "b", "em", "i", "s", "del", "a", "div", "section", "article", "main", "aside", "header", "footer", "figure", "figcaption"]);
-  const blocked = new Set(["script", "style", "iframe", "object", "embed", "img", "video", "audio", "source", "svg", "math", "form", "input", "button", "textarea", "select", "template"]);
-  const pending: { node: DefaultTreeAdapterTypes.ChildNode; parent: DefaultTreeAdapterTypes.ParentNode }[] = parsed.childNodes.slice().reverse().map(node => ({node,parent:clean}));
-  while(pending.length) {
-    const {node,parent}=pending.pop()!;
-    if(defaultTreeAdapter.isTextNode(node)){defaultTreeAdapter.insertText(parent,node.value);continue;}
-    if(!defaultTreeAdapter.isElementNode(node)||blocked.has(node.tagName))continue;
-    let destination=parent;
-    if(allowed.has(node.tagName)) {
-      const attrs=node.attrs.filter(attr=>!attr.namespace && (node.tagName==="a" && (attr.name==="title" || attr.name==="href" && !!foundryTextLink(attr.value)) || node.tagName==="ol" && attr.name==="start" && /^\d{1,6}$/.test(attr.value) || node.tagName==="code" && attr.name==="class" && /^language-[a-z0-9_+-]{1,40}$/i.test(attr.value))).map(({name,value})=>({name,value}));
-      const tag=["section","article","main","aside","header","footer","figure","figcaption"].includes(node.tagName)?"div":node.tagName==="h1"?"h2":node.tagName;
-      destination=defaultTreeAdapter.createElement(tag,htmlConstants.NS.HTML,attrs);
-      defaultTreeAdapter.appendChild(parent,destination as DefaultTreeAdapterTypes.Element);
+  const parsed = parseFragment(html),
+    clean = defaultTreeAdapter.createDocumentFragment();
+  const allowed = new Set([
+    "p",
+    "br",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "ul",
+    "ol",
+    "li",
+    "blockquote",
+    "pre",
+    "code",
+    "hr",
+    "strong",
+    "b",
+    "em",
+    "i",
+    "s",
+    "del",
+    "a",
+    "div",
+    "section",
+    "article",
+    "main",
+    "aside",
+    "header",
+    "footer",
+    "figure",
+    "figcaption"
+  ]);
+  const blocked = new Set([
+    "script",
+    "style",
+    "iframe",
+    "object",
+    "embed",
+    "img",
+    "video",
+    "audio",
+    "source",
+    "svg",
+    "math",
+    "form",
+    "input",
+    "button",
+    "textarea",
+    "select",
+    "template"
+  ]);
+  const pending: {
+    node: DefaultTreeAdapterTypes.ChildNode;
+    parent: DefaultTreeAdapterTypes.ParentNode;
+  }[] = parsed.childNodes
+    .slice()
+    .reverse()
+    .map(node => ({ node, parent: clean }));
+  while (pending.length) {
+    const { node, parent } = pending.pop()!;
+    if (defaultTreeAdapter.isTextNode(node)) {
+      defaultTreeAdapter.insertText(parent, node.value);
+      continue;
     }
-    for(let index=node.childNodes.length-1;index>=0;index--)pending.push({node:node.childNodes[index],parent:destination});
+    if (!defaultTreeAdapter.isElementNode(node) || blocked.has(node.tagName)) continue;
+    let destination = parent;
+    if (allowed.has(node.tagName)) {
+      const attrs = node.attrs
+        .filter(
+          attr =>
+            !attr.namespace &&
+            ((node.tagName === "a" &&
+              (attr.name === "title" || (attr.name === "href" && !!foundryTextLink(attr.value)))) ||
+              (node.tagName === "ol" && attr.name === "start" && /^\d{1,6}$/.test(attr.value)) ||
+              (node.tagName === "code" &&
+                attr.name === "class" &&
+                /^language-[a-z0-9_+-]{1,40}$/i.test(attr.value)))
+        )
+        .map(({ name, value }) => ({ name, value }));
+      const tag = [
+        "section",
+        "article",
+        "main",
+        "aside",
+        "header",
+        "footer",
+        "figure",
+        "figcaption"
+      ].includes(node.tagName)
+        ? "div"
+        : node.tagName === "h1"
+          ? "h2"
+          : node.tagName;
+      destination = defaultTreeAdapter.createElement(tag, htmlConstants.NS.HTML, attrs);
+      defaultTreeAdapter.appendChild(parent, destination as DefaultTreeAdapterTypes.Element);
+    }
+    for (let index = node.childNodes.length - 1; index >= 0; index--)
+      pending.push({ node: node.childNodes[index], parent: destination });
   }
   return serialize(clean);
 }
 
-const textNodes = (text: string): JSONContent[] => text ? [{ type: "text", text }] : [];
+const textNodes = (text: string): JSONContent[] => (text ? [{ type: "text", text }] : []);
 
 function inline(tokens: Token[] = [], depth = 0): JSONContent[] {
   if (depth > 48) throw new Error("Formatting nesting limit exceeded.");
@@ -52,13 +143,25 @@ function inline(tokens: Token[] = [], depth = 0): JSONContent[] {
       case "em":
       case "del": {
         const type = { strong: "bold", em: "italic", del: "strike" }[token.type];
-        return inline(token.tokens, depth + 1).map(node => ({ ...node, marks: [...node.marks || [], { type }] }));
+        return inline(token.tokens, depth + 1).map(node => ({
+          ...node,
+          marks: [...(node.marks || []), { type }]
+        }));
       }
       case "codespan":
         return textNodes(token.text).map(node => ({ ...node, marks: [{ type: "code" }] }));
       case "link": {
-        const nodes = inline(token.tokens, depth + 1), href = foundryTextLink(token.href);
-        return href ? nodes.map(node => ({ ...node, marks: [...node.marks || [], { type: "link", attrs: { href, title: token.title || null } }] })) : nodes;
+        const nodes = inline(token.tokens, depth + 1),
+          href = foundryTextLink(token.href);
+        return href
+          ? nodes.map(node => ({
+              ...node,
+              marks: [
+                ...(node.marks || []),
+                { type: "link", attrs: { href, title: token.title || null } }
+              ]
+            }))
+          : nodes;
       }
       case "br":
         return [{ type: "hardBreak" }];
@@ -78,14 +181,33 @@ function blocks(tokens: Token[] = [], depth = 0): JSONContent[] {
         return [];
       case "heading":
         // Existing Foundry teaching content uses one # for its in-page Heading 2.
-        return [{ type: "heading", attrs: { level: Math.min(token.depth + 1, 6) }, content: inline(token.tokens, depth + 1) }];
+        return [
+          {
+            type: "heading",
+            attrs: { level: Math.min(token.depth + 1, 6) },
+            content: inline(token.tokens, depth + 1)
+          }
+        ];
       case "paragraph":
       case "text":
-        return [{ type: "paragraph", content: token.tokens ? inline(token.tokens, depth + 1) : textNodes(decodeHTML(token.text)) }];
+        return [
+          {
+            type: "paragraph",
+            content: token.tokens
+              ? inline(token.tokens, depth + 1)
+              : textNodes(decodeHTML(token.text))
+          }
+        ];
       case "blockquote":
         return [{ type: "blockquote", content: blocks(token.tokens, depth + 1) }];
       case "code":
-        return [{ type: "codeBlock", attrs: { language: token.lang || null }, content: textNodes(token.text) }];
+        return [
+          {
+            type: "codeBlock",
+            attrs: { language: token.lang || null },
+            content: textNodes(token.text)
+          }
+        ];
       case "hr":
         return [{ type: "horizontalRule" }];
       case "list": {
@@ -93,10 +215,18 @@ function blocks(tokens: Token[] = [], depth = 0): JSONContent[] {
         const groups: JSONContent[] = [];
         let expected = typeof list.start === "number" ? list.start : 1;
         for (const item of list.items) {
-          const number = list.ordered ? Number(/^\s*(\d+)[.)]\s/.exec(item.raw)?.[1] ?? expected) : 0;
-          if (!groups.length || list.ordered && number !== expected) groups.push({ type: list.ordered ? "orderedList" : "bulletList", ...(list.ordered ? { attrs: { start: number } } : {}), content: [] });
+          const number = list.ordered
+            ? Number(/^\s*(\d+)[.)]\s/.exec(item.raw)?.[1] ?? expected)
+            : 0;
+          if (!groups.length || (list.ordered && number !== expected))
+            groups.push({
+              type: list.ordered ? "orderedList" : "bulletList",
+              ...(list.ordered ? { attrs: { start: number } } : {}),
+              content: []
+            });
           const content = blocks(item.tokens, depth + 1);
-          if (!content.length || content[0].type !== "paragraph") content.unshift({ type: "paragraph", content: [] });
+          if (!content.length || content[0].type !== "paragraph")
+            content.unshift({ type: "paragraph", content: [] });
           groups[groups.length - 1].content!.push({ type: "listItem", content });
           expected = number + 1;
         }
@@ -112,11 +242,16 @@ function blocks(tokens: Token[] = [], depth = 0): JSONContent[] {
 export function readFoundryText(value: string): { document: JSONContent; notice?: string } {
   try {
     const content = blocks(Lexer.lex(value.replace(/\r\n?/g, "\n"), { gfm: true, breaks: true }));
-    return { document: { type: "doc", content: content.length ? content : [{ type: "paragraph", content: [] }] } };
+    return {
+      document: {
+        type: "doc",
+        content: content.length ? content : [{ type: "paragraph", content: [] }]
+      }
+    };
   } catch {
     return {
       document: { type: "doc", content: [{ type: "paragraph", content: textNodes(value) }] },
-      notice: "Formatting could not be loaded. The original text is preserved below.",
+      notice: "Formatting could not be loaded. The original text is preserved below."
     };
   }
 }

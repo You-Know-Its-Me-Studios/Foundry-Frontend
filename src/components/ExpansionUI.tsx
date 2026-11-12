@@ -4,13 +4,7 @@ import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCar
 import { BrowseLink } from "./BrowseReturn";
 import { BookOpen } from "@phosphor-icons/react";
 import { buttonVariants } from "@/components/ui/button";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-  type InputHTMLAttributes,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode, type InputHTMLAttributes } from "react";
 import { isDemoMode } from "../services/api";
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
@@ -18,12 +12,7 @@ import { resourceTypeLabel } from "../domain/learning";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import type {
-  CommunityKind,
-  LearningResource,
-  OrderKind,
-  Quote,
-} from "../domain/expansion";
+import type { CommunityKind, LearningResource, OrderKind, Quote } from "../domain/expansion";
 import {
   ContentLoading,
   ErrorBox,
@@ -31,7 +20,7 @@ import {
   Pending,
   Field,
   RefreshIndicator,
-  useFieldControl,
+  useFieldControl
 } from "./ui";
 export const displayLabels: Record<string, string> = {
   resources: "Resources",
@@ -183,20 +172,14 @@ export const displayLabels: Record<string, string> = {
   declined: "Declined",
   dismissed: "Dismissed",
   enabled: "Enabled",
-  disabled: "Disabled",
+  disabled: "Disabled"
 };
 export const label = (value: string) =>
-  !isDemoMode && value === "projects"
-    ? "Projects"
-    : displayLabels[value] || value;
+  !isDemoMode && value === "projects" ? "Projects" : displayLabels[value] || value;
 export const dollars = (amount: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(
-    amount / 100,
-  );
+  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount / 100);
 export const decimalCents = (value: string) =>
-  /^\d*(\.\d{0,2})?$/.test(value)
-    ? Math.round(Number(value || 0) * 100)
-    : undefined;
+  /^\d*(\.\d{0,2})?$/.test(value) ? Math.round(Number(value || 0) * 100) : undefined;
 export function MoneyInput({
   value,
   onChange,
@@ -225,14 +208,12 @@ export function MoneyInput({
       onBlur={() => {
         focused.current = false;
       }}
-      onChange={(e) => {
+      onChange={e => {
         setRaw(e.target.value);
         const n = decimalCents(e.target.value);
         if (!isDemoMode)
           e.currentTarget.setCustomValidity(
-            n === undefined
-              ? "Use an amount with up to two decimal places."
-              : "",
+            n === undefined ? "Use an amount with up to two decimal places." : ""
           );
         if (n !== undefined) onChange({ amount: n, currency: "usd" });
       }}
@@ -258,7 +239,7 @@ export function DataState({
   retainContent = true,
   hasData = !!children,
   variant = "section",
-  loadingLabel = "Loading Content…",
+  loadingLabel = "Loading Content…"
 }: {
   loading: boolean;
   /** A background read of data that is already shown. Place this DataState in
@@ -276,15 +257,13 @@ export function DataState({
     error &&
     !isDemoMode &&
     "code" in error &&
-    ["PERMISSION", "NOT_FOUND", "UNAUTHENTICATED", "AUTH", "MFA_REQUIRED"].includes(String(error.code))
+    ["PERMISSION", "NOT_FOUND", "UNAUTHENTICATED", "AUTH", "MFA_REQUIRED"].includes(
+      String(error.code)
+    )
   )
     return (
       <section className={`data-state data-state-${variant}`}>
-        <h2>
-          {String(error.code) === "NOT_FOUND"
-            ? "Unavailable"
-            : "Access Required"}
-        </h2>
+        <h2>{String(error.code) === "NOT_FOUND" ? "Unavailable" : "Access Required"}</h2>
         <p>{error.message}</p>
         <Link className="text-link" to="/workspace">
           Return to Workspace
@@ -295,7 +274,8 @@ export function DataState({
     return <ContentLoading variant={variant} label={loadingLabel} />;
   // One stable shape: an error or refresh appearing beside retained content
   // must not remount it and discard its local state.
-  const visible = !error || hasData && (retainContent || ("code" in error && error.code === "STORAGE"));
+  const visible =
+    !error || (hasData && (retainContent || ("code" in error && error.code === "STORAGE")));
   return (
     <>
       {error && <ErrorBox error={error} variant={variant} retry={retry} />}
@@ -306,7 +286,7 @@ export function DataState({
 }
 export function ResourceCard({
   resource: r,
-  browse = false,
+  browse = false
 }: {
   resource: LearningResource;
   browse?: boolean;
@@ -314,10 +294,10 @@ export function ResourceCard({
   const { data: base } = useApp();
   const related = useRelatedData(
     { profileIds: r.ownerId },
-    !base.profiles.some((person) => person.id === r.ownerId),
+    !base.profiles.some(person => person.id === r.ownerId)
   );
   const data = mergeView(base, related.data),
-    author = data.profiles.find((p) => p.id === r.ownerId);
+    author = data.profiles.find(p => p.id === r.ownerId);
   if (browse)
     return (
       <article className="browse-card">
@@ -351,7 +331,13 @@ export function ResourceCard({
     );
   return (
     <article className="learning-card">
-      {r.thumbnailMediaId && <BrowseMedia to={recordPath("resources", r.id)} mediaId={r.thumbnailMediaId} media={r.thumbnail} />}
+      {r.thumbnailMediaId && (
+        <BrowseMedia
+          to={recordPath("resources", r.id)}
+          mediaId={r.thumbnailMediaId}
+          media={r.thumbnail}
+        />
+      )}
       <div className="tags">
         <span>{resourceTypeLabel(r.kind)}</span>
         <span>{label(r.difficulty)}</span>
@@ -362,11 +348,7 @@ export function ResourceCard({
       </h2>
       <p>{r.summary}</p>
       <div className="learning-card-foot">
-        <span>
-          {r.authorKind === "foundry"
-            ? "Foundry"
-            : author?.name || "Member Resource"}
-        </span>
+        <span>{r.authorKind === "foundry" ? "Foundry" : author?.name || "Member Resource"}</span>
         <strong>
           {r.access === "free"
             ? "Free"
@@ -385,7 +367,7 @@ export function PurchaseButton({
   amount,
   title = "Review Purchase",
   className = buttonVariants(),
-  onComplete,
+  onComplete
 }: {
   kind: OrderKind;
   targetId?: string;
@@ -401,19 +383,23 @@ export function PurchaseButton({
   const [quote, setQuote] = useState<Quote>(),
     [open, setOpen] = useState(false),
     [discount, setDiscount] = useState("");
-  const config = useExpansion("purchase-pricing", () =>
-    expansionServices.commerce.pricing(),
-  );
+  const config = useExpansion("purchase-pricing", () => expansionServices.commerce.pricing());
   const load = async () => {
     if (kind === "plus-monthly" || kind === "plus-annual") {
       const params = new URLSearchParams(location.search);
-      sessionStorage.setItem(`membership-return:${person?.id}`, JSON.stringify({ path: safeTaskReturn(params.get("returnTo")), tier: targetId === "pro" ? "pro" : "plus" }));
+      sessionStorage.setItem(
+        `membership-return:${person?.id}`,
+        JSON.stringify({
+          path: safeTaskReturn(params.get("returnTo")),
+          tier: targetId === "pro" ? "pro" : "plus"
+        })
+      );
     }
     const q = await expansionServices.commerce.quote({
       kind,
       targetId,
       amount,
-      ...(discount ? { discountCode: discount } : {}),
+      ...(discount ? { discountCode: discount } : {})
     });
     setQuote(q);
     requestId.current = crypto.randomUUID();
@@ -441,21 +427,16 @@ export function PurchaseButton({
       {!open && <ErrorBox error={task.error} />}
       {!open && <ErrorBox error={config.error} retry={() => void config.refresh()} />}
       {open && quote && (
-        <Modal
-          title={
-            "Review Purchase"
-          }
-          onClose={() => setOpen(false)}
-        >
+        <Modal title={"Review Purchase"} onClose={() => setOpen(false)}>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={e => {
               e.preventDefault();
               void task.run(async () => {
                 const result = await expansionServices.commerce.checkout(
                   quote.id,
                   requestId.current,
-                  false,
+                  false
                 );
                 window.location.assign(result.url);
                 onComplete?.();
@@ -477,15 +458,15 @@ export function PurchaseButton({
               <div>
                 <dt>Tax</dt>
                 <dd>
-                  {quote.total === 0 ? "No Charge" : quote.tax === "stripe"
+                  {quote.total === 0
+                    ? "No Charge"
+                    : quote.tax === "stripe"
                       ? "Calculated at Checkout"
                       : "Pending Activation"}
                 </dd>
               </div>
               <div className="price-total">
-                <dt>
-                  {quote.tax === "stripe" ? "Subtotal Before Tax" : "Total"}
-                </dt>
+                <dt>{quote.tax === "stripe" ? "Subtotal Before Tax" : "Total"}</dt>
                 <dd>
                   {dollars(quote.total)}
                   {quote.recurring && ` / ${quote.recurring}`}
@@ -494,7 +475,11 @@ export function PurchaseButton({
               {quote.sellerId && (
                 <>
                   <div>
-                    <dt>{quote.platformFeeBps === undefined ? "Platform Fee" : `Platform Fee (${quote.platformFeeBps / 100}%)`}</dt>
+                    <dt>
+                      {quote.platformFeeBps === undefined
+                        ? "Platform Fee"
+                        : `Platform Fee (${quote.platformFeeBps / 100}%)`}
+                    </dt>
                     <dd>{dollars(quote.platformFee)}</dd>
                   </div>
                   <div>
@@ -510,7 +495,12 @@ export function PurchaseButton({
               <p className="preserve-lines small">{quote.terms}</p>
             </details>
             <p className="small">
-              <Link to="/terms" target="_blank" rel="noopener noreferrer" aria-label="Payment Terms and Refund Policy (Opens in a New Tab)">
+              <Link
+                to="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Payment Terms and Refund Policy (Opens in a New Tab)"
+              >
                 Payment Terms and Refund Policy <ArrowUpRight size={14} />
               </Link>
             </p>
@@ -519,7 +509,7 @@ export function PurchaseButton({
               <Field label="Code">
                 <input
                   value={discount}
-                  onChange={(e) => setDiscount(e.target.value)}
+                  onChange={e => setDiscount(e.target.value)}
                   maxLength={40}
                 />
               </Field>
@@ -534,16 +524,23 @@ export function PurchaseButton({
             </details>
 
             <ErrorBox error={task.error} />
-            {quote.total > 0 && config.data?.mode === "disabled" && <p className="info-box">Paid checkout is currently unavailable. No payment has been requested.</p>}
-            {quote.total > 0 && <ErrorBox error={config.error} retry={() => void config.refresh()} />}
+            {quote.total > 0 && config.data?.mode === "disabled" && (
+              <p className="info-box">
+                Paid checkout is currently unavailable. No payment has been requested.
+              </p>
+            )}
+            {quote.total > 0 && (
+              <ErrorBox error={config.error} retry={() => void config.refresh()} />
+            )}
             <button
               className="button full"
               disabled={
                 task.pending ||
-                quote.total > 0 && (config.loading ||
-                !!config.error ||
-                !config.data ||
-                config.data?.mode === "disabled")
+                (quote.total > 0 &&
+                  (config.loading ||
+                    !!config.error ||
+                    !config.data ||
+                    config.data?.mode === "disabled"))
               }
             >
               {task.pending ? (
@@ -566,7 +563,7 @@ export function LinkedRecords({
   projectId,
   ownerId,
   subjectId,
-  title,
+  title
 }: {
   kind: CommunityKind;
   projectId?: string;
@@ -574,21 +571,19 @@ export function LinkedRecords({
   subjectId?: string;
   title?: string;
 }) {
-  const state = useExpansion(
-    `linked:${kind}:${projectId}:${ownerId}:${subjectId}`,
-    () =>
-      expansionServices.community.list(kind, {
-        projectId,
-        ownerId,
-        subjectId,
-        pageSize: 6,
-      }),
+  const state = useExpansion(`linked:${kind}:${projectId}:${ownerId}:${subjectId}`, () =>
+    expansionServices.community.list(kind, {
+      projectId,
+      ownerId,
+      subjectId,
+      pageSize: 6
+    })
   );
   if (!state.data?.items.length) return null;
   return (
     <section className="linked-records">
       <h2>{title || label(kind)}</h2>
-      {state.data.items.map((r) => (
+      {state.data.items.map(r => (
         <article className="record-row" key={r.id}>
           <div>
             <Link to={recordPath(kind, r.id)}>

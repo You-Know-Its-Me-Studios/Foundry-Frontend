@@ -18,12 +18,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
-  .app-content
-    :is(
-      .project-sidebar,
-      .resource-aside,
-      .market-purchase
-    ) {
+  .app-content :is(.project-sidebar, .resource-aside, .market-purchase) {
     position: static;
     min-width: 0;
   }
@@ -71,13 +66,7 @@
   .app-content .section {
     padding-block: 24px 36px;
   }
-  .app-content
-    :is(
-      .page-head,
-      .section-heading,
-      .detail-heading,
-      .portfolio-header
-    ) {
+  .app-content :is(.page-head, .section-heading, .detail-heading, .portfolio-header) {
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 16px;
@@ -91,8 +80,7 @@
     max-width: none;
     justify-content: flex-start;
   }
-  .app-content
-    :is(.actions, .recruitment-filters, .results-toolbar, .record-management) {
+  .app-content :is(.actions, .recruitment-filters, .results-toolbar, .record-management) {
     flex-wrap: wrap;
     gap: 10px;
   }
@@ -105,8 +93,7 @@
   .app-content .icon-button {
     min-width: 44px;
   }
-  .app-content
-    :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  .app-content :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
     min-width: 0;
     max-width: 100%;
     font-size: max(16px, 1em);
@@ -192,12 +179,34 @@
     min-width: 0;
     flex-wrap: wrap;
   }
-  .app-content .browse-toolbar .browse-sort > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .app-content .browse-toolbar .browse-sort select { width: 100%; max-width: none; }
-  .app-content .browse-toolbar:has(.browse-result-count) { display: flex; align-items: center; gap: 8px; }
-  .app-content .browse-toolbar:has(.browse-result-count) .browse-result-count { width: auto; margin: 0 auto 0 0; }
-  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions { gap: 5px; }
-  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions .button { padding: 5px 8px; min-height: 32px; font-size: 13px; }
+  .app-content .browse-toolbar .browse-sort > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .app-content .browse-toolbar .browse-sort select {
+    width: 100%;
+    max-width: none;
+  }
+  .app-content .browse-toolbar:has(.browse-result-count) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-content .browse-toolbar:has(.browse-result-count) .browse-result-count {
+    width: auto;
+    margin: 0 auto 0 0;
+  }
+  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions {
+    gap: 5px;
+  }
+  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions .button {
+    padding: 5px 8px;
+    min-height: 32px;
+    font-size: 13px;
+  }
   .app-content .browse-result-count {
     grid-column: 1 / -1;
     grid-row: 3;
@@ -256,11 +265,7 @@
     min-width: 0;
     max-width: 100%;
   }
-  .app-content
-    :is(
-      .editor-footer,
-      .editor-save-bar
-    ) {
+  .app-content :is(.editor-footer, .editor-save-bar) {
     flex-wrap: wrap;
     gap: 12px;
   }
@@ -268,14 +273,7 @@
     flex: 1 1 130px;
   }
   /* Operational rows become task cards; relational reports retain their table structure. */
-  .app-content
-    :is(
-      .record-row,
-      .managed-record,
-      .order-row,
-      .ledger-row,
-      .dashboard-project
-    ) {
+  .app-content :is(.record-row, .managed-record, .order-row, .ledger-row, .dashboard-project) {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -285,9 +283,7 @@
   .app-content :is(.record-row, .managed-record, .order-row) > div:first-child {
     flex: 1 1 100%;
   }
-  .app-content
-    :is(.record-row, .managed-record, .order-row, .market-order, .market-file)
-    .actions {
+  .app-content :is(.record-row, .managed-record, .order-row, .market-order, .market-file) .actions {
     width: 100%;
     justify-content: flex-start;
   }
@@ -383,9 +379,7 @@
   .app-content :is(.prose-page, .resource-body, .course-instruction) {
     overflow-wrap: anywhere;
   }
-  .app-content
-    :is(.prose-page, .resource-body, .course-instruction)
-    :is(pre, table) {
+  .app-content :is(.prose-page, .resource-body, .course-instruction) :is(pre, table) {
     max-width: 100%;
     overflow-x: auto;
   }
@@ -411,12 +405,7 @@
   .app-content .page-head > .actions > .button {
     flex: 1 1 130px;
   }
-  .app-content
-    :is(
-      .summary-grid,
-      .business-totals,
-      .market-metrics
-    ) {
+  .app-content :is(.summary-grid, .business-totals, .market-metrics) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
@@ -427,11 +416,7 @@
 
 @media (max-width: 760px) {
   .notification-preferences
-    :is(
-      .notification-switch,
-      .notification-group-action,
-      .notification-preferences-footer button
-    ) {
+    :is(.notification-switch, .notification-group-action, .notification-preferences-footer button) {
     min-height: 44px;
   }
   .notification-preferences .notification-switch {

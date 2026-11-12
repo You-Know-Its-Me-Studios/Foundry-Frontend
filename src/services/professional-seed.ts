@@ -13,7 +13,7 @@ export const seedCategories: Record<string, ProjectCategory[]> = {
   patchwork: ["developer-tools", "libraries-frameworks", "web-apps"],
   fieldnotes: ["web-apps", "mobile-apps"],
   "quiet-hours": ["desktop-apps", "developer-tools"],
-  waypoint: ["ai-tools-agents", "developer-tools"],
+  waypoint: ["ai-tools-agents", "developer-tools"]
 };
 export function professionalSeed(p: Profile, index: number): Profile {
   const project =
@@ -40,11 +40,8 @@ export function professionalSeed(p: Profile, index: number): Profile {
                         : p.id === "tess"
                           ? "orbit-salvage"
                           : "fieldnotes";
-  const tools = Array.from(
-    new Set([...p.tools, ...p.skills.slice(0, 1)]),
-  ).slice(0, 3);
-  const ai = (name: string) =>
-    ["Claude", "Codex", "ChatGPT", "Ollama"].includes(name);
+  const tools = Array.from(new Set([...p.tools, ...p.skills.slice(0, 1)])).slice(0, 3);
+  const ai = (name: string) => ["Claude", "Codex", "ChatGPT", "Ollama"].includes(name);
   const primary: OpennessKind =
     p.id === "avery"
       ? "paid-work"
@@ -72,10 +69,8 @@ export function professionalSeed(p: Profile, index: number): Profile {
       activeMonths: ai(name) ? 12 + (index % 7) : 24 + index * 2,
       usage: i === 2 ? "recent" : "current",
       proficiency: i === 0 ? "confident" : i === 1 ? "working" : "exploring",
-      purpose: ai(name)
-        ? p.aiWorkflow.join(" ")
-        : contributorCopy[p.id].description,
-      portfolioIds: [`portfolio-${p.id}-1`],
+      purpose: ai(name) ? p.aiWorkflow.join(" ") : contributorCopy[p.id].description,
+      portfolioIds: [`portfolio-${p.id}-1`]
     })),
     professionalExperience: [
       {
@@ -91,7 +86,7 @@ export function professionalSeed(p: Profile, index: number): Profile {
         current: true,
         responsibilities: contributorCopy[p.id].description,
         accomplishments: contributorCopy[p.id].review,
-        url: `/evidence/portfolio-${p.id}.md`,
+        url: `/evidence/portfolio-${p.id}.md`
       },
       ...(index % 3 === 0
         ? [
@@ -105,10 +100,10 @@ export function professionalSeed(p: Profile, index: number): Profile {
               responsibilities:
                 "A clearly defined contribution reviewed by the project lead, with source files and acceptance notes included in the handover.",
               accomplishments: contributorCopy[p.id].description,
-              url: `/evidence/portfolio-${p.id}.md`,
-            },
+              url: `/evidence/portfolio-${p.id}.md`
+            }
           ]
-        : []),
+        : [])
     ],
     shippedWork:
       index % 3 !== 2
@@ -118,15 +113,13 @@ export function professionalSeed(p: Profile, index: number): Profile {
               title: `${contributorCopy[p.id].title} — Sample Release`,
               kind: p.interests.includes("game") ? "game" : "application",
               releasedAt: `2025-${String(2 + (index % 9)).padStart(2, "0")}-18`,
-              platforms: p.interests.includes("game")
-                ? "Windows / Linux"
-                : "Web",
+              platforms: p.interests.includes("game") ? "Windows / Linux" : "Web",
               url: `/evidence/portfolio-${p.id}.md`,
               collaboration: index % 4 === 0 ? "solo" : "team",
               role: p.headline,
               contribution: contributorCopy[p.id].review,
-              tools: p.tools.slice(0, 2),
-            },
+              tools: p.tools.slice(0, 2)
+            }
           ]
         : [],
     education: [
@@ -148,14 +141,11 @@ export function professionalSeed(p: Profile, index: number): Profile {
               : index % 4 === 2
                 ? "Creative Software Practice"
                 : "Technical Review Certificate (Sample)",
-        provider:
-          index % 4 === 0
-            ? "Independent Study"
-            : "Northbank Learning Studio (Fictional)",
+        provider: index % 4 === 0 ? "Independent Study" : "Northbank Learning Studio (Fictional)",
         startDate: `${2020 + (index % 4)}-09`,
         endDate: `${2021 + (index % 4)}-05`,
-        url: `/evidence/portfolio-${p.id}.md`,
-      },
+        url: `/evidence/portfolio-${p.id}.md`
+      }
     ],
     openness: [
       { kind: primary },
@@ -164,7 +154,7 @@ export function professionalSeed(p: Profile, index: number): Profile {
         ? [{ kind: "hobby-collaboration" as const }]
         : index % 4 === 1
           ? [{ kind: "full-time" as const }]
-          : []),
+          : [])
     ],
     portfolio: p.portfolio.map((item, i) => ({
       ...item,
@@ -182,9 +172,8 @@ export function professionalSeed(p: Profile, index: number): Profile {
         i === 0 && index % 2 === 0
           ? "Draft alternatives and a first documentation outline."
           : undefined,
-      humanContribution:
-        i === 0 ? contributorCopy[p.id].description : undefined,
-      review: i === 0 ? contributorCopy[p.id].review : undefined,
-    })),
+      humanContribution: i === 0 ? contributorCopy[p.id].description : undefined,
+      review: i === 0 ? contributorCopy[p.id].review : undefined
+    }))
   };
 }

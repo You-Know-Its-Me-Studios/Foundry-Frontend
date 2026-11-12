@@ -15,8 +15,12 @@
 }
 /* Below this the horizontal loader would drop under ~320px; use the icon. */
 @container (max-width: 339px) {
-  .foundry-loader-wide { display: none; }
-  .foundry-loader-narrow { display: flex; }
+  .foundry-loader-wide {
+    display: none;
+  }
+  .foundry-loader-narrow {
+    display: flex;
+  }
 }
 /* Page loading scope: no box of its own once the page is shown. While covered,
  * the page keeps its width (so charts and layouts measure correctly) but is

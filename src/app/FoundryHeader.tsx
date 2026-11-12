@@ -7,30 +7,74 @@ import { ThemeToggle } from "../components/ThemeToggle";
 
 /** Shared public and interactive presentation. Account identity and browser
  * behavior are supplied by the persistent application layout after startup. */
-export const FoundryHeader = forwardRef<HTMLElement, {
-  pathname: string;
-  open?: boolean;
-  collapsed?: boolean;
-  alloy?: string;
-  unread?: number;
-  unreadError?: string;
-  account?: ReactNode;
-  toggleRef?: Ref<HTMLButtonElement>;
-  onToggle?: () => void;
-  onBlur?: FocusEventHandler<HTMLElement>;
-  onAccountFocus?: FocusEventHandler<HTMLDivElement>;
-}>(function FoundryHeader({ pathname, open = false, collapsed, alloy, unread, unreadError, account, toggleRef, onToggle, onBlur, onAccountFocus }, ref) {
-  return <header className="site-header" ref={ref} data-navigation={collapsed === undefined ? undefined : collapsed ? "collapsed" : "inline"} onBlur={onBlur}>
-    <div className="site-header-inner">
-        <button ref={toggleRef} className="icon-button site-navigation-toggle" type="button" aria-label={open ? "Close Navigation" : "Open Navigation"} aria-expanded={open} aria-controls="app-navigation" disabled={!onToggle} aria-busy={!onToggle || undefined} onClick={onToggle}>
+export const FoundryHeader = forwardRef<
+  HTMLElement,
+  {
+    pathname: string;
+    open?: boolean;
+    collapsed?: boolean;
+    alloy?: string;
+    unread?: number;
+    unreadError?: string;
+    account?: ReactNode;
+    toggleRef?: Ref<HTMLButtonElement>;
+    onToggle?: () => void;
+    onBlur?: FocusEventHandler<HTMLElement>;
+    onAccountFocus?: FocusEventHandler<HTMLDivElement>;
+  }
+>(function FoundryHeader(
+  {
+    pathname,
+    open = false,
+    collapsed,
+    alloy,
+    unread,
+    unreadError,
+    account,
+    toggleRef,
+    onToggle,
+    onBlur,
+    onAccountFocus
+  },
+  ref
+) {
+  return (
+    <header
+      className="site-header"
+      ref={ref}
+      data-navigation={collapsed === undefined ? undefined : collapsed ? "collapsed" : "inline"}
+      onBlur={onBlur}
+    >
+      <div className="site-header-inner">
+        <button
+          ref={toggleRef}
+          className="icon-button site-navigation-toggle"
+          type="button"
+          aria-label={open ? "Close Navigation" : "Open Navigation"}
+          aria-expanded={open}
+          aria-controls="app-navigation"
+          disabled={!onToggle}
+          aria-busy={!onToggle || undefined}
+          onClick={onToggle}
+        >
           {open ? <X size={23} /> : <List size={23} />}
         </button>
-      <Link className="brand" to="/" aria-label="Foundry Home"><img src="/media/foundry-mark.svg?v=copper" alt="" /><span>foundry</span></Link>
-      <HeaderNavigation pathname={pathname} open={open} alloy={alloy} unread={unread} unreadError={unreadError} />
-      <div className="header-actions" onFocusCapture={onAccountFocus}>
-        <ThemeToggle className="icon-button" />
-        <HeaderAccountSlot>{account}</HeaderAccountSlot>
+        <Link className="brand" to="/" aria-label="Foundry Home">
+          <img src="/media/foundry-mark.svg?v=copper" alt="" />
+          <span>foundry</span>
+        </Link>
+        <HeaderNavigation
+          pathname={pathname}
+          open={open}
+          alloy={alloy}
+          unread={unread}
+          unreadError={unreadError}
+        />
+        <div className="header-actions" onFocusCapture={onAccountFocus}>
+          <ThemeToggle className="icon-button" />
+          <HeaderAccountSlot>{account}</HeaderAccountSlot>
+        </div>
       </div>
-    </div>
-  </header>;
+    </header>
+  );
 });

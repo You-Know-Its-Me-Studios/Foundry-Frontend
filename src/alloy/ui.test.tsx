@@ -30,11 +30,7 @@ function Example() {
     <div className="alloy-app" data-density="compact">
       <label>
         Membership
-        <Select
-          aria-label="Membership"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-        >
+        <Select aria-label="Membership" value={value} onChange={e => setValue(e.target.value)}>
           <option value="private">Private</option>
           <option value="reserved" disabled>
             Unavailable
@@ -53,9 +49,7 @@ async function mount() {
   return container.querySelector<HTMLButtonElement>('[role="combobox"]')!;
 }
 async function key(node: HTMLElement, key: string) {
-  await act(async () =>
-    node.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })),
-  );
+  await act(async () => node.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true })));
 }
 it("opens a themed listbox, skips disabled options, selects once, and restores trigger focus", async () => {
   const trigger = await mount();
@@ -63,10 +57,7 @@ it("opens a themed listbox, skips disabled options, selects once, and restores t
   await key(trigger, "ArrowDown");
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   expect(
-    document
-      .querySelector('[role="listbox"]')
-      ?.closest(".alloy-app")
-      ?.getAttribute("data-density"),
+    document.querySelector('[role="listbox"]')?.closest(".alloy-app")?.getAttribute("data-density")
   ).toBe("compact");
   await key(trigger, "ArrowDown");
   await key(trigger, "Enter");
@@ -78,10 +69,9 @@ it("supports typeahead and Escape without changing the selection", async () => {
   const trigger = await mount();
   trigger.focus();
   await key(trigger, "r");
-  expect(
-    document.getElementById(trigger.getAttribute("aria-activedescendant")!)
-      ?.textContent,
-  ).toBe("Restricted");
+  expect(document.getElementById(trigger.getAttribute("aria-activedescendant")!)?.textContent).toBe(
+    "Restricted"
+  );
   await key(trigger, "Escape");
   expect(container.querySelector("output")?.textContent).toBe("private");
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
@@ -93,14 +83,10 @@ it("closes on outside pointer without trapping subsequent keyboard focus", async
     trigger.click();
   });
   await act(async () =>
-    container
-      .querySelector("#outside")
-      ?.dispatchEvent(new Event("pointerdown", { bubbles: true })),
+    container.querySelector("#outside")?.dispatchEvent(new Event("pointerdown", { bubbles: true }))
   );
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
-  await act(async () =>
-    container.querySelector<HTMLButtonElement>("#outside")?.focus(),
-  );
+  await act(async () => container.querySelector<HTMLButtonElement>("#outside")?.focus());
   expect(document.activeElement?.id).toBe("outside");
 });
 
@@ -108,27 +94,57 @@ let tooltipNavigate: NavigateFunction;
 function TooltipExample({ showSurface = true }: { showSurface?: boolean }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   tooltipNavigate = useNavigate();
-  return <div className="alloy-app">
-    <AlloyTooltips />
-    <button id="plain" aria-label="Report">Report</button>
-    {showSurface && <div><button id="hint" aria-label="Reply" data-tooltip="Reply">Icon</button></div>}
-    <time id="timestamp" tabIndex={0} data-tooltip="October 29, 2026, 5:00 PM">5:00 PM</time>
-    <button id="open" data-tooltip="More" onClick={event => setAnchor(event.currentTarget)}>Open</button>
-    <ActionPopover menu title="Actions" anchor={anchor} close={() => setAnchor(null)}>
-      <button role="menuitem" tabIndex={-1} data-tooltip="First icon">First</button>
-      <button role="menuitem" tabIndex={-1} data-tooltip="Second icon">Second</button>
-    </ActionPopover>
-  </div>;
+  return (
+    <div className="alloy-app">
+      <AlloyTooltips />
+      <button id="plain" aria-label="Report">
+        Report
+      </button>
+      {showSurface && (
+        <div>
+          <button id="hint" aria-label="Reply" data-tooltip="Reply">
+            Icon
+          </button>
+        </div>
+      )}
+      <time id="timestamp" tabIndex={0} data-tooltip="October 29, 2026, 5:00 PM">
+        5:00 PM
+      </time>
+      <button id="open" data-tooltip="More" onClick={event => setAnchor(event.currentTarget)}>
+        Open
+      </button>
+      <ActionPopover menu title="Actions" anchor={anchor} close={() => setAnchor(null)}>
+        <button role="menuitem" tabIndex={-1} data-tooltip="First icon">
+          First
+        </button>
+        <button role="menuitem" tabIndex={-1} data-tooltip="Second icon">
+          Second
+        </button>
+      </ActionPopover>
+    </div>
+  );
 }
 async function tooltipMount() {
   vi.useFakeTimers();
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(100, 100, 40, 40));
-  await act(async () => root.render(<MemoryRouter><TooltipExample /></MemoryRouter>));
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(100, 100, 40, 40)
+  );
+  await act(async () =>
+    root.render(
+      <MemoryRouter>
+        <TooltipExample />
+      </MemoryRouter>
+    )
+  );
 }
 async function pointer(node: HTMLElement, type: string, relatedTarget: EventTarget | null = null) {
   await act(async () => node.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget })));
 }
-async function advance(ms: number) { await act(async () => { vi.advanceTimersByTime(ms); }); }
+async function advance(ms: number) {
+  await act(async () => {
+    vi.advanceTimersByTime(ms);
+  });
+}
 const hint = () => document.querySelector('[role="tooltip"]');
 it("requires explicit tooltip content and dismisses pointer hints despite retained focus", async () => {
   await tooltipMount();
@@ -171,7 +187,10 @@ it("shows full timestamp hints after deliberate navigation, but not automatic fo
 it("does not open hints on menu autofocus or restored focus, and retains arrow navigation", async () => {
   await tooltipMount();
   const open = container.querySelector<HTMLButtonElement>("#open")!;
-  await act(async () => { open.focus(); open.click(); });
+  await act(async () => {
+    open.focus();
+    open.click();
+  });
   await advance(500);
   expect(hint()).toBeNull();
   const items = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
@@ -195,7 +214,13 @@ it("clears active and pending hints on activation, surface removal and navigatio
   expect(hint()).toBeNull();
   await pointer(control, "pointerout", document.body);
   await pointer(control, "pointerover");
-  await act(async () => root.render(<MemoryRouter><TooltipExample showSurface={false} /></MemoryRouter>));
+  await act(async () =>
+    root.render(
+      <MemoryRouter>
+        <TooltipExample showSurface={false} />
+      </MemoryRouter>
+    )
+  );
   await advance(500);
   expect(hint()).toBeNull();
   const time = container.querySelector<HTMLElement>("#timestamp")!;
@@ -207,46 +232,118 @@ it("clears active and pending hints on activation, surface removal and navigatio
   expect(hint()).toBeNull();
 });
 
-
 it("completes leading Room commands without submitting, preserves prompt text, and honors dismissal and IME", async () => {
   let update!: (text: string) => void, enable!: (enabled: boolean) => void;
-  vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => { callback(0); return 0; });
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation(callback => {
+    callback(0);
+    return 0;
+  });
   const send = vi.fn();
   function Composer() {
-    const [body, setBody] = useState(""); update = setBody;
-    const [enabled, setEnabled] = useState(true); enable = setEnabled;
+    const [body, setBody] = useState("");
+    update = setBody;
+    const [enabled, setEnabled] = useState(true);
+    enable = setEnabled;
     const input = useRef<HTMLTextAreaElement>(null);
-    const commands = useSlashCommands(input, body, { id: "room", kind: "room", subject: "Room", participantIds: [], readAt: {}, unread: 0, permissions: { send: true }, fluxEnabled: true }, setBody, enabled);
-    return <div className="alloy-app"><form className="alloy-composer" onSubmit={e => { e.preventDefault(); send(); }}><textarea {...commands.inputProps} value={body} onChange={e => setBody(e.target.value)} onKeyDown={e => { if (!commands.onKeyDown(e) && e.key === "Enter") send(); }} />{commands.popup}</form><button id="away">Away</button></div>;
+    const commands = useSlashCommands(
+      input,
+      body,
+      {
+        id: "room",
+        kind: "room",
+        subject: "Room",
+        participantIds: [],
+        readAt: {},
+        unread: 0,
+        permissions: { send: true },
+        fluxEnabled: true
+      },
+      setBody,
+      enabled
+    );
+    return (
+      <div className="alloy-app">
+        <form
+          className="alloy-composer"
+          onSubmit={e => {
+            e.preventDefault();
+            send();
+          }}
+        >
+          <textarea
+            {...commands.inputProps}
+            value={body}
+            onChange={e => setBody(e.target.value)}
+            onKeyDown={e => {
+              if (!commands.onKeyDown(e) && e.key === "Enter") send();
+            }}
+          />
+          {commands.popup}
+        </form>
+        <button id="away">Away</button>
+      </div>
+    );
   }
   await act(async () => root.render(<Composer />));
   const input = container.querySelector("textarea")!;
   await act(async () => input.focus());
   async function draft(value: string, caret = value.length) {
     await act(async () => update(value));
-    await act(async () => { input.setSelectionRange(caret, caret); document.dispatchEvent(new Event("selectionchange", { bubbles: true })); });
+    await act(async () => {
+      input.setSelectionRange(caret, caret);
+      document.dispatchEvent(new Event("selectionchange", { bubbles: true }));
+    });
   }
   for (const prefix of ["/", "/f", "/fl", "/flu", "/flux"]) {
     await draft(prefix);
-    expect([...container.querySelectorAll('[role="option"]')].some(option => option.textContent === "/flux Ask Flux AI")).toBe(true);
+    expect(
+      [...container.querySelectorAll('[role="option"]')].some(
+        option => option.textContent === "/flux Ask Flux AI"
+      )
+    ).toBe(true);
   }
-  await key(input, "ArrowDown"); await key(input, "Tab");
-  expect(input.value).toBe("/flux "); expect(send).not.toHaveBeenCalled();
+  await key(input, "ArrowDown");
+  await key(input, "Tab");
+  expect(input.value).toBe("/flux ");
+  expect(send).not.toHaveBeenCalled();
   expect(container.querySelector('[role="listbox"]')).toBeNull();
-  await draft(""); await draft("/fl keep this prompt", 3);
-  await key(input, "Enter"); expect(input.value).toBe("/flux keep this prompt"); expect(send).not.toHaveBeenCalled();
-  await draft(""); await draft("/"); await key(input, "Escape"); await draft("/fl");
+  await draft("");
+  await draft("/fl keep this prompt", 3);
+  await key(input, "Enter");
+  expect(input.value).toBe("/flux keep this prompt");
+  expect(send).not.toHaveBeenCalled();
+  await draft("");
+  await draft("/");
+  await key(input, "Escape");
+  await draft("/fl");
   expect(container.querySelector('[role="listbox"]')).toBeNull();
-  await key(input, "Enter"); expect(send).toHaveBeenCalledOnce(); send.mockClear();
-  for (const value of ["https://example.test/flux", "text /flux", "```/flux", "/folder/file"]) { await draft(value); expect(container.querySelector('[role="listbox"]')).toBeNull(); }
-  await draft(""); await draft("/f");
-  await act(async () => input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true })));
-  expect(input.value).toBe("/f"); expect(send).not.toHaveBeenCalled();
+  await key(input, "Enter");
+  expect(send).toHaveBeenCalledOnce();
+  send.mockClear();
+  for (const value of ["https://example.test/flux", "text /flux", "```/flux", "/folder/file"]) {
+    await draft(value);
+    expect(container.querySelector('[role="listbox"]')).toBeNull();
+  }
+  await draft("");
+  await draft("/f");
+  await act(async () =>
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true })
+    )
+  );
+  expect(input.value).toBe("/f");
+  expect(send).not.toHaveBeenCalled();
   await act(async () => container.querySelector<HTMLElement>('[role="option"]')!.click());
-  expect(input.value).toBe("/flux "); expect(send).not.toHaveBeenCalled();
-  await draft(""); await draft("/f");
-  await act(async () => document.querySelector("#away")!.dispatchEvent(new Event("pointerdown", { bubbles: true })));
+  expect(input.value).toBe("/flux ");
+  expect(send).not.toHaveBeenCalled();
+  await draft("");
+  await draft("/f");
+  await act(async () =>
+    document.querySelector("#away")!.dispatchEvent(new Event("pointerdown", { bubbles: true }))
+  );
   expect(container.querySelector('[role="listbox"]')).toBeNull();
-  await draft(""); await draft("/"); await act(async () => enable(false));
+  await draft("");
+  await draft("/");
+  await act(async () => enable(false));
   expect(container.querySelector('[role="listbox"]')).toBeNull();
 });

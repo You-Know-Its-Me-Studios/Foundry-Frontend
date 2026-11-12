@@ -45,15 +45,8 @@ import {
   Status
 } from "./ui";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
-import {
-  Communities,
-  CommunitySetup
-} from "./Communities";
-import {
-  CommunityScreen,
-  CommunitySettings,
-  InviteScreen
-} from "./CommunityManagement";
+import { Communities, CommunitySetup } from "./Communities";
+import { CommunityScreen, CommunitySettings, InviteScreen } from "./CommunityManagement";
 import { SearchScreen } from "./Search";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { FluxBillingScreen, FluxScreen } from "./Flux";
@@ -1139,9 +1132,7 @@ function HomeScreen() {
       <Link
         key={`alert:${conversation.id}`}
         className="alloy-radar-row"
-        to={alloyPath(
-          `/alloy/messages/${conversation.id}?message=${encodeURIComponent(alert.id)}`
-        )}
+        to={alloyPath(`/alloy/messages/${conversation.id}?message=${encodeURIComponent(alert.id)}`)}
       >
         <span className="alloy-radar-dot" />
         <ConversationAvatar conversation={conversation} />

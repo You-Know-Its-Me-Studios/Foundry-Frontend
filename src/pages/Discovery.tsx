@@ -2,49 +2,37 @@ import { PageNavigation } from "../components/PageNavigation";
 import { readData } from "../services/data";
 import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
-import {
-  SaveSearchButton,
-  SavedSearchAccess,
-} from "../components/SavedSearches";
+import { SaveSearchButton, SavedSearchAccess } from "../components/SavedSearches";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { Link } from "../components/ApplicationNavigation";
 import {
   BrowseChoices as MultiSelect,
   BrowseDisciplines as DisciplineSelect,
-  BrowseFilterSection,
+  BrowseFilterSection
 } from "../components/browse/BrowseFilters";
 import {
   BrowseHeader,
   BrowseLayout,
   BrowseToolbar,
-  BrowseFilterToggle,
+  BrowseFilterToggle
 } from "../components/browse/BrowseLayout";
 import {
   COMMITMENT_OPTIONS,
   STAGE_OPTIONS,
   RECRUITMENT_OPTIONS,
   APPLICATION_ACCESS,
-  RECRUITMENT_TYPES,
+  RECRUITMENT_TYPES
 } from "../domain/collaboration";
 import { categoryOptions } from "../components/ProfileFeatures";
-import {
-  uiLabel,
-  enumLabel,
-  OPENNESS_OPTIONS,
-  PROFICIENCIES,
-} from "../domain/labels";
-import type {
-  ProjectCategory,
-  OpennessKind,
-  Proficiency,
-} from "../domain/labels";
+import { uiLabel, enumLabel, OPENNESS_OPTIONS, PROFICIENCIES } from "../domain/labels";
+import type { ProjectCategory, OpennessKind, Proficiency } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
 import { isDemoMode, isLocalMockMode } from "../services/api";
 import {
   ActiveFilters,
   WorkingWindowFields,
   searchSummary,
-  profileWorkingWindow,
+  profileWorkingWindow
 } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
 import { useSearchParams } from "react-router-dom";
@@ -53,14 +41,7 @@ import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import type { Page, Profile, Project } from "../domain/models";
 import { COMPENSATION_KINDS } from "../domain/validation";
-import {
-  Empty,
-  ErrorBox,
-  Field,
-  Loading,
-  PersonCard,
-  ProjectCard,
-} from "../components/ui";
+import { Empty, ErrorBox, Field, Loading, PersonCard, ProjectCard } from "../components/ui";
 import { InlineLoader } from "../components/loading/Loaders";
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
@@ -78,7 +59,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
   const closeFilters = () => {
     setShowFilters(false);
   };
-  const viewer = data.profiles.find((p) => p.id === data.session.profileId);
+  const viewer = data.profiles.find(p => p.id === data.session.profileId);
   const preferredWindow =
     params.has("overlap") && !params.has("workingStart")
       ? { start: "14:00", end: "18:00", timeZone: "UTC" }
@@ -87,7 +68,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
         : {
             start: "09:00",
             end: "17:00",
-            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
           };
   const defaultStart = params.get("workingStart") || preferredWindow.start;
   const defaultEnd = params.get("workingEnd") || preferredWindow.end;
@@ -101,9 +82,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
     const next = new URLSearchParams(params);
     next.delete("page");
     if (!hours)
-      ["overlap", "workingStart", "workingEnd", "workingTimezone"].forEach(
-        (k) => next.delete(k),
-      );
+      ["overlap", "workingStart", "workingEnd", "workingTimezone"].forEach(k => next.delete(k));
     else {
       utcWindow(window);
       next.set("overlap", hours);
@@ -115,36 +94,36 @@ export function Discovery({ people = false }: { people?: boolean }) {
   };
   const resetFilters = () => {
     setParams({}, { preventScrollReset: true });
-    setFilterReset((n) => n + 1);
+    setFilterReset(n => n + 1);
   };
   const key = params.toString();
-  const previousQuery = useRef(key), changedQuery = useRef(false);
-  if (previousQuery.current !== key) { changedQuery.current = true; previousQuery.current = key; }
+  const previousQuery = useRef(key),
+    changedQuery = useRef(false);
+  if (previousQuery.current !== key) {
+    changedQuery.current = true;
+    previousQuery.current = key;
+  }
   const [typingSearch, setTypingSearch] = useState(false);
   const {
     data: result,
     loading: pending,
     refreshing,
     error,
-    refresh: retrySearch,
+    refresh: retrySearch
   } = useExpansion<Page<Project | Profile>>(
     `catalog:${people}:${key}`,
     async () => {
       const filters = Object.fromEntries(new URLSearchParams(key));
       const query = {
         ...filters,
-        disciplines: (filters.disciplines || filters.discipline)
-          ?.split(",")
-          .filter(Boolean),
+        disciplines: (filters.disciplines || filters.discipline)?.split(",").filter(Boolean),
         commitments: filters.commitments?.split(",").filter(Boolean),
         recruitments: filters.recruitments?.split(",").filter(Boolean),
         stages: filters.stages?.split(",").filter(Boolean),
-        categories: filters.categories?.split(",").filter(Boolean) as
-          ProjectCategory[] | undefined,
-        openness: filters.openness?.split(",").filter(Boolean) as
-          OpennessKind[] | undefined,
+        categories: filters.categories?.split(",").filter(Boolean) as ProjectCategory[] | undefined,
+        openness: filters.openness?.split(",").filter(Boolean) as OpennessKind[] | undefined,
         proficiency: filters.proficiency as Proficiency | undefined,
-        page: Math.max(1, Number(filters.page) || 1),
+        page: Math.max(1, Number(filters.page) || 1)
       };
       const page: Page<Project | Profile> = people
         ? await services.catalog.people(query)
@@ -153,37 +132,34 @@ export function Discovery({ people = false }: { people?: boolean }) {
         page.related = await readData("options", {
           collection: "related",
           ...(people
-            ? { profileIds: page.items.map((item) => item.id).join(",") }
-            : { projectIds: page.items.map((item) => item.id).join(",") }),
+            ? { profileIds: page.items.map(item => item.id).join(",") }
+            : { projectIds: page.items.map(item => item.id).join(",") })
         });
       return page;
     },
-    { searchOnly: true },
+    { searchOnly: true }
   );
   const set = (name: string, value: string) => {
     setParams(
-      (previous) => {
+      previous => {
         // Keep rapid edits to different filters on the same URL snapshot.
         const next = previous;
         value ? next.set(name, value) : next.delete(name);
         if (name !== "page") next.delete("page");
         return new URLSearchParams(next);
       },
-      { flushSync: true, preventScrollReset: name !== "page" },
+      { flushSync: true, preventScrollReset: name !== "page" }
     );
   };
   const select = (
     name: string,
     label: string,
-    options: string[] | { value: string; label: string }[],
+    options: string[] | { value: string; label: string }[]
   ) => (
     <Field label={label}>
-      <select
-        value={params.get(name) || ""}
-        onChange={(e) => set(name, e.target.value)}
-      >
+      <select value={params.get(name) || ""} onChange={e => set(name, e.target.value)}>
         <option value="">Any {enumLabel(uiLabel(label))}</option>
-        {options.map((x) =>
+        {options.map(x =>
           typeof x === "string" ? (
             <option key={x} value={x}>
               {enumLabel(x)}
@@ -192,25 +168,21 @@ export function Discovery({ people = false }: { people?: boolean }) {
             <option key={x.value} value={x.value}>
               {enumLabel(uiLabel(x.label))}
             </option>
-          ),
+          )
         )}
       </select>
     </Field>
   );
   const filterCount = !isDemoMode
-    ? searchSummary(params.toString()).filter((f) => f.key !== "search").length
-    : Array.from(params.keys()).filter(
-        (k) => !["search", "sort", "page"].includes(k),
-      ).length;
+    ? searchSummary(params.toString()).filter(f => f.key !== "search").length
+    : Array.from(params.keys()).filter(k => !["search", "sort", "page"].includes(k)).length;
   return (
     <RelatedData related={result?.related}>
       <PageFrame className="browse-page">
         <BrowseHeader
           title={people ? "People" : "Projects"}
           body={
-            people
-              ? "Find a collaborator for your next project."
-              : "Find your next contribution."
+            people ? "Find a collaborator for your next project." : "Find your next contribution."
           }
         />
         <SponsoredSlot
@@ -234,15 +206,13 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   {select("availability", "Availability", [
                     { value: "open", label: "Open to Projects" },
                     { value: "limited", label: "Limited Availability" },
-                    { value: "unavailable", label: "Unavailable" },
+                    { value: "unavailable", label: "Unavailable" }
                   ])}
                   <MultiSelect
                     label="Weekly Commitment"
                     options={COMMITMENT_OPTIONS}
-                    value={(params.get("commitments") || "")
-                      .split(",")
-                      .filter(Boolean)}
-                    onChange={(values) => {
+                    value={(params.get("commitments") || "").split(",").filter(Boolean)}
+                    onChange={values => {
                       params.delete("hours");
                       set("commitments", values.join(","));
                     }}
@@ -250,31 +220,21 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   <MultiSelect
                     label="Project Interests"
                     options={categoryOptions}
-                    value={(params.get("categories") || "")
-                      .split(",")
-                      .filter(Boolean)}
-                    onChange={(values) => set("categories", values.join(","))}
+                    value={(params.get("categories") || "").split(",").filter(Boolean)}
+                    onChange={values => set("categories", values.join(","))}
                   />
                   <DisciplineSelect
                     resetKey={filterReset}
                     includeLegacy={
                       !!result?.legacyDisciplineAvailable ||
-                      (
-                        params.get("disciplines") ||
-                        params.get("discipline") ||
-                        ""
-                      )
+                      (params.get("disciplines") || params.get("discipline") || "")
                         .split(",")
                         .includes("AI workflows")
                     }
-                    value={(
-                      params.get("disciplines") ||
-                      params.get("discipline") ||
-                      ""
-                    )
+                    value={(params.get("disciplines") || params.get("discipline") || "")
                       .split(",")
                       .filter(Boolean)}
-                    onChange={(values) => {
+                    onChange={values => {
                       params.delete("discipline");
                       set("disciplines", values.join(","));
                     }}
@@ -283,48 +243,46 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     <Field label="Experience with AI or Technology">
                       <input
                         value={params.get("technology") || ""}
-                        onChange={(e) => set("technology", e.target.value)}
+                        onChange={e => set("technology", e.target.value)}
                         placeholder="e.g. Claude, React"
                       />
                     </Field>
                     {select(
                       "proficiency",
                       "Stated Proficiency for This Technology",
-                      PROFICIENCIES.map(([value, label]) => ({ value, label })),
+                      PROFICIENCIES.map(([value, label]) => ({ value, label }))
                     )}
                     <MultiSelect
                       label="Accepted Collaboration Arrangements"
                       options={OPENNESS_OPTIONS.map(([value, label]) => ({
                         value,
-                        label,
+                        label
                       }))}
-                      value={(params.get("openness") || "")
-                        .split(",")
-                        .filter(Boolean)}
-                      onChange={(values) => set("openness", values.join(","))}
+                      value={(params.get("openness") || "").split(",").filter(Boolean)}
+                      onChange={values => set("openness", values.join(","))}
                     />
 
                     <Field label="Other Skills & Tools">
                       <input
                         value={params.get("skill") || ""}
-                        onChange={(e) => set("skill", e.target.value)}
+                        onChange={e => set("skill", e.target.value)}
                         placeholder="e.g. Figma, Godot"
                       />
                     </Field>
                     {select("compensation", "Preferred Payment Arrangements", [
-                      ...COMPENSATION_KINDS,
+                      ...COMPENSATION_KINDS
                     ])}
                     {isDemoMode ? (
                       select("overlap", "Working overlap", [
                         { value: "2", label: "2+ Hours with 14–18 UTC" },
-                        { value: "4", label: "4 Hours with 14–18 UTC" },
+                        { value: "4", label: "4 Hours with 14–18 UTC" }
                       ])
                     ) : (
                       <>
                         <Field label="Minimum Working Overlap">
                           <select
                             value={params.get("overlap") || ""}
-                            onChange={(e) => {
+                            onChange={e => {
                               try {
                                 setOverlap(e.target.value);
                               } catch {
@@ -333,7 +291,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                             }}
                           >
                             <option value="">Any Working Window</option>
-                            {[1, 2, 3, 4, 6, 8].map((n) => (
+                            {[1, 2, 3, 4, 6, 8].map(n => (
                               <option key={n} value={n}>
                                 {n}+ Hours
                               </option>
@@ -343,7 +301,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         {params.has("overlap") && (
                           <WorkingWindowFields
                             value={windowDraft}
-                            onChange={(w) => {
+                            onChange={w => {
                               setWindowDraft(w);
                               try {
                                 setOverlap(params.get("overlap") || "2", w);
@@ -362,83 +320,66 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   <MultiSelect
                     label="Project Categories"
                     options={categoryOptions}
-                    value={(params.get("categories") || "")
-                      .split(",")
-                      .filter(Boolean)}
-                    onChange={(values) => set("categories", values.join(","))}
+                    value={(params.get("categories") || "").split(",").filter(Boolean)}
+                    onChange={values => set("categories", values.join(","))}
                   />
                   <DisciplineSelect
                     resetKey={filterReset}
                     includeLegacy={
                       !!result?.legacyDisciplineAvailable ||
-                      (
-                        params.get("disciplines") ||
-                        params.get("discipline") ||
-                        ""
-                      )
+                      (params.get("disciplines") || params.get("discipline") || "")
                         .split(",")
                         .includes("AI workflows")
                     }
-                    value={(
-                      params.get("disciplines") ||
-                      params.get("discipline") ||
-                      ""
-                    )
+                    value={(params.get("disciplines") || params.get("discipline") || "")
                       .split(",")
                       .filter(Boolean)}
-                    onChange={(values) => {
+                    onChange={values => {
                       params.delete("discipline");
                       set("disciplines", values.join(","));
                     }}
                   />
                   <BrowseFilterSection label="Advanced Filters" open={false}>
-
                     <MultiSelect
                       label="Development Stage"
                       options={[
                         ...STAGE_OPTIONS,
                         ["beta", "Beta"],
-                        ["released / maintenance", "Released / Maintenance"],
+                        ["released / maintenance", "Released / Maintenance"]
                       ].map(([value, label]) => ({ value, label }))}
                       value={(params.get("stages") || params.get("stage") || "")
                         .split(",")
                         .filter(Boolean)}
-                      onChange={(values) => {
+                      onChange={values => {
                         params.delete("stage");
                         set("stages", values.join(","));
                       }}
                     />
                     {select("earlyAccess", "Release Label", [
-                      { value: "true", label: "Early Access" },
+                      { value: "true", label: "Early Access" }
                     ])}
-                    {select("compensation", "Compensation", [
-                      ...COMPENSATION_KINDS,
-                    ])}
+                    {select("compensation", "Compensation", [...COMPENSATION_KINDS])}
                     <MultiSelect
                       label="Weekly Commitment"
                       options={COMMITMENT_OPTIONS}
-                      value={(params.get("commitments") || "")
-                        .split(",")
-                        .filter(Boolean)}
-                      onChange={(values) => {
+                      value={(params.get("commitments") || "").split(",").filter(Boolean)}
+                      onChange={values => {
                         params.delete("hours");
                         set("commitments", values.join(","));
                       }}
                     />
                     <MultiSelect
                       label="Recruitment Status"
-                      options={RECRUITMENT_OPTIONS.filter(([value]) => value === "active" || value === "interest").map(([value, label]) => ({
+                      options={RECRUITMENT_OPTIONS.filter(
+                        ([value]) => value === "active" || value === "interest"
+                      ).map(([value, label]) => ({
                         value,
-                        label,
+                        label
                       }))}
-                      value={(
-                        params.get("recruitments") ||
-                        params.get("recruitment") ||
-                        ""
-                      )
+                      value={(params.get("recruitments") || params.get("recruitment") || "")
                         .split(",")
                         .filter(Boolean)}
-                      onChange={(values) => {
+                      onChange={values => {
                         params.delete("recruitment");
                         set("recruitments", values.join(","));
                       }}
@@ -448,20 +389,18 @@ export function Discovery({ people = false }: { people?: boolean }) {
                       "Application Access",
                       APPLICATION_ACCESS.map(([value, label]) => ({
                         value,
-                        label,
-                      })),
+                        label
+                      }))
                     )}
                     {select(
                       "recruitmentType",
                       "Recruitment Type",
                       RECRUITMENT_TYPES.map(([value, label]) => ({
                         value,
-                        label,
-                      })),
+                        label
+                      }))
                     )}
-                    <p className="small muted">
-                      Discipline and hours must match the same opening.
-                    </p>
+                    <p className="small muted">Discipline and hours must match the same opening.</p>
                   </BrowseFilterSection>
                 </>
               )}
@@ -476,16 +415,19 @@ export function Discovery({ people = false }: { people?: boolean }) {
           <BrowseToolbar>
             <label className="browse-search">
               <MagnifyingGlass size={21} />
-              <span className="sr-only">
-                {people ? "Search People" : "Search Projects"}
-              </span>
+              <span className="sr-only">{people ? "Search People" : "Search Projects"}</span>
               <input
                 aria-label={people ? "Search People" : "Search Projects"}
                 aria-describedby="discovery-search-announcement-help"
                 value={params.get("search") || ""}
-                onChange={(e) => { setTypingSearch(true); set("search", e.target.value); }}
+                onChange={e => {
+                  setTypingSearch(true);
+                  set("search", e.target.value);
+                }}
                 onBlur={() => setTypingSearch(false)}
-                onKeyDown={event => { if (event.key === "Enter") setTypingSearch(false); }}
+                onKeyDown={event => {
+                  if (event.key === "Enter") setTypingSearch(false);
+                }}
                 placeholder={
                   people
                     ? "Search names, skills, or disciplines"
@@ -512,7 +454,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               <select
                 aria-label="Sort Results"
                 value={params.get("sort") || ""}
-                onChange={(e) => set("sort", e.target.value)}
+                onChange={e => set("sort", e.target.value)}
               >
                 {people ? (
                   <>
@@ -534,38 +476,41 @@ export function Discovery({ people = false }: { people?: boolean }) {
               parameterLabels={{
                 search: "Search",
                 skill: "Skill",
-                technology: "Technology",
+                technology: "Technology"
               }}
             />
           )}
           <BrowseToolbar>
             {" "}
-            <span id="discovery-search-announcement-help" className="sr-only">Results update as you type. Press Enter to hear the latest result count.</span>
+            <span id="discovery-search-announcement-help" className="sr-only">
+              Results update as you type. Press Enter to hear the latest result count.
+            </span>
             <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-              {changedQuery.current && !typingSearch && !error && result ? pending || refreshing ? "Updating results…" : `${result.total} ${people ? result.total === 1 ? "person" : "people" : result.total === 1 ? "project" : "projects"} found.` : ""}
+              {changedQuery.current && !typingSearch && !error && result
+                ? pending || refreshing
+                  ? "Updating results…"
+                  : `${result.total} ${people ? (result.total === 1 ? "person" : "people") : result.total === 1 ? "project" : "projects"} found.`
+                : ""}
             </span>
             <div className="browse-result-count">
               <span>
-                {pending
-                  ? <InlineLoader size={18} label="Finding matches…" />
-                  : result
-                    ? `${result.total} ${isDemoMode ? (people ? "people" : "projects") : people ? (result?.total === 1 ? "Person" : "People") : result?.total === 1 ? "Project" : "Projects"}`
-                    : ""}
+                {pending ? (
+                  <InlineLoader size={18} label="Finding matches…" />
+                ) : result ? (
+                  `${result.total} ${isDemoMode ? (people ? "people" : "projects") : people ? (result?.total === 1 ? "Person" : "People") : result?.total === 1 ? "Project" : "Projects"}`
+                ) : (
+                  ""
+                )}
               </span>
               {isDemoMode && (
                 <span className="small muted">
-                  {people
-                    ? "Fictional contributor profiles"
-                    : "Sample projects · Local preview"}
+                  {people ? "Fictional contributor profiles" : "Sample projects · Local preview"}
                 </span>
               )}
             </div>{" "}
             <div className="browse-actions">
               <SavedSearchAccess kind={people ? "people" : "projects"} />
-              <SaveSearchButton
-                kind={people ? "people" : "projects"}
-                query={params.toString()}
-              />
+              <SaveSearchButton kind={people ? "people" : "projects"} query={params.toString()} />
             </div>
           </BrowseToolbar>
 
@@ -602,13 +547,8 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 }
                 action={
                   !isDemoMode && !filterCount && !params.get("search") ? (
-                    <Link
-                      className="button"
-                      to={people ? "/projects" : "/learning/start/join"}
-                    >
-                      {people
-                        ? "Explore Projects"
-                        : "Prepare to Join a Project"}
+                    <Link className="button" to={people ? "/projects" : "/learning/start/join"}>
+                      {people ? "Explore Projects" : "Prepare to Join a Project"}
                     </Link>
                   ) : (
                     <button className="button" onClick={resetFilters}>
@@ -622,11 +562,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 <div className="browse-grid">
                   {result.items.map((item, index) =>
                     people ? (
-                      <PersonCard
-                        browse
-                        key={item.id}
-                        person={item as Profile}
-                      />
+                      <PersonCard browse key={item.id} person={item as Profile} />
                     ) : (
                       <ProjectCard
                         browse
@@ -634,10 +570,14 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         project={item as Project}
                         loading={index < 4 ? "eager" : "lazy"}
                       />
-                    ),
+                    )
                   )}
                 </div>
-                <PageNavigation {...result} pending={pending || refreshing} onPage={value => set("page", value > 1 ? String(value) : "")} />
+                <PageNavigation
+                  {...result}
+                  pending={pending || refreshing}
+                  onPage={value => set("page", value > 1 ? String(value) : "")}
+                />
               </>
             )}
           </div>

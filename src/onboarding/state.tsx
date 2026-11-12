@@ -16,12 +16,7 @@ export type SetupDraft = Pick<
   Partial<Pick<Profile, "timezone" | "showTimezone">> & {
     avatarMediaId?: string | null;
   };
-export type SetupStep =
-  | "goals"
-  | "email"
-  | "profile"
-  | "storefront"
-  | "finish";
+export type SetupStep = "goals" | "email" | "profile" | "storefront" | "finish";
 export type SetupInput = {
   goals: Goal[];
   profile: SetupDraft;
@@ -57,32 +52,27 @@ export type SetupSave = {
 export const setupServices = {
   state: (application = currentApplication()) =>
     request<SetupState>("/workspace/onboarding", "GET", undefined, {
-      application,
+      application
     }),
   save: (input: SetupSave, application = currentApplication()) =>
-    request<SetupState>("/workspace/onboarding", "PUT", input, { application }),
+    request<SetupState>("/workspace/onboarding", "PUT", input, { application })
 };
-const Context = createContext<ReturnType<
-  typeof useExpansion<SetupState | undefined>
-> | null>(null);
+const Context = createContext<ReturnType<typeof useExpansion<SetupState | undefined>> | null>(null);
 export function OnboardingProvider({ children }: { children: ReactNode }) {
   const person = usePerson(),
     { account } = useApp(),
     required = account?.onboardingRequired === true;
   const application = currentApplication();
   const location = useLocation(),
-    setupRoute = ["/onboarding", "/alloy/onboarding"].includes(
-      location.pathname,
-    ),
-    enabled =
-      (required || setupRoute) && !isAuthenticationPath(location.pathname);
+    setupRoute = ["/onboarding", "/alloy/onboarding"].includes(location.pathname),
+    enabled = (required || setupRoute) && !isAuthenticationPath(location.pathname);
   const state = useExpansion<SetupState | undefined>(
     `onboarding:${application}:${person?.id || "public"}:${enabled}`,
     () => setupServices.state(application),
     {
       enabled: !!person && enabled && !isLocalMockMode,
-      automatic: application !== "foundry",
-    },
+      automatic: application !== "foundry"
+    }
   );
   useEffect(() => {
     if (enabled && person && !isLocalMockMode)

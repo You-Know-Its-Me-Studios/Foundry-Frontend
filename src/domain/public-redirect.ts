@@ -1,10 +1,7 @@
 import { CANONICAL_ORIGIN } from "./public-routes";
 
 /** Resolve a published link-out without credentials or protocol-relative targets. */
-export function publicRedirect(
-  value: unknown,
-  current?: string,
-): string | undefined {
+export function publicRedirect(value: unknown, current?: string): string | undefined {
   if (
     typeof value !== "string" ||
     !value ||
@@ -14,14 +11,8 @@ export function publicRedirect(
   )
     return;
   try {
-    const target = value.startsWith("/")
-      ? new URL(value, CANONICAL_ORIGIN)
-      : new URL(value);
-    if (
-      !["http:", "https:"].includes(target.protocol) ||
-      target.username ||
-      target.password
-    )
+    const target = value.startsWith("/") ? new URL(value, CANONICAL_ORIGIN) : new URL(value);
+    if (!["http:", "https:"].includes(target.protocol) || target.username || target.password)
       return;
     if (current) {
       const here = new URL(current);

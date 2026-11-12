@@ -38,18 +38,36 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
   const { account } = useApp(),
     sync = useIdentitySync(),
     task = useTask();
-  const state = useExpansion("account-identity", () =>
-    request<Verification>("/auth/identity"),
-  );
+  const state = useExpansion("account-identity", () => request<Verification>("/auth/identity"));
   const [disclosure, setDisclosure] = useState(false),
     [session, setSession] = useState<VerificationSession>();
   const pending = task.pending;
   // The server accepts only Foundry task pages as the orientation for a phone handoff.
-  const location = useLocation(), returnTo = location.pathname + location.search;
+  const location = useLocation(),
+    returnTo = location.pathname + location.search;
   const v = state.data,
-    verified = v && v.identityRevision >= (account?.identityRevision || 0) ? v.verified : account?.identityVerified;
-  useEffect(() => { if (verified) onVerifiedRef.current?.(); }, [verified]);
-  const error = verified ? undefined : task.error || state.error || (sync.error ? new Error(sync.error) : v ? v.error ? new Error(v.error) : !v.available ? new Error("Identity verification is temporarily unavailable.") : v.providerStatus === "Approved" && v.reason ? new Error(v.reason) : undefined : undefined);
+    verified =
+      v && v.identityRevision >= (account?.identityRevision || 0)
+        ? v.verified
+        : account?.identityVerified;
+  useEffect(() => {
+    if (verified) onVerifiedRef.current?.();
+  }, [verified]);
+  const error = verified
+    ? undefined
+    : task.error ||
+      state.error ||
+      (sync.error
+        ? new Error(sync.error)
+        : v
+          ? v.error
+            ? new Error(v.error)
+            : !v.available
+              ? new Error("Identity verification is temporarily unavailable.")
+              : v.providerStatus === "Approved" && v.reason
+                ? new Error(v.reason)
+                : undefined
+          : undefined);
   const accountRevision = account?.identityRevision,
     verificationRevision = v?.identityRevision,
     refresh = state.refresh;
@@ -57,7 +75,8 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
     if (accountRevision !== undefined && accountRevision !== verificationRevision)
       void refresh({ background: true });
   }, [accountRevision, verificationRevision, refresh]);
-  const checkOnly = !!v && !v.canResume && ["In Review", "Approved"].includes(v.providerStatus || "");
+  const checkOnly =
+    !!v && !v.canResume && ["In Review", "Approved"].includes(v.providerStatus || "");
   const refreshIdentity = async (reconcile = true) => {
     await sync.retry(reconcile);
     await state.refresh();
@@ -65,18 +84,38 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
   const openVerification = async (recoverSessionId?: string) => {
     if (!v) return;
     try {
-      const result = await request<Partial<VerificationSession> & { returnTo?: string }>("/auth/identity/start", "POST", {
-        disclosureVersion: v.disclosure.version,
-        disclosureAccepted: disclosure,
-        returnTo,
-        ...(recoverSessionId ? { recoverSessionId } : {}),
-      });
+      const result = await request<Partial<VerificationSession> & { returnTo?: string }>(
+        "/auth/identity/start",
+        "POST",
+        {
+          disclosureVersion: v.disclosure.version,
+          disclosureAccepted: disclosure,
+          returnTo,
+          ...(recoverSessionId ? { recoverSessionId } : {})
+        }
+      );
       if (result.session_id && result.verification_url) {
-        const nextSession: VerificationSession = { session_id: result.session_id, verification_url: result.verification_url, confirmation_url: result.confirmation_url };
-        setSession(previous => previous && previous.session_id === nextSession.session_id && previous.verification_url === nextSession.verification_url && previous.confirmation_url === nextSession.confirmation_url ? previous : nextSession);
+        const nextSession: VerificationSession = {
+          session_id: result.session_id,
+          verification_url: result.verification_url,
+          confirmation_url: result.confirmation_url
+        };
+        setSession(previous =>
+          previous &&
+          previous.session_id === nextSession.session_id &&
+          previous.verification_url === nextSession.verification_url &&
+          previous.confirmation_url === nextSession.confirmation_url
+            ? previous
+            : nextSession
+        );
         return true;
-      } else { setSession(undefined); return false; }
-    } finally { await refreshIdentity(false); }
+      } else {
+        setSession(undefined);
+        return false;
+      }
+    } finally {
+      await refreshIdentity(false);
+    }
   };
   const cancel = () => {
     void task.run(async () => {
@@ -88,30 +127,33 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
   return (
     <section className="panel form-stack" id="identity" aria-label="Identity Verification">
       <h2>Identity Verification</h2>
-      {!error && <p role="status">
-        {
-          identityLabels[
-            (verified ? "verified" : v?.identityStatus || account?.identityStatus || "not-started") as IdentityStatus
-          ]
-        }
-      </p>}
+      {!error && (
+        <p role="status">
+          {
+            identityLabels[
+              (verified
+                ? "verified"
+                : v?.identityStatus || account?.identityStatus || "not-started") as IdentityStatus
+            ]
+          }
+        </p>
+      )}
       {!verified && v && !session && (
         <form
           className="form-stack"
-          onSubmit={(e) => {
+          onSubmit={e => {
             e.preventDefault();
             if (pending) return;
             void task.run(async () => {
-              if (checkOnly) { await refreshIdentity(); return; }
+              if (checkOnly) {
+                await refreshIdentity();
+                return;
+              }
               await openVerification();
             });
           }}
         >
-          {!error && v.reason && (
-            <p role="status">
-              {v.reason}
-            </p>
-          )}
+          {!error && v.reason && <p role="status">{v.reason}</p>}
           <p>{v.disclosure.text}</p>
           <p>
             <Link className="text-link" to="/privacy" target="_blank" rel="noopener noreferrer">
@@ -131,7 +173,7 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
             <input
               type="checkbox"
               checked={disclosure}
-              onChange={(e) => setDisclosure(e.target.checked)}
+              onChange={e => setDisclosure(e.target.checked)}
               required={!checkOnly}
             />
             I Have Reviewed the Identity Verification Privacy Disclosure
@@ -139,9 +181,7 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
           <ErrorBox variant="inline" error={error} />
           <button
             className="button"
-            disabled={
-              pending || !v.available || (!checkOnly && !disclosure)
-            }
+            disabled={pending || !v.available || (!checkOnly && !disclosure)}
           >
             {pending ? (
               <Pending label={checkOnly ? "Checking Verification…" : "Opening Verification…"} />
@@ -157,8 +197,26 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
           </button>
         </form>
       )}
-      {!verified && session && <DiditVerification key={session.session_id} session={session} fillAvailable={false} recovering={pending} requestError={error} onRecover={() => task.run(() => openVerification(session.session_id))} onUpdate={() => { task.clearError(); void refreshIdentity(); }} onCancel={cancel} />}
-      {!verified && session && <button type="button" className="text-link" disabled={pending} onClick={cancel}>Cancel Verification</button>}
+      {!verified && session && (
+        <DiditVerification
+          key={session.session_id}
+          session={session}
+          fillAvailable={false}
+          recovering={pending}
+          requestError={error}
+          onRecover={() => task.run(() => openVerification(session.session_id))}
+          onUpdate={() => {
+            task.clearError();
+            void refreshIdentity();
+          }}
+          onCancel={cancel}
+        />
+      )}
+      {!verified && session && (
+        <button type="button" className="text-link" disabled={pending} onClick={cancel}>
+          Cancel Verification
+        </button>
+      )}
       {(verified || !v) && <ErrorBox variant="inline" error={error} />}
       {!v && (state.error || sync.error) && (
         <button

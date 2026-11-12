@@ -297,18 +297,20 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                           .map(exercise => {
                             const feedback = exercise.feedback;
                             if (!feedback) return null;
-                            return <li key={exercise.id}>
-                              <strong>{exercise.title}</strong>: Response within{" "}
-                              {new Intl.NumberFormat().format(feedback.responseHours)}{" "}
-                              {feedback.responseHours === 1 ? "hour" : "hours"}.
-                              {feedback.maxRounds !== undefined && (
-                                <>
-                                  {" "}
-                                  Up to {feedback.maxRounds}{" "}
-                                  {feedback.maxRounds === 1 ? "round" : "rounds"}.
-                                </>
-                              )}
-                            </li>;
+                            return (
+                              <li key={exercise.id}>
+                                <strong>{exercise.title}</strong>: Response within{" "}
+                                {new Intl.NumberFormat().format(feedback.responseHours)}{" "}
+                                {feedback.responseHours === 1 ? "hour" : "hours"}.
+                                {feedback.maxRounds !== undefined && (
+                                  <>
+                                    {" "}
+                                    Up to {feedback.maxRounds}{" "}
+                                    {feedback.maxRounds === 1 ? "round" : "rounds"}.
+                                  </>
+                                )}
+                              </li>
+                            );
                           })}
                       </ul>
                     </section>

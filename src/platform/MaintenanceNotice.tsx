@@ -6,7 +6,11 @@ import "./platform.css";
 const DISMISS_KEY = "foundry.maintenance.dismissed";
 
 function dismissedMessage(): string | null {
-  try { return sessionStorage.getItem(DISMISS_KEY); } catch { return null; }
+  try {
+    return sessionStorage.getItem(DISMISS_KEY);
+  } catch {
+    return null;
+  }
 }
 
 /** Operator maintenance banner. Dismissal lasts for this browser session and
@@ -21,14 +25,26 @@ export function MaintenanceNotice() {
   // Critical notices stay visible until the operator clears them.
   if (maintenance.level !== "critical" && dismissed === signature) return null;
   const dismiss = () => {
-    try { sessionStorage.setItem(DISMISS_KEY, signature); } catch { /* storage unavailable */ }
+    try {
+      sessionStorage.setItem(DISMISS_KEY, signature);
+    } catch {
+      /* storage unavailable */
+    }
     setDismissed(signature);
   };
   return (
-    <div className={`maintenance-notice maintenance-notice-${maintenance.level}`} role={maintenance.level === "info" ? "status" : "alert"}>
+    <div
+      className={`maintenance-notice maintenance-notice-${maintenance.level}`}
+      role={maintenance.level === "info" ? "status" : "alert"}
+    >
       <p>{message}</p>
       {maintenance.level !== "critical" && (
-        <button type="button" className="maintenance-notice-dismiss" onClick={dismiss} aria-label="Dismiss notice">
+        <button
+          type="button"
+          className="maintenance-notice-dismiss"
+          onClick={dismiss}
+          aria-label="Dismiss notice"
+        >
           <X aria-hidden="true" size={16} />
         </button>
       )}

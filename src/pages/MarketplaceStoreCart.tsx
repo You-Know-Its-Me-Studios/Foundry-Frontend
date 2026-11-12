@@ -6,21 +6,14 @@ import { ArrowRight, Storefront, Tag } from "@phosphor-icons/react";
 import { PageFrame } from "../components/PageFrame";
 import { PageNavigation } from "../components/PageNavigation";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
-import {
-  Badge,
-  Empty,
-  ErrorBox,
-  Field,
-  Pending,
-  MediaImage,
-} from "../components/ui";
+import { Badge, Empty, ErrorBox, Field, Pending, MediaImage } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import {
   MarketCard,
   MarketWishlistButton,
   MarketCapability,
   MarketCheckout,
-  money,
+  money
 } from "../components/MarketplaceUI";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
@@ -29,7 +22,7 @@ import {
   MARKET_CATEGORIES,
   type MarketCategory,
   type MarketQuote,
-  type MarketSearch,
+  type MarketSearch
 } from "../domain/marketplace";
 import { authenticationPath } from "../domain/application";
 
@@ -47,7 +40,7 @@ export function MarketplaceStore() {
   const filterKey = new URLSearchParams({
     ...(q ? { q } : {}),
     ...(category ? { category } : {}),
-    ...(sort !== "recent" ? { sort } : {}),
+    ...(sort !== "recent" ? { sort } : {})
   }).toString();
   const state = useExpansion(
     `market-store:${id}:${person?.id}:${page}${filterKey ? `:${filterKey}` : ""}`,
@@ -55,9 +48,9 @@ export function MarketplaceStore() {
       market.store(id, page, {
         q: q || undefined,
         category: (category as MarketCategory) || undefined,
-        sort,
+        sort
       }),
-    { searchOnly: true },
+    { searchOnly: true }
   );
   const s = state.data,
     about = params.get("tab") === "about";
@@ -87,10 +80,7 @@ export function MarketplaceStore() {
             <header className="commerce-store-identity">
               <div className="commerce-store-mark">
                 {s.brandingMediaId ? (
-                  <MediaImage
-                    mediaId={s.brandingMediaId}
-                    alt={`${s.name} branding`}
-                  />
+                  <MediaImage mediaId={s.brandingMediaId} alt={`${s.name} branding`} />
                 ) : s.brandingUrl ? (
                   <img src={s.brandingUrl} alt={`${s.name} branding`} />
                 ) : (
@@ -105,52 +95,44 @@ export function MarketplaceStore() {
                 <p>{s.description}</p>
                 <div className="commerce-store-links">
                   <span>
-                    by{" "}
-                    <Link to={`/people/${s.ownerId}`}>
-                      {s.owner?.name || s.name}
-                    </Link>
+                    by <Link to={`/people/${s.ownerId}`}>{s.owner?.name || s.name}</Link>
                   </span>
                   <Link
                     to={`?${new URLSearchParams({ ...Object.fromEntries(params), tab: "about" })}#store-policies`}
                   >
                     Store Policies
                   </Link>
-                  {s.supportEmail && (
-                    <a href={`mailto:${s.supportEmail}`}>Contact Seller</a>
-                  )}
+                  {s.supportEmail && <a href={`mailto:${s.supportEmail}`}>Contact Seller</a>}
                 </div>
               </div>
-            <button
-                  className="button subtle"
-                  aria-pressed={s.following}
-                  disabled={task.pending}
-                  onClick={() =>
-                    person
-                      ? void task.run(async () => {
-                          await market.follow(s.id, !s.following);
-                          await state.refresh();
-                        })
-                      : navigate(
-                          authenticationPath(
-                            "/sign-in",
-                            "foundry",
-                            location.pathname + location.search + location.hash,
-                          ),
+              <button
+                className="button subtle"
+                aria-pressed={s.following}
+                disabled={task.pending}
+                onClick={() =>
+                  person
+                    ? void task.run(async () => {
+                        await market.follow(s.id, !s.following);
+                        await state.refresh();
+                      })
+                    : navigate(
+                        authenticationPath(
+                          "/sign-in",
+                          "foundry",
+                          location.pathname + location.search + location.hash
                         )
-                  }
-                >
-                  {s.following ? "Unfollow Creator" : "Follow Creator"}
-                </button></header>
+                      )
+                }
+              >
+                {s.following ? "Unfollow Creator" : "Follow Creator"}
+              </button>
+            </header>
             {s.visibility === "private" && (
               <p className="info-box">
-                Draft Storefront · This preview is limited to authorized
-                storefront members.
+                Draft Storefront · This preview is limited to authorized storefront members.
               </p>
             )}
-            <nav
-              className="tab-bar commerce-store-tabs"
-              aria-label="Storefront Sections"
-            >
+            <nav className="tab-bar commerce-store-tabs" aria-label="Storefront Sections">
               <button
                 className={!about ? "active" : ""}
                 aria-pressed={!about}
@@ -176,18 +158,16 @@ export function MarketplaceStore() {
                       placeholder="Search this storefront"
                       value={params.get("q") || ""}
                       maxLength={160}
-                      onChange={(event) => change("q", event.target.value)}
+                      onChange={event => change("q", event.target.value)}
                     />
                   </label>
                   <Field label="Product Category" labelHidden>
                     <select
                       value={category}
-                      onChange={(event) =>
-                        change("category", event.target.value)
-                      }
+                      onChange={event => change("category", event.target.value)}
                     >
                       <option value="">All Products</option>
-                      {MARKET_CATEGORIES.map((item) => (
+                      {MARKET_CATEGORIES.map(item => (
                         <option key={item.value} value={item.value}>
                           {item.label}
                         </option>
@@ -196,10 +176,7 @@ export function MarketplaceStore() {
                   </Field>
                   <label className="browse-sort">
                     <span>Sort By</span>
-                    <select
-                      value={sort}
-                      onChange={(event) => change("sort", event.target.value)}
-                    >
+                    <select value={sort} onChange={event => change("sort", event.target.value)}>
                       <option value="recent">Newest Releases</option>
                       <option value="title">Title</option>
                       <option value="price-low">Price: Low to High</option>
@@ -212,7 +189,7 @@ export function MarketplaceStore() {
                 </div>
                 {s.products.items.length ? (
                   <div className="browse-grid storefront-gallery">
-                    {s.products.items.map((product) => (
+                    {s.products.items.map(product => (
                       <MarketCard
                         key={product.id}
                         product={product}
@@ -220,9 +197,7 @@ export function MarketplaceStore() {
                         action={
                           <MarketWishlistButton
                             product={product}
-                            saved={
-                              !!s.products.wishlistedIds?.includes(product.id)
-                            }
+                            saved={!!s.products.wishlistedIds?.includes(product.id)}
                             onSaved={state.refresh}
                           />
                         }
@@ -232,11 +207,7 @@ export function MarketplaceStore() {
                 ) : (
                   <Empty
                     icon="products"
-                    title={
-                      q || category
-                        ? "No Matching Products"
-                        : "No Published Products"
-                    }
+                    title={q || category ? "No Matching Products" : "No Published Products"}
                     body={
                       q || category
                         ? "Try a different search or category."
@@ -263,11 +234,9 @@ export function MarketplaceStore() {
                 <PageNavigation
                   {...s.products}
                   pending={state.loading}
-                  onPage={(value) => {
+                  onPage={value => {
                     const next = new URLSearchParams(params);
-                    value > 1
-                      ? next.set("page", String(value))
-                      : next.delete("page");
+                    value > 1 ? next.set("page", String(value)) : next.delete("page");
                     setParams(next);
                   }}
                 />
@@ -277,12 +246,7 @@ export function MarketplaceStore() {
                 <h2>About {s.name}</h2>
                 <p className="preserve-lines">{s.description}</p>
                 {s.website && (
-                  <a
-                    className="text-link"
-                    href={s.website}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                  <a className="text-link" href={s.website} target="_blank" rel="noreferrer">
                     Creator Website
                   </a>
                 )}
@@ -294,11 +258,8 @@ export function MarketplaceStore() {
                       {s.supportEmail}
                     </a>
                   )}
-                  {s.sellerDisclosure && (
-                    <p className="preserve-lines">{s.sellerDisclosure}</p>
-                  )}
+                  {s.sellerDisclosure && <p className="preserve-lines">{s.sellerDisclosure}</p>}
                 </section>
-
               </section>
             )}
           </>
@@ -333,7 +294,7 @@ export function MarketplaceCart() {
         storeId: item.store?.id || "",
         name: item.store?.name || "Unavailable Products",
         preorder: item.product?.releaseState === "preorder",
-        items: [],
+        items: []
       };
       groups.set(key, group);
     }
@@ -355,10 +316,8 @@ export function MarketplaceCart() {
           product &&
           product.pricing !== "free" &&
           (selection.amount ??
-            product.licenses.find(
-              (license) => license.id === selection.licenseId,
-            )?.price ??
-            0) > 0,
+            product.licenses.find(license => license.id === selection.licenseId)?.price ??
+            0) > 0
       ) && (
         <MarketCapability
           kind="payment"
@@ -390,17 +349,16 @@ export function MarketplaceCart() {
             <div className="commerce-cart-layout">
               <div className="market-cart-groups">
                 {[...groups.entries()].map(([key, group]) => {
-                  const known = group.items.every((item) => !!item.product),
+                  const known = group.items.every(item => !!item.product),
                     subtotal = group.items.reduce(
                       (sum, item) =>
                         sum +
                         (item.selection.amount ??
                           item.product?.licenses.find(
-                            (license) =>
-                              license.id === item.selection.licenseId,
+                            license => license.id === item.selection.licenseId
                           )?.price ??
                           0),
-                      0,
+                      0
                     );
                   return (
                     <section className="commerce-cart-seller" key={key}>
@@ -409,19 +367,14 @@ export function MarketplaceCart() {
                           <Storefront size={28} />
                         </span>
                         <h2>{group.name}</h2>
-                        {group.preorder && (
-                          <Badge>Preorders · Charged on Release</Badge>
-                        )}
+                        {group.preorder && <Badge>Preorders · Charged on Release</Badge>}
                       </header>
-                      {group.items.map((item) => {
+                      {group.items.map(item => {
                         const image = item.product?.previews.find(
-                          (preview) => preview.kind === "image",
+                          preview => preview.kind === "image"
                         );
                         return (
-                          <article
-                            className="market-cart-row"
-                            key={item.selection.productId}
-                          >
+                          <article className="market-cart-row" key={item.selection.productId}>
                             <div className="commerce-cart-image">
                               {image ? (
                                 <ResponsiveMedia
@@ -446,9 +399,7 @@ export function MarketplaceCart() {
                             <div className="commerce-cart-item">
                               <h3>
                                 {item.product ? (
-                                  <Link
-                                    to={`/marketplace/products/${item.product.id}`}
-                                  >
+                                  <Link to={`/marketplace/products/${item.product.id}`}>
                                     {item.product.title}
                                   </Link>
                                 ) : (
@@ -457,37 +408,30 @@ export function MarketplaceCart() {
                               </h3>
                               <p>
                                 {item.product?.licenses.find(
-                                  (license) =>
-                                    license.id === item.selection.licenseId,
+                                  license => license.id === item.selection.licenseId
                                 )?.upstreamName ||
                                   config.data?.licenses.find(
-                                    (template) =>
+                                    template =>
                                       template.id ===
                                       item.product?.licenses.find(
-                                        (license) =>
-                                          license.id ===
-                                          item.selection.licenseId,
-                                      )?.kind,
+                                        license => license.id === item.selection.licenseId
+                                      )?.kind
                                   )?.title}
                               </p>
                               <strong>
                                 {item.product
                                   ? (item.selection.amount ??
                                       item.product.licenses.find(
-                                        (license) =>
-                                          license.id ===
-                                          item.selection.licenseId,
+                                        license => license.id === item.selection.licenseId
                                       )?.price ??
                                       0) === 0
                                     ? "Free"
                                     : money(
                                         item.selection.amount ??
                                           item.product.licenses.find(
-                                            (license) =>
-                                              license.id ===
-                                              item.selection.licenseId,
+                                            license => license.id === item.selection.licenseId
                                           )?.price ??
-                                          0,
+                                          0
                                       )
                                   : ""}
                               </strong>
@@ -497,9 +441,7 @@ export function MarketplaceCart() {
                               disabled={task.pending}
                               onClick={() =>
                                 void task.run(async () => {
-                                  await market.removeCart(
-                                    item.selection.productId,
-                                  );
+                                  await market.removeCart(item.selection.productId);
                                   await state.refresh();
                                 })
                               }
@@ -512,27 +454,19 @@ export function MarketplaceCart() {
                       <footer>
                         <label className="commerce-discount">
                           <Tag size={20} />
-                          <span className="sr-only">
-                            Discount Code for {group.name}
-                          </span>
+                          <span className="sr-only">Discount Code for {group.name}</span>
                           <input
                             placeholder="Discount Code"
                             maxLength={40}
                             value={codes[key] || ""}
-                            onChange={(event) =>
-                              setCodes({ ...codes, [key]: event.target.value })
-                            }
+                            onChange={event => setCodes({ ...codes, [key]: event.target.value })}
                           />
                         </label>
                         <small>Applied during checkout review.</small>
                         <p>
                           Subtotal:{" "}
                           <strong>
-                            {known
-                              ? subtotal
-                                ? money(subtotal)
-                                : "Free"
-                              : "Unavailable"}
+                            {known ? (subtotal ? money(subtotal) : "Free") : "Unavailable"}
                           </strong>
                         </p>
                         <button
@@ -543,15 +477,11 @@ export function MarketplaceCart() {
                               setQuote(
                                 await market.quote({
                                   storefrontId: group.storeId,
-                                  kind: group.preorder
-                                    ? "preorder"
-                                    : "purchase",
-                                  lines: group.items.map(
-                                    (item) => item.selection,
-                                  ),
-                                  code: codes[key] || "",
-                                }),
-                              ),
+                                  kind: group.preorder ? "preorder" : "purchase",
+                                  lines: group.items.map(item => item.selection),
+                                  code: codes[key] || ""
+                                })
+                              )
                             )
                           }
                         >
@@ -574,9 +504,8 @@ export function MarketplaceCart() {
                 <section>
                   <h3>Digital Products</h3>
                   <p>
-                    Available products appear in Your Library after a completed
-                    purchase. Unfulfilled preorders remain in Orders &
-                    Preorders.
+                    Available products appear in Your Library after a completed purchase.
+                    Unfulfilled preorders remain in Orders & Preorders.
                   </p>
                 </section>
                 <Link className="text-link" to="/marketplace">
@@ -596,8 +525,7 @@ export function MarketplaceCart() {
           retryAvailability={() => void config.refresh()}
           onClose={() => setQuote(undefined)}
           onComplete={async () => {
-            for (const line of quote.lines)
-              await market.removeCart(line.productId);
+            for (const line of quote.lines) await market.removeCart(line.productId);
             await state.refresh();
           }}
         />

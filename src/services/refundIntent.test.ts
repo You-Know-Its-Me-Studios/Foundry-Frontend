@@ -6,7 +6,7 @@ import {
   definitiveRefundFailure,
   readRefundIntent,
   saveRefundIntent,
-  type RefundScope,
+  type RefundScope
 } from "./refundIntent";
 
 const scope: RefundScope = {
@@ -14,12 +14,12 @@ const scope: RefundScope = {
   profileId: "account-profile-a",
   system: "marketplace",
   orderId: "order-a",
-  showcase: false,
+  showcase: false
 };
 const intent = {
   requestId: "canonical-attempt-a",
   reason: "The agreed product refund.",
-  allocations: [{ lineId: "line-a", amount: 125 }],
+  allocations: [{ lineId: "line-a", amount: 125 }]
 };
 beforeEach(() => {
   sessionStorage.clear();
@@ -34,7 +34,7 @@ it("recovers the same submitted body across reopen while isolating actor, app, o
     { ...scope, profileId: "account-profile-b" },
     { ...scope, orderId: "order-b" },
     { ...scope, system: "core" as const },
-    { ...scope, showcase: true },
+    { ...scope, showcase: true }
   ])
     expect(readRefundIntent(other)).toBeUndefined();
   clearRefundIntent(scope);

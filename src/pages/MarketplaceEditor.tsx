@@ -15,18 +15,8 @@ import {
 } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
-import {
-  Confirm,
-  Empty,
-  ErrorBox,
-  Field,
-  PageHead,
-  Pending
-} from "../components/ui";
-import {
-  MARKET_CATEGORIES,
-  type MarketProductInput
-} from "../domain/marketplace";
+import { Confirm, Empty, ErrorBox, Field, PageHead, Pending } from "../components/ui";
+import { MARKET_CATEGORIES, type MarketProductInput } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { ReleaseManager } from "./MarketplaceReleaseManager";
 const dependencyKeys = new WeakMap<object, string>();

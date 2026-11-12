@@ -21,11 +21,9 @@ afterEach(async () => {
 it("shows the validated total immediately, including zero and later updates, with no animation frames", async () => {
   const raf = vi.spyOn(window, "requestAnimationFrame");
   for (const value of [undefined, 0, 27109, 8]) {
-    await act(() =>
-      root.render(createElement(MetricTotal, { value, failed: false })),
-    );
+    await act(() => root.render(createElement(MetricTotal, { value, failed: false })));
     expect(container.querySelector(".foundry-stage-total")?.textContent).toBe(
-      value === undefined ? "…" : new Intl.NumberFormat("en-US").format(value),
+      value === undefined ? "…" : new Intl.NumberFormat("en-US").format(value)
     );
   }
   expect(raf).not.toHaveBeenCalled();
@@ -39,13 +37,11 @@ it("distinguishes unavailable totals and retains the last validated totals after
     state = usePublicMetrics();
     return createElement(MetricTotal, {
       value: state.data?.projects,
-      failed: state.error,
+      failed: state.error
     });
   }
   await act(() => root.render(createElement(Probe)));
-  expect(container.querySelector(".foundry-stage-total")?.textContent).toBe(
-    "—",
-  );
+  expect(container.querySelector(".foundry-stage-total")?.textContent).toBe("—");
   fetch.mockResolvedValueOnce({
     ok: true,
     json: async () => ({
@@ -53,21 +49,17 @@ it("distinguishes unavailable totals and retains the last validated totals after
       people: 78,
       products: 9,
       learning: 12,
-      updatedAt: new Date(Date.now() - 600000).toISOString(),
-    }),
+      updatedAt: new Date(Date.now() - 600000).toISOString()
+    })
   });
   await act(async () => {
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  expect(container.querySelector(".foundry-stage-total")?.textContent).toBe(
-    "2,345",
-  );
+  expect(container.querySelector(".foundry-stage-total")?.textContent).toBe("2,345");
   fetch.mockResolvedValueOnce({ ok: false });
   await act(async () => {
     document.dispatchEvent(new Event("visibilitychange"));
   });
   expect(state!.error).toBe(true);
-  expect(container.querySelector(".foundry-stage-total")?.textContent).toBe(
-    "2,345",
-  );
+  expect(container.querySelector(".foundry-stage-total")?.textContent).toBe("2,345");
 });

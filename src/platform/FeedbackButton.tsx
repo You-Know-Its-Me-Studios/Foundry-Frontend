@@ -31,7 +31,12 @@ export function FeedbackButton() {
     setBusy(true);
     setError("");
     try {
-      await request("/feedback", "POST", { kind, title: title.trim(), body: body.trim(), route: routePattern(location.pathname) });
+      await request("/feedback", "POST", {
+        kind,
+        title: title.trim(),
+        body: body.trim(),
+        route: routePattern(location.pathname)
+      });
       setOpen(false);
       setTitle("");
       setBody("");
@@ -43,32 +48,86 @@ export function FeedbackButton() {
     }
   }
 
-  return <>
-    <button className="feedback-link" type="button" onClick={() => { setError(""); setSuccess(""); setOpen(true); }}>Send Feedback</button>
-    {success && <span className="feedback-success" role="status">{success}</span>}
-    <dialog ref={dialog} className="feedback-dialog" onClose={() => setOpen(false)} aria-labelledby="feedback-title">
-      <form onSubmit={event => void submit(event)}>
-        <h2 id="feedback-title">Send Feedback</h2>
-        <p>Tell us what happened or what would make Foundry better. Please leave out passwords, payment details, and private messages.</p>
-        <label>Type
-          <select value={kind} onChange={event => setKind(event.target.value as FeedbackKind)} disabled={busy}>
-            <option value="bug">Bug report</option>
-            <option value="usability">Usability feedback</option>
-            <option value="feature">Feature suggestion</option>
-          </select>
-        </label>
-        <label>Short title
-          <input value={title} onChange={event => setTitle(event.target.value)} minLength={3} maxLength={140} required disabled={busy} />
-        </label>
-        <label>Details
-          <textarea value={body} onChange={event => setBody(event.target.value)} minLength={10} maxLength={4000} rows={6} required disabled={busy} />
-        </label>
-        {error && <p role="alert" className="feedback-error">{error}</p>}
-        <div className="feedback-dialog-actions">
-          <button type="button" onClick={() => setOpen(false)} disabled={busy}>Cancel</button>
-          <button type="submit" disabled={busy}>{busy ? <InlineLoader label="Sending…" /> : "Send Feedback"}</button>
-        </div>
-      </form>
-    </dialog>
-  </>;
+  return (
+    <>
+      <button
+        className="feedback-link"
+        type="button"
+        onClick={() => {
+          setError("");
+          setSuccess("");
+          setOpen(true);
+        }}
+      >
+        Send Feedback
+      </button>
+      {success && (
+        <span className="feedback-success" role="status">
+          {success}
+        </span>
+      )}
+      <dialog
+        ref={dialog}
+        className="feedback-dialog"
+        onClose={() => setOpen(false)}
+        aria-labelledby="feedback-title"
+      >
+        <form onSubmit={event => void submit(event)}>
+          <h2 id="feedback-title">Send Feedback</h2>
+          <p>
+            Tell us what happened or what would make Foundry better. Please leave out passwords,
+            payment details, and private messages.
+          </p>
+          <label>
+            Type
+            <select
+              value={kind}
+              onChange={event => setKind(event.target.value as FeedbackKind)}
+              disabled={busy}
+            >
+              <option value="bug">Bug report</option>
+              <option value="usability">Usability feedback</option>
+              <option value="feature">Feature suggestion</option>
+            </select>
+          </label>
+          <label>
+            Short title
+            <input
+              value={title}
+              onChange={event => setTitle(event.target.value)}
+              minLength={3}
+              maxLength={140}
+              required
+              disabled={busy}
+            />
+          </label>
+          <label>
+            Details
+            <textarea
+              value={body}
+              onChange={event => setBody(event.target.value)}
+              minLength={10}
+              maxLength={4000}
+              rows={6}
+              required
+              disabled={busy}
+            />
+          </label>
+          {error && (
+            <p role="alert" className="feedback-error">
+              {error}
+            </p>
+          )}
+          <div className="feedback-dialog-actions">
+            <button type="button" onClick={() => setOpen(false)} disabled={busy}>
+              Cancel
+            </button>
+            <button type="submit" disabled={busy}>
+              {busy ? <InlineLoader label="Sending…" /> : "Send Feedback"}
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </>
+  );
 }

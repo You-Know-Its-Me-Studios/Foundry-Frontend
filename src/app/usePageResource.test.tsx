@@ -9,11 +9,29 @@ import { usePageResource } from "./usePageResource";
 const key = "catalog:false:search=Afterlight";
 function Results({ enabled = true }: { enabled?: boolean }) {
   const state = usePageResource<string[]>(key, async () => ["Afterlight"], { enabled });
-  return createElement("p", null, state.error ? state.error.message : state.loading ? "Waiting for results" : state.data ? state.data.length ? state.data.join(", ") : "No results" : state.status);
+  return createElement(
+    "p",
+    null,
+    state.error
+      ? state.error.message
+      : state.loading
+        ? "Waiting for results"
+        : state.data
+          ? state.data.length
+            ? state.data.join(", ")
+            : "No results"
+          : state.status
+  );
 }
 const render = (enabled = true) => renderToStaticMarkup(createElement(Results, { enabled }));
 beforeEach(() => {
-  app.current = { resources: new PageResourceCache(), application: "foundry", data: { session: { profileId: null } }, appLoading: true, refresh: vi.fn() };
+  app.current = {
+    resources: new PageResourceCache(),
+    application: "foundry",
+    data: { session: { profileId: null } },
+    appLoading: true,
+    refresh: vi.fn()
+  };
 });
 it("does not report empty results while session initialization is pending", () => {
   expect(render()).toContain("Waiting for results");
@@ -37,7 +55,10 @@ it("distinguishes a real initialization failure from empty or pending data", () 
 });
 it("retains only allowlisted public orientation and requires its current-session revalidation", async () => {
   const cache: PageResourceCache = app.current.resources;
-  cache.seedPublic([{ key, data: ["Public Afterlight"] }, { key: "security:proof", data: ["Must never be seeded"] }]);
+  cache.seedPublic([
+    { key, data: ["Public Afterlight"] },
+    { key: "security:proof", data: ["Must never be seeded"] }
+  ]);
   expect(render()).toContain("Public Afterlight");
   expect(cache.get("security:proof").snapshot().loaded).toBe(false);
   app.current.appLoading = false;
@@ -54,7 +75,12 @@ it("preserves completed authorized content during a background read", async () =
   const entry = app.current.resources.get(key);
   entry.set(() => ["Retained result"]);
   let finish!: (value: string[]) => void;
-  const pending = entry.refresh(() => new Promise<string[]>(resolve => { finish = resolve; }));
+  const pending = entry.refresh(
+    () =>
+      new Promise<string[]>(resolve => {
+        finish = resolve;
+      })
+  );
   expect(render()).toContain("Retained result");
   finish(["Updated result"]);
   await pending;

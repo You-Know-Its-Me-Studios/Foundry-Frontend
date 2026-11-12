@@ -8,16 +8,16 @@ import { emptyPublicView } from "../app/publicSnapshot";
 import type { CommerceAccount } from "../domain/expansion";
 
 const mocks = vi.hoisted(() => ({
-  account: undefined as unknown as CommerceAccount,
+  account: undefined as unknown as CommerceAccount
 }));
 vi.mock("../app/expansion", () => ({
   useExpansion: (key: string) => ({
     loading: false,
     data: key.startsWith("billing:") ? mocks.account : { mode: "disabled", metrics: [] },
     refresh: vi.fn(),
-    error: undefined,
+    error: undefined
   }),
-  expansionServices: {},
+  expansionServices: {}
 }));
 vi.mock("../components/StorePayouts", () => ({ StorePayouts: () => null }));
 import { Billing } from "./Billing";
@@ -57,12 +57,12 @@ beforeEach(() => {
       tax: "pending",
       refundPolicy: "Fixture terms",
       disputePolicy: "Fixture terms",
-      discounts: [],
+      discounts: []
     },
     seller: {
       status: "not-started",
       chargesEnabled: false,
-      payoutsEnabled: false,
+      payoutsEnabled: false
     },
     entitlements: {
       plus: true,
@@ -74,7 +74,7 @@ beforeEach(() => {
       premiumResources: false,
       portfolioPublishing: false,
       engagementAnalytics: false,
-      matchingAlerts: false,
+      matchingAlerts: false
     },
     subscription: {
       profileId: "buyer",
@@ -90,9 +90,9 @@ beforeEach(() => {
         pricingVersion: 1,
         introductionsPerMonth: 30,
         through: "2027-11-01T12:00:00Z",
-        orderId: "funded-order",
-      },
-    },
+        orderId: "funded-order"
+      }
+    }
   } as CommerceAccount;
 });
 afterEach(async () => {
@@ -108,16 +108,16 @@ async function render(path = "/workspace/billing") {
     data,
     application: "foundry",
     act: async (task: () => Promise<unknown>) => task(),
-    toast: vi.fn(),
+    toast: vi.fn()
   };
   await act(async () =>
     root.render(
       createElement(
         AppContext.Provider,
         { value: app as never },
-        createElement(MemoryRouter, { initialEntries: [path] }, createElement(Billing)),
-      ),
-    ),
+        createElement(MemoryRouter, { initialEntries: [path] }, createElement(Billing))
+      )
+    )
   );
 }
 
@@ -136,27 +136,25 @@ it("uses the funded receipt rather than an unpaid provider period when payment n
       pricingVersion: 1,
       introductionsPerMonth: 30,
       through: "2026-11-01T12:00:00Z",
-      orderId: "last-paid",
-    },
+      orderId: "last-paid"
+    }
   });
   mocks.account.entitlements.plus = false;
   await render();
-  const period = Array.from(host.querySelectorAll("p")).find((row) =>
-    row.textContent?.includes("Last Funded Period Ended"),
+  const period = Array.from(host.querySelectorAll("p")).find(row =>
+    row.textContent?.includes("Last Funded Period Ended")
   )!;
   expect(period.querySelector("time")?.dateTime).toBe("2026-11-01T12:00:00Z");
   expect(host.textContent).toContain("in the recorded funded period");
   expect(host.textContent).toContain("Next Free Allowance");
-  expect(host.textContent).not.toContain(
-    "Next Allowance Within This Paid Period",
-  );
+  expect(host.textContent).not.toContain("Next Allowance Within This Paid Period");
 });
 
 it("does not call an attention-state date funded without a receipt or promise a future benefit grant", async () => {
   Object.assign(mocks.account.subscription!, {
     status: "incomplete",
     paidThrough: "2026-12-01T12:00:00Z",
-    fundedTerms: undefined,
+    fundedTerms: undefined
   });
   await render();
   expect(host.textContent).toContain("Recorded Subscription Period Ends");
@@ -168,28 +166,51 @@ it("does not promise current funded benefits from a cancellation flag without a 
   Object.assign(mocks.account.subscription!, {
     status: "incomplete",
     cancelAtPeriodEnd: true,
-    fundedTerms: undefined,
+    fundedTerms: undefined
   });
   await render();
   expect(host.textContent).toContain(
-    "Renewal is canceled. No current funded period is established",
+    "Renewal is canceled. No current funded period is established"
   );
   expect(host.textContent).not.toContain("current funded benefits continue");
 });
 
-const tabs = () => Array.from(host.querySelectorAll<HTMLButtonElement>('[role="tablist"][aria-label="Billing Sections"] [role="tab"]'));
-const selected = () => tabs().find(tab => tab.getAttribute("aria-selected") === "true")?.textContent;
+const tabs = () =>
+  Array.from(
+    host.querySelectorAll<HTMLButtonElement>(
+      '[role="tablist"][aria-label="Billing Sections"] [role="tab"]'
+    )
+  );
+const selected = () =>
+  tabs().find(tab => tab.getAttribute("aria-selected") === "true")?.textContent;
 const panel = (value: string) => host.querySelector<HTMLElement>(`#billing-panel-${value}`)!;
 
 it("opens Your Plan first and keeps the whole plan summary in that one tab", async () => {
   await render();
-  expect(tabs().map(tab => tab.textContent)).toEqual(["Your Plan", "Purchase History", "Refund Requests", "Project Bid Ledger", "Creator Payments"]);
+  expect(tabs().map(tab => tab.textContent)).toEqual([
+    "Your Plan",
+    "Purchase History",
+    "Refund Requests",
+    "Project Bid Ledger",
+    "Creator Payments"
+  ]);
   expect(selected()).toBe("Your Plan");
   const plan = panel("plan");
   expect(plan.hidden).toBe(false);
   expect(plan.getAttribute("role")).toBe("tabpanel");
   expect(plan.getAttribute("aria-labelledby")).toBe(tabs()[0].id);
-  for (const text of ["Legacy Foundry Plus", "Active", "Manage Payment Method & Invoices", "Cancel Membership", "Compare Memberships", "Project Bids", "Included", "Purchased / Adjusted", "Next Allowance Within This Paid Period", "Purchased project bids do not expire."])
+  for (const text of [
+    "Legacy Foundry Plus",
+    "Active",
+    "Manage Payment Method & Invoices",
+    "Cancel Membership",
+    "Compare Memberships",
+    "Project Bids",
+    "Included",
+    "Purchased / Adjusted",
+    "Next Allowance Within This Paid Period",
+    "Purchased project bids do not expire."
+  ])
     expect(plan.textContent, text).toContain(text);
   // The retired overview and expandable section are gone, so nothing repeats the plan elsewhere.
   expect(host.querySelector(".billing-account-summary")).toBeNull();
@@ -208,12 +229,18 @@ it("switches tabs by pointer and keyboard without repeating the plan in other ta
   expect(panel("orders").hidden).toBe(false);
   expect(host.textContent).not.toContain("Legacy Foundry Plus");
   expect(tabs().map(tab => tab.tabIndex)).toEqual([-1, 0, -1, -1, -1]);
-  await act(async () => { tabs()[1].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); });
+  await act(async () => {
+    tabs()[1].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+  });
   expect(selected()).toBe("Refund Requests");
   expect(document.activeElement).toBe(tabs()[2]);
-  await act(async () => { tabs()[2].dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })); });
+  await act(async () => {
+    tabs()[2].dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+  });
   expect(selected()).toBe("Your Plan");
-  await act(async () => { tabs()[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })); });
+  await act(async () => {
+    tabs()[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+  });
   expect(selected()).toBe("Creator Payments");
 });
 
@@ -240,9 +267,13 @@ it("shows a Free plan without the retired explanatory sentence", async () => {
 });
 
 it("does not label an unfunded cancellation date as the end of paid access", async () => {
-  Object.assign(mocks.account.subscription!, { status:'incomplete', cancelAtPeriodEnd:true, fundedTerms:undefined });
+  Object.assign(mocks.account.subscription!, {
+    status: "incomplete",
+    cancelAtPeriodEnd: true,
+    fundedTerms: undefined
+  });
   await render();
   const plan = panel("plan");
-  expect(plan.textContent).toContain('Recorded Subscription Period Ends');
-  expect(plan.textContent).not.toContain('Access Ends');
+  expect(plan.textContent).toContain("Recorded Subscription Period Ends");
+  expect(plan.textContent).not.toContain("Access Ends");
 });

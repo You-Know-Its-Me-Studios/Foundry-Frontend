@@ -1,7 +1,18 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { Bell, BookmarkSimple, Books, Browsers, CreditCard, Folder, Gear, Question, SignOut, SquaresFour } from "@phosphor-icons/react";
+import {
+  Bell,
+  BookmarkSimple,
+  Books,
+  Browsers,
+  CreditCard,
+  Folder,
+  Gear,
+  Question,
+  SignOut,
+  SquaresFour
+} from "@phosphor-icons/react";
 import { HeaderAccountPending } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { Avatar, ErrorBox, Pending } from "../components/ui";
@@ -15,12 +26,12 @@ const workspaceLinks = [
   { to: "/workspace", label: "Workspace", Icon: SquaresFour },
   { to: "/workspace/saved", label: "Bookmarks", Icon: BookmarkSimple },
   { to: "/workspace/files", label: "My Files", Icon: Folder },
-  { to: "/workspace/library", label: "Your Library", Icon: Books },
+  { to: "/workspace/library", label: "Your Library", Icon: Books }
 ];
 const accountLinks = [
   { to: "/workspace/billing", label: "Billing & Project Bids", Icon: CreditCard },
   { to: "/workspace/settings", label: "Profile & Account", Icon: Gear },
-  { to: "/help", label: "Help & Support", Icon: Question },
+  { to: "/help", label: "Help & Support", Icon: Question }
 ];
 
 export function HeaderAccount() {
@@ -28,20 +39,32 @@ export function HeaderAccount() {
   const { appLoading, mfaChallenge, application } = useApp();
   const location = useLocation();
   if (appLoading) return <HeaderAccountPending />;
-  if (!person || mfaChallenge) return (
-    <Link className="button subtle header-sign-in" to={authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/sign-in", application, location.pathname + location.search)}>
-      {mfaChallenge ? "Complete Sign-In" : "Log In"}
-    </Link>
-  );
+  if (!person || mfaChallenge)
+    return (
+      <Link
+        className="button subtle header-sign-in"
+        to={authenticationPath(
+          mfaChallenge ? "/sign-in/mfa" : "/sign-in",
+          application,
+          location.pathname + location.search
+        )}
+      >
+        {mfaChallenge ? "Complete Sign-In" : "Log In"}
+      </Link>
+    );
   // Discard open-menu, avatar and task state when the authorized account changes.
   return <AccountMenu key={`${application}:${person.id}`} person={person} />;
 }
 
 function AccountMenu({ person }: { person: Profile }) {
   const { application, account } = useApp();
-  const location = useLocation(), navigate = useNavigate(), task = useTask();
+  const location = useLocation(),
+    navigate = useNavigate(),
+    task = useTask();
   const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), surface = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null),
+    trigger = useRef<HTMLButtonElement>(null),
+    surface = useRef<HTMLElement>(null);
   const id = useId();
   const close = (restoreFocus = false) => {
     setOpen(false);
@@ -51,7 +74,8 @@ function AccountMenu({ person }: { person: Profile }) {
   useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
-      const anchor = trigger.current, menu = surface.current;
+      const anchor = trigger.current,
+        menu = surface.current;
       if (!anchor || !menu) return;
       const viewport = window.visualViewport;
       const minX = (viewport?.offsetLeft || 0) + 12;
@@ -86,7 +110,10 @@ function AccountMenu({ person }: { person: Profile }) {
       if (!root.current?.contains(event.target as Node)) close();
     };
     const escape = (event: KeyboardEvent) => {
-      if (shouldDismissOnEscape(event, surface.current)) { event.preventDefault(); close(true); }
+      if (shouldDismissOnEscape(event, surface.current)) {
+        event.preventDefault();
+        close(true);
+      }
     };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
@@ -95,47 +122,118 @@ function AccountMenu({ person }: { person: Profile }) {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  const signOut = (bothApps: boolean) => void task.run(async () => {
-    if (bothApps) await authClient.logoutAll();
-    else await authClient.logout();
-    navigate(authenticationPath("/sign-in", application), { replace: true });
-  });
+  const signOut = (bothApps: boolean) =>
+    void task.run(async () => {
+      if (bothApps) await authClient.logoutAll();
+      else await authClient.logout();
+      navigate(authenticationPath("/sign-in", application), { replace: true });
+    });
   return (
     <div className="header-account">
-      {account?.onboardingRequired ? <span className="notification-menu"><button type="button" className="icon-button notification-link" disabled aria-label="Notifications available after account setup"><Bell size={20} /></button></span> : <NotificationMenu />}
-      <div className="header-profile" ref={root} onBlur={event => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) close();
-      }}>
-        <button type="button" className="icon-button account-avatar-button" ref={trigger}
-          aria-label={`Account menu for ${person.name}`} aria-expanded={open} aria-controls={open ? id : undefined}
-          onClick={() => setOpen(value => !value)} onKeyDown={event => {
-            if (event.key === "ArrowDown") { event.preventDefault(); setOpen(true); }
-          }}>
+      {account?.onboardingRequired ? (
+        <span className="notification-menu">
+          <button
+            type="button"
+            className="icon-button notification-link"
+            disabled
+            aria-label="Notifications available after account setup"
+          >
+            <Bell size={20} />
+          </button>
+        </span>
+      ) : (
+        <NotificationMenu />
+      )}
+      <div
+        className="header-profile"
+        ref={root}
+        onBlur={event => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
+            close();
+        }}
+      >
+        <button
+          type="button"
+          className="icon-button account-avatar-button"
+          ref={trigger}
+          aria-label={`Account menu for ${person.name}`}
+          aria-expanded={open}
+          aria-controls={open ? id : undefined}
+          onClick={() => setOpen(value => !value)}
+          onKeyDown={event => {
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              setOpen(true);
+            }
+          }}
+        >
           <Avatar person={person} size="small" />
         </button>
-        {open && <nav id={id} className="header-account-menu" aria-label="Account menu" data-shortcut-boundary ref={surface}>
-          <Link className="header-account-identity" to={`/people/${encodeURIComponent(person.id)}`} onClick={() => close(true)}>
-            <Avatar person={person} size="small" />
-            <span className="header-account-identity-copy">
-              <strong>{person.name}</strong>
-              {person.handle && <span className="header-account-handle">@{person.handle}</span>}
-              <span className="header-account-view">View Profile</span>
-            </span>
-          </Link>
-          {[{ label: "Workspace navigation", links: workspaceLinks }, { label: "Account and assistance", links: accountLinks }].map(group => (
-            <div className="header-account-group" role="group" aria-label={group.label} key={group.label}>
-              {group.links.map(({ to, label, Icon }) => <Link key={to} to={to} onClick={() => close(true)}><Icon size={18} aria-hidden="true" /><span>{label}</span></Link>)}
+        {open && (
+          <nav
+            id={id}
+            className="header-account-menu"
+            aria-label="Account menu"
+            data-shortcut-boundary
+            ref={surface}
+          >
+            <Link
+              className="header-account-identity"
+              to={`/people/${encodeURIComponent(person.id)}`}
+              onClick={() => close(true)}
+            >
+              <Avatar person={person} size="small" />
+              <span className="header-account-identity-copy">
+                <strong>{person.name}</strong>
+                {person.handle && <span className="header-account-handle">@{person.handle}</span>}
+                <span className="header-account-view">View Profile</span>
+              </span>
+            </Link>
+            {[
+              { label: "Workspace navigation", links: workspaceLinks },
+              { label: "Account and assistance", links: accountLinks }
+            ].map(group => (
+              <div
+                className="header-account-group"
+                role="group"
+                aria-label={group.label}
+                key={group.label}
+              >
+                {group.links.map(({ to, label, Icon }) => (
+                  <Link key={to} to={to} onClick={() => close(true)}>
+                    <Icon size={18} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </div>
+            ))}
+            <div
+              className="header-account-group header-account-sign-out"
+              role="group"
+              aria-label="Sign out"
+              aria-busy={task.pending}
+            >
+              <button type="button" disabled={task.pending} onClick={() => signOut(false)}>
+                <SignOut size={18} aria-hidden="true" />
+                <span>Sign Out</span>
+              </button>
+              <button type="button" disabled={task.pending} onClick={() => signOut(true)}>
+                <Browsers size={18} aria-hidden="true" />
+                <span>Sign Out of Both Apps</span>
+              </button>
             </div>
-          ))}
-          <div className="header-account-group header-account-sign-out" role="group" aria-label="Sign out" aria-busy={task.pending}>
-            <button type="button" disabled={task.pending} onClick={() => signOut(false)}><SignOut size={18} aria-hidden="true" /><span>Sign Out</span></button>
-            <button type="button" disabled={task.pending} onClick={() => signOut(true)}><Browsers size={18} aria-hidden="true" /><span>Sign Out of Both Apps</span></button>
-          </div>
-          {(task.pending || task.error) && <div className="header-account-feedback">
-            {task.pending && <p role="status"><Pending label="Signing out…" /></p>}
-            <ErrorBox error={task.error} variant="inline" />
-          </div>}
-        </nav>}
+            {(task.pending || task.error) && (
+              <div className="header-account-feedback">
+                {task.pending && (
+                  <p role="status">
+                    <Pending label="Signing out…" />
+                  </p>
+                )}
+                <ErrorBox error={task.error} variant="inline" />
+              </div>
+            )}
+          </nav>
+        )}
       </div>
     </div>
   );

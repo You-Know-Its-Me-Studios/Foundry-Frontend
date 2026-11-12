@@ -1,10 +1,21 @@
 export type ReportInterval = "day" | "week" | "month";
 export type ReportAggregation = "count" | "sum" | "avg" | "min" | "max" | "distinct";
 export type ReportVisualization =
-  | "line" | "smooth-line" | "area" | "stacked-area"
-  | "bar" | "horizontal-bar" | "grouped-bar" | "stacked-bar"
-  | "pie" | "donut" | "scatter" | "funnel" | "heatmap"
-  | "combo" | "dual-axis";
+  | "line"
+  | "smooth-line"
+  | "area"
+  | "stacked-area"
+  | "bar"
+  | "horizontal-bar"
+  | "grouped-bar"
+  | "stacked-bar"
+  | "pie"
+  | "donut"
+  | "scatter"
+  | "funnel"
+  | "heatmap"
+  | "combo"
+  | "dual-axis";
 
 export type ReportMetric = { id: string; aggregation: ReportAggregation };
 export type ReportFilter = { field: string; op: "eq" | "in" | "neq"; values: string[] };
@@ -25,7 +36,11 @@ export type ChartConfig = {
 };
 
 export type CatalogField = { id: string; label: string; type?: string; pro?: boolean };
-export type CatalogMetric = CatalogField & { unit: string; aggregations: ReportAggregation[]; dimensions?: string[] };
+export type CatalogMetric = CatalogField & {
+  unit: string;
+  aggregations: ReportAggregation[];
+  dimensions?: string[];
+};
 export type CatalogFilter = CatalogField & {
   values?: { id: string; label: string }[];
   operators?: ReportFilter["op"][];
@@ -66,5 +81,10 @@ export type SavedReport = {
   updatedAt: string;
 };
 export type DashboardLayout = {
-  layout: { reportId: string; width: "full" | "half"; height: "standard" | "large"; order: number }[];
+  layout: {
+    reportId: string;
+    width: "full" | "half";
+    height: "standard" | "large";
+    order: number;
+  }[];
 };

@@ -11,7 +11,7 @@ import {
   Cube,
   Monitor,
   Cpu,
-  Star,
+  Star
 } from "@phosphor-icons/react";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseReturn } from "../components/BrowseReturn";
@@ -23,7 +23,7 @@ import {
   MarketCapability,
   MarketCheckout,
   marketLabel,
-  money,
+  money
 } from "../components/MarketplaceUI";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
@@ -35,7 +35,7 @@ const informationTabs = [
   ["overview", "Overview"],
   ["deliverables", "Deliverables"],
   ["releases", "Releases"],
-  ["reviews", "Reviews"],
+  ["reviews", "Reviews"]
 ] as const;
 
 export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
@@ -48,14 +48,11 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     page = Math.max(1, Number(params.get("page")) || 1),
     collection = params.get("collection") || undefined;
   const requestedTab =
-    params.get("tab") ||
-    (location.hash.startsWith("#review-") ? "reviews" : collection);
-  const tab = informationTabs.some(([key]) => key === requestedTab)
-    ? requestedTab
-    : "overview";
+    params.get("tab") || (location.hash.startsWith("#review-") ? "reviews" : collection);
+  const tab = informationTabs.some(([key]) => key === requestedTab) ? requestedTab : "overview";
   const state = useExpansion(
     `market-product:${id}:${person?.id}:${preview}:${collection}:${page}`,
-    () => market.product(id, preview, { collection, page, pageSize: 20 }),
+    () => market.product(id, preview, { collection, page, pageSize: 20 })
   );
   const d = state.data,
     p = d?.product;
@@ -91,27 +88,19 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
       setReview(d.ownReview.text);
     }
   }, [d?.ownReview?.id]);
-  const option = p?.licenses.find((license) => license.id === licenseId),
-    media =
-      p?.previews[
-        Math.min(selectedPreview, Math.max(0, p.previews.length - 1))
-      ];
+  const option = p?.licenses.find(license => license.id === licenseId),
+    media = p?.previews[Math.min(selectedPreview, Math.max(0, p.previews.length - 1))];
   const license =
     option?.kind === "upstream"
       ? { title: option.upstreamName, text: option.upstreamText }
       : d?.licenses.find(
-          (template) =>
+          template =>
             template.id === option?.kind &&
-            (!option?.templateVersion ||
-              template.version === option.templateVersion),
+            (!option?.templateVersion || template.version === option.templateVersion)
         );
   const signIn = () =>
     navigate(
-      authenticationPath(
-        "/sign-in",
-        "foundry",
-        location.pathname + location.search + location.hash,
-      ),
+      authenticationPath("/sign-in", "foundry", location.pathname + location.search + location.hash)
     );
   const signedAction = (operation: () => Promise<unknown>) =>
     person ? void task.run(operation) : signIn();
@@ -135,9 +124,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   };
   const requiresPayment =
     p?.pricing !== "free" &&
-    (p?.pricing === "pay-what-you-want"
-      ? Number(amount) > 0
-      : (option?.price || 0) > 0);
+    (p?.pricing === "pay-what-you-want" ? Number(amount) > 0 : (option?.price || 0) > 0);
   const unavailable =
     preview ||
     p?.state !== "published" ||
@@ -145,24 +132,19 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     !option ||
     (requiresPayment && !d?.paidAvailable);
   const selectedLine = () => {
-    if (p?.pricing === "pay-what-you-want" && !amount.trim()) throw new Error("Enter your price, including zero if you want the free option.");
-    const cents =
-      p?.pricing === "pay-what-you-want"
-        ? Math.round(Number(amount) * 100)
-        : undefined;
-    if (
-      cents !== undefined &&
-      (!Number.isFinite(cents) || cents < (option?.minimum || 0))
-    )
+    if (p?.pricing === "pay-what-you-want" && !amount.trim())
+      throw new Error("Enter your price, including zero if you want the free option.");
+    const cents = p?.pricing === "pay-what-you-want" ? Math.round(Number(amount) * 100) : undefined;
+    if (cents !== undefined && (!Number.isFinite(cents) || cents < (option?.minimum || 0)))
       throw new Error(
         option?.minimum
           ? `Enter at least the creator's stated ${money(option.minimum)}.`
-          : "Enter a valid amount, including zero.",
+          : "Enter a valid amount, including zero."
       );
     return {
       productId: id,
       licenseId,
-      ...(cents !== undefined ? { amount: cents } : {}),
+      ...(cents !== undefined ? { amount: cents } : {})
     };
   };
   return (
@@ -208,19 +190,13 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   })
                 }
               >
-                <BookmarkSimple
-                  size={20}
-                  weight={d.wishlisted ? "fill" : "regular"}
-                />
+                <BookmarkSimple size={20} weight={d.wishlisted ? "fill" : "regular"} />
                 {d.wishlisted ? "Remove from Wishlist" : "Save to Wishlist"}
               </button>
             </header>
             <div className="commerce-product-byline">
               <span>
-                by{" "}
-                <Link to={`/people/${p.ownerId}`}>
-                  {d.owner?.name || d.store.name}
-                </Link>
+                by <Link to={`/people/${p.ownerId}`}>{d.owner?.name || d.store.name}</Link>
               </span>
               <Link className="text-link" to={`/stores/${d.store.id}`}>
                 View Storefront
@@ -229,15 +205,13 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
             {preview && (
               <p className="info-box">
                 Product Preview · {marketLabel(p.state)}{" "}
-                <Link
-                  className="text-link"
-                  to={`/workspace/marketplace/products/${id}`}
-                >
+                <Link className="text-link" to={`/workspace/marketplace/products/${id}`}>
                   Return to Editor
                 </Link>
               </p>
             )}
-            <div className="market-product-layout"><aside className="market-purchase commerce-purchase-panel">
+            <div className="market-product-layout">
+              <aside className="market-purchase commerce-purchase-panel">
                 <h2>
                   {p.pricing === "pay-what-you-want"
                     ? "Pay What You Want"
@@ -248,28 +222,22 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 <Field label="License" labelHidden>
                   <select
                     value={licenseId}
-                    onChange={(event) => {
+                    onChange={event => {
                       setLicenseId(event.target.value);
-                      const chosen = p.licenses.find(
-                        (item) => item.id === event.target.value,
-                      );
+                      const chosen = p.licenses.find(item => item.id === event.target.value);
                       setAmount(String((chosen?.price || 0) / 100));
                     }}
                   >
-                    {p.licenses.map((item) => (
+                    {p.licenses.map(item => (
                       <option value={item.id} key={item.id}>
-                        {d.licenses.find(
-                          (template) => template.id === item.kind,
-                        )?.title ||
+                        {d.licenses.find(template => template.id === item.kind)?.title ||
                           item.upstreamName ||
                           "License"}
                       </option>
                     ))}
                   </select>
                 </Field>
-                {license?.text && (
-                  <p className="commerce-license-excerpt">{license.text}</p>
-                )}
+                {license?.text && <p className="commerce-license-excerpt">{license.text}</p>}
                 {p.pricing === "pay-what-you-want" && (
                   <Field
                     label="Your Price (USD)"
@@ -286,14 +254,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       min={(option?.minimum || 0) / 100}
                       step="0.01"
                       value={amount}
-                      onChange={(event) => setAmount(event.target.value)}
+                      onChange={event => setAmount(event.target.value)}
                     />
                   </Field>
                 )}
                 {p.pricing !== "free" &&
-                  !(
-                    p.pricing === "pay-what-you-want" && Number(amount) === 0
-                  ) && (
+                  !(p.pricing === "pay-what-you-want" && Number(amount) === 0) && (
                     <MarketCapability
                       kind="payment"
                       available={d.paidAvailable}
@@ -311,9 +277,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       })
                     }
                   >
-                    {p.releaseState === "preorder"
-                      ? "Add Preorder to Cart"
-                      : "Add to Cart"}
+                    {p.releaseState === "preorder" ? "Add Preorder to Cart" : "Add to Cart"}
                   </button>
                   <button
                     className="button subtle"
@@ -323,19 +287,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         setQuote(
                           await market.quote({
                             storefrontId: d.store.id,
-                            kind:
-                              p.releaseState === "preorder"
-                                ? "preorder"
-                                : "purchase",
-                            lines: [selectedLine()],
-                          }),
-                        ),
+                            kind: p.releaseState === "preorder" ? "preorder" : "purchase",
+                            lines: [selectedLine()]
+                          })
+                        )
                       )
                     }
                   >
-                    {p.releaseState === "preorder"
-                      ? "Review Preorder"
-                      : "Buy Now"}
+                    {p.releaseState === "preorder" ? "Review Preorder" : "Buy Now"}
                   </button>
                 </div>
                 <div className="commerce-purchase-metadata">
@@ -355,30 +314,21 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 <details className="commerce-license-terms">
                   <summary>View License</summary>
                   <p className="preserve-lines">{license?.text}</p>
-                  {option?.attribution && (
-                    <p>Required Attribution: {option.attribution}</p>
-                  )}
+                  {option?.attribution && <p>Required Attribution: {option.attribution}</p>}
                   <p>{marketLabel(p.updatePolicy.kind)}</p>
                 </details>
                 <details>
                   <summary>
-                    {d.refunds.find((policy) => policy.id === p.refundPolicyId)
-                      ?.title || "Refund Policy"}
+                    {d.refunds.find(policy => policy.id === p.refundPolicyId)?.title ||
+                      "Refund Policy"}
                   </summary>
-                  <p>
-                    {
-                      d.refunds.find((policy) => policy.id === p.refundPolicyId)
-                        ?.text
-                    }
-                  </p>
+                  <p>{d.refunds.find(policy => policy.id === p.refundPolicyId)?.text}</p>
                 </details>
                 {p.releaseState === "preorder" && (
                   <p className="info-box">
-                    Not Charged Yet · Announced{" "}
-                    <DateLabel value={p.releaseDate!} />
+                    Not Charged Yet · Announced <DateLabel value={p.releaseDate!} />
                     <br />
-                    Your payment is collected when the promised product is
-                    available.
+                    Your payment is collected when the promised product is available.
                   </p>
                 )}
                 {d.acquired && (
@@ -386,17 +336,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     Open Your Library
                   </Link>
                 )}
-                {d.playables?.map((file) => (
+                {d.playables?.map(file => (
                   <button
                     className="button subtle"
                     key={file.id}
-                    disabled={
-                      task.pending ||
-                      (file.acquisitionRequired && !d.acquired && !preview)
-                    }
-                    onClick={() =>
-                      file.signInRequired && !person ? signIn() : setPlay(file)
-                    }
+                    disabled={task.pending || (file.acquisitionRequired && !d.acquired && !preview)}
+                    onClick={() => (file.signInRequired && !person ? signIn() : setPlay(file))}
                   >
                     {file.kind === "demo"
                       ? "Play Demo"
@@ -407,10 +352,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 ))}
                 <ErrorBox error={task.error} />
                 <div className="market-purchase-secondary">
-                  <Link
-                    className="text-link"
-                    to={`/workspace/marketplace-support?product=${id}`}
-                  >
+                  <Link className="text-link" to={`/workspace/marketplace-support?product=${id}`}>
                     Product Support
                   </Link>
                   <Link
@@ -420,10 +362,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     Report a Problem
                   </Link>
                   {person?.id === p.ownerId && (
-                    <Link
-                      className="text-link"
-                      to={`/workspace/marketplace/products/${id}`}
-                    >
+                    <Link className="text-link" to={`/workspace/marketplace/products/${id}`}>
                       Manage Product
                     </Link>
                   )}
@@ -431,7 +370,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
               </aside>
               <div className="commerce-product-main">
                 <div className="commerce-product-gallery">
-                  <div className={`commerce-product-preview${!media || failedPreview ? " commerce-product-preview-message" : ""}`}>
+                  <div
+                    className={`commerce-product-preview${!media || failedPreview ? " commerce-product-preview-message" : ""}`}
+                  >
                     {!media ? (
                       <Empty
                         icon="products"
@@ -446,7 +387,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                             className="button subtle"
                             onClick={() => {
                               setFailedPreview(false);
-                              setPreviewAttempt((value) => value + 1);
+                              setPreviewAttempt(value => value + 1);
                             }}
                           >
                             Retry Preview
@@ -481,8 +422,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                           aria-label="Previous Product Preview"
                           onClick={() =>
                             choosePreview(
-                              (selectedPreview - 1 + p.previews.length) %
-                                p.previews.length,
+                              (selectedPreview - 1 + p.previews.length) % p.previews.length
                             )
                           }
                         >
@@ -491,11 +431,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         <button
                           className="icon-button commerce-preview-next"
                           aria-label="Next Product Preview"
-                          onClick={() =>
-                            choosePreview(
-                              (selectedPreview + 1) % p.previews.length,
-                            )
-                          }
+                          onClick={() => choosePreview((selectedPreview + 1) % p.previews.length)}
                         >
                           <ArrowRight size={22} />
                         </button>
@@ -503,10 +439,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     )}
                   </div>
                   {p.previews.length > 1 && (
-                    <div
-                      className="commerce-preview-thumbnails"
-                      aria-label="Product Previews"
-                    >
+                    <div className="commerce-preview-thumbnails" aria-label="Product Previews">
                       {p.previews.map((item, index) => (
                         <button
                           key={`${item.url}:${index}`}
@@ -516,7 +449,15 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                           onClick={() => choosePreview(index)}
                         >
                           {item.kind === "image" ? (
-                            <ResponsiveMedia mediaId={item.mediaId} media={item.media} src={item.url} alt="" imageWidth={256} sizes="80px" retryable={false} />
+                            <ResponsiveMedia
+                              mediaId={item.mediaId}
+                              media={item.media}
+                              src={item.url}
+                              alt=""
+                              imageWidth={256}
+                              sizes="80px"
+                              retryable={false}
+                            />
                           ) : (
                             <>
                               <ArrowSquareOut size={22} />
@@ -528,10 +469,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </div>
                   )}
                 </div>
-                <nav
-                  className="tab-bar commerce-product-tabs"
-                  aria-label="Product Information"
-                >
+                <nav className="tab-bar commerce-product-tabs" aria-label="Product Information">
                   {informationTabs.map(([key, label]) => (
                     <button
                       key={key}
@@ -558,7 +496,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                             <h3>Compatibility</h3>
                             <p className="preserve-lines">{p.compatibility}</p>
                             <div className="chips">
-                              {p.platforms.map((platform) => (
+                              {p.platforms.map(platform => (
                                 <Badge key={platform}>{platform}</Badge>
                               ))}
                             </div>
@@ -609,10 +547,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         </a>
                       )}
                       {p.portfolioId && (
-                        <Link
-                          className="text-link"
-                          to={`/people/${p.ownerId}#portfolio`}
-                        >
+                        <Link className="text-link" to={`/people/${p.ownerId}#portfolio`}>
                           Creator’s Work
                         </Link>
                       )}
@@ -626,12 +561,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     {p.bundleProductIds.length > 0 && (
                       <section>
                         <h3>Included Products</h3>
-                        {p.bundleProductIds.map((part) => (
+                        {p.bundleProductIds.map(part => (
                           <p key={part}>
-                            <Link
-                              className="text-link"
-                              to={`/marketplace/products/${part}`}
-                            >
+                            <Link className="text-link" to={`/marketplace/products/${part}`}>
                               View Included Product <ArrowRight size={16} />
                             </Link>
                           </p>
@@ -644,7 +576,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <section className="commerce-product-section">
                     <h2>Releases</h2>
                     {d.releases.length ? (
-                      d.releases.map((release) => (
+                      d.releases.map(release => (
                         <details key={release.id}>
                           <summary>
                             Version {release.version}
@@ -665,7 +597,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       <PageNavigation
                         {...d.pages.releases}
                         pending={state.loading}
-                        onPage={(value) => selectPage("releases", value)}
+                        onPage={value => selectPage("releases", value)}
                         label="Release Pages"
                       />
                     )}
@@ -675,30 +607,21 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <section className="commerce-product-section">
                     <h2>Ratings & Reviews</h2>
                     {d.reviews.length ? (
-                      d.reviews.map((item) => (
-                        <article
-                          className="market-review"
-                          id={`review-${item.id}`}
-                          key={item.id}
-                        >
+                      d.reviews.map(item => (
+                        <article className="market-review" id={`review-${item.id}`} key={item.id}>
                           <div className="section-heading">
-                            <Link
-                              className="text-link"
-                              to={`/people/${item.buyerId}`}
-                            >
+                            <Link className="text-link" to={`/people/${item.buyerId}`}>
                               {item.authorName}
                             </Link>
                             <span
                               className="commerce-review-stars"
                               aria-label={`${item.rating} of 5 Stars`}
                             >
-                              {[1, 2, 3, 4, 5].map((star) => (
+                              {[1, 2, 3, 4, 5].map(star => (
                                 <Star
                                   key={star}
                                   size={18}
-                                  weight={
-                                    star <= item.rating ? "fill" : "regular"
-                                  }
+                                  weight={star <= item.rating ? "fill" : "regular"}
                                   aria-hidden="true"
                                 />
                               ))}
@@ -724,14 +647,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       <PageNavigation
                         {...d.pages.reviews}
                         pending={state.loading}
-                        onPage={(value) => selectPage("reviews", value)}
+                        onPage={value => selectPage("reviews", value)}
                         label="Review Pages"
                       />
                     )}
                     {person && (
                       <form
                         className="form-stack"
-                        onSubmit={(event) => {
+                        onSubmit={event => {
                           event.preventDefault();
                           void task.run(async () => {
                             await market.review(id, rating, review);
@@ -744,11 +667,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         <Field label="Rating">
                           <select
                             value={rating}
-                            onChange={(event) =>
-                              setRating(Number(event.target.value))
-                            }
+                            onChange={event => setRating(Number(event.target.value))}
                           >
-                            {[5, 4, 3, 2, 1].map((value) => (
+                            {[5, 4, 3, 2, 1].map(value => (
                               <option key={value} value={value}>
                                 {value} Star{value === 1 ? "" : "s"}
                               </option>
@@ -761,13 +682,10 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                             minLength={10}
                             maxLength={5000}
                             required
-                            onChange={(event) => setReview(event.target.value)}
+                            onChange={event => setReview(event.target.value)}
                           />
                         </Field>
-                        <button
-                          className="button subtle"
-                          disabled={task.pending || !d.acquired}
-                        >
+                        <button className="button subtle" disabled={task.pending || !d.acquired}>
                           Save Review
                         </button>
                         {!d.acquired && (
@@ -780,7 +698,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </section>
                 )}
               </div>
-
             </div>
           </>
         )}

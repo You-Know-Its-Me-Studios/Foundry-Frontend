@@ -1,9 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  displayLabels,
-  decimalCents,
-  recordPath,
-} from "../components/ExpansionUI";
+import { displayLabels, decimalCents, recordPath } from "../components/ExpansionUI";
 describe("Expansion display and purchase inputs", () => {
   it("keeps explicit labels for financial and editorial states", () => {
     expect(displayLabels["plus-annual"]).toBe("Membership Annual");
@@ -20,12 +16,8 @@ describe("Expansion display and purchase inputs", () => {
     expect(decimalCents("abc")).toBeUndefined();
   });
   it("uses direct public destinations for learning, products and sessions", () => {
-    expect(recordPath("resources", "reviewing-ai-work")).toBe(
-      "/learning/reviewing-ai-work",
-    );
+    expect(recordPath("resources", "reviewing-ai-work")).toBe("/learning/reviewing-ai-work");
     expect(recordPath("products", "kit")).toBe("/products/kit");
-    expect(recordPath("sessions", "workshop")).toBe(
-      "/learning/sessions/workshop",
-    );
+    expect(recordPath("sessions", "workshop")).toBe("/learning/sessions/workshop");
   });
 });

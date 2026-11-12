@@ -7,18 +7,23 @@ import {
   Routes,
   useLocation,
   useNavigate,
-  type NavigateFunction,
+  type NavigateFunction
 } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PageResourceCache } from "../app/resources";
 import type { HistoryData, HistoryKey, RetainedData, RetainedResource } from "./retained";
 let resources: PageResourceCache;
-function useFixtureResource<T extends RetainedData>(resource: RetainedResource<T>, load: (signal: AbortSignal) => Promise<T>) {
+function useFixtureResource<T extends RetainedData>(
+  resource: RetainedResource<T>,
+  load: (signal: AbortSignal) => Promise<T>
+) {
   const loader = useMemo(() => ({ current: load }), [resource]);
   loader.current = load;
   const snapshot = useSyncExternalStore(resource.subscribe, resource.snapshot, resource.snapshot);
   const refresh = useCallback(() => resource.refresh(loader.current, true), [resource, loader]);
-  useEffect(() => { void resource.refresh(loader.current); }, [resource, loader]);
+  useEffect(() => {
+    void resource.refresh(loader.current);
+  }, [resource, loader]);
   return { ...snapshot, refresh, setData: resource.setData, invalidate: resource.invalidate };
 }
 const mocks = vi.hoisted(() => ({
@@ -30,38 +35,61 @@ const mocks = vi.hoisted(() => ({
     createArtifact: vi.fn(),
     requestWork: vi.fn(),
     version: vi.fn(),
-    conversationAction: vi.fn(),
+    conversationAction: vi.fn()
   },
   refresh: vi.fn(),
   draft: {
     draft: { body: "A message draft to preserve", mediaIds: [] },
     change: vi.fn(),
-    clearIfMatches: vi.fn(),
+    clearIfMatches: vi.fn()
   },
-  services: { media: { url: vi.fn(), upload: vi.fn() } },
+  services: { media: { url: vi.fn(), upload: vi.fn() } }
 }));
-vi.mock("../app/state", async (importOriginal) => ({
+vi.mock("../app/state", async importOriginal => ({
   ...(await importOriginal<typeof import("../app/state")>()),
   usePerson: () => ({ id: "me", name: "Member", handle: "member" }),
-  useApp: () => ({ resources, application: "alloy", appLoading: false, services: mocks.services, data: { session: { profileId: "me" }, media: [] }, account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false } }),
+  useApp: () => ({
+    resources,
+    application: "alloy",
+    appLoading: false,
+    services: mocks.services,
+    data: { session: { profileId: "me" }, media: [] },
+    account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false }
+  })
 }));
-vi.mock("../services/api", async importOriginal => ({ ...await importOriginal<typeof import("../services/api")>(), request: vi.fn(), isDemoMode: false, isLocalMockMode: false }));
-vi.mock("./api", async (original) => ({ ...(await original<object>()), alloyApi: mocks.api }));
-vi.mock("./useComposer", () => ({ useComposer: () => ({ ...mocks.draft, snapshot: () => mocks.draft.draft }) }));
-vi.mock("./state", async (importOriginal) => ({
+vi.mock("../services/api", async importOriginal => ({
+  ...(await importOriginal<typeof import("../services/api")>()),
+  request: vi.fn(),
+  isDemoMode: false,
+  isLocalMockMode: false
+}));
+vi.mock("./api", async original => ({ ...(await original<object>()), alloyApi: mocks.api }));
+vi.mock("./useComposer", () => ({
+  useComposer: () => ({ ...mocks.draft, snapshot: () => mocks.draft.draft })
+}));
+vi.mock("./state", async importOriginal => ({
   ...(await importOriginal<object>()),
-  useAlloy: () => ({ home: { profileId: "me", communities: [], requests: [], conversations: [] }, refresh: mocks.refresh, messaging, loadPage: vi.fn(async () => {}) }),
-  useConversationDetail: (id: string) => useFixtureResource(messaging.conversations.main(id), signal => mocks.api.conversation(id, signal)),
-  useConversationHistory: (id: string, key: HistoryKey, load: (signal: AbortSignal) => Promise<HistoryData>) => useFixtureResource(messaging.conversations.history(id, key), load),
+  useAlloy: () => ({
+    home: { profileId: "me", communities: [], requests: [], conversations: [] },
+    refresh: mocks.refresh,
+    messaging,
+    loadPage: vi.fn(async () => {})
+  }),
+  useConversationDetail: (id: string) =>
+    useFixtureResource(messaging.conversations.main(id), signal =>
+      mocks.api.conversation(id, signal)
+    ),
+  useConversationHistory: (
+    id: string,
+    key: HistoryKey,
+    load: (signal: AbortSignal) => Promise<HistoryData>
+  ) => useFixtureResource(messaging.conversations.history(id, key), load)
 }));
 import { MessagingSession } from "./delivery";
 let messaging = new MessagingSession("me");
 import { ConversationScreen } from "./Conversation";
 import { request } from "../services/api";
-let root: Root,
-  container: HTMLDivElement,
-  navigate: NavigateFunction,
-  location: string;
+let root: Root, container: HTMLDivElement, navigate: NavigateFunction, location: string;
 const artifact = {
   id: "work",
   title: "A worktable",
@@ -70,7 +98,7 @@ const artifact = {
   ownerId: "me",
   latestVersion: 1,
   createdAt: "2026-10-28T00:00:00Z",
-  intent: "feedback",
+  intent: "feedback"
 };
 function Navigation() {
   navigate = useNavigate();
@@ -90,48 +118,64 @@ async function render(search: string) {
           null,
           createElement(Route, {
             path: "/alloy/messages/:conversationId",
-            element: createElement(ConversationScreen),
+            element: createElement(ConversationScreen)
           }),
           createElement(Route, {
             path: "*",
-            element: createElement("p", null, "Another page"),
-          }),
-        ),
-      ),
-    ),
+            element: createElement("p", null, "Another page")
+          })
+        )
+      )
+    )
   );
 }
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((r) => {
+  const promise = new Promise<T>(r => {
     resolve = r;
   });
   return { promise, resolve };
 }
 async function submit() {
   await act(async () => {
-    (container.querySelector('[role="dialog"] form') || container.querySelector("form"))!
-      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    (container.querySelector('[role="dialog"] form') ||
+      container.querySelector("form"))!.dispatchEvent(
+      new Event("submit", { bubbles: true, cancelable: true })
+    );
   });
 }
 async function openWorkComposer() {
-  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Add Files and Tools"]')!.click());
-  const action = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
-    .find(button => button.textContent?.includes("Add to Workbench"));
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('[aria-label="Add Files and Tools"]')!.click()
+  );
+  const action = [...document.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+    button => button.textContent?.includes("Add to Workbench")
+  );
   expect(action).toBeTruthy();
   await act(async () => action!.click());
-  await act(async () => container.querySelector<HTMLButtonElement>('.alloy-contribution-editor [role="combobox"]')!.click());
-  const writing = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
-    .find(option => option.textContent === "Writing");
+  await act(async () =>
+    container
+      .querySelector<HTMLButtonElement>('.alloy-contribution-editor [role="combobox"]')!
+      .click()
+  );
+  const writing = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+    option => option.textContent === "Writing"
+  );
   expect(writing).toBeTruthy();
   await act(async () => writing!.click());
-  const form = container.querySelector<HTMLFormElement>('.alloy-contribution-editor form')!;
-  const title = form.querySelector<HTMLInputElement>('input[required]')!;
-  const body = form.querySelector<HTMLTextAreaElement>('textarea[required]')!;
+  const form = container.querySelector<HTMLFormElement>(".alloy-contribution-editor form")!;
+  const title = form.querySelector<HTMLInputElement>("input[required]")!;
+  const body = form.querySelector<HTMLTextAreaElement>("textarea[required]")!;
   await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(title, "New work");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+      title,
+      "New work"
+    );
     title.dispatchEvent(new Event("input", { bubbles: true }));
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(body, "Work content");
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
+      body,
+      "Work content"
+    );
     body.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
@@ -152,16 +196,22 @@ beforeEach(() => {
       participantIds: ["me"],
       readAt: {},
       permissions: { read: true, send: true, owner: true },
-      unread: 0,
+      unread: 0
     },
     messages: [],
     artifacts: [],
     requests: [],
     pins: [],
     members: [{ id: "me", name: "Member" }],
-    presence: [],
+    presence: []
   });
-  mocks.api.conversationSection.mockImplementation(async (_id: string, section: string) => section === "work" ? { artifacts: [artifact], requests: [] } : section === "members" ? { members: [{ id: "me", name: "Member" }] } : { pins: [] });
+  mocks.api.conversationSection.mockImplementation(async (_id: string, section: string) =>
+    section === "work"
+      ? { artifacts: [artifact], requests: [] }
+      : section === "members"
+        ? { members: [{ id: "me", name: "Member" }] }
+        : { pins: [] }
+  );
   mocks.api.messages.mockResolvedValue({ messages: [] });
   mocks.api.artifact.mockResolvedValue({
     artifact,
@@ -173,10 +223,10 @@ beforeEach(() => {
         authorId: "me",
         text: "Original content",
         notes: "",
-        createdAt: "2026-10-28T00:00:00Z",
-      },
+        createdAt: "2026-10-28T00:00:00Z"
+      }
     ],
-    annotations: [],
+    annotations: []
   });
   container = document.createElement("div");
   container.className = "alloy-app";
@@ -206,9 +256,7 @@ it("does not redirect after shared-work creation finishes on an unmounted task",
 it("does not redirect when navigation changes during the post-create refresh", async () => {
   const pending = deferred<unknown>(),
     detail = await mocks.api.conversation();
-  mocks.api.conversation
-    .mockResolvedValueOnce(detail)
-    .mockReturnValueOnce(pending.promise);
+  mocks.api.conversation.mockResolvedValueOnce(detail).mockReturnValueOnce(pending.promise);
   mocks.api.createArtifact.mockResolvedValue({ id: "new-work" });
   await render("");
   await openWorkComposer();
@@ -227,16 +275,12 @@ it("does not close a newly reopened version task when an earlier version publish
   await render("?artifact=work&version=new");
   await submit();
   await act(async () => navigate("/alloy/messages/conversation?artifact=work"));
-  await act(async () =>
-    navigate("/alloy/messages/conversation?artifact=work&version=new"),
-  );
+  await act(async () => navigate("/alloy/messages/conversation?artifact=work&version=new"));
   await act(async () => {
     pending.resolve({ id: "v2" });
     await pending.promise;
   });
-  expect(location).toBe(
-    "/alloy/messages/conversation?artifact=work&version=new",
-  );
+  expect(location).toBe("/alloy/messages/conversation?artifact=work&version=new");
   expect(container.textContent).toContain("Add an Iteration");
   expect(container.textContent).toContain("A worktable");
 });
@@ -251,19 +295,19 @@ it("does not expose a version publish form through a URL to a reader who is not 
         authorId: "another-author",
         text: "Original content",
         notes: "",
-        createdAt: "2026-10-28T00:00:00Z",
-      },
+        createdAt: "2026-10-28T00:00:00Z"
+      }
     ],
-    annotations: [],
+    annotations: []
   });
   await render("?artifact=work&version=new");
   expect(container.textContent).toContain(
-    "You do not have permission to publish a new iteration here.",
+    "You do not have permission to publish a new iteration here."
   );
   expect(
     [...container.querySelectorAll("button")].some(
-      (button) => button.textContent === "Add an iteration",
-    ),
+      button => button.textContent === "Add an iteration"
+    )
   ).toBe(false);
   expect(mocks.api.version).not.toHaveBeenCalled();
 });
@@ -271,68 +315,128 @@ it("does not expose a version publish form through a URL to a reader who is not 
 it.each([
   { senderId: "other", manageMessages: false, actions: [] },
   { senderId: "me", manageMessages: false, actions: ["Edit", "Delete", "Report"] },
-  { senderId: "other", manageMessages: true, actions: ["Delete", "Report"] },
-])("shows direct Report or permitted secondary actions for $senderId / manage=$manageMessages", async ({ senderId, manageMessages, actions }) => {
+  { senderId: "other", manageMessages: true, actions: ["Delete", "Report"] }
+])(
+  "shows direct Report or permitted secondary actions for $senderId / manage=$manageMessages",
+  async ({ senderId, manageMessages, actions }) => {
+    const detail = await mocks.api.conversation();
+    detail.conversation.permissions.manageMessages = manageMessages;
+    detail.messages = [
+      {
+        id: "message",
+        conversationId: "conversation",
+        senderId,
+        body: "A message",
+        mediaIds: [],
+        createdAt: "2026-10-29T12:00:00Z",
+        reactions: {}
+      }
+    ];
+    mocks.api.conversation.mockResolvedValue(detail);
+    mocks.api.conversationAction.mockResolvedValue({});
+    await render("");
+    const row = container.querySelector<HTMLElement>("#alloy-message-message")!;
+    expect(row.querySelector('[aria-label="Reply"]')?.getAttribute("data-tooltip")).toBe("Reply");
+    const more = row.querySelector<HTMLButtonElement>('[aria-label="More"]');
+    const report = row.querySelector<HTMLButtonElement>('[aria-label="Report"]');
+    if (!actions.length) {
+      expect(more).toBeNull();
+      expect(report?.getAttribute("data-tooltip")).toBe("Report");
+      expect(document.querySelector('[role="menu"]')).toBeNull();
+    } else {
+      expect(report).toBeNull();
+      expect(more).not.toBeNull();
+      await act(async () => more!.click());
+      const items = [...document.querySelectorAll('[role="menuitem"]')];
+      expect(items.map(item => item.textContent?.trim())).toEqual(actions);
+      expect(items.every(item => !item.hasAttribute("data-tooltip"))).toBe(true);
+    }
+  }
+);
+
+it("requires a predefined reason and conditional details, preserving input after a rejected report", async () => {
+  HTMLDialogElement.prototype.showModal = vi.fn();
+  HTMLDialogElement.prototype.close = vi.fn();
+  const api = vi.mocked(request);
+  api.mockReset().mockResolvedValue({
+    reasons: [
+      { code: "spam", label: "Spam or unwanted advertising" },
+      { code: "other", label: "Other" }
+    ]
+  });
   const detail = await mocks.api.conversation();
-  detail.conversation.permissions.manageMessages = manageMessages;
-  detail.messages = [{ id: "message", conversationId: "conversation", senderId, body: "A message", mediaIds: [], createdAt: "2026-10-29T12:00:00Z", reactions: {} }];
+  detail.conversation.permissions.owner = false;
+  detail.messages = [
+    {
+      id: "reported",
+      conversationId: "conversation",
+      senderId: "other",
+      body: "Reported message",
+      mediaIds: [],
+      createdAt: "2026-10-29T12:00:00Z",
+      reactions: {}
+    }
+  ];
   mocks.api.conversation.mockResolvedValue(detail);
   mocks.api.conversationAction.mockResolvedValue({});
   await render("");
-  const row = container.querySelector<HTMLElement>("#alloy-message-message")!;
-  expect(row.querySelector('[aria-label="Reply"]')?.getAttribute("data-tooltip")).toBe("Reply");
-  const more = row.querySelector<HTMLButtonElement>('[aria-label="More"]');
-  const report = row.querySelector<HTMLButtonElement>('[aria-label="Report"]');
-  if (!actions.length) {
-    expect(more).toBeNull();
-    expect(report?.getAttribute("data-tooltip")).toBe("Report");
-    expect(document.querySelector('[role="menu"]')).toBeNull();
-  } else {
-    expect(report).toBeNull();
-    expect(more).not.toBeNull();
-    await act(async () => more!.click());
-    const items = [...document.querySelectorAll('[role="menuitem"]')];
-    expect(items.map(item => item.textContent?.trim())).toEqual(actions);
-    expect(items.every(item => !item.hasAttribute("data-tooltip"))).toBe(true);
-  }
-});
-
-
-it("requires a predefined reason and conditional details, preserving input after a rejected report", async () => {
-  HTMLDialogElement.prototype.showModal = vi.fn(); HTMLDialogElement.prototype.close = vi.fn();
-  const api = vi.mocked(request);
-  api.mockReset().mockResolvedValue({ reasons: [{ code: "spam", label: "Spam or unwanted advertising" }, { code: "other", label: "Other" }] });
-  const detail = await mocks.api.conversation();
-  detail.conversation.permissions.owner = false;
-  detail.messages = [{ id: "reported", conversationId: "conversation", senderId: "other", body: "Reported message", mediaIds: [], createdAt: "2026-10-29T12:00:00Z", reactions: {} }];
-  mocks.api.conversation.mockResolvedValue(detail); mocks.api.conversationAction.mockResolvedValue({});
-  await render("");
-  await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Report"]')!.click());
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('[aria-label="Report"]')!.click()
+  );
   const form = container.querySelector<HTMLFormElement>("dialog form")!;
-  const submitReport = async () => { await act(async () => form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))); };
+  const submitReport = async () => {
+    await act(async () =>
+      form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
+    );
+  };
   await submitReport();
   expect(container.textContent).toContain("Select a reason.");
   expect(api.mock.calls.some(([, method]) => method === "POST")).toBe(false);
-  const select = container.querySelector<HTMLButtonElement>('[role="combobox"][aria-label="Reason"]')!;
+  const select = container.querySelector<HTMLButtonElement>(
+    '[role="combobox"][aria-label="Reason"]'
+  )!;
   await act(async () => select.click());
-  await act(async () => [...container.querySelectorAll<HTMLElement>('[role="option"]')].find(option => option.textContent === "Other")!.click());
+  await act(async () =>
+    [...container.querySelectorAll<HTMLElement>('[role="option"]')]
+      .find(option => option.textContent === "Other")!
+      .click()
+  );
   await submitReport();
   expect(container.textContent).toContain("Explain the concern when choosing Other.");
   const textarea = form.querySelector("textarea")!;
-  await act(async () => { Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(textarea, "An explanation"); textarea.dispatchEvent(new Event("input", { bubbles: true })); });
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(
+      textarea,
+      "An explanation"
+    );
+    textarea.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   api.mockRejectedValueOnce(new Error("Please retry"));
   await submitReport();
-  expect(container.textContent).toContain("Please retry"); expect(textarea.value).toBe("An explanation"); expect(select.textContent).toBe("Other");
+  expect(container.textContent).toContain("Please retry");
+  expect(textarea.value).toBe("An explanation");
+  expect(select.textContent).toBe("Other");
   api.mockResolvedValueOnce({ id: "report", state: "open" });
   await submitReport();
-  expect(api).toHaveBeenLastCalledWith("/alloy/reports", "POST", { conversationId: "conversation", messageId: "reported", reasonCode: "other", details: "An explanation" });
+  expect(api).toHaveBeenLastCalledWith("/alloy/reports", "POST", {
+    conversationId: "conversation",
+    messageId: "reported",
+    reasonCode: "other",
+    details: "An explanation"
+  });
   expect(container.textContent).toContain("Your report was submitted for moderation.");
   expect(mocks.draft.clearIfMatches).not.toHaveBeenCalled();
 });
 
 it("saves the owner-only Room Flux setting independently, prevents repeats, and retains saved state on failure", async () => {
   const detail = await mocks.api.conversation();
-  detail.conversation = { ...detail.conversation, kind: "room", communityId: "hub", fluxEnabled: false, permissions: { ...detail.conversation.permissions, manageRooms: true } };
+  detail.conversation = {
+    ...detail.conversation,
+    kind: "room",
+    communityId: "hub",
+    fluxEnabled: false,
+    permissions: { ...detail.conversation.permissions, manageRooms: true }
+  };
   mocks.api.conversation.mockImplementation(async () => structuredClone(detail));
   const pending = deferred<unknown>();
   mocks.api.conversationAction.mockReturnValueOnce(pending.promise);
@@ -341,14 +445,21 @@ it("saves the owner-only Room Flux setting independently, prevents repeats, and 
   expect(container.textContent).toContain("Back to Room");
   const toggle = container.querySelector<HTMLInputElement>('[role="switch"]')!;
   expect(toggle.checked).toBe(false);
-  await act(async () => { toggle.click(); toggle.click(); });
+  await act(async () => {
+    toggle.click();
+    toggle.click();
+  });
   expect(toggle.disabled).toBe(true);
   expect(mocks.api.conversationAction).toHaveBeenCalledOnce();
-  expect(mocks.api.conversationAction).toHaveBeenCalledWith("conversation", "flux", { fluxEnabled: true });
+  expect(mocks.api.conversationAction).toHaveBeenCalledWith("conversation", "flux", {
+    fluxEnabled: true
+  });
   detail.conversation.fluxEnabled = true;
   await act(async () => pending.resolve({ updated: true }));
-  expect(toggle.checked).toBe(true); expect(mocks.refresh).toHaveBeenCalled();
+  expect(toggle.checked).toBe(true);
+  expect(mocks.refresh).toHaveBeenCalled();
   mocks.api.conversationAction.mockRejectedValueOnce(new Error("Setting could not be saved"));
   await act(async () => toggle.click());
-  expect(toggle.checked).toBe(true); expect(container.textContent).toContain("Setting could not be saved");
+  expect(toggle.checked).toBe(true);
+  expect(container.textContent).toContain("Setting could not be saved");
 });

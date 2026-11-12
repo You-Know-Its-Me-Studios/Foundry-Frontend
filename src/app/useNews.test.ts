@@ -10,8 +10,8 @@ vi.mock("./state", () => ({
     account: null,
     application: "foundry",
     appLoading: false,
-    resources,
-  }),
+    resources
+  })
 }));
 vi.mock("../services", () => ({ expansionServices: {} }));
 import { useNews } from "./useNews";
@@ -37,7 +37,7 @@ function Probe({ loader }: { loader: () => Promise<string[]> }) {
   return createElement(
     "div",
     {},
-    state.error ? state.error.message : state.data?.join(",") || "Loading",
+    state.error ? state.error.message : state.data?.join(",") || "Loading"
   );
 }
 
@@ -60,7 +60,10 @@ it("deduplicates simultaneous refreshes and reports errors", async () => {
     .mockRejectedValue(new Error("News could not load. Please retry."));
   await act(async () => root.render(createElement(Probe, { loader })));
   await act(async () => {
-    await Promise.all([current.refresh({ background: true }), current.refresh({ background: true })]);
+    await Promise.all([
+      current.refresh({ background: true }),
+      current.refresh({ background: true })
+    ]);
   });
   expect(loader).toHaveBeenCalledTimes(2);
   expect(container.textContent).toBe("News could not load. Please retry.");

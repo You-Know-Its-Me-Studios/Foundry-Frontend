@@ -10,7 +10,7 @@ import { emptyPublicView } from "../app/publicSnapshot";
 const service = vi.hoisted(() => ({
   pricing: vi.fn(),
   quote: vi.fn(),
-  checkout: vi.fn(),
+  checkout: vi.fn()
 }));
 vi.mock("../services", () => ({ expansionServices: { commerce: service } }));
 import { PurchaseButton } from "./ExpansionUI";
@@ -23,23 +23,21 @@ beforeEach(() => {
     },
     close(this: HTMLDialogElement) {
       this.removeAttribute("open");
-    },
+    }
   });
   service.pricing.mockReset().mockResolvedValue({ mode: "disabled" });
-  service.quote
-    .mockReset()
-    .mockResolvedValue({
-      id: "trusted-quote",
-      kind: "resource",
-      targetId: "resource",
-      title: "Current Resource",
-      subtotal: 0,
-      discount: 0,
-      total: 0,
-      tax: "pending",
-      currency: "usd",
-      terms: "Accepted terms from the current server quote.",
-    });
+  service.quote.mockReset().mockResolvedValue({
+    id: "trusted-quote",
+    kind: "resource",
+    targetId: "resource",
+    title: "Current Resource",
+    subtotal: 0,
+    discount: 0,
+    total: 0,
+    tax: "pending",
+    currency: "usd",
+    terms: "Accepted terms from the current server quote."
+  });
   service.checkout.mockReset();
   container = document.createElement("div");
   document.body.append(container);
@@ -58,7 +56,7 @@ async function render() {
     resources: new PageResourceCache(),
     application: "foundry",
     appLoading: false,
-    act: async (task: () => Promise<unknown>) => task(),
+    act: async (task: () => Promise<unknown>) => task()
   };
   await act(async () =>
     root.render(
@@ -71,33 +69,31 @@ async function render() {
           createElement(PurchaseButton, {
             kind: "resource",
             targetId: "resource",
-            amount: 0,
-          }),
-        ),
-      ),
-    ),
+            amount: 0
+          })
+        )
+      )
+    )
   );
   await act(async () =>
     Array.from(container.querySelectorAll("button"))
-      .find((button) => button.textContent === "Review Purchase")!
-      .click(),
+      .find(button => button.textContent === "Review Purchase")!
+      .click()
   );
 }
 
 it("allows a server-confirmed zero-price acquisition without enabling unavailable payment collection", async () => {
   await render();
-  const button = Array.from(container.querySelectorAll("button")).find((item) =>
-    item.textContent?.includes("Confirm No-Charge Acquisition"),
+  const button = Array.from(container.querySelectorAll("button")).find(item =>
+    item.textContent?.includes("Confirm No-Charge Acquisition")
   )!;
   expect(button.disabled).toBe(false);
   expect(container.textContent).toContain("No Charge");
-  expect(container.textContent).not.toContain(
-    "Paid checkout is currently unavailable",
-  );
+  expect(container.textContent).not.toContain("Paid checkout is currently unavailable");
   expect(service.quote).toHaveBeenCalledWith({
     kind: "resource",
     targetId: "resource",
-    amount: 0,
+    amount: 0
   });
   expect(service.checkout).not.toHaveBeenCalled();
 });
@@ -112,11 +108,11 @@ it("uses the actual server quote when a client-requested amount differs and keep
     total: 100,
     tax: "pending",
     currency: "usd",
-    terms: "Current accepted terms.",
+    terms: "Current accepted terms."
   });
   await render();
-  const button = Array.from(container.querySelectorAll("button")).find((item) =>
-    item.textContent?.includes("Continue to Checkout"),
+  const button = Array.from(container.querySelectorAll("button")).find(item =>
+    item.textContent?.includes("Continue to Checkout")
   )!;
   expect(button.disabled).toBe(true);
   expect(container.textContent).toContain("$1.00");
@@ -138,10 +134,12 @@ it("shows the seller fee rate recorded on the server quote", async () => {
     sellerId: "seller",
     tax: "pending",
     currency: "usd",
-    terms: "Current accepted terms.",
+    terms: "Current accepted terms."
   });
   await render();
-  const rows = Array.from(container.querySelectorAll(".price-breakdown div")).map((row) => row.textContent);
+  const rows = Array.from(container.querySelectorAll(".price-breakdown div")).map(
+    row => row.textContent
+  );
   expect(rows).toContain("Platform Fee (3%)$0.30");
   expect(rows).toContain("Seller Proceeds$9.69");
 });

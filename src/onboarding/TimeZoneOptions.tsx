@@ -1,8 +1,5 @@
 import { Fragment, useMemo } from "react";
-import {
-  profileTimeZones,
-  profileTimeZoneLabel,
-} from "../domain/profile-timezone";
+import { profileTimeZones, profileTimeZoneLabel } from "../domain/profile-timezone";
 
 const regions = [
   "Americas",
@@ -10,7 +7,7 @@ const regions = [
   "Africa",
   "Asia",
   "Australia & Pacific",
-  "UTC & Other Regions",
+  "UTC & Other Regions"
 ] as const;
 const commonChoices = [
   ["America/New_York", "Eastern Time"],
@@ -34,7 +31,7 @@ const commonChoices = [
   ["Australia/Perth", "Perth Time"],
   ["Australia/Sydney", "Sydney Time"],
   ["Pacific/Auckland", "New Zealand Time"],
-  ["UTC", "Coordinated Universal Time"],
+  ["UTC", "Coordinated Universal Time"]
 ] as const;
 
 // Both sections use the same IANA values, independent of their display labels.
@@ -52,55 +49,53 @@ function regionOf(zone: string): (typeof regions)[number] {
 export function TimeZoneOptions({ value }: { value?: string }) {
   const sections = useMemo(() => {
     const at = new Date();
-    const friendly = new Map<string, string>(
-      common.map(({ zone, label }) => [zone, label]),
-    );
+    const friendly = new Map<string, string>(common.map(({ zone, label }) => [zone, label]));
     const all = [
       ...new Set([
         ...profileTimeZones,
-        ...common.map((choice) => choice.zone),
-        ...(value && profileTimeZoneLabel(value, at) ? [value] : []),
-      ]),
+        ...common.map(choice => choice.zone),
+        ...(value && profileTimeZoneLabel(value, at) ? [value] : [])
+      ])
     ];
     const choices = [
       {
         id: "common",
         options: common.map(({ zone, label }) => ({
           zone,
-          label: `${label} — ${profileTimeZoneLabel(zone, at)}`,
-        })),
+          label: `${label} — ${profileTimeZoneLabel(zone, at)}`
+        }))
       },
       // Canonical-first labels also make native type-ahead recognize IANA IDs.
       {
         id: "all",
-        options: all.map((zone) => ({
+        options: all.map(zone => ({
           zone,
-          label: `${profileTimeZoneLabel(zone, at)}${friendly.has(zone) ? ` — ${friendly.get(zone)}` : ""}`,
-        })),
-      },
+          label: `${profileTimeZoneLabel(zone, at)}${friendly.has(zone) ? ` — ${friendly.get(zone)}` : ""}`
+        }))
+      }
     ];
-    return choices.map((section) => ({
+    return choices.map(section => ({
       ...section,
       groups: regions
-        .map((region) => ({
+        .map(region => ({
           region,
           options: section.options
-            .filter((option) => regionOf(option.zone) === region)
-            .sort((a, b) => a.label.localeCompare(b.label, "en-US")),
+            .filter(option => regionOf(option.zone) === region)
+            .sort((a, b) => a.label.localeCompare(b.label, "en-US"))
         }))
-        .filter((group) => group.options.length),
+        .filter(group => group.options.length)
     }));
   }, [value]);
   return (
     <>
       <option value="">Not Set</option>
-      {sections.map((section) => (
+      {sections.map(section => (
         <Fragment key={section.id}>
           <hr className="timezone-divider" aria-hidden="true" />
           {section.groups.map((group, index) => (
             <Fragment key={group.region}>
               <optgroup label={group.region}>
-                {group.options.map((option) => (
+                {group.options.map(option => (
                   <option key={option.zone} value={option.zone}>
                     {option.label}
                   </option>

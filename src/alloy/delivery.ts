@@ -24,16 +24,8 @@ export const messageIdentity = (message: Message) =>
   `${message.conversationId}:${message.senderId}:${message.submissionId || message.clientId || message.id}`;
 export function mergeMessages<T extends Message>(older: T[], newer: T[]): T[] {
   return [
-    ...new Map(
-      [...older, ...newer].map((message) => [
-        messageIdentity(message),
-        message,
-      ]),
-    ).values(),
-  ].sort(
-    (a, b) =>
-      a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
-  );
+    ...new Map([...older, ...newer].map(message => [messageIdentity(message), message])).values()
+  ].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
 }
 
 /** Submitted payloads live for this authenticated app session, never in storage. */
@@ -41,8 +33,11 @@ export class MessagingSession {
   readonly positions = new Map<string, import("./useTimelineScroll").TimelinePosition>();
   readonly conversations = new ConversationCache(
     id => this.receive({ seq: 0, type: "conversation.revoked", conversationId: id }),
-    id => { for (const key of this.positions.keys()) if (key.startsWith(`${id}:`)) this.positions.delete(key); },
-    conversationId => this.receive({ seq: 0, type: "conversation.authorized", conversationId }),
+    id => {
+      for (const key of this.positions.keys())
+        if (key.startsWith(`${id}:`)) this.positions.delete(key);
+    },
+    conversationId => this.receive({ seq: 0, type: "conversation.authorized", conversationId })
   );
   private rows: TimelineMessage[] = [];
   private listeners = new Set<() => void>();
@@ -79,38 +74,39 @@ export class MessagingSession {
   receive(event: LiveEvent) {
     if (!this.active) return;
     if (["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
-      this.rows = this.rows.filter((row) => row.senderId !== "flux-ai");
+      this.rows = this.rows.filter(row => row.senderId !== "flux-ai");
       this.publish();
     }
     this.conversations.receive(event);
     if (event.conversation) this.revoked.delete(event.conversation.id);
-    if (event.type === "conversation.authorized" && event.conversationId) this.revoked.delete(event.conversationId);
+    if (event.type === "conversation.authorized" && event.conversationId)
+      this.revoked.delete(event.conversationId);
     if (event.type === "conversation.revoked") {
       this.revoked.add(event.conversationId!);
-      this.rows = this.rows.filter(
-        (row) => row.conversationId !== event.conversationId,
-      );
+      this.rows = this.rows.filter(row => row.conversationId !== event.conversationId);
       for (const [key, item] of this.pending)
-        if (item.payload.conversationId === event.conversationId)
-          this.pending.delete(key);
-      for (const key of this.positions.keys()) if (key.startsWith(`${event.conversationId}:`)) this.positions.delete(key);
+        if (item.payload.conversationId === event.conversationId) this.pending.delete(key);
+      for (const key of this.positions.keys())
+        if (key.startsWith(`${event.conversationId}:`)) this.positions.delete(key);
       this.publish();
     }
-    if (event.type === "message.removed") { this.rows = this.rows.filter(row => row.id !== event.targetId); this.publish(); }
+    if (event.type === "message.removed") {
+      this.rows = this.rows.filter(row => row.id !== event.targetId);
+      this.publish();
+    }
     if (event.message) this.confirm(event.message);
     for (const listener of this.eventListeners) listener(event);
   }
   confirm(message: Message, fromHttp = false) {
     if (!this.active || this.revoked.has(message.conversationId)) return;
     const key = messageIdentity(message),
-      previous = this.rows.find((row) => messageIdentity(row) === key);
+      previous = this.rows.find(row => messageIdentity(row) === key);
     // An event may already contain an edit/delete newer than this HTTP ack.
     if (fromHttp && previous && !previous.delivery) return;
     this.rows = mergeMessages(this.rows, [message]);
     if (this.rows.length > 1000)
       this.rows = this.rows.filter(
-        (row) =>
-          row.delivery || this.rows.indexOf(row) >= this.rows.length - 1000,
+        row => row.delivery || this.rows.indexOf(row) >= this.rows.length - 1000
       );
     this.pending.delete(key);
     this.publish();
@@ -121,7 +117,7 @@ export class MessagingSession {
     const frozen = Object.freeze({
       ...payload,
       mediaIds: [...payload.mediaIds],
-      mentionIds: [...payload.mentionIds],
+      mentionIds: [...payload.mentionIds]
     });
     Object.freeze(frozen.mediaIds);
     Object.freeze(frozen.mentionIds);
@@ -129,12 +125,12 @@ export class MessagingSession {
       ...frozen,
       id: `pending-${payload.clientId}`,
       delivery: "pending",
-      reactions: {},
+      reactions: {}
     };
     this.pending.set(messageIdentity(message), {
       payload: frozen,
       running: false,
-      generation: 0,
+      generation: 0
     });
     this.rows = mergeMessages(this.rows, [message]);
     this.publish();
@@ -144,10 +140,8 @@ export class MessagingSession {
     const item = this.pending.get(key);
     if (!this.active || !item || item.running) return;
     item.running = true;
-    this.rows = this.rows.map((row) =>
-      messageIdentity(row) === key
-        ? { ...row, delivery: "pending", deliveryError: undefined }
-        : row,
+    this.rows = this.rows.map(row =>
+      messageIdentity(row) === key ? { ...row, delivery: "pending", deliveryError: undefined } : row
     );
     this.publish();
     const { payload, generation } = item,
@@ -165,12 +159,12 @@ export class MessagingSession {
           const quote = await fluxApi.quote(
             payload.conversationId,
             payload.body,
-            new AbortController().signal,
+            new AbortController().signal
           );
           if (!quote.enabled)
             throw new ServiceError(
               "PERMISSION",
-              quote.reason || "Flux is temporarily unavailable.",
+              quote.reason || "Flux is temporarily unavailable."
             );
           item.maximum = quote.maximumUnits;
         }
@@ -180,12 +174,10 @@ export class MessagingSession {
           clientId: payload.clientId,
           body: payload.body,
           threadId: payload.threadId,
-          maxChargeUnits: item.maximum,
+          maxChargeUnits: item.maximum
         });
         if (!result.message)
-          throw new Error(
-            "Delivery could not be confirmed. Retry this message.",
-          );
+          throw new Error("Delivery could not be confirmed. Retry this message.");
         message = result.message;
       } else {
         message = await alloyApi.send(payload.conversationId, {
@@ -194,7 +186,7 @@ export class MessagingSession {
           mediaIds: [...payload.mediaIds],
           replyToId: payload.replyToId,
           threadId: payload.threadId,
-          mentionIds: [...payload.mentionIds],
+          mentionIds: [...payload.mentionIds]
         });
       }
       if (current()) this.confirm(message, true);
@@ -202,10 +194,8 @@ export class MessagingSession {
       if (!current()) return;
       const rejected =
         error instanceof ServiceError &&
-        ["PERMISSION", "VALIDATION", "CONFLICT", "NOT_FOUND", "USAGE_LIMIT"].includes(
-          error.code,
-        );
-      this.rows = this.rows.map((row) =>
+        ["PERMISSION", "VALIDATION", "CONFLICT", "NOT_FOUND", "USAGE_LIMIT"].includes(error.code);
+      this.rows = this.rows.map(row =>
         messageIdentity(row) === key
           ? {
               ...row,
@@ -213,9 +203,9 @@ export class MessagingSession {
               deliveryError:
                 error instanceof Error
                   ? error.message
-                  : "Connection interrupted. Retry this message.",
+                  : "Connection interrupted. Retry this message."
             }
-          : row,
+          : row
       );
       this.publish();
     } finally {

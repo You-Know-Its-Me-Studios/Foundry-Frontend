@@ -23,7 +23,7 @@ const titles: Partial<Record<CommunityKind, string>> = {
   rolePlans: "Recruitment Plans",
   wrapUps: "Project Wrap-Ups",
   sponsorships: "Sponsor Proposals",
-  campaigns: "Promotions",
+  campaigns: "Promotions"
 };
 const actions: Partial<Record<CommunityKind, string>> = {
   resources: "Create Resource",
@@ -36,24 +36,35 @@ const actions: Partial<Record<CommunityKind, string>> = {
   rolePlans: "Create Recruitment Plan",
   wrapUps: "Write a Wrap-Up",
   sponsorships: "Propose a Sponsorship",
-  campaigns: "Create a Promotion",
+  campaigns: "Create a Promotion"
 };
 const projectKinds: CommunityKind[] = [
   "contributions",
   "references",
   "engagements",
   "rolePlans",
-  "wrapUps",
+  "wrapUps"
 ];
-type WorkHubProps = { creator?: boolean; section?: "teams" | "project" | "commercial"; projectId?: string };
+type WorkHubProps = {
+  creator?: boolean;
+  section?: "teams" | "project" | "commercial";
+  projectId?: string;
+};
 export function WorkHub(props: WorkHubProps) {
-  const [params] = useSearchParams(), tab = params.get("tab");
-  return !props.creator && !props.section && (!tab || ["courses", "sessions", "submissions"].includes(tab)) ? <LearningActivity /> : <LegacyWorkHub {...props} />;
+  const [params] = useSearchParams(),
+    tab = params.get("tab");
+  return !props.creator &&
+    !props.section &&
+    (!tab || ["courses", "sessions", "submissions"].includes(tab)) ? (
+    <LearningActivity />
+  ) : (
+    <LegacyWorkHub {...props} />
+  );
 }
 function LegacyWorkHub({
   creator = false,
   section,
-  projectId: givenProject,
+  projectId: givenProject
 }: {
   creator?: boolean;
   section?: "teams" | "project" | "commercial";
@@ -63,8 +74,7 @@ function LegacyWorkHub({
     person = usePerson()!,
     { workspace, data: app } = useApp(),
     route = useParams();
-  const projectId =
-      givenProject || route.projectId || params.get("projectId") || undefined,
+  const projectId = givenProject || route.projectId || params.get("projectId") || undefined,
     legacy = params.get("tab") as CommunityKind;
   const tabs: CommunityKind[] =
     section === "commercial"
@@ -78,7 +88,11 @@ function LegacyWorkHub({
             : ["sessions", "submissions"];
   const kind = tabs.includes(legacy) ? legacy : tabs[0];
   const page = Math.max(1, Number(params.get("page")) || 1);
-  const selectPage = (value: number) => { const next = new URLSearchParams(params); value > 1 ? next.set("page", String(value)) : next.delete("page"); setParams(next); };
+  const selectPage = (value: number) => {
+    const next = new URLSearchParams(params);
+    value > 1 ? next.set("page", String(value)) : next.delete("page");
+    setParams(next);
+  };
   const relatedProject = useRelatedData({ projectIds: projectId });
   const context = mergeView(app, relatedProject.data);
   const state = useExpansion(`workhub:${person.id}:${kind}:${projectId}:${page}`, () =>
@@ -86,12 +100,11 @@ function LegacyWorkHub({
       mine: true,
       projectId,
       page,
-      pageSize: 20,
-    }),
+      pageSize: 20
+    })
   );
   if (creator && legacy && legacy !== "resources" && section !== "commercial") {
-    if (["campaigns", "sponsorships"].includes(legacy))
-      return <WorkHub section="commercial" />;
+    if (["campaigns", "sponsorships"].includes(legacy)) return <WorkHub section="commercial" />;
     if (legacy === "crews") return <Navigate replace to="/workspace/teams" />;
     if (legacy === "products")
       return (
@@ -104,10 +117,8 @@ function LegacyWorkHub({
           }
         />
       );
-    if (legacy === "portfolios")
-      return <Navigate replace to="/workspace/publishing" />;
-    if (legacy === "alerts")
-      return <Navigate replace to="/workspace/saved?tab=searches" />;
+    if (legacy === "portfolios") return <Navigate replace to="/workspace/publishing" />;
+    if (legacy === "alerts") return <Navigate replace to="/workspace/saved?tab=searches" />;
     if (projectKinds.includes(legacy))
       return (
         <Navigate
@@ -135,9 +146,8 @@ function LegacyWorkHub({
     return <WorkHub section="commercial" />;
   if (!creator && !section && legacy === "alerts")
     return <Navigate replace to="/workspace/saved?tab=searches" />;
-  if (!creator && !section && legacy === "crews")
-    return <Navigate replace to="/workspace/teams" />;
-  const contextProject = context.projects.find((p) => p.id === projectId),
+  if (!creator && !section && legacy === "crews") return <Navigate replace to="/workspace/teams" />;
+  const contextProject = context.projects.find(p => p.id === projectId),
     ownsProject = contextProject?.ownerId === person.id;
   const canCreate =
     section !== "project" ||
@@ -150,7 +160,16 @@ function LegacyWorkHub({
       : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "teams" ? "/workspace/teams" : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
     <>
-      {!section && <div className="actions"><Link className="button subtle" to={creator ? "/workspace/courses" : "/workspace/learning/courses"}>{creator ? "Manage Courses" : "My Courses"}</Link></div>}
+      {!section && (
+        <div className="actions">
+          <Link
+            className="button subtle"
+            to={creator ? "/workspace/courses" : "/workspace/learning/courses"}
+          >
+            {creator ? "Manage Courses" : "My Courses"}
+          </Link>
+        </div>
+      )}
       <PageHead
         variant="operational"
         title={
@@ -171,10 +190,7 @@ function LegacyWorkHub({
                 {actions[kind]}
               </Link>
               {kind === "sessions" && (
-                <Link
-                  className="button subtle"
-                  to={`${create}&sessionType=challenge`}
-                >
+                <Link className="button subtle" to={`${create}&sessionType=challenge`}>
                   Create a Challenge
                 </Link>
               )}
@@ -182,9 +198,7 @@ function LegacyWorkHub({
           ) : undefined
         }
       />
-      {creator &&
-      !section &&
-      (workspace?.counts.promotions || workspace?.counts.sponsorships) ? (
+      {creator && !section && (workspace?.counts.promotions || workspace?.counts.sponsorships) ? (
         <Link className="text-link" to="/workspace/creator?tab=campaigns">
           Promotions & Sponsorships
         </Link>
@@ -193,17 +207,14 @@ function LegacyWorkHub({
       {creator && kind === "resources" && <ResourceBundles />}
       {section === "teams" && (
         <p>
-          Keep a Hub together across projects, with shared membership
-          and individual credits. You can join projects without creating one.
+          Keep a Hub together across projects, with shared membership and individual credits. You
+          can join projects without creating one.
         </p>
       )}
       {section === "project" ? (
         <Field label="Project Activity">
-          <select
-            value={kind}
-            onChange={(e) => setParams({ tab: e.target.value })}
-          >
-            {tabs.map((t) => (
+          <select value={kind} onChange={e => setParams({ tab: e.target.value })}>
+            {tabs.map(t => (
               <option key={t} value={t}>
                 {titles[t]}
               </option>
@@ -215,12 +226,10 @@ function LegacyWorkHub({
           <nav
             className="tab-bar"
             aria-label={
-              section === "commercial"
-                ? "Promotions & Sponsorships"
-                : "Learning Activity"
+              section === "commercial" ? "Promotions & Sponsorships" : "Learning Activity"
             }
           >
-            {tabs.map((t) => (
+            {tabs.map(t => (
               <button
                 key={t}
                 className={kind === t ? "active" : ""}
@@ -234,53 +243,84 @@ function LegacyWorkHub({
         )
       )}
       <DataState
-        loading={state.loading} hasData={state.data !== undefined}
+        loading={state.loading}
+        hasData={state.data !== undefined}
         error={state.error}
         retry={() => void state.refresh()}
       >
         {state.data &&
           (!state.data.items.length ? (
-            ["resources", "sessions", "submissions"].includes(kind) ? <LearningEmpty
-              title={kind === "resources" ? "No resources created yet." : kind === "sessions" ? "No session or challenge activity yet." : "No practice work yet."}
-              filtered={!!params.get("q")?.trim()}
-              pageEmpty={state.data.total > 0}
-            /> : <Empty
-              title={`No ${titles[kind]} Yet`}
-              body={!canCreate ? kind === "references" ? "Collaborators can write references about the project owner." : "This activity is managed by the project owner." : "Your saved drafts and previous activity stay here."}
-              action={<Link className="button" to={!canCreate ? `/manage/${projectId}/team` : create}>{!canCreate ? "View the Team" : actions[kind]}</Link>}
-            />
+            ["resources", "sessions", "submissions"].includes(kind) ? (
+              <LearningEmpty
+                title={
+                  kind === "resources"
+                    ? "No resources created yet."
+                    : kind === "sessions"
+                      ? "No session or challenge activity yet."
+                      : "No practice work yet."
+                }
+                filtered={!!params.get("q")?.trim()}
+                pageEmpty={state.data.total > 0}
+              />
+            ) : (
+              <Empty
+                title={`No ${titles[kind]} Yet`}
+                body={
+                  !canCreate
+                    ? kind === "references"
+                      ? "Collaborators can write references about the project owner."
+                      : "This activity is managed by the project owner."
+                    : "Your saved drafts and previous activity stay here."
+                }
+                action={
+                  <Link className="button" to={!canCreate ? `/manage/${projectId}/team` : create}>
+                    {!canCreate ? "View the Team" : actions[kind]}
+                  </Link>
+                }
+              />
+            )
           ) : (
             <div className={section === "teams" ? "foundry-hub-list" : "managed-records"}>
-              {state.data.items.map((r: CommunityMap[CommunityKind]) => section === "teams" ? <FoundryHubCard key={r.id} hub={r as Crew} editable={r.ownerId === person.id} /> : (
-                <article className="managed-record" key={r.id}>
-                  <div>
-                    <Badge>{label(r.state)}</Badge>
-                    <h2>
-                      <Link to={recordPath(kind, r.id)}>{r.title}</Link>
-                    </h2>
-                    {r.summary && <p>{r.summary}</p>}
-                    <DateLabel value={r.updatedAt} />
-                  </div>
-                  <div className="actions">
-                    <Link className="text-link" to={recordPath(kind, r.id)}>
-                      Open
-                    </Link>
-                    {r.ownerId === person.id && (
-                      <Link
-                        className="button subtle"
-                        to={`/workspace/editor/${kind}/${r.id}?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
-                      >
-                        Edit
+              {state.data.items.map((r: CommunityMap[CommunityKind]) =>
+                section === "teams" ? (
+                  <FoundryHubCard key={r.id} hub={r as Crew} editable={r.ownerId === person.id} />
+                ) : (
+                  <article className="managed-record" key={r.id}>
+                    <div>
+                      <Badge>{label(r.state)}</Badge>
+                      <h2>
+                        <Link to={recordPath(kind, r.id)}>{r.title}</Link>
+                      </h2>
+                      {r.summary && <p>{r.summary}</p>}
+                      <DateLabel value={r.updatedAt} />
+                    </div>
+                    <div className="actions">
+                      <Link className="text-link" to={recordPath(kind, r.id)}>
+                        Open
                       </Link>
-                    )}
-                  </div>
-                </article>
-              ))}
+                      {r.ownerId === person.id && (
+                        <Link
+                          className="button subtle"
+                          to={`/workspace/editor/${kind}/${r.id}?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+                        >
+                          Edit
+                        </Link>
+                      )}
+                    </div>
+                  </article>
+                )
+              )}
             </div>
           ))}
-        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={selectPage} />}
+        {state.data && (
+          <PageNavigation {...state.data} pending={state.loading} onPage={selectPage} />
+        )}
       </DataState>
-      {section === "teams" && <p className="hub-workspace-footnote">Project membership and individual contribution credit remain separate.</p>}
+      {section === "teams" && (
+        <p className="hub-workspace-footnote">
+          Project membership and individual contribution credit remain separate.
+        </p>
+      )}
     </>
   );
 }

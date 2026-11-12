@@ -6,10 +6,14 @@ import { useSyncExternalStore } from "react";
  * startup script in public/application-branding.js applies it before first paint. */
 export type ThemeMode = "light" | "dark";
 
-const COOKIE = "foundry_theme", STORAGE = "foundry-theme", PARENT_DOMAIN = "joinfoundry.xyz";
+const COOKIE = "foundry_theme",
+  STORAGE = "foundry-theme",
+  PARENT_DOMAIN = "joinfoundry.xyz";
 export const THEME_BACKGROUND: Record<ThemeMode, string> = { light: "#F5F2EB", dark: "#161A18" };
 const listeners = new Set<() => void>();
-type WindowWithCookieStore = Window & { cookieStore?: Pick<EventTarget, "addEventListener" | "removeEventListener"> };
+type WindowWithCookieStore = Window & {
+  cookieStore?: Pick<EventTarget, "addEventListener" | "removeEventListener">;
+};
 let current: ThemeMode | undefined;
 
 const valid = (value: unknown): value is ThemeMode => value === "light" || value === "dark";
@@ -23,7 +27,12 @@ function stored(): ThemeMode {
   if (typeof document === "undefined") return "light";
   const cookie = document.cookie.match(/(?:^|;\s*)foundry_theme=(light|dark)(?:;|$)/)?.[1];
   if (valid(cookie)) return cookie;
-  try { const local = localStorage.getItem(STORAGE); if (valid(local)) return local; } catch { /* storage unavailable */ }
+  try {
+    const local = localStorage.getItem(STORAGE);
+    if (valid(local)) return local;
+  } catch {
+    /* storage unavailable */
+  }
   return "light";
 }
 
@@ -31,7 +40,9 @@ function apply(mode: ThemeMode) {
   const root = document.documentElement;
   root.dataset.theme = mode;
   root.style.colorScheme = mode;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_BACKGROUND[mode]);
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", THEME_BACKGROUND[mode]);
 }
 
 function changed(mode: ThemeMode) {
@@ -42,13 +53,18 @@ function changed(mode: ThemeMode) {
 }
 
 export function getTheme(): ThemeMode {
-  return current ??= stored();
+  return (current ??= stored());
 }
 
 export function setTheme(mode: ThemeMode) {
-  const domain = sharedDomain(), secure = location.protocol === "https:";
+  const domain = sharedDomain(),
+    secure = location.protocol === "https:";
   document.cookie = `${COOKIE}=${mode}; Path=/; Max-Age=31536000; SameSite=Lax${domain ? `; Domain=${domain}` : ""}${secure ? "; Secure" : ""}`;
-  try { localStorage.setItem(STORAGE, mode); } catch { /* storage unavailable */ }
+  try {
+    localStorage.setItem(STORAGE, mode);
+  } catch {
+    /* storage unavailable */
+  }
   changed(mode);
 }
 

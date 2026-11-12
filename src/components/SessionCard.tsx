@@ -6,19 +6,23 @@ import type { MemberSession, LearningSession } from "../domain/expansion";
 import { label, dollars, recordPath } from "./ExpansionUI";
 import { Badge } from "./ui";
 import { useApp } from "../app/state";
-import {
-  BrowseMedia,
-  BrowseCardTitle,
-  BrowseMetadata,
-} from "./browse/BrowseCard";
+import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { ChallengeCard } from "./ChallengeCard";
-export function SessionCard(props: { session: LearningSession; compact?: boolean; browse?: boolean }) {
-  return props.session.kind === "challenge" ? <ChallengeCard challenge={props.session} compact={props.compact} browse={props.browse} /> : <TimedSessionCard {...props} session={props.session} />;
+export function SessionCard(props: {
+  session: LearningSession;
+  compact?: boolean;
+  browse?: boolean;
+}) {
+  return props.session.kind === "challenge" ? (
+    <ChallengeCard challenge={props.session} compact={props.compact} browse={props.browse} />
+  ) : (
+    <TimedSessionCard {...props} session={props.session} />
+  );
 }
 function TimedSessionCard({
   session,
   compact = false,
-  browse = false,
+  browse = false
 }: {
   session: MemberSession;
   compact?: boolean;
@@ -27,9 +31,7 @@ function TimedSessionCard({
   const { data } = useApp();
   const date = new Date(session.startsAt),
     hasDate = Number.isFinite(date.getTime());
-  const creator = data.profiles.find(
-    (profile) => profile.id === session.ownerId,
-  );
+  const creator = data.profiles.find(profile => profile.id === session.ownerId);
   if (browse)
     return (
       <article className="browse-card">
@@ -42,13 +44,11 @@ function TimedSessionCard({
           fallback={
             hasDate ? (
               <time className="browse-session-date" dateTime={session.startsAt}>
-                <strong>
-                  {date.toLocaleDateString("en-US", { day: "numeric" })}
-                </strong>
+                <strong>{date.toLocaleDateString("en-US", { day: "numeric" })}</strong>
                 <span>
                   {date.toLocaleDateString("en-US", {
                     month: "long",
-                    year: "numeric",
+                    year: "numeric"
                   })}
                 </span>
               </time>
@@ -58,10 +58,7 @@ function TimedSessionCard({
           }
           badge={session.demo ? "Demo" : undefined}
         />
-        <BrowseCardTitle
-          to={recordPath("sessions", session.id)}
-          title={session.title}
-        />
+        <BrowseCardTitle to={recordPath("sessions", session.id)} title={session.title} />
         {creator && (
           <p className="browse-card-secondary">
             <Link to={`/people/${creator.id}`}>{creator.name}</Link>
@@ -79,7 +76,7 @@ function TimedSessionCard({
                 weekday: "short",
                 hour: "numeric",
                 minute: "2-digit",
-                timeZoneName: "short",
+                timeZoneName: "short"
               })}
             </span>
           )}
@@ -96,9 +93,7 @@ function TimedSessionCard({
     <article className={`session-card ${compact ? "compact" : ""}`}>
       {hasDate ? (
         <time className="session-date" dateTime={session.startsAt}>
-          <strong>
-            {date.toLocaleDateString("en-US", { day: "numeric" })}
-          </strong>
+          <strong>{date.toLocaleDateString("en-US", { day: "numeric" })}</strong>
           <span>{date.toLocaleDateString("en-US", { month: "short" })}</span>
           <span className="sr-only">{date.getFullYear()}</span>
         </time>
@@ -108,9 +103,7 @@ function TimedSessionCard({
       <div className="session-card-content">
         <div className="tags">
           <span>{label(session.kind)}</span>
-          <span>
-            {session.price.amount ? dollars(session.price.amount) : "Free"}
-          </span>
+          <span>{session.price.amount ? dollars(session.price.amount) : "Free"}</span>
           {session.demo && <Badge>Demo</Badge>}
         </div>
         <h3>
@@ -123,7 +116,7 @@ function TimedSessionCard({
               weekday: "short",
               hour: "numeric",
               minute: "2-digit",
-              timeZoneName: "short",
+              timeZoneName: "short"
             })}
           </p>
         )}

@@ -7,7 +7,7 @@ export const stages = [
     destination: "/projects",
     title: "A Brief With a Clear Outcome",
     detail: "A ten-minute co-op mystery set inside an abandoned radio station.",
-    note: "The Outcome: One Complete, Playable Scene.",
+    note: "The Outcome: One Complete, Playable Scene."
   },
   {
     id: "team",
@@ -17,7 +17,7 @@ export const stages = [
     destination: "/people",
     title: "The Right Skill, at the Right Moment",
     detail: "Open Role: Sound Designer",
-    note: "Field Recording · Interactive Audio · Environmental Storytelling",
+    note: "Field Recording · Interactive Audio · Environmental Storytelling"
   },
   {
     id: "create",
@@ -27,7 +27,7 @@ export const stages = [
     destination: "/marketplace",
     title: "Feedback Becomes the Next Iteration",
     detail: "Workbench: Radio Room Ambience · Iteration 2",
-    note: "“Keep the dial clicks clear.” The next iteration separates the dial layer from the room tone.",
+    note: "“Keep the dial clicks clear.” The next iteration separates the dial layer from the room tone."
   },
   {
     id: "share",
@@ -37,7 +37,7 @@ export const stages = [
     destination: "/learning",
     title: "A Finished Piece, Ready to Show",
     detail: "Night Signal · Playable Scene",
-    note: "A project presentation with the final work, creative process and credits.",
-  },
+    note: "A project presentation with the final work, creative process and credits."
+  }
 ] as const;
 export type StageIndex = 0 | 1 | 2 | 3;

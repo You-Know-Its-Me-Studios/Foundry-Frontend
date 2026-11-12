@@ -2,18 +2,12 @@ import { SOFTWARE_ARTWORK } from "./project-artwork";
 import { professionalSeed, seedCategories } from "./professional-seed";
 import { contributorCopy, roleCopy } from "./sample-copy";
 import { defaultCompensation, defaultTerms } from "../domain/validation";
-import type {
-  Compensation,
-  DomainData,
-  Profile,
-  Project,
-  Role,
-} from "../domain/models";
+import type { Compensation, DomainData, Profile, Project, Role } from "../domain/models";
 const date = "2026-10-20T14:00:00.000Z";
 const cash = (min = 40, max = 60): Compensation => ({
   ...defaultCompensation(),
   cashMin: min,
-  cashMax: max,
+  cashMax: max
 });
 const revenue: Compensation = {
   kinds: ["revenue share"],
@@ -21,16 +15,14 @@ const revenue: Compensation = {
   negotiable: true,
   revenuePercent: 4,
   revenueBasis: "Gross receipts actually received from sales of the base game",
-  revenueDeductions:
-    "Store fees, refunds and sales taxes only; no development expense deduction",
-  revenueDuration: "24 months after first commercial release",
+  revenueDeductions: "Store fees, refunds and sales taxes only; no development expense deduction",
+  revenueDuration: "24 months after first commercial release"
 };
 const hybrid: Compensation = {
   ...cash(45, 65),
   kinds: ["cash", "equity"],
   equityPercent: 1.5,
-  vesting:
-    "Proposed 24-month vesting, 3-month cliff; subject to formation documents",
+  vesting: "Proposed 24-month vesting, 3-month cliff; subject to formation documents"
 };
 const profit: Compensation = {
   kinds: ["profit share"],
@@ -38,7 +30,7 @@ const profit: Compensation = {
   negotiable: false,
   profitPercent: 5,
   profitExpenses:
-    "Receipts less store fees, refunds, hosting and the approved audio budget capped at USD 2,000; reviewed quarterly",
+    "Receipts less store fees, refunds, hosting and the approved audio budget capped at USD 2,000; reviewed quarterly"
 };
 const deferred: Compensation = {
   kinds: ["deferred cash"],
@@ -46,7 +38,7 @@ const deferred: Compensation = {
   negotiable: true,
   deferredAmount: 1800,
   deferredTrigger:
-    "Payable only if the project receives at least USD 25,000 in external funding; no guaranteed funding date",
+    "Payable only if the project receives at least USD 25,000 in external funding; no guaranteed funding date"
 };
 const exchange: Compensation = {
   kinds: ["skill exchange"],
@@ -54,25 +46,16 @@ const exchange: Compensation = {
   negotiable: false,
   exchangeScope: "Design an accessible settings panel and document its states",
   reciprocalObligations:
-    "Owner supplies two four-hour Unreal profiling sessions and a written performance review in return",
+    "Owner supplies two four-hour Unreal profiling sessions and a written performance review in return"
 };
 const unpaid: Compensation = {
   kinds: ["unpaid"],
   currency: "USD",
   negotiable: false,
   unpaidCredit:
-    "Named design credit, portfolio permission after public release, and a contribution reference; no monetary payment",
+    "Named design credit, portfolio permission after public release, and a contribution reference; no monetary payment"
 };
-const people: [
-  string,
-  string,
-  string,
-  string[],
-  string[],
-  string[],
-  number,
-  string,
-][] = [
+const people: [string, string, string, string[], string[], string[], number, string][] = [
   [
     "morgan",
     "Morgan Vale",
@@ -81,7 +64,7 @@ const people: [
     ["Unreal Engine", "C++", "React", "TypeScript"],
     ["Unreal Engine", "Claude", "Git"],
     10,
-    "America/New_York",
+    "America/New_York"
   ],
   [
     "avery",
@@ -91,7 +74,7 @@ const people: [
     ["Figma", "Interaction design", "Accessibility", "Prototyping"],
     ["Figma", "Claude", "Blender"],
     12,
-    "America/Los_Angeles",
+    "America/Los_Angeles"
   ],
   [
     "jules",
@@ -101,7 +84,7 @@ const people: [
     ["Planning", "Moderation", "Accessibility"],
     ["Linear", "Notion", "ChatGPT"],
     6,
-    "Europe/London",
+    "Europe/London"
   ],
   [
     "noor",
@@ -111,7 +94,7 @@ const people: [
     ["Blender", "Texturing", "Unreal Engine"],
     ["Blender", "Substance Painter"],
     10,
-    "Europe/Berlin",
+    "Europe/Berlin"
   ],
   [
     "eli",
@@ -121,7 +104,7 @@ const people: [
     ["React", "TypeScript", "PostgreSQL"],
     ["VS Code", "Codex", "Git"],
     15,
-    "Asia/Seoul",
+    "Asia/Seoul"
   ],
   [
     "imani",
@@ -131,7 +114,7 @@ const people: [
     ["FMOD", "Field recording", "Reaper"],
     ["Reaper", "FMOD"],
     8,
-    "America/New_York",
+    "America/New_York"
   ],
   [
     "leo",
@@ -141,7 +124,7 @@ const people: [
     ["Rigging", "Blender", "Godot"],
     ["Blender", "Godot"],
     12,
-    "America/Sao_Paulo",
+    "America/Sao_Paulo"
   ],
   [
     "sana",
@@ -151,7 +134,7 @@ const people: [
     ["Branching dialogue", "Ink", "Worldbuilding"],
     ["Ink", "Obsidian", "Claude"],
     6,
-    "Asia/Karachi",
+    "Asia/Karachi"
   ],
   [
     "rowan",
@@ -161,7 +144,7 @@ const people: [
     ["Rust", "Python", "Local models"],
     ["Neovim", "Ollama"],
     10,
-    "Europe/Dublin",
+    "Europe/Dublin"
   ],
   [
     "mei",
@@ -171,7 +154,7 @@ const people: [
     ["Playwright", "Exploratory testing", "Accessibility"],
     ["Playwright", "Linear"],
     8,
-    "Asia/Singapore",
+    "Asia/Singapore"
   ],
   [
     "alex",
@@ -181,7 +164,7 @@ const people: [
     ["Illustration", "Krita", "UI art"],
     ["Krita", "Figma"],
     10,
-    "America/Mexico_City",
+    "America/Mexico_City"
   ],
   [
     "dara",
@@ -191,7 +174,7 @@ const people: [
     ["Godot", "GDScript", "Multiplayer"],
     ["Godot", "Codex"],
     16,
-    "Africa/Lagos",
+    "Africa/Lagos"
   ],
   [
     "kit",
@@ -201,7 +184,7 @@ const people: [
     ["Agent workflows", "Evaluation", "Python"],
     ["Python", "ChatGPT", "Git"],
     10,
-    "Europe/London",
+    "Europe/London"
   ],
   [
     "ines",
@@ -211,7 +194,7 @@ const people: [
     ["Figma", "Design systems", "Svelte"],
     ["Figma", "Svelte", "Claude"],
     8,
-    "Europe/Paris",
+    "Europe/Paris"
   ],
   [
     "owen",
@@ -221,7 +204,7 @@ const people: [
     ["Composition", "FMOD", "Piano"],
     ["Ableton", "FMOD"],
     5,
-    "Australia/Melbourne",
+    "Australia/Melbourne"
   ],
   [
     "tess",
@@ -231,8 +214,8 @@ const people: [
     ["Scheduling", "Unity", "Release management"],
     ["Unity", "Linear", "ChatGPT"],
     12,
-    "Europe/Prague",
-  ],
+    "Europe/Prague"
+  ]
 ];
 type SeedProject = [
   string,
@@ -245,7 +228,7 @@ type SeedProject = [
   string,
   string,
   string[],
-  string,
+  string
 ];
 const projectRows: SeedProject[] = [
   [
@@ -259,7 +242,7 @@ const projectRows: SeedProject[] = [
     "A greybox island, synchronized traversal, instrument interaction and a first lighting pass are implemented.",
     "Make the observatory route playable from arrival to the first signal.",
     ["Unreal Engine", "C++", "Blender"],
-    "afterlight",
+    "afterlight"
   ],
   [
     "threadline",
@@ -272,7 +255,7 @@ const projectRows: SeedProject[] = [
     "Source capture, tags, linked annotations and a local-first review board are working.",
     "Run a five-task usability review and ship an accessible synthesis panel.",
     ["React", "TypeScript", "SQLite"],
-    "threadline",
+    "threadline"
   ],
   [
     "relay",
@@ -285,7 +268,7 @@ const projectRows: SeedProject[] = [
     "A node editor, deterministic local runner and input/output inspector have been implemented.",
     "Demonstrate a three-step workflow with a recoverable failed evaluation.",
     ["React", "TypeScript", "Python"],
-    "relay",
+    "relay"
   ],
   [
     "tidemark",
@@ -298,7 +281,7 @@ const projectRows: SeedProject[] = [
     "Species behavior, tide simulation and a fifteen-minute tutorial route are playable.",
     "Finish the first habitat restoration scenario.",
     ["Godot", "GDScript", "FMOD"],
-    "coastline",
+    "coastline"
   ],
   [
     "orbit-salvage",
@@ -311,7 +294,7 @@ const projectRows: SeedProject[] = [
     "Four contracts, controller input and replayable map seeds are implemented.",
     "Resolve the beta navigation issues and freeze launch text.",
     ["Unity", "C#"],
-    "orbit",
+    "orbit"
   ],
   [
     "palinode",
@@ -324,7 +307,7 @@ const projectRows: SeedProject[] = [
     "The tape comparison mechanic and first branching interview are playable.",
     "Finish a ten-minute narrative demo with a complete ending.",
     ["Godot", "Ink", "Krita"],
-    "rain-city",
+    "rain-city"
   ],
   [
     "mossbound",
@@ -337,7 +320,7 @@ const projectRows: SeedProject[] = [
     "All twelve puzzle rooms, save recovery and two input schemes are complete.",
     "Improve the contrast options in the next maintenance patch.",
     ["Godot", "Blender"],
-    "woodland",
+    "woodland"
   ],
   [
     "rust-country",
@@ -350,7 +333,7 @@ const projectRows: SeedProject[] = [
     "Three repair encounters, a parts inventory and the dust-front simulation are working.",
     "Complete an internal economy test over five connected contracts.",
     ["Unreal Engine", "C++"],
-    "desert",
+    "desert"
   ],
   [
     "patchwork",
@@ -363,7 +346,7 @@ const projectRows: SeedProject[] = [
     "State catalog, Markdown importer and contrast annotations are implemented.",
     "Release a keyboard-complete component comparison view.",
     ["Svelte", "TypeScript"],
-    "software",
+    "software"
   ],
   [
     "fieldnotes",
@@ -376,7 +359,7 @@ const projectRows: SeedProject[] = [
     "Offline capture, bundle export and attachment recovery are implemented.",
     "Finish an interrupted-import test matrix and recovery design.",
     ["React", "TypeScript", "IndexedDB"],
-    "software",
+    "software"
   ],
   [
     "quiet-hours",
@@ -389,7 +372,7 @@ const projectRows: SeedProject[] = [
     "Overlap calculations, handover notes and calendar export are complete.",
     "Document the screen-reader flow and improve its labels.",
     ["React", "Rust"],
-    "software",
+    "software"
   ],
   [
     "waypoint",
@@ -402,8 +385,8 @@ const projectRows: SeedProject[] = [
     "JSON import, result comparison and review annotations are implemented.",
     "Agree on a review rubric with explicit failure categories.",
     ["Python", "React", "Local models"],
-    "software",
-  ],
+    "software"
+  ]
 ];
 export function makeSeed(): DomainData {
   const profiles: Profile[] = people.map(
@@ -430,12 +413,7 @@ export function makeSeed(): DomainData {
           : "Weekdays 13:00–18:00 UTC; asynchronous outside this window",
       overlapStart: i % 2 ? 16 : 13,
       overlapEnd: i % 2 ? 20 : 18,
-      interests:
-        i % 3 === 0
-          ? ["game"]
-          : i % 3 === 1
-            ? ["software"]
-            : ["game", "software"],
+      interests: i % 3 === 0 ? ["game"] : i % 3 === 1 ? ["software"] : ["game", "software"],
       availability: i === 14 ? "unavailable" : i === 8 ? "limited" : "open",
       compensationPreferences:
         i % 4 === 0
@@ -450,25 +428,24 @@ export function makeSeed(): DomainData {
           ? "I use AI for code exploration and test scaffolding. I review diffs, run checks and document the source of included assets."
           : i % 3 === 1
             ? "I use AI to explore alternatives and organize research. Final interaction decisions and accessibility reviews are my responsibility."
-            : "I welcome AI-assisted work when the team records its sources and a person reviews every deliverable. I do not upload private project material to tools without agreement.",
+            : "I welcome AI-assisted work when the team records its sources and a person reviews every deliverable. I do not upload private project material to tools without agreement."
       ],
       portfolio: [
         {
           id: `portfolio-${id}-1`,
           title: contributorCopy[id].title,
           description: contributorCopy[id].description,
-          url: `/evidence/portfolio-${id}.md`,
+          url: `/evidence/portfolio-${id}.md`
         },
         {
           id: `portfolio-${id}-2`,
           title: "Contribution and review log",
           description:
             "An annotated sample showing work in progress, feedback and the changes made after review.",
-          url: `/evidence/portfolio-${id}.md`,
-        },
+          url: `/evidence/portfolio-${id}.md`
+        }
       ],
-      avatar:
-        id === "avery" || id === "morgan" ? `/media/${id}.webp` : undefined,
+      avatar: id === "avery" || id === "morgan" ? `/media/${id}.webp` : undefined,
       visibility: i === 15 ? "members" : "public",
       showTimezone: i !== 14,
       notifications: { recruitment: true, messages: true },
@@ -479,12 +456,12 @@ export function makeSeed(): DomainData {
         professionalExperience: [],
         shippedWork: [],
         education: [],
-        openness: [],
+        openness: []
       },
       onboardingComplete: true,
       intent: id === "morgan" ? "both" : "contribute",
-      moderator: id === "jules",
-    }),
+      moderator: id === "jules"
+    })
   );
   const projects: Project[] = projectRows.map(
     (
@@ -499,9 +476,9 @@ export function makeSeed(): DomainData {
         completed,
         nextMilestone,
         stack,
-        cover,
+        cover
       ],
-      i,
+      i
     ) => ({
       id,
       name,
@@ -518,8 +495,7 @@ export function makeSeed(): DomainData {
                 ? "maintenance"
                 : stage,
       earlyAccess: id === "orbit-salvage",
-      applicationAccess:
-        id === "palinode" ? "invite-only" : "open-applications",
+      applicationAccess: id === "palinode" ? "invite-only" : "open-applications",
       recruitmentType: id === "fieldnotes" ? "ongoing" : "fixed",
       ownerId,
       tagline,
@@ -546,14 +522,7 @@ export function makeSeed(): DomainData {
                 : i === 8
                   ? "closed"
                   : "active",
-      funding:
-        i === 3
-          ? "crowdfunded"
-          : i === 5
-            ? "grant"
-            : i === 10
-              ? "unfunded"
-              : "self-funded",
+      funding: i === 3 ? "crowdfunded" : i === 5 ? "grant" : i === 10 ? "unfunded" : "self-funded",
       aiTools:
         category === "game"
           ? "Claude for code exploration; Blender procedural tools for asset iteration."
@@ -574,7 +543,7 @@ export function makeSeed(): DomainData {
           kind: "technical / design work",
           description: `A substantive sample design artifact covering this work: ${completed} It includes the next scope, acceptance checks, and human review responsibilities.`,
           visibility: "public",
-          url: `/evidence/${id}.md`,
+          url: `/evidence/${id}.md`
         },
         {
           id: `private-${id}`,
@@ -583,31 +552,24 @@ export function makeSeed(): DomainData {
           description:
             "Private supporting scope notes available to the project owner. Not used to satisfy the public recruitment evidence requirement.",
           visibility: "private",
-          url: `/evidence/${id}.md`,
-        },
+          url: `/evidence/${id}.md`
+        }
       ],
       terms: { ...defaultTerms(), deliverables: nextMilestone },
       termsHistory: [],
       createdAt: `2026-09-${String(10 + i).padStart(2, "0")}T10:00:00.000Z`,
-      updatedAt: `2026-10-${String(23 - i).padStart(2, "0")}T10:00:00.000Z`,
-    }),
+      updatedAt: `2026-10-${String(23 - i).padStart(2, "0")}T10:00:00.000Z`
+    })
   );
   const roleRows: [string, string, string, string[], Compensation, number][] = [
-    [
-      "afterlight",
-      "Environment artist",
-      "3D art",
-      ["Blender", "Unreal Engine"],
-      revenue,
-      8,
-    ],
+    ["afterlight", "Environment artist", "3D art", ["Blender", "Unreal Engine"], revenue, 8],
     [
       "afterlight",
       "Interface designer",
       "Product design",
       ["Figma", "Interaction design"],
       cash(35, 50),
-      6,
+      6
     ],
     [
       "threadline",
@@ -615,7 +577,7 @@ export function makeSeed(): DomainData {
       "Product design",
       ["Figma", "Accessibility"],
       cash(45, 65),
-      10,
+      10
     ],
     [
       "threadline",
@@ -625,18 +587,11 @@ export function makeSeed(): DomainData {
       {
         ...cash(650, 650),
         cashBasis: "fixed fee",
-        paymentSchedule: "50% on scope agreement; 50% after review",
+        paymentSchedule: "50% on scope agreement; 50% after review"
       },
-      5,
+      5
     ],
-    [
-      "relay",
-      "Workflow programmer",
-      "Programming",
-      ["React", "TypeScript", "Python"],
-      hybrid,
-      12,
-    ],
+    ["relay", "Workflow programmer", "Programming", ["React", "TypeScript", "Python"], hybrid, 12],
     [
       "relay",
       "Evaluation designer",
@@ -645,9 +600,9 @@ export function makeSeed(): DomainData {
       {
         ...cash(1200, 1600),
         cashBasis: "milestone",
-        paymentSchedule: "Per accepted evaluation milestone, within 14 days",
+        paymentSchedule: "Per accepted evaluation milestone, within 14 days"
       },
-      8,
+      8
     ],
     [
       "tidemark",
@@ -655,7 +610,7 @@ export function makeSeed(): DomainData {
       "Audio",
       ["FMOD", "Reaper"],
       { ...cash(600, 900), cashBasis: "fixed fee" },
-      6,
+      6
     ],
     [
       "orbit-salvage",
@@ -665,18 +620,11 @@ export function makeSeed(): DomainData {
       {
         ...cash(180, 180),
         cashBasis: "task bounty",
-        paymentSchedule: "Within 7 days of the agreed reproducible test report",
+        paymentSchedule: "Within 7 days of the agreed reproducible test report"
       },
-      5,
+      5
     ],
-    [
-      "palinode",
-      "Narrative environment artist",
-      "2D art",
-      ["Krita", "Illustration"],
-      profit,
-      8,
-    ],
+    ["palinode", "Narrative environment artist", "2D art", ["Krita", "Illustration"], profit, 8],
     ["palinode", "Composer", "Audio", ["Composition", "FMOD"], deferred, 5],
     [
       "mossbound",
@@ -684,16 +632,9 @@ export function makeSeed(): DomainData {
       "Programming",
       ["Godot", "GDScript"],
       unpaid,
-      4,
+      4
     ],
-    [
-      "rust-country",
-      "Technical artist",
-      "3D art",
-      ["Unreal Engine", "Blender"],
-      exchange,
-      8,
-    ],
+    ["rust-country", "Technical artist", "3D art", ["Unreal Engine", "Blender"], exchange, 8],
     [
       "patchwork",
       "Frontend contributor",
@@ -702,9 +643,9 @@ export function makeSeed(): DomainData {
       {
         ...cash(1400, 1800),
         cashBasis: "retainer",
-        paymentSchedule: "Monthly retainer for up to 24 agreed hours",
+        paymentSchedule: "Monthly retainer for up to 24 agreed hours"
       },
-      6,
+      6
     ],
     [
       "fieldnotes",
@@ -714,10 +655,9 @@ export function makeSeed(): DomainData {
       {
         ...cash(40000, 50000),
         cashBasis: "salary",
-        paymentSchedule:
-          "Proposed annual part-time salary, paid monthly; no payroll simulated",
+        paymentSchedule: "Proposed annual part-time salary, paid monthly; no payroll simulated"
       },
-      20,
+      20
     ],
     [
       "quiet-hours",
@@ -725,7 +665,7 @@ export function makeSeed(): DomainData {
       "Product design",
       ["Accessibility", "React"],
       unpaid,
-      3,
+      3
     ],
     [
       "waypoint",
@@ -733,8 +673,8 @@ export function makeSeed(): DomainData {
       "AI Evaluation",
       ["Python", "Evaluation"],
       { ...hybrid, cashMin: 30, cashMax: 45, equityPercent: 2 },
-      10,
-    ],
+      10
+    ]
   ];
   const roles: Role[] = roleRows.map(
     ([projectId, title, discipline, skills, compensation, hours], i) => ({
@@ -752,10 +692,7 @@ export function makeSeed(): DomainData {
               : [discipline],
       skills,
       compensation,
-      status:
-        projectId === "mossbound" || projectId === "patchwork"
-          ? "closed"
-          : "open",
+      status: projectId === "mossbound" || projectId === "patchwork" ? "closed" : "open",
       relationship: compensation.kinds.includes("equity")
         ? "cofounder"
         : compensation.kinds.includes("cash")
@@ -775,7 +712,7 @@ export function makeSeed(): DomainData {
                 ? { min: 41, max: 45, flexible: false }
                 : { min: hours, max: hours, flexible: false },
         duration: i % 2 ? "6 weeks" : "8 weeks",
-        deliverables: roleCopy[i][2],
+        deliverables: roleCopy[i][2]
       },
       seats: 1,
       opportunities: [
@@ -783,7 +720,7 @@ export function makeSeed(): DomainData {
           id: `opportunity-${projectId}-${i}`,
           kind: "release-credit",
           timing: "current",
-          conditions: "Named credit for accepted contributions.",
+          conditions: "Named credit for accepted contributions."
         },
         ...(i === 4 || i === 13
           ? [
@@ -792,12 +729,12 @@ export function makeSeed(): DomainData {
                 kind: "full-time" as const,
                 timing: "potential" as const,
                 conditions:
-                  "May be discussed if the studio secures funding; no current full-time position.",
-              },
+                  "May be discussed if the studio secures funding; no current full-time position."
+              }
             ]
-          : []),
-      ],
-    }),
+          : [])
+      ]
+    })
   );
   return {
     schemaVersion: 6,
@@ -818,7 +755,7 @@ export function makeSeed(): DomainData {
         portfolioIds: ["portfolio-mei-1"],
         availability: "Five hours weekly during the beta review.",
         status: "shortlisted",
-        createdAt: "2026-10-22T12:00:00.000Z",
+        createdAt: "2026-10-22T12:00:00.000Z"
       },
       {
         id: "application-noor",
@@ -830,7 +767,7 @@ export function makeSeed(): DomainData {
         portfolioIds: ["portfolio-noor-1"],
         availability: "8 hours per week; weekdays 16:00–20:00 UTC.",
         status: "shortlisted",
-        createdAt: date,
+        createdAt: date
       },
       {
         id: "application-mei",
@@ -842,7 +779,7 @@ export function makeSeed(): DomainData {
         portfolioIds: ["portfolio-mei-1"],
         availability: "5 hours per week for six weeks.",
         status: "submitted",
-        createdAt: date,
+        createdAt: date
       },
       {
         id: "application-eli",
@@ -854,7 +791,7 @@ export function makeSeed(): DomainData {
         portfolioIds: ["portfolio-eli-1"],
         availability: "12 hours per week.",
         status: "offered",
-        createdAt: date,
+        createdAt: date
       },
       {
         id: "application-dara",
@@ -866,20 +803,19 @@ export function makeSeed(): DomainData {
         portfolioIds: ["portfolio-dara-1"],
         availability: "6 hours each week.",
         status: "declined",
-        createdAt: date,
+        createdAt: date
       },
       {
         id: "application-owen",
         projectId: "palinode",
         roleId: roles[9].id,
         applicantId: "owen",
-        message:
-          "I can compose two layered themes for the archive and the street sequence.",
+        message: "I can compose two layered themes for the archive and the street sequence.",
         portfolioIds: ["portfolio-owen-1"],
         availability: "5 hours per week.",
         status: "withdrawn",
-        createdAt: date,
-      },
+        createdAt: date
+      }
     ],
     invitations: [
       {
@@ -891,7 +827,7 @@ export function makeSeed(): DomainData {
         message:
           "Your synthesis flow case study is close to our next design problem. Would you review Threadline’s source-to-decision flow and discuss a six-week contribution?",
         status: "pending",
-        createdAt: date,
+        createdAt: date
       },
       {
         id: "invitation-kit",
@@ -899,11 +835,10 @@ export function makeSeed(): DomainData {
         roleId: roles[5].id,
         senderId: "morgan",
         recipientId: "kit",
-        message:
-          "Would you help us define a practical evaluation rubric for the sample runner?",
+        message: "Would you help us define a practical evaluation rubric for the sample runner?",
         status: "conversation",
-        createdAt: date,
-      },
+        createdAt: date
+      }
     ],
     offers: [
       {
@@ -922,9 +857,9 @@ export function makeSeed(): DomainData {
             terms: roles[4].terms,
             note: "Initial proposal for the retry-state scope. Please review the cash and proposed equity separately.",
             createdAt: date,
-            opportunities: roles[4].opportunities,
-          },
-        ],
+            opportunities: roles[4].opportunities
+          }
+        ]
       },
       {
         id: "offer-owen-expired",
@@ -942,19 +877,19 @@ export function makeSeed(): DomainData {
             terms: roles[9].terms,
             note: "Conditional proposal for the archive cues.",
             createdAt: date,
-            opportunities: roles[9].opportunities,
-          },
-        ],
-      },
+            opportunities: roles[9].opportunities
+          }
+        ]
+      }
     ],
     memberships: projects
-      .map((p) => ({
+      .map(p => ({
         id: `member-${p.id}-${p.ownerId}`,
         projectId: p.id,
         profileId: p.ownerId,
         permission: "owner" as "owner" | "member",
         title: "Project owner",
-        joinedAt: date,
+        joinedAt: date
       }))
       .concat([
         {
@@ -963,8 +898,8 @@ export function makeSeed(): DomainData {
           profileId: "leo",
           permission: "member" as const,
           title: "Animation contributor",
-          joinedAt: date,
-        },
+          joinedAt: date
+        }
       ]),
     updates: projects.map((p, i) => ({
       id: `update-${p.id}`,
@@ -978,23 +913,23 @@ export function makeSeed(): DomainData {
             : `${p.name}: milestone review notes`,
       body: `${p.completed} The latest review focused on keeping the next contribution small enough to inspect. ${p.nextMilestone} We’ve recorded the acceptance checks in the evidence notes and will use them for the next team review.`,
       status: "published",
-      createdAt: p.updatedAt,
+      createdAt: p.updatedAt
     })),
-    milestones: projects.flatMap((p) => [
+    milestones: projects.flatMap(p => [
       {
         id: `milestone-${p.id}-1`,
         projectId: p.id,
         title: "Complete the initial implementation review",
         dueAt: "2026-10-15",
-        status: "complete" as const,
+        status: "complete" as const
       },
       {
         id: `milestone-${p.id}-2`,
         projectId: p.id,
         title: p.nextMilestone,
         dueAt: "2026-11-20",
-        status: "in progress" as const,
-      },
+        status: "in progress" as const
+      }
     ]),
     conversations: [
       {
@@ -1004,7 +939,7 @@ export function makeSeed(): DomainData {
         roleId: roles[2].id,
         participantIds: ["morgan", "avery"],
         subject: "Threadline synthesis review",
-        readAt: { morgan: date },
+        readAt: { morgan: date }
       },
       {
         id: "conversation-noor",
@@ -1013,8 +948,8 @@ export function makeSeed(): DomainData {
         roleId: roles[0].id,
         participantIds: ["morgan", "noor"],
         subject: "Observatory asset scope",
-        readAt: {},
-      },
+        readAt: {}
+      }
     ],
     messages: [
       {
@@ -1023,7 +958,7 @@ export function makeSeed(): DomainData {
         senderId: "morgan",
         body: "I’ve attached the synthesis review scope to the project’s evidence notes. Could you look at the transition from source selection to the decision record?",
         createdAt: "2026-10-21T14:00:00.000Z",
-        mediaIds: [],
+        mediaIds: []
       },
       {
         id: "message-2",
@@ -1031,7 +966,7 @@ export function makeSeed(): DomainData {
         senderId: "avery",
         body: "Yes. I would begin with the empty and partially linked states. My working window is 16:00–20:00 UTC this week.",
         createdAt: "2026-10-21T15:00:00.000Z",
-        mediaIds: [],
+        mediaIds: []
       },
       {
         id: "message-3",
@@ -1039,16 +974,16 @@ export function makeSeed(): DomainData {
         senderId: "noor",
         body: "Can we cap the first pass at three modular pieces and one material? I can send the integration notes for review on Friday.",
         createdAt: "2026-10-21T12:00:00.000Z",
-        mediaIds: [],
-      },
+        mediaIds: []
+      }
     ],
     saved: [
       {
         id: "saved-seed",
         profileId: "avery",
         targetId: "relay",
-        kind: "project",
-      },
+        kind: "project"
+      }
     ],
     notifications: [
       {
@@ -1059,7 +994,7 @@ export function makeSeed(): DomainData {
         href: "/workspace/invitations/invitation-avery",
         read: false,
         createdAt: date,
-        kind: "recruitment",
+        kind: "recruitment"
       },
       {
         id: "notification-morgan",
@@ -1069,8 +1004,8 @@ export function makeSeed(): DomainData {
         href: "/workspace/applications/application-noor",
         read: false,
         createdAt: date,
-        kind: "recruitment",
-      },
+        kind: "recruitment"
+      }
     ],
     media: [],
     reports: [
@@ -1083,8 +1018,8 @@ export function makeSeed(): DomainData {
         details:
           "The exchange role should explain the review process for the reciprocal profiling sessions. Please check whether the role description makes this clear.",
         status: "open",
-        createdAt: date,
-      },
-    ],
+        createdAt: date
+      }
+    ]
   };
 }

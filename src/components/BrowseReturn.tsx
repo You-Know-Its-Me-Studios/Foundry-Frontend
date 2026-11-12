@@ -9,8 +9,23 @@ export function BrowseLink({ state, ...props }: LinkProps) {
   return <Link {...props} state={origin ? { ...state, browseLocation: origin } : state} />;
 }
 
-export function BrowseReturn({ paths, fallback, label, className = "back-link" }: { paths: readonly string[]; fallback: string; label: string; className?: string }) {
+export function BrowseReturn({
+  paths,
+  fallback,
+  label,
+  className = "back-link"
+}: {
+  paths: readonly string[];
+  fallback: string;
+  label: string;
+  className?: string;
+}) {
   const location = useLocation();
   const origin = browseReturn(browseLocation(location), paths);
-  return <Link className={className} to={origin || fallback}>{className === "back-link" && <ArrowLeft size={16} />}{origin ? "Return to Results" : label}</Link>;
+  return (
+    <Link className={className} to={origin || fallback}>
+      {className === "back-link" && <ArrowLeft size={16} />}
+      {origin ? "Return to Results" : label}
+    </Link>
+  );
 }

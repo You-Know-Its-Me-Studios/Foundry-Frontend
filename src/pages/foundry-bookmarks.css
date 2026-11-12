@@ -1,12 +1,56 @@
-.bookmarks-availability { font-size:15px; color: var(--muted); margin:-12px 0 14px; }
-.bookmarks-count { font:600 24px/1.2 var(--body); margin:16px 0; }
-.saved-gallery.browse-grid { margin-top:0; gap:16px 16px; }
-.saved-gallery .browse-card-gallery { background: var(--panel); border: 1px solid var(--line); border-radius: var(--foundry-radius, 12px); overflow: hidden; padding:0 0 12px; gap:5px; }
-.saved-gallery .browse-card-gallery > :not(.browse-media) { margin-inline: 12px; }
-.saved-gallery .browse-media { height: 154px; aspect-ratio: auto; }
-.saved-gallery .browse-media > img { width: 100%; height: 100%; object-fit: cover; }
-.saved-gallery .browse-media-product > img { object-fit: contain; }
-.saved-gallery .browse-media { border-radius: 0 0 var(--foundry-radius, 10px) var(--foundry-radius, 10px); }
-.saved-gallery .browse-card-title h2 { font-family:var(--body); font-size:20px; font-weight: 600; }
-.saved-gallery .browse-card-description { line-height: 1.3; }
-@media(max-width:760px) {.bookmarks-count { font-size:18px; } .saved-gallery .browse-media { height: auto; aspect-ratio: 1.8; } }
+.bookmarks-availability {
+  font-size: 15px;
+  color: var(--muted);
+  margin: -12px 0 14px;
+}
+.bookmarks-count {
+  font: 600 24px/1.2 var(--body);
+  margin: 16px 0;
+}
+.saved-gallery.browse-grid {
+  margin-top: 0;
+  gap: 16px 16px;
+}
+.saved-gallery .browse-card-gallery {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 12px);
+  overflow: hidden;
+  padding: 0 0 12px;
+  gap: 5px;
+}
+.saved-gallery .browse-card-gallery > :not(.browse-media) {
+  margin-inline: 12px;
+}
+.saved-gallery .browse-media {
+  height: 154px;
+  aspect-ratio: auto;
+}
+.saved-gallery .browse-media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.saved-gallery .browse-media-product > img {
+  object-fit: contain;
+}
+.saved-gallery .browse-media {
+  border-radius: 0 0 var(--foundry-radius, 10px) var(--foundry-radius, 10px);
+}
+.saved-gallery .browse-card-title h2 {
+  font-family: var(--body);
+  font-size: 20px;
+  font-weight: 600;
+}
+.saved-gallery .browse-card-description {
+  line-height: 1.3;
+}
+@media (max-width: 760px) {
+  .bookmarks-count {
+    font-size: 18px;
+  }
+  .saved-gallery .browse-media {
+    height: auto;
+    aspect-ratio: 1.8;
+  }
+}

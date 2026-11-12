@@ -3,7 +3,7 @@ import {
   STAGE_OPTIONS,
   RECRUITMENT_OPTIONS,
   APPLICATION_ACCESS,
-  RECRUITMENT_TYPES,
+  RECRUITMENT_TYPES
 } from "./collaboration";
 export const PROJECT_CATEGORIES = [
   ["games", "Games"],
@@ -15,7 +15,7 @@ export const PROJECT_CATEGORIES = [
   ["plugins-extensions", "Plugins & Extensions"],
   ["ai-tools-agents", "AI Tools & Agents"],
   ["automation", "Automation"],
-  ["libraries-frameworks", "Libraries & Frameworks"],
+  ["libraries-frameworks", "Libraries & Frameworks"]
 ] as const;
 export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number][0];
 export const OPENNESS_OPTIONS = [
@@ -23,44 +23,20 @@ export const OPENNESS_OPTIONS = [
   ["revenue-share", "Revenue Share", "Compensation"],
   ["profit-share", "Profit Share", "Compensation"],
   ["equity-ownership", "Equity / Ownership", "Compensation"],
-  [
-    "portfolio-development",
-    "Experience & Portfolio Development",
-    "Professional Opportunities",
-  ],
-  [
-    "release-credit",
-    "Credit on a Released Project",
-    "Professional Opportunities",
-  ],
-  [
-    "mentorship-learning",
-    "Mentorship & Learning",
-    "Professional Opportunities",
-  ],
+  ["portfolio-development", "Experience & Portfolio Development", "Professional Opportunities"],
+  ["release-credit", "Credit on a Released Project", "Professional Opportunities"],
+  ["mentorship-learning", "Mentorship & Learning", "Professional Opportunities"],
   ["skill-exchange", "Skill Exchange", "Professional Opportunities"],
-  [
-    "hobby-collaboration",
-    "Unpaid Hobby Collaboration",
-    "Professional Opportunities",
-  ],
-  [
-    "studio-partnership",
-    "Cofounder / Studio Partnership",
-    "Professional Opportunities",
-  ],
-  ["full-time", "Potential Full-Time Position", "Professional Opportunities"],
+  ["hobby-collaboration", "Unpaid Hobby Collaboration", "Professional Opportunities"],
+  ["studio-partnership", "Cofounder / Studio Partnership", "Professional Opportunities"],
+  ["full-time", "Potential Full-Time Position", "Professional Opportunities"]
 ] as const;
 export type OpennessKind = (typeof OPENNESS_OPTIONS)[number][0];
 export const PROFICIENCIES = [
   ["exploring", "Exploring", "Learning with guidance and small experiments."],
   ["working", "Working", "Completes scoped tasks with occasional support."],
   ["confident", "Confident", "Delivers and troubleshoots independently."],
-  [
-    "advanced",
-    "Advanced",
-    "Designs workflows and reviews other people’s work.",
-  ],
+  ["advanced", "Advanced", "Designs workflows and reviews other people’s work."]
 ] as const;
 export type Proficiency = (typeof PROFICIENCIES)[number][0];
 export const SHARED_LABELS: Record<string, string> = {
@@ -216,7 +192,7 @@ export const SHARED_LABELS: Record<string, string> = {
   updates: "Updates",
   milestones: "Milestones",
   terms: "Terms",
-  settings: "Settings",
+  settings: "Settings"
 };
 const protectedWords: Record<string, string> = {
   ai: "AI",
@@ -259,7 +235,7 @@ const protectedWords: Record<string, string> = {
   "c++": "C++",
   "c#": "C#",
   svelte: "Svelte",
-  ink: "Ink",
+  ink: "Ink"
 };
 const smallWords = new Set([
   "a",
@@ -280,19 +256,18 @@ const smallWords = new Set([
   "to",
   "up",
   "via",
-  "with",
+  "with"
 ]);
 const collaborationLabels: Record<string, string> = Object.fromEntries([
-  ...DISCIPLINE_OPTIONS.map((o) => [o.value, o.label]),
+  ...DISCIPLINE_OPTIONS.map(o => [o.value, o.label]),
   ...STAGE_OPTIONS,
   ...RECRUITMENT_OPTIONS,
   ...APPLICATION_ACCESS,
-  ...RECRUITMENT_TYPES,
+  ...RECRUITMENT_TYPES
 ]);
 /** For authored interface labels only. Never apply to a bio, message, name or other user content. */
 export function uiLabel(value: string): string {
-  if (collaborationLabels[value] !== undefined)
-    return collaborationLabels[value];
+  if (collaborationLabels[value] !== undefined) return collaborationLabels[value];
   if (SHARED_LABELS[value] !== undefined) return SHARED_LABELS[value];
   return value
     .split(/(\s+|-)/)
@@ -302,17 +277,12 @@ export function uiLabel(value: string): string {
       if (protectedWords[lower]) return protectedWords[lower];
       const wrapped = /^([([]*)(.+?)([)\],:]*)$/.exec(word);
       if (wrapped && protectedWords[wrapped[2].toLowerCase()])
-        return (
-          wrapped[1] + protectedWords[wrapped[2].toLowerCase()] + wrapped[3]
-        );
-      if (smallWords.has(lower) && index !== 0 && index !== all.length - 1)
-        return lower;
+        return wrapped[1] + protectedWords[wrapped[2].toLowerCase()] + wrapped[3];
+      if (smallWords.has(lower) && index !== 0 && index !== all.length - 1) return lower;
       if (/[a-z][A-Z]/.test(word)) return word;
       return (
         word.charAt(0).toUpperCase() +
-        (word === word.toUpperCase()
-          ? word.slice(1).toLowerCase()
-          : word.slice(1))
+        (word === word.toUpperCase() ? word.slice(1).toLowerCase() : word.slice(1))
       );
     })
     .join("");
@@ -323,17 +293,10 @@ export const enumLabel = (value: string | number | undefined | null) =>
     ? (collaborationLabels[value] ??
       SHARED_LABELS[value] ??
       (/^(Revision |Recruitment |Role |Application |Offer |[0-9]+ (open|members|roles|preferences|hrs))/i.test(
-        value,
+        value
       )
         ? uiLabel(value)
         : value))
     : String(value ?? "");
-export const categoryLabels = (
-  values: readonly ProjectCategory[],
-  legacy?: string,
-) =>
-  values.length
-    ? values.map(enumLabel)
-    : legacy === "software"
-      ? ["Software"]
-      : [];
+export const categoryLabels = (values: readonly ProjectCategory[], legacy?: string) =>
+  values.length ? values.map(enumLabel) : legacy === "software" ? ["Software"] : [];

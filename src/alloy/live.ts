@@ -1,8 +1,5 @@
 import { API_BASE } from "../services/api";
-import {
-  applicationHeaders,
-  applicationRequestScope,
-} from "../services/application";
+import { applicationHeaders, applicationRequestScope } from "../services/application";
 import type { Conversation, Message, Person } from "./api";
 
 export type LiveEvent = {
@@ -32,7 +29,7 @@ export function connectAlloyLive(
   after: number,
   receive: (batch: LiveBatch) => void | Promise<void>,
   expired: () => void,
-  denied: () => void,
+  denied: () => void
 ) {
   const scope = applicationRequestScope("alloy"),
     headers = applicationHeaders("alloy");
@@ -54,7 +51,7 @@ export function connectAlloyLive(
         timer = undefined;
         void open();
       },
-      recoverNow ? 0 : Math.min(15000, 500 * 2 ** Math.min(attempt++, 5)),
+      recoverNow ? 0 : Math.min(15000, 500 * 2 ** Math.min(attempt++, 5))
     );
     recoverNow = false;
   }
@@ -70,19 +67,12 @@ export function connectAlloyLive(
     controller = current;
     lastActivity = Date.now();
     const currentConnection = () =>
-      !stopped &&
-      !scope.signal.aborted &&
-      controller === current &&
-      !current.signal.aborted;
+      !stopped && !scope.signal.aborted && controller === current && !current.signal.aborted;
     function activity() {
       lastActivity = Date.now();
       clearTimeout(watchdog);
       watchdog = setTimeout(() => {
-        if (
-          currentConnection() &&
-          !processing &&
-          document.visibilityState === "visible"
-        )
+        if (currentConnection() && !processing && document.visibilityState === "visible")
           current.abort();
       }, healthyFor);
     }
@@ -102,7 +92,7 @@ export function connectAlloyLive(
         credentials: "include",
         headers: { ...headers, Accept: "text/event-stream" },
         signal: current.signal,
-        cache: "no-store",
+        cache: "no-store"
       });
       if (!currentConnection()) return;
       if (response.status === 401 || response.status === 403) {
@@ -126,22 +116,21 @@ export function connectAlloyLive(
         if (!currentConnection()) return;
         activity();
         buffer += decoder.decode(chunk.value, { stream: true });
-        if (buffer.length > 2_000_000)
-          throw new Error("Live event exceeds the delivery limit");
+        if (buffer.length > 2_000_000) throw new Error("Live event exceeds the delivery limit");
         let boundary;
         while ((boundary = buffer.indexOf("\n\n")) >= 0) {
           const frame = buffer.slice(0, boundary);
           buffer = buffer.slice(boundary + 2);
           const name = frame
             .split("\n")
-            .find((line) => line.startsWith("event:"))
+            .find(line => line.startsWith("event:"))
             ?.slice(6)
             .trim();
           if (stopped || current.signal.aborted) return;
           const data = frame
             .split("\n")
-            .filter((line) => line.startsWith("data:"))
-            .map((line) => line.slice(5).trimStart())
+            .filter(line => line.startsWith("data:"))
+            .map(line => line.slice(5).trimStart())
             .join("\n");
           if (name === "reconcile") {
             const value = JSON.parse(data);
@@ -153,15 +142,16 @@ export function connectAlloyLive(
                   seq: cursor,
                   type: "connection.reconcile",
                   recovery: true,
-                  reason: value.reason,
-                },
-              ],
+                  reason: value.reason
+                }
+              ]
             });
             if (!currentConnection()) return;
             continue;
           }
           if (name === "invalidate") {
-            const invalidation = JSON.parse(data), access = invalidation.access === true;
+            const invalidation = JSON.parse(data),
+              access = invalidation.access === true;
             await dispatch({
               cursor,
               hasMore: false,
@@ -170,9 +160,9 @@ export function connectAlloyLive(
                   seq: cursor,
                   type: access ? "access.recheck" : "sources.changed",
                   recovery: true,
-                  ...(invalidation.contentOnly === true && !access ? { contentOnly: true } : {}),
-                },
-              ],
+                  ...(invalidation.contentOnly === true && !access ? { contentOnly: true } : {})
+                }
+              ]
             });
             if (!currentConnection()) return;
             continue;
@@ -183,8 +173,7 @@ export function connectAlloyLive(
             else denied();
             return;
           }
-          if (name === "reconnect")
-            throw new Error("Live connection restarting");
+          if (name === "reconnect") throw new Error("Live connection restarting");
           if (name !== "changes") continue;
           const batch: LiveBatch = JSON.parse(data);
           if (
@@ -204,7 +193,7 @@ export function connectAlloyLive(
       if (!stopped && !current.signal.aborted)
         console.warn(
           "Alloy live connection interrupted",
-          error instanceof Error ? error.name : "network",
+          error instanceof Error ? error.name : "network"
         );
     } finally {
       void reader?.cancel().catch(() => undefined);
@@ -228,8 +217,7 @@ export function connectAlloyLive(
     queueMicrotask(() => {
       foregroundQueued = false;
       if (stopped || scope.signal.aborted) return;
-      if (controller && (processing || Date.now() - lastActivity < healthyFor))
-        return;
+      if (controller && (processing || Date.now() - lastActivity < healthyFor)) return;
       recoverNow = true;
       if (controller) controller.abort();
       else {

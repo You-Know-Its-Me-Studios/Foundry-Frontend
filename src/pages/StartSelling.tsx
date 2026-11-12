@@ -43,12 +43,25 @@ export function StartSelling() {
     if (!personId || isDemoMode) return;
     let active = true;
     setLoading(true);
-    request<ProgramStatus>("/creator-program/me").then(value => {
-      if (active) { setProgram(value); setProgramError(""); }
-    }).catch(error => {
-      if (active) setProgramError(error instanceof Error ? error.message : "Creator status could not be loaded.");
-    }).finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+    request<ProgramStatus>("/creator-program/me")
+      .then(value => {
+        if (active) {
+          setProgram(value);
+          setProgramError("");
+        }
+      })
+      .catch(error => {
+        if (active)
+          setProgramError(
+            error instanceof Error ? error.message : "Creator status could not be loaded."
+          );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [personId]);
 
   async function apply(event: React.FormEvent<HTMLFormElement>) {
@@ -57,21 +70,33 @@ export function StartSelling() {
     setSubmitting(true);
     try {
       await request("/creator-program/applications", "POST", {
-        name: name.trim(), pitch: pitch.trim(),
-        links: links.split(/\r?\n/).map(value => value.trim()).filter(Boolean),
-        categories: categories.split(",").map(value => value.trim()).filter(Boolean),
+        name: name.trim(),
+        pitch: pitch.trim(),
+        links: links
+          .split(/\r?\n/)
+          .map(value => value.trim())
+          .filter(Boolean),
+        categories: categories
+          .split(",")
+          .map(value => value.trim())
+          .filter(Boolean)
       });
       setProgram(await request<ProgramStatus>("/creator-program/me"));
       setSubmitted(true);
     } catch (error) {
-      setProgramError(error instanceof Error ? error.message : "The application could not be sent.");
+      setProgramError(
+        error instanceof Error ? error.message : "The application could not be sent."
+      );
     } finally {
       setSubmitting(false);
     }
   }
 
-  const applicationOpen = program?.application && ["submitted", "waitlisted", "approved", "invited"].includes(program.application.status);
-  const showApplicationForm = !!account?.emailVerified && program?.applicationsOpen && !program.creator && !applicationOpen;
+  const applicationOpen =
+    program?.application &&
+    ["submitted", "waitlisted", "approved", "invited"].includes(program.application.status);
+  const showApplicationForm =
+    !!account?.emailVerified && program?.applicationsOpen && !program.creator && !applicationOpen;
   const mayOpenStorefront = isDemoMode || owned || (person && program?.canPublish);
   return (
     <PageFrame className="seller-start">
@@ -82,44 +107,167 @@ export function StartSelling() {
         body="Distribute your games, tools and creative assets through Foundry."
       />
       <ol className="seller-steps">
-        <li><span className="seller-step-number" aria-hidden="true">1</span><div><h2>Create Your Storefront</h2><p>Choose its name and public address, and add seller and support details.</p></div></li>
-        <li><span className="seller-step-number" aria-hidden="true">2</span><div><h2>Publish Free Products</h2><p>Add previews, license terms and a release that passes file checks.</p></div></li>
-        <li><span className="seller-step-number" aria-hidden="true">3</span><div><h2>Sell Paid Products</h2><p>When you first publish a paid product, verify your identity, sign the Marketplace Seller Agreement and set up payments.</p></div></li>
+        <li>
+          <span className="seller-step-number" aria-hidden="true">
+            1
+          </span>
+          <div>
+            <h2>Create Your Storefront</h2>
+            <p>Choose its name and public address, and add seller and support details.</p>
+          </div>
+        </li>
+        <li>
+          <span className="seller-step-number" aria-hidden="true">
+            2
+          </span>
+          <div>
+            <h2>Publish Free Products</h2>
+            <p>Add previews, license terms and a release that passes file checks.</p>
+          </div>
+        </li>
+        <li>
+          <span className="seller-step-number" aria-hidden="true">
+            3
+          </span>
+          <div>
+            <h2>Sell Paid Products</h2>
+            <p>
+              When you first publish a paid product, verify your identity, sign the Marketplace
+              Seller Agreement and set up payments.
+            </p>
+          </div>
+        </li>
       </ol>
-      {!isDemoMode && <section className="panel seller-creator-program" aria-labelledby="seller-program-title">
-        <h2 id="seller-program-title">Founding Creators</h2>
-        {!person ? <p>Foundry is accepting creator interest. <Link className="text-link" to="/sign-in?next=%2Fmarketplace%2Fsell">Sign in</Link> to apply.</p>
-          : loading ? <SectionLoader label="Loading your creator status…" />
-          : program ? <>
-            {program.creator ? <p>Your creator status is <strong>{program.creator.status}</strong>{program.creator.promotion?.endsAt ? ` · promotional access ends ${new Date(program.creator.promotion.endsAt).toLocaleDateString()}` : ""}.</p>
-              : program.application ? <p>Your application status is <strong>{program.application.status}</strong>.</p>
-              : <p>{program.rolloutControlled ? "Apply to join the controlled creator rollout." : "Apply to join the Founding Creators program."} You can continue using Foundry while your application is reviewed.</p>}
-            {submitted && <p role="status">Your application was sent. The team will review it.</p>}
-            {!account?.emailVerified && !program.creator && <p>Verify your email address before applying to the creator program.</p>}
-            {showApplicationForm && <form onSubmit={event => void apply(event)}>
-              <label className="field">Name<input value={name} onChange={event => setName(event.target.value)} required maxLength={120} /></label>
-              <label className="field">What do you plan to make?<textarea value={pitch} onChange={event => setPitch(event.target.value)} required minLength={20} maxLength={3000} rows={4} /></label>
-              <label className="field">Portfolio links (one URL per line, optional)<textarea value={links} onChange={event => setLinks(event.target.value)} rows={2} /></label>
-              <label className="field">Categories (comma separated, optional)<input value={categories} onChange={event => setCategories(event.target.value)} /></label>
-              <button className="button" type="submit" disabled={submitting}>{submitting ? <InlineLoader label="Sending…" /> : "Apply to Be a Creator"}</button>
-            </form>}
-            {!program.applicationsOpen && !program.creator && <p>Creator applications are currently closed.</p>}
-          </> : null}
-        {programError && <p role="alert">{programError} <button type="button" className="button subtle" onClick={() => { setProgramError(""); setLoading(true); void request<ProgramStatus>("/creator-program/me").then(setProgram).catch(error => setProgramError(error instanceof Error ? error.message : "Creator status could not be loaded.")).finally(() => setLoading(false)); }}>Retry</button></p>}
-      </section>}
+      {!isDemoMode && (
+        <section className="panel seller-creator-program" aria-labelledby="seller-program-title">
+          <h2 id="seller-program-title">Founding Creators</h2>
+          {!person ? (
+            <p>
+              Foundry is accepting creator interest.{" "}
+              <Link className="text-link" to="/sign-in?next=%2Fmarketplace%2Fsell">
+                Sign in
+              </Link>{" "}
+              to apply.
+            </p>
+          ) : loading ? (
+            <SectionLoader label="Loading your creator status…" />
+          ) : program ? (
+            <>
+              {program.creator ? (
+                <p>
+                  Your creator status is <strong>{program.creator.status}</strong>
+                  {program.creator.promotion?.endsAt
+                    ? ` · promotional access ends ${new Date(program.creator.promotion.endsAt).toLocaleDateString()}`
+                    : ""}
+                  .
+                </p>
+              ) : program.application ? (
+                <p>
+                  Your application status is <strong>{program.application.status}</strong>.
+                </p>
+              ) : (
+                <p>
+                  {program.rolloutControlled
+                    ? "Apply to join the controlled creator rollout."
+                    : "Apply to join the Founding Creators program."}{" "}
+                  You can continue using Foundry while your application is reviewed.
+                </p>
+              )}
+              {submitted && (
+                <p role="status">Your application was sent. The team will review it.</p>
+              )}
+              {!account?.emailVerified && !program.creator && (
+                <p>Verify your email address before applying to the creator program.</p>
+              )}
+              {showApplicationForm && (
+                <form onSubmit={event => void apply(event)}>
+                  <label className="field">
+                    Name
+                    <input
+                      value={name}
+                      onChange={event => setName(event.target.value)}
+                      required
+                      maxLength={120}
+                    />
+                  </label>
+                  <label className="field">
+                    What do you plan to make?
+                    <textarea
+                      value={pitch}
+                      onChange={event => setPitch(event.target.value)}
+                      required
+                      minLength={20}
+                      maxLength={3000}
+                      rows={4}
+                    />
+                  </label>
+                  <label className="field">
+                    Portfolio links (one URL per line, optional)
+                    <textarea
+                      value={links}
+                      onChange={event => setLinks(event.target.value)}
+                      rows={2}
+                    />
+                  </label>
+                  <label className="field">
+                    Categories (comma separated, optional)
+                    <input
+                      value={categories}
+                      onChange={event => setCategories(event.target.value)}
+                    />
+                  </label>
+                  <button className="button" type="submit" disabled={submitting}>
+                    {submitting ? <InlineLoader label="Sending…" /> : "Apply to Be a Creator"}
+                  </button>
+                </form>
+              )}
+              {!program.applicationsOpen && !program.creator && (
+                <p>Creator applications are currently closed.</p>
+              )}
+            </>
+          ) : null}
+          {programError && (
+            <p role="alert">
+              {programError}{" "}
+              <button
+                type="button"
+                className="button subtle"
+                onClick={() => {
+                  setProgramError("");
+                  setLoading(true);
+                  void request<ProgramStatus>("/creator-program/me")
+                    .then(setProgram)
+                    .catch(error =>
+                      setProgramError(
+                        error instanceof Error
+                          ? error.message
+                          : "Creator status could not be loaded."
+                      )
+                    )
+                    .finally(() => setLoading(false));
+                }}
+              >
+                Retry
+              </button>
+            </p>
+          )}
+        </section>
+      )}
       <div className="actions">
-        {mayOpenStorefront && <Link
-          className="button"
-          to={
-            owned
-              ? "/workspace/storefront"
-              : person
-                ? "/workspace/storefront?create=true"
-                : "/sign-in?next=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue"
-          }
-        >
-          {owned ? "Your Storefront" : "Create Your Storefront"}
-        </Link>}
+        {mayOpenStorefront && (
+          <Link
+            className="button"
+            to={
+              owned
+                ? "/workspace/storefront"
+                : person
+                  ? "/workspace/storefront?create=true"
+                  : "/sign-in?next=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue"
+            }
+          >
+            {owned ? "Your Storefront" : "Create Your Storefront"}
+          </Link>
+        )}
         {managed && !owned && (
           <Link className="text-link" to="/workspace/storefront">
             Manage Another Storefront

@@ -14,20 +14,32 @@ import { resumeProfile } from "./resume/test-profile";
 let root: Root, host: HTMLDivElement, router: ReturnType<typeof createMemoryRouter> | undefined;
 const buttons = () => Array.from(host.querySelectorAll("button"));
 const button = (text: string) => buttons().find(item => item.textContent === text);
-const checkbox = (label: string) => Array.from(host.querySelectorAll<HTMLLabelElement>("label.check-row")).find(item => item.textContent?.startsWith(label))!.querySelector("input")!;
+const checkbox = (label: string) =>
+  Array.from(host.querySelectorAll<HTMLLabelElement>("label.check-row"))
+    .find(item => item.textContent?.startsWith(label))!
+    .querySelector("input")!;
 const preview = () => host.querySelector(".resume-sheet")!;
 const other = () => resumeProfile({ id: "other-2", name: "Bea Other", headline: "Producer" });
 
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   Object.assign(HTMLDialogElement.prototype, {
-    showModal(this: HTMLDialogElement) { this.setAttribute("open", ""); },
-    close(this: HTMLDialogElement) { this.removeAttribute("open"); },
+    showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    },
+    close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    }
   });
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  vi.spyOn(portfolioDestination, "resolve").mockResolvedValue({ mode: "external", profileId: "owner-1", url: "https://ada.example", selectionRequired: false });
+  vi.spyOn(portfolioDestination, "resolve").mockResolvedValue({
+    mode: "external",
+    profileId: "owner-1",
+    url: "https://ada.example",
+    selectionRequired: false
+  });
 });
 afterEach(async () => {
   await act(async () => root.unmount());
@@ -48,15 +60,37 @@ async function render(viewed: Profile, session: Profile | null) {
     resources: new PageResourceCache(),
     application: "foundry",
     appLoading: false,
-    account: session ? { email: "ada@example.com", emailVerified: true, hasPassword: true, providers: [], emailNotifications: true } : null,
+    account: session
+      ? {
+          email: "ada@example.com",
+          emailVerified: true,
+          hasPassword: true,
+          providers: [],
+          emailNotifications: true
+        }
+      : null,
     act: async (task: () => Promise<unknown>) => task(),
-    refresh: async () => {},
+    refresh: async () => {}
   };
-  router = createMemoryRouter([
-    { path: "/people/:personId", element: createElement(ProfessionalProfile, { profile: viewed }) },
-    { path: "/workspace/settings", element: createElement("p", null, "Profile editor") },
-  ], { initialEntries: [`/people/${viewed.id}`] });
-  await act(async () => root.render(createElement(AppContext.Provider, { value: app as never }, createElement(RouterProvider, { router: router! }))));
+  router = createMemoryRouter(
+    [
+      {
+        path: "/people/:personId",
+        element: createElement(ProfessionalProfile, { profile: viewed })
+      },
+      { path: "/workspace/settings", element: createElement("p", null, "Profile editor") }
+    ],
+    { initialEntries: [`/people/${viewed.id}`] }
+  );
+  await act(async () =>
+    root.render(
+      createElement(
+        AppContext.Provider,
+        { value: app as never },
+        createElement(RouterProvider, { router: router! })
+      )
+    )
+  );
 }
 const open = () => act(async () => button("Convert Profile to Resume")!.click());
 const click = (input: HTMLInputElement) => act(async () => input.click());
@@ -86,7 +120,14 @@ it("builds the preview from the owner's own record and choices, with the email e
   expect(preview().textContent).toContain("Ada Quinn");
   expect(preview().textContent).toContain("Gameplay engineer and technical designer");
   expect(preview().textContent).not.toContain("Viewed copy headline");
-  expect(Array.from(preview().querySelectorAll("h4")).map(heading => heading.textContent)).toEqual(["Summary", "Professional Experience", "Shipped Projects", "Portfolio", "Skills", "Education & Training"]);
+  expect(Array.from(preview().querySelectorAll("h4")).map(heading => heading.textContent)).toEqual([
+    "Summary",
+    "Professional Experience",
+    "Shipped Projects",
+    "Portfolio",
+    "Skills",
+    "Education & Training"
+  ]);
   expect(checkbox("Email: ada@example.com").checked).toBe(false);
   expect(preview().textContent).not.toContain("ada@example.com");
   await vi.waitFor(() => expect(preview().textContent).toContain("ada.example"));
@@ -103,7 +144,12 @@ it("builds the preview from the owner's own record and choices, with the email e
 });
 
 it("names missing information with links to the profile editor without blocking generation", async () => {
-  const limited = resumeProfile({ professionalExperience: [], education: [], portfolio: [], shippedWork: [] });
+  const limited = resumeProfile({
+    professionalExperience: [],
+    education: [],
+    portfolio: [],
+    shippedWork: []
+  });
   await render(limited, limited);
   await open();
   const missing = host.querySelector(".resume-missing")!;
@@ -111,12 +157,21 @@ it("names missing information with links to the profile editor without blocking 
     "No experience entries yet. Add Experience in Your Profile",
     "No shipped work yet. Add Shipped Work in Your Profile",
     "No work samples or case studies yet. Add Work Samples in Your Profile",
-    "No education or training yet. Add Education in Your Profile",
+    "No education or training yet. Add Education in Your Profile"
   ]);
-  expect(Array.from(missing.querySelectorAll("a")).map(link => link.getAttribute("href"))).toEqual(["/workspace/settings?tab=experience", "/workspace/settings?tab=portfolio", "/workspace/settings?tab=portfolio", "/workspace/settings?tab=experience"]);
+  expect(Array.from(missing.querySelectorAll("a")).map(link => link.getAttribute("href"))).toEqual([
+    "/workspace/settings?tab=experience",
+    "/workspace/settings?tab=portfolio",
+    "/workspace/settings?tab=portfolio",
+    "/workspace/settings?tab=experience"
+  ]);
   expect(button("Download PDF")?.disabled).toBe(false);
   expect(button("Download Word Document")?.disabled).toBe(false);
-  await act(async () => missing.querySelector("a")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 })));
+  await act(async () =>
+    missing
+      .querySelector("a")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }))
+  );
   expect(router!.state.location.search).toBe("?tab=experience");
 });
 
@@ -127,7 +182,11 @@ it("shows an actionable error when PDF generation fails and keeps the owner's se
   await click(checkbox("Email: ada@example.com"));
   await click(checkbox("Portfolio"));
   await act(async () => button("Download PDF")!.click());
-  await vi.waitFor(() => expect(host.querySelector('dialog [role="alert"]')?.textContent).toContain("The resume font could not load. Check your connection and try again."));
+  await vi.waitFor(() =>
+    expect(host.querySelector('dialog [role="alert"]')?.textContent).toContain(
+      "The resume font could not load. Check your connection and try again."
+    )
+  );
   expect(checkbox("Email: ada@example.com").checked).toBe(true);
   expect(checkbox("Portfolio").checked).toBe(false);
   expect(preview().textContent).toContain("ada@example.com");
@@ -136,17 +195,30 @@ it("shows an actionable error when PDF generation fails and keeps the owner's se
 
 it("downloads an editable Word document built from the previewed selections", async () => {
   const created: Blob[] = [];
-  Object.assign(URL, { createObjectURL: vi.fn((blob: Blob) => { created.push(blob); return "blob:resume"; }), revokeObjectURL: vi.fn() });
+  Object.assign(URL, {
+    createObjectURL: vi.fn((blob: Blob) => {
+      created.push(blob);
+      return "blob:resume";
+    }),
+    revokeObjectURL: vi.fn()
+  });
   const clicked: HTMLAnchorElement[] = [];
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { clicked.push(this); });
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement
+  ) {
+    clicked.push(this);
+  });
   await render(resumeProfile(), resumeProfile());
   await open();
   await click(checkbox("Shipped Projects"));
   await act(async () => button("Download Word Document")!.click());
   await vi.waitFor(() => expect(clicked).toHaveLength(1));
   expect(clicked[0].download).toBe("Ada-Quinn-Resume.docx");
-  expect(created[0].type).toBe("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-  const bytes = new Uint8Array(await created[0].arrayBuffer()), text = new TextDecoder().decode(bytes);
+  expect(created[0].type).toBe(
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  );
+  const bytes = new Uint8Array(await created[0].arrayBuffer()),
+    text = new TextDecoder().decode(bytes);
   expect([bytes[0], bytes[1]]).toEqual([0x50, 0x4b]);
   expect(text).toContain("Lantern Works");
   expect(text).not.toContain("Harbor Lights");

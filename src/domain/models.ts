@@ -61,13 +61,7 @@ export interface PortfolioItem {
   description: string;
   url?: string;
   mediaId?: Id;
-  kind?:
-    | "code"
-    | "playable"
-    | "demonstration"
-    | "art-design"
-    | "technical-breakdown"
-    | "other";
+  kind?: "code" | "playable" | "demonstration" | "art-design" | "technical-breakdown" | "other";
   aiContribution?: string;
   humanContribution?: string;
   review?: string;
@@ -289,13 +283,7 @@ export interface Application {
   message: string;
   portfolioIds: Id[];
   availability: string;
-  status:
-    | "submitted"
-    | "shortlisted"
-    | "declined"
-    | "withdrawn"
-    | "offered"
-    | "accepted";
+  status: "submitted" | "shortlisted" | "declined" | "withdrawn" | "offered" | "accepted";
   createdAt: ISODate;
   trial?: string;
 }
@@ -325,13 +313,7 @@ export interface Offer {
   roleId: Id;
   senderId: Id;
   recipientId: Id;
-  status:
-    | "pending"
-    | "changes requested"
-    | "accepted"
-    | "declined"
-    | "expired"
-    | "withdrawn";
+  status: "pending" | "changes requested" | "accepted" | "declined" | "expired" | "withdrawn";
   revisions: OfferRevision[];
   acceptedRevision?: number;
   expiresAt: ISODate;
@@ -410,7 +392,12 @@ export interface MediaAttachment {
   scanState?: "quarantined" | "clean" | "rejected" | "failed";
   inspectionState?: import("./file-inspection").InspectionState;
   validationError?: string;
-  image?: { version: string; width: number; height: number; variants: { width: number; height: number; bytes: number }[] };
+  image?: {
+    version: string;
+    width: number;
+    height: number;
+    variants: { width: number; height: number; bytes: number }[];
+  };
   publicPresentation?: boolean;
   createdAt: ISODate;
 }
@@ -456,7 +443,10 @@ export interface PreviewConfig {
 }
 export type ViewData = Omit<DomainData, "conversations" | "messages"> & {
   shellProjection?: { profileIds: string[]; omittedFields: string[] };
-  summaryProjection?: { profiles?: { ids: string[]; omittedFields: string[] }; projects?: { ids: string[]; omittedFields: string[] } };
+  summaryProjection?: {
+    profiles?: { ids: string[]; omittedFields: string[] };
+    projects?: { ids: string[]; omittedFields: string[] };
+  };
   session: Session;
   config: PreviewConfig;
   blockedPeople: { id: Id; name: string }[];
@@ -536,7 +526,14 @@ export interface OfferInput {
 }
 export type ProjectInput = Omit<
   Project,
-  "id" | "ownerId" | "createdAt" | "updatedAt" | "hidden" | "termsHistory" | "editingRevision" | "completed"
+  | "id"
+  | "ownerId"
+  | "createdAt"
+  | "updatedAt"
+  | "hidden"
+  | "termsHistory"
+  | "editingRevision"
+  | "completed"
 >;
 export type RoleInput = Omit<Role, "id" | "projectId"> & { id?: Id };
 export type ErrorCode =
@@ -555,7 +552,7 @@ export class ServiceError extends Error {
     public code: ErrorCode,
     message: string,
     public fields: Record<string, string> = {},
-    public usageLimit?: import("./usage-limits").UsageLimit,
+    public usageLimit?: import("./usage-limits").UsageLimit
   ) {
     super(message);
     this.name = "ServiceError";

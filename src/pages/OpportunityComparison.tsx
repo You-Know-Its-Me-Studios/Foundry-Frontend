@@ -4,13 +4,7 @@ import { mergeView, useRelatedData } from "../app/data";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
-import {
-  PageHead,
-  Empty,
-  Field,
-  Badge,
-  ProjectMedia,
-} from "../components/ui";
+import { PageHead, Empty, Field, Badge, ProjectMedia } from "../components/ui";
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { weeklyLabel, recruitmentPolicy } from "../domain/collaboration";
@@ -18,24 +12,24 @@ import { useExpansion, expansionServices } from "../app/expansion";
 export function OpportunityComparison() {
   const { data: base } = useApp(),
     [params, setParams] = useSearchParams();
-  const selectedRecords = useRelatedData({ projectIds: params.get("projects")?.split(",").slice(0, 3).join(",") });
+  const selectedRecords = useRelatedData({
+    projectIds: params.get("projects")?.split(",").slice(0, 3).join(",")
+  });
   const data = mergeView(base, selectedRecords.data),
-    saved = data.projects.filter((p) =>
-      data.saved.some((s) => s.kind === "project" && s.targetId === p.id),
+    saved = data.projects.filter(p =>
+      data.saved.some(s => s.kind === "project" && s.targetId === p.id)
     );
-  const selected = (
-    params.get("projects")?.split(",") || saved.slice(0, 3).map((p) => p.id)
-  )
-    .filter((id) => saved.some((p) => p.id === id))
+  const selected = (params.get("projects")?.split(",") || saved.slice(0, 3).map(p => p.id))
+    .filter(id => saved.some(p => p.id === id))
     .slice(0, 3);
   return (
     <>
       <PageHead eyebrow="Saved Opportunities" title="Compare the Actual Work" />
       <MultiSelect
         label="Projects to Compare (Up to 3)"
-        options={saved.map((p) => ({ value: p.id, label: p.name }))}
+        options={saved.map(p => ({ value: p.id, label: p.name }))}
         value={selected}
-        onChange={(v) => {
+        onChange={v => {
           const n = new URLSearchParams(params);
           n.set("projects", v.slice(-3).join(","));
           setParams(n);
@@ -54,31 +48,40 @@ export function OpportunityComparison() {
         />
       ) : (
         <div className="opportunity-comparison">
-          {selected.map((id) => {
-            const p = saved.find((p) => p.id === id)!,
-              roles = data.roles.filter((r) => r.projectId === id),
-              role =
-                roles.find((r) => r.id === params.get(`role-${id}`)) ||
-                roles[0];
+          {selected.map(id => {
+            const p = saved.find(p => p.id === id)!,
+              roles = data.roles.filter(r => r.projectId === id),
+              role = roles.find(r => r.id === params.get(`role-${id}`)) || roles[0];
             return (
               <section className="comparison-column" key={id}>
                 <ProjectMedia project={p} />
                 <h2>
                   <Link to={`/projects/${id}`}>{p.name}</Link>
                 </h2>
-                <Badge>{recruitmentPolicy(p, role, role ? selectedRecords.data?.counts?.[`role:${role.id}`] ?? data.memberships.filter(member => member.roleId === role.id).length : 0).label}</Badge>
+                <Badge>
+                  {
+                    recruitmentPolicy(
+                      p,
+                      role,
+                      role
+                        ? (selectedRecords.data?.counts?.[`role:${role.id}`] ??
+                            data.memberships.filter(member => member.roleId === role.id).length)
+                        : 0
+                    ).label
+                  }
+                </Badge>
                 {role ? (
                   <>
                     <Field label={`Role in ${p.name}`}>
                       <select
                         value={role.id}
-                        onChange={(e) => {
+                        onChange={e => {
                           const n = new URLSearchParams(params);
                           n.set(`role-${id}`, e.target.value);
                           setParams(n);
                         }}
                       >
-                        {roles.map((r) => (
+                        {roles.map(r => (
                           <option key={r.id} value={r.id}>
                             {r.title}
                           </option>
@@ -115,17 +118,11 @@ export function OpportunityComparison() {
     </>
   );
 }
-function ComparisonPlan({
-  projectId,
-  roleId,
-}: {
-  projectId: string;
-  roleId: string;
-}) {
+function ComparisonPlan({ projectId, roleId }: { projectId: string; roleId: string }) {
   const state = useExpansion(`comparison-plan:${roleId}`, () =>
-    expansionServices.community.list("rolePlans", { projectId, pageSize: 30 }),
+    expansionServices.community.list("rolePlans", { projectId, pageSize: 30 })
   );
-  const plan = state.data?.items.find((p) => p.roleId === roleId);
+  const plan = state.data?.items.find(p => p.roleId === roleId);
   return plan ? (
     <div className="comparison-plan">
       <h3>First Contribution</h3>

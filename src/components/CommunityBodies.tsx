@@ -211,12 +211,14 @@ export function CommunityBody({
           Collaboration With {memberName(r.subjectId)}
           {project && ` · ${project.name}`}
         </p>
-        {([
-          ["communication", "Communication"],
-          ["clarity", "Clarity"],
-          ["feedback", "Feedback"],
-          ["scope", "Scope Management"]
-        ] as const).map(([key, title]) => (
+        {(
+          [
+            ["communication", "Communication"],
+            ["clarity", "Clarity"],
+            ["feedback", "Feedback"],
+            ["scope", "Scope Management"]
+          ] as const
+        ).map(([key, title]) => (
           <TextSection key={key} title={title} text={r[key]} />
         ))}
         <TextSection title="Owner Response" text={r.response} />

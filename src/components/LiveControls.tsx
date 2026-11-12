@@ -2,54 +2,32 @@ import { useRef } from "react";
 import { X } from "@phosphor-icons/react";
 import { useSearchParams } from "react-router-dom";
 import { Field } from "./ui";
-import {
-  enumLabel,
-  PROJECT_CATEGORIES,
-  OPENNESS_OPTIONS,
-} from "../domain/labels";
-import {
-  COMMITMENT_OPTIONS,
-  STAGE_OPTIONS,
-  RECRUITMENT_OPTIONS,
-} from "../domain/collaboration";
-import {
-  localClock,
-  timezoneOffset,
-  utcWindow,
-  type WorkingWindow,
-} from "../domain/working-time";
+import { enumLabel, PROJECT_CATEGORIES, OPENNESS_OPTIONS } from "../domain/labels";
+import { COMMITMENT_OPTIONS, STAGE_OPTIONS, RECRUITMENT_OPTIONS } from "../domain/collaboration";
+import { localClock, timezoneOffset, utcWindow, type WorkingWindow } from "../domain/working-time";
 
 const optionLabels = new Map<string, string>([
   ...PROJECT_CATEGORIES,
   ...OPENNESS_OPTIONS.map(([a, b]) => [a, b] as const),
   ...STAGE_OPTIONS,
   ...RECRUITMENT_OPTIONS,
-  ...COMMITMENT_OPTIONS.map((o) => [o.value, o.label] as const),
+  ...COMMITMENT_OPTIONS.map(o => [o.value, o.label] as const)
 ]);
-export function searchSummary(
-  query: string,
-): { key: string; value: string; label: string }[] {
+export function searchSummary(query: string): { key: string; value: string; label: string }[] {
   return [...new URLSearchParams(query)]
     .filter(
       ([key]) =>
-        ![
-          "sort",
-          "page",
-          "workingStart",
-          "workingEnd",
-          "workingTimezone",
-          "overlap",
-        ].includes(key),
+        !["sort", "page", "workingStart", "workingEnd", "workingTimezone", "overlap"].includes(key)
     )
     .flatMap(([key, values]) =>
       values
         .split(",")
         .filter(Boolean)
-        .map((value) => ({
+        .map(value => ({
           key,
           value,
-          label: optionLabels.get(value) || enumLabel(value),
-        })),
+          label: optionLabels.get(value) || enumLabel(value)
+        }))
     )
     .concat(
       new URLSearchParams(query).has("overlap")
@@ -57,14 +35,14 @@ export function searchSummary(
             {
               key: "overlap",
               value: "",
-              label: `${new URLSearchParams(query).get("overlap")}+ Hours Overlap · ${new URLSearchParams(query).get("workingStart") || "14:00"}–${new URLSearchParams(query).get("workingEnd") || "18:00"} ${new URLSearchParams(query).get("workingTimezone") || "UTC"}`,
-            },
+              label: `${new URLSearchParams(query).get("overlap")}+ Hours Overlap · ${new URLSearchParams(query).get("workingStart") || "14:00"}–${new URLSearchParams(query).get("workingEnd") || "18:00"} ${new URLSearchParams(query).get("workingTimezone") || "UTC"}`
+            }
           ]
-        : [],
+        : []
     );
 }
 export function ActiveFilters({
-  parameterLabels = {},
+  parameterLabels = {}
 }: {
   parameterLabels?: Record<string, string>;
 }) {
@@ -82,29 +60,20 @@ export function ActiveFilters({
           onClick={() => {
             const next = new URLSearchParams(params);
             if (key === "overlap")
-              [
-                "overlap",
-                "workingStart",
-                "workingEnd",
-                "workingTimezone",
-              ].forEach((k) => next.delete(k));
+              ["overlap", "workingStart", "workingEnd", "workingTimezone"].forEach(k =>
+                next.delete(k)
+              );
             else {
-              const left = (next.get(key) || "")
-                .split(",")
-                .filter((v) => v !== value);
+              const left = (next.get(key) || "").split(",").filter(v => v !== value);
               if (left.length) next.set(key, left.join(","));
               else next.delete(key);
             }
             next.delete("page");
             setParams(next);
             requestAnimationFrame(() => {
-              const nextButton =
-                host.current?.querySelector<HTMLButtonElement>("button");
+              const nextButton = host.current?.querySelector<HTMLButtonElement>("button");
               if (nextButton) nextButton.focus();
-              else
-                document
-                  .querySelector<HTMLInputElement>(".browse-search input")
-                  ?.focus();
+              else document.querySelector<HTMLInputElement>(".browse-search input")?.focus();
             });
           }}
         >
@@ -118,7 +87,7 @@ export function ActiveFilters({
 }
 export function WorkingWindowFields({
   value,
-  onChange,
+  onChange
 }: {
   value: WorkingWindow;
   onChange: (next: WorkingWindow) => void;
@@ -134,14 +103,11 @@ export function WorkingWindowFields({
   return (
     <fieldset className="working-window">
       <legend>Working Window</legend>
-      <Field
-        label="Timezone"
-        hint="Use a timezone such as America/New_York or UTC+01:00."
-      >
+      <Field label="Timezone" hint="Use a timezone such as America/New_York or UTC+01:00.">
         <input
           list="foundry-timezones"
           value={value.timeZone}
-          onChange={(e) => onChange({ ...value, timeZone: e.target.value })}
+          onChange={e => onChange({ ...value, timeZone: e.target.value })}
         />
       </Field>
       <datalist id="foundry-timezones">
@@ -155,8 +121,8 @@ export function WorkingWindowFields({
           "Europe/Berlin",
           "Asia/Kolkata",
           "Asia/Tokyo",
-          "Australia/Sydney",
-        ].map((z) => (
+          "Australia/Sydney"
+        ].map(z => (
           <option key={z} value={z} />
         ))}
       </datalist>
@@ -165,14 +131,14 @@ export function WorkingWindowFields({
           <input
             type="time"
             value={value.start}
-            onChange={(e) => onChange({ ...value, start: e.target.value })}
+            onChange={e => onChange({ ...value, start: e.target.value })}
           />
         </Field>
         <Field label="End Time">
           <input
             type="time"
             value={value.end}
-            onChange={(e) => onChange({ ...value, end: e.target.value })}
+            onChange={e => onChange({ ...value, end: e.target.value })}
           />
         </Field>
       </div>
@@ -200,6 +166,6 @@ export function profileWorkingWindow(profile: {
   return {
     timeZone,
     start: localClock(profile.overlapStart, timeZone),
-    end: localClock(profile.overlapEnd, timeZone),
+    end: localClock(profile.overlapEnd, timeZone)
   };
 }

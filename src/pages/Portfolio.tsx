@@ -365,9 +365,7 @@ function PortfolioPublishing() {
                         <dd>{dns?.txtName || `_foundry.${site.domain}`}</dd>
                         <dt>TXT Value</dt>
                         <dd>
-                          <code>
-                            {dns?.txtValue || `foundry-verification=${site.domainToken}`}
-                          </code>
+                          <code>{dns?.txtValue || `foundry-verification=${site.domainToken}`}</code>
                         </dd>
                         <dt>CNAME Target</dt>
                         <dd>{dns?.cname || "Hosting target awaiting configuration"}</dd>

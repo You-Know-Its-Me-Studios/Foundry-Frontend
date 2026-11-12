@@ -300,7 +300,9 @@ export function AnchorList({
     remove = useAction(() => pins.refresh());
   useEffect(() => {
     if (!target || !pins.data) return;
-    const row = root.current?.querySelector<HTMLElement>(`#${CSS.escape(`alloy-anchor-${target}`)}`);
+    const row = root.current?.querySelector<HTMLElement>(
+      `#${CSS.escape(`alloy-anchor-${target}`)}`
+    );
     row?.scrollIntoView({ block: "nearest" });
     row?.focus({ preventScroll: true });
   }, [target, pins.data]);

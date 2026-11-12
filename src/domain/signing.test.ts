@@ -8,7 +8,7 @@ beforeEach(() => {
     location: new URL("https://joinfoundry.xyz/workspace/agreements"),
     dispatchEvent: events.dispatchEvent.bind(events),
     addEventListener: events.addEventListener.bind(events),
-    removeEventListener: events.removeEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events)
   });
   vi.stubGlobal("BroadcastChannel", undefined);
   vi.stubGlobal(
@@ -21,13 +21,15 @@ beforeEach(() => {
             ? {
                 profileId: "member",
                 account: { emailVerified: true },
-                application: "foundry", providers: [], csrfToken: "isolated-csrf",
+                application: "foundry",
+                providers: [],
+                csrfToken: "isolated-csrf"
               }
-            : { attemptId: "server-bound-attempt" },
+            : { attemptId: "server-bound-attempt" }
         ),
-        { status: 200 },
+        { status: 200 }
       );
-    }),
+    })
   );
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -35,18 +37,18 @@ it("sends signing intent through credentialed CSRF-protected API requests with o
   const { request: apiRequest } = await import("../services/api");
   await apiRequest("/auth/identity/start", "POST", {
     disclosureVersion: "disclosure-v1",
-    disclosureAccepted: true,
+    disclosureAccepted: true
   });
   const request = calls.at(-1)!;
   expect(request.url).toMatch(/\/api\/auth\/identity\/start$/);
   expect(request.url).not.toContain("/api/api");
   expect(request.init.credentials).toBe("include");
   expect(request.init.headers).toMatchObject({
-    "X-CSRF-Token": "isolated-csrf",
+    "X-CSRF-Token": "isolated-csrf"
   });
   expect(JSON.parse(request.init.body as string)).toEqual({
     disclosureVersion: "disclosure-v1",
-    disclosureAccepted: true,
+    disclosureAccepted: true
   });
 });
 it("preserves the exact server consent and document revision without provider secrets or approval flags", async () => {
@@ -58,11 +60,11 @@ it("preserves the exact server consent and document revision without provider se
     title: "Foundry Commercial Access Agreement",
     url: "https://joinfoundry.xyz/commercial-access-agreement",
     status: "published" as const,
-    effectiveAt: "2026-10-25T00:00:00Z",
+    effectiveAt: "2026-10-25T00:00:00Z"
   };
   await agreementClient.consent(p, {
     attemptId: "attempt",
-    consentText: "Exact server consent",
+    consentText: "Exact server consent"
   });
   const body = JSON.parse(calls.at(-1)!.init.body as string);
   expect(body).toEqual({
@@ -71,9 +73,8 @@ it("preserves the exact server consent and document revision without provider se
     digest: p.digest,
     accepted: true,
     attemptId: "attempt",
-    consentText: "Exact server consent",
+    consentText: "Exact server consent"
   });
   expect(body).not.toHaveProperty("approved");
   expect(body).not.toHaveProperty("apiKey");
 });
-

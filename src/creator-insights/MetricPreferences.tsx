@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode
+} from "react";
 import { usePerson } from "../app/state";
 import { tool } from "../components/MembershipTools";
 
@@ -6,7 +14,13 @@ export type MetricCardStyle = "number" | "donut" | "line" | "bar";
 type Choice = MetricCardStyle | "default";
 type Snapshot = { styles: Record<string, MetricCardStyle> };
 type PreferenceResponse = Snapshot;
-type Pending = { choice: Choice; revision: number; attempts: number; sending: boolean; timer?: ReturnType<typeof setTimeout> };
+type Pending = {
+  choice: Choice;
+  revision: number;
+  attempts: number;
+  sending: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+};
 type PreferenceStore = {
   snapshot: Snapshot;
   listeners: Set<() => void>;
@@ -18,17 +32,30 @@ type PreferenceStore = {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => Snapshot;
 };
-type PreferenceContext = { styles: Record<string, MetricCardStyle>; setStyle: (id: string, style: Choice) => void };
+type PreferenceContext = {
+  styles: Record<string, MetricCardStyle>;
+  setStyle: (id: string, style: Choice) => void;
+};
 
 const Preferences = createContext<PreferenceContext | null>(null);
 const stores = new Map<string, PreferenceStore>();
 
 function makeStore(): PreferenceStore {
   const store: PreferenceStore = {
-    snapshot: { styles: {} }, listeners: new Set(), touched: new Set(), pending: new Map(),
-    loading: false, loaded: false, loadAttempts: 0,
-    subscribe: listener => { store.listeners.add(listener); return () => { store.listeners.delete(listener); }; },
-    getSnapshot: () => store.snapshot,
+    snapshot: { styles: {} },
+    listeners: new Set(),
+    touched: new Set(),
+    pending: new Map(),
+    loading: false,
+    loaded: false,
+    loadAttempts: 0,
+    subscribe: listener => {
+      store.listeners.add(listener);
+      return () => {
+        store.listeners.delete(listener);
+      };
+    },
+    getSnapshot: () => store.snapshot
   };
   return store;
 }
@@ -36,7 +63,10 @@ const empty = makeStore();
 function accountStore(id: string | undefined): PreferenceStore {
   if (!id) return empty;
   let store = stores.get(id);
-  if (!store) { store = makeStore(); stores.set(id, store); }
+  if (!store) {
+    store = makeStore();
+    stores.set(id, store);
+  }
   return store;
 }
 function publish(store: PreferenceStore, styles: Record<string, MetricCardStyle>) {
@@ -51,18 +81,25 @@ function loadPreferences(id: string, store: PreferenceStore) {
   if (store.loaded || store.loading || store.loadAttempts >= 3) return;
   store.loading = true;
   store.loadAttempts++;
-  void tool<PreferenceResponse>("/custom-reports/card-preferences").then(response => {
-    const next: Record<string, MetricCardStyle> = {};
-    for (const [cardId, style] of Object.entries(response.styles || {})) if (isStyle(style)) next[cardId] = style;
-    for (const cardId of store.touched) {
-      if (store.snapshot.styles[cardId]) next[cardId] = store.snapshot.styles[cardId];
-      else delete next[cardId];
-    }
-    store.loaded = true;
-    publish(store, next);
-  }).catch(() => {
-    if (store.loadAttempts < 3) setTimeout(() => loadPreferences(id, store), store.loadAttempts * 1000);
-  }).finally(() => { store.loading = false; });
+  void tool<PreferenceResponse>("/custom-reports/card-preferences")
+    .then(response => {
+      const next: Record<string, MetricCardStyle> = {};
+      for (const [cardId, style] of Object.entries(response.styles || {}))
+        if (isStyle(style)) next[cardId] = style;
+      for (const cardId of store.touched) {
+        if (store.snapshot.styles[cardId]) next[cardId] = store.snapshot.styles[cardId];
+        else delete next[cardId];
+      }
+      store.loaded = true;
+      publish(store, next);
+    })
+    .catch(() => {
+      if (store.loadAttempts < 3)
+        setTimeout(() => loadPreferences(id, store), store.loadAttempts * 1000);
+    })
+    .finally(() => {
+      store.loading = false;
+    });
 }
 
 function schedule(id: string, store: PreferenceStore, cardId: string, delay: number) {
@@ -84,7 +121,11 @@ async function savePreference(id: string, store: PreferenceStore, cardId: string
   pending.sending = true;
   let saved = false;
   try {
-    await tool<PreferenceResponse>("/custom-reports/card-preferences", "PATCH", { cardId, style: sentChoice, accountId: id });
+    await tool<PreferenceResponse>("/custom-reports/card-preferences", "PATCH", {
+      cardId,
+      style: sentChoice,
+      accountId: id
+    });
     saved = true;
   } catch {
     // Keep the local selection. A later retry or selection can still save it.
@@ -120,11 +161,19 @@ export function MetricCardProvider({ children }: { children: ReactNode }) {
   const accountId = person?.id;
   const store = useMemo(() => accountStore(accountId), [accountId]);
   const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  useEffect(() => { if (accountId) loadPreferences(accountId, store); }, [accountId, store]);
-  const setStyle = useCallback((cardId: string, style: Choice) => {
-    if (accountId) choose(accountId, store, cardId, style);
+  useEffect(() => {
+    if (accountId) loadPreferences(accountId, store);
   }, [accountId, store]);
-  const context = useMemo(() => ({ styles: snapshot.styles, setStyle }), [snapshot.styles, setStyle]);
+  const setStyle = useCallback(
+    (cardId: string, style: Choice) => {
+      if (accountId) choose(accountId, store, cardId, style);
+    },
+    [accountId, store]
+  );
+  const context = useMemo(
+    () => ({ styles: snapshot.styles, setStyle }),
+    [snapshot.styles, setStyle]
+  );
   return <Preferences.Provider value={context}>{children}</Preferences.Provider>;
 }
 

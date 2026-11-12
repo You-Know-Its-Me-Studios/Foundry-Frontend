@@ -8,7 +8,14 @@ import { PageResourceCache } from "./resources";
 import type { ViewData } from "../domain/models";
 
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
-vi.mock("../alloy/access", async importOriginal => ({ ...await importOriginal<typeof import("../alloy/access")>(), useAlloyAccess: () => ({ data: { full: true, active: false }, enabled: true, refresh: async () => {} }) }));
+vi.mock("../alloy/access", async importOriginal => ({
+  ...(await importOriginal<typeof import("../alloy/access")>()),
+  useAlloyAccess: () => ({
+    data: { full: true, active: false },
+    enabled: true,
+    refresh: async () => {}
+  })
+}));
 import { Layout } from "./Layout";
 
 let root: Root, container: HTMLDivElement, app: AppState;
@@ -16,24 +23,76 @@ beforeEach(() => {
   (
     globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true;
-  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    }
+  );
   vi.stubGlobal("requestAnimationFrame", () => 0);
   vi.stubGlobal("cancelAnimationFrame", () => {});
-  Object.defineProperty(document, "fonts", { configurable: true, value: { ready: Promise.resolve() } });
+  Object.defineProperty(document, "fonts", {
+    configurable: true,
+    value: { ready: Promise.resolve() }
+  });
   vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   const person = { id: "member", name: "Test Member", avatar: "", moderator: false };
-  const collections = Object.fromEntries(["projects", "roles", "applications", "expressionsOfInterest", "savedSearches", "invitations", "offers", "memberships", "updates", "milestones", "saved", "notifications", "media", "reports", "blockedPeople"].map(key => [key, []]));
-  const data = { ...collections, profiles: [person], schemaVersion: 6, revision: 1, config: { latency: 0, failNext: null }, session: { profileId: person.id } } as unknown as ViewData;
+  const collections = Object.fromEntries(
+    [
+      "projects",
+      "roles",
+      "applications",
+      "expressionsOfInterest",
+      "savedSearches",
+      "invitations",
+      "offers",
+      "memberships",
+      "updates",
+      "milestones",
+      "saved",
+      "notifications",
+      "media",
+      "reports",
+      "blockedPeople"
+    ].map(key => [key, []])
+  );
+  const data = {
+    ...collections,
+    profiles: [person],
+    schemaVersion: 6,
+    revision: 1,
+    config: { latency: 0, failNext: null },
+    session: { profileId: person.id }
+  } as unknown as ViewData;
   const resources = new PageResourceCache();
-  const workspace = { profileId: person.id, areas: [], stores: [], ownedProjectIds: [], attention: [], counts: { projects: 0, resources: 0, sessions: 0, feedback: 0, submissions: 0, orders: 0 } };
+  const workspace = {
+    profileId: person.id,
+    areas: [],
+    stores: [],
+    ownedProjectIds: [],
+    attention: [],
+    counts: { projects: 0, resources: 0, sessions: 0, feedback: 0, submissions: 0, orders: 0 }
+  };
   resources.get("workspace-navigation").set(() => workspace);
-  resources.get('data:profile-edit:{"page":1,"pageSize":20,"collection":"profile"}').set(() => ({ ...data, pages: {} }));
+  resources
+    .get('data:profile-edit:{"page":1,"pageSize":20,"collection":"profile"}')
+    .set(() => ({ ...data, pages: {} }));
   app = {
-    application: "foundry", resources, providers: [], data, appLoading: false,
-    workspace, account: null, services: {} as AppState["services"],
-    refresh: async () => {}, refreshAccount: async () => {},
-    refreshNotifications: async () => {}, refreshNotificationSummary: async () => {},
-    act: async task => task(), toast: () => {},
+    application: "foundry",
+    resources,
+    providers: [],
+    data,
+    appLoading: false,
+    workspace,
+    account: null,
+    services: {} as AppState["services"],
+    refresh: async () => {},
+    refreshAccount: async () => {},
+    refreshNotifications: async () => {},
+    refreshNotificationSummary: async () => {},
+    act: async task => task(),
+    toast: () => {}
   };
   container = document.createElement("div");
   document.body.append(container);
@@ -60,16 +119,12 @@ async function mount(path = "/workspace/editor/resources/new") {
             { element: createElement(AppContext.Provider, { value: app }, createElement(Layout)) },
             createElement(Route, {
               path: "*",
-              element: createElement(
-                "button",
-                { id: "page-action" },
-                "Page action",
-              ),
-            }),
-          ),
-        ),
-      ),
-    ),
+              element: createElement("button", { id: "page-action" }, "Page action")
+            })
+          )
+        )
+      )
+    )
   );
 }
 function button(selector: string) {
@@ -87,16 +142,10 @@ it("closes the public navigation on Escape and returns focus to its trigger", as
   const trigger = button('[aria-controls="app-navigation"]');
   await click(trigger);
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  expect(document.activeElement).toBe(
-    container.querySelector(".primary-navigation a"),
-  );
-  expect(
-    container.querySelector("#app-navigation")?.getAttribute("data-open"),
-  ).toBe("true");
+  expect(document.activeElement).toBe(container.querySelector(".primary-navigation a"));
+  expect(container.querySelector("#app-navigation")?.getAttribute("data-open")).toBe("true");
   await act(async () =>
-    document.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    ),
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
   );
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(document.activeElement).toBe(trigger);
@@ -107,15 +156,13 @@ it("closes public navigation after a destination change and keeps the active des
   const trigger = button('[aria-controls="app-navigation"]');
   await click(trigger);
   await click(
-    container.querySelector<HTMLAnchorElement>(
-      '.secondary-navigation a[href="/pricing"]',
-    )!,
+    container.querySelector<HTMLAnchorElement>('.secondary-navigation a[href="/pricing"]')!
   );
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(
     container
       .querySelector('.secondary-navigation a[href="/pricing"]')
-      ?.getAttribute("aria-current"),
+      ?.getAttribute("aria-current")
   ).toBe("page");
 });
 
@@ -123,18 +170,18 @@ it("retains a first-time editor's contextual activity and closes its disclosure 
   await mount();
   const trigger = button('[aria-controls="workspace-navigation-links"]');
   expect(trigger.textContent).toContain("Your Content");
-  expect(container.querySelector('#workspace-navigation-links a[href="/workspace/creator"]')?.getAttribute('aria-current')).toBe('page');
   expect(
-    container.querySelector(
-      '#workspace-navigation-links a[href="/workspace/storefront"]',
-    ),
+    container
+      .querySelector('#workspace-navigation-links a[href="/workspace/creator"]')
+      ?.getAttribute("aria-current")
+  ).toBe("page");
+  expect(
+    container.querySelector('#workspace-navigation-links a[href="/workspace/storefront"]')
   ).toBeNull();
   await click(trigger);
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   await act(async () =>
-    document.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    ),
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
   );
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(document.activeElement).toBe(trigger);
@@ -143,26 +190,22 @@ it("retains a first-time editor's contextual activity and closes its disclosure 
 it("opens account tools while closing public navigation and follows the existing settings route", async () => {
   await mount();
   const navigation = button('[aria-controls="app-navigation"]'),
-    account = button('.account-avatar-button');
+    account = button(".account-avatar-button");
   await click(navigation);
   await click(account);
   expect(navigation.getAttribute("aria-expanded")).toBe("false");
   expect(account.getAttribute("aria-expanded")).toBe("true");
-  expect(
-    container.querySelector('.header-account-menu a[href="/workspace"]'),
-  ).not.toBeNull();
+  expect(container.querySelector('.header-account-menu a[href="/workspace"]')).not.toBeNull();
   await click(
     container.querySelector<HTMLAnchorElement>(
-      '.header-account-menu a[href="/workspace/settings"]',
-    )!,
+      '.header-account-menu a[href="/workspace/settings"]'
+    )!
   );
   expect(account.getAttribute("aria-expanded")).toBe("false");
   expect(
     container
-      .querySelector(
-        '#workspace-navigation-links a[href="/workspace/settings"]',
-      )
-      ?.getAttribute("aria-current"),
+      .querySelector('#workspace-navigation-links a[href="/workspace/settings"]')
+      ?.getAttribute("aria-current")
   ).toBe("page");
 });
 

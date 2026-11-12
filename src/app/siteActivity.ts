@@ -19,8 +19,11 @@ function loadClient(): Promise<Client | null> {
 function send(run: (client: Client) => void): void {
   void loadClient().then(client => {
     if (!client) return;
-    try { run(client); }
-    catch { /* Optional site activity cannot interrupt an application action. */ }
+    try {
+      run(client);
+    } catch {
+      /* Optional site activity cannot interrupt an application action. */
+    }
   });
 }
 
@@ -43,6 +46,9 @@ export function trackWorkflow(id: WorkflowId, step: string, outcome: Outcome = "
 export async function flushEvents(): Promise<void> {
   const client = await loadClient();
   if (!client) return;
-  try { await client.flushEvents(); }
-  catch { /* Optional site activity cannot interrupt an application action. */ }
+  try {
+    await client.flushEvents();
+  } catch {
+    /* Optional site activity cannot interrupt an application action. */
+  }
 }

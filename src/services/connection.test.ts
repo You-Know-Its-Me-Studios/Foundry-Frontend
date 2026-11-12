@@ -1,13 +1,9 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const json = (
-  data: unknown,
-  status = 200,
-  headers: Record<string, string> = {},
-) =>
+const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json", ...headers },
+    headers: { "Content-Type": "application/json", ...headers }
   });
 beforeEach(() => {
   vi.resetModules();
@@ -26,25 +22,21 @@ afterEach(() => {
 it("shares one readiness sequence between concurrent API and public news reads", async () => {
   const attempts = new Map<string, number>();
   const fetcher = vi.fn(async (url: string) => {
-    if (url.endsWith("/ready"))
-      return json({ status: Date.now() >= 5000 ? "ready" : "starting" });
+    if (url.endsWith("/ready")) return json({ status: Date.now() >= 5000 ? "ready" : "starting" });
     const attempt = (attempts.get(url) || 0) + 1;
     attempts.set(url, attempt);
     return attempt === 1 ? json({}, 503) : json({ url });
   });
   vi.stubGlobal("fetch", fetcher);
-  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } =
-    await import("./connection");
+  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } = await import("./connection");
   const pending = Promise.all([
     fetchJsonWithRecovery(`${API_ROOT}/view`),
     fetchJsonWithRecovery(`${API_ROOT}/news/home`),
-    fetchJsonWithRecovery(`${API_ROOT}/marketplace/products`),
+    fetchJsonWithRecovery(`${API_ROOT}/marketplace/products`)
   ]);
   await vi.advanceTimersByTimeAsync(7000);
   expect((await pending).map(({ data }) => data)).toHaveLength(3);
-  expect(
-    fetcher.mock.calls.filter(([url]) => url.endsWith("/ready")),
-  ).toHaveLength(3);
+  expect(fetcher.mock.calls.filter(([url]) => url.endsWith("/ready"))).toHaveLength(3);
   expect([...attempts.values()]).toEqual([2, 2, 2]);
   expect(connectionRecovery.getSnapshot().status).toBe("idle");
   expect(vi.getTimerCount()).toBe(0);
@@ -54,18 +46,17 @@ it("does not accept HTML, non-ready JSON, wrong content types, or unsuccessful r
   let readyCalls = 0,
     dataCalls = 0;
   const fetcher = vi.fn(async (url: string) => {
-    if (!url.endsWith("/ready"))
-      return ++dataCalls === 1 ? json({}, 503) : json({ success: true });
+    if (!url.endsWith("/ready")) return ++dataCalls === 1 ? json({}, 503) : json({ success: true });
     return [
       new Response("<html>Starting</html>", {
-        headers: { "Content-Type": "text/html" },
+        headers: { "Content-Type": "text/html" }
       }),
       json({ status: "ok" }),
       new Response('{"status":"ready"}', {
-        headers: { "Content-Type": "text/plain" },
+        headers: { "Content-Type": "text/plain" }
       }),
       json({ status: "ready" }, 503),
-      json({ status: "ready" }),
+      json({ status: "ready" })
     ][readyCalls++];
   });
   vi.stubGlobal("fetch", fetcher);
@@ -80,7 +71,7 @@ it("does not accept HTML, non-ready JSON, wrong content types, or unsuccessful r
   expect((probe as unknown as [string, RequestInit])[1]).toMatchObject({
     credentials: "omit",
     cache: "no-store",
-    redirect: "error",
+    redirect: "error"
   });
 });
 
@@ -91,7 +82,7 @@ it("honors Retry-After without exceeding the overall recovery window", async () 
       ? json({ status: "ready" })
       : ++dataCalls === 1
         ? json({}, 503, { "Retry-After": "45" })
-        : json({ loaded: true }),
+        : json({ loaded: true })
   );
   vi.stubGlobal("fetch", fetcher);
   const { fetchJsonWithRecovery, API_ROOT } = await import("./connection");
@@ -111,8 +102,14 @@ it("shares recovery through the real authenticated-session and public-news clien
     if (count === 1) return json({}, 503);
     return json(
       url.endsWith("/auth/session")
-        ? { profileId: null, account: null, application: "foundry", providers: [], csrfToken: "isolated" }
-        : { items: [] },
+        ? {
+            profileId: null,
+            account: null,
+            application: "foundry",
+            providers: [],
+            csrfToken: "isolated"
+          }
+        : { items: [] }
     );
   });
   vi.stubGlobal("fetch", fetcher);
@@ -121,32 +118,31 @@ it("shares recovery through the real authenticated-session and public-news clien
   const pending = Promise.all([authClient.session(), newsService.list([], 1)]);
   await vi.advanceTimersByTimeAsync(1000);
   expect(await pending).toEqual([
-    { profileId: null, account: null, application: "foundry", providers: [], csrfToken: "isolated" },
-    { items: [] },
+    {
+      profileId: null,
+      account: null,
+      application: "foundry",
+      providers: [],
+      csrfToken: "isolated"
+    },
+    { items: [] }
   ]);
-  expect(
-    fetcher.mock.calls.filter(([url]) => url.endsWith("/ready")),
-  ).toHaveLength(1);
-  expect(
-    fetcher.mock.calls.find(([url]) => url.endsWith("/news?page=1"))?.[1]
-      ?.credentials,
-  ).toBe("omit");
-  expect(
-    fetcher.mock.calls.find(([url]) => url.endsWith("/auth/session"))?.[1]
-      ?.credentials,
-  ).toBe("include");
+  expect(fetcher.mock.calls.filter(([url]) => url.endsWith("/ready"))).toHaveLength(1);
+  expect(fetcher.mock.calls.find(([url]) => url.endsWith("/news?page=1"))?.[1]?.credentials).toBe(
+    "omit"
+  );
+  expect(fetcher.mock.calls.find(([url]) => url.endsWith("/auth/session"))?.[1]?.credentials).toBe(
+    "include"
+  );
 });
 
 it("a Retry-After beyond the budget does not prolong recovery or trigger another request", async () => {
-  const fetcher = vi
-    .fn()
-    .mockResolvedValue(json({}, 503, { "Retry-After": "600" }));
+  const fetcher = vi.fn().mockResolvedValue(json({}, 503, { "Retry-After": "600" }));
   vi.stubGlobal("fetch", fetcher);
-  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } =
-    await import("./connection");
-  const rejected = expect(
-    fetchJsonWithRecovery(`${API_ROOT}/view`),
-  ).rejects.toMatchObject({ code: "STORAGE" });
+  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } = await import("./connection");
+  const rejected = expect(fetchJsonWithRecovery(`${API_ROOT}/view`)).rejects.toMatchObject({
+    code: "STORAGE"
+  });
   await vi.advanceTimersByTimeAsync(120000);
   await rejected;
   expect(fetcher).toHaveBeenCalledTimes(1);
@@ -166,15 +162,14 @@ it("counts initial fetch and a hanging response body inside the same 120 seconds
         ok: true,
         status: 200,
         headers: new Headers({ "Content-Type": "application/json" }),
-        json: () => new Promise(() => {}),
+        json: () => new Promise(() => {})
       };
-    }),
+    })
   );
-  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } =
-    await import("./connection");
-  const rejection = expect(
-    fetchJsonWithRecovery(`${API_ROOT}/view`),
-  ).rejects.toMatchObject({ code: "STORAGE" });
+  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } = await import("./connection");
+  const rejection = expect(fetchJsonWithRecovery(`${API_ROOT}/view`)).rejects.toMatchObject({
+    code: "STORAGE"
+  });
   await vi.advanceTimersByTimeAsync(119999);
   expect(connectionRecovery.getSnapshot().status).toBe("idle");
   await vi.advanceTimersByTimeAsync(1);
@@ -193,23 +188,15 @@ it("retains one deadline across sequential reads sharing a scoped signal", async
       if (url.endsWith("/first"))
         return ++firstCalls === 1 ? json({}, 503) : json({ session: true });
       return new Promise<Response>(() => {});
-    }),
+    })
   );
   const { fetchJsonWithRecovery, API_ROOT, withReadScope, connectionRecovery } =
     await import("./connection");
   const controller = new AbortController();
   const pending = withReadScope(controller.signal, async () => {
-    await fetchJsonWithRecovery(
-      `${API_ROOT}/first`,
-      {},
-      { signal: controller.signal },
-    );
+    await fetchJsonWithRecovery(`${API_ROOT}/first`, {}, { signal: controller.signal });
     firstCompleted = true;
-    await fetchJsonWithRecovery(
-      `${API_ROOT}/second`,
-      {},
-      { signal: controller.signal },
-    );
+    await fetchJsonWithRecovery(`${API_ROOT}/second`, {}, { signal: controller.signal });
   });
   const rejection = expect(pending).rejects.toMatchObject({ code: "STORAGE" });
   await vi.advanceTimersByTimeAsync(120000);
@@ -220,21 +207,18 @@ it("retains one deadline across sequential reads sharing a scoped signal", async
 });
 
 it("latches exhaustion until one explicit Retry, with no background keepalive", async () => {
-  const fetcher = vi
-    .fn()
-    .mockRejectedValue(new TypeError("Network unavailable"));
+  const fetcher = vi.fn().mockRejectedValue(new TypeError("Network unavailable"));
   vi.stubGlobal("fetch", fetcher);
-  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } =
-    await import("./connection");
-  const rejected = expect(
-    fetchJsonWithRecovery(`${API_ROOT}/news/home`),
-  ).rejects.toMatchObject({ code: "STORAGE" });
+  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } = await import("./connection");
+  const rejected = expect(fetchJsonWithRecovery(`${API_ROOT}/news/home`)).rejects.toMatchObject({
+    code: "STORAGE"
+  });
   await vi.advanceTimersByTimeAsync(120000);
   await rejected;
   const calls = fetcher.mock.calls.length;
-  await expect(fetchJsonWithRecovery(`${API_ROOT}/view`)).rejects.toMatchObject(
-    { code: "STORAGE" },
-  );
+  await expect(fetchJsonWithRecovery(`${API_ROOT}/view`)).rejects.toMatchObject({
+    code: "STORAGE"
+  });
   await vi.advanceTimersByTimeAsync(300000);
   expect(fetcher).toHaveBeenCalledTimes(calls);
   const listener = vi.fn(),
@@ -244,30 +228,23 @@ it("latches exhaustion until one explicit Retry, with no background keepalive", 
   expect(listener).toHaveBeenCalledTimes(1);
   fetcher.mockResolvedValue(json({ restored: true }));
   expect((await fetchJsonWithRecovery(`${API_ROOT}/view`)).data).toEqual({
-    restored: true,
+    restored: true
   });
   unsubscribe();
   expect(vi.getTimerCount()).toBe(0);
 });
 
 it("cancels one subscriber without interrupting another and stops when all demand is gone", async () => {
-  const fetcher = vi
-    .fn()
-    .mockRejectedValue(new TypeError("Network unavailable"));
+  const fetcher = vi.fn().mockRejectedValue(new TypeError("Network unavailable"));
   vi.stubGlobal("fetch", fetcher);
-  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } =
-    await import("./connection");
+  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } = await import("./connection");
   const first = new AbortController(),
     second = new AbortController();
   const one = expect(
-    fetchJsonWithRecovery(`${API_ROOT}/view`, {}, { signal: first.signal }),
+    fetchJsonWithRecovery(`${API_ROOT}/view`, {}, { signal: first.signal })
   ).rejects.toMatchObject({ name: "AbortError" });
   const two = expect(
-    fetchJsonWithRecovery(
-      `${API_ROOT}/news/home`,
-      {},
-      { signal: second.signal },
-    ),
+    fetchJsonWithRecovery(`${API_ROOT}/news/home`, {}, { signal: second.signal })
   ).rejects.toMatchObject({ name: "AbortError" });
   await vi.advanceTimersByTimeAsync(1000);
   first.abort();
@@ -280,61 +257,55 @@ it("cancels one subscriber without interrupting another and stops when all deman
   expect(vi.getTimerCount()).toBe(0);
   const calls = fetcher.mock.calls.length;
   await expect(
-    fetchJsonWithRecovery(`${API_ROOT}/view`, {}, { signal: first.signal }),
+    fetchJsonWithRecovery(`${API_ROOT}/view`, {}, { signal: first.signal })
   ).rejects.toMatchObject({ name: "AbortError" });
   expect(fetcher).toHaveBeenCalledTimes(calls);
 });
 
 it.each([401, 403, 404, 409, 422])(
   "preserves HTTP %i without starting cold-start probes",
-  async (status) => {
-    const fetcher = vi
-      .fn()
-      .mockResolvedValue(json({ error: { code: "VALIDATION" } }, status));
+  async status => {
+    const fetcher = vi.fn().mockResolvedValue(json({ error: { code: "VALIDATION" } }, status));
     vi.stubGlobal("fetch", fetcher);
     const { fetchJsonWithRecovery, API_ROOT } = await import("./connection");
-    expect(
-      (await fetchJsonWithRecovery(`${API_ROOT}/view`)).response.status,
-    ).toBe(status);
+    expect((await fetchJsonWithRecovery(`${API_ROOT}/view`)).response.status).toBe(status);
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
-  },
+  }
 );
 
 it.each(["POST", "PUT", "PATCH", "DELETE"])(
   "never replays a %s mutation, even with mistaken safeRead opt-in",
-  async (method) => {
-    const fetcher = vi
-      .fn()
-      .mockRejectedValue(new TypeError("Response was lost"));
+  async method => {
+    const fetcher = vi.fn().mockRejectedValue(new TypeError("Response was lost"));
     vi.stubGlobal("fetch", fetcher);
     const { fetchJsonWithRecovery, API_ROOT } = await import("./connection");
     await expect(
       fetchJsonWithRecovery(
         `${API_ROOT}/auth/mfa/enrollment/confirm`,
         { method },
-        { safeRead: true },
-      ),
+        { safeRead: true }
+      )
     ).rejects.toMatchObject({
       code: "STORAGE",
-      message: expect.stringContaining("outcome could not be confirmed"),
+      message: expect.stringContaining("outcome could not be confirmed")
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
-  },
+  }
 );
 
 it.each([
   "/auth/google",
   "/community/resources/test/download/version",
-  "/marketplace/unsubscribe/member/token",
-])("does not replay side-effect GET %s", async (path) => {
+  "/marketplace/unsubscribe/member/token"
+])("does not replay side-effect GET %s", async path => {
   const fetcher = vi.fn().mockRejectedValue(new TypeError("Response was lost"));
   vi.stubGlobal("fetch", fetcher);
   const { fetchJsonWithRecovery, API_ROOT } = await import("./connection");
-  await expect(
-    fetchJsonWithRecovery(`${API_ROOT}${path}`),
-  ).rejects.toMatchObject({ code: "STORAGE" });
+  await expect(fetchJsonWithRecovery(`${API_ROOT}${path}`)).rejects.toMatchObject({
+    code: "STORAGE"
+  });
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
 
@@ -345,23 +316,21 @@ it("retries only explicitly opted-in read-only search POSTs with the same payloa
       ? json({ status: "ready" })
       : ++calls === 1
         ? json({}, 503)
-        : json({ items: [] }),
+        : json({ items: [] })
   );
   vi.stubGlobal("fetch", fetcher);
   const { fetchJsonWithRecovery, API_ROOT } = await import("./connection");
   const init = {
     method: "POST",
     body: '{"search":"game"}',
-    headers: { "X-CSRF-Token": "isolated" },
+    headers: { "X-CSRF-Token": "isolated" }
   };
   const pending = fetchJsonWithRecovery(`${API_ROOT}/catalog/projects`, init, {
-    safeRead: true,
+    safeRead: true
   });
   await vi.advanceTimersByTimeAsync(1000);
   await pending;
-  const searches = fetcher.mock.calls.filter(([url]) =>
-    url.endsWith("/catalog/projects"),
-  );
+  const searches = fetcher.mock.calls.filter(([url]) => url.endsWith("/catalog/projects"));
   expect(searches).toHaveLength(2);
   for (const call of searches)
     expect((call as unknown as [string, RequestInit])[1]).toMatchObject(init);
@@ -372,7 +341,7 @@ it("cleans up a synchronous scoped loader failure", async () => {
   await expect(
     withReadScope(new AbortController().signal, () => {
       throw new Error("Invalid loader");
-    }),
+    })
   ).rejects.toThrow("Invalid loader");
   expect(connectionRecovery.getSnapshot().status).toBe("idle");
   expect(vi.getTimerCount()).toBe(0);

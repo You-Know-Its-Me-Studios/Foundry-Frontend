@@ -11,12 +11,10 @@ import "../news.css";
 export function News() {
   const [params, setParams] = useSearchParams(),
     { topics, page, invalidTopic } = newsQuery(params);
-  const state = useNews(
-    `news:${topics.join(",")}:${page}:${invalidTopic}`,
-    () =>
-      invalidTopic
-        ? Promise.reject(new Error("Choose a supported news category."))
-        : newsService.list(topics, page),
+  const state = useNews(`news:${topics.join(",")}:${page}:${invalidTopic}`, () =>
+    invalidTopic
+      ? Promise.reject(new Error("Choose a supported news category."))
+      : newsService.list(topics, page)
   );
   const select = (topic?: NewsTopic) => {
     const next = new URLSearchParams(params);
@@ -24,10 +22,9 @@ export function News() {
     next.delete("topic");
     next.delete("page");
     if (topic)
-      (selected.includes(topic)
-        ? selected.filter((t) => t !== topic)
-        : [...selected, topic]
-      ).forEach((t) => next.append("topic", t));
+      (selected.includes(topic) ? selected.filter(t => t !== topic) : [...selected, topic]).forEach(
+        t => next.append("topic", t)
+      );
     setParams(next, { preventScrollReset: true });
   };
   const go = (value: number) => {
@@ -58,9 +55,7 @@ export function News() {
           </button>
         ))}
       </div>
-      {state.loading && !result && (
-        <SectionLoader label="Loading News…" />
-      )}
+      {state.loading && !result && <SectionLoader label="Loading News…" />}
       <ErrorBox error={state.error} />
       {state.error && (
         <button
@@ -100,18 +95,26 @@ export function News() {
               </p>
               <div className="news-top-stories">
                 <NewsStory article={result.items[0]} directory variant="lead" />
-                {result.items.length > 1 && <aside className="news-headlines" aria-label="More Headlines">{result.items.slice(1, 4).map(article => <NewsStory key={article.id} article={article} directory variant="compact" />)}</aside>}
+                {result.items.length > 1 && (
+                  <aside className="news-headlines" aria-label="More Headlines">
+                    {result.items.slice(1, 4).map(article => (
+                      <NewsStory key={article.id} article={article} directory variant="compact" />
+                    ))}
+                  </aside>
+                )}
               </div>
-              {result.items.length > 4 && <div className="news-list">{result.items.slice(4).map(article => <NewsStory key={article.id} article={article} directory variant="card" />)}</div>}
+              {result.items.length > 4 && (
+                <div className="news-list">
+                  {result.items.slice(4).map(article => (
+                    <NewsStory key={article.id} article={article} directory variant="card" />
+                  ))}
+                </div>
+              )}
             </>
           )}
           {result.total > result.pageSize && (
             <nav className="pagination" aria-label="News Pages">
-              <button
-                className="button subtle"
-                disabled={page === 1}
-                onClick={() => go(page - 1)}
-              >
+              <button className="button subtle" disabled={page === 1} onClick={() => go(page - 1)}>
                 Previous
               </button>
               <span>

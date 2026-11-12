@@ -41,7 +41,6 @@
   color: var(--muted);
 }
 
-
 .community-moderation {
   margin: 28px 0;
 }
@@ -91,7 +90,9 @@ html[data-input-mode="keyboard"] .resource-type-options > label:has(input:focus-
   outline: var(--focus-ring-width) solid var(--focus-ring);
   outline-offset: 2px;
 }
-.resource-type-options input:focus-visible { outline: none; }
+.resource-type-options input:focus-visible {
+  outline: none;
+}
 .resource-type-options input {
   width: 17px;
   height: 17px;
@@ -119,7 +120,6 @@ html[data-input-mode="keyboard"] .resource-type-options > label:has(input:focus-
     flex-direction: column;
   }
 
-
   .discovery-alert-link {
     justify-content: flex-start;
   }
@@ -136,4 +136,7 @@ html[data-input-mode="keyboard"] .resource-type-options > label:has(input:focus-
     line-height: 1.5;
   }
 }
-.resource-type-options > label > span { min-width: 0; overflow-wrap: anywhere; }
+.resource-type-options > label > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

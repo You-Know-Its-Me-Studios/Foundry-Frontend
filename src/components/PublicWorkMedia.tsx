@@ -1,11 +1,5 @@
 import { useState } from "react";
-export function PublicWorkMedia({
-  mediaId,
-  title,
-}: {
-  mediaId: string;
-  title: string;
-}) {
+export function PublicWorkMedia({ mediaId, title }: { mediaId: string; title: string }) {
   const [error, setError] = useState(false),
     [retry, setRetry] = useState(0);
   return error ? (
@@ -21,7 +15,7 @@ export function PublicWorkMedia({
         className="text-link"
         onClick={() => {
           setError(false);
-          setRetry((value) => value + 1);
+          setRetry(value => value + 1);
         }}
       >
         Retry

@@ -12,7 +12,7 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   move: vi.fn(async () => ({})),
   refresh: vi.fn(async () => {}),
-  event: vi.fn(() => () => {}),
+  event: vi.fn(() => () => {})
 }));
 vi.mock("./state", () => ({
   useAlloy: () => ({ messaging: { onEvent: mocks.event } }),
@@ -20,21 +20,29 @@ vi.mock("./state", () => ({
   errorText: (error: Error) => error.message,
   humanDate: () => "Today",
   useResource: (_load: unknown, key: string) => ({
-    data: key.startsWith("board-task:") ? mocks.detail : key.startsWith("board-options:")
-      ? { items: [{ id: "project-1", name: "Current Project" }] }
-      : mocks.page,
+    data: key.startsWith("board-task:")
+      ? mocks.detail
+      : key.startsWith("board-options:")
+        ? { items: [{ id: "project-1", name: "Current Project" }] }
+        : mocks.page,
     loading: false,
     refresh: mocks.refresh,
     setData: vi.fn(),
-    requestGeneration: () => 0,
-  }),
+    requestGeneration: () => 0
+  })
 }));
-vi.mock("../app/state", async (importOriginal) => ({
+vi.mock("../app/state", async importOriginal => ({
   ...(await importOriginal<typeof import("../app/state")>()),
   usePerson: () => ({ id: "me", name: "Member", handle: "member" }),
-  useApp: () => ({ resources, application: "alloy", appLoading: false, data: { session: { profileId: "me" } }, refresh: vi.fn(async () => {}) }),
+  useApp: () => ({
+    resources,
+    application: "alloy",
+    appLoading: false,
+    data: { session: { profileId: "me" } },
+    refresh: vi.fn(async () => {})
+  })
 }));
-vi.mock("./boardApi", async (original) => {
+vi.mock("./boardApi", async original => {
   const module = await original<typeof import("./boardApi")>();
   return { ...module, boardApi: { ...module.boardApi, move: mocks.move, save: mocks.save } };
 });
@@ -54,7 +62,7 @@ const task = {
   blocked: false,
   labels: [],
   assigneeIds: [],
-  checklist: { total: 0, done: 0 },
+  checklist: { total: 0, done: 0 }
 };
 beforeEach(() => {
   resources = new PageResourceCache();
@@ -63,11 +71,22 @@ beforeEach(() => {
     canWrite: true,
     canManage: true,
     people: [],
-    columns: { backlog: { total: 1, items: [task] } },
+    columns: { backlog: { total: 1, items: [task] } }
   };
   mocks.move.mockClear();
   mocks.save.mockReset();
-  mocks.detail = { ...task, description: "A saved task", blockedReason: "", projectId: null, sources: [], checklist: [], createdAt: "2026-11-03T10:00:00Z", canWrite: true, canManage: true, people: [] };
+  mocks.detail = {
+    ...task,
+    description: "A saved task",
+    blockedReason: "",
+    projectId: null,
+    sources: [],
+    checklist: [],
+    createdAt: "2026-11-03T10:00:00Z",
+    canWrite: true,
+    canManage: true,
+    people: []
+  };
   mocks.refresh.mockClear();
   container = document.createElement("div");
   document.body.append(container);
@@ -78,22 +97,27 @@ afterEach(async () => {
   container.remove();
 });
 async function mount() {
-  router = createMemoryRouter([{ path: "*", element: <div className="alloy-app"><HubBoard communityId="hub-1" /></div> }]);
-  await act(() =>
-    root.render(
-      <RouterProvider router={router} />,
-    ),
-  );
+  router = createMemoryRouter([
+    {
+      path: "*",
+      element: (
+        <div className="alloy-app">
+          <HubBoard communityId="hub-1" />
+        </div>
+      )
+    }
+  ]);
+  await act(() => root.render(<RouterProvider router={router} />));
 }
 
 it("uses the shared anchored popover for task moves without changing the trusted move payload", async () => {
   await mount();
   let trigger = container.querySelector<HTMLButtonElement>(
-    '[aria-label="Move Options for Review the work"]',
+    '[aria-label="Move Options for Review the work"]'
   )!;
   await act(() => trigger.click());
   const popover = container.querySelector<HTMLElement>(
-    ".alloy-action-popover.alloy-task-move-popover",
+    ".alloy-action-popover.alloy-task-move-popover"
   )!;
   expect(popover.getAttribute("role")).toBe("dialog");
   expect(popover.style.left).not.toBe("");
@@ -103,33 +127,23 @@ it("uses the shared anchored popover for task moves without changing the trusted
     select.dispatchEvent(new Event("change", { bubbles: true }));
     await Promise.resolve();
   });
-  expect(mocks.move).toHaveBeenCalledWith(
-    "hub-1",
-    task,
-    "in-progress",
-    undefined,
-    undefined,
-  );
+  expect(mocks.move).toHaveBeenCalledWith("hub-1", task, "in-progress", undefined, undefined);
   expect(container.querySelector(".alloy-task-move-popover")).toBeNull();
   expect(mocks.refresh).toHaveBeenCalledOnce();
 });
 
 it("keeps filter selection in the existing query and supports Escape dismissal", async () => {
   await mount();
-  const filters = [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Filters")!;
+  const filters = [...container.querySelectorAll<HTMLButtonElement>("button")].find(
+    button => button.textContent === "Filters"
+  )!;
   await act(() => filters.click());
-  let trigger = container.querySelector<HTMLButtonElement>(
-    ".alloy-board-filter-choice button",
-  )!;
+  let trigger = container.querySelector<HTMLButtonElement>(".alloy-board-filter-choice button")!;
   await act(() => trigger.click());
-  const filter = container.querySelector(
-    ".alloy-board-filter-options",
-  )!;
+  const filter = container.querySelector(".alloy-board-filter-options")!;
   expect(filter.querySelector("input")).not.toBeNull();
   await act(() =>
-    document.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
-    ),
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
   );
   expect(container.querySelector(".alloy-board-filter-options")).toBeNull();
   expect(document.activeElement).toBe(filters);
@@ -137,10 +151,8 @@ it("keeps filter selection in the existing query and supports Escape dismissal",
   trigger = container.querySelector<HTMLButtonElement>(".alloy-board-filter-choice button")!;
   await act(() => trigger.click());
   const choice = [
-    ...container.querySelectorAll<HTMLButtonElement>(
-      ".alloy-board-options button",
-    ),
-  ].find((button) => button.textContent === "Current Project")!;
+    ...container.querySelectorAll<HTMLButtonElement>(".alloy-board-options button")
+  ].find(button => button.textContent === "Current Project")!;
   await act(() => choice.click());
   expect(trigger.textContent).toBe("Current Project");
   expect(container.querySelector(".alloy-board-filter-options")).toBeNull();
@@ -159,18 +171,34 @@ it("opens a contextual drawer and preserves unsaved input when saving fails", as
   expect(container.querySelector("dialog")).toBeNull();
   const title = container.querySelector<HTMLInputElement>('[data-task-field="title"]')!;
   await act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(title, "Edited task title");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+      title,
+      "Edited task title"
+    );
     title.dispatchEvent(new Event("input", { bubbles: true }));
   });
   mocks.save.mockRejectedValueOnce(new Error("Controlled save failure"));
-  await act(async () => { container.querySelector(".alloy-task-detail form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await Promise.resolve(); });
+  await act(async () => {
+    container
+      .querySelector(".alloy-task-detail form")!
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await Promise.resolve();
+  });
   expect(mocks.save).toHaveBeenCalledWith("hub-1", "task-1", 3, { title: "Edited task title" });
   expect(title.value).toBe("Edited task title");
   expect(container.textContent).toContain("Controlled save failure");
-  await act(() => container.querySelector(".alloy-task-drawer")!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+  await act(() =>
+    container
+      .querySelector(".alloy-task-drawer")!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+  );
   expect(container.textContent).toContain("Your Unsaved Edits Will Be Discarded.");
   expect(container.querySelector(".alloy-task-drawer")).not.toBeNull();
-  await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Keep Editing")!.click());
+  await act(() =>
+    [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find(button => button.textContent === "Keep Editing")!
+      .click()
+  );
   expect(title.value).toBe("Edited task title");
 });
 
@@ -179,7 +207,10 @@ it("guards browser Back and route changes until dirty edits are explicitly disca
   await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
   const title = container.querySelector<HTMLInputElement>('[data-task-field="title"]')!;
   await act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(title, "Keep my task edits");
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
+      title,
+      "Keep my task edits"
+    );
     title.dispatchEvent(new Event("input", { bubbles: true }));
   });
   const beforeUnload = new Event("beforeunload", { cancelable: true });
@@ -188,11 +219,19 @@ it("guards browser Back and route changes until dirty edits are explicitly disca
   await act(() => router.navigate(-1));
   expect(router.state.location.search).toContain("task=task-1");
   expect(container.textContent).toContain("Discard your unsaved task edits and leave this view?");
-  await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Keep Editing")!.click());
+  await act(() =>
+    [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find(button => button.textContent === "Keep Editing")!
+      .click()
+  );
   expect(title.value).toBe("Keep my task edits");
   await act(() => router.navigate("/alloy/communities"));
   expect(router.state.location.pathname).toBe("/");
-  await act(() => [...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Discard and Leave")!.click());
+  await act(() =>
+    [...container.querySelectorAll<HTMLButtonElement>("button")]
+      .find(button => button.textContent === "Discard and Leave")!
+      .click()
+  );
   expect(router.state.location.pathname).toBe("/alloy/communities");
   expect(container.querySelector(".alloy-task-drawer")).toBeNull();
 });
@@ -201,21 +240,42 @@ it("does not permit leaving during a pending save and rearms the guard after sav
   await mount();
   await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
   const title = container.querySelector<HTMLInputElement>('[data-task-field="title"]')!;
-  const change = async (value: string) => act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(title, value);
-    title.dispatchEvent(new Event("input", { bubbles: true }));
-  });
+  const change = async (value: string) =>
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(title, value);
+      title.dispatchEvent(new Event("input", { bubbles: true }));
+    });
   await change("Saved task edit");
   let resolve!: (value: unknown) => void;
-  mocks.save.mockReturnValueOnce(new Promise(done => { resolve = done; }));
-  await act(() => container.querySelector(".alloy-task-detail form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+  mocks.save.mockReturnValueOnce(
+    new Promise(done => {
+      resolve = done;
+    })
+  );
+  await act(() =>
+    container
+      .querySelector(".alloy-task-detail form")!
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
+  );
   await act(() => router.navigate("/alloy/communities"));
-  expect(container.textContent).toContain("Your task is saving. Wait for it to finish before leaving.");
-  expect([...container.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === "Discard and Leave")!.disabled).toBe(true);
+  expect(container.textContent).toContain(
+    "Your task is saving. Wait for it to finish before leaving."
+  );
+  expect(
+    [...container.querySelectorAll<HTMLButtonElement>("button")].find(
+      button => button.textContent === "Discard and Leave"
+    )!.disabled
+  ).toBe(true);
   expect(router.state.location.pathname).toBe("/");
-  await act(async () => { mocks.detail = { ...mocks.detail, title: "Saved task edit", revision: 4 }; resolve(mocks.detail); await Promise.resolve(); });
+  await act(async () => {
+    mocks.detail = { ...mocks.detail, title: "Saved task edit", revision: 4 };
+    resolve(mocks.detail);
+    await Promise.resolve();
+  });
   expect(router.state.location.pathname).toBe("/");
-  expect(container.textContent).not.toContain("Discard your unsaved task edits and leave this view?");
+  expect(container.textContent).not.toContain(
+    "Discard your unsaved task edits and leave this view?"
+  );
   await change("A later unsaved edit");
   await act(() => router.navigate("/alloy/communities"));
   expect(container.textContent).toContain("Discard your unsaved task edits and leave this view?");

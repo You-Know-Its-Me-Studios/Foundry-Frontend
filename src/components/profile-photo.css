@@ -1,25 +1,118 @@
 /* Single-image profile photo cropper shared by Foundry and Alloy. Colors come from the
    dialog's theme tokens, so light, dark and Alloy dialogs need no separate rules. */
-dialog.profile-photo-dialog { max-width: 440px; }
-.profile-photo-editor { --profile-photo-stage: min(100%, 320px); display: grid; justify-items: center; gap: 12px; }
+dialog.profile-photo-dialog {
+  max-width: 440px;
+}
+.profile-photo-editor {
+  --profile-photo-stage: min(100%, 320px);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
 .profile-photo-stage,
-.profile-photo-empty { position: relative; width: var(--profile-photo-stage); aspect-ratio: 1; border-radius: var(--popover-radius, 8px); overflow: hidden; background: var(--panel2, var(--panel)); border: 1px solid var(--line); }
-.profile-photo-stage { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
-.profile-photo-stage:active { cursor: grabbing; }
-.profile-photo-stage.is-saving { cursor: progress; }
-.profile-photo-stage:focus-visible { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--focus-ring, var(--accent)); }
-.profile-photo-source { position: absolute; top: 0; left: 0; max-width: none; max-height: none; transform-origin: 0 0; pointer-events: none; }
+.profile-photo-empty {
+  position: relative;
+  width: var(--profile-photo-stage);
+  aspect-ratio: 1;
+  border-radius: var(--popover-radius, 8px);
+  overflow: hidden;
+  background: var(--panel2, var(--panel));
+  border: 1px solid var(--line);
+}
+.profile-photo-stage {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+.profile-photo-stage:active {
+  cursor: grabbing;
+}
+.profile-photo-stage.is-saving {
+  cursor: progress;
+}
+.profile-photo-stage:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--panel),
+    0 0 0 4px var(--focus-ring, var(--accent));
+}
+.profile-photo-source {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  max-height: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
 /* The guide stays fixed; its oversized shadow dims everything outside the saved circle. */
-.profile-photo-guide { position: absolute; inset: 10%; border-radius: 50%; border: 2px solid var(--ink, var(--panel)); box-shadow: 0 0 0 200vmax var(--theme-backdrop); pointer-events: none; }
-.profile-photo-stage:focus-visible .profile-photo-guide { border-color: var(--focus-ring, var(--accent)); }
-.profile-photo-empty { display: grid; place-items: center; }
-.profile-photo-empty-guide { position: absolute; inset: 10%; border-radius: 50%; border: 2px dashed var(--line); pointer-events: none; }
-.profile-photo-empty > .button { position: relative; }
-.profile-photo-hint { width: var(--profile-photo-stage); margin: 0; font-size: var(--type-help-size, 13px); line-height: 1.5; color: var(--muted); text-align: center; }
-.profile-photo-zoom { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 8px; width: var(--profile-photo-stage); }
-.profile-photo-zoom label { font-weight: 600; color: var(--text); }
-dialog.profile-photo-dialog .profile-photo-zoom input[type="range"] { width: 100%; min-height: 0; padding: 0; margin: 0; accent-color: var(--accent); background: none; border: 0; }
-.profile-photo-replace { justify-self: center; }
-.profile-photo-editor > .field-error { justify-self: stretch; margin: 0; }
-.profile-photo-editor > .actions { justify-self: stretch; margin-top: 8px; }
-@media (prefers-reduced-motion: no-preference) { .profile-photo-guide { transition: border-color 120ms ease; } }
+.profile-photo-guide {
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  border: 2px solid var(--ink, var(--panel));
+  box-shadow: 0 0 0 200vmax var(--theme-backdrop);
+  pointer-events: none;
+}
+.profile-photo-stage:focus-visible .profile-photo-guide {
+  border-color: var(--focus-ring, var(--accent));
+}
+.profile-photo-empty {
+  display: grid;
+  place-items: center;
+}
+.profile-photo-empty-guide {
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  border: 2px dashed var(--line);
+  pointer-events: none;
+}
+.profile-photo-empty > .button {
+  position: relative;
+}
+.profile-photo-hint {
+  width: var(--profile-photo-stage);
+  margin: 0;
+  font-size: var(--type-help-size, 13px);
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+.profile-photo-zoom {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: var(--profile-photo-stage);
+}
+.profile-photo-zoom label {
+  font-weight: 600;
+  color: var(--text);
+}
+dialog.profile-photo-dialog .profile-photo-zoom input[type="range"] {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: var(--accent);
+  background: none;
+  border: 0;
+}
+.profile-photo-replace {
+  justify-self: center;
+}
+.profile-photo-editor > .field-error {
+  justify-self: stretch;
+  margin: 0;
+}
+.profile-photo-editor > .actions {
+  justify-self: stretch;
+  margin-top: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-photo-guide {
+    transition: border-color 120ms ease;
+  }
+}

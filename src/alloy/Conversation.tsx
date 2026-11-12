@@ -40,12 +40,7 @@ import {
   X
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import {
-  alloyApi,
-  type Message,
-  type Person,
-  type Artifact
-} from "./api";
+import { alloyApi, type Message, type Person, type Artifact } from "./api";
 import {
   errorText,
   useAction,
@@ -62,7 +57,7 @@ import {
   Empty,
   ErrorNotice,
   Loading,
-  PageTitle,
+  PageTitle
 } from "./ui";
 import {
   mergeMessages,

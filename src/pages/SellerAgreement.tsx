@@ -5,14 +5,15 @@ import { PageHead, DateLabel } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 export function SellerAgreement() {
   const state = useExpansion("seller-agreement-document", () =>
-    marketplaceServices.configuration(),
+    marketplaceServices.configuration()
   );
   const data = state.data;
   return (
     <div className="container narrow section prose-page">
       <PageHead title="Foundry Marketplace Seller Agreement" />
       <DataState
-        loading={state.loading} hasData={state.data !== undefined}
+        loading={state.loading}
+        hasData={state.data !== undefined}
         error={state.error}
         retry={state.refresh}
       >
@@ -23,10 +24,7 @@ export function SellerAgreement() {
               <DateLabel value={data.agreement.effectiveAt} />
             </p>
             <p>
-              <a
-                className="text-link"
-                href={marketplaceServices.agreementUrl()}
-              >
+              <a className="text-link" href={marketplaceServices.agreementUrl()}>
                 Download Agreement
               </a>
               {" · "}
@@ -35,7 +33,7 @@ export function SellerAgreement() {
               </Link>
             </p>
             <div className="prose-sections">
-              {data.agreement.sections.map((s) => (
+              {data.agreement.sections.map(s => (
                 <section key={s.title}>
                   <div>
                     <h2>{s.title}</h2>

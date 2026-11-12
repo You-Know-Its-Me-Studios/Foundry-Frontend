@@ -56,42 +56,41 @@ function DocumentRow({ value, status }: { value: Copy; status: string }) {
 export function Agreements() {
   const [page, setPage] = useState(1);
   const state = useExpansion(`agreement-documents:${page}`, () =>
-    request<Documents>(`/agreements/documents?page=${page}`),
+    request<Documents>(`/agreements/documents?page=${page}`)
   );
   const rows = state.data
     ? [
         ...state.data.accepted
-          .filter(
-            (row) =>
-              !state.data?.commercial?.some(
-                (signed) => signed.policyId === row.id,
-              ),
-          )
-          .map((row) => ({
+          .filter(row => !state.data?.commercial?.some(signed => signed.policyId === row.id))
+          .map(row => ({
             ...row,
             status: "Accepted",
-            key: `policy:${row.id}`,
+            key: `policy:${row.id}`
           })),
-        ...(state.data.commercial || []).map((row) => ({
+        ...(state.data.commercial || []).map(row => ({
           ...row,
           status: "Signed",
-          key: `commercial:${row.id}`,
+          key: `commercial:${row.id}`
         })),
-        ...state.data.seller.copies.map((row) => ({
+        ...state.data.seller.copies.map(row => ({
           ...row,
           title: "Marketplace Seller Agreement",
           status: "Signed",
-          key: `seller:${row.id}`,
+          key: `seller:${row.id}`
         })),
-        ...state.data.projects.map((row) => ({
+        ...state.data.projects.map(row => ({
           ...row,
           status: "Accepted",
-          key: `project:${row.id}`,
-        })),
+          key: `project:${row.id}`
+        }))
       ].sort((a, b) => (b.at || "").localeCompare(a.at || ""))
     : [];
   return (
-    <AccountPage title="Agreements" body="Review your accepted and signed agreements." className="foundry-agreements">
+    <AccountPage
+      title="Agreements"
+      body="Review your accepted and signed agreements."
+      className="foundry-agreements"
+    >
       <section className="account-form-section your-agreements">
         <h2>Your Agreements</h2>
         <DataState
@@ -103,7 +102,7 @@ export function Agreements() {
         >
           {state.data && (
             <>
-              {rows.map((row) => (
+              {rows.map(row => (
                 <DocumentRow key={row.key} value={row} status={row.status} />
               ))}
               {(page > 1 || state.data.nextPage) && (

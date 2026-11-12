@@ -7,21 +7,16 @@ import type { CollaborationTerms, Compensation } from "../domain/models";
 import { Field } from "./ui";
 export function CompensationEditor({
   value,
-  onChange,
+  onChange
 }: {
   value: Compensation;
   onChange: (value: Compensation) => void;
 }) {
   const c = value;
-  const set = (key: keyof Compensation, v: unknown) =>
-    onChange({ ...c, [key]: v });
+  const set = (key: keyof Compensation, v: unknown) => onChange({ ...c, [key]: v });
   const text = (key: keyof Compensation, label: string, hint?: string) => (
     <Field label={label} required hint={hint}>
-      <input
-        value={String(c[key] ?? "")}
-        onChange={(e) => set(key, e.target.value)}
-        required
-      />
+      <input value={String(c[key] ?? "")} onChange={e => set(key, e.target.value)} required />
     </Field>
   );
   const num = (key: keyof Compensation, label: string, max?: number) => (
@@ -31,9 +26,7 @@ export function CompensationEditor({
         step="0.01"
         value={c[key] === undefined ? "" : Number(c[key])}
         max={max}
-        onChange={(e) =>
-          set(key, e.target.value === "" ? undefined : Number(e.target.value))
-        }
+        onChange={e => set(key, e.target.value === "" ? undefined : Number(e.target.value))}
         required
       />
     </Field>
@@ -46,7 +39,7 @@ export function CompensationEditor({
         </legend>
         <p className="small muted">Unpaid must stand alone.</p>
         <div className="option-grid">
-          {COMPENSATION_KINDS.map((k) => (
+          {COMPENSATION_KINDS.map(k => (
             <label
               className={`choice-chip ${c.kinds.includes(k) ? "selected" : ""}`}
               key={enumLabel(k)}
@@ -54,12 +47,10 @@ export function CompensationEditor({
               <input
                 type="checkbox"
                 checked={c.kinds.includes(k)}
-                onChange={(e) =>
+                onChange={e =>
                   onChange({
                     ...c,
-                    kinds: e.target.checked
-                      ? [...c.kinds, k]
-                      : c.kinds.filter((x) => x !== k),
+                    kinds: e.target.checked ? [...c.kinds, k] : c.kinds.filter(x => x !== k)
                   })
                 }
               />
@@ -70,11 +61,8 @@ export function CompensationEditor({
       </fieldset>
       {(c.kinds.includes("cash") || c.kinds.includes("deferred cash")) && (
         <Field label="Currency" required>
-          <select
-            value={c.currency}
-            onChange={(e) => set("currency", e.target.value)}
-          >
-            {["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "INR"].map((x) => (
+          <select value={c.currency} onChange={e => set("currency", e.target.value)}>
+            {["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "INR"].map(x => (
               <option value={x} key={x}>
                 {enumLabel(x)}
               </option>
@@ -92,18 +80,11 @@ export function CompensationEditor({
           <Field label="Rate Basis" required>
             <select
               value={c.cashBasis || ""}
-              onChange={(e) => set("cashBasis", e.target.value)}
+              onChange={e => set("cashBasis", e.target.value)}
               required
             >
               <option value="">Choose a Rate Basis</option>
-              {[
-                "hourly",
-                "fixed fee",
-                "milestone",
-                "retainer",
-                "salary",
-                "task bounty",
-              ].map((x) => (
+              {["hourly", "fixed fee", "milestone", "retainer", "salary", "task bounty"].map(x => (
                 <option value={x} key={x}>
                   {enumLabel(x)}
                 </option>
@@ -113,7 +94,7 @@ export function CompensationEditor({
           {text(
             "paymentSchedule",
             "Payment schedule",
-            "State when invoices or milestones are paid.",
+            "State when invoices or milestones are paid."
           )}
         </section>
       )}
@@ -125,7 +106,7 @@ export function CompensationEditor({
           {text(
             "revenueDeductions",
             "Allowed deductions",
-            "Write “None” if there are no deductions.",
+            "Write “None” if there are no deductions."
           )}
           {text("revenueDuration", "Share duration")}
         </section>
@@ -137,7 +118,7 @@ export function CompensationEditor({
           {text(
             "profitExpenses",
             "Defined expense basis",
-            "Specify the expenses deducted before calculating the share.",
+            "Specify the expenses deducted before calculating the share."
           )}
         </section>
       )}
@@ -148,7 +129,7 @@ export function CompensationEditor({
           {text(
             "vesting",
             "Proposed vesting conditions",
-            "State duration, cliff, conditions and any formation dependency.",
+            "State duration, cliff, conditions and any formation dependency."
           )}
         </section>
       )}
@@ -159,7 +140,7 @@ export function CompensationEditor({
           {text(
             "deferredTrigger",
             "Payment date or triggering condition",
-            "State whether payment depends on funding, release or another event.",
+            "State whether payment depends on funding, release or another event."
           )}
         </section>
       )}
@@ -173,9 +154,7 @@ export function CompensationEditor({
       {c.kinds.includes("unpaid") && (
         <section className="form-subsection">
           <h4>Unpaid Collaboration</h4>
-          <p className="small muted">
-            No cash, share or equity is included in this category.
-          </p>
+          <p className="small muted">No cash, share or equity is included in this category.</p>
           {text("unpaidCredit", "Proposed credit and portfolio permission")}
         </section>
       )}
@@ -183,7 +162,7 @@ export function CompensationEditor({
         <input
           type="checkbox"
           checked={c.negotiable}
-          onChange={(e) => set("negotiable", e.target.checked)}
+          onChange={e => set("negotiable", e.target.checked)}
         />
         <span>Negotiable</span>
       </label>
@@ -197,7 +176,7 @@ export function TermsEditor({
   principlesOnly = false,
   ownershipDefaults,
   ownershipOverride,
-  onOverrideChange,
+  onOverrideChange
 }: {
   value: CollaborationTerms;
   onChange: (value: CollaborationTerms) => void;
@@ -217,18 +196,18 @@ export function TermsEditor({
           <div className="form-row">
             <WeeklyEditor
               value={weeklyOf(value)}
-              onChange={(weeklyCommitment) =>
+              onChange={weeklyCommitment =>
                 onChange({
                   ...value,
                   weeklyCommitment,
-                  hours: weeklyCommitment.max ?? 0,
+                  hours: weeklyCommitment.max ?? 0
                 })
               }
             />
             <Field label="Expected Duration" required>
               <input
                 value={value.duration}
-                onChange={(e) => set("duration", e.target.value)}
+                onChange={e => set("duration", e.target.value)}
                 required
                 placeholder="e.g. 6 weeks"
               />
@@ -238,7 +217,7 @@ export function TermsEditor({
             <textarea
               rows={3}
               value={value.deliverables}
-              onChange={(e) => set("deliverables", e.target.value)}
+              onChange={e => set("deliverables", e.target.value)}
               required
             />
           </Field>
@@ -246,7 +225,7 @@ export function TermsEditor({
             <textarea
               rows={2}
               value={value.review}
-              onChange={(e) => set("review", e.target.value)}
+              onChange={e => set("review", e.target.value)}
               required
             />
           </Field>
@@ -257,24 +236,18 @@ export function TermsEditor({
           <input
             type="checkbox"
             checked={overrides}
-            onChange={(e) => {
+            onChange={e => {
               setOverrides(e.target.checked);
               onOverrideChange?.(e.target.checked);
               if (!e.target.checked)
                 onChange({
                   ...value,
                   ...Object.fromEntries(
-                    [
-                      "ownership",
-                      "portfolioUse",
-                      "credit",
-                      "access",
-                      "departure",
-                    ].map((k) => [
+                    ["ownership", "portfolioUse", "credit", "access", "departure"].map(k => [
                       k,
-                      ownershipDefaults[k as keyof CollaborationTerms],
-                    ]),
-                  ),
+                      ownershipDefaults[k as keyof CollaborationTerms]
+                    ])
+                  )
                 });
             }}
           />
@@ -282,10 +255,7 @@ export function TermsEditor({
         </label>
       )}
       {full && overrides && (
-        <details
-          className="terms-editor-details"
-          open={principlesOnly || undefined}
-        >
+        <details className="terms-editor-details" open={principlesOnly || undefined}>
           <summary>Contribution Ownership, Credit, Access & Departure</summary>
           {(
             [
@@ -293,16 +263,11 @@ export function TermsEditor({
               ["portfolioUse", "Permitted portfolio use"],
               ["credit", "Credit"],
               ["access", "Access to project materials"],
-              ["departure", "When someone leaves"],
+              ["departure", "When someone leaves"]
             ] as const
           ).map(([k, label]) => (
             <Field key={k} label={label} required>
-              <textarea
-                rows={3}
-                value={value[k]}
-                onChange={(e) => set(k, e.target.value)}
-                required
-              />
+              <textarea rows={3} value={value[k]} onChange={e => set(k, e.target.value)} required />
             </Field>
           ))}
         </details>

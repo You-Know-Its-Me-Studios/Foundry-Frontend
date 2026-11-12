@@ -3,16 +3,11 @@ import { makeSeed } from "./seed";
 import { MockFoundry } from "./mock";
 import { MemoryPersistence } from "./persistence";
 import { migrateDomain } from "./migrations";
-import {
-  categoryLabels,
-  enumLabel,
-  PROJECT_CATEGORIES,
-  uiLabel,
-} from "../domain/labels";
+import { categoryLabels, enumLabel, PROJECT_CATEGORIES, uiLabel } from "../domain/labels";
 import {
   includesOpenness,
   validateOpportunities,
-  validateProfessionalProfile,
+  validateProfessionalProfile
 } from "../domain/profile-validation";
 describe("non-destructive schema migration", () => {
   it("preserves user projects, edits, IDs, recruitment and messages without guessing a software category", () => {
@@ -30,7 +25,7 @@ describe("non-destructive schema migration", () => {
         "shippedWork",
         "education",
         "openness",
-        "opennessMatch",
+        "opennessMatch"
       ])
         delete p[key];
     }
@@ -42,7 +37,7 @@ describe("non-destructive schema migration", () => {
       senderId: "avery",
       body: "Keep this user message.",
       createdAt: "2026-10-24T15:00:00.000Z",
-      mediaIds: [],
+      mediaIds: []
     });
     const next = migrateDomain(old);
     expect(next.schemaVersion).toBe(6);
@@ -52,18 +47,14 @@ describe("non-destructive schema migration", () => {
       name: "My User-Created Research Tool",
       recruitment: "paused",
       categories: [],
-      legacyCategory: "software",
+      legacyCategory: "software"
     });
     expect(next.messages.at(-1)?.body).toBe("Keep this user message.");
     expect(next.profiles[1].technologyExperience).toEqual([]);
-    expect(next.profiles[1].openness.some((p) => p.kind === "paid-work")).toBe(
-      true,
+    expect(next.profiles[1].openness.some(p => p.kind === "paid-work")).toBe(true);
+    expect(next.offers.every(o => o.revisions.every(r => Array.isArray(r.opportunities)))).toBe(
+      true
     );
-    expect(
-      next.offers.every((o) =>
-        o.revisions.every((r) => Array.isArray(r.opportunities)),
-      ),
-    ).toBe(true);
   });
   it("replaces only known old software covers and preserves custom media", () => {
     const old: any = makeSeed();
@@ -75,12 +66,12 @@ describe("non-destructive schema migration", () => {
     custom.cover = "/my-custom-interface.webp";
     custom.preview = "image";
     const result = migrateDomain(old);
-    expect(result.projects.find((p) => p.id === "patchwork")).toMatchObject({
+    expect(result.projects.find(p => p.id === "patchwork")).toMatchObject({
       preview: "product",
-      cover: "/media/products/patchwork-component-inspector.webp",
+      cover: "/media/products/patchwork-component-inspector.webp"
     });
-    expect(result.projects.find((p) => p.id === "fieldnotes")?.cover).toBe(
-      "/my-custom-interface.webp",
+    expect(result.projects.find(p => p.id === "fieldnotes")?.cover).toBe(
+      "/my-custom-interface.webp"
     );
     expect(result.projects).toHaveLength(old.projects.length);
   });
@@ -99,9 +90,7 @@ describe("non-destructive schema migration", () => {
     const next = migrateDomain(raw);
     expect(next.profiles[1].projectInterests).toEqual([]);
     expect(next.profiles[1].legacyInterests).toEqual(["software"]);
-    expect(
-      categoryLabels(next.profiles[1].projectInterests, "software"),
-    ).toEqual(["Software"]);
+    expect(categoryLabels(next.profiles[1].projectInterests, "software")).toEqual(["Software"]);
   });
   it("rejects future schemas without discarding records", () => {
     const raw: any = makeSeed();
@@ -118,15 +107,11 @@ describe("explicit display labels", () => {
     expect(PROJECT_CATEGORIES).toHaveLength(10);
   });
   it("preserves technology names, acronyms and normal user text", () => {
-    expect(uiLabel("AI tools and TypeScript on iOS")).toBe(
-      "AI Tools and TypeScript on iOS",
-    );
+    expect(uiLabel("AI tools and TypeScript on iOS")).toBe("AI Tools and TypeScript on iOS");
     expect(uiLabel("GitHub API for macOS with C++ and C#")).toBe(
-      "GitHub API for macOS with C++ and C#",
+      "GitHub API for macOS with C++ and C#"
     );
-    expect(enumLabel("my unconventional project name")).toBe(
-      "my unconventional project name",
-    );
+    expect(enumLabel("my unconventional project name")).toBe("my unconventional project name");
   });
 });
 let api: MockFoundry;
@@ -138,41 +123,40 @@ describe("categories, professional records and openness through contracts", () =
   it("matches any selected category, then ANDs other filter groups", async () => {
     const matches = await api.catalog.projects({
       categories: ["games", "developer-tools"],
-      pageSize: 50,
+      pageSize: 50
     });
-    expect(matches.items.some((p) => p.id === "afterlight")).toBe(true);
-    expect(matches.items.some((p) => p.id === "relay")).toBe(true);
-    expect(matches.items.some((p) => p.id === "threadline")).toBe(false);
+    expect(matches.items.some(p => p.id === "afterlight")).toBe(true);
+    expect(matches.items.some(p => p.id === "relay")).toBe(true);
+    expect(matches.items.some(p => p.id === "threadline")).toBe(false);
     const restricted = await api.catalog.projects({
       categories: ["games", "developer-tools"],
       stage: "prototype",
-      pageSize: 50,
+      pageSize: 50
     });
-    expect(restricted.items.every((p) => p.stage === "prototype")).toBe(true);
-    expect(restricted.items.map((p) => p.id)).toContain("relay");
+    expect(restricted.items.every(p => p.stage === "prototype")).toBe(true);
+    expect(restricted.items.map(p => p.id)).toContain("relay");
   });
   it("persists multiple project categories when saving and reloading", async () => {
     await api.session.enter("morgan");
     const v = await api.view();
-    const p = v.projects.find((p) => p.id === "relay")!;
+    const p = v.projects.find(p => p.id === "relay")!;
     await api.projects.save(
       { ...p, categories: ["developer-tools", "plugins-extensions"] },
-      v.roles.filter((r) => r.projectId === p.id),
+      v.roles.filter(r => r.projectId === p.id),
       p.id,
       undefined,
-      p.editingRevision ?? 0,
+      p.editingRevision ?? 0
     );
+    expect((await api.view()).projects.find(x => x.id === p.id)?.categories).toEqual([
+      "developer-tools",
+      "plugins-extensions"
+    ]);
     expect(
-      (await api.view()).projects.find((x) => x.id === p.id)?.categories,
-    ).toEqual(["developer-tools", "plugins-extensions"]);
-    expect(
-      (
-        await api.catalog.projects({ categories: ["plugins-extensions"] })
-      ).items.map((p) => p.id),
+      (await api.catalog.projects({ categories: ["plugins-extensions"] })).items.map(p => p.id)
     ).toContain("relay");
   });
   it("creates, orders, edits and removes professional records with persistent service updates", async () => {
-    let p = (await api.view()).profiles.find((p) => p.id === "avery")!;
+    let p = (await api.view()).profiles.find(p => p.id === "avery")!;
     const extra = {
       id: "tech-extra",
       name: "TypeScript",
@@ -181,9 +165,8 @@ describe("categories, professional records and openness through contracts", () =
       activeMonths: 18,
       usage: "current" as const,
       proficiency: "confident" as const,
-      purpose:
-        "Implement typed design prototypes and review their state models.",
-      portfolioIds: [p.portfolio[0].id],
+      purpose: "Implement typed design prototypes and review their state models.",
+      portfolioIds: [p.portfolio[0].id]
     };
     await api.profiles.update({
       technologyExperience: [extra, ...p.technologyExperience],
@@ -196,8 +179,8 @@ describe("categories, professional records and openness through contracts", () =
           current: true,
           responsibilities: "Design and review a defined interface scope.",
           accomplishments: "Completed an annotated source-review prototype.",
-          url: "/evidence/portfolio-avery.md",
-        },
+          url: "/evidence/portfolio-avery.md"
+        }
       ],
       shippedWork: [
         {
@@ -209,10 +192,9 @@ describe("categories, professional records and openness through contracts", () =
           url: "/evidence/portfolio-avery.md",
           collaboration: "team",
           role: "Designer",
-          contribution:
-            "Designed the source inspector and reviewed keyboard behavior.",
-          tools: ["Figma", "TypeScript"],
-        },
+          contribution: "Designed the source inspector and reviewed keyboard behavior.",
+          tools: ["Figma", "TypeScript"]
+        }
       ],
       education: [
         {
@@ -220,11 +202,11 @@ describe("categories, professional records and openness through contracts", () =
           kind: "independent-study",
           title: "Accessible Interface Practice",
           provider: "Independent Study",
-          startDate: "2023-02",
-        },
-      ],
+          startDate: "2023-02"
+        }
+      ]
     });
-    p = (await api.view()).profiles.find((p) => p.id === "avery")!;
+    p = (await api.view()).profiles.find(p => p.id === "avery")!;
     expect(p.technologyExperience[0].id).toBe("tech-extra");
     expect(p.shippedWork[0].contribution).toContain("source inspector");
     await api.profiles.update({
@@ -236,14 +218,12 @@ describe("categories, professional records and openness through contracts", () =
               ...x,
               aiContribution: "Explored draft alternatives.",
               humanContribution: "Designed and tested the final flow.",
-              review: "Corrected focus behavior after removing a source.",
-            },
-      ),
+              review: "Corrected focus behavior after removing a source."
+            }
+      )
     });
-    p = (await api.view()).profiles.find((p) => p.id === "avery")!;
-    expect(p.technologyExperience.some((x) => x.id === "tech-extra")).toBe(
-      false,
-    );
+    p = (await api.view()).profiles.find(p => p.id === "avery")!;
+    expect(p.technologyExperience.some(x => x.id === "tech-extra")).toBe(false);
     expect(p.portfolio[0].review).toContain("focus behavior");
   });
   it("filters discipline and the proficiency of the matching tool", async () => {
@@ -258,7 +238,7 @@ describe("categories, professional records and openness through contracts", () =
           usage: "current",
           proficiency: "advanced",
           purpose: "Design prototypes.",
-          portfolioIds: [],
+          portfolioIds: []
         },
         {
           id: "tool-c",
@@ -268,18 +248,18 @@ describe("categories, professional records and openness through contracts", () =
           usage: "recent",
           proficiency: "exploring",
           purpose: "Explore alternatives.",
-          portfolioIds: [],
-        },
-      ],
+          portfolioIds: []
+        }
+      ]
     });
     expect(
       (
         await api.catalog.people({
           search: "Avery",
           technology: "Claude",
-          proficiency: "advanced",
+          proficiency: "advanced"
         })
-      ).total,
+      ).total
     ).toBe(0);
     expect(
       (
@@ -287,28 +267,25 @@ describe("categories, professional records and openness through contracts", () =
           search: "Avery",
           technology: "Figma",
           proficiency: "advanced",
-          discipline: "Product design",
+          discipline: "Product design"
         })
-      ).total,
+      ).total
     ).toBe(1);
   });
   it("persists openness selections independently from offered compensation", async () => {
     await api.profiles.update({
-      openness: [{ kind: "paid-work" }, { kind: "hobby-collaboration" }],
+      openness: [{ kind: "paid-work" }, { kind: "hobby-collaboration" }]
     });
-    const p = (await api.view()).profiles.find((p) => p.id === "avery")!;
-    expect(p.openness).toEqual([
-      { kind: "paid-work" },
-      { kind: "hobby-collaboration" },
-    ]);
+    const p = (await api.view()).profiles.find(p => p.id === "avery")!;
+    expect(p.openness).toEqual([{ kind: "paid-work" }, { kind: "hobby-collaboration" }]);
     expect(p.compensationPreferences).toContain("cash");
     expect(
       (
         await api.catalog.people({
           search: "Avery",
-          openness: ["hobby-collaboration"],
+          openness: ["hobby-collaboration"]
         })
-      ).total,
+      ).total
     ).toBe(1);
   });
 });
@@ -319,28 +296,21 @@ describe("profile selections and offered opportunity timing", () => {
     original.profiles[0].opennessMatch = "all";
     original.profiles[0].openness = [
       { kind: "paid-work", preferred: true, conditions: "Former constraint" },
-      { kind: "equity-ownership", preferred: false, conditions: "" },
+      { kind: "equity-ownership", preferred: false, conditions: "" }
     ];
     original.savedSearches = [
       {
         id: "search",
-        query: "opennessMode=all&openness=paid-work&technology=TypeScript",
-      },
+        query: "opennessMode=all&openness=paid-work&technology=TypeScript"
+      }
     ];
     const migrated = migrateDomain(original),
       p = migrated.profiles[0];
     expect(p).not.toHaveProperty("opennessMatch");
-    expect(p.openness).toEqual([
-      { kind: "paid-work" },
-      { kind: "equity-ownership" },
-    ]);
+    expect(p.openness).toEqual([{ kind: "paid-work" }, { kind: "equity-ownership" }]);
     expect(includesOpenness(p, ["paid-work"])).toBe(true);
-    expect(includesOpenness(p, ["skill-exchange", "equity-ownership"])).toBe(
-      true,
-    );
-    expect(migrated.savedSearches[0].query).toBe(
-      "openness=paid-work&technology=TypeScript",
-    );
+    expect(includesOpenness(p, ["skill-exchange", "equity-ownership"])).toBe(true);
+    expect(migrated.savedSearches[0].query).toBe("openness=paid-work&technology=TypeScript");
     expect(migrateDomain(migrated)).toEqual(migrated);
   });
   it("validates actual financial offers separately from potential opportunities", () => {
@@ -352,11 +322,11 @@ describe("profile selections and offered opportunity timing", () => {
             id: "future",
             kind: "full-time",
             timing: "potential",
-            conditions: "",
-          },
+            conditions: ""
+          }
         ],
-        cash,
-      ),
+        cash
+      )
     ).toThrow();
     expect(() =>
       validateOpportunities(
@@ -365,17 +335,17 @@ describe("profile selections and offered opportunity timing", () => {
             id: "future",
             kind: "full-time",
             timing: "potential",
-            conditions: "Only if external funding is secured.",
-          },
+            conditions: "Only if external funding is secured."
+          }
         ],
-        cash,
-      ),
+        cash
+      )
     ).not.toThrow();
     expect(() =>
       validateOpportunities(
         [{ id: "now", kind: "full-time", timing: "current", conditions: "" }],
-        cash,
-      ),
+        cash
+      )
     ).toThrow();
     expect(() =>
       validateOpportunities(
@@ -384,11 +354,11 @@ describe("profile selections and offered opportunity timing", () => {
             id: "cash-claim",
             kind: "paid-work",
             timing: "current",
-            conditions: "",
-          },
+            conditions: ""
+          }
         ],
-        { ...cash, kinds: ["unpaid"], unpaidCredit: "Named credit" },
-      ),
+        { ...cash, kinds: ["unpaid"], unpaidCredit: "Named credit" }
+      )
     ).toThrow();
   });
   it("requires a person’s contribution to a team release and sensible experience dates", () => {
@@ -396,8 +366,8 @@ describe("profile selections and offered opportunity timing", () => {
     expect(() =>
       validateProfessionalProfile({
         ...p,
-        shippedWork: [{ ...p.shippedWork[0], contribution: "" }],
-      }),
+        shippedWork: [{ ...p.shippedWork[0], contribution: "" }]
+      })
     ).toThrow();
     expect(() =>
       validateProfessionalProfile({
@@ -407,10 +377,10 @@ describe("profile selections and offered opportunity timing", () => {
             ...p.professionalExperience[0],
             current: false,
             startDate: "2025-01",
-            endDate: "2024-01",
-          },
-        ],
-      }),
+            endDate: "2024-01"
+          }
+        ]
+      })
     ).toThrow();
     expect(() => validateProfessionalProfile(p)).not.toThrow();
   });

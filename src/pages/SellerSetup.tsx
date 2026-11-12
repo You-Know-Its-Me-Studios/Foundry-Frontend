@@ -8,15 +8,7 @@ import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market, type StoreInput } from "../services/marketplace";
 import type { MarketAccount, PublicMarketStore } from "../domain/marketplace";
 import { PageNavigation } from "../components/PageNavigation";
-import {
-  Field,
-  ErrorBox,
-  Pending,
-  DateLabel,
-  Confirm,
-  MediaImage,
-  Badge
-} from "../components/ui";
+import { Field, ErrorBox, Pending, DateLabel, Confirm, MediaImage, Badge } from "../components/ui";
 import { UploadField } from "../components/ui/upload-field";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 

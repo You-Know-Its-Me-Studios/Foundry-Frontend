@@ -4,27 +4,27 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .authentication-alloy,
 .alloy-setup-shell,
 .app-dialog[data-application="alloy"] {
-  --alloy-bg: #F5F2EB;
-  --alloy-sidebar: #ECE8DF;
-  --alloy-surface: #FFFFFF;
-  --alloy-raised: #F0EDE5;
-  --alloy-hover: #F0EDE5;
-  --alloy-selected: #F5E7E0;
-  --alloy-input: #FFFFFF;
-  --alloy-canvas: #ECE8DF;
-  --alloy-border: #D9DCD2;
-  --alloy-border-hover: #82897E;
-  --alloy-text: #1F2623;
-  --alloy-secondary: #60665F;
-  --alloy-muted: #60665F;
-  --alloy-accent: #B5472E;
-  --alloy-accent-hover: #9D3A25;
-  --alloy-accent-ink: #FFFFFF;
+  --alloy-bg: #f5f2eb;
+  --alloy-sidebar: #ece8df;
+  --alloy-surface: #ffffff;
+  --alloy-raised: #f0ede5;
+  --alloy-hover: #f0ede5;
+  --alloy-selected: #f5e7e0;
+  --alloy-input: #ffffff;
+  --alloy-canvas: #ece8df;
+  --alloy-border: #d9dcd2;
+  --alloy-border-hover: #82897e;
+  --alloy-text: #1f2623;
+  --alloy-secondary: #60665f;
+  --alloy-muted: #60665f;
+  --alloy-accent: #b5472e;
+  --alloy-accent-hover: #9d3a25;
+  --alloy-accent-ink: #ffffff;
   --alloy-accent-soft: color-mix(in srgb, var(--alloy-accent) 12%, transparent);
   --alloy-warning-bg: var(--warning-bg);
   --alloy-warning-border: var(--warning);
-  --alloy-error-text: #B42318;
-  --alloy-danger: #B42318;
+  --alloy-error-text: #b42318;
+  --alloy-danger: #b42318;
   --alloy-font-scale: 1;
   --alloy-panel-padding: 20px;
   --alloy-message-gap: 16px;
@@ -47,9 +47,9 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   --alloy-meta-size: calc(13px * var(--alloy-font-scale));
   --alloy-nav-size: calc(14px * var(--alloy-font-scale));
   --alloy-header-height: 56px;
-  --alloy-primary: #B5472E;
-  --alloy-primary-hover: #9D3A25;
-  --alloy-primary-ink: #FFFFFF;
+  --alloy-primary: #b5472e;
+  --alloy-primary-hover: #9d3a25;
+  --alloy-primary-ink: #ffffff;
   --alloy-control-radius: 6px;
   --alloy-panel-radius: 8px;
   --alloy-popup-radius: 8px;
@@ -79,8 +79,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .alloy-app {
   background: var(--alloy-bg);
   color: var(--alloy-text);
-  font:
-    var(--alloy-body-size)/var(--alloy-body-line) var(--body);
+  font: var(--alloy-body-size)/var(--alloy-body-line) var(--body);
   min-height: 100dvh;
   isolation: isolate;
   --ink: var(--foundry-ink);
@@ -177,7 +176,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
 .alloy-app select {
   width: 100%;
   min-width: 0;
-  border: 1px solid var(--control-boundary, #82897E);
+  border: 1px solid var(--control-boundary, #82897e);
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-input);
   color: var(--alloy-text);
@@ -201,7 +200,9 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   flex: 0 0 auto;
   min-height: 0;
 }
-.alloy-app input[type="radio"] { border-radius: 50%; }
+.alloy-app input[type="radio"] {
+  border-radius: 50%;
+}
 .alloy-app input[type="file"] {
   padding: 7px;
   font-size: var(--alloy-input-size);
@@ -211,7 +212,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   font: inherit;
   color: var(--alloy-text);
   background: var(--alloy-raised);
-  border: 1px solid var(--control-boundary, #82897E);
+  border: 1px solid var(--control-boundary, #82897e);
   border-radius: var(--alloy-control-radius);
   padding: 8px 12px;
   margin-inline-end: 12px;
@@ -839,8 +840,12 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   font-size: var(--alloy-meta-size);
 }
 .alloy-app .alloy-message-day::before,
-.alloy-app .alloy-message-day::after { display: none; }
-.alloy-app .alloy-message-day:first-child { margin-top: 0; }
+.alloy-app .alloy-message-day::after {
+  display: none;
+}
+.alloy-app .alloy-message-day:first-child {
+  margin-top: 0;
+}
 .alloy-app .alloy-message-actions {
   position: absolute;
   top: -8px;
@@ -879,7 +884,9 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   color: var(--alloy-text);
 }
 .alloy-app .alloy-message-actions > button[aria-pressed="true"],
-.alloy-app .alloy-message-actions > button[aria-expanded="true"] { color: var(--alloy-accent); }
+.alloy-app .alloy-message-actions > button[aria-expanded="true"] {
+  color: var(--alloy-accent);
+}
 .alloy-app .alloy-message-actions > .alloy-message-copy {
   width: 64px;
   min-width: 64px;
@@ -1128,7 +1135,7 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   margin-bottom: 8px;
 }
 .alloy-app .alloy-code-input {
-  font-family: "IBM Plex Mono",monospace;
+  font-family: "IBM Plex Mono", monospace;
   font-size: var(--alloy-meta-size);
 }
 .alloy-app .alloy-sr {
@@ -1199,18 +1206,42 @@ html[data-theme="dark"] .alloy-modal {
   box-shadow: none;
   border-color: var(--alloy-border-hover);
 }
-.alloy-app .alloy-room-label { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
-.alloy-app .alloy-room-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.alloy-app .alloy-room-flux { width: 16px; height: 16px; flex: 0 0 16px; object-fit: contain; background: transparent; opacity: .7; }
-.alloy-app .alloy-account-trigger { flex: 0 0 auto; }
-.alloy-app .alloy-account-trigger[aria-expanded="true"] { background: var(--alloy-raised); color: var(--alloy-text); }
-.alloy-app .setup-suggestions { --text: var(--alloy-text); --muted: var(--alloy-muted); --line: var(--alloy-border); }
-.alloy-app[data-input-mode="keyboard"]
-  .alloy-toolbar-search:has(input:focus-visible),
-.alloy-app[data-input-mode="keyboard"]
-  .alloy-search-form:has(input:focus-visible),
-.alloy-app[data-input-mode="keyboard"]
-  .alloy-composer:has(textarea:focus-visible) {
+.alloy-app .alloy-room-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  flex: 1;
+}
+.alloy-app .alloy-room-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.alloy-app .alloy-room-flux {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  object-fit: contain;
+  background: transparent;
+  opacity: 0.7;
+}
+.alloy-app .alloy-account-trigger {
+  flex: 0 0 auto;
+}
+.alloy-app .alloy-account-trigger[aria-expanded="true"] {
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+}
+.alloy-app .setup-suggestions {
+  --text: var(--alloy-text);
+  --muted: var(--alloy-muted);
+  --line: var(--alloy-border);
+}
+.alloy-app[data-input-mode="keyboard"] .alloy-toolbar-search:has(input:focus-visible),
+.alloy-app[data-input-mode="keyboard"] .alloy-search-form:has(input:focus-visible),
+.alloy-app[data-input-mode="keyboard"] .alloy-composer:has(textarea:focus-visible) {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -1349,8 +1380,7 @@ html[data-theme="dark"] .alloy-modal {
   outline: none;
   box-shadow: none;
 }
-.alloy-app[data-input-mode="keyboard"]
-  .alloy-channel-search:has(input:focus-visible) {
+.alloy-app[data-input-mode="keyboard"] .alloy-channel-search:has(input:focus-visible) {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
   outline-offset: 2px;
 }
@@ -1434,7 +1464,10 @@ html[data-theme="dark"] .alloy-modal {
   gap: 24px;
 }
 .alloy-app .alloy-popover-actions {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 .alloy-app .alloy-action-popover {
   position: fixed;
@@ -1467,18 +1500,33 @@ html[data-theme="dark"] .alloy-modal {
   justify-content: space-between;
   gap: 12px;
 }
-.alloy-app .alloy-action-popover h2 { font-size: var(--alloy-body-size); }
-.alloy-app .alloy-action-popover .alloy-stack { gap: 12px; }
-.alloy-app .alloy-action-popover .alloy-field { gap: 4px; }
-.alloy-app .alloy-action-popover textarea { max-height: 200px; }
-.alloy-app .alloy-action-popover input[type="file"] { padding: 4px; }
-.alloy-app .alloy-action-popover .alloy-popover-actions { justify-content: flex-start; }
+.alloy-app .alloy-action-popover h2 {
+  font-size: var(--alloy-body-size);
+}
+.alloy-app .alloy-action-popover .alloy-stack {
+  gap: 12px;
+}
+.alloy-app .alloy-action-popover .alloy-field {
+  gap: 4px;
+}
+.alloy-app .alloy-action-popover textarea {
+  max-height: 200px;
+}
+.alloy-app .alloy-action-popover input[type="file"] {
+  padding: 4px;
+}
+.alloy-app .alloy-action-popover .alloy-popover-actions {
+  justify-content: flex-start;
+}
 .alloy-app .alloy-action-menu {
   border-color: var(--alloy-border-hover);
   background: var(--alloy-surface);
   box-shadow: var(--alloy-shadow);
 }
-.alloy-app .alloy-action-menu .alloy-action-popover-content { gap: 2px; padding: 6px; }
+.alloy-app .alloy-action-menu .alloy-action-popover-content {
+  gap: 2px;
+  padding: 6px;
+}
 .alloy-app .alloy-action-menu [role="menuitem"] {
   display: flex;
   align-items: center;
@@ -1496,12 +1544,31 @@ html[data-theme="dark"] .alloy-modal {
   white-space: nowrap;
   text-decoration: none;
 }
-.alloy-app .alloy-action-menu [role="menuitem"] > :not(svg) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.alloy-app .alloy-action-menu [role="menuitem"] > :not(svg) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .alloy-app .alloy-action-menu [role="menuitem"]:hover:not(:disabled),
-.alloy-app .alloy-action-menu [role="menuitem"]:focus-visible { background: var(--alloy-hover); color: var(--alloy-text); }
-.alloy-app .alloy-action-menu [role="menuitem"]:disabled { color: var(--alloy-muted); opacity: .55; cursor: not-allowed; }
-.alloy-app .alloy-action-menu [role="separator"] { height: 1px; margin: 4px 2px; background: var(--alloy-border); }
-.alloy-app .alloy-action-menu p[role="alert"] { padding: 4px 10px; color: var(--alloy-error-text); font-size: var(--alloy-meta-size); }
+.alloy-app .alloy-action-menu [role="menuitem"]:focus-visible {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-action-menu [role="menuitem"]:disabled {
+  color: var(--alloy-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.alloy-app .alloy-action-menu [role="separator"] {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--alloy-border);
+}
+.alloy-app .alloy-action-menu p[role="alert"] {
+  padding: 4px 10px;
+  color: var(--alloy-error-text);
+  font-size: var(--alloy-meta-size);
+}
 .alloy-app .alloy-tooltip {
   position: fixed;
   z-index: 1000;
@@ -1584,7 +1651,7 @@ html[data-theme="dark"] .alloy-modal {
   text-align: left;
   gap: 12px;
   padding: 5px 10px;
-  border: 1px solid var(--control-boundary, #82897E);
+  border: 1px solid var(--control-boundary, #82897e);
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-input);
   color: var(--alloy-text);
@@ -1641,9 +1708,14 @@ html[data-theme="dark"] .alloy-modal {
   width: 18px;
   height: 18px;
 }
-.alloy-app .alloy-avatar > svg { width: 100%; height: 100%; }
+.alloy-app .alloy-avatar > svg {
+  width: 100%;
+  height: 100%;
+}
 .alloy-app .alloy-attachment figcaption a,
-.alloy-app .alloy-community-project { color: var(--alloy-accent); }
+.alloy-app .alloy-community-project {
+  color: var(--alloy-accent);
+}
 .alloy-app .alloy-space-overview-details {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
@@ -1698,27 +1770,59 @@ html[data-theme="dark"] .alloy-modal {
   background: var(--alloy-accent-soft);
 }
 .alloy-app .alloy-membership-option {
-  display: flex; align-items: flex-start; gap: 10px; margin: 0;
-  padding: var(--alloy-panel-padding); background: var(--alloy-surface);
-  border: 1px solid var(--alloy-border); border-radius: 0; cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: var(--alloy-panel-padding);
+  background: var(--alloy-surface);
+  border: 1px solid var(--alloy-border);
+  border-radius: 0;
+  cursor: pointer;
 }
-.alloy-app .alloy-membership-option > span { min-width: 0; }
-.alloy-app .alloy-membership-option input { margin-top: 2px; }
-.alloy-app .alloy-membership-option[data-selected="true"] { border-color: var(--alloy-accent); background: var(--alloy-accent-soft); }
+.alloy-app .alloy-membership-option > span {
+  min-width: 0;
+}
+.alloy-app .alloy-membership-option input {
+  margin-top: 2px;
+}
+.alloy-app .alloy-membership-option[data-selected="true"] {
+  border-color: var(--alloy-accent);
+  background: var(--alloy-accent-soft);
+}
 @media (max-width: 899px), (pointer: coarse) {
-  .alloy-app:not(.alloy-modal-content) { --alloy-input-height: 44px; --alloy-button-height: 44px; --alloy-row-height: 44px; --alloy-input-size: max(16px, var(--alloy-body-size)); }
+  .alloy-app:not(.alloy-modal-content) {
+    --alloy-input-height: 44px;
+    --alloy-button-height: 44px;
+    --alloy-row-height: 44px;
+    --alloy-input-size: max(16px, var(--alloy-body-size));
+  }
   .alloy-app .alloy-primary,
-.alloy-app .alloy-secondary,
-.alloy-app .alloy-danger,
-.alloy-app .alloy-icon,
-.alloy-app .alloy-message-actions button,
-.alloy-app .alloy-upload { min-width: 44px; min-height: 44px; }
-  .alloy-app .alloy-message-actions > button { width: 44px; height: 44px; }
-  .alloy-app .alloy-space-type-card, .alloy-app .alloy-membership-option { min-height: 44px; }
+  .alloy-app .alloy-secondary,
+  .alloy-app .alloy-danger,
+  .alloy-app .alloy-icon,
+  .alloy-app .alloy-message-actions button,
+  .alloy-app .alloy-upload {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .alloy-app .alloy-message-actions > button {
+    width: 44px;
+    height: 44px;
+  }
+  .alloy-app .alloy-space-type-card,
+  .alloy-app .alloy-membership-option {
+    min-height: 44px;
+  }
 }
 @media (max-width: 599px) {
-  .alloy-app .alloy-space-overview-details { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .alloy-app .alloy-space-overview-details > div + div > dt { margin-top: 12px; }
+  .alloy-app .alloy-space-overview-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .alloy-app .alloy-space-overview-details > div + div > dt {
+    margin-top: 12px;
+  }
 }
 
 @media (max-width: 1439px) {
@@ -1730,7 +1834,6 @@ html[data-theme="dark"] .alloy-modal {
   }
 }
 @media (min-width: 900px) and (max-width: 1199px) {
-
   .alloy-app .alloy-card-grid,
   .alloy-app .alloy-request-list,
   .alloy-app .alloy-form-row {
@@ -1738,7 +1841,6 @@ html[data-theme="dark"] .alloy-modal {
   }
 }
 @media (max-width: 899px) {
-
   .alloy-app .alloy-card-grid,
   .alloy-app .alloy-request-list,
   .alloy-app .alloy-form-row {
@@ -1776,21 +1878,70 @@ html[data-theme="dark"] .alloy-modal {
 }
 
 /* Flux uses the existing Alloy surfaces, density and account-scoped shell. */
-.alloy-app .alloy-flux-activity { flex-shrink:0; max-height:180px; overflow:auto; padding:0 var(--alloy-content-padding); }
-.alloy-app .alloy-flux-request { border-top:1px solid var(--alloy-border); padding:8px 0; }
-.alloy-app .alloy-flux-partial { white-space:pre-wrap; overflow-wrap:anywhere; }
-.alloy-app .alloy-flux-notice { border-left:2px solid var(--alloy-accent); padding:8px 12px; }
+.alloy-app .alloy-flux-activity {
+  flex-shrink: 0;
+  max-height: 180px;
+  overflow: auto;
+  padding: 0 var(--alloy-content-padding);
+}
+.alloy-app .alloy-flux-request {
+  border-top: 1px solid var(--alloy-border);
+  padding: 8px 0;
+}
+.alloy-app .alloy-flux-partial {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-flux-notice {
+  border-left: 2px solid var(--alloy-accent);
+  padding: 8px 12px;
+}
 
-.alloy-app .alloy-slash-commands { position: fixed; z-index: 100; overflow-y: auto; border: 1px solid var(--alloy-border); background: var(--alloy-raised); padding: 4px; }
-.alloy-app .alloy-slash-commands [role="option"] { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; cursor: pointer; }
-.alloy-app .alloy-slash-commands [role="option"][aria-selected="true"] { background: var(--alloy-selected); }
-.alloy-app .alloy-slash-commands svg { flex: 0 0 24px; }
-.alloy-app .alloy-slash-commands > p { padding: 8px 12px; margin: 0; }
-.alloy-app .alloy-slash-commands img { flex: 0 0 24px; object-fit: contain; background: transparent; }
-.alloy-app .alloy-slash-commands span { display: grid; gap: 4px; }
-.alloy-app .alloy-slash-commands small { color: var(--alloy-secondary); }
+.alloy-app .alloy-slash-commands {
+  position: fixed;
+  z-index: 100;
+  overflow-y: auto;
+  border: 1px solid var(--alloy-border);
+  background: var(--alloy-raised);
+  padding: 4px;
+}
+.alloy-app .alloy-slash-commands [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.alloy-app .alloy-slash-commands [role="option"][aria-selected="true"] {
+  background: var(--alloy-selected);
+}
+.alloy-app .alloy-slash-commands svg {
+  flex: 0 0 24px;
+}
+.alloy-app .alloy-slash-commands > p {
+  padding: 8px 12px;
+  margin: 0;
+}
+.alloy-app .alloy-slash-commands img {
+  flex: 0 0 24px;
+  object-fit: contain;
+  background: transparent;
+}
+.alloy-app .alloy-slash-commands span {
+  display: grid;
+  gap: 4px;
+}
+.alloy-app .alloy-slash-commands small {
+  color: var(--alloy-secondary);
+}
 
-.alloy-app .alloy-new-messages { align-self: center; flex: 0 0 auto; color: var(--alloy-accent); padding: 6px 12px; }
+.alloy-app .alloy-new-messages {
+  align-self: center;
+  flex: 0 0 auto;
+  color: var(--alloy-accent);
+  padding: 6px 12px;
+}
 .alloy-app .alloy-status {
   display: inline-flex;
   align-items: center;
@@ -1806,47 +1957,190 @@ html[data-theme="dark"] .alloy-modal {
   line-height: 1.5;
   white-space: normal;
 }
-.alloy-app .alloy-status[data-status="blocked"]{border-color:var(--error);background:var(--error-bg);color:var(--error)}
-.alloy-app .alloy-status:is([data-status="resolved"],[data-status="done"],[data-status="approved"],[data-status="accepted"]){color:var(--success);background:var(--success-bg)}
-.alloy-app .alloy-status:is([data-status="pending"],[data-status="in-progress"],[data-status="working"]){color:var(--info);background:var(--info-bg)}
-.alloy-app .alloy-status:is([data-status="failed"],[data-status="declined"]){color:var(--error);background:var(--error-bg)}
-.alloy-app .alloy-work-marker { color: var(--alloy-accent); font-size: var(--alloy-meta-size); white-space: nowrap; }
+.alloy-app .alloy-status[data-status="blocked"] {
+  border-color: var(--error);
+  background: var(--error-bg);
+  color: var(--error);
+}
+.alloy-app
+  .alloy-status:is(
+    [data-status="resolved"],
+    [data-status="done"],
+    [data-status="approved"],
+    [data-status="accepted"]
+  ) {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.alloy-app
+  .alloy-status:is([data-status="pending"], [data-status="in-progress"], [data-status="working"]) {
+  color: var(--info);
+  background: var(--info-bg);
+}
+.alloy-app .alloy-status:is([data-status="failed"], [data-status="declined"]) {
+  color: var(--error);
+  background: var(--error-bg);
+}
+.alloy-app .alloy-work-marker {
+  color: var(--alloy-accent);
+  font-size: var(--alloy-meta-size);
+  white-space: nowrap;
+}
 
 /* Shared conversation framing: DMs, Rooms, Threads, Flux and support. */
 .alloy-app .alloy-message:hover .alloy-message-actions,
 .alloy-app .alloy-message:focus-within .alloy-message-actions,
-.alloy-app .alloy-message-actions[data-open="true"] { opacity: 1; pointer-events: auto; }
-.alloy-app .alloy-message > .alloy-avatar-flux { border: 0; background: transparent; }
-.alloy-app .alloy-conversation-tools > .alloy-icon { background: transparent; }
-.alloy-app .alloy-conversation-tools > .alloy-icon:hover { background: var(--alloy-raised); }
-.alloy-app .alloy-chat-members-button { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; min-height: 32px; }
-.alloy-app .alloy-composer-controls { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
-.alloy-app .alloy-composer-controls > .alloy-icon { width: 30px; height: 30px; min-height: 30px; background: transparent; color: var(--alloy-secondary); }
-.alloy-app .alloy-composer-controls > .alloy-icon:hover { background: var(--alloy-raised); color: var(--alloy-text); }
-.alloy-app .alloy-composer-status { display: block; padding: 4px; color: var(--alloy-secondary); font-size: var(--alloy-meta-size); }
-.alloy-app .alloy-thread-link { min-height: 28px; padding: 4px 12px; margin-top: 8px; border: 1px solid var(--alloy-border); color: var(--alloy-secondary); font-size: var(--alloy-meta-size); }
-.alloy-app .alloy-thread-link:hover { background: var(--alloy-raised); color: var(--alloy-text); }
-.alloy-app .alloy-attachment-details { min-width: 0; }
-.alloy-app .alloy-attachment-details > span { display: block; overflow-wrap: anywhere; margin-top: 2px; }
-.alloy-app .alloy-attachment-file figcaption { grid-template-columns: 24px minmax(0, 1fr) 28px; }
-.alloy-app .alloy-attachment-download { width: 28px; height: 28px; min-height: 28px; padding: 0; background: transparent; }
-.alloy-app .alloy-attachment .alloy-error { margin: 8px; }
-.alloy-app .alloy-emoji-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
-.alloy-app .alloy-emoji-grid button { display: grid; place-items: center; min-width: 0; min-height: 44px; padding: 4px; font-size: 24px; }
-.alloy-app .alloy-emoji-grid button:hover, .alloy-app .alloy-emoji-grid button:focus-visible { background: var(--alloy-raised); }
+.alloy-app .alloy-message-actions[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.alloy-app .alloy-message > .alloy-avatar-flux {
+  border: 0;
+  background: transparent;
+}
+.alloy-app .alloy-conversation-tools > .alloy-icon {
+  background: transparent;
+}
+.alloy-app .alloy-conversation-tools > .alloy-icon:hover {
+  background: var(--alloy-raised);
+}
+.alloy-app .alloy-chat-members-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  min-height: 32px;
+}
+.alloy-app .alloy-composer-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+.alloy-app .alloy-composer-controls > .alloy-icon {
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-composer-controls > .alloy-icon:hover {
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-composer-status {
+  display: block;
+  padding: 4px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-thread-link {
+  min-height: 28px;
+  padding: 4px 12px;
+  margin-top: 8px;
+  border: 1px solid var(--alloy-border);
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-thread-link:hover {
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-attachment-details {
+  min-width: 0;
+}
+.alloy-app .alloy-attachment-details > span {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 2px;
+}
+.alloy-app .alloy-attachment-file figcaption {
+  grid-template-columns: 24px minmax(0, 1fr) 28px;
+}
+.alloy-app .alloy-attachment-download {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  background: transparent;
+}
+.alloy-app .alloy-attachment .alloy-error {
+  margin: 8px;
+}
+.alloy-app .alloy-emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.alloy-app .alloy-emoji-grid button {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px;
+  font-size: 24px;
+}
+.alloy-app .alloy-emoji-grid button:hover,
+.alloy-app .alloy-emoji-grid button:focus-visible {
+  background: var(--alloy-raised);
+}
 @container alloy-chat (max-width: 680px) {
-  .alloy-app .alloy-channel-title { flex-basis: calc(100% - 104px); }
-  .alloy-app .alloy-conversation-tools { width: 100%; justify-content: flex-end; }
-  .alloy-app .alloy-message-actions { position: static; max-width: none; padding: 0; margin-top: 6px; border: 0; background: transparent; opacity: 1; pointer-events: auto; }
+  .alloy-app .alloy-channel-title {
+    flex-basis: calc(100% - 104px);
+  }
+  .alloy-app .alloy-conversation-tools {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .alloy-app .alloy-message-actions {
+    position: static;
+    max-width: none;
+    padding: 0;
+    margin-top: 6px;
+    border: 0;
+    background: transparent;
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 @media (max-width: 899px), (pointer: coarse) {
-  .alloy-app .alloy-history, .alloy-app .with-worktable .alloy-history { padding: 12px 8px; }
-  .alloy-app .alloy-message-actions { position: static; max-width: none; padding: 0; margin-top: 6px; border: 0; background: transparent; opacity: 1; pointer-events: auto; }
-  .alloy-app .alloy-reactions button, .alloy-app .alloy-thread-link, .alloy-app .alloy-chat-members-button { min-height: 44px; }
-  .alloy-app .alloy-composer-controls > button, .alloy-app .alloy-attachment-download { min-width: 44px; width: 44px; height: 44px; min-height: 44px; }
-  .alloy-app .alloy-attachment figcaption { grid-template-columns: minmax(0, 1fr) 44px; }
-  .alloy-app .alloy-attachment-file figcaption { grid-template-columns: 24px minmax(0, 1fr) 44px; }
+  .alloy-app .alloy-history,
+  .alloy-app .with-worktable .alloy-history {
+    padding: 12px 8px;
+  }
+  .alloy-app .alloy-message-actions {
+    position: static;
+    max-width: none;
+    padding: 0;
+    margin-top: 6px;
+    border: 0;
+    background: transparent;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .alloy-app .alloy-reactions button,
+  .alloy-app .alloy-thread-link,
+  .alloy-app .alloy-chat-members-button {
+    min-height: 44px;
+  }
+  .alloy-app .alloy-composer-controls > button,
+  .alloy-app .alloy-attachment-download {
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .alloy-app .alloy-attachment figcaption {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  .alloy-app .alloy-attachment-file figcaption {
+    grid-template-columns: 24px minmax(0, 1fr) 44px;
+  }
 }
-@media (max-width: 420px) { .alloy-app .alloy-emoji-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 420px) {
+  .alloy-app .alloy-emoji-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
 
 /* Shared commercial cards inherit Alloy reading and density preferences. */

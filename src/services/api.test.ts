@@ -6,7 +6,7 @@ function browserWindow(path = "/") {
     location: new URL(path, "http://localhost"),
     dispatchEvent: dispatch,
     addEventListener: events.addEventListener.bind(events),
-    removeEventListener: events.removeEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events)
   });
   return dispatch;
 }
@@ -24,9 +24,27 @@ afterEach(() => {
 describe("HTTP Service Boundary", () => {
   it("reports onboarding restrictions without broadcasting an account change or losing the session", async () => {
     const dispatch = browserWindow();
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ application: "foundry", providers: [], csrfToken: "isolated", profileId: "member", account: { emailVerified: true } })))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { code: "ONBOARDING_REQUIRED", message: "Complete account setup." } }), { status: 403 }));
+    const fetcher = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            application: "foundry",
+            providers: [],
+            csrfToken: "isolated",
+            profileId: "member",
+            account: { emailVerified: true }
+          })
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            error: { code: "ONBOARDING_REQUIRED", message: "Complete account setup." }
+          }),
+          { status: 403 }
+        )
+      );
     vi.stubGlobal("fetch", fetcher);
     const { request } = await import("./api");
     await expect(request("/restricted")).rejects.toMatchObject({ code: "ONBOARDING_REQUIRED" });
@@ -38,46 +56,51 @@ describe("HTTP Service Boundary", () => {
     {},
     { error: "Proxy response" },
     { application: "foundry", providers: [], csrfToken: "isolated", profileId: null },
-    { application: "foundry", providers: [], csrfToken: "isolated", profileId: "member", account: null },
     {
-      application: "foundry", providers: [], csrfToken: "isolated",
-      profileId: null,
-      account: { emailVerified: true },
+      application: "foundry",
+      providers: [],
+      csrfToken: "isolated",
+      profileId: "member",
+      account: null
     },
     {
-      application: "foundry", providers: [], csrfToken: "isolated",
+      application: "foundry",
+      providers: [],
+      csrfToken: "isolated",
+      profileId: null,
+      account: { emailVerified: true }
+    },
+    {
+      application: "foundry",
+      providers: [],
+      csrfToken: "isolated",
       profileId: null,
       account: null,
-      mfaChallenge: { expiresAt: "invalid", next: "/workspace" },
-    },
-  ])(
-    "does not expose malformed session JSON as signed-out state: %j",
-    async (value) => {
-      const fetcher = vi
-        .fn()
-        .mockResolvedValue(new Response(JSON.stringify(value)));
-      vi.stubGlobal("fetch", fetcher);
-      const { authClient } = await import("./api");
-      await expect(authClient.session()).rejects.toMatchObject({
-        code: "STORAGE",
-      });
-      expect(fetcher).toHaveBeenCalledTimes(1);
-    },
-  );
+      mfaChallenge: { expiresAt: "invalid", next: "/workspace" }
+    }
+  ])("does not expose malformed session JSON as signed-out state: %j", async value => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify(value)));
+    vi.stubGlobal("fetch", fetcher);
+    const { authClient } = await import("./api");
+    await expect(authClient.session()).rejects.toMatchObject({
+      code: "STORAGE"
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it("deduplicates session reads while letting subscribers cancel independently", async () => {
     let resolveSession!: (response: Response) => void;
     const fetcher = vi.fn(
       () =>
-        new Promise<Response>((resolve) => {
+        new Promise<Response>(resolve => {
           resolveSession = resolve;
-        }),
+        })
     );
     vi.stubGlobal("fetch", fetcher);
     const { authClient } = await import("./api");
     const first = new AbortController(),
       second = new AbortController();
     const one = expect(authClient.session(first.signal)).rejects.toMatchObject({
-      name: "AbortError",
+      name: "AbortError"
     });
     const two = authClient.session(second.signal);
     await Promise.resolve();
@@ -86,15 +109,17 @@ describe("HTTP Service Boundary", () => {
     resolveSession(
       new Response(
         JSON.stringify({
-          application: "foundry", providers: [], csrfToken: "isolated",
+          application: "foundry",
+          providers: [],
+          csrfToken: "isolated",
           profileId: null,
-          account: null,
-        }),
-      ),
+          account: null
+        })
+      )
     );
     await expect(two).resolves.toMatchObject({
       profileId: null,
-      account: null,
+      account: null
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
@@ -106,41 +131,47 @@ describe("HTTP Service Boundary", () => {
       if (url.endsWith("/auth/session")) {
         reads++;
         if (reads === 2)
-          return new Promise<Response>((resolve) => {
+          return new Promise<Response>(resolve => {
             resolveStale = resolve;
           });
         return new Response(
           JSON.stringify({
-            application: "foundry", providers: [], csrfToken: reads === 1 ? "old" : "current",
+            application: "foundry",
+            providers: [],
+            csrfToken: reads === 1 ? "old" : "current",
             profileId: reads === 1 ? null : "member",
-            account: reads === 1 ? null : { emailVerified: true },
-          }),
+            account: reads === 1 ? null : { emailVerified: true }
+          })
         );
       }
       if (url.endsWith("/auth/login"))
-        return new Response(
-          JSON.stringify({ profileId: "member", emailVerified: true }),
-        );
+        return new Response(JSON.stringify({ profileId: "member", emailVerified: true }));
       return new Response(undefined, { status: 204 });
     });
     vi.stubGlobal("fetch", fetcher);
     const { authClient, request } = await import("./api");
     await authClient.session();
     const stale = expect(authClient.session()).rejects.toMatchObject({
-      name: "AbortError",
+      name: "AbortError"
     });
     await Promise.resolve();
     await authClient.login("isolated@example.test", "isolated-password");
     await stale;
     resolveStale(
       new Response(
-        JSON.stringify({ application: "foundry", providers: [], csrfToken: "stale", profileId: null, account: null }),
-      ),
+        JSON.stringify({
+          application: "foundry",
+          providers: [],
+          csrfToken: "stale",
+          profileId: null,
+          account: null
+        })
+      )
     );
     await Promise.resolve();
     await request("/profiles/me", "PATCH", { headline: "Keep this text" });
     expect(fetcher.mock.calls.at(-1)?.[1]?.headers).toMatchObject({
-      "X-CSRF-Token": "current",
+      "X-CSRF-Token": "current"
     });
     expect(reads).toBe(3);
   });
@@ -151,25 +182,27 @@ describe("HTTP Service Boundary", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            application: "foundry", providers: [], csrfToken: "isolated",
+            application: "foundry",
+            providers: [],
+            csrfToken: "isolated",
             profileId: null,
-            account: null,
-          }),
-        ),
+            account: null
+          })
+        )
       )
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            error: { code: "PERMISSION", message: "Sign in again." },
+            error: { code: "PERMISSION", message: "Sign in again." }
           }),
-          { status: 401 },
-        ),
+          { status: 401 }
+        )
       );
     vi.stubGlobal("fetch", fetcher);
     const { request } = await import("./api");
     await expect(request("/private")).rejects.toMatchObject({
       code: "PERMISSION",
-      message: "Sign in again.",
+      message: "Sign in again."
     });
     expect(dispatch).toHaveBeenCalledOnce();
     expect(fetcher).toHaveBeenCalledTimes(2);
@@ -180,21 +213,21 @@ describe("HTTP Service Boundary", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            application: "foundry", providers: [], csrfToken: "isolated",
+            application: "foundry",
+            providers: [],
+            csrfToken: "isolated",
             profileId: null,
-            account: null,
-          }),
-        ),
+            account: null
+          })
+        )
       )
-      .mockResolvedValueOnce(
-        new Response("Gateway unavailable", { status: 503 }),
-      );
+      .mockResolvedValueOnce(new Response("Gateway unavailable", { status: 503 }));
     vi.stubGlobal("fetch", fetcher);
     const { request } = await import("./api");
     await expect(
-      request("/commerce/checkout", "POST", { quoteId: "isolated" }),
+      request("/commerce/checkout", "POST", { quoteId: "isolated" })
     ).rejects.toMatchObject({
-      message: expect.stringContaining("outcome could not be confirmed"),
+      message: expect.stringContaining("outcome could not be confirmed")
     });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
@@ -204,10 +237,12 @@ describe("HTTP Service Boundary", () => {
       .fn()
       .mockResolvedValueOnce(
         json({
-          application: "foundry", providers: [], csrfToken: "isolated",
+          application: "foundry",
+          providers: [],
+          csrfToken: "isolated",
           profileId: "isolated-account",
-          account: { emailVerified: true },
-        }),
+          account: { emailVerified: true }
+        })
       )
       .mockResolvedValueOnce(json({ confirmationRequired: true }))
       .mockResolvedValueOnce(json({ confirmed: true }))
@@ -215,20 +250,16 @@ describe("HTTP Service Boundary", () => {
     vi.stubGlobal("fetch", fetcher);
     const { authClient } = await import("./api");
     await expect(authClient.mfa.enrollment()).resolves.toEqual({
-      confirmationRequired: true,
+      confirmationRequired: true
     });
     await authClient.mfa.confirmEmail("isolated-bound-id", "12345678");
-    expect(fetcher.mock.calls[2][0]).toMatch(
-      /\/auth\/mfa\/confirmation\/email$/,
-    );
+    expect(fetcher.mock.calls[2][0]).toMatch(/\/auth\/mfa\/confirmation\/email$/);
     expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({
       confirmationId: "isolated-bound-id",
-      code: "12345678",
+      code: "12345678"
     });
     await authClient.mfa.cancelEnrollment();
-    expect(fetcher.mock.calls[3][0]).toMatch(
-      /\/auth\/mfa\/enrollment\/cancel$/,
-    );
+    expect(fetcher.mock.calls[3][0]).toMatch(/\/auth\/mfa\/enrollment\/cancel$/);
     expect(fetcher.mock.calls[3][1].headers["X-CSRF-Token"]).toBe("isolated");
   });
   it("keeps one API prefix, sends credentials and CSRF, and preserves validation fields", async () => {
@@ -238,11 +269,13 @@ describe("HTTP Service Boundary", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            application: "foundry", providers: [], csrfToken: "csrf-test-only",
+            application: "foundry",
+            providers: [],
+            csrfToken: "csrf-test-only",
             profileId: null,
-            account: null,
-          }),
-        ),
+            account: null
+          })
+        )
       )
       .mockResolvedValueOnce(
         new Response(
@@ -250,25 +283,23 @@ describe("HTTP Service Boundary", () => {
             error: {
               code: "VALIDATION",
               message: "Check the amount.",
-              fields: { cashMax: "Maximum must be at least the minimum." },
-            },
+              fields: { cashMax: "Maximum must be at least the minimum." }
+            }
           }),
-          { status: 422 },
-        ),
+          { status: 422 }
+        )
       );
     vi.stubGlobal("fetch", fetcher);
     const { request } = await import("./api");
-    await expect(
-      request("/offers", "POST", { note: "Keep this input." }),
-    ).rejects.toMatchObject({
+    await expect(request("/offers", "POST", { note: "Keep this input." })).rejects.toMatchObject({
       code: "VALIDATION",
-      fields: { cashMax: "Maximum must be at least the minimum." },
+      fields: { cashMax: "Maximum must be at least the minimum." }
     });
     expect(fetcher.mock.calls[1][0]).toBe("http://localhost:3000/api/offers");
     expect(fetcher.mock.calls[1][1]).toMatchObject({
       credentials: "include",
       headers: { "X-CSRF-Token": "csrf-test-only" },
-      body: JSON.stringify({ note: "Keep this input." }),
+      body: JSON.stringify({ note: "Keep this input." })
     });
   });
   it("returns a bounded recoverable network error without selecting sample data", async () => {
@@ -277,10 +308,12 @@ describe("HTTP Service Boundary", () => {
       if (url.endsWith("/auth/session"))
         return new Response(
           JSON.stringify({
-            application: "foundry", providers: [], csrfToken: "csrf-test-only",
+            application: "foundry",
+            providers: [],
+            csrfToken: "csrf-test-only",
             profileId: null,
-            account: null,
-          }),
+            account: null
+          })
         );
       throw new TypeError("Network error");
     });
@@ -291,44 +324,46 @@ describe("HTTP Service Boundary", () => {
     const rejection = expect(result).rejects.toMatchObject({ code: "STORAGE" });
     await vi.advanceTimersByTimeAsync(120000);
     await rejection;
-    expect(
-      fetcher.mock.calls.filter(([url]) => url.endsWith("/view")),
-    ).toHaveLength(1);
+    expect(fetcher.mock.calls.filter(([url]) => url.endsWith("/view"))).toHaveLength(1);
   });
   it("keeps pending MFA login separate from an authenticated account", async () => {
     browserWindow("/sign-in?app=alloy");
     const challenge = {
       expiresAt: "2030-01-01T00:00:00Z",
-      next: "/alloy/messages",
+      next: "/alloy/messages"
     };
     const json = (value: unknown) => new Response(JSON.stringify(value));
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(
-        json({ application: "alloy", providers: [], csrfToken: "initial", profileId: null, account: null }),
+        json({
+          application: "alloy",
+          providers: [],
+          csrfToken: "initial",
+          profileId: null,
+          account: null
+        })
       )
       .mockResolvedValueOnce(json({ mfaRequired: true, ...challenge }))
       .mockResolvedValueOnce(
         json({
-          application: "alloy", providers: [], csrfToken: "pending",
+          application: "alloy",
+          providers: [],
+          csrfToken: "pending",
           profileId: null,
           account: null,
-          mfaChallenge: challenge,
-        }),
+          mfaChallenge: challenge
+        })
       );
     vi.stubGlobal("fetch", fetcher);
     const { authClient } = await import("./api");
     await expect(
-      authClient.login(
-        "isolated@example.test",
-        "isolated-password",
-        challenge.next,
-      ),
+      authClient.login("isolated@example.test", "isolated-password", challenge.next)
     ).resolves.toEqual({ mfaRequired: true, ...challenge });
     expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({
       email: "isolated@example.test",
       password: "isolated-password",
-      next: challenge.next,
+      next: challenge.next
     });
     expect(fetcher.mock.calls[2][0]).toMatch(/\/auth\/session$/);
     expect(fetcher.mock.calls[1][1].headers["X-Foundry-App"]).toBe("alloy");
@@ -339,28 +374,28 @@ describe("HTTP Service Boundary", () => {
       .fn()
       .mockResolvedValueOnce(
         json({
-          application: "foundry", providers: [], csrfToken: "isolated",
+          application: "foundry",
+          providers: [],
+          csrfToken: "isolated",
           profileId: "isolated-account",
-          account: { emailVerified: true },
-        }),
+          account: { emailVerified: true }
+        })
       )
       .mockResolvedValueOnce(json({ recoveryCodes: ["ISOLATED-CODE"] }));
     vi.stubGlobal("fetch", fetcher);
     const { authClient } = await import("./api");
-    await expect(
-      authClient.mfa.confirm("isolated-enrollment", "123456"),
-    ).resolves.toEqual({ recoveryCodes: ["ISOLATED-CODE"] });
+    await expect(authClient.mfa.confirm("isolated-enrollment", "123456")).resolves.toEqual({
+      recoveryCodes: ["ISOLATED-CODE"]
+    });
     expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(fetcher.mock.calls[1][0]).toMatch(
-      /\/auth\/mfa\/enrollment\/confirm$/,
-    );
+    expect(fetcher.mock.calls[1][0]).toMatch(/\/auth\/mfa\/enrollment\/confirm$/);
     expect(fetcher.mock.calls[1][1]).toMatchObject({
       credentials: "include",
       headers: { "X-CSRF-Token": "isolated" },
       body: JSON.stringify({
         enrollmentId: "isolated-enrollment",
-        code: "123456",
-      }),
+        code: "123456"
+      })
     });
   });
   it("refreshes CSRF after challenge completion before the next mutation", async () => {
@@ -368,17 +403,23 @@ describe("HTTP Service Boundary", () => {
     const fetcher = vi
       .fn()
       .mockResolvedValueOnce(
-        json({ application: "foundry", providers: [], csrfToken: "pending", profileId: null, account: null }),
+        json({
+          application: "foundry",
+          providers: [],
+          csrfToken: "pending",
+          profileId: null,
+          account: null
+        })
       )
-      .mockResolvedValueOnce(
-        json({ profileId: "isolated-account", next: "/workspace" }),
-      )
+      .mockResolvedValueOnce(json({ profileId: "isolated-account", next: "/workspace" }))
       .mockResolvedValueOnce(
         json({
-          application: "foundry", providers: [], csrfToken: "rotated",
+          application: "foundry",
+          providers: [],
+          csrfToken: "rotated",
           profileId: "isolated-account",
-          account: { emailVerified: true },
-        }),
+          account: { emailVerified: true }
+        })
       )
       .mockResolvedValueOnce(json({ disabled: true }));
     vi.stubGlobal("fetch", fetcher);

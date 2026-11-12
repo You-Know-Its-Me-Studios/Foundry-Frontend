@@ -1,17 +1,9 @@
 import { ContributionTarget } from "./ContributionTarget";
 import { ReportPanel } from "./ConversationMessages";
 import { alloyPath } from "../domain/origins";
-import {
-  useEffect,
-  useState
-} from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import {
-  ArrowUpRight,
-  BellSlash,
-  File,
-  Flag,
-} from "@phosphor-icons/react";
+import { ArrowUpRight, BellSlash, File, Flag } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
 import {
@@ -22,20 +14,8 @@ import {
   type Person,
   type WorkRequest
 } from "./api";
-import {
-  useAction,
-  useAlloy,
-  useResource,
-  useTaskScope
-} from "./state";
-import {
-  Avatar,
-  ErrorNotice,
-  Field,
-  Loading,
-  Select,
-  TaskPage
-} from "./ui";
+import { useAction, useAlloy, useResource, useTaskScope } from "./state";
+import { Avatar, ErrorNotice, Field, Loading, Select, TaskPage } from "./ui";
 import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
 import { ActionPopover } from "./ActionPopover";
 import { AnchorList } from "./RoomSidebar";

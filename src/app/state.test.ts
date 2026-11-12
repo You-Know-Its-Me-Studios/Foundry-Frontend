@@ -15,16 +15,16 @@ const mocks = vi.hoisted(() => ({
   notifications: vi.fn(),
   notificationSummary: vi.fn(),
   reconcile: vi.fn(),
-  retryListeners: new Set<() => void>(),
+  retryListeners: new Set<() => void>()
 }));
 vi.mock("../services", () => ({ services: { view: mocks.view } }));
 vi.mock("../services/workspace", () => ({
-  workspaceServices: { summary: mocks.summary },
+  workspaceServices: { summary: mocks.summary }
 }));
 vi.mock("../services/api", () => ({
   authClient: { session: mocks.session, reconcileIdentity: mocks.reconcile },
   isDemoMode: false,
-  isLocalMockMode: false,
+  isLocalMockMode: false
 }));
 vi.mock("../services/connection", () => ({
   connectionRecovery: {
@@ -32,29 +32,29 @@ vi.mock("../services/connection", () => ({
     subscribeRetry: (listener: () => void) => {
       mocks.retryListeners.add(listener);
       return () => mocks.retryListeners.delete(listener);
-    },
+    }
   },
-  withReadScope: (_signal: AbortSignal, loader: () => Promise<unknown>) =>
-    loader(),
-  isRequestCancelled: (error: Error) => error.name === "AbortError",
+  withReadScope: (_signal: AbortSignal, loader: () => Promise<unknown>) => loader(),
+  isRequestCancelled: (error: Error) => error.name === "AbortError"
 }));
-vi.mock("../services/data", async (importOriginal) => ({
+vi.mock("../services/data", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/data")>()),
-  notificationServices: { list: mocks.notifications, summary: mocks.notificationSummary },
+  notificationServices: { list: mocks.notifications, summary: mocks.notificationSummary }
 }));
 import { AppProvider, useApp } from "./state";
 import { RequireSession } from "../components/ui";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((done) => {
+  const promise = new Promise<T>(done => {
     resolve = done;
   });
   return { promise, resolve };
 }
 function session(profileId: string | null): AuthSession {
   return {
-    application: "foundry", providers: [],
+    application: "foundry",
+    providers: [],
     profileId,
     csrfToken: "isolated-csrf",
     account: profileId
@@ -65,9 +65,9 @@ function session(profileId: string | null): AuthSession {
           providers: [],
           emailNotifications: false,
           identityRevision: 1,
-          identityVerified: false,
+          identityVerified: false
         }
-      : null,
+      : null
   };
 }
 function profile(id: string): Profile {
@@ -101,7 +101,7 @@ function profile(id: string): Profile {
     professionalExperience: [],
     shippedWork: [],
     education: [],
-    openness: [],
+    openness: []
   };
 }
 function view(profileId: string | null, revision = 1): ViewData {
@@ -125,7 +125,7 @@ function view(profileId: string | null, revision = 1): ViewData {
     notifications: [],
     media: [],
     reports: [],
-    blockedPeople: [],
+    blockedPeople: []
   };
 }
 let root: Root, container: HTMLDivElement;
@@ -135,9 +135,7 @@ function Probe() {
   const state = useApp();
   latest = state;
   useEffect(() => {
-    observed.push(
-      `${state.data.session.profileId || "none"}/${state.account?.email || "none"}`,
-    );
+    observed.push(`${state.data.session.profileId || "none"}/${state.account?.email || "none"}`);
   }, [state.data, state.account]);
   return createElement(
     Fragment,
@@ -149,16 +147,16 @@ function Probe() {
         ? "unknown"
         : state.mfaChallenge
           ? "mfa"
-          : state.data.session.profileId || "anonymous",
+          : state.data.session.profileId || "anonymous"
     ),
     createElement("span", { "data-error": true }, state.loadError),
     createElement("input", {
       "aria-label": "Unfinished Draft",
-      defaultValue: "",
+      defaultValue: ""
     }),
     createElement(RequireSession, {
-      children: createElement("p", {}, "Protected Content"),
-    }),
+      children: createElement("p", {}, "Protected Content")
+    })
   );
 }
 async function mount(publicSnapshot?: PublicSnapshot) {
@@ -167,28 +165,35 @@ async function mount(publicSnapshot?: PublicSnapshot) {
       createElement(
         MemoryRouter,
         {},
-        createElement(AppProvider, { children: createElement(Probe), publicSnapshot }),
-      ),
-    ),
+        createElement(AppProvider, { children: createElement(Probe), publicSnapshot })
+      )
+    )
   );
 }
 beforeEach(() => {
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   vi.clearAllMocks();
   mocks.user = null;
-  mocks.view
-    .mockReset()
-    .mockImplementation(() => Promise.resolve(view(mocks.user)));
-  mocks.session
-    .mockReset()
-    .mockImplementation(() => Promise.resolve(session(mocks.user)));
+  mocks.view.mockReset().mockImplementation(() => Promise.resolve(view(mocks.user)));
+  mocks.session.mockReset().mockImplementation(() => Promise.resolve(session(mocks.user)));
   mocks.summary
     .mockReset()
-    .mockImplementation(() =>
-      Promise.resolve({ profileId: mocks.user, areas: [], stores: [] }),
-    );
-  mocks.notifications.mockReset().mockImplementation(async () => ({ profileId: mocks.user, items: [], total: 0, unread: 0, cutoff: "boundary", page: 1, pageSize: 6 }));
-  mocks.notificationSummary.mockReset().mockImplementation(async () => ({ profileId: mocks.user, unread: 0, total: 0, cutoff: "boundary" }));
+    .mockImplementation(() => Promise.resolve({ profileId: mocks.user, areas: [], stores: [] }));
+  mocks.notifications.mockReset().mockImplementation(async () => ({
+    profileId: mocks.user,
+    items: [],
+    total: 0,
+    unread: 0,
+    cutoff: "boundary",
+    page: 1,
+    pageSize: 6
+  }));
+  mocks.notificationSummary.mockReset().mockImplementation(async () => ({
+    profileId: mocks.user,
+    unread: 0,
+    total: 0,
+    cutoff: "boundary"
+  }));
   observed = [];
   container = document.createElement("div");
   document.body.append(container);
@@ -209,9 +214,7 @@ it("renders children immediately but keeps an unresolved account distinct from s
   expect(container.textContent).not.toContain("Sign In to Continue");
   expect(mocks.view).not.toHaveBeenCalled();
   await act(async () => pending.resolve(session(null)));
-  expect(container.querySelector("[data-status]")?.textContent).toBe(
-    "anonymous",
-  );
+  expect(container.querySelector("[data-status]")?.textContent).toBe("anonymous");
   expect(container.textContent).toContain("Sign In to Continue");
   expect(mocks.summary).not.toHaveBeenCalled();
 });
@@ -219,7 +222,12 @@ it("renders children immediately but keeps an unresolved account distinct from s
 function publicSnapshot(): PublicSnapshot {
   const data = view(null);
   data.profiles = [{ ...profile("public-orientation"), visibility: "public" }];
-  return { version: 1, location: window.location.pathname + window.location.search, data, resources: [{ key: "catalog:false:", data: { items: [], total: 0 } }] };
+  return {
+    version: 1,
+    location: window.location.pathname + window.location.search,
+    data,
+    resources: [{ key: "catalog:false:", data: { items: [], total: 0 } }]
+  };
 }
 it("uses public orientation only initially and never resurrects it after an account clear", async () => {
   mocks.user = "member-a";
@@ -235,7 +243,11 @@ it("uses public orientation only initially and never resurrects it after an acco
   const next = deferred<AuthSession>();
   mocks.user = "member-b";
   mocks.session.mockReturnValueOnce(next.promise);
-  await act(async () => window.dispatchEvent(new CustomEvent("foundry-account-changed", { detail: { application: "foundry" } })));
+  await act(async () =>
+    window.dispatchEvent(
+      new CustomEvent("foundry-account-changed", { detail: { application: "foundry" } })
+    )
+  );
   expect(latest.appLoading).toBe(true);
   expect(latest.account).toBeNull();
   expect(latest.data.profiles).toEqual([]);
@@ -291,7 +303,7 @@ it("preserves loaded content and draft input after a transient background failur
   const resumed = deferred<AuthSession>();
   mocks.session.mockReturnValueOnce(resumed.promise);
   await act(async () => {
-    mocks.retryListeners.forEach((listener) => listener());
+    mocks.retryListeners.forEach(listener => listener());
   });
   expect(latest.loadError).toBeUndefined();
   expect(latest.appLoading).toBe(false);
@@ -353,8 +365,8 @@ it("exposes only the MFA challenge until authentication completes", async () => 
     ...session(null),
     mfaChallenge: {
       expiresAt: "2030-01-01T00:00:00Z",
-      next: "/workspace",
-    },
+      next: "/workspace"
+    }
   });
   await mount();
   expect(latest.appLoading).toBe(false);
@@ -368,15 +380,17 @@ it("queues a fresh read after a concurrent mutation without replaying the mutati
   mocks.user = "member-a";
   await mount();
   const olderRead = deferred<ViewData>();
-  mocks.view
-    .mockReturnValueOnce(olderRead.promise)
-    .mockResolvedValueOnce(view("member-a", 3));
+  mocks.view.mockReturnValueOnce(olderRead.promise).mockResolvedValueOnce(view("member-a", 3));
   await act(async () => {
     void latest.refresh();
   });
   const mutation = vi.fn(async () => {
     const reads: Promise<unknown>[] = [];
-    window.dispatchEvent(new CustomEvent("foundry-data-mutated", { detail: { path: "/profiles/me", waitUntil: (read: Promise<unknown>) => reads.push(read) } }));
+    window.dispatchEvent(
+      new CustomEvent("foundry-data-mutated", {
+        detail: { path: "/profiles/me", waitUntil: (read: Promise<unknown>) => reads.push(read) }
+      })
+    );
     await Promise.all(reads);
     return "saved";
   });
@@ -405,7 +419,15 @@ it("does not let an initial failure become an anonymous account or sign-in promp
 it("cancels a dismissed notification read and cannot install its late result", async () => {
   mocks.user = "member-a";
   await mount();
-  const pending = deferred<{ profileId: string; items: ViewData["notifications"]; total: number; unread: number; cutoff: string; page: number; pageSize: number }>();
+  const pending = deferred<{
+    profileId: string;
+    items: ViewData["notifications"];
+    total: number;
+    unread: number;
+    cutoff: string;
+    page: number;
+    pageSize: number;
+  }>();
   mocks.notifications.mockReturnValueOnce(pending.promise);
   const controller = new AbortController();
   let completion!: Promise<void>;
@@ -414,7 +436,15 @@ it("cancels a dismissed notification read and cannot install its late result", a
   });
   controller.abort();
   expect(controller.signal.aborted).toBe(true);
-  const late = { profileId: "member-a", items: [{ id: "stale" }] as ViewData["notifications"], total: 1, unread: 1, cutoff: "late", page: 1, pageSize: 6 };
+  const late = {
+    profileId: "member-a",
+    items: [{ id: "stale" }] as ViewData["notifications"],
+    total: 1,
+    unread: 1,
+    cutoff: "late",
+    page: 1,
+    pageSize: 6
+  };
   await act(async () => {
     pending.resolve(late);
     await completion;
@@ -424,14 +454,23 @@ it("cancels a dismissed notification read and cannot install its late result", a
 
 it("does not start optional notification reads during required setup and resumes them after authoritative completion", async () => {
   mocks.user = "member-a";
-  mocks.session.mockImplementation(async () => { const value = session(mocks.user); return { ...value, account: { ...value.account!, onboardingRequired: true } }; });
+  mocks.session.mockImplementation(async () => {
+    const value = session(mocks.user);
+    return { ...value, account: { ...value.account!, onboardingRequired: true } };
+  });
   await mount();
-  await act(async () => { await latest.refreshNotificationSummary(); await latest.refreshNotifications(); });
+  await act(async () => {
+    await latest.refreshNotificationSummary();
+    await latest.refreshNotifications();
+  });
   expect(mocks.notificationSummary).not.toHaveBeenCalled();
   expect(mocks.notifications).not.toHaveBeenCalled();
   expect(latest.account?.onboardingRequired).toBe(true);
   mocks.session.mockImplementation(async () => session(mocks.user));
-  await act(async () => { await latest.refresh(); await latest.refreshNotificationSummary(); });
+  await act(async () => {
+    await latest.refresh();
+    await latest.refreshNotificationSummary();
+  });
   expect(mocks.notificationSummary).toHaveBeenCalledOnce();
   expect(latest.notificationSummary?.profileId).toBe("member-a");
 });
@@ -439,15 +478,27 @@ it("does not start optional notification reads during required setup and resumes
 it("rechecks newly required onboarding in place without clearing the authenticated interface", async () => {
   mocks.user = "member-a";
   await mount();
-  const reads = mocks.view.mock.calls.length, next = deferred<AuthSession>();
+  const reads = mocks.view.mock.calls.length,
+    next = deferred<AuthSession>();
   mocks.session.mockReturnValueOnce(next.promise);
-  await act(async () => { window.dispatchEvent(new CustomEvent("foundry-onboarding-required", { detail: { application: "foundry" } })); });
+  await act(async () => {
+    window.dispatchEvent(
+      new CustomEvent("foundry-onboarding-required", { detail: { application: "foundry" } })
+    );
+  });
   expect(latest.appLoading).toBe(false);
   expect(latest.data.session.profileId).toBe("member-a");
-  await act(async () => { const value = session("member-a"); next.resolve({ ...value, account: { ...value.account!, onboardingRequired: true } }); });
+  await act(async () => {
+    const value = session("member-a");
+    next.resolve({ ...value, account: { ...value.account!, onboardingRequired: true } });
+  });
   expect(latest.account?.onboardingRequired).toBe(true);
   expect(mocks.view).toHaveBeenCalledTimes(reads);
   const checks = mocks.session.mock.calls.length;
-  await act(async () => { window.dispatchEvent(new CustomEvent("foundry-onboarding-required", { detail: { application: "foundry" } })); });
+  await act(async () => {
+    window.dispatchEvent(
+      new CustomEvent("foundry-onboarding-required", { detail: { application: "foundry" } })
+    );
+  });
   expect(mocks.session).toHaveBeenCalledTimes(checks);
 });

@@ -3,16 +3,20 @@ import { PageResourceCache } from "./resources";
 
 function pending() {
   let signal!: AbortSignal, finish!: (value: unknown) => void;
-  const load = vi.fn((next: AbortSignal) => new Promise(resolve => {
-    signal = next;
-    finish = resolve;
-    next.addEventListener("abort", () => resolve(["late response"]), { once: true });
-  }));
+  const load = vi.fn(
+    (next: AbortSignal) =>
+      new Promise(resolve => {
+        signal = next;
+        finish = resolve;
+        next.addEventListener("abort", () => resolve(["late response"]), { once: true });
+      })
+  );
   return { load, signal: () => signal, finish: (value: unknown) => finish(value) };
 }
 
 it("does not cancel a search merely because its last reader unmounts", async () => {
-  const entry = new PageResourceCache().get("catalog:false:old"), read = pending();
+  const entry = new PageResourceCache().get("catalog:false:old"),
+    read = pending();
   const detach = entry.attach({}, read.load, true);
   const request = entry.refresh();
   detach();
@@ -23,9 +27,11 @@ it("does not cancel a search merely because its last reader unmounts", async () 
 });
 
 it("retires only an unfinished superseded search after its shared consumers detach", async () => {
-  const entry = new PageResourceCache().get("catalog:false:old"), read = pending();
+  const entry = new PageResourceCache().get("catalog:false:old"),
+    read = pending();
   entry.set(() => ["Retained completed result"]);
-  const detachFirst = entry.attach({}, read.load, true), detachSecond = entry.attach({}, read.load, true);
+  const detachFirst = entry.attach({}, read.load, true),
+    detachSecond = entry.attach({}, read.load, true);
   const request = entry.refresh();
   expect(entry.refresh()).toBe(request);
   entry.supersedeSearch();
@@ -40,8 +46,10 @@ it("retires only an unfinished superseded search after its shared consumers deta
 });
 
 it("a subscriber remains a real consumer, and returning to the key reactivates it", async () => {
-  const entry = new PageResourceCache().get("catalog:false:back"), read = pending();
-  const detach = entry.attach({}, read.load, true), unsubscribe = entry.subscribe(() => {});
+  const entry = new PageResourceCache().get("catalog:false:back"),
+    read = pending();
+  const detach = entry.attach({}, read.load, true),
+    unsubscribe = entry.subscribe(() => {});
   const request = entry.refresh();
   entry.supersedeSearch();
   detach();

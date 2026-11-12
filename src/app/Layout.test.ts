@@ -8,7 +8,8 @@ const state = vi.hoisted(() => ({
   appLoading: false,
   loadError: undefined as string | undefined,
   mfaChallenge: undefined as { expiresAt: string; next: string } | undefined,
-  alloyAccess: undefined as { full: boolean; active: boolean; fluxConversationId?: string } | undefined,
+  alloyAccess: undefined as
+    { full: boolean; active: boolean; fluxConversationId?: string } | undefined
 }));
 vi.mock("./state", async () => ({
   AppContext: (await import("react")).createContext(null),
@@ -18,7 +19,7 @@ vi.mock("./state", async () => ({
       projects: [],
       profiles: [],
       notifications: [],
-      session: { profileId: state.person?.id || null },
+      session: { profileId: state.person?.id || null }
     },
     appLoading: state.appLoading,
     loadError: state.loadError,
@@ -27,20 +28,37 @@ vi.mock("./state", async () => ({
     services: {},
     resources: { epoch: 0 },
     account: null,
-    application: "foundry",
+    application: "foundry"
   }),
-  useTask: () => ({ pending: false, error: undefined, run: async (task: () => Promise<unknown>) => task() }),
+  useTask: () => ({
+    pending: false,
+    error: undefined,
+    run: async (task: () => Promise<unknown>) => task()
+  })
 }));
 // These are layout presentation tests. Resource/provider lifecycle and header
 // persistence are exercised with the real RouteDataProvider in FoundryHeader.test.
 vi.mock("./data", () => ({
   RouteDataProvider: ({ children }: { children: unknown }) => children,
   RoutePages: () => null,
-  useRouteData: () => ({ loading: state.appLoading, hasData: !state.appLoading, refresh: async () => {} }),
+  useRouteData: () => ({
+    loading: state.appLoading,
+    hasData: !state.appLoading,
+    refresh: async () => {}
+  })
 }));
-vi.mock("./expansion", () => ({ useExpansion: () => ({ data: undefined, loading: false, refresh: async () => {} }) }));
+vi.mock("./expansion", () => ({
+  useExpansion: () => ({ data: undefined, loading: false, refresh: async () => {} })
+}));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
-vi.mock("../alloy/access", async importOriginal => ({ ...await importOriginal<typeof import("../alloy/access")>(), useAlloyAccess: () => ({ data: state.alloyAccess, enabled: !!state.person, refresh: async () => {} }) }));
+vi.mock("../alloy/access", async importOriginal => ({
+  ...(await importOriginal<typeof import("../alloy/access")>()),
+  useAlloyAccess: () => ({
+    data: state.alloyAccess,
+    enabled: !!state.person,
+    refresh: async () => {}
+  })
+}));
 import { Layout } from "./Layout";
 const render = (route: string, content = "Route Content") =>
   renderToStaticMarkup(
@@ -55,11 +73,11 @@ const render = (route: string, content = "Route Content") =>
           { element: createElement(Layout) },
           createElement(Route, {
             path: "*",
-            element: createElement("p", {}, content),
-          }),
-        ),
-      ),
-    ),
+            element: createElement("p", {}, content)
+          })
+        )
+      )
+    )
   );
 beforeEach(() => {
   state.person = undefined;
@@ -95,7 +113,7 @@ it("keeps already loaded page content mounted without a global connection banner
 it("leaves the MFA route to its authentication view without exposing normal account access", () => {
   state.mfaChallenge = {
     expiresAt: "2030-01-01T00:00:00Z",
-    next: "/workspace",
+    next: "/workspace"
   };
   const html = render("/sign-in/mfa");
   expect(html).toContain("Route Content");
@@ -113,10 +131,14 @@ it("provides one primary navigation and one responsive control for public destin
   expect(html).not.toContain('aria-label="Workspace"');
   expect(html).not.toContain('workspace-nav"');
 });
-const alloyLink = /<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/;
+const alloyLink =
+  /<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/;
 it("opens Alloy in a separate tab for qualifying access and removes the retired workspace inbox", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
-  for (const access of [{ full: true, active: false }, { full: false, active: true }]) {
+  for (const access of [
+    { full: true, active: false },
+    { full: false, active: true }
+  ]) {
     state.alloyAccess = access;
     const html = render("/workspace/notifications");
     expect(html).toMatch(alloyLink);
@@ -127,7 +149,11 @@ it("opens Alloy in a separate tab for qualifying access and removes the retired 
 it("hides Alloy from visitors, from Free members without a grant, and while access is still loading", () => {
   expect(render("/projects")).not.toContain('href="/alloy"');
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
-  for (const access of [undefined, { full: false, active: false }, { full: false, active: false, fluxConversationId: "retained" }]) {
+  for (const access of [
+    undefined,
+    { full: false, active: false },
+    { full: false, active: false, fluxConversationId: "retained" }
+  ]) {
     state.alloyAccess = access;
     const html = render("/projects");
     expect(html).not.toMatch(alloyLink);
@@ -143,7 +169,7 @@ it("uses a horizontal header without retaining the retired rail containers", () 
     "rail-scroll",
     "rail-account",
     "app-brand",
-    "navigation-scrim",
+    "navigation-scrim"
   ])
     expect(html).not.toContain(retired);
   expect(html).toContain('aria-label="About Foundry"');
@@ -161,7 +187,7 @@ it("does not expose a loaded account's tools while MFA is pending", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.mfaChallenge = {
     expiresAt: "2030-01-01T00:00:00Z",
-    next: "/workspace",
+    next: "/workspace"
   };
   const html = render("/workspace/settings");
   expect(html).toContain("Complete Sign-In");
@@ -182,12 +208,10 @@ it("retains account location and exposes storefront management only for persiste
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
     areas: ["storefront"],
-    stores: [{ owner: false, invitation: false }],
+    stores: [{ owner: false, invitation: false }]
   };
   const html = render("/workspace/account");
-  expect(html).toMatch(
-    /<a(?=[^>]*href="\/workspace\/settings")(?=[^>]*aria-current="page")[^>]*>/,
-  );
+  expect(html).toMatch(/<a(?=[^>]*href="\/workspace\/settings")(?=[^>]*aria-current="page")[^>]*>/);
   expect(html).toContain("Managed Storefronts");
   expect(html).toContain('href="/workspace/storefront"');
 });

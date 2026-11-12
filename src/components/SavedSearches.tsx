@@ -8,13 +8,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import { Empty, ErrorBox, Field, Modal, Pending } from "./ui";
 import { SectionLoader } from "./loading/Loaders";
 
-export function SaveSearchButton({
-  kind,
-  query,
-}: {
-  kind: "projects" | "people";
-  query: string;
-}) {
+export function SaveSearchButton({ kind, query }: { kind: "projects" | "people"; query: string }) {
   const { services } = useApp(),
     person = usePerson(),
     task = useTask();
@@ -38,7 +32,7 @@ export function SaveSearchButton({
         <Modal title="Save Search" onClose={() => setOpen(false)}>
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={e => {
               e.preventDefault();
               void task.run(async () => {
                 await services.library.saveSearch({ kind, query, name });
@@ -52,7 +46,7 @@ export function SaveSearchButton({
                 minLength={2}
                 maxLength={80}
                 required
-                onChange={(e) => setName(e.target.value)}
+                onChange={e => setName(e.target.value)}
               />
             </Field>
             <ErrorBox error={task.error} />
@@ -66,7 +60,13 @@ export function SaveSearchButton({
   );
 }
 /** onSelect lets a containing dialog close when a saved search is opened. */
-export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "people"; onSelect?: () => void }) {
+export function SavedSearchList({
+  kind,
+  onSelect
+}: {
+  kind?: "projects" | "people";
+  onSelect?: () => void;
+}) {
   const { data, services } = useApp(),
     task = useTask();
   const membership = useMembership();
@@ -76,10 +76,10 @@ export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "peopl
     collection: "searches",
     page,
     pageSize: 20,
-    ...(kind ? { searchKind: kind } : {}),
+    ...(kind ? { searchKind: kind } : {})
   };
   const saved = useExpansion(`data:library:${JSON.stringify(query)}`, () =>
-    readData("library", query),
+    readData("library", query)
   );
   const alerts = useExpansion(
     `saved-search-alerts:${data.session.profileId}:${kind || "all"}:${alertPage}`,
@@ -88,13 +88,11 @@ export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "peopl
         mine: true,
         page: alertPage,
         pageSize: 20,
-        ...(kind ? { kind } : {}),
+        ...(kind ? { kind } : {})
       }),
-    { enabled: !!membership.data?.features["matching-alerts"] },
+    { enabled: !!membership.data?.features["matching-alerts"] }
   );
-  const searches = (saved.data?.savedSearches || []).filter(
-    (s) => !kind || s.kind === kind,
-  );
+  const searches = (saved.data?.savedSearches || []).filter(s => !kind || s.kind === kind);
   if (
     page === 1 &&
     alertPage === 1 &&
@@ -126,27 +124,24 @@ export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "peopl
             className="button subtle small"
             onClick={() => {
               void saved.refresh();
-              if (membership.data?.features["matching-alerts"])
-                void alerts.refresh();
+              if (membership.data?.features["matching-alerts"]) void alerts.refresh();
             }}
           >
             Retry
           </button>
         </div>
       )}
-      {saved.loading && !saved.data && (
-        <SectionLoader label="Loading saved searches…" />
-      )}
+      {saved.loading && !saved.data && <SectionLoader label="Loading saved searches…" />}
 
-      {searches.map((s) => (
+      {searches.map(s => (
         <article className="activity-row" key={s.id}>
           <div className="grow">
             <h3>
-              <Link className="saved-search-link" to={`/${s.kind}?${s.query}`} onClick={onSelect}>{s.name}</Link>
+              <Link className="saved-search-link" to={`/${s.kind}?${s.query}`} onClick={onSelect}>
+                {s.name}
+              </Link>
             </h3>
-            <span className="small muted">
-              {s.kind === "projects" ? "Projects" : "People"}
-            </span>
+            <span className="small muted">{s.kind === "projects" ? "Projects" : "People"}</span>
           </div>
           <>
             {membership.data?.features["matching-alerts"] ? (
@@ -154,17 +149,13 @@ export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "peopl
                 Matching Alert
               </Link>
             ) : (
-              <UpgradeLink feature="matching-alerts">
-                Matching alerts · Plus
-              </UpgradeLink>
+              <UpgradeLink feature="matching-alerts">Matching alerts · Plus</UpgradeLink>
             )}
           </>
           <button
             className="button subtle small"
             disabled={task.pending}
-            onClick={() =>
-              void task.run(() => services.library.removeSearch(s.id))
-            }
+            onClick={() => void task.run(() => services.library.removeSearch(s.id))}
           >
             Remove Search
           </button>
@@ -178,18 +169,18 @@ export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "peopl
       >
         {alerts.data?.items
           .filter(
-            (a) =>
+            a =>
               (!kind || a.kind === kind) &&
               !searches.some(
-                (s) =>
-                  s.kind === a.kind &&
-                  canonicalQuery(s.query) === canonicalQuery(a.query),
-              ),
+                s => s.kind === a.kind && canonicalQuery(s.query) === canonicalQuery(a.query)
+              )
           )
-          .map((a) => (
+          .map(a => (
             <article className="activity-row" key={a.id}>
               <div className="grow">
-                <Link className="saved-search-link" to={`/${a.kind}?${a.query}`} onClick={onSelect}>{a.title}</Link>
+                <Link className="saved-search-link" to={`/${a.kind}?${a.query}`} onClick={onSelect}>
+                  {a.title}
+                </Link>
                 <p>Matching Alert · {a.enabled ? "Enabled" : "Paused"}</p>
               </div>
               <Link
@@ -201,28 +192,25 @@ export function SavedSearchList({ kind, onSelect }: { kind?: "projects" | "peopl
             </article>
           ))}
       </DataState>
-      {!!saved.data?.pages?.searches &&
-        (page > 1 || saved.data.pages.searches.total > 20) && (
-          <nav className="actions" aria-label="Saved Search Pages">
-            <button
-              className="button subtle small"
-              disabled={page === 1 || saved.loading}
-              onClick={() => setPage(page - 1)}
-            >
-              Previous Searches
-            </button>
-            <span>Page {page}</span>
-            <button
-              className="button subtle small"
-              disabled={
-                page * 20 >= saved.data.pages.searches.total || saved.loading
-              }
-              onClick={() => setPage(page + 1)}
-            >
-              More Searches
-            </button>
-          </nav>
-        )}
+      {!!saved.data?.pages?.searches && (page > 1 || saved.data.pages.searches.total > 20) && (
+        <nav className="actions" aria-label="Saved Search Pages">
+          <button
+            className="button subtle small"
+            disabled={page === 1 || saved.loading}
+            onClick={() => setPage(page - 1)}
+          >
+            Previous Searches
+          </button>
+          <span>Page {page}</span>
+          <button
+            className="button subtle small"
+            disabled={page * 20 >= saved.data.pages.searches.total || saved.loading}
+            onClick={() => setPage(page + 1)}
+          >
+            More Searches
+          </button>
+        </nav>
+      )}
       {!!alerts.data && (alertPage > 1 || alerts.data.total > 20) && (
         <nav className="actions" aria-label="Matching Alert Pages">
           <button
@@ -253,11 +241,10 @@ function canonicalQuery(query: string) {
 }
 function alertPath(
   s: { kind: "projects" | "people"; query: string; name: string },
-  alerts?: { id: string; kind: "projects" | "people"; query: string }[],
+  alerts?: { id: string; kind: "projects" | "people"; query: string }[]
 ) {
   const existing = alerts?.find(
-    (a) =>
-      a.kind === s.kind && canonicalQuery(a.query) === canonicalQuery(s.query),
+    a => a.kind === s.kind && canonicalQuery(a.query) === canonicalQuery(s.query)
   );
   return `/workspace/editor/alerts/${existing?.id || "new"}?kind=${s.kind}&query=${encodeURIComponent(s.query)}&title=${encodeURIComponent(s.name)}&returnTo=${encodeURIComponent(`/${s.kind}?${s.query}`)}`;
 }

@@ -31,18 +31,18 @@ export function SavedItems() {
   const resources = useExpansion(
       `saved-resources:${person.id}:${page}`,
       () => workspaceServices.resources(page),
-      { enabled: tab === "resources" },
+      { enabled: tab === "resources" }
     ),
     products = useExpansion(
       `market-saved:${person.id}:${page}`,
       () => market.saved({ collection: "products", page, pageSize: 20 }),
-      { enabled: tab === "products" },
+      { enabled: tab === "products" }
     );
-  const projects = data.projects.filter((p) =>
-      data.saved.some((s) => s.kind === "project" && s.targetId === p.id),
+  const projects = data.projects.filter(p =>
+      data.saved.some(s => s.kind === "project" && s.targetId === p.id)
     ),
-    people = data.profiles.filter((p) =>
-      data.saved.some((s) => s.kind === "person" && s.targetId === p.id),
+    people = data.profiles.filter(p =>
+      data.saved.some(s => s.kind === "person" && s.targetId === p.id)
     );
   const empty = (title: string, to: string, action: string) => (
     <Empty
@@ -69,10 +69,7 @@ export function SavedItems() {
           )
         }
       />
-      <nav
-        className="tab-bar wrapped-tabs bookmarks-navigation"
-        aria-label="Bookmarks"
-      >
+      <nav className="tab-bar wrapped-tabs bookmarks-navigation" aria-label="Bookmarks">
         {[
           ["projects", "Projects"],
           ["organizer", "Opportunity Organizer"],
@@ -81,7 +78,7 @@ export function SavedItems() {
           ["courses", "Courses"],
           ["products", "Product Wishlist"],
           ["searches", "Saved Searches"],
-          ["following", "Following"],
+          ["following", "Following"]
         ].map(([id, label]) => (
           <button
             key={id}
@@ -119,33 +116,33 @@ export function SavedItems() {
       ) : tab === "projects" ? (
         projects.length ? (
           <div className="browse-grid saved-gallery">
-            {projects.map((p) => (
+            {projects.map(p => (
               <ProjectCard key={p.id} project={p} variant="gallery" />
             ))}
           </div>
         ) : (
           empty(
-            data.saved.some((s) => s.kind === "project")
+            data.saved.some(s => s.kind === "project")
               ? "Saved Projects Are Unavailable"
               : "No Saved Projects Yet",
             "/projects",
-            "Find a Project",
+            "Find a Project"
           )
         )
       ) : tab === "people" ? (
         people.length ? (
           <div className="browse-grid saved-gallery">
-            {people.map((p) => (
+            {people.map(p => (
               <PersonCard key={p.id} person={p} variant="gallery" />
             ))}
           </div>
         ) : (
           empty(
-            data.saved.some((s) => s.kind === "person")
+            data.saved.some(s => s.kind === "person")
               ? "Saved Profiles Are Unavailable"
               : "No Saved People Yet",
             "/people",
-            "Find Collaborators",
+            "Find Collaborators"
           )
         )
       ) : tab === "courses" ? (
@@ -159,15 +156,9 @@ export function SavedItems() {
         >
           {resources.data?.items.length ? (
             <div className="feed">
-              {resources.data.items.map((r) => (
+              {resources.data.items.map(r => (
                 <article className="panel" key={r.id}>
-                  <h2>
-                    {r.available ? (
-                      <Link to={`/learning/${r.id}`}>{r.title}</Link>
-                    ) : (
-                      r.title
-                    )}
-                  </h2>
+                  <h2>{r.available ? <Link to={`/learning/${r.id}`}>{r.title}</Link> : r.title}</h2>
                   <p>{r.summary}</p>
                   <button
                     className="text-link"
@@ -188,11 +179,7 @@ export function SavedItems() {
             <LearningEmpty title="No bookmarked resources yet." />
           )}
           {resources.data && (
-            <PageNavigation
-              {...resources.data}
-              pending={resources.loading}
-              onPage={selectPage}
-            />
+            <PageNavigation {...resources.data} pending={resources.loading} onPage={selectPage} />
           )}
         </DataState>
       ) : tab === "products" ? (
@@ -204,7 +191,7 @@ export function SavedItems() {
         >
           {products.data?.products.length ? (
             <div className="browse-grid saved-gallery">
-              {products.data.products.map((p) => (
+              {products.data.products.map(p => (
                 <MarketCard key={p.id} product={p} variant="gallery" />
               ))}
             </div>

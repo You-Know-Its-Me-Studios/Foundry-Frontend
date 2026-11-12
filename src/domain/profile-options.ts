@@ -20,8 +20,8 @@ export const skillOptions = [
   "Sound Design",
   "Prompt Engineering",
   "Agent Development",
-  "Data Analysis",
-].map((value) => ({ value, label: value }));
+  "Data Analysis"
+].map(value => ({ value, label: value }));
 export const toolOptions = [
   "ChatGPT",
   "Claude",
@@ -39,8 +39,8 @@ export const toolOptions = [
   "GitHub",
   "Docker",
   "Ollama",
-  "Hugging Face",
-].map((value) => ({ value, label: value }));
+  "Hugging Face"
+].map(value => ({ value, label: value }));
 export const aiWorkingOptions = [
   "AI-Assisted Coding",
   "AI-Led Prototyping",
@@ -51,5 +51,5 @@ export const aiWorkingOptions = [
   "Local Models",
   "Approved Tools Only",
   "No Confidential Data in External Tools",
-  "Disclose AI Contributions",
-].map((value) => ({ value, label: value }));
+  "Disclose AI Contributions"
+].map(value => ({ value, label: value }));

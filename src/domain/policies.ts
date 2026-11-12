@@ -28,12 +28,12 @@ export const COMMERCIAL_ACCESS_TITLE = "Foundry Commercial Access Agreement";
 export const POLICY_TITLES: Record<PolicyKind, string> = {
   terms: "Terms of Service",
   privacy: "Privacy Policy",
-  "commercial-access": COMMERCIAL_ACCESS_TITLE,
+  "commercial-access": COMMERCIAL_ACCESS_TITLE
 };
 export const policyDate = (value: string) =>
   new Date(value).toLocaleDateString("en-US", {
     month: "long",
     day: "numeric",
     year: "numeric",
-    timeZone: "UTC",
+    timeZone: "UTC"
   });

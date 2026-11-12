@@ -2,20 +2,9 @@ import { useState } from "react";
 import { Link, useNavigate } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
-import {
-  projectMembership,
-  type OwnershipTransfer,
-} from "../services/projectMembership";
+import { projectMembership, type OwnershipTransfer } from "../services/projectMembership";
 import type { Project } from "../domain/models";
-import {
-  Badge,
-  Confirm,
-  DateLabel,
-  ErrorBox,
-  Field,
-  Modal,
-  Pending,
-} from "./ui";
+import { Badge, Confirm, DateLabel, ErrorBox, Field, Modal, Pending } from "./ui";
 import { PersonSelect } from "./PersonSelect";
 import { PageNavigation } from "./PageNavigation";
 import { SectionLoader } from "./loading/Loaders";
@@ -43,7 +32,7 @@ export function ProjectTeamLifecycle({ project }: { project: Project }) {
             setTarget("");
             setDialog({
               action: owner ? "transfer" : "leave",
-              requestId: crypto.randomUUID(),
+              requestId: crypto.randomUUID()
             });
           }}
         >
@@ -68,28 +57,20 @@ export function ProjectTeamLifecycle({ project }: { project: Project }) {
         />
       )}
       {dialog?.action === "transfer" && (
-        <Modal
-          title="Propose Ownership Transfer"
-          onClose={() => setDialog(undefined)}
-        >
+        <Modal title="Propose Ownership Transfer" onClose={() => setDialog(undefined)}>
           <form
             className="form-stack"
-            onSubmit={(event) => {
+            onSubmit={event => {
               event.preventDefault();
               void task.run(async () => {
-                await projectMembership.propose(
-                  project.id,
-                  target,
-                  dialog.requestId,
-                );
+                await projectMembership.propose(project.id, target, dialog.requestId);
                 setDialog(undefined);
               }, "Ownership transfer proposed. The recipient must accept before ownership changes.");
             }}
           >
             <p>
-              Ownership stays with you until the selected person accepts the
-              current proposal. Proposing a transfer does not grant project
-              access.
+              Ownership stays with you until the selected person accepts the current proposal.
+              Proposing a transfer does not grant project access.
             </p>
             <p className="small muted">{preserved}</p>
             <Field label="Proposed New Owner" required>
@@ -114,7 +95,7 @@ export function ProjectTeamLifecycle({ project }: { project: Project }) {
 
 export function RemoveProjectMember({
   projectId,
-  membershipId,
+  membershipId
 }: {
   projectId: string;
   membershipId: string;
@@ -122,10 +103,7 @@ export function RemoveProjectMember({
   const [confirmation, setConfirmation] = useState<string>();
   return (
     <>
-      <button
-        className="button danger small"
-        onClick={() => setConfirmation(crypto.randomUUID())}
-      >
+      <button className="button danger small" onClick={() => setConfirmation(crypto.randomUUID())}>
         Remove Member
       </button>
       {confirmation && (
@@ -134,9 +112,7 @@ export function RemoveProjectMember({
           body={`Their current project membership will end. ${preserved}`}
           confirmLabel="Remove Member"
           onClose={() => setConfirmation(undefined)}
-          onConfirm={() =>
-            projectMembership.remove(projectId, membershipId, confirmation)
-          }
+          onConfirm={() => projectMembership.remove(projectId, membershipId, confirmation)}
         />
       )}
     </>
@@ -152,27 +128,22 @@ export function OwnershipTransfers() {
       requestId: string;
       action: "accept" | "withdraw";
     }>();
-  const state = useExpansion(
-    `project-ownership-transfers:${person.id}:${page}`,
-    () => projectMembership.transfers(page),
+  const state = useExpansion(`project-ownership-transfers:${person.id}:${page}`, () =>
+    projectMembership.transfers(page)
   );
   if (!state.loading && !state.error && !state.data?.items.length) return null;
   return (
     <section className="panel form-stack project-membership-panel">
       <h2>Project Ownership Proposals</h2>
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
-      {state.loading && !state.data && (
-        <SectionLoader label="Loading Ownership Proposals…" />
-      )}
-      {state.data?.items.map((item) => (
+      {state.loading && !state.data && <SectionLoader label="Loading Ownership Proposals…" />}
+      {state.data?.items.map(item => (
         <article className="record-row" key={item.id}>
           <div>
             <h3>{item.projectName}</h3>
             <p>
-              {item.targetProfileId === person.id
-                ? "Proposed to You"
-                : "Your Proposal"}{" "}
-              · <DateLabel value={item.createdAt} />
+              {item.targetProfileId === person.id ? "Proposed to You" : "Your Proposal"} ·{" "}
+              <DateLabel value={item.createdAt} />
             </p>
             <Badge>
               {item.status === "pending"
@@ -191,7 +162,7 @@ export function OwnershipTransfers() {
                 setConfirmation({
                   transfer: item,
                   requestId: crypto.randomUUID(),
-                  action: "accept",
+                  action: "accept"
                 })
               }
             >
@@ -205,7 +176,7 @@ export function OwnershipTransfers() {
                 setConfirmation({
                   transfer: item,
                   requestId: crypto.randomUUID(),
-                  action: "withdraw",
+                  action: "withdraw"
                 })
               }
             >
@@ -241,15 +212,13 @@ export function OwnershipTransfers() {
           }
           intent={confirmation.action === "withdraw" ? "neutral" : "primary"}
           confirmLabel={
-            confirmation.action === "withdraw"
-              ? "Withdraw Proposal"
-              : "Accept Project Ownership"
+            confirmation.action === "withdraw" ? "Withdraw Proposal" : "Accept Project Ownership"
           }
           onClose={() => setConfirmation(undefined)}
           onConfirm={async () => {
             await projectMembership[confirmation.action](
               confirmation.transfer.id,
-              confirmation.requestId,
+              confirmation.requestId
             );
             await refresh();
             await state.refresh();
@@ -260,16 +229,12 @@ export function OwnershipTransfers() {
   );
 }
 
-export function ProjectMembershipHistory({
-  projectId,
-}: {
-  projectId?: string;
-}) {
+export function ProjectMembershipHistory({ projectId }: { projectId?: string }) {
   const person = usePerson()!,
     [page, setPage] = useState(1);
   const state = useExpansion(
     `project-membership-history:${person.id}:${projectId || "own"}:${page}`,
-    () => projectMembership.history(projectId, page),
+    () => projectMembership.history(projectId, page)
   );
   if (!state.loading && !state.error && !state.data?.items.length) return null;
   const labels = {
@@ -277,24 +242,18 @@ export function ProjectMembershipHistory({
     remove: "Membership Ended by Owner",
     "ownership-proposed": "Ownership Proposed",
     "ownership-transferred": "Ownership Transferred",
-    "ownership-withdrawn": "Ownership Proposal Withdrawn",
+    "ownership-withdrawn": "Ownership Proposal Withdrawn"
   };
   return (
     <section className="panel form-stack project-membership-panel">
-      <h2>
-        {projectId
-          ? "Membership & Ownership History"
-          : "Previous Project Memberships"}
-      </h2>
+      <h2>{projectId ? "Membership & Ownership History" : "Previous Project Memberships"}</h2>
       <p className="small muted">
-        This records previous participation. It does not restore unavailable
-        project access or change accepted commitments.
+        This records previous participation. It does not restore unavailable project access or
+        change accepted commitments.
       </p>
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
-      {state.loading && !state.data && (
-        <SectionLoader label="Loading Membership History…" />
-      )}
-      {state.data?.items.map((item) => (
+      {state.loading && !state.data && <SectionLoader label="Loading Membership History…" />}
+      {state.data?.items.map(item => (
         <article className="record-row" key={item.id}>
           <div>
             <h3>{item.projectName || labels[item.kind]}</h3>
@@ -303,15 +262,11 @@ export function ProjectMembershipHistory({
             </p>
             {item.membership && (
               <p>
-                {item.membership.title} · Joined{" "}
-                <DateLabel value={item.membership.joinedAt} />
+                {item.membership.title} · Joined <DateLabel value={item.membership.joinedAt} />
               </p>
             )}
             {item.membership?.offerId && (
-              <Link
-                className="text-link"
-                to={`/workspace/offers/${item.membership.offerId}`}
-              >
+              <Link className="text-link" to={`/workspace/offers/${item.membership.offerId}`}>
                 Accepted Agreement · R{item.membership.acceptedRevision}
               </Link>
             )}

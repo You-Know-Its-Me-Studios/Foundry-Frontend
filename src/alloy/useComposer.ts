@@ -11,7 +11,10 @@ export function useComposer() {
     setDraft(latest.current);
   }
   function clearIfMatches(body: string, mediaIds: string[]) {
-    if (latest.current.body === body && JSON.stringify(latest.current.mediaIds) === JSON.stringify(mediaIds))
+    if (
+      latest.current.body === body &&
+      JSON.stringify(latest.current.mediaIds) === JSON.stringify(mediaIds)
+    )
       change({ body: "", mediaIds: [], replyToId: undefined, threadId: undefined });
   }
   return { draft, change, clearIfMatches, snapshot: () => latest.current };

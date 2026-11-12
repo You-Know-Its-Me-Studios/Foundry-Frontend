@@ -298,7 +298,9 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
         setConfig(
           existing =>
             existing ||
-            (value.datasets[0] ? firstConfig(value.datasets[0], inheritedRangeRef.current, value) : null)
+            (value.datasets[0]
+              ? firstConfig(value.datasets[0], inheritedRangeRef.current, value)
+              : null)
         );
       })
       .catch(cause => {
@@ -481,7 +483,9 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
       ...value,
       filters: {
         ...value.filters,
-        rules: value.filters.rules.map((row, at) => (at === index ? editedFilter(row, change(row)) : row))
+        rules: value.filters.rules.map((row, at) =>
+          at === index ? editedFilter(row, change(row)) : row
+        )
       }
     }));
   const valuesFor = (field: CatalogFilter | undefined, filter: ReportFilter, index: number) =>

@@ -19,12 +19,7 @@ export interface SignedAgreementSummary {
   downloadUrl: string;
 }
 export interface AgreementStatus {
-  state:
-    | "unsigned"
-    | "signed-current"
-    | "signed-valid"
-    | "signed-older"
-    | "unavailable";
+  state: "unsigned" | "signed-current" | "signed-valid" | "signed-older" | "unavailable";
   unavailableReason?: "document" | "receipt";
   signed?: SignedAgreementSummary;
 }

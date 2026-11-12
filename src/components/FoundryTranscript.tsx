@@ -14,7 +14,7 @@ type Message = {
 };
 export function FoundryTranscript({
   messages,
-  participant = "Participant",
+  participant = "Participant"
 }: {
   messages: Message[];
   participant?: string;
@@ -23,29 +23,20 @@ export function FoundryTranscript({
   const missing = [
     ...new Set(
       messages
-        .map((message) => message.senderId || message.authorId)
-        .filter(
-          (id): id is string =>
-            !!id && !data.profiles.some((profile) => profile.id === id),
-        ),
-    ),
+        .map(message => message.senderId || message.authorId)
+        .filter((id): id is string => !!id && !data.profiles.some(profile => profile.id === id))
+    )
   ]
     .sort()
     .join(",");
   const people = useRelatedData({ profileIds: missing });
-  const ordered = [...messages].sort(
-    (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
-  );
+  const ordered = [...messages].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
   return (
     <>
       {people.error && (
         <p className="small muted" role="status">
           Participant names could not be loaded.{" "}
-          <button
-            type="button"
-            className="text-link"
-            onClick={() => void people.refresh()}
-          >
+          <button type="button" className="text-link" onClick={() => void people.refresh()}>
             Retry participant names
           </button>
         </p>
@@ -60,56 +51,38 @@ export function FoundryTranscript({
                 !message.automated &&
                 !previous?.automated &&
                 sender === (previous?.senderId || previous?.authorId) &&
-                Math.abs(
-                  Date.parse(message.createdAt) -
-                    Date.parse(previous.createdAt),
-                ) < 300000;
+                Math.abs(Date.parse(message.createdAt) - Date.parse(previous.createdAt)) < 300000;
             const author =
               sender === data.session.profileId
                 ? "You"
-                : data.profiles.find((profile) => profile.id === sender)
-                    ?.name ||
-                  people.data?.profiles.find((profile) => profile.id === sender)
-                    ?.name ||
+                : data.profiles.find(profile => profile.id === sender)?.name ||
+                  people.data?.profiles.find(profile => profile.id === sender)?.name ||
                   participant;
             return (
               <li
                 key={message.id}
                 className={
-                  message.automated
-                    ? "transcript-event"
-                    : grouped
-                      ? "is-grouped"
-                      : undefined
+                  message.automated ? "transcript-event" : grouped ? "is-grouped" : undefined
                 }
               >
                 <article>
                   <header>
-                    <strong className={grouped ? "sr-only" : undefined}>
-                      {author}
-                    </strong>
+                    <strong className={grouped ? "sr-only" : undefined}>{author}</strong>
                     {message.automated && (
-                      <span className="transcript-event-label">
-                        Automated update
-                      </span>
+                      <span className="transcript-event-label">Automated update</span>
                     )}
                     <time dateTime={message.createdAt}>
                       {new Date(message.createdAt).toLocaleString()}
                     </time>
                   </header>
                   {(message.deletedAt || message.body) && (
-                    <p>
-                      {message.deletedAt ? "Message removed" : message.body}
-                    </p>
+                    <p>{message.deletedAt ? "Message removed" : message.body}</p>
                   )}
                   {!message.deletedAt && !!message.mediaIds?.length && (
                     <ul className="transcript-attachments">
                       {message.mediaIds.map((id, index) => (
                         <li key={id}>
-                          <MediaLink
-                            mediaId={id}
-                            label={`Attachment ${index + 1}`}
-                          />
+                          <MediaLink mediaId={id} label={`Attachment ${index + 1}`} />
                         </li>
                       ))}
                     </ul>

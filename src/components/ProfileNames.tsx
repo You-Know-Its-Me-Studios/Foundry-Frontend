@@ -6,7 +6,7 @@ export function ProfileNames({
   name,
   handle,
   onChange,
-  errors = {},
+  errors = {}
 }: {
   name: string;
   handle: string;
@@ -25,20 +25,15 @@ export function ProfileNames({
     const timer = setTimeout(async () => {
       if (name.length > 80 || handle.length > 30) return;
       try {
-        const normalize = (s: string) =>
-          s.normalize("NFKC").trim().toLowerCase();
+        const normalize = (s: string) => s.normalize("NFKC").trim().toLowerCase();
         const result = isLocalMockMode
           ? {
               name: !data.profiles.some(
-                (p) =>
-                  p.id !== data.session.profileId &&
-                  normalize(p.name) === normalize(name),
+                p => p.id !== data.session.profileId && normalize(p.name) === normalize(name)
               ),
               handle: !data.profiles.some(
-                (p) =>
-                  p.id !== data.session.profileId &&
-                  normalize(p.handle) === normalize(handle),
-              ),
+                p => p.id !== data.session.profileId && normalize(p.handle) === normalize(handle)
+              )
             }
           : await authClient.names(name, handle);
         if (active) setCheck({ query, ...result });
@@ -61,9 +56,7 @@ export function ProfileNames({
         hint="2–80 characters."
         error={
           errors.name ||
-          (current?.name === false
-            ? "That display name is already in use."
-            : undefined)
+          (current?.name === false ? "That display name is already in use." : undefined)
         }
       >
         <input
@@ -72,7 +65,7 @@ export function ProfileNames({
           minLength={2}
           maxLength={80}
           required
-          onChange={(e) => onChange({ name: e.target.value })}
+          onChange={e => onChange({ name: e.target.value })}
         />
       </Field>
       <Field
@@ -82,9 +75,7 @@ export function ProfileNames({
         hint="3–30 lowercase letters, numbers or underscores."
         error={
           errors.handle ||
-          (current?.handle === false
-            ? "That handle is already in use."
-            : undefined)
+          (current?.handle === false ? "That handle is already in use." : undefined)
         }
       >
         <input
@@ -94,7 +85,7 @@ export function ProfileNames({
           maxLength={30}
           pattern="[a-z0-9_]{3,30}"
           required
-          onChange={(e) => onChange({ handle: e.target.value.toLowerCase() })}
+          onChange={e => onChange({ handle: e.target.value.toLowerCase() })}
         />
       </Field>
     </div>

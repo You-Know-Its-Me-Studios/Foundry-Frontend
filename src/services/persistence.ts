@@ -1,11 +1,6 @@
 import type { NotificationSettings } from "./workspace";
 import { openDB } from "idb";
-import {
-  ServiceError,
-  type DomainData,
-  type PreviewConfig,
-  type Session,
-} from "../domain/models";
+import { ServiceError, type DomainData, type PreviewConfig, type Session } from "../domain/models";
 import type { PersistenceAdapter } from "./contracts";
 import { migrateDomain } from "./migrations";
 export class BrowserPersistence implements PersistenceAdapter {
@@ -13,7 +8,7 @@ export class BrowserPersistence implements PersistenceAdapter {
     upgrade(db) {
       db.createObjectStore("state");
       db.createObjectStore("blobs");
-    },
+    }
   });
   private async storage<T>(operation: () => Promise<T>): Promise<T> {
     try {
@@ -22,7 +17,7 @@ export class BrowserPersistence implements PersistenceAdapter {
       if (e instanceof ServiceError) throw e;
       throw new ServiceError(
         "STORAGE",
-        "Browser storage could not save or read this change. Free some browser space or allow site storage, then retry. Your current form is still here.",
+        "Browser storage could not save or read this change. Free some browser space or allow site storage, then retry. Your current form is still here."
       );
     }
   }
@@ -36,7 +31,11 @@ export class BrowserPersistence implements PersistenceAdapter {
         return undefined;
       }
       const data = migrateDomain(raw);
-      if (raw.schemaVersion !== data.schemaVersion || Object.hasOwn(raw, "follows") || raw.notifications?.length !== data.notifications.length) {
+      if (
+        raw.schemaVersion !== data.schemaVersion ||
+        Object.hasOwn(raw, "follows") ||
+        raw.notifications?.length !== data.notifications.length
+      ) {
         data.revision = raw.revision + 1;
         await tx.store.put(data, "domain");
       }
@@ -48,15 +47,11 @@ export class BrowserPersistence implements PersistenceAdapter {
     return this.storage(async () => {
       const tx = (await this.database).transaction("state", "readwrite");
       const prior = (await tx.store.get("domain")) as DomainData | undefined;
-      if (
-        expectedRevision !== undefined &&
-        prior &&
-        prior.revision !== expectedRevision
-      ) {
+      if (expectedRevision !== undefined && prior && prior.revision !== expectedRevision) {
         tx.abort();
         throw new ServiceError(
           "CONFLICT",
-          "This demo changed in another tab. Refresh the view and retry your change.",
+          "This demo changed in another tab. Refresh the view and retry your change."
         );
       }
       await tx.store.put(data, "domain");
@@ -67,8 +62,8 @@ export class BrowserPersistence implements PersistenceAdapter {
     return this.storage(
       async () =>
         ((await (await this.database).get("state", "session")) || {
-          profileId: null,
-        }) as Session,
+          profileId: null
+        }) as Session
     );
   }
   setSession(value: Session) {
@@ -81,8 +76,8 @@ export class BrowserPersistence implements PersistenceAdapter {
       async () =>
         ((await (await this.database).get("state", "config")) || {
           latency: 80,
-          failNext: null,
-        }) as PreviewConfig,
+          failNext: null
+        }) as PreviewConfig
     );
   }
   setConfig(value: PreviewConfig) {
@@ -97,11 +92,11 @@ export class BrowserPersistence implements PersistenceAdapter {
       if (value) await db.put("state", { schemaVersion: 1, value }, key);
       const record = await db.get("state", key);
       if (record && record.schemaVersion !== 1)
-        throw new ServiceError(
-          "STORAGE",
-          "Saved preferences need a newer Foundry version.",
-        );
-      if (record?.value && (Object.hasOwn(record.value, "updates") || Object.hasOwn(record.value, "updatesEmail"))) {
+        throw new ServiceError("STORAGE", "Saved preferences need a newer Foundry version.");
+      if (
+        record?.value &&
+        (Object.hasOwn(record.value, "updates") || Object.hasOwn(record.value, "updatesEmail"))
+      ) {
         delete record.value.updates;
         delete record.value.updatesEmail;
         await db.put("state", record, key);
@@ -116,8 +111,7 @@ export class BrowserPersistence implements PersistenceAdapter {
   }
   getBlob(id: string) {
     return this.storage(
-      async () =>
-        (await (await this.database).get("blobs", id)) as Blob | undefined,
+      async () => (await (await this.database).get("blobs", id)) as Blob | undefined
     );
   }
   deleteBlob(id: string) {
@@ -127,10 +121,7 @@ export class BrowserPersistence implements PersistenceAdapter {
   }
   reset(data: DomainData) {
     return this.storage(async () => {
-      const tx = (await this.database).transaction(
-        ["state", "blobs"],
-        "readwrite",
-      );
+      const tx = (await this.database).transaction(["state", "blobs"], "readwrite");
       await tx.objectStore("state").clear();
       await tx.objectStore("blobs").clear();
       await tx.objectStore("state").put(data, "domain");

@@ -1,13 +1,7 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
-import {
-  Bell,
-  ChatCircle,
-  Checks,
-  Megaphone,
-  Users,
-} from "@phosphor-icons/react";
+import { Bell, ChatCircle, Checks, Megaphone, Users } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import { useApp } from "../app/state";
 import { notificationServices, subscribeMutations } from "../services/data";
@@ -27,13 +21,7 @@ export function notificationAge(value: string, now: number) {
   return `${Math.floor(minutes / 1440)}d`;
 }
 
-export function NotificationEventIcon({
-  kind,
-  size = 15,
-}: {
-  kind: string;
-  size?: number;
-}) {
+export function NotificationEventIcon({ kind, size = 15 }: { kind: string; size?: number }) {
   const Icon =
     kind === "messages"
       ? ChatCircle
@@ -42,17 +30,11 @@ export function NotificationEventIcon({
         : kind === "updates"
           ? Megaphone
           : Bell;
-  return (
-    <Icon className="notification-event-icon" size={size} aria-hidden="true" />
-  );
+  return <Icon className="notification-event-icon" size={size} aria-hidden="true" />;
 }
 
 export function NotificationMenu() {
-  const {
-    notificationSummary,
-    notificationSummaryError,
-    refreshNotificationSummary,
-  } = useApp();
+  const { notificationSummary, notificationSummaryError, refreshNotificationSummary } = useApp();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"all" | "unread">("all");
@@ -68,9 +50,9 @@ export function NotificationMenu() {
       notificationServices.list({
         page: 1,
         pageSize: 6,
-        unread: filter === "unread" || undefined,
+        unread: filter === "unread" || undefined
       }),
-    { enabled: open },
+    { enabled: open }
   );
   const items = recent.data?.items || [];
   const unread = notificationSummary?.unread;
@@ -85,8 +67,7 @@ export function NotificationMenu() {
   useEffect(() => {
     void refreshNotificationSummary();
     return subscribeMutations(({ path }) => {
-      if (path.startsWith("/notifications/"))
-        void refreshNotificationSummary(true);
+      if (path.startsWith("/notifications/")) void refreshNotificationSummary(true);
     });
   }, [refreshNotificationSummary]);
   useEffect(() => {
@@ -99,7 +80,12 @@ export function NotificationMenu() {
       if (!root.current?.contains(event.target as Node)) close();
     };
     const escape = (event: KeyboardEvent) => {
-      if (shouldDismissOnEscape(event, root.current?.querySelector<HTMLElement>('[role="dialog"]') ?? null)) {
+      if (
+        shouldDismissOnEscape(
+          event,
+          root.current?.querySelector<HTMLElement>('[role="dialog"]') ?? null
+        )
+      ) {
         event.preventDefault();
         close(true);
       }
@@ -117,11 +103,8 @@ export function NotificationMenu() {
     <div
       className="notification-menu"
       ref={root}
-      onBlur={(event) => {
-        if (
-          event.relatedTarget &&
-          !event.currentTarget.contains(event.relatedTarget as Node)
-        )
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
           close();
       }}
     >
@@ -133,8 +116,8 @@ export function NotificationMenu() {
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         aria-haspopup="dialog"
-        onClick={() => setOpen((value) => !value)}
-        onKeyDown={(event) => {
+        onClick={() => setOpen(value => !value)}
+        onKeyDown={event => {
           if (event.key === "ArrowDown") {
             event.preventDefault();
             setOpen(true);
@@ -156,16 +139,12 @@ export function NotificationMenu() {
           aria-label="Recent notifications"
         >
           <div className="notification-toolbar">
-            <div
-              className="notification-tabs"
-              role="tablist"
-              aria-label="Notification filter"
-            >
+            <div className="notification-tabs" role="tablist" aria-label="Notification filter">
               {(["all", "unread"] as const).map((value, index) => (
                 <button
                   key={value}
                   type="button"
-                  ref={(element) => {
+                  ref={element => {
                     tabs.current[index] = element;
                   }}
                   role="tab"
@@ -174,21 +153,16 @@ export function NotificationMenu() {
                   aria-controls={`${id}-results`}
                   tabIndex={filter === value ? 0 : -1}
                   onClick={() => setFilter(value)}
-                  onKeyDown={(event) => {
-                    if (event.defaultPrevented || event.nativeEvent.isComposing || hasCommandModifier(event)) return;
+                  onKeyDown={event => {
                     if (
-                      !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
-                        event.key,
-                      )
+                      event.defaultPrevented ||
+                      event.nativeEvent.isComposing ||
+                      hasCommandModifier(event)
                     )
                       return;
+                    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
                     event.preventDefault();
-                    const next =
-                      event.key === "Home"
-                        ? 0
-                        : event.key === "End"
-                          ? 1
-                          : 1 - index;
+                    const next = event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - index;
                     setFilter(next ? "unread" : "all");
                     tabs.current[next]?.focus();
                   }}
@@ -239,31 +213,23 @@ export function NotificationMenu() {
             tabIndex={0}
             className="notification-results"
           >
-            {recent.loading && (
-              <SectionLoader label="Loading notifications…" />
-            )}
+            {recent.loading && <SectionLoader label="Loading notifications…" />}
             {recent.error && (
               <div className="notification-feedback">
                 <ErrorBox error={recent.error} />
-                <button
-                  type="button"
-                  className="text-link"
-                  onClick={() => void recent.refresh()}
-                >
+                <button type="button" className="text-link" onClick={() => void recent.refresh()}>
                   Retry notifications
                 </button>
               </div>
             )}
             {recent.data && !recent.error && !items.length && (
               <p className="notification-state">
-                {filter === "unread"
-                  ? "You’re all caught up."
-                  : "No notifications yet."}
+                {filter === "unread" ? "You’re all caught up." : "No notifications yet."}
               </p>
             )}
             {!!items.length && (
               <ul className="notification-recent">
-                {items.map((notice) => {
+                {items.map(notice => {
                   const external = alloyDestination(notice.href);
                   const content = (
                     <>
@@ -271,9 +237,7 @@ export function NotificationMenu() {
                       <span className="notification-message">
                         <strong>{notice.title}</strong>
                         {notice.body && <span>{notice.body}</span>}
-                        {!notice.read && (
-                          <span className="sr-only">Unread. </span>
-                        )}
+                        {!notice.read && <span className="sr-only">Unread. </span>}
                       </span>
                       <time
                         dateTime={notice.createdAt}
@@ -294,7 +258,7 @@ export function NotificationMenu() {
                         if (!notice.read) void read.markRead(notice.id);
                         close();
                       }
-                    },
+                    }
                   };
                   return (
                     <li key={notice.id}>

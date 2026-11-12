@@ -7,14 +7,8 @@ import { AppContext } from "../app/state";
 import { PageResourceCache } from "../app/resources";
 import { emptyPublicView } from "../app/publicSnapshot";
 import { ServiceError } from "../domain/models";
-import {
-  projectMembership,
-  type OwnershipTransfer,
-} from "../services/projectMembership";
-import {
-  OwnershipTransfers,
-  ProjectMembershipHistory,
-} from "./ProjectMembership";
+import { projectMembership, type OwnershipTransfer } from "../services/projectMembership";
+import { OwnershipTransfers, ProjectMembershipHistory } from "./ProjectMembership";
 
 let root: Root, host: HTMLDivElement;
 const incoming: OwnershipTransfer = {
@@ -24,12 +18,10 @@ const incoming: OwnershipTransfer = {
   fromProfileId: "owner",
   targetProfileId: "recipient",
   status: "pending",
-  createdAt: "2026-11-01T12:00:00Z",
+  createdAt: "2026-11-01T12:00:00Z"
 };
 const button = (text: string) =>
-  Array.from(host.querySelectorAll("button")).find(
-    (item) => item.textContent === text,
-  )!;
+  Array.from(host.querySelectorAll("button")).find(item => item.textContent === text)!;
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   Object.assign(HTMLDialogElement.prototype, {
@@ -38,7 +30,7 @@ beforeEach(() => {
     },
     close(this: HTMLDialogElement) {
       this.removeAttribute("open");
-    },
+    }
   });
   host = document.createElement("div");
   document.body.append(host);
@@ -49,10 +41,7 @@ afterEach(async () => {
   host.remove();
   vi.restoreAllMocks();
 });
-async function render(
-  element: ReturnType<typeof createElement>,
-  actor = "recipient",
-) {
+async function render(element: ReturnType<typeof createElement>, actor = "recipient") {
   const data = emptyPublicView();
   data.session.profileId = actor;
   data.profiles = [{ id: actor, name: "Current Actor" } as never];
@@ -62,16 +51,16 @@ async function render(
     appLoading: false,
     resources: new PageResourceCache(),
     refresh: vi.fn().mockResolvedValue(undefined),
-    act: async (task: () => Promise<unknown>) => task(),
+    act: async (task: () => Promise<unknown>) => task()
   };
   await act(async () =>
     root.render(
       createElement(
         AppContext.Provider,
         { value: app as never },
-        createElement(MemoryRouter, {}, element),
-      ),
-    ),
+        createElement(MemoryRouter, {}, element)
+      )
+    )
   );
   return app;
 }
@@ -82,13 +71,11 @@ it("requires deliberate acceptance and preserves the same attempt after a failed
     items: [{ ...incoming, status: accepted ? "accepted" : "pending" }],
     page: 1,
     pageSize: 20,
-    total: 1,
+    total: 1
   }));
   const accept = vi
     .spyOn(projectMembership, "accept")
-    .mockRejectedValueOnce(
-      new ServiceError("CONFLICT", "The current proposal changed."),
-    )
+    .mockRejectedValueOnce(new ServiceError("CONFLICT", "The current proposal changed."))
     .mockImplementation(async () => {
       accepted = true;
       return {
@@ -96,15 +83,13 @@ it("requires deliberate acceptance and preserves the same attempt after a failed
         projectId: "project",
         kind: "ownership-transferred",
         status: "completed",
-        at: incoming.createdAt,
+        at: incoming.createdAt
       };
     });
   const app = await render(createElement(OwnershipTransfers));
   expect(accept).not.toHaveBeenCalled();
   await act(async () => button("Review Ownership Acceptance").click());
-  expect(host.querySelector("dialog")?.textContent).toContain(
-    "does not cancel paid commitments",
-  );
+  expect(host.querySelector("dialog")?.textContent).toContain("does not cancel paid commitments");
   await act(async () => button("Accept Project Ownership").click());
   expect(host.textContent).toContain("The current proposal changed.");
   expect(host.textContent).toContain("Awaiting Acceptance");
@@ -120,22 +105,22 @@ it("offers withdrawal only for the actor's pending outgoing proposal and never a
   vi.spyOn(projectMembership, "transfers").mockResolvedValue({
     items: [
       { ...incoming, status: "pending" },
-      { ...incoming, id: "accepted", status: "accepted" },
+      { ...incoming, id: "accepted", status: "accepted" }
     ],
     page: 1,
     pageSize: 20,
-    total: 2,
+    total: 2
   });
   await render(createElement(OwnershipTransfers), "owner");
   expect(button("Review Ownership Acceptance")).toBeUndefined();
   expect(
     Array.from(host.querySelectorAll("button")).filter(
-      (item) => item.textContent === "Withdraw Ownership Proposal",
-    ),
+      item => item.textContent === "Withdraw Ownership Proposal"
+    )
   ).toHaveLength(1);
   await act(async () => button("Withdraw Ownership Proposal").click());
   expect(host.querySelector("dialog")?.textContent).toContain(
-    "does not reverse an accepted transfer",
+    "does not reverse an accepted transfer"
   );
 });
 
@@ -158,21 +143,17 @@ it("keeps departed membership evidence visible without treating it as access to 
           title: "Contributor",
           joinedAt: incoming.createdAt,
           offerId: "accepted-offer",
-          acceptedRevision: 2,
-        },
-      },
+          acceptedRevision: 2
+        }
+      }
     ],
     page: 1,
     pageSize: 20,
-    total: 1,
+    total: 1
   });
   await render(createElement(ProjectMembershipHistory));
-  expect(host.textContent).toContain(
-    "does not restore unavailable project access",
-  );
+  expect(host.textContent).toContain("does not restore unavailable project access");
   expect(host.textContent).toContain("Historical Project Name");
-  expect(
-    host.querySelector('a[href="/workspace/offers/accepted-offer"]'),
-  ).not.toBeNull();
+  expect(host.querySelector('a[href="/workspace/offers/accepted-offer"]')).not.toBeNull();
   expect(host.querySelector('a[href^="/manage/"]')).toBeNull();
 });

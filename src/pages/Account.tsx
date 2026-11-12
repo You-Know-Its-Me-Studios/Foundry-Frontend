@@ -1,20 +1,14 @@
 import { RequiredOnboarding } from "../onboarding/Onboarding";
 import { ProfileBasics, focusProfileField } from "../components/ProfileBasics";
 import { profileIssues } from "../domain/profile-publication";
-import {
-  Intentions,
-  ProfileVisibility,
-  ProfilePreview,
-} from "../components/JourneyControls";
+import { Intentions, ProfileVisibility, ProfilePreview } from "../components/JourneyControls";
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { useState } from "react";
 import { isLocalMockMode } from "../services/api";
 import { useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import {
-  ArrowRight,
-} from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
 import {
@@ -24,7 +18,7 @@ import {
   Field,
   PageHead,
   Pending,
-  RequireSession,
+  RequireSession
 } from "../components/ui";
 const destination = (value: string | null) =>
   value?.startsWith("/") && !value.startsWith("//") ? value : "/workspace";
@@ -56,7 +50,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
         {register ? (
           <form
             className="form-stack"
-            onSubmit={(e) => {
+            onSubmit={e => {
               e.preventDefault();
               void task.run(async () => {
                 await services.session.register({ name, handle, intent });
@@ -68,7 +62,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
             <Field label="Display Name" required>
               <input
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={e => setName(e.target.value)}
                 minLength={2}
                 maxLength={80}
                 required
@@ -76,16 +70,12 @@ export function SignIn({ register = false }: { register?: boolean }) {
                 placeholder="Use a fictional name"
               />
             </Field>
-            <Field
-              label="Handle"
-              required
-              hint="3–30 lowercase letters, numbers or underscores."
-            >
+            <Field label="Handle" required hint="3–30 lowercase letters, numbers or underscores.">
               <div className="input-prefix">
                 <span>@</span>
                 <input
                   value={handle}
-                  onChange={(e) => setHandle(e.target.value.toLowerCase())}
+                  onChange={e => setHandle(e.target.value.toLowerCase())}
                   pattern="[a-z0-9_]{3,30}"
                   minLength={3}
                   maxLength={30}
@@ -95,10 +85,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
               </div>
             </Field>
             <Field label="What Brings You Here?">
-              <select
-                value={intent}
-                onChange={(e) => setIntent(e.target.value as Profile["intent"])}
-              >
+              <select value={intent} onChange={e => setIntent(e.target.value as Profile["intent"])}>
                 <option value="contribute">Looking for Projects</option>
                 <option value="recruit">Recruiting Collaborators</option>
                 <option value="both">Both</option>
@@ -117,21 +104,17 @@ export function SignIn({ register = false }: { register?: boolean }) {
                   [
                     "morgan",
                     "Project owner",
-                    "Review applications and manage Afterlight, Threadline and Relay.",
+                    "Review applications and manage Afterlight, Threadline and Relay."
                   ],
                   [
                     "avery",
                     "Contributor",
-                    "Apply to a role, review offers and explore invitations.",
+                    "Apply to a role, review offers and explore invitations."
                   ],
-                  [
-                    "jules",
-                    "Moderator",
-                    "Review reports and manage sample listing visibility.",
-                  ],
+                  ["jules", "Moderator", "Review reports and manage sample listing visibility."]
                 ] as const
               ).map(([id, title, description]) => {
-                const p = data.profiles.find((p) => p.id === id)!;
+                const p = data.profiles.find(p => p.id === id)!;
                 return (
                   <button
                     className="persona-card"
@@ -152,7 +135,7 @@ export function SignIn({ register = false }: { register?: boolean }) {
                           {
                             morgan: "Morgan Vale",
                             avery: "Avery Chen",
-                            jules: "Jules Reed",
+                            jules: "Jules Reed"
                           }[id]}
                       </strong>
                       <span className="accent small">{enumLabel(title)}</span>
@@ -167,14 +150,9 @@ export function SignIn({ register = false }: { register?: boolean }) {
           </>
         )}
         <div className="account-bottom">
-
           {register ? "Already exploring?" : "Want your own sample profile?"}{" "}
-          <Link
-            to={`${register ? "/sign-in" : "/register"}?next=${encodeURIComponent(next)}`}
-          >
-            {controlLabel(
-              register ? "Choose a demo persona" : "Create a demo profile",
-            )}
+          <Link to={`${register ? "/sign-in" : "/register"}?next=${encodeURIComponent(next)}`}>
+            {controlLabel(register ? "Choose a demo persona" : "Create a demo profile")}
           </Link>
         </div>
       </div>
@@ -212,16 +190,14 @@ function OnboardingForm() {
       async () => {
         const { notifications: _notifications, ...profileInput } = draft;
         return services.profiles.update(
-          later
-            ? { onboardingComplete: true }
-            : { ...profileInput, onboardingComplete: true },
+          later ? { onboardingComplete: true } : { ...profileInput, onboardingComplete: true }
         );
       },
       later
         ? "You can finish your profile whenever you’re ready."
         : draft.visibility === "private"
           ? "Preferences saved. Your profile is private."
-          : "Profile published.",
+          : "Profile published."
     );
     if (result) {
       setPreview(false);
@@ -249,37 +225,30 @@ function OnboardingForm() {
       <form
         className="form-stack"
         noValidate
-        onSubmit={(e) => {
+        onSubmit={e => {
           e.preventDefault();
           submit();
         }}
       >
         <Intentions
           value={draft.intentions || []}
-          onChange={(intentions) => change({ intentions })}
+          onChange={intentions => change({ intentions })}
         />
         <ProfileVisibility
           value={draft.visibility}
-          onChange={(visibility) => change({ visibility })}
+          onChange={visibility => change({ visibility })}
         />
         {draft.visibility !== "private" && (
           <section className="panel">
             <h2>Introduce Your Work</h2>
             <p>
-              To publish, add a headline, a bio and at least one discipline or
-              work sample. Fields marked * are required.
+              To publish, add a headline, a bio and at least one discipline or work sample. Fields
+              marked * are required.
             </p>
-            <ProfileBasics
-              value={draft}
-              onChange={change}
-              errors={errors}
-              publication
-            />
+            <ProfileBasics value={draft} onChange={change} errors={errors} publication />
           </section>
         )}
-        {!preview && (
-          <ErrorBox error={task.error} hideFields={!!task.error?.fields} />
-        )}
+        {!preview && <ErrorBox error={task.error} hideFields={!!task.error?.fields} />}
         {!!Object.keys(issues).length && !task.error && (
           <p role="alert" className="field-error">
             Review the highlighted fields before previewing your profile.
@@ -312,7 +281,7 @@ function OnboardingForm() {
           onPublish={() => void save()}
           pending={task.pending}
           error={task.error}
-          onCorrect={(field) => {
+          onCorrect={field => {
             setPreview(false);
             focusProfileField(field);
           }}
@@ -334,29 +303,21 @@ export function Preview() {
     <div className="container section preview-page">
       <PageHead
         variant="operational"
-        eyebrow={
-          "LOCAL CONCEPT · SAMPLE DATA"
-        }
+        eyebrow={"LOCAL CONCEPT · SAMPLE DATA"}
         title="Preview Controls"
-        body={
-          "Controls for this browser’s demo."
-        }
+        body={"Controls for this browser’s demo."}
       />
       <div className="preview-grid">
-
         <section className="panel">
           <h2>Preview Persona</h2>
           <p className="muted">
-            Morgan owns Afterlight, Threadline and Relay. Avery is the
-            contributor. Jules can review reports. Other sample people let you
-            inspect their side of seeded conversations and offers.
+            Morgan owns Afterlight, Threadline and Relay. Avery is the contributor. Jules can review
+            reports. Other sample people let you inspect their side of seeded conversations and
+            offers.
           </p>
           <Field label="Active Persona">
-            <select
-              value={persona}
-              onChange={(e) => setPersona(e.target.value)}
-            >
-              {data.profiles.map((p) => (
+            <select value={persona} onChange={e => setPersona(e.target.value)}>
+              {data.profiles.map(p => (
                 <option key={p.id} value={p.id}>
                   {enumLabel(p.name)}
                   {enumLabel(
@@ -366,7 +327,7 @@ export function Preview() {
                         ? " · Contributor"
                         : p.id === "jules"
                           ? " · Moderator"
-                          : "",
+                          : ""
                   )}
                 </option>
               ))}
@@ -377,10 +338,7 @@ export function Preview() {
               className="button"
               disabled={task.pending}
               onClick={() => {
-                void task.run(
-                  () => services.session.enter(persona),
-                  "Preview persona changed.",
-                );
+                void task.run(() => services.session.enter(persona), "Preview persona changed.");
               }}
             >
               Switch Persona
@@ -390,10 +348,7 @@ export function Preview() {
                 className="button subtle"
                 disabled={task.pending}
                 onClick={() => {
-                  void task.run(
-                    () => services.session.leave(),
-                    "Demo session ended.",
-                  );
+                  void task.run(() => services.session.leave(), "Demo session ended.");
                 }}
               >
                 Sign Out
@@ -401,27 +356,23 @@ export function Preview() {
             )}
           </div>
           <p className="small muted">
-            Current session: {person?.name || "Signed out"}. Session state is
-            separate from project data.
+            Current session: {person?.name || "Signed out"}. Session state is separate from project
+            data.
           </p>
           <div className="actions wrap">
             <Link className="text-link" to="/workspace">
               Open Workspace <ArrowRight size={17} />
             </Link>
-
           </div>
         </section>
         <section className="panel">
           <h2>Latency & Targeted Errors</h2>
           <p className="muted">
-            Normal browsing never fails randomly. A targeted error is consumed
-            once, before the action changes data.
+            Normal browsing never fails randomly. A targeted error is consumed once, before the
+            action changes data.
           </p>
           <Field label="Mock Latency">
-            <select
-              value={latency}
-              onChange={(e) => setLatency(e.target.value)}
-            >
+            <select value={latency} onChange={e => setLatency(e.target.value)}>
               <option value="0">Instant</option>
               <option value="80">80 ms · Default</option>
               <option value="500">500 ms · Loading States</option>
@@ -434,7 +385,7 @@ export function Preview() {
             onClick={() => {
               void task.run(
                 () => services.preview.configure({ latency: Number(latency) }),
-                "Mock latency updated.",
+                "Mock latency updated."
               );
             }}
           >
@@ -442,10 +393,7 @@ export function Preview() {
           </button>
           <hr />
           <Field label="Fail the Next Matching Operation">
-            <select
-              value={failure}
-              onChange={(e) => setFailure(e.target.value)}
-            >
+            <select value={failure} onChange={e => setFailure(e.target.value)}>
               {[
                 ["recruitment.apply", "Submit application"],
                 ["recruitment.expressInterest", "Send Interest Message"],
@@ -458,7 +406,7 @@ export function Preview() {
                 ["catalog.people", "Search people"],
                 ["profiles.update", "Save profile"],
                 ["media.upload", "Store attachment"],
-                ["progress.saveUpdate", "Post progress update"],
+                ["progress.saveUpdate", "Post progress update"]
               ].map(([value, label]) => (
                 <option key={value} value={value}>
                   {enumLabel(label)}
@@ -473,7 +421,7 @@ export function Preview() {
               onClick={() => {
                 void task.run(
                   () => services.preview.configure({ failNext: failure }),
-                  "One targeted failure is armed.",
+                  "One targeted failure is armed."
                 );
               }}
             >
@@ -485,7 +433,7 @@ export function Preview() {
                 onClick={() => {
                   void task.run(
                     () => services.preview.configure({ failNext: null }),
-                    "Failure cleared.",
+                    "Failure cleared."
                   );
                 }}
               >
@@ -494,9 +442,7 @@ export function Preview() {
             )}
           </div>
           <p className="small accent" role="status">
-            {data.config.failNext
-              ? `Armed: ${data.config.failNext}`
-              : "No failure armed"}
+            {data.config.failNext ? `Armed: ${data.config.failNext}` : "No failure armed"}
           </p>
         </section>
         <section className="panel">
@@ -508,9 +454,8 @@ export function Preview() {
             <li>Publication checks based on supplied evidence details.</li>
           </ul>
           <p className="small muted">
-            No server, OAuth, repository integrations, model calls, email
-            delivery, payments, identity checks or electronic signatures. Terms
-            are editable demonstration records.
+            No server, OAuth, repository integrations, model calls, email delivery, payments,
+            identity checks or electronic signatures. Terms are editable demonstration records.
           </p>
         </section>
         <section className="panel reset-panel">
@@ -529,9 +474,7 @@ export function Preview() {
       <ErrorBox error={task.error} />
       {reset && (
         <Confirm
-          title={
-            "Reset This Browser’s Demo?"
-          }
+          title={"Reset This Browser’s Demo?"}
           body={
             "All local changes and stored attachments will be removed. The original sample data will be restored."
           }

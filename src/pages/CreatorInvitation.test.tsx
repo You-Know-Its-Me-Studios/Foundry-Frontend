@@ -7,10 +7,19 @@ import { CreatorInvitation } from "./CreatorInvitation";
 import { request } from "../services/api";
 
 vi.mock("../app/state", () => ({ useApp: () => ({ account: { emailVerified: true } }) }));
-vi.mock("../services/api", () => ({ request: vi.fn(async () => ({ status: "active", promotion: { endsAt: "2026-12-11T00:00:00.000Z" } })) }));
+vi.mock("../services/api", () => ({
+  request: vi.fn(async () => ({
+    status: "active",
+    promotion: { endsAt: "2026-12-11T00:00:00.000Z" }
+  }))
+}));
 
 let host: HTMLDivElement | null = null;
-afterEach(() => { host?.remove(); host = null; vi.mocked(request).mockClear(); });
+afterEach(() => {
+  host?.remove();
+  host = null;
+  vi.mocked(request).mockClear();
+});
 
 it("accepts the emailed token only after the member confirms", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -18,7 +27,13 @@ it("accepts the emailed token only after the member confirms", async () => {
   host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
-  await act(async () => root.render(<MemoryRouter initialEntries={[`/creators/invitation?token=${token}`]}><CreatorInvitation /></MemoryRouter>));
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={[`/creators/invitation?token=${token}`]}>
+        <CreatorInvitation />
+      </MemoryRouter>
+    )
+  );
   expect(request).not.toHaveBeenCalled();
   const button = host.querySelector("button");
   expect(button?.textContent).toContain("Accept Invitation");

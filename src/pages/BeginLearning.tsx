@@ -12,11 +12,7 @@ export function LearningStart() {
       <Link className="back-link" to="/learning">
         Learning
       </Link>
-      <PageHead
-        eyebrow="Getting Started · Foundry"
-        title={guide.title}
-        body={guide.intro}
-      />
+      <PageHead eyebrow="Getting Started · Foundry" title={guide.title} body={guide.intro} />
       <article className="learning-guide">
         {guide.steps.map(([heading, body]) => (
           <section key={heading}>
@@ -31,21 +27,13 @@ export function LearningStart() {
     </PageFrame>
   );
 }
-export function BeginnerPaths({
-  showHeading = true,
-}: {
-  showHeading?: boolean;
-}) {
+export function BeginnerPaths({ showHeading = true }: { showHeading?: boolean }) {
   return (
     <section className="learning-start">
       {showHeading && <h2>Start Here</h2>}
       <div className="journey-actions">
         {Object.entries(paths).map(([id, g]) => (
-          <Link
-            className="panel journey-action"
-            to={`/learning/start/${id}`}
-            key={id}
-          >
+          <Link className="panel journey-action" to={`/learning/start/${id}`} key={id}>
             <h3>{g.title}</h3>
           </Link>
         ))}

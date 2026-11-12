@@ -6,7 +6,7 @@ import "./browse.css";
 export function BrowseHeader({
   title,
   body,
-  actions,
+  actions
 }: {
   title: string;
   body?: string;
@@ -31,7 +31,7 @@ export function BrowseFilterToggle({
   open,
   onClick,
   count = 0,
-  label = "Filters",
+  label = "Filters"
 }: {
   open: boolean;
   onClick: () => void;
@@ -58,7 +58,7 @@ export function BrowseLayout({
   filters,
   open,
   onClose,
-  filterTitle = "Filters",
+  filterTitle = "Filters"
 }: {
   children: ReactNode;
   filters: ReactNode;
@@ -67,7 +67,7 @@ export function BrowseLayout({
   filterTitle?: string;
 }) {
   const [mobile, setMobile] = useState(
-    () => typeof matchMedia === "function" && matchMedia("(max-width: 800px)").matches,
+    () => typeof matchMedia === "function" && matchMedia("(max-width: 800px)").matches
   );
   useEffect(() => {
     const query = matchMedia("(max-width: 800px)");
@@ -82,22 +82,14 @@ export function BrowseLayout({
           <Modal title={filterTitle} onClose={onClose}>
             <div className="browse-filter-content" id="browse-filters">
               {filters}
-              <button
-                type="button"
-                className="button browse-filter-done"
-                onClick={onClose}
-              >
+              <button type="button" className="button browse-filter-done" onClick={onClose}>
                 Show Results
               </button>
             </div>
           </Modal>
         )
       ) : (
-        <aside
-          className="browse-sidebar"
-          id="browse-filters"
-          aria-label={filterTitle}
-        >
+        <aside className="browse-sidebar" id="browse-filters" aria-label={filterTitle}>
           {filters}
         </aside>
       )}
