@@ -294,20 +294,22 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       <ul>
                         {data.exercises
                           .filter(exercise => exercise.feedback)
-                          .map(exercise => (
-                            <li key={exercise.id}>
+                          .map(exercise => {
+                            const feedback = exercise.feedback;
+                            if (!feedback) return null;
+                            return <li key={exercise.id}>
                               <strong>{exercise.title}</strong>: Response within{" "}
-                              {new Intl.NumberFormat().format(exercise.feedback!.responseHours)}{" "}
-                              {exercise.feedback!.responseHours === 1 ? "hour" : "hours"}.
-                              {exercise.feedback!.maxRounds !== undefined && (
+                              {new Intl.NumberFormat().format(feedback.responseHours)}{" "}
+                              {feedback.responseHours === 1 ? "hour" : "hours"}.
+                              {feedback.maxRounds !== undefined && (
                                 <>
                                   {" "}
-                                  Up to {exercise.feedback!.maxRounds}{" "}
-                                  {exercise.feedback!.maxRounds === 1 ? "round" : "rounds"}.
+                                  Up to {feedback.maxRounds}{" "}
+                                  {feedback.maxRounds === 1 ? "round" : "rounds"}.
                                 </>
                               )}
-                            </li>
-                          ))}
+                            </li>;
+                          })}
                       </ul>
                     </section>
                   )}

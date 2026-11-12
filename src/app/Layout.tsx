@@ -159,6 +159,7 @@ function FoundryLayout() {
   const header = useRef<HTMLElement>(null);
   const location = useLocation();
   const [collapsedNavigation, setCollapsedNavigation] = useState(false);
+  const mfaRequired = !!mfaChallenge;
   useLayoutEffect(() => {
     const element = header.current;
     const inner = element?.querySelector<HTMLElement>(".site-header-inner");
@@ -179,7 +180,7 @@ function FoundryLayout() {
   }, [
     person?.id,
     appLoading,
-    !!mfaChallenge,
+    mfaRequired,
     alloyEntry,
     alloyUnread,
     alloyUnreadError,
