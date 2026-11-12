@@ -363,7 +363,12 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       state.data?.conversation.permissions?.send !== false
     )
       setComposePopover({ kind: "share", anchor });
-  }, [uploadWork, state.data?.conversation.id]);
+  }, [
+    uploadWork,
+    state.data?.conversation.id,
+    state.data?.conversation.kind,
+    state.data?.conversation.permissions?.send
+  ]);
   const readMarker = useRef("");
   const accessGeneration = useRef(0);
   const needsWork = workShelfOpen || params.has("artifact") || !!composePopover || panel === "pins";
