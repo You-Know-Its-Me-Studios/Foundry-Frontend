@@ -1,17 +1,21 @@
-import { useSearchParams } from "react-router-dom";
-import { SellerSavings } from "./MembershipWorkspace";
-import "../foundry-commerce.css";
-import { UsageWarnings, safeTaskReturn, MembershipChangeButton } from "../components/MembershipTools";
-import { useState } from "react";
-import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, Check } from "@phosphor-icons/react";
-import { useExpansion, expansionServices } from "../app/expansion";
+import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { expansionServices, useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
+import { Link } from "../components/ApplicationNavigation";
 import { DataState, PurchaseButton, dollars } from "../components/ExpansionUI";
+import {
+  MembershipChangeButton,
+  UsageWarnings,
+  safeTaskReturn
+} from "../components/MembershipTools";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { MembershipBenefits } from "../domain/expansion";
 import { partnershipApi } from "../partnerships/api";
+import { SellerSavings } from "./MembershipWorkspace";
+import "../foundry-commerce.css";
 
 export function Pricing() {
   const state = useExpansion("pricing", () => expansionServices.commerce.pricing());
@@ -26,56 +30,220 @@ export function Pricing() {
   const tiers = p?.memberships;
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
-    ...(plan.fluxCredits > 0 ? [`${plan.fluxCredits.toLocaleString()} Flux credits per subscription month`] : []),
+    ...(plan.fluxCredits > 0
+      ? [`${plan.fluxCredits.toLocaleString()} Flux credits per subscription month`]
+      : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
-    plan.paidProducts === null ? "Unlimited active paid marketplace products" : `${plan.paidProducts} active paid marketplace products`,
-    `${plan.productCommissionBps / 100}% Foundry platform fee`,
+    plan.paidProducts === null
+      ? "Unlimited active paid marketplace products"
+      : `${plan.paidProducts} active paid marketplace products`,
+    `${plan.productCommissionBps / 100}% Foundry platform fee`
   ];
-  return <PageFrame className="pricing-page commerce-pricing-page">
-    <BrowseHeader title="Foundry + Alloy memberships" body="Participate for free. Add AI and insights with Plus, or recruiting, management and selling tools with Pro." />
-    <DataState loading={state.loading} hasData={!!tiers} error={state.error || (!state.loading && state.data && !tiers ? new Error("Membership pricing is temporarily unavailable. Please retry.") : undefined)} retry={() => void state.refresh()}>
-      {p && tiers && <>
-
-        {fullAccess && <p className="info-box">Your account has complimentary full access. <Link to="/workspace/billing?tab=plan">Manage existing billing</Link>.</p>}
-        {current && current.tier !== "free" && <p className="info-box">{current.tier === "legacy" ? "Your existing subscription keeps its agreed price and benefits." : `Your ${current.tier.toUpperCase()} membership includes both apps.`} <Link to="/workspace/billing">Manage your membership</Link>. Tier changes keep your current billing interval and begin at the next confirmed renewal.</p>}
-        {requestedFeature && p.featureMatrix?.find(row => row.id === requestedFeature) && <p className="info-box">{p.featureMatrix.find(row => row.id === requestedFeature)?.description} <Link to={safeTaskReturn(params.get("returnTo"))}>Return to your task</Link></p>}
-        {person && <UsageWarnings />}
-        <div className="commerce-pricing-period">
-          <div className="billing-toggle" role="group" aria-label="Billing period">
-            <button className={!annual ? "selected" : ""} aria-pressed={!annual} onClick={() => setAnnual(false)}>Monthly</button>
-            <button className={annual ? "selected" : ""} aria-pressed={annual} onClick={() => setAnnual(true)}>Annual</button>
-          </div>
-          <p className="muted">{annual ? "Pay once per year. Project Bids and Flux credits are issued monthly." : "Pay monthly. Cancel before your next renewal."}</p>
-        </div>
-        <div className="commerce-pricing-grid membership-pricing-grid">
-          {([tiers.free, tiers.plus, tiers.pro]).map(plan => {
-            return <section className={`commerce-plan${plan.id === "plus" ? " featured" : ""}`} key={plan.id}>
-              <div className="commerce-plan-title"><h2>{plan.name}</h2></div>
-              <div className="commerce-plan-price">{dollars(plan.id === "free" ? plan.monthly : annual ? plan.annual : plan.monthly)}<small>{plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}</small></div>
-              <h3>{plan.purpose}</h3>
-              <ul>{allowance(plan).map(feature => <li key={feature}><Check size={17} aria-hidden="true" /><span>{feature}</span></li>)}</ul>
-              {plan.id === "free" ? <Link className="button subtle" to={person ? "/workspace" : "/register"}>{person ? "Your workspace" : "Create a free account"}<ArrowRight size={17} /></Link>
-                : !fullAccess && current && ["plus", "pro"].includes(current.tier) && current.tier !== plan.id ? <MembershipChangeButton tier={plan.id as "plus" | "pro"} returnTo={safeTaskReturn(params.get("returnTo"))} />
-                : fullAccess || current && current.tier !== "free" ? <Link className="button subtle" to="/workspace/billing?tab=plan">Manage Membership<ArrowRight size={17} /></Link>
-                : <PurchaseButton kind={annual ? "plus-annual" : "plus-monthly"} targetId={plan.id} title={`Review ${plan.name}`} className={plan.id === "plus" ? "button" : "button subtle"} />}
-            </section>;
-          })}
-        </div>
-        {p.featureMatrix?.length ? <section className="commerce-comparison"><h2>Compare Memberships</h2><div className="table-scroll" tabIndex={0} role="region" aria-label="Membership comparison"><table><thead><tr><th scope="col">Included Features</th>{[tiers.free,tiers.plus,tiers.pro].map(plan=><th scope="col" key={plan.id}>{plan.name}</th>)}</tr></thead><tbody>{p.featureMatrix.map(feature=><tr key={feature.id}><th scope="row">{feature.title}</th>{[tiers.free,tiers.plus,tiers.pro].map(plan=><td key={plan.id}>{feature.id === "premium-learning" && plan.id !== "free" && partnerLearning.data && !partnerLearning.data.available ? <span>Not yet available</span> : ["free","plus","pro"].indexOf(plan.id)>=["free","plus","pro"].indexOf(feature.minimum) ? <><Check size={18} aria-hidden="true"/><span className="sr-only">Included</span></> : <span aria-label="Not included">—</span>}</td>)}</tr>)}</tbody></table></div></section> : null}
-        {person && <SellerSavings annual={annual} />}
-        <section className="commerce-commercial-copy" id="marketplace-plans">
-          <h2>Good to know</h2>
-          <ul className="commerce-fine-print">
-            <li>A project bid is only used when a new project or role proposal goes through.</li>
-            <li>Project bids and Flux credits refresh monthly and don’t roll over. Purchased packs never expire.</li>
-            <li>Storage is shared across Foundry, Alloy, courses and the marketplace.</li>
-            <li>If you downgrade, you get 30 days to bring your files under the new limit.</li>
-            <li>Platform fee on paid sales: {tiers.free.productCommissionBps / 100}% Free, {tiers.plus.productCommissionBps / 100}% Plus, {tiers.pro.productCommissionBps / 100}% Pro ({p.marketplaceFeeBps / 100}% on cash work and services). Taxes and processing are shown at checkout.</li>
-          </ul>
-          <div className="actions"><Link className="text-link" to="/workspace/billing">Billing and project bids<ArrowRight size={16} /></Link><Link className="text-link" to="/alloy/flux/billing">Flux balance<ArrowRight size={16} /></Link><Link className="text-link" to="/learning">Free learning<ArrowRight size={16} /></Link></div>
-        </section>
-      </>}
-    </DataState>
-  </PageFrame>;
+  return (
+    <PageFrame className="pricing-page commerce-pricing-page">
+      <BrowseHeader
+        title="Foundry + Alloy memberships"
+        body="Participate for free. Add AI and insights with Plus, or recruiting, management and selling tools with Pro."
+      />
+      <DataState
+        loading={state.loading}
+        hasData={!!tiers}
+        error={
+          state.error ||
+          (!state.loading && state.data && !tiers
+            ? new Error("Membership pricing is temporarily unavailable. Please retry.")
+            : undefined)
+        }
+        retry={() => void state.refresh()}
+      >
+        {p && tiers && (
+          <>
+            {fullAccess && (
+              <p className="info-box">
+                Your account has complimentary full access.{" "}
+                <Link to="/workspace/billing?tab=plan">Manage existing billing</Link>.
+              </p>
+            )}
+            {current && current.tier !== "free" && (
+              <p className="info-box">
+                {current.tier === "legacy"
+                  ? "Your existing subscription keeps its agreed price and benefits."
+                  : `Your ${current.tier.toUpperCase()} membership includes both apps.`}{" "}
+                <Link to="/workspace/billing">Manage your membership</Link>. Tier changes keep your
+                current billing interval and begin at the next confirmed renewal.
+              </p>
+            )}
+            {requestedFeature && p.featureMatrix?.find(row => row.id === requestedFeature) && (
+              <p className="info-box">
+                {p.featureMatrix.find(row => row.id === requestedFeature)?.description}{" "}
+                <Link to={safeTaskReturn(params.get("returnTo"))}>Return to your task</Link>
+              </p>
+            )}
+            {person && <UsageWarnings />}
+            <div className="commerce-pricing-period">
+              <div className="billing-toggle" role="group" aria-label="Billing period">
+                <button
+                  className={!annual ? "selected" : ""}
+                  aria-pressed={!annual}
+                  onClick={() => setAnnual(false)}
+                >
+                  Monthly
+                </button>
+                <button
+                  className={annual ? "selected" : ""}
+                  aria-pressed={annual}
+                  onClick={() => setAnnual(true)}
+                >
+                  Annual
+                </button>
+              </div>
+              <p className="muted">
+                {annual
+                  ? "Pay once per year. Project Bids and Flux credits are issued monthly."
+                  : "Pay monthly. Cancel before your next renewal."}
+              </p>
+            </div>
+            <div className="commerce-pricing-grid membership-pricing-grid">
+              {[tiers.free, tiers.plus, tiers.pro].map(plan => {
+                return (
+                  <section
+                    className={`commerce-plan${plan.id === "plus" ? " featured" : ""}`}
+                    key={plan.id}
+                  >
+                    <div className="commerce-plan-title">
+                      <h2>{plan.name}</h2>
+                    </div>
+                    <div className="commerce-plan-price">
+                      {dollars(
+                        plan.id === "free" ? plan.monthly : annual ? plan.annual : plan.monthly
+                      )}
+                      <small>
+                        {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
+                      </small>
+                    </div>
+                    <h3>{plan.purpose}</h3>
+                    <ul>
+                      {allowance(plan).map(feature => (
+                        <li key={feature}>
+                          <Check size={17} aria-hidden="true" />
+                          <span>{feature}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {plan.id === "free" ? (
+                      <Link className="button subtle" to={person ? "/workspace" : "/register"}>
+                        {person ? "Your workspace" : "Create a free account"}
+                        <ArrowRight size={17} />
+                      </Link>
+                    ) : !fullAccess &&
+                      current &&
+                      ["plus", "pro"].includes(current.tier) &&
+                      current.tier !== plan.id ? (
+                      <MembershipChangeButton
+                        tier={plan.id as "plus" | "pro"}
+                        returnTo={safeTaskReturn(params.get("returnTo"))}
+                      />
+                    ) : fullAccess || (current && current.tier !== "free") ? (
+                      <Link className="button subtle" to="/workspace/billing?tab=plan">
+                        Manage Membership
+                        <ArrowRight size={17} />
+                      </Link>
+                    ) : (
+                      <PurchaseButton
+                        kind={annual ? "plus-annual" : "plus-monthly"}
+                        targetId={plan.id}
+                        title={`Review ${plan.name}`}
+                        className={plan.id === "plus" ? "button" : "button subtle"}
+                      />
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+            {p.featureMatrix?.length ? (
+              <section className="commerce-comparison">
+                <h2>Compare Memberships</h2>
+                <div
+                  className="table-scroll"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Membership comparison"
+                >
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Included Features</th>
+                        {[tiers.free, tiers.plus, tiers.pro].map(plan => (
+                          <th scope="col" key={plan.id}>
+                            {plan.name}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {p.featureMatrix.map(feature => (
+                        <tr key={feature.id}>
+                          <th scope="row">{feature.title}</th>
+                          {[tiers.free, tiers.plus, tiers.pro].map(plan => (
+                            <td key={plan.id}>
+                              {feature.id === "premium-learning" &&
+                              plan.id !== "free" &&
+                              partnerLearning.data &&
+                              !partnerLearning.data.available ? (
+                                <span>Not yet available</span>
+                              ) : ["free", "plus", "pro"].indexOf(plan.id) >=
+                                ["free", "plus", "pro"].indexOf(feature.minimum) ? (
+                                <>
+                                  <Check size={18} aria-hidden="true" />
+                                  <span className="sr-only">Included</span>
+                                </>
+                              ) : (
+                                <span aria-label="Not included">—</span>
+                              )}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ) : null}
+            {person && <SellerSavings annual={annual} />}
+            <section className="commerce-commercial-copy" id="marketplace-plans">
+              <h2>Good to know</h2>
+              <ul className="commerce-fine-print">
+                <li>
+                  A project bid is only used when a new project or role proposal goes through.
+                </li>
+                <li>Project bids and Flux credits refresh monthly and don’t roll over.</li>
+                <li>Storage is shared across Foundry, Alloy, courses and the marketplace.</li>
+                <li>If you downgrade, you get 30 days to bring your files under the new limit.</li>
+                <li>
+                  Platform fee on paid sales: {tiers.free.productCommissionBps / 100}% Free,{" "}
+                  {tiers.plus.productCommissionBps / 100}% Plus,{" "}
+                  {tiers.pro.productCommissionBps / 100}% Pro ({p.marketplaceFeeBps / 100}% on cash
+                  work and services). Taxes and processing are shown at checkout.
+                </li>
+              </ul>
+              <div className="actions">
+                <Link className="text-link" to="/workspace/billing">
+                  Billing and project bids
+                  <ArrowRight size={16} />
+                </Link>
+                <Link className="text-link" to="/alloy/flux/billing">
+                  Flux balance
+                  <ArrowRight size={16} />
+                </Link>
+                <Link className="text-link" to="/learning">
+                  Free learning
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
+            </section>
+          </>
+        )}
+      </DataState>
+    </PageFrame>
+  );
 }
-
