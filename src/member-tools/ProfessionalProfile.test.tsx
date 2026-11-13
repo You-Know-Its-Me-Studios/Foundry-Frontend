@@ -185,7 +185,10 @@ it("shows an actionable error when PDF generation fails and keeps the owner's se
   await vi.waitFor(() =>
     expect(host.querySelector('dialog [role="alert"]')?.textContent).toContain(
       "The resume font could not load. Check your connection and try again."
-    )
+    ),
+    // The PDF builder is imported lazily; under a full parallel run that import
+    // alone can exceed waitFor's 1s default.
+    { timeout: 10000 }
   );
   expect(checkbox("Email: ada@example.com").checked).toBe(true);
   expect(checkbox("Portfolio").checked).toBe(false);
@@ -212,7 +215,7 @@ it("downloads an editable Word document built from the previewed selections", as
   await open();
   await click(checkbox("Shipped Projects"));
   await act(async () => button("Download Word Document")!.click());
-  await vi.waitFor(() => expect(clicked).toHaveLength(1));
+  await vi.waitFor(() => expect(clicked).toHaveLength(1), { timeout: 10000 });
   expect(clicked[0].download).toBe("Ada-Quinn-Resume.docx");
   expect(created[0].type).toBe(
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"

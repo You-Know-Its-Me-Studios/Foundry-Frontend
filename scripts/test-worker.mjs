@@ -235,9 +235,11 @@ try {
   for (const weight of [400, 500, 600, 700]) {
     const matches = faces.filter(face => !/font-style:\s*italic/.test(face) && /font-family:\s*["']?IBM Plex Sans["']?\s*;/.test(face) && new RegExp(`font-weight:\\s*${weight}\\s*;`).test(face));
     assert.equal(matches.length, 1, `One authoritative IBM Plex Sans ${weight} face is required`);
-    const encoded = matches[0].match(/url\(["']?data:font\/woff2;base64,([A-Za-z0-9+/=]+)["']?\)/)?.[1];
-    assert.ok(encoded, `IBM Plex Sans ${weight} must not arrive in a later network request`);
-    assert.deepEqual(Buffer.from(encoded, "base64"), await readFile(`node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff2`), `Use the approved IBM Plex Sans ${weight} font`);
+    // Fonts ship as separate hashed assets (not inlined) to keep the initial CSS small.
+    const source = matches[0].match(/url\(["']?(\/assets\/[^"')]+\.woff2)["']?\)/)?.[1];
+    assert.ok(source, `IBM Plex Sans ${weight} must be a built font asset`);
+    assert.equal((await get(source)).status, 200, `IBM Plex Sans ${weight} asset must be served`);
+    assert.deepEqual(await readFile(`dist${source}`), await readFile(`node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff2`), `Use the approved IBM Plex Sans ${weight} font`);
     checks++;
   }
   assert.ok(![...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')].some(link => /ibm-plex-sans-latin-/.test(link.href)), "Remove obsolete network IBM Plex Sans preloads");
