@@ -121,46 +121,50 @@ export function MarketplaceLibrary() {
                         className="market-library-item commerce-library-card"
                         key={item.entitlement.id}
                       >
-                        <div className="commerce-library-media">
-                          {imagePreview ? (
-                            <ResponsiveMedia
-                              mediaId={imagePreview.mediaId}
-                              media={imagePreview.media}
-                              imageWidth={768}
-                              sizes="(max-width: 760px) calc(100vw - 48px), 360px"
-                              src={imagePreview.url}
-                              alt={item.product.title}
-                            />
-                          ) : (
-                            <ShoppingBag size={38} aria-hidden="true" />
-                          )}
+                        <div className="commerce-library-overview">
+                          <div className="commerce-library-media">
+                            {imagePreview ? (
+                              <ResponsiveMedia
+                                mediaId={imagePreview.mediaId}
+                                media={imagePreview.media}
+                                imageWidth={768}
+                                sizes="(max-width: 600px) calc(100vw - 64px), (max-width: 760px) 144px, 168px"
+                                src={imagePreview.url}
+                                alt={item.product.title}
+                              />
+                            ) : (
+                              <ShoppingBag size={38} aria-hidden="true" />
+                            )}
+                          </div>
+                          <div className="commerce-library-summary">
+                            <h2>
+                              <Link to={`/marketplace/products/${item.product.id}`}>
+                                {item.product.title}
+                              </Link>
+                            </h2>
+                            <div className="commerce-library-status">
+                              <Badge tone={item.available ? "active" : "neutral"}>
+                                {item.available
+                                  ? "Available"
+                                  : item.entitlement.state === "revoked"
+                                    ? "Refunded Access"
+                                    : "Access Unavailable"}
+                              </Badge>
+                              <Badge>{item.entitlement.license.title}</Badge>
+                            </div>
+                            <p>
+                              {item.release
+                                ? `Latest Covered Version: ${item.release.version}`
+                                : "No Covered Build Available"}
+                            </p>
+                            {item.entitlement.updatesUntil && (
+                              <p>
+                                Updates Through <DateLabel value={item.entitlement.updatesUntil} />
+                              </p>
+                            )}
+                          </div>
                         </div>
                         <div className="commerce-library-content">
-                          <h2>
-                            <Link to={`/marketplace/products/${item.product.id}`}>
-                              {item.product.title}
-                            </Link>
-                          </h2>
-                          <div className="commerce-library-status">
-                            <Badge tone={item.available ? "active" : "neutral"}>
-                              {item.available
-                                ? "Available"
-                                : item.entitlement.state === "revoked"
-                                  ? "Refunded Access"
-                                  : "Access Unavailable"}
-                            </Badge>
-                            <Badge>{item.entitlement.license.title}</Badge>
-                          </div>
-                          <p>
-                            {item.release
-                              ? `Latest Covered Version: ${item.release.version}`
-                              : "No Covered Build Available"}
-                          </p>
-                          {item.entitlement.updatesUntil && (
-                            <p>
-                              Updates Through <DateLabel value={item.entitlement.updatesUntil} />
-                            </p>
-                          )}
                           <details>
                             <summary>Purchased License & Rights</summary>
                             <p>{item.entitlement.license.text}</p>
