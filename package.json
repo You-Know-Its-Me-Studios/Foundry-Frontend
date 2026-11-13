@@ -7,7 +7,7 @@
     "node": "22.23.4"
   },
   "scripts": {
-    "dev": "node scripts/start-local-dev.mjs",
+    "dev": "vite --host localhost --port 5173 --strictPort",
     "predev": "node scripts/generate-static-sitemap.mjs",
     "sitemaps:pages": "node scripts/generate-static-sitemap.mjs",
     "build": "node scripts/generate-static-sitemap.mjs && tsc -b && tsc -p tsconfig.worker.json && vite build",
