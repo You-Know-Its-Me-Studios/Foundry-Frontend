@@ -3,6 +3,8 @@ interface DeliveryEnv {
   DELIVERY_SECRET: string;
   API_URL: string;
   LIVE_ORIGIN: string;
+  /** Comma-separated origins whose backend may issue access links. */
+  ALLOWED_ORIGINS?: string;
 }
 interface Grant {
   v: 1;
@@ -146,8 +148,12 @@ export default {
         return new Response("Not Found", { status: 404, headers: baseHeaders });
       const [, placement, token, path] = match,
         grant = await verify(token, env.DELIVERY_SECRET);
-      if (grant.origin !== env.LIVE_ORIGIN)
-        throw Error("Invalid Foundry origin.");
+      const allowed = (env.ALLOWED_ORIGINS || env.LIVE_ORIGIN)
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+      if (!allowed.includes(grant.origin))
+        throw Error("This access link was issued by an unrecognized Foundry site.");
       const play = placement === "play";
       if (play && (!grant.prefix || !["play", "demo"].includes(grant.kind)))
         throw Error("This grant does not permit browser play.");

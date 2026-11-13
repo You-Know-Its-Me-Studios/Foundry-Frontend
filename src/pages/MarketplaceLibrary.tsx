@@ -19,7 +19,8 @@ import {
 export function MarketplaceLibrary() {
   const [params, setParams] = useSearchParams();
   const orderId = params.get("order") || undefined;
-  const collection = params.get("collection") || (params.has("order") ? "orders" : "entitlements"),
+  // A finished checkout (?order=) lands on Products so the buyer can download at once.
+  const collection = params.get("collection") || "entitlements",
     page = Math.max(1, Number(params.get("page")) || 1);
   const selectPage = (value: number) => {
     const next = new URLSearchParams(params);

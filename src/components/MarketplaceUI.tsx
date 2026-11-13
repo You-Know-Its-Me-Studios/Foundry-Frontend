@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "./ApplicationNavigation";
 import { ArrowRight, ShoppingCart, DownloadSimple, BookmarkSimple } from "@phosphor-icons/react";
@@ -9,6 +9,7 @@ import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
 
 import { DateLabel, ErrorBox, Modal, Pending } from "./ui";
+import { InlineLoader } from "./loading/Loaders";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 export const marketLabels: Record<string, string> = {
   "small-games": "Small Games",
@@ -296,10 +297,13 @@ export function MarketCheckout({
             <summary>License Terms</summary>
             <p>{line.license.text}</p>
           </details>
-          <details>
-            <summary>{line.refundPolicy.title}</summary>
-            <p>{line.refundPolicy.text}</p>
-          </details>
+          {/* Refund terms only matter for something the buyer pays for. */}
+          {line.productAmount > 0 && (
+            <details>
+              <summary>{line.refundPolicy.title}</summary>
+              <p>{line.refundPolicy.text}</p>
+            </details>
+          )}
           {line.bundleSnapshots?.map(part => (
             <details key={part.productId}>
               <summary>{part.title} · Included License</summary>
@@ -394,7 +398,9 @@ export function MarketCheckout({
               if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
               else {
                 onClose();
-                navigate(`/workspace/library?order=${result.id}`);
+                navigate(
+                  `/workspace/library?order=${result.id}${preorder ? "&collection=orders" : ""}`
+                );
               }
             })
           }
@@ -444,9 +450,38 @@ export function MarketAccess({
       playable?: boolean;
     }>(),
     task = useTask();
+  // Downloads start on the click that asked for them. Paid files first need the
+  // buyer's immediate-delivery consent, which the law requires on each request.
+  const direct = kind === "download" && !paid;
+  const start = () =>
+    void task.run(async () => {
+      const result = await market.access(file.id, kind, consent, preview);
+      if (new URL(result.url).origin === window.location.origin)
+        throw new Error("Product delivery must use an isolated origin.");
+      if (kind === "download" && !result.playable) {
+        // The delivery origin answers with Content-Disposition: attachment, so this
+        // saves the file without leaving the page.
+        const anchor = document.createElement("a");
+        anchor.href = result.url;
+        anchor.rel = "noreferrer";
+        anchor.download = file.name;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        onClose();
+        return;
+      }
+      setLink(result);
+    });
+  const started = useRef(false);
+  useEffect(() => {
+    if (!direct || started.current) return;
+    started.current = true;
+    start();
+  });
   return (
     <Modal
-      title={kind === "play" ? "Play Product" : kind === "demo" ? "Open Demo" : "Access Product"}
+      title={kind === "play" ? "Play Product" : kind === "demo" ? "Open Demo" : "Download"}
       onClose={onClose}
       wide={kind === "play"}
     >
@@ -460,20 +495,26 @@ export function MarketAccess({
         </label>
       )}
       <ErrorBox error={task.error} />
-      {!link ? (
+      {direct && task.pending ? (
+        <InlineLoader label="Starting your download…" status />
+      ) : !link ? (
         <button
           className="button"
           disabled={task.pending || (paid && !consent)}
-          onClick={() =>
-            void task.run(async () => {
-              const result = await market.access(file.id, kind, consent, preview);
-              if (new URL(result.url).origin === window.location.origin)
-                throw new Error("Product delivery must use an isolated origin.");
-              setLink(result);
-            })
-          }
+          onClick={start}
         >
-          {task.pending ? <Pending /> : kind === "play" ? "Start Play Session" : "Get Access Link"}
+          {task.pending ? (
+            <Pending />
+          ) : kind === "play" ? (
+            "Start Play Session"
+          ) : kind === "demo" ? (
+            "Open Demo"
+          ) : (
+            <>
+              <DownloadSimple size={18} />
+              {task.error ? "Try Again" : "Download"}
+            </>
+          )}
         </button>
       ) : (
         <>
