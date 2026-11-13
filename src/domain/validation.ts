@@ -181,9 +181,12 @@ export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
       validateCompensation(r.compensation);
       validateTerms(r.terms);
       validateOpportunities(r.opportunities, r.compensation);
-    } catch {
+    } catch (error) {
+      // Name the first actual problem (e.g. weekly hours still "Not Specified")
+      // instead of a generic message the owner cannot act on.
+      const detail = error instanceof ServiceError ? Object.values(error.fields)[0] : undefined;
       missing.push(
-        `Role “${r.title || "Untitled"}”: valid compensation and complete collaboration terms`
+        `Role “${r.title || "Untitled"}”: ${detail ? detail.replace(/\.$/, "") : "valid compensation and complete collaboration terms"}`
       );
     }
   }
