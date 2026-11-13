@@ -31,6 +31,8 @@ npm run dev
 
 Open **http://localhost:5173/**. Start the sibling backend separately at localhost:3000. The existing ignored frontend environment supplies `VITE_API_BASE_URL`, including `/api`. Direct routes, reload, and browser history use SPA fallback. The older `npm run dev:demo` adapter runs at **http://127.0.0.1:4175/** for baseline tests.
 
+For marketplace downloads issued by the local backend, set `MARKETPLACE_DELIVERY_ORIGIN=http://127.0.0.1:8787` in `Backend/.env`, restart the backend, and run `npm run dev:delivery` in a separate Frontend terminal. The local delivery Worker checks access against localhost:3000 and reads the existing R2 bucket through a remote binding. It uses the delivery secret and Cloudflare credentials from the ignored `Backend/.env` without copying them into frontend code. The deployed downloads domain checks grants against the production API and cannot confirm a grant issued only by the local backend. Stop the local Worker with Ctrl+C when finished.
+
 ```sh
 npm run typecheck
 npm test

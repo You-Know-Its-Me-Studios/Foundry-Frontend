@@ -6,6 +6,7 @@ playwright-report/
 *.log
 .env*
 !.env.example
+.dev.vars*
 
 test-results-api/
 .wrangler/
