@@ -182,21 +182,23 @@ export function PageLoader({
   );
 }
 
-/** A panel, card, modal body or other major section is loading. */
-export function SectionLoader({
-  label,
-  width = "min(440px, 100%)",
-  narrowSize = 64,
-  className = ""
-}: WideProps) {
+/** A panel, card, modal body or other major section is loading. The horizontal
+ * loader is reserved for whole pages; sections that load after the page is shown
+ * (often several at once) use the pickaxe icon. `width` is accepted for older
+ * call sites and ignored. */
+export function SectionLoader({ label, narrowSize = 64, className = "" }: WideProps) {
   if (useCoveredByPageScope(label)) return null;
   return (
-    <Wide
-      label={label}
-      width={width}
-      narrowSize={narrowSize}
+    <div
       className={`foundry-loader foundry-loader-section ${className}`.trim()}
-    />
+      role="status"
+      aria-busy="true"
+    >
+      <span className="sr-only">{label}</span>
+      <span className="foundry-loader-icon" aria-hidden="true">
+        <FoundryLoadingIcon size={narrowSize} label={label} />
+      </span>
+    </div>
   );
 }
 

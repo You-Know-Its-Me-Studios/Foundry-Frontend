@@ -87,3 +87,7 @@ html[data-page-loading] .foundry-footer {
   display: inline-flex;
   flex: none;
 }
+.foundry-loader-icon {
+  display: flex;
+  justify-content: center;
+}
