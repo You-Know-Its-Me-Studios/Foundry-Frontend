@@ -7,7 +7,7 @@
     "node": "22.23.4"
   },
   "scripts": {
-    "dev": "vite --host localhost --port 5173 --strictPort",
+    "dev": "node scripts/start-local-dev.mjs",
     "predev": "node scripts/generate-static-sitemap.mjs",
     "sitemaps:pages": "node scripts/generate-static-sitemap.mjs",
     "build": "node scripts/generate-static-sitemap.mjs && tsc -b && tsc -p tsconfig.worker.json && vite build",
@@ -16,7 +16,6 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
     "dev:worker": "wrangler dev --local",
-    "dev:delivery": "node scripts/start-local-delivery.mjs",
     "test:worker": "node scripts/test-worker.mjs",
     "test:learning": "playwright test --config playwright.learning.config.ts",
     "test": "vitest run",
