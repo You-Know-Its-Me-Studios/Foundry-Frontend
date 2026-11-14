@@ -3,7 +3,7 @@ import { act, lazy, type ComponentType } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { createMemoryRouter, RouterProvider, type RouteObject } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { ViewData } from "../domain/models";
+import { ServiceError, type ViewData } from "../domain/models";
 
 const mocks = vi.hoisted(() => ({ readData: vi.fn() }));
 vi.mock("../services/data", async importOriginal => ({
@@ -248,6 +248,21 @@ it("reports a failed route read inline with a working retry while the shell stay
   expect(container.querySelector("li")?.textContent).toBe("Orbit Salvage");
 });
 
+it.each(["NOT_FOUND", "PERMISSION"] as const)(
+  "keeps a complete page heading and recovery link for %s",
+  async code => {
+    mocks.readData.mockRejectedValueOnce(new ServiceError(code, "This item is unavailable."));
+    await mount("/workspace/projects");
+    const headings = container.querySelectorAll("main h1");
+    expect(headings).toHaveLength(1);
+    expect(headings[0]?.textContent).toBe(code === "NOT_FOUND" ? "Unavailable" : "Access Required");
+    expect(container.querySelector('main a[href="/workspace"]')?.textContent).toBe(
+      "Return to Workspace"
+    );
+    expect(header()).not.toBeNull();
+  }
+);
+
 it("keeps the reader's position for preventScrollReset tab changes and restores for ordinary navigation", async () => {
   const router = await mount("/workspace/notifications");
   const scrollTo = vi.mocked(window.scrollTo);
@@ -259,7 +274,7 @@ it("keeps the reader's position for preventScrollReset tab changes and restores 
   await act(async () => {
     await router.navigate("/pricing");
   });
-  expect(scrollTo).toHaveBeenCalledWith(0, 0);
+  expect(scrollTo).toHaveBeenCalledWith({ left: 0, top: 0, behavior: "instant" });
 });
 
 it("keeps the current page visible while a lazily loaded tool downloads, then shows it", async () => {

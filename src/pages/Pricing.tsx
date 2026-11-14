@@ -46,6 +46,7 @@ export function Pricing() {
         body="Participate for free. Add AI and insights with Plus, or recruiting, management and selling tools with Pro."
       />
       <DataState
+        variant="page"
         loading={state.loading}
         hasData={!!tiers}
         error={

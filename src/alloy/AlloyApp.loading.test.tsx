@@ -110,6 +110,46 @@ const rerender = () =>
 const sidebar = () => container.querySelector("#alloy-navigation");
 const main = () => container.querySelector<HTMLElement>("#alloy-main")!;
 
+it("closes mobile navigation with its toggle or Escape and restores focus", async () => {
+  await render("/alloy/messages");
+  const toggle = container.querySelector<HTMLButtonElement>('[aria-label="Navigation"]')!;
+  const back = container.querySelector<HTMLButtonElement>(".alloy-navigation-back")!;
+  await act(async () => toggle.click());
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(document.activeElement).toBe(back);
+  await act(async () => toggle.click());
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  await act(async () => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+  expect(document.activeElement).toBe(toggle);
+  await act(async () => toggle.click());
+  await act(async () =>
+    back.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+  );
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  await act(async () => new Promise<void>(resolve => requestAnimationFrame(() => resolve())));
+  expect(document.activeElement).toBe(toggle);
+});
+
+it("does not consume Escape intended for a nested menu", async () => {
+  await render("/alloy/messages");
+  const toggle = container.querySelector<HTMLButtonElement>('[aria-label="Navigation"]')!;
+  await act(async () => toggle.click());
+  const menu = document.createElement("div");
+  menu.setAttribute("role", "menu");
+  const item = document.createElement("button");
+  menu.append(item);
+  sidebar()?.append(menu);
+  const escape = new KeyboardEvent("keydown", {
+    key: "Escape",
+    bubbles: true,
+    cancelable: true
+  });
+  await act(async () => item.dispatchEvent(escape));
+  expect(escape.defaultPrevented).toBe(false);
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  menu.remove();
+});
+
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.stubGlobal("matchMedia", () => ({

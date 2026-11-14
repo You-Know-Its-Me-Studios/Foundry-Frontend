@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { BlockLoader, InlineLoader, PageLoader, PageLoadingScope, SectionLoader } from "./Loaders";
+import { DataState } from "../ExpansionUI";
 
 let container: HTMLDivElement, root: Root;
 beforeEach(() => {
@@ -46,6 +47,46 @@ it("never covers an already visible page during subsequent loads", async () => {
   await show(false, false);
   const heading = container.querySelector("h1");
   await show(true, true);
+  expect(container.querySelector("h1")).toBe(heading);
+  expect(container.querySelector("[data-covered]")).toBeNull();
+});
+
+it("holds the page through dependent reads and retains content on refresh", async () => {
+  async function render(overviewReady: boolean, lessonReady: boolean, refreshing = false) {
+    await act(async () =>
+      root.render(
+        <PageLoadingScope resetKey="lesson">
+          <DataState
+            variant="page"
+            loading={!overviewReady}
+            hasData={overviewReady}
+            retry={() => {}}
+          >
+            {overviewReady && (
+              <DataState
+                variant="page"
+                loading={!lessonReady || refreshing}
+                hasData={lessonReady}
+                retry={() => {}}
+              >
+                {lessonReady && <h1>Ready lesson</h1>}
+              </DataState>
+            )}
+          </DataState>
+        </PageLoadingScope>
+      )
+    );
+  }
+  await render(false, false);
+  expect(document.documentElement.dataset.pageLoading).toBe("1");
+  await render(true, false);
+  expect(document.documentElement.dataset.pageLoading).toBe("1");
+  expect(container.querySelectorAll("[role=status]")).toHaveLength(1);
+  await render(true, true);
+  const heading = container.querySelector("h1");
+  expect(heading?.textContent).toBe("Ready lesson");
+  expect(document.documentElement.dataset.pageLoading).toBeUndefined();
+  await render(true, true, true);
   expect(container.querySelector("h1")).toBe(heading);
   expect(container.querySelector("[data-covered]")).toBeNull();
 });

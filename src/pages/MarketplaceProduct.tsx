@@ -109,14 +109,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     next.set("tab", value);
     next.delete("collection");
     next.delete("page");
-    setParams(next);
+    setParams(next, { state: location.state, preventScrollReset: true });
   };
   const selectPage = (key: string, value: number) => {
     const next = new URLSearchParams(params);
     next.set("tab", key);
     next.set("collection", key);
     value > 1 ? next.set("page", String(value)) : next.delete("page");
-    setParams(next);
+    setParams(next, { state: location.state, preventScrollReset: true });
   };
   const choosePreview = (value: number) => {
     setSelectedPreview(value);

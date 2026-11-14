@@ -239,6 +239,7 @@ export function DataState({
   retainContent = true,
   hasData = !!children,
   variant = "section",
+  errorHeadingLevel = 2,
   loadingLabel = "Loading Content…"
 }: {
   loading: boolean;
@@ -251,8 +252,10 @@ export function DataState({
   retainContent?: boolean;
   hasData?: boolean;
   variant?: "inline" | "section" | "page";
+  errorHeadingLevel?: 1 | 2;
   loadingLabel?: string;
 }) {
+  const ErrorHeading = errorHeadingLevel === 1 ? "h1" : "h2";
   if (
     error &&
     !isDemoMode &&
@@ -263,7 +266,9 @@ export function DataState({
   )
     return (
       <section className={`data-state data-state-${variant}`}>
-        <h2>{String(error.code) === "NOT_FOUND" ? "Unavailable" : "Access Required"}</h2>
+        <ErrorHeading>
+          {String(error.code) === "NOT_FOUND" ? "Unavailable" : "Access Required"}
+        </ErrorHeading>
         <p>{error.message}</p>
         <Link className="text-link" to="/workspace">
           Return to Workspace

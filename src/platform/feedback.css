@@ -63,10 +63,6 @@
   justify-content: flex-end;
   gap: 10px;
 }
-.feedback-dialog-actions button {
-  padding: 9px 14px;
-  cursor: pointer;
-}
 .feedback-error {
   color: var(--error, #a82d2d);
 }

@@ -6,8 +6,7 @@ export function HomeHeroView({ start }: { start: string }) {
     <section className="foundry-home-hero" aria-labelledby="foundry-hero-title">
       <p className="foundry-home-kicker">Foundry · AI-first collaboration</p>
       <h1 id="foundry-hero-title">
-        {homeCopy.headline}
-        <br />
+        {homeCopy.headline} <br />
         Build what’s next.
       </h1>
       <p className="foundry-hero-intro">{homeCopy.introduction}</p>

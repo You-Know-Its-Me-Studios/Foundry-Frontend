@@ -6,6 +6,7 @@ import { FoundryHeader } from "./FoundryHeader";
 import { headerNeedsCollapse } from "./headerFit";
 import { HeaderAccount } from "./HeaderAccount";
 import { usePageScroll } from "./usePageScroll";
+import { followPageFragment } from "./fragmentScroll";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import { isAuthenticationPath, setupReturnDestination } from "../domain/application";
 
@@ -100,6 +101,7 @@ function RouteContent({ children }: { children: ReactNode }) {
   return (
     <DataState
       variant="page"
+      errorHeadingLevel={1}
       loadingLabel={`Loading ${foundryPageLabel(location.pathname, location.search)}…`}
       loading={route.loading}
       refreshing={route.refreshing}
@@ -250,10 +252,11 @@ function FoundryLayout() {
   useEffect(() => {
     setMenu(false);
     const cancelMetadata = updatePublicMetadata(location.pathname, location.search);
-    if (location.hash)
-      setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 100);
     return cancelMetadata;
   }, [location.pathname, location.search, location.hash]);
+  useEffect(() => {
+    return main.current ? followPageFragment(main.current, location.hash) : undefined;
+  }, [location.key, location.hash]);
   if (application === "alloy" && isAuthenticationPath(location.pathname))
     return (
       <main id="main">

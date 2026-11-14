@@ -28,7 +28,8 @@ export function usePageScroll(selector?: string) {
     });
     const restore = () => {
       if (!restoring) return;
-      surface.scrollTo(target.x, target.y);
+      // Route restoration must not inherit the site's smooth anchor scrolling.
+      surface.scrollTo({ left: target.x, top: target.y, behavior: "instant" });
       if (Math.abs(position().y - target.y) < 2) {
         restoring = false;
         observer.disconnect();

@@ -1,5 +1,12 @@
 import { alloyPath } from "../domain/origins";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode
+} from "react";
 import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, CheckCircle, Stack } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
@@ -189,6 +196,24 @@ export function AlloySettings({ section = "appearance" }: { section?: SettingsSe
   return <SettingsView key={section} section={section} />;
 }
 function SettingsView({ section }: { section: SettingsSection }) {
+  const sectionNavigation = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const nav = sectionNavigation.current;
+    if (!nav) return;
+    const revealCurrent = () => {
+      const current = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!current || nav.contains(document.activeElement)) return;
+      const area = nav.getBoundingClientRect(),
+        item = current.getBoundingClientRect();
+      // Keep the selected section visible without scrolling the page vertically.
+      if (item.left < area.left) nav.scrollLeft -= area.left - item.left;
+      else if (item.right > area.right) nav.scrollLeft += item.right - area.right;
+    };
+    revealCurrent();
+    const observer = new ResizeObserver(revealCurrent);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [section]);
   const settings = useAlloyPreferences(),
     {
       home,
@@ -342,7 +367,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
   return (
     <div className={`alloy-settings alloy-settings-${section}`}>
       <PageTitle title="Settings" />
-      <nav className="alloy-settings-nav" aria-label="Settings Sections">
+      <nav ref={sectionNavigation} className="alloy-settings-nav" aria-label="Settings Sections">
         {sections.map(item => (
           <Link
             key={item.id}

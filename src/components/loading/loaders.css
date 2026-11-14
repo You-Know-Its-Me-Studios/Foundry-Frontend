@@ -39,8 +39,9 @@
   visibility: hidden;
   pointer-events: none;
 }
-/* Keep the footer out of view until the covered page appears, so it does not jump. */
-html[data-page-loading] .foundry-footer {
+/* Essential content may still be pending after the scope's maximum hold time. */
+html[data-page-loading] .foundry-footer,
+body:has(main .foundry-loader-page[aria-busy="true"]) .foundry-footer {
   display: none;
 }
 /* In a card grid, a section loader stands in for the whole grid, not one card. */

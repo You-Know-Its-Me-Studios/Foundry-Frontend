@@ -119,10 +119,15 @@ export function FeedbackButton() {
             </p>
           )}
           <div className="feedback-dialog-actions">
-            <button type="button" onClick={() => setOpen(false)} disabled={busy}>
+            <button
+              className="button subtle"
+              type="button"
+              onClick={() => setOpen(false)}
+              disabled={busy}
+            >
               Cancel
             </button>
-            <button type="submit" disabled={busy}>
+            <button className="button" type="submit" disabled={busy}>
               {busy ? <InlineLoader label="Sending…" /> : "Send Feedback"}
             </button>
           </div>

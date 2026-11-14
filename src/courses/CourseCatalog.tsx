@@ -186,6 +186,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
           </BrowseToolbar>
           <h2 className="course-catalog-results-heading">Published Courses</h2>
           <DataState
+            variant="page"
             loading={state.loading}
             hasData={state.data !== undefined}
             error={state.error}
@@ -271,6 +272,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
       />
       <ErrorBox error={error} />
       <DataState
+        variant="page"
         loading={state.loading}
         hasData={state.data !== undefined}
         error={state.error}

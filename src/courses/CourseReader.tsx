@@ -75,6 +75,8 @@ function Reader({
       {preview && <CoursePreviewBar courseId={courseId} returnTo={returnTo} />}
       {!preview && <CourseLinkedRecords courseId={courseId} />}
       <DataState
+        variant="page"
+        errorHeadingLevel={1}
         loading={overview.loading}
         hasData={overview.data !== undefined}
         error={overview.error}
@@ -114,7 +116,13 @@ function Reader({
                       <InlineLoader status label="Loading progress…" />
                     )
                   ) : (
-                    <span>Free lesson preview</span>
+                    <span>
+                      {data.entitled
+                        ? "Course preview"
+                        : data.lessons[0]?.id === lessonId
+                          ? "Free lesson preview"
+                          : "Enrollment required"}
+                    </span>
                   )}
                 </div>
               )}
@@ -212,6 +220,8 @@ function AssessmentPage({
     });
   return (
     <DataState
+      variant="page"
+      errorHeadingLevel={1}
       loading={state.loading}
       hasData={state.data !== undefined}
       error={state.error}
@@ -420,6 +430,8 @@ function Lesson({
     });
   return (
     <DataState
+      variant="page"
+      errorHeadingLevel={1}
       loading={content.loading}
       hasData={content.data !== undefined}
       error={content.error}

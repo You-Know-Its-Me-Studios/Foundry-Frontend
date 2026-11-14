@@ -6,7 +6,7 @@ import { NewsStory } from "../components/News";
 import { ErrorBox } from "../components/ui";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
-import { SectionLoader } from "../components/loading/Loaders";
+import { PageLoader } from "../components/loading/Loaders";
 import "../news.css";
 export function News() {
   const [params, setParams] = useSearchParams(),
@@ -55,7 +55,7 @@ export function News() {
           </button>
         ))}
       </div>
-      {state.loading && !result && <SectionLoader label="Loading News…" />}
+      {state.loading && !result && <PageLoader label="Loading News…" />}
       <ErrorBox error={state.error} />
       {state.error && (
         <button

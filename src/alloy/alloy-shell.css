@@ -111,6 +111,7 @@
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   margin: 0;
 }
@@ -439,14 +440,15 @@
   }
   .alloy-app .alloy-context-path {
     flex: 1;
-    flex-wrap: wrap;
-    gap: 4px 8px;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
     font-size: var(--alloy-nav-size);
     line-height: 1.5;
   }
   .alloy-context-path > :is(a, strong) {
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
   .alloy-app .alloy-context-actions {
     margin-left: 0;
@@ -573,12 +575,12 @@
 }
 @media (max-width: 899px) {
   .alloy-breadcrumb {
-    flex-wrap: wrap;
-    gap: 4px 8px;
+    flex: 0 0 auto;
+    max-width: 100%;
+    gap: 8px;
   }
   .alloy-breadcrumb > :is(a, strong) {
-    white-space: normal;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 }
 /* Content-area placeholders: page-sized, static (no motion), inside the persistent shell. */

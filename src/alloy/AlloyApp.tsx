@@ -11,7 +11,7 @@ import "./alloy.css";
 import "./alloy-shell.css";
 import "./home.css";
 import { usePageScroll } from "../app/usePageScroll";
-import { usePrimaryShortcut } from "../app/keyboardShortcuts";
+import { shouldDismissOnEscape, usePrimaryShortcut } from "../app/keyboardShortcuts";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { Link, NavLink, Navigate, useNavigate } from "../components/ApplicationNavigation";
@@ -412,7 +412,7 @@ function Shell() {
     <button
       ref={toggle}
       className="alloy-navigation-toggle"
-      onClick={() => setNavigationOpen(true)}
+      onClick={() => (navigationOpen ? returnToContent() : setNavigationOpen(true))}
       aria-controls="alloy-navigation"
       aria-expanded={navigationOpen}
       aria-label="Navigation"
@@ -484,6 +484,19 @@ function Shell() {
                   ? [{ label: "Invitation" }]
                   : [{ label: title }];
   const crumbs = pageContext?.key === location.key ? pageContext.crumbs : fallbackCrumbs;
+  const contextPath = useRef<HTMLElement>(null);
+  const breadcrumbKey = crumbs.map(crumb => `${crumb.label}:${crumb.to || ""}`).join("|");
+  useLayoutEffect(() => {
+    const nav = contextPath.current;
+    if (!nav) return;
+    const revealDestination = () => {
+      if (!nav.contains(document.activeElement)) nav.scrollLeft = nav.scrollWidth;
+    };
+    revealDestination();
+    const observer = new ResizeObserver(revealDestination);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [breadcrumbKey]);
   // The shell stays mounted; only the routed screen waits for the account's
   // appearance (first visit on a device) or for its conversation/Hub context.
   const routePending = !settings.appearanceReady ? !settings.error : contextPending;
@@ -511,6 +524,12 @@ function Shell() {
         onKeyDownCapture={event => {
           if (event.key === "Tab") setInputMode("keyboard");
         }}
+        onKeyDown={event => {
+          if (navigationOpen && shouldDismissOnEscape(event.nativeEvent, shell.current)) {
+            event.preventDefault();
+            returnToContent();
+          }
+        }}
       >
         <a className="alloy-skip" href="#alloy-main">
           Skip to content
@@ -525,14 +544,16 @@ function Shell() {
           aria-busy={contextPending || undefined}
         >
           {mobileNavigation}
-          <nav className="alloy-context-path" aria-label="Current Location">
+          <nav ref={contextPath} className="alloy-context-path" aria-label="Current Location">
             {crumbs.map((crumb, index) => (
               <span className="alloy-breadcrumb" key={`${index}:${crumb.label}`}>
                 {index > 0 && <span aria-hidden="true">/</span>}
                 {crumb.to && index < crumbs.length - 1 ? (
-                  <Link to={crumb.to}>{crumb.label}</Link>
+                  <Link to={crumb.to} title={crumb.label}>
+                    {crumb.label}
+                  </Link>
                 ) : (
-                  <strong>{crumb.label}</strong>
+                  <strong title={crumb.label}>{crumb.label}</strong>
                 )}
               </span>
             ))}

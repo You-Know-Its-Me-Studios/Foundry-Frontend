@@ -77,6 +77,8 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
       )}
 
       <DataState
+        variant="page"
+        errorHeadingLevel={1}
         loading={state.loading}
         hasData={state.data !== undefined}
         error={state.error}

@@ -183,6 +183,9 @@
 .browse-filter-section[open] > summary > svg {
   transform: rotate(180deg);
 }
+.browse-filter-section[open] > summary {
+  margin-bottom: 0;
+}
 .browse-filter-section > div {
   padding-top: 12px;
 }
@@ -271,6 +274,13 @@
 }
 .browse-filter-content {
   padding: 4px 4px 16px;
+}
+.browse-filter-content .browse-filter-heading {
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+.browse-filter-content .browse-filter-heading h2 {
+  display: none;
 }
 .browse-filter-done {
   margin-top: 16px;
