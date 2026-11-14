@@ -43,7 +43,7 @@ npm run preview
 
 Browser tests use the installed Chrome channel. Production output is `dist/`. Pushes to `main` run GitHub verification and the existing Cloudflare Workers Git build, using https://api.joinfoundry.xyz/api. `wrangler.jsonc` preserves SPA routing, live/demo host selection, security headers and portfolio metadata.
 
-The `authenticated-journeys` CI job uses the sibling Backend's loopback-only identity harness, an isolated MongoDB replica set, captured test email, and Chromium. It covers sign-in, account-scoped report persistence, reload, and sign-out without production credentials or provider calls. Configure the Frontend repository secret `FOUNDRY_BACKEND_READ_TOKEN` with Contents read access to the private `You-Know-Its-Me-Studios/Foundry-Backend` repository. The job fails explicitly if that access is unavailable. Run its journey locally with `npx playwright test --config playwright.identity.config.ts authenticated.spec.ts` when ports 3003, 3004, and 5179 are free.
+The authenticated browser journey uses the existing sibling `Backend/` checkout, its loopback-only identity harness, an isolated MongoDB replica set, captured test email, and installed Chrome. It covers sign-in, account-scoped report persistence, reload, and sign-out without production credentials or provider calls. Run it locally with `npx playwright test --config playwright.identity.config.ts authenticated.spec.ts` when ports 3003, 3004, and 5179 are free. The separate-repository CI workflows continue to run their existing checks; this cross-repository browser journey is not a CI gate.
 
 ## Explore the browser-local demo
 

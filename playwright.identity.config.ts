@@ -10,7 +10,7 @@ export default defineConfig({
   outputDir: "artifacts/identity/test-results",
   use: {
     baseURL: "http://localhost:5179",
-    channel: process.env.CI ? undefined : "chrome",
+    channel: "chrome",
     headless: true,
     viewport: { width: 1440, height: 1000 },
     screenshot: "only-on-failure",
