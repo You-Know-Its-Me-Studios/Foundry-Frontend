@@ -177,6 +177,7 @@
   margin-top: 15px;
 }
 .charts-dashboard-card-foot {
+  min-height: 32px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -201,6 +202,13 @@
 }
 .charts-dashboard-chart-state strong {
   color: var(--text);
+}
+.charts-dashboard-chart-body {
+  display: grid;
+  min-width: 0;
+}
+.charts-dashboard-chart-body > .charts-dashboard-chart-state {
+  align-self: stretch;
 }
 .charts-dashboard-chart-state.foundry-loader {
   justify-content: stretch;

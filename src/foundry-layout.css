@@ -11,8 +11,13 @@
   min-width: 0;
   width: 100%;
 }
+.app-content[data-application="foundry"][data-workspace] > main,
 .app-content[data-application="foundry"]:has(.workspace-frame) > main {
   max-width: 1440px;
+}
+.app-content[data-application="foundry"][data-workspace] > main {
+  /* Keep the footer below the working viewport while its sections arrive. */
+  min-height: calc(100svh - var(--site-header-height));
 }
 .app-content .container {
   width: 100%;

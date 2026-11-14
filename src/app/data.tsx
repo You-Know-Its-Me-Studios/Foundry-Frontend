@@ -149,11 +149,13 @@ export function ScopedData({
   const { refresh: refreshApplication, appLoading, loadError, application, toast } = app,
     refreshScoped = state.refresh;
   const refresh = useCallback(async () => {
-    if (!active) {
+    if (!active || appLoading) {
+      // Bootstrap completion enables the scoped hook's own read. Calling that
+      // stale hook here would invoke bootstrap a second time.
       await refreshApplication();
       return;
     }
-    if (refreshBootstrap || appLoading || loadError) await refreshApplication();
+    if (refreshBootstrap || loadError) await refreshApplication();
     await refreshScoped({ background: true, reportError: true });
   }, [active, refreshBootstrap, appLoading, loadError, refreshApplication, refreshScoped]);
   const act = useCallback(
@@ -349,7 +351,10 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
       !app.account?.onboardingRequired &&
       !app.appLoading
   });
-  const value = useMemo(() => ({ ...app, workspace: workspace.data }), [app, workspace.data]);
+  const value = useMemo(
+    () => ({ ...app, workspace: workspace.data, workspaceLoading: workspace.loading }),
+    [app, workspace.data, workspace.loading]
+  );
   // Keep the same provider ancestry across route families. Changing whether
   // ScopedData exists would remount the global header and every routed editor.
   return (

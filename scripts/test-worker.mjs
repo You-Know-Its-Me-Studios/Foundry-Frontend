@@ -242,7 +242,19 @@ try {
     assert.deepEqual(await readFile(`dist${source}`), await readFile(`node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff2`), `Use the approved IBM Plex Sans ${weight} font`);
     checks++;
   }
-  assert.ok(![...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')].some(link => /ibm-plex-sans-latin-/.test(link.href)), "Remove obsolete network IBM Plex Sans preloads");
+  // The text-first loading policy preloads only the two above-the-fold weights.
+  // They must reuse the same hashed assets as CSS, never external or stale URLs.
+  const fontPreloads = [...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')];
+  assert.equal(fontPreloads.length, 2, "Preload only the primary body and heading fonts");
+  for (const weight of [400, 700]) {
+    const preload = fontPreloads.find(link => link.href.includes(`ibm-plex-sans-latin-${weight}-normal-`));
+    assert.ok(preload, `Preload the primary ${weight} weight`);
+    assert.match(preload.getAttribute("href"), /^\/assets\/.+\.woff2$/);
+    assert.equal(preload.getAttribute("type"), "font/woff2");
+    assert.ok(preload.hasAttribute("crossorigin"));
+    assert.ok(css.includes(preload.getAttribute("href")), "Preload and CSS use the same font URL");
+  }
+  assert.ok(faces.filter(face => /IBM Plex (?:Sans|Mono)/.test(face)).every(face => /font-display:\s*swap/.test(face)), "Foundry text must remain visible while fonts download");
   checks++;
   assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));
   assert.equal(homeDocument.querySelector(".foundry-home-header"), null);

@@ -18,6 +18,7 @@ vi.mock("../alloy/access", async importOriginal => ({
 import { AppContext, useApp, type AppState } from "./state";
 import { PageResourceCache } from "./resources";
 import { Layout, WorkspaceLayout } from "./Layout";
+import { OnboardingGate } from "../onboarding/Gate";
 
 const PROJECTS_KEY = 'data:workspace-projects:{"page":1,"pageSize":20,"collection":"all"}';
 function deferred<T>() {
@@ -50,7 +51,9 @@ function routes(editor?: ComponentType): RouteObject[] {
     {
       element: (
         <AppContext.Provider value={app}>
-          <Layout />
+          <OnboardingGate>
+            <Layout />
+          </OnboardingGate>
         </AppContext.Provider>
       ),
       children: [
@@ -292,4 +295,48 @@ it("shows a page-sized placeholder inside the content area when a lazy tool is e
   await act(async () => finish());
   expect(container.querySelector('main [aria-busy="true"]')).toBeNull();
   expect(container.querySelector("main h1")?.textContent).toBe("Project Editor");
+});
+
+it("keeps the guarded shell visible through bootstrap failure and retry without mounting private content", async () => {
+  app.appLoading = true;
+  app.resources.clear();
+  const retry = vi.fn(async () => {});
+  app.refresh = retry;
+  const router = await mount("/workspace/projects");
+  const shell = header();
+  expect(shell).not.toBeNull();
+  expect(workspaceNavigation()).not.toBeNull();
+  expect(container.querySelector("ul")).toBeNull();
+  expect(mocks.readData).not.toHaveBeenCalled();
+  app = { ...app, loadError: "Connection interrupted" };
+  const repaint = () =>
+    root.render(
+      <RouterProvider
+        router={createMemoryRouter(routes(), { initialEntries: ["/workspace/projects"] })}
+      />
+    );
+  await act(async () => repaint());
+  expect(container.querySelector("main [role='alert']")?.textContent).toContain(
+    "Connection interrupted"
+  );
+  expect(container.querySelector("main [aria-busy='true']")).toBeNull();
+  const button = [...container.querySelectorAll<HTMLButtonElement>("main button")].find(
+    item => item.textContent === "Retry"
+  );
+  retry.mockClear();
+  await act(async () => button?.click());
+  expect(retry).toHaveBeenCalledOnce();
+  expect(mocks.readData).not.toHaveBeenCalled();
+  expect(router.state.location.pathname).toBe("/workspace/projects");
+});
+
+it("does not mount protected workspace content after bootstrap resolves to an MFA challenge", async () => {
+  app.mfaChallenge = {
+    expiresAt: new Date(Date.now() + 300000).toISOString(),
+    next: "/workspace/projects"
+  };
+  mocks.readData.mockResolvedValue({ projects: [project("Private project")], pages: {} });
+  await mount("/workspace/projects");
+  expect(container.textContent).not.toContain("Private project");
+  expect(container.querySelector("ul")).toBeNull();
 });

@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type SetStateAction } from "react";
+import { usePageResource } from "../app/usePageResource";
+import { useSessionSelection } from "../app/useSessionSelection";
 import {
   ArrowDown,
   ArrowUp,
@@ -29,6 +31,9 @@ import "./charts-graphs-tab.css";
 
 type Range = { from: string; to: string; interval: "day" | "week" | "month" };
 type LayoutItem = DashboardLayout["layout"][number];
+type LibrarySnapshot = { reports: SavedReport[]; dashboard: DashboardLayout };
+const noReports: SavedReport[] = [];
+const noLayout: LayoutItem[] = [];
 const issue = (cause: unknown, fallback: string) =>
   cause instanceof Error ? cause : new Error(fallback);
 const csvCell = (value: unknown) => {
@@ -97,10 +102,6 @@ function SavedChart({
   onHeight: () => void;
   onMove: (delta: number) => void;
 }) {
-  const [result, setResult] = useState<PreviewResult>();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error>();
-  const [refreshId, setRefreshId] = useState(0);
   const config = useMemo<ChartConfig>(
     () =>
       usePageRange
@@ -108,28 +109,21 @@ function SavedChart({
         : report.config,
     [report.config, pageRange.from, pageRange.to, pageRange.interval, usePageRange]
   );
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(undefined);
-    void tool<PreviewResult>("/custom-reports/preview", "POST", { config })
-      .then(value => {
-        if (active) {
-          setResult(value);
-          setLoading(false);
-        }
-      })
-      .catch(cause => {
-        if (active) {
-          setError(issue(cause, "The chart could not be loaded."));
-          setResult(undefined);
-          setLoading(false);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, [config, refreshId]);
+  // The existing account-scoped cache retains results across tabs and prevents
+  // an earlier range or account's response from replacing the current chart.
+  const chart = usePageResource<PreviewResult>(
+    `custom-report-preview:${report.id}:${JSON.stringify(config)}`,
+    () => tool<PreviewResult>("/custom-reports/preview", "POST", { config })
+  );
+  const { data: result, loading, refreshing, error } = chart;
+  const height =
+    item.width === "full"
+      ? item.height === "large"
+        ? 570
+        : 440
+      : item.height === "large"
+        ? 460
+        : 340;
   const containsValues =
     !!result &&
     (result.series.some(series => series.values.some(value => value !== null)) ||
@@ -199,8 +193,8 @@ function SavedChart({
             className="charts-icon-button"
             title="Refresh chart"
             aria-label={`Refresh ${report.name}`}
-            disabled={loading}
-            onClick={() => setRefreshId(value => value + 1)}
+            disabled={loading || refreshing}
+            onClick={() => void chart.refresh()}
           >
             <RotateCw size={17} />
           </button>
@@ -216,95 +210,105 @@ function SavedChart({
           </button>
         </div>
       </header>
-      {error && <ErrorBox error={error} retry={() => setRefreshId(value => value + 1)} />}
-      {loading && (
-        <SectionLoader className="charts-dashboard-chart-state" label="Loading recorded data…" />
-      )}
-      {!loading && !error && result && !containsValues && (
-        <div className="charts-dashboard-chart-state">
-          <strong>No recorded results for this report</strong>
-          <span>
-            {result.coverage.note ||
-              "Change the selected dates or report fields to inspect another period."}
-          </span>
-        </div>
-      )}
-      {!loading && !error && result && containsValues && (
-        <>
+      <div
+        className="charts-dashboard-chart-body"
+        style={{ minHeight: height + 49 }}
+        aria-busy={refreshing || undefined}
+      >
+        {error && <ErrorBox error={error} retry={() => void chart.refresh()} />}
+        {loading && !result && (
+          <SectionLoader className="charts-dashboard-chart-state" label="Loading recorded data…" />
+        )}
+        {result && !containsValues && (
+          <div className="charts-dashboard-chart-state">
+            <strong>No recorded results for this report</strong>
+            <span>
+              {result.coverage.note ||
+                "Change the selected dates or report fields to inspect another period."}
+            </span>
+          </div>
+        )}
+        {result && containsValues && (
           <ReportChart
             config={config}
             preview={result}
             title={report.name}
-            height={
-              item.width === "full"
-                ? item.height === "large"
-                  ? 570
-                  : 440
-                : item.height === "large"
-                  ? 460
-                  : 340
-            }
+            height={height}
             allowImageExport
             showTitle={false}
           />
-          <footer className="charts-dashboard-card-foot">
-            <span>
-              {result.coverage.status === "partial"
-                ? result.coverage.note
-                : `${config.from} to ${config.to} · ${config.interval}`}
-            </span>
-            {canExportData && (
-              <button
-                type="button"
-                className="charts-text-button"
-                onClick={() => saveCsv(report, result)}
-              >
-                <Download size={15} /> Export data
-              </button>
-            )}
-          </footer>
-        </>
-      )}
+        )}
+      </div>
+      <footer className="charts-dashboard-card-foot">
+        <span>
+          {refreshing && result
+            ? "Updating recorded data…"
+            : result?.coverage.status === "partial"
+              ? result.coverage.note
+              : `${config.from} to ${config.to} · ${config.interval}`}
+        </span>
+        {canExportData && result && containsValues && (
+          <button
+            type="button"
+            className="charts-text-button"
+            onClick={() => saveCsv(report, result)}
+          >
+            <Download size={15} /> Export data
+          </button>
+        )}
+      </footer>
     </article>
   );
 }
 
 export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
   const membership = useMembership();
-  const [reports, setReports] = useState<SavedReport[]>([]);
-  const [layout, setLayout] = useState<LayoutItem[]>([]);
-  const [layoutRevision, setLayoutRevision] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<Error>();
+  const library = usePageResource<LibrarySnapshot>("custom-report-library", async () => {
+    const [reports, dashboard] = await Promise.all([
+      tool<{ items: SavedReport[] }>("/custom-reports"),
+      tool<DashboardLayout>("/custom-dashboard")
+    ]);
+    return { reports: reports.items, dashboard };
+  });
+  const { data, loading, refreshing, error: loadError, refresh: reload, setData } = library;
+  const reports = data?.reports || noReports;
+  const layout = data?.dashboard.layout || noLayout;
+  const layoutRevision = data?.dashboard.revision ?? 0;
+  const setReports = useCallback(
+    (next: SetStateAction<SavedReport[]>) => {
+      setData(
+        current =>
+          current && {
+            ...current,
+            reports: typeof next === "function" ? next(current.reports) : next
+          }
+      );
+    },
+    [setData]
+  );
+  const setLayout = (next: SetStateAction<LayoutItem[]>) => {
+    setData(
+      current =>
+        current && {
+          ...current,
+          dashboard: {
+            ...current.dashboard,
+            layout: typeof next === "function" ? next(current.dashboard.layout) : next
+          }
+        }
+    );
+  };
+  const setDashboard = (dashboard: DashboardLayout) => {
+    setData(current => current && { ...current, dashboard });
+  };
   const [actionError, setActionError] = useState<Error>();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
-  const [revision, setRevision] = useState(0);
   const [editing, setEditing] = useState<SavedReport>();
   const [building, setBuilding] = useState(false);
   const [deleteId, setDeleteId] = useState<string>();
-  const [usePageRange, setUsePageRange] = useState(true);
+  const [usePageRange, setUsePageRange] = useSessionSelection("charts-page-range", true);
   const canExportData = !!membership.data?.features["advanced-reporting"];
-  const reload = useCallback(async () => {
-    setLoading(true);
-    setLoadError(undefined);
-    try {
-      const [library, dashboard] = await Promise.all([
-        tool<{ items: SavedReport[] }>("/custom-reports"),
-        tool<DashboardLayout>("/custom-dashboard")
-      ]);
-      setReports(library.items);
-      setLayout(dashboard.layout);
-      setLayoutRevision(dashboard.revision ?? 0);
-    } catch (cause) {
-      setLoadError(issue(cause, "Saved charts could not be loaded."));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-  useEffect(() => {
-    void reload();
-  }, [reload, revision]);
   const ordered = useMemo(
     () => [...layout].sort((left, right) => left.order - right.order),
     [layout]
@@ -324,8 +328,7 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
         layout: next,
         revision: layoutRevision
       });
-      setLayout(saved.layout);
-      setLayoutRevision(saved.revision);
+      setDashboard(saved);
       setNotice("Dashboard layout saved.");
     } catch (cause) {
       setLayout(old);
@@ -383,8 +386,7 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
       setNotice("Report deleted.");
       try {
         const dashboard = await tool<DashboardLayout>("/custom-dashboard");
-        setLayout(dashboard.layout);
-        setLayoutRevision(dashboard.revision);
+        setDashboard(dashboard);
       } catch (cause) {
         setActionError(
           issue(cause, "Report deleted. Reload the dashboard before rearranging charts.")
@@ -429,6 +431,7 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
         <button
           type="button"
           className="button charts-graphs-create"
+          disabled={!data}
           onClick={() => {
             setEditing(undefined);
             setBuilding(true);
@@ -449,10 +452,10 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
         <button
           type="button"
           className="charts-text-button"
-          disabled={loading}
-          onClick={() => setRevision(value => value + 1)}
+          disabled={loading || refreshing || busy}
+          onClick={() => void reload()}
         >
-          <RotateCw size={16} /> Refresh library
+          <RotateCw size={16} /> {refreshing && data ? "Refreshing library…" : "Refresh library"}
         </button>
       </div>
       <ErrorBox error={actionError} />
@@ -461,16 +464,14 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
           {notice}
         </p>
       )}
-      {loading && (
+      {loading && !data && (
         <SectionLoader
           className="charts-dashboard-chart-state"
           label="Loading your saved reports…"
         />
       )}
-      {!loading && loadError && (
-        <ErrorBox error={loadError} retry={() => setRevision(value => value + 1)} />
-      )}
-      {!loading && !loadError && (
+      {loadError && <ErrorBox error={loadError} retry={() => void reload()} />}
+      {data && (
         <>
           <section className="charts-graphs-dashboard" aria-label="Personal chart dashboard">
             <div className="charts-graphs-section-heading">

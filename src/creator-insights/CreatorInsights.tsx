@@ -429,7 +429,13 @@ export function CreatorAnalytics() {
           </p>
         )}
         <ErrorBox error={task.error} />
-        <nav className="creator-analytics-tabs" aria-label="Analytics sections" ref={tabsRef}>
+        <nav
+          className="creator-analytics-tabs"
+          aria-label="Analytics sections"
+          aria-busy={(plus.loading && !plus.data) || undefined}
+          inert={(plus.loading && !plus.data) || undefined}
+          ref={tabsRef}
+        >
           {tabs
             .filter(
               tab =>

@@ -308,6 +308,7 @@ function FoundryLayout() {
         className={`app-content${isHome ? " foundry-home-content" : ""}${/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) ? " admin-surface" : ""}`}
         data-application={application}
         data-layout={layoutFamily(location.pathname, location.search)}
+        data-workspace={workspaceRoute || undefined}
       >
         {/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) && (
           <AdministrationNavigation />
@@ -399,9 +400,10 @@ function FoundryLayout() {
     </>
   );
 }
-function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
-  const { workspace } = useApp(),
+function WorkspaceNavigation({ pending: accountPending = false }: { pending?: boolean }) {
+  const { workspace, workspaceLoading } = useApp(),
     location = useLocation();
+  const pending = accountPending || (!!workspaceLoading && !workspace);
   const [open, setOpen] = useState(false),
     toggle = useRef<HTMLButtonElement>(null),
     root = useRef<HTMLElement>(null);
@@ -489,6 +491,7 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
   return (
     <section
       className="workspace-navigation"
+      data-pending={pending || undefined}
       data-account={isAccountDestination(location.pathname) || undefined}
       aria-busy={pending || undefined}
       ref={root}
@@ -522,7 +525,11 @@ function WorkspaceNavigation({ pending = false }: { pending?: boolean }) {
           <CaretDown size={18} />
         </button>
       </div>
-      <nav id="workspace-navigation-links" aria-label="Workspace">
+      <nav
+        id="workspace-navigation-links"
+        aria-label="Workspace"
+        aria-hidden={pending || undefined}
+      >
         {links.map(([path, title]) => (
           <Link
             key={path}

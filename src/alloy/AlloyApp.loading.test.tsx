@@ -68,6 +68,7 @@ vi.mock("../onboarding/NextSteps", () => ({ NextSteps: () => null }));
 vi.mock("../uploads/UploadManager", () => ({ UploadManagerHost: () => null }));
 vi.mock("../usage/UsageLimitNotice", () => ({ UsageLimitNotice: () => null }));
 import { AlloyApp } from "./AlloyApp";
+import { OnboardingGate } from "../onboarding/Gate";
 
 let root: Root, container: HTMLDivElement;
 const home = { profileId: "me", conversations: [], communities: [], requests: [], pages: {} };
@@ -77,7 +78,14 @@ const render = (path: string) =>
     root.render(
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="alloy/*" element={<AlloyApp />} />
+          <Route
+            path="alloy/*"
+            element={
+              <OnboardingGate>
+                <AlloyApp />
+              </OnboardingGate>
+            }
+          />
         </Routes>
       </MemoryRouter>
     )
@@ -87,7 +95,14 @@ const rerender = () =>
     root.render(
       <MemoryRouter>
         <Routes>
-          <Route path="alloy/*" element={<AlloyApp />} />
+          <Route
+            path="alloy/*"
+            element={
+              <OnboardingGate>
+                <AlloyApp />
+              </OnboardingGate>
+            }
+          />
         </Routes>
       </MemoryRouter>
     )

@@ -34,15 +34,8 @@ import {
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { useAction, useAlloy } from "./state";
-import {
-  Avatar,
-  Empty,
-  ErrorNotice,
-  PagePending,
-  ShellPending,
-  FLUX_AVATAR,
-  spaceTypeLabel
-} from "./ui";
+import { Avatar, Empty, ErrorNotice, PagePending, FLUX_AVATAR, spaceTypeLabel } from "./ui";
+import { ShellPending } from "./ShellPending";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import { Communities } from "./Communities";
 import { CommunitySetup } from "./CommunitySetup";

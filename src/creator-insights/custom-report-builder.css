@@ -281,7 +281,7 @@
 }
 .custom-report-chart-message,
 .custom-report-preview-state {
-  min-height: 360px;
+  min-height: 520px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -293,6 +293,13 @@
   background: var(--panel2);
   color: var(--muted);
   text-align: center;
+}
+.custom-report-builder-pending .custom-report-controls {
+  min-height: min(85vh, 1050px);
+  align-content: start;
+}
+.custom-report-preview-state {
+  min-height: 565px;
 }
 .custom-report-coverage {
   margin: 0;

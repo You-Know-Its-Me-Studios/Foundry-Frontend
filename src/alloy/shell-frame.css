@@ -1,0 +1,129 @@
+/* Shared shell geometry is available before the feature module downloads. */
+.alloy-layout-pending {
+  --alloy-header-height: 56px;
+  --alloy-bg: var(--bg);
+  --alloy-sidebar: var(--nav);
+  --alloy-border: var(--line);
+  background: var(--bg);
+  color: var(--text);
+}
+body:has(.alloy-layout) {
+  background: var(--alloy-bg, #ffffff);
+}
+.alloy-app.alloy-layout {
+  position: relative;
+  top: var(--alloy-viewport-top, 0px);
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-rows: var(--alloy-header-height) minmax(0, 1fr) 64px;
+  grid-template-areas: "brand toolbar" "sidebar content" "account content";
+  width: 100%;
+  height: var(--alloy-viewport-height, 100dvh);
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+.alloy-app .alloy-shell-brand {
+  grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 16px;
+  border-right: 1px solid var(--alloy-border);
+  background: var(--alloy-sidebar);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+.alloy-shell-brand img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+.alloy-app .alloy-context-toolbar {
+  grid-area: toolbar;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: var(--alloy-header-height);
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--alloy-border);
+  background: var(--alloy-bg);
+  z-index: 30;
+}
+.alloy-app .alloy-sidebar {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: var(--alloy-sidebar);
+  border-right: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-sidebar-account {
+  grid-area: account;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--alloy-sidebar);
+  border-right: 1px solid var(--alloy-border);
+  position: relative;
+}
+.alloy-sidebar-account::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 0;
+  border-top: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-content {
+  grid-area: content;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: var(--alloy-bg);
+}
+.alloy-app .alloy-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--alloy-bg);
+  scrollbar-width: thin;
+  scrollbar-color: var(--alloy-border-hover, #ffffff) transparent;
+}
+.alloy-app .alloy-main:focus {
+  outline: 0;
+}
+@media (max-width: 899px) {
+  .alloy-app.alloy-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "toolbar" "content";
+  }
+  .alloy-app .alloy-shell-brand {
+    display: none;
+  }
+  .alloy-app .alloy-context-toolbar {
+    gap: 8px;
+    min-height: var(--alloy-header-height);
+    padding: 4px 12px;
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-sidebar,
+  .alloy-app .alloy-sidebar-account {
+    display: none;
+  }
+}

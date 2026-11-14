@@ -81,9 +81,9 @@ it("leaves anonymous browsing and pre-existing accounts outside the gate", async
   expect(router.state.location.pathname).toBe("/alloy");
   expect(element.textContent).toContain("Application Content");
 });
-it("does not briefly render application content before initial account resolution", async () => {
+it("leaves bootstrap presentation to the guarded application shell", async () => {
   state.appLoading = true;
   await render("/alloy");
-  expect(element.textContent).not.toContain("Application Content");
-  expect(element.textContent).toContain("Loading Account");
+  expect(element.textContent).toContain("Application Content");
+  expect(element.querySelector(".foundry-loader-page")).toBeNull();
 });

@@ -4,10 +4,12 @@ import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
+import { ConnectionStatus } from "./components/ConnectionStatus";
 import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
 import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
 import { AlloyUnreadBridge } from "./alloy/state";
+import { ShellPending } from "./alloy/ShellPending";
 import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
 import { isFoundryHost } from "./domain/site-hosts";
 import ReactDOM from "react-dom/client";
@@ -81,7 +83,7 @@ function AlloyRoute() {
       </div>
     );
   return (
-    <React.Suspense fallback={<ContentLoading variant="page" label="Opening Alloy…" />}>
+    <React.Suspense fallback={<ShellPending label="Opening Alloy…" />}>
       <AlloyApp />
     </React.Suspense>
   );
@@ -397,6 +399,7 @@ function ApplicationRoot() {
         <NavigationTelemetry />
         <UploadSessionGuard />
         <Outlet />
+        <ConnectionStatus />
         {!alloyWorkspace && (
           <>
             <UsageLimitNotice />

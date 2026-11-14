@@ -564,18 +564,27 @@ export function ReportChart({
   const description = `${title}. ${preview.categories.length} categories and ${preview.series.length} series. ${preview.coverage.note}`;
   return (
     <figure className="custom-report-chart" aria-label={description}>
-      {(showTitle || (allowImageExport && ready && hasValues && !error)) && (
+      {(showTitle || allowImageExport) && (
         <figcaption>
           {showTitle && <strong>{title}</strong>}
-          {allowImageExport && ready && hasValues && !error && (
-            <button type="button" className="button subtle small" onClick={exportImage}>
+          {allowImageExport && (
+            <button
+              type="button"
+              className="button subtle small"
+              disabled={!ready || !hasValues || !!error}
+              onClick={exportImage}
+            >
               Export PNG
             </button>
           )}
         </figcaption>
       )}
       {error ? (
-        <div className="custom-report-chart-message" role="alert">
+        <div
+          className="custom-report-chart-message"
+          style={{ height, minHeight: height }}
+          role="alert"
+        >
           {error}{" "}
           <button
             type="button"
@@ -590,7 +599,7 @@ export function ReportChart({
           </button>
         </div>
       ) : preview.coverage.status === "unavailable" || !hasValues ? (
-        <p className="custom-report-chart-message">
+        <p className="custom-report-chart-message" style={{ height, minHeight: height }}>
           {preview.coverage.note || "No recorded results for this report."}
         </p>
       ) : (

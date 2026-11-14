@@ -15,10 +15,10 @@ import "./loaders.css";
 /* ------------------------------------------------------------------ */
 /* One loader per page                                                 */
 /*                                                                     */
-/* A PageLoadingScope wraps a route. Until everything inside it has    */
-/* finished its first load, it shows a single page loader and keeps    */
-/* the page mounted but invisible (so its requests still run). Every   */
-/* content loader inside reports itself and draws nothing. Once the    */
+/* A PageLoadingScope wraps a route. Only essential PageLoaders hold   */
+/* its initial reveal. Section and inline loaders never hold up the   */
+/* page; they draw in place after the essential content is ready.      */
+/* The covered content stays mounted so its requests can run. Once the */
 /* page is revealed, later loads (a tab, a modal, more results) use    */
 /* their own loaders so visible content is never blanked.              */
 /* ------------------------------------------------------------------ */
@@ -26,18 +26,18 @@ import "./loaders.css";
 type Scope = { active: boolean; register: (label: string) => () => void };
 const LoadingScopeContext = createContext<Scope | null>(null);
 
-/** Never hold a page longer than this for one slow widget; any loader still
+/** Never hold a page longer than this for a slow route; any loader still
  * running after it shows in place. */
 const MAX_HOLD_MS = 8000;
 
 /** True while an enclosing page scope is covering this spot with its loader;
- * the caller then renders nothing and is counted as still loading. */
-function useCoveredByPageScope(label: string) {
+ * only essential route loaders count toward the page's initial reveal. */
+function useCoveredByPageScope(label: string, essential = false) {
   const scope = useContext(LoadingScopeContext);
   const covered = !!scope?.active;
   useLayoutEffect(
-    () => (covered && scope ? scope.register(label) : undefined),
-    [covered, scope, label]
+    () => (covered && essential && scope ? scope.register(label) : undefined),
+    [covered, essential, scope, label]
   );
   return covered;
 }
@@ -171,7 +171,7 @@ export function PageLoader({
   narrowSize = 96,
   className = ""
 }: WideProps) {
-  if (useCoveredByPageScope(label)) return null;
+  if (useCoveredByPageScope(label, true)) return null;
   return (
     <Wide
       label={label}
@@ -254,7 +254,7 @@ export function InlineLoader({
     <InlineMark label={label} size={size} text={text} className={className} />
   );
 }
-/** A standalone "content is loading" line: part of the page's first load. */
+/** A standalone section status; it never delays the enclosing page. */
 function StatusLine(props: { label: string; size: number; text: boolean; className: string }) {
   if (useCoveredByPageScope(props.label)) return null;
   return <InlineMark {...props} status />;

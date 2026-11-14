@@ -1,3 +1,17 @@
+html {
+  scrollbar-gutter: stable;
+}
+@supports not (scrollbar-gutter: stable) {
+  html {
+    overflow-y: scroll;
+  }
+}
+html:has(.alloy-layout) {
+  scrollbar-gutter: auto;
+}
+.workspace-navigation[data-pending] nav > * {
+  visibility: hidden;
+}
 :root {
   --foundry-bg: #f5f2eb;
   --foundry-nav: #ece8df;
@@ -24,6 +38,8 @@
   --info-bg: #eaf1f5;
 
   font-family: "IBM Plex Sans", Arial, sans-serif;
+  /* Plex Sans has a 516-unit x-height in a 1000-unit em. Match fallback text. */
+  font-size-adjust: 0.516;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;

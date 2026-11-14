@@ -41,6 +41,7 @@ export interface AppState {
   appLoading: boolean;
   publicPresentation?: boolean;
   workspace?: WorkspaceSummary;
+  workspaceLoading?: boolean;
   loadError?: string;
   account: AuthSession["account"];
   mfaChallenge?: AuthSession["mfaChallenge"];

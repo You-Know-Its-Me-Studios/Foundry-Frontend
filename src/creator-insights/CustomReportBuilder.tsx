@@ -16,6 +16,7 @@ import {
   type Icon
 } from "@phosphor-icons/react";
 import { tool, UpgradeLink } from "../components/MembershipTools";
+import { usePageResource } from "../app/usePageResource";
 import { ReportChart } from "./custom-report-chart";
 import { ReportItemFilter } from "./ReportItemFilter";
 import type {
@@ -272,10 +273,10 @@ function validConfig(config: ChartConfig, dataset: DatasetCatalog, catalog: Repo
 }
 
 export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel }: BuilderProps) {
-  const [catalog, setCatalog] = useState<ReportCatalog | null>(null);
-  const [catalogError, setCatalogError] = useState("");
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [catalogRevision, setCatalogRevision] = useState(0);
+  const fields = usePageResource<ReportCatalog>("custom-report-catalog", () =>
+    tool<ReportCatalog>("/custom-reports/catalog")
+  );
+  const { data: catalog, error: catalogError, loading: catalogLoading } = fields;
   const [config, setConfig] = useState<ChartConfig | null>(initial?.config || null);
   const [name, setName] = useState(initial?.name || "");
   const [description, setDescription] = useState(initial?.description || "");
@@ -289,31 +290,15 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
   inheritedRangeRef.current = inheritedRange;
 
   useEffect(() => {
-    let active = true;
-    setCatalogLoading(true);
-    void tool<ReportCatalog>("/custom-reports/catalog")
-      .then(value => {
-        if (!active) return;
-        setCatalog(value);
-        setCatalogError("");
-        setConfig(
-          existing =>
-            existing ||
-            (value.datasets[0]
-              ? firstConfig(value.datasets[0], inheritedRangeRef.current, value)
-              : null)
-        );
-      })
-      .catch(cause => {
-        if (active) setCatalogError(shortError(cause, "Report fields could not load."));
-      })
-      .finally(() => {
-        if (active) setCatalogLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [catalogRevision]);
+    if (catalog)
+      setConfig(
+        existing =>
+          existing ||
+          (catalog.datasets[0]
+            ? firstConfig(catalog.datasets[0], inheritedRangeRef.current, catalog)
+            : null)
+      );
+  }, [catalog]);
 
   const dataset = catalog?.datasets.find(row => row.id === config?.dataset);
   const issue = config && dataset && catalog ? validConfig(config, dataset, catalog) : "";
@@ -546,22 +531,69 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
       />
     );
 
-  if (catalogLoading) return <SectionLoader label="Loading report builder…" />;
-  if (catalogError)
+  if (!catalog || !dataset || !config)
     return (
-      <div role="alert" className="custom-report-state">
-        {catalogError}{" "}
-        <button
-          type="button"
-          className="button subtle small"
-          onClick={() => setCatalogRevision(value => value + 1)}
-        >
-          Retry
-        </button>
+      <div className="custom-report-builder" aria-busy={catalogLoading || undefined}>
+        <div className="custom-report-builder-top">
+          <div>
+            <span className="custom-report-eyebrow">CUSTOM REPORT</span>
+            <h2>{initial ? "Edit report" : "Create chart"}</h2>
+          </div>
+          <div className="custom-report-top-actions">
+            <button type="button" className="button subtle" onClick={onCancel}>
+              Cancel
+            </button>
+          </div>
+        </div>
+        <div className="custom-report-builder-grid custom-report-builder-pending">
+          <aside className="custom-report-controls" aria-label="Chart configuration">
+            <section>
+              <h3>Report</h3>
+              <span>{name || "Chart configuration"}</span>
+            </section>
+          </aside>
+          <section className="custom-report-preview" aria-label="Live chart preview">
+            <div className="custom-report-preview-head">
+              <div>
+                <span className="custom-report-eyebrow">LIVE PREVIEW</span>
+                <h3>{name || "Create chart"}</h3>
+                <p aria-hidden="true">&nbsp;</p>
+              </div>
+            </div>
+            <div className="custom-report-visuals" aria-hidden="true">
+              {(Object.keys(visualLabels) as ReportVisualization[]).map(id => {
+                const Icon = visualIcons[id];
+                return (
+                  <button key={id} type="button" disabled tabIndex={-1}>
+                    <Icon size={18} />
+                    <span>{visualLabels[id]}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {catalogError ? (
+              <div className="custom-report-preview-state" role="alert">
+                {catalogError.message}
+                <button
+                  type="button"
+                  className="button subtle small"
+                  onClick={() => void fields.refresh()}
+                >
+                  Retry
+                </button>
+              </div>
+            ) : catalogLoading ? (
+              <SectionLoader
+                className="custom-report-preview-state"
+                label="Loading report builder…"
+              />
+            ) : (
+              <p className="custom-report-preview-state">No report datasets are available.</p>
+            )}
+          </section>
+        </div>
       </div>
     );
-  if (!catalog || !dataset || !config)
-    return <p className="custom-report-state">No report datasets are available.</p>;
   return (
     <form className="custom-report-builder" onSubmit={event => void save(event)}>
       <div className="custom-report-builder-top">

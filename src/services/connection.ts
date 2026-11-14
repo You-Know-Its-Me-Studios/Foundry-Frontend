@@ -22,7 +22,7 @@ export type RequestOptions = {
   safeRead?: boolean;
   scope?: ReadScope;
 };
-export type ConnectionSnapshot = { status: "idle" | "failed" };
+export type ConnectionSnapshot = { status: "idle" | "recovering" | "failed" };
 
 export class ConnectionUnavailableError extends ServiceError {
   constructor() {
@@ -46,6 +46,12 @@ type Cycle = {
 let cycle: Cycle | undefined;
 let snapshot: ConnectionSnapshot = { status: "idle" };
 const retryListeners = new Set<() => void>();
+const statusListeners = new Set<() => void>();
+function setStatus(status: ConnectionSnapshot["status"]) {
+  if (snapshot.status === status) return;
+  snapshot = { status };
+  statusListeners.forEach(listener => listener());
+}
 let currentScope: ReadScope | undefined;
 const scopesBySignal = new WeakMap<AbortSignal, ReadScope>();
 export function captureReadOptions(options: RequestOptions = {}): RequestOptions {
@@ -107,20 +113,26 @@ function stop(active: Cycle) {
   active.controller.abort(cancelled());
 }
 export const connectionRecovery = {
+  subscribe(listener: () => void) {
+    statusListeners.add(listener);
+    return () => {
+      statusListeners.delete(listener);
+    };
+  },
   subscribeRetry: subscribeRecoveryRetry,
   getSnapshot: () => snapshot,
   retry() {
     if (snapshot.status !== "failed") return false;
     if (cycle) stop(cycle);
     cycle = undefined;
-    snapshot = { status: "idle" };
+    setStatus("idle");
     retryListeners.forEach(listener => listener());
     return true;
   }
 };
 function expire(active: Cycle) {
   if (cycle !== active) return;
-  snapshot = { status: "failed" };
+  setStatus("failed");
   active.controller.abort(new ConnectionUnavailableError());
 }
 function acquire(scope?: ReadScope) {
@@ -153,7 +165,7 @@ function release(active: Cycle) {
     stop(active);
     if (cycle === active && snapshot.status !== "failed") {
       cycle = undefined;
-      snapshot = { status: "idle" };
+      setStatus("idle");
     }
   }
 }
@@ -278,6 +290,7 @@ async function pollReady(active: Cycle) {
   }
 }
 async function recover(active: Cycle, signal?: AbortSignal) {
+  if (cycle === active && snapshot.status !== "failed") setStatus("recovering");
   active.probe ??= pollReady(active).finally(() => {
     active.probe = undefined;
   });

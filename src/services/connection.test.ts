@@ -42,6 +42,32 @@ it("shares one readiness sequence between concurrent API and public news reads",
   expect(vi.getTimerCount()).toBe(0);
 });
 
+it("announces recovery and restoration to the UI without changing request results", async () => {
+  let reads = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      url.endsWith("/ready")
+        ? json({ status: "ready" })
+        : ++reads === 1
+          ? json({}, 503)
+          : json({ value: 7 })
+    )
+  );
+  const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } = await import("./connection");
+  const seen: string[] = [];
+  const unsubscribe = connectionRecovery.subscribe(() =>
+    seen.push(connectionRecovery.getSnapshot().status)
+  );
+  const pending = fetchJsonWithRecovery(`${API_ROOT}/view`);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(seen).toEqual(["recovering"]);
+  await vi.advanceTimersByTimeAsync(1000);
+  expect((await pending).data).toEqual({ value: 7 });
+  expect(seen).toEqual(["recovering", "idle"]);
+  unsubscribe();
+});
+
 it("does not accept HTML, non-ready JSON, wrong content types, or unsuccessful readiness responses", async () => {
   let readyCalls = 0,
     dataCalls = 0;
@@ -171,7 +197,7 @@ it("counts initial fetch and a hanging response body inside the same 120 seconds
     code: "STORAGE"
   });
   await vi.advanceTimersByTimeAsync(119999);
-  expect(connectionRecovery.getSnapshot().status).toBe("idle");
+  expect(connectionRecovery.getSnapshot().status).toBe("recovering");
   await vi.advanceTimersByTimeAsync(1);
   await rejection;
   expect(connectionRecovery.getSnapshot().status).toBe("failed");
@@ -249,7 +275,7 @@ it("cancels one subscriber without interrupting another and stops when all deman
   await vi.advanceTimersByTimeAsync(1000);
   first.abort();
   await one;
-  expect(connectionRecovery.getSnapshot().status).toBe("idle");
+  expect(connectionRecovery.getSnapshot().status).toBe("recovering");
   second.abort();
   await two;
   await vi.advanceTimersByTimeAsync(0);

@@ -4,7 +4,7 @@
     format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Sans";
@@ -12,7 +12,7 @@
     format("woff2");
   font-weight: 500;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Sans";
@@ -20,7 +20,7 @@
     format("woff2");
   font-weight: 600;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Sans";
@@ -28,7 +28,7 @@
     format("woff2");
   font-weight: 700;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 @font-face {
   font-family: "IBM Plex Mono";
@@ -36,7 +36,7 @@
     format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -45,7 +45,7 @@
     format("woff2");
   font-weight: 400;
   font-style: italic;
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -54,7 +54,7 @@
     format("woff2");
   font-weight: 500;
   font-style: italic;
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -63,7 +63,7 @@
     format("woff2");
   font-weight: 600;
   font-style: italic;
-  font-display: block;
+  font-display: swap;
 }
 
 @font-face {
@@ -72,5 +72,5 @@
     format("woff2");
   font-weight: 700;
   font-style: italic;
-  font-display: block;
+  font-display: swap;
 }

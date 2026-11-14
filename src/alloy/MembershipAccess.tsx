@@ -1,7 +1,7 @@
 import { alloyPath } from "../domain/origins";
 import { useAlloyPreferences } from "./preferences";
 import { useAlloyAccess } from "./access";
-import { ShellPending } from "./ui";
+import { ShellPending } from "./ShellPending";
 import { useState, type ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
