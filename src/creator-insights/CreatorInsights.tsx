@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
@@ -278,6 +278,24 @@ export function CreatorAnalytics() {
   const isPro = !!membership.data?.features["advanced-reporting"];
   const tabValue = params.get("tab");
   const activeTab = tabs.find(tab => tab.id === tabValue)?.id || "overview";
+  const tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const strip = tabsRef.current;
+    if (!strip) return;
+    const reveal = () => {
+      const selected = strip.querySelector<HTMLElement>('[aria-current="page"]');
+      if (!selected) return;
+      const bounds = strip.getBoundingClientRect(),
+        tab = selected.getBoundingClientRect();
+      // Only scroll the tab strip. Switching sections must not move the page.
+      if (tab.left < bounds.left) strip.scrollLeft += tab.left - bounds.left;
+      else if (tab.right > bounds.right) strip.scrollLeft += tab.right - bounds.right;
+    };
+    reveal();
+    const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(reveal);
+    observer?.observe(strip);
+    return () => observer?.disconnect();
+  }, [activeTab]);
   const from = params.get("from") || defaultFrom(),
     to = params.get("to") || today();
   const interval = (["day", "week", "month"] as string[]).includes(params.get("interval") || "")
@@ -411,7 +429,7 @@ export function CreatorAnalytics() {
           </p>
         )}
         <ErrorBox error={task.error} />
-        <nav className="creator-analytics-tabs" aria-label="Analytics sections">
+        <nav className="creator-analytics-tabs" aria-label="Analytics sections" ref={tabsRef}>
           {tabs
             .filter(
               tab =>

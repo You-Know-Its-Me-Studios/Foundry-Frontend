@@ -110,6 +110,26 @@ async function mount() {
   await act(() => root.render(<RouterProvider router={router} />));
 }
 
+it("keeps fast search typing intact while updating the URL after a debounce", async () => {
+  await mount();
+  const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  for (const value of ["S", "Sa", "Saf", "Safa", "Safar", "Safari"]) {
+    await act(() => {
+      set.call(input, value);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(input.value).toBe(value);
+  }
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+  });
+  expect(input.value).toBe("Safari");
+  expect(new URLSearchParams(router.state.location.search).get("q")).toBe("Safari");
+  await act(() => router.navigate("/?q=Browser"));
+  expect(input.value).toBe("Browser");
+});
+
 it("uses the shared anchored popover for task moves without changing the trusted move payload", async () => {
   await mount();
   let trigger = container.querySelector<HTMLButtonElement>(

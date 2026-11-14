@@ -1,6 +1,6 @@
 import { openStripeWindow } from "../services/stripe-window";
 import { ServiceError } from "../domain/models";
-import { useEffect, useRef, useState, type SetStateAction } from "react";
+import { useEffectEvent, useEffect, useRef, useState, type SetStateAction } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
@@ -76,8 +76,11 @@ export function StorefrontForm({
       return next;
     });
   };
+  const notifyDraft = useEffectEvent((name: string, handle: string) => {
+    if (dirty.current) onDraftChange?.({ name, handle });
+  });
   useEffect(() => {
-    if (dirty.current) onDraftChange?.({ name: form.name, handle: form.handle });
+    notifyDraft(form.name, form.handle);
   }, [form.name, form.handle]);
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -114,7 +117,7 @@ export function StorefrontForm({
           }
         : { ...storeBlank, ...initialDraft }
     );
-  }, [store?.id, store?.revision]);
+  }, [store, initialDraft, onboarding]);
   if (!store && !canCreate) return null;
   return (
     <>
@@ -347,11 +350,11 @@ export function SellerPaymentSetup({
     scope = `${application}:${profileId}`,
     latestScope = useRef(scope);
   latestScope.current = scope;
+  const refresh = useEffectEvent(() => {
+    if (document.visibilityState !== "hidden") void readiness.refresh({ background: true });
+  });
   useEffect(() => {
     latestScope.current = scope;
-    const refresh = () => {
-      if (document.visibilityState !== "hidden") void readiness.refresh({ background: true });
-    };
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
     return () => {

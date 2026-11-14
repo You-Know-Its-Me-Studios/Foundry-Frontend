@@ -42,6 +42,7 @@ export type CatalogMetric = CatalogField & {
   dimensions?: string[];
 };
 export type CatalogFilter = CatalogField & {
+  searchable?: boolean;
   values?: { id: string; label: string }[];
   operators?: ReportFilter["op"][];
 };
@@ -73,6 +74,7 @@ export type PreviewResult = {
 };
 
 export type SavedReport = {
+  revision: number;
   id: string;
   name: string;
   description: string;
@@ -81,6 +83,7 @@ export type SavedReport = {
   updatedAt: string;
 };
 export type DashboardLayout = {
+  revision: number;
   layout: {
     reportId: string;
     width: "full" | "half";

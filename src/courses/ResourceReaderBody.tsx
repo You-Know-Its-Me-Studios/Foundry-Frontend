@@ -1,3 +1,4 @@
+import { openResult } from "../services/open-result";
 import { Link } from "../components/ApplicationNavigation";
 import {
   FileText,
@@ -90,14 +91,9 @@ export function ResourceBody({
               className="button subtle"
               disabled={task.pending}
               onClick={() =>
-                void task.run(async () => {
-                  const result = await expansionServices.community.download(
-                    "resources",
-                    r.id,
-                    file.id
-                  );
-                  window.open(result.url, "_blank", "noopener,noreferrer");
-                })
+                void task.run(() =>
+                  openResult(() => expansionServices.community.download("resources", r.id, file.id))
+                )
               }
             >
               Download

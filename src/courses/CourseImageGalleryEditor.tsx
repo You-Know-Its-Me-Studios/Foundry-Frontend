@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Trash } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
@@ -115,18 +115,23 @@ export function CourseImageGalleryEditor({
         }
       });
   };
-  useEffect(() => {
+  const completedJobs = jobs.map(job => `${job.id}:${job.status}:${job.consumed}`).join("|");
+  const attachCompleted = useEffectEvent(() => {
     jobs
       .filter(job => job.status === "Uploaded" && !job.consumed)
       .sort((a, b) => a.sequence - b.sequence)
       .forEach(attach);
-  }, [jobs.map(job => `${job.id}:${job.status}:${job.consumed}`).join("|"), identity]);
+  });
+  useEffect(() => {
+    attachCompleted();
+  }, [completedJobs, identity]);
   const attaching = Object.values(states).some(state => state.pending),
     busy = filesUpload.pending || attaching || selecting;
+  const setUploadBusy = upload.setBusy;
   useEffect(() => {
-    upload.setBusy("imageIds", busy);
-    return () => upload.setBusy("imageIds", false);
-  }, [upload.setBusy, busy]);
+    setUploadBusy("imageIds", busy);
+    return () => setUploadBusy("imageIds", false);
+  }, [setUploadBusy, busy]);
   const statusJobs = jobs.filter(job => !job.consumed);
   const outstanding = jobs.filter(
     job =>

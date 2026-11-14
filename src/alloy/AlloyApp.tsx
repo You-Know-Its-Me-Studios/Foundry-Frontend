@@ -1,4 +1,10 @@
-import { alloyPath, legacyAlloyPath } from "../domain/origins";
+import {
+  alloyPath,
+  legacyAlloyPath,
+  isAlloyHostname,
+  browserHostname,
+  FOUNDRY_ORIGIN
+} from "../domain/origins";
 import { AlloyMembershipBoundary } from "./MembershipAccess";
 import { HomeScreen, LiveScreen } from "./AlloyHome";
 import "./alloy.css";
@@ -424,7 +430,7 @@ function Shell() {
   const foundryLink = (
     <Link
       className="alloy-foundry-link"
-      to="https://joinfoundry.xyz"
+      to={isAlloyHostname(browserHostname()) ? FOUNDRY_ORIGIN : "/"}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Open Foundry (Opens in a New Tab)"

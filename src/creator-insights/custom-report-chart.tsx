@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTheme } from "../app/theme";
 import type { ChartConfig, PreviewResult, PreviewSeries } from "./custom-report-types";
 import { SectionLoader } from "../components/loading/Loaders";
 
@@ -120,9 +121,13 @@ function shiftedPreviousKey(config: ChartConfig, key: string): string {
   return current.toISOString().slice(0, 10);
 }
 
-export function chartOption(config: ChartConfig, preview: PreviewResult): Record<string, unknown> {
-  const axisColor = chartColor("--muted", "#626d66");
-  const gridColor = chartColor("--line", "#d9dcd2");
+export function chartOption(
+  config: ChartConfig,
+  preview: PreviewResult,
+  theme?: { text: string; line: string }
+): Record<string, unknown> {
+  const axisColor = theme?.text || chartColor("--text", "#1f2623");
+  const gridColor = theme?.line || chartColor("--line", "#d9dcd2");
   const axis = {
     axisLine: { lineStyle: { color: gridColor } },
     axisLabel: { color: axisColor },
@@ -198,7 +203,8 @@ export function chartOption(config: ChartConfig, preview: PreviewResult): Record
           center: ["50%", "44%"],
           label: {
             show: config.display.labels,
-            formatter: config.display.percent ? "{b}: {d}%" : "{b}: {c}"
+            formatter: (item: { name: string; value: number; percent: number }) =>
+              `${item.name}: ${config.display.percent ? format(item.percent, "percent") : format(item.value, unit)}`
           },
           data: categories.flatMap((name, index) =>
             single?.values[index] === null || single?.values[index] === undefined
@@ -224,7 +230,12 @@ export function chartOption(config: ChartConfig, preview: PreviewResult): Record
           bottom: 45,
           width: "84%",
           sort: "none",
-          label: { show: config.display.labels, position: "inside" },
+          label: {
+            show: config.display.labels,
+            position: "inside",
+            formatter: (item: { name: string; value: number }) =>
+              `${item.name}: ${format(item.value, unit)}`
+          },
           data: categories.flatMap((name, index) =>
             single?.values[index] === null || single?.values[index] === undefined
               ? []
@@ -267,7 +278,11 @@ export function chartOption(config: ChartConfig, preview: PreviewResult): Record
       series: [
         {
           type: "heatmap",
-          label: { show: config.display.labels },
+          label: {
+            show: config.display.labels,
+            formatter: (item: { value: number[] }) =>
+              format(item.value[2], rows[item.value[1]]?.unit || unit)
+          },
           data: rows.flatMap((row, rowIndex) =>
             row.values.flatMap((value, categoryIndex) =>
               value === null ? [] : [[categoryIndex, rowIndex, value]]
@@ -345,7 +360,11 @@ export function chartOption(config: ChartConfig, preview: PreviewResult): Record
     xAxisIndex: 0,
     showSymbol: categories.length < 20,
     barMaxWidth: 48,
-    label: { show: config.display.labels && categories.length <= 25, position: "top" },
+    label: {
+      show: config.display.labels && categories.length <= 25,
+      position: "top",
+      formatter: (item: { value: number | null }) => format(item.value, row.unit)
+    },
     data: row.values
   }));
   if (preview.comparison && !["stacked-bar", "stacked-area", "dual-axis", "combo"].includes(type)) {
@@ -367,7 +386,11 @@ export function chartOption(config: ChartConfig, preview: PreviewResult): Record
         xAxisIndex: 0,
         showSymbol: false,
         barMaxWidth: 48,
-        label: { show: false, position: "top" },
+        label: {
+          show: false,
+          position: "top",
+          formatter: (item: { value: number | null }) => format(item.value, current.unit)
+        },
         data: currentKeys.map(key => byKey.get(key) ?? null)
       });
     }
@@ -431,16 +454,14 @@ export function ReportChart({
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
-  const [themeVersion, setThemeVersion] = useState(0);
-  useEffect(() => {
-    const observer = new MutationObserver(() => setThemeVersion(value => value + 1));
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"]
-    });
-    return () => observer.disconnect();
-  }, []);
-  const option = useMemo(() => chartOption(config, preview), [config, preview, themeVersion]);
+  const [themeMode] = useTheme();
+  const theme = useMemo(() => {
+    return {
+      text: chartColor("--text", themeMode === "dark" ? "#ece6d9" : "#1f2623"),
+      line: chartColor("--line", themeMode === "dark" ? "#414a43" : "#d9dcd2")
+    };
+  }, [themeMode]);
+  const option = useMemo(() => chartOption(config, preview, theme), [config, preview, theme]);
   const hasValues = preview.series.some(row =>
     row.values.some(value => value !== null && value !== undefined)
   );

@@ -252,9 +252,12 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
       ].map(person => [person.id, person])
     ).values()
   ].filter(person => person.id !== actor.id && !person.service && person.kind !== "bot");
+  const initializedRecipient = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (recipient.data) setSelectedPeople([recipient.data]);
-  }, [recipient.data?.id]);
+    if (!recipient.data || initializedRecipient.current === recipient.data.id) return;
+    initializedRecipient.current = recipient.data.id;
+    setSelectedPeople([recipient.data]);
+  }, [recipient.data]);
   const openFlux = () =>
     action.run(async () => {
       const conversation = await alloyApi.fluxConversation();

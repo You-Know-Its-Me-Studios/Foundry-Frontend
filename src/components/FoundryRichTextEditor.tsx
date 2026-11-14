@@ -161,7 +161,27 @@ export function FoundryDocumentEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
     editable: !disabled,
-    editorProps: { transformPastedHTML: sanitizeFoundryPaste },
+    editorProps: {
+      transformPastedHTML: sanitizeFoundryPaste,
+      attributes: {
+        class: "foundry-rich-text foundry-rich-text-input",
+        role: "textbox",
+        tabindex: "0",
+        "aria-multiline": "true",
+        "aria-label": label,
+        ...(field
+          ? Object.fromEntries(
+              Object.entries(field)
+                .filter(([, value]) => value !== undefined)
+                .map(([key, value]) => [key, String(value)])
+            )
+          : {}),
+        ...(id ? { id } : {}),
+        "aria-required": required || field?.["aria-required"] ? "true" : "false",
+        "aria-invalid": error || field?.["aria-invalid"] ? "true" : "false",
+        "aria-disabled": String(disabled)
+      }
+    },
     onUpdate: ({ editor: current }) => {
       const next = current.getJSON();
       lastValue.current = JSON.stringify(next);
@@ -176,30 +196,7 @@ export function FoundryDocumentEditor({
   useEffect(() => {
     if (!editor) return;
     editor.setEditable(!disabled, false);
-    editor.setOptions({
-      editorProps: {
-        ...editor.options.editorProps,
-        attributes: {
-          class: "foundry-rich-text foundry-rich-text-input",
-          role: "textbox",
-          tabindex: "0",
-          "aria-multiline": "true",
-          "aria-label": field ? "" : label,
-          ...(field
-            ? Object.fromEntries(
-                Object.entries(field)
-                  .filter(([, value]) => value !== undefined)
-                  .map(([key, value]) => [key, String(value)])
-              )
-            : {}),
-          ...(id ? { id } : {}),
-          "aria-required": required || field?.["aria-required"] ? "true" : "false",
-          "aria-invalid": error || field?.["aria-invalid"] ? "true" : "false",
-          "aria-disabled": String(disabled)
-        }
-      }
-    });
-  }, [editor, disabled, field, label, required, error, id]);
+  }, [editor, disabled]);
 
   useEffect(() => {
     // A save/parent render must never reset the document, caret or undo history.

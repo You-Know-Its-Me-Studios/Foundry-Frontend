@@ -1,3 +1,4 @@
+import { openResult } from "../services/open-result";
 import { ChallengeBody } from "../courses/ChallengeBody";
 import { LearningInstruction } from "../courses/LearningInstruction";
 import { FoundryRichText } from "./FoundryRichText";
@@ -106,10 +107,9 @@ export function CommunityBody({
               className="button subtle"
               disabled={pending}
               onClick={() =>
-                void task.run(async () => {
-                  const result = await expansionServices.community.download("products", r.id, f.id);
-                  window.open(result.url, "_blank", "noopener,noreferrer");
-                })
+                void task.run(() =>
+                  openResult(() => expansionServices.community.download("products", r.id, f.id))
+                )
               }
             >
               Download
@@ -933,10 +933,7 @@ function CommercialBody({
           className="button"
           disabled={pending}
           onClick={() =>
-            void task.run(async () => {
-              const result = await expansionServices.promotion.partner(r.id);
-              window.open(result.url, "_blank", "noopener,noreferrer");
-            })
+            void task.run(() => openResult(() => expansionServices.promotion.partner(r.id)))
           }
         >
           {r.kind === "discount" ? "View Offer" : "Visit Tool"}

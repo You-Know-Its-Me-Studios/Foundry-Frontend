@@ -51,6 +51,30 @@ export function HubBoard({ communityId }: { communityId: string }) {
     blocked: params.get("blocked") || undefined,
     archived: params.get("archived") || "false"
   };
+  const [search, setSearch] = useState(query.q);
+  const submittedSearch = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (query.q === submittedSearch.current) {
+      submittedSearch.current = undefined;
+      return;
+    }
+    setSearch(query.q);
+  }, [query.q, communityId]);
+  useEffect(() => {
+    if (search === query.q) return;
+    const timer = window.setTimeout(() => {
+      submittedSearch.current = search;
+      setParams(
+        current => {
+          const next = new URLSearchParams(current);
+          search ? next.set("q", search) : next.delete("q");
+          return next;
+        },
+        { replace: true, preventScrollReset: true }
+      );
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [search, query.q, communityId, setParams]);
   const key = JSON.stringify(query),
     state = useResource(
       signal => boardApi.list(communityId, query, signal),
@@ -381,9 +405,9 @@ export function HubBoard({ communityId }: { communityId: string }) {
             <input
               type="search"
               placeholder="Search tasks…"
-              value={query.q}
+              value={search}
               maxLength={160}
-              onChange={event => change("q", event.target.value)}
+              onChange={event => setSearch(event.target.value)}
             />
           </label>
           <button

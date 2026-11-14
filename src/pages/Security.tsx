@@ -398,6 +398,7 @@ function SecuritySettings() {
   }, []);
   useEffect(() => {
     mounted.current = true;
+    const statusGeneration = generation;
     if (isDemoMode) return;
     const reload = () => {
       if (!locked.current)
@@ -409,7 +410,7 @@ function SecuritySettings() {
     window.addEventListener("focus", reload);
     return () => {
       mounted.current = false;
-      ++generation.current;
+      ++statusGeneration.current;
       window.removeEventListener("focus", reload);
     };
   }, [load]);
@@ -437,37 +438,42 @@ function SecuritySettings() {
     );
     return () => clearTimeout(timeout);
   }, [confirmationId, confirmationExpiresAt]);
-  async function run(task: () => Promise<void>) {
-    if (locked.current) return;
-    locked.current = true;
-    ++generation.current;
-    setBusy(true);
-    setError(undefined);
-    setMessage("");
-    try {
-      await task();
-    } catch (e) {
-      if (mounted.current) setError(asError(e));
-      // Refresh reauthentication requirements after expiry without hiding the failed action.
+  const run = useCallback(
+    async (task: () => Promise<void>) => {
+      if (locked.current) return;
+      locked.current = true;
+      ++generation.current;
+      setBusy(true);
+      setError(undefined);
+      setMessage("");
       try {
-        await load();
-      } catch {
-        if (mounted.current)
-          setError(
-            new Error(`${asError(e).message} Security status could not be refreshed. Please retry.`)
-          );
+        await task();
+      } catch (e) {
+        if (mounted.current) setError(asError(e));
+        // Refresh reauthentication requirements after expiry without hiding the failed action.
+        try {
+          await load();
+        } catch {
+          if (mounted.current)
+            setError(
+              new Error(
+                `${asError(e).message} Security status could not be refreshed. Please retry.`
+              )
+            );
+        }
+      } finally {
+        locked.current = false;
+        if (mounted.current) setBusy(false);
       }
-    } finally {
-      locked.current = false;
-      if (mounted.current) setBusy(false);
-    }
-  }
+    },
+    [load]
+  );
   async function refreshSecurity() {
     await authClient.session();
     await refreshAccount();
     await load();
   }
-  async function startEnrollment() {
+  const startEnrollment = useCallback(async () => {
     resumeAttempted.current = true;
     const result = await authClient.mfa.enrollment();
     if (!mounted.current) return;
@@ -482,7 +488,7 @@ function SecuritySettings() {
           : current
       );
     } else setEnrollment(result);
-  }
+  }, []);
   async function cancelSetup() {
     await authClient.mfa.cancelEnrollment();
     if (!mounted.current) return;
@@ -515,7 +521,7 @@ function SecuritySettings() {
     // Only the session-bound server intent and fresh server assurance resume setup.
     // Redirect query parameters are not evidence of either.
     void run(startEnrollment);
-  }, [status, enrollment, recoveryCodes, busy, error]);
+  }, [status, enrollment, recoveryCodes, busy, error, run, startEnrollment]);
   if (isDemoMode)
     return (
       <AccountPage

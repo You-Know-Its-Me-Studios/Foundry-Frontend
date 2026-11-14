@@ -65,8 +65,12 @@ function PortfolioEditor() {
   }, []);
   const dirty = useRef(false),
     [changed, setChanged] = useState(false);
+  const initializedPortfolio = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (id !== "new" && !state.data) return;
+    const identity = `${person.id}:${id}:${state.data?.id || "new"}`;
+    if (initializedPortfolio.current === identity) return;
+    initializedPortfolio.current = identity;
     const site = state.data?.draft || state.data;
     setForm(
       site
@@ -101,7 +105,7 @@ function PortfolioEditor() {
     );
     dirty.current = false;
     setChanged(false);
-  }, [id, state.data?.id]);
+  }, [id, state.data, person.id, person.name, person.portfolio, person.visibility]);
   const update = (patch: Partial<Draft>) => {
     setForm(v => v && { ...v, ...patch });
     dirty.current = true;

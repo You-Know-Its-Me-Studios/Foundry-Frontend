@@ -50,7 +50,12 @@ function useRetainedResource<T extends RetainedData>(
   resource: RetainedResource<T>,
   load: (signal: AbortSignal) => Promise<T>
 ) {
-  const loader = useMemo(() => ({ current: load }), [resource]);
+  const loaders = useRef(new WeakMap<typeof resource, { current: typeof load }>());
+  let loader = loaders.current.get(resource);
+  if (!loader) {
+    loader = { current: load };
+    loaders.current.set(resource, loader);
+  }
   loader.current = load;
   const snapshot = useSyncExternalStore(resource.subscribe, resource.snapshot, resource.snapshot);
   const refresh = useCallback(() => resource.refresh(loader.current, true), [resource, loader]);
@@ -89,9 +94,10 @@ export function useTaskScope(identity = "") {
   }
   const generation = scope.current.generation;
   useEffect(() => {
-    scope.current.mounted = true;
+    const lifecycle = scope.current;
+    lifecycle.mounted = true;
     return () => {
-      scope.current.mounted = false;
+      lifecycle.mounted = false;
     };
   }, []);
   return () => scope.current.mounted && scope.current.generation === generation;
@@ -102,9 +108,10 @@ export function useResource<T>(
   options: ResourceOptions = {}
 ) {
   const state = usePageResource(key, load, options);
+  const refreshResource = state.refresh;
   const refresh = useCallback(
-    () => state.refresh({ background: true, reportError: true }),
-    [state.refresh]
+    () => refreshResource({ background: true, reportError: true }),
+    [refreshResource]
   );
   return { ...state, error: state.error?.message || "", refresh };
 }
@@ -372,6 +379,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     generation.current++;
+    const resourceGeneration = generation;
     abortPages();
     selectedAttempt.current = "";
     liveChanges.current.clear();
@@ -945,7 +953,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", focus);
     return () => {
       cancelled = true;
-      generation.current++;
+      resourceGeneration.current++;
       abortPages();
       controller.abort();
       disconnect?.();

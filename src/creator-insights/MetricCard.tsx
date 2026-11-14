@@ -95,7 +95,6 @@ export function MetricCard({
     amount !== null &&
     candidates.length === rawCategories.length &&
     candidates.length > 0 &&
-    candidates.some(row => row.value > 0) &&
     Math.abs(categoryTotal - amount) < 0.000001;
   const repeatDistribution =
     id === "advanced:repeat-customers" &&
@@ -137,9 +136,9 @@ export function MetricCard({
   const finitePoints = timeSeries.filter(
     row => typeof row.value === "number" && Number.isFinite(row.value)
   );
-  const recordedActivity = finitePoints.some(row => row.value !== 0);
-  const canLine = finitePoints.length >= 2 && recordedActivity;
-  const canBar = completeCategories || recordedActivity;
+  const hasRecordedHistory = finitePoints.length > 0;
+  const canLine = hasRecordedHistory;
+  const canBar = completeCategories || hasRecordedHistory;
   const style: MetricCardStyle = preferences[id] || "number";
   const delta =
     amount !== null && typeof previous === "number" && Number.isFinite(previous)
@@ -218,7 +217,7 @@ export function MetricCard({
               name: label,
               type: style === "line" ? "line" : "bar",
               data: chartCategories.map(row => row.value),
-              showSymbol: false,
+              showSymbol: style === "line" && finitePoints.length === 1,
               connectNulls: false,
               barMaxWidth: 14,
               lineStyle: { width: 2 }

@@ -1,3 +1,4 @@
+import { openResult } from "../services/open-result";
 import { FileText } from "@phosphor-icons/react";
 import { Link } from "../components/ApplicationNavigation";
 import { expansionServices } from "../app/expansion";
@@ -31,14 +32,11 @@ export function ChallengeBody({
                 className="button subtle"
                 disabled={task.pending}
                 onClick={() =>
-                  void task.run(async () => {
-                    const result = await expansionServices.community.download(
-                      "sessions",
-                      challenge.id,
-                      file.id
-                    );
-                    window.open(result.url, "_blank", "noopener,noreferrer");
-                  })
+                  void task.run(() =>
+                    openResult(() =>
+                      expansionServices.community.download("sessions", challenge.id, file.id)
+                    )
+                  )
                 }
               >
                 Download

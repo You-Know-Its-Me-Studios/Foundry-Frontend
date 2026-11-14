@@ -236,7 +236,8 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
   useEffect(() => {
     setFeedback("");
     if (!blocked) setError(undefined);
-  }, [input]);
+  }, [input, blocked]);
+  const updateSetup = setup.update;
   const persist = useCallback(
     (action: "draft" | "continue", at: SetupStep): Promise<SetupState> => {
       // Each caller queues behind the complete drain, including edits made in flight.
@@ -266,7 +267,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
           pending.current = undefined;
           saved.current.set(request.step, JSON.stringify(fields(request.step, result.input)));
           if (alive.current) {
-            setup.update(result);
+            updateSetup(result);
             setFeedback(request.action === "draft" ? "Progress saved." : "");
           }
           // A retried request keeps its original ID/payload. Only acknowledge that
@@ -321,7 +322,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       setError(undefined);
       return operation;
     },
-    [setup.update, blocked, application]
+    [updateSetup, blocked, application]
   );
   useEffect(() => {
     if (

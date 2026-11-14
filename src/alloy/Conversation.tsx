@@ -15,6 +15,7 @@ import {
   Fragment,
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -524,12 +525,13 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     global.messaging.positions
   );
   const historyNode = useRef<HTMLDivElement | null>(null);
+  const scrollRef = scroll.ref;
   const attachHistory = useCallback(
     (node: HTMLDivElement | null) => {
       historyNode.current = node;
-      scroll.ref(node);
+      scrollRef(node);
     },
-    [scroll.ref]
+    [scrollRef]
   );
   // The message history and composer stay mounted (hidden) while the Workbench is open,
   // so the draft and loaded messages survive; only the scroll offset needs restoring.
@@ -565,154 +567,134 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     if (focus === "conversation")
       (messageInput.current || headerActions.current)?.focus({ preventScroll: true });
   }, [workShelfOpen]);
-  useEffect(
-    () =>
-      global.messaging.onEvent(event => {
-        const affected =
-          (!event.conversationId && !event.communityId) ||
-          event.conversationId === id ||
-          (!!event.communityId && event.communityId === conversation?.communityId);
-        if (
-          affected &&
-          ["sources.changed", "access.changed", "access.recheck"].includes(event.type)
-        ) {
-          accessGeneration.current++;
-          setMatches(
-            previous => previous?.filter(message => message.senderId !== "flux-ai") || previous
-          );
-          setReply(previous => (previous?.senderId === "flux-ai" ? undefined : previous));
-        }
-        if (
-          affected &&
-          (event.type === "reset" ||
-            event.type === "connection.reconcile" ||
-            /^(community|membership|access)\./.test(event.type))
-        ) {
-          accessGeneration.current++;
-          if (event.type !== "reset") {
-            void state.refresh();
-            if (thread) void threadHistory.refresh();
-          }
-          if (targetMessage) void contextHistory.refresh();
-          return;
-        }
-        if (event.type === "sources.changed") {
-          accessGeneration.current++;
-          const hasFlux =
-            conversation?.service === "flux" ||
-            [
-              ...(state.data?.messages || []),
-              ...(contextHistory.data?.messages || []),
-              ...(threadHistory.data?.messages || []),
-              ...(matches || []),
-              ...liveRows
-            ].some(message => message.conversationId === id && message.senderId === "flux-ai");
-          if (hasFlux) {
-            void state.refresh();
-            if (thread) void threadHistory.refresh();
-            if (targetMessage) void contextHistory.refresh();
-          }
-          return;
-        }
-        if (event.conversationId !== id) return;
-        if (event.type === "conversation.revoked") {
-          work.invalidate("This conversation is no longer available.");
-          extras.invalidate("This conversation is no longer available.");
-          accessGeneration.current++;
-          setMatches(null);
-          setReply(undefined);
-          return;
-        }
-        const incomingMessage = event.message;
-        if (incomingMessage) {
-          setMatches(
-            previous =>
-              previous?.map(message =>
-                message.id === incomingMessage.id ? incomingMessage : message
-              ) || previous
-          );
-          if (reply?.id === incomingMessage.id)
-            setReply(incomingMessage.deletedAt ? undefined : incomingMessage);
-        }
-        if (event.type === "message.removed") {
-          setMatches(
-            previous => previous?.filter(message => message.id !== event.targetId) || previous
-          );
-          if (reply?.id === event.targetId) setReply(undefined);
-        }
-        if (event.conversation && !state.data && state.error) void state.refresh();
-        if (
-          event.conversation &&
-          state.data?.conversation.kind === "room" &&
-          JSON.stringify([
-            state.data.conversation.roomPermissions,
-            state.data.conversation.deniedRoleIds
-          ]) !==
-            JSON.stringify([event.conversation.roomPermissions, event.conversation.deniedRoleIds])
-        )
-          void state.refresh();
-        const incomingConversation = event.conversation;
-        const incomingAuthor = event.author;
-        if (incomingConversation)
-          state.setData(previous =>
-            previous
-              ? {
-                  ...previous,
-                  conversation: incomingConversation,
-                  members: incomingAuthor
-                    ? [...previous.members.filter(p => p.id !== incomingAuthor.id), incomingAuthor]
-                    : previous.members
-                }
-              : previous
-          );
-      }),
-    [
-      global.messaging,
-      id,
-      state.refresh,
-      state.data,
-      contextHistory.data,
-      threadHistory.data,
-      matches,
-      conversation?.service,
-      conversation?.communityId,
-      liveRows,
-      thread,
-      targetMessage,
-      needsWork,
-      panel,
-      reply
-    ]
-  );
-  useEffect(() => {
-    const last = visible.filter(message => !message.delivery).at(-1);
+  const onMessageEvent = useEffectEvent<Parameters<typeof global.messaging.onEvent>[0]>(event => {
+    const affected =
+      (!event.conversationId && !event.communityId) ||
+      event.conversationId === id ||
+      (!!event.communityId && event.communityId === conversation?.communityId);
+    if (affected && ["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
+      accessGeneration.current++;
+      setMatches(
+        previous => previous?.filter(message => message.senderId !== "flux-ai") || previous
+      );
+      setReply(previous => (previous?.senderId === "flux-ai" ? undefined : previous));
+    }
     if (
-      !last ||
+      affected &&
+      (event.type === "reset" ||
+        event.type === "connection.reconcile" ||
+        /^(community|membership|access)\./.test(event.type))
+    ) {
+      accessGeneration.current++;
+      if (event.type !== "reset") {
+        void state.refresh();
+        if (thread) void threadHistory.refresh();
+      }
+      if (targetMessage) void contextHistory.refresh();
+      return;
+    }
+    if (event.type === "sources.changed") {
+      accessGeneration.current++;
+      const hasFlux =
+        conversation?.service === "flux" ||
+        [
+          ...(state.data?.messages || []),
+          ...(contextHistory.data?.messages || []),
+          ...(threadHistory.data?.messages || []),
+          ...(matches || []),
+          ...liveRows
+        ].some(message => message.conversationId === id && message.senderId === "flux-ai");
+      if (hasFlux) {
+        void state.refresh();
+        if (thread) void threadHistory.refresh();
+        if (targetMessage) void contextHistory.refresh();
+      }
+      return;
+    }
+    if (event.conversationId !== id) return;
+    if (event.type === "conversation.revoked") {
+      work.invalidate("This conversation is no longer available.");
+      extras.invalidate("This conversation is no longer available.");
+      accessGeneration.current++;
+      setMatches(null);
+      setReply(undefined);
+      return;
+    }
+    const incomingMessage = event.message;
+    if (incomingMessage) {
+      setMatches(
+        previous =>
+          previous?.map(message =>
+            message.id === incomingMessage.id ? incomingMessage : message
+          ) || previous
+      );
+      if (reply?.id === incomingMessage.id)
+        setReply(incomingMessage.deletedAt ? undefined : incomingMessage);
+    }
+    if (event.type === "message.removed") {
+      setMatches(
+        previous => previous?.filter(message => message.id !== event.targetId) || previous
+      );
+      if (reply?.id === event.targetId) setReply(undefined);
+    }
+    if (event.conversation && !state.data && state.error) void state.refresh();
+    if (
+      event.conversation &&
+      state.data?.conversation.kind === "room" &&
+      JSON.stringify([
+        state.data.conversation.roomPermissions,
+        state.data.conversation.deniedRoleIds
+      ]) !== JSON.stringify([event.conversation.roomPermissions, event.conversation.deniedRoleIds])
+    )
+      void state.refresh();
+    const incomingConversation = event.conversation;
+    const incomingAuthor = event.author;
+    if (incomingConversation)
+      state.setData(previous =>
+        previous
+          ? {
+              ...previous,
+              conversation: incomingConversation,
+              members: incomingAuthor
+                ? [...previous.members.filter(p => p.id !== incomingAuthor.id), incomingAuthor]
+                : previous.members
+            }
+          : previous
+      );
+  });
+  useEffect(() => global.messaging.onEvent(onMessageEvent), [global.messaging, id]);
+  const lastDeliveredMessageId = visible.filter(message => !message.delivery).at(-1)?.id;
+  const following = scroll.following;
+  useEffect(() => {
+    const lastId = lastDeliveredMessageId;
+    if (
+      !lastId ||
       !historyNode.current?.isConnected ||
       !historyNode.current.getClientRects().length ||
       !!selectedArtifact ||
       !!uploadWork ||
       !!panel ||
       composePopover?.kind === "share" ||
-      !scroll.following.current ||
-      readMarker.current === last.id ||
+      !following.current ||
+      readMarker.current === lastId ||
       document.visibilityState !== "visible"
     )
       return;
-    readMarker.current = last.id;
-    void alloyApi.conversationAction(id, "read", { messageId: last.id }).catch(e => {
+    readMarker.current = lastId;
+    void alloyApi.conversationAction(id, "read", { messageId: lastId }).catch(e => {
       readMarker.current = "";
       setStorageError(errorText(e));
     });
   }, [
-    visible.at(-1)?.id,
+    lastDeliveredMessageId,
+    following,
     id,
     scroll.newMessages,
     selectedArtifact,
     uploadWork,
     panel,
     composePopover?.kind,
-    params.get("thread"),
+    thread,
     workShelfOpen
   ]);
   async function submit(e: FormEvent) {

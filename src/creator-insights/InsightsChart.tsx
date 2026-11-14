@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SectionLoader } from "../components/loading/Loaders";
+import { useTheme } from "../app/theme";
 
 type ChartOption = Record<string, unknown>;
 type ChartInstance = {
@@ -56,6 +57,7 @@ export function AnalyticsChart({
   onSelect?: (name: string, dataIndex?: number) => void;
   height?: number;
 }) {
+  const [theme] = useTheme();
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failure, setFailure] = useState("");
@@ -120,8 +122,44 @@ export function AnalyticsChart({
     const chart = window.echarts.getInstanceByDom(host.current);
     if (!chart) return;
     try {
+      const styles = getComputedStyle(host.current);
+      const foreground =
+        styles.getPropertyValue("--text").trim() || (theme === "dark" ? "#ece6d9" : "#1f2623");
+      const border =
+        styles.getPropertyValue("--line").trim() || (theme === "dark" ? "#414a43" : "#c9d5d0");
+      const object = (value: unknown): ChartOption =>
+        value && typeof value === "object" ? (value as ChartOption) : {};
+      const axes = (value: unknown): unknown =>
+        Array.isArray(value)
+          ? value.map(axes)
+          : value
+            ? {
+                ...object(value),
+                axisLabel: { ...object(object(value).axisLabel), color: foreground },
+                nameTextStyle: { ...object(object(value).nameTextStyle), color: foreground },
+                axisLine: {
+                  ...object(object(value).axisLine),
+                  lineStyle: { ...object(object(object(value).axisLine).lineStyle), color: border }
+                },
+                splitLine: {
+                  ...object(object(value).splitLine),
+                  lineStyle: { ...object(object(object(value).splitLine).lineStyle), color: border }
+                }
+              }
+            : undefined;
       chart.setOption(
-        { aria: { enabled: true, decal: { show: true } }, animationDuration: 250, ...option },
+        {
+          aria: { enabled: true, decal: { show: true } },
+          animationDuration: 250,
+          ...option,
+          textStyle: { ...object(option.textStyle), color: foreground },
+          legend: {
+            ...object(option.legend),
+            textStyle: { ...object(object(option.legend).textStyle), color: foreground }
+          },
+          xAxis: axes(option.xAxis),
+          yAxis: axes(option.yAxis)
+        },
         true
       );
     } catch {
@@ -146,7 +184,7 @@ export function AnalyticsChart({
         /* A failed chart must not interrupt navigation. */
       }
     };
-  }, [ready, option, onSelect]);
+  }, [ready, option, onSelect, theme]);
   return (
     <figure className="creator-chart" aria-label={title}>
       <figcaption>

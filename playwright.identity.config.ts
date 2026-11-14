@@ -10,11 +10,11 @@ export default defineConfig({
   outputDir: "artifacts/identity/test-results",
   use: {
     baseURL: "http://localhost:5179",
-    channel: "chrome",
+    channel: process.env.CI ? undefined : "chrome",
     headless: true,
     viewport: { width: 1440, height: 1000 },
     screenshot: "only-on-failure",
-    trace: "retain-on-failure",
+    trace: "retain-on-failure"
   },
   webServer: [
     {
@@ -22,7 +22,7 @@ export default defineConfig({
       cwd: "../Backend",
       url: "http://localhost:3003/health",
       timeout: 180000,
-      reuseExistingServer: false,
+      reuseExistingServer: false
     },
     {
       command: "npm run dev -- --port 5179",
@@ -31,8 +31,8 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         VITE_API_BASE_URL: "http://localhost:3003/api",
-        VITE_DATA_SOURCE: "api",
-      },
-    },
-  ],
+        VITE_DATA_SOURCE: "api"
+      }
+    }
+  ]
 });

@@ -26,9 +26,10 @@ export function useCourseAttempt(
   initial: CourseAttempt,
   onSubmitted: () => void
 ) {
+  const [initialAttempt] = useState(initial);
   const current = useRef<State>({
-    attempt: initial,
-    answers: initial.answers,
+    attempt: initialAttempt,
+    answers: initialAttempt.answers,
     saving: false,
     submitting: false,
     conflict: false
@@ -69,8 +70,8 @@ export function useCourseAttempt(
   useEffect(() => {
     alive.current = true;
     try {
-      const record = readAttemptRecovery(profileId, initial),
-        recovered = recoverAnswers(initial, record);
+      const record = readAttemptRecovery(profileId, initialAttempt),
+        recovered = recoverAnswers(initialAttempt, record);
       sent.current = record?.sent;
       publish({ answers: recovered.answers, conflict: recovered.conflict });
     } catch {
@@ -80,7 +81,7 @@ export function useCourseAttempt(
       alive.current = false;
       clearTimeout(timer.current);
     };
-  }, [profileId, initial.id, publish]); // The parent remounts when the authorized attempt changes.
+  }, [profileId, initialAttempt, publish]); // The parent remounts when the authorized attempt changes.
   const save = useCallback(async (): Promise<void> => {
     if (flight.current) return flight.current;
     const value = current.current;

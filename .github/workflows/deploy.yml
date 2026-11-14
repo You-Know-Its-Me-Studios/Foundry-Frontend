@@ -31,3 +31,42 @@ jobs:
       - name: Verify Local Cloudflare Routing
         run: npm run test:worker
       # The existing Cloudflare Workers Git integration deploys main.
+  authenticated-journeys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: Frontend
+      - name: Check access to the private backend fixture
+        working-directory: .
+        env:
+          BACKEND_TOKEN: ${{ secrets.FOUNDRY_BACKEND_READ_TOKEN }}
+        run: |
+          if [ -z "$BACKEND_TOKEN" ]; then
+            echo "::error::Set FOUNDRY_BACKEND_READ_TOKEN with Contents read access to Foundry-Backend to run authenticated journeys."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: You-Know-Its-Me-Studios/Foundry-Backend
+          ref: main
+          path: Backend
+          token: ${{ secrets.FOUNDRY_BACKEND_READ_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: Frontend/.node-version
+          cache: npm
+          cache-dependency-path: |
+            Frontend/package-lock.json
+            Backend/package-lock.json
+      - run: npm ci --legacy-peer-deps
+      - run: npm ci
+        working-directory: Backend
+      - run: npx playwright install --with-deps chromium
+      - name: Exercise real authentication and saved reports against isolated MongoDB
+        run: npx playwright test --config playwright.identity.config.ts authenticated.spec.ts

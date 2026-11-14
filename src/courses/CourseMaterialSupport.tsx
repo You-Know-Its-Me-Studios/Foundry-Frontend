@@ -1,7 +1,7 @@
 import { Link } from "../components/ApplicationNavigation";
 import { fileReady } from "../domain/file-inspection";
 import { useApp } from "../app/state";
-import { useEffect, useRef, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { ErrorBox } from "../components/ui";
 import type { CourseData, CourseDocument, CourseFile } from "../domain/courses";
 import { uploadStatusLabel, uploadManager, type UploadEntry } from "../uploads/manager";
@@ -154,12 +154,16 @@ export function useMaterialUploads({
         }
       });
   };
-  useEffect(() => {
+  const completedJobs = jobs.map(job => `${job.id}:${job.status}:${job.consumed}`).join("|");
+  const attachCompleted = useEffectEvent(() => {
     jobs
       .filter(job => job.status === "Uploaded" && !job.consumed)
       .sort((a, b) => a.sequence - b.sequence)
       .forEach(attach);
-  }, [jobs.map(job => `${job.id}:${job.status}:${job.consumed}`).join("|"), scope]);
+  });
+  useEffect(() => {
+    attachCompleted();
+  }, [completedJobs, scope]);
   const pending =
     (!!batch && !batch.submitted) ||
     upload.pending ||

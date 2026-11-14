@@ -14,7 +14,7 @@ import { mergeView, useRelatedData } from "../app/data";
 import { readData } from "../services/data";
 import { editorGuidance, resourceHints } from "../domain/editor-guidance";
 import { Prerequisite } from "../components/JourneyControls";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { isDemoMode } from "../services/api";
 import { editorTitles, editorReturn, safeReturnPath } from "../domain/live-ux";
 import { RESOURCE_TYPES, resourceFormats, sessionTypeFromEntry } from "../domain/learning";
@@ -155,7 +155,10 @@ function CommunityEditorContent() {
     !!form
   );
   const challenge = kind === "sessions" && (id === "new" ? entryType : form?.kind) === "challenge";
-  const definitions = challenge ? challengeFields : communityFields[kind] || [];
+  const definitions = useMemo(
+    () => (challenge ? challengeFields : communityFields[kind] || []),
+    [challenge, kind]
+  );
   const materialEditor = kind === "resources" || challenge;
   const formErrors = challenge ? challengeFormErrors : resourceFormErrors;
   const thumbnailUpload = useRef({
@@ -184,7 +187,10 @@ function CommunityEditorContent() {
       .filter(Boolean)
       .join(",")
   });
-  const app = mergeView(mergeView(base, optionsState.data), selectedPeople.data);
+  const app = useMemo(
+    () => mergeView(mergeView(base, optionsState.data), selectedPeople.data),
+    [base, optionsState.data, selectedPeople.data]
+  );
   const back = editorReturn(kind);
   const backPath = safeReturnPath(params.get("returnTo"), back.to);
   const editorPath = (recordId: string) =>
@@ -251,6 +257,7 @@ function CommunityEditorContent() {
       };
     }
   );
+  const clearTaskError = task.clearError;
   useEffect(() => {
     if (!communityFields[kind]) return;
     if (formIdentity.current !== editorIdentity) {
@@ -259,7 +266,7 @@ function CommunityEditorContent() {
       dirty.current = false;
       setFieldErrors({});
       setNotice("");
-      task.clearError();
+      clearTaskError();
       attempted.current = undefined;
     }
     if (dirty.current) return;
@@ -336,7 +343,20 @@ function CommunityEditorContent() {
       setForm({ ...state.data });
       dirty.current = false;
     }
-  }, [kind, id, entryType, state.data, person.id]);
+  }, [
+    kind,
+    id,
+    entryType,
+    state.data,
+    person.id,
+    person.portfolio,
+    app.projects,
+    challenge,
+    definitions,
+    editorIdentity,
+    params,
+    clearTaskError
+  ]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
       if (dirty.current) {

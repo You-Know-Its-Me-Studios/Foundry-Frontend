@@ -344,6 +344,7 @@ function Lesson({
     [profileSelection, setProfileSelection] = useState<boolean>();
   const writeGeneration = useRef(0),
     visit = useRef<{ generation: number; promise: Promise<CourseProgress> } | undefined>(undefined);
+  const updateProgress = progress.update;
   useEffect(() => {
     if (preview || !data.enrolled || !content.data) return;
     visit.current ||= {
@@ -354,7 +355,7 @@ function Lesson({
     let current = true;
     void request.promise
       .then(value => {
-        if (current && request.generation === writeGeneration.current) progress.update(value);
+        if (current && request.generation === writeGeneration.current) updateProgress(value);
       })
       .catch(e => {
         if (current && request.generation === writeGeneration.current)
@@ -363,7 +364,7 @@ function Lesson({
     return () => {
       current = false;
     };
-  }, [courseId, data.version, data.enrolled, preview, lessonId, content.data, progress.update]);
+  }, [courseId, data.version, data.enrolled, preview, lessonId, content.data, updateProgress]);
   const saveProgress = async (
     input: { complete?: boolean; showOnProfile?: boolean },
     destination?: string

@@ -232,10 +232,11 @@ export function useCourseDraft(id: string) {
   );
   useEffect(() => {
     alive.current = true;
+    const draftGeneration = generation;
     void load().catch(() => undefined);
     return () => {
       alive.current = false;
-      generation.current++;
+      draftGeneration.current++;
       flight.current = undefined;
     };
   }, [load]);

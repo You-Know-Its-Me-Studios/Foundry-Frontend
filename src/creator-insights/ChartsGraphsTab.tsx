@@ -273,6 +273,7 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
   const membership = useMembership();
   const [reports, setReports] = useState<SavedReport[]>([]);
   const [layout, setLayout] = useState<LayoutItem[]>([]);
+  const [layoutRevision, setLayoutRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<Error>();
   const [actionError, setActionError] = useState<Error>();
@@ -294,6 +295,7 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
       ]);
       setReports(library.items);
       setLayout(dashboard.layout);
+      setLayoutRevision(dashboard.revision ?? 0);
     } catch (cause) {
       setLoadError(issue(cause, "Saved charts could not be loaded."));
     } finally {
@@ -318,8 +320,12 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
     setBusy(true);
     setLayout(next);
     try {
-      const saved = await tool<DashboardLayout>("/custom-dashboard", "PATCH", { layout: next });
+      const saved = await tool<DashboardLayout>("/custom-dashboard", "PATCH", {
+        layout: next,
+        revision: layoutRevision
+      });
       setLayout(saved.layout);
+      setLayoutRevision(saved.revision);
       setNotice("Dashboard layout saved.");
     } catch (cause) {
       setLayout(old);
@@ -369,10 +375,24 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
       setNotice(`“${copy.name}” copied to your library.`);
     });
   const remove = async (reportId: string) => {
-    await tool<{ removed: boolean }>(`/custom-reports/${encodeURIComponent(reportId)}`, "DELETE");
-    setReports(current => current.filter(report => report.id !== reportId));
-    setLayout(current => current.filter(item => item.reportId !== reportId));
-    setNotice("Report deleted.");
+    setBusy(true);
+    try {
+      await tool<{ removed: boolean }>(`/custom-reports/${encodeURIComponent(reportId)}`, "DELETE");
+      setReports(current => current.filter(report => report.id !== reportId));
+      setLayout(current => current.filter(item => item.reportId !== reportId));
+      setNotice("Report deleted.");
+      try {
+        const dashboard = await tool<DashboardLayout>("/custom-dashboard");
+        setLayout(dashboard.layout);
+        setLayoutRevision(dashboard.revision);
+      } catch (cause) {
+        setActionError(
+          issue(cause, "Report deleted. Reload the dashboard before rearranging charts.")
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
   };
   const saved = (report: SavedReport) => {
     const exists = reports.some(row => row.id === report.id);

@@ -832,7 +832,6 @@ function RoomMenu({ room }: { room: import("./api").Conversation }) {
 }
 
 function DeleteCommunity({ community }: { community: Community }) {
-  const active = useActivePage();
   const [open, setOpen] = useState(false),
     [confirmName, setConfirmName] = useState("");
   const navigate = useNavigate(),
@@ -866,7 +865,14 @@ function DeleteCommunity({ community }: { community: Community }) {
                   "delete",
                   community.permanentCommunity ? { confirmPermanentDeletion: true } : {}
                 );
-                if (active.current) navigate(alloyPath("/alloy/communities"), { replace: true });
+                // Access-revocation events can unmount this form before the request resolves.
+                // Still leave the deleted hub, but do not redirect a user who already left it.
+                const deletedPath = alloyPath(`/alloy/communities/${community.id}`);
+                if (
+                  window.location.pathname === deletedPath ||
+                  window.location.pathname.startsWith(`${deletedPath}/`)
+                )
+                  navigate(alloyPath("/alloy/communities"), { replace: true });
                 await global.refresh();
               });
             }}

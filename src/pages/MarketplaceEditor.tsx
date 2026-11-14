@@ -192,7 +192,7 @@ export function MarketplaceEditor() {
         portfolioId: p.portfolioId
       });
     }
-  }, [state.data?.product.id, state.data?.product.revision, formReset]);
+  }, [state.data, dirty, formReset]);
   useUpgradeDraft(
     `market-product:${id}:${state.data?.product.revision || 0}`,
     form,

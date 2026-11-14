@@ -74,10 +74,12 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       automatic: application !== "foundry"
     }
   );
+  const refreshSetup = state.refresh;
+  const profileId = person?.id;
   useEffect(() => {
-    if (enabled && person && !isLocalMockMode)
-      void state.refresh({ background: true, reportError: true });
-  }, [enabled, account?.identityRevision, account?.emailVerified]);
+    if (enabled && profileId && !isLocalMockMode)
+      void refreshSetup({ background: true, reportError: true });
+  }, [enabled, profileId, refreshSetup, account?.identityRevision, account?.emailVerified]);
   return <Context.Provider value={state}>{children}</Context.Provider>;
 }
 export function useOnboarding() {

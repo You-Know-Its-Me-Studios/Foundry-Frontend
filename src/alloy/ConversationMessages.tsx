@@ -405,7 +405,7 @@ export function MessageRow({
                           tabIndex={-1}
                           onClick={() => mark("task")}
                         >
-                          Mark as Task
+                          Mark as Action Item
                         </button>
                       )}
                       {canUpdateMark && !message.work && (

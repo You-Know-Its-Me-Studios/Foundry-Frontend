@@ -90,13 +90,14 @@ export function CourseMaterialPicker({
   const busy = pending || upload.pending || importing;
   const chooseBatch = useRef(onChoose);
   chooseBatch.current = onChoose;
+  const { batchReady, readyIds, clearBatch } = upload;
   useEffect(() => {
-    if (upload.batchReady && !pending) {
-      const ids = upload.readyIds;
-      upload.clearBatch();
+    if (batchReady && !pending) {
+      const ids = readyIds;
+      clearBatch();
       chooseBatch.current(ids);
     }
-  }, [upload.batchReady, upload.readyIds.join("|"), pending]);
+  }, [batchReady, readyIds, clearBatch, pending]);
   useEffect(() => {
     onBusy?.(busy);
     return () => onBusy?.(false);
@@ -187,8 +188,8 @@ export function CourseMaterialPicker({
             type="button"
             className="button"
             onClick={() => {
-              const ids = upload.readyIds;
-              upload.clearBatch();
+              const ids = readyIds;
+              clearBatch();
               onChoose(ids);
             }}
           >

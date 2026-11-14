@@ -17,6 +17,7 @@ import {
 } from "@phosphor-icons/react";
 import { tool, UpgradeLink } from "../components/MembershipTools";
 import { ReportChart } from "./custom-report-chart";
+import { ReportItemFilter } from "./ReportItemFilter";
 import type {
   CatalogFilter,
   ChartConfig,
@@ -388,6 +389,7 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
         {
           name: name.trim(),
           description: description.trim(),
+          ...(initial ? { revision: initial.revision ?? 0 } : {}),
           config
         }
       );
@@ -489,7 +491,20 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
       }
     }));
   const valuesFor = (field: CatalogFilter | undefined, filter: ReportFilter, index: number) =>
-    field?.values?.length ? (
+    field?.searchable ? (
+      <ReportItemFilter
+        key={field.id}
+        field={field}
+        filter={filter}
+        onChange={values =>
+          changeFilter(index, row => ({
+            ...row,
+            values,
+            op: row.op === "eq" && values.length > 1 ? "in" : row.op
+          }))
+        }
+      />
+    ) : field?.values?.length ? (
       <div className="custom-report-filter-choices">
         {field.values.map(value => (
           <label key={value.id}>

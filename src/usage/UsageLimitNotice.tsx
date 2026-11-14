@@ -98,6 +98,7 @@ export function UsageLimitNotice() {
   }, [application, profileId]);
   useEffect(() => {
     if (!entry || entry.profileId !== profileId || entry.application !== application) return;
+    const requestEpoch = epoch;
     const controller = new AbortController(),
       generation = ++epoch.current;
     setChecking(true);
@@ -131,7 +132,7 @@ export function UsageLimitNotice() {
       });
     return () => {
       controller.abort();
-      epoch.current++;
+      requestEpoch.current++;
     };
   }, [entry, application, profileId, revision]);
   useEffect(() => {

@@ -413,6 +413,10 @@ export function AppProvider({
   );
   useEffect(() => {
     void requestRefresh();
+    const sessionScope = scope;
+    const accountSequence = accountGeneration;
+    const notificationSequence = notificationGeneration;
+    const auxiliaryRequests = auxiliary.current;
     let focusing = false;
     const focus = async () => {
       if (document.visibilityState === "hidden" || navigator.onLine === false || focusing) return;
@@ -451,13 +455,13 @@ export function AppProvider({
       if (!eventForApplication(event, application)) return;
       cancelApplicationRequests(application);
       resources.clear();
-      scope.current++;
-      accountGeneration.current++;
-      notificationGeneration.current++;
+      sessionScope.current++;
+      accountSequence.current++;
+      notificationSequence.current++;
       activeRun.current?.controller.abort();
       activeRun.current = undefined;
-      auxiliary.current.forEach(controller => controller.abort());
-      auxiliary.current.clear();
+      auxiliaryRequests.forEach(controller => controller.abort());
+      auxiliaryRequests.clear();
       install(undefined);
       setNotificationSummary(undefined);
       setNotificationSummaryError(undefined);
@@ -557,13 +561,13 @@ export function AppProvider({
     return () => {
       cancelApplicationRequests(application);
       resources.clear();
-      scope.current++;
-      accountGeneration.current++;
-      notificationGeneration.current++;
+      sessionScope.current++;
+      accountSequence.current++;
+      notificationSequence.current++;
       activeRun.current?.controller.abort();
       activeRun.current = undefined;
-      auxiliary.current.forEach(controller => controller.abort());
-      auxiliary.current.clear();
+      auxiliaryRequests.forEach(controller => controller.abort());
+      auxiliaryRequests.clear();
       clearTimeout(timeout.current);
       unsubscribeRetry();
       unsubscribeMutations();
@@ -690,5 +694,6 @@ export function useTask() {
       setPending(false);
     }
   }
-  return { pending, error, run, clearError: () => setError(undefined) };
+  const clearError = useCallback(() => setError(undefined), []);
+  return { pending, error, run, clearError };
 }

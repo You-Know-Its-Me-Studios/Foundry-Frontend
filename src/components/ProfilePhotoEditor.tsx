@@ -98,9 +98,10 @@ export function ProfilePhotoEditor({
 
   useEffect(() => {
     alive.current = true;
+    const pendingLoads = loads;
     return () => {
       alive.current = false;
-      loads.current++;
+      pendingLoads.current++;
     };
   }, []);
   useEffect(

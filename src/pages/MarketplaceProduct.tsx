@@ -1,5 +1,5 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
@@ -70,24 +70,24 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
       purpose: string;
       kind: "play" | "demo";
     }>();
+  const initializedProduct = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (p) {
+    if (p && initializedProduct.current !== p.id) {
+      initializedProduct.current = p.id;
       setLicenseId(p.licenses[0]?.id || "");
       setAmount(String((p.licenses[0]?.price || 0) / 100));
       setSelectedPreview(0);
       setFailedPreview(false);
     }
-  }, [p?.id]);
+  }, [p]);
   useEffect(() => {
     setQuote(undefined);
     setPlay(undefined);
   }, [person?.id, id]);
   useEffect(() => {
-    if (d?.ownReview) {
-      setRating(d.ownReview.rating);
-      setReview(d.ownReview.text);
-    }
-  }, [d?.ownReview?.id]);
+    setRating(d?.ownReview?.rating ?? 5);
+    setReview(d?.ownReview?.text ?? "");
+  }, [id, person?.id, d?.ownReview?.id, d?.ownReview?.rating, d?.ownReview?.text]);
   const option = p?.licenses.find(license => license.id === licenseId),
     media = p?.previews[Math.min(selectedPreview, Math.max(0, p.previews.length - 1))];
   const license =

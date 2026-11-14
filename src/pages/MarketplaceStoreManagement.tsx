@@ -1,5 +1,5 @@
 import { DotsThree, Package } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { mergeView } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
@@ -273,14 +273,14 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
   const task = useTask(),
     stripeTask = useTask(),
     [country, setCountry] = useState("");
+  const onReturn = useEffectEvent(() => {
+    if (document.visibilityState !== "hidden")
+      void task.run(async () => {
+        await market.paymentStatus(store.id);
+        await state.refresh();
+      });
+  });
   useEffect(() => {
-    const onReturn = () => {
-      if (document.visibilityState !== "hidden")
-        void task.run(async () => {
-          await market.paymentStatus(store.id);
-          await state.refresh();
-        });
-    };
     window.addEventListener("focus", onReturn);
     return () => window.removeEventListener("focus", onReturn);
   }, [store.id]);

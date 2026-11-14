@@ -152,10 +152,11 @@ export function SellerSetup({
     state = useExpansion(`onboarding-seller:${person.id}:storefront`, () =>
       marketplaceServices.account()
     );
+  const pendingSetup = !state.data && !state.error;
   useEffect(() => {
-    onPendingChange?.(!state.data && !state.error);
+    onPendingChange?.(pendingSetup);
     return () => onPendingChange?.(false);
-  }, [!!state.data, !!state.error, onPendingChange]);
+  }, [pendingSetup, onPendingChange]);
   if (!state.data)
     return (
       <>

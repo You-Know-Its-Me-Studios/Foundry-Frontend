@@ -1,5 +1,5 @@
 import { Storefront } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { useEffectEvent, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { useIdentitySync } from "../app/identity";
@@ -34,14 +34,16 @@ export function MarketplaceStudio() {
         })
     ),
     task = useTask();
+  const returnedOrder = params.get("order");
+  const reconcileOrder = useEffectEvent((order: string) => {
+    void task.run(async () => {
+      await market.reconcile(order);
+      await state.refresh();
+    });
+  });
   useEffect(() => {
-    const order = params.get("order");
-    if (order)
-      void task.run(async () => {
-        await market.reconcile(order);
-        await state.refresh();
-      });
-  }, [params.get("order")]);
+    if (returnedOrder) reconcileOrder(returnedOrder);
+  }, [returnedOrder]);
   const creating = params.get("create") === "true" && !state.data?.storeSummary?.owned;
   const selected = creating
       ? undefined

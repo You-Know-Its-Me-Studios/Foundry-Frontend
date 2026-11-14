@@ -164,6 +164,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
   }, [editor.checklist]);
   useEffect(() => {
     if (!editor.form) return;
+    const validationSequence = validation;
     setChecking(true);
     const run = ++validation.current,
       input = editor.form;
@@ -192,7 +193,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     }, 650);
     return () => {
       clearTimeout(timer);
-      validation.current++;
+      validationSequence.current++;
     };
   }, [validateForm, editor.form]);
   useEffect(() => {
@@ -222,9 +223,10 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     observer.observe(header);
     return () => observer.disconnect();
   }, [editor.loading, options.loading]);
+  const hasEditorForm = !!editor.form;
   const positionKey = `foundry:course-position:${profileId}:${id}`;
   useLayoutEffect(() => {
-    if (editor.loading || options.loading || !editor.form || !form.current) return;
+    if (editor.loading || options.loading || !hasEditorForm || !form.current) return;
     let frame = 0;
     try {
       const raw = sessionStorage.getItem(positionKey);
@@ -244,7 +246,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
   }, [
     editor.loading,
     options.loading,
-    !!editor.form,
+    hasEditorForm,
     positionKey,
     location.pathname,
     location.search

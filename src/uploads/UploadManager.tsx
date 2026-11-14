@@ -1,5 +1,5 @@
 import { fileInspectionLabel, type InspectedFile } from "../domain/file-inspection";
-import { useEffect, useRef, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import {
   CloudArrowUp,
@@ -130,11 +130,14 @@ export function UploadManagerHost() {
     setError(undefined);
     setSelecting(false);
   }, [picker, application, profileId]);
-  useEffect(() => {
+  const addInitialFiles = useEffectEvent(() => {
     if (picker) {
       const files = uploadManager.takeInitialFiles(picker);
       if (files.length) addFiles(files);
     }
+  });
+  useEffect(() => {
+    addInitialFiles();
   }, [picker]);
   if (!profileId || !uploadManager.isOpen()) return null;
   const completed = jobs.filter(job => job.status === "Uploaded").length,

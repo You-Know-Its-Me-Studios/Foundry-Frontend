@@ -7,7 +7,7 @@ import {
   GraduationCap,
   ShoppingBag
 } from "@phosphor-icons/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AccountPage } from "../app/AccountLayout";
 import { expansionServices, useExpansion } from "../app/expansion";
@@ -752,14 +752,14 @@ function CreatorPayments({
     currentScope = useRef(scope);
   currentScope.current = scope;
   const opening = useTask();
+  const onReturn = useEffectEvent(() => {
+    if (document.visibilityState !== "hidden" && seller.status !== "not-started")
+      void task.run(async () => {
+        await expansionServices.commerce.seller("refresh");
+        await refresh();
+      });
+  });
   useEffect(() => {
-    const onReturn = () => {
-      if (document.visibilityState !== "hidden" && seller.status !== "not-started")
-        void task.run(async () => {
-          await expansionServices.commerce.seller("refresh");
-          await refresh();
-        });
-    };
     window.addEventListener("focus", onReturn);
     return () => window.removeEventListener("focus", onReturn);
   }, [scope, seller.status]);

@@ -31,7 +31,12 @@ export function usePageResource<T>(
   if (options.hubId) entry.scopes.add(`hub:${options.hubId}`);
   if (options.roomId) entry.scopes.add(`room:${options.roomId}`);
   // A loader belongs to this key and session, never to a ref reused for a later route.
-  const owner = useMemo(() => ({ load }), [entry]);
+  const owners = useRef(new WeakMap<typeof entry, { load: typeof load }>());
+  let owner = owners.current.get(entry);
+  if (!owner) {
+    owner = { load };
+    owners.current.set(entry, owner);
+  }
   owner.load = load;
   const profileId = data.session.profileId;
   const read = useCallback(

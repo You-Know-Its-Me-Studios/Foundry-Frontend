@@ -3,7 +3,7 @@ import {
   inspectionThreat,
   inspectionNeedsReview
 } from "../domain/file-inspection";
-import { useEffect, useRef, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { useApp } from "../app/state";
 import { currentApplication } from "../services/application";
 import { authClient, request } from "../services/api";
@@ -66,8 +66,8 @@ export function useCourseUpload(courseId: string, refresh: () => Promise<void>, 
     .filter(value => value.result)
     .map(value => `${value.id}:${value.status}:${(value.result as CourseFile).state}`)
     .join("|");
-  useEffect(() => {
-    if (!results) return;
+  const reconcileResults = useEffectEvent(() => {
+    const selectedScope = scope.current;
     if (!jobs.some(value => value.status === "Failed")) setLocalError(undefined);
     if (field === "files")
       jobs
@@ -76,12 +76,16 @@ export function useCourseUpload(courseId: string, refresh: () => Promise<void>, 
             value.result && !["Cancelled", "Failed"].includes(value.status) && !value.consumed
         )
         .forEach(value => uploadManager.acknowledge(value.id));
-    void refresh().catch(cause =>
-      setLocalError(
-        cause instanceof Error ? cause : new Error("File status could not be refreshed.")
-      )
-    );
-  }, [results]);
+    void refresh().catch(cause => {
+      if (alive.current && scope.current === selectedScope)
+        setLocalError(
+          cause instanceof Error ? cause : new Error("File status could not be refreshed.")
+        );
+    });
+  });
+  useEffect(() => {
+    if (results) reconcileResults();
+  }, [results, field, application, data.session.profileId, key]);
   async function upload(
     selected?: File,
     destinationField = field,

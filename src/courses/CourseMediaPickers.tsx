@@ -92,6 +92,7 @@ export function CourseMediaPicker({
   }, [scopeKey]);
   const previousUrl = useRef<string | undefined>(undefined),
     applied = useRef<string | undefined>(undefined);
+  const finishUpload = upload.finish;
   const completed = upload.completed;
   const candidate =
     completed && (files.find(file => file.id === completed.record.id) || completed.record);
@@ -132,8 +133,8 @@ export function CourseMediaPicker({
     setLocal({ id: candidate.id, url });
     setValidationError(undefined);
     change(candidate.id);
-    upload.finish();
-  }, [candidate, change, kind, completed]);
+    finishUpload();
+  }, [candidate, change, kind, completed, finishUpload]);
   const selected = files.find(file => file.id === value),
     source = value
       ? local?.id === value
