@@ -229,8 +229,7 @@ export function HomeView({
           <div className="foundry-section-copy">
             <p className="foundry-home-kicker">Built around the work</p>
             <h2 id="foundry-discovery-title">
-              The right connection
-              <br />
+              The right connection <br />
               changes the work.
             </h2>
             <span className="foundry-title-rule" aria-hidden="true" />
@@ -295,8 +294,7 @@ export function HomeView({
           <div className="foundry-section-copy">
             <p className="foundry-home-kicker">Alloy / your shared workspace</p>
             <h2 id="foundry-collaboration-heading">
-              When the team clicks,
-              <br />
+              When the team clicks, <br />
               give the work a place.
             </h2>
             <span className="foundry-title-rule" aria-hidden="true" />
