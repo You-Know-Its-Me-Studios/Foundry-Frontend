@@ -91,5 +91,5 @@ export function foundryPageLabel(path: string, search = ""): string {
     "reset-password": "Reset Password",
     onboarding: "Account Setup"
   };
-  return informationMetadata[path]?.title || auth[parts[0]] || words(parts[0]);
+  return auth[parts[0]] || words(parts[0]);
 }

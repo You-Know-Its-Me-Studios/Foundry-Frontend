@@ -34,7 +34,7 @@ const contentSecurityPolicy = [
   "font-src 'self'",
   "connect-src 'self' https://cloudflareinsights.com https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
   "media-src 'self' https: blob:",
-  "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://foundry-delivery.youknowitsmestudios.workers.dev",
+  "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'none'",
@@ -95,6 +95,13 @@ function publicImage(value: unknown): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+function unavailablePortfolio(request: Request, status: 404 | 503): Promise<Response> {
+  return withSecurityHeaders(new Response(request.method === "HEAD" ? null : status === 404 ? "Portfolio not found.\n" : "Portfolio temporarily unavailable. Please try again shortly.\n", {
+    status,
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", ...(status === 503 ? { "Retry-After": "60" } : {}) },
+  }));
 }
 
 function readMetadata(
@@ -217,11 +224,8 @@ export default {
       // homepage, so privacy changes and unpublishing cannot survive a body cache.
       return withSecurityHeaders(await discoveryDocument(request, env, response));
     }
-    if (platform) response.headers.set("X-Robots-Tag", "noindex, nofollow");
-    const match = url.pathname.match(/^\/portfolio\/([a-zA-Z0-9_-]+)\/?$/);
     if (
       !["GET", "HEAD"].includes(request.method) ||
-      (platform && !match) ||
       !response.ok ||
       !response.headers.get("Content-Type")?.includes("text/html")
     )
@@ -230,22 +234,21 @@ export default {
     try {
       // Public endpoints only. Never forward a visitor's cookies or authorization.
       const base = env.API_BASE_URL.replace(/\/+$/, "");
-      const endpoint = platform
-        ? `${base}/portfolio-metadata/${match![1]}`
-        : `${base}/portfolio-host/${encodeURIComponent(url.hostname)}`;
+      const endpoint = `${base}/portfolio-host/${encodeURIComponent(url.hostname)}`;
       const remote = await fetch(endpoint, {
         headers: await publicReadHeaders(new URL(endpoint), request, env.PAYMENT_JOB_SECRET),
         signal: AbortSignal.timeout(8000),
       });
-      if (!remote.ok) return response;
+      if (!remote.ok) return unavailablePortfolio(request, [403, 404].includes(remote.status) ? 404 : 503);
       const payload: unknown = await remote.json();
       if (!platform && payload && typeof payload === "object" && "destination" in payload && (!('portfolio' in payload) || !payload.portfolio)) {
         const destination = payload.destination;
-        if (!destination || typeof destination !== "object" || !("url" in destination) || !("mode" in destination) || !["foundry", "external", "profile"].includes(String(destination.mode))) return withSecurityHeaders(publicRedirectResponse(undefined, request.url));
-        return withSecurityHeaders(publicRedirectResponse(destination.url, request.url));
+        if (!destination || typeof destination !== "object" || !("url" in destination) || !("mode" in destination) || !["foundry", "external", "profile"].includes(String(destination.mode))) return unavailablePortfolio(request, 503);
+        const redirect = publicRedirectResponse(destination.url, request.url);
+        return redirect.status === 302 ? withSecurityHeaders(redirect) : unavailablePortfolio(request, 503);
       }
       const metadata = readMetadata(payload, !platform);
-      if (!metadata) return response;
+      if (!metadata) return unavailablePortfolio(request, 503);
 
       const title = escapeHtml(metadata.title);
       const description = escapeHtml(metadata.description);
@@ -265,7 +268,7 @@ export default {
       response.headers.set("Cache-Control", "no-store");
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
-      return new HTMLRewriter()
+      const rendered = new HTMLRewriter()
         .on("title", { element: element => { element.setInnerContent(brandedTitle(metadata.title)); element.setAttribute("data-foundry-path", url.pathname); } })
         .on(
           'meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]',
@@ -281,9 +284,9 @@ export default {
           },
         })
         .transform(response);
+      return request.method === "HEAD" ? new Response(null, rendered) : rendered;
     } catch {
-      // A missing, private or temporarily unavailable portfolio keeps the SPA usable.
-      return response;
+      return unavailablePortfolio(request, 503);
     }
   },
 } satisfies ExportedHandler<Env>;

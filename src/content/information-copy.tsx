@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { COMMERCIAL_ACCESS_TITLE } from "../domain/policies";
 import { legalContactEmail, supportContactEmail } from "./legal-contact";
 export const contact = (
   <a href={`mailto:${supportContactEmail}`}>{supportContactEmail}</a>
