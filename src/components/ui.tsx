@@ -28,6 +28,7 @@ import {
 } from "@phosphor-icons/react";
 import { InlineLoader, LoadingIcon, PageLoader, SectionLoader } from "./loading/Loaders";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
+import { usePublicApiBase } from "../app/publicPresentation";
 import { Field } from "./ui/field";
 import { ErrorBox } from "./ui/errors";
 export { Field, useFieldControl } from "./ui/field";
@@ -185,12 +186,14 @@ export function Tags({ items }: { items: string[] }) {
   );
 }
 export function DateLabel({ value }: { value: string }) {
+  const publicPresentation = !!usePublicApiBase();
   return (
     <time className="date-label" dateTime={value}>
       {new Date(value).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
-        year: "numeric"
+        year: "numeric",
+        ...(publicPresentation ? { timeZone: "UTC" } : {})
       })}
     </time>
   );

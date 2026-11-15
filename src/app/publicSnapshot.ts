@@ -3,6 +3,8 @@ import type { ViewData } from "../domain/models";
 /** Anonymous presentation only. This is never account, session or assurance evidence. */
 export interface PublicSnapshot {
   version: 1;
+  /** Public edge rendering origin, not a credential or authenticated endpoint. */
+  apiBase?: string;
   location: string;
   data: ViewData;
   resources: { key: string; data: unknown }[];
@@ -34,7 +36,7 @@ export function emptyPublicView(): ViewData {
   };
 }
 export function publicResourceKey(key: string): boolean {
-  return /^(?:catalog:|data:(?:project|person|options):|course(?:s:false:|-overview:|-read-overview:|-lesson:|-completions:|-reviews:|-history:|-linked-records:)|profile-portfolio:|learning:(?:resources|sessions|crews):|record:(?:resources|sessions|crews):|market-(?:search|product|store):|portfolio:|news:|policy:|pricing$)/.test(
+  return /^(?:catalog:|data:(?:home|project|person|options):|course(?:s:false:|-overview:|-read-overview:|-lesson:|-completions:|-reviews:|-history:|-linked-records:)|profile-portfolio:|learning:(?:resources|sessions|crews):|record:(?:resources|sessions|crews):|market-(?:search|product|store):|portfolio:|news:|policy:|pricing$)/.test(
     key
   );
 }

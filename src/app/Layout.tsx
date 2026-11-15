@@ -144,7 +144,7 @@ function FoundryLayout() {
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   // Undefined until the server confirms access, so the link never appears and then disappears.
-  const alloyEntry = hasAlloyWorkspace(useAlloyAccess().data) ? "/alloy" : undefined;
+  const alloyEntry = hasAlloyWorkspace(useAlloyAccess().data) ? ALLOY_PRODUCTION_URL : undefined;
   const person = usePerson();
   const {
     data,
@@ -238,7 +238,7 @@ function FoundryLayout() {
           applyApplicationBranding?: (path: string, target: Document, title?: string) => void;
         }
       ).applyApplicationBranding?.(
-        application === "alloy" ? "/alloy" : location.pathname,
+        application === "alloy" ? "/alloy/messages" : location.pathname,
         document,
         brandedTitle(label)
       );

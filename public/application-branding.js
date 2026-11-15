@@ -10,13 +10,13 @@
   if (theme === "dark") document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#161A18");
   const alloyHost = location.hostname === "alloy.joinfoundry.xyz";
   const adminHost = location.hostname === "admin.joinfoundry.xyz";
-  if (alloyHost || /^\/alloy(?:\/|$)/.test(location.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(location.pathname) && new URLSearchParams(location.search).get("app") === "alloy")) {
+  if (alloyHost || /^\/alloy\/.+/.test(location.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(location.pathname) && new URLSearchParams(location.search).get("app") === "alloy")) {
     document.documentElement.setAttribute("data-alloy-startup", "");
   }
   function apply(pathname, target = document, title) {
     let path = pathname;
     try { path = decodeURIComponent(pathname).toLowerCase(); } catch { path = "/"; }
-    const alloy = alloyHost || /^\/alloy(?:\/|$)/.test(path);
+    const alloy = alloyHost || /^\/alloy\/.+/.test(path);
     const titleNode = target.querySelector("title");
     const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
     target.title = alloy ? "Alloy" : adminHost ? "Foundry Administration" : title || initialTitle || "Foundry";
@@ -28,5 +28,5 @@
   }
   window.applyApplicationBranding = apply;
   const shared = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(location.pathname.toLowerCase());
-  apply(shared && new URLSearchParams(location.search).get("app") === "alloy" ? "/alloy" : location.pathname);
+  apply(shared && new URLSearchParams(location.search).get("app") === "alloy" ? "/alloy/messages" : location.pathname);
 })();

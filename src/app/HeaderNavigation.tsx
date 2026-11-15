@@ -90,6 +90,7 @@ export function HeaderNavigation({
         >
           <summary>More</summary>
           <div>
+            <NavLink to="/alloy">About Alloy</NavLink>
             <NavLink to="/marketplace">Marketplace</NavLink>
             <NavLink to="/news">News</NavLink>
             <NavLink to="/pricing">Pricing</NavLink>

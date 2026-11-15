@@ -22,6 +22,8 @@ const permitted = new Set([
   "/terms",
   "/privacy",
   "/guidelines",
+  "/commercial-access-agreement",
+  "/marketplace-seller-agreement",
   "/marketplace/seller-agreement"
 ]);
 

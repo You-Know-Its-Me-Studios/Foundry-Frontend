@@ -4,8 +4,8 @@ import { marketplaceServices } from "../services/marketplace";
 import { PageHead, DateLabel } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 export function SellerAgreement() {
-  const state = useExpansion("seller-agreement-document", () =>
-    marketplaceServices.configuration()
+  const state = useExpansion("policy:marketplace-seller:current", () =>
+    marketplaceServices.sellerAgreement()
   );
   const data = state.data;
   return (
@@ -20,8 +20,8 @@ export function SellerAgreement() {
         {data && (
           <>
             <p className="policy-version">
-              Version {data.agreement.version} · Effective{" "}
-              <DateLabel value={data.agreement.effectiveAt} />
+              Version {data.version} · Effective{" "}
+              <DateLabel value={data.effectiveAt} />
             </p>
             <p>
               <a className="text-link" href={marketplaceServices.agreementUrl()}>
@@ -33,7 +33,7 @@ export function SellerAgreement() {
               </Link>
             </p>
             <div className="prose-sections">
-              {data.agreement.sections.map(s => (
+              {data.sections.map(s => (
                 <section key={s.title}>
                   <div>
                     <h2>{s.title}</h2>

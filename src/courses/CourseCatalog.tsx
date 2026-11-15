@@ -26,6 +26,7 @@ import { courseAuthoringTitle } from "./courseAuthoring";
 import { Learning } from "../pages/Learning";
 import { RESOURCE_TYPES } from "../domain/learning";
 import { InlineLoader } from "../components/loading/Loaders";
+import { EditorialGuides } from "../pages/BeginLearning";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
@@ -123,6 +124,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
             </>
           }
         />
+        <EditorialGuides />
         <BrowseLayout
           open={navigationOpen}
           onClose={() => setNavigationOpen(false)}

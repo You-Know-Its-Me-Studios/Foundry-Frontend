@@ -561,8 +561,16 @@ test("responsive routes, recovery states, images, keyboard dialog and console ch
   // The browser-local baseline has no API server. Keep policy rendering deterministic;
   // the live UX suite separately exercises the real isolated API and published policies.
   const policies = JSON.parse(
-    await readFile(resolve("src/content/policies.json"), "utf8"),
+    (await readFile(resolve("src/content/policies.json"), "utf8")).replaceAll("{{FOUNDRY_LEGAL_CONTACT_EMAIL}}", "legal@example.test"),
   );
+  policies.push({
+    kind: "guidelines",
+    title: "Community Guidelines",
+    version: "isolated-guidelines-fixture",
+    effectiveAt: "2026-01-01T00:00:00.000Z",
+    operator: { name: "You Know Its Me Studios", contact: "legal@example.test" },
+    sections: [{ id: "respect", title: "Treat People with Respect", paragraphs: ["This isolated browser fixture presents the Community Guidelines document independently of Terms and commercial agreements."] }],
+  });
   await page.route("**/api/policies/**", async (route) => {
     const kind = new URL(route.request().url()).pathname.split("/").at(-1);
     const policy = policies.find((p: any) => p.kind === kind);

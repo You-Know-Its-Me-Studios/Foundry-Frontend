@@ -1,4 +1,4 @@
-import { alloyPath, browserHostname, isAlloyHostname, isAdminHostname } from "./origins";
+import { ALLOY_ORIGIN, alloyPath, browserHostname, isAlloyHostname, isAdminHostname } from "./origins";
 export type Application = "foundry" | "alloy";
 export const isApplication = (value: unknown): value is Application =>
   value === "foundry" || value === "alloy";
@@ -25,7 +25,7 @@ export function resolveApplication(
 ): Application {
   const path = canonicalPath(pathname);
   if (isAlloyHostname(hostname)) return "alloy";
-  if (path && /^\/alloy(?:\/|$)/.test(path)) return "alloy";
+  if (path && /^\/alloy\/.+/.test(path)) return "alloy";
   const requested = new URLSearchParams(search).get("app");
   return (isAuthenticationPath(pathname) || path === "/onboarding") && isApplication(requested)
     ? requested
@@ -35,7 +35,9 @@ export function safeApplicationDestination(
   value: string | null | undefined,
   application: Application
 ): string {
-  const fallback = application === "alloy" ? alloyPath("/alloy") : "/workspace";
+  const fallback = application === "alloy"
+    ? isAlloyHostname(browserHostname()) ? "/" : ALLOY_ORIGIN
+    : "/workspace";
   if (
     !value ||
     value.length > 2048 ||
@@ -54,10 +56,13 @@ export function safeApplicationDestination(
     parsed.pathname = `/administration${parsed.pathname === "/" ? "" : parsed.pathname}`;
   const path = canonicalPath(parsed.pathname);
   if (!path) return fallback;
+  // Foundry's exact /alloy URL is public product information. An Alloy
+  // authentication return to its former root still opens the real application.
+  if (application === "alloy" && (path === "/alloy" || path === "/alloy/")) return fallback;
   if (isAuthenticationPath(path) || path === "/onboarding" || path === "/alloy/onboarding")
     return fallback;
   const alloy =
-    /^\/alloy(?:\/|$)/.test(path) ||
+    /^\/alloy\/.+/.test(path) ||
     (isAlloyHostname(browserHostname()) &&
       (path === "/" ||
         /^\/(?:messages|people|communities|settings|invites|live|search|templates|analytics|flux|files|notifications)(?:\/|$)/.test(

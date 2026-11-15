@@ -132,8 +132,9 @@ export function StartSelling() {
           <div>
             <h2>Sell Paid Products</h2>
             <p>
-              When you first publish a paid product, verify your identity, sign the Marketplace
-              Seller Agreement and set up payments.
+              Before paid publication, accept the Marketplace Seller Agreement, verify your
+              identity if needed, and set up payments. Drafts and genuinely free products do not
+              require these paid-selling steps.
             </p>
           </div>
         </li>

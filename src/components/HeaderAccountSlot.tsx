@@ -1,21 +1,13 @@
 import type { ReactNode } from "react";
-import { Bell } from "@phosphor-icons/react";
+import { Link } from "./ApplicationNavigation";
+import { authenticationPath, type Application } from "../domain/application";
 
 /** Reserves the real controls' geometry without guessing identity or read state. */
-export function HeaderAccountPending() {
+export function HeaderAccountPending({ application = "foundry" }: { application?: Application }) {
   return (
-    <div className="header-account header-account-loading" role="status" aria-busy="true">
-      <span className="sr-only">Checking sign-in…</span>
-      <span className="notification-menu" aria-hidden="true">
-        <span className="icon-button notification-link">
-          <Bell size={18} />
-        </span>
-      </span>
-      <span className="header-profile" aria-hidden="true">
-        <span className="icon-button account-avatar-button">
-          <span className="avatar small" />
-        </span>
-      </span>
+    <div className="header-account">
+      <Link className="button subtle header-sign-in" to={authenticationPath("/sign-in", application)}>Log In</Link>
+      <Link className="text-link" to={authenticationPath("/register", application)}>Sign Up</Link>
     </div>
   );
 }

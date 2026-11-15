@@ -112,6 +112,7 @@ export interface MarketplaceServices {
   }>;
   setupSeller(country?: string): Promise<{ url: string; status: string }>;
   configuration(options?: MarketReadOptions): Promise<MarketConfiguration>;
+  sellerAgreement(): Promise<MarketConfiguration["agreement"]>;
   account(options?: MarketReadOptions): Promise<MarketAccount>;
   search(filters: MarketSearch): Promise<MarketPage<MarketProduct>>;
   product(id: string, manage?: boolean, options?: MarketReadOptions): Promise<MarketProductDetail>;
@@ -269,6 +270,8 @@ export class HttpMarketplace implements MarketplaceServices {
     });
   configuration = (options: MarketReadOptions = {}) =>
     request<MarketConfiguration>(`/marketplace/configuration?${readQuery(options)}`);
+  sellerAgreement = () =>
+    request<MarketConfiguration["agreement"]>("/marketplace/policies/seller");
   account = (options: MarketReadOptions = {}) =>
     request<MarketAccount>(`/marketplace/account?${readQuery(options)}`);
   search = (f: MarketSearch) =>
@@ -335,6 +338,7 @@ export class HttpMarketplace implements MarketplaceServices {
   sign = (agreement: MarketConfiguration["agreement"], consentText: string) =>
     request<{ id: string; signedAt: string }>("/marketplace/agreement/sign", "POST", {
       accepted: true,
+      policyId: agreement.id,
       consentText,
       digest: agreement.digest,
       version: agreement.version

@@ -17,6 +17,7 @@ import {
   type PolicyKind
 } from "../domain/policies";
 import { contact, pages, faq, type Section } from "../content/information-copy";
+import { legalContactEmail } from "../content/legal-contact";
 function SectionList({ sections }: { sections: Section[] }) {
   return (
     <div className="prose-sections">
@@ -200,7 +201,7 @@ function HelpPage() {
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/guidelines">Community Guidelines</Link>
-        <a href="mailto:youknowitsmestudios@gmail.com?subject=Accessibility%20Support">
+        <a href={`mailto:${legalContactEmail}?subject=Accessibility%20Support`}>
           Accessibility Support
         </a>
       </nav>
@@ -209,7 +210,7 @@ function HelpPage() {
 }
 export function LiveInformation({ page }: { page: string }) {
   if (page === "commercial-access-agreement") return <PolicyPage kind="commercial-access" />;
-  if (page === "terms" || page === "privacy") return <PolicyPage kind={page} />;
+  if (page === "terms" || page === "privacy" || page === "guidelines") return <PolicyPage kind={page} />;
   if (page === "help") return <HelpPage />;
   if (page === "how-it-works") return <HowItWorks />;
   const c = pages[page] || pages.about;

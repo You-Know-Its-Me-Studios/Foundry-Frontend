@@ -10,10 +10,12 @@ import { AccountIdentity } from "./AccountIdentity";
 import { ErrorBox, Modal, Pending } from "./ui";
 import { SellerIdentity, SellerPaymentSetup } from "../pages/SellerSetup";
 import { SectionLoader } from "./loading/Loaders";
+import { agreementClient } from "../services/agreements";
+import { CommercialAgreement } from "./CommercialAgreement";
 
 export type SellingScope = "marketplace" | "learning";
 type Requirement = {
-  id: "account" | "identity" | "agreement" | "payments";
+  id: "account" | "identity" | "agreement" | "payments" | "creatorProgram";
   complete: boolean;
   message?: string;
 };
@@ -26,8 +28,9 @@ type Requirements = {
 const titles: Record<Requirement["id"], string> = {
   account: "Account in Good Standing",
   identity: "Verify Your Identity",
-  agreement: "Sign the Marketplace Seller Agreement",
-  payments: "Set Up Payments"
+  agreement: "Accept the Marketplace Seller Agreement",
+  payments: "Set Up Payments",
+  creatorProgram: "Creator Publishing Access"
 };
 
 /** A paid-publishing rejection names what is missing; everything else is an ordinary error. */
@@ -45,10 +48,12 @@ export function sellingRequirementsOf(
  * the requirements runs the original publish action again. */
 export function SellingRequirements({
   scope,
+  commercial = false,
   close,
   resume
 }: {
-  scope: SellingScope;
+  scope?: SellingScope;
+  commercial?: boolean;
   close: () => void;
   resume: () => Promise<unknown>;
 }) {
@@ -57,19 +62,31 @@ export function SellingRequirements({
   const state = useExpansion(
     `selling-requirements:${scope}:${data.session.profileId}`,
     () => request<Requirements>(`/selling/requirements?scope=${scope}`),
-    { maxAge: 0 }
+    { maxAge: 0, enabled: !!scope }
+  );
+  const commercialState = useExpansion(
+    `commercial-onboarding:${data.session.profileId}:${commercial}`,
+    agreementClient.account,
+    { enabled: commercial, maxAge: 0 }
   );
   const value = state.data,
-    current = value?.requirements.find(item => !item.complete);
-  const refresh = () => state.refresh({ background: true });
+    sellerAgreementComplete = scope !== "marketplace" || value?.requirements.some(item => item.id === "agreement" && item.complete) === true,
+    current = value?.requirements.find(item => !item.complete && item.id !== "agreement" && (item.id !== "payments" || sellerAgreementComplete)),
+    commercialComplete = !commercial || !!commercialState.data && commercialState.data.signing.canSign && ["signed-current", "signed-valid"].includes(commercialState.data.signing.agreement.state),
+    ready = (!scope || value?.ready === true) && commercialComplete,
+    identityMissing = commercial && commercialState.data?.signing.verification !== "verified" || current?.id === "identity";
+  const refresh = async () => {
+    if (scope) await state.refresh({ background: true });
+    if (commercial) await commercialState.refresh({ background: true });
+  };
   return (
-    <Modal title="Selling Requirements" onClose={close}>
+    <Modal title={commercial ? "Commercial Onboarding" : "Selling Requirements"} onClose={close}>
       <div className="selling-requirements form-stack">
         <p>
-          Your draft is saved. Complete these to publish paid content, then continue where you left
-          off.
+          Complete only the requirements for your requested capabilities. Drafts and genuinely free products do not require paid-selling setup. Each agreement is accepted separately.
         </p>
         <ErrorBox error={state.error} retry={() => void state.refresh()} />
+        {commercial && <ErrorBox error={commercialState.error} retry={() => void commercialState.refresh()} />}
         {state.loading && !value && <SectionLoader label="Checking Selling Requirements…" />}
         {value && (
           <ol className="selling-requirements-steps">
@@ -92,11 +109,14 @@ export function SellingRequirements({
             ))}
           </ol>
         )}
-        {current && (
+        {commercial && commercialState.data && <CommercialAgreement value={commercialState.data} done={refresh} />}
+        {commercial && commercialState.loading && !commercialState.data && <SectionLoader label="Loading Commercial Access Agreement…" />}
+        {scope === "marketplace" && value && value.requirements.find(item => item.id === "account")?.complete && <SellerAgreementStep done={refresh} />}
+        {identityMissing && <AccountIdentity onVerified={() => void refresh()} />}
+        {current && current.id !== "identity" && (
           <section className="selling-requirements-current" aria-label={titles[current.id]}>
             {current.id === "account" && <p role="status">{current.message}</p>}
-            {current.id === "identity" && <AccountIdentity onVerified={() => void refresh()} />}
-            {current.id === "agreement" && <SellerAgreementStep done={refresh} />}
+            {current.id === "creatorProgram" && <p role="status">{current.message}</p>}
             {current.id === "payments" &&
               (scope === "marketplace" ? (
                 <MarketplacePayments done={refresh} />
@@ -105,13 +125,13 @@ export function SellingRequirements({
               ))}
           </section>
         )}
-        {value?.ready && <p role="status">All selling requirements are complete.</p>}
+        {ready && <p role="status">All requested capability requirements are complete.</p>}
         <ErrorBox error={task.error} />
         <div className="actions">
           <button
             type="button"
             className="button"
-            disabled={!value?.ready || task.pending}
+            disabled={!ready || task.pending}
             onClick={() =>
               void task.run(async () => {
                 await resume();
@@ -119,13 +139,13 @@ export function SellingRequirements({
               })
             }
           >
-            {task.pending ? <Pending label="Publishing…" /> : "Continue Publishing"}
+            {task.pending ? <Pending label="Continuing…" /> : "Continue Original Action"}
           </button>
           <button
             type="button"
             className="button subtle"
             disabled={task.pending || state.loading}
-            onClick={() => void state.refresh()}
+            onClick={() => void refresh()}
           >
             Refresh Status
           </button>

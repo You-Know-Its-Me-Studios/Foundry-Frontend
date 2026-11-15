@@ -2,6 +2,8 @@ Current UX, explicit private storefront creation, contextual support and staff c
 
 # Marketplace
 
+`/workspace/commercial-onboarding` accepts explicit `capabilities=commercial,marketplace` (or either capability alone) and a local `returnTo` path. It uses the same Selling Requirements workflow as paid publication, with independent agreement controls, the account's shared Didit result and applicable Stripe onboarding. Seller Agreement acceptance is permitted before identity verification; free-only users and draft preparation do not require it. Completion refreshes server-authoritative requirements before returning to the original action.
+
 Marketplace extends the existing React/TypeScript frontend and typed API services. It replaces the public Tools directory; Learning retains Resources and Sessions & Challenges. Historical tool records are retained privately, rather than converted into invented products. No existing Learning resource or identity-backed agreement is replaced.
 
 ## Route Checklist

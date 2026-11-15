@@ -22,6 +22,10 @@ const publicData = () => ({ schemaVersion: 6, revision: 1, profiles: [profile], 
 function representation(path, query) {
   const params = new URLSearchParams(query), resources = [];
   const add = (key, data) => resources.push({ key, data });
+  if (path === "/") {
+    add('data:home:{"pageSize":1}', publicData());
+    add("catalog:true:home", { items: [profile], total: 1, page: 1, pageSize: 3, related: publicData() });
+  }
   if (path === "/projects" || path === "/people") add(`catalog:${path === "/people"}:${params}`, { items: path === "/people" ? [profile] : [project], total: 1, page: Number(params.get("page") || 1), pageSize: 6, related: publicData() });
   if (path === "/learning" || path === "/learning/courses") add(`courses:false:${params.get("page") || 1}`, { items: [], total: 0, page: Number(params.get("page") || 1), pageSize: 12 });
   if (path === "/learning/resources") add(`learning:resources:false:${params}`, { items: [], total: 0, page: 1, pageSize: 9 });
@@ -214,7 +218,8 @@ try {
     assert.match(response.body, /<h1[ >]/, path);
     assert.doesNotMatch(response.body, /<div id="root"><\/div>/, path);
     const documentTitle = new JSDOM(response.body).window.document.title;
-    assert.match(documentTitle, /.+ \| Foundry$/, path);
+    if (path === "/") assert.equal(documentTitle, "Foundry — AI-First Collaboration & Workspace for Builders");
+    else assert.match(documentTitle, /.+ \| Foundry$/, path);
     assert.notEqual(documentTitle, "Foundry", path);
     assert.match(response.body, /rel="canonical" href="https:\/\/joinfoundry.xyz/);
     assert.equal((response.body.match(/name="description"/g) || []).length, 1);
@@ -226,8 +231,8 @@ try {
   const homeDocument = new JSDOM(home.body).window.document;
   const peopleRegion = homeDocument.querySelector('.foundry-home-people');
   assert.ok(peopleRegion, "Homepage SSR includes the public people section");
-  assert.equal(peopleRegion.querySelector('[role="status"]')?.textContent, "Loading People…", "SSR and the initial client people request use the same deliberate loading state");
-  assert.equal(peopleRegion.querySelectorAll('.browse-person-card').length, 0, "SSR does not fabricate public profiles");
+  assert.equal(peopleRegion.querySelector('[role="status"]'), null, "SSR seeds the actual public people response");
+  assert.equal(peopleRegion.querySelectorAll('.browse-person-card').length, 1, "SSR includes the single public fixture profile");
   checks++;
   const styles = [...homeDocument.querySelectorAll('link[rel="stylesheet"]')].map(link => link.getAttribute("href"));
   const css = (await Promise.all(styles.map(path => get(path)))).map(response => response.body).join("\n");
@@ -349,7 +354,7 @@ try {
   const adminRedirect=await get("/administration");assert.equal(adminRedirect.status,308);assert.equal(adminRedirect.headers.location,"https://admin.joinfoundry.xyz/");
   const adminShell=await get("/","admin.joinfoundry.xyz");assert.equal(adminShell.status,200);assert.match(adminShell.headers["x-robots-tag"],/noindex/);checks++;
   const protectedLesson = await get("/learning/courses/public/lessons/paid-lesson");
-  assert.equal(protectedLesson.status, 404); assert.match(protectedLesson.body, /<div id="root"><\/div>/); assert.match(protectedLesson.headers["x-robots-tag"], /noindex/); checks++;
+  assert.equal(protectedLesson.status, 404); assert.match(protectedLesson.body, /<h1>Page Not Found<\/h1>/); assert.match(protectedLesson.headers["x-robots-tag"], /noindex/); checks++;
   const publicLesson = await get("/learning/courses/public/lessons/first");
   assert.match(publicLesson.body, /Actual public body/); assert.match(publicLesson.headers["x-robots-tag"], /noindex/); checks++;
   for (const path of ["/people/private", "/projects/missing", "/portfolio/missing", "/this-route-does-not-exist"]) {
@@ -357,7 +362,7 @@ try {
   }
   const broken = await get("/people/broken"); assert.equal(broken.status, 503); assert.equal(broken.headers["cache-control"], "no-store"); checks++;
   const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
-  for (const path of ["/alloy", "/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
+  for (const path of ["/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
     const redirect=await get(path);assert.equal(redirect.status,308);const target=new URL(redirect.headers.location);assert.equal(target.hostname,"alloy.joinfoundry.xyz");
     const response=await get(target.pathname+target.search,target.hostname);assert.equal(response.status,200);assert.equal(new JSDOM(response.body).window.document.title,"Alloy");assert.match(response.body,/href="\/media\/alloy-mark.svg\?v=copper"/);if(target.pathname!=="/")assert.match(response.headers["x-robots-tag"],/noindex/);checks++;
   }
@@ -376,7 +381,7 @@ try {
     for (const value of values) { assert.equal(new URL(value).origin, "https://joinfoundry.xyz"); assert.equal(new URL(value).search, ""); assert.equal(new URL(value).hash, ""); }
     checks++;
   }
-  assert.equal(new Set(urls).size, urls.length); assert.ok(!urls.some(url => /workspace|alloy|lessons|tests|sign-in/.test(url)));
+  assert.equal(new Set(urls).size, urls.length); assert.ok(!urls.some(url => /workspace|alloy\/|lessons|tests|sign-in/.test(new URL(url).pathname)));
   const validManifest = structuredClone(activeManifest);
   for (const manifest of [
     { ...validManifest, index: { ...validManifest.index, key: "private/asset.xml" } },
@@ -474,7 +479,7 @@ try {
         for (const path of ["/", "/how-it-works", "/projects", "/alloy"]) {
           await page.goto(`https://joinfoundry.xyz${path}`, { waitUntil: "networkidle" });
           assert.deepEqual(await page.evaluate(() => window.__enforcedCspViolations), [], `${path} blocked an application script`);
-          if (path === "/alloy") assert.equal(await page.evaluate(() => window.__alloyStartupSeen), true, "Alloy initial appearance did not run");
+          if (path === "/alloy") assert.equal(await page.evaluate(() => window.__alloyStartupSeen), false, "The public Alloy marketing page keeps Foundry appearance");
         }
         await page.evaluate(() => { const script = document.createElement("script"); script.textContent = "window.__cspProbe = true"; document.head.appendChild(script); });
         assert.equal(await page.evaluate(() => window.__cspProbe), undefined, "Unapproved inline script executed");

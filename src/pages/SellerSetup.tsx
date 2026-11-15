@@ -393,7 +393,7 @@ export function SellerPaymentSetup({
             <li>Identity: {value.identityReady ? "Verified" : "Verification Required"}</li>
             <li>
               Seller agreement:{" "}
-              {value.agreementReady ? "Current Agreement Signed" : "Acceptance Required"}
+              {value.agreementReady ? "Current Agreement Accepted" : "Acceptance Required"}
             </li>
             <li>
               Payments:{" "}
@@ -410,7 +410,7 @@ export function SellerPaymentSetup({
             </li>
           </ul>
           {!value.agreementReady && (
-            <p>Review and sign the current Marketplace Seller Agreement after verification.</p>
+            <p>Review and accept the current Marketplace Seller Agreement. Acceptance does not require identity verification.</p>
           )}
           {!value.ready && (
             <>
@@ -530,10 +530,8 @@ export function SellerIdentity({
 }) {
   const [consent, setConsent] = useState(false),
     task = useTask(),
-    { account: sharedAccount } = useApp(),
-    v = account.verification,
-    verified = account.demo ? v.verified : sharedAccount?.identityVerified === true,
-    eligible = verified && account.sellerEligibility?.allowed !== false;
+    { account: sharedAccount, data } = useApp(),
+    eligible = account.sellerEligibility?.allowed !== false;
   useEffect(() => {
     onPendingChange?.(task.pending);
     return () => onPendingChange?.(false);
@@ -548,7 +546,7 @@ export function SellerIdentity({
   };
   useEffect(() => {
     setConsent(false);
-  }, [account.agreement.digest, sharedAccount?.identityStatus]);
+  }, [account.agreement.digest, sharedAccount?.identityStatus, data.session.profileId]);
   return (
     <section className="panel market-form">
       <form
@@ -558,7 +556,7 @@ export function SellerIdentity({
           sign();
         }}
       >
-        {!onboarding && <h2>Seller Identity & Agreement</h2>}
+        {!onboarding && <h2>Marketplace Seller Agreement</h2>}
         <h3>{account.agreement.title}</h3>
         <a className="text-link" href={market.agreementUrl()} download>
           Download Seller Agreement
@@ -582,15 +580,14 @@ export function SellerIdentity({
             {account.sellerEligibility.reason}
           </p>
         )}
-        {!verified && (
-          <p className="small">Complete identity verification to sign the seller agreement.</p>
-        )}
+        <p className="small">Accept this agreement for paid selling. You can prepare drafts before identity verification and payment setup. Free products do not require this agreement.</p>
         {!account.agreementSigned ? (
           <>
             <label className="checkbox-label market-consent">
               <input
                 type="checkbox"
                 required={onboarding}
+                name="marketplaceSellerAgreement"
                 checked={consent}
                 onChange={e => setConsent(e.target.checked)}
                 disabled={!eligible || task.pending}
@@ -604,12 +601,12 @@ export function SellerIdentity({
                 disabled={task.pending || !eligible || !consent}
                 onClick={sign}
               >
-                {task.pending ? <Pending /> : "Sign Seller Agreement"}
+                {task.pending ? <Pending /> : "Accept Marketplace Seller Agreement"}
               </button>
             )}
           </>
         ) : (
-          <p className="info-box">Marketplace Seller Agreement Signed</p>
+          <p className="info-box" role="status">Marketplace Seller Agreement Accepted</p>
         )}
         {(account.signatures.length > 0 || !!account.pages?.signatures?.total) && (
           <SignatureHistory />
@@ -629,7 +626,7 @@ function SignatureHistory() {
   );
   return (
     <details onToggle={event => setOpen(event.currentTarget.open)}>
-      <summary>Signed Seller Agreement History</summary>
+      <summary>Seller Agreement Acceptance History</summary>
       <ErrorBox error={state.error} />
       {state.error && (
         <button type="button" className="text-link" onClick={() => void state.refresh()}>

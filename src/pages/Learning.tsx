@@ -64,7 +64,7 @@ export function Learning({
   const Header = publicBrowse ? BrowseHeader : PageHead;
   const [browseFiltersOpen, setBrowseFiltersOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(
-    () => typeof window === "undefined" || window.matchMedia("(min-width:901px)").matches
+    () => app.publicPresentation || typeof window === "undefined" || window.matchMedia("(min-width:901px)").matches
   );
   useEffect(() => {
     const media = window.matchMedia("(min-width:901px)"),

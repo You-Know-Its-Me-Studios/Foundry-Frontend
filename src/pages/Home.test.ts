@@ -18,7 +18,8 @@ vi.mock("../app/state", async () => ({
   usePerson: () => mocks.app.person,
   useTask: () => ({})
 }));
-vi.mock("../app/data", () => ({
+vi.mock("../app/data", async () => ({
+  RouteDataContext: (await import("react")).createContext(null),
   useRouteData: () => mocks.route,
   RelatedData: ({ children }: any) => children
 }));
@@ -295,7 +296,10 @@ it("does not confuse spotlight owner data with the homepage people request", asy
 
 it("keeps the actual server people markup identical to the initial client state", async () => {
   const server = document.createElement("div");
-  server.innerHTML = renderToString(createElement(MemoryRouter, {}, createElement(HomeDocument)));
+  server.innerHTML = renderToString(createElement(MemoryRouter, {}, createElement(HomeDocument, {
+    snapshot: { version: 1, location: "/", data: mocks.app.data, resources: [] },
+    apiBase: "https://api.joinfoundry.xyz/api"
+  })));
   await render();
   // The loading artwork's clip-path ids come from useId, which differs between a
   // server render and a fresh (non-hydrating) client root; hydration reuses them.

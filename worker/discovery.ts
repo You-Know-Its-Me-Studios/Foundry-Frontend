@@ -1,23 +1,25 @@
 import { createElement, isValidElement, type ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server.browser";
+import { renderToString, renderToStaticMarkup } from "react-dom/server.browser";
 import { StaticRouter } from "react-router-dom";
 import { pages, faq } from "../src/content/information-copy";
 import { paths as learningGuides } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
-import { homeCopy } from "../src/home/content";
-import { HomeDocument, PublicHeader } from "./HomeDocument";
+import { alloyMarketing } from "../src/content/alloy-marketing";
+import { editorialGuide } from "../src/content/editorial-guides";
+import { pageStructuredData, serializeStructuredData } from "../src/content/structured-data";
+import { PublicHeader } from "./HomeDocument";
 import { FoundryFooter } from "../src/components/FoundryFooter";
-import { PublicDocument } from "./PublicDocument";
+import { PublicPageDocument } from "./PublicDocument";
 import { emptyPublicView, publicResourceKey, PUBLIC_SNAPSHOT_ID, type PublicSnapshot } from "../src/app/publicSnapshot";
 import { newsQuery } from "../src/domain/news";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
 import { publicRedirect, publicRedirectResponse } from "./public-redirect";
 import { publicReadHeaders } from "./edge-identity";
-import { PUBLIC_CRAWLER_GROUP } from "./crawler-policy";
+import { PUBLIC_CRAWLER_GROUP, PRIVATE_CRAWL_PATHS } from "./crawler-policy";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
-const disallowed = ["/alloy", "/workspace", "/manage", "/moderation", "/api/", "/sign-in", "/register", "/onboarding", "/forgot-password", "/reset-password", "/verify-email", "/marketplace/cart", "/projects/new", "/projects/*/edit", "/learning/courses/*/tests/", "/*?*"];
+const disallowed = PRIVATE_CRAWL_PATHS;
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
 export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot }
@@ -35,7 +37,7 @@ function href(value: string): string | undefined {
 export function robots(production = true): string {
   if (!production) return "User-agent: *\nDisallow: /\n";
   // A single group gives every declared crawler the same exclusions; no bot-specific override drops them.
-  return ["# Public content may be searched, retrieved by agents, and used for model training or fine-tuning.", ...PUBLIC_CRAWLER_GROUP, "Allow: /", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
+  return ["# Public content may be searched, retrieved by agents, and used for model training or fine-tuning.", ...PUBLIC_CRAWLER_GROUP, "Allow: /", "Allow: /alloy$", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
 }
 export function llms(): string {
   return `# Foundry\n\n> Foundry connects people making software, games, and digital work. Alloy is its communication application, with shared identity and separately authorized conversations.\n\nPublic information may be indexed for search, retrieved by AI agents, and crawled for model training and fine-tuning. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How It Works](${CANONICAL_ORIGIN}/how-it-works.md): Collaboration and clear expectations.\n- [Help](${CANONICAL_ORIGIN}/help.md): Accounts, products, and Alloy conversations.\n\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;
@@ -71,16 +73,22 @@ function nodeMarkdown(node: ReactNode): string {
   return text;
 }
 function renderPublic(snapshot: PublicSnapshot, apiBase: string) {
-  return renderToStaticMarkup(createElement(StaticRouter, { location: snapshot.location }, createElement(PublicDocument, { snapshot, apiBase })));
+  snapshot.apiBase = apiBase;
+  return renderToString(createElement(PublicPageDocument, { snapshot, apiBase }));
 }
 function publicSnapshot(path: string, query: string, resources: PublicSnapshot["resources"] = []): PublicSnapshot {
   return { version: 1, location: path + (query ? `?${query}` : ""), data: emptyPublicView(), resources };
 }
 function staticContent(path: string, query = "", apiBase = ""): PageContent | undefined {
-  if (path === "/") return {
-    path, title: informationMetadata["/"].title, description: homeCopy.description,
-    html: renderToStaticMarkup(createElement(StaticRouter, { location: path }, createElement(HomeDocument))),
-  };
+  if (path === "/alloy") {
+    const snapshot = publicSnapshot(path, query);
+    return { path, title: alloyMarketing.title, description: alloyMarketing.description, snapshot, html: renderPublic(snapshot, apiBase), markdown: `# ${alloyMarketing.title}\n\n${alloyMarketing.introduction}\n\n${alloyMarketing.sections.map(section => `## ${section.heading}\n\n${section.paragraphs.join("\n\n")}`).join("\n\n")}\n` };
+  }
+  const editorial = editorialGuide(path);
+  if (editorial) {
+    const snapshot = publicSnapshot(path, query);
+    return { path, title: editorial.title, description: editorial.description, snapshot, html: renderPublic(snapshot, apiBase), markdown: `# ${editorial.title}\n\n${editorial.description}\n\n${editorial.sections.map(section => `## ${section.heading}\n\n${section.paragraphs.join("\n\n")}${section.example ? `\n\n${section.example}` : ""}`).join("\n\n")}\n` };
+  }
   const guide = /^\/learning\/start\/(join|project|work)$/.exec(path);
   if (guide) {
     const value = learningGuides[guide[1] as keyof typeof learningGuides];
@@ -142,6 +150,15 @@ async function content(env: Env, path: string, version?: string | null, query = 
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;
   }
+  if (path === "/marketplace/seller-agreement") {
+    const value = await api(env, "/marketplace/policies/seller");
+    if (!isObject(value) || typeof value.id !== "string" || typeof value.version !== "string" || typeof value.digest !== "string" || typeof value.title !== "string" || typeof value.effectiveAt !== "string" || !Array.isArray(value.sections) || value.sections.length > 100 || value.sections.some(section => !isObject(section) || typeof section.title !== "string" || typeof section.text !== "string")) throw new DiscoveryFailure(503);
+    const page = readPublicPage({ path, title: value.title, description: informationMetadata[path].description, sections: value.sections.map(section => ({ heading: section.title, paragraphs: [section.text] })) }, path);
+    page.snapshot = publicSnapshot(path, query, [{ key: "policy:marketplace-seller:current", data: value }]);
+    page.html = renderPublic(page.snapshot, env.API_BASE_URL);
+    page.markdown = `# ${page.title}\n\n${value.sections.map(section => `## ${section.title}\n\n${section.text}`).join("\n\n")}\n`;
+    return page;
+  }
   if (policies[path]) {
     if (version && !/^[\w.-]{1,100}$/.test(version)) throw new DiscoveryFailure(404);
     const value = await api(env, `/policies/${policies[path]}${version ? `?version=${encodeURIComponent(version)}` : ""}`);
@@ -152,10 +169,14 @@ async function content(env: Env, path: string, version?: string | null, query = 
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;
   }
-  if (publicDynamicPath(path)) {
+  if (path === "/" || publicDynamicPath(path)) {
     const value = await api(env, `/discovery/representation?${new URLSearchParams({ path, query })}`);
     if (!isObject(value)) throw new DiscoveryFailure(503);
     const page = readPublicPage(value.page, path);
+    if (path === "/") {
+      page.title = informationMetadata["/"].title;
+      page.description = informationMetadata["/"].description;
+    }
     if (page.redirect) return page;
     if (!isObject(value.snapshot)) throw new DiscoveryFailure(503);
     const snapshot = value.snapshot as unknown as PublicSnapshot;
@@ -198,17 +219,15 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const url = new URL(request.url);
   if (!["GET", "HEAD"].includes(request.method) || !response.headers.get("Content-Type")?.includes("text/html")) return response;
   let page: PageContent | undefined, status = response.status;
-  let unavailableApplicationDetail = false;
   try { page = await content(env, url.pathname, url.searchParams.get("version"), url.search.slice(1)); }
   catch (error) {
     status = error instanceof DiscoveryFailure ? error.status : 503;
     if (status === 503) console.error("Public page retrieval failed", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
-    if (status === 404 && publicDynamicPath(url.pathname) && !DIRECTORY_PATHS.includes(url.pathname)) unavailableApplicationDetail = true;
-    else page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly. You can also check our service status.</p><a class="button" href="https://status.joinfoundry.xyz">View Service Status</a><a class="text-link" href="/">Return Home</a></section>' };
+    page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly. You can also check our service status.</p><a class="button" href="https://status.joinfoundry.xyz">View Service Status</a><a class="text-link" href="/">Return Home</a></section>' };
   }
   if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
   if (page && page.path !== url.pathname) return new Response(null, { status: 301, headers: { Location: CANONICAL_ORIGIN + page.path + url.search, "Cache-Control": "no-store" } });
-  if (page) {
+  if (page && !page.snapshot) {
     // Static controls have no handlers yet. Native links remain usable, while
     // editing/toggling waits for the real controller rather than losing input.
     page.html = await new HTMLRewriter()
@@ -216,29 +235,34 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
       .on("summary", { element: element => { element.setAttribute("inert", ""); element.setAttribute("aria-disabled", "true"); } })
       .transform(new Response(page.html)).text();
   }
-  const privatePath = /^\/(alloy|workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password)(\/|$)/.test(url.pathname) || url.pathname === "/projects/new" || /\/edit\/?$/.test(url.pathname) || url.pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(url.pathname);
+  const privatePath = /^\/(workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password)(\/|$)/.test(url.pathname) || /^\/alloy\//.test(url.pathname) || url.pathname === "/projects/new" || /\/edit\/?$/.test(url.pathname) || url.pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(url.pathname);
   const knownApplication = privatePath || /^\/(administration|community)(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
-  if (!page && !knownApplication && !unavailableApplicationDetail) {
+  if (!page && !knownApplication) {
     status = 404;
     page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };
   }
   const indexable = !!page && status === 200 && url.hostname === "joinfoundry.xyz" && !url.search && publicIndexCandidate(url.pathname) && !privatePath;
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store"); headers.delete("Content-Length"); headers.delete("ETag");
-  if (!indexable) headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (indexable) headers.delete("X-Robots-Tag");
+  else headers.set("X-Robots-Tag", "noindex, nofollow");
   const canonical = CANONICAL_ORIGIN + (url.pathname === "/learning" && !url.search ? "/learning/courses" : page?.path || url.pathname);
+  const structured = indexable ? pageStructuredData(url.pathname) : undefined;
+  const schema = structured ? `<script id="foundry-structured-data" type="application/ld+json">${serializeStructuredData(structured)}</script>` : "";
   const tags = `<meta name="robots" content="${indexable ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" content="${escape(page.description)}"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || CANONICAL_ORIGIN + "/media/foundry-social.png")}"><meta name="twitter:card" content="summary_large_image">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("title", { element: element => { if (page) { element.setInnerContent(brandedTitle(url.pathname === "/learning" ? foundryPageLabel(url.pathname, url.search) : page.title)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || url.pathname === "/how-it-works" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
-    .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"]', { element: element => { element.remove(); } })
-    .on("head", { element: element => { element.append(tags, { html: true }); } })
+    .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], #foundry-structured-data', { element: element => { element.remove(); } })
+    .on("head", { element: element => { element.append(tags + schema, { html: true }); } })
     .on("#root", { element: element => {
       if (!page) return;
-      const header = page.path === "/" ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(PublicHeader, { pathname: url.pathname })));
-      const footer = page.path === "/" ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(FoundryFooter)));
+      const header = page.snapshot ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(PublicHeader, { pathname: url.pathname })));
+      const footer = page.snapshot ? "" : renderToStaticMarkup(createElement(StaticRouter, { location: url.pathname }, createElement(FoundryFooter)));
       const snapshot = page.snapshot ? `<script id="${PUBLIC_SNAPSHOT_ID}" type="application/json">${JSON.stringify(page.snapshot).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029")}</script>` : "";
-      element.setInnerContent(page.path === "/" ? page.html : `<a class="skip-link" href="#main">Skip to content</a>${header}<div class="app-content" data-application="foundry"><main id="main">${page.html}</main>${footer}</div>${snapshot}`, { html: true });
+      element.setInnerContent(page.snapshot ? page.html : `<a class="skip-link" href="#main">Skip to content</a>${header}<div class="app-content" data-application="foundry"><main id="main">${page.html}</main>${footer}</div>`, { html: true });
+      // Reading the seed must not mutate the DOM React will hydrate.
+      if (snapshot) element.after(snapshot, { html: true });
     } })
     .transform(new Response(response.body, { status, headers }));
   return request.method === "HEAD" ? new Response(null, rewritten) : rewritten;

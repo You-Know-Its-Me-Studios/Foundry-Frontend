@@ -1,5 +1,5 @@
 
-export interface SitemapEnv { SITEMAPS?: R2Bucket }
+export interface SitemapEnv { SITEMAPS?: R2Bucket; ASSETS?: Fetcher }
 interface FileDescriptor { path?: string; key: string; sha256: string; bytes: number }
 interface SitemapManifest { version: 1; fence: number; generation: string; generatedAt: string; index: FileDescriptor; files: FileDescriptor[] }
 const PREFIX = "public-discovery/v1/";
@@ -42,9 +42,22 @@ async function serve(bucket: R2Bucket, key: string, request: Request, expected?:
     "X-Content-Type-Options": "nosniff", ...(new URL(request.url).hostname !== "joinfoundry.xyz" ? { "X-Robots-Tag": "noindex, nofollow" } : {}),
   } });
 }
-/** Only Cloudflare R2 reads belong here. Never fall through to an API or SPA. */
+/** Discovery snapshots come only from R2. The producer's separate build artifact
+ * comes directly from ASSETS; neither path falls through to an API or SPA. */
 async function resource(request: Request, env: SitemapEnv): Promise<Response | undefined> {
   const url = new URL(request.url), path = url.pathname;
+  if (path === "/sitemap-pages.xml") {
+    if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    if (!env.ASSETS) return unavailable();
+    const source = await env.ASSETS.fetch(new Request(new URL(path, url.origin), { method: request.method }));
+    if (!source.ok || !source.headers.get("content-type")?.includes("xml")) return unavailable();
+    const headers = new Headers(source.headers);
+    headers.set("Content-Type", "application/xml; charset=utf-8");
+    headers.set("X-Robots-Tag", "noindex, nofollow");
+    headers.set("Cache-Control", "no-store");
+    headers.set("X-Content-Type-Options", "nosniff");
+    return new Response(request.method === "HEAD" ? null : source.body, { status: source.status, headers });
+  }
   if (path !== "/sitemap.xml" && path !== "/sitemaps" && !path.startsWith("/sitemaps/")) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   if (!env.SITEMAPS) return unavailable();

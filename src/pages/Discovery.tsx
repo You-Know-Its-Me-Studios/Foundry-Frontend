@@ -39,12 +39,14 @@ import { useSearchParams } from "react-router-dom";
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
+import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
 import { COMPENSATION_KINDS } from "../domain/validation";
 import { Empty, ErrorBox, Field, Loading, PersonCard, ProjectCard } from "../components/ui";
 import { InlineLoader } from "../components/loading/Loaders";
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
+  const publicPresentation = !!usePublicApiBase();
   const [params, setParams] = useSearchParams();
   useEffect(() => {
     if (params.has("opennessMode") || params.has("stack")) {
@@ -68,7 +70,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
         : {
             start: "09:00",
             end: "17:00",
-            timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            timeZone: publicPresentation ? "UTC" : Intl.DateTimeFormat().resolvedOptions().timeZone
           };
   const defaultStart = params.get("workingStart") || preferredWindow.start;
   const defaultEnd = params.get("workingEnd") || preferredWindow.end;

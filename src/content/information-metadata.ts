@@ -1,9 +1,19 @@
 import { homeCopy } from "../home/content";
+import { alloyMarketing } from "./alloy-marketing";
+import { editorialGuides } from "./editorial-guides";
+import { paths as startingGuides } from "./learning-start";
+
+export const HOME_TITLE = "Foundry — AI-First Collaboration & Workspace for Builders";
 
 export const informationMetadata: Record<string, { title: string; description: string }> = {
   "/": {
-    title: "Foundry · Find the Right People. Build What’s Next.",
+    title: HOME_TITLE,
     description: homeCopy.description
+  },
+  "/alloy": { title: alloyMarketing.title, description: alloyMarketing.description },
+  "/marketplace/seller-agreement": {
+    title: "Marketplace Seller Agreement",
+    description: "Review Foundry’s separate Marketplace Seller Agreement before requesting paid selling capabilities, including seller responsibilities, verification, payments, and publishing requirements."
   },
   "/commercial-access-agreement": {
     title: "Foundry Commercial Access Agreement",
@@ -39,5 +49,7 @@ export const informationMetadata: Record<string, { title: string; description: s
     title: "Privacy Policy",
     description:
       "How Foundry handles account, profile, project, conversation, upload, activity, and community information, and how to make a privacy request."
-  }
+  },
+  ...Object.fromEntries(Object.entries(startingGuides).map(([id, guide]) => [`/learning/start/${id}`, { title: guide.title, description: guide.intro }])),
+  ...Object.fromEntries(Object.entries(editorialGuides).map(([path, guide]) => [path, { title: guide.title, description: guide.description }]))
 };

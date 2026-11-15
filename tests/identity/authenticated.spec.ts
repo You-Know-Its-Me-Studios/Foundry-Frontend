@@ -30,6 +30,8 @@ test("verified member signs in, saves a chart, reloads it, and signs out", async
       terms: {
         policyId: terms.policyId,
         digest: terms.digest,
+        guidelinesPolicyId: terms.guidelinesPolicyId,
+        guidelinesDigest: terms.guidelinesDigest,
         statement: terms.statement
       }
     }

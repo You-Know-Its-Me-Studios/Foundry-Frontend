@@ -68,9 +68,9 @@ async function withSecurityHeaders(response: Response): Promise<Response> {
     "Content-Security-Policy",
     copy.headers.get("Content-Security-Policy")!.replace("script-src 'self'", scriptPolicy),
   );
-  return copy.headers.get("Content-Type")?.includes("text/html")
-    ? new HTMLRewriter().on("form,input,textarea,select", { element(element) { element.setAttribute("autocomplete", "off"); } }).transform(copy)
-    : copy;
+  // The browser installs the control policy after hydration. Rewriting React's
+  // server-rendered attributes here would invalidate its initial DOM contract.
+  return copy;
 }
 
 function escapeHtml(value: string): string {
@@ -200,9 +200,8 @@ export default {
       response.headers.set("X-Robots-Tag", "noindex, follow");
       return request.method === "HEAD" ? new Response(null, response) : response;
     }
-    const assetTag = response.headers.get("ETag");
     if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
-      const alloy = /^\/alloy(?:\/|$)/.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
+      const alloy = /^\/alloy\//.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
       response = new HTMLRewriter()
@@ -214,20 +213,9 @@ export default {
         .transform(response);
     }
     if (platform) {
-      // Only authored home HTML is shared. The asset ETag changes on release,
-      // preventing this short cache from serving a previous application's shell.
-      const tag = assetTag;
-      const homeKey = url.pathname === "/" && !url.search && request.method === "GET" && tag
-        ? new Request(`${url.origin}/__home-cache/${encodeURIComponent(tag)}`) : undefined;
-      const homeCache = homeKey ? await caches.open("authored-home-v1") : undefined;
-      if (homeKey && homeCache) { const cached = await homeCache.match(homeKey); if (cached) return withSecurityHeaders(cached); }
-      const document = await withSecurityHeaders(await discoveryDocument(request, env, response));
-      if (homeKey && homeCache && document.status === 200 && !document.headers.has("Set-Cookie")) {
-        const shared = new Response(document.clone().body, document);
-        shared.headers.set("Cache-Control", "public, max-age=0, s-maxage=300");
-        context.waitUntil(homeCache.put(homeKey, shared));
-      }
-      return document;
+      // Public records are re-authorized on every HTML request, including the
+      // homepage, so privacy changes and unpublishing cannot survive a body cache.
+      return withSecurityHeaders(await discoveryDocument(request, env, response));
     }
     if (platform) response.headers.set("X-Robots-Tag", "noindex, nofollow");
     const match = url.pathname.match(/^\/portfolio\/([a-zA-Z0-9_-]+)\/?$/);

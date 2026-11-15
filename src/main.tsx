@@ -31,6 +31,10 @@ import "./expansion.css";
 import "./live.css";
 import { AppProvider, useApp } from "./app/state";
 import { readPublicSnapshot } from "./app/publicSnapshot";
+import type { PublicSnapshot } from "./app/publicSnapshot";
+import { PublicPageDocument } from "../worker/PublicDocument";
+import { API_ROOT } from "./services/connection";
+import { editorialGuides } from "./content/editorial-guides";
 import { installInputModality } from "./app/inputModality";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
@@ -97,6 +101,15 @@ const Authentication = React.lazy(() =>
 const SignIn = isDemoMode ? DemoSignIn : Authentication;
 const Agreements = React.lazy(() =>
   import("./pages/Agreements").then(module => ({ default: module.Agreements }))
+);
+const CommercialOnboardingPage = React.lazy(() =>
+  import("./pages/CommercialOnboarding").then(module => ({ default: module.CommercialOnboardingPage }))
+);
+const AlloyMarketing = React.lazy(() =>
+  import("./pages/AlloyMarketing").then(module => ({ default: module.AlloyMarketing }))
+);
+const EditorialGuide = React.lazy(() =>
+  import("./pages/EditorialGuide").then(module => ({ default: module.EditorialGuide }))
 );
 const IdentityComplete = React.lazy(() =>
   import("./pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
@@ -442,6 +455,7 @@ const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Home /> },
+          { path: "alloy", element: <AlloyMarketing /> },
           { path: "news", element: <News /> },
           { path: "projects", element: <Discovery /> },
           { path: "people", element: <Discovery people /> },
@@ -497,6 +511,7 @@ const routes: RouteObject[] = [
             )
           },
           { path: "learning/start/:path", element: <LearningStart /> },
+          ...Object.keys(editorialGuides).map(path => ({ path: path.slice(1), element: <EditorialGuide /> })),
           { path: "learning/:id", element: <CommunityDetail kind="resources" /> },
           { path: "products/:id", element: <LegacyProduct /> },
           { path: "crews", element: <Learning kind="crews" /> },
@@ -544,6 +559,7 @@ const routes: RouteObject[] = [
             element: <WorkspaceLayout />,
             children: [
               { index: true, element: <Navigate replace to="/workspace/notifications" /> },
+              { path: "commercial-onboarding", element: <CommercialOnboardingPage /> },
               { path: "projects", element: <WorkspaceProjects /> },
               { path: "recruitment", element: <Recruitment /> },
               { path: "shortlists", element: <Shortlists /> },
@@ -739,7 +755,7 @@ const applyBranding = (pathname: string, search: string) => {
       applyApplicationBranding?: (path: string, target: Document, title?: string) => void;
     }
   ).applyApplicationBranding?.(
-    resolveApplication(pathname, search) === "alloy" ? "/alloy" : pathname,
+    resolveApplication(pathname, search) === "alloy" ? "/alloy/messages" : pathname,
     document,
     initial ? undefined : brandedTitle(foundryPageLabel(pathname, search))
   );
@@ -748,7 +764,6 @@ applyBranding(router.state.location.pathname, router.state.location.search);
 router.subscribe(state => applyBranding(state.location.pathname, state.location.search));
 
 installInputModality();
-installAutocompletePolicy();
 try {
   sessionStorage.removeItem("email-sign-in-offer:foundry");
   sessionStorage.removeItem("email-sign-in-offer:alloy");
@@ -757,7 +772,7 @@ try {
 }
 const root = document.getElementById("root");
 if (!root) throw new Error("Foundry could not find its application root.");
-ReactDOM.createRoot(root).render(
+const applicationTree = (
   <React.StrictMode>
     {!isFoundryHost(window.location.hostname) ? (
       <React.Suspense fallback={<ContentLoading variant="page" label="Opening portfolio…" />}>
@@ -768,3 +783,18 @@ ReactDOM.createRoot(root).render(
     )}
   </React.StrictMode>
 );
+
+function InitialPublicPresentation({ snapshot }: { snapshot: PublicSnapshot }) {
+  const [interactive, setInteractive] = React.useState(false);
+  React.useEffect(() => {
+    installAutocompletePolicy();
+    setInteractive(true);
+  }, []);
+  return interactive ? applicationTree : <PublicPageDocument snapshot={snapshot} apiBase={snapshot.apiBase || API_ROOT} />;
+}
+if (initialPublicSnapshot && isFoundryHost(window.location.hostname))
+  ReactDOM.hydrateRoot(root, <InitialPublicPresentation snapshot={initialPublicSnapshot} />);
+else {
+  installAutocompletePolicy();
+  ReactDOM.createRoot(root).render(applicationTree);
+}

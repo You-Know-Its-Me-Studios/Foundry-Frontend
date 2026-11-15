@@ -23,11 +23,12 @@ export interface PublishedPolicy extends PolicyDocument {
   status: "published";
   url: string;
 }
-export type PolicyKind = "terms" | "privacy" | "commercial-access";
+export type PolicyKind = "terms" | "privacy" | "guidelines" | "commercial-access";
 export const COMMERCIAL_ACCESS_TITLE = "Foundry Commercial Access Agreement";
 export const POLICY_TITLES: Record<PolicyKind, string> = {
   terms: "Terms of Service",
   privacy: "Privacy Policy",
+  guidelines: "Community Guidelines",
   "commercial-access": COMMERCIAL_ACCESS_TITLE
 };
 export const policyDate = (value: string) =>

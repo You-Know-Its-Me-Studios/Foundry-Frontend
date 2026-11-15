@@ -479,6 +479,8 @@ export interface MarketAccount extends MarketConfiguration {
     policyId: string;
     digest: string;
     signedAt: string;
+    acceptedAt?: string;
+    method?: "clickwrap";
     version: string;
   }[];
   agreementSigned: boolean;

@@ -28,11 +28,12 @@ export { API_ROOT } from "./connection";
 export const isLocalMockMode = import.meta.env.VITE_DATA_SOURCE === "mock";
 export const API_BASE = API_ROOT;
 export const isDemoMode = isLocalMockMode;
-export type RegistrationTermsInput = { policyId: string; digest: string; statement: string };
+export type RegistrationTermsInput = { policyId: string; digest: string; guidelinesPolicyId: string; guidelinesDigest: string; statement: string };
 export type RegistrationTerms = RegistrationTermsInput & {
   version: string;
   publicVersion?: string;
   url: string;
+  guidelinesUrl: string;
 };
 export type Account = AccountIdentity & {
   email: string;

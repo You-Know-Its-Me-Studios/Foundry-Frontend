@@ -1,4 +1,6 @@
 import { informationMetadata } from "../content/information-metadata";
+import { pageStructuredData, serializeStructuredData } from "../content/structured-data";
+import { brandedTitle } from "../domain/page-title";
 import {
   ADDITIONAL_PUBLIC_PATHS,
   CANONICAL_ORIGIN,
@@ -34,6 +36,17 @@ export function updatePublicMetadata(pathname: string, search: string) {
   canonical.href = CANONICAL_ORIGIN + canonicalPath;
   const mayIndex =
     window.location.hostname === "joinfoundry.xyz" && !search && publicIndexCandidate(pathname);
+  // A client-side navigation must not retain the previous page's Article,
+  // homepage identity graph, or product schema on a different destination.
+  document.head.querySelectorAll("#foundry-structured-data").forEach(node => node.remove());
+  const structured = mayIndex ? pageStructuredData(pathname) : undefined;
+  if (structured) {
+    const script = document.createElement("script");
+    script.id = "foundry-structured-data";
+    script.type = "application/ld+json";
+    script.textContent = serializeStructuredData(structured);
+    document.head.append(script);
+  }
   const description = document.head.querySelector<HTMLMetaElement>('meta[name="description"]');
   const initial = description?.dataset.foundryPath === pathname;
   // Preserve the authorized initial document metadata rather than replacing it with generic copy.
@@ -51,7 +64,7 @@ export function updatePublicMetadata(pathname: string, search: string) {
   const summaryNode = meta("name", "description", summary);
   summaryNode.removeAttribute("data-foundry-path");
   summaryNode.removeAttribute("data-foundry-public");
-  meta("property", "og:title", info?.title || "Foundry");
+  meta("property", "og:title", info ? brandedTitle(info.title) : "Foundry");
   meta("property", "og:description", summary);
   meta("property", "og:url", CANONICAL_ORIGIN + canonicalPath);
   meta(

@@ -147,8 +147,8 @@ export function MarketplaceStudio() {
               <section className="panel">
                 <h2>Complete Your Seller Setup</h2>
                 <p>
-                  Add your storefront details, verify your identity and sign the seller agreement
-                  before publishing.
+                  Add your public storefront and support details before publishing. Identity,
+                  seller agreement and payment setup are required only for paid products.
                 </p>
                 <button
                   className="button"
@@ -306,12 +306,16 @@ function PaidSelling() {
     <section className="panel market-form">
       <h2>Paid Selling</h2>
       <p>
-        Before your first paid product: verify your identity, sign the Marketplace Seller Agreement
-        and set up payments.
+        Before your first paid product: accept the Marketplace Seller Agreement, verify your
+        identity if needed, and set up payments. You can save drafts and publish genuinely free
+        products without these paid-selling steps.
       </p>
       <button type="button" className="button subtle" onClick={() => setOpen(true)}>
         Review Selling Requirements
       </button>
+      <Link className="text-link" to="/workspace/commercial-onboarding?capabilities=commercial,marketplace&returnTo=%2Fworkspace%2Fstorefront">
+        Set Up Commercial Access and Paid Selling Together
+      </Link>
       {open && (
         <SellingRequirements
           scope="marketplace"

@@ -12,6 +12,7 @@ type Copy = {
   role?: string;
   version?: string | number;
   at?: string;
+  method?: string;
   url: string;
 };
 type Documents = {
@@ -76,7 +77,7 @@ export function Agreements() {
         ...state.data.seller.copies.map(row => ({
           ...row,
           title: "Marketplace Seller Agreement",
-          status: "Signed",
+          status: row.method === "clickwrap" ? "Accepted electronically" : "Signed",
           key: `seller:${row.id}`
         })),
         ...state.data.projects.map(row => ({

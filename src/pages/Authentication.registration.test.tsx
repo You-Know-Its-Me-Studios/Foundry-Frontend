@@ -64,6 +64,9 @@ const first = {
   version: "first",
   digest: "a".repeat(64),
   url: "/terms?version=first",
+  guidelinesPolicyId: "guidelines:first",
+  guidelinesDigest: "c".repeat(64),
+  guidelinesUrl: "/guidelines?version=first",
   statement
 };
 const second = {
@@ -71,6 +74,9 @@ const second = {
   version: "second",
   digest: "b".repeat(64),
   url: "/terms?version=second",
+  guidelinesPolicyId: "guidelines:first",
+  guidelinesDigest: "c".repeat(64),
+  guidelinesUrl: "/guidelines?version=first",
   statement
 };
 let host: HTMLDivElement, root: ReturnType<typeof createRoot>;
@@ -169,6 +175,8 @@ it("preserves input and requires a deliberate resubmit when Terms change", async
   expect(mock.register.mock.calls[1][0].terms).toEqual({
     policyId: second.policyId,
     digest: second.digest,
+    guidelinesPolicyId: second.guidelinesPolicyId,
+    guidelinesDigest: second.guidelinesDigest,
     statement
   });
 });
@@ -199,6 +207,8 @@ it("binds the final OAuth create action to the shown Terms without creating anot
   expect(mock.complete).toHaveBeenCalledWith("Provider Member", "provider_member", {
     policyId: first.policyId,
     digest: first.digest,
+    guidelinesPolicyId: first.guidelinesPolicyId,
+    guidelinesDigest: first.guidelinesDigest,
     statement
   });
   expect(mock.register).not.toHaveBeenCalled();

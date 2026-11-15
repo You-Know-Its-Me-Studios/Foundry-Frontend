@@ -7,7 +7,7 @@
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
-      "contact": "youknowitsmestudios@gmail.com",
+      "contact": "{{FOUNDRY_LEGAL_CONTACT_EMAIL}}",
       "minimumAge": 18
     },
     "sections": [
@@ -15,7 +15,7 @@
         "id": "service",
         "title": "Foundry and These Terms",
         "paragraphs": [
-          "Foundry is operated by You Know Its Me Studios, based in Saint Augustine, Florida, United States. These terms govern your use of Foundry’s website, accounts, collaboration tools, and connected community features. Contact us at youknowitsmestudios@gmail.com.",
+          "Foundry is operated by You Know Its Me Studios, based in Saint Augustine, Florida, United States. These terms govern your use of Foundry’s website, accounts, collaboration tools, and connected community features. Contact us at {{FOUNDRY_LEGAL_CONTACT_EMAIL}}.",
           "Foundry helps people present their work, find projects and collaborators, and organize AI-assisted development. By creating an account or using the service, you agree to these terms and the Community Guidelines. Our Privacy Policy explains how we handle personal information."
         ]
       },
@@ -96,7 +96,7 @@
         "id": "moderation",
         "title": "Reporting and Moderation",
         "paragraphs": [
-          "Use Report on the relevant Foundry content or Alloy message or community to raise a concern. For account, privacy, rights, or other support concerns, contact youknowitsmestudios@gmail.com with the relevant URL and a concise description.",
+          "Use Report on the relevant Foundry content or Alloy message or community to raise a concern. For account, privacy, rights, or other support concerns, contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} with the relevant URL and a concise description.",
           "We may review reports, request context, restrict content or access, pause a listing, or take account or community moderation action for a violation, attempted circumvention, abuse, or security concern. Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent restriction from Foundry communities, and suspension or permanent deactivation of the Foundry account. Moderation does not require proving financial loss. Reports and automated flags are prompts for human review, not automatic findings of misconduct, and no report guarantees a particular outcome.",
           "You may ask for a moderation decision to be reviewed by contacting us with its case identifier and relevant additional information. Do not include unnecessary personal information or publish private reports to pressure another member.",
           "Separately from moderation, You Know Its Me Studios, operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable. A claim and any recovery depend on the facts, applicable law, required proof, and available defenses. These Terms impose no automatic fine, preset damages, criminal consequence, or guaranteed recovery of legal costs."
@@ -187,7 +187,7 @@
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
-      "contact": "youknowitsmestudios@gmail.com",
+      "contact": "{{FOUNDRY_LEGAL_CONTACT_EMAIL}}",
       "minimumAge": 18
     },
     "sections": [
@@ -195,7 +195,7 @@
         "id": "operator",
         "title": "Who Handles Your Information",
         "paragraphs": [
-          "You Know Its Me Studios, based in Saint Augustine, Florida, United States, operates Foundry. Contact youknowitsmestudios@gmail.com for privacy questions and requests. This policy covers the Foundry website, account and collaboration features, and communication through Alloy.",
+          "You Know Its Me Studios, based in Saint Augustine, Florida, United States, operates Foundry. Contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} for privacy questions and requests. This policy covers the Foundry website, account and collaboration features, and communication through Alloy.",
           "Foundry is for adults aged 18 and older. We do not offer accounts for children. If you believe a child has provided personal information, contact us so we can review and address it."
         ]
       },
@@ -299,7 +299,7 @@
         "title": "Your Choices and Privacy Requests",
         "paragraphs": [
           "Use Profile Settings for visibility and availability, Account Settings for email notifications and security, and the project and conversation controls for the relevant work. Turning off optional notifications does not remove messages needed for sign-in, verification, recovery, or an essential account notice.",
-          "For access, correction, export, deletion, account closure, or a privacy concern, email youknowitsmestudios@gmail.com from your account address where possible. Include your handle and the type of request; do not email a password or unnecessary identity documents. We may ask for proportionate information to confirm account ownership before acting.",
+          "For access, correction, export, deletion, account closure, or a privacy concern, email {{FOUNDRY_LEGAL_CONTACT_EMAIL}} from your account address where possible. Include your handle and the type of request; do not email a password or unnecessary identity documents. We may ask for proportionate information to confirm account ownership before acting.",
           "Privacy rights and available remedies depend on the law that applies to you. We will assess your request under applicable requirements; this policy does not require you to waive those rights or prevent you from contacting a relevant regulator."
         ]
       },
@@ -314,7 +314,7 @@
         "id": "updates",
         "title": "Policy Updates and Contact",
         "paragraphs": [
-          "Questions can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com."
+          "Questions can be sent to You Know Its Me Studios at {{FOUNDRY_LEGAL_CONTACT_EMAIL}}."
         ]
       },
       {
@@ -325,7 +325,7 @@
           "Didit hosts identity-document and selfie collection. Foundry retains private verification receipts and encrypted signing evidence. A Marketplace Seller Agreement records the accepted document, version, hash, authenticated account, verification association, explicit consent and signing time, with a private archive and a downloadable copy. A separate commercial-access agreement does not replace seller consent.",
           "Stripe is the selected payment and seller-onboarding provider. Stripe hosts payment and onboarding forms; Foundry stores provider references, capability status and accounting and entitlement records rather than full card or bank credentials. A preorder saves a provider payment-method reference and explicit future-charge consent, not a long-lived card authorization. Payment availability depends on account eligibility, product availability, and applicable provider and tax requirements.",
           "Private product files use Cloudflare R2. Server-authorized, short-lived access links and delivery events record when a link was issued and when a response began, completed or was interrupted. A completed server response does not prove a buyer saved, opened or played the file. Malware and archive validation inspect uploaded bytes without executing uploaded programs on the application server. Browser-playable products run on a separate isolated delivery origin and do not inherit Foundry account cookies or application storage. Creators may allow anonymous free play or demo play; that does not create an acquisition, library entitlement or review eligibility.",
-          "Product access, support, financial audit and signing records may remain after delisting, cancellation, community membership changes or an account privacy request where needed to preserve acquired rights, administer refunds, investigate abuse or meet legal obligations. There is no promised automatic erasure schedule for those records. Send access, correction or deletion requests to youknowitsmestudios@gmail.com. Creator-follow emails are optional and have an unsubscribe control; important order and preorder notices are separate. Demo commerce remains in the isolated demo database, does not charge money or send real marketing messages, and is excluded from business revenue reporting."
+          "Product access, support, financial audit and signing records may remain after delisting, cancellation, community membership changes or an account privacy request where needed to preserve acquired rights, administer refunds, investigate abuse or meet legal obligations. There is no promised automatic erasure schedule for those records. Send access, correction or deletion requests to {{FOUNDRY_LEGAL_CONTACT_EMAIL}}. Creator-follow emails are optional and have an unsubscribe control; important order and preorder notices are separate. Demo commerce remains in the isolated demo database, does not charge money or send real marketing messages, and is excluded from business revenue reporting."
         ]
       },
       {
@@ -351,7 +351,7 @@
     "operator": {
       "name": "You Know Its Me Studios",
       "location": "Saint Augustine, Florida, United States",
-      "contact": "youknowitsmestudios@gmail.com",
+      "contact": "{{FOUNDRY_LEGAL_CONTACT_EMAIL}}",
       "minimumAge": 18
     },
     "sections": [
@@ -359,7 +359,7 @@
         "id": "about",
         "title": "About This Agreement",
         "paragraphs": [
-          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, operating Foundry from Saint Augustine, Florida, United States. It sets the commitments for optional agreement-gated commercial access on Foundry and its Alloy community. Contact youknowitsmestudios@gmail.com with questions.",
+          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, operating Foundry from Saint Augustine, Florida, United States. It sets the commitments for optional agreement-gated commercial access on Foundry and its Alloy community. Contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} with questions.",
           "You may continue without signing and retain otherwise eligible ordinary communication access. Signing is required only for the commercial access that expressly requires this agreement and does not promise a job, paid work, payment protection, or a successful collaboration. The general Terms of Service and Community Guidelines continue to apply to everyone."
         ]
       },
@@ -403,7 +403,7 @@
         "title": "Access and Account Deactivation",
         "paragraphs": [
           "Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent restriction from Foundry communities, and suspension or permanent deactivation of the Foundry account. These consequences can apply to attempts as well as completed diversion.",
-          "Moderation protects the platform and community and does not require proving financial loss. Staff may review reports and relevant voluntarily supplied evidence; an automated flag is not an automatic finding. Leaving a community, changing accounts, or signing again does not bypass a suspension. You may request review by contacting youknowitsmestudios@gmail.com with the case identifier and relevant context."
+          "Moderation protects the platform and community and does not require proving financial loss. Staff may review reports and relevant voluntarily supplied evidence; an automated flag is not an automatic finding. Leaving a community, changing accounts, or signing again does not bypass a suspension. You may request review by contacting {{FOUNDRY_LEGAL_CONTACT_EMAIL}} with the case identifier and relevant context."
         ]
       },
       {
@@ -422,7 +422,7 @@
           "That signing action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and verified identity. Acceptance of general Terms, an older acceptance without the required identity and signature evidence, or a different document does not count. Your electronic signature is an evidence-backed acceptance; it is not notarized or a qualified signature and is not a cryptographic signature made by you.",
           "Foundry preserves the exact accepted agreement, document identity, versions, content hash, authenticated account association, verification receipt and relevant check evidence, exact consent, acceptance identifier and server signing timestamp. The encrypted record and private backup support a downloadable signed copy. Previously executed copies remain unchanged.",
           "Otherwise eligible ordinary communication remains available without verification or signing. Account eligibility, applicable verification, community membership, and moderation restrictions still apply. Leaving a community does not erase signing or moderation history; see the Privacy Policy for retention and requests.",
-          "The effective date and public version appear with this document. Questions about verification, the agreement, or review of an account decision can be sent to You Know Its Me Studios at youknowitsmestudios@gmail.com. Do not email identity photographs or selfies. Nothing here promises an outcome or removes rights that applicable law does not permit to be waived."
+          "The effective date and public version appear with this document. Questions about verification, the agreement, or review of an account decision can be sent to You Know Its Me Studios at {{FOUNDRY_LEGAL_CONTACT_EMAIL}}. Do not email identity photographs or selfies. Nothing here promises an outcome or removes rights that applicable law does not permit to be waived."
         ]
       },
       {

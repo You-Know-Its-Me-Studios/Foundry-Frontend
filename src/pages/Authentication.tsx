@@ -216,6 +216,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
               const acceptedTerms = terms && {
                 policyId: terms.policyId,
                 digest: terms.digest,
+                guidelinesPolicyId: terms.guidelinesPolicyId,
+                guidelinesDigest: terms.guidelinesDigest,
                 statement: terms.statement
               };
               if (providerRegistration) {
@@ -355,7 +357,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                     {part}
                   </Link>
                 ) : part === "Community Guidelines" ? (
-                  <Link key={index} to="/guidelines">
+                  <Link key={index} to={terms.guidelinesUrl}>
                     {part}
                   </Link>
                 ) : (

@@ -38,7 +38,7 @@ export function HeaderAccount() {
   const person = usePerson();
   const { appLoading, mfaChallenge, application } = useApp();
   const location = useLocation();
-  if (appLoading) return <HeaderAccountPending />;
+  if (appLoading) return <HeaderAccountPending application={application} />;
   if (!person || mfaChallenge)
     return (
       <Link

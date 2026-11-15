@@ -52,7 +52,8 @@ export function canonicalDestination(value: string, hostname = browserHostname()
     url.password
   )
     return value;
-  if (/^\/alloy(?:\/|$)/.test(url.pathname)) {
+  if (!isAlloyHostname(hostname) && url.pathname === "/alloy/") url.pathname = "/alloy";
+  if (/^\/alloy\/.+/.test(url.pathname) || url.pathname === "/alloy" && isAlloyHostname(hostname)) {
     url.pathname = url.pathname.replace(/^\/alloy/, "") || "/";
     url.hostname = "alloy.joinfoundry.xyz";
   } else if (/^\/administration(?:\/|$)/.test(url.pathname)) {

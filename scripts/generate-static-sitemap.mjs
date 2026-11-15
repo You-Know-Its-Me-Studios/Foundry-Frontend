@@ -2,10 +2,16 @@
 // It never collects application data or executes during an HTTP request.
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { CANONICAL_ORIGIN, STATIC_PATHS, DIRECTORY_PATHS, ADDITIONAL_PUBLIC_PATHS, publicIndexCandidate } from "../src/domain/public-routes.ts";
+import { editorialGuide } from "../src/content/editorial-guides.ts";
 const escape = value => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS.filter(path => path !== "/learning"), ...ADDITIONAL_PUBLIC_PATHS];
 if (paths.length > 50000 || new Set(paths).size !== paths.length || paths.some(path => !publicIndexCandidate(path) || new URL(path, CANONICAL_ORIGIN).pathname !== path || /[?#]/.test(path))) throw new Error("Invalid public sitemap route inventory");
-const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path => `<url><loc>${escape(CANONICAL_ORIGIN + path)}</loc></url>`).join("")}</urlset>`;
+const lastmod = path => {
+  const guide = editorialGuide(path);
+  const value = guide?.updatedAt || guide?.publishedAt;
+  return value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined;
+};
+const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path => `<url><loc>${escape(CANONICAL_ORIGIN + path)}</loc>${lastmod(path) ? `<lastmod>${escape(lastmod(path))}</lastmod>` : ""}</url>`).join("")}</urlset>`;
 const output = new URL("../public/sitemaps/", import.meta.url);
 await mkdir(output, { recursive: true });
 const final = new URL("pages.xml", output);
@@ -14,5 +20,15 @@ try { previous = await readFile(final, "utf8"); } catch (error) { if (error.code
 if (previous !== xml) {
   const temporary = new URL(`pages.${process.pid}.tmp`, output);
   try { await writeFile(temporary, xml, "utf8"); await rename(temporary, final); }
+  finally { await rm(temporary, { force: true }); }
+}
+// The producer reads this build-produced artifact directly, rather
+// than its own current snapshot alias at /sitemaps/pages.xml.
+const sourceArtifact = new URL("../public/sitemap-pages.xml", import.meta.url);
+let sourcePrevious;
+try { sourcePrevious = await readFile(sourceArtifact, "utf8"); } catch (error) { if (error.code !== "ENOENT") throw error; }
+if (sourcePrevious !== xml) {
+  const temporary = new URL(`../public/sitemap-pages.${process.pid}.tmp`, import.meta.url);
+  try { await writeFile(temporary, xml, "utf8"); await rename(temporary, sourceArtifact); }
   finally { await rm(temporary, { force: true }); }
 }

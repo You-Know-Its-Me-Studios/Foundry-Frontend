@@ -1,4 +1,4 @@
-import { informationMetadata } from "../content/information-metadata";
+import { HOME_TITLE, informationMetadata } from "../content/information-metadata";
 import { RESOURCE_TYPES } from "./learning";
 
 const words = (value: string) =>
@@ -30,13 +30,15 @@ const workspace: Record<string, string> = {
   compare: "Compare Profiles",
   analytics: "Analytics"
 };
-export const brandedTitle = (label: string) => (label === "Foundry" ? label : `${label} | Foundry`);
+export const brandedTitle = (label: string) =>
+  label === "Foundry" || label === HOME_TITLE || label.endsWith(" | Foundry") ? label : `${label} | Foundry`;
 
 /** Route-only labels never expose a private entity before its current read is authorized. */
 export function foundryPageLabel(path: string, search = ""): string {
   const parts = path.split("/").filter(Boolean),
     params = new URLSearchParams(search);
-  if (!parts.length) return "Home";
+  if (!parts.length) return HOME_TITLE;
+  if (informationMetadata[path]) return informationMetadata[path].title;
   if (path === "/learning")
     return RESOURCE_TYPES.some(({ value }) => value === params.get("kind"))
       ? "Resources"

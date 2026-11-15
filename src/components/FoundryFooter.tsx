@@ -49,6 +49,7 @@ export function FoundryFooter({
         <Link to="/terms">Terms of Service</Link>
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/commercial-access-agreement">Commercial Access Agreement</Link>
+        <Link to="/marketplace/seller-agreement">Marketplace Seller Agreement</Link>
         {previewLinks}
       </nav>
       <div className="foundry-footer-bottom">
