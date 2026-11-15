@@ -41,8 +41,8 @@ vi.mock("../pages/SellerSetup", () => ({ SellerIdentity: () => null, StorefrontF
 vi.mock("../services/marketplace", () => ({ marketplaceServices: {} }));
 vi.mock("../services/api", () => ({
   authClient: {},
-  isDemoMode: false,
-  isLocalMockMode: false,
+
+
   request: vi.fn()
 }));
 import { RequiredOnboarding } from "./Onboarding";

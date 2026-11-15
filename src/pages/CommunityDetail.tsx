@@ -14,7 +14,7 @@ import { RelatedData, mergeView, useRelatedData } from "../app/data";
 import { buttonVariants } from "@/components/ui/button";
 import { workspaceServices } from "../services/workspace";
 import { useState, useEffect } from "react";
-import { isDemoMode } from "../services/api";
+
 import { editorReturn } from "../domain/live-ux";
 import { resourceTypeLabel, resourceFormatLabel } from "../domain/learning";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -145,7 +145,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     return result;
   };
   useEffect(() => {
-    if (!isDemoMode && r?.title) {
+    if (r?.title) {
       document.querySelector('meta[property="og:title"]')?.setAttribute("content", r.title);
     }
   }, [r?.title]);
@@ -185,8 +185,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   : "/learning/sessions"
                 : kind === "partners"
                   ? "/learning/tools"
-                  : !isDemoMode
-                    ? r?.projectId &&
+                  : r?.projectId &&
                       [
                         "contributions",
                         "references",
@@ -197,7 +196,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       ].includes(kind)
                       ? `/manage/${r.projectId}/work?tab=${kind}`
                       : editorReturn(kind).to
-                    : "/workspace/learning"
           }
           label={`Back to ${
             kind === "resources"
@@ -225,7 +223,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   <header className="community-header content-stack">
                     {(kind !== "resources" || r.state !== "published" || r.status) && (
                       <div className="tags">
-                        {r.demo && kind !== "resources" && <span>Demo</span>}
+                        {r.demo && kind !== "resources" && <span>Sample</span>}
                         {kind !== "resources" && (
                           <span>
                             {kind === "sessions"
@@ -246,7 +244,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       title={r.title}
                       titleAccessory={
                         kind === "resources" && r.demo ? (
-                          <span className="badge">Demo</span>
+                          <span className="badge">Sample</span>
                         ) : undefined
                       }
                       body={kind === "resources" ? undefined : r.summary}
@@ -254,7 +252,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                         own ? (
                           <Link
                             className="button subtle"
-                            to={`/workspace/editor/${kind}/${r.id}${!isDemoMode ? `?returnTo=${encodeURIComponent(recordPath(kind, r.id))}` : ""}`}
+                            to={`/workspace/editor/${kind}/${r.id}${`?returnTo=${encodeURIComponent(recordPath(kind, r.id))}`}`}
                           >
                             Edit
                           </Link>

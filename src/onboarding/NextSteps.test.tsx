@@ -16,7 +16,7 @@ vi.mock("../app/state", () => ({
   useApp: () => ({ account: { onboardingRequired: false } })
 }));
 vi.mock("../app/expansion", () => ({ useExpansion: () => mocked.state }));
-vi.mock("../services/api", () => ({ isLocalMockMode: false, request: vi.fn() }));
+vi.mock("../services/api", () => ({  request: vi.fn() }));
 vi.mock("../services/application", () => ({ currentApplication: () => "alloy" }));
 vi.mock("../components/ui", () => ({
   ErrorBox: ({ error }: { error: Error | undefined }) =>

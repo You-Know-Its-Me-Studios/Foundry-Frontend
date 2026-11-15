@@ -13,7 +13,7 @@ import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation
 import QRCode from "qrcode";
 import { useApp } from "../app/state";
 import { ErrorBox, Field, PageHead, Pending } from "../components/ui";
-import { authClient, isDemoMode, type MfaEnrollment, type MfaStatus } from "../services/api";
+import { authClient, type MfaEnrollment, type MfaStatus } from "../services/api";
 import { SectionLoader } from "../components/loading/Loaders";
 import { supportContactEmail } from "../content/legal-contact";
 import "./security.css";
@@ -400,7 +400,7 @@ function SecuritySettings() {
   useEffect(() => {
     mounted.current = true;
     const statusGeneration = generation;
-    if (isDemoMode) return;
+
     const reload = () => {
       if (!locked.current)
         void load().catch(e => {
@@ -507,7 +507,6 @@ function SecuritySettings() {
   useEffect(() => {
     if (!status?.setupPending) resumeAttempted.current = false;
     if (
-      isDemoMode ||
       !status?.configured ||
       status.enabled ||
       !status.setupPending ||
@@ -523,19 +522,7 @@ function SecuritySettings() {
     // Redirect query parameters are not evidence of either.
     void run(startEnrollment);
   }, [status, enrollment, recoveryCodes, busy, error, run, startEnrollment]);
-  if (isDemoMode)
-    return (
-      <AccountPage
-        title="Security"
-        body="Manage two-step verification and account recovery."
-        className="foundry-security"
-      >
-        <p>Manage account security on Foundry.</p>
-        <a className="button" href="https://joinfoundry.xyz/workspace/security">
-          Open Account Security
-        </a>
-      </AccountPage>
-    );
+
   return (
     <AccountPage
       title="Security"

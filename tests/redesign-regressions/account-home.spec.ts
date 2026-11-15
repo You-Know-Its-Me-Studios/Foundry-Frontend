@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
-import { makeSeed } from "../../src/services/seed";
+import { makeSeed } from "../fixtures/domain-data";
 const person = { ...makeSeed().profiles[0], demo:true };
 const evidence="artifacts/redesign-corrections";
 async function setup(page:Page, scene:string, respond:(path:string,body:any)=>any) {

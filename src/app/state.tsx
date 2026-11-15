@@ -28,7 +28,7 @@ import {
   type NotificationPage,
   type NotificationSummary
 } from "../services/data";
-import { authClient, isDemoMode, isLocalMockMode, type AuthSession } from "../services/api";
+import { authClient, type AuthSession } from "../services/api";
 import { newestIdentity } from "../domain/identity";
 import { type WorkspaceSummary } from "../services/workspace";
 import type { FoundryServices } from "../services/contracts";
@@ -76,8 +76,7 @@ const unloadedView: ViewData = {
   media: [],
   reports: [],
   blockedPeople: [],
-  session: { profileId: null },
-  config: { latency: 0, failNext: null }
+  session: { profileId: null }
 };
 type BootstrapState = {
   data: ViewData;
@@ -174,9 +173,7 @@ export function AppProvider({
           run.again = false;
           try {
             await withReadScope(run.controller.signal, async () => {
-              const nextSession = isLocalMockMode
-                ? undefined
-                : await authClient.session(run.controller.signal, application);
+              const nextSession = await authClient.session(run.controller.signal, application);
               if (!valid()) return;
               if (nextSession?.mfaChallenge && (nextSession.profileId || nextSession.account)) {
                 install(undefined);
@@ -193,17 +190,7 @@ export function AppProvider({
                 install(undefined);
               }
               const loaded = await services.view(run.controller.signal);
-              const next = isLocalMockMode
-                ? {
-                    ...unloadedView,
-                    revision: loaded.revision,
-                    config: loaded.config,
-                    session: loaded.session,
-                    profiles: loaded.profiles.filter(
-                      person => person.id === loaded.session.profileId
-                    )
-                  }
-                : loaded;
+              const next = loaded;
               if (!valid()) return;
               if (nextSession && nextSession.profileId !== next.session.profileId) {
                 accountGeneration.current++;
@@ -255,13 +242,13 @@ export function AppProvider({
   }, [requestRefresh]);
   const refreshAccount = useCallback(
     async (reconcile = false) => {
-      if (isLocalMockMode || !installed.current) return;
+      if (!installed.current) return;
       const generation = ++accountGeneration.current,
         profileId = installed.current.data.session.profileId,
         controller = new AbortController();
       auxiliary.current.add(controller);
       try {
-        if (reconcile && profileId && !isDemoMode) await authClient.reconcileIdentity();
+        if (reconcile && profileId) await authClient.reconcileIdentity();
         if (controller.signal.aborted) return;
         const next = await authClient.session(controller.signal, application);
         const current = installed.current;
@@ -597,16 +584,10 @@ export function AppProvider({
   const act = useCallback(
     async <T,>(task: () => Promise<T>, message?: string) => {
       const result = await task();
-      if (isLocalMockMode) {
-        await refresh();
-        window.dispatchEvent(
-          new CustomEvent("foundry-data-mutated", { detail: { application, path: "*" } })
-        );
-      }
       if (message) toast(message);
       return result;
     },
-    [application, refresh, toast]
+    [toast]
   );
   const publicPresentation =
     initialPresentation.current &&

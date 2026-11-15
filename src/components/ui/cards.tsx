@@ -396,7 +396,7 @@ export function PersonCard({
                 ? "Availability Not Set"
                 : "Unavailable"}
         </span>
-        {person.demo && <span className="browse-person-demo">Demo</span>}
+        {person.demo && <span className="browse-person-demo">Sample</span>}
       </div>
       <div className="browse-card-actions">
         <Link className="text-link" to={`/people/${person.id}`}>

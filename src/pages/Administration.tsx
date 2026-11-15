@@ -225,10 +225,6 @@ export function Administration() {
       >
         {p && (
           <>
-            {p.demo && (
-              <p className="demo-note">Demo Administration · All Financial Activity Is Simulated</p>
-            )}
-
             {tab === "audit" && (
               <section className="panel">
                 <h2>Audit History</h2>

@@ -164,11 +164,7 @@ test("live catalogue language, home fallback and headings stay coherent", async 
   await expect(
     page.getByRole("heading", { name: "No Public Projects Yet" }),
   ).toBeVisible();
-  await expect(page.getByText("Sample projects · Local preview")).toHaveCount(
-    0,
-  );
   await page.goto("/people");
-  await expect(page.getByText("Fictional contributor profiles")).toHaveCount(0);
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "Prepare Your First Collaboration" }),
@@ -562,11 +558,6 @@ test("matching alerts keep search context, account redirects, billing and analyt
   ).toBeDisabled();
   await page.getByRole("link", { name: "Back", exact: true }).click();
   await expect(page).toHaveURL(/\/people\?disciplines=Programming$/);
-  await page.goto("/workspace/settings?tab=account");
-  await expect(page).toHaveURL(/\/workspace\/account$/);
-  await expect(
-    page.getByRole("link", { name: "Switch Persona or Reset Data" }),
-  ).toHaveCount(0);
   await page.goto("/workspace/analytics");
   await expect(
     page.getByRole("heading", { name: "Included With Foundry Plus" }),

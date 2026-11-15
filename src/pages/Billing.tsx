@@ -31,7 +31,7 @@ import {
 import { CourseRefund } from "../courses/CourseRefund";
 import type { Order } from "../domain/expansion";
 import "../foundry-commerce.css";
-import { isDemoMode } from "../services/api";
+
 import {
   clearRefundIntent,
   definitiveRefundFailure,
@@ -85,8 +85,7 @@ export function Billing() {
     application,
     profileId: person!.id,
     system: "core" as const,
-    orderId,
-    showcase: isDemoMode
+    orderId
   });
   const openRefund = (order: Order, accepted?: { requestId: string; reason: string }) => {
     const existing = readRefundIntent(refundScope(order.id));

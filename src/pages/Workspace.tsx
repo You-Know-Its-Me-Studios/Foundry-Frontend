@@ -11,7 +11,7 @@ import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import { profileIssues, needsPublicationRequirements } from "../domain/profile-publication";
 import { safeReturnPath } from "../domain/live-ux";
 import { ProfilePreview, ProfileVisibility } from "../components/JourneyControls";
-import { isDemoMode } from "../services/api";
+
 import { WorkingWindowFields } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
 import { Freshness } from "../components/CollaborationUtilities";
@@ -24,11 +24,11 @@ import { ProfessionalEditor } from "../components/ProfileProfessionalEditor";
 import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";
-import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
+import { Link, Navigate } from "../components/ApplicationNavigation";
 import { ArrowRight, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
-import { Avatar, Badge, Empty, ErrorBox, Field, Modal, PageHead, Pending } from "../components/ui";
+import { Badge, Empty, ErrorBox, Field, Modal, PageHead, Pending } from "../components/ui";
 import { InlineLoader } from "../components/loading/Loaders";
 export function WorkspaceProjects() {
   const { data } = useApp();
@@ -146,9 +146,7 @@ export function WorkspaceProjects() {
           }
           body={
             tab === "joined"
-              ? isDemoMode
-                ? "An accepted offer creates a team membership and adds that project here. Explore a role that fits your skills."
-                : "Explore a role that fits your skills."
+              ? "Explore a role that fits your skills."
               : "Start with a project name and save a draft. You can return to the evidence, scope and recruitment details later."
           }
           action={
@@ -181,12 +179,10 @@ export function Settings() {
   const person = usePerson()!;
   const { data, services } = useApp();
   const task = useTask();
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const tab = params.get("tab") === "preferences" ? "privacy" : params.get("tab") || "profile";
-  useEffect(() => {
-    if (!isDemoMode && tab === "account") navigate("/workspace/account", { replace: true });
-  }, [tab, navigate]);
+  const selectedTab = params.get("tab") === "preferences" ? "privacy" : params.get("tab");
+  const tab = selectedTab && ["profile", "portfolio", "experience", "availability", "privacy"].includes(selectedTab)
+    ? selectedTab : "profile";
   const [draft, setDraft] = useState<Profile>(person);
   const [photoUploading, setPhotoUploading] = useState(false);
   const [previewProfile, setPreviewProfile] = useState(false),
@@ -268,7 +264,7 @@ export function Settings() {
       return saved;
     }, "Profile saved.");
   const saveFooter =
-    tab !== "account" ? (
+    (
       <div className="account-save-footer">
         <span className="muted small" role="status">
           {task.pending ? (
@@ -318,7 +314,7 @@ export function Settings() {
           </button>
         </div>
       </div>
-    ) : undefined;
+    );
   return (
     <AccountPage
       title="Your Profile"
@@ -359,8 +355,7 @@ export function Settings() {
           "portfolio",
           "experience",
           "availability",
-          "privacy",
-          ...(isDemoMode ? ["account"] : [])
+          "privacy"
         ].map(value => ({
           value,
           label:
@@ -474,14 +469,14 @@ export function Settings() {
                 }
               />
             </div>
-            <Field label={isDemoMode ? "Working Availability" : "Working Days & Calls"}>
+            <Field label={"Working Days & Calls"}>
               <textarea
                 value={draft.workingHours}
                 onChange={e => set({ workingHours: e.target.value })}
                 rows={3}
               />
             </Field>
-            {!isDemoMode ? (
+            {(
               showWindow ? (
                 <WorkingWindowFields
                   value={
@@ -509,29 +504,6 @@ export function Settings() {
                   Add Working Hours
                 </button>
               )
-            ) : (
-              <>
-                <div className="form-row">
-                  <Field label="UTC Working Start">
-                    <input
-                      type="number"
-                      min={0}
-                      max={23}
-                      value={draft.overlapStart}
-                      onChange={e => set({ overlapStart: Number(e.target.value) })}
-                    />
-                  </Field>
-                  <Field label="UTC Working End">
-                    <input
-                      type="number"
-                      min={1}
-                      max={24}
-                      value={draft.overlapEnd}
-                      onChange={e => set({ overlapEnd: Number(e.target.value) })}
-                    />
-                  </Field>
-                </div>
-              </>
             )}
             <Field label="Time Zone" name="timezone" error={errors.timezone}>
               <select
@@ -559,7 +531,7 @@ export function Settings() {
             />
             <OpennessEditor value={draft.openness} onChange={openness => set({ openness })} />
           </>
-        ) : tab === "privacy" ? (
+        ) : (
           <>
             <section className="operational-section">
               <h2>Profile Visibility</h2>
@@ -611,34 +583,6 @@ export function Settings() {
                 <p className="muted small">None</p>
               )}
             </section>
-          </>
-        ) : (
-          <>
-            <h2>{isDemoMode ? "Demo Account" : "Account"}</h2>
-            <div className="team-person">
-              <Avatar person={person} />
-              <div>
-                <strong>{person.name}</strong>
-                <p>@{person.handle}</p>
-              </div>
-            </div>
-            <div className="actions">
-              <Link className="button subtle" to="/preview">
-                Switch Persona or Reset Data
-              </Link>
-              <button
-                type="button"
-                className="button subtle"
-                onClick={() => {
-                  void task.run(async () => {
-                    await services.session.leave();
-                    navigate("/");
-                  });
-                }}
-              >
-                Sign Out
-              </button>
-            </div>
           </>
         )}
         {!previewProfile && (

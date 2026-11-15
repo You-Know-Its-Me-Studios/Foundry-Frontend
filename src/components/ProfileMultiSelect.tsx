@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { X } from "@phosphor-icons/react";
-import { isDemoMode } from "../services/api";
+
 import { enumLabel, uiLabel } from "../domain/labels";
 import { Field } from "./ui";
 export function MultiSelect({
@@ -75,10 +75,10 @@ export function MultiSelect({
   const choices = (
     <>
       {searchable && (options.length > 12 || allowCustom) && (
-        <Field label={`Search ${label}`} labelHidden={!isDemoMode}>
+        <Field label={`Search ${label}`} labelHidden={true}>
           <input
             type="search"
-            placeholder={!isDemoMode ? "Search Options" : undefined}
+            placeholder={"Search Options"}
             value={query}
             onChange={e => setQuery(e.target.value)}
             aria-controls={searchId}

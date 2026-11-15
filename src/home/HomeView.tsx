@@ -191,7 +191,6 @@ export function HomeView({
   peopleState = { status: "loading" },
   nextSteps,
   showcase,
-  previewLinks,
   query = "",
   onQueryChange,
   onSearch
@@ -202,7 +201,6 @@ export function HomeView({
   peopleState?: HomePeopleState;
   nextSteps?: ReactNode;
   showcase: ReactNode;
-  previewLinks?: ReactNode;
   query?: string;
   onQueryChange?: ChangeEventHandler<HTMLInputElement>;
   onSearch?: FormEventHandler<HTMLFormElement>;
@@ -371,7 +369,7 @@ export function HomeView({
           </div>
         </section>
       </div>
-      <FoundryFooter marketing alloy={alloy} previewLinks={previewLinks} />
+      <FoundryFooter marketing alloy={alloy} />
     </div>
   );
 }

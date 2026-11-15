@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider, useLocation } from "react-router-dom";
 import { AppContext } from "../../src/app/state";
 import { PageResourceCache } from "../../src/app/resources";
-import { makeSeed } from "../../src/services/seed";
+import { makeSeed } from "../fixtures/domain-data";
 import { ProjectDetail, PersonDetail } from "../../src/pages/Details";
 import { PersonCard, ProjectCard } from "../../src/components/ui";
 import { MarketplaceProduct } from "../../src/pages/MarketplaceProduct";

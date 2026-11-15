@@ -1,6 +1,6 @@
 # Avery Chen: contribution case study
 
-Fictional portfolio example for the local Foundry concept. This document is sample material, not a verified credential or a claim about the person pictured in a supplied reference portrait.
+Fictional portfolio example. This document is sample material, not a verified credential or a claim about the person pictured in a supplied reference portrait.
 
 ## Responsibility
 

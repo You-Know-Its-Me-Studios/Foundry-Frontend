@@ -305,7 +305,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                     </h2>
                     <p>{course.summary}</p>
                     <div className="course-card-meta">
-                      {course.demo && <Badge>Demo</Badge>}
+                      {course.demo && <Badge>Sample</Badge>}
                       <span>
                         {course.state === "draft"
                           ? "Draft"
@@ -592,7 +592,7 @@ export function CourseLibrary({ embedded = false }: { embedded?: boolean }) {
                             <CourseThumbnail courseId={row.course.id} />
                             <div>
                               <h3>{row.course.title}</h3>
-                              {row.course.demo && <Badge>Demo</Badge>}
+                              {row.course.demo && <Badge>Sample</Badge>}
                               <p>{row.unavailableReason}</p>
                               {row.historicalCompletion && (
                                 <p className="small">
@@ -619,7 +619,7 @@ export function CourseLibrary({ embedded = false }: { embedded?: boolean }) {
                             <h3>
                               <Link to={coursePath(row.course.id)}>{row.course.title}</Link>
                             </h3>
-                            {row.course.demo && <Badge>Demo</Badge>}
+                            {row.course.demo && <Badge>Sample</Badge>}
                             {row.historicalCompletion && (
                               <p className="small">
                                 Completed Version {row.historicalCompletion.version}

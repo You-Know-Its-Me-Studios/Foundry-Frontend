@@ -738,7 +738,6 @@ export interface DomainInstructions {
 export interface AdministrationReport {
   loadedSection?: string;
   pages?: Record<string, { page: number; pageSize: number; total: number }>;
-  demo: boolean;
   pricing: PricingConfig;
   mode: PaymentMode;
   totals?: Record<string, number>;

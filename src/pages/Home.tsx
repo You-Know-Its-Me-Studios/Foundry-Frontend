@@ -11,8 +11,7 @@ import { homeProjects, projectSearchPath } from "../domain/home";
 import { HomeView, type HomePeopleState } from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
 import { NextSteps } from "../onboarding/NextSteps";
-import { isDemoMode } from "../services/api";
-import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
+
 import { SectionLoader } from "../components/loading/Loaders";
 
 export function Home() {
@@ -25,7 +24,7 @@ export function Home() {
     person && !mfaChallenge
       ? "/projects/new"
       : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry", "/projects/new");
-  const alloy = isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy";
+  const alloy = "/alloy";
   const excludedPeople = [
     ...data.blockedPeople.map(person => person.id),
     ...(data.session.profileId ? [data.session.profileId] : [])
@@ -71,7 +70,6 @@ export function Home() {
         event.preventDefault();
         navigate(projectSearchPath(query));
       }}
-      previewLinks={<>{isDemoMode && <Link to="/preview">About This Preview</Link>}</>}
       showcase={
         route.error ? (
           <div className="foundry-home-load-state">

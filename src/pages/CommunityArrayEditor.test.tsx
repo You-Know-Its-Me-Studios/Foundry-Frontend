@@ -15,7 +15,7 @@ vi.mock("../components/ui/upload-field", () => ({ UploadField: () => null }));
 vi.mock("../components/FoundryRichTextEditor", () => ({ FoundryRichTextEditor: () => null }));
 vi.mock("../components/ListingImages", () => ({ uploadBatchPosition: () => 0 }));
 vi.mock("../components/ExpansionUI", () => ({ label: (value: string) => value }));
-vi.mock("../services/api", () => ({ isDemoMode: false }));
+vi.mock("../services/api", () => ({  }));
 
 import { ArrayEditor } from "./CommunityArrayEditor";
 

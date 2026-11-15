@@ -10,7 +10,6 @@ import {
 } from "react";
 import { uiLabel } from "../../domain/labels";
 import { interfaceLabel } from "../../domain/live-ux";
-import { isDemoMode } from "../../services/api";
 
 const FieldControlContext = createContext<
   | {
@@ -41,7 +40,7 @@ export function Field({
   error?: string;
 }) {
   label = uiLabel(label);
-  if (!isDemoMode) label = interfaceLabel(label);
+  label = interfaceLabel(label);
   const fieldId = useId();
   const labelId = fieldId + "-label";
   const hintId = fieldId + "-hint";
@@ -64,7 +63,7 @@ export function Field({
           "aria-labelledby": labelId,
           "aria-describedby": describedBy,
           "aria-invalid": error ? true : undefined,
-          ...(!isDemoMode && required ? { "aria-required": true } : {})
+          ...(required ? { "aria-required": true } : {})
         });
       if (el.props.children) return cloneElement(el, {}, controls(el.props.children));
       return el;
@@ -82,15 +81,13 @@ export function Field({
       </label>
       <FieldControlContext.Provider
         value={
-          !isDemoMode
-            ? {
+          {
                 id: fieldId,
                 "aria-labelledby": labelId,
                 "aria-describedby": describedBy,
                 "aria-invalid": error ? true : undefined,
                 "aria-required": required ? true : undefined
               }
-            : undefined
         }
       >
         {controls(children)}

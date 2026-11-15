@@ -174,7 +174,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
             <header className="commerce-product-heading">
               <div>
                 <div className="commerce-product-title-row">
-                  {p.demo && <Badge>Demo</Badge>}
+                  {p.demo && <Badge>Sample</Badge>}
                   <h1>{p.title}</h1>
                 </div>
                 <p>{p.summary}</p>

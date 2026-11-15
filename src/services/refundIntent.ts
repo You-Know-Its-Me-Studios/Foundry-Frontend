@@ -12,12 +12,11 @@ export interface RefundScope {
   profileId: string;
   system: "core" | "marketplace";
   orderId: string;
-  showcase: boolean;
 }
 const prefix = (application: Application, profileId?: string) =>
   `foundry:refund-intent:${application}:${profileId ? encodeURIComponent(profileId) + ":" : ""}`;
 const key = (scope: RefundScope) =>
-  `${prefix(scope.application, scope.profileId)}${scope.showcase ? "showcase" : "connected"}:${scope.system}:${encodeURIComponent(scope.orderId)}`;
+  `${prefix(scope.application, scope.profileId)}connected:${scope.system}:${encodeURIComponent(scope.orderId)}`;
 const validAmount = (value: unknown) =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 

@@ -11,7 +11,7 @@ import { BrowseLink, BrowseReturn } from "../components/BrowseReturn";
 import { DataPagination, ScopedData, useRouteData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { CourseCompletions } from "../courses/CourseCompletions";
-import { isDemoMode } from "../services/api";
+
 import { localClock, utcWindow } from "../domain/working-time";
 import { InterestAction } from "../components/Interest";
 import {
@@ -115,7 +115,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
         <div className="detail-heading">
           <div>
             <div className="tags">
-              {p.demo && <Badge>Demo</Badge>}
+              {p.demo && <Badge>Sample</Badge>}
               {categoryLabels(p.categories, p.legacyCategory)
                 .slice(0, 1)
                 .map(c => (
@@ -533,9 +533,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
           <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
           {p.demo && (
             <p className="small muted">
-              {isDemoMode
-                ? "Local example: participation stays in this preview."
-                : "Example project: participation follows the recruitment state and account permissions shown here."}
+              {"Example project: participation follows the recruitment state and account permissions shown here."}
             </p>
           )}
           {recruitment.state === "bid" ? (
@@ -937,7 +935,7 @@ export function PersonDetail() {
           <p className="lede">{profile.headline}</p>
           <span className="inline-badges">
             <span className="muted">@{profile.handle}</span>
-            {profile.demo && <Badge>Demo</Badge>}
+            {profile.demo && <Badge>Sample</Badge>}
           </span>
         </div>
         <div
@@ -998,7 +996,7 @@ export function PersonDetail() {
         <dl>
           <dt>Weekly Commitment</dt>
           <dd>{weeklyLabel(profile)}</dd>
-          {!isDemoMode && profile.workingWindow && (
+          {profile.workingWindow && (
             <>
               <dt>Working Window</dt>
               <dd>
@@ -1008,7 +1006,7 @@ export function PersonDetail() {
               </dd>
             </>
           )}
-          {(isDemoMode || profile.workingHours.trim()) && (
+          {(profile.workingHours.trim()) && (
             <>
               <dt>Working Availability</dt>
               <dd>{profile.workingHours}</dd>
@@ -1020,8 +1018,7 @@ export function PersonDetail() {
               <dd>{profileTimeZoneLabel(profile.timezone)}</dd>
             </>
           )}
-          {(isDemoMode ||
-            profile.projectInterests.length > 0 ||
+          {(profile.projectInterests.length > 0 ||
             profile.legacyInterests?.length) && (
             <>
               <dt>Project Interests</dt>

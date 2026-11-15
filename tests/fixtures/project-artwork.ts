@@ -1,4 +1,4 @@
-/** Explicit sample artwork, consumed by seed construction and conservative migrations only. */
+/** Private unit-test fixture artwork references; never selected by the application. */
 export const SOFTWARE_ARTWORK: Record<string, { cover: string; alt: string }> = {
   patchwork: {
     cover: "/media/products/patchwork-component-inspector.webp",

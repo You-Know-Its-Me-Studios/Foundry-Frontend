@@ -14,7 +14,7 @@ const mock = vi.hoisted(() => ({
 }));
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/api")>()),
-  isLocalMockMode: false,
+
   authClient: {
     registrationTerms: mock.shown,
     register: mock.register,

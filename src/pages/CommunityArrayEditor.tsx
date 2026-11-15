@@ -5,7 +5,7 @@ import { uploadBatchPosition } from "../components/ListingImages";
 import { Field } from "../components/ui";
 import { UploadField } from "../components/ui/upload-field";
 import { label } from "../components/ExpansionUI";
-import { isDemoMode } from "../services/api";
+
 type EditorEntry = { id?: string; [field: string]: string | number | boolean | undefined };
 export function ArrayEditor({
   type,
@@ -175,16 +175,14 @@ export function ArrayEditor({
               item.label ||
               item.name ||
               item.version ||
-              (!isDemoMode
-                ? (
+              ((
                     {
                       questions: "New Question",
                       rubric: "New Criterion",
                       files: "New File Version",
                       requirements: "New Requirement"
                     } as Record<string, string>
-                  )[type]
-                : "New Entry")}
+                  )[type])}
           </summary>
           <div className="actions end">
             <button
@@ -278,7 +276,7 @@ export function ArrayEditor({
           ))}
           {type === "files" && (
             <>
-              {(isDemoMode || item.mediaId) && (
+              {(item.mediaId) && (
                 <p className="small">{item.mediaId ? "Stored File Attached" : "Choose a File"}</p>
               )}
               <UploadField
@@ -291,7 +289,7 @@ export function ArrayEditor({
                 error={errors[`${type}.${i}.mediaId`]}
                 initialMediaId={typeof item.mediaId === "string" ? item.mediaId : undefined}
                 required
-                label={!isDemoMode ? "File" : undefined}
+                label={"File"}
                 onStored={(mediaId, name, index, batchId) =>
                   attach(entryKey(item), mediaId, name, index, batchId)
                 }

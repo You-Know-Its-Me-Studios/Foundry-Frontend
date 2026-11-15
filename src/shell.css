@@ -341,9 +341,6 @@
 .workspace-main {
   min-width: 0;
 }
-.demo-ribbon {
-  z-index: 40;
-}
 /* The header chooses its layout from the measured complete navigation, not the route. */
 .site-header[data-navigation="inline"] .site-navigation-toggle {
   display: none;

@@ -3,7 +3,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { ErrorBox } from "../components/ui";
-import { isLocalMockMode, request } from "../services/api";
+import { request } from "../services/api";
 import { currentApplication } from "../services/application";
 import type { Application } from "../domain/application";
 import { SectionLoader } from "../components/loading/Loaders";
@@ -28,7 +28,7 @@ export function NextSteps() {
   const person = usePerson(),
     { account } = useApp(),
     application = currentApplication();
-  const enabled = !!person && !account?.onboardingRequired && !isLocalMockMode;
+  const enabled = !!person && !account?.onboardingRequired;
   const state = useExpansion(
     `next-steps:${application}:${person?.id || "public"}`,
     () => request<Suggestions>("/workspace/next-steps"),

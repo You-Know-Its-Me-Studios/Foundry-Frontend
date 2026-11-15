@@ -3,16 +3,12 @@ import react from "@vitejs/plugin-react";
 import { fileURLToPath, URL } from "node:url";
 export default defineConfig(({ mode }) => {
   const publicEnv = loadEnv(mode, process.cwd(), "VITE_");
-  const approved = new Set(["VITE_API_BASE_URL", "VITE_DATA_SOURCE"]);
+  const approved = new Set(["VITE_API_BASE_URL", "VITE_LEGAL_CONTACT_EMAIL", "VITE_SUPPORT_CONTACT_EMAIL"]);
   if (Object.keys(publicEnv).some(key => !approved.has(key))) throw new Error("Unapproved browser environment variable. Keep credentials in server or Worker secret bindings.");
   const api = new URL(publicEnv.VITE_API_BASE_URL || "http://localhost:3000/api");
   if (api.username || api.password || api.search || api.hash) throw new Error("The public API URL must not contain credentials or query parameters.");
   const imageProxy = { "/presentation-images": { target: api.origin, changeOrigin: true, rewrite: (path: string) => `${api.pathname.replace(/\/$/, "")}${path}` } };
   return ({
-  define:
-    mode === "demo"
-      ? { "import.meta.env.VITE_DATA_SOURCE": JSON.stringify("mock") }
-      : {},
   plugins: [react()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {

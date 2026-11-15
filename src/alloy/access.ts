@@ -1,6 +1,6 @@
 import { useApp } from "../app/state";
 import { usePageResource } from "../app/usePageResource";
-import { isDemoMode, request } from "../services/api";
+import { request } from "../services/api";
 
 /** The server's own decision. The browser only chooses what to show and connect. */
 export type AlloyAccess = {
@@ -23,7 +23,6 @@ export const hasAlloyLive = (access?: AlloyAccess) =>
 export function useAlloyAccess() {
   const { data, account } = useApp();
   const enabled =
-    !isDemoMode &&
     !!data.session.profileId &&
     !account?.onboardingRequired &&
     account?.emailVerified !== false;

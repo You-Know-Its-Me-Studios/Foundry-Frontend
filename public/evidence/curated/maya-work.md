@@ -1,6 +1,6 @@
 # Waymark: route information before route choice
 
-Curated starter material for Maya Torres, a fictional Demo contributor with an illustrative portrait. This is a proposed review approach, not a completed field study, client engagement or verified expertise claim. Prepared with an AI coding assistant; human review is still required.
+Curated starter material for Maya Torres, a fictional sample contributor with an illustrative portrait. This is a proposed review approach, not a completed field study, client engagement or verified expertise claim. Prepared with an AI coding assistant; human review is still required.
 
 ## The question
 

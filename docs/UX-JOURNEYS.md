@@ -96,7 +96,7 @@ New public entry: /marketplace/sell. Beginner guides: /learning/start/join, /lea
 
 Legacy /workspace/updates redirects to Saved → Following. Previous Creator Studio products and portfolios lead to the same storefront/publishing flows. Project-related legacy tabs lead to project selection or the relevant project workspace. Legacy crew tabs lead to Crews & Studios. Matching alerts lead to Saved Searches; promotion/sponsorship history remains accessible. Existing editor URLs and safe relative returnTo links are preserved.
 
-The optional browser-local concept adapter is retained for baseline collaboration testing; its notification preferences remain in the browser persistence adapter. Hosted applications use the real workspace API and isolated MongoDB data, without network-error fallback to fixtures.
+The application uses the workspace API for notification preferences and account-scoped data, without network-error fallback to fixtures.
 
 ## Local Acceptance Record
 
@@ -233,7 +233,7 @@ Checks: frontend and Worker type checks, production build and all 229 existing t
 
 The Country control was inside `.form-grid`, whose field margins are intentionally zero. Its containing panel had no vertical stack, so its next `.actions` row received no separation. Shared form/action-owner rules now recognize rendered fields or field rows/grids followed by action groups or standalone form actions. Matching panels, forms, fieldsets and open dialogs use a16px single-column grid gap and reset competing direct-child block margins. Conditional notices are spaced by the same parent gap. Existing panel/dialog padding remains authoritative; `.actions` retains wrapping with12px row/16px column gaps and centered alignment. Standalone buttons keep natural widths. Closed dialogs remain hidden.
 
-Source inspection covered67 TSX modules,47 field-to-action owners in22 modules, and corresponding shared/Marketplace/conditional styles. This includes seller country/onboarding, extra slots, seller setup/releases/support, account/demo controls, portfolio publishing, administrative financial decisions, recruitment/project forms, saved searches, identity/agreement and report dialogs. No multi-column form owner was overridden in the inspected matches. Existing Security/MFA stacks and conditional controls were reviewed against the same shared rules. Details: ignored `artifacts/field-action-inventory.json`.
+Source inspection covered67 TSX modules,47 field-to-action owners in22 modules, and corresponding shared/Marketplace/conditional styles. This includes seller country/onboarding, extra slots, seller setup/releases/support, account controls, portfolio publishing, administrative financial decisions, recruitment/project forms, saved searches, identity/agreement and report dialogs. No multi-column form owner was overridden in the inspected matches. Existing Security/MFA stacks and conditional controls were reviewed against the same shared rules. Details: ignored `artifacts/field-action-inventory.json`.
 
 No screen-specific spacer, fixed height, individual-button margin, duplicate layout markup or payment/authentication logic was added. Frontend and Worker type checks and production build pass (`artifacts/seller-spacing-build.log`); the existing large-chunk advisory remains. No browser visual audit, screenshot, layout measurement or appearance approval was performed. Payment tests were not restarted for this CSS-only change. Local commit only under the current sandbox task; no push or deployment.
 

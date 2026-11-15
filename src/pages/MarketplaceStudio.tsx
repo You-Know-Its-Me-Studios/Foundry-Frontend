@@ -107,9 +107,6 @@ export function MarketplaceStudio() {
       >
         {state.data && (
           <>
-            {state.data.demo && (
-              <p className="demo-note">Demo Storefront · Simulated Identity and Payments</p>
-            )}
             {selected && selected.permission !== "visitor" && (
               <header className="commerce-store-identity">
                 <div className="commerce-store-mark">
@@ -130,7 +127,7 @@ export function MarketplaceStudio() {
                     <span className="muted">
                       · {selected.permission === "owner" ? "Owner" : "Manager"}
                     </span>
-                    {selected.demo && <Badge>Demo</Badge>}
+                    {selected.demo && <Badge>Sample</Badge>}
                   </h2>
                   {selected.visibility === "private" && (
                     <p>Draft Storefront · Complete setup before publishing.</p>

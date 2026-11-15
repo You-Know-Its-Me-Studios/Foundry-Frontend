@@ -5,7 +5,7 @@ import { BrowseLink } from "./BrowseReturn";
 import { BookOpen } from "@phosphor-icons/react";
 import { buttonVariants } from "@/components/ui/button";
 import { useEffect, useRef, useState, type ReactNode, type InputHTMLAttributes } from "react";
-import { isDemoMode } from "../services/api";
+
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { resourceTypeLabel } from "../domain/learning";
@@ -175,7 +175,7 @@ export const displayLabels: Record<string, string> = {
   disabled: "Disabled"
 };
 export const label = (value: string) =>
-  !isDemoMode && value === "projects" ? "Projects" : displayLabels[value] || value;
+  value === "projects" ? "Projects" : displayLabels[value] || value;
 export const dollars = (amount: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount / 100);
 export const decimalCents = (value: string) =>
@@ -197,8 +197,8 @@ export function MoneyInput({
   }, [amount]);
   return (
     <input
-      {...(!isDemoMode ? attributes : {})}
-      {...(!isDemoMode ? fieldControl : {})}
+      {...attributes}
+      {...fieldControl}
       inputMode="decimal"
       pattern="[0-9]+([.][0-9]{1,2})?"
       value={raw}
@@ -211,8 +211,7 @@ export function MoneyInput({
       onChange={e => {
         setRaw(e.target.value);
         const n = decimalCents(e.target.value);
-        if (!isDemoMode)
-          e.currentTarget.setCustomValidity(
+        e.currentTarget.setCustomValidity(
             n === undefined ? "Use an amount with up to two decimal places." : ""
           );
         if (n !== undefined) onChange({ amount: n, currency: "usd" });
@@ -258,7 +257,6 @@ export function DataState({
   const ErrorHeading = errorHeadingLevel === 1 ? "h1" : "h2";
   if (
     error &&
-    !isDemoMode &&
     "code" in error &&
     ["PERMISSION", "NOT_FOUND", "UNAUTHENTICATED", "AUTH", "MFA_REQUIRED"].includes(
       String(error.code)
@@ -346,7 +344,7 @@ export function ResourceCard({
       <div className="tags">
         <span>{resourceTypeLabel(r.kind)}</span>
         <span>{label(r.difficulty)}</span>
-        {r.demo && <span>Demo</span>}
+        {r.demo && <span>Sample</span>}
       </div>
       <h2>
         <BrowseLink to={recordPath("resources", r.id)}>{r.title}</BrowseLink>
@@ -424,7 +422,7 @@ export function PurchaseButton({
     <>
       <button
         className={className}
-        disabled={task.pending || (!isDemoMode && config.loading)}
+        disabled={task.pending || config.loading}
         onClick={() => void task.run(load)}
       >
         {task.pending ? <Pending /> : title}

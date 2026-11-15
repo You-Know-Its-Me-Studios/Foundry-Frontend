@@ -25,9 +25,9 @@ import {
   type RequestOptions
 } from "./connection";
 export { API_ROOT } from "./connection";
-export const isLocalMockMode = import.meta.env.VITE_DATA_SOURCE === "mock";
+
 export const API_BASE = API_ROOT;
-export const isDemoMode = isLocalMockMode;
+
 export type RegistrationTermsInput = { policyId: string; digest: string; guidelinesPolicyId: string; guidelinesDigest: string; statement: string };
 export type RegistrationTerms = RegistrationTermsInput & {
   version: string;
@@ -731,15 +731,7 @@ export class HttpFoundry implements FoundryServices {
       signal
     });
   }
-  session: FoundryServices["session"] = {
-    enter: async () => {
-      throw new ServiceError("PERMISSION", "Sign in with your account.");
-    },
-    leave: () => authClient.logout(),
-    register: async () => {
-      throw new ServiceError("PERMISSION", "Create an account with an email address.");
-    }
-  };
+
   catalog: FoundryServices["catalog"] = {
     projects: f => request("/catalog/projects", "POST", f || {}, { safeRead: true }),
     people: f => request("/catalog/people", "POST", f || {}, { safeRead: true })
@@ -858,13 +850,5 @@ export class HttpFoundry implements FoundryServices {
   moderation: FoundryServices["moderation"] = {
     report: b => request("/reports", "POST", b),
     resolve: (id, outcome, note) => request(`/reports/${id}/resolve`, "POST", { outcome, note })
-  };
-  preview: FoundryServices["preview"] = {
-    configure: async () => {
-      throw new ServiceError("PERMISSION", "Preview controls are unavailable.");
-    },
-    reset: async () => {
-      throw new ServiceError("PERMISSION", "Reset is unavailable.");
-    }
   };
 }

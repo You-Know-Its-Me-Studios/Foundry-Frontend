@@ -2,7 +2,7 @@ import { test, expect, type Page, type Route } from "@playwright/test";
 
 const hosts = [
   { app: "foundry", host: "http://localhost:5179" },
-  { app: "alloy", host: "http://127.0.0.1:4175" },
+  { app: "alloy", host: "http://localhost:5179" },
 ] as const;
 const error = (route: Route, message: string, code = "STORAGE", status = 503) =>
   route.fulfill({ status, json: { error: { code, message } } });

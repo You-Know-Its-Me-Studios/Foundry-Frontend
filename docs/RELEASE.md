@@ -1,12 +1,14 @@
 # Legal onboarding, public rendering and indexing implementation, 2026-11-15
 
+The obsolete data-source selector was removed from Cloudflare configuration at `2026-11-15T20:05:32.122Z`. One Worker settings update removed the selector from all 41 inspected settings/environment/trigger scopes. The Git build trigger now supplies only `VITE_API_BASE_URL`; its value and all other settings, environments, preview configuration, secrets and trigger fields were preserved. This configuration correction did not run a build or deploy an application revision.
+
 This release integrates independent commercial/seller agreement controls, progressive paid-selling requirements, public legal links, anonymous public React rendering and hydration, a separate `/alloy` marketing page, unique metadata, structured data and editorial learning guides. Real Alloy application routes remain on `alloy.joinfoundry.xyz` with their existing authorization. Public initial navigation offers Log In/Sign Up without account data.
 
 No tests, lint, typechecks, builds, automated visual checks or browser QA were run. Source and diff review do not establish runtime readiness. Existing main/Cloudflare and GitHub CI triggers remain unchanged. The backend release precedes this frontend release.
 
 The live baseline on 2026-11-15 showed the generic duplicated homepage title/loading text, a robots exclusion of `/alloy`, and HTTP 503 for discovery, policies and sitemap. The API origin explicitly reported that its Render service was suspended by the owner. Search Console access was unavailable; no private affected-URL report, sitemap submission, re-index request or successful Google indexing is claimed. See [indexing evidence and external steps](INDEXING.md).
 
-The owner-confirmed Zoho legal and support inboxes are active defaults in the subsequent contact release. Optional `VITE_LEGAL_CONTACT_EMAIL` and `VITE_SUPPORT_CONTACT_EMAIL` overrides keep business routing centralized. Archived policy contact displays now use the current legal inbox with an explicit display-correction note, while signed records and their original evidence remain intact. Obsolete generated development bundles containing retired company contact details were removed without running a build. Recovery uses normal main reverts or forward repair; do not reset MongoDB, change credentials or delete signed evidence.
+The owner-confirmed Zoho legal and support inboxes are active defaults in the subsequent contact release. Optional `VITE_LEGAL_CONTACT_EMAIL` and `VITE_SUPPORT_CONTACT_EMAIL` overrides keep business routing centralized. Archived policy contact displays use the current legal inbox with an explicit display-correction note. Owner-authorized administrative corrections to stored acceptance copies retain the original acceptance digest separately from the corrected copy's digest and identify that correction in downloads; they do not claim the edited text was originally accepted. Obsolete generated development bundles containing retired company contact details were removed without running a build. Recovery uses normal main reverts or forward repair; preserve original acceptance metadata, correction audits and credentials.
 
 ---
 
@@ -52,31 +54,6 @@ The authorized release includes refund-intent retry preservation, shared field/a
 
 The existing main/Cloudflare Workers Builds workflow is retained. Before this release production was `010f7006a33ea3382b18d8cc3c19bcf7b44b8f95` at Cloudflare version `5112a108-6e9b-4f10-9407-8536b5f91e45`. Roll back to that version if necessary while keeping backend payments disabled, then revert main through normal history. Preserve database records and the owner's MFA key. The detailed backend migration/rollback and configuration record is Backend/docs/RELEASE.md.
 
-Local frontend/Worker typechecks,232 tests, production build and16 local Worker routing checks passed. Existing chunk-size advisory remains. These checks are technical evidence, not visual approval. Production builds must explicitly use `VITE_DATA_SOURCE=api` and `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api`; only public API settings belong in the bundle. The initial payment dashboard deployment completed as `ad543ae7c7dcafa2fe9845d6769247d4465a67cb`: production build a6650239-76fc-4bf0-8c5c-696ab72c9831, version8b65af8f-09e9-4a44-b59f-0a8317735fb4 at100%. Backend `3a0c90ec9a37f071543c6aef58972dda5ffdc82e` was live first. Both main CI checks passed, and all five served JS/CSS assets matched the production candidate bytes.
+Local frontend/Worker typechecks,232 tests, production build and16 local Worker routing checks passed. Existing chunk-size advisory remains. These checks are technical evidence, not visual approval. Production builds must explicitly use `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api`; only public API settings belong in the bundle. The initial payment dashboard deployment completed as `ad543ae7c7dcafa2fe9845d6769247d4465a67cb`: production build a6650239-76fc-4bf0-8c5c-696ab72c9831, version8b65af8f-09e9-4a44-b59f-0a8317735fb4 at100%. Backend `3a0c90ec9a37f071543c6aef58972dda5ffdc82e` was live first. Both main CI checks passed, and all five served JS/CSS assets matched the production candidate bytes.
 
 Actual read-only browser checks passed for protected store/Billing routes, preserved sign-in return paths, Back/reload, cross-origin session initialization and disabled payment configuration. Anonymous Payouts APIs return401. No production storefront exists, so populated owner/staff histories remain isolated-test evidence; no live sample data or transaction was created. No screenshot or visual audit was performed. Subsequent documentation-only deployment revisions are recorded in Backend/artifacts/stripe/release/final.json. The consolidated activation requirements are Backend/docs/COMMERCIAL.md; payments remain disabled.
-
----
-
-# Live and Demo Release
-
-| Environment | Website | MongoDB | Financial Behavior |
-| --- | --- | --- | --- |
-| Live | https://joinfoundry.xyz | Foundry | Real persisted workflows; payments disabled |
-
-The authorized original batch moved transactionally: 12 projects, 16 profiles and their linked recruitment/messages. No real accounts or credentials were copied. Live has no showcase members, projects, orders or credit transactions. Demo has 16 explicitly fictional accounts/profiles and 12 projects; 15 profiles are publicly discoverable because the moderator is excluded. Financial, session, upload and activity collections also remain separate. No production database was reset. Original artwork and category-badge placement were preserved.
-
-## Verification
-
-- Backend: 35 tests, type checks and production build passed. Frontend: 72 unit tests, type checks and production build passed.
-- Browser: original 22 journeys passed; two connected-account/R2 journeys and four expansion journeys passed against isolated MongoDB and captured email. The two purchase/publication browser journeys passed again after final interface changes.
-- Main returned seven authored free resources and no demo records. Demo returned its sample projects, people and eight resources. Its sign-in selected Avery while the live session stayed signed out in the same browser context.
-- Both API cookies were host-only, Secure, HTTP-only and SameSite=Lax, with distinct names. Unrelated origins received 403. HTTPS, the www canonical redirect, direct SPA routes and server-rendered portfolio social metadata passed. No browser exceptions or failed image/font/script/style requests occurred in the deployed route check.
-- A tablet-header spacing issue found in the screenshots was corrected; keyboard Enter, Escape and focus return were checked at 768 pixels. No horizontal overflow was detected at representative widths.
-- The corrected frontend commit `82f1d31` and backend release `5f5101a` passed their subsequent checks and deployments. The full hosted route check passed again after that frontend deployment, including tablet menu keyboard operation.
-
-## Activation and Limits
-
-Live Stripe configuration is absent and payments remain disabled. Current provider test results are deterministic adapters and local SDK signature checks, not real Stripe network transactions. [Commercial Activation](COMMERCIAL.md) provides the consolidated checklist for test keys/webhooks, Billing/Connect setup, actual pricing/minima/tax/refund policy approval, seller and inventory review, and optional real portfolio-domain binding. The owner must create and verify a live account before an explicit administrator grant; no first-user admin rule exists.
-
-Human Google/GitHub consent, provider-console Testing-mode settings, human email receipt, real custom-domain attachment, Safari/Firefox, screen readers, penetration tests and load tests remain unverified. Aggregate domain reads/global revisions need query-level scaling before high traffic. The frontend build reports a non-blocking chunk-size advisory. Existing core provider integrations are retained; none of these limitations is presented as completed verification.

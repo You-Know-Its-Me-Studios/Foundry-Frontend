@@ -54,7 +54,7 @@ export function PeopleDirectory() {
             >
               {person.name}
             </Link>
-            {person.demo && <span className="alloy-status">Demo</span>}
+            {person.demo && <span className="alloy-status">Sample</span>}
           </div>
           {person.handle && <span className="alloy-directory-meta">@{person.handle}</span>}
         </div>

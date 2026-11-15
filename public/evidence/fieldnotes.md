@@ -1,6 +1,6 @@
 # Fieldnotes: interface and architecture review
 
-Fictional sample evidence for the Foundry frontend concept. This artifact demonstrates the detail expected of a submission; it is not a claim that an external production project or repository exists. Environment photography is mood reference only.
+Fictional project evidence provided as a sample of a substantive submission. It is not a claim that an external production project or repository exists. Environment photography is mood reference only.
 
 ## Product and current scope
 
@@ -36,8 +36,8 @@ The first contribution begins with a review of the represented implementation. A
 
 ## AI workflow and human review
 
-AI may propose code, documentation or design alternatives. The contributor records generated material and checks its sources. A named human reviewer owns integration, behavior, accessibility and rights review. Private project material is not supplied to external tools without agreement. No model is called by this Foundry demonstration.
+AI may propose code, documentation or design alternatives. The contributor records generated material and checks its sources. A named human reviewer owns integration, behavior, accessibility and rights review. Private project material is not supplied to external tools without agreement. No model is called for this fictional sample.
 
 ## Review record
 
-Sample review date: 20 October 2026. Accountable owner persona: eli. The review scope is the next milestone above. These are sample notes, not independent verification by Foundry.
+Sample review date: 20 October 2026. Fictional sample owner: eli. The review scope is the next milestone above. These are sample notes, not independent verification by Foundry.

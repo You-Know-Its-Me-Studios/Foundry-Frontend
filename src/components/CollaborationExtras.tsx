@@ -7,7 +7,7 @@ import { Link } from "./ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { isLocalMockMode } from "../services/api";
+
 import { weeklyLabel } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { DateLabel, ErrorBox, Field, Pending } from "./ui";
@@ -17,12 +17,12 @@ import { InlineLoader } from "./loading/Loaders";
 export function useProjectBidBalance(enabled = true) {
   const person = usePerson();
   return useExpansion(`project-bid-balance:${person?.id}:${enabled}`, async () =>
-    person && enabled && !isLocalMockMode ? expansionServices.commerce.projectBids() : undefined
+    person && enabled ? expansionServices.commerce.projectBids() : undefined
   );
 }
 export function ProjectBidCost() {
   const state = useProjectBidBalance();
-  if (isLocalMockMode) return null;
+
   if (state.error) return <ErrorBox error={state.error} retry={() => void state.refresh()} />;
   if (!state.data)
     return (
@@ -54,15 +54,13 @@ export function RolePlanPanel({ projectId, roleId }: { projectId: string; roleId
     person = usePerson(),
     task = useTask();
   const state = useExpansion(`role-plan:${roleId}`, async () =>
-    isLocalMockMode
-      ? undefined
-      : expansionServices.community.list("rolePlans", {
+    expansionServices.community.list("rolePlans", {
           projectId,
           pageSize: 30
         })
   );
   const data = mergeView(base, state.data?.related);
-  if (isLocalMockMode) return null;
+
   const plan = state.data?.items.find(p => p.roleId === roleId),
     owner = data.projects.find(p => p.id === projectId)?.ownerId === person?.id;
   if (!plan)
@@ -162,9 +160,9 @@ export function RolePlanPanel({ projectId, roleId }: { projectId: string; roleId
 }
 export function FitPanel({ roleId, personId }: { roleId: string; personId?: string }) {
   const state = useExpansion(`fit:${roleId}:${personId}`, async () =>
-    personId && !isLocalMockMode ? expansionServices.collaboration.fit(roleId, personId) : undefined
+    personId ? expansionServices.collaboration.fit(roleId, personId) : undefined
   );
-  if (isLocalMockMode || !personId || !state.data) return null;
+  if (!personId || !state.data) return null;
   const f = state.data;
   return (
     <details className="fit-panel">
@@ -227,7 +225,7 @@ export function FitPanel({ roleId, personId }: { roleId: string; personId?: stri
   );
 }
 export function ProjectExtras({ projectId }: { projectId: string }) {
-  if (isLocalMockMode) return null;
+
   return (
     <>
       <LinkedRecords kind="contributions" projectId={projectId} />
@@ -237,7 +235,7 @@ export function ProjectExtras({ projectId }: { projectId: string }) {
   );
 }
 export function ProfileExtras({ personId }: { personId: string }) {
-  if (isLocalMockMode) return null;
+
   return (
     <>
       <LinkedRecords kind="contributions" ownerId={personId} />
@@ -255,15 +253,13 @@ export function ApplicationFeedback({
 }) {
   const [resourcePage, setResourcePage] = useState(1);
   const state = useExpansion(`application-feedback:${applicationId}`, async () =>
-      isLocalMockMode ? undefined : expansionServices.collaboration.feedback(applicationId)
+      expansionServices.collaboration.feedback(applicationId)
     ),
     resources = useExpansion(
       `feedback-resource-options:${resourcePage}`,
       async () =>
-        isLocalMockMode
-          ? undefined
-          : expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
-      { enabled: owner && !isLocalMockMode }
+        expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
+      { enabled: owner }
     ),
     task = useTask(),
     [text, setText] = useState(""),
@@ -274,7 +270,7 @@ export function ApplicationFeedback({
       setSelected(state.data.resourceIds);
     }
   }, [state.data]);
-  if (isLocalMockMode) return null;
+
   return (
     <section className="panel application-feedback">
       <h2>Application Feedback</h2>

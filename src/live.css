@@ -1,38 +1,38 @@
-/* Opt-in refinements for live Foundry. The demo retains its existing presentation. */
-html[data-experience="live"] .field > label.sr-only {
+/* Foundry application presentation. */
+html:root .field > label.sr-only {
   position: absolute;
 }
-html[data-experience="live"] .multi-select .selected-values {
+html:root .multi-select .selected-values {
   margin-bottom: 10px;
 }
-html[data-experience="live"] .multi-select .option-grid {
+html:root .multi-select .option-grid {
   max-height: 250px;
   overflow-y: auto;
 }
-html[data-experience="live"] .field:has(> input[type="checkbox"]) {
+html:root .field:has(> input[type="checkbox"]) {
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-end;
   align-items: center;
   gap: 10px;
 }
-html[data-experience="live"] .field:has(> input[type="checkbox"]) label {
+html:root .field:has(> input[type="checkbox"]) label {
   margin: 0;
 }
-html[data-experience="live"] .field > input[type="checkbox"] {
+html:root .field > input[type="checkbox"] {
   width: 17px;
   min-height: 17px;
   height: 17px;
   flex: 0 0 auto;
   margin: 0;
 }
-html[data-experience="live"] .live-active-filters {
+html:root .live-active-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 0 0 20px;
 }
-html[data-experience="live"] .live-active-filters button {
+html:root .live-active-filters button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -41,36 +41,36 @@ html[data-experience="live"] .live-active-filters button {
   background: var(--bg);
   font-size: 13px;
 }
-html[data-experience="live"] .checklist-link {
+html:root .checklist-link {
   color: inherit;
   text-align: left;
   text-decoration: none;
   text-underline-offset: 3px;
 }
-html[data-experience="live"] .live-context-summary {
+html:root .live-context-summary {
   margin: 0 0 24px;
 }
-html[data-experience="live"] .live-context-summary dl {
+html:root .live-context-summary dl {
   display: grid;
   grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   gap: 8px 18px;
 }
-html[data-experience="live"] .live-context-summary dd {
+html:root .live-context-summary dd {
   margin: 0;
 }
-html[data-experience="live"] .live-resource-contents {
+html:root .live-resource-contents {
   margin: 0;
   padding: 0;
   border: 0;
 }
-html[data-experience="live"] .resource-section {
+html:root .resource-section {
   scroll-margin-top: 32px;
 }
 @media (max-width: 900px) {
-  html[data-experience="live"] .live-readable-resource .resource-body {
+  html:root .live-readable-resource .resource-body {
     grid-row: 1;
   }
-  html[data-experience="live"] .live-readable-resource .resource-aside {
+  html:root .live-readable-resource .resource-aside {
     grid-row: auto;
   }
 }
@@ -94,7 +94,7 @@ html[data-experience="live"] .resource-section {
 .signed-agreement-history summary {
   cursor: pointer;
 }
-html[data-experience="live"] .live-context-summary dt {
+html:root .live-context-summary dt {
   margin: 0;
 }
 .identity-disclosure > :first-child {

@@ -190,7 +190,7 @@ async function content(env: Env, path: string, version?: string | null, query = 
       return { ...section, title: section.title, paragraphs: section.paragraphs.map(text => policyContactText(text as string, recordedContact)) };
     });
     // Keep the source digest explicit while serializing only the corrected public
-    // contact display. The persisted policy and executed evidence are untouched.
+    // contact display. This display operation never records an acceptance.
     const display = {
       ...value,
       operator: isObject(value.operator) ? { ...value.operator, contact: recordedContact === supportContactEmail ? supportContactEmail : legalContactEmail } : value.operator,
@@ -198,7 +198,7 @@ async function content(env: Env, path: string, version?: string | null, query = 
       ...(contactDisplayCorrected ? { contactDisplayCorrected: true, sourceDigest: value.sourceDigest || value.digest } : {})
     };
     const page = readPublicPage({ path, title: value.title, description: informationMetadata[path].description, sections: sections.map(section => ({ heading: section.title, paragraphs: section.paragraphs })) }, path);
-    page.markdown = `# ${page.title}\n\n${contactDisplayCorrected ? "Contact details below use Foundry’s current inboxes. This is a contact-corrected display of the archived policy; executed agreement files retain their original signature evidence.\n\n" : ""}${sections.map(section => `## ${section.title}\n\n${section.paragraphs.join("\n\n")}`).join("\n\n")}\n`;
+    page.markdown = `# ${page.title}\n\n${contactDisplayCorrected ? "Contact details below use Foundry’s current inboxes. This contact-corrected display does not record a new acceptance. Downloaded agreement copies identify any administrative corrections.\n\n" : ""}${sections.map(section => `## ${section.title}\n\n${section.paragraphs.join("\n\n")}`).join("\n\n")}\n`;
     page.snapshot = publicSnapshot(path, query, [{ key: `policy:${policies[path]}:${version || undefined}`, data: display }]);
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;

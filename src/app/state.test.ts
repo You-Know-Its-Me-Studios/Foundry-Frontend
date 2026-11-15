@@ -23,8 +23,8 @@ vi.mock("../services/workspace", () => ({
 }));
 vi.mock("../services/api", () => ({
   authClient: { session: mocks.session, reconcileIdentity: mocks.reconcile },
-  isDemoMode: false,
-  isLocalMockMode: false
+
+
 }));
 vi.mock("../services/connection", () => ({
   connectionRecovery: {
@@ -109,7 +109,7 @@ function view(profileId: string | null, revision = 1): ViewData {
     schemaVersion: 6,
     revision,
     session: { profileId },
-    config: { latency: 0, failNext: null },
+
     profiles: profileId ? [profile(profileId)] : [],
     projects: [],
     roles: [],

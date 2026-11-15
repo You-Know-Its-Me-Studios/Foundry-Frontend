@@ -35,7 +35,7 @@ import type {
   RoleInput,
   Role as ProjectRole
 } from "../domain/models";
-import { defaultCompensation, defaultTerms, recruitmentChecklist } from "../domain/validation";
+import { defaultTerms, recruitmentChecklist } from "../domain/validation";
 import {
   Avatar,
   Badge,
@@ -52,7 +52,7 @@ import {
 import { UploadField } from "../components/ui/upload-field";
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
-import { isDemoMode } from "../services/api";
+
 import { trackWorkflow } from "../app/siteActivity";
 import {
   blankRole,
@@ -89,23 +89,6 @@ const blank = (): ProjectInput => ({
   evidence: [],
   terms: defaultTerms()
 });
-const newRole = (): RoleInput => ({
-  title: "",
-  discipline: "Programming",
-  disciplines: ["Programming"],
-  skills: [],
-  description: "",
-  responsibilities: "",
-  relationship: "scoped contributor",
-  status: "open",
-  compensation: defaultCompensation(),
-  terms: {
-    ...defaultTerms(),
-    weeklyCommitment: { min: 8, max: 8, flexible: false }
-  },
-  seats: 1,
-  opportunities: []
-});
 export function ProjectEditor() {
   return (
     <RequireSession>
@@ -129,7 +112,7 @@ function Editor() {
   const [preview, setPreview] = useState(false);
   const task = useTask();
   const [input, setInput] = useState<ProjectInput>(
-    existing ? structuredClone(existing) : isDemoMode ? blank() : liveProjectDraft(blank())
+    existing ? structuredClone(existing) : liveProjectDraft(blank())
   );
   const [roles, setRoles] = useState<RoleInput[]>(
     data.roles.filter(r => r.projectId === projectId).map(r => structuredClone(r))
@@ -139,9 +122,7 @@ function Editor() {
     JSON.stringify({
       input: existing
         ? structuredClone(existing)
-        : isDemoMode
-          ? blank()
-          : liveProjectDraft(blank()),
+        : liveProjectDraft(blank()),
       roles: data.roles.filter(r => r.projectId === projectId).map(r => structuredClone(r))
     })
   );
@@ -191,7 +172,7 @@ function Editor() {
   const visibleSteps = steps.map((label, index) => ({ label, index }));
   const previousStep = useRef(step);
   useEffect(() => {
-    if (!isDemoMode && previousStep.current !== step) {
+    if (previousStep.current !== step) {
       requestAnimationFrame(() => {
         const heading = editorContentRef.current?.querySelector<HTMLElement>("h2[tabindex]");
         heading?.scrollIntoView({ block: "start" });
@@ -299,7 +280,7 @@ function Editor() {
   };
   const save = async (publish = false, advanceTo?: number) => {
     const submittedRevision = inputRevision.current;
-    if (!isDemoMode && publish && (missing.length || input.visibility !== "public")) {
+    if (publish && (missing.length || input.visibility !== "public")) {
       throw new Error("Complete the linked recruitment requirements before publishing.");
     }
     const current = {
@@ -633,7 +614,7 @@ function Editor() {
               <p className="eyebrow">
                 Step {visibleSteps.findIndex(s => s.index === step) + 1} / {visibleSteps.length}
               </p>
-              <h2 tabIndex={!isDemoMode ? -1 : undefined}>{uiLabel(steps[step])}</h2>
+              <h2 tabIndex={-1}>{uiLabel(steps[step])}</h2>
               {fieldErrors.categories && (
                 <p className="field-error" role="alert">
                   {fieldErrors.categories}
@@ -934,12 +915,10 @@ function Editor() {
                     />
                   </Field>
                   <h3>
-                    {isDemoMode
-                      ? "Project-Wide Contribution Principles"
-                      : "Shared Ownership & Access Terms"}
+                    {"Shared Ownership & Access Terms"}
                   </h3>
                   <TermsEditor
-                    principlesOnly={!isDemoMode}
+                    principlesOnly={true}
                     value={{
                       ...input.terms,
                       deliverables: input.nextMilestone || input.terms.deliverables
@@ -1183,7 +1162,7 @@ function Editor() {
                           }
                         />
                       </details>
-                      <details open={!isDemoMode || undefined}>
+                      <details open={true}>
                         <summary>Hours, Deliverables & Terms</summary>
                         <TermsEditor
                           ownershipDefaults={input.terms}
@@ -1251,12 +1230,10 @@ function Editor() {
                       setRoles([
                         ...roles,
                         {
-                          ...(isDemoMode ? newRole() : blankRole()),
+                          ...(blankRole()),
                           id: `role-${crypto.randomUUID()}`,
                           terms: {
-                            ...(isDemoMode
-                              ? defaultTerms()
-                              : {
+                            ...({
                                   ...blankTerms(),
                                   ownership: input.terms.ownership,
                                   portfolioUse: input.terms.portfolioUse,
@@ -1297,9 +1274,7 @@ function Editor() {
                         <ul>
                           {missing.map(m => (
                             <li key={m}>
-                              {isDemoMode ? (
-                                m
-                              ) : (
+                              {(
                                 <button
                                   className="checklist-link"
                                   type="button"
@@ -1422,7 +1397,7 @@ function Editor() {
             className="button"
             disabled={
               task.pending ||
-              (!isDemoMode && step === 6 && (missing.length > 0 || input.visibility !== "public"))
+              (step === 6 && (missing.length > 0 || input.visibility !== "public"))
             }
           >
             {controlLabel(

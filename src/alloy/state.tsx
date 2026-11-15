@@ -16,7 +16,7 @@ import {
   type ReactNode
 } from "react";
 import { useApp } from "../app/state";
-import { isDemoMode } from "../services/api";
+
 import { currentApplication, dispatchAccountEvent } from "../services/application";
 import { useLocation } from "react-router-dom";
 import { alloyApi, type Bootstrap, type Community, type Conversation, type Home } from "./api";
@@ -387,10 +387,10 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     revokedHubs.current.clear();
     hubRevisions.current.clear();
     directUnread.current = 0;
-    setState({ profileId: profileId || undefined, loading: !!profileId && !isDemoMode, error: "" });
+    setState({ profileId: profileId || undefined, loading: !!profileId, error: "" });
     setBootstrapState(undefined);
     setRouteContext(undefined);
-    if (isDemoMode || !profileId || appLoading) {
+    if (!profileId || appLoading) {
       unreadError = "";
       publishAlloyUnread(0);
       return;
@@ -978,7 +978,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     accessSettled
   ]);
   useEffect(() => {
-    if (!active || !profileId || appLoading || isDemoMode || !granted) {
+    if (!active || !profileId || appLoading || !granted) {
       navigationReload.current = async () => {};
       return;
     }

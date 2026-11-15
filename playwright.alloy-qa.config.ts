@@ -12,6 +12,6 @@ export default defineConfig({
   ],
   webServer: [
     { command: "npx tsx tests/alloy-browser-server.ts", cwd: "../Backend", url: "http://localhost:4319/health", reuseExistingServer: false, timeout: 90000, env: { ALLOY_QA_EXTENDED: "true" } },
-    { command: "npm run dev -- --host localhost --port 5179 --strictPort", url: "http://localhost:5179", reuseExistingServer: false, timeout: 30000, env: { VITE_API_BASE_URL: "http://localhost:4319/api", VITE_DATA_SOURCE: "http" } },
+    { command: "npm run dev -- --host localhost --port 5179 --strictPort", url: "http://localhost:5179", reuseExistingServer: false, timeout: 30000, env: { VITE_API_BASE_URL: "http://localhost:4319/api" } },
   ],
 });

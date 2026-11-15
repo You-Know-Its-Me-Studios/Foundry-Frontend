@@ -6,7 +6,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
-import { isDemoMode } from "../services/api";
+
 import {
   readRefundIntent,
   saveRefundIntent,
@@ -67,8 +67,7 @@ export function MarketplaceSupport() {
     application,
     profileId: person.id,
     system: "marketplace" as const,
-    orderId,
-    showcase: isDemoMode
+    orderId
   });
   useEffect(() => {
     setRefund(undefined);

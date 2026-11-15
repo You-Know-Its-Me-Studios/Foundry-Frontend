@@ -19,8 +19,8 @@ vi.mock("../app/state", async importOriginal => ({
 }));
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/api")>()),
-  isDemoMode: false,
-  isLocalMockMode: false,
+
+
   authClient: {
     logout: mocks.logout,
     mfa: { status: vi.fn(async () => ({ enabled: false, recentPrimaryAuthentication: false })) }

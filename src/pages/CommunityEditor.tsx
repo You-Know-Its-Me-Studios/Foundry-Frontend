@@ -15,7 +15,7 @@ import { readData } from "../services/data";
 import { editorGuidance, resourceHints } from "../domain/editor-guidance";
 import { Prerequisite } from "../components/JourneyControls";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { isDemoMode } from "../services/api";
+
 import { editorTitles, editorReturn, safeReturnPath } from "../domain/live-ux";
 import { RESOURCE_TYPES, resourceFormats, sessionTypeFromEntry } from "../domain/learning";
 import { searchSummary } from "../components/LiveControls";
@@ -208,7 +208,7 @@ function CommunityEditorContent() {
           field =>
             ["resource", "resources"].includes(field.type || "") ||
             ["learningIds", "resourceIds"].includes(field.key)
-        ) || false
+        )
     }
   );
   const account = useExpansion("editor-account", () => expansionServices.commerce.account());
@@ -299,7 +299,7 @@ function CommunityEditorContent() {
       if (params.get("offerRevision")) initial.offerRevision = Number(params.get("offerRevision"));
       if (params.get("inventoryId")) initial.inventoryId = params.get("inventoryId");
       if (kind === "alerts" && params.has("query")) initial.query = params.get("query");
-      if (!isDemoMode && kind === "alerts")
+      if (kind === "alerts")
         Object.assign(initial, {
           visibility: "private",
           title:
@@ -414,7 +414,7 @@ function CommunityEditorContent() {
         const role = app.roles.find(r => r.id === value);
         if (role) next.projectId = role.projectId;
       }
-      if (!isDemoMode && key === "projectId") {
+      if (key === "projectId") {
         delete next.milestoneId;
         delete next.roleId;
       }
@@ -427,7 +427,7 @@ function CommunityEditorContent() {
           next.buyerId = offer.senderId;
           next.sellerId = offer.recipientId;
           next.offerRevision = offer.acceptedRevision;
-          if (!isDemoMode) {
+          {
             const revision = offer.revisions.find(r => r.revision === offer.acceptedRevision);
             next.deliverables = revision?.terms.deliverables || "";
             next.reviewProcess = revision?.terms.review || "";
@@ -478,7 +478,7 @@ function CommunityEditorContent() {
               p.ownerId === person.id ||
               app.memberships.some(m => m.projectId === p.id && m.profileId === person.id)
           )
-          .filter(p => isDemoMode || kind !== "references" || p.ownerId !== person.id);
+          .filter(p => kind !== "references" || p.ownerId !== person.id);
   const save = async (publish = false) => {
     if (materialEditor) {
       attempted.current = publish;
@@ -801,7 +801,7 @@ function CommunityEditorContent() {
     if (f.key === "inventoryId")
       options = (related.data?.records.inventory || []).map(r => ({
         value: r.id,
-        label: `${r.title} · ${isDemoMode ? r.unitPrice + " Cents" : "$" + (r.unitPrice / 100).toFixed(2)} / ${label(r.billing)}`
+        label: `${r.title} · ${"$" + (r.unitPrice / 100).toFixed(2)} / ${label(r.billing)}`
       }));
     if (f.key === "offerId")
       options = app.offers
@@ -844,20 +844,18 @@ function CommunityEditorContent() {
         hint={
           kind === "resources" && f.key === "format" && form?.format === "video"
             ? "Add the video URL under Source Links. Videos open on the linked site; files are available as downloads."
-            : !isDemoMode && options.length === 0 && f.key === "offerId"
+            : options.length === 0 && f.key === "offerId"
               ? "Choose an accepted cash offer."
-              : !isDemoMode && related.data && options.length === 0 && f.key === "inventoryId"
+              : related.data && options.length === 0 && f.key === "inventoryId"
                 ? "No promotion placements are available."
                 : challenge && f.key === "access"
                   ? "Free access or a one-time purchase."
                   : resourceHints[f.key]
         }
         label={
-          !isDemoMode
-            ? f.type === "date"
+          f.type === "date"
               ? f.label.replace("(UTC)", `(${Intl.DateTimeFormat().resolvedOptions().timeZone})`)
               : f.label.replace("(Cents)", "(USD)").replace("(Cents Per Unit)", "(USD Per Unit)")
-            : f.label
         }
       >
         {f.type === "tax-classification" ||
@@ -906,7 +904,7 @@ function CommunityEditorContent() {
           />
         ) : f.type === "money" ? (
           <MoneyInput value={moneyValue(value)} onChange={v => update(f.key, v)} />
-        ) : !isDemoMode && ["budget", "target", "unitPrice"].includes(f.key) ? (
+        ) : ["budget", "target", "unitPrice"].includes(f.key) ? (
           <MoneyInput
             value={typeof value === "number" ? { amount: value, currency: "usd" } : undefined}
             onChange={v => update(f.key, v.amount)}
@@ -916,9 +914,7 @@ function CommunityEditorContent() {
             type="datetime-local"
             value={
               inputValue(value)
-                ? isDemoMode
-                  ? new Date(inputValue(value)).toISOString().slice(0, 16)
-                  : new Date(
+                ? new Date(
                       new Date(inputValue(value)).getTime() -
                         new Date(inputValue(value)).getTimezoneOffset() * 60000
                     )
@@ -930,9 +926,7 @@ function CommunityEditorContent() {
               update(
                 f.key,
                 e.target.value
-                  ? isDemoMode
-                    ? e.target.value + ":00.000Z"
-                    : new Date(e.target.value).toISOString()
+                  ? new Date(e.target.value).toISOString()
                   : ""
               )
             }
@@ -976,7 +970,7 @@ function CommunityEditorContent() {
   };
   const fields = definitions.filter(f => {
     if (challenge && ["price", "taxCode"].includes(f.key)) return form?.access === "paid";
-    if (!isDemoMode) {
+    {
       if (kind === "alerts") return false;
       if (kind === "references" && f.key === "subjectId") return false;
       if (kind === "engagements") {
@@ -1045,14 +1039,12 @@ function CommunityEditorContent() {
         </button>
       )}
       <Link className="back-link" to={backPath}>
-        {isDemoMode ? "Workspace" : params.has("returnTo") ? "Back" : back.label}
+        {params.has("returnTo") ? "Back" : back.label}
       </Link>
       <PageHead
         eyebrow={id === "new" ? "New Draft" : "Edit"}
         title={
-          isDemoMode && !["resources", "sessions", "partners"].includes(kind)
-            ? label(kind)
-            : id === "new"
+          id === "new"
               ? kind === "sessions" && form?.kind === "challenge"
                 ? "Create a Challenge"
                 : editorTitles[kind]
@@ -1071,15 +1063,14 @@ function CommunityEditorContent() {
         error={state.error}
         retry={() => void state.refresh()}
       >
-        {!isDemoMode && id === "new" && kind === "submissions" && !params.get("resourceId") ? (
+        {id === "new" && kind === "submissions" && !params.get("resourceId") ? (
           <Prerequisite
             title="Choose a Practice Brief"
             body="Open the brief to see its objectives, constraints and deliverables before submitting work."
             to="/learning/resources?kind=example"
             action="Find a Practice Brief"
           />
-        ) : !isDemoMode &&
-          id === "new" &&
+        ) : id === "new" &&
           kind === "engagements" &&
           optionsState.data?.counts?.acceptedOffers === 0 ? (
           <Prerequisite
@@ -1088,8 +1079,7 @@ function CommunityEditorContent() {
             to="/workspace/recruitment?tab=offers&direction=all"
             action="Review Your Offers"
           />
-        ) : !isDemoMode &&
-          id === "new" &&
+        ) : id === "new" &&
           kind === "campaigns" &&
           related.data &&
           related.data.pages.inventory?.total === 0 ? (
@@ -1099,8 +1089,7 @@ function CommunityEditorContent() {
             to={account.data?.administrator ? "/administration?tab=inventory" : backPath}
             action={account.data?.administrator ? "Manage Placements" : "Return to Your Listings"}
           />
-        ) : !isDemoMode &&
-          ["contributions", "references", "rolePlans", "wrapUps", "support"].includes(kind) &&
+        ) : ["contributions", "references", "rolePlans", "wrapUps", "support"].includes(kind) &&
           !projects.length ? (
           <Empty
             title={
@@ -1187,7 +1176,7 @@ function CommunityEditorContent() {
                   <Field
                     name="title"
                     error={fieldErrors.title}
-                    label={!isDemoMode && kind === "alerts" ? "Alert Name" : "Title"}
+                    label={kind === "alerts" ? "Alert Name" : "Title"}
                     required
                   >
                     <input
@@ -1197,7 +1186,7 @@ function CommunityEditorContent() {
                       onChange={e => update("title", e.target.value)}
                     />
                   </Field>
-                  {(isDemoMode || kind !== "alerts") && (
+                  {(kind !== "alerts") && (
                     <Field label="Summary" required name="summary" error={fieldErrors.summary}>
                       <textarea
                         rows={3}
@@ -1219,7 +1208,7 @@ function CommunityEditorContent() {
                       Publish as Foundry
                     </label>
                   )}
-                  {(isDemoMode || !["alerts", "engagements"].includes(kind)) && (
+                  {(!["alerts", "engagements"].includes(kind)) && (
                     <Field label="Visibility" name="visibility" error={fieldErrors.visibility}>
                       <select
                         value={textValue(form.visibility) || "public"}
@@ -1234,7 +1223,7 @@ function CommunityEditorContent() {
                     </Field>
                   )}
                 </section>
-                {!isDemoMode && kind === "alerts" && (
+                {kind === "alerts" && (
                   <section className="panel">
                     <h2>{form.kind === "people" ? "People Search" : "Project Search"}</h2>
                     <div className="tags">
@@ -1267,7 +1256,7 @@ function CommunityEditorContent() {
                     )}
                   </section>
                 )}
-                {!isDemoMode && kind === "engagements" && !!form.offerId && (
+                {kind === "engagements" && !!form.offerId && (
                   <section className="panel">
                     <dl className="compact-definition">
                       <div>
@@ -1338,7 +1327,7 @@ function CommunityEditorContent() {
                           *{" "}
                         </span>
                       )}
-                      {!isDemoMode && group === "Details"
+                      {group === "Details"
                         ? kind === "engagements"
                           ? "Work & Fee"
                           : kind === "sessions"
@@ -1416,7 +1405,7 @@ function CommunityEditorContent() {
                     className="button subtle"
                     disabled={task.pending}
                     onClick={e => {
-                      if (!materialEditor && !isDemoMode && !e.currentTarget.form?.reportValidity())
+                      if (!materialEditor && !e.currentTarget.form?.reportValidity())
                         return;
                       void task.run(() => save(true));
                     }}

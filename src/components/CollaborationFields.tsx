@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { isDemoMode } from "../services/api";
+
 import type { Project, WeeklyCommitment } from "../domain/models";
 import {
   APPLICATION_ACCESS,
@@ -64,7 +64,7 @@ export function WeeklyEditor({
 }) {
   const [mode, setMode] = useState(
     value.min === undefined
-      ? !isDemoMode && !value.flexible
+      ? !value.flexible
         ? "unspecified"
         : "flexible"
       : value.min === value.max
@@ -86,21 +86,19 @@ export function WeeklyEditor({
                   ? { flexible: true }
                   : e.target.value === "exact"
                     ? {
-                        min: value.max ?? (isDemoMode ? 8 : undefined),
-                        max: value.max ?? (isDemoMode ? 8 : undefined),
+                        min: value.max,
+                        max: value.max,
                         flexible: value.flexible
                       }
                     : {
-                        min: value.min ?? (isDemoMode ? 1 : undefined),
-                        max: isDemoMode
-                          ? Math.min(168, Math.max(value.max ?? 10, (value.min ?? 1) + 1))
-                          : value.max,
+                        min: value.min,
+                        max: value.max,
                         flexible: value.flexible
                       }
             );
           }}
         >
-          {!isDemoMode && <option value="unspecified">Not Specified</option>}
+          <option value="unspecified">Not Specified</option>
           <option value="exact">Exact Hours</option>
           <option value="range">Custom Range</option>
           <option value="flexible">Flexible Only</option>

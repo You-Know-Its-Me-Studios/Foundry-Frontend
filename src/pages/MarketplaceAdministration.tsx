@@ -86,7 +86,7 @@ export function MarketplaceAdministration() {
                   ))}
               </dl>
               <p className="small muted">
-                Demo activity is excluded. Gross product volume and platform fees are not net
+                Sample activity is excluded. Gross product volume and platform fees are not net
                 profit.
               </p>
             </section>

@@ -13,10 +13,10 @@ import { publicRedirect } from "../domain/public-redirect";
 import { ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { PersonDetail } from "./Details";
+
 import { Badge, ErrorBox, Field, PageHead, Pending, Unavailable } from "../components/ui";
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
-import { isDemoMode } from "../services/api";
+
 import type { DomainInstructions } from "../domain/expansion";
 import type { PortfolioItem } from "../domain/models";
 export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
@@ -96,9 +96,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
       </PageFrame>
     );
   if (state.data && (!site || site.publishingActive === false) && !custom)
-    return isDemoMode ? (
-      <PersonDetail />
-    ) : (
+    return (
       <PageFrame className="portfolio-unpublished-state">
         <PageHead title="Portfolio Not Published" />
         <Link className="button" to={`/people/${personId}`}>
@@ -175,7 +173,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
               ownerId={profile.id}
               title="Build Breakdowns & Resources"
             />
-            {site.demo && <Badge>Demo</Badge>}
+            {site.demo && <Badge>Sample</Badge>}
           </>
         )}
       </DataState>
@@ -302,7 +300,7 @@ function PortfolioPublishing() {
                       choice.
                     </p>
                   )}
-                  {site.demo && <Badge>Demo</Badge>}
+                  {site.demo && <Badge>Sample</Badge>}
                   <div className="actions">
                     <Link className="button subtle" to={`/workspace/portfolio/${site.id}`}>
                       Edit Presentation & Work

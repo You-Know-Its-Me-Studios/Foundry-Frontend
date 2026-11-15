@@ -3,7 +3,7 @@
   "name": "foundry-frontend",
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-25",
-  "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\",\"VITE_DATA_SOURCE\":\"http\"}" },
+  "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\"}" },
   "rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
   "workers_dev": false,
   "preview_urls": false,
@@ -21,7 +21,7 @@
   },
   "previews": {
     // Preview Workers do not inherit this build-time definition from production.
-    "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\",\"VITE_DATA_SOURCE\":\"http\"}" },
+    "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\"}" },
     "vars": {
       "API_BASE_URL": "https://api.joinfoundry.xyz/api",
     },

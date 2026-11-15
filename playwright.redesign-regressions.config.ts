@@ -24,9 +24,7 @@ export default defineConfig({
           url: "http://localhost:5179",
           env: {
             VITE_API_BASE_URL: "http://localhost:4319/api",
-            VITE_DATA_SOURCE: "http",
           },
         },
-        { command: "npm run dev:demo", url: "http://127.0.0.1:4175" },
       ],
 });

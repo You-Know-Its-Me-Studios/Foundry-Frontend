@@ -44,7 +44,7 @@ export function FoundryHubCard({ hub, editable = false }: { hub: Crew; editable?
             <h2>
               <Link to={href}>{hub.title}</Link>
             </h2>
-            {hub.demo && <Badge>Demo</Badge>}
+            {hub.demo && <Badge>Sample</Badge>}
             <Badge tone={hub.state === "published" ? "active" : "neutral"}>
               {label(hub.state)}
             </Badge>

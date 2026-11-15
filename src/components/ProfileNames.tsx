@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../app/state";
-import { authClient, isLocalMockMode } from "../services/api";
+import { authClient } from "../services/api";
 import { Field } from "./ui";
 export function ProfileNames({
   name,
@@ -25,17 +25,7 @@ export function ProfileNames({
     const timer = setTimeout(async () => {
       if (name.length > 80 || handle.length > 30) return;
       try {
-        const normalize = (s: string) => s.normalize("NFKC").trim().toLowerCase();
-        const result = isLocalMockMode
-          ? {
-              name: !data.profiles.some(
-                p => p.id !== data.session.profileId && normalize(p.name) === normalize(name)
-              ),
-              handle: !data.profiles.some(
-                p => p.id !== data.session.profileId && normalize(p.handle) === normalize(handle)
-              )
-            }
-          : await authClient.names(name, handle);
+        const result = await authClient.names(name, handle);
         if (active) setCheck({ query, ...result });
       } catch {
         if (active) setCheck(undefined);
@@ -45,7 +35,7 @@ export function ProfileNames({
       active = false;
       clearTimeout(timer);
     };
-  }, [query, name, handle, data.profiles, data.session.profileId]);
+  }, [query, name, handle, data.session.profileId]);
   const current = check?.query === query ? check : undefined;
   return (
     <div className="form-row">

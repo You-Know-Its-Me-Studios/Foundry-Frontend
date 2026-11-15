@@ -1,6 +1,6 @@
 import { useApp } from "../app/state";
 import { useRouteData } from "../app/data";
-import { isLocalMockMode } from "../services/api";
+
 import { recruitmentAvailability, recruitmentPolicy } from "../domain/collaboration";
 import type { Project, Role } from "../domain/models";
 
@@ -41,7 +41,7 @@ export function useRecruitment(project: Project, role?: Role) {
       counts?.[`recruitment-blocked:${project.id}`] === 1 ||
       data.profiles.find(value => value.id === viewerId)?.blockedIds.includes(project.ownerId) ||
       data.blockedPeople.some(value => value.id === project.ownerId),
-    verified: isLocalMockMode || account?.emailVerified !== false,
+    verified: account?.emailVerified !== false,
     application,
     interest: data.expressionsOfInterest.find(
       value =>

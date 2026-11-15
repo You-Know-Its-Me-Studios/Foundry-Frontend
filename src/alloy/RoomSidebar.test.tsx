@@ -26,8 +26,8 @@ vi.mock("../app/state", () => ({
 vi.mock("../services/api", async original => ({
   ...(await original<object>()),
   request: vi.fn(),
-  isDemoMode: false,
-  isLocalMockMode: false
+
+
 }));
 vi.mock("../app/useSessionSelection", () => ({
   useSessionSelection: (_key: string, initial: unknown) => useState(initial)

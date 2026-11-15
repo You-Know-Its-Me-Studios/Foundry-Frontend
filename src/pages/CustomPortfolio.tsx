@@ -103,7 +103,7 @@ export function CustomPortfolio() {
               <p className="eyebrow">{person.name} · Portfolio</p>
               <h1>{site.title}</h1>
               <p>{site.summary}</p>
-              {site.demo && <Badge>Demo</Badge>}
+              {site.demo && <Badge>Sample</Badge>}
               <div className="actions">
                 <a className="button" href={`https://joinfoundry.xyz/people/${person.id}`}>
                   View Foundry Profile

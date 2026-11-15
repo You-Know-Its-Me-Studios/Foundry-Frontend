@@ -1,51 +1,8 @@
-import type {
-  Application,
-  ApplicationInput,
-  SavedSearch,
-  ExpressionOfInterest,
-  CollaborationTerms,
-  Conversation,
-  DomainData,
-  Id,
-  Invitation,
-  InvitationInput,
-  MediaAttachment,
-  Milestone,
-  Offer,
-  OfferInput,
-  Page,
-  PeopleFilters,
-  PreviewConfig,
-  Profile,
-  ProgressUpdate,
-  Project,
-  ProjectFilters,
-  ProjectInput,
-  Report,
-  Role,
-  RoleInput,
-  Session,
-  ViewData
-} from "../domain/models";
-export interface PersistenceAdapter {
-  load(): Promise<DomainData | undefined>;
-  write(data: DomainData, expectedRevision?: number): Promise<void>;
-  session(): Promise<Session>;
-  setSession(session: Session): Promise<void>;
-  config(): Promise<PreviewConfig>;
-  setConfig(config: PreviewConfig): Promise<void>;
-  putBlob(id: Id, blob: Blob): Promise<void>;
-  getBlob(id: Id): Promise<Blob | undefined>;
-  deleteBlob(id: Id): Promise<void>;
-  reset(data: DomainData): Promise<void>;
-}
+import type { Application, ApplicationInput, SavedSearch, ExpressionOfInterest, CollaborationTerms, Conversation, Id, Invitation, InvitationInput, MediaAttachment, Milestone, Offer, OfferInput, Page, PeopleFilters, Profile, ProgressUpdate, Project, ProjectFilters, ProjectInput, Report, Role, RoleInput, ViewData } from "../domain/models";
+
 export interface FoundryServices {
   view(signal?: AbortSignal): Promise<ViewData>;
-  session: {
-    enter(profileId: Id): Promise<void>;
-    leave(): Promise<void>;
-    register(input: { name: string; handle: string; intent: Profile["intent"] }): Promise<Profile>;
-  };
+
   catalog: {
     projects(filters?: ProjectFilters): Promise<Page<Project>>;
     people(filters?: PeopleFilters): Promise<Page<Profile>>;
@@ -123,9 +80,5 @@ export interface FoundryServices {
   moderation: {
     report(input: Pick<Report, "kind" | "targetId" | "reason" | "details">): Promise<Report>;
     resolve(id: Id, outcome: "dismissed" | "hidden", note: string): Promise<void>;
-  };
-  preview: {
-    configure(input: Partial<PreviewConfig>): Promise<void>;
-    reset(): Promise<void>;
   };
 }

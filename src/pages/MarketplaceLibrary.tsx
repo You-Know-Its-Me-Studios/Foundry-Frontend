@@ -98,7 +98,6 @@ export function MarketplaceLibrary() {
       >
         {state.data && (
           <>
-            {state.data.demo && <p className="demo-note">Demo Purchases · No Real Payments</p>}
             {collection === "entitlements" &&
               (!state.data.items.length ? (
                 <Empty

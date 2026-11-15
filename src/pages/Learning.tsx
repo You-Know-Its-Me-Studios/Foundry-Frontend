@@ -320,7 +320,7 @@ export function Learning({
                     <article key={r.id} className="record-row">
                       <div>
                         <div className="tags">
-                          {r.demo && <span>Demo</span>}
+                          {r.demo && <span>Sample</span>}
                           <span>{label(r.kind || r.status || "published")}</span>
                           {r.price && (
                             <span>{r.price.amount ? dollars(r.price.amount) : "Free"}</span>

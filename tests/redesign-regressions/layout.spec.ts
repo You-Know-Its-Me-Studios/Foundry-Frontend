@@ -54,45 +54,6 @@ async function shot(page: Page, name: string) {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${evidence}/${name}.png`, fullPage: true });
 }
-test("F01: project identity and navigation precede body at every breakpoint", async ({
-  page,
-}) => {
-  await page.goto("http://127.0.0.1:4175/sign-in");
-  await page.getByRole("button", { name: /Morgan Vale/ }).click();
-  await page.waitForURL(/workspace/);
-  const id = await page.evaluate(async () => {
-    const { services } = await import("/src/services/index.ts");
-    const data = await services.view();
-    const p = data.projects.find(
-      (p) => p.status === "published" && p.visibility === "public",
-    );
-    if (!p) throw Error("Missing local project fixture");
-    return p.id;
-  });
-  for (const width of [1440, 1280, 1024, 1001, 1000, 801, 800, 768, 390, 360]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto(`http://127.0.0.1:4175/projects/${id}`);
-    await expect(page.locator(".project-detail-body")).toBeVisible();
-    const r = await page.evaluate(() => {
-      const box = (s: string) =>
-        document.querySelector(s)!.getBoundingClientRect().toJSON();
-      return {
-        header: box(".detail-top"),
-        nav: box(".project-section-navigation"),
-        body: box(".project-detail-body"),
-        content: box(".project-content"),
-        side: box(".project-sidebar"),
-      };
-    });
-    expect(r.header.bottom).toBeLessThanOrEqual(r.nav.top + 1);
-    expect(r.nav.bottom).toBeLessThanOrEqual(r.body.top + 1);
-    if (width > 1000) {
-      expect(r.content.right).toBeLessThanOrEqual(r.side.left);
-      expect(Math.abs(r.content.top - r.side.top)).toBeLessThan(2);
-    } else expect(r.side.bottom).toBeLessThanOrEqual(r.content.top + 1);
-    if ([1280, 390].includes(width)) await shot(page, `project-${width}`);
-  }
-});
 const product = (mode: string) => ({
   product: {
     id: "test-product",
@@ -634,13 +595,6 @@ test("F06: recruitment and support keep a continuous transcript and retain faile
           route.includes("support") ? "support-390" : "recruitment-390",
         );
     }
-});
-
-test("F04/F05: real demo contribution evidence precedes long biography and availability stays near contact",async({page})=>{
- await page.goto('http://127.0.0.1:4175/sign-in');await page.getByRole('button',{name:/Avery Chen/}).click();await page.waitForURL(/workspace/);
- const id=await page.evaluate(async()=>{const {services}=await import('/src/services/index.ts');const data=await services.view(),actor=data.profiles.find(p=>p.id===data.session.profileId)!;await services.profiles.update({bio:'A substantial biography with professional context. '.repeat(80)});const viewer=data.profiles.find(p=>p.name==='Morgan Vale')!;await services.session.enter(viewer.id);return actor.id;});
- for(const width of [1280,768,390,360]){await page.setViewportSize({width,height:900});await page.goto('http://127.0.0.1:4175/people/'+id);await expect(page.locator('.profile-availability')).toBeVisible();await expect(page.locator('#portfolio')).toBeVisible();const positions=await page.evaluate(()=>{const box=(s:string)=>document.querySelector(s)!.getBoundingClientRect();return {identity:box('.profile-header').bottom,availability:box('.profile-availability').top,work:box('#portfolio').top,bio:box('#overview').top,overflow:document.documentElement.scrollWidth>innerWidth};});expect(positions.identity).toBeLessThanOrEqual(positions.availability);expect(positions.availability).toBeLessThan(positions.work);expect(positions.work).toBeLessThan(positions.bio);expect(positions.overflow).toBe(false);if(width===390)await shot(page,'person-390');}
- await page.goto('http://127.0.0.1:4175/people');await expect(page.locator('.browse-person-skills').first()).toBeVisible();await expect(page.locator('.browse-person-work').first()).toBeVisible();await page.goto('http://127.0.0.1:4175/projects');await expect(page.locator('.browse-card-contributions').first()).toContainText(/Seeking/);
 });
 
 test("F06: collaboration history keeps transcript and previous contribution versions accessible",async({page})=>{

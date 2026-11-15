@@ -3,7 +3,7 @@ import { PageNavigation } from "./PageNavigation";
 import { ScopedData, useRouteData } from "../app/data";
 import { openAlloyConversation } from "../alloy/navigation";
 import { useEffect, useState } from "react";
-import { isDemoMode } from "../services/api";
+
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -154,11 +154,11 @@ function InterestListBody({
         title="No Interest Messages Yet"
         body="Free interest messages to interest-only projects will appear here."
         action={
-          !isDemoMode ? (
+          (
             <Link className="button" to="/projects?recruitments=interest">
               Explore Projects Open to Interest
             </Link>
-          ) : undefined
+          )
         }
       />
     );

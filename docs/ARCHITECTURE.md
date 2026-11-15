@@ -14,9 +14,9 @@ The owner subsequently authorized release through both established main branches
 
 ## Boundaries
 
-`src/domain/models.ts` contains persisted entities, separate write inputs, domain enums and `ServiceError`. `src/domain/validation.ts` defines compensation validation, work-term requirements and the recruitment checklist. `src/services/contracts.ts` groups the asynchronous service surface by actual product domain. `src/services/mock.ts` implements it; `src/services/seed.ts` is imported only by the mock. `src/services/persistence.ts` contains IndexedDB and test memory adapters.
+`src/domain/models.ts` contains persisted entities, separate write inputs, domain enums and `ServiceError`. `src/domain/validation.ts` defines compensation validation, work-term requirements and the recruitment checklist. `src/services/contracts.ts` groups the asynchronous service surface by actual product domain. `src/services/api.ts` implements that surface through the authenticated HTTP API.
 
-`src/services/index.ts` selects the configured implementation once. Production uses the existing authenticated HTTP adapter and production data source; local mocks remain explicitly selected development infrastructure and never replace a failed HTTP response. `src/app/state.tsx` loads session, current-account/onboarding identity and the current profile's shell projection. Public routes render independently of unrelated workspace loading. Reusable components live in `src/components`; routes live in `src/pages`. Search, filters, sorting and database-backed pagination are represented in typed requests and route URLs.
+`src/services/index.ts` constructs the authenticated HTTP adapter. API failures never substitute sample data. `src/app/state.tsx` loads session, current-account/onboarding identity and the current profile's shell projection. Public routes render independently of unrelated workspace loading. Reusable components live in `src/components`; routes live in `src/pages`. Search, filters, sorting and database-backed pagination are represented in typed requests and route URLs.
 
 ## Session Page Retention
 
@@ -57,18 +57,17 @@ Courses retain their existing pagination and Learning navigation without unsuppo
 
 | Contract        | Responsibility                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------ |
-| `session`       | Local persona entry/exit and credential-free registration                                        |
+| `session`       | Server-managed application sessions and account authentication                                  |
 | `profiles`      | Bio, portfolio, disciplines, tools, availability, visibility, notification preferences, blocks   |
 | `catalog`       | Scoped project/person search, filters, sort and paginated results                                |
 | `projects`      | Draft saving, evidence, roles, publication, role state, recruitment, archive, terms revisions    |
 | `recruitment`   | Applications, owner review, withdrawal, invitations, conversation response, offers and revisions |
 | `progress`      | Draft/public updates and milestone state                                                         |
-| `messaging`     | Contextual conversation creation, idempotent local send, read state                              |
+| `messaging`     | Contextual conversation creation, idempotent server sends and read state                         |
 | `library`       | Saved projects/profiles, saved discovery queries                           |
 | `notifications` | Read state; event creation checks the recipient’s current preferences                            |
-| `media`         | Validated upload, stored blob access and removal with reference checks                           |
+| `media`         | Validated upload, authorized stored media access and removal with reference checks                |
 | `moderation`    | Reports and moderator-only dismissal/hiding                                                      |
-| `preview`       | Explicit latency, matching one-shot errors and controlled seed reset                             |
 
 `view()` now supplies shell data only. `src/app/data.tsx` composes route/panel-scoped responses from `/data/:scope` with the shell; unrelated collections stay unloaded. `shellProjection` prevents deliberately omitted shell fields from overwriting a complete profile. Catalogues, project/person details, recruitment, activity, saved content, notifications, editor choices and moderation fetch their own authorized pages. Nested community lists use server counts and `listPages`; editors request `purpose=edit` to receive the complete single editable entity. Workspace summary arrays are bounded previews, while exact counts govern navigation/eligibility. Billing alone requests commerce history; other consumers request compact account metadata.
 
@@ -91,16 +90,14 @@ Conversations have project/role context and explicit participants. Messages refe
 - **Recruitment active → paused:** public listing remains, active filters exclude it, and apply/invite/offer/accept are disabled. Resume rechecks required groundwork. Closed roles and filled seats are respected independently.
 - **Archive:** removes public discovery, pauses recruitment and withdraws pending offers. Owner/team retain the workspace record.
 - **Update draft → published:** appears publicly and in followed feeds, creates preference-aware notifications once. Editing a published update does not invent another publication event.
-- **Report open → dismissed/hidden:** moderator persona only, with a recorded reason. Hiding removes public discovery/access; decisions remain local.
+- **Report open → dismissed/hidden:** authorized moderator only, with a recorded reason persisted by the backend. Hiding removes public discovery/access.
 - **Block:** hides a person and their owned projects from the blocker’s discovery, prevents connected recruitment and messaging, and can be reversed in Settings.
 
-## Legacy local-preview persistence and errors
+## Errors and media
 
-IndexedDB database `foundry-preview`, database version 1, has `state` and `blobs` stores. The domain record has `schemaVersion: 4` and a monotonically increasing revision. Session and preview configuration use separate keys. Mutations run in a serialized queue, operate on a cloned loaded record and commit only after validation. IndexedDB compares the expected revision inside a write transaction to reject cross-tab lost updates. Focus refreshes the read model. Unsupported future schemas require explicit reset; supported old schemas migrate in place without discarding data.
+The HTTP adapter exposes typed service errors with applicable field detail. Forms retain entered values after failed requests and display retry or corrective actions. Authentication, permission, validation and storage failures remain distinct from genuine empty results.
 
-`ServiceError` codes are `VALIDATION`, `NOT_FOUND`, `CONFLICT`, `PERMISSION`, `SIMULATED` and `STORAGE`, with field detail where useful. Storage denial/quota errors are surfaced and the previous committed record remains intact. Forms keep their React input after a failed service action. No normal operation fails randomly. Preview failures name an operation, are consumed before its mutation and permit retry.
-
-Media starts as a pending local file/preview in the upload component and becomes a typed stored attachment only when blob and metadata storage finish. Blobs never enter localStorage or the JSON record. Failed uploads clean their blob. Object URLs are revoked by upload/media presentation components. Referenced attachments cannot be deleted through the media service. Reset clears records and blobs in one transaction.
+Media starts as a pending local file preview in the upload component and becomes a typed stored attachment only after the authorized upload completes. Object URLs are revoked by upload/media presentation components. The backend validates storage and ownership, and prevents removal of referenced attachments.
 
 ## HTTP persistence and loading
 
@@ -140,12 +137,12 @@ Recruitment status is managed at project level. Role open/closed state describes
 
 Open to Interest uses `expressionsOfInterest`, with submitted/reviewed/withdrawn states and owner/contributor scoping. An introduction creates notifications and can lead to a conversation; it never creates membership. Publication still requires concrete groundwork and public evidence. An interest-stage project without named roles must describe specific contribution needs. Research/planning stages have the same preparation requirements.
 
-Fixed Openings respects role seat capacity and closes filled roles. Ongoing Recruitment retains the open role after acceptance and has no fixed seat cap; owners close it deliberately. When all fixed roles close during active/reviewing recruitment, the project summary becomes Filled. The mock enforces these transitions, but a future HTTP backend must repeat validation and authorization transactionally.
+Fixed Openings respects role seat capacity and closes filled roles. Ongoing Recruitment retains the open role after acceptance and has no fixed seat cap; owners close it deliberately. When all fixed roles close during active/reviewing recruitment, the project summary becomes Filled. The backend enforces the corresponding validation, authorization and transactional changes.
 
 ## Recruitment availability and direct bid navigation
 
 Shared `domain/collaboration.ts` defines publication/visibility, recruitment state, role status/capacity and viewer decisions. The frontend uses one `useRecruitment` consumer for project summaries, role forms, interest, owner/member and existing-record actions. Active eligible role links include the exact role and `#application`; sign-in/verification retain that destination. Interest-only projects show bids not open and use the existing free interest action directly. Owners manage the role, current members open the project workspace, and existing applicants/invitation/offer recipients open canonical records before any new-proposal action.
 
-Scoped data includes per-role occupancy counts and the current viewer's active recruitment records independently of list pagination. Exact closed/filled roles are available only to their already-authorized canonical recruitment participants. When project content is no longer visible, only the viewer's own recruitment records are returned; no private project body, team or unrelated roles are exposed. Seed/demo provenance remains a label, not an authorization override. The explicitly selected local preview retains its own session/storage restrictions.
+Scoped data includes per-role occupancy counts and the current viewer's active recruitment records independently of list pagination. Exact closed/filled roles are available only to their already-authorized canonical recruitment participants. When project content is no longer visible, only the viewer's own recruitment records are returned; no private project body, team or unrelated roles are exposed. Synthetic fixture provenance never grants authorization.
 
 Source inspection and independent source review only. No tests, builds, typechecks, browser checks or QA were run. No GitHub issue was created. Existing application IDs, bid ledger, membership, offers, visibility and Alloy permissions are retained; ordinary interest messages remain free.

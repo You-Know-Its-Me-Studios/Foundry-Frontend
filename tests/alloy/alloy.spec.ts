@@ -103,7 +103,7 @@ async function fixture(page: Page) {
     reports: [],
     blockedPeople: [],
     session: { profileId: person.id },
-    config: { latency: 0, failNext: null },
+
   };
   const home = () => ({
     profileId: person.id,

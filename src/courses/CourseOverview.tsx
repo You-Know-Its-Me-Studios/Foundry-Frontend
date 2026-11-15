@@ -114,7 +114,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                     <h1>
                       {preview ? courseAuthoringTitle(data.details.title) : data.details.title}
                     </h1>
-                    {data.course.demo && <Badge>Demo</Badge>}
+                    {data.course.demo && <Badge>Sample</Badge>}
                     <p>{data.details.summary}</p>
                     {data.creator && (
                       <p className="small">

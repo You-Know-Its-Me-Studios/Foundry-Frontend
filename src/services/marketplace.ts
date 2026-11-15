@@ -677,6 +677,5 @@ export class HttpMarketplace implements MarketplaceServices {
       reason
     });
 }
-// Live and demo use the same HTTP contract; API_BASE selects the server-isolated
-// namespace. There is no mock fallback after a network or authorization error.
+// Network and authorization failures remain visible to the caller.
 export const marketplaceServices: MarketplaceServices = new HttpMarketplace();

@@ -99,7 +99,7 @@ Foundry's navigation, profile/People message links, recruitment actions, support
 
 ## Delivery and recovery
 
-`AlloyUnreadBridge` wraps the router once inside `AppProvider` and owns the shared home feed used by Alloy and the Foundry unread entry point. `useAlloyUnread` exposes the last confirmed aggregate, and `useAlloyUnreadError` exposes refresh failure. Refresh pauses offline; background alerts require explicit device opt-in and the supported browser capability. Focus, visibility, and online events resume refresh. Demo mode never polls Alloy and sends its Alloy entry to the canonical production URL.
+`AlloyUnreadBridge` wraps the router once inside `AppProvider` and owns the shared home feed used by Alloy and the Foundry unread entry point. `useAlloyUnread` exposes the last confirmed aggregate, and `useAlloyUnreadError` exposes refresh failure. Refresh pauses offline; background alerts require explicit device opt-in and the supported browser capability. Focus, visibility, and online events resume refresh.
 
 Notification choices are saved per authenticated account and respect shared Foundry restrictions, muted conversations and current room access. Community alerts default to mentions; explicit overrides can be reset, including the caller's own departed-community entries. Browser notifications and sounds are separate device choices in Settings. Browser permission, Web Locks and browser audio interaction requirements remain real constraints. Cross-tab alert claims use the original message identity. There is no push worker or closed-browser delivery claim.
 

@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppContext } from "../app/state";
-import { makeSeed } from "../services/seed";
+import { makeSeed } from "../../tests/fixtures/domain-data";
 import { PersonCard, ProjectCard, ProjectMedia } from "../components/ui";
 import { ProfessionalSections } from "../components/ProfileFeatures";
 import type { Profile, Project } from "../domain/models";

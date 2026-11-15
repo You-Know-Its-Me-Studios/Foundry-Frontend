@@ -62,7 +62,7 @@ beforeEach(() => {
     profiles: [person],
     schemaVersion: 6,
     revision: 1,
-    config: { latency: 0, failNext: null },
+
     session: { profileId: person.id }
   } as unknown as ViewData;
   const resources = new PageResourceCache();

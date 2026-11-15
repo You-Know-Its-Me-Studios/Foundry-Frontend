@@ -28,20 +28,10 @@ import {
 import { layoutFamily } from "../domain/layout-family";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import {
-  ArrowRight,
-  Bell,
-  Folder,
-  Users,
-  BookmarkSimple,
-  Gear,
-  Rss,
-  Flask,
-  CaretDown
-} from "@phosphor-icons/react";
+import { Bell, Folder, Users, BookmarkSimple, Gear, Rss, CaretDown } from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
 import { RequireSession, ErrorBox, ContentLoading } from "../components/ui";
-import { isDemoMode } from "../services/api";
+
 import { updatePublicMetadata } from "./publicMetadata";
 import { isAccountDestination } from "./AccountLayout";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
@@ -376,30 +366,12 @@ function FoundryLayout() {
         </main>
         {location.pathname !== "/" && (
           <FoundryFooter
-            alloy={isDemoMode ? ALLOY_PRODUCTION_URL : "/alloy"}
-            demoContent={isDemoMode}
-            previewLinks={
-              <>
-                {account && !isDemoMode && <FeedbackButton />}
-                {isDemoMode && <Link to="/preview">About This Preview</Link>}
-              </>
-            }
+            alloy={"/alloy"}
+            additionalLinks={account && <FeedbackButton />}
           />
         )}
       </div>
-      {isDemoMode && (
-        <aside className="demo-ribbon" aria-label="Prototype Status">
-          <span>
-            <span className="status-dot" />
-            {"Concept Preview"} <span className="ribbon-detail">· {"Fictional Sample Data"}</span>
-          </span>
-          <Link to="/preview">
-            <Flask size={14} />
-            {person ? `${person.name.split(" ")[0]} · Switch Persona` : "Explore Demo Personas"}
-            <ArrowRight size={14} />
-          </Link>
-        </aside>
-      )}
+
     </>
   );
 }

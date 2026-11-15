@@ -437,10 +437,6 @@ export interface DomainData {
 export interface Session {
   profileId: Id | null;
 }
-export interface PreviewConfig {
-  latency: number;
-  failNext: string | null;
-}
 export type ViewData = Omit<DomainData, "conversations" | "messages"> & {
   shellProjection?: { profileIds: string[]; omittedFields: string[] };
   summaryProjection?: {
@@ -448,7 +444,6 @@ export type ViewData = Omit<DomainData, "conversations" | "messages"> & {
     projects?: { ids: string[]; omittedFields: string[] };
   };
   session: Session;
-  config: PreviewConfig;
   blockedPeople: { id: Id; name: string }[];
 };
 export interface Page<T> {

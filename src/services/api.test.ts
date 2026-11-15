@@ -318,8 +318,7 @@ describe("HTTP Service Boundary", () => {
       throw new TypeError("Network error");
     });
     vi.stubGlobal("fetch", fetcher);
-    const { HttpFoundry, isDemoMode } = await import("./api");
-    expect(isDemoMode).toBe(false);
+    const { HttpFoundry } = await import("./api");
     const result = new HttpFoundry().view();
     const rejection = expect(result).rejects.toMatchObject({ code: "STORAGE" });
     await vi.advanceTimersByTimeAsync(120000);

@@ -13,7 +13,7 @@ import {
   fileInspectionLabel,
   fileInspectionMessage
 } from "../../domain/file-inspection";
-import { isLocalMockMode } from "../../services/api";
+
 import {
   useUploadDestination,
   useUploadPicker,
@@ -237,13 +237,13 @@ export function UploadField({
                   throw new Error(
                     `You can add ${remaining} more file${remaining === 1 ? "" : "s"} here. Select fewer files or remove an existing attachment.`
                   );
-                const selection = ++selectionRevision.current,
-                  batchId = crypto.randomUUID();
+                selectionRevision.current++;
+                const batchId = crypto.randomUUID();
                 selectionStart.current?.(batchId);
                 return selectUploadFiles(task.run, () =>
                   uploadFiles(files, async (file, index) => {
                     const attach = multiple || index === 0;
-                    const item = await services.media.upload(file, {
+                    await services.media.upload(file, {
                       destination: attach
                         ? {
                             key: destinationKey,
@@ -255,15 +255,6 @@ export function UploadField({
                           }
                         : MY_FILES_DESTINATION
                     });
-                    // The manager delivers inspected uploads, including background completion and retries.
-                    // Local adapters do not use that queue, so deliver their ready result here.
-                    if (
-                      attach &&
-                      isLocalMockMode &&
-                      latestScope.current === scope &&
-                      (multiple || selectionRevision.current === selection)
-                    )
-                      receive.current(item, index, batchId);
                   })
                 );
               }

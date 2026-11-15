@@ -11,7 +11,7 @@ const mocked = vi.hoisted(() => ({
   app: { data: { session: { profileId: "person" } }, appLoading: false },
 }));
 vi.mock("../../src/app/state", () => ({ useApp: () => ({ ...mocked.app, resources, application: "alloy", account: null, refresh: vi.fn() }) }));
-vi.mock("../../src/services/api", async importOriginal => ({ ...await importOriginal<typeof import("../../src/services/api")>(), isDemoMode: false, isLocalMockMode: false, request: vi.fn(async () => ({ full: true, active: false })) }));
+vi.mock("../../src/services/api", async importOriginal => ({ ...await importOriginal<typeof import("../../src/services/api")>(),   request: vi.fn(async () => ({ full: true, active: false })) }));
 vi.mock("../../src/services/application", async importOriginal => ({ ...await importOriginal<typeof import("../../src/services/application")>(), currentApplication: () => "alloy" }));
 vi.mock("../../src/alloy/live", () => ({ connectAlloyLive: vi.fn(() => vi.fn()) }));
 vi.mock("../../src/alloy/api", () => ({ alloyApi: {

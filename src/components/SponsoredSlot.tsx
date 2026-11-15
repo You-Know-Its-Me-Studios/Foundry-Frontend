@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Link } from "./ApplicationNavigation";
 import { Badge } from "./ui";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { isLocalMockMode } from "../services/api";
+
 export function SponsoredSlot({
   placement,
   categories = [],
@@ -15,9 +15,7 @@ export function SponsoredSlot({
   const state = useExpansion(
       `placement:${placement}:${categories.join()}:${disciplines.join()}`,
       async () =>
-        isLocalMockMode
-          ? []
-          : expansionServices.promotion.placements(placement, categories, disciplines)
+        expansionServices.promotion.placements(placement, categories, disciplines)
     ),
     ref = useRef<HTMLElement>(null),
     recorded = useRef<string>("");
@@ -47,7 +45,7 @@ export function SponsoredSlot({
   return (
     <aside ref={ref} className="sponsored-slot">
       <span className="eyebrow">Sponsored</span>
-      {p.demo && <Badge>Demo</Badge>}
+      {p.demo && <Badge>Sample</Badge>}
       <Link
         to={p.url}
         onClick={() => {

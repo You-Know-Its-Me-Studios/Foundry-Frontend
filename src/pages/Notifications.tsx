@@ -8,7 +8,7 @@ import { useNotificationRead } from "../components/useNotificationRead";
 import { NotificationEventIcon, notificationAge } from "../components/NotificationMenu";
 import { Empty, ErrorBox, PageHead, RefreshIndicator } from "../components/ui";
 import "./foundry-notifications.css";
-import { isDemoMode } from "../services/api";
+
 import { SectionLoader } from "../components/loading/Loaders";
 
 export function Notifications() {
@@ -172,9 +172,7 @@ export function Notifications() {
           icon="notifications"
           title={unreadOnly ? "You’re up to Date" : "No Notifications Yet"}
           body={
-            isDemoMode
-              ? "Notifications will appear when there’s recruitment activity, a new message, or an update to a project you follow. Preferences affect future notifications."
-              : ""
+            ""
           }
           action={
             <Link className="text-link" to="/workspace/notifications/preferences">

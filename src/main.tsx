@@ -10,7 +10,7 @@ import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
 import { AlloyUnreadBridge } from "./alloy/state";
 import { ShellPending } from "./alloy/ShellPending";
-import { ALLOY_PRODUCTION_URL } from "./alloy/navigation";
+
 import { isFoundryHost } from "./domain/site-hosts";
 import ReactDOM from "react-dom/client";
 import {
@@ -42,7 +42,6 @@ import { Home } from "./pages/Home";
 import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
 
 import { OnboardingGate } from "./onboarding/Gate";
-import { isDemoMode } from "./services/api";
 
 import "./marketplace.css";
 import "./journeys.css";
@@ -75,30 +74,16 @@ void browserSignals.then(module => {
     /* Optional diagnostics cannot interrupt startup. */
   }
 });
-document.documentElement.dataset.experience = isDemoMode ? "demo" : "live";
 function AlloyRoute() {
-  React.useEffect(() => {
-    if (isDemoMode) window.location.replace(ALLOY_PRODUCTION_URL);
-  }, []);
-  if (isDemoMode)
-    return (
-      <div className="alloy-app alloy-gate">
-        <a href={ALLOY_PRODUCTION_URL}>Open Alloy on Foundry</a>
-      </div>
-    );
   return (
     <React.Suspense fallback={<ShellPending label="Opening Alloy…" />}>
       <AlloyApp />
     </React.Suspense>
   );
 }
-const DemoSignIn = React.lazy(() =>
-  import("./pages/Account").then(module => ({ default: module.SignIn }))
-);
 const Authentication = React.lazy(() =>
   import("./pages/Authentication").then(module => ({ default: module.Authentication }))
 );
-const SignIn = isDemoMode ? DemoSignIn : Authentication;
 const Agreements = React.lazy(() =>
   import("./pages/Agreements").then(module => ({ default: module.Agreements }))
 );
@@ -139,12 +124,6 @@ const Information = React.lazy(() =>
 );
 const Help = React.lazy(() =>
   import("./pages/Information").then(module => ({ default: module.Help }))
-);
-const Onboarding = React.lazy(() =>
-  import("./pages/Account").then(module => ({ default: module.Onboarding }))
-);
-const Preview = React.lazy(() =>
-  import("./pages/Account").then(module => ({ default: module.Preview }))
 );
 const RequiredOnboarding = React.lazy(() =>
   import("./onboarding/Onboarding").then(module => ({ default: module.RequiredOnboarding }))
@@ -546,11 +525,10 @@ const routes: RouteObject[] = [
             "commercial-access-agreement"
           ].map(page => ({ path: page, element: <Information page={page} /> })),
           { path: "help", element: <Help /> },
-          { path: "sign-in", element: <SignIn /> },
+          { path: "sign-in", element: <Authentication /> },
           { path: "sign-in/mfa", element: <MfaChallenge /> },
-          { path: "register", element: <SignIn register /> },
-          { path: "onboarding", element: isDemoMode ? <Onboarding /> : <RequiredOnboarding /> },
-          ...(isDemoMode ? [{ path: "preview", element: <Preview /> }] : []),
+          { path: "register", element: <Authentication register /> },
+          { path: "onboarding", element: <RequiredOnboarding /> },
           { path: "verify-email", element: <EmailVerification /> },
           { path: "forgot-password", element: <PasswordRecovery /> },
           { path: "reset-password", element: <PasswordRecovery reset /> },
@@ -673,9 +651,9 @@ const routes: RouteObject[] = [
   }
 ];
 const accountRoutes: RouteObject[] = [
-  { path: "sign-in", element: <SignIn /> },
+  { path: "sign-in", element: <Authentication /> },
   { path: "sign-in/mfa", element: <MfaChallenge /> },
-  { path: "register", element: <SignIn register /> },
+  { path: "register", element: <Authentication register /> },
   { path: "verify-email", element: <EmailVerification /> },
   { path: "forgot-password", element: <PasswordRecovery /> },
   { path: "reset-password", element: <PasswordRecovery reset /> }

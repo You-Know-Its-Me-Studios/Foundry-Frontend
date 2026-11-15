@@ -3,7 +3,7 @@ import { PageNavigation } from "../components/PageNavigation";
 import "./foundry-workspace.css";
 import { openAlloyConversation } from "../alloy/navigation";
 import { InterestList } from "../components/Interest";
-import { isDemoMode } from "../services/api";
+
 import { recruitmentPolicy } from "../domain/collaboration";
 import { enumLabel, uiLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
@@ -205,18 +205,10 @@ export function Recruitment() {
       ) : (
         <Empty
           title={
-            isDemoMode
-              ? `No ${tab} in this view`
-              : `No ${params.size > (params.has("tab") ? 1 : 0) ? "Matching " : ""}${uiLabel(tab)}`
+            `No ${params.size > (params.has("tab") ? 1 : 0) ? "Matching " : ""}${uiLabel(tab)}`
           }
           body={
-            !isDemoMode
-              ? ""
-              : tab === "applications"
-                ? "Applications you submit and applications to projects you own will appear here. Adjust the filters or find a role to apply for."
-                : tab === "invitations"
-                  ? "Owners can invite someone from a profile to a specific open role. Received and sent invitations will appear here."
-                  : "Offers appear after an owner proposes explicit terms to an applicant or someone who has accepted an invitation conversation."
+            ""
           }
           action={
             <Link className="button" to={tab === "invitations" ? "/people" : "/projects"}>

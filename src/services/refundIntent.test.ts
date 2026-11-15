@@ -13,8 +13,7 @@ const scope: RefundScope = {
   application: "foundry",
   profileId: "account-profile-a",
   system: "marketplace",
-  orderId: "order-a",
-  showcase: false
+  orderId: "order-a"
 };
 const intent = {
   requestId: "canonical-attempt-a",
@@ -26,15 +25,14 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
-it("recovers the same submitted body across reopen while isolating actor, app, order, system and environment", () => {
+it("recovers the same submitted body across reopen while isolating actor, app, order and system", () => {
   expect(saveRefundIntent(scope, intent)).toBe(true);
   expect(readRefundIntent(scope)).toEqual(intent);
   for (const other of [
     { ...scope, application: "alloy" as const },
     { ...scope, profileId: "account-profile-b" },
     { ...scope, orderId: "order-b" },
-    { ...scope, system: "core" as const },
-    { ...scope, showcase: true }
+    { ...scope, system: "core" as const }
   ])
     expect(readRefundIntent(other)).toBeUndefined();
   clearRefundIntent(scope);

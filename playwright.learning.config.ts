@@ -31,7 +31,6 @@ export default defineConfig({
       timeout: 30000,
       env: {
         VITE_API_BASE_URL: "http://localhost:3011/api",
-        VITE_DATA_SOURCE: "api",
       },
     },
   ],

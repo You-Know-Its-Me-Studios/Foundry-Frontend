@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { useApp } from "../../app/state";
-import { isDemoMode } from "../../services/api";
+
 import type { MediaAttachment } from "../../domain/models";
 import { InlineLoader } from "../loading/Loaders";
 import { ResponsiveMedia } from "../ResponsiveMedia";
@@ -39,9 +39,7 @@ export function MediaLink({ mediaId, label }: { mediaId: string; label: string }
       rel="noreferrer"
       className="text-link"
       onClick={
-        isDemoMode
-          ? undefined
-          : event => {
+        event => {
               event.preventDefault();
               const popup = window.open("about:blank", "_blank");
               if (popup) popup.opener = null;

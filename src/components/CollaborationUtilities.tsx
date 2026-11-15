@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
-import { isLocalMockMode } from "../services/api";
+
 import { Badge, DateLabel, ErrorBox, Field } from "./ui";
 import { DataState, recordPath, label } from "./ExpansionUI";
 export function useEngagementTracking(kind: "profile" | "project", id?: string) {
   const personId = usePerson()?.id;
   useEffect(() => {
-    if (!isLocalMockMode && id && personId)
+    if (id && personId)
       void expansionServices.analytics.view(kind, id).catch(() => {});
   }, [kind, id, personId]);
 }
@@ -20,7 +20,7 @@ export function Freshness({ personId, projectId }: { personId?: string; projectI
   const record = personId
     ? data.profiles.find(p => p.id === personId)
     : data.projects.find(p => p.id === projectId);
-  if (isLocalMockMode || !record) return null;
+  if (!record) return null;
   const project = projectId ? data.projects.find(p => p.id === projectId) : undefined;
   return (
     <div className="freshness small">
@@ -64,11 +64,11 @@ export function Freshness({ personId, projectId }: { personId?: string; projectI
 export function CommunityModeration() {
   const [page, setPage] = useState(1);
   const state = useExpansion(`community-moderation:${page}`, async () =>
-      isLocalMockMode ? undefined : expansionServices.moderation.list(page)
+      expansionServices.moderation.list(page)
     ),
     task = useTask(),
     [notes, setNotes] = useState<Record<string, string>>({});
-  if (isLocalMockMode) return null;
+
   return (
     <section className="community-moderation">
       <h2>Learning, Products & Community Reports</h2>

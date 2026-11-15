@@ -97,7 +97,7 @@ export function CourseDashboard() {
       >
         {data && (
           <>
-            {data.course.demo && <Badge>Demo</Badge>}
+            {data.course.demo && <Badge>Sample</Badge>}
             {data.course.enrollmentLock && (
               <section className="course-moderation-corrections">
                 <h2>Required Corrections</h2>

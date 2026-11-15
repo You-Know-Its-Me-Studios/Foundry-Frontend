@@ -95,7 +95,7 @@ try {
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });
     if (foundryOnly) {
-      for (const route of inventory.foundry.filter(x => !x.path.includes(':') && !x.path.includes('*') && !x.path.startsWith('/alloy') && x.path !== '/preview')) {
+      for (const route of inventory.foundry.filter(x => !x.path.includes(':') && !x.path.includes('*') && !x.path.startsWith('/alloy'))) {
         if (results.some(x => x.pattern === route.path && x.width === width && !x.error)) continue;
         await inspect('joinfoundry.xyz', route.path, route.path, 'real-isolated-foundry-http-session');
       }

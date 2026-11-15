@@ -177,8 +177,8 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-08-didit-account-1",
-    "publicVersion": "3.14",
+    "version": "2026-11-15-retired-storage-f03c3e754e34fcf0",
+    "publicVersion": "3.14.2",
     "effectiveAt": "2026-12-11T00:00:00.000Z",
     "revision": {
       "kind": "routine",
@@ -266,7 +266,7 @@
         "title": "Cookies and Browser Storage",
         "paragraphs": [
           "Foundry and Alloy use separate HTTP-only application-session cookies and shared sign-in authorization on the API host. Sessions have a rolling seven-day lifetime. Signed-In Devices shows the browser and operating system reported by the client, its last observed IP address, sign-in time when recorded, and last activity. Activity metadata updates about every five minutes and is used for account security, not device identification by IP. Sign Out of Both Apps affects this browser; Sign Out of All Devices revokes this account across browsers. Blocking essential cookies prevents signed-in features from working.",
-          "The normal website uses the backend for persistent records. Browser preferences and temporary interface state may be kept locally. The separate developer-only browser mock mode uses IndexedDB for its sample records and uploaded blobs; it is not the live account system. We do not currently use advertising cookies or a third-party behavioral analytics tracker."
+          "The website uses the backend for persistent records. Browser preferences and temporary interface state may be kept locally. We do not currently use advertising cookies or a third-party behavioral analytics tracker."
         ]
       },
       {

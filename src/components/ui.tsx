@@ -1,7 +1,7 @@
 import { AlloyAppearanceContext } from "../alloy/appearance";
 import { createPortal } from "react-dom";
 import { PageFrame } from "./PageFrame";
-import { isDemoMode } from "../services/api";
+
 import { enumLabel, uiLabel } from "../domain/labels";
 import {
   useContext,
@@ -340,11 +340,9 @@ export function RequireSession({
           title={
             mfaChallenge
               ? "Complete Your Sign-In"
-              : isDemoMode
-                ? "Enter a Demo Workspace"
-                : "Sign In to Continue"
+              : "Sign In to Continue"
           }
-          body={isDemoMode ? "Choose a sample persona." : ""}
+          body={""}
           action={
             <Link
               className="button"
@@ -354,7 +352,7 @@ export function RequireSession({
                   : `/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`
               }
             >
-              {mfaChallenge ? "Verify Sign-In" : isDemoMode ? "Choose a Persona" : "Sign In"}{" "}
+              {mfaChallenge ? "Verify Sign-In" : "Sign In"}{" "}
               <Arrow />
             </Link>
           }
@@ -368,7 +366,7 @@ export function RequireSession({
           title="Moderator Access Required"
           body="Your account does not have permission to review reports."
           action={
-            <Link className="button" to={isDemoMode ? "/preview" : "/workspace"}>
+            <Link className="button" to={"/workspace"}>
               Return to Workspace
             </Link>
           }

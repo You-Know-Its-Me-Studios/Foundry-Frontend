@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("qrcode", () => ({ default: { toDataURL: mocks.qr } }));
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/api")>()),
-  isDemoMode: false,
+
   request: mocks.request,
   authClient: {
     session: mocks.session,

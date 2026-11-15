@@ -45,9 +45,9 @@ All Foundry-host routes below use Layout. Custom portfolio hosts deliberately by
 | `/marketplace/seller-agreement` | SellerAgreement | Consistent prose; shared headings/actions inherit corrections. |
 | `/learning/tools`, `/products/:id` | Marketplace compatibility redirects | Consistent; routes unchanged. |
 | `/pricing` | Membership, introductions, seller plans, price/benefit definitions | Changed width-aware stacking and definition/plan tracks. Commercial rules unchanged. |
-| `/how-it-works`, `/about`, `/guidelines`, `/terms`, `/privacy`, `/commercial-access-agreement` | Information/LiveInformation: live/demo prose, contents/policies | Consistent section structure; shared headings/actions corrected. |
+| `/how-it-works`, `/about`, `/guidelines`, `/terms`, `/privacy`, `/commercial-access-agreement` | LiveInformation: public information and published policies | Consistent section structure; shared headings/actions corrected. |
 | `/help` | Help sections, expanded details/support links | Consistent sections; shared controls corrected. |
-| `/sign-in`, `/register` | Authentication / isolated demo SignIn | Changed content-driven account grid and vertical forms. |
+| `/sign-in`, `/register` | Account authentication | Changed content-driven account grid and vertical forms. |
 | `/onboarding` | Optional onboarding, profile/privacy, Later, Preview Profile dialog | Changed field/action spacing; defaults and existing preview behavior retained. |
 | `/sign-in/mfa` | MfaChallenge: TOTP/recovery/error/retry | Existing form-stack/actions consistent; shared padding/gaps apply. |
 | `/verify-email`, `/forgot-password`, `/reset-password` | Confirmation/password setup/recovery/status/error | Changed account-status stack and forms. |
@@ -63,7 +63,7 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/workspace/projects` | All/owned/joined/drafts | Changed adaptive cards; removed empty-description minimum height. |
 | `/workspace/recruitment` | Applications/applicants/invitations/offers/interest | Changed filters/records/actions. |
 | `/workspace/applications/:applicationId`, `/workspace/invitations/:invitationId`, `/workspace/offers/:offerId` | Review/discuss/offer/revise/accept/decline | Changed responsive columns, form stacks, revision rows; removed left-offset hacks. |
-| `/alloy/*` | Native conversations, communities, worktable and search | Standalone sidebar/header and scoped appearance. Foundry message actions open canonical Alloy in a new tab. Retired `/workspace/messages` URLs have no route/alias and use the normal unavailable page; the authorized production/demo audit found no matching stored notification/email links to migrate. |
+| `/alloy/*` | Native conversations, communities, worktable and search | Standalone sidebar/header and scoped appearance. Foundry message actions open canonical Alloy in a new tab. Retired `/workspace/messages` URLs have no route/alias and use the normal unavailable page; the authorized production audit found no matching stored notification/email links to migrate. |
 | `/alloy/messages/new`, `/alloy/communities/new` | New conversation and community setup | Normal pages with account-scoped drafts and durable creation retries; community artwork/template preview. |
 | `/alloy/settings`, `/alloy/communities/:communityId/settings/:section?` | Account/application preferences and community management | Saved scoped settings; community appearance, members, roles, invitations and rooms use real permission gates. Only brief community deletion confirmation remains modal. |
 | `/alloy/messages/:conversationId?panel=...`, `?artifact=:id&version=new` | Conversation tools, shared-work creation and version publishing | Search, people, settings, room permissions, help requests and work/reference tools use navigable in-page task views. Late task responses cannot reopen a departed URL; the version URL uses the same author/send-permission gate as its action. Brief message deletion and reporting dialogs remain. |
@@ -91,9 +91,7 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/administration` | Overview/pricing/resources/products/partners/inventory/sponsorships/campaigns/orders/credits/reports | Changed vertical forms, totals/rows; scoped tables retain scrolling. |
 | `/administration/marketplace` | Moderation/policies/limits/orders/jobs/investigation | Changed forms/rows/grids/actions; financial/administrative authority unchanged. |
 
-## Demo And Reusable Component Variants
-
-Inspected conditional routes: `/preview`, `/demo/marketplace-checkout/:id`, `/demo/checkout/:id`, `/demo/billing-portal`, `/demo/seller-onboarding`, `/demo/seller-dashboard`, `/demo/controls`, `/demo/session-room/:id`, `/demo/identity/:provider`, `/demo/inbox`. Preview, MarketplaceDemo, CommercialDemo and DemoIdentity keep their existing isolated data/registration. Shared panel/action/form/summary corrections apply. No demo interaction or reset was performed.
+## Reusable Component Variants
 
 | Modules | Coverage / Result |
 | --- | --- |
@@ -108,7 +106,7 @@ Inspected conditional routes: `/preview`, `/demo/marketplace-checkout/:id`, `/de
 | `News`, `SessionCard`, `SponsoredSlot` | Image/text/attribution, compact/full events, media/no-media/disclosures. Adaptive tracks/padding; content policy unchanged. |
 | `app/state` | State/Toast consumer inspected, state logic unchanged. Toast now bounds long messages at every width. |
 
-No inline style attributes were found in the 67-module inspection. Retained intentional constraints include avatar/icon sizes, control hit heights, input minima, readable prose widths, media ratios, independently scrollable tables/menus and game viewports. Removed obsolete mock-preview rules, table-specific preference rules, empty rules and competing form/card/purchase breakpoint declarations. No features or user data were removed.
+No inline style attributes were found in the 67-module inspection. Retained intentional constraints include avatar/icon sizes, control hit heights, input minima, readable prose widths, media ratios, independently scrollable tables/menus and game viewports. Removed obsolete mock-preview rules, table-specific preference rules, empty rules and competing form/card/purchase breakpoint declarations. The spacing changes preserved application behavior and user data.
 
 ## Evidence And Limitations
 

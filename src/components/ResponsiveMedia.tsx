@@ -1,8 +1,8 @@
-import { useContext, useEffect, useState, type ImgHTMLAttributes, type ReactNode } from "react";
+import { useContext, useState, type ImgHTMLAttributes, type ReactNode } from "react";
 import { usePublicApiBase } from "../app/publicPresentation";
 import { AppContext } from "../app/state";
 import type { MediaAttachment } from "../domain/models";
-import { API_BASE, isLocalMockMode } from "../services/api";
+import { API_BASE } from "../services/api";
 import { currentApplication } from "../services/application";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 
@@ -18,26 +18,9 @@ export function useMediaSource(
   const apiBase = usePublicApiBase() || API_BASE;
   const media = supplied || app?.data.media.find(item => item.id === mediaId);
   const application = app?.application || currentApplication();
-  const legacy = isLocalMockMode;
   const image = media?.image;
-  const publicImage = !legacy && media?.publicPresentation && image;
+  const publicImage = media?.publicPresentation && image;
   const identity = `${publicImage ? "public" : `${application}:${app?.data.session.profileId || "anonymous"}`}:${mediaId || source || ""}:${image?.version || ""}:${attempt}`;
-  const [resolved, setResolved] = useState<{ identity: string; url?: string; failed?: boolean }>();
-  useEffect(() => {
-    if (!legacy || !mediaId || !app?.services) return;
-    let active = true;
-    void app.services.media.url(mediaId).then(
-      url => {
-        if (active) setResolved({ identity, url });
-      },
-      () => {
-        if (active) setResolved({ identity, failed: true });
-      }
-    );
-    return () => {
-      active = false;
-    };
-  }, [legacy, mediaId, app?.services, identity]);
   const path = (id: string, pixels: number) =>
     publicImage
       ? `/presentation-images/${encodeURIComponent(id)}/${encodeURIComponent(image.version)}/${pixels}.webp`
@@ -48,20 +31,13 @@ export function useMediaSource(
   const selected = candidates?.find(item => item.width >= width) || candidates?.at(-1);
   return {
     identity,
-    src: !mediaId
-      ? source
-      : legacy
-        ? resolved?.identity === identity
-          ? resolved.url
-          : undefined
-        : path(mediaId, selected?.width || width),
+    src: !mediaId ? source : path(mediaId, selected?.width || width),
     srcSet:
-      mediaId && !legacy && candidates?.length
+      mediaId && candidates?.length
         ? candidates.map(item => `${path(mediaId, item.width)} ${item.width}w`).join(", ")
         : undefined,
     width: image?.width,
-    height: image?.height,
-    failed: legacy && resolved?.identity === identity && resolved.failed
+    height: image?.height
   };
 }
 
@@ -109,7 +85,7 @@ function ResolvedImage({
 }) {
   const [failed, setFailed] = useState(false),
     [loaded, setLoaded] = useState(false);
-  if (failed || source.failed)
+  if (failed)
     return (
       fallback || (
         <span className={props.className} data-media-state="failed" role="status">

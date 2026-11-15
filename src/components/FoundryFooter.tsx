@@ -7,13 +7,11 @@ import { legalContactEmail, supportContactEmail } from "../content/legal-contact
 export function FoundryFooter({
   marketing = false,
   alloy = "/alloy",
-  previewLinks,
-  demoContent = false
+  additionalLinks
 }: {
   marketing?: boolean;
   alloy?: string;
-  previewLinks?: ReactNode;
-  demoContent?: boolean;
+  additionalLinks?: ReactNode;
 }) {
   return (
     <footer className={`foundry-footer${marketing ? " foundry-footer-marketing" : ""}`}>
@@ -53,11 +51,11 @@ export function FoundryFooter({
         <Link to="/commercial-access-agreement">Commercial Access Agreement</Link>
         <Link to="/marketplace/seller-agreement">Marketplace Seller Agreement</Link>
         <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>
-        {previewLinks}
+        {additionalLinks}
       </nav>
       <div className="foundry-footer-bottom">
         <small>
-          © {new Date().getFullYear()} Foundry{demoContent ? " · Demo Content Included" : ""}
+          © {new Date().getFullYear()} Foundry
         </small>
         <span>Bring Your Idea. Build What Comes Next.</span>
       </div>

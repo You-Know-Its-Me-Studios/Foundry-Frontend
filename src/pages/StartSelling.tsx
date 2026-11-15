@@ -3,7 +3,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { PageHead } from "../components/ui";
 import { useEffect, useRef, useState } from "react";
-import { request, isDemoMode } from "../services/api";
+import { request } from "../services/api";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 import "./creator-program.css";
 
@@ -40,7 +40,7 @@ export function StartSelling() {
   }, [personId, personName]);
 
   useEffect(() => {
-    if (!personId || isDemoMode) return;
+    if (!personId) return;
     let active = true;
     setLoading(true);
     request<ProgramStatus>("/creator-program/me")
@@ -97,7 +97,7 @@ export function StartSelling() {
     ["submitted", "waitlisted", "approved", "invited"].includes(program.application.status);
   const showApplicationForm =
     !!account?.emailVerified && program?.applicationsOpen && !program.creator && !applicationOpen;
-  const mayOpenStorefront = isDemoMode || owned || (person && program?.canPublish);
+  const mayOpenStorefront = owned || (person && program?.canPublish);
   return (
     <PageFrame className="seller-start">
       <PageHead
@@ -139,7 +139,7 @@ export function StartSelling() {
           </div>
         </li>
       </ol>
-      {!isDemoMode && (
+      {(
         <section className="panel seller-creator-program" aria-labelledby="seller-program-title">
           <h2 id="seller-program-title">Founding Creators</h2>
           {!person ? (

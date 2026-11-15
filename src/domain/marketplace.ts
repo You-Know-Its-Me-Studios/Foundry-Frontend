@@ -465,7 +465,6 @@ export interface MarketConfiguration {
   scannerAvailable: boolean;
   inspectionAvailable?: boolean;
   deliveryAvailable: boolean;
-  demo: boolean;
 }
 export interface MarketAccount extends MarketConfiguration {
   storeSummary?: { owned: number; managed: number; invited: number };
@@ -547,5 +546,4 @@ export interface MarketLibrary {
   }[];
   orders: MarketOrder[];
   legacyOrders: { id: string; targetId: string; quote?: { title?: string } }[];
-  demo: boolean;
 }

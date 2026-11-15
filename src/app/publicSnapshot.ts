@@ -32,7 +32,6 @@ export function emptyPublicView(): ViewData {
     reports: [],
     blockedPeople: [],
     session: { profileId: null },
-    config: { latency: 0, failNext: null }
   };
 }
 export function publicResourceKey(key: string): boolean {

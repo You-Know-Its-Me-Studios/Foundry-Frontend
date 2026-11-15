@@ -98,23 +98,6 @@
     max-width: 100%;
     font-size: max(16px, 1em);
   }
-  .app-content
-    :is(
-      .form-grid,
-      .form-row,
-      .preview-grid,
-      .option-grid,
-      .project-grid,
-      .workspace-project-grid,
-      .market-library-grid,
-      .learning-grid,
-      .portfolio-work-grid,
-      .profile-work-gallery,
-      .opportunity-comparison,
-      .pricing-details dl > div
-    ) {
-    grid-template-columns: minmax(0, 1fr);
-  }
 
   /* Existing navigation becomes distinct, thumb-sized destinations rather than a squeezed header. */
   .site-header-inner {

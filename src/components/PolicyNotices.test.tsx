@@ -31,7 +31,7 @@ vi.mock("../app/expansion", () => ({
   useExpansion: () => ({ data: mocks.notices, error: undefined, refresh: mocks.refresh })
 }));
 vi.mock("../services/api", () => ({
-  isDemoMode: false,
+
   request: mocks.request
 }));
 vi.mock("./ApplicationNavigation", () => ({ Link: "a" }));

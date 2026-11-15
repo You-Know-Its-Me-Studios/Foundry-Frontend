@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "./ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
-import { request, isDemoMode } from "../services/api";
+import { request } from "../services/api";
 import { DateLabel, ErrorBox } from "./ui";
 type Notice = {
   id: string;
@@ -18,7 +18,7 @@ type Notice = {
 };
 export function PolicyNotices({ onboarding = false }: { onboarding?: boolean } = {}) {
   const { data, account } = useApp();
-  if (isDemoMode || !data.session.profileId || (account?.onboardingRequired && !onboarding))
+  if (!data.session.profileId || (account?.onboardingRequired && !onboarding))
     return null;
   return <MemberNotices key={data.session.profileId} onboarding={onboarding} />;
 }

@@ -11,7 +11,7 @@ const state = vi.hoisted(() => ({
 vi.mock("../app/state", () => ({ useApp: () => ({ ...state, refresh: vi.fn() }) }));
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/api")>()),
-  isLocalMockMode: false,
+
   authClient: { logout: vi.fn(), logoutAll: vi.fn() }
 }));
 import { OnboardingGate } from "./Gate";

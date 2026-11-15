@@ -1,5 +1,5 @@
 import { PageNavigation } from "../components/PageNavigation";
-import { readData } from "../services/data";
+
 import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
 import { SaveSearchButton, SavedSearchAccess } from "../components/SavedSearches";
@@ -27,7 +27,7 @@ import { categoryOptions } from "../components/ProfileFeatures";
 import { uiLabel, enumLabel, OPENNESS_OPTIONS, PROFICIENCIES } from "../domain/labels";
 import type { ProjectCategory, OpennessKind, Proficiency } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
-import { isDemoMode, isLocalMockMode } from "../services/api";
+
 import {
   ActiveFilters,
   WorkingWindowFields,
@@ -130,13 +130,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
       const page: Page<Project | Profile> = people
         ? await services.catalog.people(query)
         : await services.catalog.projects(query);
-      if (isLocalMockMode)
-        page.related = await readData("options", {
-          collection: "related",
-          ...(people
-            ? { profileIds: page.items.map(item => item.id).join(",") }
-            : { projectIds: page.items.map(item => item.id).join(",") })
-        });
+
       return page;
     },
     { searchOnly: true }
@@ -175,9 +169,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
       </select>
     </Field>
   );
-  const filterCount = !isDemoMode
-    ? searchSummary(params.toString()).filter(f => f.key !== "search").length
-    : Array.from(params.keys()).filter(k => !["search", "sort", "page"].includes(k)).length;
+  const filterCount = searchSummary(params.toString()).filter(f => f.key !== "search").length;
   return (
     <RelatedData related={result?.related}>
       <PageFrame className="browse-page">
@@ -274,12 +266,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     {select("compensation", "Preferred Payment Arrangements", [
                       ...COMPENSATION_KINDS
                     ])}
-                    {isDemoMode ? (
-                      select("overlap", "Working overlap", [
-                        { value: "2", label: "2+ Hours with 14–18 UTC" },
-                        { value: "4", label: "4 Hours with 14–18 UTC" }
-                      ])
-                    ) : (
+                    {(
                       <>
                         <Field label="Minimum Working Overlap">
                           <select
@@ -473,7 +460,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               </select>
             </label>
           </BrowseToolbar>
-          {!isDemoMode && (
+          {(
             <ActiveFilters
               parameterLabels={{
                 search: "Search",
@@ -499,16 +486,12 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 {pending ? (
                   <InlineLoader size={18} label="Finding matches…" />
                 ) : result ? (
-                  `${result.total} ${isDemoMode ? (people ? "people" : "projects") : people ? (result?.total === 1 ? "Person" : "People") : result?.total === 1 ? "Project" : "Projects"}`
+                  `${result.total} ${people ? (result?.total === 1 ? "Person" : "People") : result?.total === 1 ? "Project" : "Projects"}`
                 ) : (
                   ""
                 )}
               </span>
-              {isDemoMode && (
-                <span className="small muted">
-                  {people ? "Fictional contributor profiles" : "Sample projects · Local preview"}
-                </span>
-              )}
+
             </div>{" "}
             <div className="browse-actions">
               <SavedSearchAccess kind={people ? "people" : "projects"} />
@@ -531,24 +514,24 @@ export function Discovery({ people = false }: { people?: boolean }) {
               <Empty
                 title={
                   people
-                    ? !isDemoMode && !filterCount && !params.get("search")
+                    ? !filterCount && !params.get("search")
                       ? "No Public Profiles Yet"
                       : "No People Match These Filters"
-                    : !isDemoMode && !filterCount && !params.get("search")
+                    : !filterCount && !params.get("search")
                       ? "No Public Projects Yet"
                       : "No Projects Match These Filters"
                 }
                 body={
                   people
-                    ? !isDemoMode && !filterCount && !params.get("search")
+                    ? !filterCount && !params.get("search")
                       ? ""
                       : "Try another skill or a wider weekly commitment."
-                    : !isDemoMode && !filterCount && !params.get("search")
+                    : !filterCount && !params.get("search")
                       ? "Browse practical guides while new project openings are added."
                       : "Try fewer filters or a broader search."
                 }
                 action={
-                  !isDemoMode && !filterCount && !params.get("search") ? (
+                  !filterCount && !params.get("search") ? (
                     <Link className="button" to={people ? "/projects" : "/learning/start/join"}>
                       {people ? "Explore Projects" : "Prepare to Join a Project"}
                     </Link>

@@ -1,12 +1,12 @@
 # Asset provenance
 
-Foundry is a local frontend concept with fictional projects and identities. The photographs below serve as environment/mood references for sample games; they are not screenshots of shipped games or evidence of work by the fictional contributors. The initial phase used existing media only. Six software mockups were generated in the subsequent user-requested preview replacement pass.
+This inventory records the provenance of Foundry's assets, including fictional project examples. The photographs below serve as environment/mood references for sample games; they are not screenshots of shipped games or evidence of work by the fictional contributors. The initial phase used existing media only. Six software mockups were generated in the subsequent user-requested preview replacement pass.
 
 ## Supplied design reference
 
 The user's original file remains unchanged at `C:/Users/Josh/Downloads/Foundry_ Build what comes next.png`. A byte-for-byte working reference is preserved at `references/Foundry-reference.png` (1484 × 1060).
 
-The following WebP assets were extracted from that user-supplied reference with Pillow and saved at quality 95. Crops exclude navigation, labels, and other interface text. Their underlying rights were not independently established; their use here is limited to this requested local concept.
+The following WebP assets were extracted from that user-supplied reference with Pillow and saved at quality 95. Crops exclude navigation, labels, and other interface text. Their underlying rights were not independently established; this provenance record does not establish permission for wider publication.
 
 | Local asset                    | Dimensions | Source crop (left, top, right, bottom) | Use                                     |
 | ------------------------------ | ---------- | -------------------------------------- | --------------------------------------- |
@@ -14,7 +14,7 @@ The following WebP assets were extracted from that user-supplied reference with 
 | `public/media/avery.webp`      | 117 × 107  | 1101, 729, 1218, 836                   | Fictional Avery Chen preview portrait   |
 | `public/media/morgan.webp`     | 117 × 108  | 1101, 849, 1218, 957                   | Fictional Morgan Vale preview portrait  |
 
-The names paired with these supplied portrait images identify sample personas only. They make no claim about the pictured subjects' real names, occupations, or endorsement.
+The names paired with these supplied portrait images identify fictional sample identities only. They make no claim about the pictured subjects' real names, occupations, or endorsement.
 
 ## Existing photographs
 
@@ -76,7 +76,7 @@ The complete image audit is recorded in `qa/project-image-audit.md`.
 
 ## Marketplace Showcase Previews
 
-`public/media/products/release-notes-template.svg` and `workflow-handover-template.svg` are original, code-authored interface diagrams created for Foundry's explicitly labeled demo downloads. They illustrate the Markdown documents actually delivered by those sample listings. No generated imagery or external photographs were added. The Component Review Kit reuses the existing licensed/project-owned Patchwork component-inspector preview; it does not imply that the kit delivers the Patchwork application.
+`public/media/products/release-notes-template.svg` and `workflow-handover-template.svg` are original, code-authored interface diagrams created for explicitly labeled fictional sample downloads. They illustrate the Markdown documents actually delivered by those sample listings. No generated imagery or external photographs were added. The Component Review Kit reuses the existing licensed/project-owned Patchwork component-inspector preview; it does not imply that the kit delivers the Patchwork application.
 
 
 ## 2026 Reference Redesign

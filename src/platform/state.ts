@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { isLocalMockMode, request } from "../services/api";
+import { request } from "../services/api";
 
 export type MaintenanceLevel = "info" | "warning" | "critical";
 export type PlatformState = {
@@ -31,7 +31,7 @@ function valid(value: unknown): value is PlatformState {
 
 /** Fetch once for every subscriber. Failures keep the last known state. */
 export function refreshPlatformState(): Promise<void> {
-  if (isLocalMockMode) return Promise.resolve();
+
   if (inflight) return inflight;
   inflight = request<PlatformState>("/platform/state")
     .then(value => {

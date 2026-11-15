@@ -1,6 +1,6 @@
 # Waymark: an inspectable graph and export
 
-Curated starter material for Elias Rowan, a fictional Demo contributor with an illustrative portrait. This explains the supplied source; it is not evidence of a deployed service, completed contract or verified professional history. Prepared with an AI coding assistant and awaiting human review.
+Curated starter material for Elias Rowan, a fictional sample contributor with an illustrative portrait. This explains the supplied source; it is not evidence of a deployed service, completed contract or verified professional history. Prepared with an AI coding assistant and awaiting human review.
 
 ## Small enough to explain
 

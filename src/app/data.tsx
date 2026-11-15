@@ -1,5 +1,5 @@
 import { PageNavigation } from "../components/PageNavigation";
-import { isLocalMockMode, isDemoMode } from "../services/api";
+
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useNavigate } from "../components/ApplicationNavigation";
@@ -146,7 +146,7 @@ export function ScopedData({
   );
   const scoped = active ? state.data : undefined;
   const data = useMemo(() => mergeView(app.data, scoped), [app.data, scoped]);
-  const { refresh: refreshApplication, appLoading, loadError, application, toast } = app,
+  const { refresh: refreshApplication, appLoading, loadError, toast } = app,
     refreshScoped = state.refresh;
   const refresh = useCallback(async () => {
     if (!active || appLoading) {
@@ -161,17 +161,11 @@ export function ScopedData({
   const act = useCallback(
     async <T,>(task: () => Promise<T>, message?: string) => {
       const result = await task();
-      if (isLocalMockMode) {
-        await refreshApplication();
-        if (active) await refreshScoped({ background: true, reportError: true });
-        window.dispatchEvent(
-          new CustomEvent("foundry-data-mutated", { detail: { application, path: "*" } })
-        );
-      }
+
       if (message) toast(message);
       return result;
     },
-    [active, application, refreshApplication, refreshScoped, toast]
+    [toast]
   );
   const value = useMemo(() => ({ ...app, data, refresh, act }), [app, data, refresh, act]);
   const loading = active && !scoped && (appLoading || state.loading),
@@ -235,10 +229,7 @@ function routeQuery(
 ): { scope: DataScope; query: DataQuery } | undefined {
   const query: DataQuery = { page: Math.max(1, Number(params.get("page")) || 1), pageSize: 20 };
   const parts = path.split("/").filter(Boolean);
-  if (isDemoMode && ["/sign-in", "/register"].includes(path))
-    return { scope: "options", query: { collection: "related", profileIds: "morgan,avery,jules" } };
-  if (isDemoMode && path === "/preview")
-    return { scope: "options", query: { ...query, collection: "personas" } };
+
   if (path === "/alloy/onboarding")
     return { scope: "profile-edit", query: { collection: "profile" } };
   if (path === "/") return { scope: "home", query: { pageSize: 1 } };

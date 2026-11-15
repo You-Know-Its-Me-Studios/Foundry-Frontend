@@ -33,9 +33,9 @@ Community kinds: resources, contributions, submissions, references, crews, sessi
 - A role plan links the existing role/milestone, first deliverable, screening questions/rubric, working requirements and optional confirmed mentor. New accepted membership copies its onboarding context.
 - Crews have consented owner/manager/member permissions across projects. Joining a crew is distinct from a project offer or membership.
 - Accepted cash offers can become scoped engagements. Both parties agree before checkout. Mentoring and future opportunities do not become cash compensation.
-- Existing relationships, applications and replies are free. New proactive outreach debits included allowance first, then purchased credits, in the transaction creating the request. Invalid, blocked, unavailable or live-to-demo destinations cannot consume credits.
+- Existing relationships, applications and replies are free. New proactive outreach debits included allowance first, then purchased credits, in the transaction creating the request. Invalid, blocked or unavailable destinations cannot consume credits.
 - Products preserve purchased file versions and accepted update access. Premium attachments are not automatically made public. Uploads are validated and never executed on the server.
 - Sponsored delivery remains separate from organic relevance. Billable events require eligible verified members, omit self/internal traffic, deduplicate actor/day/type, and cannot exceed funded budget. Partner clicks do not establish commissions.
 - Matching alerts re-run saved URL filters for eligible Plus members. Analytics record deduplicated signed-in member views and typed activity events, never message contents. Last activity and explicit availability/recruitment reconfirmation have separate dates.
 
-The mock provider is not an authorization boundary. All live operations use server-side validation/permissions. Replacing a payment, storage, domain or HTTP adapter does not require rewriting route screens.
+Server-side validation and permissions govern operations. Replacing a payment, storage, domain or HTTP adapter does not require rewriting route screens.

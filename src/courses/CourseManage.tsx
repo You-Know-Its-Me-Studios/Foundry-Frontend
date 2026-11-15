@@ -74,7 +74,7 @@ function Manage({ courseId }: { courseId: string }) {
               title={title}
               actions={
                 <>
-                  {course.demo && <Badge>Demo</Badge>}
+                  {course.demo && <Badge>Sample</Badge>}
                   <Link
                     className="button"
                     to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}

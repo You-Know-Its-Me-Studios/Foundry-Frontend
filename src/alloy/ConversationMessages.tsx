@@ -17,13 +17,13 @@ import {
   Trash
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import { API_BASE, isLocalMockMode, request } from "../services/api";
+import { API_BASE, request } from "../services/api";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { ServiceError } from "../domain/models";
 import { alloyApi, type Detail, type Message } from "./api";
 import { useAction, useResource } from "./state";
-import { Avatar, ErrorNotice, Field, Loading, Modal, Select } from "./ui";
+import { Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
 import { messageIdentity, type TimelineMessage } from "./delivery";
 import { revealMessage } from "./useTimelineScroll";
 import { submitMessageOnEnter } from "./messageKeyboard";
@@ -318,8 +318,6 @@ export function MessageRow({
               <div className="alloy-message-attachments">
                 {message.mediaIds.map((mediaId, index) => (
                   <MessageAttachment
-                    roomId={message.conversationId}
-                    hubId={detail.conversation.communityId}
                     key={mediaId}
                     mediaId={mediaId}
                     index={index}
@@ -626,23 +624,13 @@ function attachmentSize(bytes: number) {
 }
 function MessageAttachment({
   mediaId,
-  index,
-  roomId,
-  hubId
+  index
 }: {
   mediaId: string;
   index: number;
-  roomId: string;
-  hubId?: string;
 }) {
   const { services, data } = useApp(),
     attachment = data.media.find(item => item.id === mediaId),
-    resource = useResource(() => services.media.url(mediaId), `media-url:${mediaId}`, {
-      enabled: isLocalMockMode,
-      maxAge: 60_000,
-      roomId,
-      hubId
-    }),
     download = useAction(),
     [previewFailed, setPreviewFailed] = useState(false),
     [dimensions, setDimensions] = useState<{ width: number; height: number }>(),
@@ -656,9 +644,7 @@ function MessageAttachment({
     []
   );
   const imageSource = useMediaSource(mediaId, undefined, 768, attachment);
-  const original = isLocalMockMode
-    ? resource.data
-    : `${API_BASE}/alloy/media/${encodeURIComponent(mediaId)}/content?app=alloy`;
+  const original = `${API_BASE}/alloy/media/${encodeURIComponent(mediaId)}/content?app=alloy`;
   const name = attachment?.name || `Attachment ${index + 1}`;
   const canPreview =
     !previewFailed &&
@@ -692,10 +678,8 @@ function MessageAttachment({
     <figure
       className={`alloy-attachment${canPreview ? " alloy-attachment-image" : " alloy-attachment-file"}`}
     >
-      {resource.loading && <Loading label="Opening Attachment…" />}
       <ErrorNotice
         error={
-          resource.error ||
           download.error ||
           (previewFailed && attachment?.mime.startsWith("image/")
             ? "The image could not load. Retry or download the attachment."
@@ -703,7 +687,6 @@ function MessageAttachment({
         }
         retry={() => {
           setPreviewFailed(false);
-          if (isLocalMockMode) void resource.refresh();
         }}
       />
       {original && (

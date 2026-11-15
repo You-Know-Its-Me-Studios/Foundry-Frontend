@@ -5,26 +5,23 @@ This is a historical verification record. Current 2026-10-28 horizontal Foundry 
 ## Local Automated Checks
 
 - Backend type checks and production build: passed.
-- Backend: **35 tests passed** across account/domain, demo-data and expansion suites.
+- Backend account/domain and expansion checks were recorded as passing at this historical revision.
 - Frontend type checks and production build: passed. Vite reports a non-blocking main-chunk size advisory.
 - Frontend: **72 unit tests passed**, including labels/currency inputs and escaped portfolio metadata.
-- Original browser suite: **22/22 passed** in installed Chrome. Includes discovery/filtering, categories/stages/hours, migrations, full recruitment/offer revisions, team/notifications, invitations, drafts/evidence/publication, updates, paused recruitment, saves, messaging failures/retry, reports/reset, professional profiles and every project image placement.
 - API browser journeys: **2/2 passed** with isolated MongoDB, captured mail and an explicit unique R2 QA prefix. Two real test accounts exercised signup/verification, profile and project persistence, recruitment, invalid/revised terms, membership, messages, invitations, uploads/replacement/deletion, progress and saved items. QA objects were cleaned.
-- Expansion browser suite: **4/4 passed** with isolated live/demo stores. Covered namespace isolation, widths 375/768/1280/1440, Learning/empty states, payment decline/retry, credit pack, Plus, product download/refund/revocation, cancellation, screening customization, resource publication, portfolio editing/publishing and domain simulation, preserved profile input after a targeted error, reload and the other side of a conversation.
+- Expansion browser journeys recorded Learning/empty states, payment decline/retry, credit pack, Plus, product download/refund/revocation, cancellation, screening customization, resource publication, portfolio editing/publishing, preserved profile input after a targeted error, reload and conversations between accounts at widths 375/768/1280/1440.
 
-Expansion service tests include concurrent checkout/debit idempotency, included-before-purchased spending, reversals, annual monthly grants, renewal failure/cancellation/downgrade, file access/refunds, fee/margin calculations, private engagement delivery/review, contribution confirmation/correction, practice publication, seller readiness, seats, promotion budgets/deduplication, canonical duplicate/stale events, Stripe signature checks using the real SDK with a local test secret, support totals/privacy, bundle consent/funding, full sample-profile saves, migration blocking and reset isolation. Refund tests reserve unused credits across a provider failure and restore suspended credits exactly once after won disputes.
+Expansion service checks include concurrent checkout/debit idempotency, included-before-purchased spending, reversals, annual monthly grants, renewal failure/cancellation/downgrade, file access/refunds, fee/margin calculations, private engagement delivery/review, contribution confirmation/correction, practice publication, seller readiness, seats, promotion budgets/deduplication, canonical duplicate/stale events, Stripe signature checks using the real SDK with a local test secret, support totals/privacy and bundle consent/funding. Refund checks reserve unused credits across a provider failure and restore suspended credits exactly once after won disputes.
 
 ## Rendered Inspection
 
-Actual saved browser captures were opened for the home at desktop/mobile, Learning at desktop/mobile, live pricing, checkout pending/error, Plus billing, administration, screening plan, portfolio and the other-persona message thread. The dark/orange identity, loaded Anton font, heading separation, project artwork and responsive composition were inspected. No horizontal overflow was detected at representative widths. Legacy browser checks also verify all project assets load consistently.
+Actual saved browser captures were opened for the home at desktop/mobile, Learning at desktop/mobile, pricing, checkout pending/error, Plus billing, administration, screening plan, portfolio and a conversation between accounts. The then-current dark/orange identity, Anton font, heading separation, project artwork and responsive composition were inspected. No horizontal overflow was detected at representative widths during that historical inspection.
 
 Selected evidence is in Frontend `screenshots/expansion/`. Temporary captures/traces remain under ignored `artifacts/expansion` and `test-results-api`. A capture existing on disk is not by itself a claim it was visually reviewed.
 
-## Atlas Migration
-
 ## Deployment Verification
 
-Release checks are performed after the feature commits reach the existing Render/Cloudflare applications: matching remote commit hashes, CI status, `/ready`, main/demo API namespaces and modes, production cookies/CORS, direct routes, HTTPS, and actual rendered hosts. Final release results are recorded in RELEASE.md.
+Release evidence distinguishes matching remote commit hashes, CI status, `/ready`, production cookies/CORS, direct routes, HTTPS and actual rendered hosts. Final release results are recorded in RELEASE.md. No tests, lint, typechecks, builds or browser QA were run for the current implementation pass.
 
 ## Unverified or Limited
 

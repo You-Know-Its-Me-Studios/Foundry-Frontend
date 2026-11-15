@@ -1,6 +1,6 @@
 # Mothlight: voices, transport and a small listening pass
 
-Curated starter material for Rina Patel, a fictional Demo contributor with an illustrative portrait. It describes possible sound-design work on an early prototype, not verified expertise, a real commission or a released product. Prepared with an AI coding assistant; source and listening review remain necessary.
+Curated starter material for Rina Patel, a fictional sample contributor with an illustrative portrait. It describes possible sound-design work on an early prototype, not verified expertise, a real commission or a released product. Prepared with an AI coding assistant; source and listening review remain necessary.
 
 ## What the starter does
 

@@ -1,6 +1,6 @@
 import { currentApplication, type Application } from "./application";
 import type { Notification, ViewData } from "../domain/models";
-import { request, isLocalMockMode } from "./api";
+import { request } from "./api";
 
 export interface DataPage {
   page: number;
@@ -24,8 +24,7 @@ export type DataScope =
   | "options";
 export type DataQuery = Record<string, string | number | undefined>;
 export function readData(scope: DataScope, query: DataQuery = {}, signal?: AbortSignal) {
-  if (isLocalMockMode)
-    return import("./local-data").then(module => module.localData(scope, query, signal));
+
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query))
     if (value !== undefined && value !== "") params.set(key, String(value));
@@ -42,26 +41,19 @@ export interface NotificationPage extends NotificationSummary, DataPage {
 }
 export const notificationServices = {
   summary: (signal?: AbortSignal) =>
-    isLocalMockMode
-      ? import("./local-data").then(module => module.localNotifications())
-      : request<NotificationSummary>("/notifications/summary", "GET", undefined, { signal }),
+    request<NotificationSummary>("/notifications/summary", "GET", undefined, { signal }),
   list: (
     query: { page?: number; pageSize?: number; unread?: boolean } = {},
     signal?: AbortSignal
   ) => {
-    if (isLocalMockMode)
-      return import("./local-data").then(module =>
-        module.localNotifications(query.page, query.pageSize, query.unread)
-      );
+
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query))
       if (value !== undefined) params.set(key, String(value));
     return request<NotificationPage>(`/notifications?${params}`, "GET", undefined, { signal });
   },
   readAll: (cutoff: string) =>
-    isLocalMockMode
-      ? import("./local-data").then(module => module.localReadAll(cutoff))
-      : request<void>("/notifications/read-all", "POST", { cutoff })
+    request<void>("/notifications/read-all", "POST", { cutoff })
 };
 
 export interface DataMutation {
@@ -114,7 +106,7 @@ export function resourceAffected(key: string, path: string) {
     return /^\/alloy\//.test(path);
   }
   if (/^news/.test(key)) return /^\/news/.test(path);
-  if (isLocalMockMode && path === "*") return !/^(editor:|market-editor:|course-editor:)/.test(key);
+
   if (/^(editor:|market-editor:|course-editor:)/.test(key)) return false;
   if (/^next-steps:/.test(key))
     return /^\/(?:profiles|projects|applications|courses|community|marketplace|alloy)(?:\/|$)/.test(

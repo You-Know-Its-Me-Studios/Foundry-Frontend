@@ -57,8 +57,8 @@ for (const route of foundry) route.family = familyContext.exports.layoutFamily(r
 const identity = { path: '/identity/complete', element: '<IdentityComplete />', shells: [], condition: 'all platform React routers; custom host replaces router' };
 const inventory = {
   generatedAt: new Date().toISOString(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-  counts: { foundryLeaves: foundry.length, foundryLiveLeaves: foundry.filter(r => !r.condition.includes('isDemoMode')).length, alloyHostOuterLeaves: alloyHost.length, alloyInternalLeavesIncludingIntercepts: alloy.length, adminHostLeaves: adminHost.length, sharedIdentity: 1 },
-  caveat: 'Declaration inventory is not browser verification. Counts include wildcard/alias routes, dynamic patterns once, and demo-only preview explicitly. Foundry /alloy/* delegates the internal Alloy routes. Host tables overlap shared auth; do not add counts as unique screens.',
+  counts: { foundryLeaves: foundry.length, alloyHostOuterLeaves: alloyHost.length, alloyInternalLeavesIncludingIntercepts: alloy.length, adminHostLeaves: adminHost.length, sharedIdentity: 1 },
+  caveat: 'Declaration inventory is not browser verification. Counts include wildcard/alias routes and dynamic patterns once. Foundry /alloy/* delegates the internal Alloy routes. Host tables overlap shared auth; do not add counts as unique screens.',
   foundry, alloyHost, alloy, adminHost, identity,
   workerAndCustom: [
     { host: 'status.joinfoundry.xyz', routes: ['/', '/incidents', '/incidents/:id', '/history (redirect)', '*'], source: 'worker/status.ts; worker/status-view.ts', note: 'Independent Worker HTML, not the React router' },

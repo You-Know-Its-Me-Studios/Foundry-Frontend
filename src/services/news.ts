@@ -12,8 +12,7 @@ async function publicNews<T>(path: string, signal?: AbortSignal): Promise<T> {
   if (!response.ok) throw new Error("News could not load. Please retry.");
   return data;
 }
-// News is public editorial content, shared by the live and demo sites.
-// It never reads or writes demo members, commerce or authentication state.
+// Public editorial reads do not use account or commerce state.
 export const newsService = {
   list(topics: NewsTopic[], page: number, signal?: AbortSignal) {
     const params = new URLSearchParams({ page: String(page) });

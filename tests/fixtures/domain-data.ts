@@ -1,8 +1,8 @@
 import { SOFTWARE_ARTWORK } from "./project-artwork";
-import { professionalSeed, seedCategories } from "./professional-seed";
-import { contributorCopy, roleCopy } from "./sample-copy";
-import { defaultCompensation, defaultTerms } from "../domain/validation";
-import type { Compensation, DomainData, Profile, Project, Role } from "../domain/models";
+import { professionalSeed, seedCategories } from "./professional-profiles";
+import { contributorCopy, roleCopy } from "./profile-copy";
+import { defaultCompensation, defaultTerms } from "../../src/domain/validation";
+import type { Compensation, DomainData, Profile, Project, Role } from "../../src/domain/models";
 const date = "2026-10-20T14:00:00.000Z";
 const cash = (min = 40, max = 60): Compensation => ({
   ...defaultCompensation(),

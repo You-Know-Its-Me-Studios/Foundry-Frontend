@@ -6,7 +6,7 @@ import {
   validateCompensation,
   validateTerms
 } from "./validation";
-import { makeSeed } from "../services/seed";
+import { makeSeed } from "../../tests/fixtures/domain-data";
 describe("structured compensation validation", () => {
   it("accepts cash with separately stated equity", () =>
     expect(() =>

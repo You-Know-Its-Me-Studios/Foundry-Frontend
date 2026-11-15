@@ -104,7 +104,7 @@ function TimedSessionCard({
         <div className="tags">
           <span>{label(session.kind)}</span>
           <span>{session.price.amount ? dollars(session.price.amount) : "Free"}</span>
-          {session.demo && <Badge>Demo</Badge>}
+          {session.demo && <Badge>Sample</Badge>}
         </div>
         <h3>
           <Link to={recordPath("sessions", session.id)}>{session.title}</Link>

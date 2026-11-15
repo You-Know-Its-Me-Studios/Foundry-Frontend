@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp, usePerson } from "./state";
-import { isDemoMode } from "../services/api";
 
 /** Watches only identity-dependent screens. Provider reconciliation is bounded and
  * pauses in hidden tabs; focus/return checks also catch work on another device. */
@@ -13,7 +12,7 @@ export function useIdentitySync(enabled = true) {
   const [error, setError] = useState<string>();
   const retry = useCallback(
     async (reconcile = true) => {
-      if (inFlight.current || !personId || isDemoMode || !enabled) return;
+      if (inFlight.current || !personId || !enabled) return;
       inFlight.current = true;
       try {
         await refreshAccount(reconcile);
@@ -30,7 +29,7 @@ export function useIdentitySync(enabled = true) {
   );
   useEffect(() => {
     setError(undefined);
-    if (!personId || isDemoMode || !enabled) return;
+    if (!personId || !enabled) return;
     let cancelled = false,
       timer: ReturnType<typeof setTimeout> | undefined,
       startedAt = Date.now();

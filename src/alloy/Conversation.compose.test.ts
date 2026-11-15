@@ -35,8 +35,8 @@ vi.mock("../app/state", () => ({
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<object>()),
   request: vi.fn(),
-  isDemoMode: false,
-  isLocalMockMode: false
+
+
 }));
 vi.mock("./api", () => ({
   alloyApi: {

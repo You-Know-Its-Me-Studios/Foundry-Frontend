@@ -1243,14 +1243,6 @@
 .commerce-library-content > details > summary {
   padding: 4px 0;
 }
-.commerce-library-page .demo-note {
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 13px;
-  color: var(--muted);
-  margin: 12px 0 16px;
-}
 .commerce-library-content > .text-link {
   font-size: 14px;
   text-decoration: underline;
@@ -1279,14 +1271,6 @@
 }
 .commerce-studio-page .commerce-store-identity > .button {
   margin-left: auto;
-}
-.commerce-studio-page .demo-note {
-  border: 0;
-  background: none;
-  padding: 0;
-  margin: 0 0 12px;
-  font-size: 13px;
-  color: var(--muted);
 }
 .commerce-studio-page .section-heading h2 {
   font-size: 20px;
@@ -1352,15 +1336,6 @@
 .commerce-product-title-row h1 {
   display: block;
   min-width: 0;
-}
-.commerce-pricing-page .demo-note,
-.commerce-billing-page .demo-note {
-  border: 0;
-  padding: 0;
-  background: none;
-  font-size: 13px;
-  color: var(--muted);
-  margin: 0 0 12px;
 }
 .commerce-billing-help {
   display: flex;

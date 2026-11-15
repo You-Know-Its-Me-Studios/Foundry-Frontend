@@ -27,7 +27,6 @@ jobs:
         run: npm run build
         env:
           VITE_API_BASE_URL: https://api.joinfoundry.xyz/api
-          VITE_DATA_SOURCE: api
       - name: Verify Local Cloudflare Routing
         run: npm run test:worker
       # The existing Cloudflare Workers Git integration deploys main.

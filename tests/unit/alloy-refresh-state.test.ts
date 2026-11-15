@@ -14,7 +14,7 @@ const mocked = vi.hoisted(() => ({
 }));
 vi.mock("../../src/app/state", () => ({ useApp: () => mocked.app, usePerson: () => ({ id: mocked.app.data.session.profileId, blockedIds: [] }) }));
 vi.mock("../../src/app/usePageResource", () => ({ usePageResource: () => ({ loading: false, error: undefined, refresh: vi.fn(), data: undefined }) }));
-vi.mock("../../src/services/api", () => ({ isDemoMode: false, isLocalMockMode: false, request: vi.fn(), authClient: {} }));
+vi.mock("../../src/services/api", () => ({   request: vi.fn(), authClient: {} }));
 vi.mock("../../src/services/workspace", () => ({ workspaceServices: { preferences: vi.fn() } }));
 vi.mock("../../src/components/ProfilePhotoField", () => ({ ProfilePhotoField: () => null }));
 vi.mock("../../src/services/application", () => ({ currentApplication: () => "alloy", dispatchAccountEvent: mocked.accountEvent }));

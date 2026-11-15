@@ -6,7 +6,7 @@ import type { MediaAttachment } from "../domain/models";
 import { useLocation } from "react-router-dom";
 import { useUploadDestination, useUploads } from "../uploads/hooks";
 import { uploadManager } from "../uploads/manager";
-import { isLocalMockMode } from "../services/api";
+
 import { useApp } from "../app/state";
 import { ProfilePhotoEditor } from "./ProfilePhotoEditor";
 
@@ -78,7 +78,7 @@ export function ProfilePhotoField({
       current = () => alive.current && scope.current === selectedScope;
     setSaving(true);
     try {
-      const media = await services.media.upload(file, {
+      await services.media.upload(file, {
         destination: {
           key: destination,
           label: "Profile Photo",
@@ -87,7 +87,7 @@ export function ProfilePhotoField({
           silent: true
         }
       });
-      if (isLocalMockMode && current()) onChange(media.id);
+
       if (current()) setEditing(false);
     } finally {
       if (current()) setSaving(false);

@@ -1,6 +1,6 @@
-import type { OpennessKind, ProjectCategory } from "../domain/labels";
-import type { Profile } from "../domain/models";
-import { contributorCopy } from "./sample-copy";
+import type { OpennessKind, ProjectCategory } from "../../src/domain/labels";
+import type { Profile } from "../../src/domain/models";
+import { contributorCopy } from "./profile-copy";
 export const seedCategories: Record<string, ProjectCategory[]> = {
   afterlight: ["games"],
   threadline: ["web-apps", "desktop-apps"],

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
-import { isLocalMockMode, request } from "../services/api";
+import { request } from "../services/api";
 import type { Profile } from "../domain/models";
 import { currentApplication } from "../services/application";
 import type { Application } from "../domain/application";
@@ -70,14 +70,14 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     `onboarding:${application}:${person?.id || "public"}:${enabled}`,
     () => setupServices.state(application),
     {
-      enabled: !!person && enabled && !isLocalMockMode,
+      enabled: !!person && enabled,
       automatic: application !== "foundry"
     }
   );
   const refreshSetup = state.refresh;
   const profileId = person?.id;
   useEffect(() => {
-    if (enabled && profileId && !isLocalMockMode)
+    if (enabled && profileId)
       void refreshSetup({ background: true, reportError: true });
   }, [enabled, profileId, refreshSetup, account?.identityRevision, account?.emailVerified]);
   return <Context.Provider value={state}>{children}</Context.Provider>;

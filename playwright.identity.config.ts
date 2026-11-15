@@ -31,7 +31,6 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         VITE_API_BASE_URL: "http://localhost:3003/api",
-        VITE_DATA_SOURCE: "api"
       }
     }
   ]
