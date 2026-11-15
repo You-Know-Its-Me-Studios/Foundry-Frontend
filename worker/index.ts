@@ -26,14 +26,29 @@ interface PortfolioMetadata {
   image?: string;
 }
 
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' https: data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
+  "media-src 'self' https: blob:",
+  "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://foundry-delivery.youknowitsmestudios.workers.dev",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join("; ");
+
 const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
   "Strict-Transport-Security": "max-age=31536000",
   "Permissions-Policy": 'camera=(self "https://verify.didit.me"), microphone=(self "https://verify.didit.me"), geolocation=(self "https://verify.didit.me")',
-  "Content-Security-Policy": "script-src 'self' https://static.cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
-  "Content-Security-Policy-Report-Only": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com; media-src 'self' https: blob:; frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://foundry-delivery.youknowitsmestudios.workers.dev; worker-src 'self' blob:; object-src 'none'; base-uri 'none'",
+  "Content-Security-Policy": contentSecurityPolicy,
 };
 
 let headerScriptHash: Promise<string> | undefined;
@@ -49,8 +64,10 @@ async function withSecurityHeaders(response: Response): Promise<Response> {
   headerScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(initialHeaderFitScript())).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
   statusScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(popoverScript)).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
   const scriptPolicy = `script-src 'self' 'sha256-${await headerScriptHash}' 'sha256-${await statusScriptHash}'`;
-  for (const header of ["Content-Security-Policy", "Content-Security-Policy-Report-Only"])
-    copy.headers.set(header, copy.headers.get(header)!.replace("script-src 'self'", scriptPolicy));
+  copy.headers.set(
+    "Content-Security-Policy",
+    copy.headers.get("Content-Security-Policy")!.replace("script-src 'self'", scriptPolicy),
+  );
   return copy.headers.get("Content-Type")?.includes("text/html")
     ? new HTMLRewriter().on("form,input,textarea,select", { element(element) { element.setAttribute("autocomplete", "off"); } }).transform(copy)
     : copy;
