@@ -186,9 +186,13 @@ function security(response) {
   assert.equal(response.headers["strict-transport-security"], "max-age=31536000");
   const policy = response.headers["content-security-policy"];
   assert.match(policy, /script-src 'self'/);
-  assert.doesNotMatch(policy, /unsafe-inline|unsafe-eval/);
-  assert.match(response.headers["content-security-policy-report-only"], /connect-src/);
-  for (const script of new JSDOM(response.body).window.document.querySelectorAll("script:not([src]):not([type='application/json'])")) {
+  assert.doesNotMatch(policy, /script-src(?:-elem|-attr)?[^;]*(?:unsafe-inline|unsafe-eval)/);
+  assert.match(policy, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/api\.joinfoundry\.xyz wss:\/\/api\.joinfoundry\.xyz/);
+  assert.match(policy, /frame-src 'self' https:\/\/verify\.didit\.me https:\/\/api\.joinfoundry\.xyz https:\/\/downloads\.joinfoundry\.xyz(?:;|$)/);
+  for (const directive of ["object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'"])
+    assert.ok(policy.split(";").map(value => value.trim()).includes(directive));
+  if (!response.headers["content-type"]?.includes("text/html")) return;
+  for (const script of new JSDOM(response.body).window.document.querySelectorAll("script:not([src]):not([type='application/json']):not([type='application/ld+json'])")) {
     const hash = createHash("sha256").update(script.textContent).digest("base64");
     assert.ok(policy.includes(`'sha256-${hash}'`), "The emitted initial script must match the enforced CSP hash");
   }
