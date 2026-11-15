@@ -10,6 +10,7 @@ import { pageStructuredData, serializeStructuredData } from "../src/content/stru
 import { PublicHeader } from "./HomeDocument";
 import { FoundryFooter } from "../src/components/FoundryFooter";
 import { PublicPageDocument } from "./PublicDocument";
+import { legalContactEmail, supportContactEmail, policyContactText } from "../src/content/legal-contact";
 import { emptyPublicView, publicResourceKey, PUBLIC_SNAPSHOT_ID, type PublicSnapshot } from "../src/app/publicSnapshot";
 import { newsQuery } from "../src/domain/news";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
@@ -50,14 +51,33 @@ function textResponse(body: string, type: string, status = 200, cache = "public,
   return new Response(body, { status, headers: { "Content-Type": `${type}; charset=utf-8`, "Cache-Control": cache, "X-Content-Type-Options": "nosniff" } });
 }
 async function api(env: Env, path: string): Promise<unknown> {
-  const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}${path}`);
-  const headers = env.publicRequest ? await publicReadHeaders(endpoint, env.publicRequest, env.PAYMENT_JOB_SECRET) : { Accept: "application/json" };
-  const response = await fetch(endpoint, { headers, redirect: "manual", signal: AbortSignal.timeout(10000), cache: "no-store" });
-  if (!response.ok) throw new DiscoveryFailure(response.status === 404 || response.status === 403 ? 404 : 503);
-  if (!response.headers.get("content-type")?.includes("application/json")) throw new DiscoveryFailure(503);
-  const text = await response.text();
-  if (text.length > 2_000_000) throw new DiscoveryFailure(503);
-  return JSON.parse(text);
+  let endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}${path}`);
+  const policyRead = Object.values(policies).some(kind => path.split("?")[0] === `/policies/${kind}`);
+  const seen = new Set([endpoint.href]);
+  const signal = AbortSignal.timeout(10000);
+  for (let redirects = 0; redirects <= 3; redirects++) {
+    // Sign each exact destination separately. All other API redirects remain
+    // unavailable; only a withdrawn public policy may select a replacement.
+    const headers = env.publicRequest ? await publicReadHeaders(endpoint, env.publicRequest, env.PAYMENT_JOB_SECRET) : { Accept: "application/json" };
+    const response = await fetch(endpoint, { headers, redirect: "manual", signal, cache: "no-store" });
+    if (response.status === 308 && policyRead) {
+      const location = response.headers.get("location");
+      if (!location || redirects === 3) throw new DiscoveryFailure(503);
+      const replacement = new URL(location, endpoint);
+      const parameters = [...replacement.searchParams];
+      if (replacement.origin !== endpoint.origin || replacement.pathname !== endpoint.pathname || replacement.username || replacement.password || replacement.hash || parameters.length !== 1 || parameters[0][0] !== "version" || !/^[\w.-]{1,100}$/.test(parameters[0][1]) || seen.has(replacement.href)) throw new DiscoveryFailure(503);
+      await response.body?.cancel();
+      endpoint = replacement;
+      seen.add(endpoint.href);
+      continue;
+    }
+    if (!response.ok) throw new DiscoveryFailure(response.status === 404 || response.status === 403 ? 404 : 503);
+    if (!response.headers.get("content-type")?.includes("application/json")) throw new DiscoveryFailure(503);
+    const text = await response.text();
+    if (text.length > 2_000_000) throw new DiscoveryFailure(503);
+    return JSON.parse(text);
+  }
+  throw new DiscoveryFailure(503);
 }
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 function nodeMarkdown(node: ReactNode): string {
@@ -163,9 +183,23 @@ async function content(env: Env, path: string, version?: string | null, query = 
     if (version && !/^[\w.-]{1,100}$/.test(version)) throw new DiscoveryFailure(404);
     const value = await api(env, `/policies/${policies[path]}${version ? `?version=${encodeURIComponent(version)}` : ""}`);
     if (!isObject(value) || value.status !== "published" || typeof value.title !== "string" || !Array.isArray(value.sections)) throw new DiscoveryFailure(503);
-    const page = readPublicPage({ path, title: value.title, description: informationMetadata[path].description, sections: value.sections.map(section => isObject(section) ? { heading: section.title, paragraphs: section.paragraphs } : section) }, path);
-    page.markdown = `# ${page.title}\n\n${(value.sections as { title: string; paragraphs: string[] }[]).map(section => `## ${section.title}\n\n${section.paragraphs.join("\n\n")}`).join("\n\n")}\n`;
-    page.snapshot = publicSnapshot(path, query, [{ key: `policy:${policies[path]}:${version || undefined}`, data: value }]);
+    const recordedContact = isObject(value.operator) && typeof value.operator.contact === "string" ? value.operator.contact : "";
+    const contactDisplayCorrected = value.contactDisplayCorrected === true || Boolean(recordedContact && recordedContact !== legalContactEmail && recordedContact !== supportContactEmail);
+    const sections = value.sections.map(section => {
+      if (!isObject(section) || typeof section.title !== "string" || !Array.isArray(section.paragraphs) || section.paragraphs.some(text => typeof text !== "string")) throw new DiscoveryFailure(503);
+      return { ...section, title: section.title, paragraphs: section.paragraphs.map(text => policyContactText(text as string, recordedContact)) };
+    });
+    // Keep the source digest explicit while serializing only the corrected public
+    // contact display. The persisted policy and executed evidence are untouched.
+    const display = {
+      ...value,
+      operator: isObject(value.operator) ? { ...value.operator, contact: recordedContact === supportContactEmail ? supportContactEmail : legalContactEmail } : value.operator,
+      sections,
+      ...(contactDisplayCorrected ? { contactDisplayCorrected: true, sourceDigest: value.sourceDigest || value.digest } : {})
+    };
+    const page = readPublicPage({ path, title: value.title, description: informationMetadata[path].description, sections: sections.map(section => ({ heading: section.title, paragraphs: section.paragraphs })) }, path);
+    page.markdown = `# ${page.title}\n\n${contactDisplayCorrected ? "Contact details below use Foundry’s current inboxes. This is a contact-corrected display of the archived policy; executed agreement files retain their original signature evidence.\n\n" : ""}${sections.map(section => `## ${section.title}\n\n${section.paragraphs.join("\n\n")}`).join("\n\n")}\n`;
+    page.snapshot = publicSnapshot(path, query, [{ key: `policy:${policies[path]}:${version || undefined}`, data: display }]);
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;
   }

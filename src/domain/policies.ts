@@ -22,6 +22,9 @@ export interface PublishedPolicy extends PolicyDocument {
   digest: string;
   status: "published";
   url: string;
+  /** Display-only contact correction; digest still identifies the archived source. */
+  contactDisplayCorrected?: boolean;
+  sourceDigest?: string;
 }
 export type PolicyKind = "terms" | "privacy" | "guidelines" | "commercial-access";
 export const COMMERCIAL_ACCESS_TITLE = "Foundry Commercial Access Agreement";

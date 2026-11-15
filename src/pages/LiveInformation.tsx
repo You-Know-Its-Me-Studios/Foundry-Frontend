@@ -17,10 +17,11 @@ import {
   type PolicyKind
 } from "../domain/policies";
 import { contact, pages, faq, type Section } from "../content/information-copy";
-import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
+import { legalContactEmail, supportContactEmail, policyContactText } from "../content/legal-contact";
 function policyContactLinks(text: string, recordedContact: string) {
-  const contacts = [recordedContact, legalContactEmail, supportContactEmail].map(value => value.toLowerCase());
-  return text.split(/([A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i).map((part, index) =>
+  const contacts = [legalContactEmail, supportContactEmail].map(value => value.toLowerCase());
+  const currentText = policyContactText(text, recordedContact);
+  return currentText.split(/([A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i).map((part, index) =>
     contacts.includes(part.toLowerCase()) ? <a key={index} href={`mailto:${part}`}>{part}</a> : part
   );
 }
@@ -81,6 +82,13 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
             <p className="policy-version">
               Effective {policyDate(p.effectiveAt)} · Version {p.publicVersion || p.version}
             </p>
+            {(p.contactDisplayCorrected || (p.operator.contact !== legalContactEmail && p.operator.contact !== supportContactEmail)) && (
+              <p className="small">
+                Contact details below use Foundry’s current inboxes. This is a contact-corrected
+                display of the archived policy; executed agreement files retain their original
+                signature evidence.
+              </p>
+            )}
             <Contents sections={orderedPolicySections(kind, p.sections)} />
             <SectionList
               sections={orderedPolicySections(kind, p.sections).map((s: PolicySection) => ({
