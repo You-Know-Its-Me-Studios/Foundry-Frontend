@@ -1,4 +1,5 @@
 import { alloyPath } from "../domain/origins";
+import { supportContactEmail } from "../content/legal-contact";
 import { useAlloyPreferences } from "./preferences";
 import { useAlloyAccess } from "./access";
 import { ShellPending } from "./ShellPending";
@@ -31,6 +32,7 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
           <Link to={alloyPath("/alloy")}>Alloy · Project collaborations</Link>
           <Link to="/workspace/recruitment">Foundry recruitment</Link>
           <Link to="/workspace/marketplace-support">Buyer / seller support</Link>
+          <a href={`mailto:${supportContactEmail}?subject=Alloy%20Access%20Support`}>Alloy Support</a>
           <Link to="/workspace/collaboration-history">Collaboration history</Link>
         </div>
         <DataState

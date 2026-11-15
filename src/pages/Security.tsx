@@ -15,6 +15,7 @@ import { useApp } from "../app/state";
 import { ErrorBox, Field, PageHead, Pending } from "../components/ui";
 import { authClient, isDemoMode, type MfaEnrollment, type MfaStatus } from "../services/api";
 import { SectionLoader } from "../components/loading/Loaders";
+import { supportContactEmail } from "../content/legal-contact";
 import "./security.css";
 
 const asError = (error: unknown) =>
@@ -979,6 +980,7 @@ function SecuritySettings() {
           <Link className="text-link" to="/help">
             Account Help
           </Link>
+          <a className="text-link" href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Account Support</a>
           <hr />
           <h3>Sign-In Methods</h3>
           <p>Manage your email, password and connected providers in Account & Sign-In.</p>

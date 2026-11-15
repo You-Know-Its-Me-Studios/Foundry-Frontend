@@ -17,7 +17,13 @@ import {
   type PolicyKind
 } from "../domain/policies";
 import { contact, pages, faq, type Section } from "../content/information-copy";
-import { legalContactEmail } from "../content/legal-contact";
+import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
+function policyContactLinks(text: string, recordedContact: string) {
+  const contacts = [recordedContact, legalContactEmail, supportContactEmail].map(value => value.toLowerCase());
+  return text.split(/([A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i).map((part, index) =>
+    contacts.includes(part.toLowerCase()) ? <a key={index} href={`mailto:${part}`}>{part}</a> : part
+  );
+}
 function SectionList({ sections }: { sections: Section[] }) {
   return (
     <div className="prose-sections">
@@ -81,16 +87,7 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
                 ...s,
                 body: s.paragraphs.map((text, i) => (
                   <p key={i}>
-                    {text.includes(p.operator.contact)
-                      ? text.split(p.operator.contact).map((part, j, all) => (
-                          <span key={j}>
-                            {part}
-                            {j < all.length - 1 && (
-                              <a href={`mailto:${p.operator.contact}`}>{p.operator.contact}</a>
-                            )}
-                          </span>
-                        ))
-                      : text}
+                    {policyContactLinks(text, p.operator.contact)}
                   </p>
                 ))
               }))}
@@ -201,9 +198,10 @@ function HelpPage() {
         <Link to="/terms">Terms</Link>
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/guidelines">Community Guidelines</Link>
-        <a href={`mailto:${legalContactEmail}?subject=Accessibility%20Support`}>
+        <a href={`mailto:${supportContactEmail}?subject=Accessibility%20Support`}>
           Accessibility Support
         </a>
+        <a href={`mailto:${legalContactEmail}`}>Legal & Privacy Requests</a>
       </nav>
     </PageFrame>
   );

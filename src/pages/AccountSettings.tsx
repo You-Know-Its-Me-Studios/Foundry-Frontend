@@ -16,6 +16,7 @@ import { AuthenticationPassword } from "../components/AuthenticationFrame";
 import { ErrorBox, Pending } from "../components/ui";
 import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
+import { supportContactEmail } from "../content/legal-contact";
 import "./foundry-workspace.css";
 
 export function AccountSettings() {
@@ -159,6 +160,7 @@ export function AccountSettings() {
             <Link className="text-link" to={securityPath}>
               Account Security
             </Link>
+            <a className="text-link" href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Account Support</a>
             <h3>Notification Preferences</h3>
             <p>Choose optional in-app and email notifications.</p>
             <Link className="text-link" to="/workspace/notifications/preferences">

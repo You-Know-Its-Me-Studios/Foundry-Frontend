@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import { COMMERCIAL_ACCESS_TITLE } from "../domain/policies";
-import { legalContactEmail } from "./legal-contact";
+import { legalContactEmail, supportContactEmail } from "./legal-contact";
 export const contact = (
+  <a href={`mailto:${supportContactEmail}`}>{supportContactEmail}</a>
+);
+export const legalContact = (
   <a href={`mailto:${legalContactEmail}`}>{legalContactEmail}</a>
 );
 export type Section = { id: string; title: string; body: ReactNode };
@@ -128,7 +131,8 @@ export const pages: Record<string, PageCopy> = {
               States.
             </p>
             <p>
-              For support, privacy requests, or questions about the service, contact {contact}. Read
+              For support or questions about the service, contact {contact}. Send legal and privacy
+              requests to {legalContact}. Read
               the <Link to="/terms">Terms of Service</Link>,{" "}
               <Link to="/privacy">Privacy Policy</Link>, and{" "}
               <Link to="/guidelines">Community Guidelines</Link>.
@@ -531,7 +535,8 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           Open the product or its order in <Link to="/workspace/library">Your Library</Link>, then
           choose Product Support to contact the seller. An unanswered ordinary request can escalate
           after seven calendar days. Fraud, safety, security and rights reports can go directly to
-          Foundry. The selected refund policy and mandatory consumer rights apply; provider-pending
+          Foundry. For copyright or other legal reports, email {legalContact}. For account or billing
+          help, email {contact}. The selected refund policy and mandatory consumer rights apply; provider-pending
           refunds are not completed refunds.
         </p>
       ],
@@ -586,8 +591,9 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Do I Request Account Closure or My Data?",
         <p>
-          Email {contact} from your account address where possible, with your handle and whether you
-          need access, correction, export, deletion, or account closure. Requests are handled
+          For account closure assistance, email {contact}. For personal-data access, correction,
+          export, or deletion requests, email {legalContact}. Use your account address where possible
+          and include your handle. Requests are handled
           manually and may require ownership confirmation. See the{" "}
           <Link to="/privacy#retention">Privacy Policy</Link> for retention and shared records.
         </p>

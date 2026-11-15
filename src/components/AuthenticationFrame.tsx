@@ -4,6 +4,7 @@ import { Link } from "./ApplicationNavigation";
 import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui";
+import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
 
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
@@ -19,6 +20,7 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
             <Link to="/terms">Terms</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/help">Help</Link>
+            <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Support</a>
           </nav>
         </section>
       </PageFrame>
@@ -46,6 +48,7 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
             <Link to="/help">Help</Link>
+            <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Support</a>
           </p>
         </section>
       </div>

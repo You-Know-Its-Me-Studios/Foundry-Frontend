@@ -6,7 +6,7 @@ No tests, lint, typechecks, builds, automated visual checks or browser QA were r
 
 The live baseline on 2026-11-15 showed the generic duplicated homepage title/loading text, a robots exclusion of `/alloy`, and HTTP 503 for discovery, policies and sitemap. The API origin explicitly reported that its Render service was suspended by the owner. Search Console access was unavailable; no private affected-URL report, sitemap submission, re-index request or successful Google indexing is claimed. See [indexing evidence and external steps](INDEXING.md).
 
-`VITE_LEGAL_CONTACT_EMAIL` supports the intended business mailbox after the owner provisions and verifies delivery. The existing established contact remains the fallback. Published historical policy text is not rewritten. Recovery uses normal main reverts or forward repair; do not reset MongoDB, change credentials or delete signed evidence.
+The owner-confirmed Zoho legal and support inboxes are active defaults in the subsequent contact release. Optional `VITE_LEGAL_CONTACT_EMAIL` and `VITE_SUPPORT_CONTACT_EMAIL` overrides keep business routing centralized. Published historical policy text is not rewritten. Recovery uses normal main reverts or forward repair; do not reset MongoDB, change credentials or delete signed evidence.
 
 ---
 

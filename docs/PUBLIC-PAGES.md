@@ -9,7 +9,7 @@
 | `/terms` | Complete immutable published Terms of Service, owner-supplied operator/contact and 18+ eligibility |
 | `/privacy` | Actual collection, visibility, providers, cookies, analytics, Alloy and payment records, retention and manual data-request process |
 
-The owner supplied You Know Its Me Studios, Saint Augustine, Florida, United States, youknowitsmestudios@gmail.com, and 18+ eligibility. No entity suffix, address, arbitration/governing-law decision, refund entitlement, or compliance certification was invented. Eligible payment workflows are live; these pages do not advertise escrow or guaranteed payment.
+The operator is You Know Its Me Studios, Saint Augustine, Florida, United States, with 18+ eligibility. The owner-confirmed Zoho contacts are `legal@joinfoundry.xyz` for legal/privacy/copyright matters and `support@joinfoundry.xyz` for account, purchase, billing and general assistance. Both are centralized application defaults. No entity suffix, street address, arbitration/governing-law decision, refund entitlement, or compliance certification was invented. Eligible payment workflows are live; these pages do not advertise escrow or guaranteed payment.
 
 Policies load through `src/services/policies.ts` from the public API's immutable `policyVersions` records. `?version=...` supports the exact version linked by consent. The source release is `src/content/policies.json` and the identical Backend `policies/public-policies.json`. Publish a new reviewed version through Backend `npm run policies:publish`; never silently replace accepted text. Failed loads show a recoverable error rather than a draft or fabricated fallback.
 

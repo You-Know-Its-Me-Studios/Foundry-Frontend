@@ -1,7 +1,10 @@
-/** Business-domain delivery must be provisioned before changing this setting.
- * Historical published agreements keep their original contact and digest. */
-export const INTENDED_LEGAL_CONTACT_EMAIL = "legal@joinfoundry.xyz";
-const configured = import.meta.env.VITE_LEGAL_CONTACT_EMAIL as string | undefined;
-export const legalContactEmail = configured && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@joinfoundry\.xyz$/i.test(configured)
-  ? configured
-  : "youknowitsmestudios@gmail.com";
+/** Confirmed business contacts. Historical published agreements retain their
+ * recorded contact details and digest; current UI uses these configured values. */
+export const LEGAL_CONTACT_EMAIL = "legal@joinfoundry.xyz";
+export const SUPPORT_CONTACT_EMAIL = "support@joinfoundry.xyz";
+const contactEmail = (configured: string | undefined, fallback: string) =>
+  configured && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@joinfoundry\.xyz$/i.test(configured)
+    ? configured
+    : fallback;
+export const legalContactEmail = contactEmail(import.meta.env.VITE_LEGAL_CONTACT_EMAIL, LEGAL_CONTACT_EMAIL);
+export const supportContactEmail = contactEmail(import.meta.env.VITE_SUPPORT_CONTACT_EMAIL, SUPPORT_CONTACT_EMAIL);

@@ -24,6 +24,7 @@ import { authClient } from "../services/api";
 import { SellerSetup } from "./OnboardingSteps";
 import { TimeZoneOptions } from "./TimeZoneOptions";
 import type { SetupDraft, SetupInput, SetupState, SetupStep } from "./state";
+import { supportContactEmail } from "../content/legal-contact";
 
 const goalIcons: Record<string, Icon> = {
   collaborate: UsersThree,
@@ -364,6 +365,7 @@ export function FoundrySetupView({
         )}
       </div>
       <footer className="setup-modal-footer">
+        <a className="text-link" href={`mailto:${supportContactEmail}?subject=Onboarding%20Assistance`}>Setup Help</a>
         <button
           type="button"
           className="button subtle"

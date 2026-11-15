@@ -40,6 +40,7 @@ import {
   type RefundIntent
 } from "../services/refundIntent";
 import { openStripeWindow } from "../services/stripe-window";
+import { supportContactEmail } from "../content/legal-contact";
 import "../courses/courseLearner.css";
 export function Billing() {
   const { application, toast } = useApp();
@@ -625,6 +626,7 @@ export function Billing() {
         <Link className="text-link" to="/help">
           Help & Billing Questions <ArrowUpRight size={17} />
         </Link>
+        <a className="text-link" href={`mailto:${supportContactEmail}?subject=Billing%20Support`}>Contact Billing Support</a>
       </footer>
       {cancel && (
         <Confirm

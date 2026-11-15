@@ -1,4 +1,5 @@
 import { alloyPath } from "../domain/origins";
+import { supportContactEmail } from "../content/legal-contact";
 import {
   useEffect,
   useLayoutEffect,
@@ -159,6 +160,7 @@ function ProfileSettings() {
         <Link to="/workspace/account">
           Account &amp; Sign-In <ArrowRight size={16} />
         </Link>
+        {" "}<a href={`mailto:${supportContactEmail}?subject=Alloy%20Account%20Assistance`}>Contact Support</a>
       </p>
     </section>
   );

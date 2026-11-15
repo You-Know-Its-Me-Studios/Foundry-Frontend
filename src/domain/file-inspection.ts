@@ -1,3 +1,5 @@
+import { supportContactEmail } from "../content/legal-contact";
+
 export type InspectionState =
   "pending" | "inspecting" | "passed" | "threat_detected" | "review_required" | "failed";
 
@@ -97,7 +99,7 @@ export function fileInspectionMessage(file: InspectedFile): string {
   if (inspectionThreat(file))
     return "A known threat was detected. This file cannot be used or downloaded.";
   if (inspectionNeedsReview(file))
-    return "This file needs review before it can be used or downloaded. Contact Help & Support with the file name.";
+    return `This file needs review before it can be used or downloaded. Contact ${supportContactEmail} with the file name.`;
   if (inspectionFailed(file))
     return "Inspection could not complete. Your upload is saved; retry inspection.";
   if (file.state === "rejected" || file.scanState === "rejected")

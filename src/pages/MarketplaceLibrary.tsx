@@ -9,6 +9,7 @@ import { usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
 import { PageHead, Badge, Empty, ErrorBox, DateLabel, Confirm } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
+import { supportContactEmail } from "../content/legal-contact";
 import {
   MarketAccess,
   MarketCapability,
@@ -213,7 +214,7 @@ export function MarketplaceLibrary() {
                               </div>
                             ))
                           ) : (
-                            <p>Contact support about unavailable access.</p>
+                            <p>Contact <a href={`mailto:${supportContactEmail}?subject=Marketplace%20Access`}>{supportContactEmail}</a> about unavailable access.</p>
                           )}
                           {item.available && (
                             <MarketCapability

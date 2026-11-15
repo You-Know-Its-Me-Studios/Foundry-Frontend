@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "./ApplicationNavigation";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import { canonicalDestination } from "../domain/origins";
+import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
 
 export function FoundryFooter({
   marketing = false,
@@ -41,6 +42,7 @@ export function FoundryFooter({
         <Link to="/pricing">Pricing</Link>
         <Link to="/news">News</Link>
         <Link to="/help">Help & FAQ</Link>
+        <a href={`mailto:${supportContactEmail}`}>Contact Support</a>
         <a href="https://status.joinfoundry.xyz">Service Status</a>
       </nav>
       <nav aria-label="Foundry Policies">
@@ -50,6 +52,7 @@ export function FoundryFooter({
         <Link to="/privacy">Privacy Policy</Link>
         <Link to="/commercial-access-agreement">Commercial Access Agreement</Link>
         <Link to="/marketplace/seller-agreement">Marketplace Seller Agreement</Link>
+        <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>
         {previewLinks}
       </nav>
       <div className="foundry-footer-bottom">

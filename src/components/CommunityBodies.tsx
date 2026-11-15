@@ -33,6 +33,7 @@ import type {
 } from "../domain/expansion";
 import type { Profile, Project } from "../domain/models";
 import { Badge, DateLabel } from "./ui";
+import { supportContactEmail } from "../content/legal-contact";
 import { PurchaseButton, dollars, label, recordPath, ResourceCard } from "./ExpansionUI";
 export function TextSection({ title, text, id }: { title: string; text?: string; id?: string }) {
   return text ? (
@@ -688,7 +689,7 @@ function SessionBody({
                 "Your registration is canceled. Your automatic full refund is pending confirmation.",
               completed: "Your registration is canceled and your full refund is confirmed.",
               "needs-attention":
-                "Your registration is canceled, but the automatic refund needs attention. Check your order or contact support."
+                `Your registration is canceled, but the automatic refund needs attention. Check your order or contact ${supportContactEmail}.`
             }[
               r.cancellationRefund.status as
                 "not-eligible" | "pending" | "completed" | "needs-attention"

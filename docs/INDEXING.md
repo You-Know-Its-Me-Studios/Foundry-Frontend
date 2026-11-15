@@ -49,9 +49,9 @@ Use actual Page indexing exports and URL Inspection for each category below. Thi
 
 Request indexing or Validate Fix only for the exact inspected public URLs when Search Console access permits it. A successful request is not a guarantee of crawling, indexing or ranking.
 
-## Legal contact external requirement
+## Configured legal and support contacts
 
-The coordinator confirmed domain MX records point to Zoho (`mx`, `mx2`, and `mx3.zoho.com`). That establishes domain mail routing, not that `legal@joinfoundry.xyz` exists or accepts delivery. Provision the mailbox or alias in the existing mail service and verify actual delivery. Only then configure Backend `LEGAL_CONTACT_EMAIL=legal@joinfoundry.xyz` and Frontend `VITE_LEGAL_CONTACT_EMAIL=legal@joinfoundry.xyz`, and publish new reviewed immutable legal versions through the established policy process. Do not rewrite a previously accepted agreement to change its contact details. Until this step, the centralized established contact remains the available fallback.
+The owner confirmed both Zoho inboxes exist and are available: `legal@joinfoundry.xyz` and `support@joinfoundry.xyz`. These are now centralized application defaults; mailbox creation is not an outstanding indexing or release step. Legal/privacy/copyright notices use the legal address, while account, billing, purchase, marketplace, onboarding and general help use support. Optional overrides are Backend `LEGAL_CONTACT_EMAIL`/`SUPPORT_CONTACT_EMAIL` and Frontend `VITE_LEGAL_CONTACT_EMAIL`/`VITE_SUPPORT_CONTACT_EMAIL`. Contact-only new legal versions use the established immutable publication process; previously accepted agreements are not rewritten. No mail-delivery test was performed during this implementation.
 
 ## Primary references
 
