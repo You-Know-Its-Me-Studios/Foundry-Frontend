@@ -423,7 +423,9 @@ try {
     const specific = candidates.filter(group => group.agents.some(value => value !== "*" && agent.toLowerCase().includes(value.toLowerCase())));
     const rules = (specific.length ? specific : candidates).flatMap(group => group.rules);
     const allowed = path => rules.filter(rule => new RegExp("^" + rule.value.split("*").map(value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")).test(path)).sort((a, b) => b.value.length - a.value.length || Number(b.allow) - Number(a.allow))[0]?.allow !== false;
-    assert.equal(allowed("/people/public"), true, agent); assert.equal(allowed("/alloy/messages/private"), false, agent); assert.equal(allowed("/workspace/account"), false, agent); assert.equal(allowed("/projects?q=private"), false, agent);
+    assert.equal(allowed("/people/public"), true, agent); assert.equal(allowed("/alloy/messages/private"), false, agent); assert.equal(allowed("/workspace/account"), false, agent);
+    // Public query variants must be crawlable to expose their canonical/noindex response.
+    assert.equal(allowed("/projects?q=private"), true, agent);
   }
   checks++;
   for (const [path, expression] of [["/llms.txt", /^# Foundry/], ["/agents.txt", /v1.0 draft/]]) { const response = await get(path); assert.equal(response.status, 200); assert.match(response.headers["content-type"], /text\/plain/); assert.match(response.body, expression); assert.doesNotMatch(response.body, /<!doctype/i); checks++; }
