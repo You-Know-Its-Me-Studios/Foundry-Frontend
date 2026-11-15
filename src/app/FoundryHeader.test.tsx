@@ -21,19 +21,21 @@ afterEach(() => {
   expansion.mockClear();
 });
 
+const alloyApp = "https://alloy.joinfoundry.xyz";
 const destinations = [
   "/",
   "/projects",
   "/people",
   "/learning",
-  "/alloy",
+  alloyApp,
   "/how-it-works",
+  "/alloy",
   "/marketplace",
   "/news",
   "/pricing"
 ];
 
-it("omits Alloy until access is confirmed, including for signed-out and prerendered pages", () => {
+it("offers public Alloy information while keeping application access gated on initial delivery", () => {
   for (const collapsed of [false, true]) {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(
@@ -42,19 +44,20 @@ it("omits Alloy until access is confirmed, including for signed-out and prerende
       </MemoryRouter>
     );
     expect(host.querySelector(".alloy-entry")).toBeNull();
-    expect(host.textContent).not.toContain("Alloy");
+    expect(host.querySelector('a[href="/alloy"]')?.textContent).toBe("About Alloy");
+    expect(host.querySelector(`a[href="${alloyApp}"]`)).toBeNull();
     expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(
-      destinations.filter(path => path !== "/alloy")
+      destinations.filter(path => path !== alloyApp)
     );
   }
 });
 
 it("delivers the same complete navigation inventory on Home and ordinary pages", () => {
-  for (const pathname of destinations.filter(path => path !== "/alloy")) {
+  for (const pathname of destinations.filter(path => path !== alloyApp)) {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(
       <MemoryRouter initialEntries={[pathname]}>
-        <FoundryHeader pathname={pathname} alloy="/alloy" unread={4} />
+        <FoundryHeader pathname={pathname} alloy={alloyApp} unread={4} />
       </MemoryRouter>
     );
     expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(
@@ -67,8 +70,9 @@ it("delivers the same complete navigation inventory on Home and ordinary pages",
     expect(host.querySelector(".alloy-entry")?.getAttribute("target")).toBe("_blank");
     expect(host.querySelector(".alloy-entry")?.getAttribute("rel")).toBe("noopener noreferrer");
     expect(host.querySelector(".alloy-entry-unread")?.textContent).toBe("4");
-    expect(host.querySelector(".header-account-loading")?.getAttribute("aria-busy")).toBe("true");
-    expect(host.querySelector(".header-account-slot a,.header-account-slot button")).toBeNull();
+    expect(host.querySelector('.header-account-slot a[href="/sign-in?app=foundry"]')?.textContent).toBe("Log In");
+    expect(host.querySelector('.header-account-slot a[href="/register?app=foundry"]')?.textContent).toBe("Sign Up");
+    expect(host.querySelector(".header-account-slot .account-avatar-button,.header-account-slot .notification-link")).toBeNull();
     expect(host.querySelector("header")?.className).toBe("site-header");
   }
 });
@@ -103,7 +107,7 @@ it("preserves the actual header node across scoped, unscoped and query route cha
     navigate = useNavigate();
     return (
       <>
-        <FoundryHeader pathname={pathname} alloy="/alloy" onToggle={() => {}} />
+        <FoundryHeader pathname={pathname} alloy={alloyApp} onToggle={() => {}} />
         <main data-loading={resource.loading}>{pathname}</main>
         <output>{data.profiles.map(person => person.id).join(",")}</output>
       </>

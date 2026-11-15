@@ -25,7 +25,12 @@ it("preserves authorized initial titles and supports meaningful client titles wi
   );
   apply()("/workspace/security", document, "Security | Foundry");
   expect(document.title).not.toContain("People");
-  apply()("/alloy", document, "Ignored Foundry Title");
+  apply()("/alloy", document, "Alloy — Communication & Project Collaboration | Foundry");
+  expect(document.title).toBe("Alloy — Communication & Project Collaboration | Foundry");
+  expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain(
+    "foundry-mark.svg"
+  );
+  apply()("/alloy/messages", document, "Ignored Foundry Title");
   expect(document.title).toBe("Alloy");
   expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain(
     "alloy-mark.svg"

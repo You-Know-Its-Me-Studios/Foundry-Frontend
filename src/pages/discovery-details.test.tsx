@@ -143,7 +143,7 @@ describe("bounded truthful discovery evidence", () => {
     expect(host.textContent).not.toMatch(/Not displayed|Stale/);
     expect(host.querySelector('a[href="/people/summary-person#work-work%201"]')).not.toBeNull();
   });
-  it("honors an explicitly empty work summary and preserves sparse/demo/blocked states", async () => {
+  it("honors an explicitly empty work summary and preserves sparse/sample/blocked states", async () => {
     data.session.profileId = data.profiles[1].id;
     data.profiles[1].blockedIds = ["summary-person"];
     await render(
@@ -161,7 +161,7 @@ describe("bounded truthful discovery evidence", () => {
     expect(host.querySelector(".browse-person-work")).toBeNull();
     expect(host.querySelector(".browse-person-skills")).toBeNull();
     expect(host.textContent).toContain("Availability Not Set");
-    expect(host.textContent).toContain("Demo");
+    expect(host.textContent).toContain("Sample");
     expect(host.querySelector('a[href*="/alloy/messages"]')).toBeNull();
   });
   it("shows honest project identity when a legacy cover fails and retries a changed source", async () => {

@@ -87,12 +87,14 @@ beforeEach(() => {
   state.mfaChallenge = undefined;
   state.alloyAccess = undefined;
 });
-it("keeps navigation available without presenting an unresolved account as signed out", () => {
+it("keeps public navigation and anonymous account links available while the session resolves", () => {
   state.appLoading = true;
   const html = render("/", "Welcome to Foundry");
   expect(html).toContain('aria-label="Main Navigation"');
   expect(html).not.toContain('class="connection-status"');
-  expect(html).not.toContain('href="/sign-in"');
+  expect(html).toContain('href="/sign-in?app=foundry"');
+  expect(html).toContain('href="/register?app=foundry"');
+  expect(html).not.toContain('class="icon-button account-avatar-button"');
   expect(html).toContain('aria-busy="true"');
   expect(html).toContain("Welcome to Foundry");
 });
@@ -132,7 +134,7 @@ it("provides one primary navigation and one responsive control for public destin
   expect(html).not.toContain('workspace-nav"');
 });
 const alloyLink =
-  /<a(?=[^>]*href="\/alloy")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/;
+  /<a(?=[^>]*href="https:\/\/alloy\.joinfoundry\.xyz")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/;
 it("opens Alloy in a separate tab for qualifying access and removes the retired workspace inbox", () => {
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   for (const access of [
@@ -142,12 +144,13 @@ it("opens Alloy in a separate tab for qualifying access and removes the retired 
     state.alloyAccess = access;
     const html = render("/workspace/notifications");
     expect(html).toMatch(alloyLink);
-    expect(html.indexOf('href="/learning"')).toBeLessThan(html.indexOf('href="/alloy"'));
+    expect(html.indexOf('href="/learning"')).toBeLessThan(html.indexOf('href="https://alloy.joinfoundry.xyz"'));
     expect(html).not.toContain('href="/workspace/messages"');
   }
 });
-it("hides Alloy from visitors, from Free members without a grant, and while access is still loading", () => {
-  expect(render("/projects")).not.toContain('href="/alloy"');
+it("keeps the Alloy application gated while public product information remains available", () => {
+  expect(render("/projects")).not.toContain('href="https://alloy.joinfoundry.xyz"');
+  expect(render("/projects")).toContain('href="/alloy"');
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   for (const access of [
     undefined,
