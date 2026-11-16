@@ -208,7 +208,7 @@ const FLUX_USES = [
   },
   {
     title: "Prepare a Coding-Agent Handoff",
-    body: "Turn a discussion into a brief you can paste into Codex or Claude Code. Flux writes the brief; it does not run code or change a repository."
+    body: "Turn a discussion into a brief you can paste into your coding assistant. Flux writes the brief; it does not run code or change a repository."
   },
   {
     title: "Work Through a Development Problem",

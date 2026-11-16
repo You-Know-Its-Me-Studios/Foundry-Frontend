@@ -238,7 +238,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                       <input
                         value={params.get("technology") || ""}
                         onChange={e => set("technology", e.target.value)}
-                        placeholder="e.g. Claude, React"
+                        placeholder="e.g. React, TypeScript"
                       />
                     </Field>
                     {select(

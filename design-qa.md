@@ -4,8 +4,8 @@ Date: 2026-10-28. Scope: the local horizontal Foundry redesign and combined Allo
 
 ## Reference mapping
 
-- Foundry: supplied concept 5 (`codex-clipboard-KPLw6Z.png`) for the horizontal header, equal editorial split, serif introduction, palette and spacing. Concept 2 (`codex-clipboard-sfmTi8.png`) supplies only the compact project spotlight treatment.
-- Alloy: supplied shared-work concept (`codex-clipboard-CSmhz2.png`) for graphite surfaces, restrained yellow, artifact canvas and adjacent discussion; community concept (`codex-clipboard-qpuq7a.png`) for persistent community/room navigation and community identity. The current combination has one sidebar and no bottom dock or separate icon rail.
+- Foundry: supplied concept 5 for the horizontal header, equal editorial split, serif introduction, palette and spacing. Concept 2 supplies only the compact project spotlight treatment.
+- Alloy: supplied shared-work concept for graphite surfaces, restrained yellow, artifact canvas and adjacent discussion; community concept for persistent community/room navigation and community identity. The current combination has one sidebar and no bottom dock or separate icon rail.
 - Concept stories, projects and people were not imported. Existing supplied Foundry marks were recolored with alpha/geometry preserved; no replacement artwork was generated.
 
 ## Rendered checks

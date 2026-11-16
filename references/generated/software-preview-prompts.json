@@ -2,7 +2,7 @@
   {
     "id": "patchwork",
     "prompt": "Use case: ui-mockup. Create a polished high-fidelity flat software screenshot for the fictional product Patchwork, an accessible component notebook. Landscape 16:9 composition, straight-on, edge-to-edge interface with no device, browser chrome, perspective, decorative scene or watermark. Light ivory workspace, deep ink text, restrained violet accents. A narrow left component browser with Buttons selected and Inputs, Toggles, Tabs, Dialogs below. Main central area titled 'Button' with a real visual matrix of Primary / Secondary / Destructive variants and Default / Hover / Focus / Disabled states. Include visible focused outlines, disabled states, button groups, an input validation example and small size controls. Right inspection sidebar titled 'Accessibility' with meaningful concise labels such as 'Contrast 7.2:1', 'Keyboard Focus', 'Accessible Name' and a small annotated component preview. Bottom compact code inspector with plausible short button markup. Distinct component-library workspace, large readable UI, generous spacing, precise grid, subtle separators. Exact brand text 'Patchwork'. Use concise Title Case interface text. This is product imagery for a project card, so make the component states visually distinguishable even when scaled down. No photographs, no generic marketing headline.",
-    "source": "C:\\Users\\Josh\\.codex\\generated_images\\01a16f84-7d9b-71f0-9ae0-86817c4d390a\\exec-7f8b67da-d7d2-499b-9efc-a89a4fddfefe.png",
+    "source": "references/generated/patchwork-original.png",
     "asset": "public/media/products/patchwork-component-inspector.webp",
     "mode": "Built-in image_gen",
     "use": "Fictional sample software interface preview"
@@ -10,7 +10,7 @@
   {
     "id": "fieldnotes",
     "prompt": "Use case: ui-mockup. Create a polished high-fidelity flat software screenshot for fictional Fieldnotes, an offline field-observation notebook. Landscape 16:9, edge-to-edge straight-on app, no device, browser chrome, perspective, watermark or marketing slogan. Warm paper notebook interface with forest-green ink and ochre details. Unique observation-focused layout: a slim dated notebook index down the left ('Marsh Survey', 'Trail Transect', 'Water Samples'), a broad center open observation titled 'Reedbed Survey' with date, short handwritten-style field note blocks rendered as clean readable text, two relevant attached small photos of reeds and a tiny dragonfly on vegetation, observation tags, and numbered measurements. On the right a simple stylized local wetland map with path and three observation pins plus location coordinates and a compact capture checklist. A clear top status 'Offline · 6 Saved Locally', lower 'Pending Sync' badge next to an attachment. Small latitude/longitude and timestamp beneath observation title. Relevant concise UI such as 'Observations', 'Attachments', 'Location', 'New Note'. Avoid Earth, desert, forest landscape stock photos. This product collects outdoor research observations; layout should resemble a practical notebook, not a component library or dashboard. Precise typography, comfortable whitespace, genuine visual note content and a map.",
-    "source": "C:\\Users\\Josh\\.codex\\generated_images\\01a16f84-7d9b-71f0-9ae0-86817c4d390a\\exec-f987bb73-562f-411f-8938-a9eb4c74fb51.png",
+    "source": "references/generated/fieldnotes-original.png",
     "asset": "public/media/products/fieldnotes-observation-notebook.webp",
     "mode": "Built-in image_gen",
     "use": "Fictional sample software interface preview"
@@ -18,7 +18,7 @@
   {
     "id": "quiet-hours",
     "prompt": "Use case: ui-mockup. Create a polished high-fidelity flat software screenshot for fictional Quiet Hours, an asynchronous handover scheduler for distributed teams. Landscape 16:9, straight-on edge-to-edge software, no browser/device frame, perspective, marketing headline, watermark or stock photographs. Deep midnight navy app with warm cream type, muted lavender and apricot timeline bands. Unique wide scheduling composition: top brand 'Quiet Hours', project 'Desktop Release', Week / Day controls. Upper two-thirds dominated by horizontal 24-hour UTC timeline with labelled hour ticks and four teammate rows (Mina, Ellis, Rowan, Devon), each with visibly different working-hour bars, a highlighted two-hour overlap zone and availability dots paired with text. Lower three-column handover area with 'Latest Handover', 'Outstanding Decisions', 'Next Working Window'. Include concise credible updates like 'Import Recovery Ready for Review', decision 'Keep Existing Export Format?', badges 'Needs Decision', 'Available', 'Away' and a handover arrow connecting one person's end of day to the next person's start. Small date heading 'Tuesday, 20 October'. No graphs with financial analytics. Show real team handover context, timing and an actionable decision queue, readable hierarchy, restrained thin lines.",
-    "source": "C:\\Users\\Josh\\.codex\\generated_images\\01a16f84-7d9b-71f0-9ae0-86817c4d390a\\exec-bc8590ed-557a-412c-a53d-616df5c8c00d.png",
+    "source": "references/generated/quiet-hours-original.png",
     "asset": "public/media/products/quiet-hours-handover-timeline.webp",
     "mode": "Built-in image_gen",
     "use": "Fictional sample software interface preview"
@@ -26,7 +26,7 @@
   {
     "id": "waypoint",
     "prompt": "Use case: ui-mockup. Create a polished high-fidelity flat software screenshot for fictional Waypoint, a LOCAL AI model evaluation workbench. Landscape 16:9, straight-on edge-to-edge software without device/browser frame, perspective, watermark or marketing slogan. Dark graphite interface with cyan and muted lime analytical highlights. Distinct evaluation dashboard: left narrow panel 'Evaluation Sets' with 'Support Routing' selected, 'Code Review' and 'Retrieval Checks'; top run selector comparing fictional models 'Cedar 8B' and 'Slate 14B', compact badge 'Local Run'. Center top three compact metrics 'Pass Rate 86%', 'Median Latency 740 ms', 'Cases 120'. Below a meaningful grouped horizontal bar chart comparing rubric scores for Instruction, Grounding, Format, Safety, with two color keys for the models and values on a 0–100 scale. Adjacent latency distribution chart with clear axes and unit ms. Bottom main comparison table columns Case / Cedar 8B / Slate 14B / Latency / Review with mixed Pass and Fail text indicators. Right narrow human-review inspector for selected test, short prompt, expected label, actual output and 'Needs Review'. Exact brand 'Waypoint'. Concise Title Case UI text. Make tables and charts coherent, not random decorative squiggles. No photography.",
-    "source": "C:\\Users\\Josh\\.codex\\generated_images\\01a16f84-7d9b-71f0-9ae0-86817c4d390a\\exec-1f88974a-6bf7-451d-9cdd-ee4d23f58291.png",
+    "source": "references/generated/waypoint-original.png",
     "asset": "public/media/products/waypoint-model-evaluation.webp",
     "mode": "Built-in image_gen",
     "use": "Fictional sample software interface preview"
@@ -34,7 +34,7 @@
   {
     "id": "threadline",
     "prompt": "Use case: ui-mockup. Create a polished high-fidelity flat software screenshot for fictional Threadline, a source-linked research workspace. Landscape 16:9 edge-to-edge straight-on interface, no device/browser frame, perspective or watermark. A light editorial research tool with soft stone background, dark text and indigo linking accents. Unique three-lane composition: left source library with document icons and concise source titles 'Interview 04', 'Usability Notes', 'Import Support Log'; middle a 'Synthesis Board' with three spacious research note cards containing short quotations, source chips and colored tags 'Recovery', 'Trust', 'Accessibility'; right an expanded decision document titled 'Make Recovery Visible' with a short rationale, two linked evidence citations and a decision status 'Under Review'. Fine curved linking lines or explicit source chips visibly connect one highlighted source to a note and the decision. Small top search 'Search Sources' and project name 'Import Study'. Keep readable natural concise content, sophisticated restrained typography and enough large cards that the visual purpose is clear at card size. No stock photographs, no Earth/desert/forest images, no generic slogan or component state text. Exact product name 'Threadline'.",
-    "source": "C:\\Users\\Josh\\.codex\\generated_images\\01a16f84-7d9b-71f0-9ae0-86817c4d390a\\exec-05bfd722-8092-4fc6-9246-79e00c5b2f8b.png",
+    "source": "references/generated/threadline-original.png",
     "asset": "public/media/products/threadline-research-synthesis.webp",
     "mode": "Built-in image_gen",
     "use": "Fictional sample software interface preview"
@@ -42,7 +42,7 @@
   {
     "id": "relay",
     "prompt": "Use case: ui-mockup. Create a polished high-fidelity flat software screenshot for fictional Relay, a local AI agent workflow editor and run inspector. Landscape 16:9, straight-on edge-to-edge software, no device/browser frame, perspective, watermark or marketing slogan. Dark slate canvas with subtle dot grid, off-white text, restrained teal links and burnt-coral failure accents. Unique node-editor composition: most of left/center canvas shows a carefully routed branched workflow with labelled nodes 'Input', 'Retrieve Context', 'Draft', 'Evaluate', 'Human Review' and 'Output'. A failed Evaluate node uses a clear warning icon and 'Failed' text; successful nodes have small checkmarks. Top toolbar 'Support Triage', 'Run Locally', 'Run 018'. Right third is an inspector titled 'Evaluate' with tabs Input / Output / Logs, a plausible JSON output block including score and missing_citation, short failure detail 'Citation Check Failed', and 'Retry Step' button. Bottom run timeline shows ordered step durations in ms with a highlighted failed step. Sidebar contains only tiny workflow/library/settings icons. Strong legible node hierarchy and visible port connections, no financial charts or photography. Exact brand text 'Relay'. Concise Title Case interface labels. Depict a genuine deterministic workflow review, not a general dashboard.",
-    "source": "C:\\Users\\Josh\\.codex\\generated_images\\01a16f84-7d9b-71f0-9ae0-86817c4d390a\\exec-037002f5-1ad6-42d5-9aa1-2241c6fbe182.png",
+    "source": "references/generated/relay-original.png",
     "asset": "public/media/products/relay-workflow-inspector.webp",
     "mode": "Built-in image_gen",
     "use": "Fictional sample software interface preview"
