@@ -113,6 +113,8 @@ test("verified member signs in, saves a chart, reloads it, and signs out", async
     ).status()
   ).toBe(401);
   await page.reload();
+  await expect(page.getByRole("heading", { name: "Sign In to Continue", exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Sign In", exact: true }).click();
   await expect(page.getByRole("button", { name: "Sign In", exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });

@@ -5,7 +5,8 @@ import { createBrowserRouter, RouterProvider, useLocation } from "react-router-d
 import { AppContext } from "../../src/app/state";
 import { PageResourceCache } from "../../src/app/resources";
 import { makeSeed } from "../fixtures/domain-data";
-import { MarketplaceStudio, MarketplaceEditor } from "../../src/pages/MarketplaceStudio";
+import { MarketplaceStudio } from "../../src/pages/MarketplaceStudio";
+import { MarketplaceEditor } from "../../src/pages/MarketplaceEditor";
 import { MarketplaceLibrary } from "../../src/pages/MarketplaceLibrary";
 import { MarketplaceAdministration } from "../../src/pages/MarketplaceAdministration";
 import { Administration } from "../../src/pages/Administration";
