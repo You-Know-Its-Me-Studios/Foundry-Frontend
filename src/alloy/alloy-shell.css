@@ -590,11 +590,13 @@
 @media (max-width: 640px) {
   .alloy-app .alloy-context-toolbar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 4px 8px;
   }
-  .alloy-app .alloy-toolbar-theme {
+  .alloy-app .alloy-context-actions {
     grid-column: 1 / -1;
+    grid-row: 2;
     justify-self: end;
+    max-inline-size: 100%;
   }
 }

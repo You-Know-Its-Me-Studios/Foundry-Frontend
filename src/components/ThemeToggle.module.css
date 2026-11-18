@@ -1,27 +1,14 @@
 .controls {
   --theme-target: 24px;
-  position: relative;
-  isolation: isolate;
   display: grid;
   align-items: center;
-  flex: none;
+  flex: 0 1 auto;
   box-sizing: border-box;
   inline-size: 142px;
+  min-inline-size: 0;
   max-inline-size: 100%;
   padding: 1px 4px;
   color: var(--outline);
-}
-
-.controls::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--card-warm);
-  border: 1.5px solid var(--outline);
-  border-radius: var(--radius-button);
-  filter: url(#boil-sm);
 }
 
 .auto {
@@ -205,6 +192,13 @@
   .endpoint svg {
     width: 28px;
     height: 28px;
+  }
+}
+
+@media (max-width: 380px) {
+  .controls {
+    --theme-target: 32px;
+    padding-inline: 0;
   }
 }
 

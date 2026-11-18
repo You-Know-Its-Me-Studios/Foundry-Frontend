@@ -560,8 +560,8 @@ function Shell() {
           </nav>
           <div className="alloy-context-actions">
             {foundryLink}
+            <ThemeToggle />
           </div>
-          <ThemeToggle className="alloy-toolbar-theme" />
         </header>
         <aside
           className="alloy-sidebar"

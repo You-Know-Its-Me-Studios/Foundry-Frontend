@@ -40,13 +40,7 @@ function SunDial() {
   );
 }
 
-export function ThemeToggle({
-  className = "",
-  disabled
-}: {
-  className?: string;
-  disabled?: boolean;
-}) {
+export function ThemeToggle({ disabled }: { disabled?: boolean }) {
   const { auto, value } = useTheme();
   const range = useRef<HTMLInputElement>(null);
   const activePointer = useRef<number | null>(null);
@@ -135,7 +129,7 @@ export function ThemeToggle({
   }
 
   return (
-    <div className={`${styles.controls} ${className}`.trim()} role="group" aria-label="Appearance">
+    <div className={styles.controls} role="group" aria-label="Appearance">
       <label className={styles.auto}>
         Auto
         <input
