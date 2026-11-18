@@ -10,6 +10,14 @@ export function headerNeedsCollapse(header: HTMLElement) {
   const style = getComputedStyle(inner);
   if (style.display === "grid") return true;
   const probe = navigation.cloneNode(true) as HTMLElement;
+  // The initial document can collapse before React moves these links into navigation.
+  const inlineAbout = account?.querySelector(".secondary-navigation");
+  if (inlineAbout && getComputedStyle(inlineAbout).display === "none") {
+    probe.appendChild(inlineAbout.cloneNode(true));
+  }
+  if (account && probe.querySelector(".secondary-navigation")) {
+    probe.style.columnGap = getComputedStyle(account).columnGap;
+  }
   probe.removeAttribute("id");
   probe.dataset.open = "false";
   probe.querySelectorAll("details[open]").forEach(child => child.removeAttribute("open"));

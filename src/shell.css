@@ -84,10 +84,6 @@
 .secondary-navigation a:hover {
   color: var(--accent);
 }
-.secondary-navigation {
-  margin-left: auto;
-  gap: 4px;
-}
 .secondary-navigation a {
   color: var(--graphite);
 }
@@ -441,7 +437,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px 24px;
 }
-.site-header[data-navigation="collapsed"] .primary-navigation a {
+.site-header[data-navigation="collapsed"] #app-navigation .primary-navigation a {
   min-height: var(--foundry-control-height);
   padding: 8px;
 }
@@ -452,9 +448,12 @@
   padding-top: 16px;
   border-top: 2px dashed var(--pencil);
 }
-.site-header[data-navigation="collapsed"] .secondary-navigation a {
+.site-header[data-navigation="collapsed"] #app-navigation .secondary-navigation a {
   min-height: var(--foundry-control-height);
   padding: 8px;
+}
+.site-header[data-navigation="collapsed"] .header-actions > .secondary-navigation {
+  display: none;
 }
 .site-header[data-navigation="collapsed"] .header-account {
   border: 0;

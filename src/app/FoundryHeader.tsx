@@ -1,7 +1,7 @@
 import { forwardRef, type FocusEventHandler, type ReactNode, type Ref } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import { List, X } from "@phosphor-icons/react";
-import { HeaderNavigation } from "./HeaderNavigation";
+import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { LineBoilToggle } from "../components/LineBoilToggle";
@@ -39,6 +39,7 @@ export const FoundryHeader = forwardRef<
   },
   ref
 ) {
+  const aboutNavigation = <HeaderAboutNavigation open={open} />;
   return (
     <header
       className="site-header"
@@ -70,10 +71,13 @@ export const FoundryHeader = forwardRef<
           alloy={alloy}
           unread={unread}
           unreadError={unreadError}
-        />
+        >
+          {collapsed && aboutNavigation}
+        </HeaderNavigation>
         <div className="header-actions" onFocusCapture={onAccountFocus}>
           <LineBoilToggle disabled={!onToggle} />
           <ThemeToggle disabled={!onToggle} />
+          {!collapsed && aboutNavigation}
           <HeaderAccountSlot>{account}</HeaderAccountSlot>
         </div>
       </div>

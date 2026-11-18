@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, NavLink } from "../components/ApplicationNavigation";
 import { ArrowUpRight } from "@phosphor-icons/react";
@@ -10,7 +10,8 @@ export function HeaderNavigation({
   open = false,
   alloy,
   unread = 0,
-  unreadError
+  unreadError,
+  children
 }: {
   pathname: string;
   open?: boolean;
@@ -18,19 +19,8 @@ export function HeaderNavigation({
   alloy?: string;
   unread?: number;
   unreadError?: string;
+  children?: ReactNode;
 }) {
-  const more = useRef<HTMLDetailsElement>(null);
-  const location = useLocation();
-  useEffect(() => {
-    more.current?.removeAttribute("open");
-  }, [location.key, open]);
-  useEffect(() => {
-    const outside = (event: PointerEvent) => {
-      if (!more.current?.contains(event.target as Node)) more.current?.removeAttribute("open");
-    };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, []);
   return (
     <div id="app-navigation" className="site-navigation" data-open={open}>
       <nav className="primary-navigation" aria-label="Main Navigation">
@@ -68,34 +58,52 @@ export function HeaderNavigation({
           </a>
         )}
       </nav>
-      <nav className="secondary-navigation" aria-label="About Foundry">
-        <NavLink to="/how-it-works">How It Works</NavLink>
-        <details
-          className="site-more"
-          ref={more}
-          onBlur={event => {
-            if (!event.currentTarget.contains(event.relatedTarget))
-              event.currentTarget.removeAttribute("open");
-          }}
-          onKeyDown={event => {
-            if (
-              !event.currentTarget.open ||
-              !shouldDismissOnEscape(event.nativeEvent, event.currentTarget)
-            )
-              return;
-            event.preventDefault();
-            event.currentTarget.removeAttribute("open");
-            event.currentTarget.querySelector("summary")?.focus({ preventScroll: true });
-          }}
-        >
-          <summary>More</summary>
-          <div>
-            <NavLink to="/marketplace">Marketplace</NavLink>
-            <NavLink to="/news">News</NavLink>
-            <NavLink to="/pricing">Pricing</NavLink>
-          </div>
-        </details>
-      </nav>
+      {children}
     </div>
+  );
+}
+
+export function HeaderAboutNavigation({ open }: { open: boolean }) {
+  const more = useRef<HTMLDetailsElement>(null);
+  const location = useLocation();
+  useEffect(() => {
+    more.current?.removeAttribute("open");
+  }, [location.key, open]);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (!more.current?.contains(event.target as Node)) more.current?.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
+  return (
+    <nav className="secondary-navigation" aria-label="About Foundry">
+      <NavLink to="/how-it-works">How It Works</NavLink>
+      <details
+        className="site-more"
+        ref={more}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            event.currentTarget.removeAttribute("open");
+        }}
+        onKeyDown={event => {
+          if (
+            !event.currentTarget.open ||
+            !shouldDismissOnEscape(event.nativeEvent, event.currentTarget)
+          )
+            return;
+          event.preventDefault();
+          event.currentTarget.removeAttribute("open");
+          event.currentTarget.querySelector("summary")?.focus({ preventScroll: true });
+        }}
+      >
+        <summary>More</summary>
+        <div>
+          <NavLink to="/marketplace">Marketplace</NavLink>
+          <NavLink to="/news">News</NavLink>
+          <NavLink to="/pricing">Pricing</NavLink>
+        </div>
+      </details>
+    </nav>
   );
 }
