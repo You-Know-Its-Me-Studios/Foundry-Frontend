@@ -66,10 +66,10 @@ script supplies the same theme state that React subscribes to through
 surface, text, accent, and control tokens so components follow the full palette
 range. Reserve `data-theme` for the browser color scheme and other binary states.
 
-New preferences default to Auto. The thumb shows the local time, with equally
-spaced markers for midnight, 8 AM, 4 PM, and 11:59 PM. The palette follows a
-smooth daylight schedule. Auto uses the viewer's profile timezone or browser
-clock. Picking a time manually holds its palette. The parent-domain preference
+The Local Time switch is on by default. The thumb shows the local time, with
+equally spaced markers for midnight, 8 AM, 4 PM, and 11:59 PM. The palette follows
+a smooth daylight schedule using the viewer's profile timezone or browser clock.
+Picking a time manually holds its palette. The parent-domain preference
 cookie shares the selection across Foundry and Alloy. A timezone hint from the
 signed-in profile is cached on its own origin for first paint and cleared when
 that origin confirms sign-out.
