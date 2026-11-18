@@ -1,7 +1,10 @@
 export function workspaceProjectSection(path: string): "list" | "recruitment" | undefined {
   if (/^\/workspace\/projects\/?$/.test(path)) return "list";
-  if (/^\/workspace\/(?:recruitment|applications|invitations|offers|shortlists|collaboration-history)(?:\/|$)/.test(path))
+  if (
+    /^\/workspace\/(?:recruitment|applications|invitations|offers|shortlists|collaboration-history)(?:\/|$)/.test(path)
+  )
     return "recruitment";
+  return undefined;
 }
 
 export function workspaceContext(path: string): string | undefined {

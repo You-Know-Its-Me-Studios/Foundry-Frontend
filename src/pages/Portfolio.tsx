@@ -15,7 +15,7 @@ import { ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 
-import { Badge, ErrorBox, Field, PageHead, Pending, Unavailable } from "../components/ui";
+import { Badge, ErrorBox, Field, PageHead, Unavailable } from "../components/ui";
 import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
 
 import type { DomainInstructions } from "../domain/expansion";
