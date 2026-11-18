@@ -35,14 +35,11 @@ function FoundingCreatorsOverview() {
         </li>
         <li>
           <strong>Create with Pro limits.</strong> From the day you accept, you get Pro limits for
-          paid products, storage and project bids, plus monthly Amity AI credits, for a promotional
-          period. No membership payment is needed.
+          paid products, storage and project bids, plus monthly Amity AI credits, without paying
+          for a membership. These last for a promotional period, then your own membership's limits
+          apply again.
         </li>
       </ol>
-      <p>
-        Foundry's platform fee on your sales stays at your own membership's rate. When the
-        promotional period ends, your own membership's limits apply again.
-      </p>
     </div>
   );
 }
