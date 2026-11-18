@@ -5,6 +5,7 @@
   const timezoneKey = "foundry-theme-timezone";
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
   const normalize = value => Math.round(Math.max(0, Math.min(1, value)) * 1000) / 1000;
+  const lastMinute = 24 * 60 - 1;
 
   const toLinear = value =>
     value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
@@ -140,6 +141,8 @@
   }
   function parse(value) {
     if (value === "auto") return value;
+    const time = /^time-(\d{1,4})$/.exec(value ?? "");
+    if (time && Number(time[1]) <= lastMinute) return `time-${Number(time[1])}`;
     if (value === "light") return 0;
     if (value === "dark") return 1;
     if (/^(?:0(?:\.\d{1,3})?|1)$/.test(value || "")) return Number(value);
@@ -156,15 +159,14 @@
     return parse(fromStorage(preferenceKey));
   }
   function persistPreference() {
-    const value = preference === 0 ? "light" : preference === 1 ? "dark" : String(preference);
     const domain = shareDomain ? "; Domain=joinfoundry.xyz" : "";
     const secure = location.protocol === "https:" ? "; Secure" : "";
     try {
-      document.cookie = `${cookieName}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`;
+      document.cookie = `${cookieName}=${preference}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${secure}`;
     } catch {
       // Local storage is the fallback for the current origin.
     }
-    toStorage(preferenceKey, value);
+    toStorage(preferenceKey, preference);
     persisted = readPreference();
     previewing = false;
   }
@@ -177,28 +179,42 @@
     if (!zone) return;
     try {
       formatter = new Intl.DateTimeFormat("en", {
-        timeZone: zone, hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23"
+        timeZone: zone, hour: "numeric", minute: "numeric", hourCycle: "h23"
       });
       timezone = formatter.resolvedOptions().timeZone;
     } catch {
       // Invalid or unavailable profile zones fall back to the browser clock.
     }
   }
-  function automaticValue() {
+  function currentMinute() {
     const now = new Date();
-    let hour;
     if (formatter) {
       const parts = Object.fromEntries(formatter.formatToParts(now).map(part => [part.type, part.value]));
-      hour = Number(parts.hour) + Number(parts.minute) / 60 + Number(parts.second) / 3600;
-    } else {
-      hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+      return Number(parts.hour) * 60 + Number(parts.minute);
     }
+    return now.getHours() * 60 + now.getMinutes();
+  }
+  function smooth(progress) {
+    const t = Math.max(0, Math.min(1, progress));
+    return t * t * (3 - 2 * t);
+  }
+  function darknessAt(minute) {
+    const hour = minute / 60;
     // Smooth local dawn and dusk ramps with light and dark plateaus.
-    const smooth = progress => {
-      const t = Math.max(0, Math.min(1, progress));
-      return t * t * (3 - 2 * t);
-    };
     return normalize(hour < 12 ? 1 - smooth((hour - 5) / 6) : smooth((hour - 13) / 8));
+  }
+  function minuteForLegacyDarkness(value) {
+    if (value === 0) return 12 * 60;
+    if (value === 1) return lastMinute;
+    // Old preferences stored only darkness. Show the equivalent time on the dusk ramp.
+    let first = 13 * 60;
+    let last = 21 * 60;
+    while (first < last) {
+      const middle = Math.floor((first + last) / 2);
+      if (darknessAt(middle) < value) first = middle + 1;
+      else last = middle;
+    }
+    return first;
   }
 
   const subscribers = new Set();
@@ -211,10 +227,15 @@
   useTimezone(fromStorage(timezoneKey));
   function applyPreference() {
     const auto = preference === "auto";
-    const value = auto ? automaticValue() : preference;
-    if (snapshot?.auto === auto && snapshot.value === value) return;
+    const minute = auto
+      ? currentMinute()
+      : typeof preference === "number"
+        ? minuteForLegacyDarkness(preference)
+        : Number(preference.slice("time-".length));
+    const value = typeof preference === "number" ? preference : darknessAt(minute);
+    if (snapshot?.auto === auto && snapshot.value === value && snapshot.minute === minute) return;
     if (snapshot?.value !== value) applyPalette(value);
-    snapshot = { auto, value };
+    snapshot = { auto, value, minute };
     subscribers.forEach(listener => listener());
   }
   function schedule() {
@@ -259,14 +280,14 @@
       refresh();
     },
     setAuto(auto) {
-      preference = auto ? "auto" : snapshot.value;
+      preference = auto ? "auto" : `time-${snapshot.minute}`;
       persistPreference();
       applyPreference();
       schedule();
     },
-    setManual(value, persist = true) {
-      if (!Number.isFinite(value)) return;
-      preference = normalize(value);
+    setManualTime(minute, persist = true) {
+      if (!Number.isFinite(minute)) return;
+      preference = `time-${Math.max(0, Math.min(lastMinute, Math.round(minute)))}`;
       previewing = !persist;
       if (persist) persistPreference();
       applyPreference();

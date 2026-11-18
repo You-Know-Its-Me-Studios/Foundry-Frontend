@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTheme } from "../app/theme";
+import { useThemeValue } from "../app/theme";
 import type { ChartConfig, PreviewResult, PreviewSeries } from "./custom-report-types";
 import { SectionLoader } from "../components/loading/Loaders";
 
@@ -454,7 +454,7 @@ export function ReportChart({
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
-  const { value: themeValue } = useTheme();
+  const themeValue = useThemeValue();
   const theme = useMemo(() => {
     return {
       text: chartColor("--text", themeValue >= 0.5 ? "#ece6d9" : "#1f2623"),

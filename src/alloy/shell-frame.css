@@ -28,7 +28,7 @@ body:has(.alloy-layout) {
 
 @media (max-width: 640px) {
   .alloy-app.alloy-layout {
-    --alloy-header-height: 104px;
+    --alloy-header-height: 108px;
   }
 }
 .alloy-app .alloy-shell-brand {

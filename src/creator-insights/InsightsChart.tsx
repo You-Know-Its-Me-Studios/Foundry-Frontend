@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SectionLoader } from "../components/loading/Loaders";
-import { useTheme } from "../app/theme";
+import { useThemeValue } from "../app/theme";
 
 type ChartOption = Record<string, unknown>;
 type ChartInstance = {
@@ -57,7 +57,7 @@ export function AnalyticsChart({
   onSelect?: (name: string, dataIndex?: number) => void;
   height?: number;
 }) {
-  const { value: themeValue } = useTheme();
+  const themeValue = useThemeValue();
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failure, setFailure] = useState("");

@@ -812,7 +812,7 @@
   .site-header .site-header-inner {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 44px;
+    grid-template-rows: minmax(0, 1fr) 48px;
     gap: 0 8px;
     padding-block-end: 4px;
   }

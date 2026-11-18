@@ -1,13 +1,15 @@
 .controls {
-  --theme-target: 24px;
+  --auto-target: 24px;
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
+  gap: 6px;
   flex: 0 1 auto;
   box-sizing: border-box;
-  inline-size: 142px;
+  inline-size: 210px;
   min-inline-size: 0;
   max-inline-size: 100%;
-  padding: 1px 4px;
+  padding-inline: 4px;
   color: var(--outline);
 }
 
@@ -17,7 +19,7 @@
   align-items: center;
   justify-self: center;
   gap: 5px;
-  min-block-size: var(--theme-target);
+  min-block-size: var(--auto-target);
   padding-inline: 4px;
   color: var(--outline);
   font: 1.06rem/1 var(--font-hand);
@@ -78,39 +80,48 @@
 
 .dial {
   display: grid;
-  grid-template-columns: var(--theme-target) minmax(0, 1fr) var(--theme-target);
   min-inline-size: 0;
-  gap: 2px;
-  align-items: center;
 }
 
-.dial .endpoint {
+.markers {
+  position: relative;
+  block-size: 24px;
+}
+
+.dial .marker {
+  position: absolute;
+  inset-block: 0;
   display: grid;
   place-items: center;
-  inline-size: var(--theme-target);
-  min-block-size: var(--theme-target);
+  inline-size: min(24px, 20%);
   padding: 0;
   border: 0;
   border-radius: var(--radius-small);
   background: transparent;
   color: var(--outline);
+  transform: translateX(-50%);
 }
 
-.dial .endpoint:hover {
+.dial .marker:hover {
   background: var(--panel);
 }
 
-.endpoint svg {
+.marker svg {
   display: block;
-  width: 23px;
-  height: 23px;
+  width: min(21px, 100%);
+  height: 21px;
   overflow: visible;
 }
 
 .slider {
   position: relative;
-  min-width: 0;
+  display: grid;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: 24px;
   border-radius: var(--radius-small);
+  cursor: grab;
+  touch-action: none;
 }
 
 .range {
@@ -120,17 +131,15 @@
 .track {
   display: block;
   width: 100%;
-  height: var(--theme-target);
+  height: auto;
   overflow: visible;
-  cursor: grab;
-  touch-action: none;
 }
 
-.range:disabled + .track {
+.slider:has(.range:disabled) {
   cursor: default;
 }
 
-.track:active {
+.slider:has(.range:enabled):active {
   cursor: grabbing;
 }
 
@@ -165,39 +174,39 @@
 }
 
 .trackOutline {
-  stroke-width: 17px;
+  stroke-width: 7.5px;
 }
 
 .trackFill {
   stroke: var(--paper-alt);
-  stroke-width: 11px;
+  stroke-width: 3.5px;
 }
 
 .auto input:focus-visible + .switchShape,
-.range:focus-visible + .track,
-.dial .endpoint:focus-visible {
+.slider:has(.range:focus-visible),
+.dial .marker:focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 @media (max-width: 640px), (pointer: coarse) {
   .controls {
-    --theme-target: 44px;
-    inline-size: 272px;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 4px;
-    padding-block: 0;
+    --auto-target: 44px;
+    inline-size: 232px;
   }
 
-  .endpoint svg {
-    width: 28px;
-    height: 28px;
+  .dial .marker {
+    inline-size: min(36px, 20%);
+  }
+
+  .marker svg {
+    width: min(23px, 100%);
+    height: 23px;
   }
 }
 
 @media (max-width: 380px) {
   .controls {
-    --theme-target: 32px;
     padding-inline: 0;
   }
 }
