@@ -47,7 +47,7 @@ The authoritative mark geometry comes from the owner's supplied `../External Log
 
 The source folder contains 16 files and sits outside the frontend Git repository. The table records the original supplied export geometry and raster provenance. The redesign changes the runtime SVG fill only; paths, viewBox and dimensions remain intact. Earlier raster recoloring evidence under ignored `artifacts/redesign/brand-assets-*` is historical.
 
-IBM Plex Sans and IBM Plex Mono are bundled locally from Fontsource under SIL Open Font License 1.1. Their license is included at `public/fonts/OFL.txt`. The status renderer uses the same self-hosted Plex Sans files. Inter (regular and bold) remains solely for the Convert Profile to Resume PDF, with its license at `public/licenses/inter-ofl.txt`. Phosphor Icons retain their MIT notice at `public/licenses/phosphor-mit.txt`. No remote font service is used. Existing news imagery retains its approved source and attribution.
+IBM Plex Sans and IBM Plex Mono are bundled locally from Fontsource under SIL Open Font License 1.1. Their license is included at `public/fonts/OFL.txt`. Inter (regular and bold) remains solely for the Convert Profile to Resume PDF, with its license at `public/licenses/inter-ofl.txt`. Phosphor Icons retain their MIT notice at `public/licenses/phosphor-mit.txt`. No remote font service is used. Existing news imagery retains its approved source and attribution.
 
 
 ## Generated Software Previews

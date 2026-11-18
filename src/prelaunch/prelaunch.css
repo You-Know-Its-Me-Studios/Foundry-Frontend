@@ -42,23 +42,6 @@
 .admin-auth {
   padding: 24px;
 }
-.status-components {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px;
-}
-.status-component {
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-.status-component p {
-  overflow-wrap: anywhere;
-}
-.status-incident {
-  border-block-start: 1px solid var(--line);
-  padding-block: 20px;
-}
 @media (max-width: 768px) {
   .admin-application-layout {
     grid-template-columns: minmax(0, 1fr);

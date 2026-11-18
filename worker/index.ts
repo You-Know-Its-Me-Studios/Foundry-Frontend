@@ -1,6 +1,3 @@
-import { popoverScript } from "./status-view";
-import { monitorStatus, statusResponse } from "./status";
-import { isStatusHostname } from "../src/domain/origins";
 import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
 import { isFoundryHost } from "../src/domain/site-hosts";
@@ -52,7 +49,6 @@ const securityHeaders = {
 };
 
 let headerScriptHash: Promise<string> | undefined;
-let statusScriptHash: Promise<string> | undefined;
 async function withSecurityHeaders(response: Response): Promise<Response> {
   const copy = new Response(response.body, response);
   for (const [name, value] of Object.entries(securityHeaders)) {
@@ -62,8 +58,7 @@ async function withSecurityHeaders(response: Response): Promise<Response> {
   // Hash the exact emitted script after bundling, so formatting changes cannot
   // invalidate the policy or add a round trip before the first header layout.
   headerScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(initialHeaderFitScript())).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
-  statusScriptHash ??= crypto.subtle.digest("SHA-256", new TextEncoder().encode(popoverScript)).then(bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))));
-  const scriptPolicy = `script-src 'self' 'sha256-${await headerScriptHash}' 'sha256-${await statusScriptHash}'`;
+  const scriptPolicy = `script-src 'self' 'sha256-${await headerScriptHash}'`;
   copy.headers.set(
     "Content-Security-Policy",
     copy.headers.get("Content-Security-Policy")!.replace("script-src 'self'", scriptPolicy),
@@ -138,8 +133,7 @@ function readMetadata(
 
 export default {
   async scheduled(controller: ScheduledController, env: Env) {
-    if (controller.cron === "*/5 * * * *") await monitorStatus(env, controller.scheduledTime);
-    else if (controller.cron === "*/15 * * * *") await runPaymentJobs(controller, env);
+    if (controller.cron === "*/15 * * * *") await runPaymentJobs(controller, env);
     else throw new Error("Unexpected scheduled operation.");
   },
   async fetch(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
@@ -162,7 +156,6 @@ export default {
       );
     }
 
-    if (isStatusHostname(url.hostname)) return withSecurityHeaders(await statusResponse(request, env));
     const redirect = applicationHostRedirect(request);
     if (redirect) return withSecurityHeaders(redirect);
     if (/\.workers\.dev$/.test(url.hostname)) return withSecurityHeaders(new Response("This application is available on joinfoundry.xyz.\n", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } }));

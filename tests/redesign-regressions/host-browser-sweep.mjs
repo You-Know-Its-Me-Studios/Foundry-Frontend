@@ -1,5 +1,4 @@
 import { chromium } from '@playwright/test';
-import { createServer } from 'vite';
 import fs from 'node:fs';
 
 const dynamicOnly = process.argv.includes('--dynamic-only');
@@ -12,7 +11,7 @@ await context.routeWebSocket('**/*', socket => socket.close());
 const api = 'http://localhost:4319/api', local = 'http://localhost:5179';
 const previous = process.argv.includes('--resume') && fs.existsSync(`${output}/results.json`) ? JSON.parse(fs.readFileSync(`${output}/results.json`, 'utf8')) : undefined;
 const results = previous?.results || [], blocked = previous?.blocked || [], requests = previous?.requests || [];
-let errors = [], statusHTML, customState = 'loaded';
+let errors = [], customState = 'loaded';
 const fixture = await (await context.request.get('http://localhost:4320/fixture')).json();
 if (!fixture.isolated || fixture.api !== api) throw new Error('Local isolated fixture required');
 // This existing loopback-only control clears only the disposable test database's
@@ -37,8 +36,7 @@ fs.writeFileSync(`${output}/local-home-shape.json`, JSON.stringify({ keys: Objec
 await context.route('**/*', async route => {
   const request = route.request(), url = new URL(request.url());
   try {
-  const virtual = ['joinfoundry.xyz', 'alloy.joinfoundry.xyz', 'admin.joinfoundry.xyz', 'portfolio.route-audit.test', 'status.joinfoundry.xyz'].includes(url.hostname);
-  if (url.hostname === 'status.joinfoundry.xyz' && request.resourceType() === 'document') return route.fulfill({ contentType: 'text/html', body: statusHTML });
+  const virtual = ['joinfoundry.xyz', 'alloy.joinfoundry.xyz', 'admin.joinfoundry.xyz', 'portfolio.route-audit.test'].includes(url.hostname);
   if (virtual) return route.fulfill({ response: await context.request.get(local + url.pathname + url.search) });
   if (!['localhost', '127.0.0.1'].includes(url.hostname)) {
     blocked.push({ method: request.method(), url: url.origin + url.pathname });
@@ -87,7 +85,6 @@ async function inspect(host, pattern, path, state = 'local-authenticated') {
   } catch (error) { results.push({ host, pattern, path, state, error: error.message }); }
   fs.writeFileSync(`${output}/results.json`, JSON.stringify({ generatedAt: new Date().toISOString(), results, blocked, requests }, null, 2));
 }
-let server;
 try {
   const inventory = JSON.parse(fs.readFileSync('artifacts/redesign-corrections/route-inventory.json', 'utf8'));
   const hub = home.communities?.[0], conversation = home.conversations?.find(x => !x.communityId && x.service !== 'flux') || home.conversations?.[0];
@@ -118,21 +115,7 @@ try {
     await inspect('portfolio.route-audit.test', '/', '/', 'explicit-public-portfolio-response-fixture');
     customState = 'unavailable'; await inspect('portfolio.route-audit.test', '/', '/', 'explicit-unavailable-response-fixture'); customState = 'loaded';
   }
-  if (!dynamicOnly && !foundryOnly) {
-  server = await createServer({ server: { middlewareMode: true, hmr: false }, appType: 'custom' });
-  const { statusPage, overviewHTML, incidentHTML } = await server.ssrLoadModule('/worker/status-view.ts');
-  for (const width of [1280, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    statusHTML = statusPage(overviewHTML(undefined, undefined, true));
-    await inspect('status.joinfoundry.xyz', '/', '/', 'actual-status-renderer-unknown-no-history');
-    statusHTML = statusPage('<h1>Incident History</h1><p>No incidents are available.</p>', 'incidents');
-    await inspect('status.joinfoundry.xyz', '/incidents', '/incidents', 'renderer-shell-only-not-worker-route');
-    const incident = { id: 'incident-00000000-0000-4000-8000-000000000001', title: 'Isolated Service Interruption', components: ['foundry'], state: 'resolved', revision: 1, createdAt: '2026-11-01T01:00:00Z', updatedAt: '2026-11-01T02:00:00Z', updates: [{ at: '2026-11-01T02:00:00Z', state: 'resolved', body: 'The local status fixture is resolved.' }] };
-    statusHTML = statusPage(incidentHTML(incident, true), 'incidents');
-    await inspect('status.joinfoundry.xyz', '/incidents/:id', `/incidents/${incident.id}`, 'actual-incident-renderer-explicit-local-fixture');
-  }
-  }
 } finally {
   fs.writeFileSync(`${output}/results.json`, JSON.stringify({ generatedAt: new Date().toISOString(), results, blocked, requests }, null, 2));
-  await browser.close(); if (server) await server.close();
+  await browser.close();
 }

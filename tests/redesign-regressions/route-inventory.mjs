@@ -61,7 +61,6 @@ const inventory = {
   caveat: 'Declaration inventory is not browser verification. Counts include wildcard/alias routes and dynamic patterns once. Foundry /alloy/* delegates the internal Alloy routes. Host tables overlap shared auth; do not add counts as unique screens.',
   foundry, alloyHost, alloy, adminHost, identity,
   workerAndCustom: [
-    { host: 'status.joinfoundry.xyz', routes: ['/', '/incidents', '/incidents/:id', '/history (redirect)', '*'], source: 'worker/status.ts; worker/status-view.ts', note: 'Independent Worker HTML, not the React router' },
     { host: 'other attached non-platform hosts', routes: ['/', 'destination redirects', '/portfolio-media/:id', '/portfolio-media/:id/attachment'], source: 'src/main.tsx CustomPortfolio; worker/portfolio-media.ts', note: 'Session-free public portfolio with publication-checked media boundary' },
   ],
 };

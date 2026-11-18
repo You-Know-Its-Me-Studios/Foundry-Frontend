@@ -248,11 +248,6 @@ const CourseDashboard = React.lazy(() =>
 const CourseModeration = React.lazy(() =>
   import("./courses/CourseModeration").then(module => ({ default: module.CourseModeration }))
 );
-const StatusAdministration = React.lazy(() =>
-  import("./prelaunch/StatusAdministration").then(module => ({
-    default: module.StatusAdministration
-  }))
-);
 const Administration = React.lazy(() =>
   import("./pages/Administration").then(module => ({ default: module.Administration }))
 );
@@ -700,7 +695,6 @@ const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname)
                 { path: "moderation", element: <Moderation /> },
                 { path: "moderation/courses", element: <CourseModeration /> },
                 { path: "moderation/courses/:courseId", element: <CourseModeration /> },
-                { path: "status", element: <StatusAdministration /> },
                 { path: "*", element: <Unavailable /> }
               ]
             }

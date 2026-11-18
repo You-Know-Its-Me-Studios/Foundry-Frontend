@@ -257,7 +257,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   catch (error) {
     status = error instanceof DiscoveryFailure ? error.status : 503;
     if (status === 503) console.error("Public page retrieval failed", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
-    page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly. You can also check our service status.</p><a class="button" href="https://status.joinfoundry.xyz">View Service Status</a><a class="text-link" href="/">Return Home</a></section>' };
+    page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly.</p><a class="button" href="/">Return Home</a></section>' };
   }
   if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
   if (page && page.path !== url.pathname) return new Response(null, { status: 301, headers: { Location: CANONICAL_ORIGIN + page.path + url.search, "Cache-Control": "no-store" } });
@@ -270,7 +270,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
       .transform(new Response(page.html)).text();
   }
   const privatePath = /^\/(workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password)(\/|$)/.test(url.pathname) || /^\/alloy\//.test(url.pathname) || url.pathname === "/projects/new" || /\/edit\/?$/.test(url.pathname) || url.pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(url.pathname);
-  const knownApplication = privatePath || /^\/(administration|community)(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
+  const knownApplication = privatePath || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
   if (!page && !knownApplication) {
     status = 404;
     page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };

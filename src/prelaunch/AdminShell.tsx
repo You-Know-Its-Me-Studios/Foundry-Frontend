@@ -18,7 +18,6 @@ const sections = [
   ["/administration?tab=resources", "Content"],
   ["/administration/marketplace", "Marketplace & Sellers"],
   ["/administration/moderation", "Moderation"],
-  ["/administration/status", "Service Status"],
   ["/administration?tab=audit", "Audit History"]
 ];
 export function AdministrationNavigation() {
@@ -57,7 +56,6 @@ export function AdminShell() {
           <nav className="actions" aria-label="Applications">
             <a href="https://joinfoundry.xyz">Foundry</a>
             <a href="https://alloy.joinfoundry.xyz">Alloy</a>
-            <a href="https://status.joinfoundry.xyz">Public Status</a>
           </nav>
         </div>
       </header>

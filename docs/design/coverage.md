@@ -10,7 +10,7 @@ Correction reference: fetched `main` at `46ce80a143fd6b5a0842a688fdeb7efb596f8ef
 - `foundry-layout.css`, `PageFrame` and `page-frame.css` own bounded page families. Feature styles own their local grid, headings and scroll regions.
 - Alloy retains its viewport, density, text-size and reduced-motion machinery. Its feature tokens alias this family. Top-layer dialogs and shared account pages receive the application context explicitly.
 - Public and custom-host portfolios use the same work-led presentation. Custom-host media is delivered through an anonymous publication-checked Worker boundary, without session bootstrap.
-- `worker/status-view.ts` owns the separate status HTML presentation. SSR reuses the public React components and embedded Plex fonts.
+- SSR reuses the public React components and embedded Plex fonts.
 
 ## Foundry registered routes
 
@@ -172,11 +172,11 @@ The production Alloy host and `/alloy/*` compatibility paths share these compone
 | Collections            | Shortlists/three-person comparison/private notes, organizer folders/notes/follow-ups, saved items/searches/following                                                                                              | Existing work leads; compact Add/Manage utilities; selected-item editing retained                   |
 | Editors                | Project stages/import/preview, profile sections, community kinds/aliases, templates, portfolio wizard/publishing                                                                                                  | Bounded editing columns, local section navigation, existing save/publish guards                     |
 | Account                | Connected accounts, password/email, MFA/identity, agreements, notification matrix, billing history/plan/balance/payouts                                                                                           | Focused groups; password confirmation with its action; plan summary above history                   |
-| Administration         | Business activity/content/orders/bids/inventory/campaigns/sponsorships/reports/audit; marketplace/moderation/status                                                                                               | One primary rail; local record tabs; semantic service severity                                      |
+| Administration         | Business activity/content/orders/bids/inventory/campaigns/sponsorships/reports/audit; marketplace/moderation                                                                                               | One primary rail; local record tabs                                      |
 | Files / uploads        | Foundry sidebar / Alloy horizontal views; folders/recent/starred/bin, search/sort/grid/list, inspector, preview/move/rename/delete/restore, picker, queue/recovery                                                | Shared neutral tables, compact toolbars and top-layer dialogs; existing narrow inert/focus behavior |
 | Authentication / setup | Registration/sign-in/MFA/email/recovery; Foundry modal, Alloy stepper and identity phone handoff                                                                                                            | Narrow forms; preserved conditional steps, provider confirmation, labels and draft state            |
 | Contextual surfaces    | Menus, popovers, selectors, invitation/export/work-sample/checkout dialogs, course conflicts, Alloy anchors/reactions/emoji/slash commands/requests/member pickers/ownership, task and file drawers               | Shared copper/neutral controls, readable portals, native dismissal/focus and semantic errors        |
-| Alternate hosts        | Admin auth/permissions/unavailable, custom portfolios, identity completion, status overview/incidents/archive/unknown/404                                                                                         | Explicit host presentation; no dark fallback or session bootstrap for custom portfolios             |
+| Alternate hosts        | Admin auth/permissions/unavailable, custom portfolios, identity completion                                                                                         | Explicit host presentation; no dark fallback or session bootstrap for custom portfolios             |
 | Shared feedback        | Initial/background loading, retained data after failure, empty/search/unavailable/permission/membership, unsaved/saving/saved/failed/conflict, draft/published/historical, uploads and provider pending/confirmed | Existing distinct labels/actions retained and restyled; no fabricated success                       |
 
 ## Historical verification record from the reviewed redesign
@@ -195,11 +195,10 @@ The production Alloy host and `/alloy/*` compatibility paths share these compone
 | Host              | Registered views                                                                                                                         | Presentation                                                                       |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Alloy             | `/`, `/onboarding`, shared authentication routes, normal Alloy routes and intercepted account/security/agreements                        | Alloy wordmark, appearance-aware warm shell or focused account/setup surface       |
-| Admin             | `/`, `/marketplace`, `/moderation`, `/moderation/courses`, `/moderation/courses/:courseId`, `/status`, shared auth, unavailable fallback | One administrative rail, local area tabs and compact records                       |
+| Admin             | `/`, `/marketplace`, `/moderation`, `/moderation/courses`, `/moderation/courses/:courseId`, shared auth, unavailable fallback | One administrative rail, local area tabs and compact records                       |
 | Custom portfolios | Session-free root and existing destination redirects; `/portfolio-media/:id` and attachment download                                     | Work-led portfolio, selected media, retry and unavailable states                   |
-| Public status     | `/`, `/incidents`, `/incidents/:id`, archive paging, `/history` redirect, unknown routes                                                 | Independent Plex renderer with distinct operational/degraded/outage/unknown states |
 
-Final contextual browser run: 45 views at five widths passed page-overflow checks; narrow task drawers retained the inert Board. Saved appearance reached shared account pages. A real local composer send settled into the transcript; a controlled failed task save retained edits. Status unknown/stale output rendered without overflow at all five widths. These are local runtime observations, not production-provider certification.
+Final contextual browser run: 45 views at five widths passed page-overflow checks; narrow task drawers retained the inert Board. Saved appearance reached shared account pages. A real local composer send settled into the transcript; a controlled failed task save retained edits. These are local runtime observations, not production-provider certification.
 
 Final checks: 93 local workerd HTTP cases passed, including custom-host attachment sandbox headers, environment-specific media, public SSR, protected shells, current host redirects and sitemap withdrawal. Chrome CSP/startup checks passed at desktop and mobile; unauthorized inline execution remained blocked. The HTTP fixture was updated to the current pricing/lesson contracts and the already implemented retired-generation 410 behavior. No sitemap behavior was changed.
 
@@ -232,7 +231,7 @@ All paths in the tables are relative to this frontend repository unless prefixed
 
 ### Original full-scope reconciliation
 
-The route inventory includes Foundry, Alloy, Admin and identity-completion surfaces. Aliases and shared authentication overlap and must not be added as unique pages. Status Worker routes and attached custom portfolios are separate renderers. Query-driven support cases receive the conversation family; their collection remains operational. Historical route totals predate the current removal and are not current coverage counts.
+The route inventory includes Foundry, Alloy, Admin and identity-completion surfaces. Aliases and shared authentication overlap and must not be added as unique pages. Attached custom portfolios use a separate renderer. Query-driven support cases receive the conversation family; their collection remains operational. Historical route totals predate the current removal and are not current coverage counts.
 
 | Route/surface group | Implementation reconciliation | Visual / interaction evidence | Remaining uncertainty |
 | --- | --- | --- | --- |
@@ -242,7 +241,7 @@ The route inventory includes Foundry, Alloy, Admin and identity-completion surfa
 | Foundry operational/editor/conversation | Dashboard/work/opportunity/organizer and editor routes mapped; F06–F08 replace remaining detached/generic compositions. | Historical isolated-fixture and authenticated API static destination sweeps; focused mutation/pending/failure tests. | Empty or permission-boundary route is not evidence of every populated owner/editor state. |
 | Learning | Overview/reader/editor/manage/assessment/dashboard mapped; F03/F11 preserve reading and ordering improvements. | 23 actual isolated course route/state observations, persisted lesson progress, answer draft/reload and passed assessment/reload; screenshots inspected. | Old `courses.spec.ts` still has three stale fixture/selector failures, reported separately rather than marked green. |
 | Alloy | Shell, conversations, hub/Board/workbench, creation, account, usage and preferences mapped; existing work/creation ordering preserved. | 98 host/state/width observations plus 24 populated isolated conversation/hub/settings follow-ups; focused file/overlay and contribution marker checks. | Empty Board is not proof of every task/observation/iteration state. |
-| Administration/system/transient | Admin rail and destination routes, denied state, status renderer, custom host, menus/dialogs/errors mapped. | Actual non-admin boundary, modeled privileged queue/forms, status output, native/shared nested focus and motion tests. | No production administrator action; not every queue's large/empty/error variant or OS keyboard/assistive technology tested. |
+| Administration/system/transient | Admin rail and destination routes, denied state, custom host, menus/dialogs/errors mapped. | Actual non-admin boundary, modeled privileged queue/forms, native/shared nested focus and motion tests. | No production administrator action; not every queue's large/empty/error variant or OS keyboard/assistive technology tested. |
 
 ### Fresh execution record
 

@@ -41,7 +41,6 @@ export function FoundryFooter({
         <Link to="/news">News</Link>
         <Link to="/help">Help & FAQ</Link>
         <a href={`mailto:${supportContactEmail}`}>Contact Support</a>
-        <a href="https://status.joinfoundry.xyz">Service Status</a>
       </nav>
       <nav aria-label="Foundry Policies">
         <strong>The Details</strong>

@@ -1,13 +1,10 @@
 export const FOUNDRY_ORIGIN = "https://joinfoundry.xyz";
 export const ALLOY_ORIGIN = "https://alloy.joinfoundry.xyz";
 export const ADMIN_ORIGIN = "https://admin.joinfoundry.xyz";
-export const STATUS_ORIGIN = "https://status.joinfoundry.xyz";
 export const isAlloyHostname = (hostname: string) =>
   hostname.toLowerCase() === "alloy.joinfoundry.xyz";
 export const isAdminHostname = (hostname: string) =>
   hostname.toLowerCase() === "admin.joinfoundry.xyz";
-export const isStatusHostname = (hostname: string) =>
-  hostname.toLowerCase() === "status.joinfoundry.xyz";
 export const browserHostname = () =>
   typeof window === "undefined" ? "joinfoundry.xyz" : window.location.hostname;
 export function alloyPath(path: string) {
@@ -29,8 +26,7 @@ export function canonicalDestination(value: string, hostname = browserHostname()
       "joinfoundry.xyz",
       "www.joinfoundry.xyz",
       "alloy.joinfoundry.xyz",
-      "admin.joinfoundry.xyz",
-      "status.joinfoundry.xyz"
+      "admin.joinfoundry.xyz"
     ].includes(hostname.toLowerCase())
   )
     return value;
@@ -45,7 +41,6 @@ export function canonicalDestination(value: string, hostname = browserHostname()
       FOUNDRY_ORIGIN,
       ALLOY_ORIGIN,
       ADMIN_ORIGIN,
-      STATUS_ORIGIN,
       "https://www.joinfoundry.xyz"
     ].includes(url.origin) ||
     url.username ||

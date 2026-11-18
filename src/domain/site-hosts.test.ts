@@ -8,7 +8,6 @@ describe("hosting identity", () => {
       "www.joinfoundry.xyz",
       "alloy.joinfoundry.xyz",
       "admin.joinfoundry.xyz",
-      "status.joinfoundry.xyz",
       "localhost"
     ])
       expect(isFoundryHost(host)).toBe(true);

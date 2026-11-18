@@ -8,7 +8,6 @@ export function isFoundryHost(hostname: string): boolean {
     "joinfoundry.xyz",
     "www.joinfoundry.xyz",
     "alloy.joinfoundry.xyz",
-    "admin.joinfoundry.xyz",
-    "status.joinfoundry.xyz"
+    "admin.joinfoundry.xyz"
   ].includes(host);
 }
