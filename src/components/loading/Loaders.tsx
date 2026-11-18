@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode
 } from "react";
+import { useLineBoil } from "../../app/lineBoil";
 import FoundryLoadingHorizontal from "./FoundryLoadingHorizontal";
 import FoundryLoadingIcon from "./FoundryLoadingIcon";
 import "./loaders.css";
@@ -149,19 +150,30 @@ function Wide({
   narrowSize,
   className
 }: Required<Omit<WideProps, "className">> & { className: string }) {
+  const { enabled } = useLineBoil();
   // Both variants are rendered; a container query shows exactly one, so the
   // horizontal loader is never squeezed below its readable width.
   return (
     <div className={className} role="status" aria-busy="true">
       <span className="foundry-loader-wide" aria-hidden="true">
-        <FoundryLoadingHorizontal width={width} style={{ width }} label={label} />
+        <FoundryLoadingHorizontal
+          width={width}
+          style={{ width }}
+          label={label}
+          boilEnabled={enabled}
+        />
       </span>
       <span className="foundry-loader-narrow" aria-hidden="true">
-        <FoundryLoadingIcon size={narrowSize} label={label} />
+        <FoundryLoadingIcon size={narrowSize} label={label} boilEnabled={enabled} />
       </span>
       <span className="foundry-loader-label">{label}</span>
     </div>
   );
+}
+
+function PickaxeArtwork({ size, label }: { size: number; label: string }) {
+  const { enabled } = useLineBoil();
+  return <FoundryLoadingIcon size={size} label={label} boilEnabled={enabled} />;
 }
 
 /** A whole page or route is loading. */
@@ -195,7 +207,7 @@ export function SectionLoader({ label, narrowSize = 64, className = "" }: WidePr
       aria-busy="true"
     >
       <span className="foundry-loader-icon" aria-hidden="true">
-        <FoundryLoadingIcon size={narrowSize} label={label} />
+        <PickaxeArtwork size={narrowSize} label={label} />
       </span>
       <span className="foundry-loader-label">{label}</span>
     </div>
@@ -217,7 +229,7 @@ export function BlockLoader({
     <div className={`foundry-loader-block ${className}`.trim()} role="status" aria-busy="true">
       <span className="sr-only">{label}</span>
       <span aria-hidden="true">
-        <FoundryLoadingIcon size={size} label={label} />
+        <PickaxeArtwork size={size} label={label} />
       </span>
     </div>
   );
@@ -228,7 +240,7 @@ export function BlockLoader({
 export function LoadingIcon({ size = 20, className = "" }: { size?: number; className?: string }) {
   return (
     <span className={`foundry-loader-glyph ${className}`.trim()} aria-hidden="true">
-      <FoundryLoadingIcon size={size} label="" />
+      <PickaxeArtwork size={size} label="" />
     </span>
   );
 }

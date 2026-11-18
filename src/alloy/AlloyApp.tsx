@@ -54,6 +54,7 @@ import { authenticationPath } from "../domain/application";
 import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { LineBoilToggle } from "../components/LineBoilToggle";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -568,6 +569,7 @@ function Shell() {
           </nav>
           <div className="alloy-context-actions">
             {foundryLink}
+            <LineBoilToggle />
             <ThemeToggle />
           </div>
         </header>

@@ -41,6 +41,27 @@
   cursor: pointer;
 }
 
+.lineBoil {
+  --auto-target: 44px;
+  flex: 0 0 auto;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.lineBoil:has(input:disabled),
+.lineBoil input:disabled {
+  cursor: default;
+}
+
+@media (max-width: 760px) {
+  .lineBoil {
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 44px;
+    font-size: 0.95rem;
+  }
+}
+
 .switchShape {
   display: block;
   position: relative;

@@ -276,6 +276,7 @@ export default function FoundryLoadingIcon({
   speed = 1,
   label = "Loading",
   frame: pinnedFrame,
+  boilEnabled = true,
   className,
   style,
 }) {
@@ -285,7 +286,7 @@ export default function FoundryLoadingIcon({
   const frame = pinnedFrame != null ? ((pinnedFrame % FRAMES) + FRAMES) % FRAMES : liveFrame;
   const clipId = `foundry-rock-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
-  const dr = DRAWINGS[Math.floor(frame / BOIL_EVERY) % BOIL_VERSIONS];
+  const dr = DRAWINGS[boilEnabled ? Math.floor(frame / BOIL_EVERY) % BOIL_VERSIONS : 0];
   const pick = PICK_KEYS[frame];
   const rock = ROCK_KEYS[frame] || { x: 0, y: 0, r: 0 };
   const marks = MARK_KEYS[frame];

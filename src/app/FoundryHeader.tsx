@@ -4,6 +4,7 @@ import { List, X } from "@phosphor-icons/react";
 import { HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { LineBoilToggle } from "../components/LineBoilToggle";
 
 /** Shared public and interactive presentation. Account identity and browser
  * behavior are supplied by the persistent application layout after startup. */
@@ -71,6 +72,7 @@ export const FoundryHeader = forwardRef<
           unreadError={unreadError}
         />
         <div className="header-actions" onFocusCapture={onAccountFocus}>
+          <LineBoilToggle disabled={!onToggle} />
           <ThemeToggle disabled={!onToggle} />
           <HeaderAccountSlot>{account}</HeaderAccountSlot>
         </div>

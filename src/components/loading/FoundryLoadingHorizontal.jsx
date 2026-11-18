@@ -437,7 +437,7 @@ function usePrefersReducedMotion() {
 
 // Frame and boil are derived from absolute elapsed time (no accumulation),
 // so the loop cannot drift. Changing speed rebases the clock in place.
-function useClock(active, speed) {
+function useClock(active, speed, boilEnabled) {
   const [tick, setTick] = useState({ frame: 0, boil: 0 });
   const clock = useRef({ origin: 0, pos: 0, speed });
 
@@ -457,13 +457,15 @@ function useClock(active, speed) {
       const pos = ((Math.max(0, t - c.origin) / 1000) * FPS * speed) % FRAMES;
       c.pos = pos;
       const frame = Math.floor(pos);
-      const boil = Math.floor((Math.max(0, t - boilOrigin) / 1000) * BOIL_RATE) % BOIL_VERSIONS;
+      const boil = boilEnabled
+        ? Math.floor((Math.max(0, t - boilOrigin) / 1000) * BOIL_RATE) % BOIL_VERSIONS
+        : 0;
       setTick((p) => (p.frame === frame && p.boil === boil ? p : { frame, boil }));
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [active, speed]);
+  }, [active, speed, boilEnabled]);
 
   return tick;
 }
@@ -596,13 +598,14 @@ export default function FoundryLoadingHorizontal({
   className,
   style,
   frame: pinnedFrame,
+  boilEnabled = true,
   reducedMotion,
 }) {
   const osReduced = usePrefersReducedMotion();
   const reduced = reducedMotion ?? osReduced;
   const pinned = pinnedFrame != null;
   const animate = !reduced && !pinned && speed > 0;
-  const tick = useClock(animate, speed > 0 ? speed : 1);
+  const tick = useClock(animate, speed > 0 ? speed : 1, boilEnabled);
 
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const id = (n) => `flh-${uid}-${n}`;
@@ -610,14 +613,14 @@ export default function FoundryLoadingHorizontal({
   let frame, boil, st;
   if (pinned) {
     frame = ((Math.floor(pinnedFrame) % FRAMES) + FRAMES) % FRAMES;
-    boil = Math.floor(frame / 2) % BOIL_VERSIONS;
+    boil = boilEnabled ? Math.floor(frame / 2) % BOIL_VERSIONS : 0;
     st = stateAt(frame);
   } else if (reduced) {
     boil = 0;
     st = POSTER;
   } else {
     frame = tick.frame;
-    boil = tick.boil;
+    boil = boilEnabled ? tick.boil : 0;
     st = stateAt(frame);
   }
 

@@ -1,0 +1,24 @@
+import { setLineBoilEnabled, useLineBoil } from "../app/lineBoil";
+import styles from "./ThemeToggle.module.css";
+
+export function LineBoilToggle({ disabled = false }: { disabled?: boolean }) {
+  const { enabled, reducedMotion } = useLineBoil();
+  return (
+    <label
+      className={`${styles.auto} ${styles.lineBoil}`}
+      data-line-boil-toggle
+      title={reducedMotion ? "Line Boil is off while reduced motion is enabled." : undefined}
+    >
+      Line Boil
+      <input
+        type="checkbox"
+        {...{ switch: "" }}
+        role="switch"
+        checked={enabled && !reducedMotion}
+        disabled={disabled || reducedMotion}
+        onChange={event => setLineBoilEnabled(event.currentTarget.checked)}
+      />
+      <span className={styles.switchShape} aria-hidden="true" />
+    </label>
+  );
+}

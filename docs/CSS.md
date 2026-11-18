@@ -74,6 +74,10 @@ cookie shares the selection across Foundry and Alloy. A timezone hint from the
 signed-in profile is cached on its own origin for first paint and cleared when
 that origin confirms sign-out.
 
+The Line Boil switch in both navigation bars saves whether workshop outlines
+redraw. Turning it off holds the first drawing in place, including on loader
+artwork. Browser reduced-motion preferences take precedence over this switch.
+
 Surfaces pass through a common relative luminance where dark and light
 foregrounds can each meet the text-contrast target. Text and control tokens
 adjust against those surfaces. At the midpoint, the foreground changes polarity

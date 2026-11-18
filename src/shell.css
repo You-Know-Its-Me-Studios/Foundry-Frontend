@@ -822,4 +822,9 @@
     justify-self: end;
     max-inline-size: 100%;
   }
+  .site-header [data-line-boil-toggle] {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 16px;
+  }
 }
