@@ -1,16 +1,12 @@
 import type { ReactNode } from "react";
 import { Link } from "./ApplicationNavigation";
-import { ArrowUpRight } from "@phosphor-icons/react";
-import { canonicalDestination } from "../domain/origins";
 import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
 
 export function FoundryFooter({
   marketing = false,
-  alloy = "/alloy",
   additionalLinks
 }: {
   marketing?: boolean;
-  alloy?: string;
   additionalLinks?: ReactNode;
 }) {
   return (
@@ -28,10 +24,6 @@ export function FoundryFooter({
         <Link to="/people">People</Link>
         <Link to="/learning">Learning</Link>
         <Link to="/marketplace">Marketplace</Link>
-        <a href={canonicalDestination(alloy)} target="_blank" rel="noopener noreferrer">
-          Alloy <ArrowUpRight size={13} />
-          <span className="sr-only"> in a New Tab</span>
-        </a>
       </nav>
       <nav aria-label="About Foundry">
         <strong>Foundry</strong>

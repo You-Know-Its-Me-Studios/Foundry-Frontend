@@ -3,6 +3,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
+import { RatingStars, StarRatingInput } from "../components/StarRating";
 import { ErrorBox, Field } from "../components/ui";
 import { courseOperations, type CourseReview } from "./courseOperations";
 import { useCourseAction } from "./useCourseAction";
@@ -28,11 +29,19 @@ export function CourseReviews({ courseId, ownerId }: { courseId: string; ownerId
       >
         {data && (
           <>
-            <p>
-              {data.rating.count
-                ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(data.rating.average || 0)} / 5 · ${data.rating.count} ${data.rating.count === 1 ? "Review" : "Reviews"}`
-                : "No reviews yet."}
-            </p>
+            {data.rating.count && data.rating.average !== null ? (
+              <p className="rating-summary">
+                <RatingStars value={data.rating.average} />
+                <span>
+                  <span aria-hidden="true">
+                    {new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(data.rating.average)} / 5 ·{" "}
+                  </span>
+                  {data.rating.count} {data.rating.count === 1 ? "Review" : "Reviews"}
+                </span>
+              </p>
+            ) : (
+              <p>No reviews yet.</p>
+            )}
             {person &&
               person.id !== ownerId &&
               data.eligible &&
@@ -57,7 +66,7 @@ export function CourseReviews({ courseId, ownerId }: { courseId: string; ownerId
               <article className="course-review" key={review.id}>
                 <header>
                   <strong>{review.author?.name || "Member"}</strong>
-                  <span>{review.rating} / 5</span>
+                  <RatingStars value={review.rating} />
                   <time dateTime={review.updatedAt}>
                     {new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
                       new Date(review.updatedAt)
@@ -121,21 +130,7 @@ function ReviewForm({
         );
       }}
     >
-      <Field label="Rating" required>
-        <select
-          value={rating || ""}
-          required
-          disabled={task.pending}
-          onChange={event => setRating(Number(event.target.value))}
-        >
-          <option value="">Select a Rating</option>
-          {[1, 2, 3, 4, 5].map(value => (
-            <option value={value} key={value}>
-              {value} {value === 1 ? "Star" : "Stars"}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <StarRatingInput value={rating} onChange={setRating} disabled={task.pending} />
       <Field label="Review" required>
         <textarea
           value={text}

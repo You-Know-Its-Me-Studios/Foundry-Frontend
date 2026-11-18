@@ -4,6 +4,7 @@ import { Link } from "./ApplicationNavigation";
 import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui";
+import { alloyPath } from "../domain/origins";
 import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
 
@@ -34,7 +35,7 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
         <section className="authentication-form-side" aria-label={`${name} Account`}>
           <Link
             className="authentication-brand"
-            to={alloy ? "/alloy" : "/"}
+            to={alloyPath("/alloy")}
             aria-label={`${name} Home`}
           >
             <img

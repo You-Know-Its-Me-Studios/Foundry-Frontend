@@ -213,10 +213,6 @@
   display: grid;
   gap: 12px;
 }
-.commerce-review-stars {
-  display: flex;
-  color: var(--accent);
-}
 .commerce-store-identity {
   display: flex;
   align-items: center;
@@ -1208,6 +1204,9 @@
   color: var(--muted);
 }
 .commerce-library-status > .badge.active {
+  display: inline-block;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
   background: var(--success-bg);
   border-color: var(--success);
   color: var(--accent);
@@ -1458,8 +1457,8 @@
   border-color: var(--line);
   color: var(--accent);
 }
-.commerce-library-status .status-dot {
-  background: var(--success-bg);
+.commerce-library-status > .badge.active .status-dot {
+  display: none;
 }
 @media (min-width: 1650px) {
   .commerce-editor-layout {

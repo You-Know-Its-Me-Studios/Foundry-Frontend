@@ -1,6 +1,5 @@
 import { HOME_TITLE } from "./information-metadata";
 import { homeCopy } from "../home/content";
-import { alloyMarketing } from "./alloy-marketing";
 import { paths as startingGuides } from "./learning-start";
 import { editorialGuide } from "./editorial-guides";
 
@@ -23,14 +22,6 @@ export function pageStructuredData(path: string): Record<string, unknown> | unde
       url: origin + "/", headline: HOME_TITLE, description: homeCopy.description,
       publisher: { "@id": publisher["@id"] }
     }]
-  };
-  if (path === "/alloy") return {
-    "@context": "https://schema.org", "@type": "SoftwareApplication",
-    "@id": `${origin}/alloy#application`, name: "Alloy", url: origin + "/alloy",
-    description: alloyMarketing.description, applicationCategory: "CommunicationApplication",
-    applicationSuite: "Foundry", browserRequirements: "Requires a web browser and authorized Foundry account access.",
-    publisher,
-    featureList: ["Direct messages", "Hubs and Rooms", "Project conversations", "Workbench contributions and iterations", "Anchors", "Kanban boards", "Eligible Flux AI assistance"]
   };
   const editorial = editorialGuide(path);
   const start = /^\/learning\/start\/(join|project|work)$/.exec(path);

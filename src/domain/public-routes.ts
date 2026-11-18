@@ -21,7 +21,6 @@ export const POLICY_PATHS: Record<string, string> = {
 };
 export const STATIC_PATHS = [
   "/",
-  "/alloy",
   "/marketplace/seller-agreement",
   ...INFORMATION_PATHS,
   ...Object.keys(POLICY_PATHS),

@@ -10,14 +10,14 @@ import {
   FileText,
   Cube,
   Monitor,
-  Cpu,
-  Star
+  Cpu
 } from "@phosphor-icons/react";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseReturn } from "../components/BrowseReturn";
 import { DataState } from "../components/ExpansionUI";
 import { Badge, DateLabel, Empty, ErrorBox, Field } from "../components/ui";
 import { PageNavigation } from "../components/PageNavigation";
+import { RatingStars, StarRatingInput } from "../components/StarRating";
 import {
   MarketAccess,
   MarketCapability,
@@ -58,7 +58,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     p = d?.product;
   const [licenseId, setLicenseId] = useState(""),
     [amount, setAmount] = useState(""),
-    [rating, setRating] = useState(5),
+    [rating, setRating] = useState(0),
     [review, setReview] = useState("");
   const [selectedPreview, setSelectedPreview] = useState(0),
     [failedPreview, setFailedPreview] = useState(false),
@@ -85,7 +85,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     setPlay(undefined);
   }, [person?.id, id]);
   useEffect(() => {
-    setRating(d?.ownReview?.rating ?? 5);
+    setRating(d?.ownReview?.rating ?? 0);
     setReview(d?.ownReview?.text ?? "");
   }, [id, person?.id, d?.ownReview?.id, d?.ownReview?.rating, d?.ownReview?.text]);
   const option = p?.licenses.find(license => license.id === licenseId),
@@ -613,19 +613,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                             <Link className="text-link" to={`/people/${item.buyerId}`}>
                               {item.authorName}
                             </Link>
-                            <span
-                              className="commerce-review-stars"
-                              aria-label={`${item.rating} of 5 Stars`}
-                            >
-                              {[1, 2, 3, 4, 5].map(star => (
-                                <Star
-                                  key={star}
-                                  size={18}
-                                  weight={star <= item.rating ? "fill" : "regular"}
-                                  aria-hidden="true"
-                                />
-                              ))}
-                            </span>
+                            <RatingStars value={item.rating} />
                           </div>
                           <p>{item.text}</p>
                           <span className="small muted">
@@ -664,18 +652,11 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         }}
                       >
                         <h3>Review Your Purchase</h3>
-                        <Field label="Rating">
-                          <select
-                            value={rating}
-                            onChange={event => setRating(Number(event.target.value))}
-                          >
-                            {[5, 4, 3, 2, 1].map(value => (
-                              <option key={value} value={value}>
-                                {value} Star{value === 1 ? "" : "s"}
-                              </option>
-                            ))}
-                          </select>
-                        </Field>
+                        <StarRatingInput
+                          value={rating}
+                          onChange={setRating}
+                          disabled={task.pending || !d.acquired}
+                        />
                         <Field label="Your Review" required>
                           <textarea
                             value={review}

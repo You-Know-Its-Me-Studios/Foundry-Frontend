@@ -148,9 +148,9 @@ it("opens Alloy in a separate tab for qualifying access and removes the retired 
     expect(html).not.toContain('href="/workspace/messages"');
   }
 });
-it("keeps the Alloy application gated while public product information remains available", () => {
+it("keeps the Alloy application entry gated", () => {
   expect(render("/projects")).not.toContain('href="https://alloy.joinfoundry.xyz"');
-  expect(render("/projects")).toContain('href="/alloy"');
+  expect(render("/projects")).not.toContain('href="/alloy"');
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
   for (const access of [
     undefined,

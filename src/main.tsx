@@ -74,6 +74,15 @@ void browserSignals.then(module => {
     /* Optional diagnostics cannot interrupt startup. */
   }
 });
+function LegacyAlloyRoute() {
+  const { "*": section } = useParams();
+  if (!section) return <Unavailable />;
+  return (
+    <OnboardingGate>
+      <AlloyRoute />
+    </OnboardingGate>
+  );
+}
 function AlloyRoute() {
   return (
     <React.Suspense fallback={<ShellPending label="Opening Alloy…" />}>
@@ -89,9 +98,6 @@ const Agreements = React.lazy(() =>
 );
 const CommercialOnboardingPage = React.lazy(() =>
   import("./pages/CommercialOnboarding").then(module => ({ default: module.CommercialOnboardingPage }))
-);
-const AlloyMarketing = React.lazy(() =>
-  import("./pages/AlloyMarketing").then(module => ({ default: module.AlloyMarketing }))
 );
 const EditorialGuide = React.lazy(() =>
   import("./pages/EditorialGuide").then(module => ({ default: module.EditorialGuide }))
@@ -413,11 +419,7 @@ const routes: RouteObject[] = [
       },
       {
         path: "alloy/*",
-        element: (
-          <OnboardingGate>
-            <AlloyRoute />
-          </OnboardingGate>
-        ),
+        element: <LegacyAlloyRoute />,
         errorElement: <RouteError />
       },
       {
@@ -429,7 +431,6 @@ const routes: RouteObject[] = [
         errorElement: <RouteError />,
         children: [
           { index: true, element: <Home /> },
-          { path: "alloy", element: <AlloyMarketing /> },
           { path: "news", element: <News /> },
           { path: "projects", element: <Discovery /> },
           { path: "people", element: <Discovery people /> },

@@ -174,7 +174,6 @@ export const editorialGuides: Record<string, EditorialGuideDocument> = {
     ],
     links: [
       { label: "Find technical collaborators", href: "/people" },
-      { label: "Explore Alloy's collaboration tools", href: "/alloy" },
       { label: "Organize remote development feedback", href: "/learning/remote-development-feedback" }
     ],
     sources: [{ label: "GitHub: Responsible Use of Copilot Agents", href: "https://docs.github.com/en/copilot/responsible-use/agents" }]
@@ -209,7 +208,6 @@ export const editorialGuides: Record<string, EditorialGuideDocument> = {
       ] }
     ],
     links: [
-      { label: "Explore Alloy", href: "/alloy" },
       { label: "Prepare a collaborative project", href: "/learning/starting-project" },
       { label: "Evaluate AI-assisted collaborators", href: "/learning/vetting-ai-development-collaborators" }
     ]

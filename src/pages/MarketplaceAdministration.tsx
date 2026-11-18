@@ -1,3 +1,4 @@
+import { RatingStars } from "../components/StarRating";
 import { PageNavigation } from "../components/PageNavigation";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -207,8 +208,9 @@ export function MarketplaceAdministration() {
                   state.data.reviews.map(r => (
                     <article className="market-review" key={r.id}>
                       <strong>
-                        {r.authorName} · {r.rating} / 5
+                        {r.authorName}
                       </strong>
+                      <RatingStars value={r.rating} />
                       <Badge>{marketLabel(r.state)}</Badge>
                       <p>{r.text}</p>
                       <div className="actions">

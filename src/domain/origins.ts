@@ -8,9 +8,10 @@ export const isAdminHostname = (hostname: string) =>
 export const browserHostname = () =>
   typeof window === "undefined" ? "joinfoundry.xyz" : window.location.hostname;
 export function alloyPath(path: string) {
-  return isAlloyHostname(browserHostname())
-    ? path.replace(/^\/alloy(?=\/|[?#]|$)/, "") || "/"
-    : path;
+  if (isAlloyHostname(browserHostname()))
+    return path.replace(/^\/alloy(?=\/|[?#]|$)/, "") || "/";
+  if (path === "/alloy") return import.meta.env.DEV ? "/alloy/home" : ALLOY_ORIGIN;
+  return path;
 }
 export function adminPath(path: string) {
   return isAdminHostname(browserHostname())
@@ -47,7 +48,6 @@ export function canonicalDestination(value: string, hostname = browserHostname()
     url.password
   )
     return value;
-  if (!isAlloyHostname(hostname) && url.pathname === "/alloy/") url.pathname = "/alloy";
   if (/^\/alloy\/.+/.test(url.pathname) || url.pathname === "/alloy" && isAlloyHostname(hostname)) {
     url.pathname = url.pathname.replace(/^\/alloy/, "") || "/";
     url.hostname = "alloy.joinfoundry.xyz";

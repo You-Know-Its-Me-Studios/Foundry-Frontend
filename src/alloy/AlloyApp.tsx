@@ -347,7 +347,7 @@ function Shell() {
       ? "messages"
       : /^\/alloy\/flux(?:\/|$)/.test(legacyAlloyPath(location.pathname))
         ? "flux"
-        : /^\/alloy\/?$/.test(legacyAlloyPath(location.pathname))
+        : location.pathname === alloyPath("/alloy") || /^\/alloy\/?$/.test(legacyAlloyPath(location.pathname))
           ? "home"
           : undefined;
   usePageScroll("#alloy-main");
@@ -809,6 +809,9 @@ function Shell() {
               {content || (
                 <Routes>
                   <Route index element={<HomeScreen />} />
+                  {import.meta.env.DEV && !isAlloyHostname(browserHostname()) && (
+                    <Route path="home" element={<HomeScreen />} />
+                  )}
                   <Route path="flux" element={<FluxScreen />} />
                   <Route path="flux/billing" element={<FluxBillingScreen />} />
                   <Route path="messages" element={<Conversations />} />

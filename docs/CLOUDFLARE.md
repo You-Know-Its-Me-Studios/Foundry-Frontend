@@ -2,7 +2,7 @@
 
 Cloudflare Workers Builds deploys Frontend main to the existing `foundry-frontend` Worker. The build produces `dist`; Wrangler binds ASSETS and the private `foundry-public-sitemaps` R2 bucket. No separate deployment command is required after a main push.
 
-The existing custom domains are joinfoundry.xyz, www.joinfoundry.xyz, alloy.joinfoundry.xyz, and admin.joinfoundry.xyz. Foundry remains on the apex. Alloy and administration use their own root shells. `/alloy` on Foundry is the public marketing page; legacy private `/alloy/*` paths and `/administration` paths redirect to the corresponding application host.
+The existing custom domains are joinfoundry.xyz, www.joinfoundry.xyz, alloy.joinfoundry.xyz, and admin.joinfoundry.xyz. Foundry remains on the apex. Alloy and administration use their own root shells. Legacy private `/alloy/*` paths and `/administration` paths redirect to the corresponding application host.
 
 The browser calls https://api.joinfoundry.xyz/api directly. Backend sessions remain host-only on the API domain, with separate Foundry/Alloy namespaces and explicit trusted origins. Credentials are never embedded in the Vite bundle.
 

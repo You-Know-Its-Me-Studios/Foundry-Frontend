@@ -186,7 +186,6 @@ export function HomePeople({ state }: { state: HomePeopleState }) {
 }
 export function HomeView({
   start,
-  alloy,
   hero,
   peopleState = { status: "loading" },
   nextSteps,
@@ -196,7 +195,6 @@ export function HomeView({
   onSearch
 }: {
   start: string;
-  alloy: string;
   hero: ReactNode;
   peopleState?: HomePeopleState;
   nextSteps?: ReactNode;
@@ -300,15 +298,6 @@ export function HomeView({
               Keep the conversation, contributions, and next steps together. Alloy connects your
               team’s discussions, shared work, feedback, and tasks in one focused workspace.
             </p>
-            <a
-              className="foundry-home-secondary"
-              href={alloy}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Go to Alloy <ArrowUpRight size={18} />
-              <span className="sr-only"> in a New Tab</span>
-            </a>
           </div>
           <CollaborationExample />
         </section>
@@ -369,7 +358,7 @@ export function HomeView({
           </div>
         </section>
       </div>
-      <FoundryFooter marketing alloy={alloy} />
+      <FoundryFooter marketing />
     </div>
   );
 }

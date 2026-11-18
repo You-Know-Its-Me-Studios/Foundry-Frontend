@@ -1,5 +1,4 @@
 import { homeCopy } from "../home/content";
-import { alloyMarketing } from "./alloy-marketing";
 import { editorialGuides } from "./editorial-guides";
 import { paths as startingGuides } from "./learning-start";
 
@@ -10,7 +9,6 @@ export const informationMetadata: Record<string, { title: string; description: s
     title: HOME_TITLE,
     description: homeCopy.description
   },
-  "/alloy": { title: alloyMarketing.title, description: alloyMarketing.description },
   "/marketplace/seller-agreement": {
     title: "Marketplace Seller Agreement",
     description: "Review Foundry’s separate Marketplace Seller Agreement before requesting paid selling capabilities, including seller responsibilities, verification, payments, and publishing requirements."

@@ -56,8 +56,7 @@ export function safeApplicationDestination(
     parsed.pathname = `/administration${parsed.pathname === "/" ? "" : parsed.pathname}`;
   const path = canonicalPath(parsed.pathname);
   if (!path) return fallback;
-  // Foundry's exact /alloy URL is public product information. An Alloy
-  // authentication return to its former root still opens the real application.
+  // Old authentication returns still open the application's canonical home.
   if (application === "alloy" && (path === "/alloy" || path === "/alloy/")) return fallback;
   if (isAuthenticationPath(path) || path === "/onboarding" || path === "/alloy/onboarding")
     return fallback;

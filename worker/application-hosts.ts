@@ -3,12 +3,6 @@ const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-passwo
 const adminPage = /^(?:\/|\/(?:marketplace|moderation(?:\/courses(?:\/[^/]+)?)?|sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|identity\/complete)\/?)$/i;
 export function applicationHostRedirect(request: Request): Response | undefined {
   const url = new URL(request.url), foundry = ["joinfoundry.xyz", "www.joinfoundry.xyz"].includes(url.hostname);
-  if (foundry && url.pathname === "/alloy/") {
-    url.pathname = "/alloy";
-    url.protocol = "https:";
-    url.hostname = "joinfoundry.xyz";
-    return new Response(null, { status: 308, headers: { Location: url.href, "Cache-Control": "no-store" } });
-  }
   if (foundry && (/^\/alloy\//.test(url.pathname) || accountPath.test(url.pathname) && url.searchParams.get("app") === "alloy")) {
     const target = new URL(ALLOY_ORIGIN); target.pathname = url.pathname.replace(/^\/alloy(?=\/|$)/, "") || "/"; target.search = url.search;
     return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });

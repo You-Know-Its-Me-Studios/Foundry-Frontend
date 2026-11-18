@@ -366,7 +366,6 @@ function FoundryLayout() {
         </main>
         {location.pathname !== "/" && (
           <FoundryFooter
-            alloy={"/alloy"}
             additionalLinks={account && <FeedbackButton />}
           />
         )}

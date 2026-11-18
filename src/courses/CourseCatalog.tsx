@@ -26,7 +26,6 @@ import { courseAuthoringTitle } from "./courseAuthoring";
 import { Learning } from "../pages/Learning";
 import { RESOURCE_TYPES } from "../domain/learning";
 import { InlineLoader } from "../components/loading/Loaders";
-import { EditorialGuides } from "../pages/BeginLearning";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
@@ -124,7 +123,6 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
             </>
           }
         />
-        <EditorialGuides />
         <BrowseLayout
           open={navigationOpen}
           onClose={() => setNavigationOpen(false)}
@@ -186,7 +184,6 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
               onClick={() => setNavigationOpen(true)}
             />
           </BrowseToolbar>
-          <h2 className="course-catalog-results-heading">Published Courses</h2>
           <DataState
             variant="page"
             loading={state.loading}
@@ -195,6 +192,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
             retry={() => void state.refresh()}
             retainContent
           >
+            {state.data && <h2 className="course-catalog-results-heading">Published Courses</h2>}
             {state.data &&
               (state.data.items.length ? (
                 <div className="browse-grid learning-catalog-grid">
@@ -235,19 +233,19 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                   pageEmpty={!!state.data.total}
                 />
               ))}
+            <CoursePagination
+              page={page}
+              next={state.data?.next}
+              pending={state.loading}
+              total={state.data?.total}
+              pageSize={state.data?.pageSize}
+              onPage={value => {
+                const next = new URLSearchParams(params);
+                value > 1 ? next.set("page", String(value)) : next.delete("page");
+                setParams(next);
+              }}
+            />
           </DataState>
-          <CoursePagination
-            page={page}
-            next={state.data?.next}
-            pending={state.loading}
-            total={state.data?.total}
-            pageSize={state.data?.pageSize}
-            onPage={value => {
-              const next = new URLSearchParams(params);
-              value > 1 ? next.set("page", String(value)) : next.delete("page");
-              setParams(next);
-            }}
-          />
         </BrowseLayout>
       </PageFrame>
     );

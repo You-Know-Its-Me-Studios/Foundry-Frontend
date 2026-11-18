@@ -29,13 +29,12 @@ const destinations = [
   "/learning",
   alloyApp,
   "/how-it-works",
-  "/alloy",
   "/marketplace",
   "/news",
   "/pricing"
 ];
 
-it("offers public Alloy information while keeping application access gated on initial delivery", () => {
+it("keeps Alloy navigation gated on initial delivery", () => {
   for (const collapsed of [false, true]) {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(
@@ -44,7 +43,7 @@ it("offers public Alloy information while keeping application access gated on in
       </MemoryRouter>
     );
     expect(host.querySelector(".alloy-entry")).toBeNull();
-    expect(host.querySelector('a[href="/alloy"]')?.textContent).toBe("About Alloy");
+    expect(host.querySelector('a[href="/alloy"]')).toBeNull();
     expect(host.querySelector(`a[href="${alloyApp}"]`)).toBeNull();
     expect(Array.from(host.querySelectorAll("nav a"), link => link.getAttribute("href"))).toEqual(
       destinations.filter(path => path !== alloyApp)

@@ -143,8 +143,9 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  flex: 0 0 108px;
-  width: 108px;
+  flex: 0 0 auto;
+  min-inline-size: 108px;
+  white-space: nowrap;
   min-height: var(--foundry-control-height, 40px);
 }
 .header-account {
@@ -429,12 +430,6 @@
     display: inline-flex;
   }
 }
-@media (max-width: 480px) {
-  .header-account-slot {
-    flex-basis: 96px;
-    width: 96px;
-  }
-}
 .foundry-footer {
   display: grid;
   grid-template-columns: 1.2fr repeat(3, 1fr);
@@ -652,8 +647,7 @@
     flex: 0 0 40px;
   }
   .site-header .header-account-slot {
-    flex-basis: 88px;
-    width: 88px;
+    min-inline-size: 88px;
   }
   .site-header .brand {
     margin-right: auto;
@@ -739,8 +733,7 @@
     padding-left: 0;
   }
   .site-header .header-account-slot {
-    flex-basis: 88px;
-    width: 88px;
+    min-inline-size: 88px;
   }
   .header-account-menu :is(a, button) {
     min-height: 44px;

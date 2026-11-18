@@ -43,7 +43,6 @@ import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
 import { COMPENSATION_KINDS } from "../domain/validation";
 import { Empty, ErrorBox, Field, Loading, PersonCard, ProjectCard } from "../components/ui";
-import { InlineLoader } from "../components/loading/Loaders";
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
   const publicPresentation = !!usePublicApiBase();
@@ -469,35 +468,27 @@ export function Discovery({ people = false }: { people?: boolean }) {
               }}
             />
           )}
-          <BrowseToolbar>
-            {" "}
-            <span id="discovery-search-announcement-help" className="sr-only">
-              Results update as you type. Press Enter to hear the latest result count.
-            </span>
-            <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-              {changedQuery.current && !typingSearch && !error && result
-                ? pending || refreshing
-                  ? "Updating results…"
-                  : `${result.total} ${people ? (result.total === 1 ? "person" : "people") : result.total === 1 ? "project" : "projects"} found.`
-                : ""}
-            </span>
-            <div className="browse-result-count">
-              <span>
-                {pending ? (
-                  <InlineLoader size={18} label="Finding matches…" />
-                ) : result ? (
-                  `${result.total} ${people ? (result?.total === 1 ? "Person" : "People") : result?.total === 1 ? "Project" : "Projects"}`
-                ) : (
-                  ""
-                )}
-              </span>
-
-            </div>{" "}
-            <div className="browse-actions">
-              <SavedSearchAccess kind={people ? "people" : "projects"} />
-              <SaveSearchButton kind={people ? "people" : "projects"} query={params.toString()} />
-            </div>
-          </BrowseToolbar>
+          <span id="discovery-search-announcement-help" className="sr-only">
+            Results update as you type. Press Enter to hear the latest result count.
+          </span>
+          <span className="sr-only" role="status" aria-atomic="true">
+            {changedQuery.current && !typingSearch && !error && !pending && !refreshing && result
+              ? `${result.total} ${people ? (result.total === 1 ? "person" : "people") : result.total === 1 ? "project" : "projects"} found.`
+              : ""}
+          </span>
+          {result && (
+            <BrowseToolbar>
+              <div className="browse-result-count">
+                <span>
+                  {`${result.total} ${people ? (result.total === 1 ? "Person" : "People") : result.total === 1 ? "Project" : "Projects"}`}
+                </span>
+              </div>
+              <div className="browse-actions">
+                <SavedSearchAccess kind={people ? "people" : "projects"} />
+                <SaveSearchButton kind={people ? "people" : "projects"} query={key} />
+              </div>
+            </BrowseToolbar>
+          )}
 
           <div>
             {error && (

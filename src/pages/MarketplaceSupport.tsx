@@ -1,3 +1,4 @@
+import { RatingStars } from "../components/StarRating";
 import { SupportConversation } from "./FoundryConversation";
 import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useState } from "react";
@@ -205,7 +206,9 @@ export function MarketplaceSupport() {
               {selected.reportedReview && (
                 <details>
                   <summary>Reported Review</summary>
-                  <p>{selected.reportedReview.rating} of 5 Stars</p>
+                  <p>
+                    <RatingStars value={selected.reportedReview.rating} />
+                  </p>
                   <blockquote className="preserve-lines">{selected.reportedReview.text}</blockquote>
                   <Link
                     className="text-link"

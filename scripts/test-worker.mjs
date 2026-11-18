@@ -361,9 +361,10 @@ try {
   assert.equal(protectedLesson.status, 404); assert.match(protectedLesson.body, /<h1>Page Not Found<\/h1>/); assert.match(protectedLesson.headers["x-robots-tag"], /noindex/); checks++;
   const publicLesson = await get("/learning/courses/public/lessons/first");
   assert.match(publicLesson.body, /Actual public body/); assert.match(publicLesson.headers["x-robots-tag"], /noindex/); checks++;
-  for (const path of ["/people/private", "/projects/missing", "/portfolio/missing", "/this-route-does-not-exist"]) {
+  for (const path of ["/people/private", "/projects/missing", "/portfolio/missing", "/alloy", "/this-route-does-not-exist"]) {
     const response = await get(path); assert.equal(response.status, 404, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.doesNotMatch(response.body, /Actual public body/); checks++;
   }
+  assert.equal((await get("/alloy.md")).status, 404); checks++;
   const broken = await get("/people/broken"); assert.equal(broken.status, 503); assert.equal(broken.headers["cache-control"], "no-store"); checks++;
   const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
   for (const path of ["/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
@@ -385,7 +386,7 @@ try {
     for (const value of values) { assert.equal(new URL(value).origin, "https://joinfoundry.xyz"); assert.equal(new URL(value).search, ""); assert.equal(new URL(value).hash, ""); }
     checks++;
   }
-  assert.equal(new Set(urls).size, urls.length); assert.ok(!urls.some(url => /workspace|alloy\/|lessons|tests|sign-in/.test(new URL(url).pathname)));
+  assert.equal(new Set(urls).size, urls.length); assert.ok(!urls.some(url => /workspace|^\/alloy(?:\/|$)|lessons|tests|sign-in/.test(new URL(url).pathname)));
   const validManifest = structuredClone(activeManifest);
   for (const manifest of [
     { ...validManifest, index: { ...validManifest.index, key: "private/asset.xml" } },
@@ -474,18 +475,13 @@ try {
         await page.setViewportSize({ width, height: 900 });
         await page.addInitScript(() => {
           window.__enforcedCspViolations = [];
-          window.__alloyStartupSeen = false;
-          new MutationObserver(() => {
-            if (document.documentElement?.hasAttribute("data-alloy-startup")) window.__alloyStartupSeen = true;
-          }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-alloy-startup"] });
           document.addEventListener("securitypolicyviolation", event => {
             if (event.disposition === "enforce") window.__enforcedCspViolations.push(event.violatedDirective);
           });
         });
-        for (const path of ["/", "/how-it-works", "/projects", "/alloy"]) {
+        for (const path of ["/", "/how-it-works", "/projects"]) {
           await page.goto(`https://joinfoundry.xyz${path}`, { waitUntil: "networkidle" });
           assert.deepEqual(await page.evaluate(() => window.__enforcedCspViolations), [], `${path} blocked an application script`);
-          if (path === "/alloy") assert.equal(await page.evaluate(() => window.__alloyStartupSeen), false, "The public Alloy marketing page keeps Foundry appearance");
         }
         await page.evaluate(() => { const script = document.createElement("script"); script.textContent = "window.__cspProbe = true"; document.head.appendChild(script); });
         assert.equal(await page.evaluate(() => window.__cspProbe), undefined, "Unapproved inline script executed");

@@ -9,7 +9,7 @@ import { chromium } from "@playwright/test";
 export async function checkHeaderBrowser({ port, fixturePort, publicData }) {
   const artifacts = await mkdtemp(join(tmpdir(), "foundry-shared-header-"));
   const browser = await chromium.launch({ channel: "chrome", headless: true });
-  const inventory = ["/", "/projects", "/people", "/marketplace", "/learning", "/news", "/alloy", "/pricing", "/how-it-works"];
+  const inventory = ["/", "/projects", "/people", "/marketplace", "/learning", "/news", "/pricing", "/how-it-works"];
   const paths = ["/", "/projects", "/people", "/marketplace", "/learning", "/news", "/pricing", "/how-it-works", "/projects/afterlight"];
   try {
     for (const width of [1920, 1280, 768, 390, 320]) {

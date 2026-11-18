@@ -4,7 +4,7 @@ export const PUBLIC_CRAWLER_GROUP = [
   "Content-Signal: search=yes, ai-input=yes, ai-train=yes",
 ];
 
-/** Public /alloy is marketing; only its old application descendants are private.
+/** Legacy Alloy application descendants live on the private application host.
  * Query URLs remain fetchable so crawlers can observe their canonical/noindex
  * response rather than retaining an uninspectable URL in the index. */
 export const PRIVATE_CRAWL_PATHS = [

@@ -48,7 +48,6 @@ type DirectoryRecord = RecordBase & {
 import { categoryOptions } from "../components/ProfileFeatures";
 import { Field, PageHead, DateLabel } from "../components/ui";
 import { DataState, ResourceCard, label, recordPath, dollars } from "../components/ExpansionUI";
-import { InlineLoader } from "../components/loading/Loaders";
 export function Learning({
   kind = "resources",
   challenges = false
@@ -218,35 +217,7 @@ export function Learning({
     </>
   );
   const results = (
-    <section aria-live="polite">
-      <div className={publicBrowse ? "browse-toolbar" : "results-toolbar"}>
-        <p className={publicBrowse ? "browse-result-count" : undefined}>
-          {state.data?.total ??
-            (state.loading ? (
-              <InlineLoader text={false} size={18} label="Loading results" />
-            ) : (
-              ""
-            ))}{" "}
-          {kind === "sessions"
-            ? challenges
-              ? state.data?.total === 1
-                ? "Challenge"
-                : "Challenges"
-              : state.data?.total === 1
-                ? "Session"
-                : "Sessions"
-            : directoryCountLabel(kind, state.data?.total || 0)}
-        </p>
-        {!publicBrowse && (
-          <label>
-            Sort By{" "}
-            <select aria-label="Sort By" value={f.sort} onChange={e => set("sort", e.target.value)}>
-              <option value="recent">Recently Updated</option>
-              <option value="title">Title</option>
-            </select>
-          </label>
-        )}
-      </div>
+    <section>
       {publicBrowse && (
         <ActiveFilters
           parameterLabels={{
@@ -264,7 +235,29 @@ export function Learning({
         retainContent={publicBrowse}
         error={state.error}
         retry={() => void state.refresh()}
+        loadingLabel={`Loading ${heading}…`}
       >
+        {state.data && (
+          <div className={publicBrowse ? "browse-toolbar" : "results-toolbar"}>
+            <p className={publicBrowse ? "browse-result-count" : undefined} role="status">
+              {state.data.total}{" "}
+              {kind === "sessions"
+                ? challenges
+                  ? state.data.total === 1 ? "Challenge" : "Challenges"
+                  : state.data.total === 1 ? "Session" : "Sessions"
+                : directoryCountLabel(kind, state.data.total)}
+            </p>
+            {!publicBrowse && (
+              <label>
+                Sort By{" "}
+                <select aria-label="Sort By" value={f.sort} onChange={e => set("sort", e.target.value)}>
+                  <option value="recent">Recently Updated</option>
+                  <option value="title">Title</option>
+                </select>
+              </label>
+            )}
+          </div>
+        )}
         {state.data &&
           (!state.data.items.length ? (
             <LearningEmpty

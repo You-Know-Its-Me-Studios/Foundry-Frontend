@@ -24,7 +24,6 @@ export function Home() {
     person && !mfaChallenge
       ? "/projects/new"
       : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry", "/projects/new");
-  const alloy = "/alloy";
   const excludedPeople = [
     ...data.blockedPeople.map(person => person.id),
     ...(data.session.profileId ? [data.session.profileId] : [])
@@ -60,7 +59,6 @@ export function Home() {
   return (
     <HomeView
       start={start}
-      alloy={alloy}
       hero={<HomeHero start={start} />}
       peopleState={peopleState}
       nextSteps={<NextSteps key={data.session.profileId || "public"} />}

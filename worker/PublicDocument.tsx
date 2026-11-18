@@ -19,7 +19,6 @@ import { services } from "../src/services";
 import { PublicApiBase, PublicPageFrame } from "../src/app/publicPresentation";
 import { RouteDataContext } from "../src/app/data";
 import { Home } from "../src/pages/Home";
-import { AlloyMarketing } from "../src/pages/AlloyMarketing";
 import { SellerAgreement } from "../src/pages/SellerAgreement";
 import { EditorialGuide } from "../src/pages/EditorialGuide";
 import { EDITORIAL_PATHS } from "../src/content/editorial-guides";
@@ -48,7 +47,6 @@ export function PublicDocument({ snapshot, apiBase }: { snapshot: PublicSnapshot
   const route = snapshot.data as typeof snapshot.data & { pages?: Record<string, { page: number; pageSize: number; total: number }>; counts?: Record<string, number> };
   return <PublicApiBase.Provider value={apiBase}><AppContext.Provider value={value}><RouteDataContext.Provider value={{ loading: false, refresh: noAction, pages: route.pages || {}, counts: route.counts }}><Routes>
     <Route index element={<Home />} />
-    <Route path="alloy" element={<AlloyMarketing />} />
     <Route path="projects" element={<Discovery />} />
     <Route path="people" element={<Discovery people />} />
     <Route path="projects/:projectId" element={<ProjectDetail />} />

@@ -2,7 +2,7 @@
 
 The obsolete data-source selector was removed from Cloudflare configuration at `2026-11-15T20:05:32.122Z`. One Worker settings update removed the selector from all 41 inspected settings/environment/trigger scopes. The Git build trigger now supplies only `VITE_API_BASE_URL`; its value and all other settings, environments, preview configuration, secrets and trigger fields were preserved. This configuration correction did not run a build or deploy an application revision.
 
-This release integrates independent commercial/seller agreement controls, progressive paid-selling requirements, public legal links, anonymous public React rendering and hydration, a separate `/alloy` marketing page, unique metadata, structured data and editorial learning guides. Real Alloy application routes remain on `alloy.joinfoundry.xyz` with their existing authorization. Public initial navigation offers Log In/Sign Up without account data.
+This release integrates independent commercial/seller agreement controls, progressive paid-selling requirements, public legal links, anonymous public React rendering and hydration, unique metadata, structured data and editorial learning guides. Real Alloy application routes remain on `alloy.joinfoundry.xyz` with their existing authorization. Public initial navigation offers Log In/Sign Up without account data.
 
 No tests, lint, typechecks, builds, automated visual checks or browser QA were run. Source and diff review do not establish runtime readiness. Existing main/Cloudflare and GitHub CI triggers remain unchanged. The backend release precedes this frontend release.
 

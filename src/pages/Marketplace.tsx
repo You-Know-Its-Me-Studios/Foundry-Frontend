@@ -196,11 +196,6 @@ export function Marketplace() {
             </select>
           </label>
         </BrowseToolbar>
-        <BrowseToolbar>
-          <p className="browse-result-count" aria-live="polite">
-            {state.data ? `${state.data.total} Product${state.data.total === 1 ? "" : "s"}` : ""}
-          </p>
-        </BrowseToolbar>
         <ActiveFilters
           parameterLabels={{
             q: "Search",
@@ -218,6 +213,13 @@ export function Marketplace() {
           error={state.error}
           retry={() => void state.refresh()}
         >
+          {state.data && (
+            <BrowseToolbar>
+              <p className="browse-result-count" role="status">
+                {state.data.total} Product{state.data.total === 1 ? "" : "s"}
+              </p>
+            </BrowseToolbar>
+          )}
           {state.data &&
             (!state.data.items.length ? (
               <Empty
