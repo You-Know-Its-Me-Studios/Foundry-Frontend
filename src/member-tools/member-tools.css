@@ -21,6 +21,30 @@
 }
 .member-tool-controls > .field {
   flex: 1 1 220px;
+  margin: 0;
+}
+.member-tool-controls {
+  align-items: flex-end;
+}
+.member-tool-controls > .check-row {
+  align-items: center;
+  min-block-size: var(--foundry-control-height, 42px);
+}
+.member-tool-controls > .check-row input {
+  margin: 0;
+}
+.folder-editor {
+  margin-block: 12px;
+}
+.folder-editor .form-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.folder-editor .form-row > .field {
+  flex: 1 1 220px;
+  margin: 0;
 }
 .member-tool-list {
   list-style: none;

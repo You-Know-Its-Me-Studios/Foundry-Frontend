@@ -44,21 +44,23 @@ export function HowItWorks() {
     <PageFrame className="how-it-works-page">
       <article className="how-it-works-layout" aria-labelledby="how-it-works-title">
         <header className="how-it-works-introduction" id="choose">
-          <h1 id="how-it-works-title">{copy.title}</h1>
-          <p className="how-it-works-intro">{copy.intro}</p>
-          <Link className="how-it-works-start" to={start}>
-            {mfaChallenge ? "Complete Sign-In" : "Get Started"}
-          </Link>
-          <p className="how-it-works-account-note">
-            One account to collaborate, recruit, learn, buy or sell.
-          </p>
-          <div className="how-it-works-options">
-            <Link to="/learning">
-              Explore Learning <ArrowRight size={16} aria-hidden="true" />
+          <div className="how-it-works-intro-card ink">
+            <h1 id="how-it-works-title">{copy.title}</h1>
+            <p className="how-it-works-intro">{copy.intro}</p>
+            <Link className="button how-it-works-start" to={start}>
+              {mfaChallenge ? "Complete Sign-In" : "Get Started"}
             </Link>
-            <Link to="/marketplace">
-              Visit Marketplace <ArrowRight size={16} aria-hidden="true" />
-            </Link>
+            <p className="how-it-works-account-note">
+              One account to collaborate, recruit, learn, buy or sell.
+            </p>
+            <div className="how-it-works-options">
+              <Link className="text-link" to="/learning">
+                Explore Learning <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+              <Link className="text-link" to="/marketplace">
+                Visit Marketplace <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
           </div>
           <div className="how-it-works-projects">
             {projects.data?.items.slice(0, 2).map(project => (
@@ -96,7 +98,7 @@ export function HowItWorks() {
               );
               return (
                 <li id={section.id} key={section.id}>
-                  <span className="how-it-works-number" aria-hidden="true">
+                  <span className="how-it-works-number ink-sm" aria-hidden="true">
                     {index + 1}
                   </span>
                   <div className="how-it-works-step-copy">
@@ -108,7 +110,7 @@ export function HowItWorks() {
                     <p>{stepSummaries[section.id]}</p>
                     {links}
                     <details className="how-it-works-details">
-                      <summary>Details</summary>
+                      <summary className="ink-sm">Details</summary>
                       <div>{details}</div>
                     </details>
                   </div>

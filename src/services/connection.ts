@@ -46,11 +46,9 @@ type Cycle = {
 let cycle: Cycle | undefined;
 let snapshot: ConnectionSnapshot = { status: "idle" };
 const retryListeners = new Set<() => void>();
-const statusListeners = new Set<() => void>();
 function setStatus(status: ConnectionSnapshot["status"]) {
   if (snapshot.status === status) return;
   snapshot = { status };
-  statusListeners.forEach(listener => listener());
 }
 let currentScope: ReadScope | undefined;
 const scopesBySignal = new WeakMap<AbortSignal, ReadScope>();
@@ -113,12 +111,6 @@ function stop(active: Cycle) {
   active.controller.abort(cancelled());
 }
 export const connectionRecovery = {
-  subscribe(listener: () => void) {
-    statusListeners.add(listener);
-    return () => {
-      statusListeners.delete(listener);
-    };
-  },
   subscribeRetry: subscribeRecoveryRetry,
   getSnapshot: () => snapshot,
   retry() {

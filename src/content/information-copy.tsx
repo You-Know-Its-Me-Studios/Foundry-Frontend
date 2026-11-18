@@ -177,8 +177,12 @@ export const pages: Record<string, PageCopy> = {
               AI is used and who reviews it. Return to unfinished drafts before publishing.
             </p>
             <div className="how-it-works-links">
-              <Link to="/workspace/settings">Edit Your Profile</Link>
-              <Link to="/projects/new">Start a Project</Link>
+              <Link className="button small" to="/workspace/settings">
+                Edit Your Profile
+              </Link>
+              <Link className="button subtle small" to="/projects/new">
+                Start a Project
+              </Link>
             </div>
           </>
         )
@@ -205,8 +209,12 @@ export const pages: Record<string, PageCopy> = {
               use no bids.
             </p>
             <div className="how-it-works-links">
-              <Link to="/people">Find Collaborators</Link>
-              <Link to="/projects">Explore Projects</Link>
+              <Link className="button small" to="/people">
+                Find Collaborators
+              </Link>
+              <Link className="button subtle small" to="/projects">
+                Explore Projects
+              </Link>
             </div>
           </>
         )
@@ -253,7 +261,9 @@ export const pages: Record<string, PageCopy> = {
               review, permissions and commitments.
             </p>
             <div className="how-it-works-links">
-              <Link to="/workspace">Open Your Workspace</Link>
+              <Link className="button small" to="/workspace">
+                Open Your Workspace
+              </Link>
             </div>
           </>
         )

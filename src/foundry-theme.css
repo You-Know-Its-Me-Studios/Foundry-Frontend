@@ -450,33 +450,52 @@ progress::-moz-progress-bar {
 }
 
 /* ---------- Tabs ---------- */
-/* Folder tabs: the active tab is a white card on a 2.5px ink baseline. */
-.tab-bar,
-.section-navigation-strip {
-  border-bottom: 2.5px solid var(--outline);
-  gap: 4px;
-}
-.tab-bar > :is(button, a),
-.section-navigation-strip > :is(a, button) {
-  position: relative;
-  margin-bottom: -2.5px;
-  border: 2.5px solid transparent;
-  border-bottom: 0;
-  border-radius: 10px 12px 0 0;
-  color: var(--muted);
-  font-size: 15px;
-  font-weight: 500;
-}
-.tab-bar > :is(button, a):hover,
-.section-navigation-strip > :is(a, button):hover {
-  color: var(--text);
-}
-.tab-bar > :is(button.active, a.active, [aria-selected="true"], [aria-pressed="true"]),
-.section-navigation-strip > :is([aria-current="page"], [aria-pressed="true"]) {
-  color: var(--outline);
-  font-weight: 600;
-  background: var(--panel);
-  border-color: var(--outline);
+/* Each tab and the trailing space draw the same baseline, so the borders join
+ * at the same height at any zoom and while the strip is scrolled. */
+:is(.tab-bar, .section-navigation-strip:where(:not(.foundry-profile *)), .folder-anchor-nav) {
+  --folder-tab-stroke: 2px;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+
+  &::after {
+    content: "";
+    flex: 1 0 0;
+    border-block-end: var(--folder-tab-stroke) solid var(--outline);
+  }
+  & > :is(button, a) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    max-width: none;
+    padding-inline: 16px;
+    border: var(--folder-tab-stroke) solid transparent;
+    border-block-end-color: var(--outline);
+    border-radius: 10px 12px 0 0;
+    box-shadow: none;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  & > :is(button, a):hover {
+    color: var(--text);
+  }
+  & > :is(button, a):focus-visible {
+    outline-offset: -4px;
+  }
+  & > :is(button, a):is(.active, [aria-selected="true"], [aria-pressed="true"],
+    [aria-current="page"], [aria-current="location"]) {
+    color: var(--outline);
+    background: var(--panel);
+    border-color: var(--outline);
+    border-block-end-color: transparent;
+  }
 }
 .tab-bar .count {
   font: 500 12px/1.4 var(--font-mono);

@@ -48,7 +48,7 @@ import { isAccountDestination } from "./AccountLayout";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
 import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
-import { ALLOY_PRODUCTION_URL } from "../alloy/navigation";
+import { alloyPath } from "../domain/origins";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { PageLoadingScope } from "../components/loading/Loaders";
@@ -147,7 +147,7 @@ function FoundryLayout() {
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
   // Undefined until the server confirms access, so the link never appears and then disappears.
-  const alloyEntry = hasAlloyWorkspace(useAlloyAccess().data) ? ALLOY_PRODUCTION_URL : undefined;
+  const alloyEntry = hasAlloyWorkspace(useAlloyAccess().data) ? alloyPath("/alloy") : undefined;
   const person = usePerson();
   const {
     data,

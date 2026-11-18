@@ -42,7 +42,7 @@ it("shares one readiness sequence between concurrent API and public news reads",
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it("announces recovery and restoration to the UI without changing request results", async () => {
+it("tracks recovery and restoration without changing request results", async () => {
   let reads = 0;
   vi.stubGlobal(
     "fetch",
@@ -55,17 +55,12 @@ it("announces recovery and restoration to the UI without changing request result
     )
   );
   const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } = await import("./connection");
-  const seen: string[] = [];
-  const unsubscribe = connectionRecovery.subscribe(() =>
-    seen.push(connectionRecovery.getSnapshot().status)
-  );
   const pending = fetchJsonWithRecovery(`${API_ROOT}/view`);
   await vi.advanceTimersByTimeAsync(0);
-  expect(seen).toEqual(["recovering"]);
+  expect(connectionRecovery.getSnapshot().status).toBe("recovering");
   await vi.advanceTimersByTimeAsync(1000);
   expect((await pending).data).toEqual({ value: 7 });
-  expect(seen).toEqual(["recovering", "idle"]);
-  unsubscribe();
+  expect(connectionRecovery.getSnapshot().status).toBe("idle");
 });
 
 it("does not accept HTML, non-ready JSON, wrong content types, or unsuccessful readiness responses", async () => {

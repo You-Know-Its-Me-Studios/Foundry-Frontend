@@ -246,7 +246,10 @@ export function AppProvider({
   );
   // Explicit refreshes following a mutation must run after any older read completes.
   const refresh = useCallback(async () => {
-    await requestRefresh(true);
+    // Reset an exhausted recovery cycle before retrying a page load. The recovery
+    // listener may already have started that refresh.
+    const restarted = connectionRecovery.retry();
+    await requestRefresh(!restarted);
   }, [requestRefresh]);
   const refreshAccount = useCallback(
     async (reconcile = false) => {

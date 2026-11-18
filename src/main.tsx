@@ -4,7 +4,6 @@ import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
-import { ConnectionStatus } from "./components/ConnectionStatus";
 import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
 import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
@@ -397,7 +396,6 @@ function ApplicationRoot() {
         <NavigationTelemetry />
         <UploadSessionGuard />
         <Outlet />
-        <ConnectionStatus />
         {!alloyWorkspace && (
           <>
             <UsageLimitNotice />

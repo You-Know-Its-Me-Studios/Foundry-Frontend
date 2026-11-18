@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
-import { usePerson, useTask } from "../app/state";
+import { useApp, usePerson, useTask } from "../app/state";
 import { DataState } from "../components/ExpansionUI";
-import { Empty, ErrorBox, Field, Modal, Pending } from "../components/ui";
+import { Confirm, Empty, ErrorBox, Field, Modal, Pending } from "../components/ui";
 import { PageNavigation } from "../components/PageNavigation";
 import "./member-tools.css";
 type Folder = { id: string; name: string };
@@ -158,10 +158,14 @@ export function SaveOpportunity({ projectId, roleId }: { projectId: string; role
 export function OpportunityOrganizer() {
   const folders = useFolders(),
     task = useTask(),
+    folderTask = useTask(),
     person = usePerson();
+  const { resources } = useApp();
+  const folderSelect = useRef<HTMLSelectElement>(null);
   const [folderId, setFolder] = useState(""),
     [page, setPage] = useState(1),
     [name, setName] = useState(""),
+    [folderAction, setFolderAction] = useState<"create-folder" | "rename-folder" | "remove-folder">(),
     [due, setDue] = useState(false),
     [edit, setEdit] = useState<Opportunity>();
   const state = useExpansion(`opportunities:${person?.id}:${folderId}:${page}:${due}`, () =>
@@ -169,6 +173,16 @@ export function OpportunityOrganizer() {
       `${base}/opportunities?page=${page}${folderId ? `&folder=${encodeURIComponent(folderId)}` : ""}${due ? "&due=true" : ""}`
     )
   );
+  const selectedFolder = folders.data?.find(folder => folder.id === folderId);
+  const closeFolderEditor = () => {
+    setFolderAction(undefined);
+    folderTask.clearError();
+    folderSelect.current?.focus();
+  };
+  const selectFolder = (id: string) => {
+    setFolder(id);
+    setPage(1);
+  };
   return (
     <section className="member-tools">
       <h2>Personal Opportunity Organizer</h2>
@@ -179,10 +193,21 @@ export function OpportunityOrganizer() {
       <div className="member-tool-controls">
         <Field label="Folder">
           <select
+            ref={folderSelect}
+            name="folder"
             value={folderId}
+            aria-disabled={folderTask.pending || undefined}
             onChange={event => {
-              setFolder(event.target.value);
-              setPage(1);
+              if (folderTask.pending) return;
+              const next = event.target.value;
+              folderTask.clearError();
+              if (next === "create-folder" || next === "rename-folder" || next === "remove-folder") {
+                setName(next === "rename-folder" ? selectedFolder?.name || "" : "");
+                setFolderAction(next);
+              } else {
+                setFolderAction(undefined);
+                selectFolder(next);
+              }
             }}
           >
             <option value="">All Opportunities</option>
@@ -192,20 +217,98 @@ export function OpportunityOrganizer() {
                 {folder.name}
               </option>
             ))}
+            <optgroup label="Folder Actions">
+              <option value="create-folder">Create New Folder…</option>
+              {selectedFolder && (
+                <>
+                  <option value="rename-folder">Rename Selected Folder…</option>
+                  <option value="remove-folder">Remove Selected Folder…</option>
+                </>
+              )}
+            </optgroup>
           </select>
         </Field>
-        <label>
+        <label className="check-row">
           <input
+            name="due"
             type="checkbox"
             checked={due}
             onChange={event => {
               setDue(event.target.checked);
               setPage(1);
             }}
-          />{" "}
+          />
           Due Follow-ups Only
         </label>
       </div>
+      {(folderAction === "create-folder" || folderAction === "rename-folder") && (
+        <form
+          className="folder-editor"
+          aria-label={folderAction === "rename-folder" ? "Rename Folder" : "Create Folder"}
+          onSubmit={event => {
+            event.preventDefault();
+            const trimmedName = name.trim();
+            void folderTask.run(async () => {
+              if (folderAction === "create-folder") {
+                const folder = await request<Folder>(`${base}/folders`, "POST", {
+                  name: trimmedName
+                });
+                folders.update(previous => [...(previous || []), folder]);
+                selectFolder(folder.id);
+              } else if (selectedFolder) {
+                await request(`${base}/folders/${encodeURIComponent(selectedFolder.id)}`, "PATCH", {
+                  name: trimmedName
+                });
+              }
+              await folders.refresh();
+              closeFolderEditor();
+            });
+          }}
+        >
+          <div className="form-row">
+            <Field label="Folder Name" required>
+              <input
+                key={folderAction}
+                name="folder-name"
+                value={name}
+                required
+                pattern={".*\\S.*"}
+                maxLength={60}
+                autoFocus
+                onChange={event => setName(event.target.value)}
+              />
+            </Field>
+            <div className="actions">
+              <button
+                type="button"
+                className="button subtle"
+                onClick={closeFolderEditor}
+                disabled={folderTask.pending}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="button" disabled={folderTask.pending}>
+                {folderAction === "rename-folder" ? "Rename Folder" : "Create Folder"}
+              </button>
+            </div>
+          </div>
+          <ErrorBox error={folderTask.error} />
+        </form>
+      )}
+      {folderAction === "remove-folder" && selectedFolder && (
+        <Confirm
+          title="Remove Folder"
+          body={`Remove “${selectedFolder.name}”? Its opportunities will move to Unfiled.`}
+          confirmLabel="Remove Folder"
+          onClose={closeFolderEditor}
+          onConfirm={async () => {
+            await request(`${base}/folders/${encodeURIComponent(selectedFolder.id)}`, "DELETE");
+            folders.update(previous => previous?.filter(folder => folder.id !== selectedFolder.id));
+            selectFolder("");
+            void resources.invalidate(key => key.startsWith(`opportunities:${person?.id}:`));
+          }}
+        />
+      )}
       <ErrorBox
         error={task.error || folders.error}
         retry={folders.error ? () => void folders.refresh() : undefined}
@@ -302,67 +405,6 @@ export function OpportunityOrganizer() {
         )}
         {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
       </DataState>
-      <details className="collection-add">
-        <summary>Manage Folders</summary>
-        <form
-          className="folder-create-controls"
-          onSubmit={event => {
-            event.preventDefault();
-            void task.run(async () => {
-              await request(`${base}/folders`, "POST", { name });
-              setName("");
-              await folders.refresh();
-            });
-          }}
-        >
-          <Field label="Folder Name">
-            <input
-              value={name}
-              required
-              maxLength={60}
-              onChange={event => setName(event.target.value)}
-            />
-          </Field>
-          <button className="button subtle" disabled={task.pending}>
-            Create Folder
-          </button>
-        </form>
-        {folderId && folderId !== "unfiled" && (
-          <div className="actions">
-            <button
-              className="text-link"
-              disabled={task.pending || !name.trim()}
-              type="button"
-              onClick={() =>
-                void task.run(async () => {
-                  await request(`${base}/folders/${encodeURIComponent(folderId)}`, "PATCH", {
-                    name
-                  });
-                  setName("");
-                  await folders.refresh();
-                })
-              }
-            >
-              Rename Selected Folder Using Name Above
-            </button>
-            <button
-              className="text-link"
-              disabled={task.pending}
-              type="button"
-              onClick={() =>
-                void task.run(async () => {
-                  await request(`${base}/folders/${encodeURIComponent(folderId)}`, "DELETE");
-                  setFolder("");
-                  await folders.refresh();
-                  await state.refresh();
-                })
-              }
-            >
-              Remove Folder · Keep Opportunities
-            </button>
-          </div>
-        )}
-      </details>
       {edit && (
         <OpportunityForm
           value={edit}

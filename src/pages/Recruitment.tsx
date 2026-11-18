@@ -80,7 +80,7 @@ export function Recruitment() {
         title="Recruitment"
         body="Submit a project bid or send interest, discuss the work, then review and accept an offer to join."
       />
-      <div className="actions">
+      <div className="actions recruitment-actions">
         {membership?.features["recruiting-shortlists"] && (
           <Link
             className="button subtle small"

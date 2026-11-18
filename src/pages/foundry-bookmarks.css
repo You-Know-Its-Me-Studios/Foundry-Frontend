@@ -12,15 +12,8 @@
   gap: 16px 16px;
 }
 .saved-gallery .browse-card-gallery {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 12px);
-  overflow: hidden;
-  padding: 0 0 12px;
-  gap: 5px;
-}
-.saved-gallery .browse-card-gallery > :not(.browse-media) {
-  margin-inline: 12px;
+  padding: 14px;
+  gap: 8px;
 }
 .saved-gallery .browse-media {
   height: 154px;
@@ -35,7 +28,7 @@
   object-fit: contain;
 }
 .saved-gallery .browse-media {
-  border-radius: 0 0 var(--foundry-radius, 10px) var(--foundry-radius, 10px);
+  border-radius: var(--radius-small);
 }
 .saved-gallery .browse-card-title h2 {
   font-family: var(--body);

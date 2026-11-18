@@ -278,14 +278,12 @@ html[data-input-mode="keyboard"]
 .your-agreements nav {
   margin-top: 20px;
 }
-.folder-create-controls,
 .membership-report-filters {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 12px;
 }
-.folder-create-controls .field,
 .membership-report-filters .field {
   display: flex;
   flex-direction: column;
@@ -293,15 +291,11 @@ html[data-input-mode="keyboard"]
   margin: 0;
   min-width: 0;
 }
-.folder-create-controls :is(input, .button),
 .membership-report-filters :is(input, .button) {
   height: 44px;
   min-height: 44px;
   box-sizing: border-box;
   margin: 0;
-}
-.folder-create-controls .field {
-  flex: 1 1 220px;
 }
 .membership-report-filters {
   margin-bottom: 20px;
@@ -317,8 +311,5 @@ html[data-input-mode="keyboard"]
 @media (max-width: 480px) {
   .membership-report-filters > .field {
     flex: 1 1 140px;
-  }
-  .folder-create-controls .button {
-    flex: 1 1 100%;
   }
 }

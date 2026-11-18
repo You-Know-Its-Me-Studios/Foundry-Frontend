@@ -127,7 +127,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
       </figure>
       <div className="project-section-navigation">
         <div className="container">
-          <nav className="anchor-nav" aria-label="Project Sections">
+          <nav className="anchor-nav folder-anchor-nav" aria-label="Project Sections">
             {[
               ["overview", "Overview"],
               ["evidence", "Work You Can Inspect"],

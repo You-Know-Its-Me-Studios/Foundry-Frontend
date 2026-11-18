@@ -227,20 +227,6 @@ export function Pricing() {
                   work and services). Taxes and processing are shown at checkout.
                 </li>
               </ul>
-              <div className="actions">
-                <Link className="text-link" to="/workspace/billing">
-                  Billing and project bids
-                  <ArrowRight size={16} />
-                </Link>
-                <Link className="text-link" to="/alloy/flux/billing">
-                  Flux balance
-                  <ArrowRight size={16} />
-                </Link>
-                <Link className="text-link" to="/learning">
-                  Free learning
-                  <ArrowRight size={16} />
-                </Link>
-              </div>
             </section>
           </>
         )}

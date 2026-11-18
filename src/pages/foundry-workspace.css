@@ -1244,6 +1244,9 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
   font-size: 14px;
   text-decoration: none;
 }
+.recruitment-page .recruitment-actions {
+  margin-block-end: 16px;
+}
 .recruitment-page .recruitment-filters {
   display: flex;
   align-items: center;

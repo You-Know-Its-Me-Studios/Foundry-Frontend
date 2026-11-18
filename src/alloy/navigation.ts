@@ -1,5 +1,4 @@
 import { ALLOY_ORIGIN, canonicalDestination, isAlloyHostname } from "../domain/origins";
-export const ALLOY_PRODUCTION_URL = ALLOY_ORIGIN;
 
 /** Validate a known destination without consuming the browser's link activation. */
 export function alloyDestination(href: string): string | null {
