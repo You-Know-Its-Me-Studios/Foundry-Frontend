@@ -66,7 +66,7 @@ script supplies the same theme state that React subscribes to through
 surface, text, accent, and control tokens so components follow the full palette
 range. Reserve `data-theme` for the browser color scheme and other binary states.
 
-The Local Time switch is on by default. The thumb shows the local time, with
+The Theme by Time switch is on by default. The thumb shows the local time, with
 equally spaced markers for midnight, 8 AM, 4 PM, and 11:59 PM. The palette follows
 a smooth daylight schedule using the viewer's profile timezone or browser clock.
 Picking a time manually holds its palette. The parent-domain preference

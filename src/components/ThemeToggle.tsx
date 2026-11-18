@@ -164,7 +164,7 @@ export function ThemeToggle({ disabled }: { disabled?: boolean }) {
   return (
     <div className={styles.controls} role="group" aria-label="Appearance">
       <label className={styles.auto}>
-        <span className={styles.switchLabel}>Local Time</span>
+        <span className={styles.switchLabel}>Theme by Time</span>
         <input
           type="checkbox"
           {...{ switch: "" }}
