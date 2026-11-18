@@ -15,6 +15,38 @@ type ProgramStatus = {
   creator: { status: string; promotion: { startsAt: string; endsAt: string } | null } | null;
 };
 
+/** What the program offers, per the creator promotion rules (Backend membership.ts and
+ * admin-center/creators). Its length and Amity AI amount are admin settings, so they are not
+ * stated here. */
+function FoundingCreatorsOverview() {
+  return (
+    <div className="creator-program-overview">
+      <p>
+        Founding Creators are the first group of creators selling on Foundry. Places are limited,
+        and the Foundry team reviews every application.
+      </p>
+      <ol>
+        <li>
+          <strong>Apply.</strong> Tell us what you plan to make and share links to your work.
+        </li>
+        <li>
+          <strong>Get invited.</strong> If you are accepted, we email you an invitation. Accept it
+          while signed in with that email address, before the invitation expires.
+        </li>
+        <li>
+          <strong>Create with Pro limits.</strong> From the day you accept, you get Pro limits for
+          paid products, storage and project bids, plus monthly Amity AI credits, for a promotional
+          period. No membership payment is needed.
+        </li>
+      </ol>
+      <p>
+        Foundry's platform fee on your sales stays at your own membership's rate. When the
+        promotional period ends, your own membership's limits apply again.
+      </p>
+    </div>
+  );
+}
+
 export function StartSelling() {
   const person = usePerson(),
     { workspace, account } = useApp();
@@ -142,6 +174,7 @@ export function StartSelling() {
       {(
         <section className="panel seller-creator-program" aria-labelledby="seller-program-title">
           <h2 id="seller-program-title">Founding Creators</h2>
+          {(!person || (program && !program.creator)) && <FoundingCreatorsOverview />}
           {!person ? (
             <p>
               Foundry is accepting creator interest.{" "}
@@ -168,9 +201,8 @@ export function StartSelling() {
                 </p>
               ) : (
                 <p>
-                  {program.rolloutControlled
-                    ? "Apply to join the controlled creator rollout."
-                    : "Apply to join the Founding Creators program."}{" "}
+                  {program.rolloutControlled &&
+                    "During the controlled rollout, publishing Marketplace products requires Founding Creator access. "}
                   You can continue using Foundry while your application is reviewed.
                 </p>
               )}

@@ -7,6 +7,21 @@
 .seller-creator-program p {
   max-width: 68ch;
 }
+.creator-program-overview {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+  margin-bottom: 16px;
+}
+.creator-program-overview ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.4em;
+}
+.creator-program-overview li {
+  line-height: 1.5;
+}
 .seller-creator-program form {
   display: grid;
   gap: 16px;
