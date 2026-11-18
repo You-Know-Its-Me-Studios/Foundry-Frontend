@@ -5,6 +5,7 @@ import { PageHead } from "../components/ui";
 import { useEffect, useRef, useState } from "react";
 import { request } from "../services/api";
 import { SectionLoader } from "../components/loading/Loaders";
+import { expansionServices, useExpansion } from "../app/expansion";
 import "./creator-program.css";
 
 type ProgramStatus = {
@@ -17,8 +18,11 @@ type ProgramStatus = {
 
 /** What the program offers, per the creator promotion rules (Backend membership.ts and
  * admin-center/creators). Its length and Amity AI amount are admin settings, so they are not
- * stated here. */
+ * stated here. The promotion never changes the platform fee, which follows the funded tier. */
 function FoundingCreatorsOverview() {
+  const tiers = useExpansion("pricing", () => expansionServices.commerce.pricing()).data?.pricing
+    .memberships;
+  const fee = (tier: "free" | "plus" | "pro") => `${tiers![tier].productCommissionBps / 100}%`;
   return (
     <div className="creator-program-overview">
       <p>
@@ -40,6 +44,13 @@ function FoundingCreatorsOverview() {
           apply again.
         </li>
       </ol>
+      <p>
+        Joining does not change Foundry's platform fee on your paid sales. It is still set by your
+        own membership
+        {tiers
+          ? `: ${fee("free")} on Free, ${fee("plus")} on Plus and ${fee("pro")} on Pro.`
+          : "."}
+      </p>
     </div>
   );
 }
