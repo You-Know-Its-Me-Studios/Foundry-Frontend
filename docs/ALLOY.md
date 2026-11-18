@@ -241,7 +241,7 @@ Briefing content is cached by Hub and Room cursor. It loads independently of `st
 
 ## Amity AI branding
 
-Amity AI uses Alloy's circular profile avatar with the copper-and-amber artwork in `public/media/amity-ai.png`. The assistant home and billing pages are `/amity` and `/amity/billing` on the Alloy host, or `/alloy/amity` and `/alloy/amity/billing` on local Foundry. Existing links to the former paths redirect. Room commands show `/amity` and still accept `/flux` from saved prompts and older clients.
+The Alloy sidebar shows the Amity AI mark by itself. Amity's profile pictures use Alloy's circular avatar with the same copper-and-amber artwork in `public/media/amity-ai.png`. The assistant home and billing pages are `/amity` and `/amity/billing` on the Alloy host, or `/alloy/amity` and `/alloy/amity/billing` on local Foundry. Existing links to the former paths redirect. Room commands show `/amity` and still accept `/flux` from saved prompts and older clients.
 
 ## Room purpose
 

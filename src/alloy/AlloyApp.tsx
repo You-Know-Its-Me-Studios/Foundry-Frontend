@@ -779,7 +779,7 @@ function Shell() {
                   primaryDestination === "flux" || current?.service === "flux" ? "page" : undefined
                 }
               >
-                <Avatar person={AMITY_PROFILE} small />
+                <img src={AMITY_AVATAR} alt="" width={24} height={24} />
                 <span>{AMITY_PROFILE.name}</span>
               </Link>
             </nav>
