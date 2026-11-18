@@ -1,4 +1,5 @@
 import { setLineBoilEnabled, useLineBoil } from "../app/lineBoil";
+import { focusSwitchWithoutScroll } from "./focusSwitchWithoutScroll";
 import styles from "./ThemeToggle.module.css";
 
 export function LineBoilToggle({ disabled = false }: { disabled?: boolean }) {
@@ -16,6 +17,7 @@ export function LineBoilToggle({ disabled = false }: { disabled?: boolean }) {
         role="switch"
         checked={enabled && !reducedMotion}
         disabled={disabled || reducedMotion}
+        onMouseDown={focusSwitchWithoutScroll}
         onChange={event => setLineBoilEnabled(event.currentTarget.checked)}
       />
       <span className={styles.switchShape} aria-hidden="true" />

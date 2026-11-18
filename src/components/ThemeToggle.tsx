@@ -5,6 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent
 } from "react";
 import { setAutomaticTheme, setManualThemeTime, useTheme } from "../app/theme";
+import { focusSwitchWithoutScroll } from "./focusSwitchWithoutScroll";
 import styles from "./ThemeToggle.module.css";
 
 const MINUTES_PER_DAY = 24 * 60;
@@ -172,6 +173,7 @@ export function ThemeToggle({ disabled }: { disabled?: boolean }) {
           title="Match the theme to the current time in your time zone"
           disabled={disabled}
           checked={auto}
+          onMouseDown={focusSwitchWithoutScroll}
           onChange={event => setAutomaticTheme(event.currentTarget.checked)}
         />
         <span className={styles.switchShape} aria-hidden="true" />
