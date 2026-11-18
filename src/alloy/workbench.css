@@ -180,9 +180,7 @@
   grid-column: 3;
 }
 .alloy-app .alloy-briefing-section.problems .alloy-briefing-item {
-  border-left: 4px solid var(--alloy-danger);
-}
-.alloy-app .alloy-briefing-section.problems .alloy-briefing-item {
+  --ink-line: var(--alloy-danger);
   grid-template-columns:
     minmax(270px, 1.3fr) minmax(120px, 0.5fr) minmax(100px, 0.4fr) minmax(180px, 1.4fr)
     22px;
@@ -1740,9 +1738,9 @@
 .alloy-app .alloy-task-conflict,
 .alloy-app .alloy-task-confirm {
   padding: 14px;
-  border-left: 3px solid var(--alloy-focus, var(--alloy-danger));
-  border-radius: var(--alloy-control-radius, 8px);
-  background: var(--alloy-raised);
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--card-warm);
   margin: 12px 24px;
   flex-shrink: 0;
 }
