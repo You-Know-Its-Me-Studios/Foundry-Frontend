@@ -5,6 +5,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { Badge, PageHead } from "../components/ui";
+import { RatingStars } from "../components/StarRating";
 import { courseOperations, type CourseDashboardData } from "./courseOperations";
 import { CourseProblemRecord, CourseSubmission } from "./CourseFeedback";
 import { CourseReviews } from "./CourseReviews";
@@ -226,9 +227,16 @@ export function CourseDashboard() {
                 <div>
                   <dt>Rating</dt>
                   <dd>
-                    {data.ratings.count
-                      ? `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(data.ratings.average || 0)} / 5`
-                      : "No Ratings"}
+                    {data.ratings.count && data.ratings.average !== null ? (
+                      <span className="rating-summary">
+                        <RatingStars value={data.ratings.average} />
+                        <span aria-hidden="true">
+                          {new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(data.ratings.average)} / 5
+                        </span>
+                      </span>
+                    ) : (
+                      "No Ratings"
+                    )}
                   </dd>
                 </div>
                 <div>
