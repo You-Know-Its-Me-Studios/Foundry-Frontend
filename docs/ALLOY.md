@@ -2,7 +2,7 @@
 
 ## Desktop Workspace and Hub Kanban Board
 
-The approved visual specification is the 33 numbered PNGs in [references/redesign/Alloy-Redesign-Mockups](../references/redesign/Alloy-Redesign-Mockups/), at their native 1585/1586 by 992 dimensions. One persistent React shell provides a 240px sidebar, 60px context header and content area without the former outer margin/frame. Shared page padding is normally 26px. The near-black canvas, neutral raised surfaces, subtle borders, off-white text, white primary actions and restrained amber selections are scoped to `.alloy-app`. The wordmark uses the existing amber opposed-arrow artwork from `public/media/flux-ai.png`; the obsolete diagonal-loop SVG is removed. Illustrative reference names, artwork, counts, permissions and billing states do not replace real application data.
+The approved visual specification is the 33 numbered PNGs in [references/redesign/Alloy-Redesign-Mockups](../references/redesign/Alloy-Redesign-Mockups/), at their native 1585/1586 by 992 dimensions. One persistent React shell provides a 240px sidebar, 60px context header and content area without the former outer margin/frame. Shared page padding is normally 26px. The near-black canvas, neutral raised surfaces, subtle borders, off-white text, white primary actions and restrained amber selections are scoped to `.alloy-app`. The wordmark uses the existing opposed-arrow artwork from `public/media/alloy-mark.svg`; the obsolete diagonal-loop SVG is removed. Illustrative reference names, artwork, counts, permissions and billing states do not replace real application data.
 
 Home Base, People, global Search, personal Files and personal settings show the collapsed Your Hubs selector. Hub routes show the authorized selected Hub with Briefing, Workbench, Kanban Board and Rooms; the Room list expands in its own context. Direct-conversation switching appears within a direct conversation, not across unrelated personal or Hub screens. The sidebar account area stays below the scrolling navigation. Below 900px the shared Navigation control exposes the same destinations and retains the mounted route content.
 
@@ -164,7 +164,7 @@ Flux AI is an explicit sidebar entry beside My Files and opens the canonical pri
 
 Browser branding has one client owner, `public/application-branding.js`, loaded synchronously in the head and called by the router subscription. Cloudflare also rewrites the initial HTML head for nested Alloy routes. Every Foundry route uses exact title **Foundry** and the existing Foundry symbol; every Alloy route uses exact title **Alloy** and the existing amber Alloy symbol. Individual page title effects were removed. OpenGraph descriptions and on-page headings remain independent. The existing asset query-version convention is retained. This covers loading/error routes and client navigation by construction; no screenshot or browser claim is made.
 
-Direct Messages uses full-width rows with actual latest-message previews and timestamps; an empty conversation shows No Messages Yet without substituting its creation date. Conversation switching is confined to the direct-conversation context. The existing 256 by 256 transparent `public/media/flux-ai.png` supplies Flux identity and the approved Alloy opposed-arrow brand/favicons, with the shared image component controlling visible dimensions. Foundry's own brand asset is unchanged.
+Direct Messages uses full-width rows with actual latest-message previews and timestamps; an empty conversation shows No Messages Yet without substituting its creation date. Conversation switching is confined to the direct-conversation context. The assistant uses the transparent `public/media/amity-ai.png` through the circular Alloy profile avatar component. Alloy retains its opposed-arrow product mark. Foundry's own brand asset is unchanged.
 
 ## Message actions and tooltips
 
@@ -236,5 +236,13 @@ Briefing content is cached by Hub and Room cursor. It loads independently of `st
 - **Room sidebar.** Rooms keep a 264px Members/Anchors column (`RoomSidebar.tsx`) beside the conversation from 1200px (1600px while a thread is open); narrower layouts use the same component as a drawer opened by the header Anchors or Members toggles (`aria-pressed`). Members come from `/alloy/conversations/:id/sections/members`. Older `?panel=pins|members` room links open the sidebar in place, preserving `#alloy-anchor-…`. Hub membership administration stays in Hub Settings → Members.
 - **Anchors.** Anchors always point at a message, a Workbench contribution or an authorized reference. Messages offer Anchor/Unanchor and Anchor as Decision, Reference or Handoff; contributions offer Anchor. There is no free-standing Add Anchor.
 - **Hubs.** Explore lists only Open Joining and Request to Join Hubs; Your Hubs lists every joined Hub with no joining filter. Invite Only Hubs are always unlisted, so creation skips the Visibility step for them.
-- **Flux.** `/alloy/flux` introduces Flux and opens or continues the member's single Flux conversation; Usage & Billing moved to `/alloy/flux/billing`.
+- **Amity AI.** `/alloy/amity` introduces Amity AI and opens or continues the member's assistant conversation. Usage & Billing is at `/alloy/amity/billing`.
 - **Shell.** The account gear is a button with the shared anchored popover (Escape, outside click and selection close it). Shared menus use 248px rows with fixed icons and separators before navigation actions.
+
+## Amity AI branding
+
+Amity AI uses Alloy's circular profile avatar with the copper-and-amber artwork in `public/media/amity-ai.png`. The assistant home and billing pages are `/amity` and `/amity/billing` on the Alloy host, or `/alloy/amity` and `/alloy/amity/billing` on local Foundry. Existing links to the former paths redirect. Room commands show `/amity` and still accept `/flux` from saved prompts and older clients.
+
+## Room purpose
+
+Create Room and Room Settings accept an optional purpose of up to 240 characters. The conversation displays the saved purpose beneath the Room name, above the scrolling timeline. Members with the Manage Rooms permission can edit or clear it. Existing posts stay in the timeline.

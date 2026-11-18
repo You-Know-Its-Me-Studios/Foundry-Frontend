@@ -199,7 +199,7 @@ export function Billing() {
                   )}
                   {sub.fundedTerms?.membership && (
                     <p>
-                      {sub.fundedTerms.membership.benefits.fluxCredits.toLocaleString()} Flux
+                      {sub.fundedTerms.membership.benefits.fluxCredits.toLocaleString()} Amity AI
                       credits per subscription month ·{" "}
                       {sub.fundedTerms.membership.benefits.storageBytes / 1e9} GB storage. Monthly
                       allowances do not roll over.

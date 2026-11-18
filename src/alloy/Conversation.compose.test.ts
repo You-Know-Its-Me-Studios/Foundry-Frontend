@@ -251,9 +251,9 @@ it("changes recipient selection without navigating or sending and deliberately o
   });
 });
 
-it("sends an older Flux recipient link to the Flux page without showing the composer or creating anything", async () => {
+it("sends a legacy assistant recipient link to the Amity AI page without showing the composer or creating anything", async () => {
   await act(async () => render("/alloy/messages/new?to=flux-ai"));
-  expect(pathname).toBe("/alloy/flux");
+  expect(pathname).toBe("/alloy/amity");
   expect(container.textContent).not.toContain("New Conversation");
   expect(mocks.flux).not.toHaveBeenCalled();
   expect(mocks.personLookup).not.toHaveBeenCalled();

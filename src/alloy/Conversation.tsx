@@ -490,7 +490,8 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   const [commandPending, setCommandPending] = useState(false);
   const fluxInvocation =
     conversation?.service === "flux" ||
-    (conversation?.kind === "room" && /^\/flux(?:\s|$)/.test(draft.draft.body));
+    (conversation?.kind === "room" &&
+      parseSlashCommand(draft.draft.body)?.definition.argument === "prompt");
   const [composeError, setComposeError] = useState("");
   useEffect(() => setComposeError(""), [draft.draft.body, draft.draft.mediaIds]);
   const baseVisible =
@@ -761,7 +762,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       createdAt: new Date().toISOString()
     };
     if (fluxInvocation && item.mediaIds.length) {
-      setComposeError("Flux accepts text messages. Remove the attachment to send.");
+      setComposeError("Amity AI accepts text messages. Remove the attachment to send.");
       return;
     }
     scroll.requestBottom();
@@ -909,6 +910,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         )}
         {panel === "menu" && (
           <ConversationMenu
+            key={conversation.id}
             conversation={conversation}
             close={() => setPanel(null)}
             done={refreshDetail}
@@ -980,7 +982,9 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   <span className="alloy-status">AI assistant</span>
                 )}
               </h1>
-              {support ? (
+              {conversation.kind === "room" && conversation.purpose ? (
+                <p className="alloy-room-purpose">{conversation.purpose}</p>
+              ) : support ? (
                 <p className="alloy-channel-description">Marketplace Support</p>
               ) : conversation.kind === "dm" && conversation.service !== "flux" ? (
                 <p className="alloy-channel-description">Direct Conversation</p>
@@ -990,7 +994,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             </div>
             <div className="alloy-actions alloy-conversation-tools">
               {conversation.service === "flux" && (
-                <Link className="alloy-text-action" to={alloyPath("/alloy/flux/billing")}>
+                <Link className="alloy-text-action" to={alloyPath("/alloy/amity/billing")}>
                   Usage &amp; Billing
                 </Link>
               )}

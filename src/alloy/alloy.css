@@ -487,10 +487,9 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   width: 28px;
   height: 28px;
 }
-.alloy-app .alloy-avatar-flux {
-  background: transparent;
-  border-radius: 0;
+.alloy-app .alloy-avatar-amity {
   object-fit: contain;
+  object-position: center;
 }
 .alloy-app .alloy-conversation-avatar {
   width: var(--alloy-avatar-size);
@@ -502,10 +501,6 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   border-radius: 50%;
   background: var(--alloy-raised);
   color: var(--alloy-muted);
-}
-.alloy-app .alloy-conversation-avatar-flux {
-  border-radius: 0;
-  background: transparent;
 }
 .alloy-app .alloy-conversation-avatar.small {
   width: 32px;
@@ -1871,7 +1866,7 @@ html[data-theme="dark"] .alloy-modal {
   }
 }
 
-/* Flux uses the existing Alloy surfaces, density and account-scoped shell. */
+/* Amity AI uses the existing Alloy surfaces, density and account-scoped shell. */
 .alloy-app .alloy-flux-activity {
   flex-shrink: 0;
   max-height: 180px;
@@ -1916,11 +1911,6 @@ html[data-theme="dark"] .alloy-modal {
 .alloy-app .alloy-slash-commands > p {
   padding: 8px 12px;
   margin: 0;
-}
-.alloy-app .alloy-slash-commands img {
-  flex: 0 0 24px;
-  object-fit: contain;
-  background: transparent;
 }
 .alloy-app .alloy-slash-commands span {
   display: grid;
@@ -1981,16 +1971,12 @@ html[data-theme="dark"] .alloy-modal {
   white-space: nowrap;
 }
 
-/* Shared conversation framing: DMs, Rooms, Threads, Flux and support. */
+/* Shared conversation framing: DMs, Rooms, Threads, Amity AI and support. */
 .alloy-app .alloy-message:hover .alloy-message-actions,
 .alloy-app .alloy-message:focus-within .alloy-message-actions,
 .alloy-app .alloy-message-actions[data-open="true"] {
   opacity: 1;
   pointer-events: auto;
-}
-.alloy-app .alloy-message > .alloy-avatar-flux {
-  border: 0;
-  background: transparent;
 }
 .alloy-app .alloy-conversation-tools > .alloy-icon {
   background: transparent;

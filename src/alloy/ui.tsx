@@ -334,7 +334,15 @@ export function TaskPage({
   );
 }
 
-export const FLUX_AVATAR = "/media/alloy-mark.svg?v=copper";
+export const AMITY_AVATAR = "/media/amity-ai.png";
+export const AMITY_PROFILE: Person = {
+  id: "flux-ai",
+  name: "Amity AI",
+  handle: "amity-ai",
+  avatar: AMITY_AVATAR,
+  role: "AI assistant",
+  service: "flux"
+};
 
 export function Avatar({
   person,
@@ -345,7 +353,8 @@ export function Avatar({
   small?: boolean;
   initials?: boolean;
 }) {
-  const className = `alloy-avatar${small ? " small" : ""}${person?.service === "flux" ? " alloy-avatar-flux" : ""}`;
+  const assistant = person?.service === "flux";
+  const className = `alloy-avatar${small ? " small" : ""}${assistant ? " alloy-avatar-amity" : ""}`;
   const fallback = (
     <span className={className} aria-hidden="true">
       {initials && person?.name ? (
@@ -361,10 +370,10 @@ export function Avatar({
       )}
     </span>
   );
-  const src = person?.service === "flux" ? FLUX_AVATAR : person?.avatar;
+  const src = assistant ? AMITY_AVATAR : person?.avatar;
   return src || person?.avatarMediaId ? (
     <ResponsiveMedia
-      mediaId={person?.service === "flux" ? undefined : person?.avatarMediaId}
+      mediaId={assistant ? undefined : person?.avatarMediaId}
       src={src}
       imageWidth={128}
       sizes={small ? "28px" : "38px"}
@@ -411,11 +420,15 @@ export function ConversationAvatar({
 }) {
   return (
     <span
-      className={`alloy-conversation-avatar${small ? " small" : ""}${conversation.service === "flux" ? " alloy-conversation-avatar-flux" : ""}`}
+      className={`alloy-conversation-avatar${small ? " small" : ""}`}
       aria-hidden="true"
     >
       {conversation.kind === "dm" || conversation.service === "flux" ? (
-        <Avatar person={conversation.peer} small={small} initials={initials} />
+        <Avatar
+          person={conversation.service === "flux" ? AMITY_PROFILE : conversation.peer}
+          small={small}
+          initials={initials}
+        />
       ) : conversation.kind === "group" ? (
         conversation.participantPreview?.length ? (
           <span className="alloy-group-avatars">

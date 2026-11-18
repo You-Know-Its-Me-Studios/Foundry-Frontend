@@ -56,7 +56,7 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
                 </p>
                 {state.data.fluxConversationId && (
                   <Link to={alloyPath(`/alloy/messages/${state.data.fluxConversationId}`)}>
-                    Your existing Flux conversation
+                    Your existing Amity AI conversation
                   </Link>
                 )}
                 <UpgradeLink feature="alloy">Explore Plus and Pro</UpgradeLink>
@@ -67,7 +67,8 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
                   path="communities/:communityId"
                   element={state.data.active ? <ScopedBoard /> : <ScopedList active={false} />}
                 />
-                <Route path="flux" element={<FluxBillingScreen />} />
+                <Route path="amity" element={<FluxBillingScreen />} />
+                <Route path="amity/billing" element={<FluxBillingScreen />} />
                 <Route path="*" element={<ScopedList active={state.data.active} />} />
               </Routes>
             </>

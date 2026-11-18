@@ -203,8 +203,9 @@ export function Conversations() {
 export function NewConversationScreen() {
   const [params] = useSearchParams();
   const { home, loading, error, refresh } = useAlloy();
-  // Flux has its own entry page; an older link never shows this composer on the way there.
-  if (params.get("to") === "flux-ai") return <Navigate replace to={alloyPath("/alloy/flux")} />;
+  // Amity AI has its own entry page; an older link never shows this composer on the way there.
+  if (["flux-ai", "amity-ai"].includes(params.get("to") || ""))
+    return <Navigate replace to={alloyPath("/alloy/amity")} />;
   if (loading && !home) return <Loading page label="Opening New Message…" />;
   if (!home)
     return (

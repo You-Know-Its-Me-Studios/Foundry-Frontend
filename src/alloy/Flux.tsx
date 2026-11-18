@@ -6,7 +6,7 @@ import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
 import { useAction, useResource } from "./state";
-import { ErrorNotice, FLUX_AVATAR, Loading } from "./ui";
+import { AMITY_PROFILE, Avatar, ErrorNotice, Loading } from "./ui";
 import { useAlloyAccess } from "./access";
 import { alloyApi } from "./api";
 import "./settings.css";
@@ -73,9 +73,9 @@ export function FluxMembershipNotice() {
   if (!access.data || access.data.eligible) return null;
   return (
     <div className="alloy-callout" role="status">
-      <strong>Flux requires Plus or Pro.</strong>
+      <strong>Amity AI requires Plus or Pro.</strong>
       <p>
-        Free has no included Flux actions or credits. Your existing messages and previously
+        Free has no included Amity AI actions or credits. Your existing messages and previously
         purchased access are preserved.
       </p>
       <Link className="alloy-text-action" to={access.data.upgradeHref}>
@@ -100,7 +100,7 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
   return (
     <details className="alloy-flux-activity">
       <summary>
-        Flux Requests
+        Amity AI Requests
         {requests.length
           ? ` · ${requests.length} ${requests.some(item => item.state === "failed") ? "Need Attention" : "Active"}`
           : " · Unavailable"}
@@ -109,7 +109,7 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
       {requests.slice(0, 3).map(item => (
         <div className="alloy-flux-request" key={item.id}>
           <div className="alloy-actions">
-            <strong>Flux AI</strong>
+            <strong>Amity AI</strong>
             <span>{item.state === "failed" ? "Could not reply" : "Working…"}</span>
             {!item.responseMessageId &&
               !["completed", "failed", "cancelled"].includes(item.state) && (
@@ -195,19 +195,19 @@ const creditActivityLabels = {
   release: "Reservation Released",
   "payment-adjustment": "Payment Adjustment"
 };
-/** What Flux does today. Each entry maps to a capability the service actually has. */
+/** What Amity AI does today. Each entry maps to a capability the service actually has. */
 const FLUX_USES = [
   {
     title: "Recall What Was Decided",
-    body: "Ask about earlier discussions and get an answer linked to the messages and contributions it came from. Flux reads only conversations you can open."
+    body: "Ask about earlier discussions and get an answer linked to the messages and contributions it came from. Amity AI reads only conversations you can open."
   },
   {
     title: "Find People, Projects and Listings",
-    body: "Describe who or what you need. Flux searches eligible Foundry profiles, projects and listings and applies the filters you give it."
+    body: "Describe who or what you need. Amity AI searches eligible Foundry profiles, projects and listings and applies the filters you give it."
   },
   {
     title: "Prepare a Coding-Agent Handoff",
-    body: "Turn a discussion into a brief you can paste into your coding assistant. Flux writes the brief; it does not run code or change a repository."
+    body: "Turn a discussion into a brief you can paste into your coding assistant. Amity AI writes the brief; it does not run code or change a repository."
   },
   {
     title: "Work Through a Development Problem",
@@ -215,7 +215,7 @@ const FLUX_USES = [
   }
 ] as const;
 
-/** Opens the member's one Flux conversation, creating it on first use. */
+/** Opens the member's one Amity AI conversation, creating it on first use. */
 function useFluxConversation() {
   const navigate = useNavigate(),
     action = useAction(),
@@ -236,14 +236,14 @@ function useFluxConversation() {
 
 export function FluxScreen() {
   const flux = useFluxConversation();
-  useAlloyBreadcrumbs([{ label: "Flux AI" }]);
+  useAlloyBreadcrumbs([{ label: "Amity AI" }]);
   return (
     <div className="alloy-flux-page alloy-flux-intro">
       <header className="alloy-flux-heading">
         <div>
           <h1>
-            <img src={FLUX_AVATAR} alt="" width={36} height={36} />
-            Flux AI
+            <Avatar person={AMITY_PROFILE} />
+            {AMITY_PROFILE.name}
           </h1>
           <p>
             Alloy’s assistant for your conversations and for finding work and people on Foundry.
@@ -259,14 +259,14 @@ export function FluxScreen() {
           aria-busy={flux.pending || undefined}
           onClick={flux.open}
         >
-          {flux.pending ? "Opening…" : "Talk to Flux"}
+          {flux.pending ? "Opening…" : "Talk to Amity AI"}
         </button>
         {flux.existing && (
           <Link className="alloy-secondary" to={alloyPath(`/alloy/messages/${flux.existing}`)}>
             Continue Existing Conversation <ArrowRight size={16} />
           </Link>
         )}
-        <Link className="alloy-text-action" to={alloyPath("/alloy/flux/billing")}>
+        <Link className="alloy-text-action" to={alloyPath("/alloy/amity/billing")}>
           Usage &amp; Billing <ArrowRight size={16} />
         </Link>
       </div>
@@ -283,16 +283,16 @@ export function FluxScreen() {
         </ul>
       </section>
       <section className="alloy-flux-section" aria-labelledby="flux-rooms-heading">
-        <h2 id="flux-rooms-heading">Flux in Hub Rooms</h2>
+        <h2 id="flux-rooms-heading">Amity AI in Hub Rooms</h2>
         <p>
-          A Hub owner can turn Flux on for a Room. Start a message with <code>/flux</code> to ask
+          A Hub owner can turn Amity AI on for a Room. Start a message with <code>/amity</code> to ask
           there. The reply is shared with the Room and uses the asker’s credits.
         </p>
       </section>
       <section className="alloy-flux-section" aria-labelledby="flux-limits-heading">
-        <h2 id="flux-limits-heading">What Flux Does Not Do</h2>
+        <h2 id="flux-limits-heading">What Amity AI Does Not Do</h2>
         <p>
-          Flux does not browse the web, run code, generate images or edit files and repositories.
+          Amity AI does not browse the web, run code, generate images or edit files and repositories.
         </p>
       </section>
     </div>
@@ -302,7 +302,7 @@ export function FluxScreen() {
 export function FluxBillingScreen() {
   const flux = useFluxConversation();
   useAlloyBreadcrumbs([
-    { label: "Flux AI", to: alloyPath("/alloy/flux") },
+    { label: "Amity AI", to: alloyPath("/alloy/amity") },
     { label: "Usage & Billing" }
   ]);
   const state = useResource(
@@ -316,7 +316,7 @@ export function FluxBillingScreen() {
       <header className="alloy-flux-heading">
         <div>
           <h1>Usage & Billing</h1>
-          <p>Flux credits, usage and membership.</p>
+          <p>Amity AI credits, usage and membership.</p>
         </div>
         <Link className="alloy-primary" to="/workspace/billing?tab=plan">
           Manage Membership <ArrowUpRight size={16} />
@@ -325,7 +325,7 @@ export function FluxBillingScreen() {
       <UsageWarnings metric="flux" />
       <ErrorNotice error={state.error} retry={() => void state.refresh()} />
       {state.loading && !billing ? (
-        <Loading label="Loading Flux Billing…" />
+        <Loading label="Loading Amity AI Billing…" />
       ) : billing ? (
         <>
           <section className="alloy-flux-section">
@@ -368,11 +368,11 @@ export function FluxBillingScreen() {
           <section className="alloy-flux-section">
             <h2>Membership & Allowance</h2>
             {billing.fullAccess ? (
-              <p>Your existing full access includes Flux without a monthly credit allowance.</p>
+              <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
             ) : !billing.eligible ? (
               <>
                 <p>
-                  Flux requires Plus or Pro. Free has no included Flux actions or credits.
+                  Amity AI requires Plus or Pro. Free has no included Amity AI actions or credits.
                   Previously purchased access keeps its original terms.
                 </p>
                 <Link className="alloy-text-action" to={billing.upgradeHref}>
@@ -404,7 +404,7 @@ export function FluxBillingScreen() {
                 </time>
               </p>
             )}
-            {!billing.enabled && <p role="status">Flux requests are currently unavailable.</p>}
+            {!billing.enabled && <p role="status">Amity AI requests are currently unavailable.</p>}
             {billing.enabled && !billing.fullAccess && (
               <p>Maximum per request: {creditAmount(billing.maximumRequestCredits)} credits</p>
             )}
@@ -445,7 +445,7 @@ export function FluxBillingScreen() {
           </section>
         </>
       ) : (
-        !state.error && <p role="status">Flux billing is unavailable.</p>
+        !state.error && <p role="status">Amity AI billing is unavailable.</p>
       )}
       <div className="alloy-flux-chat-link">
         <ErrorNotice error={flux.error} />
@@ -455,7 +455,7 @@ export function FluxBillingScreen() {
           disabled={flux.pending}
           onClick={flux.open}
         >
-          {flux.pending ? "Opening…" : "Talk to Flux"}{" "}
+          {flux.pending ? "Opening…" : "Talk to Amity AI"}{" "}
           <ArrowRight size={16} />
         </button>
       </div>

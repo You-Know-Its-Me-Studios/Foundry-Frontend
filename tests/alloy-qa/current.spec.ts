@@ -286,19 +286,19 @@ test("@compat DM-only inbox rows, avatars, rail placement and actual Room select
 test("Room toggle, slash picker filtering, Escape/IME and no accidental sends", async ({ page, context }) => {
   const h = await hub(context), room = h.rooms[0], path = `/alloy/messages/${room.id}`;
   await page.goto(path); await page.getByRole('button',{name:'Room Settings',exact:true}).click();
-  const toggle = page.getByRole('switch',{name:'Enable Flux AI',exact:true}); await expect(toggle).not.toBeChecked();
+  const toggle = page.getByRole('switch',{name:'Enable Amity AI',exact:true}); await expect(toggle).not.toBeChecked();
   await toggle.click(); await expect(toggle).toBeChecked();
   await page.getByRole('button',{name:'Back to Room',exact:true}).click();
-  await expect(page.locator(`.alloy-sidebar a[href="${path}"] img[alt="Flux Enabled"]`)).toBeVisible();
+  await expect(page.locator(`.alloy-sidebar a[href="${path}"] img[alt="Amity AI Enabled"]`)).toBeVisible();
   const input = page.getByRole('textbox',{name:'Message',exact:true});
-  for (const value of ['/','/f','/fl','/flu','/flux']) { await input.fill(value); await expect(page.getByRole('option',{name:/flux/i})).toBeVisible(); }
+  for (const value of ['/','/a','/am','/ami','/amit','/amity']) { await input.fill(value); await expect(page.getByRole('option',{name:/amity/i})).toBeVisible(); }
   await input.press('Escape'); await expect(page.getByRole('listbox')).toHaveCount(0);
   await input.press('ArrowRight'); await expect(page.getByRole('listbox')).toHaveCount(0);
-  await input.fill(''); await input.fill('/fl existing prompt');
+  await input.fill(''); await input.fill('/am existing prompt');
   await input.evaluate((el: HTMLTextAreaElement)=>{el.setSelectionRange(3,3);el.dispatchEvent(new Event('select',{bubbles:true}));});
   await input.press('ArrowLeft'); await input.press('ArrowRight');
-  await expect(page.getByRole('option',{name:/flux/i})).toBeVisible();
-  await input.press('Tab'); await expect(input).toHaveValue('/flux existing prompt'); await expect(input).toBeFocused();
+  await expect(page.getByRole('option',{name:/amity/i})).toBeVisible();
+  await input.press('Tab'); await expect(input).toHaveValue('/amity existing prompt'); await expect(input).toBeFocused();
   const messages = await (await context.request.get(`${api}/alloy/conversations/${room.id}/messages`)).json(); expect(messages.messages).toHaveLength(0);
   await input.fill(''); await input.fill('/');
   await input.dispatchEvent('compositionstart'); await input.press('Enter');
@@ -308,7 +308,7 @@ test("Room toggle, slash picker filtering, Escape/IME and no accidental sends", 
   await input.fill('/'); await capture(page,'slash-picker');
   await page.getByRole('button',{name:'Room Settings',exact:true}).click(); await toggle.click(); await expect(toggle).not.toBeChecked();
   await page.getByRole('button',{name:'Back to Room',exact:true}).click(); await input.fill(''); await input.fill('/');
-  await expect(page.getByRole('option',{name:/flux/i})).toHaveCount(0);
+  await expect(page.getByRole('option',{name:/amity/i})).toHaveCount(0);
   await expect(page.getByRole('option',{name:/search/i})).toBeVisible();
 });
 

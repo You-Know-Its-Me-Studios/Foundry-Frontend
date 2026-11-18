@@ -55,13 +55,13 @@
   line-height: 1.25;
   margin: 0 0 16px;
 }
-.alloy-app .alloy-briefing-section ul {
+.alloy-app .alloy-briefing-section > ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   list-style: none;
   padding: 0;
   margin: 0;
-}
-.alloy-app .alloy-briefing-section li {
-  border-bottom: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-briefing-section-links {
   display: flex;

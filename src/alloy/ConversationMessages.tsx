@@ -23,7 +23,7 @@ import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { ServiceError } from "../domain/models";
 import { alloyApi, type Detail, type Message } from "./api";
 import { useAction, useResource } from "./state";
-import { Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
+import { AMITY_PROFILE, Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
 import { messageIdentity, type TimelineMessage } from "./delivery";
 import { revealMessage } from "./useTimelineScroll";
 import { submitMessageOnEnter } from "./messageKeyboard";
@@ -167,14 +167,8 @@ export function MessageRow({
     [reactionPicker, setReactionPicker] = useState<HTMLButtonElement | null>(null);
   const action = useAction(refresh),
     sender =
-      message.senderId === "flux-ai"
-        ? {
-            id: "flux-ai",
-            name: "Flux AI",
-            handle: "flux-ai",
-            role: "AI assistant",
-            service: "flux" as const
-          }
+      message.senderId === AMITY_PROFILE.id
+        ? AMITY_PROFILE
         : detail.members.find(p => p.id === message.senderId),
     canManage = message.senderId === person.id || detail.conversation.permissions?.manageMessages;
   const support = detail.conversation.kind === "support";

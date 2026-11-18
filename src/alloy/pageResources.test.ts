@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { PageResourceCache } from "../app/resources";
 import { reconcilePageResources } from "./pageResources";
 
-it("retains an authorized working editor for trusted content-only changes while clearing derived Flux data", () => {
+it("retains an authorized working editor for trusted content-only changes while clearing derived Amity AI data", () => {
   const cache = new PageResourceCache();
   const artifact = cache.get("artifact:work:"),
     history = cache.get("artifact-history:work"),

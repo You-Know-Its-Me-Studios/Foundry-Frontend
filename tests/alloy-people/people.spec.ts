@@ -66,13 +66,13 @@ test("real initial directory, name/handle search, no results and responsive keyb
   await searchFor(page, "nobody-matches-this-query");
   await expect(directory(page).getByRole("heading", { name: "No Matching People" })).toBeVisible();
   await page.getByRole("button", { name: "Clear", exact: true }).click();
-  await expect(directory(page).getByRole("button", { name: "Open Chat with Flux AI" })).toBeVisible();
+  await expect(directory(page).getByRole("button", { name: "Open Chat with Amity AI" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await capture(page, "directory-mobile");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 320, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await expect(directory(page).getByRole("button", { name: "Open Chat with Flux AI" })).toBeVisible();
+  await expect(directory(page).getByRole("button", { name: "Open Chat with Amity AI" })).toBeVisible();
 });
 
 test("explicit user actions reuse a DM or select a new recipient without sending or checkbox navigation", async ({ page, context }) => {
@@ -107,7 +107,7 @@ test("Flux opens only explicitly, retains private history and supports its exist
   let opens = 0, prompts = 0;
   page.on("request", request => { if (request.method() !== "POST") return; const path = new URL(request.url()).pathname; if (path.endsWith("/flux/conversation")) opens++; if (/\/messages$/.test(path) || /\/flux\/requests/.test(path)) prompts++; });
   await page.goto("/alloy/people");
-  const open = directory(page).getByRole("button", { name: "Open Chat with Flux AI" });
+  const open = directory(page).getByRole("button", { name: "Open Chat with Amity AI" });
   await expect(open).toBeVisible();
   expect(opens).toBe(0); expect(prompts).toBe(0);
   await capture(page, "directory-flux-entry");

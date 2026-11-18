@@ -9,6 +9,7 @@ import { request } from "../services/api";
 import {
   alloyApi,
   assignableRole,
+  ROOM_PURPOSE_MAX_LENGTH,
   type Conversation,
   type Detail,
   type Person,
@@ -30,7 +31,8 @@ export function ConversationMenu({
   close: () => void;
   done: () => Promise<void>;
 }) {
-  const [subject, setSubject] = useState(conversation.subject),
+  const [subject, setSubject] = useState<string>(),
+    [purpose, setPurpose] = useState<string>(),
     [report, setReport] = useState(false),
     [acl, setAcl] = useState(false),
     [remove, setRemove] = useState(false),
@@ -96,23 +98,48 @@ export function ConversationMenu({
             className="alloy-stack"
             onSubmit={e => {
               e.preventDefault();
-              void action.run(() =>
-                alloyApi.conversationAction(conversation.id, "rename", {
-                  subject
+              void action
+                .run(async () => {
+                  await alloyApi.conversationAction(conversation.id, "rename", {
+                    subject: subject ?? conversation.subject,
+                    ...(room && purpose !== undefined ? { purpose: purpose.trim() } : {})
+                  });
+                  return true;
                 })
-              );
+                .then(saved => {
+                  if (saved && isCurrentTask()) {
+                    setSubject(undefined);
+                    setPurpose(undefined);
+                  }
+                });
             }}
           >
             <Field label={room ? "Room Name" : "Conversation Name"}>
               <input
-                value={subject}
+                value={subject ?? conversation.subject}
                 required
                 maxLength={100}
+                disabled={action.pending}
                 onChange={e => setSubject(e.target.value)}
               />
             </Field>
+            {room && (
+              <Field
+                label="Room Purpose"
+                hint="Shown under the room name at the top of the conversation."
+              >
+                <textarea
+                  name="purpose"
+                  rows={2}
+                  maxLength={ROOM_PURPOSE_MAX_LENGTH}
+                  value={purpose ?? conversation.purpose ?? ""}
+                  disabled={action.pending}
+                  onChange={event => setPurpose(event.target.value)}
+                />
+              </Field>
+            )}
             <button className="alloy-secondary" disabled={action.pending}>
-              Save Name
+              {room ? "Save Room Details" : "Save Name"}
             </button>
           </form>
         )}
@@ -208,7 +235,7 @@ function RoomFluxSetting({
             });
           }}
         />
-        Enable Flux AI{action.pending && <small role="status">Saving…</small>}
+        Enable Amity AI{action.pending && <small role="status">Saving…</small>}
       </label>
       <ErrorNotice error={action.error} />
     </div>

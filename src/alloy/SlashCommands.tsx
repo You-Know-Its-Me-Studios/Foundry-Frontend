@@ -10,7 +10,7 @@ import {
 import { createPortal } from "react-dom";
 import { Bell, BellSlash, MagnifyingGlass } from "@phosphor-icons/react";
 import type { Conversation } from "./api";
-import { FLUX_AVATAR } from "./ui";
+import { AMITY_PROFILE, Avatar } from "./ui";
 import { hasCommandModifier } from "../app/keyboardShortcuts";
 
 type CommandActions = {
@@ -51,21 +51,23 @@ export const slashCommands: readonly CommandDefinition[] = [
     execute: (_text, actions) => actions.mute(false)
   },
   {
-    name: "/flux",
-    description: "Ask Flux AI",
+    name: "/amity",
+    description: "Ask Amity AI",
     argument: "prompt",
     available: c =>
       c.permissions.send !== false &&
       (c.service === "flux" || (c.kind === "room" && c.fluxEnabled === true)),
-    unavailable: "Flux is not enabled here. Use an enabled Room or your Flux DM."
+    unavailable: "Amity AI is not enabled here. Use an enabled Room or your Amity AI DM."
   }
 ];
 
 export function parseSlashCommand(body: string) {
   const match = body.match(/^(\/[a-z]+)(?:\s|$)/);
-  const definition = match && slashCommands.find(command => command.name === match[1]);
+  if (!match) return undefined;
+  const name = match[1] === "/flux" ? "/amity" : match[1];
+  const definition = slashCommands.find(command => command.name === name);
   return definition
-    ? { definition, argument: body.slice(definition.name.length).trim() }
+    ? { definition, argument: body.slice(match[1].length).trim() }
     : undefined;
 }
 
@@ -87,7 +89,7 @@ export function validateSlashCommand(
     throw new Error(`Use ${definition.name} without additional text.`);
   if (definition.argument === "search" && (argument.length < 2 || argument.length > 200))
     throw new Error("Add 2–200 characters after /search.");
-  if (definition.argument === "prompt" && !argument) throw new Error("Add a question after /flux.");
+  if (definition.argument === "prompt" && !argument) throw new Error("Add a question after /amity.");
 }
 
 /** Focus stays in the message input; the portal only supplies command choices. */
@@ -247,8 +249,8 @@ export function useSlashCommands(
                   onPointerMove={() => setSelected(index)}
                   onClick={() => choose(index)}
                 >
-                  {command.name === "/flux" ? (
-                    <img src={FLUX_AVATAR} width={24} height={24} alt="" />
+                  {command.argument === "prompt" ? (
+                    <Avatar person={AMITY_PROFILE} small />
                   ) : command.name === "/search" ? (
                     <MagnifyingGlass size={20} aria-hidden="true" />
                   ) : command.name === "/mute" ? (

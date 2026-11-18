@@ -34,7 +34,7 @@ import {
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { useAction, useAlloy } from "./state";
-import { Avatar, Empty, ErrorNotice, PagePending, FLUX_AVATAR, spaceTypeLabel } from "./ui";
+import { AMITY_AVATAR, AMITY_PROFILE, Avatar, Empty, ErrorNotice, PagePending, spaceTypeLabel } from "./ui";
 import { ShellPending } from "./ShellPending";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import { Communities } from "./Communities";
@@ -96,6 +96,14 @@ function AlloyContent() {
     location = useLocation();
   const moved = foundryDestination(location.pathname);
   if (moved) return <Navigate replace to={`${moved}${location.search}${location.hash}`} />;
+  const legacyAmity = legacyAlloyPath(location.pathname).match(/^\/alloy\/flux(\/billing)?\/?$/i);
+  if (legacyAmity)
+    return (
+      <Navigate
+        replace
+        to={alloyPath(`/alloy/amity${legacyAmity[1] || ""}${location.search}${location.hash}`)}
+      />
+    );
   if (appLoading)
     return (
       <ShellPending label="Opening Alloy…">
@@ -345,7 +353,7 @@ function Shell() {
     : messagesRoute &&
         (!conversationId || conversationId === "new" || (current && isDirectConversation(current)))
       ? "messages"
-      : /^\/alloy\/flux(?:\/|$)/.test(legacyAlloyPath(location.pathname))
+      : /^\/alloy\/amity(?:\/|$)/.test(legacyAlloyPath(location.pathname))
         ? "flux"
         : location.pathname === alloyPath("/alloy") || /^\/alloy\/?$/.test(legacyAlloyPath(location.pathname))
           ? "home"
@@ -374,7 +382,7 @@ function Shell() {
       : location.pathname === alloyPath("/alloy/messages/new")
         ? "New Conversation"
         : primaryDestination === "flux"
-          ? "Flux AI"
+          ? "Amity AI"
           : location.pathname.startsWith(alloyPath("/alloy/search"))
             ? params.get("scope") === "messages"
               ? "Search Direct Messages"
@@ -714,11 +722,11 @@ function Shell() {
                               <span>{room.subject}</span>
                               {room.fluxEnabled && (
                                 <img
-                                  src={FLUX_AVATAR}
+                                  src={AMITY_AVATAR}
                                   className="alloy-room-flux"
                                   width={16}
                                   height={16}
-                                  alt="Flux Enabled"
+                                  alt="Amity AI Enabled"
                                 />
                               )}
                             </span>
@@ -761,7 +769,7 @@ function Shell() {
             </section>
             <nav className="alloy-workspace-nav alloy-sidebar-tools" aria-label="Tools">
               <Link
-                to={alloyPath("/alloy/flux")}
+                to={alloyPath("/alloy/amity")}
                 className={
                   primaryDestination === "flux" || current?.service === "flux"
                     ? "active"
@@ -771,8 +779,8 @@ function Shell() {
                   primaryDestination === "flux" || current?.service === "flux" ? "page" : undefined
                 }
               >
-                <img src={FLUX_AVATAR} alt="" width={24} height={24} />
-                <span>Flux AI</span>
+                <Avatar person={AMITY_PROFILE} small />
+                <span>{AMITY_PROFILE.name}</span>
               </Link>
             </nav>
           </div>
@@ -813,8 +821,8 @@ function Shell() {
                   {import.meta.env.DEV && !isAlloyHostname(browserHostname()) && (
                     <Route path="home" element={<HomeScreen />} />
                   )}
-                  <Route path="flux" element={<FluxScreen />} />
-                  <Route path="flux/billing" element={<FluxBillingScreen />} />
+                  <Route path="amity" element={<FluxScreen />} />
+                  <Route path="amity/billing" element={<FluxBillingScreen />} />
                   <Route path="messages" element={<Conversations />} />
                   <Route path="people" element={<PeopleDirectory />} />
                   <Route path="messages/new" element={<NewConversationScreen />} />

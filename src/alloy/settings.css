@@ -493,10 +493,9 @@
   min-height: var(--alloy-button-height);
   font-size: var(--alloy-body-size);
 }
-.alloy-app .alloy-flux-heading h1 > img {
+.alloy-app .alloy-flux-heading h1 > .alloy-avatar {
   margin-right: 10px;
   vertical-align: -6px;
-  border-radius: var(--alloy-control-radius);
 }
 .alloy-app .alloy-flux-intro {
   max-width: 880px;

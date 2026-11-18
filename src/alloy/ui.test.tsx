@@ -294,28 +294,28 @@ it("completes leading Room commands without submitting, preserves prompt text, a
       document.dispatchEvent(new Event("selectionchange", { bubbles: true }));
     });
   }
-  for (const prefix of ["/", "/f", "/fl", "/flu", "/flux"]) {
+  for (const prefix of ["/", "/a", "/am", "/ami", "/amit", "/amity"]) {
     await draft(prefix);
     expect(
       [...container.querySelectorAll('[role="option"]')].some(
-        option => option.textContent === "/flux Ask Flux AI"
+        option => option.textContent === "/amity Ask Amity AI"
       )
     ).toBe(true);
   }
   await key(input, "ArrowDown");
   await key(input, "Tab");
-  expect(input.value).toBe("/flux ");
+  expect(input.value).toBe("/amity ");
   expect(send).not.toHaveBeenCalled();
   expect(container.querySelector('[role="listbox"]')).toBeNull();
   await draft("");
-  await draft("/fl keep this prompt", 3);
+  await draft("/am keep this prompt", 3);
   await key(input, "Enter");
-  expect(input.value).toBe("/flux keep this prompt");
+  expect(input.value).toBe("/amity keep this prompt");
   expect(send).not.toHaveBeenCalled();
   await draft("");
   await draft("/");
   await key(input, "Escape");
-  await draft("/fl");
+  await draft("/am");
   expect(container.querySelector('[role="listbox"]')).toBeNull();
   await key(input, "Enter");
   expect(send).toHaveBeenCalledOnce();
@@ -325,19 +325,19 @@ it("completes leading Room commands without submitting, preserves prompt text, a
     expect(container.querySelector('[role="listbox"]')).toBeNull();
   }
   await draft("");
-  await draft("/f");
+  await draft("/a");
   await act(async () =>
     input.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Enter", isComposing: true, bubbles: true })
     )
   );
-  expect(input.value).toBe("/f");
+  expect(input.value).toBe("/a");
   expect(send).not.toHaveBeenCalled();
   await act(async () => container.querySelector<HTMLElement>('[role="option"]')!.click());
-  expect(input.value).toBe("/flux ");
+  expect(input.value).toBe("/amity ");
   expect(send).not.toHaveBeenCalled();
   await draft("");
-  await draft("/f");
+  await draft("/a");
   await act(async () =>
     document.querySelector("#away")!.dispatchEvent(new Event("pointerdown", { bubbles: true }))
   );

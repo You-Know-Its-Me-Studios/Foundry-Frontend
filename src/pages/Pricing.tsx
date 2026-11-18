@@ -31,7 +31,7 @@ export function Pricing() {
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
     ...(plan.fluxCredits > 0
-      ? [`${plan.fluxCredits.toLocaleString()} Flux credits per subscription month`]
+      ? [`${plan.fluxCredits.toLocaleString()} Amity AI credits per subscription month`]
       : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
     plan.paidProducts === null
@@ -100,7 +100,7 @@ export function Pricing() {
               </div>
               <p className="muted">
                 {annual
-                  ? "Pay once per year. Project Bids and Flux credits are issued monthly."
+                  ? "Pay once per year. Project Bids and Amity AI credits are issued monthly."
                   : "Pay monthly. Cancel before your next renewal."}
               </p>
             </div>
@@ -217,7 +217,7 @@ export function Pricing() {
                 <li>
                   A project bid is only used when a new project or role proposal goes through.
                 </li>
-                <li>Project bids and Flux credits refresh monthly and don’t roll over.</li>
+                <li>Project bids and Amity AI credits refresh monthly and don’t roll over.</li>
                 <li>Storage is shared across Foundry, Alloy, courses and the marketplace.</li>
                 <li>If you downgrade, you get 30 days to bring your files under the new limit.</li>
                 <li>

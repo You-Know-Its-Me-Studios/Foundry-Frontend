@@ -49,6 +49,9 @@ The source folder contains 16 files and sits outside the frontend Git repository
 
 IBM Plex Sans and IBM Plex Mono are bundled locally from Fontsource under SIL Open Font License 1.1. Their license is included at `public/fonts/OFL.txt`. Inter (regular and bold) remains solely for the Convert Profile to Resume PDF, with its license at `public/licenses/inter-ofl.txt`. Phosphor Icons retain their MIT notice at `public/licenses/phosphor-mit.txt`. Gochi Hand 5.3.0 is self-hosted from Fontsource for handwritten workshop notes under SIL Open Font License 1.1. Its license is included at `public/licenses/gochi-hand-ofl.txt`. No remote font service is used. Existing news imagery retains its approved source and attribution.
 
+## Amity AI mark
+
+`public/media/amity-ai.png` is the transparent 256 × 256 UI export of the owner's supplied triangular mark. Built-in ImageGen recolored the supplied composition using Alloy's copper, bronze, amber, ink, and parchment palette. Alloy uses it on the assistant's sidebar entry, avatars, and Room command controls.
 
 ## Generated Software Previews
 

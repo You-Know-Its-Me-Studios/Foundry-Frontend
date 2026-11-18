@@ -42,10 +42,12 @@ export type Member = {
 export type Role = { id: string; name: string; permissions: string[]; builtin?: "owner" };
 export const assignableRole = (role: Role) => role.id !== "owner" && role.builtin !== "owner";
 export type Permissions = Record<string, boolean>;
+export const ROOM_PURPOSE_MAX_LENGTH = 240;
 export type Conversation = {
   id: string;
   kind: "dm" | "group" | "room" | "project" | "support";
   subject: string;
+  purpose?: string;
   participantIds: string[];
   readAt: Record<string, string>;
   communityId?: string;

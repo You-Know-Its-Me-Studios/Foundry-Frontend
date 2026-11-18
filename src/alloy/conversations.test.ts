@@ -18,7 +18,7 @@ const conversation = (id: string, input: Partial<Conversation> = {}): Conversati
   ...input
 });
 
-it("includes one-to-one, multiparty and Flux conversations with absent or empty context", () => {
+it("includes one-to-one, multiparty and Amity AI conversations with absent or empty context", () => {
   const rows = [
     conversation("dm"),
     conversation("group", {

@@ -164,7 +164,7 @@ export class MessagingSession {
           if (!quote.enabled)
             throw new ServiceError(
               "PERMISSION",
-              quote.reason || "Flux is temporarily unavailable."
+              quote.reason || "Amity AI is temporarily unavailable."
             );
           item.maximum = quote.maximumUnits;
         }

@@ -21,7 +21,7 @@ import {
   X
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import { alloyApi, type Community } from "./api";
+import { alloyApi, ROOM_PURPOSE_MAX_LENGTH, type Community } from "./api";
 import { useAction, useAlloy, useResource, humanDate } from "./state";
 import {
   CommunityArtwork,
@@ -915,6 +915,7 @@ function RoomEditor({
 }) {
   const draft = useCommunityDraft(`${community.id}/settings/rooms`, {
     subject: "",
+    purpose: "",
     fluxEnabled: false as boolean,
     readMode: "",
     sendMode: "",
@@ -947,8 +948,10 @@ function RoomEditor({
         setNameError("");
         void action.run(async () => {
           validateRoomAccess(permissions);
+          const purpose = draft.value.purpose.trim();
           const result = await alloyApi.createRoom(community.id, {
             subject: draft.value.subject.trim(),
+            ...(purpose ? { purpose } : {}),
             fluxEnabled: !!community.permissions?.owner && draft.value.fluxEnabled === true,
             permissions
           });
@@ -982,6 +985,20 @@ function RoomEditor({
             {nameError}
           </p>
         )}
+        <Field
+          label="Room Purpose"
+          hint="Shown under the room name at the top of the conversation."
+        >
+          <textarea
+            name="purpose"
+            rows={2}
+            maxLength={ROOM_PURPOSE_MAX_LENGTH}
+            value={draft.value.purpose}
+            onChange={event =>
+              draft.update(current => ({ ...current, purpose: event.target.value }))
+            }
+          />
+        </Field>
         <RoomAccessFields
           roles={community.roles}
           value={permissions}
@@ -998,7 +1015,7 @@ function RoomEditor({
         {community.permissions?.owner && (
           <label className="alloy-room-flux-setting alloy-toggle">
             <span>
-              <strong>Allow Flux AI in This Room</strong>
+              <strong>Allow Amity AI in This Room</strong>
               <small>Owner only.</small>
             </span>
             <input

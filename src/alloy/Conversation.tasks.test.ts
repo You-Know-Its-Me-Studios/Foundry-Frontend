@@ -428,7 +428,7 @@ it("requires a predefined reason and conditional details, preserving input after
   expect(mocks.draft.clearIfMatches).not.toHaveBeenCalled();
 });
 
-it("saves the owner-only Room Flux setting independently, prevents repeats, and retains saved state on failure", async () => {
+it("saves the owner-only Room Amity AI setting independently, prevents repeats, and retains saved state on failure", async () => {
   const detail = await mocks.api.conversation();
   detail.conversation = {
     ...detail.conversation,
