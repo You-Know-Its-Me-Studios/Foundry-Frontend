@@ -164,7 +164,7 @@ export function ThemeToggle({ disabled }: { disabled?: boolean }) {
   return (
     <div className={styles.controls} role="group" aria-label="Appearance">
       <label className={styles.auto}>
-        Auto
+        <span className={styles.switchLabel}>Auto</span>
         <input
           type="checkbox"
           {...{ switch: "" }}

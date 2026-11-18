@@ -26,6 +26,11 @@
   cursor: pointer;
 }
 
+.switchLabel {
+  position: relative;
+  inset-block-start: 2px;
+}
+
 .auto input,
 .range {
   position: absolute;

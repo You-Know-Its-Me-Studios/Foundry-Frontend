@@ -9,7 +9,7 @@ export function LineBoilToggle({ disabled = false }: { disabled?: boolean }) {
       data-line-boil-toggle
       title={reducedMotion ? "Line Boil is off while reduced motion is enabled." : undefined}
     >
-      Line Boil
+      <span className={styles.switchLabel}>Line Boil</span>
       <input
         type="checkbox"
         {...{ switch: "" }}
