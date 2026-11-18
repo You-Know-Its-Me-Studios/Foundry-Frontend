@@ -1969,6 +1969,46 @@ dialog > .actions {
 .recruitment-filters select {
   font-size: 13px;
 }
+.saved-search-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding-block: 16px;
+  border-block-end: 1px solid var(--line);
+}
+.saved-search-row:hover {
+  background: var(--panel);
+}
+.saved-search-summary {
+  display: grid;
+  flex: 1 1 11rem;
+  min-inline-size: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.saved-search-summary h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+.saved-search-link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.saved-search-link:hover {
+  color: var(--accent-hover);
+}
+.saved-search-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-inline-start: auto;
+  max-inline-size: 100%;
+}
 .activity-list {
   border-top: 1px solid var(--line);
 }
@@ -1987,14 +2027,6 @@ dialog > .actions {
 .activity-copy {
   flex: 1;
   min-width: 0;
-}
-.activity-row .saved-search-link {
-  color: var(--accent);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.activity-row .saved-search-link:hover {
-  color: var(--accent-hover);
 }
 .activity-row h3 {
   margin: 6px 0 !important;

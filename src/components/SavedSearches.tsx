@@ -134,8 +134,8 @@ export function SavedSearchList({
       {saved.loading && !saved.data && <SectionLoader label="Loading saved searches…" />}
 
       {searches.map(s => (
-        <article className="activity-row" key={s.id}>
-          <div className="grow">
+        <article className="saved-search-row" key={s.id}>
+          <div className="saved-search-summary">
             <h3>
               <Link className="saved-search-link" to={`/${s.kind}?${s.query}`} onClick={onSelect}>
                 {s.name}
@@ -143,7 +143,7 @@ export function SavedSearchList({
             </h3>
             <span className="small muted">{s.kind === "projects" ? "Projects" : "People"}</span>
           </div>
-          <>
+          <div className="saved-search-actions">
             {membership.data?.features["matching-alerts"] ? (
               <Link className="text-link" to={alertPath(s, alerts.data?.items)}>
                 Matching Alert
@@ -151,14 +151,15 @@ export function SavedSearchList({
             ) : (
               <UpgradeLink feature="matching-alerts">Matching alerts · Plus</UpgradeLink>
             )}
-          </>
-          <button
-            className="button subtle small"
-            disabled={task.pending}
-            onClick={() => void task.run(() => services.library.removeSearch(s.id))}
-          >
-            Remove Search
-          </button>
+            <button
+              type="button"
+              className="button subtle small"
+              disabled={task.pending}
+              onClick={() => void task.run(() => services.library.removeSearch(s.id))}
+            >
+              Remove Search
+            </button>
+          </div>
         </article>
       ))}
       <DataState
@@ -176,19 +177,29 @@ export function SavedSearchList({
               )
           )
           .map(a => (
-            <article className="activity-row" key={a.id}>
-              <div className="grow">
-                <Link className="saved-search-link" to={`/${a.kind}?${a.query}`} onClick={onSelect}>
-                  {a.title}
-                </Link>
-                <p>Matching Alert · {a.enabled ? "Enabled" : "Paused"}</p>
+            <article className="saved-search-row" key={a.id}>
+              <div className="saved-search-summary">
+                <h3>
+                  <Link
+                    className="saved-search-link"
+                    to={`/${a.kind}?${a.query}`}
+                    onClick={onSelect}
+                  >
+                    {a.title}
+                  </Link>
+                </h3>
+                <span className="small muted">
+                  Matching Alert · {a.enabled ? "Enabled" : "Paused"}
+                </span>
               </div>
-              <Link
-                className="text-link"
-                to={`/workspace/editor/alerts/${a.id}?returnTo=${encodeURIComponent(`/${a.kind}?${a.query}`)}`}
-              >
-                Edit Alert
-              </Link>
+              <div className="saved-search-actions">
+                <Link
+                  className="text-link"
+                  to={`/workspace/editor/alerts/${a.id}?returnTo=${encodeURIComponent(`/${a.kind}?${a.query}`)}`}
+                >
+                  Edit Alert
+                </Link>
+              </div>
             </article>
           ))}
       </DataState>
