@@ -21,8 +21,8 @@ Foundry and Alloy use plain global CSS files. These rules keep that manageable.
 4. **Win with structure, not weight.** Do not add `!important` or stack classes
    to beat another selector. If two rules fight, move or narrow the older one.
 5. **Use theme tokens.** Colours, spacing and radii come from the custom
-   properties at the top of `styles.css` (dark values in `theme-dark.css`) and
-   in `alloy/theme.css`, so dark mode works.
+   properties at the top of `styles.css` and in `alloy/theme.css`.
+   `public/application-branding.js` sets the active color palette before startup.
 
 ## Allowed exceptions
 
@@ -55,5 +55,23 @@ outline on scrollable dialogs and a dashed pencil border for empty states.
 
 `index.html` supplies both SVG filters. `src/app/lineBoil.ts` cycles three
 drawings six times per second. It pauses in a hidden tab and uses the first
-drawing for reduced motion. Dark theme keeps the same shapes with paper-colored
-outlines and dark fills from `theme-dark.css`.
+drawing for reduced motion. The appearance palette supplies paper-colored
+outlines and dark fills as the theme darkens.
+
+## Appearance
+
+`ThemeToggle` serves Foundry and Alloy. The startup script supplies the same
+theme state that React subscribes to through `src/app/theme.ts`. Use semantic
+surface, text, accent, and control tokens so components follow the full palette
+range. Reserve `data-theme` for the browser color scheme and other binary states.
+
+New preferences default to Auto. Auto follows the viewer's profile timezone or
+the browser clock using a smooth schedule with a midday and overnight plateau.
+The parent-domain preference cookie shares Auto and manual settings across
+Foundry and Alloy. A timezone hint from the signed-in profile is cached on its
+own origin for first paint and cleared when that origin confirms sign-out.
+
+Surfaces pass through a common relative luminance where dark and light
+foregrounds can each meet the text-contrast target. Text and control tokens
+adjust against those surfaces. At the midpoint, the foreground changes polarity
+while the surfaces continue through the same luminance.

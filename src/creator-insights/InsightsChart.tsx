@@ -57,7 +57,7 @@ export function AnalyticsChart({
   onSelect?: (name: string, dataIndex?: number) => void;
   height?: number;
 }) {
-  const [theme] = useTheme();
+  const { value: themeValue } = useTheme();
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [failure, setFailure] = useState("");
@@ -124,9 +124,9 @@ export function AnalyticsChart({
     try {
       const styles = getComputedStyle(host.current);
       const foreground =
-        styles.getPropertyValue("--text").trim() || (theme === "dark" ? "#ece6d9" : "#1f2623");
+        styles.getPropertyValue("--text").trim() || (themeValue >= 0.5 ? "#ece6d9" : "#1f2623");
       const border =
-        styles.getPropertyValue("--line").trim() || (theme === "dark" ? "#414a43" : "#c9d5d0");
+        styles.getPropertyValue("--line").trim() || (themeValue >= 0.5 ? "#414a43" : "#c9d5d0");
       const object = (value: unknown): ChartOption =>
         value && typeof value === "object" ? (value as ChartOption) : {};
       const axes = (value: unknown): unknown =>
@@ -184,7 +184,7 @@ export function AnalyticsChart({
         /* A failed chart must not interrupt navigation. */
       }
     };
-  }, [ready, option, onSelect, theme]);
+  }, [ready, option, onSelect, themeValue]);
   return (
     <figure className="creator-chart" aria-label={title}>
       <figcaption>

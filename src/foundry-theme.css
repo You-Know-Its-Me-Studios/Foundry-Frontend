@@ -1,6 +1,6 @@
 /* Foundry workshop theme: hand-inked outlines that gently boil, warm paper,
  * wood/amber/copper accents and sticker cards with hard offset shadows.
- * Loaded after styles.css. Tokens live in styles.css :root (dark in theme-dark.css). */
+ * Loaded after styles.css. The shared appearance store supplies semantic colors. */
 
 body {
   font-family: var(--body);

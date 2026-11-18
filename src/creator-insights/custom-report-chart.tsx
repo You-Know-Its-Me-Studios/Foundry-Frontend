@@ -454,13 +454,13 @@ export function ReportChart({
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
-  const [themeMode] = useTheme();
+  const { value: themeValue } = useTheme();
   const theme = useMemo(() => {
     return {
-      text: chartColor("--text", themeMode === "dark" ? "#ece6d9" : "#1f2623"),
-      line: chartColor("--line", themeMode === "dark" ? "#414a43" : "#d9dcd2")
+      text: chartColor("--text", themeValue >= 0.5 ? "#ece6d9" : "#1f2623"),
+      line: chartColor("--line", themeValue >= 0.5 ? "#414a43" : "#d9dcd2")
     };
-  }, [themeMode]);
+  }, [themeValue]);
   const option = useMemo(() => chartOption(config, preview, theme), [config, preview, theme]);
   const hasValues = preview.series.some(row =>
     row.values.some(value => value !== null && value !== undefined)

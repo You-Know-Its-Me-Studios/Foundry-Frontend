@@ -71,7 +71,7 @@ export const FoundryHeader = forwardRef<
           unreadError={unreadError}
         />
         <div className="header-actions" onFocusCapture={onAccountFocus}>
-          <ThemeToggle className="icon-button" />
+          <ThemeToggle className="icon-button" disabled={!onToggle} />
           <HeaderAccountSlot>{account}</HeaderAccountSlot>
         </div>
       </div>

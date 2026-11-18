@@ -37,6 +37,7 @@ import { API_ROOT } from "./services/connection";
 import { editorialGuides } from "./content/editorial-guides";
 import { installInputModality } from "./app/inputModality";
 import { installLineBoil } from "./app/lineBoil";
+import { startTheme } from "./app/theme";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
 import { Home } from "./pages/Home";
@@ -743,6 +744,7 @@ router.subscribe(state => applyBranding(state.location.pathname, state.location.
 
 installInputModality();
 installLineBoil();
+startTheme();
 try {
   sessionStorage.removeItem("email-sign-in-offer:foundry");
   sessionStorage.removeItem("email-sign-in-offer:alloy");

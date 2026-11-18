@@ -2,6 +2,7 @@ import { PageResourceCache, resourceEntity, resourceReferences } from "./resourc
 import { clearSetupReturn } from "../services/setupReturn";
 import { clearAccountRefundIntents } from "../services/refundIntent";
 import type { PublicSnapshot } from "./publicSnapshot";
+import { setProfileThemeTimezone } from "./theme";
 import {
   cancelApplicationRequests,
   currentApplication,
@@ -109,6 +110,13 @@ export function AppProvider({
   });
   const initialPresentation = useRef(!!presentation);
   const [bootstrap, setBootstrap] = useState<BootstrapState>();
+  const profileId = bootstrap?.data.session.profileId;
+  const profile = bootstrap?.data.profiles.find(member => member.id === profileId);
+  const timezone = profile?.timezone;
+  const timezoneKnown = profileId === null || profile !== undefined;
+  useEffect(() => {
+    if (timezoneKnown) setProfileThemeTimezone(timezone);
+  }, [timezoneKnown, timezone]);
   const installed = useRef<BootstrapState>(undefined);
   const [error, setError] = useState<string>();
   const errorRef = useRef<string>(undefined);

@@ -13,6 +13,7 @@ html:has(.alloy-layout) {
   visibility: hidden;
 }
 :root {
+  /* Light fallbacks for the semantic tokens set by application-branding.js. */
   --foundry-bg: #f5f2eb;
   --foundry-nav: #ece8df;
   --foundry-panel: #ffffff;
@@ -29,6 +30,8 @@ html:has(.alloy-layout) {
   --foundry-selected-text: #6d2d1d;
   --foundry-ink: #ffffff;
   --foundry-radius: 8px;
+  --alloy-hover: var(--foundry-panel-raised);
+  --alloy-input: var(--foundry-panel);
   --control-boundary: #82897e;
   --strong-line: #aeb4a8;
   --success-bg: #e8f1e8;
@@ -49,7 +52,7 @@ html:has(.alloy-layout) {
   --wood: #b8693a;
   --wood-dark: #97542c;
   --swatch-gray: #908e92;
-  --pin-blue: #315f76;
+  --pin-blue: var(--info);
   --on-amber: #231c17;
   --grid-line: rgba(49, 95, 118, 0.06);
   --rail-dots: #d6cfbf;
@@ -99,9 +102,9 @@ html:has(.alloy-layout) {
   --amber: var(--warning);
   --danger: var(--error);
   --error: #b42318;
-  --error-border: #b42318;
+  --error-border: var(--error);
   --warning: #855900;
-  --warning-border: #855900;
+  --warning-border: var(--warning);
   --site-header-height: 78px;
   color-scheme: light;
   --foundry-label-size: 14px;
