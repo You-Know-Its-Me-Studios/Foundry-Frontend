@@ -186,26 +186,35 @@
   line-height: 1.8;
 }
 .learning-course-overview .course-overview-aside {
+  --ink-fill: var(--card-warm);
   display: grid;
-  padding: 16px;
-  gap: 14px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: var(--foundry-radius, 12px);
+  min-inline-size: 0;
+  padding: 20px;
+  gap: 16px;
+}
+.course-overview-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--line);
+  font-size: 13px;
+}
+.course-overview-links a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.course-overview-links a:hover {
+  color: var(--accent);
 }
 .learning-course-overview .course-thumbnail {
   aspect-ratio: 2.18;
   border-radius: var(--foundry-radius, 8px);
 }
-.learning-course-overview .course-enrollment {
-  border: 0;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
 .learning-course-overview .course-enrollment h2.learning-enrollment-price {
-  font: 600 20px/1.2 var(--body);
+  font: 600 28px/1.15 var(--body);
+  font-variant-numeric: tabular-nums;
   margin: 0;
 }
 .learning-course-overview .course-overview-main .learning-instruction p {
@@ -270,11 +279,13 @@
   display: grid;
   gap: 12px;
 }
-.learning-course-overview .course-enrollment .actions > .button,
-.learning-course-overview .learning-view-creator {
+.learning-course-overview .course-enrollment .actions > .ui-button {
   justify-content: center;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
+}
+.learning-course-overview .course-enrollment .actions > .text-link {
+  justify-self: start;
 }
 .learning-enrollment-facts {
   color: var(--muted);
@@ -2145,10 +2156,4 @@
   font-size: clamp(32px, 4.2vw, 52px);
   font-weight: 700;
   letter-spacing: -0.03em;
-}
-.learning-course-overview .course-enrollment {
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-card);
-  background: var(--card-warm);
-  box-shadow: var(--shadow);
 }

@@ -167,26 +167,22 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       </section>
                     )}
                   </div>
-                  <aside className="course-overview-aside">
+                  <aside className="course-overview-aside ink">
                     <CourseEnrollment
                       overview={data}
                       refresh={() => void state.refresh()}
                       returnTo={returnTo}
                     />
 
-                    {data.creator && (
-                      <Link
-                        className="button subtle learning-view-creator"
-                        to={`/people/${encodeURIComponent(data.creator.id)}`}
-                      >
-                        View Creator
-                      </Link>
-                    )}
-
-                    {!preview && (
-                      <div className="small">
-                        <Link to="/terms">Purchase & Refund Terms</Link>
-                      </div>
+                    {(data.creator || !preview) && (
+                      <footer className="course-overview-links">
+                        {data.creator && (
+                          <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>
+                            View Creator
+                          </Link>
+                        )}
+                        {!preview && <Link to="/terms">Purchase & Refund Terms</Link>}
+                      </footer>
                     )}
                   </aside>
                 </div>
