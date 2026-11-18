@@ -19,7 +19,8 @@
   margin: 16px 0 16px;
 }
 .project-detail-page .detail-heading h1 {
-  font: 600 36px/1.15 var(--body);
+  font: 700 clamp(32px, 4.2vw, 52px)/1.05 var(--body);
+  letter-spacing: -0.03em;
   margin: 8px 0 2px;
   overflow-wrap: anywhere;
 }
@@ -34,33 +35,42 @@
   grid-column: 1;
   border: 0;
   background: none;
-  margin: 0 0 16px;
+  isolation: isolate;
+  margin: -44px 0 24px;
   position: static;
+}
+/* Multi-image galleries keep their thumbnail controls clear of the folder tabs. */
+.project-detail-page .project-cover:has(.listing-carousel-controls) + .project-section-navigation {
+  margin-top: 0;
 }
 .project-detail-page .project-section-navigation > .container {
   width: 100%;
 }
 .project-detail-page .anchor-nav {
-  gap: 20px;
-  padding: 0;
-  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  padding: 4px 12px 0;
+  border-bottom: 2.5px solid var(--outline);
   overflow-x: auto;
 }
 .project-detail-page .anchor-nav a {
-  padding: 10px 8px 13px;
-  border-bottom: 3px solid transparent;
+  padding: 8px 14px;
+  background: var(--paper-alt);
+  border: 2px solid var(--outline);
+  border-bottom: 0;
+  border-radius: 10px 12px 0 0;
   color: var(--text);
   font-size: 14px;
   white-space: nowrap;
 }
 .project-detail-page .anchor-nav a[aria-current="location"] {
-  color: var(--foundry-selected-text);
-  border-bottom-color: var(--accent);
+  color: var(--outline);
+  background: var(--panel);
+  font-weight: 700;
 }
 .project-detail-page > .project-detail-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 32%);
+  gap: 32px;
   align-items: start;
 }
 .project-detail-page .project-content {
@@ -103,10 +113,9 @@
   margin-top: 0;
 }
 .project-detail-page .next-block {
-  padding: 0;
+  padding: 16px;
   margin-top: 16px;
-  background: none;
-  border: 0;
+  --ink-fill: var(--card-warm);
 }
 .project-detail-page .next-block .eyebrow {
   font-size: 20px;
@@ -135,16 +144,24 @@
   margin: 0;
   width: 100%;
 }
-.project-detail-page .project-cover > :is(img, .project-media) {
+.project-detail-page .project-cover .listing-carousel {
+  margin: 0;
+}
+.project-detail-page .project-cover .listing-carousel-stage {
+  border: 0;
+  border-radius: 14px 11px 0 0;
+}
+.project-detail-page .project-cover > :is(img, .project-media),
+.project-detail-page .project-cover .listing-carousel-stage > img {
   width: 100%;
-  height: 140px;
+  height: clamp(170px, 23vw, 300px);
   object-fit: cover;
 }
 .project-detail-page .project-cover > .project-evidence-preview {
   width: 100%;
   height: auto;
-  min-height: 140px;
-  padding: 16px;
+  min-height: 170px;
+  padding: 16px 16px 52px;
   overflow-wrap: anywhere;
 }
 .project-detail-page .project-evidence-preview > span {
@@ -153,15 +170,12 @@
 }
 .project-detail-page .evidence-card {
   display: flex;
-  padding: 0 0 16px;
-  border: 0;
-  background: none;
+  padding: 14px 16px;
 }
 .project-detail-page .sidebar-box {
   margin: 0;
-  padding: 16px;
-  background: var(--panel);
-  border-radius: var(--foundry-radius, 12px);
+  padding: 20px;
+  --ink-fill: var(--card-warm);
 }
 .project-contribution-summary > p {
   font-size: 14px;
@@ -244,7 +258,8 @@
   align-items: start;
 }
 .role-detail h1 {
-  font: 600 28px/1.2 var(--body);
+  font: 700 clamp(30px, 4.2vw, 52px)/1.05 var(--body);
+  letter-spacing: -0.03em;
   margin: 8px 0 0;
 }
 .role-detail .lede {
@@ -271,10 +286,8 @@
   border-radius: var(--foundry-radius, 12px);
 }
 .role-detail .application-panel {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 12px);
-  background: var(--panel);
+  padding: 20px;
+  --ink-fill: var(--card-warm);
   margin-top: 16px;
 }
 .role-detail .application-panel h2 {
@@ -294,19 +307,41 @@
 }
 .person-detail.detail-page .profile-header {
   display: grid;
-  grid-template-columns: 72px minmax(180px, 1fr) minmax(0, auto);
+  grid-template-columns: clamp(110px, 13vw, 180px) minmax(180px, 1fr) minmax(0, auto);
   align-items: center;
   gap: 20px;
   margin: 16px 0 24px;
   padding: 0;
 }
-.person-detail .profile-header > .avatar {
-  border-radius: 50%;
-  width: 72px;
-  height: 72px;
+.person-detail .profile-portrait {
+  --ink-radius: 6px;
+  padding: 8px;
+}
+.person-detail .profile-portrait::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 24px);
+  width: 48px;
+  height: 16px;
+  transform: rotate(-5deg);
+  background: var(--tape);
+  filter: url(#boil-sm);
+  pointer-events: none;
+}
+.person-detail .profile-portrait > .avatar {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 0;
+  border-radius: 3px;
 }
 .person-detail .profile-heading h1 {
-  font: 600 32px/1.15 var(--body);
+  font: 700 clamp(30px, 4.2vw, 52px)/1.05 var(--body);
+  letter-spacing: -0.03em;
   margin: 0 0 4px;
 }
 .person-detail .profile-heading > .eyebrow {
@@ -336,7 +371,7 @@
 }
 @media (max-width: 1100px) {
   .person-detail.detail-page .profile-header {
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: clamp(80px, 17vw, 144px) minmax(0, 1fr);
   }
   .person-detail .profile-contact-actions {
     grid-column: 1/-1;
@@ -400,9 +435,7 @@
 }
 .person-detail .project-sidebar .sidebar-box {
   padding: 16px;
-  border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 12px);
-  background: var(--panel);
 }
 .person-detail .profile-availability dl {
   margin: 14px 0 0;
@@ -498,18 +531,14 @@
 @media (max-width: 800px) {
   .person-detail.detail-page .profile-header {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: clamp(80px, 17vw, 144px) minmax(0, 1fr);
     gap: 16px;
-  }
-  .person-detail .profile-header > .avatar {
-    width: 72px;
-    height: 72px;
   }
   .person-detail .profile-heading {
     min-width: 0;
   }
   .person-detail .profile-heading h1 {
-    font-size: 28px;
+    font-size: 32px;
     overflow-wrap: anywhere;
   }
   .person-detail .profile-heading .lede {

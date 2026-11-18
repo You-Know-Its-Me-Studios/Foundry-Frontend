@@ -162,7 +162,9 @@
 }
 .profile-record-row > .button {
   border: 0;
-  background: none;
+  --ink-fill: transparent;
+  --ink-shadow: none;
+  --ink-width: 0px;
   font-size: 15px;
   font-weight: 400;
   text-decoration: underline;
@@ -564,7 +566,9 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   min-width: 0;
 }
 .foundry-security .security-primary > .panel {
-  background: none;
+  --ink-fill: transparent;
+  --ink-shadow: none;
+  --ink-width: 0px;
   border: 0;
   border-radius: 0;
   padding: 0;
@@ -846,59 +850,81 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
 }
 .project-editor-operational .editor-layout {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr) 280px;
-  gap: 0;
-  border-top: 1px solid var(--line);
-  margin: 12px -28px 0;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 26%);
+  align-items: start;
+  gap: 24px;
+  margin-block: 24px;
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 .project-editor-operational .editor-steps {
-  padding: 16px 16px;
-  border-right: 1px solid var(--line);
+  grid-column: 1 / -1;
+  position: static;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 0 10px;
+  margin: 0;
   background: none;
-  align-self: stretch;
 }
 .project-editor-operational .editor-steps > button {
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 15px;
-  min-height: 36px;
-  margin: 0 0 8px;
-  border: 1px solid transparent;
-  border-radius: var(--foundry-radius, 8px);
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
   font-size: 14px;
   text-align: left;
+  white-space: nowrap;
   background: none;
-  color: var(--text);
-}
-.project-editor-operational .editor-steps > button.active {
-  background: var(--panel);
-  border-color: var(--line);
-  color: var(--text);
-}
-.project-editor-operational .editor-steps > button > span {
-  width: 27px;
-  height: 27px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--panel);
-  font-size: 14px;
-  flex: 0 0 27px;
-}
-.project-editor-operational .editor-steps > button.active > span {
-  background: var(--accent);
-  border-color: var(--accent);
   color: var(--muted);
 }
-html[data-theme="dark"] .project-editor-operational .editor-steps > button.active > span {
-  color: var(--ink);
+.project-editor-operational .editor-steps > button:not(:last-child)::after {
+  content: "";
+  flex: 1 1 16px;
+  margin-inline: 4px;
+  border-top: 2.5px dashed var(--pencil);
+}
+.project-editor-operational .editor-steps > button[data-completed]::after {
+  border-top-style: solid;
+  border-color: var(--outline);
+}
+.project-editor-operational .editor-steps > button > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 2px solid var(--pencil);
+  border-radius: 50%;
+  background: var(--panel);
+}
+.project-editor-operational .editor-steps > button[data-completed] > span {
+  background: var(--outline);
+  border-color: var(--outline);
+  color: var(--bg);
+}
+.project-editor-operational .editor-steps > button.active {
+  color: var(--text);
+  font-weight: 700;
+}
+.project-editor-operational .editor-steps > button.active > span {
+  background: var(--amber-light);
+  border-color: var(--outline);
+  color: var(--on-amber);
 }
 .project-editor-operational .editor-content {
-  padding: 16px 20px;
+  padding: clamp(16px, 3vw, 32px);
   min-width: 0;
   max-width: none;
+  min-height: 0;
+  border: 0;
+  background: transparent;
 }
 .project-editor-operational .project-step-fields {
   display: block;
@@ -924,8 +950,6 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
   margin: 16px 0;
 }
 .project-editor-operational .project-step-fields .panel {
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--panel);
 }
 .project-editor-operational > .page-head {
   margin-bottom: 0;
@@ -1076,11 +1100,8 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
   font-size: 15px;
 }
 .project-editor-help {
-  padding: 20px 16px;
-  border-left: 1px solid var(--line);
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.7;
+  padding: 16px 20px;
+  margin: 10px 0 0;
 }
 .project-editor-help h2 {
   font:
@@ -1186,7 +1207,6 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
 }
 .foundry-management .panel {
   border-radius: var(--foundry-radius, 9px);
-  background: var(--panel);
   margin-bottom: 16px;
 }
 .management-activity-grid {
@@ -1324,7 +1344,6 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
   min-width: 0;
 }
 .foundry-offer .recruitment-detail .panel {
-  background: var(--panel);
   border-radius: var(--foundry-radius, 9px);
   margin-bottom: 16px;
 }
@@ -1601,10 +1620,8 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
 }
 .foundry-public-portfolio .portfolio-work {
   padding: 16px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
   min-width: 0;
+  --ink-radius: 6px;
 }
 .foundry-public-portfolio .portfolio-work :is(.work-sample-media, img) {
   width: 100%;
@@ -1624,17 +1641,6 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
   line-height: 1.55;
 }
 @media (max-width: 1199px) {
-  .project-editor-operational .editor-layout {
-    grid-template-columns: 220px minmax(0, 1fr);
-  }
-  .project-editor-help {
-    grid-column: 2;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .project-editor-operational .editor-steps {
-    grid-row: span 2;
-  }
   .security-columns {
     grid-template-columns: 1fr;
   }
@@ -1664,7 +1670,7 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
 @media (max-width: 767px) {
   .project-editor-operational .editor-layout {
     display: block;
-    margin: 16px -16px 0;
+    margin: 16px 0 0;
   }
   .project-editor-operational .editor-steps {
     display: none;
@@ -2042,4 +2048,12 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
 }
 .collection-add[open] > summary {
   margin-bottom: 16px;
+}
+
+.foundry-public-portfolio .portfolio-header h1 {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+body:has(.foundry-public-portfolio) {
+  background: var(--paper-alt);
 }

@@ -600,6 +600,7 @@ function Shell() {
               value={query}
               onChange={event => setQuery(event.target.value)}
             />
+            <kbd aria-hidden="true">{searchShortcut?.replace("Control", "Ctrl")}</kbd>
           </form>
           <div className="alloy-sidebar-scroll">
             <nav className="alloy-workspace-nav" aria-label="Workspace">

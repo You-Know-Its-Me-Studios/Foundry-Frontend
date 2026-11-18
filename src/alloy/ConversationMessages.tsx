@@ -230,6 +230,7 @@ export function MessageRow({
       tabIndex={-1}
       data-message-key={messageIdentity(message)}
       data-delivery={message.delivery}
+      data-own={message.senderId === person.id || undefined}
       className={`alloy-message ${continuation ? "alloy-message-continuation" : "alloy-message-group-start"}${message.deletedAt ? " deleted" : ""}`}
     >
       <Avatar person={sender} initials />

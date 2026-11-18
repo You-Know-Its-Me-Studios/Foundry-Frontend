@@ -153,13 +153,13 @@ function Wide({
   // horizontal loader is never squeezed below its readable width.
   return (
     <div className={className} role="status" aria-busy="true">
-      <span className="sr-only">{label}</span>
       <span className="foundry-loader-wide" aria-hidden="true">
         <FoundryLoadingHorizontal width={width} style={{ width }} label={label} />
       </span>
       <span className="foundry-loader-narrow" aria-hidden="true">
         <FoundryLoadingIcon size={narrowSize} label={label} />
       </span>
+      <span className="foundry-loader-label">{label}</span>
     </div>
   );
 }
@@ -194,10 +194,10 @@ export function SectionLoader({ label, narrowSize = 64, className = "" }: WidePr
       role="status"
       aria-busy="true"
     >
-      <span className="sr-only">{label}</span>
       <span className="foundry-loader-icon" aria-hidden="true">
         <FoundryLoadingIcon size={narrowSize} label={label} />
       </span>
+      <span className="foundry-loader-label">{label}</span>
     </div>
   );
 }

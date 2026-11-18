@@ -32,6 +32,20 @@
   --error-border: #f28b7d;
   --warning: #e3b341;
   --warning-border: #e3b341;
+  /* Workshop: ink outlines become light paper lines over the dark ground. */
+  --outline: #d9d1c2;
+  --graphite: #c9c2b6;
+  --pencil: #7d7468;
+  --paper-alt: #1c201e;
+  --card-warm: #2a2721;
+  --note-paper: #3a3224;
+  --highlight-fill: #6d4d20;
+  --wood: #b8693a;
+  --wood-dark: #e0a378;
+  --swatch-gray: #908e92;
+  --pin-blue: #8ec1db;
+  --grid-line: rgba(142, 193, 219, 0.06);
+  --rail-dots: #2b302d;
   /* Shared overlay and elevation tones used by both applications. */
   --theme-shadow: #00000066;
   --theme-backdrop: #0b0d0cb3;

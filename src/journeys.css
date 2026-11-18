@@ -219,3 +219,7 @@
   padding: 0;
   margin: 0;
 }
+
+.learning-start .journey-action {
+  --ink-fill: var(--card-warm);
+}

@@ -1,3 +1,4 @@
+import { isPublicPortfolioPath } from "../domain/site-hosts";
 import { AdministrationNavigation } from "../prelaunch/AdminShell";
 import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
@@ -213,6 +214,7 @@ function FoundryLayout() {
     };
   }, [menu]);
   const isHome = location.pathname === "/";
+  const standalonePortfolio = isPublicPortfolioPath(location.pathname);
   const publicSample =
     publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
@@ -277,25 +279,27 @@ function FoundryLayout() {
         Skip to content
       </a>
       <MaintenanceNotice />
-      <FoundryHeader
-        ref={header}
-        pathname={location.pathname}
-        collapsed={collapsedNavigation}
-        open={menu}
-        alloy={alloyEntry}
-        unread={alloyUnread}
-        unreadError={alloyUnreadError}
-        account={<HeaderAccount />}
-        toggleRef={menuToggle}
-        onToggle={() => setMenu(!menu)}
-        onAccountFocus={event => {
-          if ((event.target as Node) !== menuToggle.current) setMenu(false);
-        }}
-        onBlur={event => {
-          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
-            setMenu(false);
-        }}
-      />
+      {!standalonePortfolio && (
+        <FoundryHeader
+          ref={header}
+          pathname={location.pathname}
+          collapsed={collapsedNavigation}
+          open={menu}
+          alloy={alloyEntry}
+          unread={alloyUnread}
+          unreadError={alloyUnreadError}
+          account={<HeaderAccount />}
+          toggleRef={menuToggle}
+          onToggle={() => setMenu(!menu)}
+          onAccountFocus={event => {
+            if ((event.target as Node) !== menuToggle.current) setMenu(false);
+          }}
+          onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
+              setMenu(false);
+          }}
+        />
+      )}
       {((initializing &&
         (location.pathname.startsWith("/workspace") ||
           location.pathname.startsWith("/manage/") ||
@@ -376,7 +380,7 @@ function FoundryLayout() {
             </Suspense>
           </PageLoadingScope>
         </main>
-        {location.pathname !== "/" && (
+        {!isHome && !standalonePortfolio && (
           <FoundryFooter
             additionalLinks={account && <FeedbackButton />}
           />
@@ -439,8 +443,8 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
       context === path
   );
   const links = [
-    ...core,
-    ...activeActivity.map(([, path, title, icon]) => [path, title, icon] as const)
+    ...activeActivity.map(([, path, title, icon]) => [path, title, icon, "activity"] as const),
+    ...core.map(([path, title, icon]) => [path, title, icon, "account"] as const)
   ];
   const selected = isAccountDestination(location.pathname)
     ? "/workspace/settings"
@@ -503,10 +507,11 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
         aria-label="Workspace"
         aria-hidden={pending || undefined}
       >
-        {links.map(([path, title]) => (
+        {links.map(([path, title, , group]) => (
           <Link
             key={path}
             to={path}
+            data-group={group}
             className={selected === path ? "active" : undefined}
             aria-current={selected === path ? "page" : undefined}
             aria-disabled={pending || undefined}

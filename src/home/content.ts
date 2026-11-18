@@ -1,5 +1,9 @@
+const headlineLead = "Find the",
+  headlineHighlight = "right people.";
 export const homeCopy = {
-  headline: "Find the right people.",
+  headlineLead,
+  headlineHighlight,
+  headline: `${headlineLead} ${headlineHighlight}`,
   introduction:
     "An AI-first place to find collaborators, join projects, and move the work forward together.",
   description:

@@ -13,10 +13,6 @@
   grid-template-columns: 1fr;
   width: min(480px, 100%);
   min-height: 0;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 20px);
-  overflow: hidden;
 }
 .authentication-form-side {
   display: flex;
@@ -46,8 +42,8 @@
   padding: 32px 0;
 }
 .authentication-form-content h1 {
-  font: 600 clamp(27px, 3vw, 34px)/1.15 var(--body);
-  letter-spacing: normal;
+  font: 700 clamp(30px, 4vw, 44px)/1.15 var(--body);
+  letter-spacing: -0.03em;
   margin: 0 0 12px;
   color: var(--text);
 }
@@ -68,8 +64,8 @@
   color: var(--text);
 }
 .authentication-form-content input {
-  background: var(--panel);
-  border: 1px solid var(--control-boundary, #82897e);
+  background: var(--paper-alt);
+  border: 2px solid var(--control-boundary, #82897e);
   border-radius: var(--foundry-radius, 5px);
   min-height: 46px;
   color: var(--text);
@@ -82,14 +78,10 @@
   font-weight: 600;
 }
 .authentication-form-content .button:not(.subtle):not(.danger) {
-  background: var(--auth-accent);
-  color: var(--ink);
-  border-color: var(--auth-accent);
+  --ink-fill: var(--auth-accent);
 }
 .authentication-form-content .button.subtle {
-  background: var(--panel2);
-  border-color: var(--line);
-  color: var(--text);
+  --ink-fill: var(--panel);
 }
 .authentication-form-content a:not(.button) {
   color: var(--text);
@@ -191,4 +183,17 @@
   .authentication-form-content {
     padding: 48px 0;
   }
+}
+
+.foundry-authentication .foundry-authentication-content {
+  padding: clamp(22px, 4vw, 36px);
+}
+.foundry-authentication .foundry-authentication-content h1 {
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.authentication-form-content .button:not(.subtle, .danger):hover:not(:disabled) {
+  --ink-fill: var(--accent-hover);
 }

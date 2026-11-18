@@ -32,17 +32,18 @@
 }
 .alloy-app :is(.alloy-primary, .alloy-send) {
   color: var(--alloy-primary-ink);
-  background: var(--alloy-accent);
+  --ink-fill: var(--alloy-primary);
 }
 .alloy-app :is(.alloy-primary, .alloy-send):hover {
-  background: var(--alloy-primary-hover);
+  --ink-fill: var(--alloy-primary-hover);
 }
 .alloy-app :is(h1, h2, h3) {
   letter-spacing: normal;
   font-weight: 600;
 }
 .alloy-app h1 {
-  font-size: calc(28px * var(--alloy-font-scale, 1));
+  font-size: var(--alloy-title-size, 40px);
+  letter-spacing: -0.03em;
 }
 .alloy-app h2 {
   font-size: calc(20px * var(--alloy-font-scale, 1));

@@ -109,9 +109,10 @@
   position: relative;
   margin-left: 12px;
 }
-.alloy-app .alloy-hub-directory-toolbar > .alloy-secondary::before {
+.alloy-app .alloy-hub-directory-toolbar > .alloy-secondary::after {
   position: absolute;
   inset: 0 auto 0 -14px;
+  pointer-events: none;
   border-left: 1px solid var(--alloy-border);
   content: "";
 }
@@ -136,9 +137,7 @@
   min-width: 0;
   min-height: 176px;
   padding: var(--alloy-panel-padding);
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius, 12px);
-  background: var(--alloy-raised, #ffffff);
+  --ink-fill: var(--card-warm);
 }
 .alloy-app .alloy-hub-card-main {
   display: grid;
@@ -1145,7 +1144,7 @@ html[data-theme="dark"]
   .alloy-app .alloy-hub-directory-toolbar > .alloy-secondary {
     margin-left: auto;
   }
-  .alloy-app .alloy-hub-directory-toolbar > .alloy-secondary::before {
+  .alloy-app .alloy-hub-directory-toolbar > .alloy-secondary::after {
     display: none;
   }
   .alloy-app .alloy-hub-directory-toolbar > form {

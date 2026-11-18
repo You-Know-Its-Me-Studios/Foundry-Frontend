@@ -11,3 +11,6 @@ export function isFoundryHost(hostname: string): boolean {
     "admin.joinfoundry.xyz"
   ].includes(host);
 }
+
+export const isPublicPortfolioPath = (pathname: string) =>
+  /^\/portfolio\/[^/]+\/?$/.test(pathname);

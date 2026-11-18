@@ -202,7 +202,7 @@ function ProjectBrowseCard({
   ];
   return (
     <article
-      className={`browse-card${compact ? " browse-card-compact" : gallery ? " browse-card-gallery" : ""}`}
+      className={`browse-card browse-project-card${compact ? " browse-card-compact" : gallery ? " browse-card-gallery" : ""}`}
     >
       <BrowseMedia
         to={`/projects/${project.id}`}

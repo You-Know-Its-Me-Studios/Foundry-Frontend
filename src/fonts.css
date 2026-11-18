@@ -74,3 +74,20 @@
   font-style: italic;
   font-display: swap;
 }
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+/* Handwritten notes only (one per page at most). */
+@font-face {
+  font-family: "Gochi Hand";
+  src: url("../node_modules/@fontsource/gochi-hand/files/gochi-hand-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

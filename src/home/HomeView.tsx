@@ -57,7 +57,7 @@ function CollaborationExample() {
   };
   return (
     <figure
-      className="foundry-collaboration-example"
+      className="foundry-collaboration-example ink"
       aria-label="Illustrative Workbench for the Example Project Night Signal"
     >
       <div className="foundry-example-toolbar">
@@ -205,20 +205,56 @@ export function HomeView({
 }) {
   return (
     <div className="foundry-home-page">
-      <div className="foundry-home-opening">
-        {hero}
-        <div className="foundry-home-featured">{showcase}</div>
-      </div>
+      <div className="foundry-home-opening">{hero}</div>
       <div className="foundry-home-shell">
-        <section className="foundry-home-people" aria-labelledby="home-people">
-          <div className="foundry-window-heading">
-            <h2 id="home-people">People Behind the Work</h2>
-            <Link to="/people">
-              Explore People <ArrowRight size={18} />
+        <section className="foundry-home-resources" aria-label="Marketplace, Learning and News">
+          <article className="foundry-home-resource foundry-station ink">
+            <p className="foundry-station-label" data-station="1">
+              Station 01
+            </p>
+            <h2>Marketplace</h2>
+            <Link className="foundry-home-link" to="/marketplace">
+              Find Products <ArrowRight size={18} />
+            </Link>
+          </article>
+          <div className="foundry-resource-block foundry-station ink">
+            <p className="foundry-station-label" data-station="2">
+              Station 02
+            </p>
+            <div className="foundry-resource-heading">
+              <BookOpen size={30} weight="light" />
+              <div>
+                <h2>Learning</h2>
+                <p>
+                  Build the skills, workflows, and creative practice to do your best work with
+                  others.
+                </p>
+              </div>
+            </div>
+            <Link to="/learning/resources">
+              <span>Discover practical resources</span>
+              <ArrowRight size={18} />
+            </Link>
+            <Link to="/learning/courses">
+              <span>Find your next course</span>
+              <ArrowRight size={18} />
             </Link>
           </div>
-          <div className="browse-grid">
-            <HomePeople state={peopleState} />
+          <div className="foundry-resource-block foundry-station ink">
+            <p className="foundry-station-label" data-station="3">
+              Station 03
+            </p>
+            <div className="foundry-resource-heading">
+              <Newspaper size={30} weight="light" />
+              <div>
+                <h2>News</h2>
+                <p>Latest news from around the web.</p>
+              </div>
+            </div>
+            <Link to="/news">
+              <span>Latest News</span>
+              <ArrowRight size={18} />
+            </Link>
           </div>
         </section>
         <section className="foundry-home-discovery" aria-labelledby="foundry-discovery-title">
@@ -228,29 +264,14 @@ export function HomeView({
               The right connection <br />
               changes the work.
             </h2>
-            <span className="foundry-title-rule" aria-hidden="true" />
             <p>
               Find projects to join or the people to bring yours to life. Start with a clear brief,
               discover what others bring, and build a team around something that matters.
             </p>
-            <Link className="foundry-home-link" to="/people">
-              Discover people <ArrowRight size={18} />
-            </Link>
-          </div>
-          <div className="foundry-discovery-window">
-            <div className="foundry-window-heading">
-              <h3>
-                <Folder size={20} />
-                Explore projects
-              </h3>
-              <Link to="/projects">
-                View all <ArrowUpRight size={16} />
-              </Link>
-            </div>
             <form
               action="/projects"
               method="get"
-              className="foundry-home-search"
+              className="foundry-home-search search-input"
               role="search"
               aria-label="Find a Project"
               onSubmit={onSearch}
@@ -280,9 +301,34 @@ export function HomeView({
                 All projects <ArrowRight size={14} />
               </Link>
             </nav>
+            <Link className="foundry-home-link" to="/people">
+              Discover people <ArrowRight size={18} />
+            </Link>
+          </div>
+          <div className="foundry-discovery-window">
+            <div className="foundry-window-heading">
+              <h3>
+                <Folder size={20} />
+                Explore projects
+              </h3>
+              <Link to="/projects">
+                View all <ArrowUpRight size={16} />
+              </Link>
+            </div>
+            <div className="foundry-home-featured">{showcase}</div>
           </div>
         </section>
-
+        <section className="foundry-home-people" aria-labelledby="home-people">
+          <div className="foundry-window-heading">
+            <h2 id="home-people">People Behind the Work</h2>
+            <Link to="/people">
+              Explore People <ArrowRight size={18} />
+            </Link>
+          </div>
+          <div className="browse-grid">
+            <HomePeople state={peopleState} />
+          </div>
+        </section>
         <section
           className="foundry-home-collaboration"
           aria-labelledby="foundry-collaboration-heading"
@@ -293,7 +339,6 @@ export function HomeView({
               When the team clicks, <br />
               give the work a place.
             </h2>
-            <span className="foundry-title-rule" aria-hidden="true" />
             <p>
               Keep the conversation, contributions, and next steps together. Alloy connects your
               team’s discussions, shared work, feedback, and tasks in one focused workspace.
@@ -301,58 +346,18 @@ export function HomeView({
           </div>
           <CollaborationExample />
         </section>
-
-        <section className="foundry-home-resources" aria-label="Learning, Marketplace and News">
-          <article className="foundry-home-resource">
-            <h2>Marketplace</h2>
-            <Link className="foundry-home-link" to="/marketplace">
-              Find Products <ArrowRight size={18} />
-            </Link>
-          </article>
-          <div className="foundry-resource-block">
-            <div className="foundry-resource-heading">
-              <BookOpen size={30} weight="light" />
-              <div>
-                <h2>Learning</h2>
-                <p>
-                  Build the skills, workflows, and creative practice to do your best work with
-                  others.
-                </p>
-              </div>
-            </div>
-            <Link to="/learning/resources">
-              <span>Discover practical resources</span>
-              <ArrowRight size={18} />
-            </Link>
-            <Link to="/learning/courses">
-              <span>Find your next course</span>
-              <ArrowRight size={18} />
-            </Link>
-          </div>
-          <div className="foundry-resource-block">
-            <div className="foundry-resource-heading">
-              <Newspaper size={30} weight="light" />
-              <div>
-                <h2>News</h2>
-                <p>Latest news from around the web.</p>
-              </div>
-            </div>
-            <Link to="/news">
-              <span>Latest News</span>
-              <ArrowRight size={18} />
-            </Link>
-          </div>
-        </section>
         <div className="foundry-home-next-steps">{nextSteps}</div>
-        <section className="foundry-home-closing" aria-labelledby="foundry-closing-heading">
-          <p className="foundry-home-kicker">Your next chapter starts with a connection</p>
-          <h2 id="foundry-closing-heading">Ready to build with the right people?</h2>
-          <p>Post a project, find collaborators, or discover your next opportunity on Foundry.</p>
+        <section className="foundry-home-closing ink" aria-labelledby="foundry-closing-heading">
+          <div className="foundry-home-closing-copy">
+            <p className="foundry-home-kicker">Your next chapter starts with a connection</p>
+            <h2 id="foundry-closing-heading">Ready to build with the right people?</h2>
+            <p>Post a project, find collaborators, or discover your next opportunity on Foundry.</p>
+          </div>
           <div className="foundry-home-actions">
-            <Link className="button" to={start}>
+            <Link className="button large foundry-home-primary" to={start}>
               Post a project <ArrowRight size={18} />
             </Link>
-            <Link className="foundry-home-secondary" to="/people">
+            <Link className="button large foundry-home-secondary" to="/people">
               Find talent <ArrowRight size={18} />
             </Link>
           </div>

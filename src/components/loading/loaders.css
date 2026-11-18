@@ -1,4 +1,5 @@
-/* Foundry loading states. Transparent on purpose: no background, border or shadow. */
+/* Foundry loading states. No background or shadow: page loaders stand alone, section
+ * loaders sit in a dashed pencil frame (workshop empty/upcoming treatment). */
 .foundry-loader {
   container-type: inline-size;
   display: block;
@@ -56,7 +57,16 @@ body:has(main .foundry-loader-page[aria-busy="true"]) .foundry-footer {
   padding: 32px 0;
 }
 .foundry-loader-section {
-  padding: 20px 0;
+  padding: 24px 16px;
+  border: 2.5px dashed var(--pencil);
+  border-radius: var(--radius-card);
+}
+.foundry-loader-label {
+  display: block;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
 }
 .foundry-loader-block {
   display: flex;

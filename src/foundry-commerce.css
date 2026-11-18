@@ -160,11 +160,9 @@
   top: 80px;
   min-width: 0;
   padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 12px);
-  background: var(--panel);
   display: grid;
   gap: 16px;
+  --ink-fill: var(--card-warm);
 }
 .commerce-purchase-panel h2 {
   font: 600 20px/1.2 var(--font-sans, "IBM Plex Sans", sans-serif);
@@ -402,10 +400,7 @@
   gap: 16px;
 }
 .commerce-plan {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 12px);
-  background: var(--panel);
+  padding: 24px;
   display: flex;
   flex-direction: column;
   align-items: start;
@@ -482,10 +477,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 12px);
-  background: var(--panel);
   min-width: 0;
+  --ink-fill: var(--card-warm);
 }
 .commerce-library-overview {
   display: grid;
@@ -954,16 +947,36 @@
   gap: 20px;
   margin-top: 8px;
   margin-bottom: 12px;
+  position: relative;
+  padding-top: 148px;
+  isolation: isolate;
+}
+.storefront-page .commerce-store-identity::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 128px;
+  z-index: -1;
+  background: var(--note-paper);
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-card);
 }
 .storefront-page .commerce-store-mark {
-  width: 80px;
-  height: 64px;
-  margin-left: 10px;
-  border-radius: 50%;
+  align-self: start;
+  width: clamp(64px, 9vw, 100px);
+  height: clamp(64px, 9vw, 100px);
+  margin: -80px 0 0 12px;
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
+  background: var(--wood);
+  color: var(--ink);
 }
 .storefront-page .commerce-store-identity > div:nth-child(2) {
-  border-left: 1px solid var(--line);
-  padding-left: 26px;
+  min-width: 0;
 }
 .storefront-page .commerce-store-identity h1 {
   font-size: 28px;
@@ -1099,9 +1112,9 @@
   min-height: 260px;
 }
 .commerce-plan.featured {
-  border-color: var(--line);
-  border-top: 4px solid var(--accent);
-  padding-top: 21px;
+  --ink-fill: linear-gradient(var(--amber-fill) 0 10px, var(--outline) 10px 12px, var(--card-warm) 12px);
+  --ink-shadow: var(--shadow-xl);
+  padding-top: 30px;
 }
 .commerce-plan h2 {
   font-size: 20px;
@@ -1132,7 +1145,7 @@
 .commerce-plan > .button,
 .commerce-plan > form {
   margin-top: auto;
-  min-width: 210px;
+  width: 100%;
 }
 .commerce-plan-title .badge {
   color: var(--accent);
@@ -1355,9 +1368,10 @@
   font-size: 15px;
 }
 .commerce-pricing-page .billing-toggle {
-  border: 1px solid var(--line);
+  border: 2px solid var(--outline);
   border-radius: var(--foundry-radius, 8px);
   padding: 3px;
+  background: var(--panel);
   gap: 3px;
   display: flex;
 }
@@ -1369,8 +1383,8 @@
   padding: 9px 20px;
 }
 .commerce-pricing-page .billing-toggle > button.selected {
-  background: var(--accent);
-  color: var(--ink);
+  background: var(--outline);
+  color: var(--bg);
 }
 .commerce-pricing-page .commerce-plan > .button {
   font-size: 14px;
@@ -1967,13 +1981,21 @@
 /* The public membership offer is one comparison across both applications. */
 .membership-pricing-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
+  align-items: start;
+  gap: 26px;
+  padding-top: 14px;
 }
 .membership-pricing-grid .commerce-plan {
   gap: 16px;
+  min-height: 0;
 }
 .membership-pricing-grid .commerce-plan-price {
   font-size: clamp(30px, 3vw, 44px);
+}
+@media (min-width: 961px) {
+  .membership-pricing-grid .commerce-plan.featured {
+    translate: 0 -14px;
+  }
 }
 @media (max-width: 960px) {
   .membership-pricing-grid {

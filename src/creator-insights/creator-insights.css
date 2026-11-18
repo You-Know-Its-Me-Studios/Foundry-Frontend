@@ -115,10 +115,10 @@
   align-content: start;
   gap: 5px;
   padding: 13px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius);
   background: var(--panel);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--theme-shadow) 10%, transparent);
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
 }
 .creator-metric::before {
   content: "";
@@ -128,7 +128,7 @@
   width: 27px;
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background: var(--accent);
+  background: var(--amber-fill);
 }
 .creator-metric:has(.creator-metric-options) {
   z-index: 30;
@@ -339,11 +339,7 @@
 }
 .creator-analytics-card {
   min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius);
-  background: var(--panel);
   padding: clamp(18px, 2vw, 26px);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--theme-shadow) 8%, transparent);
 }
 .creator-analytics-card h3,
 .creator-analytics-card h4 {

@@ -18,33 +18,33 @@
 .help-layout > nav {
   display: flex;
   flex-direction: column;
-  border-right: 1px solid var(--line);
+  border-right: 2px dashed var(--pencil);
   padding-right: 28px;
 }
 .help-layout > nav button {
   border: 0;
-  border-left: 3px solid transparent;
-  border-radius: 0 var(--foundry-radius, 9px) var(--foundry-radius, 9px) 0;
   background: none;
   text-align: left;
   padding: 14px 16px;
   min-height: 36px;
   font-size: 16px;
+  border-radius: var(--radius-button);
 }
 .help-layout > nav button[aria-pressed="true"] {
-  color: var(--foundry-selected-text);
-  background: var(--foundry-selected, #ffffff);
-  border-left-color: var(--accent);
+  background: var(--amber-light);
+  color: var(--on-amber);
+  box-shadow: inset 0 0 0 2px var(--outline);
+  font-weight: 600;
 }
 .help-answers {
   min-width: 0;
 }
 .help-answers > details {
   padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  margin: 0;
+  margin: 0 0 12px;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--panel);
 }
 .help-answers > details[open] {
   background: var(--panel);
@@ -94,11 +94,9 @@
   grid-template-columns: auto minmax(0, 1fr);
   gap: 24px;
   align-items: center;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 12px);
   margin-top: 24px;
   padding: 16px 24px;
+  --ink-fill: var(--card-warm);
 }
 .help-contact h2 {
   font-size: 20px;

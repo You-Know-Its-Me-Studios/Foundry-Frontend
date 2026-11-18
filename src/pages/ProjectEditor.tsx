@@ -26,7 +26,7 @@ import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight, CheckCircle, Plus, Trash } from "@phosphor-icons/react";
+import { ArrowRight, Check, CheckCircle, Plus, Trash } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type {
   Evidence,
@@ -612,15 +612,16 @@ function Editor() {
               className={step === i ? "active" : ""}
               key={s}
               aria-current={step === i ? "step" : undefined}
+              data-completed={i < step || undefined}
               disabled={task.pending || i > maxStep}
               onClick={() => move(i)}
             >
-              <span>{position + 1}</span>
+              <span>{i < step ? <Check size={18} aria-label="Completed" /> : position + 1}</span>
               {controlLabel(s)}
             </button>
           ))}
         </nav>
-        <div className="editor-content" ref={editorContentRef}>
+        <div className="editor-content ink" ref={editorContentRef}>
           <form
             id="foundry-project-editor"
             className="form-stack"
@@ -1371,7 +1372,7 @@ function Editor() {
             </fieldset>
           </form>
         </div>
-        <aside className="project-editor-help">
+        <aside className="project-editor-help ink-sm taped-note">
           <h2>{step === 1 ? "Useful Evidence" : "Keep Your Project Clear"}</h2>
           <p>
             {step === 1

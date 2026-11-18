@@ -1,11 +1,14 @@
 .app-content[data-application="foundry"] {
   --foundry-layout-width: 100%;
   --foundry-layout-max-width: 1200px;
-  --foundry-layout-gutter: clamp(16px, 3vw, 32px);
+  --foundry-layout-gutter: clamp(16px, 3.125vw, 40px);
   min-width: 0;
+}
+/* The home page lays out its own full-bleed bands (home.css). */
+.app-content[data-application="foundry"]:not(.foundry-home-content) {
   padding-inline: var(--foundry-layout-gutter);
 }
-.app-content[data-application="foundry"] > main {
+.app-content[data-application="foundry"]:not(.foundry-home-content) > main {
   max-width: 1200px;
   margin-inline: auto;
   min-width: 0;

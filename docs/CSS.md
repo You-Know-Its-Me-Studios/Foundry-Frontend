@@ -12,7 +12,8 @@ Foundry and Alloy use plain global CSS files. These rules keep that manageable.
    when a class is styled only in a stylesheet its bundle never loads.
 2. **Scope by a root class.** Page and feature styles start with that page's
    root class (`.person-detail …`, `.alloy-app …`, `.course-page-editor …`).
-   Unscoped rules belong in `styles.css` or `styles/ui-primitives.css` only.
+   Shared styles belong in a base stylesheet such as `styles.css`,
+   `styles/ui-primitives.css` or `foundry-theme.css`.
 3. **New components use CSS Modules.** Name the file `Thing.module.css` and
    import it as `styles`. Classes are scoped automatically and cannot collide.
    Existing global files are migrated when a component is substantially rewritten,
@@ -28,3 +29,31 @@ Foundry and Alloy use plain global CSS files. These rules keep that manageable.
 `ALLOWED` in `scripts/check-css-imports.mjs` lists classes that are deliberately
 styled in one context only. Add to it only with a comment saying where the
 styles apply.
+
+
+## Workshop ink surfaces
+
+Add `.ink` for a sticker surface or `.ink-sm` for a small control. Shared
+components such as panels, buttons and gallery cards already opt in.
+The host holds the content and focus ring. Its `::before` draws the fill,
+outline, uneven corners and hard shadow. Only that background layer receives
+the SVG filter, so text, icons and media stay crisp.
+
+Set the following properties on the host in its owning stylesheet.
+
+| Property | Purpose |
+| --- | --- |
+| `--ink-fill` | Surface color or gradient. Defaults to `--panel`. |
+| `--ink-radius` | Shape of the outline. Defaults to `--radius-card` or `--radius-button`. |
+| `--ink-shadow` | Offset shadow. Use `none` on compact controls or when a surrounding scrollport needs a flat edge. |
+| `--ink-width`, `--ink-line` | Outline weight and color. Defaults to `2.5px` and `--outline`. |
+| `--ink-filter` | `url(#boil)` for cards and `url(#boil-sm)` for compact shapes. |
+
+Keep background, border, and shadow off the host itself. Apply image clipping
+to an inner media frame so the offset shadow remains visible. Use a regular
+outline on scrollable dialogs and a dashed pencil border for empty states.
+
+`index.html` supplies both SVG filters. `src/app/lineBoil.ts` cycles three
+drawings six times per second. It pauses in a hidden tab and uses the first
+drawing for reduced motion. Dark theme keeps the same shapes with paper-colored
+outlines and dark fills from `theme-dark.css`.

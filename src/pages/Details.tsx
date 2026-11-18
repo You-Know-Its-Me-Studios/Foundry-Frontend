@@ -113,41 +113,18 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
     <PageFrame className="detail-page project-detail-page">
       <div className="container detail-top">
         <BrowseReturn paths={["/projects"]} fallback="/projects" label="All Projects" />
-        <div className="detail-heading">
-          <div>
-            <div className="tags">
-              {p.demo && <Badge>Sample</Badge>}
-              {categoryLabels(p.categories, p.legacyCategory)
-                .slice(0, 1)
-                .map(c => (
-                  <Badge key={c}>{c}</Badge>
-                ))}
-              {p.earlyAccess && <Badge>Early Access</Badge>}
-              <Badge>{recruitment.label}</Badge>
-              {p.status === "draft" && <Badge>Draft</Badge>}
-            </div>
-            <h1>{p.name}</h1>
-            <p className="lede">{p.tagline}</p>
-            <p className="small muted">
-              By {owner ? <Link to={`/people/${owner.id}`}>{owner.name}</Link> : "Private profile"}
-            </p>
-          </div>
-          {person?.id === p.ownerId && (
-            <div className="actions">
-              <Link className="button" to={`/manage/${p.id}`}>
-                Manage Project <ArrowRight size={17} />
-              </Link>
-            </div>
-          )}
-        </div>
-        {p.status === "draft" && (
-          <div className="info-box">
-            This is your private draft preview.{" "}
-            <Link to={`/projects/${p.id}/edit`}>Return to Editing</Link> to complete the publication
-            checklist.
-          </div>
-        )}
       </div>
+      <figure className="project-cover">
+        {projectListingImageIds(p).length ? (
+          <ListingImageCarousel
+            key={p.id}
+            title={p.name}
+            images={projectListingImageIds(p).map(mediaId => ({ id: mediaId, mediaId }))}
+          />
+        ) : (
+          <ProjectMedia project={p} large />
+        )}
+      </figure>
       <div className="project-section-navigation">
         <div className="container">
           <nav className="anchor-nav" aria-label="Project Sections">
@@ -257,6 +234,40 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           <ReportButton kind="project" targetId={p.id} />
         </aside>
         <div className="project-content">
+          <div className="detail-heading">
+            <div>
+              <div className="tags">
+                {p.demo && <Badge>Sample</Badge>}
+                {categoryLabels(p.categories, p.legacyCategory)
+                  .slice(0, 1)
+                  .map(c => (
+                    <Badge key={c}>{c}</Badge>
+                  ))}
+                {p.earlyAccess && <Badge>Early Access</Badge>}
+                <Badge>{recruitment.label}</Badge>
+                {p.status === "draft" && <Badge>Draft</Badge>}
+              </div>
+              <h1>{p.name}</h1>
+              <p className="lede">{p.tagline}</p>
+              <p className="small muted">
+                By {owner ? <Link to={`/people/${owner.id}`}>{owner.name}</Link> : "Private profile"}
+              </p>
+            </div>
+            {person?.id === p.ownerId && (
+              <div className="actions">
+                <Link className="button" to={`/manage/${p.id}`}>
+                  Manage Project <ArrowRight size={17} />
+                </Link>
+              </div>
+            )}
+          </div>
+          {p.status === "draft" && (
+            <div className="info-box">
+              This is your private draft preview.{" "}
+              <Link to={`/projects/${p.id}/edit`}>Return to Editing</Link> to complete the publication
+              checklist.
+            </div>
+          )}
           {selectedSection === "overview" && (
             <section id="overview" className="detail-section">
               <p className="eyebrow">The Project</p>
@@ -272,17 +283,6 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             <section id="evidence" className="detail-section">
               <h2>Work You Can Inspect</h2>
               <div className="project-evidence-layout">
-                <figure className="project-cover">
-                  {projectListingImageIds(p).length ? (
-                    <ListingImageCarousel
-                      key={p.id}
-                      title={p.name}
-                      images={projectListingImageIds(p).map(mediaId => ({ id: mediaId, mediaId }))}
-                    />
-                  ) : (
-                    <ProjectMedia project={p} large />
-                  )}
-                </figure>
                 <div className="evidence-list">
                   {p.evidence.map(e => (
                     <article className="evidence-card" key={e.id}>
@@ -930,7 +930,9 @@ export function PersonDetail() {
     <PageFrame className="person-detail detail-page">
       <BrowseReturn paths={["/people"]} fallback="/people" label="All People" />
       <div className="profile-header">
-        <Avatar person={profile} size="hero" />
+        <div className="profile-portrait ink">
+          <Avatar person={profile} size="hero" />
+        </div>
         <div className="profile-heading">
           <h1>{profile.name}</h1>
           <p className="lede">{profile.headline}</p>

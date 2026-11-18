@@ -3,33 +3,33 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  height: 60px;
-  background: var(--nav, #ffffff);
-  border-bottom: 1px solid var(--line);
+  height: var(--site-header-height);
+  background: var(--bg);
+  border-bottom: 2.5px solid var(--outline);
 }
 .site-header-inner {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 32px;
   height: 100%;
-  padding-inline: var(--foundry-layout-gutter, 24px);
+  padding-inline: clamp(16px, 3vw, 40px);
   min-width: 0;
 }
 .site-header .brand {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex: 0 0 auto;
-  color: var(--text);
+  color: var(--outline);
 }
 .site-header .brand img {
-  width: 27px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
 }
 .site-header .brand span {
-  font: 600 24px/1.2 var(--body);
-  letter-spacing: normal;
+  font: 700 23px/1.2 var(--body);
+  letter-spacing: -0.02em;
 }
 .site-navigation {
   display: flex;
@@ -42,39 +42,54 @@
 .secondary-navigation {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 4px;
 }
 .primary-navigation a,
 .secondary-navigation a {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 5px;
   flex: 0 0 auto;
-  min-height: 59px;
-  padding-block: 2px 0;
-  border-bottom: 3px solid transparent;
+  min-height: 44px;
+  padding: 8px 13px;
   border-radius: 0;
   background: transparent;
-  color: var(--text);
-  font-size: 14px;
+  color: var(--outline);
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
 }
+/* The active destination gets a boiling amber highlighter swash. */
+.primary-navigation a.active::before,
+.secondary-navigation a.active::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  bottom: 5px;
+  height: 6px;
+  z-index: -1;
+  background: var(--amber-light);
+  border-radius: 4px;
+  filter: url(#boil-sm);
+}
 .primary-navigation a.active,
 .secondary-navigation a.active {
-  color: var(--foundry-selected-text);
-  border-bottom-color: var(--accent);
+  color: var(--outline);
 }
 .primary-navigation a:hover,
 .secondary-navigation a:hover {
-  color: var(--accent-hover);
+  color: var(--accent);
 }
 .secondary-navigation {
   margin-left: auto;
-  gap: 20px;
+  gap: 4px;
 }
 .secondary-navigation a {
-  color: var(--muted);
+  color: var(--graphite);
 }
 .site-more {
   position: relative;
@@ -87,10 +102,11 @@
   align-items: center;
   width: max-content;
   min-height: 44px;
-  padding: 8px;
+  padding: 8px 13px;
   margin: 0;
   list-style: none;
-  font-size: 14px;
+  color: var(--graphite);
+  font-size: 16px;
   line-height: 1.4;
   cursor: pointer;
 }
@@ -99,14 +115,16 @@
 }
 .site-more > div {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 6px);
   right: 0;
   z-index: 100;
   display: grid;
   min-width: 190px;
-  padding: 12px;
-  border: 1px solid var(--line);
+  padding: 8px;
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-card);
   background: var(--panel);
+  box-shadow: var(--shadow);
 }
 .site-more a {
   min-height: 44px;
@@ -119,14 +137,18 @@
   align-items: flex-start;
 }
 .primary-navigation .alloy-entry-unread {
-  min-width: 19px;
-  padding: 1px 5px;
-  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 2px solid var(--outline);
+  border-radius: 11px;
   background: var(--accent);
   color: var(--ink);
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
 }
 .header-actions,
 .header-account,
@@ -150,21 +172,19 @@
 }
 .header-account {
   gap: 16px;
-  border-left: 1px solid var(--line);
-  padding-left: 20px;
 }
 .account-avatar-button .avatar {
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--line);
+  width: 40px;
+  height: 40px;
+  border: 2.5px solid var(--outline);
   border-radius: 50%;
 }
 .header-account .icon-button {
   flex-shrink: 0;
 }
 .header-profile .account-avatar-button {
-  width: 34px;
-  min-width: 34px;
+  width: 46px;
+  min-width: 46px;
   min-height: 40px;
   padding: 3px;
   border: 0;
@@ -172,7 +192,7 @@
 }
 .account-avatar-button:hover,
 .account-avatar-button[aria-expanded="true"] {
-  background: var(--panel2);
+  background: var(--amber-light);
 }
 .header-sign-in {
   white-space: nowrap;
@@ -196,9 +216,9 @@
   overscroll-behavior: contain;
   padding: 0;
   background: var(--popover-bg);
-  border: 1px solid var(--popover-border);
-  border-radius: var(--foundry-radius, 12px);
-  box-shadow: 0 16px 32px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow);
   font: 400 14px/1.25 var(--body);
 }
 .header-account-menu :is(a, button) {
@@ -220,7 +240,7 @@
   border-radius: var(--foundry-radius, 6px);
 }
 .header-account-menu :is(a, button):is(:hover, :focus-visible) {
-  background: var(--panel2);
+  background: var(--card-warm);
 }
 .header-account-menu :is(a, button):focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring);
@@ -242,7 +262,7 @@
   width: 36px;
   height: 36px;
   flex-shrink: 0;
-  border: 1px solid var(--line);
+  border: 2px solid var(--outline);
   border-radius: 50%;
 }
 .header-account-identity-copy {
@@ -264,7 +284,7 @@
 }
 .header-account-group {
   padding: 6px;
-  border-top: 1px solid var(--popover-border);
+  border-top: 2px dashed var(--pencil);
 }
 .header-account-sign-out :is(button, svg) {
   color: var(--error);
@@ -281,50 +301,100 @@
 .header-account-feedback p {
   margin: 0;
 }
+/* Workspace rail: a pegboard beside the page on wide screens, a menu on narrow ones. */
 .workspace-navigation {
-  display: flex;
-  align-items: center;
-  gap: 16px;
   min-width: 0;
-  height: 42px;
-  padding: 0 var(--foundry-layout-gutter, 24px);
-  background: var(--nav);
-  border-bottom: 1px solid var(--line);
-}
-.workspace-navigation-heading {
-  display: none;
-  flex: 0 0 auto;
+  background-color: var(--nav);
+  background-image: radial-gradient(var(--rail-dots) 1.6px, transparent 2px);
+  background-size: 20px 20px;
 }
 .workspace-label {
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
+  font: 500 12px/1.5 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wood-dark);
 }
 .workspace-navigation nav {
   display: flex;
-  align-items: stretch;
-  flex: 1;
-  height: 100%;
-  gap: 16px;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 .workspace-navigation nav a {
-  display: inline-flex;
+  position: relative;
+  isolation: isolate;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  min-height: 36px;
-  padding: 4px 0 0;
-  border-bottom: 3px solid transparent;
-  color: var(--muted);
-  font-size: 14px;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  color: var(--outline);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+/* Activity destinations carry an ink dot; account tools follow a dashed rule. */
+.workspace-navigation nav a[data-group="activity"] > span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 2px;
+}
+.workspace-navigation nav a[data-group="account"] {
+  color: var(--graphite);
+  font-weight: 400;
+}
+.workspace-navigation nav a[data-group="activity"] + a[data-group="account"] {
+  margin-top: 18px;
+}
+.workspace-navigation nav a[data-group="activity"] + a[data-group="account"]::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 8px;
+  right: 8px;
+  border-top: 2px dashed var(--pencil);
+}
+.workspace-navigation nav a.active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--amber-light);
+  border: 2.5px solid var(--outline);
+  border-radius: 9px 8px 10px 8px;
+  box-shadow: var(--shadow-sm);
+  filter: url(#boil-sm);
 }
 .workspace-navigation nav a.active {
-  color: var(--foundry-selected-text);
-  border-bottom-color: var(--accent);
+  color: var(--on-amber);
+  font-weight: 600;
 }
-.workspace-navigation nav a:hover {
-  color: var(--text);
+.workspace-navigation nav a:hover:not(.active) {
+  color: var(--accent);
+}
+@media (min-width: 901px) {
+  .workspace-navigation {
+    position: fixed;
+    top: var(--site-header-height);
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    width: 250px;
+    overflow-y: auto;
+    padding: 24px 16px;
+    border-right: 2.5px solid var(--outline);
+  }
+  .workspace-navigation-heading {
+    padding: 0 12px 8px;
+  }
+  .workspace-navigation ~ .app-content {
+    margin-left: 250px;
+  }
 }
 .workspace-navigation svg {
   flex-shrink: 0;
@@ -361,8 +431,7 @@
   overflow-y: auto;
   padding: 16px var(--page-gutter) 24px;
   background: var(--nav);
-  border-bottom: 1px solid var(--line);
-  box-shadow: 0 18px 28px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
+  border-bottom: 2.5px solid var(--outline);
 }
 .site-header[data-navigation="collapsed"] .site-navigation[data-open="true"] {
   display: block;
@@ -381,7 +450,7 @@
   gap: 8px 24px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid var(--line);
+  border-top: 2px dashed var(--pencil);
 }
 .site-header[data-navigation="collapsed"] .secondary-navigation a {
   min-height: var(--foundry-control-height);
@@ -411,14 +480,10 @@
   display: flex;
   width: max-content;
   flex-wrap: nowrap;
-  gap: 20px;
+  gap: 4px;
   padding: 0;
   margin: 0;
   border: 0;
-}
-.site-header .site-navigation-measure :is(.primary-navigation, .secondary-navigation) a {
-  padding-inline: 0;
-  min-height: 59px;
 }
 /* Narrow navigation is closed before measurement, including during a resize. */
 @media (max-width: 760px) {
@@ -513,7 +578,8 @@
   .workspace-navigation {
     display: block;
     height: auto;
-    padding-block: 10px;
+    padding: 10px var(--foundry-layout-gutter, 24px);
+    border-bottom: 2.5px solid var(--outline);
   }
   .workspace-navigation-heading {
     display: flex;
@@ -529,14 +595,20 @@
     max-width: 65%;
     padding: 8px 12px;
     min-height: var(--foundry-control-height);
-    border: 1px solid var(--line);
+    border: 2px solid var(--outline);
+    border-radius: var(--radius-button);
     background: var(--panel);
     color: var(--text);
     text-align: left;
-    font-size: 14px;
+    font-size: 15px;
+    font-weight: 600;
   }
   .workspace-navigation-toggle[aria-expanded="true"] {
-    border-color: var(--accent);
+    background: var(--amber-light);
+    color: var(--on-amber);
+  }
+  .workspace-label {
+    font-size: 13px;
   }
   .workspace-navigation nav {
     display: none;
@@ -665,8 +737,8 @@
 }
 
 @media (max-width: 760px) {
-  .site-header {
-    height: 52px;
+  :root {
+    --site-header-height: 60px;
   }
   .site-header .brand img {
     width: 23px;
@@ -697,13 +769,6 @@
 .site-header .icon-button > svg {
   width: 18px;
   height: 18px;
-}
-.workspace-navigation {
-  font-size: 13px;
-}
-.workspace-navigation nav a {
-  font-size: 13px;
-  padding-inline: 10px;
 }
 @media (max-width: 760px), (pointer: coarse) {
   .site-header {

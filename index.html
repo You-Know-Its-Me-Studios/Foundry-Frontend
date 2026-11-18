@@ -32,6 +32,20 @@
     <script src="/application-branding.js?v=copper"></script>
   </head>
   <body>
+    <!-- Workshop line boil: ink outlines are background layers filtered through these.
+         src/app/lineBoil.ts redraws them by cycling each turbulence seed. -->
+    <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+      <defs>
+        <filter id="boil" x="-6%" y="-6%" width="112%" height="112%">
+          <feTurbulence data-boil type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="1" />
+          <feDisplacementMap in="SourceGraphic" scale="3" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="boil-sm" x="-15%" y="-15%" width="130%" height="130%">
+          <feTurbulence data-boil type="fractalNoise" baseFrequency="0.04" numOctaves="1" seed="1" />
+          <feDisplacementMap in="SourceGraphic" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
