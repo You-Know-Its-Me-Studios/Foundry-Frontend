@@ -7,7 +7,9 @@ import {
 import { setAutomaticTheme, setManualThemeTime, useTheme } from "../app/theme";
 import styles from "./ThemeToggle.module.css";
 
-const LAST_MINUTE = 24 * 60 - 1;
+const MINUTES_PER_DAY = 24 * 60;
+const LAST_MINUTE = MINUTES_PER_DAY - 1;
+const MARKER_INTERVAL = MINUTES_PER_DAY / 3;
 const VIEW_WIDTH = 186;
 const LEFT = 15;
 const RIGHT = 171;
@@ -16,13 +18,18 @@ const CONTROL_Y = 4;
 const trackPath = `M ${LEFT} ${END_Y} Q ${(LEFT + RIGHT) / 2} ${CONTROL_Y} ${RIGHT} ${END_Y}`;
 const clockMarkers = [
   { minute: 0, icon: "midnight" },
-  { minute: 12 * 60, icon: "noon" },
-  { minute: 18 * 60, icon: "sunset" },
+  { minute: MARKER_INTERVAL, icon: "sun" },
+  { minute: 2 * MARKER_INTERVAL, icon: "lowSun" },
   { minute: LAST_MINUTE, icon: "lateNight" }
 ] as const;
 
-function trackX(minute: number) {
-  return LEFT + (RIGHT - LEFT) * (minute / LAST_MINUTE);
+function dayFraction(minute: number) {
+  // The right edge closes the day and selects its last representable minute.
+  return minute === LAST_MINUTE ? 1 : minute / MINUTES_PER_DAY;
+}
+
+function trackX(fraction: number) {
+  return LEFT + (RIGHT - LEFT) * fraction;
 }
 
 function formatTime(minute: number) {
@@ -40,7 +47,7 @@ function TimeIcon({ icon }: { icon: (typeof clockMarkers)[number]["icon"] }) {
             d="M29.2 8.3C18 7.5 9.3 14.8 9 25.2c-.4 9 6.5 15.1 14.6 15.7 6 .5 10.6-1.9 14-6.1-9.5.9-17-6-16.4-14.5.4-4.6 3.3-8.7 8-12Z"
           />
         )}
-        {icon === "noon" && (
+        {icon === "sun" && (
           <>
             <path className={styles.sun} d="M34.7 24a10.7 10.5 0 1 1-21.4 0 10.7 10.5 0 1 1 21.4 0Z" />
             <path
@@ -49,7 +56,7 @@ function TimeIcon({ icon }: { icon: (typeof clockMarkers)[number]["icon"] }) {
             />
           </>
         )}
-        {icon === "sunset" && (
+        {icon === "lowSun" && (
           <>
             <path className={styles.sun} d="M13.2 32c0-6.8 4.6-11.8 10.8-11.8S34.8 25.3 35 32Z" />
             <path className={styles.rays} d="M5 32h38M14 39.2l19.8-.3M24 9v5.5M9 16l4 4m26-4-4 4" />
@@ -73,7 +80,7 @@ export function ThemeToggle({ disabled }: { disabled?: boolean }) {
   const activePointer = useRef<number | null>(null);
   const nextMinute = useRef(0);
   const frame = useRef<number | null>(null);
-  const fraction = minute / LAST_MINUTE;
+  const fraction = dayFraction(minute);
   const thumbY = END_Y + 2 * (CONTROL_Y - END_Y) * fraction * (1 - fraction);
   const selectedTime = formatTime(minute);
 
@@ -90,7 +97,7 @@ export function ThemeToggle({ disabled }: { disabled?: boolean }) {
     if (!transform) return undefined;
     const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
     // X is linear in this quadratic because its control point bisects the endpoints.
-    return ((point.x - LEFT) / (RIGHT - LEFT)) * LAST_MINUTE;
+    return ((point.x - LEFT) / (RIGHT - LEFT)) * MINUTES_PER_DAY;
   }
   function begin(event: ReactPointerEvent<HTMLDivElement>) {
     if (disabled || activePointer.current !== null || event.button !== 0 || !event.isPrimary) return;
@@ -172,12 +179,13 @@ export function ThemeToggle({ disabled }: { disabled?: boolean }) {
         <div className={styles.markers}>
           {clockMarkers.map(marker => {
             const time = formatTime(marker.minute);
+            const x = trackX(dayFraction(marker.minute));
             return (
               <button
                 key={marker.minute}
                 type="button"
                 className={styles.marker}
-                style={{ left: `${(trackX(marker.minute) / VIEW_WIDTH) * 100}%` }}
+                style={{ left: `${(x / VIEW_WIDTH) * 100}%` }}
                 aria-label={`Set appearance to ${time}`}
                 title={time}
                 disabled={disabled}
@@ -221,7 +229,7 @@ export function ThemeToggle({ disabled }: { disabled?: boolean }) {
             <g className={styles.boiled}>
               <path className={styles.trackOutline} d={trackPath} />
               <path className={styles.trackFill} d={trackPath} />
-              <circle className={styles.thumb} cx={trackX(minute)} cy={thumbY} r="6" />
+              <circle className={styles.thumb} cx={trackX(fraction)} cy={thumbY} r="6" />
             </g>
           </svg>
         </div>
