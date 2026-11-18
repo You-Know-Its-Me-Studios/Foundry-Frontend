@@ -172,6 +172,10 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--site-header-height) + 24px);
 }
+/* Header switches are already visible above the page's padded scroll area. */
+html:has(:is(.site-header, .alloy-context-toolbar) input[role="switch"]:is(:active, :focus)) {
+  scroll-padding-top: 0;
+}
 body {
   margin: 0;
   min-width: 320px;
