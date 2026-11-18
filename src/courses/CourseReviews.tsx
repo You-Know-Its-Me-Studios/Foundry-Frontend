@@ -8,7 +8,6 @@ import { ErrorBox, Field } from "../components/ui";
 import { courseOperations, type CourseReview } from "./courseOperations";
 import { useCourseAction } from "./useCourseAction";
 import { CoursePagination } from "./CourseCatalog";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export function CourseReviews({ courseId, ownerId }: { courseId: string; ownerId: string }) {
   const person = usePerson(),
@@ -144,7 +143,7 @@ function ReviewForm({
       <ErrorBox error={task.error} />
       <div className="actions">
         <button className="button" disabled={task.pending}>
-          {task.pending ? <InlineLoader label="Saving…" /> : "Save Review"}
+          {task.pending ? "Saving…" : "Save Review"}
         </button>
         <button className="button subtle" type="button" disabled={task.pending} onClick={cancel}>
           Cancel
@@ -286,7 +285,7 @@ export function CourseReportForm({ courseId, reviewId }: { courseId: string; rev
           </Field>
           <ErrorBox error={task.error} />
           <button className="button subtle" disabled={task.pending}>
-            {task.pending ? <InlineLoader label="Submitting…" /> : "Submit Report"}
+            {task.pending ? "Submitting…" : "Submit Report"}
           </button>
         </>
       )}

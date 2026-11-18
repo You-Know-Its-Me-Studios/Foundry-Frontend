@@ -150,17 +150,17 @@ export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
   if (!p.aiTools.trim() || !p.aiResponsibilities.trim() || !p.humanReview.trim())
     missing.push("AI tools, responsibilities and human review process");
   if (
+    !p.imageMediaIds?.length &&
     !p.evidence.some(
       e =>
         e.kind !== "cover" &&
         e.visibility === "public" &&
         e.title.trim() &&
-        e.description.trim().length >= 30 &&
         (e.url || e.mediaId)
     )
   )
     missing.push(
-      "A public evidence artifact with a link or stored attachment and a substantive description (at least 30 characters); a cover image does not count"
+      "A public evidence artifact is required. Upload an image or video, or add a link or attachment."
     );
   if (!roles.some(r => r.status === "open"))
     missing.push("At least one open role with work expectations and structured compensation");

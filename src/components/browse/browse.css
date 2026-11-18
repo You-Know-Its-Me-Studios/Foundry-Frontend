@@ -476,6 +476,10 @@
   padding: 4px;
   border-radius: var(--foundry-radius, 4px);
 }
+.browse-card-title .save-button[aria-busy="true"] {
+  width: auto;
+  font-size: 12px;
+}
 .browse-card p {
   margin: 0;
 }

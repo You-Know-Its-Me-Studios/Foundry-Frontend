@@ -936,6 +936,12 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
   width: auto;
   gap: 16px;
 }
+.project-evidence-video {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 16px 0;
+}
 .evidence-editor {
   padding: 0;
   border: 1px solid var(--line);
@@ -1309,22 +1315,6 @@ html[data-theme="dark"] .project-editor-operational .editor-steps > button.activ
 .recruitment-person span {
   font-size: 14px;
   color: var(--muted);
-}
-.recruitment-next-step {
-  padding: 16px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  background: var(--panel);
-  margin: 20px 0 0;
-}
-.recruitment-next-step h2 {
-  font-size: 20px;
-  margin: 0 0 10px;
-}
-.recruitment-next-step p {
-  color: var(--muted);
-  font-size: 15px;
-  margin: 0;
 }
 .foundry-offer .recruitment-detail {
   grid-template-columns: minmax(0, 2.35fr) minmax(300px, 1fr);

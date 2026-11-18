@@ -4,7 +4,6 @@ import { ErrorBox } from "../components/ui";
 import { CheckField, TextField, type EditorFields } from "./CourseEditorFields";
 import { CoursePricingFields } from "./CoursePricingFields";
 import { courseIssueText } from "./courseFormErrors";
-import { InlineLoader } from "../components/loading/Loaders";
 
 const confirmations = new Set([
   "rightsAttested",
@@ -135,9 +134,7 @@ export function CoursePublish({
           disabled={pending || !!blocked}
           onClick={publish}
         >
-          {pending ? (
-            <InlineLoader label="Publishing…" />
-          ) : course.publishedVersion ? (
+          {pending ? "Publishing…" : course.publishedVersion ? (
             "Publish Changes"
           ) : (
             "Publish Course"

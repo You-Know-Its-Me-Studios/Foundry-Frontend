@@ -15,7 +15,8 @@ import { OnboardingProvider } from "../onboarding/state";
 import { OnboardingShell } from "../onboarding/Gate";
 import "../onboarding/onboarding.css";
 import { PolicyNotices } from "../components/PolicyNotices";
-import { workspaceContext } from "../domain/workspace-navigation";
+import { workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
+import { SectionNavigation } from "../components/SectionNavigation";
 import {
   Suspense,
   useEffect,
@@ -28,7 +29,16 @@ import {
 import { layoutFamily } from "../domain/layout-family";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { Bell, Folder, Users, BookmarkSimple, Gear, Rss, CaretDown } from "@phosphor-icons/react";
+import {
+  Bell,
+  Folder,
+  Users,
+  BookmarkSimple,
+  Gear,
+  Rss,
+  CaretDown,
+  Storefront
+} from "@phosphor-icons/react";
 import { useApp, usePerson } from "./state";
 import { RequireSession, ErrorBox, ContentLoading } from "../components/ui";
 
@@ -74,6 +84,8 @@ function pendingTitle(path: string) {
         files: "My Files",
         notifications: "Notifications",
         storefront: "Storefront",
+        store: "My Store",
+        projects: "Projects",
         recruitment: "Recruitment",
         saved: "Bookmarks",
         following: "Following",
@@ -410,23 +422,10 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
     ["/workspace/settings", "Profile & Account", Gear]
   ] as const;
   const activity = [
-    ["projects", "/workspace/projects", "Your Projects", Folder],
-    ["recruitment", "/workspace/recruitment", "Recruitment", Users],
+    ["projects", "/workspace/projects", "Projects", Folder],
     ["learning", "/workspace/learning", "Learning Activity", Rss],
     ["content", "/workspace/creator", "Your Content", Folder],
-    ["content", "/workspace/courses", "Manage Courses", Rss],
-    [
-      "storefront",
-      "/workspace/storefront",
-      workspace?.storeCount && workspace.storeInvitationsCount === workspace.storeCount
-        ? "Storefront Invitations"
-        : !!workspace?.ownedStoreCount
-          ? "Your Storefront"
-          : workspace?.stores.length
-            ? "Managed Storefronts"
-            : "Storefront Activity",
-      Folder
-    ],
+    ["storefront", "/workspace/store", "My Store", Storefront],
     ["library", "/workspace/library", "Library", BookmarkSimple],
     ["teams", "/workspace/teams", "Hubs", Users],
     ["publishing", "/workspace/publishing", "Portfolio Publishing", Rss]
@@ -434,8 +433,8 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
   const context = workspaceContext(location.pathname);
   const activeActivity = activity.filter(
     ([area, path]) =>
-      area === "recruitment" ||
-      path === "/workspace/courses" ||
+      area === "projects" ||
+      path === "/workspace/store" ||
       workspace?.areas.includes(area) ||
       context === path
   );
@@ -526,11 +525,22 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
 export function WorkspaceLayout() {
   const { pathname } = useLocation();
   const courseAuthoring = /^\/workspace\/courses\/[^/]+\/edit\/?$/.test(pathname);
+  const projectSection = workspaceProjectSection(pathname);
   return (
     <RequireSession>
       <PageFrame
         className={`workspace-main workspace-frame operational-page${courseAuthoring ? " course-writing-frame" : ""}`}
       >
+        {projectSection && (
+          <SectionNavigation
+            label="Projects"
+            value={projectSection}
+            items={[
+              { value: "list", label: "Project List", href: "/workspace/projects" },
+              { value: "recruitment", label: "Recruitment", href: "/workspace/recruitment" }
+            ]}
+          />
+        )}
         <RouteContent>
           <Outlet />
           <RoutePages />

@@ -7,7 +7,6 @@ import { ErrorBox, Field, Modal } from "../components/ui";
 import { courseOperations, type ExerciseSubmission, type LessonProblem } from "./courseOperations";
 import { useCourseAction } from "./useCourseAction";
 import { CoursePagination } from "./CourseCatalog";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export function CourseExerciseFeedback({
   courseId,
@@ -85,9 +84,7 @@ export function CourseExerciseFeedback({
                   </Field>
                   <ErrorBox error={task.error} />
                   <button className="button subtle" disabled={task.pending}>
-                    {task.pending ? (
-                      <InlineLoader label="Submitting…" />
-                    ) : data.items.length ? (
+                    {task.pending ? "Submitting…" : data.items.length ? (
                       "Resubmit Exercise"
                     ) : (
                       "Submit Exercise"
@@ -241,7 +238,7 @@ export function CourseSubmission({
               </Field>
               <ErrorBox error={task.error} />
               <button className="button" disabled={task.pending}>
-                {task.pending ? <InlineLoader label="Sending…" /> : "Send Feedback"}
+                {task.pending ? "Sending…" : "Send Feedback"}
               </button>
             </form>
           ) : (
@@ -335,7 +332,7 @@ export function CourseLessonProblem({
           </Field>
           <ErrorBox error={task.error} />
           <button className="button subtle" disabled={task.pending}>
-            {task.pending ? <InlineLoader label="Sending…" /> : "Send to Creator"}
+            {task.pending ? "Sending…" : "Send to Creator"}
           </button>
         </>
       )}
@@ -467,7 +464,7 @@ export function CourseProblemRecord({
             <ErrorBox error={task.error} />
             <div className="actions">
               <button className="button" disabled={task.pending}>
-                {task.pending ? <InlineLoader label="Saving…" /> : "Save Resolution"}
+                {task.pending ? "Saving…" : "Save Resolution"}
               </button>
               <button
                 type="button"

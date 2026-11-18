@@ -212,17 +212,17 @@ const alloyRequests = () => mocked.summary.mock.calls.length + mocked.bootstrap.
 
 it("waits for the access decision before contacting Alloy", async () => {
   mocked.access.data = undefined;
-  await act(async () => render("/alloy"));
+  await act(async () => render("/alloy/home"));
   expect(alloyRequests()).toBe(0);
   expect(state.loading).toBe(true); expect(state.bootstrapLoading).toBe(true);
   mocked.access.data = { full: true, active: false };
-  await act(async () => render("/alloy"));
+  await act(async () => render("/alloy/home"));
   expect(mocked.summary).toHaveBeenCalledTimes(1); expect(mocked.connections).toBe(1);
 });
 
 it("keeps a Free member without a grant signed in and makes no Alloy request", async () => {
   mocked.access.data = { full: false, active: false };
-  await act(async () => render("/alloy"));
+  await act(async () => render("/alloy/home"));
   await act(async () => { window.dispatchEvent(new Event("focus")); window.dispatchEvent(new Event("online")); });
   expect(alloyRequests()).toBe(0);
   expect(state.loading).toBe(false); expect(state.bootstrapLoading).toBe(false); expect(state.error).toBe("");
@@ -231,12 +231,12 @@ it("keeps a Free member without a grant signed in and makes no Alloy request", a
 
 it.each([["Plus or Pro", { full: true, active: false }], ["a Free project collaborator", { full: false, active: true }], ["a retained Flux conversation", { full: false, active: false, fluxConversationId: "flux" }]])("opens live delivery for %s", async (_label, access) => {
   mocked.access.data = access;
-  await act(async () => render("/alloy"));
+  await act(async () => render("/alloy/home"));
   expect(mocked.summary).toHaveBeenCalledTimes(1); expect(mocked.connections).toBe(1);
 });
 
 it("treats a rejected live connection as lost access, never as an expired session", async () => {
-  await act(async () => render("/alloy")); await act(async () => pendingBase.resolve(base())); await act(async () => pendingNavigation.resolve(empty));
+  await act(async () => render("/alloy/home")); await act(async () => pendingBase.resolve(base())); await act(async () => pendingNavigation.resolve(empty));
   expect(state.home?.profileId).toBe("first");
   const requests = alloyRequests();
   mocked.access.refresh.mockImplementation(async () => { mocked.access.data = { full: false, active: false }; });
@@ -244,7 +244,7 @@ it("treats a rejected live connection as lost access, never as an expired sessio
   expect(mocked.access.refresh).toHaveBeenCalledTimes(1);
   expect(mocked.accountEvent).not.toHaveBeenCalled();
   // The revoked grant arrives through the shared access read; Alloy settles without reloading.
-  await act(async () => render("/alloy"));
+  await act(async () => render("/alloy/home"));
   await act(async () => { window.dispatchEvent(new Event("focus")); });
   expect(alloyRequests()).toBe(requests);
   expect(state.home).toBeUndefined(); expect(state.loading).toBe(false);
@@ -252,7 +252,7 @@ it("treats a rejected live connection as lost access, never as an expired sessio
 });
 
 it("does not reconnect in a loop when a live rejection disagrees with the access read", async () => {
-  await act(async () => render("/alloy")); await act(async () => pendingBase.resolve(base())); await act(async () => pendingNavigation.resolve(empty));
+  await act(async () => render("/alloy/home")); await act(async () => pendingBase.resolve(base())); await act(async () => pendingNavigation.resolve(empty));
   await act(async () => mocked.liveDenied!());
   await act(async () => { window.dispatchEvent(new Event("focus")); window.dispatchEvent(new Event("online")); });
   expect(mocked.connections).toBe(1);
@@ -262,17 +262,17 @@ it("does not reconnect in a loop when a live rejection disagrees with the access
 });
 
 it("ends the session only when the live connection reports expired authentication", async () => {
-  await act(async () => render("/alloy")); await act(async () => pendingBase.resolve(base()));
+  await act(async () => render("/alloy/home")); await act(async () => pendingBase.resolve(base()));
   await act(async () => mocked.liveExpired!());
   expect(mocked.accountEvent).toHaveBeenCalledWith("foundry-session-expired", "alloy");
 });
 
 it("starts delivery after an upgrade without remounting the application", async () => {
   mocked.access.data = { full: false, active: false };
-  await act(async () => render("/alloy"));
+  await act(async () => render("/alloy/home"));
   expect(alloyRequests()).toBe(0);
   mocked.access.data = { full: true, active: false };
-  await act(async () => render("/alloy"));
+  await act(async () => render("/alloy/home"));
   await act(async () => pendingBase.resolve(base())); await act(async () => pendingNavigation.resolve(empty));
   expect(mocked.connections).toBe(1); expect(state.home?.profileId).toBe("first");
   expect(mocked.accountEvent).not.toHaveBeenCalled();

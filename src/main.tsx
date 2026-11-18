@@ -257,6 +257,9 @@ const CourseModeration = React.lazy(() =>
 const Administration = React.lazy(() =>
   import("./pages/Administration").then(module => ({ default: module.Administration }))
 );
+const MyStore = React.lazy(() =>
+  import("./pages/MyStore").then(module => ({ default: module.MyStore }))
+);
 const MarketplaceStudio = React.lazy(() =>
   import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio }))
 );
@@ -603,6 +606,7 @@ const routes: RouteObject[] = [
               },
               { path: "creator", element: <WorkHub creator /> },
               { path: "teams", element: <WorkHub section="teams" /> },
+              { path: "store", element: <MyStore /> },
               { path: "storefront", errorElement: <RouteError />, element: <MarketplaceStudio /> },
               {
                 path: "marketplace/products/:id",

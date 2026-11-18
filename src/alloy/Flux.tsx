@@ -11,7 +11,6 @@ import { useAlloyAccess } from "./access";
 import { alloyApi } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export type FluxQuote = {
   enabled: boolean;
@@ -260,7 +259,7 @@ export function FluxScreen() {
           aria-busy={flux.pending || undefined}
           onClick={flux.open}
         >
-          {flux.pending ? <InlineLoader label="Opening…" /> : "Talk to Flux"}
+          {flux.pending ? "Opening…" : "Talk to Flux"}
         </button>
         {flux.existing && (
           <Link className="alloy-secondary" to={alloyPath(`/alloy/messages/${flux.existing}`)}>
@@ -456,7 +455,7 @@ export function FluxBillingScreen() {
           disabled={flux.pending}
           onClick={flux.open}
         >
-          {flux.pending ? <InlineLoader label="Opening…" /> : "Talk to Flux"}{" "}
+          {flux.pending ? "Opening…" : "Talk to Flux"}{" "}
           <ArrowRight size={16} />
         </button>
       </div>

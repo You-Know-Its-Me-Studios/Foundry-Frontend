@@ -16,7 +16,6 @@ import { humanDate, useAction, useTaskScope } from "./state";
 import { ErrorNotice, Field, Select } from "./ui";
 
 import "./workbench.css";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export function IterationPicker({
   version,
@@ -319,7 +318,7 @@ export function AnchorContribution({
         }}
       >
         <AnchorIcon size={18} />
-        {action.pending ? <InlineLoader label="Anchoring…" /> : "Anchor"}
+        {action.pending ? "Anchoring…" : "Anchor"}
       </button>
       <ActionPopover
         title="Anchor Contribution"

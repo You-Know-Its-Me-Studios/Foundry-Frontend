@@ -39,7 +39,7 @@ import "./foundry-learning.css";
 import "./course-authoring.css";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
 import { trackWorkflow } from "../app/siteActivity";
-import { InlineLoader, PageLoader } from "../components/loading/Loaders";
+import { PageLoader } from "../components/loading/Loaders";
 
 const areas = [
   { id: "lessons", label: "Lessons", icon: BookOpen },
@@ -590,7 +590,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             disabled={pending || editor.saving || !!editor.conflict}
             onClick={() => void run(saveDraft)}
           >
-            {editor.saving ? <InlineLoader label="Saving…" /> : "Save Draft"}
+            {editor.saving ? "Saving…" : "Save Draft"}
           </button>
         </div>
       </header>

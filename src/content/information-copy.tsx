@@ -350,7 +350,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         "Can I Save an Unfinished Project?",
         <p>
           Yes. <Link to="/projects/new">Create a Draft</Link>, save it, and resume from{" "}
-          <Link to="/workspace/projects">Your Projects</Link>. The publication checklist explains
+          <Link to="/workspace/projects">Projects</Link>. The publication checklist explains
           any missing recruitment requirements. Keep private supporting evidence distinct from
           public evidence.
         </p>

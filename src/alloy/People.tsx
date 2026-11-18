@@ -8,7 +8,6 @@ import { alloyApi, type Person } from "./api";
 import { personMessageDestination } from "./conversations";
 import { useAction, useAlloy, useResource, useTaskScope } from "./state";
 import { Avatar, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./people.css";
 
 export function PeopleDirectory() {
@@ -163,7 +162,7 @@ export function PeopleDirectory() {
                       disabled={opening.pending || bot.service !== "flux"}
                       onClick={() => openBot(bot)}
                     >
-                      {opening.pending ? <InlineLoader label="Opening…" /> : "Open Chat"}
+                      {opening.pending ? "Opening…" : "Open Chat"}
                       <span className="sr-only"> with {bot.name}</span>
                     </button>
                   </li>
@@ -210,7 +209,7 @@ export function PeopleDirectory() {
                   )
                 }
               >
-                {paging.pending ? <InlineLoader label="Loading More…" /> : "Load More"}
+                {paging.pending ? "Loading More…" : "Load More"}
               </button>
             </div>
           )}

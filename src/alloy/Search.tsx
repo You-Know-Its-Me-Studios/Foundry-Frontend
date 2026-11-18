@@ -6,7 +6,6 @@ import { ArrowUpRight, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { alloyApi, type SearchResult } from "./api";
 import { humanDate, useResource, useAction } from "./state";
 import { Avatar, ConversationRow, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./search.css";
 
 const categories = [
@@ -295,7 +294,7 @@ export function SearchScreen() {
                   disabled={paging.pending}
                   onClick={() => void paging.run(more)}
                 >
-                  {paging.pending ? <InlineLoader label="Loading…" /> : "Load More"}
+                  {paging.pending ? "Loading…" : "Load More"}
                 </button>
               </div>
             )}

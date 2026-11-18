@@ -36,26 +36,25 @@ export function WorkspaceProjects() {
   const [params, setParams] = useSearchParams();
   const activity = params.get("activity");
   const tab = params.get("tab") || "all";
-  const projects = data.projects.filter(p =>
-    tab === "all"
-      ? p.ownerId === person.id ||
-        data.memberships.some(m => m.projectId === p.id && m.profileId === person.id)
-      : tab === "joined"
-        ? p.ownerId !== person.id &&
-          data.memberships.some(m => m.projectId === p.id && m.profileId === person.id)
-        : tab === "drafts"
-          ? p.ownerId === person.id && p.status === "draft"
-          : p.ownerId === person.id && p.status !== "draft"
+  const joined = new Set(
+    data.memberships.filter(m => m.profileId === person.id).map(m => m.projectId)
   );
+  const projects = data.projects.filter(project => {
+    const owns = project.ownerId === person.id;
+    if (tab === "joined") return !owns && joined.has(project.id);
+    if (tab === "drafts") return owns && project.status === "draft";
+    if (tab === "owned") return owns;
+    return owns || joined.has(project.id);
+  });
   return (
     <>
       <PageHead
         variant="operational"
-        title="Your Projects"
+        title="Projects"
         actions={
           <Link className="button" to="/projects/new">
             <Plus size={17} />
-            Start a Project
+            Create Project
           </Link>
         }
       />
@@ -95,18 +94,23 @@ export function WorkspaceProjects() {
             <article className="panel workspace-project-card" key={p.id}>
               <div className="section-heading">
                 <h2>{p.name || "Untitled Project"}</h2>
-                <Badge>
-                  {p.status === "draft"
-                    ? "Draft"
-                    : p.status === "archived"
-                      ? "Archived"
-                      : enumLabel(p.recruitment)}
-                </Badge>
+                <div className="actions">
+                  <Badge>{p.ownerId === person.id ? "Owned" : "Joined"}</Badge>
+                  <Badge>
+                    {p.status === "draft"
+                      ? "Draft"
+                      : p.status === "archived"
+                        ? "Archived"
+                        : enumLabel(p.recruitment)}
+                  </Badge>
+                </div>
               </div>
-              <p className="muted">
-                {p.tagline ||
-                  "Add a pitch and describe what already exists to prepare this draft for recruitment."}
-              </p>
+              {(p.tagline || (p.ownerId === person.id && p.status === "draft")) && (
+                <p className="muted">
+                  {p.tagline ||
+                    "Add a pitch and describe what already exists to prepare this draft for recruitment."}
+                </p>
+              )}
               <TagsSummary stack={p.stack} />
               <div className="actions">
                 <Link
@@ -129,7 +133,7 @@ export function WorkspaceProjects() {
                   <ArrowRight size={17} />
                 </Link>
                 <Link className="text-link small" to={`/projects/${p.id}`}>
-                  {controlLabel(p.status === "draft" ? "Preview" : "Public page")}
+                  {p.status === "draft" ? "Preview" : "View Project"}
                 </Link>
               </div>
             </article>
@@ -142,7 +146,9 @@ export function WorkspaceProjects() {
               ? "No Saved Drafts"
               : tab === "joined"
                 ? "You Haven’t Joined a Project Yet"
-                : "No Owned Projects Yet"
+                : tab === "owned"
+                  ? "No Owned Projects Yet"
+                  : "No Projects Yet"
           }
           body={
             tab === "joined"
@@ -151,7 +157,7 @@ export function WorkspaceProjects() {
           }
           action={
             <Link className="button" to={tab === "joined" ? "/projects" : "/projects/new"}>
-              {controlLabel(tab === "joined" ? "Explore projects" : "Start a draft")}
+              {tab === "joined" ? "Explore Projects" : "Create Project"}
               <ArrowRight size={17} />
             </Link>
           }

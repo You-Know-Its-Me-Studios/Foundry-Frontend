@@ -16,7 +16,6 @@ import {
   PageTitle
 } from "./ui";
 import { directConversations, isDirectConversation } from "./conversations";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./conversations.css";
 
 export function Conversations() {
@@ -425,7 +424,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
               })
             }
           >
-            {action.pending ? <InlineLoader label="Opening…" /> : "Open Conversation"}
+            {action.pending ? "Opening…" : "Open Conversation"}
           </button>
           <Link to={alloyPath("/alloy/messages")}>Cancel</Link>
         </div>

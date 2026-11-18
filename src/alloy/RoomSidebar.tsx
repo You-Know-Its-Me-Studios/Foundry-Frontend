@@ -24,7 +24,6 @@ import {
 } from "./api";
 import { useAction, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading } from "./ui";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export type RoomSidebarView = "members" | "anchors";
 type RoomSidebarState = {
@@ -360,7 +359,7 @@ export function AnchorList({
                 )
               }
             >
-              {more.pending ? <InlineLoader label="Loading…" /> : "More Anchors"}
+              {more.pending ? "Loading…" : "More Anchors"}
             </button>
           )}
         </>
@@ -430,7 +429,7 @@ function RoomMembers({ conversation }: { conversation: Conversation }) {
                 )
               }
             >
-              {more.pending ? <InlineLoader label="Loading…" /> : "More Members"}
+              {more.pending ? "Loading…" : "More Members"}
             </button>
           )}
         </>

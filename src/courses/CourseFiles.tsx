@@ -13,7 +13,6 @@ import { courseFileUrl, courseServices } from "../services/courses";
 import { ErrorBox, Field, Modal } from "../components/ui";
 import type { CourseData, CourseFile } from "../domain/courses";
 import { fileSize } from "../uploads/UploadManager";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./course-files-authoring.css";
 
 import {
@@ -309,9 +308,7 @@ export function CourseFiles({
                       disabled={!!retrying || pending}
                       onClick={() => void inspect(file, inspectionFailed(file))}
                     >
-                      {retrying === id ? (
-                        <InlineLoader label="Inspecting..." />
-                      ) : inspectionFailed(file) ? (
+                      {retrying === id ? "Inspecting..." : inspectionFailed(file) ? (
                         "Retry Inspection"
                       ) : (
                         "Check File Status"
@@ -546,9 +543,7 @@ export function CourseFiles({
                 )
               }
             >
-              {pending ? (
-                <InlineLoader label="Removing..." />
-              ) : remove.lessonId ? (
+              {pending ? "Removing..." : remove.lessonId ? (
                 "Remove From Lesson"
               ) : (
                 "Remove From Course"

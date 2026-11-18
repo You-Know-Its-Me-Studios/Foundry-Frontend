@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 import { LockSimple, Plus, UsersThree } from "@phosphor-icons/react";
 import { alloyPath } from "../domain/origins";
 import { Link } from "../components/ApplicationNavigation";
-import { InlineLoader } from "../components/loading/Loaders";
 import { alloyApi, assignableRole, type Community, type Role } from "./api";
 import { useAction } from "./state";
 import { ErrorNotice, Field } from "./ui";
@@ -256,7 +255,7 @@ function RoleEditor({
       ))}
       <div className="alloy-actions">
         <button className="alloy-primary" disabled={pending || action.pending}>
-          {pending ? <InlineLoader label="Saving…" /> : role ? "Save Role" : "Create Role"}
+          {pending ? "Saving…" : role ? "Save Role" : "Create Role"}
         </button>
         {
           <button

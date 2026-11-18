@@ -632,11 +632,7 @@ function SpaceCreation() {
             </button>
             <button className="alloy-primary" disabled={action.pending}>
               {action.pending ? (
-                createdId ? (
-                  <InlineLoader label="Opening Hub…" />
-                ) : (
-                  <InlineLoader label="Creating Hub…" />
-                )
+                createdId ? "Opening Hub…" : "Creating Hub…"
               ) : createdId ? (
                 "Continue to Hub"
               ) : (

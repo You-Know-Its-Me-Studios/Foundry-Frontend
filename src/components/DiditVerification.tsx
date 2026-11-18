@@ -1,3 +1,4 @@
+import { InlineLoader } from "./loading/Loaders";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ErrorBox, Pending } from "./ui";
 export type VerificationSession = {
@@ -151,7 +152,7 @@ export function DiditVerification({
       ) : (
         presentation
       )}
-      {!ready && !visibleError && <Pending label="Opening Verification…" />}
+      {!ready && !visibleError && <InlineLoader label="Opening Verification…" />}
       <ErrorBox error={visibleError} variant="inline" />
       {visibleError && onRecover && (
         <button

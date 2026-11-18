@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ErrorBox, Modal, Pending } from "../components/ui";
+import { ErrorBox, Modal } from "../components/ui";
 import { courseServices } from "../services/courses";
 import { InlineLoader } from "../components/loading/Loaders";
 
@@ -62,7 +62,7 @@ export function CourseDeleteDialog({
         Permanently delete <strong>{title}</strong>, its drafts, published versions and files stored
         for this course? Original files copied from My Files are preserved. This cannot be undone.
       </p>
-      {!managed && !error && <Pending label="Checking course deletion…" />}
+      {!managed && !error && <InlineLoader label="Checking course deletion…" />}
       {managed && !managed.deletion.canDelete && (
         <p className="notice" role="status">
           {managed.deletion.reason ||
@@ -99,7 +99,7 @@ export function CourseDeleteDialog({
           disabled={pending || !managed?.deletion.canDelete}
           onClick={() => void remove()}
         >
-          {pending ? <InlineLoader label="Deleting…" /> : "Permanently Delete Course"}
+          {pending ? "Deleting…" : "Permanently Delete Course"}
         </button>
       </div>
     </Modal>

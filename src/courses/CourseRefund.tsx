@@ -4,7 +4,6 @@ import { DataState, dollars, label } from "../components/ExpansionUI";
 import { ErrorBox, Field } from "../components/ui";
 import { courseOperations } from "./courseOperations";
 import { useCourseAction } from "./useCourseAction";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./courseLearner.css";
 export function CourseRefund({ orderId }: { orderId: string }) {
   const state = useExpansion(`course-refund:${orderId}`, () =>
@@ -66,7 +65,7 @@ export function CourseRefund({ orderId }: { orderId: string }) {
                 </Field>
                 <ErrorBox error={task.error} />
                 <button className="button subtle" disabled={task.pending}>
-                  {task.pending ? <InlineLoader label="Submitting…" /> : "Request Refund"}
+                  {task.pending ? "Submitting…" : "Request Refund"}
                 </button>
               </form>
             )}
@@ -97,7 +96,7 @@ export function CourseRefund({ orderId }: { orderId: string }) {
                 </Field>
                 <ErrorBox error={evidenceTask.error} />
                 <button className="button subtle" disabled={evidenceTask.pending}>
-                  {evidenceTask.pending ? <InlineLoader label="Saving…" /> : "Send Evidence"}
+                  {evidenceTask.pending ? "Saving…" : "Send Evidence"}
                 </button>
               </form>
             )}

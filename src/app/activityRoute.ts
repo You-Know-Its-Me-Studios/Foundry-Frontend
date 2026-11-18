@@ -17,7 +17,8 @@ export function routePattern(path: string): string {
     "/pricing",
     "/help",
     "/workspace",
-    "/workspace/storefront"
+    "/workspace/storefront",
+    "/workspace/store"
   ]);
   if (exact.has(path)) return path;
   const shapes: [RegExp, string][] = [

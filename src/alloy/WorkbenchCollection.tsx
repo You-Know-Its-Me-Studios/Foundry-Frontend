@@ -31,7 +31,6 @@ import { Empty, ErrorNotice, Field, Select } from "./ui";
 import { contributionPath } from "./workbenchNavigation";
 import "./workbench.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export const intentLabels = {
   "just-sharing": "Take a Look",
@@ -567,11 +566,7 @@ export function ArtifactCreator({
               action.pending || upload.pending || (!(kind === "code" || kind === "text") && !media)
             }
           >
-            {upload.pending ? (
-              <InlineLoader label="Uploading…" />
-            ) : action.pending ? (
-              <InlineLoader label="Adding to Workbench…" />
-            ) : (
+            {upload.pending ? "Uploading…" : action.pending ? "Adding to Workbench…" : (
               "Add to Workbench"
             )}
           </button>

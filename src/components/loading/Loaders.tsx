@@ -233,7 +233,7 @@ export function LoadingIcon({ size = 20, className = "" }: { size?: number; clas
   );
 }
 
-/** Inline with text or inside a button. `text` keeps the label visible beside the
+/** Inline content feedback. `text` keeps the label visible beside the
  * icon; without it the label is visually hidden but still announced. */
 export function InlineLoader({
   label,
@@ -259,7 +259,7 @@ function StatusLine(props: { label: string; size: number; text: boolean; classNa
   if (useCoveredByPageScope(props.label)) return null;
   return <InlineMark {...props} status />;
 }
-/** Inside a button or beside text describing an action: never folded into the page loader. */
+/** Inline feedback that stays visible independently of page loading. */
 function InlineMark({
   label,
   size,

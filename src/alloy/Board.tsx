@@ -24,7 +24,6 @@ import {
   type BoardPage,
   type TaskSummary
 } from "./boardApi";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./workbench.css";
 
 import {
@@ -705,9 +704,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
                         disabled={!!loadingMore || moving}
                         onClick={() => void more(column)}
                       >
-                        {loadingMore === column ? (
-                          <InlineLoader label="Loading…" />
-                        ) : (
+                        {loadingMore === column ? "Loading…" : (
                           "Load More Tasks"
                         )}
                       </button>

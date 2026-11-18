@@ -13,7 +13,6 @@ import { ErrorBox, Modal } from "../components/ui";
 import type { CourseData, CourseFile } from "../domain/courses";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { FileRow } from "../files/api";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./course-files-authoring.css";
 
 import {
@@ -245,7 +244,7 @@ export function CourseMaterialPicker({
                   });
               }}
             >
-              {pending ? <InlineLoader label="Deleting..." /> : "Delete Uploaded File"}
+              {pending ? "Deleting..." : "Delete Uploaded File"}
             </button>
           </div>
         </Modal>

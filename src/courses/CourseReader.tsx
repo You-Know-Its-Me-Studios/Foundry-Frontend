@@ -550,9 +550,7 @@ function Lesson({
                   void saveProgress({ complete: true }, next ? destination(next) : undefined)
                 }
               >
-                {pending ? (
-                  <InlineLoader label="Saving…" />
-                ) : next ? (
+                {pending ? "Saving…" : next ? (
                   "Mark Complete & Continue"
                 ) : (
                   "Mark Lesson Complete"

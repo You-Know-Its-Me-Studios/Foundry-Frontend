@@ -62,6 +62,7 @@ import {
   safeReturnPath
 } from "../domain/live-ux";
 const steps = ["Basics", "Evidence", "Scope", "Workflow", "Team", "Open roles", "Publish"];
+const evidenceLimit = 30;
 const blank = (): ProjectInput => ({
   name: "",
   categories: [],
@@ -110,6 +111,7 @@ function Editor() {
   );
   const [reloadConfirmation, setReloadConfirmation] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [expandedArtifact, setExpandedArtifact] = useState<string>();
   const task = useTask();
   const [input, setInput] = useState<ProjectInput>(
     existing ? structuredClone(existing) : liveProjectDraft(blank())
@@ -215,6 +217,25 @@ function Editor() {
         )
       );
     setInput(v => ({ ...v, ...p }));
+  };
+  const addEvidence = (mediaId?: string, title = "") => {
+    if (mediaId && input.evidence.some(artifact => artifact.mediaId === mediaId)) return;
+    if (input.evidence.length >= evidenceLimit)
+      throw new Error(
+        "Remove an evidence artifact before adding another. Your file remains in My Files."
+      );
+    const id = `evidence-${crypto.randomUUID()}`;
+    const artifact: Evidence = {
+      id,
+      title,
+      kind: mediaId ? "walkthrough" : "technical / design work",
+      description: "",
+      visibility: "public",
+      mediaId
+    };
+    inputRevision.current++;
+    setInput(current => ({ ...current, evidence: [...current.evidence, artifact] }));
+    setExpandedArtifact(id);
   };
   const setStep = (s: number) => {
     const returnTo = params.get("returnTo");
@@ -703,19 +724,36 @@ function Editor() {
                 </>
               ) : step === 1 ? (
                 <>
-                  <p className="muted">Add work people can inspect before they apply.</p>
-                  <section data-workflow-field="imageMediaIds">
-                    <h3>Listing Images</h3>
-                    <ListingImageManager
-                      ids={projectListingImageIds(input)}
-                      destinationKey={galleryUploadKey.current}
-                      error={fieldErrors.imageMediaIds}
-                      onChange={imageMediaIds => set({ imageMediaIds })}
-                    />
+                  <p className="muted">
+                    Upload images or videos, or share a link to work people can inspect.
+                  </p>
+                  <section data-workflow-field="evidence">
+                    <h3>Images</h3>
+                    <div data-workflow-field="imageMediaIds">
+                      <ListingImageManager
+                        ids={projectListingImageIds(input)}
+                        destinationKey={galleryUploadKey.current}
+                        error={fieldErrors.imageMediaIds}
+                        onChange={imageMediaIds => set({ imageMediaIds })}
+                      />
+                    </div>
                   </section>
+                  <fieldset
+                    className="project-evidence-video"
+                    disabled={input.evidence.length >= evidenceLimit}
+                  >
+                    <UploadField
+                      label="Add Video"
+                      videoOnly
+                      destinationKey={`${galleryUploadKey.current}:video`}
+                      onStored={addEvidence}
+                    />
+                  </fieldset>
                   {input.evidence.map((artifact, artifactIndex) => (
                     <details
-                      open={artifactIndex === 0}
+                      open={
+                        expandedArtifact ? artifact.id === expandedArtifact : artifactIndex === 0
+                      }
                       className="evidence-editor"
                       data-workflow-field="evidence"
                       tabIndex={-1}
@@ -793,8 +831,7 @@ function Editor() {
                         </div>
                         <Field
                           label="Artifact Description"
-                          required
-                          hint="At least 30 characters; explain the work and what can be inspected."
+                          hint="Optional. Describe what people can inspect."
                         >
                           <textarea
                             value={artifact.description}
@@ -873,20 +910,8 @@ function Editor() {
                   <button
                     type="button"
                     className="button subtle"
-                    onClick={() =>
-                      set({
-                        evidence: [
-                          ...input.evidence,
-                          {
-                            id: `evidence-${crypto.randomUUID()}`,
-                            title: "",
-                            kind: "technical / design work",
-                            description: "",
-                            visibility: "public"
-                          }
-                        ]
-                      })
-                    }
+                    disabled={input.evidence.length >= evidenceLimit}
+                    onClick={() => addEvidence()}
                   >
                     <Plus size={17} />
                     Add Evidence Artifact

@@ -164,9 +164,7 @@ function TestBody({
                   disabled={pending}
                   onClick={() => void start()}
                 >
-                  {pending ? (
-                    <InlineLoader label="Opening Test…" />
-                  ) : status.attempt ? (
+                  {pending ? "Opening Test…" : status.attempt ? (
                     "New Attempt"
                   ) : (
                     "Start Test"
@@ -481,7 +479,7 @@ function AttemptForm({
             </button>
           )}
           <button type="submit" className="button primary" disabled={attempt.submitting}>
-            {attempt.submitting ? <InlineLoader label="Submitting…" /> : "Submit Test"}
+            {attempt.submitting ? "Submitting…" : "Submit Test"}
           </button>
         </div>
       )}
@@ -546,7 +544,7 @@ function PreviewTest({
           />
           <ErrorBox error={error} />
           <button className="button primary" disabled={pending}>
-            {pending ? <InlineLoader label="Checking…" /> : "Submit Preview"}
+            {pending ? "Checking…" : "Submit Preview"}
           </button>
         </>
       )}

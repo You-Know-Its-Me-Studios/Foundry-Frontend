@@ -1,3 +1,4 @@
+import { InlineLoader } from "../components/loading/Loaders";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
@@ -15,7 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { HeaderAccountPending } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
-import { Avatar, ErrorBox, Pending } from "../components/ui";
+import { Avatar, ErrorBox } from "../components/ui";
 import { authenticationPath } from "../domain/application";
 import type { Profile } from "../domain/models";
 import { authClient } from "../services/api";
@@ -226,7 +227,7 @@ function AccountMenu({ person }: { person: Profile }) {
               <div className="header-account-feedback">
                 {task.pending && (
                   <p role="status">
-                    <Pending label="Signing out…" />
+                    <InlineLoader label="Signing out…" />
                   </p>
                 )}
                 <ErrorBox error={task.error} variant="inline" />

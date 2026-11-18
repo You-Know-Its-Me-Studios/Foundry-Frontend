@@ -84,15 +84,16 @@ test("fresh-account workspace and setup", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   const nav = page.locator(".workspace-navigation");
   await expect(
-    nav.getByRole("link", { name: "Your Storefront", exact: true }),
-  ).toHaveCount(0);
+    nav.getByRole("link", { name: "My Store", exact: true }),
+  ).toBeVisible();
   await expect(
-    nav.getByRole("link", { name: "Your Projects", exact: true }),
-  ).toHaveCount(0);
+    nav.getByRole("link", { name: "Projects", exact: true }),
+  ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Needs Your Attention" }),
   ).toHaveCount(0);
-  await page.goto("/workspace/storefront");
+  await nav.getByRole("link", { name: "My Store", exact: true }).click();
+  await page.getByRole("link", { name: "Open Storefront", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Start Selling", exact: true }),
   ).toBeVisible();
@@ -122,7 +123,7 @@ test("fresh-account workspace and setup", async ({ page }) => {
   ).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 1000 });
   await expect(
-    nav.getByRole("link", { name: "Your Storefront", exact: true }),
+    nav.getByRole("link", { name: "My Store", exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
@@ -179,7 +180,7 @@ test("fresh-account workspace and setup", async ({ page }) => {
     page.getByRole("heading", { name: "Journey Private Draft", exact: true }),
   ).toBeVisible();
   await expect(
-    nav.getByRole("link", { name: "Your Projects", exact: true }),
+    nav.getByRole("link", { name: "Projects", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Resume Draft", exact: true }).click();
   await expect(page.getByLabel("Project Name", { exact: true })).toHaveValue(
@@ -188,10 +189,7 @@ test("fresh-account workspace and setup", async ({ page }) => {
   await page
     .getByLabel("Project Name", { exact: true })
     .fill("Unsaved Draft Change");
-  await page
-    .getByRole("link", { name: "Your Projects", exact: true })
-    .first()
-    .click();
+  await nav.getByRole("link", { name: "Projects", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page
     .getByRole("button", { name: /Stay|Keep Editing|Continue Editing/ })

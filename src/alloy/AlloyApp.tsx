@@ -240,7 +240,7 @@ function HubSelector({
             disabled={action.pending}
             onClick={() => void action.run(loadMore)}
           >
-            {action.pending ? <InlineLoader label="Loading…" /> : "More Hubs"}
+            {action.pending ? "Loading…" : "More Hubs"}
           </button>
         )}
         <ErrorNotice error={action.error} />
@@ -929,7 +929,7 @@ function AlloyAccountMenu() {
           disabled={pending}
           onClick={() => void logout(false)}
         >
-          {pending ? <InlineLoader label="Signing Out…" /> : "Sign Out"}
+          {pending ? "Signing Out…" : "Sign Out"}
         </button>
         <button
           type="button"

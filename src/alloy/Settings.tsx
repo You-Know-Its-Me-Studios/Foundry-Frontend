@@ -143,7 +143,7 @@ function ProfileSettings() {
           disabled={busy || next.length < 2 || next === person.name}
           aria-busy={save.pending || undefined}
         >
-          {save.pending ? <InlineLoader label="Saving…" /> : "Save Display Name"}
+          {save.pending ? "Saving…" : "Save Display Name"}
         </button>
         {nameError && (
           <p id="alloy-profile-name-error" className="alloy-field-error" role="alert">

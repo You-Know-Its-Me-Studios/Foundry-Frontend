@@ -20,13 +20,15 @@ describe("workspace context", () => {
     for (const path of [
       "/workspace/courses",
       "/workspace/courses/course/edit",
-      "/workspace/courses/course/dashboard"
+      "/workspace/courses/course/dashboard",
+      "/workspace/storefront",
+      "/workspace/marketplace/products/new"
     ])
-      expect(workspaceContext(path)).toBe("/workspace/courses");
+      expect(workspaceContext(path)).toBe("/workspace/store");
     expect(workspaceContext("/workspace/learning/courses")).toBe("/workspace/learning");
     expect(workspaceContext("/workspace/editor/resources/new")).toBe("/workspace/creator");
     expect(workspaceContext("/workspace/portfolio/new")).toBe("/workspace/settings");
-    expect(workspaceContext("/workspace/applications/123")).toBe("/workspace/recruitment");
+    expect(workspaceContext("/workspace/applications/123")).toBe("/workspace/projects");
   });
   it("keeps public project creation and management in the shared Workspace context", () => {
     for (const path of [

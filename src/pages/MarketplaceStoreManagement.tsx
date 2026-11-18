@@ -11,7 +11,6 @@ import { FeatureGate, useMembership } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { PersonSelect } from "../components/PersonSelect";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { InlineLoader } from "../components/loading/Loaders";
 import { Badge, DateLabel, Empty, ErrorBox, Field } from "../components/ui";
 import { type MarketDiscount, type PublicMarketStore } from "../domain/marketplace";
 import { request } from "../services/api";
@@ -333,9 +332,7 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
                   )
                 }
               >
-                {stripeTask.pending ? (
-                  <InlineLoader label="Opening Stripe…" />
-                ) : b.store.paymentStatus === "ready" ? (
+                {stripeTask.pending ? "Opening Stripe…" : b.store.paymentStatus === "ready" ? (
                   "Update Payment Details"
                 ) : (
                   "Continue Setup"

@@ -6,7 +6,6 @@ import { workspaceServices, type NotificationSettings } from "../services/worksp
 import { DataState } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
 import { AccountPage } from "../app/AccountLayout";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./foundry-workspace.css";
 
 const groups = [
@@ -177,7 +176,7 @@ export function PreferencesForm({
           className="notification-save-button"
           disabled={pending || !dirty}
         >
-          {pending ? <InlineLoader label="Saving…" /> : "Save preferences"}
+          {pending ? "Saving…" : "Save preferences"}
         </button>
       </div>
     </footer>

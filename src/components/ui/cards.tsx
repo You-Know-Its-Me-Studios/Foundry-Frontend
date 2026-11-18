@@ -8,7 +8,6 @@ import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../browse/BrowseCa
 import { weeklyLabel, recruitmentPolicy } from "../../domain/collaboration";
 import { enumLabel, uiLabel } from "../../domain/labels";
 import { Link, useNavigate } from "../ApplicationNavigation";
-import { LoadingIcon } from "../loading/Loaders";
 import type { Id, Profile, Project } from "../../domain/models";
 import { useApp, usePerson, useTask } from "../../app/state";
 import { ResponsiveMedia } from "../ResponsiveMedia";
@@ -66,6 +65,7 @@ export function SaveButton({
   const location = useLocation();
   const task = useTask();
   const saved = data.saved.some(s => s.targetId === targetId && s.kind === kind);
+  const pendingLabel = saved ? "Removing…" : "Saving…";
   const target = kind === "person" ? data.profiles.find(row => row.id === targetId) : undefined;
   if (
     !saved &&
@@ -80,8 +80,9 @@ export function SaveButton({
     <span className="save-control">
       <button
         className={compact ? "icon-button save-button" : `button subtle ${saved ? "selected" : ""}`}
-        aria-label={`${saved ? "Unsave" : "Save"} ${kind}`}
+        aria-label={task.pending ? pendingLabel : `${saved ? "Unsave" : "Save"} ${kind}`}
         aria-pressed={saved}
+        aria-busy={task.pending || undefined}
         disabled={task.pending}
         onClick={() => {
           if (!person) {
@@ -96,14 +97,14 @@ export function SaveButton({
           );
         }}
       >
-        {controlLabel(
-          task.pending ? (
-            <LoadingIcon size={20} />
-          ) : (
+        {task.pending ? (
+          pendingLabel
+        ) : (
+          <>
             <BookmarkSimple size={19} weight={saved ? "fill" : "regular"} />
-          )
+            {!compact && (saved ? "Saved" : "Save")}
+          </>
         )}
-        {controlLabel(!compact && (task.pending ? "Saving…" : saved ? "Saved" : "Save"))}
       </button>
       {task.error && (
         <span className="inline-error" role="alert">

@@ -1,3 +1,4 @@
+import { InlineLoader } from "../components/loading/Loaders";
 import { profileTimeZoneLabel } from "../domain/profile-timezone";
 import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
@@ -292,7 +293,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                           {e.visibility === "private" && <Badge>Private supporting material</Badge>}
                         </div>
                         <h3>{e.title}</h3>
-                        <p>{e.description}</p>
+                        {e.description && <p>{e.description}</p>}
                         {e.mediaId ? (
                           <MediaLink mediaId={e.mediaId} label="Open Stored Artifact" />
                         ) : (
@@ -943,7 +944,7 @@ export function PersonDetail() {
           aria-busy={appLoading || publicPresentation || undefined}
         >
           {appLoading || publicPresentation ? (
-            <Pending label="Checking Available Actions…" />
+            <InlineLoader label="Checking Available Actions…" />
           ) : (
             <>
               {actor?.id === profile.id ? (

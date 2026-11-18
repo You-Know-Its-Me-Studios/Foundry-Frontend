@@ -4,7 +4,7 @@ import { useApp, usePerson } from "../app/state";
 import { PageHead } from "../components/ui";
 import { useEffect, useRef, useState } from "react";
 import { request } from "../services/api";
-import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
+import { SectionLoader } from "../components/loading/Loaders";
 import "./creator-program.css";
 
 type ProgramStatus = {
@@ -218,7 +218,7 @@ export function StartSelling() {
                     />
                   </label>
                   <button className="button" type="submit" disabled={submitting}>
-                    {submitting ? <InlineLoader label="Sending…" /> : "Apply to Be a Creator"}
+                    {submitting ? "Sending…" : "Apply to Be a Creator"}
                   </button>
                 </form>
               )}

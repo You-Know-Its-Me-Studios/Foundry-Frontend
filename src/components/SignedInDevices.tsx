@@ -5,7 +5,7 @@ import { authClient } from "../services/api";
 import { useNavigate } from "./ApplicationNavigation";
 import { authenticationPath } from "../domain/application";
 import { ErrorBox, Modal } from "./ui";
-import { InlineLoader, SectionLoader } from "./loading/Loaders";
+import { SectionLoader } from "./loading/Loaders";
 import "./signed-in-devices.css";
 
 export function SignedInDevices() {
@@ -179,7 +179,7 @@ export function SignedInDevices() {
                 })
               }
             >
-              {task.pending ? <InlineLoader label="Signing Out…" /> : "Sign Out of All Devices"}
+              {task.pending ? "Signing Out…" : "Sign Out of All Devices"}
             </button>
             <button
               type="button"

@@ -3,7 +3,6 @@ import type { LearnerAssessment, LearnerQuestion } from "../domain/courses";
 import { courseServices } from "../services/courses";
 import { ErrorBox } from "../components/ui";
 import { LearningInstruction as CourseInstruction } from "./LearningInstruction";
-import { InlineLoader } from "../components/loading/Loaders";
 export function CourseQuiz({
   courseId,
   version,
@@ -114,7 +113,7 @@ function QuizQuestion({
         ))}
       </fieldset>
       <button className="button subtle" disabled={pending}>
-        {pending ? <InlineLoader label="Checking…" /> : "Check Answer"}
+        {pending ? "Checking…" : "Check Answer"}
       </button>
       <ErrorBox error={error} />
       {result && (

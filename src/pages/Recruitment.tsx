@@ -31,10 +31,12 @@ import {
 } from "../components/ui";
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
+import { useMembership } from "../components/MembershipTools";
 export function Recruitment() {
   const route = useRouteData();
   const { data } = useApp();
   const person = usePerson()!;
+  const { data: membership } = useMembership();
   const [params, setParams] = useSearchParams();
   const tab =
     params.get("tab") === "incoming" ? "applications" : params.get("tab") || "applications";
@@ -79,12 +81,14 @@ export function Recruitment() {
         body="Submit a project bid or send interest, discuss the work, then review and accept an offer to join."
       />
       <div className="actions">
-        <Link
-          className="button subtle small"
-          to={`/workspace/shortlists${project ? `?project=${project}` : ""}`}
-        >
-          Shortlists · Pro
-        </Link>
+        {membership?.features["recruiting-shortlists"] && (
+          <Link
+            className="button subtle small"
+            to={`/workspace/shortlists${project ? `?project=${encodeURIComponent(project)}` : ""}`}
+          >
+            Shortlists
+          </Link>
+        )}
         <Link to="/workspace/collaboration-history">Collaboration history</Link>
       </div>
       <div className="tab-bar" role="group" aria-label="Recruitment Type">
@@ -231,13 +235,6 @@ export function Recruitment() {
           }
         />
       )}
-      <section className="recruitment-next-step">
-        <h2>Next Step</h2>
-        <p>
-          Review the work and discuss expectations before an offer is accepted. Applications and
-          invitations do not create team membership.
-        </p>
-      </section>
     </div>
   );
 }

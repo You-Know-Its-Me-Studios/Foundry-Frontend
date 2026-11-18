@@ -82,7 +82,7 @@ function ProjectManagement() {
     <PageFrame className="foundry-page foundry-management">
       <Link className="back-link" to="/workspace/projects">
         <ArrowLeft size={16} />
-        Your Projects
+        Projects
       </Link>
       <header className="management-project-header">
         <div className="management-project-media">

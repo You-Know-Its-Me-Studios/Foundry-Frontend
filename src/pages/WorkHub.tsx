@@ -164,9 +164,9 @@ function LegacyWorkHub({
         <div className="actions">
           <Link
             className="button subtle"
-            to={creator ? "/workspace/courses" : "/workspace/learning/courses"}
+            to={creator ? "/workspace/store" : "/workspace/learning/courses"}
           >
-            {creator ? "Manage Courses" : "My Courses"}
+            {creator ? "My Store" : "My Courses"}
           </Link>
         </div>
       )}

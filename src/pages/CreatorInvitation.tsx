@@ -4,7 +4,6 @@ import { PageFrame } from "../components/PageFrame";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
 import { request } from "../services/api";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export function CreatorInvitation() {
   const [params] = useSearchParams();
@@ -70,7 +69,7 @@ export function CreatorInvitation() {
             Accepting activates your Founding Creator access and starts your promotional period.
           </p>
           <button type="button" className="button" onClick={() => void accept()} disabled={busy}>
-            {busy ? <InlineLoader label="Accepting…" /> : "Accept Invitation"}
+            {busy ? "Accepting…" : "Accept Invitation"}
           </button>
           {error && <p role="alert">{error}</p>}
         </>

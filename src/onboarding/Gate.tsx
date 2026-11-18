@@ -8,7 +8,6 @@ import { safeAuthenticationDestination } from "../domain/authentication";
 import { authenticationPath, onboardingPath, setupReturnDestination } from "../domain/application";
 import { currentApplication } from "../services/application";
 import { alloyPath } from "../domain/origins";
-import { InlineLoader } from "../components/loading/Loaders";
 
 const permitted = new Set([
   "/onboarding",
@@ -91,7 +90,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
         </span>
         <div className="actions">
           <button className="button subtle" disabled={pending} onClick={() => void logout()}>
-            {pending ? <InlineLoader label="Signing Out…" /> : "Sign Out"}
+            {pending ? "Signing Out…" : "Sign Out"}
           </button>
           <button className="text-link" disabled={pending} onClick={() => void logout(true)}>
             Sign Out of Both Apps

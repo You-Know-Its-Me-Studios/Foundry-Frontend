@@ -159,7 +159,7 @@ function CommunityAppearanceForm({
           </fieldset>
           <div className="alloy-hub-save-actions">
             <button className="alloy-primary" disabled={action.pending}>
-              {action.pending ? <InlineLoader label="Saving…" /> : "Save Changes"}
+              {action.pending ? "Saving…" : "Save Changes"}
             </button>
             <Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}`)}>
               Back to Hub
@@ -1017,7 +1017,7 @@ function RoomEditor({
           Cancel
         </button>
         <button className="alloy-primary" disabled={action.pending}>
-          {action.pending ? <InlineLoader label="Creating…" /> : "Create Room"}
+          {action.pending ? "Creating…" : "Create Room"}
         </button>
       </footer>
     </form>
@@ -1107,9 +1107,7 @@ export function InviteScreen() {
               >
                 {Date.parse(state.data.invite.expiresAt) < Date.now() ? (
                   "Invitation Expired"
-                ) : action.pending ? (
-                  <InlineLoader label="Joining…" />
-                ) : (
+                ) : action.pending ? "Joining…" : (
                   "Join Hub"
                 )}
               </button>

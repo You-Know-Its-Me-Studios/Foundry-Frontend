@@ -9,7 +9,6 @@ import {
 } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { Modal } from "./ui";
-import { InlineLoader } from "./loading/Loaders";
 import "./profile-photo.css";
 
 export const PROFILE_PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
@@ -370,7 +369,7 @@ export function ProfilePhotoEditor({
               void save();
             }}
           >
-            {saving ? <InlineLoader label="Saving…" /> : "Save Photo"}
+            {saving ? "Saving…" : "Save Photo"}
           </button>
         </div>
         {saving && (

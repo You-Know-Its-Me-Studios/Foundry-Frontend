@@ -60,7 +60,7 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | Routes | Page / Variants Reviewed | Result |
 | --- | --- | --- |
 | `/workspace` | Dashboard: first-use/creator activity/incoming obligations | Changed responsive summary/dashboard tracks and rows; artificial summary heights removed. |
-| `/workspace/projects` | All/owned/joined/drafts | Changed adaptive cards; removed empty-description minimum height. |
+| `/workspace/projects` | Create Project, owned and joined projects, drafts | Recruitment is a subsection of Projects. |
 | `/workspace/recruitment` | Applications/applicants/invitations/offers/interest | Changed filters/records/actions. |
 | `/workspace/applications/:applicationId`, `/workspace/invitations/:invitationId`, `/workspace/offers/:offerId` | Review/discuss/offer/revise/accept/decline | Changed responsive columns, form stacks, revision rows; removed left-offset hacks. |
 | `/alloy/*` | Native conversations, communities, worktable and search | Standalone sidebar/header and scoped appearance. Foundry message actions open canonical Alloy in a new tab. Retired `/workspace/messages` URLs have no route/alias and use the normal unavailable page; the authorized production audit found no matching stored notification/email links to migrate. |
@@ -80,6 +80,7 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/workspace/learning` | WorkHub sessions/practice | Changed shared tabs, rows/forms/actions. |
 | `/workspace/creator` | Resources/bundles and retained commercial contexts | Changed bundle/proposal stacks and shared records. |
 | `/workspace/teams` | Crews & Studios | Changed shared panels/records/editor layout. |
+| `/workspace/store` | My Store | Entry point for product listings, storefront setup and creator courses. |
 | `/workspace/storefront` | Setup/details/catalog/staff/plans/transactions/support | Changed grids, staff form and management rows; ownership/permissions unchanged. |
 | `/workspace/marketplace/products/:id` | Product/release/upload/scan/license/platform/promotion editor | Changed adaptive fields and explicit form stacks. |
 | `/workspace/library` | Acquisitions, versions/files, orders/preorders/access dialogs | Changed adaptive library grid/actions; entitlements unchanged. |

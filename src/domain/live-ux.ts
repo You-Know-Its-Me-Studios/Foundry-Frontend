@@ -82,7 +82,7 @@ export function editorReturn(kind: CommunityKind): {
   )
     return {
       to: `/workspace/projects?activity=${kind}`,
-      label: "Your Projects"
+      label: "Projects"
     };
   if (kind === "crews") return { to: "/workspace/teams", label: "Hubs" };
   if (kind === "alerts") return { to: "/workspace/saved?tab=searches", label: "Saved Searches" };

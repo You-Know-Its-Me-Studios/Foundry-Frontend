@@ -42,7 +42,7 @@ function Consumer() {
 }
 function render() {
   root.render(
-    createElement(MemoryRouter, { initialEntries: ["/alloy"], children: createElement(AlloyUnreadBridge, {
+    createElement(MemoryRouter, { initialEntries: ["/alloy/home"], children: createElement(AlloyUnreadBridge, {
       children: [createElement(Consumer, { key: "one" }), createElement(Consumer, { key: "two" })],
     }) }),
   );

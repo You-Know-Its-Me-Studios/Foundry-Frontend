@@ -865,7 +865,7 @@ export function ReportPanel({
             className="alloy-primary"
             disabled={action.pending || reasons.loading || !reasons.data}
           >
-            {action.pending ? <InlineLoader label="Submitting…" /> : "Submit Report"}
+            {action.pending ? "Submitting…" : "Submit Report"}
           </button>
         </form>
       )}

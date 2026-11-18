@@ -203,11 +203,13 @@ it("keeps first-time editors correctly located without granting unrelated manage
   const html = render("/workspace/editor/sessions/new");
   expect(html).toContain('aria-label="Workspace"');
   expect(html).toMatch(/<a(?=[^>]*href="\/workspace\/learning")(?=[^>]*aria-current="page")[^>]*>/);
+  expect(html).toContain('href="/workspace/projects"');
+  expect(html).toContain('href="/workspace/store"');
   expect(html).not.toContain('href="/workspace/storefront"');
   expect(html).not.toContain('href="/moderation"');
   expect(html.match(/aria-label="Notifications(?:, [^"]*)?"/g)).toHaveLength(1);
 });
-it("retains account location and exposes storefront management only for persisted access", () => {
+it("keeps project and store subsections under their workspace parents", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
     areas: ["storefront"],
@@ -215,6 +217,10 @@ it("retains account location and exposes storefront management only for persiste
   };
   const html = render("/workspace/account");
   expect(html).toMatch(/<a(?=[^>]*href="\/workspace\/settings")(?=[^>]*aria-current="page")[^>]*>/);
-  expect(html).toContain("Managed Storefronts");
-  expect(html).toContain('href="/workspace/storefront"');
+  expect(html).toContain("My Store");
+  expect(html).not.toContain('href="/workspace/storefront"');
+  for (const path of ["/workspace/courses", "/workspace/storefront", "/workspace/marketplace/products/new"])
+    expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/store")(?=[^>]*aria-current="page")[^>]*>/);
+  for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
+    expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/projects")(?=[^>]*aria-current="page")[^>]*>/);
 });

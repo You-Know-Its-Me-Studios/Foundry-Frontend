@@ -9,7 +9,7 @@ import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "./useNotificationRead";
 import { ErrorBox } from "./ui";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
-import { InlineLoader, SectionLoader } from "./loading/Loaders";
+import { SectionLoader } from "./loading/Loaders";
 
 export function notificationAge(value: string, now: number) {
   const elapsed = Math.max(0, now - Date.parse(value));
@@ -178,7 +178,7 @@ export function NotificationMenu() {
               onClick={() => void read.markAllRead()}
             >
               {!read.markingAll && <Checks size={14} aria-hidden="true" />}
-              {read.markingAll ? <InlineLoader size={18} label="Marking read…" /> : "Mark all read"}
+              {read.markingAll ? "Marking read…" : "Mark all read"}
             </button>
           </div>
           {notificationSummaryError && (

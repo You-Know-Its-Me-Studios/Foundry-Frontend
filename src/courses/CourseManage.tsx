@@ -9,7 +9,6 @@ import { courseServices } from "../services/courses";
 import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
 import { CourseDeleteDialog } from "./CourseDeleteDialog";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
@@ -172,7 +171,7 @@ function Manage({ courseId }: { courseId: string }) {
                     disabled={pending}
                     onClick={() => void execute()}
                   >
-                    {pending ? <InlineLoader label="Unpublishing…" /> : "Unpublish Course"}
+                    {pending ? "Unpublishing…" : "Unpublish Course"}
                   </button>
                 </div>
               </Modal>
@@ -281,7 +280,7 @@ function CourseSale({ course, refresh }: { course: Course; refresh: () => void }
         {saved && <p role="status">Sale Updated</p>}
         <div className="actions">
           <button className="button" disabled={pending}>
-            {pending ? <InlineLoader label="Saving…" /> : "Save Sale"}
+            {pending ? "Saving…" : "Save Sale"}
           </button>
           {course.sale && (
             <button

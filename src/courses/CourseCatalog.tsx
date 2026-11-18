@@ -25,7 +25,6 @@ import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
 import { Learning } from "../pages/Learning";
 import { RESOURCE_TYPES } from "../domain/learning";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
@@ -117,8 +116,8 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
               <Link className="button subtle" to="/workspace/learning/courses">
                 My Learning
               </Link>
-              <Link className="button subtle" to="/workspace/courses">
-                Manage Courses
+              <Link className="button subtle" to="/workspace/store">
+                My Store
               </Link>
             </>
           }
@@ -265,7 +264,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
               Explore Courses
             </Link>
             <button className="button" disabled={pending} onClick={() => void create()}>
-              {pending ? <InlineLoader label="Creating…" /> : "Create Course"}
+              {pending ? "Creating…" : "Create Course"}
             </button>
           </>
         }

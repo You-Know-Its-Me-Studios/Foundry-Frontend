@@ -238,7 +238,7 @@ export function UsageLimitNotice() {
               disabled={checking}
               onClick={() => setRevision(value => value + 1)}
             >
-              {checking ? <InlineLoader label="Checking…" /> : "Check Availability"}
+              {checking ? "Checking…" : "Check Availability"}
             </button>
             <button type="button" className="button" onClick={close}>
               Close

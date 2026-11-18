@@ -39,6 +39,7 @@ export function UploadField({
   destinationKey,
   archive = false,
   imageOnly = false,
+  videoOnly = false,
   label = "Upload Supporting Material",
   name: fieldName,
   error,
@@ -53,6 +54,7 @@ export function UploadField({
   destinationKey: string;
   archive?: boolean;
   imageOnly?: boolean;
+  videoOnly?: boolean;
   label?: string;
   name?: string;
   error?: string;
@@ -204,17 +206,26 @@ export function UploadField({
   };
   const types = imageOnly
     ? ["image/png", "image/jpeg", "image/webp"]
-    : [
-        "image/png",
-        "image/jpeg",
-        "image/webp",
-        "image/gif",
-        "application/pdf",
-        "text/plain",
-        "text/markdown",
-        ...(archive ? ["application/zip"] : [])
-      ];
-  const hint = `${imageOnly ? "PNG, JPEG or WebP" : archive ? "ZIP, images, PDF, text or Markdown" : "Images, PDF, text or Markdown"} · up to ${10} MB per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`;
+    : videoOnly
+      ? ["video/mp4", "video/webm"]
+      : [
+          "image/png",
+          "image/jpeg",
+          "image/webp",
+          "image/gif",
+          "application/pdf",
+          "text/plain",
+          "text/markdown",
+          ...(archive ? ["application/zip"] : [])
+        ];
+  const formats = imageOnly
+    ? "PNG, JPEG or WebP"
+    : videoOnly
+      ? "MP4 or WebM"
+      : archive
+        ? "ZIP, images, PDF, text or Markdown"
+        : "Images, PDF, text or Markdown";
+  const hint = `${formats} · up to 10 MB per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`;
   const failed = !!media && inspectionFailed(media),
     blocked = !!media && inspectionBlocked(media),
     review = !!media && inspectionNeedsReview(media);
@@ -226,7 +237,7 @@ export function UploadField({
           open={() =>
             openPicker({
               destination: label,
-              accept: (imageOnly
+              accept: (imageOnly || videoOnly
                 ? types
                 : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]
               ).join(","),

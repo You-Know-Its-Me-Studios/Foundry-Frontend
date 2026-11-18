@@ -37,7 +37,6 @@ import {
   type BoardPerson,
   type TaskSource
 } from "./boardApi";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./workbench.css";
 
 import { titleCase, Options, SourcePicker } from "./BoardControls";
@@ -879,9 +878,7 @@ export function TaskDialog({
               </button>
               {writable && (
                 <button className="alloy-primary" disabled={pending || !data.title.trim()}>
-                  {pending ? (
-                    <InlineLoader label="Saving…" />
-                  ) : creating ? (
+                  {pending ? "Saving…" : creating ? (
                     "Create Task"
                   ) : (
                     "Save Changes"

@@ -6,7 +6,6 @@ import { ErrorNotice, Field, Select } from "./ui";
 import { useActivePage, useCommunityDraft, invitationDate } from "./communityShared";
 import { permissionLabels } from "./CommunityRoles";
 import { ActionPopover } from "./ActionPopover";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export function Invitations({
   community,
@@ -279,7 +278,7 @@ export function InviteCreator({
         </button>
         {!url && (
           <button className="alloy-primary" disabled={action.pending}>
-            {action.pending ? <InlineLoader label="Creating…" /> : "Create Invitation"}
+            {action.pending ? "Creating…" : "Create Invitation"}
           </button>
         )}
       </footer>

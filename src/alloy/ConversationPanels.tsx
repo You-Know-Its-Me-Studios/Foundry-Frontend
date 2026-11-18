@@ -20,7 +20,6 @@ import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
 import { ActionPopover } from "./ActionPopover";
 import { AnchorList } from "./RoomSidebar";
 import { useAlloyBreadcrumbs } from "./PageContext";
-import { InlineLoader } from "../components/loading/Loaders";
 
 export function ConversationMenu({
   conversation,
@@ -725,7 +724,7 @@ export function RequestCreator({
             className="alloy-primary"
             disabled={action.pending || (kind === "review" && !artifactId)}
           >
-            {action.pending ? <InlineLoader label="Posting…" /> : "Post Request"}
+            {action.pending ? "Posting…" : "Post Request"}
           </button>
         </div>
       </form>

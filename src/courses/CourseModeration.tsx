@@ -19,7 +19,6 @@ import { documentReferences } from "./courseOutline";
 import type { LearnerAssessment } from "../domain/courses";
 import { CoursePagination } from "./CourseCatalog";
 import { useCourseAction } from "./useCourseAction";
-import { InlineLoader } from "../components/loading/Loaders";
 import "./courseLearner.css";
 export function CourseModeration() {
   const { courseId } = useParams();
@@ -398,7 +397,7 @@ function CourseModerationAction({
           className={action === "takedown" ? "button danger" : "button"}
           disabled={task.pending}
         >
-          {task.pending ? <InlineLoader label="Saving…" /> : title}
+          {task.pending ? "Saving…" : title}
         </button>
         <button
           className="button subtle"

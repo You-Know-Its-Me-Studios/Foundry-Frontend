@@ -36,7 +36,7 @@ function Projects() {
   const { data } = useApp();
   return (
     <section>
-      <h1>Your Projects</h1>
+      <h1>Projects</h1>
       <ul>
         {data.projects.map(item => (
           <li key={item.id}>{item.name}</li>

@@ -181,7 +181,7 @@ function FileValidationRecovery({ row, after }: { row: FileRow; after?: () => Pr
             })
           }
         >
-          {task.pending ? <InlineLoader label="Requesting Inspection…" /> : "Retry Inspection"}
+          {task.pending ? "Requesting Inspection…" : "Retry Inspection"}
         </button>
       )}
       {inspectionNeedsReview(row) && (

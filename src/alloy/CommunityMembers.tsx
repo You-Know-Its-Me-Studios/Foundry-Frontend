@@ -11,7 +11,6 @@ import {
 import { alloyPath } from "../domain/origins";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { usePerson } from "../app/state";
-import { InlineLoader } from "../components/loading/Loaders";
 import {
   alloyApi,
   assignableRole,
@@ -151,9 +150,7 @@ export function TransferOwnership({
           )}
           <div className="alloy-actions">
             <button className="alloy-primary" disabled={!recipient || action.pending}>
-              {action.pending ? (
-                <InlineLoader label="Transferring…" />
-              ) : review ? (
+              {action.pending ? "Transferring…" : review ? (
                 "Transfer Ownership"
               ) : (
                 "Review Transfer"
@@ -353,7 +350,7 @@ export function MembersPanel({
                       })
                     }
                   >
-                    {action.pending ? <InlineLoader label="Saving…" /> : "Save Roles"}
+                    {action.pending ? "Saving…" : "Save Roles"}
                   </button>
                   <button
                     className="alloy-secondary"

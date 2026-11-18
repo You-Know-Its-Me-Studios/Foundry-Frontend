@@ -1,5 +1,13 @@
+export function workspaceProjectSection(path: string): "list" | "recruitment" | undefined {
+  if (/^\/workspace\/projects\/?$/.test(path)) return "list";
+  if (/^\/workspace\/(?:recruitment|applications|invitations|offers|shortlists|collaboration-history)(?:\/|$)/.test(path))
+    return "recruitment";
+}
+
 export function workspaceContext(path: string): string | undefined {
-  if (/^\/workspace\/courses(?:\/|$)/.test(path)) return "/workspace/courses";
+  if (/^\/workspace\/(?:store|storefront|courses|marketplace\/products)(?:\/|$)/.test(path))
+    return "/workspace/store";
+  if (workspaceProjectSection(path)) return "/workspace/projects";
   if (/^\/workspace\/learning\/courses(?:\/|$)/.test(path)) return "/workspace/learning";
   if (
     path === "/projects/new" ||
@@ -12,16 +20,10 @@ export function workspaceContext(path: string): string | undefined {
       "/workspace/learning",
       "/workspace/creator",
       "/workspace/teams",
-      "/workspace/projects",
-      "/workspace/recruitment",
-      "/workspace/library",
-      "/workspace/storefront"
+      "/workspace/library"
     ].includes(path)
   )
     return path;
-  if (/^\/workspace\/(applications|invitations|offers)\//.test(path))
-    return "/workspace/recruitment";
-  if (path.startsWith("/workspace/marketplace/products/")) return "/workspace/storefront";
   if (path.startsWith("/workspace/portfolio/")) return "/workspace/settings";
   if (path === "/workspace/following" || path === "/workspace/searches") return "/workspace/saved";
   const kind = path.match(/^\/workspace\/editor\/([^/]+)\//)?.[1];

@@ -45,7 +45,7 @@ export {
   controlLabel
 } from "./ui/cards";
 export function Pending({ label = "Saving…" }: { label?: string }) {
-  return <InlineLoader label={label} className="pending" />;
+  return <span className="pending">{label}</span>;
 }
 /** Background read of content that stays visible. A zero-size float, so it
  * appears over the start of its section without moving the content. */

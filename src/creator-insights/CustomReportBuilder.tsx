@@ -31,7 +31,7 @@ import type {
   ReportVisualization,
   SavedReport
 } from "./custom-report-types";
-import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
+import { SectionLoader } from "../components/loading/Loaders";
 import "./custom-report-builder.css";
 
 const filterKeys = new WeakMap<ReportFilter, string>();
@@ -606,7 +606,7 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
             Cancel
           </button>
           <button type="submit" className="button" disabled={saving || !!issue || !name.trim()}>
-            {saving ? <InlineLoader label="Saving…" /> : initial ? "Save changes" : "Save report"}
+            {saving ? "Saving…" : initial ? "Save changes" : "Save report"}
           </button>
         </div>
       </div>

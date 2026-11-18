@@ -1,3 +1,4 @@
+import { InlineLoader } from "../components/loading/Loaders";
 import { FeatureGate } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
 import { PageFrame } from "../components/PageFrame";
@@ -402,7 +403,7 @@ function PortfolioPublishing() {
               </>
             )}
             <ErrorBox error={selectedSite.error} retry={() => void selectedSite.refresh()} />
-            {selectedSite.loading && <Pending label="Loading Saved Presentation…" />}
+            {selectedSite.loading && <InlineLoader label="Loading Saved Presentation…" />}
             <PageNavigation
               page={sites.data.page}
               pageSize={sites.data.pageSize}

@@ -501,7 +501,7 @@ export function CourseEnrollment({
           <p>New enrollments are paused.</p>
         ) : paid && data.subscriptionIncluded && person ? (
           <button className={buttonVariants()} disabled={pending} onClick={() => void enroll()}>
-            {pending ? <InlineLoader label="Enrolling…" /> : "Enroll with Your Membership"}
+            {pending ? "Enrolling…" : "Enroll with Your Membership"}
           </button>
         ) : paid ? (
           <PurchaseButton
@@ -512,7 +512,7 @@ export function CourseEnrollment({
           />
         ) : person ? (
           <button className={buttonVariants()} disabled={pending} onClick={() => void enroll()}>
-            {pending ? <InlineLoader label="Enrolling…" /> : "Enroll Free"}
+            {pending ? "Enrolling…" : "Enroll Free"}
           </button>
         ) : (
           <Link

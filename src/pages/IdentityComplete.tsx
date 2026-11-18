@@ -1,6 +1,7 @@
+import { InlineLoader } from "../components/loading/Loaders";
 import { useEffect, useState } from "react";
 import { API_ROOT } from "../services/connection";
-import { ErrorBox, Pending } from "../components/ui";
+import { ErrorBox } from "../components/ui";
 
 type Confirmation = {
   status: "pending" | "verified" | "failed";
@@ -101,7 +102,7 @@ export function IdentityComplete() {
         </span>
         <h1 id="identity-complete-title">Identity Verification</h1>
         {!result && !error ? (
-          <Pending label="Checking Verification…" />
+          <InlineLoader label="Checking Verification…" />
         ) : (
           !error && <p role="status">{message}</p>
         )}
