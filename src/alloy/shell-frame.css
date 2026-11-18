@@ -1,6 +1,5 @@
 /* Shared shell geometry is available before the feature module downloads. */
 .alloy-layout-pending {
-  --alloy-header-height: 62px;
   --alloy-bg: var(--bg);
   --alloy-sidebar: var(--nav);
   --alloy-border: var(--line);
@@ -11,6 +10,7 @@ body:has(.alloy-layout) {
   background: var(--alloy-bg, #ffffff);
 }
 .alloy-app.alloy-layout {
+  --alloy-header-height: 62px;
   position: relative;
   top: var(--alloy-viewport-top, 0px);
   display: grid;
@@ -24,6 +24,12 @@ body:has(.alloy-layout) {
   border: 0;
   border-radius: 0;
   overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .alloy-app.alloy-layout {
+    --alloy-header-height: 104px;
+  }
 }
 .alloy-app .alloy-shell-brand {
   grid-area: brand;
@@ -50,7 +56,7 @@ body:has(.alloy-layout) {
   gap: 12px;
   min-width: 0;
   min-height: var(--alloy-header-height);
-  padding: 8px 20px;
+  padding: 4px 20px;
   border-bottom: 2.5px solid var(--outline);
   background: var(--alloy-bg);
   z-index: 30;

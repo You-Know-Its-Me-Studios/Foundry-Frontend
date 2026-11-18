@@ -586,3 +586,15 @@
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+@media (max-width: 640px) {
+  .alloy-app .alloy-context-toolbar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+  .alloy-app .alloy-toolbar-theme {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+}

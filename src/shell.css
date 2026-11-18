@@ -804,3 +804,24 @@
     min-height: 44px;
   }
 }
+
+@media (max-width: 640px) {
+  :root {
+    --site-header-height: 108px;
+  }
+  .site-header .site-header-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) 44px;
+    gap: 0 8px;
+    padding-block-end: 4px;
+  }
+  .site-header .header-actions {
+    display: contents;
+  }
+  .site-header .header-theme {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: end;
+  }
+}

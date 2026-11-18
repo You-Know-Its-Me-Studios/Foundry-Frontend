@@ -60,8 +60,9 @@ outlines and dark fills as the theme darkens.
 
 ## Appearance
 
-`ThemeToggle` serves Foundry and Alloy. The startup script supplies the same
-theme state that React subscribes to through `src/app/theme.ts`. Use semantic
+`ThemeToggle` sits directly in the Foundry and Alloy navigation bars. The startup
+script supplies the same theme state that React subscribes to through
+`src/app/theme.ts`. Use semantic
 surface, text, accent, and control tokens so components follow the full palette
 range. Reserve `data-theme` for the browser color scheme and other binary states.
 

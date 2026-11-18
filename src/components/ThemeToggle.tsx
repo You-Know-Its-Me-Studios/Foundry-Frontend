@@ -1,9 +1,6 @@
-import { Sun } from "@phosphor-icons/react";
 import {
   useEffect,
-  useId,
   useRef,
-  useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent
 } from "react";
@@ -43,7 +40,13 @@ function SunDial() {
   );
 }
 
-function ThemeControls() {
+export function ThemeToggle({
+  className = "",
+  disabled
+}: {
+  className?: string;
+  disabled?: boolean;
+}) {
   const { auto, value } = useTheme();
   const range = useRef<HTMLInputElement>(null);
   const activePointer = useRef<number | null>(null);
@@ -70,7 +73,7 @@ function ThemeControls() {
     return 1 - (point.x - LEFT) / (RIGHT - LEFT);
   }
   function begin(event: ReactPointerEvent<SVGSVGElement>) {
-    if (activePointer.current !== null || event.button !== 0 || !event.isPrimary) return;
+    if (disabled || activePointer.current !== null || event.button !== 0 || !event.isPrimary) return;
     const selected = fromPointer(event);
     if (selected === undefined) return;
     event.preventDefault();
@@ -132,20 +135,27 @@ function ThemeControls() {
   }
 
   return (
-    <div className={styles.controls}>
+    <div className={`${styles.controls} ${className}`.trim()} role="group" aria-label="Appearance">
       <label className={styles.auto}>
         Auto
         <input
           type="checkbox"
           {...{ switch: "" }}
           role="switch"
+          disabled={disabled}
           checked={auto}
           onChange={event => setAutomaticTheme(event.currentTarget.checked)}
         />
         <span className={styles.switchShape} aria-hidden="true" />
       </label>
       <div className={styles.dial}>
-        <button type="button" className={styles.endpoint} aria-label="Dark Mode" onClick={() => setManualTheme(1)}>
+        <button
+          type="button"
+          className={styles.endpoint}
+          aria-label="Dark Mode"
+          disabled={disabled}
+          onClick={() => setManualTheme(1)}
+        >
           <Moon />
         </button>
         <div className={styles.slider}>
@@ -157,6 +167,7 @@ function ThemeControls() {
             min={0}
             max={1}
             step={0.001}
+            disabled={disabled}
             value={value}
             aria-label="Theme Darkness"
             aria-valuetext={auto ? `${level}, automatic` : level}
@@ -181,89 +192,16 @@ function ThemeControls() {
             </g>
           </svg>
         </div>
-        <button type="button" className={styles.endpoint} aria-label="Light Mode" onClick={() => setManualTheme(0)}>
+        <button
+          type="button"
+          className={styles.endpoint}
+          aria-label="Light Mode"
+          disabled={disabled}
+          onClick={() => setManualTheme(0)}
+        >
           <SunDial />
         </button>
       </div>
     </div>
-  );
-}
-
-function placeThemePanel(trigger: HTMLButtonElement | null, panel: HTMLDivElement | null) {
-  if (!trigger || !panel) return;
-  const anchor = trigger.getBoundingClientRect();
-  panel.style.setProperty("--theme-trigger-right", `${anchor.right}px`);
-  panel.style.setProperty("--theme-trigger-bottom", `${anchor.bottom}px`);
-  panel.style.setProperty("--theme-viewport-width", `${document.documentElement.clientWidth}px`);
-}
-
-/** Both application shells use the same compact trigger and theme store. */
-export function ThemeToggle({ className = "", disabled }: { className?: string; disabled?: boolean }) {
-  const id = useId();
-  const trigger = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState<"native" | "fallback" | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const place = () => placeThemePanel(trigger.current, panel.current);
-    window.addEventListener("resize", place);
-    function dismissOutside(event: PointerEvent) {
-      const target = event.target;
-      if (target instanceof Node && !panel.current?.contains(target) && !trigger.current?.contains(target))
-        setOpen(null);
-    }
-    function dismissOnEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      event.preventDefault();
-      setOpen(null);
-      trigger.current?.focus();
-    }
-    if (open === "fallback") {
-      document.addEventListener("pointerdown", dismissOutside, true);
-      document.addEventListener("keydown", dismissOnEscape);
-    }
-    return () => {
-      window.removeEventListener("resize", place);
-      document.removeEventListener("pointerdown", dismissOutside, true);
-      document.removeEventListener("keydown", dismissOnEscape);
-    };
-  }, [open]);
-
-  return (
-    <>
-      <button
-        type="button"
-        className={`${styles.trigger} ${className}`.trim()}
-        ref={trigger}
-        disabled={disabled}
-        aria-label="Appearance"
-        title="Appearance"
-        aria-controls={id}
-        aria-expanded={open !== null}
-        popoverTarget={id}
-        onClick={() => {
-          placeThemePanel(trigger.current, panel.current);
-          if (typeof panel.current?.showPopover !== "function")
-            setOpen(open ? null : "fallback");
-        }}
-      >
-        <Sun size={20} aria-hidden="true" />
-      </button>
-      <div
-        id={id}
-        ref={panel}
-        className={styles.panel}
-        popover="auto"
-        role="group"
-        aria-label="Appearance"
-        data-fallback-open={open === "fallback" || undefined}
-        onToggle={event => {
-          if (event.target === event.currentTarget) setOpen(event.newState === "open" ? "native" : null);
-        }}
-      >
-        {open && <ThemeControls />}
-      </div>
-    </>
   );
 }

@@ -1,67 +1,27 @@
-.trigger {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-
-.panel {
-  --theme-gutter: 12px;
-  --theme-viewport-width: 100vw;
-  --theme-panel-width: min(20rem, calc(var(--theme-viewport-width) - 2 * var(--theme-gutter)));
-  --theme-panel-top: clamp(var(--theme-gutter), calc(var(--theme-trigger-bottom, 60px) + 8px), max(var(--theme-gutter), calc(100dvh - 10rem)));
-  position: fixed;
-  inset: var(--theme-panel-top) auto auto clamp(
-    var(--theme-gutter),
-    calc(var(--theme-trigger-right, var(--theme-viewport-width)) - var(--theme-panel-width)),
-    calc(var(--theme-viewport-width) - var(--theme-panel-width) - var(--theme-gutter))
-  );
+.controls {
+  --theme-target: 24px;
+  position: relative;
   isolation: isolate;
-  z-index: 110;
+  display: grid;
+  align-items: center;
+  flex: none;
   box-sizing: border-box;
-  width: var(--theme-panel-width);
-  max-width: none;
-  max-height: none;
-  overflow: visible;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  inline-size: 142px;
+  max-inline-size: 100%;
+  padding: 1px 4px;
   color: var(--outline);
 }
 
-/* Older browsers use the same panel and explicit dismissal handlers. */
-.panel:not([data-fallback-open]) {
-  display: none;
-}
-.panel:popover-open {
-  display: block;
-}
-
-.panel[data-fallback-open] {
-  display: block;
-}
-
-.panel::before {
+.controls::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   background: var(--card-warm);
-  border: 2.5px solid var(--outline);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow);
-  filter: url(#boil);
-}
-
-.controls {
-  display: grid;
-  gap: 0.3rem;
-  box-sizing: border-box;
-  max-height: max(3.5rem, calc(100dvh - var(--theme-panel-top) - var(--theme-gutter)));
-  overflow: auto;
-  padding: 0.65rem 0.8rem 0.8rem;
+  border: 1.5px solid var(--outline);
+  border-radius: var(--radius-button);
+  filter: url(#boil-sm);
 }
 
 .auto {
@@ -69,11 +29,11 @@
   display: flex;
   align-items: center;
   justify-self: center;
-  gap: 0.6rem;
-  min-height: 44px;
-  padding-inline: 3px;
+  gap: 5px;
+  min-block-size: var(--theme-target);
+  padding-inline: 4px;
   color: var(--outline);
-  font: 1.4rem/1 var(--font-hand);
+  font: 1.06rem/1 var(--font-hand);
   cursor: pointer;
 }
 
@@ -96,8 +56,8 @@
   display: block;
   position: relative;
   box-sizing: border-box;
-  width: 43px;
-  height: 24px;
+  width: 31px;
+  height: 18px;
   pointer-events: none;
   background: var(--paper-alt);
   border: 2px solid var(--outline);
@@ -108,10 +68,10 @@
 .switchShape::after {
   position: absolute;
   content: "";
-  inset: 3px auto auto 3px;
+  inset: 2px auto auto 2px;
   box-sizing: border-box;
-  width: 14px;
-  height: 14px;
+  width: 10px;
+  height: 10px;
   border: 2px solid var(--outline);
   border-radius: 50%;
   background: var(--panel);
@@ -124,23 +84,24 @@
 
 .auto input:checked + .switchShape::after {
   left: auto;
-  right: 3px;
+  right: 2px;
   border-color: var(--on-amber);
   background: #fff8e9;
 }
 
 .dial {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  gap: clamp(2px, 1vw, 8px);
+  grid-template-columns: var(--theme-target) minmax(0, 1fr) var(--theme-target);
+  min-inline-size: 0;
+  gap: 2px;
   align-items: center;
 }
 
 .dial .endpoint {
   display: grid;
   place-items: center;
-  width: 44px;
-  min-height: 44px;
+  inline-size: var(--theme-target);
+  min-block-size: var(--theme-target);
   padding: 0;
   border: 0;
   border-radius: var(--radius-small);
@@ -154,8 +115,8 @@
 
 .endpoint svg {
   display: block;
-  width: 42px;
-  height: 42px;
+  width: 23px;
+  height: 23px;
   overflow: visible;
 }
 
@@ -172,10 +133,14 @@
 .track {
   display: block;
   width: 100%;
-  min-height: 44px;
+  height: var(--theme-target);
   overflow: visible;
   cursor: grab;
   touch-action: none;
+}
+
+.range:disabled + .track {
+  cursor: default;
 }
 
 .track:active {
@@ -226,6 +191,21 @@
 .dial .endpoint:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
+}
+
+@media (max-width: 640px), (pointer: coarse) {
+  .controls {
+    --theme-target: 44px;
+    inline-size: 272px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px;
+    padding-block: 0;
+  }
+
+  .endpoint svg {
+    width: 28px;
+    height: 28px;
+  }
 }
 
 @media (forced-colors: active) {

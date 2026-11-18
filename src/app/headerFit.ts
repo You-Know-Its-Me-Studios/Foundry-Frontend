@@ -7,6 +7,8 @@ export function headerNeedsCollapse(header: HTMLElement) {
     header.querySelector<HTMLElement>(".header-actions") ||
     header.querySelector<HTMLElement>(".header-account-slot");
   if (!inner || !navigation || !brand) return false;
+  const style = getComputedStyle(inner);
+  if (style.display === "grid") return true;
   const probe = navigation.cloneNode(true) as HTMLElement;
   probe.removeAttribute("id");
   probe.dataset.open = "false";
@@ -20,7 +22,6 @@ export function headerNeedsCollapse(header: HTMLElement) {
     probe.getBoundingClientRect().width +
     brand.getBoundingClientRect().width +
     (account?.getBoundingClientRect().width || 0);
-  const style = getComputedStyle(inner);
   const available =
     inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const gaps = parseFloat(style.columnGap || "24") * 2;
