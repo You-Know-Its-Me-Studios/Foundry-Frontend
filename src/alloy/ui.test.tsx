@@ -312,6 +312,14 @@ it("completes leading Room commands without submitting, preserves prompt text, a
   await key(input, "Enter");
   expect(input.value).toBe("/amity keep this prompt");
   expect(send).not.toHaveBeenCalled();
+  expect(container.querySelector('[role="listbox"]')).toBeNull();
+  await draft("/am keep this prompt", 3);
+  expect(container.querySelector('[role="listbox"] [role="option"]')?.textContent).toBe(
+    "/amity Ask Amity AI"
+  );
+  await key(input, "Enter");
+  expect(input.value).toBe("/amity keep this prompt");
+  expect(send).not.toHaveBeenCalled();
   await draft("");
   await draft("/");
   await key(input, "Escape");

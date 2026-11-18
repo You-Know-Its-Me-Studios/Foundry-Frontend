@@ -102,6 +102,7 @@ export function useSlashCommands(
 ) {
   const id = useId();
   const [dismissed, setDismissed] = useState(false);
+  const [completedToken, setCompletedToken] = useState<string>();
   const [focused, setFocused] = useState(false);
   const [caret, setCaret] = useState(0);
   const [composing, setComposing] = useState(false);
@@ -120,13 +121,18 @@ export function useSlashCommands(
     setSelected(0);
   }, [token, choiceKey]);
   const open =
-    enabled && focused && matching && !!token && caret <= token.length && !dismissed && !composing;
+    enabled &&
+    focused &&
+    matching &&
+    !!token &&
+    caret <= token.length &&
+    !dismissed &&
+    token !== completedToken &&
+    !composing;
   useEffect(() => {
-    if (!body.startsWith("/")) setDismissed(false);
-  }, [body]);
-  useEffect(() => {
-    if (!enabled) setDismissed(false);
-  }, [enabled]);
+    if (!enabled || !token) setDismissed(false);
+    if (completedToken && (!enabled || token !== completedToken)) setCompletedToken(undefined);
+  }, [completedToken, enabled, token]);
   const host = input.current?.closest(".alloy-app");
   function choose(index = selection) {
     const command = choices[index];
@@ -134,7 +140,7 @@ export function useSlashCommands(
     const rest = body.slice(token.length);
     const completed = command.name + (rest || (command.argument === "none" ? "" : " "));
     change(completed);
-    setDismissed(true);
+    setCompletedToken(command.name);
     requestAnimationFrame(() => {
       input.current?.focus({ preventScroll: true });
       const caret = command.name.length + (completed[command.name.length] === " " ? 1 : 0);
