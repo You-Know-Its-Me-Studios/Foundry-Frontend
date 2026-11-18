@@ -9,6 +9,20 @@ dialog.profile-photo-dialog {
   justify-items: center;
   gap: 12px;
 }
+.profile-photo-versions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: var(--profile-photo-stage);
+}
+.profile-photo-versions .button {
+  padding-inline: 8px;
+}
+.profile-photo-versions .button[aria-pressed="true"],
+.profile-photo-versions .button[aria-pressed="true"]:hover:not(:disabled) {
+  --ink-fill: var(--amber-light);
+  color: var(--on-amber);
+}
 .profile-photo-stage,
 .profile-photo-empty {
   position: relative;

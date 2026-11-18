@@ -8,6 +8,7 @@ import {
   type PointerEvent
 } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
+import { renderFoundryPortrait } from "./foundryPortrait";
 import { Modal } from "./ui";
 import "./profile-photo.css";
 
@@ -29,6 +30,7 @@ export function profilePhotoProblem(file: File) {
 }
 
 type Source = { file: File; url: string; image: HTMLImageElement; width: number; height: number };
+type FoundryPhoto = { canvas: HTMLCanvasElement; url: string };
 /** `x` and `y` are the crop center in source pixels; the crop edge is `min(width, height) / zoom`. */
 type Crop = { zoom: number; x: number; y: number };
 
@@ -43,8 +45,16 @@ function clampCrop(crop: Crop, width: number, height: number): Crop {
   };
 }
 
-async function renderCrop(source: Source, crop: Crop) {
+async function encodePhoto(canvas: HTMLCanvasElement, type = "image/png") {
+  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, 0.92));
+  if (!blob) throw new Error("Your photo could not be prepared. Try again.");
+  return blob;
+}
+
+async function renderCrop(source: Source, crop: Crop, styled?: HTMLCanvasElement) {
   const side = Math.min(source.width, source.height) / crop.zoom,
+    scaleX = styled ? styled.width / source.width : 1,
+    scaleY = styled ? styled.height / source.height : 1,
     canvas = document.createElement("canvas");
   canvas.width = OUTPUT_SIZE;
   canvas.height = OUTPUT_SIZE;
@@ -54,11 +64,11 @@ async function renderCrop(source: Source, crop: Crop) {
   context.imageSmoothingEnabled = true;
   context.imageSmoothingQuality = "high";
   context.drawImage(
-    source.image,
-    crop.x - side / 2,
-    crop.y - side / 2,
-    side,
-    side,
+    styled ?? source.image,
+    (crop.x - side / 2) * scaleX,
+    (crop.y - side / 2) * scaleY,
+    side * scaleX,
+    side * scaleY,
     0,
     0,
     OUTPUT_SIZE,
@@ -67,8 +77,7 @@ async function renderCrop(source: Source, crop: Crop) {
   // JPEG sources have no transparency to keep; other formats save as PNG so transparent areas survive.
   const jpeg = source.file.type.toLowerCase() === "image/jpeg",
     type = jpeg ? "image/jpeg" : "image/png";
-  const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, type, 0.92));
-  if (!blob) throw new Error("Your photo could not be prepared. Try again.");
+  const blob = await encodePhoto(canvas, type);
   return new File([blob], `profile-photo.${jpeg ? "jpg" : "png"}`, { type });
 }
 
@@ -81,12 +90,16 @@ export function ProfilePhotoEditor({
 }) {
   const [source, setSource] = useState<Source>(),
     [crop, setCrop] = useState<Crop>({ zoom: 1, x: 0, y: 0 });
+  const [foundryPhoto, setFoundryPhoto] = useState<FoundryPhoto>(),
+    [showFoundry, setShowFoundry] = useState(false),
+    [styling, setStyling] = useState(false);
   const [problem, setProblem] = useState<string>(),
     [saving, setSaving] = useState(false),
     [stageSize, setStageSize] = useState(0);
   const input = useRef<HTMLInputElement>(null),
     stage = useRef<HTMLDivElement>(null),
     loads = useRef(0),
+    portraits = useRef(0),
     alive = useRef(true);
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const id = useId(),
@@ -94,6 +107,7 @@ export function ProfilePhotoEditor({
     zoomId = `${id}-zoom`,
     problemId = `${id}-problem`;
   const guide = stageSize * GUIDE_RATIO;
+  const preview = showFoundry ? foundryPhoto : undefined;
 
   useEffect(() => {
     alive.current = true;
@@ -108,6 +122,12 @@ export function ProfilePhotoEditor({
       if (source) URL.revokeObjectURL(source.url);
     },
     [source]
+  );
+  useEffect(
+    () => () => {
+      if (foundryPhoto) URL.revokeObjectURL(foundryPhoto.url);
+    },
+    [foundryPhoto]
   );
   useLayoutEffect(() => {
     const element = stage.current;
@@ -175,6 +195,10 @@ export function ProfilePhotoEditor({
         setProblem("This image could not be opened. Choose a different file.");
         return;
       }
+      portraits.current++;
+      setFoundryPhoto(undefined);
+      setShowFoundry(false);
+      setStyling(false);
       setSource({ file, url, image, width, height });
       setCrop({ zoom: 1, x: width / 2, y: height / 2 });
     };
@@ -186,12 +210,35 @@ export function ProfilePhotoEditor({
     image.src = url;
   };
 
+  const chooseFoundryMe = async () => {
+    if (!source || saving || styling) return;
+    if (foundryPhoto) {
+      setShowFoundry(true);
+      return;
+    }
+    const request = ++portraits.current;
+    const current = () => alive.current && request === portraits.current;
+    setStyling(true);
+    setProblem(undefined);
+    try {
+      const canvas = renderFoundryPortrait(source.image);
+      const blob = await encodePhoto(canvas);
+      if (!current()) return;
+      setFoundryPhoto({ canvas, url: URL.createObjectURL(blob) });
+      setShowFoundry(true);
+    } catch {
+      if (current()) setProblem("Foundry Me could not style this photo. Try again or use Original.");
+    } finally {
+      if (current()) setStyling(false);
+    }
+  };
+
   const save = async () => {
-    if (!source || saving) return;
+    if (!source || saving || styling) return;
     setSaving(true);
     setProblem(undefined);
     try {
-      await onSave(await renderCrop(source, crop));
+      await onSave(await renderCrop(source, crop, preview?.canvas));
     } catch (cause) {
       if (alive.current)
         setProblem(
@@ -255,7 +302,7 @@ export function ProfilePhotoEditor({
           type="file"
           hidden
           accept={PROFILE_PHOTO_TYPES.join(",")}
-          disabled={saving}
+          disabled={saving || styling}
           onChange={event => {
             choose(event.target.files?.[0]);
             event.target.value = "";
@@ -263,6 +310,26 @@ export function ProfilePhotoEditor({
         />
         {source ? (
           <>
+            <div className="profile-photo-versions" role="group" aria-label="Photo Version">
+              <button
+                type="button"
+                className="button subtle"
+                aria-pressed={!showFoundry}
+                disabled={saving || styling}
+                onClick={() => setShowFoundry(false)}
+              >
+                Original
+              </button>
+              <button
+                type="button"
+                className="button subtle"
+                aria-pressed={showFoundry}
+                disabled={saving || styling}
+                onClick={() => void chooseFoundryMe()}
+              >
+                Foundry Me
+              </button>
+            </div>
             <div
               ref={stage}
               className={`profile-photo-stage${saving ? " is-saving" : ""}`}
@@ -283,7 +350,7 @@ export function ProfilePhotoEditor({
               {stageSize > 0 && (
                 <img
                   className="profile-photo-source"
-                  src={source.url}
+                  src={preview?.url ?? source.url}
                   alt=""
                   draggable={false}
                   style={{
@@ -298,6 +365,11 @@ export function ProfilePhotoEditor({
             <p id={hintId} className="profile-photo-hint">
               Drag the photo or use the arrow keys to position it inside the circle.
             </p>
+            {styling && (
+              <p className="profile-photo-hint" role="status">
+                Preparing Foundry Me…
+              </p>
+            )}
             <div className="profile-photo-zoom">
               <label htmlFor={zoomId}>Zoom</label>
               <button
@@ -333,7 +405,7 @@ export function ProfilePhotoEditor({
             <button
               type="button"
               className="text-link profile-photo-replace"
-              disabled={saving}
+              disabled={saving || styling}
               onClick={() => input.current?.click()}
             >
               Choose a Different Image
@@ -364,7 +436,7 @@ export function ProfilePhotoEditor({
           <button
             type="button"
             className="button"
-            disabled={!source || saving || !stageSize}
+            disabled={!source || saving || styling || !stageSize}
             onClick={() => {
               void save();
             }}
