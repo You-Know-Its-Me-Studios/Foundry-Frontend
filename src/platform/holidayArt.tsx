@@ -22,7 +22,14 @@ export const C = {
   cream: "#f8f1e1",
   snow: "#ffffff",
   coal: "#231c17",
-  wire: "#24402f"
+  wire: "#24402f",
+  violet: "#7a52a8",
+  witch: "#3e2c55",
+  bat: "#2b2233",
+  ghost: "#f6f2ea",
+  moon: "#f3e3a4",
+  stone: "#a39d92",
+  bark: "#3b2c25"
 };
 const ink = (width = 1.6): CSSProperties => ({
   stroke: INK,
@@ -79,6 +86,91 @@ export function Heart({ size, color, x = 0, y = 0 }: { size: number; color: stri
   );
 }
 
+const BAT_WINGS =
+  "M0 3.6 C0.8 2.4 1.6 2.6 2 3.6 C3.8 2.2 6.4 2.4 8.2 4.2 C7 4.6 6.4 5.8 6.6 7.2 C5.4 6.4 4.2 6.6 3.4 7.6 C2.6 6.6 1.4 6.8 0 8.4 C-1.4 6.8 -2.6 6.6 -3.4 7.6 C-4.2 6.6 -5.4 6.4 -6.6 7.2 C-6.4 5.8 -7 4.6 -8.2 4.2 C-6.4 2.4 -3.8 2.2 -2 3.6 C-1.6 2.6 -0.8 2.4 0 3.6 Z";
+
+/** A bat with spread wings, centred on (x, y), 16.4 units wide before scaling. Flapping is optional. */
+export function Bat({ x = 0, y = 0, s = 1, flap = false }: { x?: number; y?: number; s?: number; flap?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s}) translate(0 -5.4)`}>
+      <g className={flap ? styles.flap : undefined}>
+        <path d={BAT_WINGS} style={fill(C.bat, 1.1 / s)} />
+      </g>
+      <path d="M-1.5 3.6 L-1.1 1.6 L-0.3 3 Z M1.5 3.6 L1.1 1.6 L0.3 3 Z" style={fill(C.bat, 0.8 / s)} />
+      <circle cx={0} cy={4.4} r={1.7} style={fill(C.bat, 0.8 / s)} />
+      <circle cx={-0.65} cy={4.2} r={0.42} fill={C.gold} />
+      <circle cx={0.65} cy={4.2} r={0.42} fill={C.gold} />
+    </g>
+  );
+}
+
+/** A sheet ghost whose head top is at (x, y), 30 units wide. */
+function Ghost({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path
+        d="M-15 44 L-15 16 C-15 -3 15 -3 15 16 L15 44 Q11 38 7.5 44 Q4 38 0 44 Q-4 38 -7.5 44 Q-11 38 -15 44 Z"
+        style={fill(C.ghost, 1.6 / s)}
+      />
+      <path d="M-15 24 Q-21 26 -19 32 M15 24 Q21 26 19 32" style={{ ...ink(1.4 / s), fill: "none" }} />
+      <ellipse cx={-5} cy={16} rx={2.4} ry={3.4} fill={C.coal} />
+      <ellipse cx={5} cy={16} rx={2.4} ry={3.4} fill={C.coal} />
+      <ellipse cx={0} cy={26} rx={2.6} ry={3.4} fill={C.coal} />
+      <ellipse cx={-9} cy={22} rx={2.4} ry={1.3} fill={C.pink} opacity={0.7} />
+      <ellipse cx={9} cy={22} rx={2.4} ry={1.3} fill={C.pink} opacity={0.7} />
+    </g>
+  );
+}
+
+/** A spider hanging by its silk at (x, y). */
+function Spider({ x, y }: { x: number; y: number }) {
+  const legs = [-1, 1]
+    .flatMap(side =>
+      [0, 1, 2, 3].map(index => {
+        const attach = y + 6 + index * 2.4;
+        return `M${x + side * 3} ${attach} L${x + side * (11 + index * 1.6)} ${y - 1 + index * 5} L${x + side * (16 + index * 1.4)} ${y + 9 + index * 6}`;
+      })
+    )
+    .join(" ");
+  return (
+    <g className={styles.bob}>
+      <path d={legs} style={{ fill: "none", stroke: INK, strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round" }} />
+      <path d={legs} style={{ fill: "none", stroke: C.bat, strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" }} />
+      <ellipse cx={x} cy={y + 17} rx={9} ry={10.5} style={fill(C.bat, 1.5)} />
+      <path d={`M${x - 2.6} ${y + 13} L${x + 2.6} ${y + 13} L${x - 2.6} ${y + 20} L${x + 2.6} ${y + 20} Z`} fill={C.orange} />
+      <circle cx={x} cy={y + 4.5} r={5.6} style={fill(C.bat, 1.4)} />
+      <circle cx={x - 2.3} cy={y + 3.8} r={2.1} fill={C.snow} />
+      <circle cx={x + 2.3} cy={y + 3.8} r={2.1} fill={C.snow} />
+      <circle cx={x - 2} cy={y + 4.2} r={0.9} fill={C.coal} />
+      <circle cx={x + 2.6} cy={y + 4.2} r={0.9} fill={C.coal} />
+    </g>
+  );
+}
+
+/** A cobweb spanning the top-left corner of a `size` square; mirror it for the right. */
+export function Cobweb({ size }: { size: number }) {
+  const angles = [0, 18, 36, 54, 72, 90].map(degrees => (degrees * Math.PI) / 180);
+  const point = (angle: number, radius: number) => [Math.cos(angle) * radius, Math.sin(angle) * radius];
+  const rings = [0.2, 0.4, 0.6, 0.8, 0.98].map(fraction => fraction * size);
+  const threads = angles.map(angle => {
+    const [x, y] = point(angle, size * 1.02);
+    return `M0 0 L${x.toFixed(1)} ${y.toFixed(1)}`;
+  });
+  const arcs = rings.flatMap(radius =>
+    angles.slice(1).map((angle, index) => {
+      const [x1, y1] = point(angles[index], radius);
+      const [x2, y2] = point(angle, radius);
+      const [cx, cy] = point((angle + angles[index]) / 2, radius * 0.78);
+      return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    })
+  );
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" focusable="false">
+      <path d={[...threads, ...arcs].join(" ")} style={{ fill: "none", stroke: INK, strokeWidth: 1, strokeLinecap: "round", opacity: 0.75 }} />
+    </svg>
+  );
+}
+
 /* ---------- The band string (header, footer, Alloy brand) ---------- */
 
 /** One ornament on the band string, hanging from its wire at (0, 0). */
@@ -92,6 +184,41 @@ export function BandOrnament({ theme, index, scale }: { theme: HolidayTheme; ind
         <rect x={-1.7} y={-0.4} width={3.4} height={2.8} rx={0.6} style={fill(C.woodDark, 1)} />
         <path d="M0 2.2 C3.5 3.4 4 7 0 10.6 C-4 7 -3.5 3.4 0 2.2 Z" style={fill(color, 1.1)} />
         <ellipse cx={-1.15} cy={5} rx={0.7} ry={1.6} fill={C.snow} opacity={0.8} />
+      </g>
+    );
+  }
+  if (theme === "halloween") {
+    const kind = index % 4;
+    if (kind === 0 || kind === 3) {
+      const color = kind === 0 ? C.orange : C.violet;
+      return (
+        <g transform={`scale(${scale})`}>
+          <circle cx={0} cy={6.6} r={7.5} fill={color} className={styles.glow} style={delay((index * 0.41) % 2.6)} />
+          <rect x={-1.2} y={-0.4} width={2.4} height={2.4} rx={0.5} style={fill(C.green, 0.9)} />
+          {[-2.4, 2.4, 0].map(offset => (
+            <ellipse key={offset} cx={offset} cy={6.4} rx={offset ? 2.6 : 2} ry={4} style={fill(color, 0.9)} />
+          ))}
+          <path d="M-2.4 5.4 L-0.8 5.4 L-1.6 4 Z M0.8 5.4 L2.4 5.4 L1.6 4 Z M-2.2 7.6 Q0 9.6 2.2 7.6 Z" fill={C.coal} />
+        </g>
+      );
+    }
+    if (kind === 1) {
+      return (
+        <g transform={`scale(${scale})`} className={styles.flutter} style={delay((index * 0.47) % 3)}>
+          <path d="M0 0 L0 2.2" style={{ ...ink(0.7), fill: "none" }} />
+          <Bat y={6.2} s={0.95} />
+        </g>
+      );
+    }
+    const band = (y: number) => 3.6 * ((11 - y) / 9.4);
+    const trapezoid = (top: number, bottom: number) =>
+      `M${-band(top)} ${top} L${band(top)} ${top} L${band(bottom)} ${bottom} L${-band(bottom)} ${bottom} Z`;
+    return (
+      <g transform={`scale(${scale})`} className={styles.flutter} style={delay((index * 0.43) % 3)}>
+        <path d={trapezoid(1.6, 4.6)} fill={C.gold} />
+        <path d={trapezoid(4.6, 7.8)} fill={C.orange} />
+        <path d={`M${-band(7.8)} 7.8 L${band(7.8)} 7.8 L0 11 Z`} fill={C.ghost} />
+        <path d="M-3.6 1.6 L3.6 1.6 L0 11 Z" style={{ ...ink(1), fill: "none" }} />
       </g>
     );
   }
@@ -189,6 +316,27 @@ export function Strand({ theme, length, seed, scale = 1 }: { theme: HolidayTheme
       ) : (
         <Bauble x={x} y={length} radius={radius} color={color} band={band} />
       );
+  } else if (theme === "halloween") {
+    const pick = random();
+    if (pick < 0.45) {
+      body = <Spider x={x} y={length} />;
+      height = length + 40;
+    } else if (pick < 0.75) {
+      body = (
+        <g className={styles.flutter} style={delay(random() * 3)}>
+          <Ghost x={x} y={length} />
+        </g>
+      );
+      height = length + 50;
+    } else {
+      body = (
+        <g>
+          <Bat x={x} y={length * 0.55} s={1.6} flap />
+          <Bat x={x} y={length + 9} s={2.8} flap />
+        </g>
+      );
+      height = length + 34;
+    }
   } else if (theme === "thanksgiving") {
     const colors = [C.amber, C.wood, C.red, C.orange, C.gold];
     const pick = () => colors[Math.floor(random() * colors.length)];
@@ -231,7 +379,9 @@ export function Strand({ theme, length, seed, scale = 1 }: { theme: HolidayTheme
   }
   return (
     <svg width={80 * scale} height={height * scale} viewBox={`0 0 80 ${height}`} aria-hidden="true" focusable="false">
-      {theme !== "celebration" && <path d={`M${x} 0 L${x} ${length + 2}`} style={{ ...ink(1.3), fill: "none" }} />}
+      {theme !== "celebration" && (
+        <path d={`M${x} 0 L${x} ${length + 2}`} style={{ ...ink(theme === "halloween" ? 0.8 : 1.3), fill: "none" }} />
+      )}
       {body}
     </svg>
   );
@@ -260,6 +410,17 @@ export function Particle({ theme, seed }: { theme: HolidayTheme; seed: number })
     return (
       <svg width={size + 6} height={size + 6} viewBox="-13 -13 26 26">
         <MapleLeaf size={20} color={colors[Math.floor(random() * colors.length)]} />
+      </svg>
+    );
+  }
+  if (theme === "halloween") {
+    return random() < 0.7 ? (
+      <svg width={size * 1.8} height={size} viewBox="-9.5 -4 19 10.5">
+        <Bat flap />
+      </svg>
+    ) : (
+      <svg width={size} height={size * 1.4} viewBox="-20 -2 40 50">
+        <Ghost x={0} y={0} />
       </svg>
     );
   }
@@ -521,10 +682,75 @@ function PartyPopper() {
   );
 }
 
+function JackOLanterns() {
+  const bigFace =
+    "M70 160 L90 160 L80 144 Z M110 160 L130 160 L120 144 Z M95 172 L105 172 L100 164 Z M66 178 Q100 206 134 178 L128 182 L122 176 L116 186 L108 180 L100 190 L92 180 L84 186 L78 176 L72 182 Z";
+  const smallFace = "M152 193 L160 193 L156 186 Z M164 193 L172 193 L168 186 Z M151 200 Q162 209 173 200 L168 202 L162 199 L156 202 Z";
+  return (
+    <g>
+      <path d="M6 214 Q100 202 194 214 Z" style={fill(C.woodDark, 1.6)} />
+      <Pumpkin cx={42} cy={198} rx={28} ry={18} color={C.amber} />
+      <Pumpkin cx={100} cy={168} rx={56} ry={40} color={C.orange} />
+      <Pumpkin cx={162} cy={196} rx={26} ry={18} color={C.orange} />
+      <path d={`${bigFace} ${smallFace}`} fill={C.gold} className={styles.glow} />
+      <path d={`${bigFace} ${smallFace}`} style={fill(C.gold, 1.4)} />
+      <path d="M80 127 L100 72 Q104 66 112 70 Q104 76 104 84 L122 127 Z" style={fill(C.witch, 1.8)} />
+      <ellipse cx={100} cy={128} rx={36} ry={6} style={fill(C.witch, 1.8)} />
+      <path d="M84 116 L118 116 L120.6 124 L81.6 124 Z" style={fill(C.violet, 1.4)} />
+      <rect x={95} y={115} width={10} height={10} rx={1.5} style={{ fill: "none", stroke: C.gold, strokeWidth: 2 }} />
+      <g transform="translate(26 196)">
+        {[0, 1, 2].map(n => (
+          <g key={n} transform={`translate(${n * 9 - 6} ${n === 1 ? -3 : 0}) rotate(${n * 30 - 30})`}>
+            <path d="M-3.6 0 L3.6 0 L2.6 3 L-2.6 3 Z" fill={C.gold} />
+            <path d="M-2.6 3 L2.6 3 L1.2 6.6 L-1.2 6.6 Z" fill={C.orange} />
+            <path d="M-1.2 6.6 L1.2 6.6 L0 9.4 Z" fill={C.ghost} />
+            <path d="M-3.6 0 L3.6 0 L0 9.4 Z" style={{ ...ink(0.9), fill: "none" }} />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function limb(d: string, width: number) {
+  return [
+    <path key={`${d}-ink`} d={d} style={{ fill: "none", stroke: INK, strokeWidth: width + 3, strokeLinecap: "round", strokeLinejoin: "round" }} />,
+    <path key={d} d={d} style={{ fill: "none", stroke: C.bark, strokeWidth: width, strokeLinecap: "round", strokeLinejoin: "round" }} />
+  ];
+}
+
+function Graveyard() {
+  return (
+    <g>
+      <circle cx={130} cy={62} r={52} fill={C.moon} className={styles.glow} />
+      <circle cx={130} cy={62} r={44} style={fill(C.moon, 1.8)} />
+      <circle cx={116} cy={50} r={7} style={{ ...ink(1.2), fill: C.stone, fillOpacity: 0.35 }} />
+      <circle cx={145} cy={76} r={10} style={{ ...ink(1.2), fill: C.stone, fillOpacity: 0.35 }} />
+      <circle cx={142} cy={44} r={4} style={{ ...ink(1), fill: C.stone, fillOpacity: 0.35 }} />
+      <Bat x={156} y={40} s={1.7} flap />
+      <Bat x={110} y={86} s={1.1} flap />
+      {limb("M44 214 C48 186 44 160 52 132 C58 112 54 96 46 80", 9)}
+      {limb("M50 140 C66 128 78 128 90 116 M48 104 C34 96 26 86 22 70 M47 86 C56 72 66 66 74 52", 5)}
+      {limb("M78 126 C84 132 92 134 98 132 M30 90 C22 92 16 90 10 84 M62 68 C60 60 62 54 66 48 M46 82 C42 70 44 60 40 50", 3)}
+      <path d="M8 214 Q100 196 194 214 Z" style={fill(C.green, 1.6)} />
+      <g transform="translate(166 150)">
+        <Ghost x={0} y={0} s={0.85} />
+      </g>
+      <path d="M100 212 L100 162 Q100 140 124 140 Q148 140 148 162 L148 212 Z" style={fill(C.stone, 2)} />
+      <text x={124} y={178} textAnchor="middle" style={{ fill: INK, fontSize: 15, fontWeight: 800, letterSpacing: 1 }}>
+        RIP
+      </text>
+      <path d="M134 192 L130 198 L135 202 L131 208" style={{ ...ink(1.2), fill: "none" }} />
+      <path d="M96 212 Q98 204 102 212 M146 212 Q148 203 152 212 M170 212 Q172 205 176 212" style={{ ...ink(1.2), fill: "none", stroke: C.green }} />
+    </g>
+  );
+}
+
 /** A 200 x 220 scene; each holiday has a different scene for each margin. */
 export function Scene({ theme, side }: { theme: HolidayTheme; side: "left" | "right" }) {
   const art =
-    theme === "christmas" ? (side === "left" ? <ChristmasTree /> : <Snowman />)
+    theme === "halloween" ? (side === "left" ? <JackOLanterns /> : <Graveyard />)
+    : theme === "christmas" ? (side === "left" ? <ChristmasTree /> : <Snowman />)
     : theme === "thanksgiving" ? (side === "left" ? <PumpkinPatch /> : <HarvestCrate />)
     : theme === "valentines" ? (side === "left" ? <RoseJar /> : <LoveLetters />)
     : side === "left" ? <Balloons /> : <PartyPopper />;
@@ -537,38 +763,69 @@ export function Scene({ theme, side }: { theme: HolidayTheme; side: "left" | "ri
 
 /* ---------- Celebration Day fireworks ---------- */
 
-/** A firework burst in a -50..50 box: inked rays tipped with sparks around a bright core. */
+/** A firework burst in a -60..60 box: rings of spark trails that droop under gravity, each
+ * ending in a bright star, with glitter around them. */
 export function Firework({ seed }: { seed: number }) {
   const random = seeded(seed);
-  const palette = [C.gold, C.red, C.blue, C.green, C.pink, C.amber];
-  const first = Math.floor(random() * palette.length);
-  const ray = palette[first];
-  const tip = palette[(first + 1 + Math.floor(random() * (palette.length - 1))) % palette.length];
-  const count = 12 + 2 * Math.floor(random() * 3);
+  const palette = [C.gold, C.red, C.blue, C.green, C.pink, C.orange, C.violet];
+  const outerColor = palette[Math.floor(random() * palette.length)];
+  const innerColor = palette.filter(color => color !== outerColor)[Math.floor(random() * (palette.length - 1))];
   const turn = random() * Math.PI;
-  const rays = Array.from({ length: count }, (_, index) => {
-    const angle = turn + (Math.PI * 2 * index) / count;
-    const long = index % 2 === 0;
-    const inner = long ? 11 : 15,
-      outer = long ? 38 : 29;
-    const dx = Math.cos(angle),
-      dy = Math.sin(angle);
-    return { x1: dx * inner, y1: dy * inner, x2: dx * outer, y2: dy * outer, tx: dx * (outer + 6), ty: dy * (outer + 6), long };
+  const ring = (count: number, reach: number, droop: number) =>
+    Array.from({ length: count }, (_, index) => {
+      const angle = turn + (Math.PI * 2 * index) / count + (random() - 0.5) * 0.14;
+      const length = reach * (0.86 + random() * 0.2);
+      const dx = Math.cos(angle),
+        dy = Math.sin(angle);
+      const start = [dx * length * 0.14, dy * length * 0.14];
+      const control = [dx * length * 0.7, dy * length * 0.7];
+      const end = [dx * length, dy * length + droop];
+      const at = (t: number) => [0, 1].map(axis => (1 - t) ** 2 * start[axis] + 2 * (1 - t) * t * control[axis] + t ** 2 * end[axis]);
+      return {
+        trail: `M${start[0].toFixed(1)} ${start[1].toFixed(1)} Q${control[0].toFixed(1)} ${control[1].toFixed(1)} ${end[0].toFixed(1)} ${end[1].toFixed(1)}`,
+        sparks: [0.42, 0.6, 0.75, 0.88].map((t, n) => ({ point: at(t), radius: 0.5 + n * 0.32 })),
+        tip: end
+      };
+    });
+  const outer = ring(24, 50, 9);
+  const inner = ring(14, 27, 4);
+  const glitter = Array.from({ length: 16 }, () => {
+    const angle = random() * Math.PI * 2;
+    const radius = 18 + random() * 40;
+    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius + 6, size: 1.6 + random() * 1.8, wait: random() * 2 };
   });
-  const lines = rays.map(r => `M${r.x1.toFixed(1)} ${r.y1.toFixed(1)} L${r.x2.toFixed(1)} ${r.y2.toFixed(1)}`).join(" ");
+  const layer = (trails: ReturnType<typeof ring>, color: string, tipSize: number) => {
+    const d = trails.map(t => t.trail).join(" ");
+    return (
+      <g>
+        <path d={d} className={styles.sparkGlow} style={{ fill: "none", stroke: color, strokeWidth: 4, strokeLinecap: "round" }} />
+        <path d={d} style={{ fill: "none", stroke: color, strokeWidth: 1.1, strokeLinecap: "round", opacity: 0.75 }} />
+        {trails.flatMap((t, index) =>
+          t.sparks.map((spark, n) => (
+            <circle key={`${index}-${n}`} cx={spark.point[0].toFixed(1)} cy={spark.point[1].toFixed(1)} r={spark.radius} fill={color} />
+          ))
+        )}
+        {trails.map((t, index) => (
+          <polygon key={index} points={star(t.tip[0], t.tip[1], tipSize, tipSize * 0.38, 4)} style={fill(color, 0.6)} />
+        ))}
+      </g>
+    );
+  };
   return (
-    <svg viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
-      <circle r={22} fill={ray} className={styles.glow} />
-      <path d={lines} style={{ fill: "none", stroke: INK, strokeWidth: 4.8, strokeLinecap: "round" }} />
-      <path d={lines} style={{ fill: "none", stroke: ray, strokeWidth: 2.6, strokeLinecap: "round" }} />
-      {rays.map((r, index) =>
-        r.long ? (
-          <circle key={index} cx={r.tx.toFixed(1)} cy={r.ty.toFixed(1)} r={3.4} style={fill(tip, 1.2)} />
-        ) : (
-          <polygon key={index} points={star(r.tx, r.ty, 4, 1.6, 4)} style={fill(C.gold, 0.9)} />
-        )
-      )}
-      <polygon points={star(0, 0, 7.5, 3, 6)} style={fill(C.snow, 1.2)} />
+    <svg viewBox="-60 -60 120 120" aria-hidden="true" focusable="false">
+      <circle r={12} fill={C.gold} className={styles.glow} />
+      {layer(outer, outerColor, 3.4)}
+      {layer(inner, innerColor, 2.4)}
+      {glitter.map((g, index) => (
+        <polygon
+          key={index}
+          points={star(g.x, g.y, g.size, g.size * 0.34, 4)}
+          fill={index % 2 ? C.gold : outerColor}
+          className={styles.glitter}
+          style={delay(g.wait)}
+        />
+      ))}
+      <circle r={3.2} style={fill(C.gold, 0.6)} />
     </svg>
   );
 }

@@ -54,7 +54,7 @@ describe("holiday string", () => {
   });
 
   it("draws nothing when holiday mode is off, unknown or missing from an older backend", async () => {
-    for (const holiday of [null, { theme: "halloween" }, undefined]) {
+    for (const holiday of [null, { theme: "groundhog" }, undefined]) {
       vi.resetModules();
       request.mockResolvedValue(state(holiday));
       await mountGarland();

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
 import { useHoliday } from "./state";
 import type { HolidayTheme } from "./holiday";
-import { Firework, FireworkTrail, Particle, Scene, Strand, seeded } from "./holidayArt";
+import { Cobweb, Firework, FireworkTrail, Particle, Scene, Strand, seeded } from "./holidayArt";
 import styles from "./Holiday.module.css";
 
 /** A margin is decorated only when it is at least this wide. */
@@ -70,6 +70,7 @@ function GutterColumn({ theme, side, area, top, height }: { theme: HolidayTheme;
     // The open space between the top of the margin and the scene.
     const sky = travel - sceneHeight - 40;
     const celebration = theme === "celebration";
+    const rises = theme === "valentines" || theme === "halloween";
     const strandCount = strandRoom < 70 ? 0 : Math.max(2, Math.min(5, Math.floor(area.width / (52 * scale))));
     const strands = Array.from({ length: strandCount }, (_, index) => {
       const slot = (area.width - strandWidth) / Math.max(1, strandCount - 1);
@@ -85,7 +86,8 @@ function GutterColumn({ theme, side, area, top, height }: { theme: HolidayTheme;
       };
     });
     const particles = Array.from({ length: Math.max(6, Math.min(12, Math.floor(area.width / 28))) }, () => {
-      const duration = (theme === "valentines" ? 11 : 9) + random() * 9;
+      // Hearts, bats and ghosts rise slowly; snow, leaves and confetti fall.
+      const duration = (rises ? 11 : 9) + random() * 9;
       return {
         left: random() * (area.width - 26),
         seed: Math.floor(random() * 1e6),
@@ -115,7 +117,7 @@ function GutterColumn({ theme, side, area, top, height }: { theme: HolidayTheme;
         delay: index * 1.7 + random() * 0.8
       };
     });
-    return { travel, scale, strandWidth, sceneWidth, strands, particles, fireworks };
+    return { travel, scale, strandWidth, sceneWidth, strands, particles, fireworks, rises };
   }, [theme, side, area.width, top, height]);
   return (
     <div
@@ -123,10 +125,15 @@ function GutterColumn({ theme, side, area, top, height }: { theme: HolidayTheme;
       data-holiday-gutter={side}
       style={{ left: area.x, width: area.width, top } as CSSProperties}
     >
+      {theme === "halloween" && (
+        <div className={`${styles.web} ${side === "right" ? styles.webRight : ""}`}>
+          <Cobweb size={Math.round(Math.min(area.width * 0.55, 150))} />
+        </div>
+      )}
       {content.particles.map(particle => (
         <div
           key={particle.seed}
-          className={`${styles.particle}${theme === "valentines" ? ` ${styles.rise}` : ""}`}
+          className={`${styles.particle}${content.rises ? ` ${styles.rise}` : ""}`}
           style={
             {
               left: particle.left,
