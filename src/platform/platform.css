@@ -1,5 +1,8 @@
-/* Uses the shared theme tokens, which theme-dark.css redefines for dark mode. */
+/* Uses the shared theme tokens, which theme-dark.css redefines for dark mode. Positioned above
+ * the fixed holiday margin decorations, which start at the header's height. */
 .maintenance-notice {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: flex-start;
   gap: 12px;

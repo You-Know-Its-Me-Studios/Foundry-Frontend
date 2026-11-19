@@ -63,6 +63,7 @@ import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { HolidayGarland } from "../platform/HolidayGarland";
+import { HolidaySidebarScene } from "../platform/HolidayGutters";
 import { LineBoilToggle } from "../components/LineBoilToggle";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
@@ -772,6 +773,7 @@ function Shell() {
               )}
               <ErrorNotice error={paging.error} />
             </section>
+            <HolidaySidebarScene />
             <nav className="alloy-workspace-nav alloy-sidebar-tools" aria-label="Tools">
               <Link
                 to={alloyPath("/alloy/amity")}

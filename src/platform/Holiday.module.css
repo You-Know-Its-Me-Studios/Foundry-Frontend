@@ -1,0 +1,301 @@
+/* Holiday decorations only occupy space that holds no content, and never take pointer events.
+ * - header: the band between the vertically centred header controls and the bottom border
+ *   (78px with 46px controls leaves 16px);
+ * - brand: the band under Alloy's 32px brand mark in its 62px corner cell (hidden below 900px;
+ *   Alloy's toolbar has no free band because its appearance controls reach its bottom edge);
+ * - footer: the footer's top padding (32px or more; the string reaches 24px);
+ * - gutters: the page margins beside the content column, measured at runtime (HolidayGutters);
+ * - sidebarScene: the leftover space in Alloy's sidebar above its bottom tools. */
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.band > svg {
+  display: block;
+  overflow: visible;
+}
+/* The header and Alloy brand cell are stacking contexts: a negative z-index paints above their
+ * background and beneath every control they contain. */
+.header,
+.brand {
+  bottom: 0;
+  z-index: -1;
+}
+.footer {
+  top: 2px;
+}
+.wire {
+  filter: url(#boil-sm);
+}
+@media (max-width: 760px) {
+  .header {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .brand {
+    display: none;
+  }
+}
+
+/* Margins: fixed beside the column, beneath the header (z 50), workspace rail (z 20),
+ * popovers, toasts and dialogs. */
+.gutter {
+  position: fixed;
+  bottom: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.strand {
+  position: absolute;
+  top: 0;
+  transform-origin: 40px 0;
+  animation: holiday-sway 6s ease-in-out infinite alternate;
+}
+.strand > svg {
+  display: block;
+  overflow: visible;
+}
+.particle {
+  position: absolute;
+  top: 0;
+  will-change: transform;
+  animation: holiday-fall 12s linear infinite;
+}
+.particle > span {
+  display: block;
+  animation: holiday-drift 3s ease-in-out infinite alternate;
+}
+.particle svg {
+  display: block;
+  overflow: visible;
+}
+.rise {
+  animation-name: holiday-rise;
+}
+.scene {
+  position: absolute;
+  bottom: 6px;
+}
+.sceneArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Alloy sidebar: grows into free space only, and hides its art when that space is small. */
+.sidebarScene {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 8px;
+  pointer-events: none;
+  container-type: size;
+}
+.sidebarScene {
+  position: relative;
+}
+.sidebarScene .sceneArt {
+  width: min(100%, 200px);
+  max-height: 100%;
+}
+/* Fireworks just above the scene's 220px art; they need 144px of their own. */
+.sidebarSky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 224px;
+  height: 144px;
+}
+@container (max-height: 380px) {
+  .sidebarSky {
+    display: none;
+  }
+}
+@container (max-height: 140px) {
+  .sidebarScene .sceneArt {
+    display: none;
+  }
+}
+
+/* Celebration Day fireworks: a spark trail climbs to the burst point, then the burst blooms
+ * and fades. Both halves share one duration and delay so they stay in step. */
+.firework {
+  position: absolute;
+}
+.firework > span {
+  position: absolute;
+  display: block;
+  animation-iteration-count: infinite;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.burst {
+  inset: 0;
+  opacity: 0;
+  animation-name: holiday-burst;
+}
+.burst > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.trail {
+  left: calc(50% - 5px);
+  top: 50%;
+  opacity: 0;
+  animation-name: holiday-launch;
+}
+.trail > svg {
+  display: block;
+}
+
+/* Motion */
+.glow {
+  opacity: 0.4;
+  filter: blur(2.5px);
+  animation: holiday-twinkle 2.6s ease-in-out infinite alternate;
+}
+.band .glow {
+  filter: none;
+  opacity: 0.3;
+}
+.flutter {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  animation: holiday-flutter 2.8s ease-in-out infinite alternate;
+}
+.bob {
+  transform-box: fill-box;
+  animation: holiday-bob 3.2s ease-in-out infinite alternate;
+}
+@keyframes holiday-launch {
+  0% {
+    transform: translateY(var(--rise, 140px));
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  26%,
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+@keyframes holiday-burst {
+  0%,
+  21% {
+    transform: scale(0.12);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  52% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  78%,
+  100% {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+}
+@keyframes holiday-twinkle {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.6;
+  }
+}
+@keyframes holiday-flutter {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+@keyframes holiday-sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes holiday-bob {
+  from {
+    transform: translateY(-3px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+@keyframes holiday-fall {
+  from {
+    transform: translate3d(0, -40px, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(0, var(--travel), 0) rotate(var(--spin, 0deg));
+  }
+}
+@keyframes holiday-rise {
+  0% {
+    transform: translate3d(0, var(--travel), 0);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, -40px, 0);
+    opacity: 0;
+  }
+}
+@keyframes holiday-drift {
+  from {
+    transform: translateX(calc(var(--drift, 10px) * -1));
+  }
+  to {
+    transform: translateX(var(--drift, 10px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .flutter,
+  .bob,
+  .strand,
+  .particle > span {
+    animation: none;
+  }
+  .particle,
+  .trail {
+    display: none;
+  }
+  .burst {
+    animation: none;
+    opacity: 1;
+  }
+}
+@media print {
+  .band,
+  .gutter,
+  .sidebarScene {
+    display: none;
+  }
+}

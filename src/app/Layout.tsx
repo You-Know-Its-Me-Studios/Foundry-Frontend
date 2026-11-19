@@ -4,6 +4,7 @@ import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
 import { FoundryHeader } from "./FoundryHeader";
+import { HolidayGutters } from "../platform/HolidayGutters";
 import { headerNeedsCollapse } from "./headerFit";
 import { HeaderAccount } from "./HeaderAccount";
 import { usePageScroll } from "./usePageScroll";
@@ -300,6 +301,7 @@ function FoundryLayout() {
           }}
         />
       )}
+      {!standalonePortfolio && <HolidayGutters />}
       {((initializing &&
         (location.pathname.startsWith("/workspace") ||
           location.pathname.startsWith("/manage/") ||
