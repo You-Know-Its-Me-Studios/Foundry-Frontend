@@ -11,11 +11,26 @@ export type PlatformState = {
 };
 
 export const PLATFORM_STATE_REFRESH_MS = 5 * 60 * 1000;
+/** First retry after a failed read while nothing is known yet; doubles up to the refresh interval. */
+export const PLATFORM_STATE_RETRY_MS = 2000;
 
 let current: PlatformState | null = null;
 let inflight: Promise<void> | null = null;
 let timer: ReturnType<typeof setInterval> | null = null;
+let retry: ReturnType<typeof setTimeout> | null = null;
+let failures = 0;
 const listeners = new Set<(state: PlatformState | null) => void>();
+
+/** A read cancelled by an application session change (or any failed read) before the first
+ * success would otherwise leave notices and decorations unknown until the regular refresh. */
+function scheduleRetry() {
+  if (current || retry || !listeners.size) return;
+  const delay = Math.min(PLATFORM_STATE_REFRESH_MS, PLATFORM_STATE_RETRY_MS * 2 ** failures++);
+  retry = setTimeout(() => {
+    retry = null;
+    if (listeners.size) void refreshPlatformState();
+  }, delay);
+}
 
 function valid(value: unknown): value is PlatformState {
   const row = value as PlatformState | null;
@@ -31,17 +46,18 @@ function valid(value: unknown): value is PlatformState {
 
 /** Fetch once for every subscriber. Failures keep the last known state. */
 export function refreshPlatformState(): Promise<void> {
-
   if (inflight) return inflight;
   inflight = request<PlatformState>("/platform/state")
     .then(value => {
       if (!valid(value)) return;
       current = value;
+      failures = 0;
       for (const listener of listeners) listener(current);
     })
     .catch(() => undefined)
     .finally(() => {
       inflight = null;
+      scheduleRetry();
     });
   return inflight;
 }
@@ -58,6 +74,10 @@ export function usePlatformState(): PlatformState | null {
       if (!listeners.size && timer) {
         clearInterval(timer);
         timer = null;
+      }
+      if (!listeners.size && retry) {
+        clearTimeout(retry);
+        retry = null;
       }
     };
   }, []);
