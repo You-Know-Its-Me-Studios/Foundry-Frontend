@@ -25,15 +25,10 @@ import { SharePanel } from "./SharePanel";
 import "../pages/foundry-workspace.css";
 import styles from "./BusinessCardSettings.module.css";
 
-const FIELD_COPY: Record<CardField, { label: string; type: string; autoComplete: string; hint?: string; placeholder?: string }> = {
+const FIELD_COPY: Record<CardField, { label: string; type: string; autoComplete: string; placeholder?: string }> = {
   title: { label: "Job Title", type: "text", autoComplete: "organization-title" },
   company: { label: "Company", type: "text", autoComplete: "organization" },
-  email: {
-    label: "Business Email",
-    type: "email",
-    autoComplete: "email",
-    hint: "Your sign-in email is never added to your card. Enter the address you want to hand out."
-  },
+  email: { label: "Business Email", type: "email", autoComplete: "email" },
   phone: { label: "Phone Number", type: "tel", autoComplete: "tel" },
   website: { label: "Website", type: "url", autoComplete: "url", placeholder: "https://" }
 };
@@ -146,7 +141,6 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
   return (
     <AccountPage
       title="Business Card"
-      body="Hand out a digital card with only the details you choose. Only people you give the link or QR code can open it."
       className={styles.editorPage}
       actions={
         <button type="button" className="button" disabled={task.pending} onClick={() => void share()}>
@@ -209,7 +203,6 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
           </section>
           <section className="operational-section">
             <h2>Card Details</h2>
-            <p className="muted">These details stay private. Only the ones you include appear on your card.</p>
             <Field label="Name on Card" required error={errors.name}>
               <input type="text" value={draft.name} maxLength={80} autoComplete="name" data-card-field="name" onChange={event => update({ name: event.target.value })} />
             </Field>
@@ -218,7 +211,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
               const detail = draft.fields[field];
               return (
                 <div key={field} className={styles.detail}>
-                  <Field label={copy.label} hint={copy.hint} error={errors[`fields.${field}`]}>
+                  <Field label={copy.label} error={errors[`fields.${field}`]}>
                     <input
                       type={copy.type}
                       value={detail.value}
@@ -244,7 +237,6 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
           </section>
           <section className="operational-section">
             <h2>Professional Links</h2>
-            {draft.links.length === 0 && <p className="muted">Add links such as LinkedIn, GitHub or a showreel.</p>}
             {errors.links && <p className="field-error">{errors.links}</p>}
             {draft.links.map((link, index) => (
               <fieldset key={index} className={styles.link}>
@@ -281,28 +273,34 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
               </button>
             )}
           </section>
-          <section className="operational-section">
-            <h2>From Your Profile</h2>
-            <label className={styles.include}>
-              <input type="checkbox" checked={draft.includePhoto && saved.available.photo} disabled={!saved.available.photo} onChange={event => update({ includePhoto: event.target.checked })} />
-              Include your profile photo
-            </label>
-            {!saved.available.photo && <p className="muted small">Add a profile photo under Profile & Privacy to include it.</p>}
-            <label className={styles.include}>
-              <input type="checkbox" checked={draft.includeProfile && saved.available.profile} disabled={!saved.available.profile} onChange={event => update({ includeProfile: event.target.checked })} />
-              Link to your Foundry profile
-            </label>
-            {!saved.available.profile && <p className="muted small">Your profile is not public, so people without a Foundry account cannot open it.</p>}
-            <label className={styles.include}>
-              <input type="checkbox" checked={draft.includePortfolio && saved.available.portfolio} disabled={!saved.available.portfolio} onChange={event => update({ includePortfolio: event.target.checked })} />
-              Link to your portfolio
-            </label>
-            {!saved.available.portfolio && <p className="muted small">Publish a portfolio under Portfolio Publishing to link it.</p>}
-          </section>
+          {(saved.available.photo || saved.available.profile || saved.available.portfolio) && (
+            <section className="operational-section">
+              <h2>From Your Profile</h2>
+              <div className={styles.options}>
+                {saved.available.photo && (
+                  <label className={styles.include}>
+                    <input type="checkbox" checked={draft.includePhoto} onChange={event => update({ includePhoto: event.target.checked })} />
+                    Include your profile photo
+                  </label>
+                )}
+                {saved.available.profile && (
+                  <label className={styles.include}>
+                    <input type="checkbox" checked={draft.includeProfile} onChange={event => update({ includeProfile: event.target.checked })} />
+                    Link to your Foundry profile
+                  </label>
+                )}
+                {saved.available.portfolio && (
+                  <label className={styles.include}>
+                    <input type="checkbox" checked={draft.includePortfolio} onChange={event => update({ includePortfolio: event.target.checked })} />
+                    Link to your portfolio
+                  </label>
+                )}
+              </div>
+            </section>
+          )}
         </form>
         <aside className={styles.preview} aria-labelledby="business-card-preview-heading">
           <h2 id="business-card-preview-heading">Preview</h2>
-          <p className="muted small">This is exactly what people see when they open your card.</p>
           <BusinessCardView card={preview} photoUrl={preview.photo ? photo.src : undefined} preview />
         </aside>
       </div>

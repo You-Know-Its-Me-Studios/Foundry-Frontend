@@ -73,9 +73,14 @@
   gap: 4px;
   margin-bottom: 14px;
 }
+/* Stacked by their container: a grid item is laid out as a block whatever the label's own
+ * display, so every checkbox lines up in one column. */
+.options {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
 .include {
-  display: flex;
-  width: fit-content;
   align-items: center;
   gap: 8px;
   min-height: 32px;
@@ -85,6 +90,11 @@
   width: 18px;
   height: 18px;
   margin: 0;
+}
+/* The shared checkbox-label style pads labels like chips; here they line up with the fields'
+ * left edge. The selector outranks that shared rule. */
+.editorPage .form label.include:has(> input[type="checkbox"]) {
+  padding-inline: 0;
 }
 .include:has(input:disabled) {
   color: var(--muted);
@@ -135,9 +145,6 @@
   aspect-ratio: 1;
   border-radius: var(--radius-small, 8px);
   background: var(--line);
-}
-.qrHint {
-  text-align: center;
 }
 .shareActions button {
   display: inline-flex;

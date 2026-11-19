@@ -65,7 +65,7 @@ export function SharePanel({
     return (
       <Confirm
         title="Reset Your Card Link?"
-        body="Anyone with the current link or QR code will no longer be able to open your card. You will get a new link to share."
+        body="Your current link and QR code will stop working."
         confirmLabel="Reset Link"
         onClose={() => setConfirmReset(false)}
         onConfirm={async () => {
@@ -86,7 +86,6 @@ export function SharePanel({
           <span className={styles.qrPending} aria-hidden="true" />
         )}
       </div>
-      <p className={`muted ${styles.qrHint}`}>Scan with a phone camera to open your card. No Foundry account is needed.</p>
       <Field label="Card Link">
         <input type="text" readOnly value={link} onFocus={event => event.currentTarget.select()} />
       </Field>
