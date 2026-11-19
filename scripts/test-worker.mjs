@@ -143,7 +143,7 @@ worker.stderr.on("data", (chunk) => {
   log += chunk;
 });
 
-function get(path, host = "joinfoundry.xyz", method = "GET") {
+function get(path, host = "joinfoundry.xyz", method = "GET", extraHeaders = {}) {
   return new Promise((resolve, reject) => {
     const req = httpRequest(
       {
@@ -157,6 +157,7 @@ function get(path, host = "joinfoundry.xyz", method = "GET") {
           Accept: "text/html",
           Cookie: "test=private",
           Authorization: "Bearer synthetic",
+          ...extraHeaders,
         },
       },
       (response) => {
@@ -448,6 +449,15 @@ try {
     for (const method of ["GET", "HEAD"]) { const response = await get(path, host, method); assert.equal(response.status, 302); const actual = new URL(response.headers.location), expected = new URL(target); assert.equal(actual.host, expected.host); assert.equal(actual.pathname + actual.search + actual.hash, expected.pathname + expected.search + expected.hash); if (actual.host !== host) assert.equal(actual.protocol, expected.protocol); assert.equal(response.body, ""); assert.match(response.headers["cache-control"], /private, no-store/); checks++; }
   }
   assert.ok(calls.every(call => !call.cookie && !call.authorization), "Visitor credentials leaked to the anonymous discovery API");
+  // A User-Agent alone never selects the agent presentation: this claimed crawler connects from
+  // a local address that is in no operator's published list, so it gets the standard page.
+  for (const path of ["/how-it-works", "/people/public"]) {
+    const claimed = await get(path, "joinfoundry.xyz", "GET", { "User-Agent": "Mozilla/5.0; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot" });
+    assert.equal(claimed.status, 200, path);
+    assert.equal(claimed.headers["x-foundry-representation"], undefined, path);
+    assert.match(claimed.body, /id="foundry-public-snapshot"/, path);
+    checks++;
+  }
   if (process.env.HEADER_BROWSER_CHECK === "1") {
     const { checkHeaderBrowser } = await import("./test-header-browser.mjs");
     await checkHeaderBrowser({ port, fixturePort, publicData });

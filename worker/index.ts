@@ -9,6 +9,7 @@ import { initialHeaderFitScript } from "../src/app/headerFit";
 import { publicReadHeaders } from "./edge-identity";
 import { presentationImage } from "./presentation-images";
 import { portfolioMedia } from "./portfolio-media";
+import { agentPresentation } from "./agent-presentation";
 
 interface Env {
   ASSETS: Fetcher;
@@ -190,6 +191,9 @@ export default {
       if (sitemap) return withSecurityHeaders(sitemap);
       const discovery = await discoveryResource(request, env);
       if (discovery) return withSecurityHeaders(discovery);
+      // Verified AI retrieval agents receive the same page as a compact semantic document.
+      const agent = await agentPresentation(request, env);
+      if (agent) return withSecurityHeaders(agent);
     }
     const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
     let response = await withSecurityHeaders(await env.ASSETS.fetch(assetRequest));

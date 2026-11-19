@@ -45,3 +45,28 @@ The isolated API-outage/zero-application-call and Google fetch checks have not b
 - [Perplexity crawlers](https://docs.perplexity.ai/docs/resources/perplexity-crawlers), [Applebot](https://support.apple.com/en-us/119829), and [Common Crawl](https://commoncrawl.org/ccbot)
 - [Cloudflare managed robots and Bot Preference Sync](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/), [Bot Management read API](https://developers.cloudflare.com/api/resources/bot_management/methods/get/), and [HTMLRewriter](https://developers.cloudflare.com/workers/runtime-apis/html-rewriter/)
 - [llms.txt v2](https://llmstxt.org/) and [agents.txt draft v1.0](https://github.com/agents-txt/agents-txt/blob/main/app/site/src/content/spec/AGENTS-TXT-STANDARD.md)
+
+## Agent Presentation Layer
+
+Verified AI retrieval agents get each eligible public page as a compact, semantic HTML document. People and search engines get the standard page. The code is in `worker/agent-presentation.ts`, `agent-identity.ts`, `agent-document.ts` and `agent-metrics.ts`. It uses only the existing Worker and adds no services or fees.
+
+- **Who qualifies.** The agent's User-Agent token must match **and** its connecting address (`CF-Connecting-IP`, set by Cloudflare) must be in the operator's published list:
+  - OAI-SearchBot, ChatGPT-User and GPTBot use `openai.com/searchbot.json`, `chatgpt-user.json` and `gptbot.json`.
+  - Claude-SearchBot, Claude-User and ClaudeBot use `claude.com/crawling/bots.json`, one list for all of Anthropic's crawlers.
+  - PerplexityBot and Perplexity-User use `www.perplexity.ai/perplexitybot.json` and `perplexity-user.json`.
+- **How lists are cached.** Each list is cached by Cloudflare's edge and in memory for 6 hours. If a refresh fails, the last good list stays usable for up to 3 days. With no list, or an unlisted, private or missing address, the agent gets the standard page.
+- **Who doesn't qualify.**
+  - Googlebot, Bingbot and Applebot keep the standard server-rendered page.
+  - OAI-AdsBot sees ad landing pages exactly as people do.
+  - Browser-driving agents present as browsers and get the normal site.
+- **Which pages.** Only canonical public pages (`publicIndexCandidate`) with no query string get the agent version. Filtered, paged, private and application URLs are served as usual.
+- **Same content.** `resolvePublicPage` is shared by both presentations, so the content pipeline, publication and privacy checks, status codes, redirects, canonical URL, robots directive, structured data and Markdown alternate are identical.
+  - The body is projected from the exact server render people receive. Only `<main>` is used, and only semantic elements remain: headings, text, lists, tables, links and images with alt text.
+  - Removed: the application shell, scripts, the hydration snapshot, styling, graphics, navigation, media players and controls. Only `http(s)`, root-relative, fragment, `mailto:` and `tel:` URLs are kept.
+  - New public pages get an agent version automatically.
+- **Response.** The agent response is `no-store` like the standard page, with `Vary: User-Agent` and `X-Foundry-Representation: agent`.
+- **Measurement.** Each claimed-agent request writes one anonymous `agent-request` log line: agent, operator, whether it was verified (and why not), which version was delivered, path, status, bytes and duration. No address or User-Agent string is logged.
+  - Read the lines with `wrangler tail foundry-frontend --format json` or in the dashboard's real-time logs. Nothing is stored.
+  - Cloudflare's free AI Crawl Control shows crawler traffic per page.
+  - Whether Foundry is cited in AI answers has to be measured separately, with a fixed set of questions.
+- **Tests.** `tests/unit/agent-*.test.ts(x)` and the spoofed-agent cases in `scripts/test-worker.mjs`. The verified path was also checked once in local workerd against OpenAI's live published list.

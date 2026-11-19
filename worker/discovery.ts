@@ -243,17 +243,40 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
     return textResponse(status === 404 ? "Not Found\n" : "Discovery is temporarily unavailable.\n", "text/plain", status, "no-store");
   }
 }
-export async function discoveryDocument(request: Request, env: Env, response: Response): Promise<Response> {
+const privatePath = (pathname: string) =>
+  /^\/(workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password|card)(\/|$)/.test(pathname) || /^\/alloy\//.test(pathname) || pathname === "/projects/new" || /\/edit\/?$/.test(pathname) || pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(pathname);
+/** The public page for a URL and its HTTP status, shared by every presentation of it (the
+ * application's server-rendered page and the agent presentation). Public records are
+ * re-authorized on every request, so privacy changes and unpublishing take effect at once. */
+export async function resolvePublicPage(request: Request, env: Env): Promise<{ page?: PageContent; status: number }> {
   env = { ...env, publicRequest: request };
   const url = new URL(request.url);
-  if (!["GET", "HEAD"].includes(request.method) || !response.headers.get("Content-Type")?.includes("text/html")) return response;
-  let page: PageContent | undefined, status = response.status;
+  let page: PageContent | undefined, status = 200;
   try { page = await content(env, url.pathname, url.searchParams.get("version"), url.search.slice(1)); }
   catch (error) {
     status = error instanceof DiscoveryFailure ? error.status : 503;
     if (status === 503) console.error("Public page retrieval failed", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
     page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly.</p><a class="button" href="/">Return Home</a></section>' };
   }
+  const knownApplication = privatePath(url.pathname) || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
+  if (!page && !knownApplication) {
+    status = 404;
+    page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };
+  }
+  return { page, status };
+}
+/** Whether search engines may index this response; the same answer for every presentation. */
+export function publicIndexable(url: URL, page: PageContent | undefined, status: number) {
+  return !!page && status === 200 && url.hostname === "joinfoundry.xyz" && !url.search && publicIndexCandidate(url.pathname) && !privatePath(url.pathname);
+}
+export const publicCanonical = (url: URL, page: PageContent | undefined) =>
+  CANONICAL_ORIGIN + (url.pathname === "/learning" && !url.search ? "/learning/courses" : page?.path || url.pathname);
+export async function discoveryDocument(request: Request, env: Env, response: Response): Promise<Response> {
+  const url = new URL(request.url);
+  if (!["GET", "HEAD"].includes(request.method) || !response.headers.get("Content-Type")?.includes("text/html")) return response;
+  const resolved = await resolvePublicPage(request, env);
+  const page = resolved.page;
+  const status = resolved.status === 200 ? response.status : resolved.status;
   if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
   if (page && page.path !== url.pathname) return new Response(null, { status: 301, headers: { Location: CANONICAL_ORIGIN + page.path + url.search, "Cache-Control": "no-store" } });
   if (page && !page.snapshot) {
@@ -264,18 +287,12 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
       .on("summary", { element: element => { element.setAttribute("inert", ""); element.setAttribute("aria-disabled", "true"); } })
       .transform(new Response(page.html)).text();
   }
-  const privatePath = /^\/(workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password|card)(\/|$)/.test(url.pathname) || /^\/alloy\//.test(url.pathname) || url.pathname === "/projects/new" || /\/edit\/?$/.test(url.pathname) || url.pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(url.pathname);
-  const knownApplication = privatePath || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
-  if (!page && !knownApplication) {
-    status = 404;
-    page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };
-  }
-  const indexable = !!page && status === 200 && url.hostname === "joinfoundry.xyz" && !url.search && publicIndexCandidate(url.pathname) && !privatePath;
+  const indexable = publicIndexable(url, page, status);
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store"); headers.delete("Content-Length"); headers.delete("ETag");
   if (indexable) headers.delete("X-Robots-Tag");
   else headers.set("X-Robots-Tag", "noindex, nofollow");
-  const canonical = CANONICAL_ORIGIN + (url.pathname === "/learning" && !url.search ? "/learning/courses" : page?.path || url.pathname);
+  const canonical = publicCanonical(url, page);
   const structured = indexable ? pageStructuredData(url.pathname) : undefined;
   const schema = structured ? `<script id="foundry-structured-data" type="application/ld+json">${serializeStructuredData(structured)}</script>` : "";
   const tags = `<meta name="robots" content="${indexable ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" content="${escape(page.description)}"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || CANONICAL_ORIGIN + "/media/foundry-social.png")}"><meta name="twitter:card" content="summary_large_image">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
