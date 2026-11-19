@@ -1,0 +1,41 @@
+/* Holiday decorations only occupy bands that hold no content:
+ * - header: the space between the vertically centred header controls and its bottom border
+ *   (78px tall with 46px controls leaves 16px; the garland uses 12px of it);
+ * - brand: the band under Alloy's 32px brand mark in its 62px corner cell (8.4px garland).
+ *   Alloy's toolbar has no free band: its appearance controls reach its bottom edge;
+ * - footer: the footer's top padding (32px or more; the 24px garland sits 4px below the rule).
+ * They never take pointer events, and on bars too short to keep the band free they are hidden. */
+.garland {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+  filter: url(#boil-sm);
+}
+/* The header and Alloy brand cell are stacking contexts: a negative z-index paints above their
+ * background and beneath every control they contain. */
+.header,
+.brand {
+  bottom: 0;
+  z-index: -1;
+}
+.footer {
+  top: 4px;
+}
+@media (max-width: 760px) {
+  .header {
+    display: none;
+  }
+}
+@media (max-width: 899px) {
+  .brand {
+    display: none;
+  }
+}
+@media print {
+  .garland {
+    display: none;
+  }
+}

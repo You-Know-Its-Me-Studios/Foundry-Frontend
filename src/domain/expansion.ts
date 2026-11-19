@@ -1,4 +1,5 @@
 import type { ViewData } from "./models";
+import type { HolidayTheme } from "../platform/holiday";
 // Shared API types, mirrored in the independent frontend repository.
 export type Money = { amount: number; currency: "usd" };
 export type RecordState = "draft" | "published" | "withdrawn" | "hidden";
@@ -880,6 +881,12 @@ export interface ExpansionServices {
       pricing: PricingConfig;
       mode: PaymentMode;
       fullAccess?: boolean;
+      /** Discounted first payment of a new membership during a holiday sale; absent from older backends. */
+      holidaySale?: {
+        theme: HolidayTheme;
+        percent: number;
+        firstPayment: Record<"plus" | "pro", { monthly: number; annual: number }>;
+      } | null;
     }>;
     account(page?: number, history?: boolean): Promise<CommerceAccount>;
     quote(input: {

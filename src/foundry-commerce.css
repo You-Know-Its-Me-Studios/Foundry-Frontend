@@ -426,6 +426,24 @@
   font-weight: 400;
   color: var(--muted);
 }
+/* Holiday sale: the regular price stays visible beside the discounted first payment. */
+.commerce-plan-price .commerce-plan-regular {
+  margin-right: 8px;
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--muted);
+}
+.commerce-plan > p.commerce-plan-renewal {
+  margin-top: -4px;
+}
+.commerce-holiday-sale {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-small, 8px);
+  background: var(--amber-light);
+  color: var(--on-amber);
+}
 .commerce-plan > p {
   margin: 0;
   color: var(--muted);

@@ -54,6 +54,7 @@ import { authenticationPath } from "../domain/application";
 import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { HolidayGarland } from "../platform/HolidayGarland";
 import { LineBoilToggle } from "../components/LineBoilToggle";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
@@ -544,6 +545,7 @@ function Shell() {
           Skip to content
         </a>
         <Link className="alloy-shell-brand" to={alloyPath("/alloy")} aria-label="Alloy Home Base">
+          <HolidayGarland placement="brand" />
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
           <span>alloy</span>
         </Link>

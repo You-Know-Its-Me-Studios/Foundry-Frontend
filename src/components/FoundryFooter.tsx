@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "./ApplicationNavigation";
 import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
+import { HolidayGarland } from "../platform/HolidayGarland";
 
 export function FoundryFooter({
   marketing = false,
@@ -11,6 +12,7 @@ export function FoundryFooter({
 }) {
   return (
     <footer className={`foundry-footer${marketing ? " foundry-footer-marketing" : ""}`}>
+      <HolidayGarland placement="footer" />
       <div className="foundry-footer-intro">
         <Link to="/" className="foundry-footer-wordmark" aria-label="Foundry Home">
           <img src="/media/foundry-mark.svg?v=copper" alt="" width="30" height="34" />

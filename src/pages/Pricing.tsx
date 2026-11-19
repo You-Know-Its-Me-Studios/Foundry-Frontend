@@ -14,6 +14,7 @@ import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { MembershipBenefits } from "../domain/expansion";
 import { partnershipApi } from "../partnerships/api";
+import { HOLIDAY_LABELS } from "../platform/holiday";
 import { SellerSavings } from "./MembershipWorkspace";
 import "../foundry-commerce.css";
 
@@ -28,6 +29,9 @@ export function Pricing() {
   const current = person ? state.data?.membership : null;
   const fullAccess = !!person && state.data?.fullAccess === true;
   const tiers = p?.memberships;
+  // The sale applies to new memberships, so members who manage an existing one see regular prices.
+  const sale =
+    !fullAccess && !(current && current.tier !== "free") ? state.data?.holidaySale : undefined;
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
     ...(plan.fluxCredits > 0
@@ -81,6 +85,13 @@ export function Pricing() {
               </p>
             )}
             {person && <UsageWarnings />}
+            {sale && (
+              <p className="commerce-holiday-sale" role="note">
+                <strong>{HOLIDAY_LABELS[sale.theme]} sale:</strong> {sale.percent}% off the first
+                payment of a new Plus or Pro membership, monthly or annual. Renewals are at the
+                regular price.
+              </p>
+            )}
             <div className="commerce-pricing-period">
               <div className="billing-toggle" role="group" aria-label="Billing period">
                 <button
@@ -106,6 +117,11 @@ export function Pricing() {
             </div>
             <div className="commerce-pricing-grid membership-pricing-grid">
               {[tiers.free, tiers.plus, tiers.pro].map(plan => {
+                const regular = annual ? plan.annual : plan.monthly;
+                const first =
+                  sale && plan.id !== "free"
+                    ? sale.firstPayment[plan.id as "plus" | "pro"][annual ? "annual" : "monthly"]
+                    : undefined;
                 return (
                   <section
                     className={`commerce-plan${plan.id === "plus" ? " featured" : ""}`}
@@ -114,14 +130,28 @@ export function Pricing() {
                     <div className="commerce-plan-title">
                       <h2>{plan.name}</h2>
                     </div>
-                    <div className="commerce-plan-price">
-                      {dollars(
-                        plan.id === "free" ? plan.monthly : annual ? plan.annual : plan.monthly
-                      )}
-                      <small>
-                        {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
-                      </small>
-                    </div>
+                    {first !== undefined ? (
+                      <>
+                        <div className="commerce-plan-price">
+                          <s className="commerce-plan-regular">
+                            <span className="sr-only">Regular price </span>
+                            {dollars(regular)}
+                          </s>
+                          {dollars(first)}
+                          <small>{annual ? "first year" : "first month"}</small>
+                        </div>
+                        <p className="commerce-plan-renewal">
+                          Then {dollars(regular)} {annual ? "/ year" : "/ month"}
+                        </p>
+                      </>
+                    ) : (
+                      <div className="commerce-plan-price">
+                        {dollars(plan.id === "free" ? plan.monthly : regular)}
+                        <small>
+                          {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
+                        </small>
+                      </div>
+                    )}
                     <h3>{plan.purpose}</h3>
                     <ul>
                       {allowance(plan).map(feature => (
