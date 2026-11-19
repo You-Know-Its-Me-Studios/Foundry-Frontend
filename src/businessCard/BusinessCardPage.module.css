@@ -1,0 +1,27 @@
+.cardPage {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 28px 16px 40px;
+}
+.gone {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  padding: 24px;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-small, 8px);
+  background: var(--card-warm, var(--surface));
+}
+.gone h1,
+.gone p {
+  margin: 0;
+}
+.made {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}

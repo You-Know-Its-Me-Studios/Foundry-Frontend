@@ -147,6 +147,12 @@ const PasswordRecovery = React.lazy(() =>
 const AccountSettings = React.lazy(() =>
   import("./pages/Authentication").then(module => ({ default: module.AccountSettings }))
 );
+const BusinessCardSettings = React.lazy(() =>
+  import("./businessCard/BusinessCardSettings").then(module => ({ default: module.BusinessCardSettings }))
+);
+const BusinessCardPage = React.lazy(() =>
+  import("./businessCard/BusinessCardPage").then(module => ({ default: module.BusinessCardPage }))
+);
 const SellerAgreement = React.lazy(() =>
   import("./pages/SellerAgreement").then(module => ({ default: module.SellerAgreement }))
 );
@@ -496,6 +502,7 @@ const routes: RouteObject[] = [
           { path: "crews/:id", element: <CommunityDetail kind="crews" /> },
           { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
+          { path: "card/:token", element: <BusinessCardPage /> },
           { path: "pricing", element: <Pricing /> },
           {
             path: "administration",
@@ -565,6 +572,7 @@ const routes: RouteObject[] = [
                 element: <AccountLayout />,
                 children: [
                   { path: "settings", element: <Settings /> },
+                  { path: "business-card", element: <BusinessCardSettings /> },
                   { path: "account", element: <AccountSettings /> },
                   { path: "agreements", element: <Agreements /> },
                   { path: "security", element: <Security /> },

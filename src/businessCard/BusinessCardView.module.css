@@ -1,0 +1,96 @@
+/* The recipient's view: the card on top, then a compact panel of what it links to. Built for a
+ * phone first; it never grows past a readable column. */
+.cardView {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.panel {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 2px solid var(--outline);
+  border-radius: var(--radius-small, 8px);
+  background: var(--card-warm, var(--surface));
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.photo {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--outline);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.role {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+.actions,
+.links {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-small, 8px);
+  color: inherit;
+  text-decoration: none;
+  background: var(--surface);
+}
+.action:hover {
+  border-color: var(--outline);
+}
+.action:focus-visible,
+.links a:focus-visible {
+  outline: 3px solid var(--focus, var(--pin-blue));
+  outline-offset: 2px;
+}
+.action > span {
+  display: grid;
+  min-width: 0;
+}
+.detail {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.92rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.links {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: inherit;
+  font-weight: 600;
+}
+.save {
+  justify-self: stretch;
+  justify-content: center;
+  gap: 8px;
+  display: inline-flex;
+  align-items: center;
+}

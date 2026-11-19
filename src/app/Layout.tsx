@@ -215,7 +215,8 @@ function FoundryLayout() {
     };
   }, [menu]);
   const isHome = location.pathname === "/";
-  const standalonePortfolio = isPublicPortfolioPath(location.pathname);
+  // Shared portfolios and business cards stand alone, without Foundry's header and footer.
+  const standalonePage = isPublicPortfolioPath(location.pathname) || /^\/card\/[^/]+\/?$/.test(location.pathname);
   const publicSample =
     publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
@@ -280,7 +281,7 @@ function FoundryLayout() {
         Skip to content
       </a>
       <MaintenanceNotice />
-      {!standalonePortfolio && (
+      {!standalonePage && (
         <FoundryHeader
           ref={header}
           pathname={location.pathname}
@@ -301,7 +302,7 @@ function FoundryLayout() {
           }}
         />
       )}
-      {!standalonePortfolio && <HolidayGutters />}
+      {!standalonePage && <HolidayGutters />}
       {((initializing &&
         (location.pathname.startsWith("/workspace") ||
           location.pathname.startsWith("/manage/") ||
@@ -382,7 +383,7 @@ function FoundryLayout() {
             </Suspense>
           </PageLoadingScope>
         </main>
-        {!isHome && !standalonePortfolio && (
+        {!isHome && !standalonePage && (
           <FoundryFooter
             additionalLinks={account && <FeedbackButton />}
           />

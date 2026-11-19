@@ -264,7 +264,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
       .on("summary", { element: element => { element.setAttribute("inert", ""); element.setAttribute("aria-disabled", "true"); } })
       .transform(new Response(page.html)).text();
   }
-  const privatePath = /^\/(workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password)(\/|$)/.test(url.pathname) || /^\/alloy\//.test(url.pathname) || url.pathname === "/projects/new" || /\/edit\/?$/.test(url.pathname) || url.pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(url.pathname);
+  const privatePath = /^\/(workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password|card)(\/|$)/.test(url.pathname) || /^\/alloy\//.test(url.pathname) || url.pathname === "/projects/new" || /\/edit\/?$/.test(url.pathname) || url.pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(url.pathname);
   const knownApplication = privatePath || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
   if (!page && !knownApplication) {
     status = 404;

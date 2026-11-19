@@ -36,6 +36,7 @@ All Foundry-host routes below use Layout. Custom portfolio hosts deliberately by
 | `/learning/:id` | CommunityDetail resource: free/paid/Plus/locked, contents/files and practice work | Changed one header stack for tags/title/intro/actions/byline. Save Resource separated from the divider. Removed the 38px byline margin plus 32px first-heading margin. Body/section stacks and side controls aligned. |
 | `/crews`, `/crews/:id` | Crew directory/detail/member actions | Changed shared directory/detail/record layouts. |
 | `/community/:kind/:id` | CommunityDetail and compatibility redirects | Changed shared bodies/modals. Inspected contributions, references, submissions, sessions, crews, engagements, recruitment plans, funding, wrap-ups, sponsorships, promotions and historical portfolio/alert variants. Product/partner redirects preserved. |
+| `/card/:token` | BusinessCardPage: a shared business card for anyone with the link, standalone like portfolios (no header/footer), loading/unavailable states, Save Contact downloads a vCard | Served by the Worker as the application shell with `noindex`; disallowed in robots.txt. |
 | `/portfolio/:personId`, custom portfolio hosts | PublicPortfolio/CustomPortfolio: editorial/compact/gallery, work/contact, loading/error/permissions | Changed adaptive galleries and wrapping headers; standalone responsive layout retained. |
 | `/marketplace` | Product directory/search/filters/cards | Changed adaptive tracks, metadata and actions. |
 | `/marketplace/sell` | StartSelling: eligibility/explicit creation | Changed shared panels and creation fields. |
@@ -76,6 +77,7 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/workspace/security` | Initial/enabled MFA, password/provider/email confirmation, QR/manual key, code, replacement/recovery/cancellation/errors | Existing conditional markup consistently uses form-stack/actions. Shared gap/padding corrections apply to all states; security behavior unchanged. |
 | `/workspace/notifications/preferences` | Optional/essential event/channel rows | Changed form spacing and bounded grid tracks; preferences unchanged. |
 | `/workspace/billing` | Balance/orders/plans/purchase/refund/credit modals | Changed summaries/rows/forms. |
+| `/workspace/business-card` | BusinessCardSettings: design, private details with per-field Include on business card, links, profile photo/profile/portfolio links, live recipient preview, Share Your Business Card (QR code, Copy Link, native Share, Reset Link) | Own save and unsaved-changes guard. |
 | `/workspace/publishing`, `/workspace/portfolio/:id` | Domains, publishing, resumable wizard: choose/add work, presentation, arrange, preview | Changed fields/actions/gallery/domain form; state/entitlements preserved. |
 | `/workspace/learning` | WorkHub sessions/practice | Changed shared tabs, rows/forms/actions. |
 | `/workspace/creator` | Resources/bundles and retained commercial contexts | Changed bundle/proposal stacks and shared records. |

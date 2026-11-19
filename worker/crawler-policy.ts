@@ -12,5 +12,5 @@ export const PRIVATE_CRAWL_PATHS = [
   "/api/", "/sign-in", "/register", "/onboarding", "/identity/",
   "/forgot-password", "/reset-password", "/verify-email",
   "/marketplace/cart", "/marketplace/sell$", "/projects/new",
-  "/projects/*/edit", "/learning/courses/*/tests/"
+  "/projects/*/edit", "/learning/courses/*/tests/", "/card/"
 ];

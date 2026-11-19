@@ -8,6 +8,7 @@ import "./account-layout.css";
 
 const foundryDestinations = [
   ["/workspace/settings", "Profile & Privacy"],
+  ["/workspace/business-card", "Business Card"],
   ["/workspace/account", "Account & Sign-In"],
   ["/workspace/security", "Security"],
   ["/workspace/agreements", "Agreements"],
