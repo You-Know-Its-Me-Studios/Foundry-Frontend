@@ -916,7 +916,7 @@ function RoomEditor({
   const draft = useCommunityDraft(`${community.id}/settings/rooms`, {
     subject: "",
     purpose: "",
-    fluxEnabled: false as boolean,
+    amityEnabled: false as boolean,
     readMode: "",
     sendMode: "",
     read: [] as string[],
@@ -952,7 +952,7 @@ function RoomEditor({
           const result = await alloyApi.createRoom(community.id, {
             subject: draft.value.subject.trim(),
             ...(purpose ? { purpose } : {}),
-            fluxEnabled: !!community.permissions?.owner && draft.value.fluxEnabled === true,
+            amityEnabled: !!community.permissions?.owner && draft.value.amityEnabled === true,
             permissions
           });
           draft.clear();
@@ -1013,7 +1013,7 @@ function RoomEditor({
           }
         />
         {community.permissions?.owner && (
-          <label className="alloy-room-flux-setting alloy-toggle">
+          <label className="alloy-room-amity-setting alloy-toggle">
             <span>
               <strong>Allow Amity AI in This Room</strong>
               <small>Owner only.</small>
@@ -1021,9 +1021,9 @@ function RoomEditor({
             <input
               type="checkbox"
               role="switch"
-              checked={draft.value.fluxEnabled === true}
+              checked={draft.value.amityEnabled === true}
               onChange={event =>
-                draft.update(current => ({ ...current, fluxEnabled: event.target.checked }))
+                draft.update(current => ({ ...current, amityEnabled: event.target.checked }))
               }
             />
           </label>

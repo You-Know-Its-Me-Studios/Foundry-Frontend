@@ -27,7 +27,7 @@ import { AMITY_PROFILE, Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
 import { messageIdentity, type TimelineMessage } from "./delivery";
 import { revealMessage } from "./useTimelineScroll";
 import { submitMessageOnEnter } from "./messageKeyboard";
-import { FluxAnswer } from "./Flux";
+import { AmityAnswer } from "./Amity";
 import { EmojiPicker } from "./EmojiPicker";
 import { ActionPopover } from "./ActionPopover";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -213,8 +213,8 @@ export function MessageRow({
   const liked = message.reactions?.["👍"]?.includes(person.id) || false;
   const implicitPrompt =
     detail.conversation.kind === "dm" &&
-    detail.conversation.service === "flux" &&
-    message.senderId === "flux-ai" &&
+    detail.conversation.service === "amity" &&
+    message.senderId === "amity-ai" &&
     message.automated === true &&
     message.replyToId === previous?.id;
   return (
@@ -302,8 +302,8 @@ export function MessageRow({
               </button>
             </div>
           </form>
-        ) : message.senderId === "flux-ai" ? (
-          <FluxAnswer body={message.body} />
+        ) : message.senderId === "amity-ai" ? (
+          <AmityAnswer body={message.body} />
         ) : (
           <p className="alloy-message-text">{message.body}</p>
         )}
@@ -312,11 +312,7 @@ export function MessageRow({
             {message.mediaIds.length > 0 && (
               <div className="alloy-message-attachments">
                 {message.mediaIds.map((mediaId, index) => (
-                  <MessageAttachment
-                    key={mediaId}
-                    mediaId={mediaId}
-                    index={index}
-                  />
+                  <MessageAttachment key={mediaId} mediaId={mediaId} index={index} />
                 ))}
               </div>
             )}
@@ -574,8 +570,8 @@ export function MessageRow({
               )}
           </>
         )}
-        {message.senderId === "flux-ai" && !message.deletedAt && (
-          <div className="alloy-flux-copy">
+        {message.senderId === "amity-ai" && !message.deletedAt && (
+          <div className="alloy-amity-copy">
             <CopyMessageAction body={message.body} />
           </div>
         )}
@@ -617,13 +613,7 @@ function attachmentSize(bytes: number) {
     scale = unit === "KB" ? 1024 : 1024 * 1024;
   return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(bytes / scale)} ${unit}`;
 }
-function MessageAttachment({
-  mediaId,
-  index
-}: {
-  mediaId: string;
-  index: number;
-}) {
+function MessageAttachment({ mediaId, index }: { mediaId: string; index: number }) {
   const { services, data } = useApp(),
     attachment = data.media.find(item => item.id === mediaId),
     download = useAction(),

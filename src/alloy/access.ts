@@ -8,24 +8,22 @@ export type AlloyAccess = {
   full: boolean;
   /** An accepted offer with a surviving project membership. */
   active: boolean;
-  fluxConversationId?: string;
+  amityConversationId?: string;
 };
 export const ALLOY_ACCESS_KEY = "alloy-membership-access";
 
 /** May open the Alloy workspace, fully or within active project collaborations. */
 export const hasAlloyWorkspace = (access?: AlloyAccess) =>
   !!access && (access.full || access.active);
-/** May hold a live connection. A retained Flux conversation keeps its own delivery. */
+/** May hold a live connection. A retained Amity conversation keeps its own delivery. */
 export const hasAlloyLive = (access?: AlloyAccess) =>
-  hasAlloyWorkspace(access) || !!access?.fluxConversationId;
+  hasAlloyWorkspace(access) || !!access?.amityConversationId;
 
 /** One shared read for navigation, the workspace boundary and live delivery. */
 export function useAlloyAccess() {
   const { data, account } = useApp();
   const enabled =
-    !!data.session.profileId &&
-    !account?.onboardingRequired &&
-    account?.emailVerified !== false;
+    !!data.session.profileId && !account?.onboardingRequired && account?.emailVerified !== false;
   const state = usePageResource<AlloyAccess>(
     ALLOY_ACCESS_KEY,
     signal => request<AlloyAccess>("/membership-tools/alloy-access", "GET", undefined, { signal }),

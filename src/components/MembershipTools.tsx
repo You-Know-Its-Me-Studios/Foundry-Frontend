@@ -10,7 +10,7 @@ import { InlineLoader } from "./loading/Loaders";
 import "./membership-tools.css";
 export type FeatureId =
   | "alloy"
-  | "flux"
+  | "amity"
   | "matching-alerts"
   | "basic-analytics"
   | "portfolio-publishing"
@@ -158,8 +158,8 @@ export function UsageWarnings({ metric }: { metric?: string }) {
             used. <Link to="/workspace/billing">View usage</Link> ·{" "}
             <UpgradeLink
               feature={
-                row.id === "flux"
-                  ? "flux"
+                row.id === "amity"
+                  ? "amity"
                   : row.id === "products"
                     ? "products"
                     : ["introductions", "project-bids"].includes(row.id)

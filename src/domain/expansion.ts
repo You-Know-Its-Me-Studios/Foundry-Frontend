@@ -459,8 +459,8 @@ export interface MembershipBenefits {
   monthly: number;
   annual: number;
   introductions: number;
-  fluxCredits: number;
-  fluxActions: number | null;
+  amityCredits: number;
+  amityActions: number | null;
   storageBytes: number;
   paidProducts: number | null;
   productCommissionBps: number;

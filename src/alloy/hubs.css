@@ -760,7 +760,7 @@ html[data-theme="dark"]
   font-size: var(--alloy-body-size);
   color: var(--alloy-muted);
 }
-.alloy-app .alloy-room-flux-setting {
+.alloy-app .alloy-room-amity-setting {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -768,7 +768,7 @@ html[data-theme="dark"]
   padding: 16px 0;
   border-block: 1px solid var(--alloy-border);
 }
-.alloy-app .alloy-room-flux-setting small {
+.alloy-app .alloy-room-amity-setting small {
   display: block;
   margin-top: 8px;
   color: var(--alloy-muted);

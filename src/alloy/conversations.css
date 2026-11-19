@@ -416,7 +416,7 @@
   font-size: var(--alloy-body-size);
 }
 .with-direct-switcher .alloy-room-tool-label,
-.alloy-flux-conversation .alloy-room-tool-label {
+.alloy-amity-conversation .alloy-room-tool-label {
   display: none;
 }
 .alloy-app .alloy-conversation-body {
@@ -709,52 +709,52 @@
   border-radius: var(--alloy-control-radius, 10px);
   background: var(--alloy-raised);
 }
-.alloy-app .alloy-flux-conversation .alloy-conversation-heading {
+.alloy-app .alloy-amity-conversation .alloy-conversation-heading {
   margin: 0 20px;
   padding: 12px 0;
 }
-.alloy-app .alloy-flux-conversation .alloy-conversation-heading h1 {
+.alloy-app .alloy-amity-conversation .alloy-conversation-heading h1 {
   font-size: var(--alloy-title-size);
 }
-.alloy-app .alloy-flux-conversation .alloy-history {
+.alloy-app .alloy-amity-conversation .alloy-history {
   padding: 20px 32px;
 }
-.alloy-app .alloy-flux-conversation .alloy-message-text,
-.alloy-app .alloy-flux-conversation .alloy-flux-answer {
+.alloy-app .alloy-amity-conversation .alloy-message-text,
+.alloy-app .alloy-amity-conversation .alloy-amity-answer {
   font-size: var(--alloy-body-size);
   line-height: 1.5;
   padding: var(--alloy-panel-padding);
 }
-.alloy-app .alloy-flux-conversation .alloy-flux-answer {
+.alloy-app .alloy-amity-conversation .alloy-amity-answer {
   padding: 22px 28px;
 }
-.alloy-app .alloy-flux-answer > * + * {
+.alloy-app .alloy-amity-answer > * + * {
   margin-top: 12px;
 }
-.alloy-app .alloy-flux-answer :is(h2, h3, h4) {
+.alloy-app .alloy-amity-answer :is(h2, h3, h4) {
   font-size: var(--alloy-section-size);
   font-weight: 600;
   line-height: 1.4;
 }
-.alloy-app .alloy-flux-answer :is(ul, ol) {
+.alloy-app .alloy-amity-answer :is(ul, ol) {
   padding-left: 24px;
 }
-.alloy-flux-answer li + li {
+.alloy-amity-answer li + li {
   margin-top: 8px;
 }
-.alloy-flux-answer pre {
+.alloy-amity-answer pre {
   white-space: pre;
   overflow: auto;
   max-width: 100%;
 }
-.alloy-flux-answer code {
+.alloy-amity-answer code {
   font-size: var(--alloy-body-size);
 }
-.alloy-flux-copy {
+.alloy-amity-copy {
   display: flex;
   margin-top: 12px;
 }
-.alloy-app .alloy-flux-copy button {
+.alloy-app .alloy-amity-copy button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1051,10 +1051,10 @@
     width: 100%;
     justify-content: flex-end;
   }
-  .alloy-app .alloy-flux-conversation .alloy-history {
+  .alloy-app .alloy-amity-conversation .alloy-history {
     padding: 20px 18px;
   }
-  .alloy-app .alloy-flux-conversation .alloy-conversation-heading {
+  .alloy-app .alloy-amity-conversation .alloy-conversation-heading {
     margin: 0 18px;
   }
   .alloy-app .alloy-compose-page {

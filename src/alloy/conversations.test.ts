@@ -28,14 +28,14 @@ it("includes one-to-one, multiparty and Amity AI conversations with absent or em
       communityId: "",
       supportTicketId: ""
     }),
-    conversation("flux", { service: "flux" })
+    conversation("amity", { service: "amity" })
   ];
   expect(rows.every(isDirectConversation)).toBe(true);
   expect(
     directConversations(rows)
       .map(row => row.id)
       .sort()
-  ).toEqual(["dm", "flux", "group"]);
+  ).toEqual(["dm", "amity", "group"]);
 });
 
 it.each(["communityId", "projectId", "supportTicketId"] as const)(

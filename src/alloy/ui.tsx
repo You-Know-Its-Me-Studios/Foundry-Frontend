@@ -336,12 +336,12 @@ export function TaskPage({
 
 export const AMITY_AVATAR = "/media/amity-ai.png";
 export const AMITY_PROFILE: Person = {
-  id: "flux-ai",
+  id: "amity-ai",
   name: "Amity AI",
   handle: "amity-ai",
   avatar: AMITY_AVATAR,
   role: "AI assistant",
-  service: "flux"
+  service: "amity"
 };
 
 export function Avatar({
@@ -353,7 +353,7 @@ export function Avatar({
   small?: boolean;
   initials?: boolean;
 }) {
-  const assistant = person?.service === "flux";
+  const assistant = person?.service === "amity";
   const className = `alloy-avatar${small ? " small" : ""}${assistant ? " alloy-avatar-amity" : ""}`;
   const fallback = (
     <span className={className} aria-hidden="true">
@@ -423,9 +423,9 @@ export function ConversationAvatar({
       className={`alloy-conversation-avatar${small ? " small" : ""}`}
       aria-hidden="true"
     >
-      {conversation.kind === "dm" || conversation.service === "flux" ? (
+      {conversation.kind === "dm" || conversation.service === "amity" ? (
         <Avatar
-          person={conversation.service === "flux" ? AMITY_PROFILE : conversation.peer}
+          person={conversation.service === "amity" ? AMITY_PROFILE : conversation.peer}
           small={small}
           initials={initials}
         />
@@ -644,7 +644,7 @@ export function ConversationRow({
           {(conversation.kind === "dm" && conversation.peer?.name) ||
             conversation.subject ||
             "Conversation"}
-          {conversation.service === "flux" && (
+          {conversation.service === "amity" && (
             <span className="alloy-status alloy-conversation-bot-label">AI assistant</span>
           )}
         </strong>

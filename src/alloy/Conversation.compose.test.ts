@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   direct: vi.fn(),
   search: vi.fn(),
   personLookup: vi.fn(),
-  flux: vi.fn(),
+  amity: vi.fn(),
   app: {
     data: { session: { profileId: "me" } },
     account: { id: "account-me", profileId: "me", emailVerified: true, onboardingRequired: false },
@@ -44,7 +44,7 @@ vi.mock("./api", () => ({
     startDirectMessage: mocks.direct,
     directory: mocks.search,
     person: mocks.personLookup,
-    fluxConversation: mocks.flux
+    amityConversation: mocks.amity
   }
 }));
 vi.mock("./state", async importOriginal => ({
@@ -109,7 +109,7 @@ beforeEach(() => {
   mocks.direct.mockReset().mockResolvedValue({ id: "created" });
   mocks.search.mockReset().mockResolvedValue({ people: [profile], bots: [] });
   mocks.personLookup.mockReset().mockResolvedValue(profile);
-  mocks.flux.mockReset().mockResolvedValue({ id: "private-flux" });
+  mocks.amity.mockReset().mockResolvedValue({ id: "private-amity" });
   mocks.alloy = {
     home: { profileId: "me", communities: [], requests: [], conversations: [] },
     loading: false,
@@ -252,10 +252,10 @@ it("changes recipient selection without navigating or sending and deliberately o
 });
 
 it("sends a legacy assistant recipient link to the Amity AI page without showing the composer or creating anything", async () => {
-  await act(async () => render("/alloy/messages/new?to=flux-ai"));
+  await act(async () => render("/alloy/messages/new?to=amity-ai"));
   expect(pathname).toBe("/alloy/amity");
   expect(container.textContent).not.toContain("New Conversation");
-  expect(mocks.flux).not.toHaveBeenCalled();
+  expect(mocks.amity).not.toHaveBeenCalled();
   expect(mocks.personLookup).not.toHaveBeenCalled();
   expect(mocks.create).not.toHaveBeenCalled();
   expect(mocks.direct).not.toHaveBeenCalled();

@@ -21,7 +21,7 @@ const src = path.join(root, "src");
 const ALLOWED = {
   // Alloy primitives are styled only under .alloy-app, which loads its own CSS.
   "alloy/ui.tsx": "*",
-  "alloy/Flux.tsx": "*",
+  "alloy/Amity.tsx": "*",
   "main.tsx": ["alloy-gate"],
   // Scoped hooks: these classes are styled only inside one page's selectors.
   "components/PageFrame.tsx": ["foundry-page"],
@@ -44,7 +44,17 @@ const files = [];
   }
 })(src);
 
-const extensions = ["", ".tsx", ".ts", ".jsx", ".js", ".css", "/index.tsx", "/index.ts", "/index.js"];
+const extensions = [
+  "",
+  ".tsx",
+  ".ts",
+  ".jsx",
+  ".js",
+  ".css",
+  "/index.tsx",
+  "/index.ts",
+  "/index.js"
+];
 function resolve(from, spec) {
   let base;
   if (spec.startsWith("@/")) base = path.join(src, spec.slice(2));
@@ -70,7 +80,9 @@ for (const file of files) {
   if (file.endsWith(".css")) {
     staticImports.set(
       file,
-      [...text.matchAll(/@import\s+["']([^"']+)["']/g)].map(m => resolve(file, m[1])).filter(Boolean)
+      [...text.matchAll(/@import\s+["']([^"']+)["']/g)]
+        .map(m => resolve(file, m[1]))
+        .filter(Boolean)
     );
     const selectors = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}");
     for (const m of selectors.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
@@ -88,7 +100,9 @@ for (const file of files) {
   );
   dynamicImports.set(
     file,
-    [...code.matchAll(/import\(\s*["']([^"']+)["']\s*\)/g)].map(m => resolve(file, m[1])).filter(Boolean)
+    [...code.matchAll(/import\(\s*["']([^"']+)["']\s*\)/g)]
+      .map(m => resolve(file, m[1]))
+      .filter(Boolean)
   );
   const used = new Set();
   const attribute = /className\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([\s\S]*?)\}(?=\s*[\w-]+=|\s*\/?>))/g;
@@ -97,7 +111,8 @@ for (const file of files) {
       m[3] != null
         ? [...m[3].matchAll(/["'`]([^"'`]*)["'`]/g)].map(x => x[1].replace(/\$\{[^}]*\}/g, " "))
         : [m[1] ?? m[2] ?? ""];
-    for (const literal of literals) for (const token of literal.split(/\s+/)) if (isClass(token)) used.add(token);
+    for (const literal of literals)
+      for (const token of literal.split(/\s+/)) if (isClass(token)) used.add(token);
   }
   for (const m of code.matchAll(/(?:clsx|cx)\s*\(\s*([^)]*)\)/g))
     for (const x of m[1].matchAll(/["'`]([\w\s-]+)["'`]/g))
@@ -137,16 +152,21 @@ for (const entry of entries) {
       if (!sources || [...sources].some(f => available.has(f))) continue;
       if (allowed === "*" || (Array.isArray(allowed) && allowed.includes(token))) continue;
       const key = `${name} .${token}`;
-      if (!findings.has(key)) findings.set(key, { sources: [...sources].map(relative), entries: new Set() });
+      if (!findings.has(key))
+        findings.set(key, { sources: [...sources].map(relative), entries: new Set() });
       findings.get(key).entries.add(relative(entry));
     }
   }
 }
 
 if (findings.size) {
-  console.error(`Unloaded stylesheets: ${findings.size} class use(s) depend on CSS another page loads.\n`);
+  console.error(
+    `Unloaded stylesheets: ${findings.size} class use(s) depend on CSS another page loads.\n`
+  );
   for (const [key, { sources, entries }] of findings)
-    console.error(`  ${key}\n    styled in ${sources.join(", ")}\n    missing from ${[...entries].slice(0, 3).join(", ")}`);
+    console.error(
+      `  ${key}\n    styled in ${sources.join(", ")}\n    missing from ${[...entries].slice(0, 3).join(", ")}`
+    );
   console.error("\nImport the stylesheet in the component that uses the class.");
   process.exit(1);
 }

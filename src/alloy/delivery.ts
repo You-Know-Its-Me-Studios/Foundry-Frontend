@@ -1,5 +1,5 @@
 import { alloyApi, type Message } from "./api";
-import { fluxApi } from "./Flux";
+import { amityApi } from "./Amity";
 import type { LiveEvent } from "./live";
 import { ServiceError } from "../domain/models";
 import { ConversationCache } from "./retained";
@@ -14,7 +14,7 @@ export type OutgoingMessage = Readonly<{
   threadId?: string;
   mentionIds: string[];
   createdAt: string;
-  flux: boolean;
+  amity: boolean;
 }>;
 export type TimelineMessage = Message & {
   delivery?: "pending" | "failed" | "rejected";
@@ -74,7 +74,7 @@ export class MessagingSession {
   receive(event: LiveEvent) {
     if (!this.active) return;
     if (["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
-      this.rows = this.rows.filter(row => row.senderId !== "flux-ai");
+      this.rows = this.rows.filter(row => row.senderId !== "amity-ai");
       this.publish();
     }
     this.conversations.receive(event);
@@ -154,9 +154,9 @@ export class MessagingSession {
       !this.revoked.has(payload.conversationId);
     try {
       let message: Message;
-      if (payload.flux) {
+      if (payload.amity) {
         if (item.maximum === undefined) {
-          const quote = await fluxApi.quote(
+          const quote = await amityApi.quote(
             payload.conversationId,
             payload.body,
             new AbortController().signal
@@ -169,7 +169,7 @@ export class MessagingSession {
           item.maximum = quote.maximumUnits;
         }
         if (!current()) return;
-        const result = await fluxApi.submit({
+        const result = await amityApi.submit({
           conversationId: payload.conversationId,
           clientId: payload.clientId,
           body: payload.body,

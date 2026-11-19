@@ -270,7 +270,7 @@ export function SearchScreen() {
                     <span>
                       <strong>{person.name}</strong>
                       <small>
-                        {person.service === "flux"
+                        {person.service === "amity"
                           ? "AI assistant"
                           : person.handle
                             ? `@${person.handle}`

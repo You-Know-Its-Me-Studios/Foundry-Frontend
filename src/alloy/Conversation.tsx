@@ -63,7 +63,7 @@ import { useComposer } from "./useComposer";
 import { submitMessageOnEnter } from "./messageKeyboard";
 import { ArtifactCreator, Worktable } from "./Worktable";
 import { directConversations, isDirectConversation } from "./conversations";
-import { FluxRequestActivity, FluxMembershipNotice } from "./Flux";
+import { AmityRequestActivity, AmityMembershipNotice } from "./Amity";
 import {
   isIncompleteSlashCommand,
   parseSlashCommand,
@@ -108,9 +108,9 @@ export function ConversationScreen() {
   );
   return (
     <div
-      className={`alloy-conversation-layout${current && isDirectConversation(current) && current.service !== "flux" ? " with-direct-switcher" : ""}`}
+      className={`alloy-conversation-layout${current && isDirectConversation(current) && current.service !== "amity" ? " with-direct-switcher" : ""}`}
     >
-      {current && isDirectConversation(current) && current.service !== "flux" && (
+      {current && isDirectConversation(current) && current.service !== "amity" && (
         <aside className="alloy-direct-switcher" aria-label="Direct Conversations">
           <header>
             <h2>Direct Messages</h2>
@@ -488,8 +488,8 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   }
   const commandLock = useRef(false);
   const [commandPending, setCommandPending] = useState(false);
-  const fluxInvocation =
-    conversation?.service === "flux" ||
+  const amityInvocation =
+    conversation?.service === "amity" ||
     (conversation?.kind === "room" &&
       parseSlashCommand(draft.draft.body)?.definition.argument === "prompt");
   const [composeError, setComposeError] = useState("");
@@ -576,9 +576,9 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     if (affected && ["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
       accessGeneration.current++;
       setMatches(
-        previous => previous?.filter(message => message.senderId !== "flux-ai") || previous
+        previous => previous?.filter(message => message.senderId !== "amity-ai") || previous
       );
-      setReply(previous => (previous?.senderId === "flux-ai" ? undefined : previous));
+      setReply(previous => (previous?.senderId === "amity-ai" ? undefined : previous));
     }
     if (
       affected &&
@@ -596,16 +596,16 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     }
     if (event.type === "sources.changed") {
       accessGeneration.current++;
-      const hasFlux =
-        conversation?.service === "flux" ||
+      const hasAmity =
+        conversation?.service === "amity" ||
         [
           ...(state.data?.messages || []),
           ...(contextHistory.data?.messages || []),
           ...(threadHistory.data?.messages || []),
           ...(matches || []),
           ...liveRows
-        ].some(message => message.conversationId === id && message.senderId === "flux-ai");
-      if (hasFlux) {
+        ].some(message => message.conversationId === id && message.senderId === "amity-ai");
+      if (hasAmity) {
         void state.refresh();
         if (thread) void threadHistory.refresh();
         if (targetMessage) void contextHistory.refresh();
@@ -750,7 +750,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       clientId: crypto.randomUUID(),
       conversationId: id,
       senderId: person.id,
-      flux: fluxInvocation,
+      amity: amityInvocation,
       body: contents.body,
       mediaIds: [...contents.mediaIds],
       replyToId: reply?.id,
@@ -761,7 +761,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           .map(p => p.id) || [],
       createdAt: new Date().toISOString()
     };
-    if (fluxInvocation && item.mediaIds.length) {
+    if (amityInvocation && item.mediaIds.length) {
       setComposeError("Amity AI accepts text messages. Remove the attachment to send.");
       return;
     }
@@ -935,7 +935,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   return (
     <div
       data-kind={conversation.kind}
-      className={`alloy-conversation${threadOnly ? " alloy-thread-panel" : ""}${conversation.service === "flux" ? " alloy-flux-conversation" : ""}`}
+      className={`alloy-conversation${threadOnly ? " alloy-thread-panel" : ""}${conversation.service === "amity" ? " alloy-amity-conversation" : ""}`}
     >
       <header className="alloy-conversation-heading">
         {threadOnly ? (
@@ -958,7 +958,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           </>
         ) : (
           <>
-            {conversation.kind !== "room" && conversation.service !== "flux" && (
+            {conversation.kind !== "room" && conversation.service !== "amity" && (
               <Link
                 className="alloy-icon alloy-conversation-back"
                 aria-label={backLabel}
@@ -978,7 +978,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   <ChatCircle size={18} aria-hidden="true" />
                 ) : null}
                 <span>{conversation.subject}</span>
-                {conversation.service === "flux" && (
+                {conversation.service === "amity" && (
                   <span className="alloy-status">AI assistant</span>
                 )}
               </h1>
@@ -986,14 +986,14 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 <p className="alloy-room-purpose">{conversation.purpose}</p>
               ) : support ? (
                 <p className="alloy-channel-description">Marketplace Support</p>
-              ) : conversation.kind === "dm" && conversation.service !== "flux" ? (
+              ) : conversation.kind === "dm" && conversation.service !== "amity" ? (
                 <p className="alloy-channel-description">Direct Conversation</p>
               ) : conversation.kind === "group" ? (
                 <p className="alloy-channel-description">{memberCount} People</p>
               ) : null}
             </div>
             <div className="alloy-actions alloy-conversation-tools">
-              {conversation.service === "flux" && (
+              {conversation.service === "amity" && (
                 <Link className="alloy-text-action" to={alloyPath("/alloy/amity/billing")}>
                   Usage &amp; Billing
                 </Link>
@@ -1023,7 +1023,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   <span className="alloy-room-tool-label">Members</span>
                 </button>
               )}
-              {conversation.service !== "flux" && (
+              {conversation.service !== "amity" && (
                 <button
                   type="button"
                   className="alloy-icon"
@@ -1033,7 +1033,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   <MagnifyingGlass size={20} />
                 </button>
               )}
-              {!sidebar && conversation.service !== "flux" && (
+              {!sidebar && conversation.service !== "amity" && (
                 <button
                   type="button"
                   className="alloy-icon alloy-chat-members-button"
@@ -1310,9 +1310,9 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
               New Messages ↓
             </button>
           )}
-          {(conversation.service === "flux" || fluxInvocation) && <FluxMembershipNotice />}
-          {(conversation.service === "flux" || conversation.kind === "room") && (
-            <FluxRequestActivity conversationId={id} />
+          {(conversation.service === "amity" || amityInvocation) && <AmityMembershipNotice />}
+          {(conversation.service === "amity" || conversation.kind === "room") && (
+            <AmityRequestActivity conversationId={id} />
           )}
           {canSend ? (
             <form

@@ -434,7 +434,7 @@ it("saves the owner-only Room Amity AI setting independently, prevents repeats, 
     ...detail.conversation,
     kind: "room",
     communityId: "hub",
-    fluxEnabled: false,
+    amityEnabled: false,
     permissions: { ...detail.conversation.permissions, manageRooms: true }
   };
   mocks.api.conversation.mockImplementation(async () => structuredClone(detail));
@@ -451,10 +451,10 @@ it("saves the owner-only Room Amity AI setting independently, prevents repeats, 
   });
   expect(toggle.disabled).toBe(true);
   expect(mocks.api.conversationAction).toHaveBeenCalledOnce();
-  expect(mocks.api.conversationAction).toHaveBeenCalledWith("conversation", "flux", {
-    fluxEnabled: true
+  expect(mocks.api.conversationAction).toHaveBeenCalledWith("conversation", "amity", {
+    amityEnabled: true
   });
-  detail.conversation.fluxEnabled = true;
+  detail.conversation.amityEnabled = true;
   await act(async () => pending.resolve({ updated: true }));
   expect(toggle.checked).toBe(true);
   expect(mocks.refresh).toHaveBeenCalled();

@@ -11,7 +11,7 @@ import { DataState } from "../components/ExpansionUI";
 import { tool, UpgradeLink } from "../components/MembershipTools";
 import { ConversationScreen } from "./Conversation";
 import { HubBoard } from "./Board";
-import { FluxBillingScreen } from "./Flux";
+import { AmityBillingScreen } from "./Amity";
 import { useParams } from "react-router-dom";
 export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
   const {
@@ -32,7 +32,9 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
           <Link to={alloyPath("/alloy")}>Alloy · Project collaborations</Link>
           <Link to="/workspace/recruitment">Foundry recruitment</Link>
           <Link to="/workspace/marketplace-support">Buyer / seller support</Link>
-          <a href={`mailto:${supportContactEmail}?subject=Alloy%20Access%20Support`}>Alloy Support</a>
+          <a href={`mailto:${supportContactEmail}?subject=Alloy%20Access%20Support`}>
+            Alloy Support
+          </a>
           <Link to="/workspace/collaboration-history">Collaboration history</Link>
         </div>
         <DataState
@@ -54,8 +56,8 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
                   an accepted offer with its resulting active project membership. Recruitment
                   replies and support remain available through Foundry.
                 </p>
-                {state.data.fluxConversationId && (
-                  <Link to={alloyPath(`/alloy/messages/${state.data.fluxConversationId}`)}>
+                {state.data.amityConversationId && (
+                  <Link to={alloyPath(`/alloy/messages/${state.data.amityConversationId}`)}>
                     Your existing Amity AI conversation
                   </Link>
                 )}
@@ -67,8 +69,8 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
                   path="communities/:communityId"
                   element={state.data.active ? <ScopedBoard /> : <ScopedList active={false} />}
                 />
-                <Route path="amity" element={<FluxBillingScreen />} />
-                <Route path="amity/billing" element={<FluxBillingScreen />} />
+                <Route path="amity" element={<AmityBillingScreen />} />
+                <Route path="amity/billing" element={<AmityBillingScreen />} />
                 <Route path="*" element={<ScopedList active={state.data.active} />} />
               </Routes>
             </>

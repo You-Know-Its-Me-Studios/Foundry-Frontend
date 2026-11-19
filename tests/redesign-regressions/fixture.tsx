@@ -1,18 +1,11 @@
 // Browser-test entry only. Never imported by a production entry point.
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  createBrowserRouter,
-  RouterProvider,
-  useLocation,
-} from "react-router-dom";
+import { createBrowserRouter, RouterProvider, useLocation } from "react-router-dom";
 import { PageResourceCache } from "../../src/app/resources";
 import { AppContext } from "../../src/app/state";
 import { AlloyAppearanceContext } from "../../src/alloy/appearance";
-import {
-  TemplateLibrary,
-  CandidateNote,
-} from "../../src/pages/MembershipWorkspace";
+import { TemplateLibrary, CandidateNote } from "../../src/pages/MembershipWorkspace";
 import { CourseExerciseContent } from "../../src/courses/CourseExerciseContent";
 import { LearningInstruction as CourseInstruction } from "../../src/courses/LearningInstruction";
 import { MyFiles, ExistingFilePicker } from "../../src/files/MyFiles";
@@ -20,9 +13,9 @@ import { MarketplaceProduct } from "../../src/pages/MarketplaceProduct";
 import {
   FoundryConversation,
   SupportConversation,
-  CollaborationHistory,
+  CollaborationHistory
 } from "../../src/pages/FoundryConversation";
-import { FluxBillingScreen } from "../../src/alloy/Flux";
+import { AmityBillingScreen } from "../../src/alloy/Amity";
 import { Modal } from "../../src/components/ui";
 import "../../src/fonts.css";
 import "../../src/styles.css";
@@ -41,25 +34,21 @@ function Fixture() {
     [appearance, setAppearance] = useState({
       textSize: "standard" as "small" | "standard" | "large",
       density: "compact" as "compact" | "comfortable",
-      reducedMotion: false,
+      reducedMotion: false
     }),
     [dialog, setDialog] = useState(false),
     [picker, setPicker] = useState(false);
   const [resources] = useState(() => new PageResourceCache());
   const application =
-    new URLSearchParams(location.search).get("app") === "foundry"
-      ? "foundry"
-      : "alloy";
+    new URLSearchParams(location.search).get("app") === "foundry" ? "foundry" : "alloy";
   const data: any = {
     session: { profileId: "fixture-actor" },
-    profiles: [
-      { id: "fixture-actor", name: "Local Test Account", blockedIds: [] },
-    ],
+    profiles: [{ id: "fixture-actor", name: "Local Test Account", blockedIds: [] }],
     roles: [],
     projects: [],
     saved: [],
     media: [],
-    blockedPeople: [],
+    blockedPeople: []
   };
   const context: any = {
     application,
@@ -72,7 +61,7 @@ function Fixture() {
     appLoading: false,
     providers: [],
     account: { profileId: "fixture-actor", emailVerified: true },
-    initializing: false,
+    initializing: false
   };
   const controls = (
     <div className="fixture-controls">
@@ -81,9 +70,7 @@ function Fixture() {
         <select
           aria-label="Fixture Text Size"
           value={appearance.textSize}
-          onChange={(e) =>
-            setAppearance({ ...appearance, textSize: e.target.value as any })
-          }
+          onChange={e => setAppearance({ ...appearance, textSize: e.target.value as any })}
         >
           <option>small</option>
           <option>standard</option>
@@ -95,9 +82,7 @@ function Fixture() {
         <select
           aria-label="Fixture Density"
           value={appearance.density}
-          onChange={(e) =>
-            setAppearance({ ...appearance, density: e.target.value as any })
-          }
+          onChange={e => setAppearance({ ...appearance, density: e.target.value as any })}
         >
           <option>compact</option>
           <option>comfortable</option>
@@ -107,7 +92,7 @@ function Fixture() {
         onClick={() =>
           setAppearance({
             ...appearance,
-            reducedMotion: !appearance.reducedMotion,
+            reducedMotion: !appearance.reducedMotion
           })
         }
       >
@@ -127,7 +112,7 @@ function Fixture() {
             personId: "candidate-one",
             person: { name: "First Candidate" },
             note: "First private note",
-            revision: 1,
+            revision: 1
           }}
           saved={async () => {}}
         />
@@ -138,7 +123,7 @@ function Fixture() {
             personId: "candidate-two",
             person: { name: "Second Candidate" },
             note: "Second private note",
-            revision: 2,
+            revision: 2
           }}
           saved={async () => {}}
         />
@@ -146,8 +131,7 @@ function Fixture() {
     );
   else if (path.includes("products")) content = <MarketplaceProduct />;
   else if (path.includes("recruitment")) content = <FoundryConversation />;
-  else if (path.includes("support"))
-    content = <SupportConversation caseId="test-case" />;
+  else if (path.includes("support")) content = <SupportConversation caseId="test-case" />;
   else if (path.includes("history")) content = <CollaborationHistory />;
   else if (path.includes("files"))
     content = (
@@ -181,12 +165,11 @@ function Fixture() {
               {
                 id: "exercise",
                 title: "Instruction Exercise",
-                instructions:
-                  "1. Inspect the current work.\n2. Complete the next contribution.",
+                instructions: "1. Inspect the current work.\n2. Complete the next contribution.",
                 expectedResult: "A readable result",
                 hints: "",
                 checkingCriteria: "",
-                solution: "",
+                solution: ""
               } as any
             }
           />
@@ -206,20 +189,13 @@ function Fixture() {
           <input type="checkbox" role="switch" disabled defaultChecked />
         </label>
         <div style={{ position: "relative", height: 80 }}>
-          <button
-            className="alloy-image-pin selected"
-            style={{ left: 40, top: 40 }}
-          >
+          <button className="alloy-image-pin selected" style={{ left: 40, top: 40 }}>
             +
           </button>
         </div>
         <button onClick={() => setDialog(true)}>Fixture Dialog</button>
         {dialog && (
-          <Modal
-            title="Preference Dialog"
-            portal
-            onClose={() => setDialog(false)}
-          >
+          <Modal title="Preference Dialog" portal onClose={() => setDialog(false)}>
             <label>
               Dialog Name
               <input aria-label="Dialog Name" />
@@ -249,8 +225,6 @@ function Fixture() {
 const router = createBrowserRouter([
   { path: "*", element: <Fixture /> },
   { path: "/test/products/:id", element: <Fixture /> },
-  { path: "/test/recruitment/:id", element: <Fixture /> },
+  { path: "/test/recruitment/:id", element: <Fixture /> }
 ]);
-createRoot(document.getElementById("fixture")!).render(
-  <RouterProvider router={router} />,
-);
+createRoot(document.getElementById("fixture")!).render(<RouterProvider router={router} />);

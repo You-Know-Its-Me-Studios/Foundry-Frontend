@@ -24,7 +24,6 @@ export type DataScope =
   | "options";
 export type DataQuery = Record<string, string | number | undefined>;
 export function readData(scope: DataScope, query: DataQuery = {}, signal?: AbortSignal) {
-
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query))
     if (value !== undefined && value !== "") params.set(key, String(value));
@@ -46,14 +45,12 @@ export const notificationServices = {
     query: { page?: number; pageSize?: number; unread?: boolean } = {},
     signal?: AbortSignal
   ) => {
-
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(query))
       if (value !== undefined) params.set(key, String(value));
     return request<NotificationPage>(`/notifications?${params}`, "GET", undefined, { signal });
   },
-  readAll: (cutoff: string) =>
-    request<void>("/notifications/read-all", "POST", { cutoff })
+  readAll: (cutoff: string) => request<void>("/notifications/read-all", "POST", { cutoff })
 };
 
 export interface DataMutation {
@@ -74,9 +71,9 @@ export function subscribeMutations(listener: (mutation: DataMutation) => void) {
 
 /** Keep automatic refreshes within the feature whose persisted records changed. */
 export function resourceAffected(key: string, path: string) {
-  // Membership purchases, accepted offers, project membership and a first Flux conversation each change the grant.
+  // Membership purchases, accepted offers, project membership and a first Amity conversation each change the grant.
   if (key === "alloy-membership-access")
-    return /^\/(?:commerce|offers|projects|project-ownership-transfers|alloy\/flux)(?:\/|$)/.test(
+    return /^\/(?:commerce|offers|projects|project-ownership-transfers|alloy\/amity)(?:\/|$)/.test(
       path
     );
   if (/^project-(?:ownership-transfers|membership-history):/.test(key))
@@ -91,7 +88,7 @@ export function resourceAffected(key: string, path: string) {
   if (/^alloy-account:/.test(key)) return /^\/(?:auth|alloy\/account|profiles)(?:\/|$)/.test(path);
   if (/^alloy-shared-notifications:/.test(key)) return /^\/workspace\/preferences/.test(path);
   if (
-    /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|flux-requests:|flux-billing|alloy-search:|alloy-activity:|alloy-invite:)/.test(
+    /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|amity-requests:|amity-billing|alloy-search:|alloy-activity:|alloy-invite:)/.test(
       key
     )
   ) {

@@ -9,7 +9,7 @@ const state = vi.hoisted(() => ({
   loadError: undefined as string | undefined,
   mfaChallenge: undefined as { expiresAt: string; next: string } | undefined,
   alloyAccess: undefined as
-    { full: boolean; active: boolean; fluxConversationId?: string } | undefined
+    { full: boolean; active: boolean; amityConversationId?: string } | undefined
 }));
 vi.mock("./state", async () => ({
   AppContext: (await import("react")).createContext(null),
@@ -155,7 +155,7 @@ it("keeps the Alloy application entry gated", () => {
   for (const access of [
     undefined,
     { full: false, active: false },
-    { full: false, active: false, fluxConversationId: "retained" }
+    { full: false, active: false, amityConversationId: "retained" }
   ]) {
     state.alloyAccess = access;
     const html = render("/projects");

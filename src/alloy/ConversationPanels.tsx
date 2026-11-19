@@ -144,7 +144,7 @@ export function ConversationMenu({
           </form>
         )}
         {room && conversation.permissions.owner && (
-          <RoomFluxSetting conversation={conversation} done={done} />
+          <RoomAmitySetting conversation={conversation} done={done} />
         )}
         {conversation.kind === "room" && canManage && (
           <button className="alloy-secondary" onClick={() => setAcl(true)}>
@@ -203,19 +203,19 @@ export function ConversationMenu({
     </TaskPage>
   );
 }
-function RoomFluxSetting({
+function RoomAmitySetting({
   conversation,
   done
 }: {
   conversation: Conversation;
   done: () => Promise<void>;
 }) {
-  const [saved, setSaved] = useState(conversation.fluxEnabled === true);
+  const [saved, setSaved] = useState(conversation.amityEnabled === true);
   const action = useAction();
   const global = useAlloy();
   useEffect(() => {
-    setSaved(conversation.fluxEnabled === true);
-  }, [conversation.id, conversation.fluxEnabled]);
+    setSaved(conversation.amityEnabled === true);
+  }, [conversation.id, conversation.amityEnabled]);
   return (
     <div className="alloy-stack">
       <label className="alloy-check">
@@ -227,8 +227,8 @@ function RoomFluxSetting({
           onChange={event => {
             const next = event.target.checked;
             void action.run(async () => {
-              await alloyApi.conversationAction(conversation.id, "flux", {
-                fluxEnabled: next
+              await alloyApi.conversationAction(conversation.id, "amity", {
+                amityEnabled: next
               });
               setSaved(next);
               await Promise.all([done(), global.refresh()]);

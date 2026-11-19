@@ -1208,7 +1208,7 @@ html[data-theme="dark"] .alloy-modal {
   white-space: nowrap;
   min-width: 0;
 }
-.alloy-app .alloy-room-flux {
+.alloy-app .alloy-room-amity {
   width: 16px;
   height: 16px;
   flex: 0 0 16px;
@@ -1867,21 +1867,21 @@ html[data-theme="dark"] .alloy-modal {
 }
 
 /* Amity AI uses the existing Alloy surfaces, density and account-scoped shell. */
-.alloy-app .alloy-flux-activity {
+.alloy-app .alloy-amity-activity {
   flex-shrink: 0;
   max-height: 180px;
   overflow: auto;
   padding: 0 var(--alloy-content-padding);
 }
-.alloy-app .alloy-flux-request {
+.alloy-app .alloy-amity-request {
   border-top: 1px solid var(--alloy-border);
   padding: 8px 0;
 }
-.alloy-app .alloy-flux-partial {
+.alloy-app .alloy-amity-partial {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.alloy-app .alloy-flux-notice {
+.alloy-app .alloy-amity-notice {
   border-left: 2px solid var(--alloy-accent);
   padding: 8px 12px;
 }
@@ -2131,7 +2131,7 @@ html[data-theme="dark"] .alloy-modal {
   background: var(--amber-light);
   border-radius: 14px 4px 14px 14px;
 }
-.alloy-app .alloy-flux-answer {
+.alloy-app .alloy-amity-answer {
   width: fit-content;
   min-width: 0;
   max-width: min(100%, 76ch);

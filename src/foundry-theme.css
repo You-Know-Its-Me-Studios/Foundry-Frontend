@@ -72,7 +72,7 @@ body {
   .alloy-send,
   .alloy-panel,
   .alloy-room-card,
-  .alloy-flux-answer,
+  .alloy-amity-answer,
   .alloy-task-card,
   .alloy-briefing-item,
   .alloy-hub-card,
@@ -112,8 +112,17 @@ body {
     transition: box-shadow 120ms ease-out;
   }
 }
-:is(.ink-sm, .button, .search-input, .alloy-primary, .alloy-secondary, .alloy-send,
-    .alloy-sidebar-search, .alloy-hub-trigger, .alloy-composer) {
+:is(
+  .ink-sm,
+  .button,
+  .search-input,
+  .alloy-primary,
+  .alloy-secondary,
+  .alloy-send,
+  .alloy-sidebar-search,
+  .alloy-hub-trigger,
+  .alloy-composer
+) {
   --ink-filter: url(#boil-sm);
   --ink-radius: var(--radius-button);
 }
@@ -404,7 +413,14 @@ hr,
 
 /* ---------- Forms ---------- */
 :where(
-  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="hidden"], [type="file"]),
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="hidden"],
+    [type="file"]
+  ),
   select,
   textarea
 ) {
@@ -489,8 +505,14 @@ progress::-moz-progress-bar {
   & > :is(button, a):focus-visible {
     outline-offset: -4px;
   }
-  & > :is(button, a):is(.active, [aria-selected="true"], [aria-pressed="true"],
-    [aria-current="page"], [aria-current="location"]) {
+  &
+    > :is(button, a):is(
+      .active,
+      [aria-selected="true"],
+      [aria-pressed="true"],
+      [aria-current="page"],
+      [aria-current="location"]
+    ) {
     color: var(--outline);
     background: var(--panel);
     border-color: var(--outline);

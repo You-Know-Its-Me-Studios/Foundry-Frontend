@@ -60,7 +60,7 @@ vi.mock("./CommunityManagement", () => ({
   CommunitySettings: () => null,
   InviteScreen: () => null
 }));
-vi.mock("./Flux", () => ({ FluxScreen: () => null, FluxBillingScreen: () => null }));
+vi.mock("./Amity", () => ({ AmityScreen: () => null, AmityBillingScreen: () => null }));
 vi.mock("./Settings", () => ({ AlloySettings: () => <h1>Alloy Settings</h1> }));
 vi.mock("./People", () => ({ PeopleDirectory: () => null }));
 vi.mock("./Search", () => ({ SearchScreen: () => null }));

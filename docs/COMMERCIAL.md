@@ -2,17 +2,17 @@
 
 ## Implemented Channels
 
-| Channel | Member Interface | Server Authority |
-| --- | --- | --- |
-| Project bids | Project/role proposal cost, Billing, packs | Transactional allowance ledger, proposal idempotency, debit only with successful submission, refunds/reservations/reversals |
-| Membership | Pricing, monthly/annual Checkout, Billing/Portal, cancellation | Canonical subscriptions, monthly anniversary allowances even for annual billing, entitlements and downgrade |
-| Paid Work and Services | Accepted offer/review to scoped engagement, agreement, payment, delivery/review | Immutable accepted financials, party permissions, payment state, refunds/disputes, provider-managed payouts |
-| Premium Learning | Resource preview, contents, author, price/Plus, private downloads | Review/publication rules, purchases and active Plus eligibility; funded creator bundle requires explicit consent |
-| Creator Products | Public direct URL, license, preview, versions, creator management | Seller readiness, commission, retained file versions and purchased update policy, authorized download, refunds |
-| Portfolio Publishing | Curated work, themes, publishing settings, custom-domain verification | Plus gating, unique ownership claims, DNS proof and hosting adapter; free profile survives downgrade |
-| Tools and Deals | Learning-linked directory and disclosures | Actual confirmed offers only, eligibility/expiry, clicks distinct from confirmed conversions |
-| Promotions | Available inventory, creative/dates/targeting/budget, approval, reporting | Prepaid funding, atomic budget limits, signed actor-bound events, daily deduplication, invalid/self exclusion |
-| Sponsorships | Proposal, sponsor confirmation, invoice checkout and fulfillment | Controlled approval, confirmed sponsor, payment and fulfillment records; no invented inventory or sponsors |
+| Channel                | Member Interface                                                                | Server Authority                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Project bids           | Project/role proposal cost, Billing, packs                                      | Transactional allowance ledger, proposal idempotency, debit only with successful submission, refunds/reservations/reversals |
+| Membership             | Pricing, monthly/annual Checkout, Billing/Portal, cancellation                  | Canonical subscriptions, monthly anniversary allowances even for annual billing, entitlements and downgrade                 |
+| Paid Work and Services | Accepted offer/review to scoped engagement, agreement, payment, delivery/review | Immutable accepted financials, party permissions, payment state, refunds/disputes, provider-managed payouts                 |
+| Premium Learning       | Resource preview, contents, author, price/Plus, private downloads               | Review/publication rules, purchases and active Plus eligibility; funded creator bundle requires explicit consent            |
+| Creator Products       | Public direct URL, license, preview, versions, creator management               | Seller readiness, commission, retained file versions and purchased update policy, authorized download, refunds              |
+| Portfolio Publishing   | Curated work, themes, publishing settings, custom-domain verification           | Plus gating, unique ownership claims, DNS proof and hosting adapter; free profile survives downgrade                        |
+| Tools and Deals        | Learning-linked directory and disclosures                                       | Actual confirmed offers only, eligibility/expiry, clicks distinct from confirmed conversions                                |
+| Promotions             | Available inventory, creative/dates/targeting/budget, approval, reporting       | Prepaid funding, atomic budget limits, signed actor-bound events, daily deduplication, invalid/self exclusion               |
+| Sponsorships           | Proposal, sponsor confirmation, invoice checkout and fulfillment                | Controlled approval, confirmed sponsor, payment and fulfillment records; no invented inventory or sponsors                  |
 
 Free registration needs no card. Browsing, interest messages, replies and existing conversations remain free; new successful proposals use the monthly or purchased project-bid allowance. A paid plan does not certify competence. Compensation preferences, role/offer terms and paid engagement financials remain separate.
 
@@ -44,22 +44,22 @@ Google/GitHub human consent and provider-console access, human email receipt, ac
 
 ## Live Launch Limits
 
-Fixed offers resolve the existing live catalog Prices, with exclusive tax. Variable paid resources, sessions, engagements  require their actual item tax classification; Marketplace items retain their explicit classification. Terms consent, no-charge preorder setup and exact-amount debt repayment preserve the approved compatibility rules. Provider promotion codes remain disabled to prevent quote mismatch.
+Fixed offers resolve the existing live catalog Prices, with exclusive tax. Variable paid resources, sessions, engagements require their actual item tax classification; Marketplace items retain their explicit classification. Terms consent, no-charge preorder setup and exact-amount debt repayment preserve the approved compatibility rules. Provider promotion codes remain disabled to prevent quote mismatch.
 
 New downloadable Marketplace files remain quarantined until genuine private scanning is available; no compatible automatic scanner was established within existing free compute. Independent payment paths are not blocked by that infrastructure limit. The owner completes any real identity/signature or provider-only financial acknowledgement; none is fabricated. No completed live charge or bank payout is claimed from configuration checks.
 
 ## Course Commerce (2026-10-31)
 
-Structured Course purchases use the existing seller/tax/consent/quote/confirmed-payment flow, separately from Flux and Plus. Initial regular price/free-paid status is locked; temporary sales display the backend's current price. Future published updates are included. Billing links to Course content and purchase/refund status. Pending refunds retain access; confirmed full refunds revoke protected lessons while preserving public preview, history and eligible reviews.
+Structured Course purchases use the existing seller/tax/consent/quote/confirmed-payment flow, separately from Amity and Plus. Initial regular price/free-paid status is locked; temporary sales display the backend's current price. Future published updates are included. Billing links to Course content and purchase/refund status. Pending refunds retain access; confirmed full refunds revoke protected lessons while preserving public preview, history and eligible reviews.
 
-Refund eligibility/timing remains an owner policy decision; no automatic Course refund policy was invented. Creators provide evidence, while Foundry controls financial decisions. The Course catalog product and real provider/scanner boundaries are documented in Backend `docs/COURSE-SDK-IMPLEMENTATION.md`; source implementation is not evidence of live Course payment activation. Existing Plus/Flux/catalog pricing and entitlement behavior are unchanged.
+Refund eligibility/timing remains an owner policy decision; no automatic Course refund policy was invented. Creators provide evidence, while Foundry controls financial decisions. The Course catalog product and real provider/scanner boundaries are documented in Backend `docs/COURSE-SDK-IMPLEMENTATION.md`; source implementation is not evidence of live Course payment activation. Existing Plus/Amity/catalog pricing and entitlement behavior are unchanged.
+
 ## Shared Usage-Limit Dialog
 
 `src/usage/UsageLimitNotice.tsx` handles typed backend allowance errors in Foundry and Alloy. It adapts the supplied Paywall 4 hierarchy to existing charcoal/amber styling: relevant limit heading, explanation, real usage/balance information and a separate options card. It is an in-context native dialog with Close, Escape/focus behavior inherited from the shared Modal, responsive sizing and bounded viewport scrolling. Wallet balances have no percentage meter; unlimited/zero grants and confirmed reset times have explicit representations.
 
 The API layer announces only validated `USAGE_LIMIT` payloads for its captured app/account. The dialog clears with account/session changes and fences obsolete refreshes. It never stores composer drafts, submits the blocked action, automatically retries, or purchases anything. Billing/management links open real existing destinations in another tab, preserving the original page and its in-memory work with a validated internal return context. Returning focus, an actual reset boundary, or Check Availability refreshes only this limit. The user explicitly retries afterward.
 
-Connected workflows include project bids on successful proposals, Flux credit quote/reservation, Marketplace release slots/cart/discounts, Plus portfolio/domain tools and alerts/analytics, Sessions, test attempts, exercise feedback and promotion limits. Client-side allowance disabling was removed where it prevented the authoritative action from producing this notice. Permission checks and normal validation remain. Pricing components and purchase behavior are retained. No global quota load was added.
+Connected workflows include project bids on successful proposals, Amity credit quote/reservation, Marketplace release slots/cart/discounts, Plus portfolio/domain tools and alerts/analytics, Sessions, test attempts, exercise feedback and promotion limits. Client-side allowance disabling was removed where it prevented the authoritative action from producing this notice. Permission checks and normal validation remain. Pricing components and purchase behavior are retained. No global quota load was added.
 
 Source implementation/review only before the authorized main push. No local tests, builds, type checks, browser checks, screenshots, benchmarks or QA were run. Runtime, visual and device acceptance remain unverified; provider deployment status is recorded separately.
-

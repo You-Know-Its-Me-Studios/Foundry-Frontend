@@ -204,7 +204,7 @@ export function NewConversationScreen() {
   const [params] = useSearchParams();
   const { home, loading, error, refresh } = useAlloy();
   // Amity AI has its own entry page; an older link never shows this composer on the way there.
-  if (["flux-ai", "amity-ai"].includes(params.get("to") || ""))
+  if (params.get("to") === "amity-ai")
     return <Navigate replace to={alloyPath("/alloy/amity")} />;
   if (loading && !home) return <Loading page label="Opening New Message…" />;
   if (!home)
@@ -258,9 +258,9 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
     initializedRecipient.current = recipient.data.id;
     setSelectedPeople([recipient.data]);
   }, [recipient.data]);
-  const openFlux = () =>
+  const openAmity = () =>
     action.run(async () => {
-      const conversation = await alloyApi.fluxConversation();
+      const conversation = await alloyApi.amityConversation();
       if (mounted()) navigate(alloyPath(`/alloy/messages/${conversation.id}`));
       await refresh();
     });
@@ -392,8 +392,8 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
                 <button
                   type="button"
                   className="alloy-secondary"
-                  disabled={action.pending || bot.service !== "flux"}
-                  onClick={() => void openFlux()}
+                  disabled={action.pending || bot.service !== "amity"}
+                  onClick={() => void openAmity()}
                 >
                   Open Chat
                 </button>

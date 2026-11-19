@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
-import { FluxAnswer } from "./Flux";
+import { AmityAnswer } from "./Amity";
 
 it("formats assistant text without executing HTML or turning untrusted model URLs into links", () => {
   const html = renderToStaticMarkup(
     <MemoryRouter>
-      <FluxAnswer
+      <AmityAnswer
         body={
           "# Handover\n\n- **Working:** stable saves\n- Use `bed.id`\n\n[Contribution](/alloy/messages/room?artifact=work)\n\n[Unsafe](javascript:alert(1))\n<script>alert(1)</script>\n[External](https://untrusted.example/work)"
         }
@@ -32,7 +32,7 @@ it.each([
 ])("keeps unsupported or normalized-outside source %s as text", source => {
   const html = renderToStaticMarkup(
     <MemoryRouter>
-      <FluxAnswer body={`[Unsupported](${source})`} />
+      <AmityAnswer body={`[Unsupported](${source})`} />
     </MemoryRouter>
   );
   expect(html).not.toContain("href=");

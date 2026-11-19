@@ -56,7 +56,7 @@ export const slashCommands: readonly CommandDefinition[] = [
     argument: "prompt",
     available: c =>
       c.permissions.send !== false &&
-      (c.service === "flux" || (c.kind === "room" && c.fluxEnabled === true)),
+      (c.service === "amity" || (c.kind === "room" && c.amityEnabled === true)),
     unavailable: "Amity AI is not enabled here. Use an enabled Room or your Amity AI DM."
   }
 ];
@@ -64,7 +64,7 @@ export const slashCommands: readonly CommandDefinition[] = [
 export function parseSlashCommand(body: string) {
   const match = body.match(/^(\/[a-z]+)(?:\s|$)/);
   if (!match) return undefined;
-  const name = match[1] === "/flux" ? "/amity" : match[1];
+  const name = match[1];
   const definition = slashCommands.find(command => command.name === name);
   return definition
     ? { definition, argument: body.slice(match[1].length).trim() }

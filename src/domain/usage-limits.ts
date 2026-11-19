@@ -1,7 +1,7 @@
 export type UsageLimitId =
   | "project-bids"
   | "introductions"
-  | "flux-credits"
+  | "amity-credits"
   | "paid-releases"
   | "portfolio-publishing"
   | "matching-alerts"

@@ -31,9 +31,9 @@ export function PeopleDirectory() {
   const nextCursor = results.data?.next;
   const available = people.length + bots.length;
   function openBot(bot: Person) {
-    if (bot.service !== "flux") return;
+    if (bot.service !== "amity") return;
     void opening.run(async () => {
-      const conversation = await alloyApi.fluxConversation();
+      const conversation = await alloyApi.amityConversation();
       if (!currentTask()) return;
       navigate(alloyPath(`/alloy/messages/${encodeURIComponent(conversation.id)}`));
       await refresh();
@@ -159,7 +159,7 @@ export function PeopleDirectory() {
                     <button
                       className="alloy-primary"
                       type="button"
-                      disabled={opening.pending || bot.service !== "flux"}
+                      disabled={opening.pending || bot.service !== "amity"}
                       onClick={() => openBot(bot)}
                     >
                       {opening.pending ? "Opening…" : "Open Chat"}

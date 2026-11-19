@@ -5,7 +5,7 @@ export type LimitEvent = { application: Application; profileId: string; notice: 
 const ids = new Set([
   "project-bids",
   "introductions",
-  "flux-credits",
+  "amity-credits",
   "paid-releases",
   "portfolio-publishing",
   "matching-alerts",

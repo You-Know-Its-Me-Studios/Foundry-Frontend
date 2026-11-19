@@ -12,7 +12,7 @@ import { alloyApi } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
 
-export type FluxQuote = {
+export type AmityQuote = {
   enabled: boolean;
   reason?: string;
   estimateUnits: number;
@@ -23,7 +23,7 @@ export type FluxQuote = {
   audience: "private" | "room";
   chargingMode: "paid" | "complimentary";
 };
-type FluxStatus = {
+type AmityStatus = {
   message?: import("./api").Message;
   id: string;
   conversationId: string;
@@ -37,37 +37,37 @@ type FluxStatus = {
   accountingState: "pending" | "settled" | "waived" | "platform";
   billingNotice?: string;
 };
-export const fluxApi = {
+export const amityApi = {
   quote: (conversationId: string, body: string, signal: AbortSignal) =>
-    request<FluxQuote>("/alloy/flux/quote", "POST", { conversationId, body }, { signal }),
+    request<AmityQuote>("/alloy/amity/quote", "POST", { conversationId, body }, { signal }),
   submit: (input: {
     conversationId: string;
     body: string;
     clientId: string;
     maxChargeUnits: number;
     threadId?: string;
-  }) => request<FluxStatus>("/alloy/flux/requests", "POST", input),
+  }) => request<AmityStatus>("/alloy/amity/requests", "POST", input),
   requests: (conversationId: string, signal: AbortSignal) =>
-    request<{ requests: FluxStatus[] }>(
-      `/alloy/flux/requests?conversationId=${encodeURIComponent(conversationId)}`,
+    request<{ requests: AmityStatus[] }>(
+      `/alloy/amity/requests?conversationId=${encodeURIComponent(conversationId)}`,
       "GET",
       undefined,
       { signal }
     ),
   cancel: (id: string) =>
-    request<FluxStatus>(`/alloy/flux/requests/${encodeURIComponent(id)}`, "DELETE")
+    request<AmityStatus>(`/alloy/amity/requests/${encodeURIComponent(id)}`, "DELETE")
 };
-export const fluxCredits = (units: number) =>
+export const amityCredits = (units: number) =>
   (units / 10000).toLocaleString(undefined, { maximumFractionDigits: 4 });
 
-export function FluxMembershipNotice() {
+export function AmityMembershipNotice() {
   const person = usePerson();
   const access = useResource(
     signal =>
-      request<{ eligible: boolean; upgradeHref: string }>("/alloy/flux/access", "GET", undefined, {
+      request<{ eligible: boolean; upgradeHref: string }>("/alloy/amity/access", "GET", undefined, {
         signal
       }),
-    `flux-membership-access:${person?.id}`
+    `amity-membership-access:${person?.id}`
   );
   if (access.error) return <ErrorNotice error={access.error} retry={() => void access.refresh()} />;
   if (!access.data || access.data.eligible) return null;
@@ -86,10 +86,10 @@ export function FluxMembershipNotice() {
   );
 }
 
-export function FluxRequestActivity({ conversationId }: { conversationId: string }) {
+export function AmityRequestActivity({ conversationId }: { conversationId: string }) {
   const state = useResource(
-    signal => fluxApi.requests(conversationId, signal),
-    `flux-requests:${conversationId}`,
+    signal => amityApi.requests(conversationId, signal),
+    `amity-requests:${conversationId}`,
     { roomId: conversationId }
   );
   const action = useAction(state.refresh);
@@ -98,7 +98,7 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
   );
   if (!requests.length && !state.error) return null;
   return (
-    <details className="alloy-flux-activity">
+    <details className="alloy-amity-activity">
       <summary>
         Amity AI Requests
         {requests.length
@@ -107,7 +107,7 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
       </summary>
       <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
       {requests.slice(0, 3).map(item => (
-        <div className="alloy-flux-request" key={item.id}>
+        <div className="alloy-amity-request" key={item.id}>
           <div className="alloy-actions">
             <strong>Amity AI</strong>
             <span>{item.state === "failed" ? "Could not reply" : "Working…"}</span>
@@ -116,14 +116,14 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
                 <button
                   type="button"
                   disabled={action.pending}
-                  onClick={() => void action.run(() => fluxApi.cancel(item.id))}
+                  onClick={() => void action.run(() => amityApi.cancel(item.id))}
                 >
                   Cancel Request
                 </button>
               )}
           </div>
           {item.partialText && !item.responseMessageId && (
-            <p className="alloy-flux-partial">{item.partialText}</p>
+            <p className="alloy-amity-partial">{item.partialText}</p>
           )}
           {item.error && <p role="status">{item.error}</p>}
         </div>
@@ -133,7 +133,7 @@ export function FluxRequestActivity({ conversationId }: { conversationId: string
 }
 
 /** Assistant output is a small text-markup vocabulary, never HTML or arbitrary URLs. */
-function fluxInline(text: string) {
+function amityInline(text: string) {
   return text
     .split(
       /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]{1,160}\]\((?:https:\/\/joinfoundry\.xyz)?\/(?:alloy|projects|people|marketplace|learning|profiles)\/[^\s)]+\))/g
@@ -160,8 +160,8 @@ function fluxInline(text: string) {
       return piece;
     });
 }
-export function FluxAnswer({ body }: { body: string }) {
-  return <CourseInstruction text={body} renderInline={fluxInline} className="alloy-flux-answer" />;
+export function AmityAnswer({ body }: { body: string }) {
+  return <CourseInstruction text={body} renderInline={amityInline} className="alloy-amity-answer" />;
 }
 
 type BillingView = {
@@ -196,7 +196,7 @@ const creditActivityLabels = {
   "payment-adjustment": "Payment Adjustment"
 };
 /** What Amity AI does today. Each entry maps to a capability the service actually has. */
-const FLUX_USES = [
+const AMITY_USES = [
   {
     title: "Recall What Was Decided",
     body: "Ask about earlier discussions and get an answer linked to the messages and contributions it came from. Amity AI reads only conversations you can open."
@@ -216,30 +216,30 @@ const FLUX_USES = [
 ] as const;
 
 /** Opens the member's one Amity AI conversation, creating it on first use. */
-function useFluxConversation() {
+function useAmityConversation() {
   const navigate = useNavigate(),
     action = useAction(),
     access = useAlloyAccess();
-  const existing = access.data?.fluxConversationId;
+  const existing = access.data?.amityConversationId;
   const open = () => {
     if (existing) {
       navigate(alloyPath(`/alloy/messages/${existing}`));
       return;
     }
     void action.run(async () => {
-      const conversation = await alloyApi.fluxConversation();
+      const conversation = await alloyApi.amityConversation();
       navigate(alloyPath(`/alloy/messages/${conversation.id}`));
     });
   };
   return { existing, open, pending: action.pending, error: action.error };
 }
 
-export function FluxScreen() {
-  const flux = useFluxConversation();
+export function AmityScreen() {
+  const amity = useAmityConversation();
   useAlloyBreadcrumbs([{ label: "Amity AI" }]);
   return (
-    <div className="alloy-flux-page alloy-flux-intro">
-      <header className="alloy-flux-heading">
+    <div className="alloy-amity-page alloy-amity-intro">
+      <header className="alloy-amity-heading">
         <div>
           <h1>
             <Avatar person={AMITY_PROFILE} />
@@ -250,19 +250,19 @@ export function FluxScreen() {
           </p>
         </div>
       </header>
-      <FluxMembershipNotice />
-      <div className="alloy-actions alloy-flux-intro-actions">
+      <AmityMembershipNotice />
+      <div className="alloy-actions alloy-amity-intro-actions">
         <button
           type="button"
           className="alloy-primary"
-          disabled={flux.pending}
-          aria-busy={flux.pending || undefined}
-          onClick={flux.open}
+          disabled={amity.pending}
+          aria-busy={amity.pending || undefined}
+          onClick={amity.open}
         >
-          {flux.pending ? "Opening…" : "Talk to Amity AI"}
+          {amity.pending ? "Opening…" : "Talk to Amity AI"}
         </button>
-        {flux.existing && (
-          <Link className="alloy-secondary" to={alloyPath(`/alloy/messages/${flux.existing}`)}>
+        {amity.existing && (
+          <Link className="alloy-secondary" to={alloyPath(`/alloy/messages/${amity.existing}`)}>
             Continue Existing Conversation <ArrowRight size={16} />
           </Link>
         )}
@@ -270,11 +270,11 @@ export function FluxScreen() {
           Usage &amp; Billing <ArrowRight size={16} />
         </Link>
       </div>
-      <ErrorNotice error={flux.error} />
-      <section className="alloy-flux-section" aria-labelledby="flux-uses-heading">
-        <h2 id="flux-uses-heading">What You Can Ask</h2>
-        <ul className="alloy-flux-uses">
-          {FLUX_USES.map(use => (
+      <ErrorNotice error={amity.error} />
+      <section className="alloy-amity-section" aria-labelledby="amity-uses-heading">
+        <h2 id="amity-uses-heading">What You Can Ask</h2>
+        <ul className="alloy-amity-uses">
+          {AMITY_USES.map(use => (
             <li key={use.title}>
               <h3>{use.title}</h3>
               <p>{use.body}</p>
@@ -282,38 +282,39 @@ export function FluxScreen() {
           ))}
         </ul>
       </section>
-      <section className="alloy-flux-section" aria-labelledby="flux-rooms-heading">
-        <h2 id="flux-rooms-heading">Amity AI in Hub Rooms</h2>
+      <section className="alloy-amity-section" aria-labelledby="amity-rooms-heading">
+        <h2 id="amity-rooms-heading">Amity AI in Hub Rooms</h2>
         <p>
-          A Hub owner can turn Amity AI on for a Room. Start a message with <code>/amity</code> to ask
-          there. The reply is shared with the Room and uses the asker’s credits.
+          A Hub owner can turn Amity AI on for a Room. Start a message with <code>/amity</code> to
+          ask there. The reply is shared with the Room and uses the asker’s credits.
         </p>
       </section>
-      <section className="alloy-flux-section" aria-labelledby="flux-limits-heading">
-        <h2 id="flux-limits-heading">What Amity AI Does Not Do</h2>
+      <section className="alloy-amity-section" aria-labelledby="amity-limits-heading">
+        <h2 id="amity-limits-heading">What Amity AI Does Not Do</h2>
         <p>
-          Amity AI does not browse the web, run code, generate images or edit files and repositories.
+          Amity AI does not browse the web, run code, generate images or edit files and
+          repositories.
         </p>
       </section>
     </div>
   );
 }
 
-export function FluxBillingScreen() {
-  const flux = useFluxConversation();
+export function AmityBillingScreen() {
+  const amity = useAmityConversation();
   useAlloyBreadcrumbs([
     { label: "Amity AI", to: alloyPath("/alloy/amity") },
     { label: "Usage & Billing" }
   ]);
   const state = useResource(
-    signal => request<BillingView>("/alloy/flux/billing", "GET", undefined, { signal }),
-    "flux-billing",
+    signal => request<BillingView>("/alloy/amity/billing", "GET", undefined, { signal }),
+    "amity-billing",
     { maxAge: 15_000 }
   );
   const billing = state.data;
   return (
-    <div className="alloy-flux-page">
-      <header className="alloy-flux-heading">
+    <div className="alloy-amity-page">
+      <header className="alloy-amity-heading">
         <div>
           <h1>Usage & Billing</h1>
           <p>Amity AI credits, usage and membership.</p>
@@ -322,20 +323,20 @@ export function FluxBillingScreen() {
           Manage Membership <ArrowUpRight size={16} />
         </Link>
       </header>
-      <UsageWarnings metric="flux" />
+      <UsageWarnings metric="amity" />
       <ErrorNotice error={state.error} retry={() => void state.refresh()} />
       {state.loading && !billing ? (
         <Loading label="Loading Amity AI Billing…" />
       ) : billing ? (
         <>
-          <section className="alloy-flux-section">
+          <section className="alloy-amity-section">
             <h2>{billing.fullAccess ? "Full Access" : "Available Credits"}</h2>
             {billing.fullAccess ? (
               <p>No credits required. Recorded purchased credits are preserved.</p>
             ) : (
               <>
-                <strong className="flux-balance">{creditAmount(billing.balanceCredits)}</strong>
-                <dl className="flux-balance-breakdown">
+                <strong className="amity-balance">{creditAmount(billing.balanceCredits)}</strong>
+                <dl className="amity-balance-breakdown">
                   <div>
                     <dt>Included Balance</dt>
                     <dd>{creditAmount(billing.includedCredits)}</dd>
@@ -365,7 +366,7 @@ export function FluxBillingScreen() {
               </>
             )}
           </section>
-          <section className="alloy-flux-section">
+          <section className="alloy-amity-section">
             <h2>Membership & Allowance</h2>
             {billing.fullAccess ? (
               <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
@@ -409,8 +410,8 @@ export function FluxBillingScreen() {
               <p>Maximum per request: {creditAmount(billing.maximumRequestCredits)} credits</p>
             )}
           </section>
-          <section className="alloy-flux-section" aria-labelledby="flux-usage-heading">
-            <h2 id="flux-usage-heading">Recent Credit Activity</h2>
+          <section className="alloy-amity-section" aria-labelledby="amity-usage-heading">
+            <h2 id="amity-usage-heading">Recent Credit Activity</h2>
             {billing.ledger === undefined ? (
               <p>Credit activity is unavailable.</p>
             ) : billing.ledger.length === 0 ? (
@@ -420,7 +421,7 @@ export function FluxBillingScreen() {
                 <p>
                   The latest {billing.ledger.length} recorded events. Reservations are not charges.
                 </p>
-                <ol className="flux-credit-activity">
+                <ol className="amity-credit-activity">
                   {billing.ledger.map(entry => (
                     <li key={entry.id}>
                       <div>
@@ -430,10 +431,10 @@ export function FluxBillingScreen() {
                         </time>
                       </div>
                       <span>
-                        {fluxCredits(entry.amountMicroUsd)} credits
+                        {amityCredits(entry.amountMicroUsd)} credits
                         {entry.kind === "spend" && !!entry.releasedMicroUsd && (
                           <small>
-                            {fluxCredits(entry.releasedMicroUsd)} unused credits released
+                            {amityCredits(entry.releasedMicroUsd)} unused credits released
                           </small>
                         )}
                       </span>
@@ -447,19 +448,18 @@ export function FluxBillingScreen() {
       ) : (
         !state.error && <p role="status">Amity AI billing is unavailable.</p>
       )}
-      <div className="alloy-flux-chat-link">
-        <ErrorNotice error={flux.error} />
+      <div className="alloy-amity-chat-link">
+        <ErrorNotice error={amity.error} />
         <button
           className="alloy-text-action"
           type="button"
-          disabled={flux.pending}
-          onClick={flux.open}
+          disabled={amity.pending}
+          onClick={amity.open}
         >
-          {flux.pending ? "Opening…" : "Talk to Amity AI"}{" "}
-          <ArrowRight size={16} />
+          {amity.pending ? "Opening…" : "Talk to Amity AI"} <ArrowRight size={16} />
         </button>
       </div>
-      <div className="alloy-flux-legal">
+      <div className="alloy-amity-legal">
         <Link to="/terms" target="_blank" rel="noopener noreferrer">
           Terms of Service <ArrowUpRight size={16} />
         </Link>

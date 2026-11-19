@@ -34,8 +34,8 @@ export function Pricing() {
     !fullAccess && !(current && current.tier !== "free") ? state.data?.holidaySale : undefined;
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
-    ...(plan.fluxCredits > 0
-      ? [`${plan.fluxCredits.toLocaleString()} Amity AI credits per subscription month`]
+    ...(plan.amityCredits > 0
+      ? [`${plan.amityCredits.toLocaleString()} Amity AI credits per subscription month`]
       : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
     plan.paidProducts === null

@@ -214,7 +214,7 @@ export class RetainedResource<T extends RetainedData> {
                 }
               : {}),
             messages: previous.messages.map(message =>
-              message.senderId === "flux-ai"
+              message.senderId === "amity-ai"
                 ? { ...message, body: "Refreshing…", mediaIds: [] }
                 : message
             )

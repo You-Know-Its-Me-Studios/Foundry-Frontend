@@ -2,19 +2,19 @@ import { resourceReferences, type PageResourceCache } from "../app/resources";
 import type { LiveEvent } from "./live";
 
 const protectedPage =
-  /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|flux-requests:|alloy-search:|alloy-activity:|alloy-directory:|alloy-people:|alloy-person:|alloy-invite:|media-url:)/;
+  /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|amity-requests:|alloy-search:|alloy-activity:|alloy-directory:|alloy-people:|alloy-person:|alloy-invite:|media-url:)/;
 export function reconcilePageResources(cache: PageResourceCache, event: LiveEvent) {
-  if (event.type === "flux.changed") void cache.invalidate(key => key === "flux-billing");
+  if (event.type === "amity.changed") void cache.invalidate(key => key === "amity-billing");
   if (event.type === "connection.reconcile") {
     cache.refreshActive();
     return;
   }
   // Only the server may identify append-only iteration/observation or descriptive
   // Hub changes. Durable domain events refresh working data without unmounting
-  // an active editor; derived Flux answers still require source revalidation.
+  // an active editor; derived Amity answers still require source revalidation.
   if (event.type === "sources.changed" && event.contentOnly === true) {
-    void cache.invalidate(key => /^flux-requests:/.test(key), true);
-    void cache.invalidate(key => protectedPage.test(key) && !/^flux-requests:/.test(key));
+    void cache.invalidate(key => /^amity-requests:/.test(key), true);
+    void cache.invalidate(key => protectedPage.test(key) && !/^amity-requests:/.test(key));
     return;
   }
   const hub = event.communityId || event.conversation?.communityId;
@@ -28,7 +28,7 @@ export function reconcilePageResources(cache: PageResourceCache, event: LiveEven
   const changed =
     access ||
     event.type === "reset" ||
-    /^(?:message|artifact|annotation|request|pin|task|community|conversation|flux)\./.test(
+    /^(?:message|artifact|annotation|request|pin|task|community|conversation|amity)\./.test(
       event.type
     );
   if (!changed) return;

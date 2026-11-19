@@ -29,7 +29,7 @@ export type Person = {
   avatarMediaId?: string;
   role?: string;
   status?: string;
-  service?: "flux";
+  service?: "amity";
   kind?: "user" | "bot";
   demo?: boolean;
 };
@@ -55,8 +55,8 @@ export type Conversation = {
   supportTicketId?: string;
   peer?: Person;
   participantPreview?: Person[];
-  service?: "flux";
-  fluxEnabled?: boolean;
+  service?: "amity";
+  amityEnabled?: boolean;
   unread: number;
   requestState?: string;
   permissions: Permissions;
@@ -437,7 +437,7 @@ export const alloyApi = {
       undefined,
       { signal }
     ),
-  fluxConversation: () => request<Conversation>("/alloy/flux/conversation", "POST", {}),
+  amityConversation: () => request<Conversation>("/alloy/amity/conversation", "POST", {}),
   startDirectMessage: (input: { recipientId: string; body: string; clientId: string }) =>
     request<Conversation>("/alloy/direct-messages", "POST", input),
   createConversation: (input: {

@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 const api = "http://localhost:4319/api", control = "http://localhost:4320", headers = { "X-Foundry-App": "alloy" };
-type Fixture = { isolated: boolean; marker: string; dm: string; group: string; flux: string; hub: string; room: string; project: string; support: string; directInvitation: string; contextInvitationIds: string[]; directIds: string[]; contextIds: string[]; users: { id: string; name: string; handle: string }[] };
+type Fixture = { isolated: boolean; marker: string; dm: string; group: string; amity: string; hub: string; room: string; project: string; support: string; directInvitation: string; contextInvitationIds: string[]; directIds: string[]; contextIds: string[]; users: { id: string; name: string; handle: string }[] };
 async function fixture(context: BrowserContext): Promise<Fixture> {
   const response = await context.request.post(`${control}/qa-direct-fixture`);
   expect(response.ok(), await response.text()).toBe(true);
@@ -85,7 +85,7 @@ test("desktop and narrow Direct Messages labels, paging, refresh and Back/Forwar
   await expect(page.getByRole("button", { name: "Load More Direct Messages", exact: true })).toHaveCount(0);
   await expect(directList(page).locator("a[href]")).toHaveCount(data.directIds.length);
   await expect(directList(page).locator(`a[href="/alloy/messages/${data.group}"]`)).toBeVisible();
-  await expect(directList(page).locator(`a[href="/alloy/messages/${data.flux}"]`)).toBeVisible();
+  await expect(directList(page).locator(`a[href="/alloy/messages/${data.amity}"]`)).toBeVisible();
   await expectOnlyDirect(page, data);
   await page.getByRole("link", { name: "Search Direct Messages", exact: true }).click();
   await expect(page).toHaveURL("/alloy/search?scope=messages");
@@ -181,7 +181,7 @@ test("People actions and New Conversation remain explicit while account replacem
   await page.locator('.alloy-workspace-nav a[href="/alloy/messages"]').click();
   await expect(page.getByRole("heading", { name: "Direct Messages", level: 1, exact: true })).toBeVisible();
   await expect(directList(page).locator(`a[href="/alloy/messages/${data.dm}"]`)).toHaveCount(0);
-  await expect(directList(page).locator(`a[href="/alloy/messages/${data.flux}"]`)).toHaveCount(0);
+  await expect(directList(page).locator(`a[href="/alloy/messages/${data.amity}"]`)).toHaveCount(0);
   const forbidden = await context.request.get(`${api}/alloy/conversations/${data.dm}/summary`, { headers }); expect([403, 404]).toContain(forbidden.status());
 });
 

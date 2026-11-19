@@ -34,7 +34,15 @@ import {
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { useAction, useAlloy } from "./state";
-import { AMITY_AVATAR, AMITY_PROFILE, Avatar, Empty, ErrorNotice, PagePending, spaceTypeLabel } from "./ui";
+import {
+  AMITY_AVATAR,
+  AMITY_PROFILE,
+  Avatar,
+  Empty,
+  ErrorNotice,
+  PagePending,
+  spaceTypeLabel
+} from "./ui";
 import { ShellPending } from "./ShellPending";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import { Communities } from "./Communities";
@@ -42,7 +50,7 @@ import { CommunitySetup } from "./CommunitySetup";
 import { CommunityScreen, CommunitySettings, InviteScreen } from "./CommunityManagement";
 import { SearchScreen } from "./Search";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
-import { FluxBillingScreen, FluxScreen } from "./Flux";
+import { AmityBillingScreen, AmityScreen } from "./Amity";
 import { AlloySettings } from "./Settings";
 import { PeopleDirectory } from "./People";
 import { directConversations, isDirectConversation } from "./conversations";
@@ -98,14 +106,6 @@ function AlloyContent() {
     location = useLocation();
   const moved = foundryDestination(location.pathname);
   if (moved) return <Navigate replace to={`${moved}${location.search}${location.hash}`} />;
-  const legacyAmity = legacyAlloyPath(location.pathname).match(/^\/alloy\/flux(\/billing)?\/?$/i);
-  if (legacyAmity)
-    return (
-      <Navigate
-        replace
-        to={alloyPath(`/alloy/amity${legacyAmity[1] || ""}${location.search}${location.hash}`)}
-      />
-    );
   if (appLoading)
     return (
       <ShellPending label="Opening Alloy…">
@@ -356,8 +356,9 @@ function Shell() {
         (!conversationId || conversationId === "new" || (current && isDirectConversation(current)))
       ? "messages"
       : /^\/alloy\/amity(?:\/|$)/.test(legacyAlloyPath(location.pathname))
-        ? "flux"
-        : location.pathname === alloyPath("/alloy") || /^\/alloy\/?$/.test(legacyAlloyPath(location.pathname))
+        ? "amity"
+        : location.pathname === alloyPath("/alloy") ||
+            /^\/alloy\/?$/.test(legacyAlloyPath(location.pathname))
           ? "home"
           : undefined;
   usePageScroll("#alloy-main");
@@ -383,7 +384,7 @@ function Shell() {
       ? "People"
       : location.pathname === alloyPath("/alloy/messages/new")
         ? "New Conversation"
-        : primaryDestination === "flux"
+        : primaryDestination === "amity"
           ? "Amity AI"
           : location.pathname.startsWith(alloyPath("/alloy/search"))
             ? params.get("scope") === "messages"
@@ -627,12 +628,12 @@ function Shell() {
               <Link
                 to={alloyPath("/alloy/messages")}
                 className={
-                  primaryDestination === "messages" && current?.service !== "flux"
+                  primaryDestination === "messages" && current?.service !== "amity"
                     ? "active"
                     : undefined
                 }
                 aria-current={
-                  primaryDestination === "messages" && current?.service !== "flux"
+                  primaryDestination === "messages" && current?.service !== "amity"
                     ? "page"
                     : undefined
                 }
@@ -724,10 +725,10 @@ function Shell() {
                             <Hash size={18} />
                             <span className="alloy-room-label">
                               <span>{room.subject}</span>
-                              {room.fluxEnabled && (
+                              {room.amityEnabled && (
                                 <img
                                   src={AMITY_AVATAR}
-                                  className="alloy-room-flux"
+                                  className="alloy-room-amity"
                                   width={16}
                                   height={16}
                                   alt="Amity AI Enabled"
@@ -775,12 +776,12 @@ function Shell() {
               <Link
                 to={alloyPath("/alloy/amity")}
                 className={
-                  primaryDestination === "flux" || current?.service === "flux"
+                  primaryDestination === "amity" || current?.service === "amity"
                     ? "active"
                     : undefined
                 }
                 aria-current={
-                  primaryDestination === "flux" || current?.service === "flux" ? "page" : undefined
+                  primaryDestination === "amity" || current?.service === "amity" ? "page" : undefined
                 }
               >
                 <img src={AMITY_AVATAR} alt="" width={24} height={24} />
@@ -825,8 +826,8 @@ function Shell() {
                   {import.meta.env.DEV && !isAlloyHostname(browserHostname()) && (
                     <Route path="home" element={<HomeScreen />} />
                   )}
-                  <Route path="amity" element={<FluxScreen />} />
-                  <Route path="amity/billing" element={<FluxBillingScreen />} />
+                  <Route path="amity" element={<AmityScreen />} />
+                  <Route path="amity/billing" element={<AmityBillingScreen />} />
                   <Route path="messages" element={<Conversations />} />
                   <Route path="people" element={<PeopleDirectory />} />
                   <Route path="messages/new" element={<NewConversationScreen />} />

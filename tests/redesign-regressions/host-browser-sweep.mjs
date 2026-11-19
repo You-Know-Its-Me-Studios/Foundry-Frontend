@@ -87,7 +87,7 @@ async function inspect(host, pattern, path, state = 'local-authenticated') {
 }
 try {
   const inventory = JSON.parse(fs.readFileSync('artifacts/redesign-corrections/route-inventory.json', 'utf8'));
-  const hub = home.communities?.[0], conversation = home.conversations?.find(x => !x.communityId && x.service !== 'flux') || home.conversations?.[0];
+  const hub = home.communities?.[0], conversation = home.conversations?.find(x => !x.communityId && x.service !== 'amity') || home.conversations?.[0];
   if (dynamicOnly && (!hub || !conversation)) throw new Error('Seed the existing isolated qa-direct-fixture before a dynamic followup');
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 900 });

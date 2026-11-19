@@ -7,13 +7,13 @@ it("retains an authorized working editor for trusted content-only changes while 
   const artifact = cache.get("artifact:work:"),
     history = cache.get("artifact-history:work"),
     hub = cache.get("community:hub:settings:appearance"),
-    flux = cache.get("flux-requests:room");
-  for (const entry of [artifact, history, hub, flux])
+    amity = cache.get("amity-requests:room");
+  for (const entry of [artifact, history, hub, amity])
     entry.set(() => ({ title: "Authorized retained data" }));
   reconcilePageResources(cache, { seq: 1, type: "sources.changed", contentOnly: true });
   for (const entry of [artifact, history, hub])
     expect(entry.snapshot().data).toEqual({ title: "Authorized retained data" });
-  expect(flux.snapshot().data).toBeUndefined();
+  expect(amity.snapshot().data).toBeUndefined();
   cache.clear();
 });
 it.each(["sources.changed", "access.recheck", "membership.changed", "conversation.revoked"])(

@@ -457,54 +457,54 @@
   min-width: 120px;
   min-height: var(--alloy-button-height);
 }
-.alloy-app .alloy-flux-page {
+.alloy-app .alloy-amity-page {
   display: flex;
   flex-direction: column;
   gap: 0;
   min-height: 100%;
   padding: 20px 28px 32px;
 }
-.alloy-app .alloy-flux-heading {
+.alloy-app .alloy-amity-heading {
   display: flex;
   align-items: center;
   gap: 16px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--alloy-border);
 }
-.alloy-app .alloy-flux-heading > div {
+.alloy-app .alloy-amity-heading > div {
   flex: 1;
   min-width: 0;
 }
-.alloy-app .alloy-flux-heading h1 {
+.alloy-app .alloy-amity-heading h1 {
   margin: 0 0 2px;
   font-size: var(--alloy-title-size);
   line-height: 1.2;
   letter-spacing: normal;
 }
-.alloy-app .alloy-flux-page p {
+.alloy-app .alloy-amity-page p {
   margin: 0;
   color: var(--alloy-secondary);
   line-height: 1.5;
 }
-.alloy-app .alloy-flux-heading p {
+.alloy-app .alloy-amity-heading p {
   font-size: var(--alloy-body-size);
 }
-.alloy-app .alloy-flux-heading > .alloy-primary {
+.alloy-app .alloy-amity-heading > .alloy-primary {
   min-height: var(--alloy-button-height);
   font-size: var(--alloy-body-size);
 }
-.alloy-app .alloy-flux-heading h1 > .alloy-avatar {
+.alloy-app .alloy-amity-heading h1 > .alloy-avatar {
   margin-right: 10px;
   vertical-align: -6px;
 }
-.alloy-app .alloy-flux-intro {
+.alloy-app .alloy-amity-intro {
   max-width: 880px;
 }
-.alloy-app .alloy-flux-intro-actions {
+.alloy-app .alloy-amity-intro-actions {
   align-items: center;
   padding: 20px 0 4px;
 }
-.alloy-app .alloy-flux-uses {
+.alloy-app .alloy-amity-uses {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 16px;
@@ -512,48 +512,48 @@
   padding: 0;
   list-style: none;
 }
-.alloy-app .alloy-flux-uses > li {
+.alloy-app .alloy-amity-uses > li {
   padding: var(--alloy-panel-padding);
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-panel-radius);
   background: var(--alloy-surface);
 }
-.alloy-app .alloy-flux-uses h3 {
+.alloy-app .alloy-amity-uses h3 {
   margin: 0 0 6px;
   font-size: var(--alloy-body-size);
 }
-.alloy-app .alloy-flux-intro code {
+.alloy-app .alloy-amity-intro code {
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--alloy-raised);
   color: var(--alloy-text);
 }
-.alloy-app .alloy-flux-section {
+.alloy-app .alloy-amity-section {
   padding: 20px 0 24px;
 }
-.alloy-app .alloy-flux-section + .alloy-flux-section {
+.alloy-app .alloy-amity-section + .alloy-amity-section {
   border-top: 1px solid var(--alloy-border);
 }
-.alloy-app .alloy-flux-section h2 {
+.alloy-app .alloy-amity-section h2 {
   margin: 0 0 12px;
   font-size: var(--alloy-section-size);
   line-height: 1.25;
   letter-spacing: normal;
 }
-.alloy-app .alloy-flux-legal {
+.alloy-app .alloy-amity-legal {
   display: flex;
   flex-wrap: wrap;
   gap: 20px;
   margin-top: auto;
   padding-top: 24px;
 }
-.alloy-app .alloy-flux-legal a {
+.alloy-app .alloy-amity-legal a {
   display: inline-flex;
   gap: 8px;
   align-items: center;
   color: var(--alloy-secondary);
 }
-.alloy-app .alloy-flux-notice {
+.alloy-app .alloy-amity-notice {
   margin: 16px 0;
   border-left: 2px solid var(--alloy-accent);
   padding: 10px 14px;
@@ -571,7 +571,7 @@
   .alloy-app .alloy-preview-message {
     max-width: 640px;
   }
-  .alloy-app .alloy-flux-page {
+  .alloy-app .alloy-amity-page {
     padding: 26px;
   }
 }
@@ -661,15 +661,15 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 10px;
   }
-  .alloy-app .alloy-flux-page {
+  .alloy-app .alloy-amity-page {
     padding: 24px 16px;
   }
-  .alloy-app .alloy-flux-heading {
+  .alloy-app .alloy-amity-heading {
     align-items: start;
     flex-wrap: wrap;
     gap: 16px;
   }
-  .alloy-app .alloy-flux-heading > div {
+  .alloy-app .alloy-amity-heading > div {
     flex-basis: 100%;
   }
 }
@@ -681,34 +681,34 @@
   }
 }
 
-.flux-balance {
+.amity-balance {
   display: block;
   font-size: calc(40px * var(--alloy-font-scale));
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
-.flux-balance-breakdown {
+.amity-balance-breakdown {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--alloy-section-gap);
   margin: 24px 0;
 }
-.flux-balance-breakdown dt {
+.amity-balance-breakdown dt {
   color: var(--alloy-secondary);
   font-size: var(--alloy-meta-size);
 }
-.flux-balance-breakdown dd {
+.amity-balance-breakdown dd {
   margin: 4px 0;
   font-variant-numeric: tabular-nums;
   font-size: var(--alloy-section-size);
   overflow-wrap: anywhere;
 }
-.flux-credit-activity {
+.amity-credit-activity {
   margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
-.flux-credit-activity li {
+.amity-credit-activity li {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
@@ -717,20 +717,20 @@
   border-bottom: 1px solid var(--alloy-border);
   overflow-wrap: anywhere;
 }
-.flux-credit-activity time,
-.flux-credit-activity small {
+.amity-credit-activity time,
+.amity-credit-activity small {
   display: block;
   color: var(--alloy-secondary);
   font-size: var(--alloy-meta-size);
 }
-.flux-credit-activity li > span {
+.amity-credit-activity li > span {
   font-variant-numeric: tabular-nums;
 }
-.alloy-flux-chat-link {
+.alloy-amity-chat-link {
   margin-top: var(--alloy-section-gap);
 }
 @media (max-width: 600px) {
-  .flux-balance-breakdown {
+  .amity-balance-breakdown {
     grid-template-columns: 1fr;
   }
 }

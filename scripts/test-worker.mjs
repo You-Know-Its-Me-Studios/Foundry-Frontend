@@ -42,7 +42,7 @@ function representation(path, query) {
   return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, title: path.includes("/roles/") ? role.title : profile.name, description: "Actual public work & evidence", ...(path === "/portfolio/external" ? { redirect: "https://portfolio.example/work#examples" } : path === "/portfolio/profile-fallback" ? { redirect: "/people/public" } : {}), sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
 }
 // Synthetic public pricing contract for SSR checks; never imported by application code.
-const membershipFixture = Object.fromEntries(["free", "plus", "pro"].map((id,index)=>[id,{id,name:id.toUpperCase(),purpose:"Isolated public pricing fixture",monthly:index ? 999 : 0,annual:index ? 9900 : 0,introductions:index ? 30 : 5,fluxCredits:0,fluxActions:null,storageBytes:1e9,paidProducts:2,productCommissionBps:1000,premium:index>0}]));
+const membershipFixture = Object.fromEntries(["free", "plus", "pro"].map((id,index)=>[id,{id,name:id.toUpperCase(),purpose:"Isolated public pricing fixture",monthly:index ? 999 : 0,annual:index ? 9900 : 0,introductions:index ? 30 : 5,amityCredits:0,amityActions:null,storageBytes:1e9,paidProducts:2,productCommissionBps:1000,premium:index>0}]));
 const fixture = createServer((request, response) => {
   calls.push({ path: request.url, cookie: request.headers.cookie, authorization: request.headers.authorization });
   response.setHeader("Content-Type", "application/json");

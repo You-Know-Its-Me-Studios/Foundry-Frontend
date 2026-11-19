@@ -256,7 +256,7 @@ it("completes leading Room commands without submitting, preserves prompt text, a
         readAt: {},
         unread: 0,
         permissions: { send: true },
-        fluxEnabled: true
+        amityEnabled: true
       },
       setBody,
       enabled
@@ -328,7 +328,7 @@ it("completes leading Room commands without submitting, preserves prompt text, a
   await key(input, "Enter");
   expect(send).toHaveBeenCalledOnce();
   send.mockClear();
-  for (const value of ["https://example.test/flux", "text /flux", "```/flux", "/folder/file"]) {
+  for (const value of ["https://example.test/amity", "text /amity", "```/amity", "/folder/file"]) {
     await draft(value);
     expect(container.querySelector('[role="listbox"]')).toBeNull();
   }
