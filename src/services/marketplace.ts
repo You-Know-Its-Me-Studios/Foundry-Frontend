@@ -1,4 +1,4 @@
-import { applicationRequestScope, applicationUrl, currentApplication } from "./application";
+import { applicationHeaders, applicationRequestScope, applicationUrl, currentApplication } from "./application";
 import type { ViewData } from "../domain/models";
 import type { SellerPayouts, SellerPayoutDetails } from "../domain/payouts";
 import { request, API_BASE, authClient, applicationProfile } from "./api";
@@ -20,8 +20,11 @@ import type {
   MarketSearch,
   MarketSupport,
   PublicMarketStore,
-  MarketAllowance
+  MarketAllowance,
+  MarketPackageContents,
+  MarketPackageText
 } from "../domain/marketplace";
+import { ServiceError } from "../domain/models";
 export interface MarketReadOptions {
   page?: number;
   pageSize?: number;
@@ -212,6 +215,10 @@ export interface MarketplaceServices {
     progress?: (percent: number) => void
   ): Promise<{ id: string; state: string }>;
   removeFile(id: string): Promise<void>;
+  exploreContents(id: string, immediateDelivery: boolean, preview?: boolean): Promise<MarketPackageContents>;
+  exploreText(id: string, session: string, path: string): Promise<MarketPackageText>;
+  /** An image from an explored package, as a blob the caller turns into an object URL. */
+  exploreImage(id: string, session: string, path: string): Promise<Blob>;
   access(
     id: string,
     kind: "download" | "play" | "demo",
@@ -622,6 +629,32 @@ export class HttpMarketplace implements MarketplaceServices {
         preview
       }
     );
+  exploreContents = (id: string, immediateDelivery: boolean, preview = false) =>
+    request<MarketPackageContents>(`/marketplace/files/${encodeURIComponent(id)}/contents`, "POST", {
+      immediateDelivery,
+      withdrawalAcknowledged: immediateDelivery,
+      preview
+    });
+  private exploreQuery = (session: string, path: string) =>
+    `session=${encodeURIComponent(session)}&path=${encodeURIComponent(path)}`;
+  exploreText = (id: string, session: string, path: string) =>
+    request<MarketPackageText>(
+      `/marketplace/files/${encodeURIComponent(id)}/contents/file?${this.exploreQuery(session, path)}`
+    );
+  exploreImage = async (id: string, session: string, path: string) => {
+    const response = await fetch(
+      applicationUrl(`${API_BASE}/marketplace/files/${encodeURIComponent(id)}/contents/file?${this.exploreQuery(session, path)}`),
+      { credentials: "include", headers: applicationHeaders(), cache: "no-store" }
+    );
+    if (!response.ok) {
+      const body = (await response.json().catch(() => undefined)) as { error?: { message?: string } } | undefined;
+      throw new ServiceError(
+        response.status === 404 ? "NOT_FOUND" : "STORAGE",
+        body?.error?.message || "This image could not be loaded. Try again."
+      );
+    }
+    return response.blob();
+  };
   wishlist = (id: string, active: boolean) =>
     request<{ active: boolean }>(`/marketplace/products/${id}/wishlist`, "POST", { active });
   follow = (id: string, active: boolean) =>

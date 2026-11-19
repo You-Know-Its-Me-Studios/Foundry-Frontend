@@ -542,8 +542,14 @@ export interface MarketLibrary {
     product: MarketProduct;
     release: MarketRelease | null;
     available: boolean;
-    files: Pick<MarketFile, "id" | "name" | "size" | "platform" | "purpose">[];
+    /** `explorable`: a ZIP package whose files can be browsed before downloading it. */
+  files: (Pick<MarketFile, "id" | "name" | "size" | "platform" | "purpose"> & { explorable?: boolean })[];
   }[];
   orders: MarketOrder[];
   legacyOrders: { id: string; targetId: string; quote?: { title?: string } }[];
 }
+
+/** A ZIP package opened for exploring (backend `marketplace/explore.ts`). */
+export type MarketPackageEntry = { path: string; size: number; kind: "text" | "image" | "other" };
+export type MarketPackageContents = { session: string; expiresAt: string; name: string; entries: MarketPackageEntry[] };
+export type MarketPackageText = { kind: "text"; text: string; size: number; truncated: boolean };

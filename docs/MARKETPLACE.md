@@ -43,3 +43,14 @@ Identity is shared private account state, refreshed automatically on return/focu
 `src/services/marketplace.ts` is the replaceable typed HTTP interface; `src/domain/marketplace.ts` mirrors backend domain types. Pages consume those services through existing state/hooks. Private file URLs are freshly authorized per action. Uploaded browser builds use an isolated Worker origin with a sandboxed frame, restrictive CSP and no Foundry cookies or application storage.
 
 `wrangler.delivery.jsonc` configures that separate delivery Worker using the existing private R2 bucket. It does not alter the existing frontend Worker, DNS, Render, or database configuration. Its secret is backend/deployment-only. Normal frontend builds use the existing `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api`.
+
+## Exploring a ZIP package
+
+**Explore Contents** on a ZIP file in the library opens `components/PackageExplorer.tsx`. It shows a folder tree beside the open file:
+
+- **README:** opened first and rendered as Markdown.
+- **Code and text:** shown in a monospaced view.
+- **Images:** loaded as blobs and shown inline.
+- **Other files:** listed without a preview.
+
+Download Package hands off to the usual download flow. Paid packages ask for immediate-delivery consent first. Store managers get the same Explore Contents in the release manager to preview their own packages.

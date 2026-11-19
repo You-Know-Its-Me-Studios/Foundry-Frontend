@@ -9,6 +9,7 @@ import { usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
 import { PageHead, Badge, Empty, ErrorBox, DateLabel, Confirm } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
+import { PackageExplorer } from "../components/PackageExplorer";
 import { supportContactEmail } from "../content/legal-contact";
 import {
   MarketAccess,
@@ -44,7 +45,8 @@ export function MarketplaceLibrary() {
       paid: boolean;
       kind: "download" | "play";
     }>(),
-    [cancel, setCancel] = useState<string>();
+    [cancel, setCancel] = useState<string>(),
+    [explore, setExplore] = useState<{ file: { id: string; name: string; purpose: string }; paid: boolean }>();
   const refresh = useRef(state.refresh),
     runTask = useRef(task.run);
   refresh.current = state.refresh;
@@ -194,6 +196,14 @@ export function MarketplaceLibrary() {
                                   >
                                     Download
                                   </button>
+                                  {file.explorable && (
+                                    <button
+                                      className="button subtle"
+                                      onClick={() => setExplore({ file, paid: !!item.order?.productAmount })}
+                                    >
+                                      Explore Contents
+                                    </button>
+                                  )}
                                   {file.purpose === "browser" && (
                                     <button
                                       className="button"
@@ -409,6 +419,21 @@ export function MarketplaceLibrary() {
       </div>
       <ErrorBox error={task.error} />
       {access && <MarketAccess {...access} onClose={() => setAccess(undefined)} />}{" "}
+      {explore && (
+        <PackageExplorer
+          file={explore.file}
+          paid={explore.paid}
+          onClose={() => setExplore(undefined)}
+          onDownload={
+            config.data?.deliveryAvailable && !config.error
+              ? () => {
+                  setAccess({ ...explore, kind: "download" });
+                  setExplore(undefined);
+                }
+              : undefined
+          }
+        />
+      )}
       {cancel && (
         <Confirm
           title="Cancel This Preorder?"

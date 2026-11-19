@@ -427,6 +427,9 @@ export function MarketCheckout({
     </Modal>
   );
 }
+/** Asked before opening a paid file in any way (download, play or exploring its contents). */
+export const IMMEDIATE_ACCESS_CONSENT =
+  "I request immediate digital delivery. Where applicable law permits, I acknowledge that beginning delivery after my consent ends the change-of-mind withdrawal right. This does not affect mandatory rights for faults, nondelivery or misrepresentation.";
 export function MarketAccess({
   file,
   paid,
@@ -486,10 +489,8 @@ export function MarketAccess({
       <h3>{file.name}</h3>
       {paid && !link && (
         <label className="checkbox-label market-consent">
-          <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />I
-          request immediate digital delivery. Where applicable law permits, I acknowledge that
-          beginning delivery after my consent ends the change-of-mind withdrawal right. This does
-          not affect mandatory rights for faults, nondelivery or misrepresentation.
+          <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
+          {IMMEDIATE_ACCESS_CONSENT}
         </label>
       )}
       <ErrorBox error={task.error} />

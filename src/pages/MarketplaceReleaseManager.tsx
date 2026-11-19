@@ -3,6 +3,7 @@ import { useExpansion } from "../app/expansion";
 import { useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { MarketAccess, marketFileSize, marketLabel } from "../components/MarketplaceUI";
+import { isZipPackage, PackageExplorer } from "../components/PackageExplorer";
 import { PageNavigation } from "../components/PageNavigation";
 import { SectionLoader } from "../components/loading/Loaders";
 import { Badge, Confirm, DateLabel, ErrorBox, Field } from "../components/ui";
@@ -54,7 +55,8 @@ export function ReleaseManager({
       id: string;
       name: string;
       purpose: string;
-    }>();
+    }>(),
+    [explore, setExplore] = useState<{ id: string; name: string }>();
   useEffect(() => {
     onPendingChange(task.pending);
   }, [task.pending, onPendingChange]);
@@ -337,6 +339,11 @@ export function ReleaseManager({
                     {file.purpose === "browser" ? "Preview Build" : "Download"}
                   </button>
                 )}
+                {fileReady(file) && isZipPackage(file) && (
+                  <button className="text-link" onClick={() => setExplore(file)}>
+                    Explore Contents
+                  </button>
+                )}
                 <button
                   className="text-link"
                   disabled={task.pending}
@@ -415,6 +422,11 @@ export function ReleaseManager({
                     {fileReady(file) && (
                       <button className="text-link" onClick={() => setPreview(file)}>
                         {file.purpose === "browser" ? "Preview Build" : "Download"}
+                      </button>
+                    )}
+                    {fileReady(file) && isZipPackage(file) && (
+                      <button className="text-link" onClick={() => setExplore(file)}>
+                        Explore Contents
                       </button>
                     )}
                   </article>
@@ -506,6 +518,7 @@ export function ReleaseManager({
             onClose={() => setPreview(undefined)}
           />
         )}
+        {explore && <PackageExplorer file={explore} paid={false} preview onClose={() => setExplore(undefined)} />}
       </div>
       <aside className="commerce-existing-releases">
         <h3>Existing Releases</h3>
