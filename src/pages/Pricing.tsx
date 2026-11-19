@@ -14,7 +14,6 @@ import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { MembershipBenefits } from "../domain/expansion";
 import { partnershipApi } from "../partnerships/api";
-import { HOLIDAY_LABELS } from "../platform/holiday";
 import { SellerSavings } from "./MembershipWorkspace";
 import "../foundry-commerce.css";
 
@@ -31,7 +30,7 @@ export function Pricing() {
   const tiers = p?.memberships;
   // The sale applies to new memberships, so members who manage an existing one see regular prices.
   const sale =
-    !fullAccess && !(current && current.tier !== "free") ? state.data?.holidaySale : undefined;
+    !fullAccess && !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
     ...(plan.amityCredits > 0
@@ -86,8 +85,8 @@ export function Pricing() {
             )}
             {person && <UsageWarnings />}
             {sale && (
-              <p className="commerce-holiday-sale" role="note">
-                <strong>{HOLIDAY_LABELS[sale.theme]} sale:</strong> {sale.percent}% off the first
+              <p className="commerce-membership-sale" role="note">
+                <strong>Membership sale:</strong> {sale.percent}% off the first
                 payment of a new Plus or Pro membership, monthly or annual. Renewals are at the
                 regular price.
               </p>
