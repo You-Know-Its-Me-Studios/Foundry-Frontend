@@ -13,6 +13,8 @@ export interface FoundryLoadingHorizontalProps {
   frame?: number;
   /** Override for the OS reduced-motion setting. */
   reducedMotion?: boolean;
+  /** Redraw the outlines (line boil). Default true. */
+  boilEnabled?: boolean;
 }
 
 declare function FoundryLoadingHorizontal(props: FoundryLoadingHorizontalProps): JSX.Element;

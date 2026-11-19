@@ -11,6 +11,8 @@ export interface FoundryLoadingIconProps {
   frame?: number;
   className?: string;
   style?: CSSProperties;
+  /** Redraw the outlines (line boil). Default true. */
+  boilEnabled?: boolean;
 }
 
 declare function FoundryLoadingIcon(props: FoundryLoadingIconProps): JSX.Element;

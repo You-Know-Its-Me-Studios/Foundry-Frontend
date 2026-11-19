@@ -29,6 +29,8 @@ vi.mock("../services/api", () => ({
 vi.mock("../services/connection", () => ({
   connectionRecovery: {
     getSnapshot: () => ({ status: "idle" }),
+    // Matches the real recovery: with no failed connection there is nothing to retry.
+    retry: () => false,
     subscribeRetry: (listener: () => void) => {
       mocks.retryListeners.add(listener);
       return () => mocks.retryListeners.delete(listener);

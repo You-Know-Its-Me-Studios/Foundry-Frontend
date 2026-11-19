@@ -35,7 +35,7 @@ it("includes one-to-one, multiparty and Amity AI conversations with absent or em
     directConversations(rows)
       .map(row => row.id)
       .sort()
-  ).toEqual(["dm", "amity", "group"]);
+  ).toEqual(["amity", "dm", "group"]);
 });
 
 it.each(["communityId", "projectId", "supportTicketId"] as const)(

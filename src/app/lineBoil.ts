@@ -44,6 +44,7 @@ function readPreference(target: Document): boolean | undefined {
   } catch {
     // The current page still accepts changes when storage is blocked.
   }
+  return undefined;
 }
 
 export function setLineBoilEnabled(enabled: boolean) {
