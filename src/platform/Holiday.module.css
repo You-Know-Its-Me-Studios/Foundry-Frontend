@@ -125,8 +125,9 @@
   }
 }
 
-/* Celebration Day fireworks: a spark trail climbs to the burst point, then the burst blooms
- * and fades. Both halves share one duration and delay so they stay in step. */
+/* Celebration Day fireworks: a shell climbs to the burst point leaving a faint trail, then the
+ * burst blooms and sags as the trail fades. All parts share one duration and delay so they
+ * stay in step. */
 .firework {
   position: absolute;
 }
@@ -147,14 +148,44 @@
   height: 100%;
   overflow: visible;
 }
-.trail {
-  left: calc(50% - 5px);
-  top: 50%;
+.shell {
+  left: calc(50% - 7px);
+  top: calc(50% - 7px);
   opacity: 0;
   animation-name: holiday-launch;
 }
-.trail > svg {
+.shell > svg {
   display: block;
+}
+/* The trail runs from the launch point up to just below the burst, revealed from the bottom
+ * as the shell rises. */
+.streak {
+  left: calc(50% - 4px);
+  top: calc(50% + 6px);
+  width: 8px;
+  height: var(--rise, 140px);
+  opacity: 0;
+  animation-name: holiday-streak;
+}
+.streak::before,
+.streak::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-radius: 999px;
+  background: linear-gradient(to top, transparent, var(--amber-fill) 70%, var(--amber-light));
+}
+.streak::before {
+  width: 2px;
+  margin-left: -1px;
+}
+.streak::after {
+  width: 7px;
+  margin-left: -3.5px;
+  opacity: 0.35;
+  filter: blur(2px);
 }
 .sparkGlow {
   opacity: 0.28;
@@ -218,6 +249,24 @@
   26%,
   100% {
     transform: translateY(0);
+    opacity: 0;
+  }
+}
+@keyframes holiday-streak {
+  0% {
+    clip-path: inset(100% 0 0 0);
+    opacity: 0.85;
+  }
+  22% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0.85;
+  }
+  32% {
+    opacity: 0.45;
+  }
+  64%,
+  100% {
+    clip-path: inset(0 0 0 0);
     opacity: 0;
   }
 }
@@ -321,7 +370,8 @@
     animation: none;
   }
   .particle,
-  .trail,
+  .shell,
+  .streak,
   .firework ~ .firework {
     display: none;
   }

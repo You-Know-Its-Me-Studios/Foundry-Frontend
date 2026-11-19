@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useLocation } from "react-router-dom";
 import { useHoliday } from "./state";
 import type { HolidayTheme } from "./holiday";
-import { Cobweb, Firework, FireworkTrail, Particle, Scene, Strand, seeded } from "./holidayArt";
+import { Cobweb, Firework, FireworkShell, Particle, Scene, Strand, seeded } from "./holidayArt";
 import styles from "./Holiday.module.css";
 
 /** A margin is decorated only when it is at least this wide. */
@@ -47,8 +47,9 @@ function FireworkBurst({ seed, size, left, top, rise, duration, delay }: {
   const timing = { animationDuration: `${duration}s`, animationDelay: `${-delay}s` };
   return (
     <div className={styles.firework} style={{ left, top, width: size, height: size, "--rise": `${rise}px` } as CSSProperties}>
-      <span className={styles.trail} style={timing}>
-        <FireworkTrail />
+      <span className={styles.streak} style={timing} />
+      <span className={styles.shell} style={timing}>
+        <FireworkShell />
       </span>
       <span className={styles.burst} style={timing}>
         <Firework seed={seed} />
@@ -112,7 +113,7 @@ function GutterColumn({ theme, side, area, top, height }: { theme: HolidayTheme;
         size,
         left: Math.round(Math.max(0, area.width - size) * Math.min(1, Math.max(0, column + (random() - 0.5) * 0.2))),
         top: Math.round(y - size / 2),
-        rise: Math.round(120 + random() * 90),
+        rise: Math.round(180 + random() * 120),
         duration: 4.6 + random() * 2.2,
         delay: index * 1.7 + random() * 0.8
       };
@@ -215,8 +216,8 @@ export function HolidaySidebarScene() {
     <div className={styles.sidebarScene} data-holiday-scene aria-hidden="true">
       {theme === "celebration" && (
         <div className={styles.sidebarSky}>
-          <FireworkBurst seed={7} size={110} left="calc(32% - 55px)" top={0} rise={110} duration={5.2} delay={0} />
-          <FireworkBurst seed={19} size={86} left="calc(72% - 43px)" top={58} rise={90} duration={5.2} delay={2.6} />
+          <FireworkBurst seed={7} size={110} left="calc(32% - 55px)" top={0} rise={150} duration={5.2} delay={0} />
+          <FireworkBurst seed={19} size={86} left="calc(72% - 43px)" top={58} rise={120} duration={5.2} delay={2.6} />
         </div>
       )}
       <Scene theme={theme} side="left" />

@@ -830,12 +830,12 @@ export function Firework({ seed }: { seed: number }) {
   );
 }
 
-/** The rocket's spark trail; its head is at the top. */
-export function FireworkTrail() {
+/** The rising shell: a hot spark whose faint trail is drawn separately behind it. */
+export function FireworkShell() {
   return (
-    <svg width={10} height={64} viewBox="0 0 10 64" aria-hidden="true" focusable="false">
-      <path d="M5 62 L5 10" style={{ fill: "none", stroke: C.gold, strokeWidth: 2.4, strokeLinecap: "round", strokeDasharray: "1 5" }} />
-      <polygon points={star(5, 6, 5, 2, 4)} style={fill(C.gold, 1)} />
+    <svg width={14} height={14} viewBox="-7 -7 14 14" aria-hidden="true" focusable="false">
+      <circle r={6} fill={C.gold} className={styles.glow} />
+      <polygon points={star(0, 0, 5, 1.8, 4)} style={fill(C.gold, 0.8)} />
     </svg>
   );
 }
