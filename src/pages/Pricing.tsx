@@ -17,6 +17,14 @@ import { partnershipApi } from "../partnerships/api";
 import { SellerSavings } from "./MembershipWorkspace";
 import "../foundry-commerce.css";
 
+/** "a new Pro annual membership", "a new Plus or Pro membership, monthly or annual", … */
+export function saleScope(sale: { tiers: ("plus" | "pro")[]; periods: ("monthly" | "annual")[] }) {
+  const plans = (["plus", "pro"] as const).filter(tier => sale.tiers.includes(tier)).map(tier => (tier === "plus" ? "Plus" : "Pro"));
+  const periods = (["monthly", "annual"] as const).filter(period => sale.periods.includes(period));
+  const names = plans.join(" or ");
+  return periods.length === 1 ? `a new ${names} ${periods[0]} membership` : `a new ${names} membership, monthly or annual`;
+}
+
 export function Pricing() {
   const state = useExpansion("pricing", () => expansionServices.commerce.pricing());
   const partnerLearning = useExpansion("pricing:partner-learning", () => partnershipApi.catalog());
@@ -29,8 +37,9 @@ export function Pricing() {
   const fullAccess = !!person && state.data?.fullAccess === true;
   const tiers = p?.memberships;
   // The sale applies to new memberships, so members who manage an existing one see regular prices.
+  // Complimentary full-access accounts see what visitors see.
   const sale =
-    !fullAccess && !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
+    fullAccess || !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
     ...(plan.amityCredits > 0
@@ -86,9 +95,8 @@ export function Pricing() {
             {person && <UsageWarnings />}
             {sale && (
               <p className="commerce-membership-sale" role="note">
-                <strong>Membership sale:</strong> {sale.percent}% off the first
-                payment of a new Plus or Pro membership, monthly or annual. Renewals are at the
-                regular price.
+                <strong>Membership sale:</strong> {sale.percent}% off the first payment of{" "}
+                {saleScope(sale)}. Renewals are at the regular price.
               </p>
             )}
             <div className="commerce-pricing-period">
@@ -119,7 +127,7 @@ export function Pricing() {
                 const regular = annual ? plan.annual : plan.monthly;
                 const first =
                   sale && plan.id !== "free"
-                    ? sale.firstPayment[plan.id as "plus" | "pro"][annual ? "annual" : "monthly"]
+                    ? sale.firstPayment[plan.id as "plus" | "pro"]?.[annual ? "annual" : "monthly"]
                     : undefined;
                 return (
                   <section

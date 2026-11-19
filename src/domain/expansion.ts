@@ -880,10 +880,13 @@ export interface ExpansionServices {
       pricing: PricingConfig;
       mode: PaymentMode;
       fullAccess?: boolean;
-      /** Discounted first payment of a new membership while an operator runs a sale. */
+      /** Discounted first payment of a new membership while an operator runs a sale; only the
+       * plans and billing periods the sale covers have a first-payment price. */
       membershipSale?: {
         percent: number;
-        firstPayment: Record<"plus" | "pro", { monthly: number; annual: number }>;
+        tiers: ("plus" | "pro")[];
+        periods: ("monthly" | "annual")[];
+        firstPayment: Partial<Record<"plus" | "pro", Partial<Record<"monthly" | "annual", number>>>>;
       } | null;
     }>;
     account(page?: number, history?: boolean): Promise<CommerceAccount>;
