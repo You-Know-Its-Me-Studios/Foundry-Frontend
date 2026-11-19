@@ -217,7 +217,7 @@ export function ProfessionalSections({
                 >
                   <div className="work-sample-preview">
                     {item.mediaId ? (
-                      <WorkSampleMedia item={item} />
+                      <WorkSampleMedia item={item} viewer />
                     ) : (
                       <FileText size={40} aria-label="Work Sample" />
                     )}

@@ -208,7 +208,8 @@ export function Modal({
   header,
   labelledBy,
   backdropDismissible = true,
-  portal = false
+  portal = false,
+  ownsClose = false
 }: {
   title: string;
   children: ReactNode;
@@ -220,6 +221,9 @@ export function Modal({
   labelledBy?: string;
   backdropDismissible?: boolean;
   portal?: boolean;
+  /** The owner removes the dialog itself (after an exit animation, for example), so Escape asks
+   * it to close instead of closing the dialog natively first. */
+  ownsClose?: boolean;
 }) {
   const application = useContext(AppContext)?.application || "foundry";
   const appearance = useContext(AlloyAppearanceContext);
@@ -250,6 +254,11 @@ export function Modal({
       data-density={application === "alloy" ? appearance?.density : undefined}
       onCancel={event => {
         event.stopPropagation();
+        if (ownsClose) {
+          event.preventDefault();
+          if (dismissible) onClose();
+          return;
+        }
         if (!backdropDismissible) event.preventDefault();
         if (dismissible) onClose();
         else event.preventDefault();

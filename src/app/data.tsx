@@ -9,6 +9,7 @@ import { workspaceServices } from "../services/workspace";
 import { AppContext, useApp } from "./state";
 import { useExpansion } from "./expansion";
 import { PageLoader } from "../components/loading/Loaders";
+import type { PageResourceCache } from "./resources";
 
 const arrays = [
   "profiles",
@@ -322,6 +323,17 @@ function routeQuery(
       }
     };
   return undefined;
+}
+
+/** Loads a page's route data into the shared cache ahead of navigating to it, under the key its
+ * route will read, so the page opens rendered. `fresh` is true when nothing needed loading. */
+export function warmRouteData(resources: PageResourceCache, href: string) {
+  const url = new URL(href, window.location.origin);
+  const route = routeQuery(url.pathname, url.searchParams);
+  if (!route) return { fresh: true, ready: Promise.resolve() };
+  const entry = resources.get(`data:${route.scope}:${JSON.stringify(route.query)}`);
+  if (!entry.stale()) return { fresh: true, ready: Promise.resolve() };
+  return { fresh: false, ready: entry.refresh(signal => readData(route.scope, route.query, signal)) };
 }
 
 export function RouteDataProvider({ children }: { children: ReactNode }) {

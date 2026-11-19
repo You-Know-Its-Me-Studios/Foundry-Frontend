@@ -828,3 +828,54 @@
     inset-inline-end: 16px;
   }
 }
+
+/* Shared-element navigation (src/app/sharedElements.ts): a result's artwork, avatar and title
+ * morph into the page they open. Snapshots keep their proportions while the boxes resize, and
+ * reduced motion swaps pages without animating. */
+::view-transition-group(project-artwork),
+::view-transition-group(project-title),
+::view-transition-group(person-avatar),
+::view-transition-group(person-name),
+::view-transition-group(work-sample) {
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+::view-transition-old(project-artwork),
+::view-transition-new(project-artwork),
+::view-transition-old(person-avatar),
+::view-transition-new(person-avatar),
+::view-transition-old(work-sample),
+::view-transition-new(work-sample) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Work sample viewer (components/WorkSampleViewer.tsx). */
+.work-sample-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.work-sample-open:focus-visible {
+  outline: 3px solid var(--pin-blue);
+  outline-offset: 2px;
+}
+.work-sample-viewer .work-sample-viewer-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(78vh, 1200px);
+  margin: 0 auto;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

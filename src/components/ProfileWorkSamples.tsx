@@ -9,6 +9,7 @@ import { Link } from "./ApplicationNavigation";
 import { ErrorBox, Field, MediaImage, MediaLink } from "./ui";
 import { UploadField } from "./ui/upload-field";
 import { LoadingIcon } from "./loading/Loaders";
+import { WorkSampleImage } from "./WorkSampleViewer";
 export function WorkSampleFields({
   value: x,
   onChange: set
@@ -107,7 +108,8 @@ export function WorkSampleLink({ item }: { item: PortfolioItem }) {
   return <MediaLink mediaId={item.mediaId} label={image ? "Open Image" : "Open Attachment"} />;
 }
 
-export function WorkSampleMedia({ item }: { item: PortfolioItem }) {
+/** `viewer` lets an image sample open large in place (public profile and portfolio pages). */
+export function WorkSampleMedia({ item, viewer = false }: { item: PortfolioItem; viewer?: boolean }) {
   const { data: base } = useApp();
   const related = useRelatedData(
     { mediaIds: item.mediaId },
@@ -130,12 +132,16 @@ export function WorkSampleMedia({ item }: { item: PortfolioItem }) {
       </span>
     );
   return media.mime.startsWith("image/") ? (
+    viewer ? (
+      <WorkSampleImage item={{ ...item, mediaId: item.mediaId }} media={media} />
+    ) : (
     <MediaImage
       mediaId={item.mediaId}
       media={data.media.find(media => media.id === item.mediaId)}
       alt={item.title}
       className="work-sample-image"
     />
+    )
   ) : (
     <span className="work-sample-document">
       <FileText size={36} weight="thin" aria-hidden="true" />

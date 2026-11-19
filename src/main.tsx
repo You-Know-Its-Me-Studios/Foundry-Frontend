@@ -39,6 +39,7 @@ import { installLineBoil } from "./app/lineBoil";
 import { startTheme } from "./app/theme";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
+import { setSharedDestinationPreload } from "./app/sharedElements";
 import { Home } from "./pages/Home";
 import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
 
@@ -163,15 +164,30 @@ const News = React.lazy(() => import("./pages/News").then(module => ({ default: 
 const Discovery = React.lazy(() =>
   import("./pages/Discovery").then(module => ({ default: module.Discovery }))
 );
-const ProjectDetail = React.lazy(() =>
-  import("./pages/Details").then(module => ({ default: module.ProjectDetail }))
-);
+/** A lazily loaded page that renders directly once preloaded. React.lazy suspends for a tick on
+ * its first render even when the code is already here, and a shared-element transition would
+ * capture that loading state instead of the page. */
+function preloadable<P extends object>(load: () => Promise<React.ComponentType<P>>) {
+  let ready: React.ComponentType<P> | undefined;
+  const Lazy = React.lazy(() => load().then(component => ({ default: component })));
+  return {
+    Component: (props: P) => {
+      const Ready = ready;
+      return Ready ? <Ready {...props} /> : <Lazy {...props} />;
+    },
+    preload: () => load().then(component => void (ready = component))
+  };
+}
+// Result cards load the detail pages ahead of a click so their shared-element transition has a
+// rendered page to morph into (src/app/sharedElements.ts).
+const projectDetail = preloadable(() => import("./pages/Details").then(module => module.ProjectDetail));
+const personDetail = preloadable(() => import("./pages/Details").then(module => module.PersonDetail));
+setSharedDestinationPreload(() => Promise.all([projectDetail.preload(), personDetail.preload()]));
+const ProjectDetail = projectDetail.Component;
 const RoleDetail = React.lazy(() =>
   import("./pages/Details").then(module => ({ default: module.RoleDetail }))
 );
-const PersonDetail = React.lazy(() =>
-  import("./pages/Details").then(module => ({ default: module.PersonDetail }))
-);
+const PersonDetail = personDetail.Component;
 const Pricing = React.lazy(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
 );

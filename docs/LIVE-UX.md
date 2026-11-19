@@ -52,3 +52,20 @@ The empty-catalogue browser case uses deterministic empty API responses. Other l
 Before screenshots: `artifacts/ux-audit-2026-10-25/`. Local after screenshots: `artifacts/live-ux/local/`. Live deployment screenshots and acceptance records belong in `artifacts/live-ux/production/`; these local artifacts are ignored by Git. Live payment activation remains outside this UX correction.
 
 The October 25, 2026 record reported passing frontend/backend checks and API browser journeys, with representative screenshots inspected at 375, 768, 1280 and 1440 pixels. It does not validate later changes. No tests, lint, typechecks, builds or browser QA were run for the current implementation pass.
+
+## Shared-element navigation
+
+Opening a project, a person or an image work sample morphs the result into what it opens (View Transitions, `src/app/sharedElements.ts`):
+
+- **Project card to project page:** the artwork expands into the page's image and the title moves into the heading. Return to Results and the browser Back button reverse it.
+- **Person card to profile:** the avatar grows into the portrait and the name moves into the heading.
+- **Work samples:** on the public profile and portfolio, an image sample opens large in an in-page viewer (`components/WorkSampleViewer.tsx`) and shrinks back on close or Escape.
+
+How it works:
+
+- Detail pages carry fixed names (`project-artwork`, `project-title`, `person-avatar`, `person-name`). Only the clicked result claims them, because a name used twice cancels the transition.
+- Titles morph as `inline-block` boxes, because a wrapped inline link is fragmented and can't be captured.
+- So that the page is rendered when the browser captures it, result cards preload the detail page's code at idle. They also load its route data on hover or focus, and a plain click waits up to 0.7s for that data before navigating.
+- The detail pages render directly once preloaded (`preloadable` in `main.tsx`), because `React.lazy` would show a loading frame first.
+- Cards read React Router's view-transition context rather than `useViewTransitionState`, so they still render under the Worker's static router.
+- Reduced motion turns the animations off. Browsers without View Transitions navigate normally.

@@ -1,4 +1,5 @@
-import { type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
+import type { LinkProps } from "react-router-dom";
 import { ResponsiveMedia } from "../ResponsiveMedia";
 import { BrowseLink } from "../BrowseReturn";
 import { ImageSquare } from "@phosphor-icons/react";
@@ -17,7 +18,9 @@ export function BrowseMedia({
   fallback,
   badge,
   kind = "image",
-  loading = "eager"
+  loading = "eager",
+  style,
+  link
 }: {
   to: string;
   src?: string;
@@ -29,11 +32,16 @@ export function BrowseMedia({
   badge?: ReactNode;
   kind?: string;
   loading?: "eager" | "lazy";
+  /** Shared-element styling and link options from `useSharedElements`. */
+  style?: CSSProperties;
+  link?: Partial<LinkProps>;
 }) {
   return (
     <BrowseLink
       className={`browse-media browse-media-${kind}`}
       to={to}
+      style={style}
+      {...link}
       tabIndex={-1}
       aria-hidden={alt ? undefined : true}
     >
@@ -62,16 +70,22 @@ export function BrowseMedia({
 export function BrowseCardTitle({
   to,
   title,
-  action
+  action,
+  titleStyle,
+  link
 }: {
   to: string;
   title: string;
   action?: ReactNode;
+  titleStyle?: CSSProperties;
+  link?: Partial<LinkProps>;
 }) {
   return (
     <div className="browse-card-title">
       <h2>
-        <BrowseLink to={to}>{title}</BrowseLink>
+        <BrowseLink to={to} {...link}>
+          {titleStyle ? <span style={titleStyle}>{title}</span> : title}
+        </BrowseLink>
       </h2>
       {action}
     </div>

@@ -22,8 +22,9 @@ export function BrowseReturn({
 }) {
   const location = useLocation();
   const origin = browseReturn(browseLocation(location), paths);
+  // Returning reverses the shared-element transition that opened this page.
   return (
-    <Link className={className} to={origin || fallback}>
+    <Link className={className} to={origin || fallback} viewTransition>
       {className === "back-link" && <ArrowLeft size={16} />}
       {origin ? "Return to Results" : label}
     </Link>

@@ -144,7 +144,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
                 .filter((work): work is PortfolioItem => !!work)
                 .map(w => (
                   <article className="portfolio-work" key={w.id}>
-                    {w.mediaId && <WorkSampleMedia item={w} />}
+                    {w.mediaId && <WorkSampleMedia item={w} viewer />}
                     <h3>{w.title}</h3>
                     <p>{w.description}</p>
                     {w.aiContribution && (

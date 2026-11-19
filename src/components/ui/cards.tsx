@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, BookmarkSimple } from "@phosphor-icons/react";
 import { useRecruitment } from "../useRecruitment";
@@ -12,19 +12,22 @@ import type { Id, Profile, Project } from "../../domain/models";
 import { useApp, usePerson, useTask } from "../../app/state";
 import { ResponsiveMedia } from "../ResponsiveMedia";
 import { MediaImage } from "./media";
+import { SHARED_ELEMENTS, useSharedElements } from "../../app/sharedElements";
 
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
 
 export function Avatar({
   person,
-  size = "medium"
+  size = "medium",
+  style
 }: {
   person?: Pick<Profile, "name"> & Partial<Pick<Profile, "avatarMediaId" | "avatar">>;
   size?: string;
+  style?: CSSProperties;
 }) {
   const fallback = (
-    <span className={`avatar initials ${size}`} aria-hidden="true">
+    <span className={`avatar initials ${size}`} aria-hidden="true" style={style}>
       {person?.name
         .split(" ")
         .map(s => s[0])
@@ -44,6 +47,7 @@ export function Avatar({
       height={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40}
       fallback={fallback}
       retryable={false}
+      style={style}
     />
   ) : (
     fallback
@@ -200,12 +204,15 @@ function ProjectBrowseCard({
   const compensationKinds = project.compensationKinds ?? [
     ...new Set(roles.flatMap(role => role.compensation.kinds))
   ];
+  const shared = useSharedElements(`/projects/${project.id}`);
   return (
     <article
       className={`browse-card browse-project-card${compact ? " browse-card-compact" : gallery ? " browse-card-gallery" : ""}`}
     >
       <BrowseMedia
         to={`/projects/${project.id}`}
+        style={shared.element(SHARED_ELEMENTS.projectArtwork)}
+        link={shared.link}
         mediaId={projectCoverMediaId(project)}
         loading={loading}
         src={
@@ -218,6 +225,8 @@ function ProjectBrowseCard({
       <BrowseCardTitle
         to={`/projects/${project.id}`}
         title={project.name}
+        titleStyle={shared.text(SHARED_ELEMENTS.projectTitle)}
+        link={shared.link}
         action={<SaveButton kind="project" targetId={project.id} compact />}
       />
       <p className="browse-card-description">{project.tagline}</p>
@@ -267,10 +276,13 @@ function ProjectSpotlightCard({ project }: { project: Project }) {
     )
   ].slice(0, 2);
   const openings = recruiting ? recruitment.roleCount : 0;
+  const shared = useSharedElements(`/projects/${project.id}`);
   return (
     <article className="browse-card project-spotlight-card">
       <BrowseMedia
         to={`/projects/${project.id}`}
+        style={shared.element(SHARED_ELEMENTS.projectArtwork)}
+        link={shared.link}
         mediaId={projectCoverMediaId(project)}
         src={
           project.preview === "image" || project.preview === "product" ? project.cover : undefined
@@ -285,7 +297,12 @@ function ProjectSpotlightCard({ project }: { project: Project }) {
         }
       />
       <div className="project-spotlight-body">
-        <BrowseCardTitle to={`/projects/${project.id}`} title={project.name} />
+        <BrowseCardTitle
+          to={`/projects/${project.id}`}
+          title={project.name}
+          titleStyle={shared.text(SHARED_ELEMENTS.projectTitle)}
+          link={shared.link}
+        />
         {project.tagline && <p className="browse-card-description">{project.tagline}</p>}
         <dl className="project-spotlight-facts">
           {project.stage && (
@@ -327,7 +344,7 @@ function ProjectSpotlightCard({ project }: { project: Project }) {
             </div>
           )}
         </dl>
-        <Link className="button subtle project-spotlight-action" to={`/projects/${project.id}`}>
+        <Link className="button subtle project-spotlight-action" to={`/projects/${project.id}`} {...shared.link}>
           View Project Details
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
@@ -350,16 +367,20 @@ export function PersonCard({
   const actor = usePerson();
   const blocked = actor?.blockedIds.includes(person.id);
   const work = person.workSummary ?? person.portfolio ?? [];
+  const shared = useSharedElements(`/people/${person.id}`);
+  const nameStyle = shared.text(SHARED_ELEMENTS.personName);
   return (
     <article
       className={`browse-card browse-person-card${compact ? " browse-card-compact" : ""}${variant === "gallery" ? " browse-card-gallery" : ""}`}
     >
       <header className="browse-person-header">
-        <BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true">
-          <Avatar person={person} size="portrait" />
+        <BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true" {...shared.link}>
+          <Avatar person={person} size="portrait" style={shared.element(SHARED_ELEMENTS.personAvatar)} />
         </BrowseLink>
         <h2>
-          <BrowseLink to={`/people/${person.id}`}>{person.name}</BrowseLink>
+          <BrowseLink to={`/people/${person.id}`} {...shared.link}>
+            {nameStyle ? <span style={nameStyle}>{person.name}</span> : person.name}
+          </BrowseLink>
         </h2>
         <SaveButton kind="person" targetId={person.id} compact />
       </header>
@@ -400,7 +421,7 @@ export function PersonCard({
         {person.demo && <span className="browse-person-demo">Sample</span>}
       </div>
       <div className="browse-card-actions">
-        <Link className="text-link" to={`/people/${person.id}`}>
+        <Link className="text-link" to={`/people/${person.id}`} {...shared.link}>
           View Profile <Arrow />
         </Link>
         {actor?.id !== person.id && !blocked && (

@@ -50,6 +50,7 @@ import {
   FileText
 } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
+import { SHARED_ELEMENTS, sharedText } from "../app/sharedElements";
 import type { Profile, Project, Role } from "../domain/models";
 import { compensationLabel } from "../domain/validation";
 import {
@@ -114,7 +115,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
       <div className="container detail-top">
         <BrowseReturn paths={["/projects"]} fallback="/projects" label="All Projects" />
       </div>
-      <figure className="project-cover">
+      <figure className="project-cover" style={{ viewTransitionName: SHARED_ELEMENTS.projectArtwork }}>
         {projectListingImageIds(p).length ? (
           <ListingImageCarousel
             key={p.id}
@@ -247,7 +248,9 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                 <Badge>{recruitment.label}</Badge>
                 {p.status === "draft" && <Badge>Draft</Badge>}
               </div>
-              <h1>{p.name}</h1>
+              <h1>
+                <span style={sharedText(SHARED_ELEMENTS.projectTitle)}>{p.name}</span>
+              </h1>
               <p className="lede">{p.tagline}</p>
               <p className="small muted">
                 By {owner ? <Link to={`/people/${owner.id}`}>{owner.name}</Link> : "Private profile"}
@@ -931,10 +934,12 @@ export function PersonDetail() {
       <BrowseReturn paths={["/people"]} fallback="/people" label="All People" />
       <div className="profile-header">
         <div className="profile-portrait ink">
-          <Avatar person={profile} size="hero" />
+          <Avatar person={profile} size="hero" style={{ viewTransitionName: SHARED_ELEMENTS.personAvatar }} />
         </div>
         <div className="profile-heading">
-          <h1>{profile.name}</h1>
+          <h1>
+            <span style={sharedText(SHARED_ELEMENTS.personName)}>{profile.name}</span>
+          </h1>
           <p className="lede">{profile.headline}</p>
           <span className="inline-badges">
             <span className="muted">@{profile.handle}</span>
