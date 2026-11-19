@@ -4,7 +4,7 @@ import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
 import { useApp, usePerson, useTask } from "../app/state";
 import { DataState } from "../components/ExpansionUI";
-import { Confirm, Empty, ErrorBox, Field, Modal, Pending } from "../components/ui";
+import { Confirm, Empty, ErrorBox, Field, Modal } from "../components/ui";
 import { PageNavigation } from "../components/PageNavigation";
 import "./member-tools.css";
 type Folder = { id: string; name: string };
@@ -104,7 +104,7 @@ export function OpportunityForm({
           retry={folders.error ? () => void folders.refresh() : undefined}
         />
         <button className="button" disabled={task.pending || !!folders.error}>
-          {task.pending ? <Pending /> : "Save Opportunity"}
+          {"Save Opportunity"}
         </button>
       </form>
     </Modal>

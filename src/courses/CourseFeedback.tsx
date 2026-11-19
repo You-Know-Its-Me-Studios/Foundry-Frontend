@@ -464,7 +464,7 @@ export function CourseProblemRecord({
             <ErrorBox error={task.error} />
             <div className="actions">
               <button className="button" disabled={task.pending}>
-                {task.pending ? "Saving…" : "Save Resolution"}
+                {"Save Resolution"}
               </button>
               <button
                 type="button"

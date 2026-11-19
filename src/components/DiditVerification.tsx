@@ -1,6 +1,6 @@
 import { InlineLoader } from "./loading/Loaders";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ErrorBox, Pending } from "./ui";
+import { ErrorBox } from "./ui";
 export type VerificationSession = {
   session_id: string;
   verification_url: string;
@@ -165,7 +165,7 @@ export function DiditVerification({
             });
           }}
         >
-          {recovering ? <Pending label="Opening Verification…" /> : "Retry Verification"}
+          {"Retry Verification"}
         </button>
       )}
     </>

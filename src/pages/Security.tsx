@@ -12,7 +12,7 @@ import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import QRCode from "qrcode";
 import { useApp } from "../app/state";
-import { ErrorBox, Field, PageHead, Pending } from "../components/ui";
+import { ErrorBox, Field, PageHead } from "../components/ui";
 import { authClient, type MfaEnrollment, type MfaStatus } from "../services/api";
 import { SectionLoader } from "../components/loading/Loaders";
 import { supportContactEmail } from "../content/legal-contact";
@@ -125,7 +125,7 @@ export function MfaChallenge() {
                   });
               }}
             >
-              {busy ? <Pending label="Opening Your Account…" /> : "Continue to Your Account"}
+              {"Continue to Your Account"}
             </button>
           </div>
         </div>
@@ -135,7 +135,7 @@ export function MfaChallenge() {
           <ErrorBox error={error} />
           <div className="actions">
             <button className="button" disabled={busy} onClick={() => void cancel()}>
-              {busy ? <Pending label="Returning…" /> : "Return to Sign In"}
+              {"Return to Sign In"}
             </button>
           </div>
         </div>
@@ -171,7 +171,7 @@ export function MfaChallenge() {
           <ErrorBox error={error} />
           <div className="actions">
             <button className="button" disabled={busy}>
-              {busy ? <Pending label="Verifying…" /> : "Verify Sign-In"}
+              {"Verify Sign-In"}
             </button>
             <button
               className="button subtle"
@@ -350,9 +350,7 @@ export function EnrollmentSetup({
             <ErrorBox error={error} />
             <div className="actions">
               <button className="button" disabled={busy}>
-                {busy ? (
-                  <Pending label="Confirming…" />
-                ) : enrollment.replacing ? (
+                {enrollment.replacing ? (
                   "Confirm New Authenticator"
                 ) : (
                   "Enable MFA"
@@ -676,7 +674,7 @@ function SecuritySettings() {
                                   className="button"
                                   disabled={busy}
                                 >
-                                  {busy ? <Pending label="Confirming…" /> : "Confirm Code"}
+                                  {"Confirm Code"}
                                 </button>
                               )}
                               {account?.hasPassword && (
@@ -685,7 +683,7 @@ function SecuritySettings() {
                                   className="button"
                                   disabled={busy}
                                 >
-                                  {busy ? <Pending label="Confirming…" /> : "Confirm Password"}
+                                  {"Confirm Password"}
                                 </button>
                               )}
                               {!account?.hasPassword &&
@@ -728,7 +726,7 @@ function SecuritySettings() {
                             disabled={busy}
                             onClick={() => void run(startEnrollment)}
                           >
-                            {busy ? <Pending label="Preparing…" /> : "Set Up Authenticator App"}
+                            {"Set Up Authenticator App"}
                           </button>
                         </div>
                       )}
@@ -741,7 +739,7 @@ function SecuritySettings() {
                               disabled={busy}
                               onClick={() => void run(startEnrollment)}
                             >
-                              {busy ? <Pending label="Preparing Setup…" /> : "Retry Setup"}
+                              {"Retry Setup"}
                             </button>
                             <button
                               type="button"
@@ -889,9 +887,7 @@ function SecuritySettings() {
                               className="button"
                               disabled={busy || !status.recentPrimaryAuthentication}
                             >
-                              {busy ? (
-                                <Pending />
-                              ) : action === "replace" ? (
+                              {action === "replace" ? (
                                 "Set Up Replacement"
                               ) : action === "recovery" ? (
                                 "Generate New Codes"

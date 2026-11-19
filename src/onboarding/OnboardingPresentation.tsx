@@ -19,7 +19,6 @@ import { useSearchParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Modal, Field } from "../components/ui";
 import { PolicyNotices } from "../components/PolicyNotices";
-import { InlineLoader } from "../components/loading/Loaders";
 import { authClient } from "../services/api";
 import { SellerSetup } from "./OnboardingSteps";
 import { TimeZoneOptions } from "./TimeZoneOptions";
@@ -375,7 +374,7 @@ export function FoundrySetupView({
           Back
         </button>
         <span className="sr-only" role="status">
-          {saving ? <InlineLoader label="Saving…" /> : feedback}
+          {saving ? null : feedback}
         </span>
         <button
           className="button"

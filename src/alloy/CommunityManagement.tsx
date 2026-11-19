@@ -159,7 +159,7 @@ function CommunityAppearanceForm({
           </fieldset>
           <div className="alloy-hub-save-actions">
             <button className="alloy-primary" disabled={action.pending}>
-              {action.pending ? "Saving…" : "Save Changes"}
+              {"Save Changes"}
             </button>
             <Link className="alloy-secondary" to={alloyPath(`/alloy/communities/${community.id}`)}>
               Back to Hub
@@ -1124,7 +1124,7 @@ export function InviteScreen() {
               >
                 {Date.parse(state.data.invite.expiresAt) < Date.now() ? (
                   "Invitation Expired"
-                ) : action.pending ? "Joining…" : (
+                ) : (
                   "Join Hub"
                 )}
               </button>

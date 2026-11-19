@@ -143,7 +143,7 @@ function ReviewForm({
       <ErrorBox error={task.error} />
       <div className="actions">
         <button className="button" disabled={task.pending}>
-          {task.pending ? "Saving…" : "Save Review"}
+          {"Save Review"}
         </button>
         <button className="button subtle" type="button" disabled={task.pending} onClick={cancel}>
           Cancel

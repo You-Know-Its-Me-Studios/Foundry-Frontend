@@ -606,7 +606,7 @@ export function CustomReportBuilder({ initial, inheritedRange, onSaved, onCancel
             Cancel
           </button>
           <button type="submit" className="button" disabled={saving || !!issue || !name.trim()}>
-            {saving ? "Saving…" : initial ? "Save changes" : "Save report"}
+            {initial ? "Save changes" : "Save report"}
           </button>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { portfolioDestination } from "../services/portfolioDestination";
 import { Link } from "../components/ApplicationNavigation";
-import { ErrorBox, Modal, Pending } from "../components/ui";
+import { ErrorBox, Modal } from "../components/ui";
 import {
   buildResume,
   emptyResumeChoices,
@@ -29,7 +29,6 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
   const owner = person?.id === profile.id ? person : undefined;
   const [open, setOpen] = useState(false);
   const [choices, setChoices] = useState<ResumeChoices>(emptyResumeChoices);
-  const [format, setFormat] = useState<ResumeFormat>("pdf");
   const task = useTask();
   const previewId = useId();
   const destination = useExpansion(
@@ -77,7 +76,6 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
     </label>
   );
   const download = (kind: ResumeFormat) => {
-    setFormat(kind);
     void task.run(
       async () => {
         // Vite resolves this browser-only module. The shared profile view also
@@ -175,7 +173,7 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
             disabled={task.pending}
             onClick={() => download("pdf")}
           >
-            {task.pending && format === "pdf" ? <Pending label="Creating PDF…" /> : "Download PDF"}
+            {"Download PDF"}
           </button>
           <button
             className="button subtle"
@@ -183,9 +181,7 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
             disabled={task.pending}
             onClick={() => download("docx")}
           >
-            {task.pending && format === "docx" ? (
-              <Pending label="Creating Word Document…" />
-            ) : (
+            {(
               "Download Word Document"
             )}
           </button>

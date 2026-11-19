@@ -5,7 +5,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { MarketAccess, marketFileSize, marketLabel } from "../components/MarketplaceUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { SectionLoader } from "../components/loading/Loaders";
-import { Badge, Confirm, DateLabel, ErrorBox, Field, Pending } from "../components/ui";
+import { Badge, Confirm, DateLabel, ErrorBox, Field } from "../components/ui";
 import {
   fileInspectionLabel,
   fileReady,
@@ -457,7 +457,7 @@ export function ReleaseManager({
             form="market-release-form"
             disabled={task.pending || (!!selected && selected.state !== "draft")}
           >
-            {task.pending ? <Pending /> : "Save Draft Release"}
+            {"Save Draft Release"}
           </button>
         </footer>
         {discardRelease && (

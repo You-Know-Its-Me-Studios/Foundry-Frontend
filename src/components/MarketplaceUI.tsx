@@ -8,7 +8,7 @@ import { usePerson, useTask } from "../app/state";
 import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
 
-import { DateLabel, ErrorBox, Modal, Pending } from "./ui";
+import { DateLabel, ErrorBox, Modal } from "./ui";
 import { InlineLoader } from "./loading/Loaders";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 export const marketLabels: Record<string, string> = {
@@ -405,9 +405,7 @@ export function MarketCheckout({
             })
           }
         >
-          {task.pending ? (
-            <Pending />
-          ) : unavailable ? (
+          {unavailable ? (
             paidAvailable === undefined && !availabilityError ? (
               "Checking Payment Availability…"
             ) : (
@@ -503,9 +501,7 @@ export function MarketAccess({
           disabled={task.pending || (paid && !consent)}
           onClick={start}
         >
-          {task.pending ? (
-            <Pending />
-          ) : kind === "play" ? (
+          {kind === "play" ? (
             "Start Play Session"
           ) : kind === "demo" ? (
             "Open Demo"

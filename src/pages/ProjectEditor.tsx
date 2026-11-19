@@ -44,7 +44,6 @@ import {
   MediaLink,
   Modal,
   PageHead,
-  Pending,
   ProjectMedia,
   RequireSession,
   Unavailable
@@ -495,7 +494,7 @@ function Editor() {
           </Field>
           <ErrorBox error={task.error} />
           <button className="button" disabled={task.pending}>
-            {task.pending ? <Pending /> : "Save Private Draft"}
+            {"Save Private Draft"}
           </button>
         </form>
         {blocker.state === "blocked" && (
@@ -538,7 +537,7 @@ function Editor() {
               disabled={task.pending}
               onClick={() => void reloadProject()}
             >
-              {task.pending ? <Pending /> : "Reload Saved Project"}
+              {"Reload Saved Project"}
             </button>
           </div>
         </Modal>
@@ -579,9 +578,7 @@ function Editor() {
               }}
             >
               {controlLabel(
-                task.pending ? (
-                  <Pending />
-                ) : existing?.status === "published" ? (
+                existing?.status === "published" ? (
                   "Save Changes"
                 ) : (
                   "Save Draft"
@@ -1427,7 +1424,7 @@ function Editor() {
             }
           >
             {controlLabel(
-              task.pending ? <Pending /> : step === 6 ? "Publish project" : "Save & Continue"
+              step === 6 ? "Publish project" : "Save & Continue"
             )}
             <ArrowRight size={17} />
           </button>

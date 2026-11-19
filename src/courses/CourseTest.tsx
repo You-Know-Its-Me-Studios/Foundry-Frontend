@@ -11,7 +11,7 @@ import { courseAssessmentApi, type TestResult, type TestStatus } from "./courseA
 import { useCourseAttempt } from "./useCourseAttempt";
 import type { Answers } from "./attemptRecovery";
 import { coursePath } from "./coursePaths";
-import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
+import { SectionLoader } from "../components/loading/Loaders";
 import "./course-tests.css";
 
 type Props = {
@@ -434,9 +434,7 @@ function AttemptForm({
         change={attempt.change}
       />
       <div className="course-test-save" role="status">
-        {attempt.saving ? (
-          <InlineLoader label="Saving Answers…" />
-        ) : attempt.error || attempt.conflict ? (
+        {attempt.saving ? null : attempt.error || attempt.conflict ? (
           "Answers Not Saved"
         ) : (
           "Answers Save Automatically"

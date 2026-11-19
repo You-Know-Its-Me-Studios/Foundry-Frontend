@@ -63,7 +63,6 @@ import {
   Field,
   MediaLink,
   Modal,
-  Pending,
   ProjectCard,
   ProjectMedia,
   ReportButton,
@@ -755,9 +754,7 @@ function ApplicationFields({ role }: { role: Role }) {
         <ErrorBox error={task.error} />
         <button className="button full" disabled={task.pending || !person.portfolio.length}>
           {controlLabel(
-            task.pending ? (
-              <Pending label="Submitting…" />
-            ) : (
+            (
               <>
                 Submit Application <ArrowRight size={18} />
               </>
@@ -900,7 +897,7 @@ function InviteForm({
           </Field>
           <ErrorBox error={task.error} />
           <button className="button" disabled={task.pending}>
-            {controlLabel(task.pending ? <Pending label="Sending…" /> : "Send invitation")}
+            {controlLabel("Send invitation")}
           </button>
         </form>
       )}

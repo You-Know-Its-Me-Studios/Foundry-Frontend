@@ -6,7 +6,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { useTask } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
-import { PageHead, Field, ErrorBox, Confirm, Pending } from "../components/ui";
+import { PageHead, Field, ErrorBox, Confirm } from "../components/ui";
 import {
   FeatureGate,
   TemplatePreview,
@@ -647,7 +647,7 @@ export function TemplateLibrary() {
             )}
             <div className="actions">
               <button className="button" disabled={task.pending}>
-                {task.pending ? <Pending /> : "Save Template"}
+                {"Save Template"}
               </button>
               <button
                 type="button"
@@ -817,7 +817,7 @@ export function CandidateNote({
           )}
           <div className="actions">
             <button className="button" disabled={task.pending}>
-              {task.pending ? <Pending /> : "Save Note"}
+              {"Save Note"}
             </button>
             <button type="button" className="button subtle" disabled={task.pending} onClick={close}>
               Cancel

@@ -43,7 +43,6 @@ import {
   PageHead,
   Field,
   ErrorBox,
-  Pending,
   Badge,
   Confirm,
   Unavailable,
@@ -1393,7 +1392,7 @@ function CommunityEditorContent() {
                 {notice && <p role="status">{notice}</p>}
                 <div className="editor-save-bar">
                   <button className="button" disabled={task.pending}>
-                    {task.pending ? <Pending /> : id === "new" ? "Save Draft" : "Save Changes"}
+                    {id === "new" ? "Save Draft" : "Save Changes"}
                   </button>
                   {id !== "new" && (
                     <Link className="button subtle" to={recordPath(kind, id)}>

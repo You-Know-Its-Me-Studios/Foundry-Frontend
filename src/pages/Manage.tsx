@@ -36,7 +36,6 @@ import {
   ErrorBox,
   Field,
   PageHead,
-  Pending,
   RequireSession,
   ProjectMedia,
   Unavailable
@@ -583,9 +582,7 @@ function UpdateManager({ projectId, owner }: { projectId: string; owner: boolean
             <div className="actions">
               <button className="button" disabled={task.pending}>
                 {controlLabel(
-                  task.pending ? (
-                    <Pending />
-                  ) : editing ? (
+                  editing ? (
                     "Save update"
                   ) : status === "published" ? (
                     "Publish update"
@@ -782,7 +779,7 @@ function ProjectTerms({
         <ErrorBox error={task.error} />
         {owner && (
           <button className="button" disabled={task.pending}>
-            {controlLabel(task.pending ? <Pending /> : "Save new terms revision")}
+            {controlLabel("Save new terms revision")}
           </button>
         )}
       </form>
@@ -970,7 +967,7 @@ function RecruitmentSettings({ project }: { project: Project }) {
       <RecruitmentFields value={value} onChange={patch => setValue({ ...value, ...patch })} />
       <ErrorBox error={task.error} />
       <button className="button subtle" disabled={task.pending}>
-        {task.pending ? <Pending /> : "Save Recruitment Settings"}
+        {"Save Recruitment Settings"}
       </button>
     </form>
   );

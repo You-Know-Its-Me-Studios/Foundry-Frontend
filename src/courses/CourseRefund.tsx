@@ -96,7 +96,7 @@ export function CourseRefund({ orderId }: { orderId: string }) {
                 </Field>
                 <ErrorBox error={evidenceTask.error} />
                 <button className="button subtle" disabled={evidenceTask.pending}>
-                  {evidenceTask.pending ? "Saving…" : "Send Evidence"}
+                  {"Send Evidence"}
                 </button>
               </form>
             )}

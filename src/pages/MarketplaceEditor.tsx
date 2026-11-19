@@ -15,7 +15,7 @@ import {
 } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
-import { Confirm, Empty, ErrorBox, Field, PageHead, Pending } from "../components/ui";
+import { Confirm, Empty, ErrorBox, Field, PageHead } from "../components/ui";
 import { MARKET_CATEGORIES, type MarketProductInput } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { ReleaseManager } from "./MarketplaceReleaseManager";
@@ -268,7 +268,7 @@ export function MarketplaceEditor() {
                 (editorStage === "releases" && !state.data)
               }
             >
-              {task.pending || releasePending ? <Pending /> : "Save Changes"}
+              {"Save Changes"}
             </button>
           </>
         }
@@ -960,9 +960,7 @@ export function MarketplaceEditor() {
                     Discard Changes
                   </button>
                   <button className="button" disabled={task.pending}>
-                    {task.pending ? (
-                      <Pending />
-                    ) : id === "new" ? (
+                    {id === "new" ? (
                       "Create Product Draft"
                     ) : (
                       "Save Changes"

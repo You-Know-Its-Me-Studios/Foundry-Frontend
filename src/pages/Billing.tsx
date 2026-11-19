@@ -25,8 +25,7 @@ import {
   Empty,
   ErrorBox,
   Field,
-  Modal,
-  Pending
+  Modal
 } from "../components/ui";
 import { CourseRefund } from "../courses/CourseRefund";
 import type { Order } from "../domain/expansion";
@@ -717,9 +716,7 @@ export function Billing() {
             )}
             <ErrorBox error={task.error} />
             <button className="button" disabled={task.pending}>
-              {task.pending ? (
-                <Pending />
-              ) : decline ? (
+              {decline ? (
                 "Decline Refund Request"
               ) : refundIntent ? (
                 "Continue This Refund Request"
@@ -806,9 +803,7 @@ function CreatorPayments({
             })
           }
         >
-          {opening.pending ? (
-            <Pending label="Opening Stripe…" />
-          ) : ready ? (
+          {ready ? (
             "Manage Creator Payments"
           ) : seller.status === "not-started" ? (
             "Set Up Creator Payments"

@@ -146,7 +146,7 @@ it("keeps goal selections local: no autosave, no Save Progress and no saved conf
   expect(goal("learn").checked).toBe(false);
 });
 
-it("saves once on Continue with an inline pending indicator and advances only after success", async () => {
+it("saves once on Continue, keeping its label while saving, and advances only after success", async () => {
   let finish!: (value: SetupState) => void;
   mocks.save.mockImplementation(
     () =>
@@ -167,8 +167,8 @@ it("saves once on Continue with an inline pending indicator and advances only af
     goals: ["collaborate", "learn"],
     revision: 0
   });
-  // Pending is shown on the button itself, and the step has not changed yet.
-  expect(continueButton().querySelector(".pending")).not.toBeNull();
+  // The button keeps its own label while busy, and the step has not changed yet.
+  expect(continueButton().textContent).toBe("Continue");
   expect(continueButton().getAttribute("aria-busy")).toBe("true");
   expect(continueButton().disabled).toBe(true);
   expect(status()).toBe("");

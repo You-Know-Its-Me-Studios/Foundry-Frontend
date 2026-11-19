@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
-import { ErrorBox, PageHead, Pending, RequireSession } from "../components/ui";
+import { ErrorBox, PageHead, RequireSession } from "../components/ui";
 import { focusProfileField } from "../components/ProfileBasics";
 import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
@@ -20,7 +20,7 @@ import {
   type SetupState,
   type SetupStep
 } from "./state";
-import { InlineLoader, PageLoader, SectionLoader } from "../components/loading/Loaders";
+import { PageLoader, SectionLoader } from "../components/loading/Loaders";
 import "./onboarding.css";
 
 const editable = (step: SetupStep) => ["goals", "profile", "storefront"].includes(step);
@@ -701,7 +701,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       </div>
       <footer className="setup-save-footer">
         <div className="setup-feedback small muted" role="status">
-          {savesDrafts(step) && saving ? <InlineLoader label="Saving…" /> : feedback}
+          {savesDrafts(step) && saving ? null : feedback}
         </div>
         <div className="actions">
           {state.steps.findIndex(item => item.id === step) > 0 && (
@@ -726,7 +726,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
               aria-busy={submitting || undefined}
               onClick={() => void advance()}
             >
-              {submitting ? <Pending /> : step === "finish" ? "Finish Setup" : "Continue"}
+              {step === "finish" ? "Finish Setup" : "Continue"}
             </button>
           )}
           {dirty && !blocked && savesDrafts(step) && (

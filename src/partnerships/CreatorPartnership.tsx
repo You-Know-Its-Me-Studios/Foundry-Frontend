@@ -4,7 +4,7 @@ import { useExpansion } from "../app/expansion";
 import { AccountIdentity } from "../components/AccountIdentity";
 import { PageNavigation } from "../components/PageNavigation";
 import { Tabs, TabPanel } from "../components/Tabs";
-import { Badge, DateLabel, ErrorBox, Field, Pending } from "../components/ui";
+import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { DataState, dollars } from "../components/ExpansionUI";
 import {
   approvalLabels,
@@ -258,9 +258,7 @@ function ApplicationForm({
       <ErrorBox error={task.error} hideFields />
       <div className="actions">
         <button className="button" disabled={task.pending}>
-          {task.pending ? (
-            <Pending label="Submitting…" />
-          ) : initial ? (
+          {initial ? (
             "Resubmit Application"
           ) : (
             "Submit Application"
@@ -458,7 +456,7 @@ function SignAgreement({ data, onSigned }: { data: CreatorOverview; onSigned: ()
       </label>
       <ErrorBox error={task.error} />
       <button className="button" disabled={task.pending || !accepted}>
-        {task.pending ? <Pending label="Signing…" /> : "Sign Agreement"}
+        {"Sign Agreement"}
       </button>
     </form>
   );
@@ -610,7 +608,7 @@ function SubmitContent({ consent, onSubmitted }: { consent: string; onSubmitted:
       </label>
       <ErrorBox error={task.error} />
       <button className="button subtle" disabled={task.pending || !itemId || !accepted}>
-        {task.pending ? <Pending label="Submitting…" /> : "Submit for Review"}
+        {"Submit for Review"}
       </button>
     </form>
   );

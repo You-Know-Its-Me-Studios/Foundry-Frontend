@@ -550,7 +550,7 @@ function Lesson({
                   void saveProgress({ complete: true }, next ? destination(next) : undefined)
                 }
               >
-                {pending ? "Saving…" : next ? (
+                {next ? (
                   "Mark Complete & Continue"
                 ) : (
                   "Mark Lesson Complete"

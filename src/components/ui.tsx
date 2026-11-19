@@ -44,9 +44,6 @@ export {
   PersonCard,
   controlLabel
 } from "./ui/cards";
-export function Pending({ label = "Saving…" }: { label?: string }) {
-  return <span className="pending">{label}</span>;
-}
 /** Background read of content that stays visible. A zero-size float, so it
  * appears over the start of its section without moving the content. */
 export function RefreshIndicator({ label = "Updating…" }: { label?: string }) {
@@ -323,7 +320,7 @@ export function Confirm({
             });
           }}
         >
-          {controlLabel(task.pending ? <Pending /> : confirmLabel)}
+          {controlLabel(confirmLabel)}
         </button>
       </div>
     </Modal>
@@ -482,7 +479,7 @@ export function ReportButton({ kind, targetId }: { kind: "project" | "person"; t
             </Field>
             <ErrorBox error={task.error} />
             <button className="button" disabled={task.pending}>
-              {controlLabel(task.pending ? <Pending /> : "Submit report")}
+              {controlLabel("Submit report")}
             </button>
           </form>
         </Modal>

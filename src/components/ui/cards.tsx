@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, BookmarkSimple } from "@phosphor-icons/react";
 import { useRecruitment } from "../useRecruitment";
@@ -68,11 +68,16 @@ export function SaveButton({
   const navigate = useNavigate();
   const location = useLocation();
   const task = useTask();
-  const saved = data.saved.some(s => s.targetId === targetId && s.kind === kind);
-  const pendingLabel = saved ? "Removing…" : "Saving…";
+  const stored = data.saved.some(s => s.targetId === targetId && s.kind === kind);
+  // The bookmark changes the moment it is clicked; it returns only if the request fails.
+  const [wanted, setWanted] = useState<boolean>();
+  const saved = wanted ?? stored;
+  useEffect(() => {
+    if (wanted !== undefined && stored === wanted) setWanted(undefined);
+  }, [stored, wanted]);
   const target = kind === "person" ? data.profiles.find(row => row.id === targetId) : undefined;
   if (
-    !saved &&
+    !stored &&
     kind === "person" &&
     (person?.id === targetId ||
       person?.blockedIds.includes(targetId) ||
@@ -84,10 +89,8 @@ export function SaveButton({
     <span className="save-control">
       <button
         className={compact ? "icon-button save-button" : `button subtle ${saved ? "selected" : ""}`}
-        aria-label={task.pending ? pendingLabel : `${saved ? "Unsave" : "Save"} ${kind}`}
+        aria-label={`${saved ? "Unsave" : "Save"} ${kind}`}
         aria-pressed={saved}
-        aria-busy={task.pending || undefined}
-        disabled={task.pending}
         onClick={() => {
           if (!person) {
             navigate(
@@ -95,20 +98,21 @@ export function SaveButton({
             );
             return;
           }
-          void task.run(
-            () => services.library.save(kind, targetId, !saved),
-            saved ? "Removed from saved items." : "Added to saved items."
-          );
+          if (task.pending) return;
+          const previous = saved;
+          setWanted(!previous);
+          void task
+            .run(async () => {
+              await services.library.save(kind, targetId, !previous);
+              return true;
+            })
+            .then(done => {
+              if (!done) setWanted(previous);
+            });
         }}
       >
-        {task.pending ? (
-          pendingLabel
-        ) : (
-          <>
-            <BookmarkSimple size={19} weight={saved ? "fill" : "regular"} />
-            {!compact && (saved ? "Saved" : "Save")}
-          </>
-        )}
+        <BookmarkSimple size={19} weight={saved ? "fill" : "regular"} />
+        {!compact && (saved ? "Saved" : "Save")}
       </button>
       {task.error && (
         <span className="inline-error" role="alert">

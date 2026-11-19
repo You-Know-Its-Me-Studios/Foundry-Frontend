@@ -5,7 +5,7 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import { DataState } from "./ExpansionUI";
 import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
-import { Empty, ErrorBox, Field, Modal, Pending } from "./ui";
+import { Empty, ErrorBox, Field, Modal } from "./ui";
 import { SectionLoader } from "./loading/Loaders";
 
 export function SaveSearchButton({ kind, query }: { kind: "projects" | "people"; query: string }) {
@@ -51,7 +51,7 @@ export function SaveSearchButton({ kind, query }: { kind: "projects" | "people";
             </Field>
             <ErrorBox error={task.error} />
             <button className="button" disabled={task.pending}>
-              {task.pending ? <Pending /> : "Save Search"}
+              {"Save Search"}
             </button>
           </form>
         </Modal>

@@ -23,7 +23,7 @@ import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap, RecordBase } from "../domain/expansion";
-import { DateLabel, ErrorBox, Field, Modal, PageHead, Pending, Avatar } from "../components/ui";
+import { DateLabel, ErrorBox, Field, Modal, PageHead, Avatar } from "../components/ui";
 import { DataState, PurchaseButton, dollars, label, recordPath } from "../components/ExpansionUI";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { CommunityBody } from "../components/CommunityBodies";
@@ -707,7 +707,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               )}
               <ErrorBox error={task.error} />
               <button className="button" disabled={task.pending}>
-                {task.pending ? <Pending /> : "Confirm"}
+                {"Confirm"}
               </button>
             </form>
           </Modal>

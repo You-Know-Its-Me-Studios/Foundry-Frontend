@@ -441,7 +441,7 @@ export function ProfilePhotoEditor({
               void save();
             }}
           >
-            {saving ? "Saving…" : "Save Photo"}
+            {"Save Photo"}
           </button>
         </div>
         {saving && (

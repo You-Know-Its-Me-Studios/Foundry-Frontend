@@ -9,7 +9,7 @@ import { Link } from "./ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Project } from "../domain/models";
 import { enumLabel } from "../domain/labels";
-import { Badge, Empty, ErrorBox, Field, Modal, Pending } from "./ui";
+import { Badge, Empty, ErrorBox, Field, Modal } from "./ui";
 import { SectionLoader } from "./loading/Loaders";
 
 export function InterestAction({
@@ -91,7 +91,7 @@ export function InterestAction({
               Interest messages are free. Project bids are not open in this recruitment state.
             </p>
             <button className="button" disabled={task.pending}>
-              {task.pending ? <Pending /> : "Express Interest"}
+              {"Express Interest"}
             </button>
           </form>
         </Modal>

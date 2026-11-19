@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { AgreementAccountStatus } from "../domain/signing";
 import { useTask } from "../app/state";
 import { agreementClient } from "../services/agreements";
-import { DateLabel, ErrorBox, Pending } from "./ui";
+import { DateLabel, ErrorBox } from "./ui";
 
 /** The commercial signature is independent of seller clickwrap and shared identity. */
 export function CommercialAgreement({ value, done }: {
@@ -35,7 +35,7 @@ export function CommercialAgreement({ value, done }: {
             <span>{signing.consentText}</span>
           </label>
           <button className="button" type="submit" disabled={task.pending || !signing.canSign}>
-            {task.pending ? <Pending /> : "Sign Commercial Access Agreement"}
+            {"Sign Commercial Access Agreement"}
           </button>
           {!signing.canSign && <p className="small">{signing.verification !== "verified" ? "Complete the single account identity check below before signing." : signing.reason || "Refresh status to confirm signing is available."}</p>}
         </form>

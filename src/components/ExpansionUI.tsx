@@ -17,7 +17,6 @@ import {
   ContentLoading,
   ErrorBox,
   Modal,
-  Pending,
   Field,
   RefreshIndicator,
   useFieldControl
@@ -425,7 +424,7 @@ export function PurchaseButton({
         disabled={task.pending || config.loading}
         onClick={() => void task.run(load)}
       >
-        {task.pending ? <Pending /> : title}
+        {title}
       </button>
       {!open && <ErrorBox error={task.error} />}
       {!open && <ErrorBox error={config.error} retry={() => void config.refresh()} />}
@@ -546,9 +545,7 @@ export function PurchaseButton({
                     config.data?.mode === "disabled"))
               }
             >
-              {task.pending ? (
-                <Pending />
-              ) : quote.total === 0 ? (
+              {quote.total === 0 ? (
                 "Confirm No-Charge Acquisition"
               ) : (
                 "Continue to Checkout"

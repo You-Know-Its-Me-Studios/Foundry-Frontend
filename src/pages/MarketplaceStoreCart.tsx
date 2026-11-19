@@ -6,7 +6,7 @@ import { ArrowRight, Storefront, Tag } from "@phosphor-icons/react";
 import { PageFrame } from "../components/PageFrame";
 import { PageNavigation } from "../components/PageNavigation";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
-import { Badge, Empty, ErrorBox, Field, Pending, MediaImage } from "../components/ui";
+import { Badge, Empty, ErrorBox, Field, MediaImage } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import {
   MarketCard,
@@ -485,9 +485,7 @@ export function MarketplaceCart() {
                             )
                           }
                         >
-                          {task.pending ? (
-                            <Pending />
-                          ) : group.preorder ? (
+                          {group.preorder ? (
                             "Review Preorder Commitment"
                           ) : (
                             "Review Checkout"

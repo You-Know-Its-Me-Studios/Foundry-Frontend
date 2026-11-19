@@ -3,7 +3,7 @@ import { useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { PageNavigation } from "../components/PageNavigation";
 import { Tabs, TabPanel } from "../components/Tabs";
-import { Badge, DateLabel, ErrorBox, Field, Pending } from "../components/ui";
+import { Badge, DateLabel, ErrorBox, Field } from "../components/ui";
 import { DataState, dollars } from "../components/ExpansionUI";
 import {
   approvalLabels,
@@ -954,7 +954,7 @@ function Documents() {
         </Field>
         <ErrorBox error={task.error} />
         <button className="button" disabled={task.pending}>
-          {task.pending ? <Pending /> : "Save Document Version"}
+          {"Save Document Version"}
         </button>
       </form>
     </div>

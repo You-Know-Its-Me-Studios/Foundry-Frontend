@@ -4,7 +4,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { projectMembership, type OwnershipTransfer } from "../services/projectMembership";
 import type { Project } from "../domain/models";
-import { Badge, Confirm, DateLabel, ErrorBox, Field, Modal, Pending } from "./ui";
+import { Badge, Confirm, DateLabel, ErrorBox, Field, Modal } from "./ui";
 import { PersonSelect } from "./PersonSelect";
 import { PageNavigation } from "./PageNavigation";
 import { SectionLoader } from "./loading/Loaders";
@@ -84,7 +84,7 @@ export function ProjectTeamLifecycle({ project }: { project: Project }) {
             </Field>
             <ErrorBox error={task.error} />
             <button className="button" disabled={task.pending || !target}>
-              {task.pending ? <Pending /> : "Send Ownership Proposal"}
+              {"Send Ownership Proposal"}
             </button>
           </form>
         </Modal>

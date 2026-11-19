@@ -350,7 +350,7 @@ export function MembersPanel({
                       })
                     }
                   >
-                    {action.pending ? "Saving…" : "Save Roles"}
+                    {"Save Roles"}
                   </button>
                   <button
                     className="alloy-secondary"

@@ -7,7 +7,7 @@ import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation
 import { useApp, useTask } from "../app/state";
 import { authClient, type LoginResult, type RegistrationTerms } from "../services/api";
 import { ServiceError } from "../domain/models";
-import { ErrorBox, Field, Pending } from "../components/ui";
+import { ErrorBox, Field } from "../components/ui";
 import { AuthenticationFrame, AuthenticationPassword } from "../components/AuthenticationFrame";
 import {
   authenticationPath,
@@ -311,7 +311,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
           className="button full"
           disabled={task.pending || appLoading || (register && !terms)}
         >
-          {task.pending ? <Pending /> : register ? "Create Account" : "Sign In"}
+          {register ? "Create Account" : "Sign In"}
         </button>
       </form>
       {application === "alloy" && providerControls}
@@ -458,7 +458,7 @@ export function EmailVerification() {
               )
             }
           >
-            {task.pending ? <Pending /> : token ? "Verify Email" : "Resend Verification Email"}
+            {token ? "Verify Email" : "Resend Verification Email"}
           </button>
           <ErrorBox error={task.error} />
           <p className="authentication-alternative">
@@ -549,7 +549,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
             )}
             <ErrorBox error={task.error} />
             <button className="button full" disabled={task.pending}>
-              {task.pending ? <Pending /> : reset ? "Update Password" : "Email a Password Link"}
+              {reset ? "Update Password" : "Email a Password Link"}
             </button>
           </form>
           <p className="authentication-alternative">

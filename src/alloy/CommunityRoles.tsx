@@ -255,7 +255,7 @@ function RoleEditor({
       ))}
       <div className="alloy-actions">
         <button className="alloy-primary" disabled={pending || action.pending}>
-          {pending ? "Saving…" : role ? "Save Role" : "Create Role"}
+          {role ? "Save Role" : "Create Role"}
         </button>
         {
           <button

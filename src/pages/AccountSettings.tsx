@@ -13,7 +13,7 @@ import {
 import { useApp, useTask } from "../app/state";
 import { AccountPage } from "../app/AccountLayout";
 import { AuthenticationPassword } from "../components/AuthenticationFrame";
-import { ErrorBox, Pending } from "../components/ui";
+import { ErrorBox } from "../components/ui";
 import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import { supportContactEmail } from "../content/legal-contact";
@@ -138,7 +138,7 @@ export function AccountSettings() {
                     newPassword
                   />
                   <button className="button" disabled={task.pending}>
-                    {task.pending ? <Pending /> : "Update Password"}
+                    {"Update Password"}
                   </button>
                 </form>
               ) : (

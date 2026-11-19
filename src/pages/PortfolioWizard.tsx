@@ -16,8 +16,7 @@ import type { PortfolioItem } from "../domain/models";
 import type { PortfolioSite } from "../domain/expansion";
 import { WorkSampleFields } from "../components/ProfileWorkSamples";
 import { DataState } from "../components/ExpansionUI";
-import { Badge, ErrorBox, Field, Modal, Pending } from "../components/ui";
-import { InlineLoader } from "../components/loading/Loaders";
+import { Badge, ErrorBox, Field, Modal } from "../components/ui";
 
 type Draft = Pick<
   PortfolioSite,
@@ -245,9 +244,7 @@ function PortfolioEditor() {
               Previous
             </button>
             <span className="muted small" role="status">
-              {task.pending ? (
-                <InlineLoader label="Saving…" />
-              ) : changed ? (
+              {task.pending ? null : changed ? (
                 "Unsaved changes"
               ) : (
                 "All changes saved"
@@ -258,7 +255,7 @@ function PortfolioEditor() {
               disabled={task.pending || !!sample}
               onClick={() => void save()}
             >
-              {task.pending ? <Pending /> : "Save Draft"}
+              {"Save Draft"}
             </button>
             {step < 3 ? (
               <button

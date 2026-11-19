@@ -7,7 +7,7 @@ import {
   portfolioDestination,
   type PortfolioDestinationState
 } from "../services/portfolioDestination";
-import { Badge, Confirm, ErrorBox, Field, Pending } from "./ui";
+import { Badge, Confirm, ErrorBox, Field } from "./ui";
 import { PageNavigation } from "./PageNavigation";
 import { SectionLoader } from "./loading/Loaders";
 
@@ -194,7 +194,7 @@ export function PortfolioDestination({
               className="button"
               disabled={task.pending || !dirty || !mode || (mode === "foundry" && !portfolioId)}
             >
-              {task.pending ? <Pending /> : "Save Portfolio Destination"}
+              {"Save Portfolio Destination"}
             </button>
             {dirty && <span role="status">Unsaved Changes</span>}
             {saved && <span role="status">Portfolio Destination Saved</span>}

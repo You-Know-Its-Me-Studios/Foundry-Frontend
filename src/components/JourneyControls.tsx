@@ -1,6 +1,6 @@
 import { Link } from "./ApplicationNavigation";
 import type { Profile, ServiceError } from "../domain/models";
-import { Modal, Avatar, ErrorBox, Pending } from "./ui";
+import { Modal, Avatar, ErrorBox } from "./ui";
 export const intentionOptions = [
   ["collaborate", "Collaborating on Projects"],
   ["recruit", "Recruiting Collaborators"],
@@ -127,9 +127,7 @@ export function ProfilePreview({
         </button>
         {onPublish && (
           <button type="button" className="button" disabled={pending} onClick={onPublish}>
-            {pending ? (
-              <Pending label="Publishing…" />
-            ) : error && !Object.keys(error.fields || {}).length ? (
+            {error && !Object.keys(error.fields || {}).length ? (
               "Retry Publication"
             ) : (
               "Publish Profile"

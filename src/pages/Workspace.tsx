@@ -28,8 +28,7 @@ import { Link, Navigate } from "../components/ApplicationNavigation";
 import { ArrowRight, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
-import { Badge, Empty, ErrorBox, Field, Modal, PageHead, Pending } from "../components/ui";
-import { InlineLoader } from "../components/loading/Loaders";
+import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
 export function WorkspaceProjects() {
   const { data } = useApp();
   const person = usePerson()!;
@@ -273,9 +272,7 @@ export function Settings() {
     (
       <div className="account-save-footer">
         <span className="muted small" role="status">
-          {task.pending ? (
-            <InlineLoader label="Saving profile…" />
-          ) : profileDirty ? (
+          {task.pending ? null : profileDirty ? (
             "Unsaved changes"
           ) : (
             "All changes saved"
@@ -310,9 +307,7 @@ export function Settings() {
             form="foundry-profile-form"
             disabled={task.pending || photoUploading || !profileDirty}
           >
-            {task.pending ? (
-              <Pending />
-            ) : publication ? (
+            {publication ? (
               "Preview & Publish Profile"
             ) : (
               "Save Changes"

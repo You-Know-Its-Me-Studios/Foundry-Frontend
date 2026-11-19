@@ -6,7 +6,7 @@ import { useExpansion } from "../app/expansion";
 import { useIdentitySync } from "../app/identity";
 import { request } from "../services/api";
 import { identityLabels, type IdentityStatus } from "../domain/identity";
-import { ErrorBox, Pending } from "./ui";
+import { ErrorBox } from "./ui";
 import { DiditVerification, type VerificationSession } from "./DiditVerification";
 interface Verification {
   available: boolean;
@@ -183,9 +183,7 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
             className="button"
             disabled={pending || !v.available || (!checkOnly && !disclosure)}
           >
-            {pending ? (
-              <Pending label={checkOnly ? "Checking Verification…" : "Opening Verification…"} />
-            ) : checkOnly ? (
+            {checkOnly ? (
               "Check Verification"
             ) : v.canResume ? (
               "Continue Verification"

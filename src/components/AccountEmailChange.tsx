@@ -4,7 +4,7 @@ import { useApp, useTask } from "../app/state";
 import { usePageResource } from "../app/usePageResource";
 import { ServiceError } from "../domain/models";
 import { authClient, request } from "../services/api";
-import { ErrorBox, Field, Pending } from "./ui";
+import { ErrorBox, Field } from "./ui";
 
 type EmailChange = { id: string; email: string; expiresAt: string };
 const emailApi = {
@@ -218,7 +218,7 @@ export function AccountEmailChange() {
       {notice && <p role="status">{notice}</p>}
       <div className="actions">
         <button className="button" disabled={task.pending || state.loading}>
-          {task.pending ? <Pending /> : pending ? "Confirm New Email" : "Send Confirmation Code"}
+          {pending ? "Confirm New Email" : "Send Confirmation Code"}
         </button>
         <button type="button" className="button subtle" disabled={task.pending} onClick={cancel}>
           Cancel

@@ -10,7 +10,7 @@ import { useExpansion, expansionServices } from "../app/expansion";
 
 import { weeklyLabel } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
-import { DateLabel, ErrorBox, Field, Pending } from "./ui";
+import { DateLabel, ErrorBox, Field } from "./ui";
 import { MultiSelect } from "./ProfileMultiSelect";
 import { LinkedRecords, label, recordPath } from "./ExpansionUI";
 import { InlineLoader } from "./loading/Loaders";
@@ -329,7 +329,7 @@ export function ApplicationFeedback({
           )}
           <ErrorBox error={task.error} />
           <button className="button subtle" disabled={task.pending}>
-            {task.pending ? <Pending /> : "Share Feedback"}
+            {"Share Feedback"}
           </button>
         </form>
       )}

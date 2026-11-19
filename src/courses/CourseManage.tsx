@@ -280,7 +280,7 @@ function CourseSale({ course, refresh }: { course: Course; refresh: () => void }
         {saved && <p role="status">Sale Updated</p>}
         <div className="actions">
           <button className="button" disabled={pending}>
-            {pending ? "Saving…" : "Save Sale"}
+            {"Save Sale"}
           </button>
           {course.sale && (
             <button

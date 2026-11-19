@@ -26,7 +26,6 @@ import {
   ProjectMedia,
   Modal,
   PageHead,
-  Pending,
   Unavailable
 } from "../components/ui";
 import { TermsSummary } from "../components/ui/TermsSummary";
@@ -329,9 +328,7 @@ function OfferEditorForm({
           </button>
           <button className="button" disabled={task.pending}>
             {controlLabel(
-              task.pending ? (
-                <Pending label="Sending…" />
-              ) : offer ? (
+              offer ? (
                 "Send new revision"
               ) : (
                 "Send offer"
@@ -917,9 +914,7 @@ export function OfferDetail() {
                 }}
               >
                 {controlLabel(
-                  task.pending ? (
-                    <Pending label="Accepting…" />
-                  ) : (
+                  (
                     `Accept revision ${selected.revision}`
                   )
                 )}

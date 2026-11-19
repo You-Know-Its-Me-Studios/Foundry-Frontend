@@ -590,7 +590,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             disabled={pending || editor.saving || !!editor.conflict}
             onClick={() => void run(saveDraft)}
           >
-            {editor.saving ? "Saving…" : "Save Draft"}
+            {"Save Draft"}
           </button>
         </div>
       </header>

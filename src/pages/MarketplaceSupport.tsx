@@ -22,7 +22,6 @@ import {
   Badge,
   Empty,
   ErrorBox,
-  Pending,
   DateLabel,
   Modal
 } from "../components/ui";
@@ -455,7 +454,7 @@ export function MarketplaceSupport() {
                 />
               </Field>
               <button className="button" disabled={task.pending}>
-                {task.pending ? <Pending /> : "Submit Request"}
+                {"Submit Request"}
               </button>
             </form>
           )}

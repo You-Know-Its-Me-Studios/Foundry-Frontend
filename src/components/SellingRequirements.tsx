@@ -7,7 +7,7 @@ import { request } from "../services/api";
 import { marketplaceServices as market } from "../services/marketplace";
 import { openStripeWindow } from "../services/stripe-window";
 import { AccountIdentity } from "./AccountIdentity";
-import { ErrorBox, Modal, Pending } from "./ui";
+import { ErrorBox, Modal } from "./ui";
 import { SellerIdentity, SellerPaymentSetup } from "../pages/SellerSetup";
 import { SectionLoader } from "./loading/Loaders";
 import { agreementClient } from "../services/agreements";
@@ -139,7 +139,7 @@ export function SellingRequirements({
               })
             }
           >
-            {task.pending ? <Pending label="Continuing…" /> : "Continue Original Action"}
+            {"Continue Original Action"}
           </button>
           <button
             type="button"
@@ -223,9 +223,7 @@ function CreatorPaymentsStep({ done }: { done: () => Promise<unknown> }) {
             })
           }
         >
-          {task.pending ? (
-            <Pending label="Opening Stripe…" />
-          ) : opened ? (
+          {opened ? (
             "Continue Payment Setup"
           ) : (
             "Set Up Creator Payments"

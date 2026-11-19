@@ -878,7 +878,7 @@ export function TaskDialog({
               </button>
               {writable && (
                 <button className="alloy-primary" disabled={pending || !data.title.trim()}>
-                  {pending ? "Saving…" : creating ? (
+                  {creating ? (
                     "Create Task"
                   ) : (
                     "Save Changes"

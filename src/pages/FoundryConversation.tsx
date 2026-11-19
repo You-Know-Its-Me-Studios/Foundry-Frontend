@@ -34,7 +34,7 @@ type HistoryDetail = {
   }[];
 };
 type MessagePage = { messages: TranscriptMessage[]; nextBefore?: string };
-import { PageHead, ErrorBox, Field, MediaLink, Pending } from "../components/ui";
+import { PageHead, ErrorBox, Field, MediaLink } from "../components/ui";
 import { UploadField } from "../components/ui/upload-field";
 export function FoundryConversation() {
   const { id } = useParams(),
@@ -136,7 +136,7 @@ export function FoundryConversation() {
               </fieldset>
               <ErrorBox error={task.error} />
               <button className="button" disabled={task.pending}>
-                {task.pending ? <Pending label="Sending…" /> : "Send Reply"}
+                {"Send Reply"}
               </button>
             </form>
             <p>
@@ -329,7 +329,7 @@ export function SupportConversation({ caseId }: { caseId: string }) {
           </Field>
           <ErrorBox error={task.error} />
           <button className="button small" disabled={task.pending}>
-            {task.pending ? <Pending label="Sending…" /> : "Send Reply"}
+            {"Send Reply"}
           </button>
         </form>
       )}

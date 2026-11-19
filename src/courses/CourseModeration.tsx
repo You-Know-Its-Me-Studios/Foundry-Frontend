@@ -397,7 +397,7 @@ function CourseModerationAction({
           className={action === "takedown" ? "button danger" : "button"}
           disabled={task.pending}
         >
-          {task.pending ? "Saving…" : title}
+          {title}
         </button>
         <button
           className="button subtle"

@@ -8,7 +8,7 @@ import { useTask, usePerson } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
 import type { SellerPayoutDetails } from "../domain/payouts";
 import { DataState } from "./ExpansionUI";
-import { Badge, DateLabel, ErrorBox, Modal, Pending } from "./ui";
+import { Badge, DateLabel, ErrorBox, Modal } from "./ui";
 
 const money = (amount: number, currency = "usd") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount / 100);
@@ -377,7 +377,7 @@ export function StorePayouts({ storeId }: { storeId?: string }) {
                       })
                     }
                   >
-                    {task.pending ? <Pending /> : "Pay Outstanding Balance"}
+                    {"Pay Outstanding Balance"}
                   </button>
                 </div>
               </>

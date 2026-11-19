@@ -8,7 +8,7 @@ import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market, type StoreInput } from "../services/marketplace";
 import type { MarketAccount, PublicMarketStore } from "../domain/marketplace";
 import { PageNavigation } from "../components/PageNavigation";
-import { Field, ErrorBox, Pending, DateLabel, Confirm, MediaImage, Badge } from "../components/ui";
+import { Field, ErrorBox, DateLabel, Confirm, MediaImage, Badge } from "../components/ui";
 import { UploadField } from "../components/ui/upload-field";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 
@@ -301,7 +301,7 @@ export function StorefrontForm({
         {!onboarding && (
           <>
             <button className="button" disabled={task.pending}>
-              {task.pending ? <Pending /> : store ? "Save Storefront Changes" : "Create Storefront"}
+              {store ? "Save Storefront Changes" : "Create Storefront"}
             </button>
           </>
         )}
@@ -491,9 +491,7 @@ export function SellerPaymentSetup({
                   })
                 }
               >
-                {task.pending ? (
-                  <Pending label="Opening Stripe…" />
-                ) : value.paymentStatus === "not-started" ? (
+                {value.paymentStatus === "not-started" ? (
                   "Set Up Payments"
                 ) : (
                   "Continue Setup"
@@ -601,7 +599,7 @@ export function SellerIdentity({
                 disabled={task.pending || !eligible || !consent}
                 onClick={sign}
               >
-                {task.pending ? <Pending /> : "Accept Marketplace Seller Agreement"}
+                {"Accept Marketplace Seller Agreement"}
               </button>
             )}
           </>

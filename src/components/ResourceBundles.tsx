@@ -4,7 +4,7 @@ import { Link } from "./ApplicationNavigation";
 import { usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 
-import { Badge, DateLabel, ErrorBox, Field, Pending } from "./ui";
+import { Badge, DateLabel, ErrorBox, Field } from "./ui";
 import { DataState, dollars, MoneyInput, label } from "./ExpansionUI";
 export function ResourceBundles({ administrator = false }: { administrator?: boolean }) {
   const [page, setPage] = useState(1),
@@ -180,7 +180,7 @@ export function ResourceBundles({ administrator = false }: { administrator?: boo
               />
             </Field>
             <button className="button" disabled={task.pending}>
-              {task.pending ? <Pending /> : "Save Proposal for Creator Acceptance"}
+              {"Save Proposal for Creator Acceptance"}
             </button>
           </form>
         </details>

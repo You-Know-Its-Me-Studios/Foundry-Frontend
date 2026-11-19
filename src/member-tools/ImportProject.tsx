@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useTask } from "../app/state";
 import { request } from "../services/api";
-import { ErrorBox, Field, Modal, Pending } from "../components/ui";
+import { ErrorBox, Field, Modal } from "../components/ui";
 import "./member-tools.css";
 export type ProjectImport = {
   id: string;
@@ -102,7 +102,7 @@ export function ImportExistingProject({
               </Field>
             )}
             <button className="button subtle" disabled={task.pending}>
-              {task.pending ? <Pending /> : "Preview Import"}
+              {"Preview Import"}
             </button>
           </form>
           {preview && (

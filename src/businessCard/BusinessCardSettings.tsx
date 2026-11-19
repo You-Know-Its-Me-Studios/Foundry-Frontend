@@ -6,8 +6,7 @@ import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { DataState } from "../components/ExpansionUI";
-import { ErrorBox, Field, Modal, Pending } from "../components/ui";
-import { InlineLoader } from "../components/loading/Loaders";
+import { ErrorBox, Field, Modal } from "../components/ui";
 import {
   businessCardLink,
   businessCards,
@@ -126,14 +125,14 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
   const footer = (
     <div className="account-save-footer">
       <span className="muted small" role="status">
-        {task.pending ? <InlineLoader label="Saving business card…" /> : dirty ? "Unsaved changes" : saved.saved ? "All changes saved" : "Not saved yet"}
+        {task.pending ? null : dirty ? "Unsaved changes" : saved.saved ? "All changes saved" : "Not saved yet"}
       </span>
       <div className="actions">
         <button type="button" className="button subtle" disabled={task.pending || !dirty} onClick={() => { setDraft(saved.card); task.clearError(); }}>
           Reset
         </button>
         <button className="button" type="submit" form="business-card-form" disabled={task.pending || (!dirty && saved.saved)}>
-          {task.pending ? <Pending /> : "Save Changes"}
+          {"Save Changes"}
         </button>
       </div>
     </div>

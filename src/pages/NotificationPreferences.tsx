@@ -176,7 +176,7 @@ export function PreferencesForm({
           className="notification-save-button"
           disabled={pending || !dirty}
         >
-          {pending ? "Saving…" : "Save preferences"}
+          {"Save preferences"}
         </button>
       </div>
     </footer>
