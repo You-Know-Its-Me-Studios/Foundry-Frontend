@@ -17,6 +17,7 @@ import { CourseExerciseFeedback, CourseLessonProblem, CourseLinkedRecords } from
 import CourseTest from "./CourseTest";
 import { coursePath, courseVersion } from "./coursePaths";
 import { InlineLoader } from "../components/loading/Loaders";
+import { LessonPopOut, LessonPopOutElsewhere, useLessonPopOutLifetime } from "./LessonPopOut";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
@@ -30,6 +31,7 @@ export function CourseReader({
 }) {
   const { courseId = "", lessonId, testId } = useParams(),
     [params] = useSearchParams();
+  useLessonPopOutLifetime();
   return (
     <Reader
       key={`${courseId}:${lessonId}:${testId}:${params.get("version")}:${preview}`}
@@ -158,6 +160,7 @@ function Reader({
                 />
               )}
               <article className="course-reader-content">
+                {testId && <LessonPopOutElsewhere />}
                 {testId ? (
                   data.entitled ? (
                     <AssessmentPage
@@ -438,7 +441,7 @@ function Lesson({
       retry={() => void content.refresh()}
     >
       {lesson && (
-        <>
+        <LessonPopOut title={lesson.title || "Untitled Lesson"}>
           <p className="learning-lesson-kicker">
             Lesson {index + 1}
             {lesson.sectionId &&
@@ -566,7 +569,7 @@ function Lesson({
               )
             )}
           </nav>
-        </>
+        </LessonPopOut>
       )}
     </DataState>
   );
