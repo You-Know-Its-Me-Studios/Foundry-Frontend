@@ -205,7 +205,7 @@ function AccountMenu({ person }: { person: Profile }) {
                 key={group.label}
               >
                 {group.links.map(({ to, label, Icon }) => (
-                  <Link key={to} to={to} onClick={() => close(true)}>
+                  <Link key={to} to={to} prefetch="intent" onClick={() => close(true)}>
                     <Icon size={18} aria-hidden="true" />
                     <span>{label}</span>
                   </Link>

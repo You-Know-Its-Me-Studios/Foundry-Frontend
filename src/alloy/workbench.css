@@ -1603,14 +1603,14 @@
   margin: 0;
   accent-color: var(--alloy-danger);
 }
-.alloy-app :is(.alloy-task-checklist, .alloy-task-sources, .alloy-task-more) {
+.alloy-app :is(.alloy-task-checklist, .alloy-task-sources) {
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-control-radius, 8px);
   background: var(--alloy-raised);
   padding: 0 14px 12px;
   min-width: 0;
 }
-.alloy-app :is(.alloy-task-checklist, .alloy-task-sources, .alloy-task-more) summary {
+.alloy-app :is(.alloy-task-checklist, .alloy-task-sources) summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1620,26 +1620,16 @@
   list-style: none;
 }
 .alloy-app
-  :is(.alloy-task-checklist, .alloy-task-sources, .alloy-task-more)
+  :is(.alloy-task-checklist, .alloy-task-sources)
   summary::-webkit-details-marker {
   display: none;
 }
-.alloy-app :is(.alloy-task-checklist, .alloy-task-sources, .alloy-task-more) summary::after {
+.alloy-app :is(.alloy-task-checklist, .alloy-task-sources) summary::after {
   content: "⌄";
   margin-left: auto;
 }
-.alloy-app :is(.alloy-task-checklist, .alloy-task-sources, .alloy-task-more):not([open]) {
+.alloy-app :is(.alloy-task-checklist, .alloy-task-sources):not([open]) {
   padding-bottom: 0;
-}
-.alloy-app .alloy-task-more {
-  background: transparent;
-}
-.alloy-app .alloy-task-more summary {
-  font-weight: 500;
-  color: var(--alloy-secondary);
-}
-.alloy-app .alloy-task-more .template-controls {
-  padding: 4px 0 0;
 }
 .alloy-app .alloy-task-checklist > div {
   display: flex;

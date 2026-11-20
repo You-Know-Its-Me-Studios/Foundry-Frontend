@@ -226,43 +226,10 @@ test("F11: mobile reading and exercise numbers remain legible with usable Copy",
   }
 });
 
-test("F07/F08: templates and candidate notes retain selection and failed edits on both hosts", async ({
+test("F08: candidate notes retain selection and failed edits on both hosts", async ({
   page,
 }) => {
-  let items: any[] = [
-      {
-        id: "one",
-        title: "Reusable Contribution Brief",
-        revision: 1,
-        content: {
-          kind: "role",
-          title: "Environment Artist",
-          description: "An explicit browser-test template",
-          responsibilities: "Review current work",
-          skills: [],
-        },
-      },
-    ],
-    fail = false;
-  await page.route("**/api/membership-tools/templates**", async (r) => {
-    const method = r.request().method();
-    if (method === "GET")
-      return r.fulfill({ json: { items, total: items.length } });
-    if (fail)
-      return r.fulfill({
-        status: 503,
-        json: {
-          error: { code: "STORAGE", message: "Local save failure. Retry." },
-        },
-      });
-    if (method === "DELETE") {
-      items = items.filter(item=>item.id!==r.request().url().split("/").pop());
-      return r.fulfill({ json: {} });
-    }
-    const saved = { ...r.request().postDataJSON(), id: "one", revision: 2 };
-    items = [...items.filter(item=>item.id!==saved.id),saved];
-    return r.fulfill({ json: saved });
-  });
+  let fail = false;
   await page.route(
     "**/api/membership-tools/projects/fixture-project/shortlists",
     (r) =>
@@ -277,61 +244,7 @@ test("F07/F08: templates and candidate notes retain selection and failed edits o
   );
   for (const app of ["foundry", "alloy"])
     for (const width of [1280, 390]) {
-      items = [
-        {
-          id: "one",
-          title: "Reusable Contribution Brief",
-          revision: 1,
-          content: {
-            kind: "role",
-            title: "Environment Artist",
-            description: "An explicit browser-test template",
-            responsibilities: "Review current work",
-            skills: [],
-          },
-        },
-      ];
       await page.setViewportSize({ width, height: 900 });
-      await fixture(page, `/test/templates?app=${app}`);
-      await page
-        .getByRole("button", { name: /Reusable Contribution Brief/ })
-        .click();
-      await expect(
-        page.getByRole("textbox", { name: "Template Name", exact: true }),
-      ).toHaveValue("Reusable Contribution Brief");
-      await page
-        .getByRole("textbox", { name: "Template Name", exact: true })
-        .fill("Retained Template Draft");
-      fail = true;
-      await page
-        .getByRole("button", { name: "Save Template", exact: true })
-        .click();
-      await expect(page.getByRole("alert")).toContainText("Local save failure");
-      await expect(
-        page.getByRole("textbox", { name: "Template Name", exact: true }),
-      ).toHaveValue("Retained Template Draft");
-      fail = false;
-      await page
-        .getByRole("button", { name: "Save Template", exact: true })
-        .click();
-      await expect(page.getByRole("alert")).toHaveCount(0);
-      await page
-        .getByRole("button", { name: "Back to Library", exact: true })
-        .click();
-      await expect(page.locator(".template-choice")).toContainText(
-        "Retained Template Draft",
-      );
-      await page.getByRole('button',{name:'Create Template',exact:true}).click();
-    await page.getByRole('textbox',{name:'Template Name',exact:true}).fill('New Reusable Template');
-    await page.getByRole('button',{name:'Save Template',exact:true}).click();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-    await page.getByRole('textbox',{name:'Template Name',exact:true}).fill('Canceled Edit');
-    await page.getByRole('button',{name:'Cancel',exact:true}).click();
-    await expect(page.getByRole('textbox',{name:'Template Name',exact:true})).toHaveValue('New Reusable Template');
-    await page.getByRole('button',{name:'Delete Template',exact:true}).click();
-    await page.getByRole('dialog',{name:'Delete Template?',exact:true}).getByRole('button',{name:'Delete Template',exact:true}).click();
-    await expect(page.locator('.template-choice').filter({hasText:'New Reusable Template'})).toHaveCount(0);
-    if (width === 390) await shot(page, `templates-${app}`);
       await fixture(page, `/test/notes?app=${app}`);
       await page
         .getByRole("button", { name: "Edit private note", exact: true })

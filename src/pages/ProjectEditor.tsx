@@ -1,5 +1,5 @@
 import { ImportExistingProject } from "../member-tools/ImportProject";
-import { TemplateControls, useUpgradeDraft } from "../components/MembershipTools";
+import { useUpgradeDraft } from "../components/MembershipTools";
 import { projectListingImageIds } from "../domain/project-media";
 import { ListingImageManager } from "../components/ListingImages";
 import { PageFrame } from "../components/PageFrame";
@@ -1051,31 +1051,6 @@ function Editor() {
                           <Trash size={18} />
                         </button>
                       </div>
-                      <TemplateControls
-                        content={{
-                          kind: "role",
-                          title: r.title,
-                          description: r.description,
-                          responsibilities: r.responsibilities,
-                          skills: r.skills
-                        }}
-                        apply={content => {
-                          if (content.kind === "role")
-                            setRoles(
-                              roles.map((row, index) =>
-                                index === i
-                                  ? {
-                                      ...row,
-                                      title: content.title,
-                                      description: content.description,
-                                      responsibilities: content.responsibilities,
-                                      skills: content.skills
-                                    }
-                                  : row
-                              )
-                            );
-                        }}
-                      />
                       <Field label="Role Title" required>
                         <input
                           value={r.title}

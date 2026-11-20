@@ -9,18 +9,13 @@ import { AlloyAppearanceContext } from "../alloy/appearance";
 import { Modal } from "../components/ui";
 import { HomePeople } from "../home/HomeView";
 import { FoundryTranscript } from "../components/FoundryTranscript";
-import { TemplateLibrary, CandidateNote } from "./MembershipWorkspace";
+import { CandidateNote } from "./MembershipWorkspace";
 const mock = vi.hoisted(() => ({
   tool: vi.fn(),
-  refresh: vi.fn(async () => {}),
-  items: [] as any[]
+  refresh: vi.fn(async () => {})
 }));
 vi.mock("../app/expansion", () => ({
-  useExpansion: () => ({
-    data: { items: mock.items, total: mock.items.length },
-    loading: false,
-    refresh: mock.refresh
-  }),
+  useExpansion: () => ({ data: { items: [], total: 0 }, loading: false, refresh: mock.refresh }),
   expansionServices: {}
 }));
 vi.mock("../components/MembershipTools", async original => ({
@@ -73,7 +68,6 @@ afterEach(async () => {
   if (root) await act(async () => root.unmount());
   host?.remove();
   mock.tool.mockReset();
-  mock.items = [];
 });
 it("renders explicit empty, loading, populated and retryable people states, including an empty collection", async () => {
   const retry = vi.fn();
@@ -114,61 +108,6 @@ it("hydrates the initial people state without replacement or hydration errors", 
   });
   expect(host.firstChild).toBe(original);
   expect(errors).toEqual([]);
-});
-it("keeps selected template editing associated, retains failed drafts and supports cancel", async () => {
-  mock.items = [
-    {
-      id: "one",
-      title: "First Template",
-      revision: 2,
-      content: {
-        kind: "role",
-        title: "Actual Role",
-        description: "Brief",
-        responsibilities: "",
-        skills: []
-      }
-    },
-    {
-      id: "two",
-      title: "Second Template",
-      revision: 1,
-      content: {
-        kind: "task",
-        task: {
-          title: "Task",
-          description: "",
-          priority: "medium",
-          labels: [],
-          checklist: []
-        }
-      }
-    }
-  ];
-  await mount(h(TemplateLibrary));
-  expect(host.querySelector("form")).toBeNull();
-  await act(async () => host.querySelector<HTMLButtonElement>(".template-choice")!.click());
-  expect(host.querySelector('[aria-current="true"]')?.textContent).toContain("First Template");
-  const input = host.querySelector<HTMLInputElement>("form input")!;
-  await enter(input, "Changed Template");
-  mock.tool.mockRejectedValueOnce(new Error("Connection unavailable"));
-  await act(async () =>
-    host
-      .querySelector("form")!
-      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
-  );
-  expect(mock.tool).toHaveBeenCalledWith(
-    "/templates/one",
-    "PATCH",
-    expect.objectContaining({ title: "Changed Template", revision: 2 })
-  );
-  expect(input.value).toBe("Changed Template");
-  expect(host.textContent).toContain("Connection unavailable");
-  await click("Cancel");
-  expect(host.querySelector<HTMLInputElement>("form input")!.value).toBe("First Template");
-  mock.tool.mockResolvedValueOnce({ ...mock.items[0], revision: 3 });
-  await click("Save Template");
-  expect(host.textContent).not.toContain("Connection unavailable");
 });
 it("saves a private note against the selected candidate and retains it on failure", async () => {
   const row = {

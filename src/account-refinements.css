@@ -107,42 +107,6 @@ html[data-input-mode="keyboard"]
   flex-wrap: wrap;
   gap: 8px;
 }
-.template-editor {
-  display: grid;
-  gap: 18px;
-}
-.template-editor fieldset {
-  min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--line);
-}
-.template-editor .editable-list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.template-editor .editable-list li {
-  display: flex;
-  align-items: start;
-  gap: 8px;
-}
-.template-editor .editable-list input {
-  flex: 1;
-  min-width: 0;
-}
-.template-editor textarea {
-  min-height: 0;
-}
-.template-editor .actions {
-  flex-wrap: wrap;
-}
-.template-preview {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 5px);
-}
 .analytics-chart {
   display: grid;
   gap: 8px;
@@ -184,9 +148,6 @@ html[data-input-mode="keyboard"]
   }
   .storage-summary h2 {
     font-size: 15px;
-  }
-  .template-editor fieldset {
-    padding: 10px;
   }
 }
 

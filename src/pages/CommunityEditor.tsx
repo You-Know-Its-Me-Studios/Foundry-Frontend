@@ -1,4 +1,4 @@
-import { FeatureGate, TemplateControls, useUpgradeDraft } from "../components/MembershipTools";
+import { FeatureGate, useUpgradeDraft } from "../components/MembershipTools";
 import { ArrayEditor } from "./CommunityArrayEditor";
 import { ListingImageManager, listingImageIds } from "../components/ListingImages";
 import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
@@ -27,8 +27,7 @@ import { useExpansion, expansionServices } from "../app/expansion";
 import type {
   CommunityKind,
   CommunityInput,
-  CommunityMap,
-  ScreeningQuestion
+  CommunityMap
 } from "../domain/expansion";
 import {
   communityFields,
@@ -762,28 +761,6 @@ function CommunityEditorContent() {
               Provide at least one video source link or a downloadable file. Either option meets
               this requirement.
             </p>
-          )}
-          {f.type === "questions" && (
-            <TemplateControls
-              content={{
-                kind: "screening",
-                questions: (Array.isArray(value) ? value : []).map((row: ScreeningQuestion) => ({
-                  question: row.question || "",
-                  rationale: row.rationale || "",
-                  evidence: row.evidence || "",
-                  strongAnswer: row.strongAnswer || "",
-                  followUp: row.followUp || "",
-                  qualification: row.qualification || "required"
-                }))
-              }}
-              apply={content => {
-                if (content.kind === "screening")
-                  update(
-                    f.key,
-                    content.questions.map(question => ({ ...question, id: crypto.randomUUID() }))
-                  );
-              }}
-            />
           )}
           <ArrayEditor
             type={f.type!}

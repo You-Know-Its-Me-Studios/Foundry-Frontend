@@ -1,24 +1,27 @@
-import { isPublicPortfolioPath } from "../domain/site-hosts";
-import { AdministrationNavigation } from "../prelaunch/AdminShell";
 import { DataState } from "../components/ExpansionUI";
 import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
-import { FoundryHeader } from "./FoundryHeader";
-import { HolidayGutters } from "../platform/HolidayGutters";
-import { headerNeedsCollapse } from "./headerFit";
-import { HeaderAccount } from "./HeaderAccount";
-import { usePageScroll } from "./usePageScroll";
-import { followPageFragment } from "./fragmentScroll";
-import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import { isAuthenticationPath, setupReturnDestination } from "../domain/application";
+import { isPublicPortfolioPath } from "../domain/site-hosts";
+import { HolidayGutters } from "../platform/HolidayGutters";
+import { AdministrationNavigation } from "../prelaunch/AdminShell";
+import { FoundryHeader } from "./FoundryHeader";
+import { followPageFragment } from "./fragmentScroll";
+import { HeaderAccount } from "./HeaderAccount";
+import { headerNeedsCollapse } from "./headerFit";
+import { shouldDismissOnEscape } from "./keyboardShortcuts";
+import { usePageScroll } from "./usePageScroll";
 
-import { RouteDataProvider, RoutePages, useRouteData } from "./data";
-import { OnboardingProvider } from "../onboarding/state";
-import { OnboardingShell } from "../onboarding/Gate";
-import "../onboarding/onboarding.css";
-import { PolicyNotices } from "../components/PolicyNotices";
-import { workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
-import { SectionNavigation } from "../components/SectionNavigation";
+import {
+  Bell,
+  BookmarkSimple,
+  CaretDown,
+  Folder,
+  Gear,
+  Rss,
+  Storefront,
+  Users
+} from "@phosphor-icons/react";
 import {
   Suspense,
   useEffect,
@@ -28,32 +31,29 @@ import {
   type ReactNode,
   type RefObject
 } from "react";
-import { layoutFamily } from "../domain/layout-family";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import {
-  Bell,
-  Folder,
-  Users,
-  BookmarkSimple,
-  Gear,
-  Rss,
-  CaretDown,
-  Storefront
-} from "@phosphor-icons/react";
+import { PolicyNotices } from "../components/PolicyNotices";
+import { SectionNavigation } from "../components/SectionNavigation";
+import { ContentLoading, ErrorBox, RequireSession } from "../components/ui";
+import { layoutFamily } from "../domain/layout-family";
+import { workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
+import { OnboardingShell } from "../onboarding/Gate";
+import "../onboarding/onboarding.css";
+import { OnboardingProvider } from "../onboarding/state";
+import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { useApp, usePerson } from "./state";
-import { RequireSession, ErrorBox, ContentLoading } from "../components/ui";
 
-import { updatePublicMetadata } from "./publicMetadata";
-import { isAccountDestination } from "./AccountLayout";
-import { brandedTitle, foundryPageLabel } from "../domain/page-title";
-import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
 import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
+import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
+import { PageLoadingScope } from "../components/loading/Loaders";
 import { alloyPath } from "../domain/origins";
-import { MaintenanceNotice } from "../platform/MaintenanceNotice";
+import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { MessagesHost } from "../messaging/Messages";
 import { FeedbackButton } from "../platform/FeedbackButton";
-import { PageLoadingScope } from "../components/loading/Loaders";
+import { MaintenanceNotice } from "../platform/MaintenanceNotice";
+import { isAccountDestination } from "./AccountLayout";
+import { updatePublicMetadata } from "./publicMetadata";
 export function Layout() {
   return (
     <RouteDataProvider>
@@ -217,7 +217,8 @@ function FoundryLayout() {
   }, [menu]);
   const isHome = location.pathname === "/";
   // Shared portfolios and business cards stand alone, without Foundry's header and footer.
-  const standalonePage = isPublicPortfolioPath(location.pathname) || /^\/card\/[^/]+\/?$/.test(location.pathname);
+  const standalonePage =
+    isPublicPortfolioPath(location.pathname) || /^\/card\/[^/]+\/?$/.test(location.pathname);
   const publicSample =
     publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
@@ -386,12 +387,9 @@ function FoundryLayout() {
           </PageLoadingScope>
         </main>
         {!isHome && !standalonePage && (
-          <FoundryFooter
-            additionalLinks={account && <FeedbackButton />}
-          />
+          <FoundryFooter additionalLinks={account && <FeedbackButton />} />
         )}
       </div>
-
     </>
   );
 }
@@ -427,7 +425,6 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
     ["/workspace/saved", "Bookmarks", BookmarkSimple],
     ["/workspace/files", "My Files", Folder],
     ["/workspace/analytics", "Analytics", Rss],
-    ["/workspace/templates", "Templates", Folder],
     ["/workspace/settings", "Profile & Account", Gear]
   ] as const;
   const activity = [
@@ -486,6 +483,7 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
       <div className="workspace-navigation-heading">
         <Link
           to="/workspace"
+          prefetch="intent"
           className="workspace-label"
           aria-disabled={pending || undefined}
           tabIndex={pending ? -1 : undefined}
@@ -516,6 +514,7 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
           <Link
             key={path}
             to={path}
+            prefetch="intent"
             data-group={group}
             className={selected === path ? "active" : undefined}
             aria-current={selected === path ? "page" : undefined}

@@ -1,46 +1,3 @@
-.template-workspace {
-  display: grid;
-  grid-template-columns: minmax(230px, 320px) minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
-}
-.template-library,
-.template-edit-region {
-  min-width: 0;
-}
-.template-list {
-  list-style: none;
-  padding: 0;
-  margin: 16px 0;
-}
-.template-choice {
-  width: 100%;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  padding: 16px 12px;
-  background: transparent;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.template-choice span {
-  font-size: 13px;
-  color: var(--muted);
-}
-.template-choice[aria-current] {
-  background: var(--foundry-selected);
-  border-left: 3px solid var(--accent);
-  color: var(--foundry-selected-text);
-}
-.template-edit-region {
-  border-left: 1px solid var(--line);
-  padding-left: 32px;
-  max-width: 850px;
-}
 .candidate-note {
   flex-basis: 100%;
   min-width: 0;
@@ -58,20 +15,6 @@
   border: 0;
 }
 @media (max-width: 700px) {
-  .template-workspace {
-    display: block;
-  }
-  .template-workspace.is-editing > .template-library {
-    display: none;
-  }
-  .template-edit-region {
-    padding: 0;
-    border: 0;
-  }
-  .template-selection-empty {
-    display: none;
-  }
-  .template-workspace button,
   .candidate-note button {
     min-height: 44px;
   }

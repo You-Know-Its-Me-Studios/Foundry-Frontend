@@ -5,7 +5,7 @@ import { createBrowserRouter, RouterProvider, useLocation } from "react-router-d
 import { PageResourceCache } from "../../src/app/resources";
 import { AppContext } from "../../src/app/state";
 import { AlloyAppearanceContext } from "../../src/alloy/appearance";
-import { TemplateLibrary, CandidateNote } from "../../src/pages/MembershipWorkspace";
+import { CandidateNote } from "../../src/pages/MembershipWorkspace";
 import { CourseExerciseContent } from "../../src/courses/CourseExerciseContent";
 import { LearningInstruction as CourseInstruction } from "../../src/courses/LearningInstruction";
 import { MyFiles, ExistingFilePicker } from "../../src/files/MyFiles";
@@ -101,8 +101,7 @@ function Fixture() {
     </div>
   );
   let content: React.ReactNode;
-  if (path.includes("templates")) content = <TemplateLibrary />;
-  else if (path.includes("notes"))
+  if (path.includes("notes"))
     content = (
       <>
         <CandidateNote

@@ -33,6 +33,7 @@ export function HeaderNavigation({
           <Link
             key={path}
             to={path}
+            prefetch="intent"
             className={publicDestination(pathname) === path ? "active" : undefined}
             aria-current={publicDestination(pathname) === path ? "page" : undefined}
           >
@@ -78,7 +79,7 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
   }, []);
   return (
     <nav className="secondary-navigation" aria-label="About Foundry">
-      <NavLink to="/how-it-works">How It Works</NavLink>
+      <NavLink to="/how-it-works" prefetch="intent">How It Works</NavLink>
       <details
         className="site-more"
         ref={more}
@@ -99,9 +100,9 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
       >
         <summary>More</summary>
         <div>
-          <NavLink to="/marketplace">Marketplace</NavLink>
-          <NavLink to="/news">News</NavLink>
-          <NavLink to="/pricing">Pricing</NavLink>
+          <NavLink to="/marketplace" prefetch="intent">Marketplace</NavLink>
+          <NavLink to="/news" prefetch="intent">News</NavLink>
+          <NavLink to="/pricing" prefetch="intent">Pricing</NavLink>
         </div>
       </details>
     </nav>

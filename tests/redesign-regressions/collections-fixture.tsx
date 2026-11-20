@@ -9,7 +9,7 @@ import {
 } from "react-router-dom";
 import { AppContext } from "../../src/app/state";
 import { PageResourceCache } from "../../src/app/resources";
-import { Templates, Shortlists } from "../../src/pages/MembershipWorkspace";
+import { Shortlists } from "../../src/pages/MembershipWorkspace";
 import {
   FoundryConversation,
   SupportConversation,
@@ -84,9 +84,7 @@ function Fixture() {
         <main className="page-frame" style={{ padding: 24 }}>
           <Link to="/collection-test/elsewhere">Leave fixture workflow</Link>
           {notice && <p role="status">{notice}</p>}
-          {path.includes("templates") ? (
-            <Templates />
-          ) : path.includes("shortlists") ? (
+          {path.includes("shortlists") ? (
             <Shortlists />
           ) : path.includes("recruitment") ? (
             <FoundryConversation />

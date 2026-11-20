@@ -1,4 +1,4 @@
-import { TemplateControls, useUpgradeDraft } from "../components/MembershipTools";
+import { useUpgradeDraft } from "../components/MembershipTools";
 import { useEffect, useId, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useLocation } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
@@ -823,40 +823,6 @@ export function TaskDialog({
                     <small className="alloy-task-error">{fieldErrors.sources}</small>
                   )}
                 </details>
-                {writable && (
-                  <details className="alloy-task-more">
-                    <summary>
-                      <DotsThree size={18} />
-                      More Options
-                    </summary>
-                    <TemplateControls
-                      content={{
-                        kind: "task",
-                        task: {
-                          title: data.title,
-                          description: data.description,
-                          priority: data.priority,
-                          labels: data.labels,
-                          checklist: data.checklist.map(item => item.text)
-                        }
-                      }}
-                      apply={content => {
-                        if (content.kind === "task") {
-                          setData({
-                            ...data,
-                            ...content.task,
-                            checklist: content.task.checklist.map(text => ({
-                              id: crypto.randomUUID(),
-                              text,
-                              done: false
-                            }))
-                          });
-                          setLabelsText(content.task.labels.join(", "));
-                        }
-                      }}
-                    />
-                  </details>
-                )}
               </div>
             </fieldset>
             {!creating && resource.data && resource.data.revision !== revision && (

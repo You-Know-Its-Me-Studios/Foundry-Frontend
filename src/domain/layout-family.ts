@@ -25,7 +25,7 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
   )
     return "conversation";
   if (
-    /^\/(?:workspace|administration|manage|moderation)(?:\/|$)|^\/(?:settings|analytics|templates|amity|files)(?:\/|$)/.test(
+    /^\/(?:workspace|administration|manage|moderation)(?:\/|$)|^\/(?:settings|analytics|amity|files)(?:\/|$)/.test(
       route
     )
   )

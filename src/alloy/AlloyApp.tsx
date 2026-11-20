@@ -75,7 +75,6 @@ export { useAlloyUnread, AlloyUnreadBridge } from "./state";
  * links to those screens continue to the Foundry destination instead. */
 const FOUNDRY_DESTINATIONS: Record<string, string> = {
   "/alloy/files": "/workspace/files",
-  "/alloy/templates": "/workspace/templates",
   "/alloy/analytics": "/workspace/analytics",
   "/alloy/settings/account": "/workspace/account",
   "/alloy/settings/security": "/workspace/security",

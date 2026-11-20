@@ -40,6 +40,7 @@ import { startTheme } from "./app/theme";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
 import { setSharedDestinationPreload } from "./app/sharedElements";
+import { registerPrefetchRoutes } from "./app/routePrefetch";
 import { Home } from "./pages/Home";
 import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
 
@@ -92,76 +93,89 @@ function AlloyRoute() {
     </React.Suspense>
   );
 }
-const Authentication = React.lazy(() =>
+const Authentication = lazyPage(() =>
   import("./pages/Authentication").then(module => ({ default: module.Authentication }))
 );
-const Agreements = React.lazy(() =>
+const Agreements = lazyPage(() =>
   import("./pages/Agreements").then(module => ({ default: module.Agreements }))
 );
-const CommercialOnboardingPage = React.lazy(() =>
+const CommercialOnboardingPage = lazyPage(() =>
   import("./pages/CommercialOnboarding").then(module => ({ default: module.CommercialOnboardingPage }))
 );
-const EditorialGuide = React.lazy(() =>
+const EditorialGuide = lazyPage(() =>
   import("./pages/EditorialGuide").then(module => ({ default: module.EditorialGuide }))
 );
-const IdentityComplete = React.lazy(() =>
+const IdentityComplete = lazyPage(() =>
   import("./pages/IdentityComplete").then(module => ({ default: module.IdentityComplete }))
 );
-const Security = React.lazy(() =>
+const Security = lazyPage(() =>
   import("./pages/Security").then(module => ({ default: module.Security }))
 );
-const MfaChallenge = React.lazy(() =>
+const MfaChallenge = lazyPage(() =>
   import("./pages/Security").then(module => ({ default: module.MfaChallenge }))
 );
-const LearningStart = React.lazy(() =>
+const LearningStart = lazyPage(() =>
   import("./pages/BeginLearning").then(module => ({ default: module.LearningStart }))
 );
-const NotificationPreferences = React.lazy(() =>
+const NotificationPreferences = lazyPage(() =>
   import("./pages/NotificationPreferences").then(module => ({
     default: module.NotificationPreferences
   }))
 );
-const StartSelling = React.lazy(() =>
+const StartSelling = lazyPage(() =>
   import("./pages/StartSelling").then(module => ({ default: module.StartSelling }))
 );
-const CreatorInvitation = React.lazy(() =>
+const CreatorInvitation = lazyPage(() =>
   import("./pages/CreatorInvitation").then(module => ({ default: module.CreatorInvitation }))
 );
-const Information = React.lazy(() =>
+const Information = lazyPage(() =>
   import("./pages/Information").then(module => ({ default: module.Information }))
 );
-const Help = React.lazy(() =>
+const Help = lazyPage(() =>
   import("./pages/Information").then(module => ({ default: module.Help }))
 );
-const RequiredOnboarding = React.lazy(() =>
+const RequiredOnboarding = lazyPage(() =>
   import("./onboarding/Onboarding").then(module => ({ default: module.RequiredOnboarding }))
 );
-const CustomPortfolio = React.lazy(() =>
+const CustomPortfolio = lazyPage(() =>
   import("./pages/CustomPortfolio").then(module => ({ default: module.CustomPortfolio }))
 );
-const EmailVerification = React.lazy(() =>
+const EmailVerification = lazyPage(() =>
   import("./pages/Authentication").then(module => ({ default: module.EmailVerification }))
 );
-const PasswordRecovery = React.lazy(() =>
+const PasswordRecovery = lazyPage(() =>
   import("./pages/Authentication").then(module => ({ default: module.PasswordRecovery }))
 );
-const AccountSettings = React.lazy(() =>
+const AccountSettings = lazyPage(() =>
   import("./pages/Authentication").then(module => ({ default: module.AccountSettings }))
 );
-const BusinessCardSettings = React.lazy(() =>
+const BusinessCardSettings = lazyPage(() =>
   import("./businessCard/BusinessCardSettings").then(module => ({ default: module.BusinessCardSettings }))
 );
-const BusinessCardPage = React.lazy(() =>
+const BusinessCardPage = lazyPage(() =>
   import("./businessCard/BusinessCardPage").then(module => ({ default: module.BusinessCardPage }))
 );
-const SellerAgreement = React.lazy(() =>
+const SellerAgreement = lazyPage(() =>
   import("./pages/SellerAgreement").then(module => ({ default: module.SellerAgreement }))
 );
-const AlloyApp = React.lazy(() =>
+/** React.lazy with a `preload()` that shares its loader, so intent prefetching
+ * (src/app/routePrefetch.ts) and the page's own render download the code once. */
+// The constraint mirrors React.lazy's own signature so each page keeps its prop types.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyPage<T extends React.ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  let pending: Promise<{ default: T }> | undefined;
+  const once = () =>
+    (pending ??= load().catch(error => {
+      pending = undefined;
+      throw error;
+    }));
+  return Object.assign(React.lazy(once), { preload: once });
+}
+const AlloyApp = lazyPage(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
 );
-const News = React.lazy(() => import("./pages/News").then(module => ({ default: module.News })));
-const Discovery = React.lazy(() =>
+const News = lazyPage(() => import("./pages/News").then(module => ({ default: module.News })));
+const Discovery = lazyPage(() =>
   import("./pages/Discovery").then(module => ({ default: module.Discovery }))
 );
 /** A lazily loaded page that renders directly once preloaded. React.lazy suspends for a tick on
@@ -169,14 +183,13 @@ const Discovery = React.lazy(() =>
  * capture that loading state instead of the page. */
 function preloadable<P extends object>(load: () => Promise<React.ComponentType<P>>) {
   let ready: React.ComponentType<P> | undefined;
-  const Lazy = React.lazy(() => load().then(component => ({ default: component })));
-  return {
-    Component: (props: P) => {
-      const Ready = ready;
-      return Ready ? <Ready {...props} /> : <Lazy {...props} />;
-    },
-    preload: () => load().then(component => void (ready = component))
+  const Lazy = lazyPage(() => load().then(component => ({ default: component })));
+  const preload = () => load().then(component => void (ready = component));
+  const Component = (props: P) => {
+    const Ready = ready;
+    return Ready ? <Ready {...props} /> : <Lazy {...props} />;
   };
+  return { Component: Object.assign(Component, { preload }), preload };
 }
 // Result cards load the detail pages ahead of a click so their shared-element transition has a
 // rendered page to morph into (src/app/sharedElements.ts).
@@ -184,14 +197,14 @@ const projectDetail = preloadable(() => import("./pages/Details").then(module =>
 const personDetail = preloadable(() => import("./pages/Details").then(module => module.PersonDetail));
 setSharedDestinationPreload(() => Promise.all([projectDetail.preload(), personDetail.preload()]));
 const ProjectDetail = projectDetail.Component;
-const RoleDetail = React.lazy(() =>
+const RoleDetail = lazyPage(() =>
   import("./pages/Details").then(module => ({ default: module.RoleDetail }))
 );
 const PersonDetail = personDetail.Component;
-const Pricing = React.lazy(() =>
+const Pricing = lazyPage(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
 );
-const OpportunityComparison = React.lazy(() =>
+const OpportunityComparison = lazyPage(() =>
   import("./pages/OpportunityComparison").then(module => ({
     default: module.OpportunityComparison
   }))
@@ -223,144 +236,141 @@ function ExistingEditorRoute() {
 }
 // Independently entered working tools retain the shared shell and resource owner.
 // Layout and AdminShell own the persistent Suspense boundary for these.
-const WorkspaceProjects = React.lazy(() =>
+const WorkspaceProjects = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.WorkspaceProjects }))
 );
-const Saved = React.lazy(() =>
+const Saved = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.Saved }))
 );
-const Following = React.lazy(() =>
+const Following = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.Following }))
 );
-const Notifications = React.lazy(() =>
+const Notifications = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.Notifications }))
 );
-const Settings = React.lazy(() =>
+const Settings = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.Settings }))
 );
-const Recruitment = React.lazy(() =>
+const Recruitment = lazyPage(() =>
   import("./pages/Recruitment").then(module => ({ default: module.Recruitment }))
 );
-const ApplicationDetail = React.lazy(() =>
+const ApplicationDetail = lazyPage(() =>
   import("./pages/Recruitment").then(module => ({ default: module.ApplicationDetail }))
 );
-const InvitationDetail = React.lazy(() =>
+const InvitationDetail = lazyPage(() =>
   import("./pages/Recruitment").then(module => ({ default: module.InvitationDetail }))
 );
-const OfferDetail = React.lazy(() =>
+const OfferDetail = lazyPage(() =>
   import("./pages/Recruitment").then(module => ({ default: module.OfferDetail }))
 );
-const Manage = React.lazy(() =>
+const Manage = lazyPage(() =>
   import("./pages/Manage").then(module => ({ default: module.Manage }))
 );
-const Moderation = React.lazy(() =>
+const Moderation = lazyPage(() =>
   import("./pages/Manage").then(module => ({ default: module.Moderation }))
 );
-const Billing = React.lazy(() =>
+const Billing = lazyPage(() =>
   import("./pages/Billing").then(module => ({ default: module.Billing }))
 );
-const WorkHub = React.lazy(() =>
+const WorkHub = lazyPage(() =>
   import("./pages/WorkHub").then(module => ({ default: module.WorkHub }))
 );
-const ProjectEditor = React.lazy(() =>
+const ProjectEditor = lazyPage(() =>
   import("./pages/ProjectEditor").then(module => ({ default: module.ProjectEditor }))
 );
-const CourseEditor = React.lazy(() =>
+const CourseEditor = lazyPage(() =>
   import("./courses/CourseEditor").then(module => ({ default: module.CourseEditor }))
 );
-const CourseManage = React.lazy(() =>
+const CourseManage = lazyPage(() =>
   import("./courses/CourseManage").then(module => ({ default: module.CourseManage }))
 );
-const CourseDashboard = React.lazy(() =>
+const CourseDashboard = lazyPage(() =>
   import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard }))
 );
-const CourseModeration = React.lazy(() =>
+const CourseModeration = lazyPage(() =>
   import("./courses/CourseModeration").then(module => ({ default: module.CourseModeration }))
 );
-const Administration = React.lazy(() =>
+const Administration = lazyPage(() =>
   import("./pages/Administration").then(module => ({ default: module.Administration }))
 );
-const MyStore = React.lazy(() =>
+const MyStore = lazyPage(() =>
   import("./pages/MyStore").then(module => ({ default: module.MyStore }))
 );
-const MarketplaceStudio = React.lazy(() =>
+const MarketplaceStudio = lazyPage(() =>
   import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio }))
 );
-const MarketplaceEditor = React.lazy(() =>
+const MarketplaceEditor = lazyPage(() =>
   import("./pages/MarketplaceEditor").then(module => ({ default: module.MarketplaceEditor }))
 );
-const MarketplaceLibrary = React.lazy(() =>
+const MarketplaceLibrary = lazyPage(() =>
   import("./pages/MarketplaceLibrary").then(module => ({ default: module.MarketplaceLibrary }))
 );
-const MarketplaceSupport = React.lazy(() =>
+const MarketplaceSupport = lazyPage(() =>
   import("./pages/MarketplaceSupport").then(module => ({ default: module.MarketplaceSupport }))
 );
-const MarketplaceAdministration = React.lazy(() =>
+const MarketplaceAdministration = lazyPage(() =>
   import("./pages/MarketplaceAdministration").then(module => ({
     default: module.MarketplaceAdministration
   }))
 );
-const Shortlists = React.lazy(() =>
+const Shortlists = lazyPage(() =>
   import("./pages/MembershipWorkspace").then(module => ({ default: module.Shortlists }))
 );
-const Templates = React.lazy(() =>
-  import("./pages/MembershipWorkspace").then(module => ({ default: module.Templates }))
-);
-const MembershipAnalytics = React.lazy(() =>
+const MembershipAnalytics = lazyPage(() =>
   import("./pages/MembershipWorkspace").then(module => ({ default: module.MembershipAnalytics }))
 );
-const MyFiles = React.lazy(() =>
+const MyFiles = lazyPage(() =>
   import("./files/MyFiles").then(module => ({ default: module.MyFiles }))
 );
-const PortfolioWizard = React.lazy(() =>
+const PortfolioWizard = lazyPage(() =>
   import("./pages/PortfolioWizard").then(module => ({ default: module.PortfolioWizard }))
 );
-const CourseCatalog = React.lazy(() =>
+const CourseCatalog = lazyPage(() =>
   import("./courses/CourseCatalog").then(module => ({ default: module.CourseCatalog }))
 );
-const CourseLibrary = React.lazy(() =>
+const CourseLibrary = lazyPage(() =>
   import("./courses/CourseCatalog").then(module => ({ default: module.CourseLibrary }))
 );
-const LearningHome = React.lazy(() =>
+const LearningHome = lazyPage(() =>
   import("./courses/CourseCatalog").then(module => ({ default: module.LearningHome }))
 );
-const CourseOverview = React.lazy(() =>
+const CourseOverview = lazyPage(() =>
   import("./courses/CourseOverview").then(module => ({ default: module.CourseOverview }))
 );
-const CourseReader = React.lazy(() =>
+const CourseReader = lazyPage(() =>
   import("./courses/CourseReader").then(module => ({ default: module.CourseReader }))
 );
-const FoundryConversation = React.lazy(() =>
+const FoundryConversation = lazyPage(() =>
   import("./pages/FoundryConversation").then(module => ({ default: module.FoundryConversation }))
 );
-const CollaborationHistory = React.lazy(() =>
+const CollaborationHistory = lazyPage(() =>
   import("./pages/FoundryConversation").then(module => ({ default: module.CollaborationHistory }))
 );
-const Learning = React.lazy(() =>
+const Learning = lazyPage(() =>
   import("./pages/Learning").then(module => ({ default: module.Learning }))
 );
-const CommunityEditor = React.lazy(() =>
+const CommunityEditor = lazyPage(() =>
   import("./pages/CommunityEditor").then(module => ({ default: module.CommunityEditor }))
 );
-const CommunityDetail = React.lazy(() =>
+const CommunityDetail = lazyPage(() =>
   import("./pages/CommunityDetail").then(module => ({ default: module.CommunityDetail }))
 );
-const PublicPortfolio = React.lazy(() =>
+const PublicPortfolio = lazyPage(() =>
   import("./pages/Portfolio").then(module => ({ default: module.PublicPortfolio }))
 );
-const Publishing = React.lazy(() =>
+const Publishing = lazyPage(() =>
   import("./pages/Portfolio").then(module => ({ default: module.Publishing }))
 );
-const Marketplace = React.lazy(() =>
+const Marketplace = lazyPage(() =>
   import("./pages/Marketplace").then(module => ({ default: module.Marketplace }))
 );
-const MarketplaceProduct = React.lazy(() =>
+const MarketplaceProduct = lazyPage(() =>
   import("./pages/Marketplace").then(module => ({ default: module.MarketplaceProduct }))
 );
-const MarketplaceStore = React.lazy(() =>
+const MarketplaceStore = lazyPage(() =>
   import("./pages/Marketplace").then(module => ({ default: module.MarketplaceStore }))
 );
-const MarketplaceCart = React.lazy(() =>
+const MarketplaceCart = lazyPage(() =>
   import("./pages/Marketplace").then(module => ({ default: module.MarketplaceCart }))
 );
 function RouteError() {
@@ -563,7 +573,6 @@ const routes: RouteObject[] = [
               { path: "projects", element: <WorkspaceProjects /> },
               { path: "recruitment", element: <Recruitment /> },
               { path: "shortlists", element: <Shortlists /> },
-              { path: "templates", element: <Templates /> },
               { path: "recruitment/conversations/:id", element: <FoundryConversation /> },
               { path: "collaboration-history", element: <CollaborationHistory /> },
               {
@@ -743,6 +752,7 @@ const router = createBrowserRouter([
   },
   ...hostRoutes
 ]);
+registerPrefetchRoutes(router.routes);
 let brandedLocation: string | undefined;
 const applyBranding = (pathname: string, search: string) => {
   const identity = pathname + search;
