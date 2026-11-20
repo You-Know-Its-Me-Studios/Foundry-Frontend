@@ -16,16 +16,21 @@ import { ErrorBox, Field, PageHead } from "../components/ui";
 import { authClient, type MfaEnrollment, type MfaStatus } from "../services/api";
 import { SectionLoader } from "../components/loading/Loaders";
 import { supportContactEmail } from "../content/legal-contact";
-import { CodeInput, FactorField } from "../components/ui/code-input";
+import { FactorField } from "../components/ui/code-input";
+import { VerificationCode, VerificationDialog } from "../components/ui/verification";
 import "./security.css";
 
+const actionTitle = {
+  replace: "Replace Authenticator",
+  recovery: "Regenerate Recovery Codes",
+  disable: "Disable MFA"
+} as const;
 const asError = (error: unknown) =>
   error instanceof Error ? error : new Error("This action could not be completed. Please retry.");
 
 export function MfaChallenge() {
   const { mfaChallenge, data, refresh, application, account } = useApp();
   const navigate = useNavigate();
-  const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error>();
   const [completed, setCompleted] = useState<string>();
@@ -115,49 +120,27 @@ export function MfaChallenge() {
           </div>
         </div>
       ) : (
-        <form
-          className="panel form-stack"
-          onSubmit={e => {
-            e.preventDefault();
-            if (lock.current) return;
-            lock.current = true;
-            setBusy(true);
-            setError(undefined);
-            void authClient.mfa
-              .challenge(code.trim())
-              .then(async result => {
-                returnTo.current = authenticationResultDestination(result.next, application);
-                setCompleted(returnTo.current);
-                setCode("");
-                await finishSignIn(returnTo.current);
-              })
-              .catch(e => {
-                setCode("");
-                setError(asError(e));
-              })
-              .finally(() => {
-                lock.current = false;
-                setBusy(false);
-              });
-          }}
-        >
-          <p>Enter a code from your authenticator app, or use one of your recovery codes.</p>
-          <FactorField value={code} onChange={setCode} />
-          <ErrorBox error={error} />
-          <div className="actions">
-            <button className="button" disabled={busy}>
-              {"Verify Sign-In"}
-            </button>
-            <button
-              className="button subtle"
-              type="button"
-              disabled={busy}
-              onClick={() => void cancel()}
-            >
-              Cancel Sign-In
-            </button>
-          </div>
-        </form>
+        <div className="panel">
+          <VerificationCode
+            title="Two-Factor Authentication"
+            showTitle={false}
+            description="Enter the 6-digit code from your authenticator app."
+            kind="authenticator"
+            recovery
+            verifyLabel="Verify Sign-In"
+            cancelLabel="Cancel Sign-In"
+            busy={busy || undefined}
+            error={error}
+            onCancel={() => void cancel()}
+            onVerify={async code => {
+              const result = await authClient.mfa.challenge(code);
+              returnTo.current = authenticationResultDestination(result.next, application);
+              setCompleted(returnTo.current);
+              // The code is spent; a failed session refresh offers Continue instead of a retry.
+              await finishSignIn(returnTo.current).catch(e => setError(asError(e)));
+            }}
+          />
+        </div>
       )}
     </AuthenticationFrame>
   );
@@ -355,9 +338,8 @@ function SecuritySettings() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState("");
-  const [emailCode, setEmailCode] = useState("");
+  const [emailDialog, setEmailDialog] = useState(true);
   const [emailConfirmationStarted, setEmailConfirmationStarted] = useState(false);
-  const [factor, setFactor] = useState("");
   const [action, setAction] = useState<"replace" | "recovery" | "disable">();
   const [enrollment, setEnrollment] = useState<MfaEnrollment>();
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>();
@@ -392,13 +374,13 @@ function SecuritySettings() {
   const confirmationExpiresAt = status?.emailConfirmation?.expiresAt;
   useEffect(() => {
     if (!confirmationId || !confirmationExpiresAt) {
-      setEmailCode("");
+      setEmailDialog(true);
       return;
     }
     setEmailConfirmationStarted(true);
     const timeout = setTimeout(
       () => {
-        setEmailCode("");
+        setEmailDialog(true);
         setStatus(current =>
           current?.emailConfirmation?.confirmationId === confirmationId
             ? { ...current, emailConfirmation: undefined }
@@ -463,13 +445,16 @@ function SecuritySettings() {
       );
     } else setEnrollment(result);
   }, []);
+  async function cancelAction() {
+    await cancelSetup();
+    setAction(undefined);
+  }
   async function cancelSetup() {
     await authClient.mfa.cancelEnrollment();
     if (!mounted.current) return;
     setEnrollment(undefined);
-    setFactor("");
     setPassword("");
-    setEmailCode("");
+    setEmailDialog(true);
     setEmailConfirmationStarted(false);
     resumeAttempted.current = false;
     setStatus(current =>
@@ -569,19 +554,18 @@ function SecuritySettings() {
                                 Confirm it’s you before adding an authenticator to your account.
                               </p>
                             )}
-                            {status.emailConfirmation && (
-                              <form
-                                id="mfa-email-confirmation"
-                                className="form-stack"
-                                onSubmit={e => {
-                                  e.preventDefault();
+                            {status.emailConfirmation && emailDialog && (
+                              <VerificationDialog
+                                title="Confirm Your Sign-In"
+                                description="Enter the 6-digit code sent to your account email."
+                                verifyLabel="Confirm Code"
+                                busy={busy || undefined}
+                                error={error}
+                                onCancel={() => setEmailDialog(false)}
+                                onVerify={code => {
                                   const confirmation = status.emailConfirmation!;
-                                  void run(async () => {
-                                    await authClient.mfa.confirmEmail(
-                                      confirmation.confirmationId,
-                                      emailCode.trim()
-                                    );
-                                    setEmailCode("");
+                                  return run(async () => {
+                                    await authClient.mfa.confirmEmail(confirmation.confirmationId, code);
                                     setEmailConfirmationStarted(false);
                                     setStatus(current =>
                                       current
@@ -597,12 +581,7 @@ function SecuritySettings() {
                                     else await refreshSecurity();
                                   });
                                 }}
-                              >
-                                <p>Enter the 8-digit code sent to your account email.</p>
-                                <Field label="Email Confirmation Code" required>
-                                  <CodeInput length={8} value={emailCode} onChange={setEmailCode} />
-                                </Field>
-                              </form>
+                              />
                             )}
                             {account?.hasPassword && (
                               <form
@@ -637,11 +616,12 @@ function SecuritySettings() {
                             <div className="actions">
                               {status.emailConfirmation && (
                                 <button
-                                  form="mfa-email-confirmation"
+                                  type="button"
                                   className="button"
                                   disabled={busy}
+                                  onClick={() => setEmailDialog(true)}
                                 >
-                                  {"Confirm Code"}
+                                  Enter Email Code
                                 </button>
                               )}
                               {account?.hasPassword && (
@@ -734,7 +714,6 @@ function SecuritySettings() {
                               disabled={busy}
                               onClick={() => {
                                 setAction("replace");
-                                setFactor("");
                               }}
                             >
                               Replace Authenticator
@@ -754,7 +733,6 @@ function SecuritySettings() {
                               disabled={busy}
                               onClick={() => {
                                 setAction("recovery");
-                                setFactor("");
                               }}
                             >
                               Regenerate Recovery Codes
@@ -774,7 +752,6 @@ function SecuritySettings() {
                                 disabled={busy}
                                 onClick={() => {
                                   setAction("disable");
-                                  setFactor("");
                                 }}
                               >
                                 Disable MFA
@@ -783,14 +760,48 @@ function SecuritySettings() {
                           )}
                         </div>
                       )}
-                      {action && (
-                        <form
-                          className="security-change form-stack"
-                          onSubmit={e => {
-                            e.preventDefault();
-                            void run(async () => {
+                      {action && !status.recentPrimaryAuthentication && (
+                        <section className="security-change form-stack">
+                          <h3>{actionTitle[action]}</h3>
+                          <p>Confirm your sign-in above to continue.</p>
+                          <div className="actions">
+                            <button
+                              type="button"
+                              className="button subtle"
+                              disabled={busy}
+                              onClick={() => void run(cancelAction)}
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </section>
+                      )}
+                      {action && status.recentPrimaryAuthentication && (
+                        <VerificationDialog
+                          title={actionTitle[action]}
+                          description={
+                            action === "recovery"
+                              ? "Your previous recovery codes will stop working. Enter a code from your authenticator app."
+                              : action === "disable"
+                                ? "Your account will no longer require an authenticator code at sign-in. Enter a code from your authenticator app."
+                                : "Enter a code from your current authenticator app."
+                          }
+                          kind="authenticator"
+                          recovery
+                          verifyLabel={
+                            action === "replace"
+                              ? "Set Up Replacement"
+                              : action === "recovery"
+                                ? "Generate New Codes"
+                                : "Disable MFA"
+                          }
+                          busy={busy || undefined}
+                          error={error}
+                          onCancel={() => void run(cancelAction)}
+                          onVerify={factor =>
+                            run(async () => {
                               if (action === "replace") {
-                                const result = await authClient.mfa.enrollment(factor.trim());
+                                const result = await authClient.mfa.enrollment(factor);
                                 if ("confirmationRequired" in result)
                                   throw new Error(
                                     "Confirm your sign-in again before replacing your authenticator."
@@ -798,7 +809,7 @@ function SecuritySettings() {
                                 setError(undefined);
                                 setEnrollment(result);
                               } else if (action === "recovery") {
-                                const result = await authClient.mfa.recoveryCodes(factor.trim());
+                                const result = await authClient.mfa.recoveryCodes(factor);
                                 setRecoveryCodes(result.recoveryCodes);
                                 setStatus(current =>
                                   current
@@ -810,7 +821,7 @@ function SecuritySettings() {
                                 );
                                 setMessage("Your previous recovery codes no longer work.");
                               } else {
-                                await authClient.mfa.disable(factor.trim());
+                                await authClient.mfa.disable(factor);
                                 setStatus(current =>
                                   current
                                     ? {
@@ -824,59 +835,10 @@ function SecuritySettings() {
                                 setMessage("MFA is disabled.");
                               }
                               setAction(undefined);
-                              setFactor("");
                               await refreshSecurity();
-                            });
-                          }}
-                        >
-                          <h3>
-                            {action === "replace"
-                              ? "Replace Authenticator"
-                              : action === "recovery"
-                                ? "Regenerate Recovery Codes"
-                                : "Disable MFA"}
-                          </h3>
-                          {action === "recovery" && (
-                            <p>Your previous recovery codes will stop working.</p>
-                          )}
-                          {action === "disable" && (
-                            <p>
-                              Your account will no longer require an authenticator code at sign-in.
-                            </p>
-                          )}
-                          {status.recentPrimaryAuthentication ? (
-                            <FactorField value={factor} onChange={setFactor} />
-                          ) : (
-                            <p>Confirm your sign-in above to continue.</p>
-                          )}
-                          <div className="actions">
-                            <button
-                              className="button"
-                              disabled={busy || !status.recentPrimaryAuthentication}
-                            >
-                              {action === "replace" ? (
-                                "Set Up Replacement"
-                              ) : action === "recovery" ? (
-                                "Generate New Codes"
-                              ) : (
-                                "Disable MFA"
-                              )}
-                            </button>
-                            <button
-                              type="button"
-                              className="button subtle"
-                              disabled={busy}
-                              onClick={() =>
-                                void run(async () => {
-                                  await cancelSetup();
-                                  setAction(undefined);
-                                })
-                              }
-                            >
-                              Cancel
-                            </button>
-                          </div>
-                        </form>
+                            })
+                          }
+                        />
                       )}
                     </>
                   )

@@ -26,9 +26,7 @@ export function CodeInput({
   const complete = code.length === length;
   // The form's own required check: it stops submission and points at the first box.
   useEffect(() => {
-    boxes.current[0]?.setCustomValidity(
-      required && !complete ? `Enter all ${length} digits.` : ""
-    );
+    boxes.current[0]?.setCustomValidity(required && !complete ? `Enter all ${length} digits.` : "");
   }, [required, complete, length]);
   useEffect(() => {
     if (autoFocus) boxes.current[Math.min(code.length, length - 1)]?.focus();

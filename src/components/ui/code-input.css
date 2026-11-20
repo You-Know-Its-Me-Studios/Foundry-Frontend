@@ -1,4 +1,4 @@
-/* One box per digit; boxes shrink together on narrow screens so an 8-digit code still fits. */
+/* One box per digit; boxes shrink together on narrow screens. */
 .code-input {
   display: flex;
   gap: 8px;
@@ -38,4 +38,39 @@
     height: 52px;
     font-size: 20px;
   }
+}
+/* The shared verification card and dialog (verification.tsx). */
+.verification-code {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  text-align: center;
+}
+.verification-code h2 {
+  margin: 0;
+}
+.verification-code-description {
+  margin: 0;
+  max-width: 42ch;
+}
+.verification-code .code-input {
+  justify-content: center;
+}
+.verification-code .factor-field {
+  justify-items: center;
+}
+.verification-code .factor-field > .field input:not(.code-input input) {
+  text-align: center;
+}
+.verification-code-actions {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  width: 100%;
+}
+.verification-code-actions > .button {
+  min-width: min(240px, 100%);
+}
+.app-dialog.verification-dialog {
+  width: min(460px, calc(100vw - 32px));
 }

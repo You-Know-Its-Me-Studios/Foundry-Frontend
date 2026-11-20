@@ -5,7 +5,8 @@ import { usePageResource } from "../app/usePageResource";
 import { ServiceError } from "../domain/models";
 import { authClient, request } from "../services/api";
 import { ErrorBox, Field } from "./ui";
-import { CodeInput, FactorField } from "./ui/code-input";
+import { CodeInput } from "./ui/code-input";
+import { VerificationDialog } from "./ui/verification";
 
 type EmailChange = { id: string; email: string; expiresAt: string };
 const emailApi = {
@@ -40,8 +41,7 @@ export function AccountEmailChange() {
     [email, setEmail] = useState(""),
     [password, setPassword] = useState("");
   const [identityCode, setIdentityCode] = useState(""),
-    [emailCode, setEmailCode] = useState(""),
-    [factorCode, setFactorCode] = useState("");
+    [codeOpen, setCodeOpen] = useState(true);
   const [notice, setNotice] = useState("");
   const pending = state.data?.pending,
     status = state.data?.status;
@@ -52,8 +52,6 @@ export function AccountEmailChange() {
     setEmail("");
     setPassword("");
     setIdentityCode("");
-    setEmailCode("");
-    setFactorCode("");
     task.clearError();
   };
   const submit = (event: FormEvent) => {
@@ -62,18 +60,6 @@ export function AccountEmailChange() {
     setNotice("");
     void task.run(async () => {
       try {
-        if (pending) {
-          const result = await emailApi.confirm(
-            pending.id,
-            emailCode.trim(),
-            factorCode.trim() || undefined
-          );
-          reset();
-          setOpen(false);
-          await refresh();
-          setNotice(`Your sign-in email is now ${result.email}.`);
-          return;
-        }
         if (needsIdentity) {
           if (account.hasPassword) {
             await authClient.reauthenticate(password);
@@ -86,10 +72,8 @@ export function AccountEmailChange() {
             setIdentityCode("");
           } else throw new Error("Confirm your connected sign-in first.");
         }
-        const started = await emailApi.start(email.trim().toLowerCase());
-        setNotice(
-          `Enter the code sent to ${started.email}. Your current email stays active until you confirm.`
-        );
+        await emailApi.start(email.trim().toLowerCase());
+        setCodeOpen(true);
       } finally {
         await state.refresh({ background: true });
       }
@@ -103,7 +87,52 @@ export function AccountEmailChange() {
       setNotice("");
       await state.refresh({ background: true });
     });
-  if (!open && !pending)
+  // A pending change is confirmed in the shared verification dialog.
+  if (pending)
+    return (
+      <div className="account-email-change form-stack">
+        <p>
+          Confirm <strong>{pending.email}</strong> to finish changing your sign-in email. Your
+          current email stays active until then.
+        </p>
+        <div className="actions">
+          <button type="button" className="button" onClick={() => setCodeOpen(true)}>
+            Enter Code
+          </button>
+          <button type="button" className="button subtle" disabled={task.pending} onClick={cancel}>
+            Cancel Change
+          </button>
+        </div>
+        {!codeOpen && task.error && <ErrorBox error={task.error} />}
+        {codeOpen && (
+          <VerificationDialog
+            title="Confirm New Email"
+            description={
+              <>
+                Enter the 6-digit code sent to <strong>{pending.email}</strong>. Other signed-in
+                devices will be signed out.
+              </>
+            }
+            secondFactor={!!status?.enabled}
+            verifyLabel="Confirm New Email"
+            onCancel={() => setCodeOpen(false)}
+            onResend={async () => {
+              await emailApi.start(pending.email);
+              await state.refresh({ background: true });
+            }}
+            onVerify={async (code, factor) => {
+              const result = await emailApi.confirm(pending.id, code, factor || undefined);
+              reset();
+              setOpen(false);
+              await refresh();
+              await state.refresh({ background: true });
+              setNotice(`Your sign-in email is now ${result.email}.`);
+            }}
+          />
+        )}
+      </div>
+    );
+  if (!open)
     return (
       <div className="account-email-change">
         <button
@@ -122,32 +151,7 @@ export function AccountEmailChange() {
   return (
     <form className="account-email-change form-stack" onSubmit={submit}>
       {state.error && <ErrorBox error={state.error} retry={() => void state.refresh()} />}
-      {pending ? (
-        <>
-          <p>
-            Enter the 8-digit code sent to <strong>{pending.email}</strong>. Other signed-in devices
-            will be signed out.
-          </p>
-          <Field label="Confirmation Code" required error={fields.emailCode}>
-            <CodeInput
-              length={8}
-              value={emailCode}
-              onChange={setEmailCode}
-              disabled={task.pending}
-              autoFocus
-            />
-          </Field>
-          {status?.enabled && (
-            <FactorField
-              value={factorCode}
-              onChange={setFactorCode}
-              disabled={task.pending}
-              error={fields.factorCode}
-            />
-          )}
-        </>
-      ) : (
-        <>
+      <>
           <Field label="New Email" required error={fields.email}>
             <input
               type="email"
@@ -178,7 +182,7 @@ export function AccountEmailChange() {
             ) : status.emailConfirmation ? (
               <Field label="Code Sent to Your Current Email" required error={fields.code}>
                 <CodeInput
-                  length={8}
+                  length={6}
                   value={identityCode}
                   onChange={setIdentityCode}
                   disabled={task.pending}
@@ -202,13 +206,12 @@ export function AccountEmailChange() {
                   ))}
               </div>
             ))}
-        </>
-      )}
+      </>
       {!Object.keys(fields).length && <ErrorBox error={task.error} />}
       {notice && <p role="status">{notice}</p>}
       <div className="actions">
         <button className="button" disabled={task.pending || state.loading}>
-          {pending ? "Confirm New Email" : "Send Confirmation Code"}
+          Send Confirmation Code
         </button>
         <button type="button" className="button subtle" disabled={task.pending} onClick={cancel}>
           Cancel

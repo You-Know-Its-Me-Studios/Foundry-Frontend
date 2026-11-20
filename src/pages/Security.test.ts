@@ -80,18 +80,18 @@ async function render(component = createElement(Security), route = "/workspace/s
   });
 }
 const button = (label: string) =>
-  Array.from(container.querySelectorAll("button")).find(item => item.textContent === label)!;
+  Array.from(document.querySelectorAll("button")).find(item => item.textContent === label)!;
 async function click(label: string) {
   await act(async () => button(label).click());
 }
 /** A text field by its label, or the first box of a boxed code field labelled `label`; filling
  * that box spreads the code across the boxes as a paste or autofill does. */
 function field(label: string) {
-  const direct = container.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`);
+  const direct = document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`);
   if (direct) return direct;
-  const name = [...container.querySelectorAll("label span")].find(span => span.textContent === label);
+  const name = [...document.querySelectorAll("label span")].find(span => span.textContent === label);
   return name
-    ? container.querySelector<HTMLInputElement>(`[role="group"][aria-labelledby="${name.id}"] input`)
+    ? document.querySelector<HTMLInputElement>(`[role="group"][aria-labelledby="${name.id}"] input`)
     : null;
 }
 async function input(label: string, value: string) {
@@ -102,6 +102,12 @@ async function input(label: string, value: string) {
   });
 }
 beforeEach(() => {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false;
+  };
   vi.clearAllMocks();
   (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
   mocks.app = {
@@ -166,17 +172,17 @@ describe("Security Controls", () => {
     });
     await render(createElement(Security), "/workspace/security?reauth=email");
     expect(mocks.enrollment).not.toHaveBeenCalled();
-    expect(field("Email Confirmation Code")).not.toBeNull();
-    await input("Email Confirmation Code", "12345678");
+    expect(field("Verification Code")).not.toBeNull();
+    await input("Verification Code", "123456");
     await click("Confirm Code");
-    expect(mocks.confirmEmail).toHaveBeenCalledWith("bound-email", "12345678");
+    expect(mocks.confirmEmail).toHaveBeenCalledWith("bound-email", "123456");
     expect(mocks.enrollment).toHaveBeenCalledOnce();
     expect(container.querySelector(".authenticator-secret")).not.toBeNull();
     expect(mocks.confirm).not.toHaveBeenCalled();
   });
   it("does not expose email confirmation from a return parameter alone", async () => {
     await render(createElement(Security), "/workspace/security?reauth=email");
-    expect(field("Email Confirmation Code")).toBeNull();
+    expect(field("Verification Code")).toBeNull();
     expect(mocks.confirmEmail).not.toHaveBeenCalled();
     expect(mocks.enrollment).not.toHaveBeenCalled();
     expect(button("Set Up Authenticator App")).toBeTruthy();
@@ -194,7 +200,7 @@ describe("Security Controls", () => {
     });
     await render(createElement(Security), "/workspace/security?reauth=email");
     await act(async () => new Promise(resolve => setTimeout(resolve, 10)));
-    expect(field("Email Confirmation Code")).toBeNull();
+    expect(field("Verification Code")).toBeNull();
     expect(container.textContent).toContain("Your email confirmation expired.");
     expect(container.querySelector('a[href*="github?reauth=true"]')).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
@@ -213,7 +219,7 @@ describe("Security Controls", () => {
       })
       .mockResolvedValue({ ...configured, enabled: true });
     await render(createElement(Security), "/workspace/security?reauth=email");
-    await input("Email Confirmation Code", "12345678");
+    await input("Verification Code", "123456");
     await click("Confirm Code");
     expect(mocks.enrollment).not.toHaveBeenCalled();
     expect(mocks.disable).not.toHaveBeenCalled();
@@ -244,9 +250,9 @@ describe("Security Controls", () => {
       new Error("Confirm with your connected account again.")
     );
     await render();
-    await input("Email Confirmation Code", "12345678");
+    await input("Verification Code", "123456");
     await click("Confirm Code");
-    expect(field("Email Confirmation Code")).toBeNull();
+    expect(field("Verification Code")).toBeNull();
     expect(container.querySelector('a[href*="github?reauth=true"]')).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
   });
