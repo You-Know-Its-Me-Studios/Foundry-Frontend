@@ -17,11 +17,10 @@ Frontend construction: `src/services/index.ts`; credentialed request/CSRF handli
 | Private downloads/attachments | `/community/:kind/:id/download/:versionId`, `/attachments/:mediaId` | Entitlement + record permission before fresh five-minute URL; object keys retained server-side |
 | Prices, credits, membership, orders | `/commerce/pricing`, `/account`, `/quote`, `/checkout`, `/orders/:id/*`, `/portal`, `/cancel`, `/seller`, `/introduction/:id` | Server pricing/allowance/accepted snapshots; verified account for purchases; private buyer/seller records |
 | Payment webhooks | `/payments/webhook` | Raw signed body before JSON/session/CSRF middleware; canonical provider reconciliation |
-| Resource bundles | `/creator-bundles`, `/:id/actions` | Admin proposal/funding record, creator consent, period-limited inclusion and withdrawal |
+| Resource bundles | `/creator-bundles`, `/:id/actions` | Existing proposal record, creator consent, period-limited inclusion and withdrawal |
 | Fit and recruitment support | `/fit/:roleId/:personId`, `/application-feedback/:id`, `/availability/reconfirm`, `/recruitment/:id/reconfirm`, `/work/:id/to-breakdown` | Declared evidence only, actual applicant/owner permissions, explicit reuse/publication |
 | Portfolios | `/portfolio/:id/domain*`, `/portfolio-metadata/:id`, `/portfolio-host/:host` | Unique ownership claims, public metadata only; custom-host boot omits private session initialization |
 | Promotion and partners | `/placements`, `/placement-events`, `/partners/:id/click` | Approved/funded inventory, signed actor-bound events, budget transactions and separate conversion records |
-| Moderation | `/community-moderation`, `/:id` and existing report routes | Explicit moderator/admin, stored outcomes and listing visibility |
 
 Community kinds: resources, contributions, submissions, references, crews, sessions, rolePlans, wrapUps, products, portfolios, partners, inventory, campaigns, sponsorships, support, engagements and alerts. Member sessions use the `memberSessions` collection; authentication uses `sessions`.
 

@@ -48,7 +48,7 @@ export function canonicalDestination(value: string, hostname = browserHostname()
     url.hostname = "alloy.joinfoundry.xyz";
   } else if (
     isAlloyHostname(hostname) &&
-    /^(?:\/(?:workspace|projects|marketplace|stores|learning|pricing|help|terms|privacy|moderation|portfolio)(?:\/|$)|\/people\/)/.test(
+    /^(?:\/(?:workspace|projects|marketplace|stores|learning|pricing|help|terms|privacy|portfolio)(?:\/|$)|\/people\/)/.test(
       url.pathname
     )
   )

@@ -244,7 +244,7 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
   }
 }
 const privatePath = (pathname: string) =>
-  /^\/(workspace|manage|moderation|sign-in|register|onboarding|verify-email|forgot-password|reset-password|card)(\/|$)/.test(pathname) || /^\/alloy\//.test(pathname) || pathname === "/projects/new" || /\/edit\/?$/.test(pathname) || pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(pathname);
+  /^\/(workspace|manage|sign-in|register|onboarding|verify-email|forgot-password|reset-password|card)(\/|$)/.test(pathname) || /^\/alloy\//.test(pathname) || pathname === "/projects/new" || /\/edit\/?$/.test(pathname) || pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(pathname);
 /** The public page for a URL and its HTTP status, shared by every presentation of it (the
  * application's server-rendered page and the agent presentation). Public records are
  * re-authorized on every request, so privacy changes and unpublishing take effect at once. */

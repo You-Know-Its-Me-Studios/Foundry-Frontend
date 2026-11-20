@@ -130,63 +130,6 @@ export type Statement = {
   createdAt: string;
 };
 export type Person = { id: string; name: string; handle: string };
-export type AdminApplication = Partnership & { creator: Person | null };
-export type AdminApplicationDetail = AdminApplication & {
-  samples: { kind: ContentKind; id: string; title: string }[];
-  identity: { verified: boolean; status: string };
-  agreements: {
-    id: string;
-    status: string;
-    issuedAt: string;
-    signedAt?: string;
-    signatureId?: string;
-    digest: string;
-    terms: AgreementTerms;
-    document: { id: string; version: number; title: string };
-  }[];
-  events: PartnershipEvent[];
-  submissions: number;
-};
-export type PartnershipDocument = {
-  id: string;
-  version: number;
-  title: string;
-  body: string;
-  digest: string;
-  createdAt: string;
-};
-export type Program = {
-  id: string;
-  version: number;
-  poolRateBps: number;
-  statementHoldDays: number;
-  reason: string;
-  createdAt: string;
-};
-export type RoyaltyRun = {
-  id: string;
-  kind: "dry-run" | "final";
-  period: string;
-  complete: boolean;
-  missing: { tax: number; processingFee: number };
-  heldInvoices: number;
-  operational: boolean;
-  createdAt: string;
-  digest: string;
-  outputs: {
-    allocated: number;
-    qualifyingRevenue: number;
-    creators?: {
-      creatorId: string;
-      agreementId: string;
-      poolRateBps: number;
-      units: number;
-      members: number;
-      amount: number;
-    }[];
-  };
-  inputs?: { engagements: { counted: number; excluded: Record<string, number> } };
-};
 
 const q = (values: Record<string, string | number | undefined>) => {
   const params = new URLSearchParams();

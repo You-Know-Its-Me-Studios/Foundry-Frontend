@@ -41,7 +41,7 @@ export function SignedInDevices() {
         </button>
       </div>
       <p>
-        Your active browser sessions. Linked Foundry, Alloy, and Admin sessions appear together.
+        Your active browser sessions. Linked Foundry and Alloy sessions appear together.
         Activity updates about every five minutes.
       </p>
       <ErrorBox error={state.error || task.error} retry={() => void state.refresh()} />

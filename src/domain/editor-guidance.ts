@@ -57,7 +57,7 @@ export const resourceHints: Record<string, string> = {
   contents:
     "List what readers receive, one item per line. This is the preview shown before access.",
   plusIncluded:
-    "Plus inclusion requires a funded creator agreement or Foundry administration approval.",
+    "Plus inclusion requires a funded creator agreement.",
   access:
     "Free opens the content to eligible readers. Paid requires a purchase. Plus requires approved membership inclusion.",
   confirmationReference:
