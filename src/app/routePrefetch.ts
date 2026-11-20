@@ -1,6 +1,5 @@
 import {
   isValidElement,
-  useContext,
   useEffect,
   useRef,
   type FocusEvent,
@@ -8,7 +7,6 @@ import {
   type ReactNode
 } from "react";
 import { createPath, matchRoutes, type RouteObject, type To } from "react-router-dom";
-import { AppContext } from "./state";
 
 /** Loads a route's page code (and its data, when the page reads route data) once the person shows
  * they mean to open a link: the pointer settles on it, they press it, or they reach it from the
@@ -48,8 +46,14 @@ function watchScroll() {
 }
 const justScrolled = () => performance.now() - lastScroll < SCROLL_GRACE_MS;
 
-type Context = NonNullable<React.ContextType<typeof AppContext>>;
-function prefetch(href: string, app: Context | null | undefined) {
+/** Warms a route's data in the shared page cache. Registered by RouteDataProvider, which owns the
+ * cache and knows the session, so links stay independent of application state. */
+let warmData: ((href: string) => void) | undefined;
+export function setRouteDataPrefetch(warm: ((href: string) => void) | undefined) {
+  warmData = warm;
+}
+
+function prefetch(href: string) {
   const url = new URL(href, window.location.href);
   if (url.origin !== window.location.origin) return;
   const target = url.pathname + url.search;
@@ -61,11 +65,7 @@ function prefetch(href: string, app: Context | null | undefined) {
     for (const match of matchRoutes(routes, url.pathname) || []) pagesIn(match.route.element, found);
     void Promise.all(found.map(load => load())).catch(() => loaded.delete(url.pathname));
   }
-  // Route data, through the same cache the page reads; it skips entries that are still fresh.
-  // Signed-out visitors cannot read workspace data, so nothing is requested for it.
-  if (!app?.resources) return;
-  if (!app.data.session.profileId && /^\/(?:workspace|manage)(?:\/|$)/.test(url.pathname)) return;
-  void import("./data").then(({ warmRouteData }) => warmRouteData(app.resources, target).ready).catch(() => undefined);
+  warmData?.(target);
 }
 
 type Handlers = {
@@ -82,7 +82,6 @@ type Handlers = {
 /** Intent handlers for a link to `to`, chained after the link's own handlers. Returns the link's
  * handlers unchanged when `to` is undefined (prefetching not requested). */
 export function useIntentPrefetch(to: To | undefined, own: Handlers): Handlers {
-  const app = useContext(AppContext);
   const timer = useRef<number | undefined>(undefined);
   const anchor = useRef<{ x: number; y: number } | null>(null);
   const pressed = useRef(false);
@@ -95,7 +94,7 @@ export function useIntentPrefetch(to: To | undefined, own: Handlers): Handlers {
   };
   const now = () => {
     cancel();
-    prefetch(href, app);
+    prefetch(href);
   };
   const later = () => {
     cancel();
@@ -103,7 +102,7 @@ export function useIntentPrefetch(to: To | undefined, own: Handlers): Handlers {
       timer.current = undefined;
       // The page moved under a resting pointer: wait for the pointer itself to move.
       if (justScrolled()) anchor.current = null;
-      else prefetch(href, app);
+      else prefetch(href);
     }, INTENT_MS);
   };
   const hover = (event: PointerEvent) => event.pointerType === "mouse" || event.pointerType === "pen";

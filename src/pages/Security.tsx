@@ -16,36 +16,11 @@ import { ErrorBox, Field, PageHead } from "../components/ui";
 import { authClient, type MfaEnrollment, type MfaStatus } from "../services/api";
 import { SectionLoader } from "../components/loading/Loaders";
 import { supportContactEmail } from "../content/legal-contact";
+import { CodeInput, FactorField } from "../components/ui/code-input";
 import "./security.css";
 
 const asError = (error: unknown) =>
   error instanceof Error ? error : new Error("This action could not be completed. Please retry.");
-
-export function FactorField({
-  value,
-  onChange,
-  recovery = true
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  recovery?: boolean;
-}) {
-  return (
-    <Field label={recovery ? "Authenticator or Recovery Code" : "Authenticator Code"} required>
-      <input
-        value={value}
-        onChange={e => onChange(e.target.value)}
-        autoComplete="one-time-code"
-        autoCapitalize="none"
-        spellCheck={false}
-        inputMode={recovery ? "text" : "numeric"}
-        maxLength={recovery ? 64 : 6}
-        pattern={recovery ? undefined : "[0-9]{6}"}
-        required
-      />
-    </Field>
-  );
-}
 
 export function MfaChallenge() {
   const { mfaChallenge, data, refresh, application, account } = useApp();
@@ -625,15 +600,7 @@ function SecuritySettings() {
                               >
                                 <p>Enter the 8-digit code sent to your account email.</p>
                                 <Field label="Email Confirmation Code" required>
-                                  <input
-                                    value={emailCode}
-                                    onChange={e => setEmailCode(e.target.value)}
-                                    inputMode="numeric"
-                                    autoComplete="one-time-code"
-                                    pattern="[0-9]{8}"
-                                    maxLength={8}
-                                    required
-                                  />
+                                  <CodeInput length={8} value={emailCode} onChange={setEmailCode} />
                                 </Field>
                               </form>
                             )}

@@ -1,6 +1,6 @@
 import { PageNavigation } from "../components/PageNavigation";
 
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useNavigate } from "../components/ApplicationNavigation";
 import type { ViewData } from "../domain/models";
@@ -10,6 +10,7 @@ import { AppContext, useApp } from "./state";
 import { useExpansion } from "./expansion";
 import { PageLoader } from "../components/loading/Loaders";
 import type { PageResourceCache } from "./resources";
+import { setRouteDataPrefetch } from "./routePrefetch";
 
 const arrays = [
   "profiles",
@@ -339,6 +340,18 @@ export function warmRouteData(resources: PageResourceCache, href: string) {
 export function RouteDataProvider({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation(),
     app = useApp();
+  const { resources } = app,
+    signedIn = !!app.data.session.profileId;
+  // Links prefetched on intent (src/app/routePrefetch.ts) warm their data through this cache, which
+  // skips entries that are still fresh. Signed-out visitors cannot read workspace data.
+  useEffect(() => {
+    setRouteDataPrefetch(href => {
+      if (!signedIn && /^\/(?:workspace|manage)(?:\/|$)/.test(new URL(href, window.location.href).pathname))
+        return;
+      void warmRouteData(resources, href).ready.catch(() => undefined);
+    });
+    return () => setRouteDataPrefetch(undefined);
+  }, [resources, signedIn]);
   const params = new URLSearchParams(search),
     route = routeQuery(pathname, params);
   const workspaceRoute =

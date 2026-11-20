@@ -5,6 +5,7 @@ import { usePageResource } from "../app/usePageResource";
 import { ServiceError } from "../domain/models";
 import { authClient, request } from "../services/api";
 import { ErrorBox, Field } from "./ui";
+import { CodeInput, FactorField } from "./ui/code-input";
 
 type EmailChange = { id: string; email: string; expiresAt: string };
 const emailApi = {
@@ -128,28 +129,21 @@ export function AccountEmailChange() {
             will be signed out.
           </p>
           <Field label="Confirmation Code" required error={fields.emailCode}>
-            <input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{8}"
-              maxLength={8}
-              required
+            <CodeInput
+              length={8}
               value={emailCode}
+              onChange={setEmailCode}
               disabled={task.pending}
-              onChange={event => setEmailCode(event.target.value)}
+              autoFocus
             />
           </Field>
           {status?.enabled && (
-            <Field label="Authenticator or Recovery Code" required error={fields.factorCode}>
-              <input
-                autoComplete="one-time-code"
-                maxLength={100}
-                required
-                value={factorCode}
-                disabled={task.pending}
-                onChange={event => setFactorCode(event.target.value)}
-              />
-            </Field>
+            <FactorField
+              value={factorCode}
+              onChange={setFactorCode}
+              disabled={task.pending}
+              error={fields.factorCode}
+            />
           )}
         </>
       ) : (
@@ -183,15 +177,11 @@ export function AccountEmailChange() {
               </Field>
             ) : status.emailConfirmation ? (
               <Field label="Code Sent to Your Current Email" required error={fields.code}>
-                <input
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]{8}"
-                  maxLength={8}
-                  required
+                <CodeInput
+                  length={8}
                   value={identityCode}
+                  onChange={setIdentityCode}
                   disabled={task.pending}
-                  onChange={event => setIdentityCode(event.target.value)}
                 />
               </Field>
             ) : (

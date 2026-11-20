@@ -1,0 +1,41 @@
+/* One box per digit; boxes shrink together on narrow screens so an 8-digit code still fits. */
+.code-input {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: calc(var(--code-length, 6) * 52px + (var(--code-length, 6) - 1) * 8px);
+}
+.code-input input {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  max-width: 52px;
+  height: 58px;
+  padding: 0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  caret-color: transparent;
+}
+.code-input input:focus {
+  caret-color: auto;
+}
+.factor-field {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.factor-field > .field {
+  width: 100%;
+  margin-bottom: 0;
+}
+@media (max-width: 420px) {
+  .code-input {
+    gap: 6px;
+  }
+  .code-input input {
+    height: 52px;
+    font-size: 20px;
+  }
+}

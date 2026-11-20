@@ -84,11 +84,21 @@ const button = (label: string) =>
 async function click(label: string) {
   await act(async () => button(label).click());
 }
+/** A text field by its label, or the first box of a boxed code field labelled `label`; filling
+ * that box spreads the code across the boxes as a paste or autofill does. */
+function field(label: string) {
+  const direct = container.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`);
+  if (direct) return direct;
+  const name = [...container.querySelectorAll("label span")].find(span => span.textContent === label);
+  return name
+    ? container.querySelector<HTMLInputElement>(`[role="group"][aria-labelledby="${name.id}"] input`)
+    : null;
+}
 async function input(label: string, value: string) {
-  const field = container.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
+  const control = field(label)!;
   await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, value);
-    field.dispatchEvent(new Event("input", { bubbles: true }));
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(control, value);
+    control.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
 beforeEach(() => {
@@ -156,7 +166,7 @@ describe("Security Controls", () => {
     });
     await render(createElement(Security), "/workspace/security?reauth=email");
     expect(mocks.enrollment).not.toHaveBeenCalled();
-    expect(container.querySelector('input[aria-label="Email Confirmation Code"]')).not.toBeNull();
+    expect(field("Email Confirmation Code")).not.toBeNull();
     await input("Email Confirmation Code", "12345678");
     await click("Confirm Code");
     expect(mocks.confirmEmail).toHaveBeenCalledWith("bound-email", "12345678");
@@ -166,7 +176,7 @@ describe("Security Controls", () => {
   });
   it("does not expose email confirmation from a return parameter alone", async () => {
     await render(createElement(Security), "/workspace/security?reauth=email");
-    expect(container.querySelector('input[aria-label="Email Confirmation Code"]')).toBeNull();
+    expect(field("Email Confirmation Code")).toBeNull();
     expect(mocks.confirmEmail).not.toHaveBeenCalled();
     expect(mocks.enrollment).not.toHaveBeenCalled();
     expect(button("Set Up Authenticator App")).toBeTruthy();
@@ -184,7 +194,7 @@ describe("Security Controls", () => {
     });
     await render(createElement(Security), "/workspace/security?reauth=email");
     await act(async () => new Promise(resolve => setTimeout(resolve, 10)));
-    expect(container.querySelector('input[aria-label="Email Confirmation Code"]')).toBeNull();
+    expect(field("Email Confirmation Code")).toBeNull();
     expect(container.textContent).toContain("Your email confirmation expired.");
     expect(container.querySelector('a[href*="github?reauth=true"]')).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
@@ -209,7 +219,7 @@ describe("Security Controls", () => {
     expect(mocks.disable).not.toHaveBeenCalled();
     await click("Replace Authenticator");
     expect(
-      container.querySelector('input[aria-label="Authenticator or Recovery Code"]')
+      field("Authenticator Code")
     ).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
   });
@@ -236,7 +246,7 @@ describe("Security Controls", () => {
     await render();
     await input("Email Confirmation Code", "12345678");
     await click("Confirm Code");
-    expect(container.querySelector('input[aria-label="Email Confirmation Code"]')).toBeNull();
+    expect(field("Email Confirmation Code")).toBeNull();
     expect(container.querySelector('a[href*="github?reauth=true"]')).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
   });
@@ -416,7 +426,8 @@ describe("Security Controls", () => {
     expect(button("Disable MFA")).toBeUndefined();
     await click("Replace Authenticator");
     expect(mocks.enrollment).not.toHaveBeenCalled();
-    await input("Authenticator or Recovery Code", "isolated-recovery");
+    await click("Use a recovery code");
+    await input("Recovery Code", "isolated-recovery");
     await click("Set Up Replacement");
     expect(mocks.enrollment).toHaveBeenCalledWith("isolated-recovery");
   });
@@ -467,7 +478,8 @@ describe("Pending Sign-In", () => {
         })
     );
     await render(createElement(MfaChallenge), "/sign-in/mfa");
-    await input("Authenticator or Recovery Code", "isolated-code");
+    await click("Use a recovery code");
+    await input("Recovery Code", "isolated-code");
     await act(async () => {
       const form = container.querySelector("form")!;
       form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
@@ -485,7 +497,7 @@ describe("Pending Sign-In", () => {
       new Error("That code is invalid or has already been used.")
     );
     await render(createElement(MfaChallenge), "/sign-in/mfa");
-    await input("Authenticator or Recovery Code", "123456");
+    await input("Authenticator Code", "123456");
     await click("Verify Sign-In");
     expect(container.textContent).toContain("invalid or has already been used");
     expect(container.querySelector<HTMLInputElement>("input")?.value).toBe("");
@@ -498,7 +510,8 @@ describe("Pending Sign-In", () => {
     });
     mocks.session.mockRejectedValueOnce(new Error("Connection interrupted."));
     await render(createElement(MfaChallenge), "/sign-in/mfa");
-    await input("Authenticator or Recovery Code", "isolated-recovery");
+    await click("Use a recovery code");
+    await input("Recovery Code", "isolated-recovery");
     await click("Verify Sign-In");
     expect(container.textContent).toContain("Your code was accepted.");
     expect(container.querySelector("form")).toBeNull();
