@@ -16,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { HeaderAccountPending } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
+import { FeedbackButton } from "../platform/FeedbackButton";
 import { MessagesButton } from "../messaging/Messages";
 import { Avatar, ErrorBox } from "../components/ui";
 import { authenticationPath } from "../domain/application";
@@ -132,6 +133,9 @@ function AccountMenu({ person }: { person: Profile }) {
     });
   return (
     <div className="header-account">
+      <span className="notification-menu">
+        <FeedbackButton />
+      </span>
       {account?.onboardingRequired ? (
         <span className="notification-menu">
           <button

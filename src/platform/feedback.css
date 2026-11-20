@@ -1,68 +1,24 @@
-.feedback-link {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.feedback-link:hover {
-  text-decoration: underline;
-}
-.feedback-link:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
-}
-.feedback-success {
-  display: block;
-  max-width: 22rem;
-  font-size: 0.85em;
-}
 .feedback-dialog {
-  width: min(92vw, 520px);
-  padding: 28px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface, #fff);
-  color: var(--text);
-  box-shadow: 0 20px 80px #0005;
+  width: min(92vw, 560px);
 }
-.feedback-dialog::backdrop {
-  background: #0009;
-}
-.feedback-dialog form,
-.feedback-dialog label {
+.feedback-form {
   display: grid;
-  gap: 10px;
+  gap: 14px;
 }
-.feedback-dialog form {
-  gap: 18px;
-}
-.feedback-dialog h2,
-.feedback-dialog p {
+.feedback-form p {
   margin: 0;
 }
-.feedback-dialog input,
-.feedback-dialog select,
-.feedback-dialog textarea {
+.feedback-form textarea {
   width: 100%;
+  min-height: 132px;
   box-sizing: border-box;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 10px;
-  background: var(--surface, #fff);
-  color: var(--text);
-  font: inherit;
-}
-.feedback-dialog textarea {
   resize: vertical;
 }
-.feedback-dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
+.feedback-note {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
-.feedback-error {
-  color: var(--error, #a82d2d);
+.feedback-form .actions {
+  margin-top: 6px;
 }

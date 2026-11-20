@@ -1,15 +1,8 @@
-import type { ReactNode } from "react";
 import { Link } from "./ApplicationNavigation";
 import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
 import { HolidayGarland } from "../platform/HolidayGarland";
 
-export function FoundryFooter({
-  marketing = false,
-  additionalLinks
-}: {
-  marketing?: boolean;
-  additionalLinks?: ReactNode;
-}) {
+export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
   return (
     <footer className={`foundry-footer${marketing ? " foundry-footer-marketing" : ""}`}>
       <HolidayGarland placement="footer" />
@@ -44,7 +37,6 @@ export function FoundryFooter({
         <Link to="/commercial-access-agreement">Commercial Access Agreement</Link>
         <Link to="/marketplace/seller-agreement">Marketplace Seller Agreement</Link>
         <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>
-        {additionalLinks}
       </nav>
       <div className="foundry-footer-bottom">
         <small>

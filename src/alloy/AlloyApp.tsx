@@ -62,6 +62,7 @@ import { authenticationPath } from "../domain/application";
 import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { FeedbackButton } from "../platform/FeedbackButton";
 import { HolidayGarland } from "../platform/HolidayGarland";
 import { HolidaySidebarScene } from "../platform/HolidayGutters";
 import { LineBoilToggle } from "../components/LineBoilToggle";
@@ -571,6 +572,7 @@ function Shell() {
             ))}
           </nav>
           <div className="alloy-context-actions">
+            <FeedbackButton className="alloy-icon" size={18} />
             {foundryLink}
             <LineBoilToggle />
             <ThemeToggle />

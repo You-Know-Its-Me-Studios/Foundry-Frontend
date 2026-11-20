@@ -49,7 +49,6 @@ import { PageLoadingScope } from "../components/loading/Loaders";
 import { alloyPath } from "../domain/origins";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { MessagesHost } from "../messaging/Messages";
-import { FeedbackButton } from "../platform/FeedbackButton";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
@@ -381,7 +380,7 @@ function FoundryLayout() {
           </PageLoadingScope>
         </main>
         {!isHome && !standalonePage && (
-          <FoundryFooter additionalLinks={account && <FeedbackButton />} />
+          <FoundryFooter />
         )}
       </div>
     </>

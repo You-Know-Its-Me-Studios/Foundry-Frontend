@@ -43,8 +43,9 @@ const loadInbox = async () => {
   return inbox;
 };
 
-/** The header button: opens the inbox and shows the unread count. */
+/** The header button: opens or closes the inbox and shows the unread count. */
 export function MessagesButton() {
+  const open = useSyncExternalStore(subscribe, () => target !== null, () => false);
   const unread = useSyncExternalStore(
     listener => {
       unreadListeners.add(listener);
@@ -71,7 +72,8 @@ export function MessagesButton() {
         type="button"
         className="icon-button notification-link"
         aria-label={`Messages${unread ? `, ${unread} unread` : ""}`}
-        onClick={() => openMessages("inbox")}
+        aria-expanded={open}
+        onClick={() => (open ? closeMessages() : openMessages("inbox"))}
       >
         <ChatCircle size={20} />
         {!!unread && (

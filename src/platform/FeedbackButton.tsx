@@ -1,137 +1,96 @@
-import { useEffect, useRef, useState } from "react";
+import { MegaphoneSimple } from "@phosphor-icons/react";
+import { useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
-import { request } from "../services/api";
 import { routePattern } from "../app/activityRoute";
+import { useTask } from "../app/state";
+import { ErrorBox, Modal } from "../components/ui";
+import { browserHostname, isAlloyHostname } from "../domain/origins";
+import { request } from "../services/api";
 import "./feedback.css";
 
-type FeedbackKind = "bug" | "usability" | "feature";
-
-/** Member feedback goes to Foundry's own support queue. No page query or form data is attached. */
-export function FeedbackButton() {
-  const location = useLocation();
-  const dialog = useRef<HTMLDialogElement>(null);
+/** The header feedback button in Foundry and Alloy. Feedback is reviewed in the local Admin app.
+ * Only the message and the page's route pattern are sent, never query strings or page content. */
+export function FeedbackButton({
+  className = "icon-button notification-link",
+  size = 20
+}: {
+  className?: string;
+  size?: number;
+}) {
   const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<FeedbackKind>("bug");
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-
-  useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    if (open && !element.open) element.showModal();
-    if (!open && element.open) element.close();
-  }, [open]);
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await request("/feedback", "POST", {
-        kind,
-        title: title.trim(),
-        body: body.trim(),
-        route: routePattern(location.pathname)
-      });
-      setOpen(false);
-      setTitle("");
-      setBody("");
-      setSuccess("Thanks. Your feedback was sent to the Foundry team.");
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Feedback could not be sent. Try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
     <>
       <button
-        className="feedback-link"
         type="button"
-        onClick={() => {
-          setError("");
-          setSuccess("");
-          setOpen(true);
-        }}
+        className={className}
+        aria-label="Send Feedback"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
       >
-        Send Feedback
+        <MegaphoneSimple size={size} />
       </button>
-      {success && (
-        <span className="feedback-success" role="status">
-          {success}
-        </span>
-      )}
-      <dialog
-        ref={dialog}
-        className="feedback-dialog"
-        onClose={() => setOpen(false)}
-        aria-labelledby="feedback-title"
-      >
-        <form onSubmit={event => void submit(event)}>
-          <h2 id="feedback-title">Send Feedback</h2>
-          <p>
-            Tell us what happened or what would make Foundry better. Please leave out passwords,
-            payment details, and private messages.
-          </p>
-          <label>
-            Type
-            <select
-              value={kind}
-              onChange={event => setKind(event.target.value as FeedbackKind)}
-              disabled={busy}
-            >
-              <option value="bug">Bug report</option>
-              <option value="usability">Usability feedback</option>
-              <option value="feature">Feature suggestion</option>
-            </select>
-          </label>
-          <label>
-            Short title
-            <input
-              value={title}
-              onChange={event => setTitle(event.target.value)}
-              minLength={3}
-              maxLength={140}
-              required
-              disabled={busy}
-            />
-          </label>
-          <label>
-            Details
-            <textarea
-              value={body}
-              onChange={event => setBody(event.target.value)}
-              minLength={10}
-              maxLength={4000}
-              rows={6}
-              required
-              disabled={busy}
-            />
-          </label>
-          {error && (
-            <p role="alert" className="feedback-error">
-              {error}
-            </p>
-          )}
-          <div className="feedback-dialog-actions">
-            <button
-              className="button subtle"
-              type="button"
-              onClick={() => setOpen(false)}
-              disabled={busy}
-            >
-              Cancel
-            </button>
-            <button className="button" type="submit" disabled={busy}>
-              {busy ? "Sending…" : "Send Feedback"}
-            </button>
-          </div>
-        </form>
-      </dialog>
+      {open && <FeedbackDialog onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+function FeedbackDialog({ onClose }: { onClose: () => void }) {
+  const location = useLocation();
+  const task = useTask();
+  const [message, setMessage] = useState("");
+  const body = message.trim();
+  // Alloy's own host serves its pages without the /alloy prefix.
+  const path = isAlloyHostname(browserHostname())
+    ? `/alloy${location.pathname === "/" ? "" : location.pathname}`
+    : location.pathname;
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const sent = await task.run(
+      () => request("/feedback", "POST", { body, route: routePattern(path) }),
+      "Thanks. Your feedback was sent."
+    );
+    if (sent) onClose();
+  };
+  return (
+    <Modal
+      title="Send Feedback"
+      onClose={onClose}
+      dismissible={!task.pending}
+      className="feedback-dialog"
+      portal
+    >
+      <form className="feedback-form" onSubmit={event => void submit(event)}>
+        <p className="muted">Report a bug, suggest an idea, or share what's working well.</p>
+        <textarea
+          aria-label="Feedback"
+          value={message}
+          onChange={event => setMessage(event.target.value)}
+          placeholder="“The role editor lost my changes after I switched tabs.”"
+          rows={5}
+          maxLength={4000}
+          required
+          autoFocus
+          disabled={task.pending}
+        />
+        <p className="feedback-note">
+          This report includes your message and the page you were on. Please leave out passwords
+          and payment details.
+        </p>
+        <ErrorBox error={task.error} />
+        <div className="actions end">
+          <button
+            type="button"
+            className="button subtle"
+            onClick={onClose}
+            disabled={task.pending}
+          >
+            Cancel
+          </button>
+          <button type="submit" className="button" disabled={task.pending || !body}>
+            {task.pending ? "Sending…" : "Send"}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
