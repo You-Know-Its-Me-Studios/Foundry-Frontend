@@ -1,15 +1,39 @@
-.app-dialog.messages-dialog {
-  width: min(560px, calc(100vw - 32px));
+/* Two classes so the shared ink card rules cannot put the panel back into the page flow. */
+.messages-dock.ink {
+  position: fixed;
+  z-index: 55;
+  top: calc(var(--site-header-height, 68px) + 12px);
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(380px, calc(100vw - 32px));
+  height: min(620px, calc(100dvh - var(--site-header-height, 68px) - 28px));
+  padding: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
 }
-.messages-dialog .messages-empty {
+.messages-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.messages-dock-head h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.messages-dock .messages-empty {
   padding: 24px 0;
 }
 .messages-inbox {
-  list-style: none;
+  flex: 1;
+  min-height: 0;
   margin: 0;
   padding: 0;
-  max-height: min(60dvh, 520px);
   overflow-y: auto;
+  list-style: none;
 }
 .messages-inbox li + li {
   border-top: 1px solid var(--line);
@@ -31,9 +55,9 @@
 }
 .messages-inbox-text {
   display: grid;
+  flex: 1;
   gap: 2px;
   min-width: 0;
-  flex: 1;
 }
 .messages-inbox-text span {
   overflow: hidden;
@@ -49,8 +73,11 @@
   position: static;
 }
 .messages-thread {
-  display: grid;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: 12px;
+  min-height: 0;
 }
 .messages-thread-head {
   display: flex;
@@ -64,8 +91,10 @@
 }
 .messages-transcript {
   display: grid;
+  flex: 1;
+  align-content: start;
   gap: 8px;
-  max-height: min(55dvh, 480px);
+  min-height: 0;
   overflow-y: auto;
 }
 .messages-transcript > .text-link {
@@ -79,7 +108,7 @@
 .messages-composer textarea {
   flex: 1;
   min-height: 44px;
-  resize: vertical;
+  resize: none;
 }
 .messages-request {
   display: grid;
@@ -90,4 +119,14 @@
 }
 .messages-request p {
   margin: 0;
+}
+@media (max-width: 560px) {
+  .messages-dock.ink {
+    top: auto;
+    right: 8px;
+    bottom: 8px;
+    left: 8px;
+    width: auto;
+    height: min(560px, calc(100dvh - var(--site-header-height, 68px) - 16px));
+  }
 }

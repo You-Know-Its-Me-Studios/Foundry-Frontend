@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowUpRight, ChatCircle } from "@phosphor-icons/react";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { ArrowLeft, ArrowUpRight, ChatCircle, X } from "@phosphor-icons/react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import type { Conversation, Message, Person } from "../alloy/api";
@@ -7,7 +8,7 @@ import { useApp, usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { FoundryTranscript } from "../components/FoundryTranscript";
 import { InlineLoader } from "../components/loading/Loaders";
-import { Avatar, ErrorBox, Modal } from "../components/ui";
+import { Avatar, ErrorBox } from "../components/ui";
 import { request } from "../services/api";
 import "./messages.css";
 
@@ -105,17 +106,43 @@ export function MessagesHost() {
   return <MessagesDialog initial={current} />;
 }
 
+/** A panel docked to the side of the page. The page stays visible and usable behind it. */
 function MessagesDialog({ initial }: { initial: MessageTarget }) {
   const [view, setView] = useState<MessageTarget>(initial);
   useEffect(() => setView(initial), [initial]);
-  return (
-    <Modal title="Messages" onClose={closeMessages} className="messages-dialog" portal>
+  const titleId = useId();
+  const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    opener.current = document.activeElement as HTMLElement | null;
+    return () => opener.current?.focus?.();
+  }, []);
+  return createPortal(
+    <section
+      className="messages-dock ink"
+      data-application="foundry"
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          closeMessages();
+        }
+      }}
+    >
+      <header className="messages-dock-head">
+        <h2 id={titleId}>Messages</h2>
+        <button type="button" className="icon-button" aria-label="Close messages" onClick={closeMessages}>
+          <X size={20} />
+        </button>
+      </header>
       {view === "inbox" ? (
         <InboxView onOpen={conversationId => setView({ conversationId })} />
       ) : (
         <ThreadView target={view} onBack={() => setView("inbox")} onStarted={conversationId => setView({ conversationId })} />
       )}
-    </Modal>
+    </section>,
+    document.body
   );
 }
 
