@@ -4,7 +4,7 @@ import { Link } from "./ApplicationNavigation";
 import { ArrowUpRight, FileText, Plus } from "@phosphor-icons/react";
 import type { ProfileOpenness, Opportunity, Profile } from "../domain/models";
 import { enumLabel, OPENNESS_OPTIONS, PROJECT_CATEGORIES } from "../domain/labels";
-import { Badge, Field, Tags } from "./ui";
+import { Badge, Field, Tags, calendarLabel } from "./ui";
 export const categoryOptions = PROJECT_CATEGORIES.map(([value, label]) => ({
   value,
   label
@@ -280,7 +280,7 @@ export function ProfessionalSections({
               </div>
               <h3>{x.title}</h3>
               <p className="small muted">
-                {x.releasedAt} · {x.role}
+                {calendarLabel(x.releasedAt)} · {x.role}
               </p>
               <p>{x.contribution}</p>
               <Tags items={x.tools} />
@@ -313,7 +313,7 @@ export function ProfessionalSections({
               <h3>{x.role}</h3>
               <strong>{x.organization}</strong>
               <p className="small muted">
-                {x.startDate} — {x.current ? "Present" : x.endDate}
+                {calendarLabel(x.startDate)} — {x.current ? "Present" : calendarLabel(x.endDate || "")}
               </p>
               {x.accomplishments && <p>{x.accomplishments}</p>}
               <details>
@@ -345,7 +345,7 @@ export function ProfessionalSections({
                 </div>
               </div>
               <p className="small muted">
-                Since {x.startedAt}
+                Since {calendarLabel(x.startedAt)}
                 {x.activeMonths !== undefined ? ` · ${x.activeMonths} active months` : ""}
               </p>
               <p>{x.purpose}</p>
@@ -376,8 +376,8 @@ export function ProfessionalSections({
               <h3>{x.title}</h3>
               <p>{x.provider}</p>
               <p className="small muted">
-                {x.startDate}
-                {x.endDate ? ` — ${x.endDate}` : ""}
+                {calendarLabel(x.startDate)}
+                {x.endDate ? ` — ${calendarLabel(x.endDate)}` : ""}
               </p>
               {x.url && (
                 <a className="text-link small" href={x.url} target="_blank" rel="noreferrer">

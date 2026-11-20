@@ -1,0 +1,93 @@
+.app-dialog.messages-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+.messages-dialog .messages-empty {
+  padding: 24px 0;
+}
+.messages-inbox {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(60dvh, 520px);
+  overflow-y: auto;
+}
+.messages-inbox li + li {
+  border-top: 1px solid var(--line);
+}
+.messages-inbox button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 4px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.messages-inbox button:hover {
+  background: var(--panel2);
+}
+.messages-inbox-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.messages-inbox-text span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.messages-inbox .is-unread .messages-inbox-text span {
+  color: var(--text);
+}
+.messages-unread.notification-count {
+  position: static;
+}
+.messages-thread {
+  display: grid;
+  gap: 12px;
+}
+.messages-thread-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.messages-in-alloy {
+  margin-left: auto;
+  font-weight: 400;
+}
+.messages-transcript {
+  display: grid;
+  gap: 8px;
+  max-height: min(55dvh, 480px);
+  overflow-y: auto;
+}
+.messages-transcript > .text-link {
+  justify-self: center;
+}
+.messages-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.messages-composer textarea {
+  flex: 1;
+  min-height: 44px;
+  resize: vertical;
+}
+.messages-request {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 6px);
+}
+.messages-request p {
+  margin: 0;
+}

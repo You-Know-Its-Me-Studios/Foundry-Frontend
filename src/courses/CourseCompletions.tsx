@@ -1,7 +1,7 @@
 import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
-import { ErrorBox } from "../components/ui";
+import { DateLabel, ErrorBox } from "../components/ui";
 import { usePerson } from "../app/state";
 import { useRef, useState } from "react";
 export function CourseCompletions({ profileId }: { profileId: string }) {
@@ -48,9 +48,7 @@ export function CourseCompletions({ profileId }: { profileId: string }) {
             <span className="muted">
               {" "}
               · Version {item.version} ·{" "}
-              <time dateTime={item.completedAt}>
-                {new Date(item.completedAt).toLocaleDateString()}
-              </time>
+              <DateLabel value={item.completedAt} />
             </span>
             {person?.id === profileId && (
               <button

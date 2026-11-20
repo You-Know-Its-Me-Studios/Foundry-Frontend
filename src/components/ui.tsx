@@ -9,6 +9,7 @@ import {
   useId,
   useRef,
   useState,
+  useSyncExternalStore,
   type FormEvent,
   type ReactNode
 } from "react";
@@ -28,7 +29,6 @@ import {
 } from "@phosphor-icons/react";
 import { InlineLoader, LoadingIcon, PageLoader, SectionLoader } from "./loading/Loaders";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
-import { usePublicApiBase } from "../app/publicPresentation";
 import { Field } from "./ui/field";
 import { ErrorBox } from "./ui/errors";
 export { Field, useFieldControl } from "./ui/field";
@@ -182,17 +182,35 @@ export function Tags({ items }: { items: string[] }) {
     </div>
   );
 }
+const unchanging = () => () => {};
+/** The timezone to show times in: UTC while a server-rendered page hydrates, so the markup
+ * matches, then the viewer's own timezone. */
+export function useViewerTimeZone(): string | undefined {
+  return useSyncExternalStore(unchanging, () => undefined, () => "UTC");
+}
+/** A moment in time, shown as a date in the viewer's timezone. */
 export function DateLabel({ value }: { value: string }) {
-  const publicPresentation = !!usePublicApiBase();
+  const timeZone = useViewerTimeZone();
   return (
     <time className="date-label" dateTime={value}>
       {new Date(value).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
         year: "numeric",
-        ...(publicPresentation ? { timeZone: "UTC" } : {})
+        timeZone
       })}
     </time>
+  );
+}
+/** A calendar month ("2024-01") or day ("2024-01-05") a member entered. These name the same
+ * month or day for every viewer, so they are never shifted between timezones. */
+export function calendarLabel(value: string): string {
+  const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(value);
+  if (!match) return value;
+  const [, year, month, day] = match;
+  return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day || 1))).toLocaleDateString(
+    "en-US",
+    { month: "short", ...(day ? { day: "numeric" } : {}), year: "numeric", timeZone: "UTC" }
   );
 }
 export function Modal({

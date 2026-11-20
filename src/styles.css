@@ -1149,15 +1149,13 @@ html[data-input-mode="keyboard"] .search-input:has(input:focus-visible) {
   border-bottom: 0;
 }
 .role-card {
-  padding: 25px 0;
-  border-bottom: 1px solid var(--line);
+  padding: var(--panel-padding);
   display: flex;
   gap: 22px;
   align-items: center;
 }
-.role-card:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+.role-card + .role-card {
+  margin-top: 16px;
 }
 .role-card h3 {
   margin: 15px 0 12px;
@@ -1223,7 +1221,8 @@ dl {
 }
 dt {
   font-size: 13px;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--text);
   margin: 19px 0 7px;
 }
 dt:first-child {
@@ -1267,7 +1266,8 @@ dd {
 }
 .editorial-dl dt {
   font-size: 13px;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--text);
   margin-top: 24px;
   margin-bottom: 9px;
 }
@@ -1347,7 +1347,8 @@ details[open] > summary {
   margin-top: 18px;
 }
 .terms-summary dt {
-  color: var(--muted);
+  color: var(--text);
+  font-weight: 600;
   font-size: 13px;
   margin: 19px 0 6px;
 }
@@ -2818,7 +2819,6 @@ dialog > .actions {
   }
   .role-card {
     gap: 15px;
-    padding: 23px 0;
   }
   .role-card p {
     font-size: 13px;

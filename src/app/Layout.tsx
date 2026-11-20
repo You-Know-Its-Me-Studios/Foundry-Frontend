@@ -51,6 +51,7 @@ import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
 import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import { alloyPath } from "../domain/origins";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
+import { MessagesHost } from "../messaging/Messages";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { PageLoadingScope } from "../components/loading/Loaders";
 export function Layout() {
@@ -281,6 +282,7 @@ function FoundryLayout() {
         Skip to content
       </a>
       <MaintenanceNotice />
+      {application === "foundry" && <MessagesHost />}
       {!standalonePage && (
         <FoundryHeader
           ref={header}

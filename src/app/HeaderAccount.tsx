@@ -16,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { HeaderAccountPending } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
+import { MessagesButton } from "../messaging/Messages";
 import { Avatar, ErrorBox } from "../components/ui";
 import { authenticationPath } from "../domain/application";
 import type { Profile } from "../domain/models";
@@ -143,7 +144,10 @@ function AccountMenu({ person }: { person: Profile }) {
           </button>
         </span>
       ) : (
-        <NotificationMenu />
+        <>
+          {application === "foundry" && <MessagesButton />}
+          <NotificationMenu />
+        </>
       )}
       <div
         className="header-profile"

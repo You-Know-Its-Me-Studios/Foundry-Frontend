@@ -13,7 +13,8 @@ import { DataPagination, ScopedData, useRouteData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { CourseCompletions } from "../courses/CourseCompletions";
 
-import { localClock, utcWindow } from "../domain/working-time";
+import { localClock, utcWindow, type WorkingWindow } from "../domain/working-time";
+import { openMessages } from "../messaging/Messages";
 import { InterestAction } from "../components/Interest";
 import {
   RolePlanPanel,
@@ -68,7 +69,8 @@ import {
   ReportButton,
   SaveButton,
   Tags,
-  Unavailable
+  Unavailable,
+  useViewerTimeZone
 } from "../components/ui";
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { SectionLoader } from "../components/loading/Loaders";
@@ -904,6 +906,21 @@ function InviteForm({
     </Modal>
   );
 }
+/** A member's working window, converted to the viewer's own timezone. */
+function WorkingWindowLabel({ window }: { window: WorkingWindow }) {
+  const zone = useViewerTimeZone();
+  const viewer = zone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [start, end] = utcWindow(window);
+  const label =
+    new Intl.DateTimeFormat("en-US", { timeZone: viewer, timeZoneName: "short" })
+      .formatToParts(new Date())
+      .find(part => part.type === "timeZoneName")?.value || viewer;
+  return (
+    <>
+      {localClock(start, viewer)}–{localClock(end, viewer)} {label}
+    </>
+  );
+}
 export function PersonDetail() {
   const { personId } = useParams();
   const { data, services, appLoading, publicPresentation } = useApp();
@@ -972,15 +989,26 @@ export function PersonDetail() {
               )}
 
               {actor?.id !== profile.id && !blocked && (
-                <Link
+                <button
+                  type="button"
                   className="button subtle"
-                  to={`/alloy/messages/new?to=${encodeURIComponent(profile.id)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Message ${profile.name} in Alloy (opens in a new tab)`}
+                  onClick={() => {
+                    if (!actor) {
+                      navigate(`/sign-in?next=${encodeURIComponent(location.pathname)}`);
+                      return;
+                    }
+                    openMessages({
+                      person: {
+                        id: profile.id,
+                        name: profile.name,
+                        avatar: profile.avatar,
+                        avatarMediaId: profile.avatarMediaId
+                      }
+                    });
+                  }}
                 >
-                  Message <ArrowUpRight size={17} />
-                </Link>
+                  Message
+                </button>
               )}
               <SaveButton kind="person" targetId={profile.id} compact />
               <ProfessionalProfile key={profile.id} profile={profile} />
@@ -1005,9 +1033,7 @@ export function PersonDetail() {
             <>
               <dt>Working Window</dt>
               <dd>
-                {profile.showTimezone
-                  ? `${profile.workingWindow.start}–${profile.workingWindow.end} ${profile.workingWindow.timeZone}`
-                  : `${localClock(utcWindow(profile.workingWindow)[0], "UTC")}–${localClock(utcWindow(profile.workingWindow)[1], "UTC")} UTC`}
+                <WorkingWindowLabel window={profile.workingWindow} />
               </dd>
             </>
           )}
