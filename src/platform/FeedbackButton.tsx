@@ -1,5 +1,5 @@
 import { MegaphoneSimple } from "@phosphor-icons/react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { routePattern } from "../app/activityRoute";
 import { useTask } from "../app/state";
@@ -38,6 +38,10 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const location = useLocation();
   const task = useTask();
   const [message, setMessage] = useState("");
+  const field = useRef<HTMLTextAreaElement>(null);
+  // Modal opens its dialog in its own effect, which runs before this one; autoFocus would run
+  // while the dialog is still closed and leave focus on the close button.
+  useEffect(() => field.current?.focus(), []);
   const body = message.trim();
   // Alloy's own host serves its pages without the /alloy prefix.
   const path = isAlloyHostname(browserHostname())
@@ -62,6 +66,7 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
       <form className="feedback-form" onSubmit={event => void submit(event)}>
         <p className="muted">Report a bug, suggest an idea, or share what's working well.</p>
         <textarea
+          ref={field}
           aria-label="Feedback"
           value={message}
           onChange={event => setMessage(event.target.value)}
@@ -69,7 +74,6 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
           rows={5}
           maxLength={4000}
           required
-          autoFocus
           disabled={task.pending}
         />
         <p className="feedback-note">
