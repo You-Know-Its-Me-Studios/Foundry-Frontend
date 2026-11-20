@@ -70,13 +70,24 @@ function FeedbackDialog({ onClose }: { onClose: () => void }) {
           aria-label="Feedback"
           value={message}
           onChange={event => setMessage(event.target.value)}
-          placeholder="“The role editor lost my changes after I switched tabs.”"
+          placeholder="What happened, or what would you like to see?"
           rows={5}
           maxLength={4000}
           required
           disabled={task.pending}
         />
-        <p className="feedback-note">
+        <div className="feedback-example">
+          <p>
+            <strong>A helpful report</strong> says what you were doing, what you expected, and what
+            happened instead. For example:
+          </p>
+          <blockquote>
+            “I edited the Lead Artist role on my project, then opened the Updates tab. When I came
+            back, my edits were gone. I expected them to stay as a draft. It happened twice in
+            Chrome.”
+          </blockquote>
+        </div>
+        <p className="feedback-privacy">
           This report includes your message and the page you were on. Please leave out passwords
           and payment details.
         </p>

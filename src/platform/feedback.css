@@ -14,9 +14,25 @@
   box-sizing: border-box;
   resize: vertical;
 }
-.feedback-note {
+.feedback-example {
+  display: grid;
+  gap: 8px;
+  padding: 2px 0 2px 16px;
+  border-left: 2px solid var(--line);
   color: var(--muted);
   font-size: 0.875rem;
+  line-height: 1.5;
+}
+.feedback-example strong {
+  color: var(--text);
+}
+.feedback-example blockquote {
+  margin: 0;
+  color: var(--text);
+}
+.feedback-privacy {
+  color: var(--muted);
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 .feedback-form .actions {
