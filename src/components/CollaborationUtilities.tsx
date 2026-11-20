@@ -1,11 +1,7 @@
-import { PageNavigation } from "./PageNavigation";
-import { useEffect, useState } from "react";
-import { Link } from "./ApplicationNavigation";
+import { useEffect } from "react";
 import { useApp, usePerson, useTask } from "../app/state";
-import { useExpansion, expansionServices } from "../app/expansion";
-
-import { Badge, DateLabel, ErrorBox, Field } from "./ui";
-import { DataState, recordPath, label } from "./ExpansionUI";
+import { expansionServices } from "../app/expansion";
+import { DateLabel, ErrorBox } from "./ui";
 export function useEngagementTracking(kind: "profile" | "project", id?: string) {
   const personId = usePerson()?.id;
   useEffect(() => {
@@ -61,82 +57,3 @@ export function Freshness({ personId, projectId }: { personId?: string; projectI
   );
 }
 
-export function CommunityModeration() {
-  const [page, setPage] = useState(1);
-  const state = useExpansion(`community-moderation:${page}`, async () =>
-      expansionServices.moderation.list(page)
-    ),
-    task = useTask(),
-    [notes, setNotes] = useState<Record<string, string>>({});
-
-  return (
-    <section className="community-moderation">
-      <h2>Learning, Products & Community Reports</h2>
-      <Link className="text-link" to="/moderation/courses">
-        Course Reports
-      </Link>
-      <DataState
-        loading={state.loading}
-        hasData={state.data !== undefined}
-        error={state.error}
-        retry={() => void state.refresh()}
-      >
-        {state.data?.items.length ? (
-          state.data.items.map(r => (
-            <article className="panel" key={r.id}>
-              <Link
-                className="text-link"
-                to={
-                  r.kind === "courses" || r.kind === "courseReviews"
-                    ? `/moderation/courses/${encodeURIComponent(r.courseId || r.targetId)}?report=${encodeURIComponent(r.id)}`
-                    : recordPath(r.kind, r.targetId)
-                }
-              >
-                Open Reported Listing
-              </Link>
-              <Badge>{label(r.status)}</Badge>
-              <p>{r.reason}</p>
-              {r.status === "open" && r.kind !== "courses" && r.kind !== "courseReviews" && (
-                <>
-                  <Field label="Decision Note">
-                    <textarea
-                      minLength={10}
-                      rows={3}
-                      value={notes[r.id] || ""}
-                      onChange={e => setNotes({ ...notes, [r.id]: e.target.value })}
-                    />
-                  </Field>
-                  <div className="actions">
-                    {[
-                      ["dismissed", "Dismiss Report"],
-                      ["hidden", "Hide Listing"]
-                    ].map(([outcome, title]) => (
-                      <button
-                        className={`button ${outcome === "hidden" ? "danger" : "subtle"}`}
-                        key={outcome}
-                        disabled={task.pending || (notes[r.id] || "").trim().length < 10}
-                        onClick={() =>
-                          void task.run(async () => {
-                            await expansionServices.moderation.resolve(r.id, outcome, notes[r.id]);
-                            await state.refresh();
-                          })
-                        }
-                      >
-                        {title}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-              {r.note && <p>{r.note}</p>}
-            </article>
-          ))
-        ) : (
-          <p>No community reports.</p>
-        )}
-        {state.data && <PageNavigation {...state.data} pending={state.loading} onPage={setPage} />}
-      </DataState>
-      <ErrorBox error={task.error} />
-    </section>
-  );
-}

@@ -64,19 +64,6 @@ export class HttpExpansion implements ExpansionServices {
     projectBids: () => request("/commerce/project-bids"),
     introduction: id => request(`/commerce/introduction/${id}`)
   };
-  administration: ExpansionServices["administration"] = {
-    report: (section = "overview", page = 1, query = {}) => {
-      const params = new URLSearchParams({ section, page: String(page), pageSize: "25" });
-      for (const [key, value] of Object.entries(query))
-        if (value !== undefined && value !== "") params.set(key, String(value));
-      return request(`/administration?${params}`);
-    },
-    credits: (input: unknown) => request("/administration/credits", "POST", input),
-    reverse: (spendId: string, reason: string) =>
-      request("/administration/credits/reverse", "POST", { spendId, reason }),
-    reportAction: (id: string, outcome: string, text: string) =>
-      request(`/administration/reports/${id}`, "POST", { outcome, text })
-  };
   collaboration: ExpansionServices["collaboration"] = {
     reconfirmProject: id => request(`/recruitment/${id}/reconfirm`, "POST"),
     fit: (roleId: string, personId: string) => request(`/fit/${roleId}/${personId}`),
@@ -88,11 +75,6 @@ export class HttpExpansion implements ExpansionServices {
       request<CommunityMap["resources"]>(`/work/${id}/to-breakdown`, "POST", {
         confirm: true
       })
-  };
-  moderation: ExpansionServices["moderation"] = {
-    list: (page = 1) => request(`/community-moderation?page=${page}&pageSize=20`),
-    resolve: (id: string, outcome: string, note: string) =>
-      request(`/community-moderation/${id}`, "POST", { outcome, note })
   };
   domains: ExpansionServices["domains"] = {
     claim: (id: string, domain: string) => request(`/portfolio/${id}/domain`, "POST", { domain }),

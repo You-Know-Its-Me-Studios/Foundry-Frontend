@@ -960,7 +960,7 @@ function CommunityEditorContent() {
       if (f.group === "Breakdown") return form?.kind === "example";
       if (f.key === "price" || f.key === "taxCode") return form?.access === "paid";
       if (f.key === "plusIncluded")
-        return form?.access !== "free" && (!!account.data?.administrator || !!form?.plusIncluded);
+        return form?.access !== "free" && !!form?.plusIncluded;
     }
     if (kind === "rolePlans" && f.group === "Mentoring" && f.key !== "mentoring")
       return !!form?.mentoring;
@@ -1062,8 +1062,8 @@ function CommunityEditorContent() {
           <Prerequisite
             title="Choose an Available Placement"
             body="A promotion needs a published listing you manage and available placement inventory."
-            to={account.data?.administrator ? "/administration?tab=inventory" : backPath}
-            action={account.data?.administrator ? "Manage Placements" : "Return to Your Listings"}
+            to={backPath}
+            action="Return to Your Listings"
           />
         ) : ["contributions", "references", "rolePlans", "wrapUps", "support"].includes(kind) &&
           !projects.length ? (
@@ -1171,18 +1171,6 @@ function CommunityEditorContent() {
                         onChange={e => update("summary", e.target.value)}
                       />
                     </Field>
-                  )}
-                  {kind === "resources" && account.data?.administrator && (
-                    <label className="check-label">
-                      <input
-                        type="checkbox"
-                        checked={form.authorKind === "foundry"}
-                        onChange={e =>
-                          update("authorKind", e.target.checked ? "foundry" : "member")
-                        }
-                      />
-                      Publish as Foundry
-                    </label>
                   )}
                   {(!["alerts", "engagements"].includes(kind)) && (
                     <Field label="Visibility" name="visibility" error={fieldErrors.visibility}>

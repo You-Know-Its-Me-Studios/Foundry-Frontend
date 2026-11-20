@@ -163,7 +163,6 @@ export interface Profile extends DemoMetadata {
   intentions?: ("collaborate" | "recruit" | "learn" | "publish-learning" | "buy" | "sell")[];
   profileSetupVersion?: number;
   visibilityChosenAt?: ISODate;
-  moderator?: boolean;
   moderationHidden?: boolean;
   projectInterests: ProjectCategory[];
   legacyInterests?: Category[];

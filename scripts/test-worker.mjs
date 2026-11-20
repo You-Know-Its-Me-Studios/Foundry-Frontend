@@ -357,8 +357,6 @@ try {
   for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test", "/card/AbCdEfGhIjKlMnOpQrStUv"]) {
     const response = await get(path); assert.equal(response.status, 200, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.match(response.body, /<div id="root"><\/div>/); checks++;
   }
-  const adminRedirect=await get("/administration");assert.equal(adminRedirect.status,308);assert.equal(adminRedirect.headers.location,"https://admin.joinfoundry.xyz/");
-  const adminShell=await get("/","admin.joinfoundry.xyz");assert.equal(adminShell.status,200);assert.match(adminShell.headers["x-robots-tag"],/noindex/);checks++;
   const protectedLesson = await get("/learning/courses/public/lessons/paid-lesson");
   assert.equal(protectedLesson.status, 404); assert.match(protectedLesson.body, /<h1>Page Not Found<\/h1>/); assert.match(protectedLesson.headers["x-robots-tag"], /noindex/); checks++;
   const publicLesson = await get("/learning/courses/public/lessons/first");

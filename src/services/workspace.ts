@@ -12,7 +12,6 @@ export interface WorkspaceSummary {
   profileId: string;
   areas: WorkspaceArea[];
   ownedProjectIds: string[];
-  operations?: { moderation: boolean; administration: boolean };
   ownedStoreCount?: number;
   managedStoreCount?: number;
   storeCount?: number;

@@ -104,9 +104,6 @@ export function Learning({
     () => expansionServices.community.list(kind, f),
     { searchOnly: publicBrowse }
   );
-  const account = useExpansion(`learning-account:${person?.id}`, async () =>
-    person ? expansionServices.commerce.account() : undefined
-  );
   const filtered = ["q", "kind", "disciplines", "categories", "access", "difficulty", "tools"].some(
     key => get(key).some(value => value.trim())
   );
@@ -115,7 +112,7 @@ export function Learning({
   const directory = LEARNING_TABS[kind as keyof typeof LEARNING_TABS];
   const heading =
     kind === "sessions" ? (challenges ? "Challenges" : "Sessions") : directory?.title || "Hubs";
-  const canCreate = kind !== "partners" || !!account.data?.administrator;
+  const canCreate = kind !== "partners";
   const createLabel =
     kind === "resources"
       ? "Create Resource"

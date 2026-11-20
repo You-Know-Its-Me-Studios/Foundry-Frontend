@@ -520,8 +520,8 @@ export function Billing() {
                       {r.decision && <p>{r.decision}</p>}
                       {r.status === "needs-review" &&
                         order &&
-                        ((order.kind !== "course" && order.sellerId === person?.id) ||
-                          a?.administrator) && (
+                        order.kind !== "course" &&
+                        order.sellerId === person?.id && (
                           <div className="actions">
                             <button
                               className="button subtle"
@@ -700,7 +700,7 @@ export function Billing() {
               />
             </Field>
             <p className="small muted">
-              Buyers submit a request. Sellers and administrators can approve eligible refunds.
+              Buyers submit a request. Sellers can approve eligible refunds.
             </p>
             {!decline && refundIntent && (
               <p role="status">

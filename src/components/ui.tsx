@@ -344,13 +344,7 @@ export function Confirm({
     </Modal>
   );
 }
-export function RequireSession({
-  children,
-  moderator = false
-}: {
-  children: ReactNode;
-  moderator?: boolean;
-}) {
+export function RequireSession({ children }: { children: ReactNode }) {
   const person = usePerson();
   const { appLoading, mfaChallenge, application } = useApp();
   const location = useLocation();
@@ -378,20 +372,6 @@ export function RequireSession({
             >
               {mfaChallenge ? "Verify Sign-In" : "Sign In"}{" "}
               <Arrow />
-            </Link>
-          }
-        />
-      </Frame>
-    );
-  if (moderator && !person.moderator)
-    return (
-      <Frame className={frameClass}>
-        <Empty
-          title="Moderator Access Required"
-          body="Your account does not have permission to review reports."
-          action={
-            <Link className="button" to={"/workspace"}>
-              Return to Workspace
             </Link>
           }
         />

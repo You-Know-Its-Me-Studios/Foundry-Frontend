@@ -1,4 +1,4 @@
-import { ALLOY_ORIGIN, alloyPath, browserHostname, isAlloyHostname, isAdminHostname } from "./origins";
+import { ALLOY_ORIGIN, alloyPath, browserHostname, isAlloyHostname } from "./origins";
 export type Application = "foundry" | "alloy";
 export const isApplication = (value: unknown): value is Application =>
   value === "foundry" || value === "alloy";
@@ -47,13 +47,6 @@ export function safeApplicationDestination(
   )
     return fallback;
   const parsed = new URL(value, "https://application.invalid");
-  if (
-    application === "foundry" &&
-    isAdminHostname(browserHostname()) &&
-    (parsed.pathname === "/" ||
-      /^\/(?:marketplace|status|moderation|policies)(?:\/|$)/.test(parsed.pathname))
-  )
-    parsed.pathname = `/administration${parsed.pathname === "/" ? "" : parsed.pathname}`;
   const path = canonicalPath(parsed.pathname);
   if (!path) return fallback;
   // Old authentication returns still open the application's canonical home.

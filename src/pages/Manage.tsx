@@ -22,7 +22,7 @@ import {
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { ArrowLeft, ArrowRight, CheckCircle, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -41,7 +41,7 @@ import {
   Unavailable
 } from "../components/ui";
 import { TermsEditor } from "../components/TermsEditor";
-import { Freshness, CommunityModeration } from "../components/CollaborationUtilities";
+import { Freshness } from "../components/CollaborationUtilities";
 export function Manage() {
   return (
     <RequireSession>
@@ -811,131 +811,6 @@ function ProjectTerms({
     </div>
   );
 }
-export function Moderation() {
-  return (
-    <RequireSession moderator>
-      <ModerationQueue />
-    </RequireSession>
-  );
-}
-function ModerationQueue() {
-  const { data, services } = useApp();
-  const task = useTask();
-  const [notes, setNotes] = useState<Record<string, string>>({});
-  const [params, setParams] = useSearchParams();
-  const filter = params.get("filter") || "open";
-  const setFilter = (value: string) => {
-    const next = new URLSearchParams(params);
-    value === "open" ? next.delete("filter") : next.set("filter", value);
-    next.delete("page");
-    setParams(next, { preventScrollReset: true });
-  };
-  const reports = data.reports.filter(r => filter === "all" || r.status === filter);
-  return (
-    <PageFrame className="moderation-page">
-      <PageHead
-        variant="operational"
-        title="Moderation"
-        body="Hiding a listing removes it from public discovery."
-      />
-      <CommunityModeration />
-      <p></p>
-      <div className="tab-bar">
-        {["open", "all"].map(t => (
-          <button
-            className={filter === t ? "active" : ""}
-            aria-pressed={filter === t}
-            key={t}
-            onClick={() => setFilter(t)}
-          >
-            {controlLabel(t === "open" ? "Open reports" : "All reports")}
-          </button>
-        ))}
-      </div>
-      <ErrorBox error={task.error} />
-      {reports.length ? (
-        reports.map(r => {
-          const target =
-            r.kind === "project"
-              ? data.projects.find(p => p.id === r.targetId)
-              : data.profiles.find(p => p.id === r.targetId);
-          return (
-            <article className="panel report-card" key={r.id}>
-              <div className="section-heading">
-                <h2>{target?.name || "Unavailable Record"}</h2>
-                <Badge>{enumLabel(r.status)}</Badge>
-              </div>
-              <p className="small muted">
-                Reported by{" "}
-                {data.profiles.find(p => p.id === r.reporterId)?.name || "Private profile"} ·{" "}
-                <DateLabel value={r.createdAt} />
-              </p>
-              <h3>{r.reason}</h3>
-              <p>{r.details}</p>
-              <Link
-                className="text-link"
-                to={`/${r.kind === "project" ? "projects" : "people"}/${r.targetId}`}
-              >
-                Inspect {controlLabel(r.kind === "project" ? "listing" : "profile")}{" "}
-                <ArrowRight size={16} />
-              </Link>
-              {r.status === "open" ? (
-                <>
-                  <Field label={`Decision note for ${target?.name || r.targetId}`} required>
-                    <textarea
-                      value={notes[r.id] || ""}
-                      rows={3}
-                      onChange={e => setNotes({ ...notes, [r.id]: e.target.value })}
-                      placeholder="Record what you inspected and why this outcome is appropriate."
-                    />
-                  </Field>
-                  <div className="actions">
-                    <button
-                      className="button subtle"
-                      disabled={task.pending}
-                      onClick={() => {
-                        void task.run(
-                          () => services.moderation.resolve(r.id, "dismissed", notes[r.id] || ""),
-                          "Report dismissed with a recorded note."
-                        );
-                      }}
-                    >
-                      Dismiss Report
-                    </button>
-                    <button
-                      className="button danger"
-                      disabled={task.pending}
-                      onClick={() => {
-                        void task.run(
-                          () => services.moderation.resolve(r.id, "hidden", notes[r.id] || ""),
-                          "Listing hidden from public discovery."
-                        );
-                      }}
-                    >
-                      Hide{controlLabel(" ")}
-                      {controlLabel(r.kind === "project" ? "listing" : "profile")}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <div className="info-box">
-                  <strong>Recorded decision</strong>
-                  <p>{r.resolution}</p>
-                </div>
-              )}
-            </article>
-          );
-        })
-      ) : (
-        <Empty
-          title="No Open Reports"
-          body="Reports created from project and profile pages will appear in this moderator queue. Resolved reports remain in All reports."
-        />
-      )}
-    </PageFrame>
-  );
-}
-
 function RecruitmentSettings({ project }: { project: Project }) {
   const { refresh } = useRouteData();
   const { data, services } = useApp(),

@@ -16,7 +16,6 @@ Marketplace extends the existing React/TypeScript frontend and typed API service
 - `/workspace/marketplace/products/:id`: product draft, publication and releases.
 - `/workspace/library`: acquired products, covered versions, download/play and order receipts.
 - `/workspace/marketplace-support`: seller-first support, refund requests and escalation.
-- `/administration/marketplace`: moderation, transaction investigation, policy/limit controls and reconciliation.
 
 Legacy product routes redirect to Marketplace. Creator Studio links to the same seller/product management routes. Public directories never expose drafts to their author or an administrator.
 

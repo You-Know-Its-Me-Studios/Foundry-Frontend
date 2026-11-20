@@ -4,7 +4,6 @@ import { PageFrame } from "../components/PageFrame";
 import { isAuthenticationPath, setupReturnDestination } from "../domain/application";
 import { isPublicPortfolioPath } from "../domain/site-hosts";
 import { HolidayGutters } from "../platform/HolidayGutters";
-import { AdministrationNavigation } from "../prelaunch/AdminShell";
 import { FoundryHeader } from "./FoundryHeader";
 import { followPageFragment } from "./fragmentScroll";
 import { HeaderAccount } from "./HeaderAccount";
@@ -65,7 +64,7 @@ export function Layout() {
 }
 function protectedEntry(path: string) {
   return (
-    /^\/(?:workspace|manage|moderation|administration)(?:\/|$)/.test(path) ||
+    /^\/(?:workspace|manage)(?:\/|$)/.test(path) ||
     path === "/projects/new" ||
     /^\/projects\/[^/]+\/edit\/?$/.test(path) ||
     path === "/marketplace/cart" ||
@@ -79,8 +78,6 @@ function pendingTitle(path: string) {
   if (isAccountDestination(path)) return "Profile & Account";
   if (path.startsWith("/manage/")) return "Project Management";
   if (path === "/projects/new" || /^\/projects\/[^/]+\/edit/.test(path)) return "Project Editor";
-  if (path.startsWith("/moderation")) return "Moderation";
-  if (path.startsWith("/administration")) return "Administration";
   return (
     (
       {
@@ -320,14 +317,11 @@ function FoundryLayout() {
         <WorkspaceNavigation pending={initializing} />
       )}
       <div
-        className={`app-content${isHome ? " foundry-home-content" : ""}${/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) ? " admin-surface" : ""}`}
+        className={`app-content${isHome ? " foundry-home-content" : ""}`}
         data-application={application}
         data-layout={layoutFamily(location.pathname, location.search)}
         data-workspace={workspaceRoute || undefined}
       >
-        {/^\/(?:administration|moderation)(?:\/|$)/.test(location.pathname) && (
-          <AdministrationNavigation />
-        )}
         <main id="main" ref={main}>
           {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
           {account?.onboardingRequired &&

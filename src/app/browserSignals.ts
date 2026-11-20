@@ -2,7 +2,6 @@ import { request, applicationProfile } from "../services/api";
 import { currentApplication } from "../services/application";
 import { trackClientError, trackPageView } from "./siteActivity";
 export function pageArea(path = window.location.pathname) {
-  if (window.location.hostname.startsWith("admin.")) return "administration";
   if (window.location.hostname.startsWith("alloy.") || path.startsWith("/alloy")) return "alloy";
   if (path === "/") return "home";
   if (/^\/(?:register|onboarding)/.test(path)) return "registration";

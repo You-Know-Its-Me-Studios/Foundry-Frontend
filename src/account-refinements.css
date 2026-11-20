@@ -2,7 +2,7 @@
   scrollbar-width: thin;
   scrollbar-color: var(--muted, #b5472e) var(--panel, #ffffff);
 }
-:is(.app-content[data-application="foundry"], .admin-application) input[type="checkbox"] {
+.app-content[data-application="foundry"] input[type="checkbox"] {
   appearance: none;
   display: inline-grid;
   place-content: center;
@@ -17,11 +17,11 @@
   vertical-align: middle;
   cursor: pointer;
 }
-:is(.app-content[data-application="foundry"], .admin-application) input[type="checkbox"]:checked {
+.app-content[data-application="foundry"] input[type="checkbox"]:checked {
   background: var(--accent);
   border-color: var(--accent);
 }
-:is(.app-content[data-application="foundry"], .admin-application)
+.app-content[data-application="foundry"]
   input[type="checkbox"]:checked::after {
   content: "";
   width: 9px;
@@ -32,16 +32,16 @@
   margin-top: -2px;
 }
 html[data-input-mode="keyboard"]
-  :is(.app-content[data-application="foundry"], .admin-application)
+  .app-content[data-application="foundry"]
   input[type="checkbox"]:focus-visible {
   outline: 2px solid var(--focus-ring, var(--accent));
   outline-offset: 3px;
 }
-:is(.app-content[data-application="foundry"], .admin-application) input[type="checkbox"]:disabled {
+.app-content[data-application="foundry"] input[type="checkbox"]:disabled {
   opacity: 0.55;
   cursor: default;
 }
-:is(.app-content[data-application="foundry"], .admin-application)
+.app-content[data-application="foundry"]
   :is(
     .choice-chip,
     .check-label,
@@ -64,27 +64,9 @@ html[data-input-mode="keyboard"]
   border-radius: 4px;
   align-self: start;
 }
-:is(.app-content[data-application="foundry"], .admin-application) .choice-chip {
+.app-content[data-application="foundry"] .choice-chip {
   background: transparent;
   border: 1px solid var(--line);
-}
-.admin-application :is(.activity-row, .data-row) {
-  min-height: 0;
-  padding: 10px 0;
-  gap: 10px;
-  align-items: center;
-}
-.admin-application fieldset:has(input[type="checkbox"]) {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 12px;
-}
-.admin-application :is(section, article) > :is(h2, h3) {
-  margin-top: 0;
-  margin-bottom: 10px;
-}
-.admin-application :is(.panel, .account-form-section) {
-  padding: 18px;
 }
 .storage-summary {
   margin-bottom: 20px;
@@ -187,32 +169,32 @@ html[data-input-mode="keyboard"]
   margin-top: 3px;
 }
 
-:is(.app-content[data-application="foundry"], .alloy-app, .admin-application) {
+:is(.app-content[data-application="foundry"], .alloy-app) {
   scrollbar-width: thin;
   scrollbar-color: var(--muted) var(--panel);
 }
-:is(.app-content[data-application="foundry"], .alloy-app, .admin-application) * {
+:is(.app-content[data-application="foundry"], .alloy-app) * {
   scrollbar-width: thin;
   scrollbar-color: var(--muted) var(--panel);
 }
-:is(.app-content[data-application="foundry"], .admin-application) .multi-select-options {
+.app-content[data-application="foundry"] .multi-select-options {
   display: grid;
   gap: 18px;
   max-height: none;
   overflow: visible;
 }
-:is(.app-content[data-application="foundry"], .admin-application) .multi-select-group {
+.app-content[data-application="foundry"] .multi-select-group {
   min-width: 0;
   max-height: none;
   overflow: visible;
 }
-:is(.app-content[data-application="foundry"], .admin-application) .multi-select .option-grid {
+.app-content[data-application="foundry"] .multi-select .option-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
   gap: 8px 12px;
   align-items: start;
 }
-:is(.app-content[data-application="foundry"], .admin-application) .multi-select .choice-chip {
+.app-content[data-application="foundry"] .multi-select .choice-chip {
   display: flex;
   width: 100%;
   min-height: 40px;

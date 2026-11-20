@@ -163,14 +163,6 @@ export type Program = {
   reason: string;
   createdAt: string;
 };
-export type ProgramAdministration = {
-  program: Program;
-  versions: Program[];
-  settings: { operational: boolean; revision: number };
-  formulaVersion: string;
-  allocation: string;
-  referral: { supported: boolean; reason: string };
-};
 export type RoyaltyRun = {
   id: string;
   kind: "dry-run" | "final";
@@ -196,7 +188,6 @@ export type RoyaltyRun = {
   inputs?: { engagements: { counted: number; excluded: Record<string, number> } };
 };
 
-const admin = "/administration/partnerships";
 const q = (values: Record<string, string | number | undefined>) => {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(values))
@@ -250,109 +241,7 @@ export const partnershipApi = {
       { response, revision }
     ),
   earnings: (page = 1) =>
-    request<Page<Statement> & { operational: boolean }>(`/partnerships/earnings${q({ page })}`),
-  administration: {
-    overview: () =>
-      request<{
-        applications: { submitted: number; information: number; provisional: number };
-        submissions: number;
-        reviews: { due: number; open: number; overdue: number };
-        operational: boolean;
-      }>(`${admin}/overview`),
-    applications: (status: string, page = 1) =>
-      request<Page<AdminApplication>>(`${admin}/applications${q({ status, page })}`),
-    application: (profileId: string) =>
-      request<AdminApplicationDetail>(`${admin}/applications/${encodeURIComponent(profileId)}`),
-    decide: (
-      profileId: string,
-      action: "approve" | "decline" | "request-information" | "reconsider",
-      message: string,
-      revision: number
-    ) =>
-      request<Partnership>(
-        `${admin}/applications/${encodeURIComponent(profileId)}/decision`,
-        "POST",
-        { action, message, revision }
-      ),
-    issue: (
-      profileId: string,
-      input: {
-        documentId: string;
-        termMonths: number;
-        creatorNoticeDays: number;
-        correctionDays: number;
-        qualityReviewMonths: number;
-        revision: number;
-      }
-    ) =>
-      request(`${admin}/applications/${encodeURIComponent(profileId)}/agreements`, "POST", input),
-    status: (
-      profileId: string,
-      action: "restrict" | "reinstate",
-      reason: string,
-      revision: number
-    ) =>
-      request<Partnership>(
-        `${admin}/applications/${encodeURIComponent(profileId)}/status`,
-        "POST",
-        { action, reason, revision }
-      ),
-    documents: (page = 1) => request<Page<PartnershipDocument>>(`${admin}/documents${q({ page })}`),
-    createDocument: (title: string, body: string, requestId: string) =>
-      request<PartnershipDocument>(`${admin}/documents`, "POST", { requestId, title, body }),
-    submissions: (status: string, page = 1) =>
-      request<Page<Submission>>(`${admin}/submissions${q({ status, page })}`),
-    decideSubmission: (
-      id: string,
-      action: "approve" | "decline" | "request-changes",
-      message: string,
-      revision: number
-    ) =>
-      request<Submission>(`${admin}/submissions/${encodeURIComponent(id)}/decision`, "POST", {
-        action,
-        message,
-        revision
-      }),
-    openReview: (submissionId: string, reason: string, details: string) =>
-      request<QualityReview>(
-        `${admin}/submissions/${encodeURIComponent(submissionId)}/reviews`,
-        "POST",
-        { reason, details }
-      ),
-    reviews: (filter: "due" | "open" | "all", page = 1) =>
-      request<Page<QualityReview & Submission> & { kind: "due" | "reviews" }>(
-        `${admin}/reviews${q({ filter, page })}`
-      ),
-    reviewAction: (
-      id: string,
-      input: {
-        action: "request-corrections" | "restrict" | "resolve" | "end-inclusion";
-        findings: string;
-        correction?: string;
-        revision: number;
-      }
-    ) => request<QualityReview>(`${admin}/reviews/${encodeURIComponent(id)}/action`, "POST", input),
-    program: () => request<ProgramAdministration>(`${admin}/program`),
-    saveProgram: (input: { poolRateBps: number; statementHoldDays: number; reason: string }) =>
-      request<Program>(`${admin}/program`, "POST", input),
-    setOperational: (operational: boolean, revision: number, reason: string) =>
-      request<{ operational: boolean; revision: number }>(`${admin}/program/operational`, "PUT", {
-        operational,
-        revision,
-        reason
-      }),
-    runs: (page = 1) => request<Page<RoyaltyRun>>(`${admin}/royalties/runs${q({ page })}`),
-    run: (id: string) => request<RoyaltyRun>(`${admin}/royalties/runs/${encodeURIComponent(id)}`),
-    dryRun: (period: string) =>
-      request<RoyaltyRun>(`${admin}/royalties/dry-run`, "POST", { period }),
-    finalize: (period: string) =>
-      request<{ id: string; period: string; allocated: number; statements: number }>(
-        `${admin}/royalties/finalize`,
-        "POST",
-        { period, confirm: true }
-      ),
-    post: () => request<{ posted: boolean }>(`${admin}/royalties/post`, "POST", {})
-  }
+    request<Page<Statement> & { operational: boolean }>(`/partnerships/earnings${q({ page })}`)
 };
 
 export const approvalLabels: Record<ApprovalStatus, string> = {

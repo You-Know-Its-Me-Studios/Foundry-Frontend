@@ -1,7 +1,5 @@
-import { applicationUrl } from "../services/application";
 import { request } from "../services/api";
-import type { Course, CourseData, LearnerAssessment, CourseFile } from "../domain/courses";
-import { API_ROOT } from "../services/connection";
+import type { Course } from "../domain/courses";
 import type { RefundRequest, Order } from "../domain/expansion";
 const id = encodeURIComponent,
   root = "/courses";
@@ -53,25 +51,6 @@ export type ExerciseSubmission = {
   promise: { responseHours: number; maxRounds?: number };
   feedback?: { text: string; authorId: string; createdAt: string };
   overdueReportId?: string;
-};
-export type CourseModerationRecord = {
-  id: string;
-  kind: "courses" | "courseReviews";
-  targetId: string;
-  courseId: string;
-  reporterId: string;
-  reason: string;
-  details: string;
-  status: "open" | "resolved" | "dismissed";
-  createdAt: string;
-  note?: string;
-  evidence: {
-    title?: string;
-    version?: number;
-    review?: CourseReview;
-    exerciseTitle?: string;
-    dueAt?: string;
-  };
 };
 export type ManagedCourse = Course & {
   enrollmentLock?: { checklist: string[]; reason: string; at: string };
@@ -166,40 +145,6 @@ export const courseOperations = {
     request<CourseDashboardData>(
       `${root}/${id(courseId)}/dashboard${version ? `?version=${version}` : ""}`
     ),
-  moderation: (page = 1) =>
-    request<{ items: CourseModerationRecord[]; next?: number }>(`${root}/moderation?page=${page}`),
-  moderationDetail: (courseId: string) =>
-    request<{ course: ManagedCourse; reports: CourseModerationRecord[] }>(
-      `${root}/moderation/${id(courseId)}`
-    ),
-  moderationContent: (courseId: string, version?: number) =>
-    request<{
-      course: ManagedCourse;
-      version: number;
-      publishedAt: string;
-      data: Omit<CourseData, "assessments"> & { assessments: LearnerAssessment[] };
-    }>(`${root}/moderation/${id(courseId)}/content${version ? `?version=${version}` : ""}`),
-  moderationFile: (courseId: string, fileId: string, version: number) =>
-    request<Pick<CourseFile, "id" | "name" | "mime" | "size">>(
-      `${root}/moderation/${id(courseId)}/files/${id(fileId)}?version=${version}`
-    ),
-  moderate: (
-    courseId: string,
-    input: {
-      requestId: string;
-      revision: number;
-      action: "pause-enrollments" | "reopen-enrollments" | "takedown" | "restore";
-      reason: string;
-      checklist: string[];
-      reportId?: string;
-    }
-  ) => request(`${root}/moderation/${id(courseId)}`, "POST", input),
-  moderateReview: (
-    reviewId: string,
-    input: { requestId: string; action: "hide" | "restore"; reason: string }
-  ) => request(`${root}/review-moderation/${id(reviewId)}`, "POST", input),
-  dismiss: (reportId: string, input: { requestId: string; reason: string }) =>
-    request(`${root}/reports/${id(reportId)}/dismiss`, "POST", input),
   refundStatus: (orderId: string) =>
     request<{
       orderId: string;
@@ -219,7 +164,3 @@ export const courseOperations = {
   refundEvidence: (orderId: string, input: { requestId: string; text: string }) =>
     request(`${root}/purchases/${id(orderId)}/refund-evidence`, "POST", input)
 };
-export const moderationCourseFileUrl = (courseId: string, fileId: string, version: number) =>
-  applicationUrl(
-    `${API_ROOT}${root}/moderation/${id(courseId)}/files/${id(fileId)}/content?version=${version}`
-  );

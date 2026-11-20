@@ -37,7 +37,6 @@ function flatten(node, parent = '', shells = [], condition = '') {
 const host = declarations.get('hostRoutes');
 const foundry = flatten(declarations.get('routes'));
 const alloyHost = flatten(host.whenTrue);
-const adminHost = flatten(host.whenFalse.whenTrue);
 const alloySource = ts.createSourceFile('AlloyApp.tsx', fs.readFileSync('src/alloy/AlloyApp.tsx', 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 const alloy = [];
 function alloyVisit(node) {
@@ -57,9 +56,9 @@ for (const route of foundry) route.family = familyContext.exports.layoutFamily(r
 const identity = { path: '/identity/complete', element: '<IdentityComplete />', shells: [], condition: 'all platform React routers; custom host replaces router' };
 const inventory = {
   generatedAt: new Date().toISOString(), revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-  counts: { foundryLeaves: foundry.length, alloyHostOuterLeaves: alloyHost.length, alloyInternalLeavesIncludingIntercepts: alloy.length, adminHostLeaves: adminHost.length, sharedIdentity: 1 },
+  counts: { foundryLeaves: foundry.length, alloyHostOuterLeaves: alloyHost.length, alloyInternalLeavesIncludingIntercepts: alloy.length, sharedIdentity: 1 },
   caveat: 'Declaration inventory is not browser verification. Counts include wildcard/alias routes and dynamic patterns once. Foundry /alloy/* delegates the internal Alloy routes. Host tables overlap shared auth; do not add counts as unique screens.',
-  foundry, alloyHost, alloy, adminHost, identity,
+  foundry, alloyHost, alloy, identity,
   workerAndCustom: [
     { host: 'other attached non-platform hosts', routes: ['/', 'destination redirects', '/portfolio-media/:id', '/portfolio-media/:id/attachment'], source: 'src/main.tsx CustomPortfolio; worker/portfolio-media.ts', note: 'Session-free public portfolio with publication-checked media boundary' },
   ],

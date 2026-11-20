@@ -25,7 +25,6 @@ const ALLOWED = {
   "main.tsx": ["alloy-gate"],
   // Scoped hooks: these classes are styled only inside one page's selectors.
   "components/PageFrame.tsx": ["foundry-page"],
-  "pages/Administration.tsx": ["foundry-page"],
   "pages/ProjectEditor.tsx": ["foundry-page"],
   "components/ProfileFeatures.tsx": "*",
   "components/ListingImages.tsx": ["hint"],

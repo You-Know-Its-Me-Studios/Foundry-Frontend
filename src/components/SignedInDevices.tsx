@@ -64,13 +64,7 @@ export function SignedInDevices() {
                         ? "Saved Sign-In"
                         : device.applications
                             .map(app =>
-                              app === "foundry"
-                                ? "Foundry"
-                                : app === "alloy"
-                                  ? "Alloy"
-                                  : app === "admin"
-                                    ? "Admin"
-                                    : ""
+                              app === "foundry" ? "Foundry" : app === "alloy" ? "Alloy" : ""
                             )
                             .join(" · ")}
                     </p>
@@ -162,7 +156,7 @@ export function SignedInDevices() {
           }}
         >
           <p>
-            This signs this account out of Foundry, Alloy, administration, and shared sign-in on
+            This signs this account out of Foundry, Alloy and shared sign-in on
             every device, including this one. Your content and purchases remain available after
             signing in again.
           </p>

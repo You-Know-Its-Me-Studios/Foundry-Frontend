@@ -91,12 +91,6 @@
   display: block;
   background: var(--panel);
 }
-.course-moderation-video {
-  width: 100%;
-  max-height: 70vh;
-  display: block;
-  background: var(--panel);
-}
 .course-downloads ul {
   display: grid;
   gap: 10px;
@@ -183,8 +177,7 @@
   margin: 16px 0;
 }
 .course-review-form,
-.course-report-form,
-.course-moderation-form {
+.course-report-form {
   max-width: 760px;
   margin: 20px 0;
 }

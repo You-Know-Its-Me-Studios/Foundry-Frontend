@@ -20,7 +20,6 @@ export type DataScope =
   | "library"
   | "notifications"
   | "profile-edit"
-  | "moderation"
   | "options";
 export type DataQuery = Record<string, string | number | undefined>;
 export function readData(scope: DataScope, query: DataQuery = {}, signal?: AbortSignal) {
@@ -128,34 +127,25 @@ export function resourceAffected(key: string, path: string) {
         path
       );
     if (/^data:profile-edit:/.test(key)) return /^\/(?:profiles|media|availability)/.test(path);
-    if (/^data:moderation:/.test(key)) return /^\/(?:reports|community-moderation)/.test(path);
-    return false;
+      return false;
   }
   if (/^uploads:/.test(key)) return /^\/media(?:\/|$)/.test(path);
   if (/^(?:account-|policy-notices)/.test(key)) return /^\/(?:auth|agreements|policies)/.test(path);
   if (/^notification-preferences:/.test(key))
     return /^\/workspace\/preferences(?:\?|$)|^\/auth\/settings(?:\?|$)/.test(path);
   if (/^(?:notification-|notifications)/.test(key)) return /^\/notifications/.test(path);
-  if (
-    /^(?:market-config|market-library-config|market-support-config|market-countries|market-policy-choices)/.test(
-      key
-    )
-  )
-    return /^\/marketplace\/administration\/(?:policies|configuration)/.test(path);
   if (/^(?:market-saved|following:)/.test(key))
     return /^\/marketplace\/(?:products\/[^/]+\/wishlist|stores\/[^/]+\/follow)/.test(path);
   if (/^market-store-staff:/.test(key)) return /^\/marketplace\/stores\/[^/]+\/staff/.test(path);
   if (/^(?:market-own-products|market-bundle-products|discount-products)/.test(key))
     return /^\/marketplace\/(?:stores\/[^/]+\/products|manage\/(?:products|releases))/.test(path);
   if (/^(?:market-support:|support-case:|support-order:)/.test(key))
-    return /^\/marketplace\/(?:support|orders|refunds|administration)/.test(path);
+    return /^\/marketplace\/(?:support|orders|refunds)/.test(path);
   if (/^(?:market-|support-|store-payouts)/.test(key))
     return /^\/(?:marketplace|auth\/identity)/.test(path);
   if (/^(?:course|courses)/.test(key)) return /^\/courses/.test(path);
   if (/^(?:billing|.*-account|intro-cost|purchase-pricing|pricing)/.test(key))
-    return /^\/(?:commerce|marketplace|agreements|auth\/identity|administration)/.test(path);
-  if (/^(?:administration|community-moderation)/.test(key))
-    return /^\/(?:administration|community|commerce|reports)/.test(path);
+    return /^\/(?:commerce|marketplace|agreements|auth\/identity)/.test(path);
   if (/^(?:catalog|role-plan|fit|application-feedback|comparison-plan)/.test(key))
     return /^\/(?:projects|roles|offers|profiles|recruitment|application-feedback|saved|community)/.test(
       path

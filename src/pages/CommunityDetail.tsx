@@ -134,8 +134,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const app = mergeView(base, record?.related || joined.data);
   const challenge = kind === "sessions" && record?.kind === "challenge";
   const r = record,
-    administrator = account.data?.administrator === true,
-    own = !!person && (r?.ownerId === person.id || administrator),
+    own = !!person && r?.ownerId === person.id,
     author = app.profiles.find(p => p.id === r?.ownerId),
     project =
       kind === "products" || challenge ? undefined : app.projects.find(p => p.id === r?.projectId);
@@ -356,7 +355,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       {...detail}
                       sessionPart={detail.kind === "sessions" && !challenge ? "content" : undefined}
                       own={own}
-                      administrator={administrator}
                       fullAccess={account.data?.entitlements.fullAccess === true}
                       open={open}
                       act={act}
@@ -432,7 +430,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                         sessionPart="booking"
                         record={detail.record}
                         own={own}
-                        administrator={administrator}
                         fullAccess={account.data?.entitlements.fullAccess === true}
                         open={open}
                         act={act}
@@ -537,11 +534,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                               Cancel Session
                             </button>
                           )}
-                        {administrator && kind === "partners" && !r.confirmed && (
-                          <button className="button subtle" onClick={() => open("confirm-offer")}>
-                            Confirm Tool Listing
-                          </button>
-                        )}
                       </div>
                     )}
                     {person && (
@@ -585,7 +577,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 transfer: "Transfer Hub Ownership",
                 deliver: "Submit Delivery",
                 report: "Report Listing",
-                "confirm-offer": "Confirm Tool Listing",
                 "cancel-session": "Cancel Session",
                 "cancel-registration": "Cancel Your Registration"
               }[dialog] || label(dialog)
@@ -629,7 +620,6 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                 "resume",
                 "submit",
                 "cancel-registration",
-                "confirm-offer",
                 "withdraw",
                 "agree",
                 "cancel"

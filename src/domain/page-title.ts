@@ -53,9 +53,6 @@ export function foundryPageLabel(path: string, search = ""): string {
     return section ? `${section} · ${page}` : page;
   }
   if (parts[0] === "manage") return `${words(parts[2] || "Overview")} · Project Management`;
-  if (parts[0] === "administration")
-    return `${words(params.get("tab") || params.get("collection") || "Overview")} · Administration`;
-  if (path === "/moderation") return `${words(params.get("filter") || "Reports")} · Moderation`;
   if (path === "/projects/new") return "Create a Project";
   if (parts[0] === "projects" && parts[2] === "edit") return "Edit Project";
   if (parts[0] === "projects" && parts[2] === "roles") return "Project Role";

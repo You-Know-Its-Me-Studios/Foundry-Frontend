@@ -39,7 +39,6 @@ export type Account = AccountIdentity & {
   email: string;
   emailVerified: boolean;
   hasPassword: boolean;
-  administrator?: boolean;
   providers: string[];
   emailNotifications: boolean;
   onboardingRequired?: boolean;

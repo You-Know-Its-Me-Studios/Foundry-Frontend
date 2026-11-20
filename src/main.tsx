@@ -1,6 +1,5 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
-import { isAlloyHostname, isAdminHostname } from "./domain/origins";
-import { AdminShell, AdminAuthShell } from "./prelaunch/AdminShell";
+import { isAlloyHostname } from "./domain/origins";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
@@ -235,7 +234,7 @@ function ExistingEditorRoute() {
   );
 }
 // Independently entered working tools retain the shared shell and resource owner.
-// Layout and AdminShell own the persistent Suspense boundary for these.
+// Layout owns the persistent Suspense boundary for these.
 const WorkspaceProjects = lazyPage(() =>
   import("./pages/Workspace").then(module => ({ default: module.WorkspaceProjects }))
 );
@@ -266,9 +265,6 @@ const OfferDetail = lazyPage(() =>
 const Manage = lazyPage(() =>
   import("./pages/Manage").then(module => ({ default: module.Manage }))
 );
-const Moderation = lazyPage(() =>
-  import("./pages/Manage").then(module => ({ default: module.Moderation }))
-);
 const Billing = lazyPage(() =>
   import("./pages/Billing").then(module => ({ default: module.Billing }))
 );
@@ -287,12 +283,6 @@ const CourseManage = lazyPage(() =>
 const CourseDashboard = lazyPage(() =>
   import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard }))
 );
-const CourseModeration = lazyPage(() =>
-  import("./courses/CourseModeration").then(module => ({ default: module.CourseModeration }))
-);
-const Administration = lazyPage(() =>
-  import("./pages/Administration").then(module => ({ default: module.Administration }))
-);
 const MyStore = lazyPage(() =>
   import("./pages/MyStore").then(module => ({ default: module.MyStore }))
 );
@@ -307,11 +297,6 @@ const MarketplaceLibrary = lazyPage(() =>
 );
 const MarketplaceSupport = lazyPage(() =>
   import("./pages/MarketplaceSupport").then(module => ({ default: module.MarketplaceSupport }))
-);
-const MarketplaceAdministration = lazyPage(() =>
-  import("./pages/MarketplaceAdministration").then(module => ({
-    default: module.MarketplaceAdministration
-  }))
 );
 const Shortlists = lazyPage(() =>
   import("./pages/MembershipWorkspace").then(module => ({ default: module.Shortlists }))
@@ -530,24 +515,6 @@ const routes: RouteObject[] = [
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
           { path: "pricing", element: <Pricing /> },
-          {
-            path: "administration",
-            errorElement: <RouteError />,
-            element: (
-              <RequireSession>
-                <Administration />
-              </RequireSession>
-            )
-          },
-          {
-            path: "administration/marketplace",
-            errorElement: <RouteError />,
-            element: (
-              <RequireSession>
-                <MarketplaceAdministration />
-              </RequireSession>
-            )
-          },
           ...[
             "how-it-works",
             "about",
@@ -658,25 +625,6 @@ const routes: RouteObject[] = [
             ]
           },
           { path: "manage/:projectId/:tab?", element: <Manage /> },
-          { path: "moderation", element: <Moderation /> },
-          {
-            path: "moderation/courses",
-            errorElement: <RouteError />,
-            element: (
-              <RequireSession>
-                <CourseModeration />
-              </RequireSession>
-            )
-          },
-          {
-            path: "moderation/courses/:courseId",
-            errorElement: <RouteError />,
-            element: (
-              <RequireSession>
-                <CourseModeration />
-              </RequireSession>
-            )
-          },
           { path: "*", element: <Unavailable /> }
         ]
       }
@@ -718,27 +666,6 @@ const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname)
         ]
       }
     ]
-  : isAdminHostname(window.location.hostname)
-    ? [
-        {
-          element: <ApplicationRoot />,
-          errorElement: <RouteError />,
-          children: [
-            { element: <AdminAuthShell />, children: accountRoutes },
-            {
-              element: <AdminShell />,
-              children: [
-                { index: true, element: <Administration /> },
-                { path: "marketplace", element: <MarketplaceAdministration /> },
-                { path: "moderation", element: <Moderation /> },
-                { path: "moderation/courses", element: <CourseModeration /> },
-                { path: "moderation/courses/:courseId", element: <CourseModeration /> },
-                { path: "*", element: <Unavailable /> }
-              ]
-            }
-          ]
-        }
-      ]
     : routes;
 const router = createBrowserRouter([
   {

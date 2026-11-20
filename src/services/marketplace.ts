@@ -80,28 +80,6 @@ export interface CheckoutInput {
   withdrawalAcknowledged: boolean;
   preorderConsent: string;
 }
-export interface MarketAdministration {
-  configuration: MarketConfiguration;
-  pages?: Record<string, MarketPageInfo>;
-  stores: PublicMarketStore[];
-  products: MarketProduct[];
-  reports: MarketSupport[];
-  reviews: import("../domain/marketplace").MarketReview[];
-  orders: MarketOrder[];
-  refunds: { id: string; state: string; amount: number; commissionState?: string }[];
-  audit: { id: string; action: string; targetId: string; at: string }[];
-  statistics: {
-    currency: string;
-    paidProductVolume: number;
-    taxCollected: number;
-    refunds: number;
-    platformFees: number;
-    processingCosts: number;
-    sellerProceeds: number;
-    netProfit: null;
-    demoExcluded: boolean;
-  };
-}
 export interface MarketplaceServices {
   sellerReadiness(): Promise<{
     identityReady: boolean;
@@ -263,8 +241,6 @@ export interface MarketplaceServices {
       allocations: { lineId: string; amount: number }[];
     }
   ): Promise<unknown>;
-  administration(options?: MarketReadOptions): Promise<MarketAdministration>;
-  moderate(target: string, id: string, action: string, reason: string): Promise<void>;
 }
 export class HttpMarketplace implements MarketplaceServices {
   sellerReadiness = () =>
@@ -700,15 +676,6 @@ export class HttpMarketplace implements MarketplaceServices {
       allocations: { lineId: string; amount: number }[];
     }
   ) => request(`/marketplace/orders/${id}/refunds`, "POST", input);
-  administration = (options: MarketReadOptions = {}) =>
-    request<MarketAdministration>(`/marketplace/administration?${readQuery(options)}`);
-  moderate = (target: string, id: string, action: string, reason: string) =>
-    request<void>("/marketplace/administration/moderate", "POST", {
-      target,
-      id,
-      action,
-      reason
-    });
 }
 // Network and authorization failures remain visible to the caller.
 export const marketplaceServices: MarketplaceServices = new HttpMarketplace();

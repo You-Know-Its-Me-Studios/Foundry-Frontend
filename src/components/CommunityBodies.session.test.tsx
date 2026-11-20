@@ -66,7 +66,6 @@ async function render(overrides: Record<string, unknown> = {}) {
             kind: "sessions",
             record,
             own: false,
-            administrator: false,
             open: vi.fn(),
             act: perform,
             pending: false,

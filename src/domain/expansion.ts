@@ -660,7 +660,6 @@ export interface CommerceAccount {
     pageSize: number;
   };
   taxCodeOptions?: { id: string; label: string }[];
-  administrator?: boolean;
   refunds: RefundRequest[];
   pricing: PricingConfig;
   mode: PaymentMode;
@@ -696,17 +695,6 @@ export interface RefundRequest {
   createdAt: string;
   decision?: string;
 }
-export interface CommunityReport {
-  id: string;
-  kind: CommunityKind | "courses" | "courseReviews";
-  courseId?: string;
-  targetId: string;
-  reporterId: string;
-  reason: string;
-  status: string;
-  createdAt: string;
-  note?: string;
-}
 export interface FitExplanation {
   skills: { skill: string; declared: boolean }[];
   disciplines: string[];
@@ -735,41 +723,6 @@ export interface DomainInstructions {
   apexAddress: string;
   expiresAt: string;
 }
-export interface AdministrationReport {
-  loadedSection?: string;
-  pages?: Record<string, { page: number; pageSize: number; total: number }>;
-  pricing: PricingConfig;
-  mode: PaymentMode;
-  totals?: Record<string, number>;
-  orders: AdministrationOrder[];
-  selectedOrder?: AdministrationOrder;
-  refunds: RefundRequest[];
-  reports: CommunityReport[];
-  audit: {
-    id: string;
-    action: string;
-    targetId: string;
-    reason: string;
-    createdAt: string;
-  }[];
-  subscriptions: Omit<Subscription, "providerId" | "customerId">[];
-  payouts: {
-    id: string;
-    status: string;
-    amount: number;
-    currency: string;
-    updatedAt: string;
-  }[];
-}
-export interface AdministrationQuery {
-  q?: string;
-  status?: string;
-  days?: number;
-  orderId?: string;
-}
-export type AdministrationOrder = Order & {
-  buyer?: { id: string; name: string; handle?: string; avatarMediaId?: string };
-};
 export interface ExpansionServices {
   bundles: {
     list(page?: number): Promise<ListResult<BundleAgreement>>;
@@ -782,16 +735,6 @@ export interface ExpansionServices {
       reference?: string
     ): Promise<BundleAgreement>;
   };
-  administration: {
-    report(
-      section?: string,
-      page?: number,
-      query?: AdministrationQuery
-    ): Promise<AdministrationReport>;
-    credits(input: unknown): Promise<void>;
-    reverse(spendId: string, reason: string): Promise<void>;
-    reportAction(id: string, outcome: string, text: string): Promise<void>;
-  };
   collaboration: {
     fit(roleId: string, personId: string): Promise<FitExplanation>;
     reconfirm(): Promise<void>;
@@ -799,10 +742,6 @@ export interface ExpansionServices {
     feedback(id: string): Promise<{ text: string; resourceIds: string[] } | null>;
     saveFeedback(id: string, text: string, resourceIds: string[]): Promise<unknown>;
     breakdown(id: string): Promise<LearningResource>;
-  };
-  moderation: {
-    list(page?: number): Promise<ListResult<CommunityReport>>;
-    resolve(id: string, outcome: string, note: string): Promise<void>;
   };
   domains: {
     claim(id: string, domain: string): Promise<DomainInstructions>;

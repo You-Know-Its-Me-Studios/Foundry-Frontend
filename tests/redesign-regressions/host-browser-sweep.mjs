@@ -36,7 +36,7 @@ fs.writeFileSync(`${output}/local-home-shape.json`, JSON.stringify({ keys: Objec
 await context.route('**/*', async route => {
   const request = route.request(), url = new URL(request.url());
   try {
-  const virtual = ['joinfoundry.xyz', 'alloy.joinfoundry.xyz', 'admin.joinfoundry.xyz', 'portfolio.route-audit.test'].includes(url.hostname);
+  const virtual = ['joinfoundry.xyz', 'alloy.joinfoundry.xyz', 'portfolio.route-audit.test'].includes(url.hostname);
   if (virtual) return route.fulfill({ response: await context.request.get(local + url.pathname + url.search) });
   if (!['localhost', '127.0.0.1'].includes(url.hostname)) {
     blocked.push({ method: request.method(), url: url.origin + url.pathname });
@@ -111,7 +111,6 @@ try {
       await inspect('alloy.joinfoundry.xyz', route.path, path, missing.length ? 'missing-dynamic-fixture' : 'local-authenticated');
     }
     for (const route of inventory.alloyHost.filter(x => x.path !== '/*')) await inspect('alloy.joinfoundry.xyz', route.path, route.path, 'local-authenticated-auth-route');
-    for (const route of inventory.adminHost) await inspect('admin.joinfoundry.xyz', route.path, route.path.replace(':courseId', 'local-unavailable-course').replace('*', 'local-unavailable'), 'real-nonadministrator-permission-boundary');
     await inspect('portfolio.route-audit.test', '/', '/', 'explicit-public-portfolio-response-fixture');
     customState = 'unavailable'; await inspect('portfolio.route-audit.test', '/', '/', 'explicit-unavailable-response-fixture'); customState = 'loaded';
   }

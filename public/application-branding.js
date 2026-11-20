@@ -302,7 +302,6 @@
   applyPreference();
 
   const alloyHost = location.hostname === "alloy.joinfoundry.xyz";
-  const adminHost = location.hostname === "admin.joinfoundry.xyz";
   if (alloyHost || /^\/alloy\/.+/.test(location.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(location.pathname) && new URLSearchParams(location.search).get("app") === "alloy")) {
     document.documentElement.setAttribute("data-alloy-startup", "");
   }
@@ -312,7 +311,7 @@
     const alloy = alloyHost || /^\/alloy\/.+/.test(path);
     const titleNode = target.querySelector("title");
     const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
-    target.title = alloy ? "Alloy" : adminHost ? "Foundry Administration" : title || initialTitle || "Foundry";
+    target.title = alloy ? "Alloy" : title || initialTitle || "Foundry";
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
     icon.rel = "icon";

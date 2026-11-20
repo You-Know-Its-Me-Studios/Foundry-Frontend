@@ -8,7 +8,7 @@ export const PUBLIC_CRAWLER_GROUP = [
  * Query URLs remain fetchable so crawlers can observe their canonical/noindex
  * response rather than retaining an uninspectable URL in the index. */
 export const PRIVATE_CRAWL_PATHS = [
-  "/alloy/", "/workspace", "/manage", "/moderation", "/administration",
+  "/alloy/", "/workspace", "/manage",
   "/api/", "/sign-in", "/register", "/onboarding", "/identity/",
   "/forgot-password", "/reset-password", "/verify-email",
   "/marketplace/cart", "/marketplace/sell$", "/projects/new",

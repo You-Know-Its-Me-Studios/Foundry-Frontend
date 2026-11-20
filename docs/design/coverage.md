@@ -54,8 +54,6 @@ All entries below receive the family and shared-state treatment. “Implemented�
 | `/community/:kind/:id`                                   | detail       | ExistingCommunityRoute                                    | Implemented    |
 | `/portfolio/:personId`                                   | reading      | PublicPortfolio                                           | Implemented    |
 | `/pricing`                                               | public       | Pricing                                                   | Implemented    |
-| `/administration`                                        | operational  | RequireSession › DeferredView › Administration            | Implemented    |
-| `/administration/marketplace`                            | operational  | RequireSession › DeferredView › MarketplaceAdministration | Implemented    |
 | `/help`                                                  | reading      | Help                                                      | Implemented    |
 | `/sign-in`                                               | public       | SignIn                                                    | Implemented    |
 | `/sign-in/mfa`                                           | public       | MfaChallenge                                              | Implemented    |
@@ -107,9 +105,6 @@ All entries below receive the family and shared-state treatment. “Implemented�
 | `/workspace/compare`                                     | operational  | OpportunityComparison                                     | Implemented    |
 | `/workspace/analytics`                                   | operational  | MembershipAnalytics                                       | Implemented    |
 | `/manage/:projectId/:tab?`                               | operational  | Manage                                                    | Implemented    |
-| `/moderation`                                            | operational  | Moderation                                                | Implemented    |
-| `/moderation/courses`                                    | operational  | RequireSession › DeferredView › CourseModeration          | Implemented    |
-| `/moderation/courses/:courseId`                          | operational  | RequireSession › DeferredView › CourseModeration          | Implemented    |
 | `/*`                                                     | public       | Unavailable                                               | Implemented    |
 | `/how-it-works`                                          | public       | Information                                               | Implemented    |
 | `/about`                                                 | reading      | Information                                               | Implemented    |
@@ -171,7 +166,6 @@ The production Alloy host and `/alloy/*` compatibility paths share these compone
 | Collections            | Shortlists/three-person comparison/private notes, organizer folders/notes/follow-ups, saved items/searches/following                                                                                              | Existing work leads; compact Add/Manage utilities; selected-item editing retained                   |
 | Editors                | Project stages/import/preview, profile sections, community kinds/aliases, portfolio wizard/publishing                                                                                                  | Bounded editing columns, local section navigation, existing save/publish guards                     |
 | Account                | Connected accounts, password/email, MFA/identity, agreements, notification matrix, billing history/plan/balance/payouts                                                                                           | Focused groups; password confirmation with its action; plan summary above history                   |
-| Administration         | Business activity/content/orders/bids/inventory/campaigns/sponsorships/reports/audit; marketplace/moderation                                                                                                      | One primary rail; local record tabs                                                                 |
 | Files / uploads        | Foundry sidebar / Alloy horizontal views; folders/recent/starred/bin, search/sort/grid/list, inspector, preview/move/rename/delete/restore, picker, queue/recovery                                                | Shared neutral tables, compact toolbars and top-layer dialogs; existing narrow inert/focus behavior |
 | Authentication / setup | Registration/sign-in/MFA/email/recovery; Foundry modal, Alloy stepper and identity phone handoff                                                                                                                  | Narrow forms; preserved conditional steps, provider confirmation, labels and draft state            |
 | Contextual surfaces    | Menus, popovers, selectors, invitation/export/work-sample/checkout dialogs, course conflicts, Alloy anchors/reactions/emoji/slash commands/requests/member pickers/ownership, task and file drawers               | Shared copper/neutral controls, readable portals, native dismissal/focus and semantic errors        |
@@ -194,7 +188,6 @@ The production Alloy host and `/alloy/*` compatibility paths share these compone
 | Host              | Registered views                                                                                                              | Presentation                                                                 |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | Alloy             | `/`, `/onboarding`, shared authentication routes, normal Alloy routes and intercepted account/security/agreements             | Alloy wordmark, appearance-aware warm shell or focused account/setup surface |
-| Admin             | `/`, `/marketplace`, `/moderation`, `/moderation/courses`, `/moderation/courses/:courseId`, shared auth, unavailable fallback | One administrative rail, local area tabs and compact records                 |
 | Custom portfolios | Session-free root and existing destination redirects; `/portfolio-media/:id` and attachment download                          | Work-led portfolio, selected media, retry and unavailable states             |
 
 Final contextual browser run: 45 views at five widths passed page-overflow checks; narrow task drawers retained the inert Board. Saved appearance reached shared account pages. A real local composer send settled into the transcript; a controlled failed task save retained edits. These are local runtime observations, not production-provider certification.

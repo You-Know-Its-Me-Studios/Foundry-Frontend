@@ -90,9 +90,6 @@ All `/workspace` child routes use WorkspaceLayout. Account settings additionally
 | `/workspace/editor/:kind/:id` | CommunityEditor: every kind, draft/settings, validation/unsaved modal | Changed form stack/type choices/field grids. Existing portfolio/product redirects retained. |
 | `/workspace/compare`, `/workspace/analytics` | Comparison columns/engagement summaries | Changed adaptive tracks/rows. |
 | `/manage/:projectId/:tab?` | Overview, recruitment/roles, roster, updates, milestones, terms/settings, project WorkHub | Changed split layouts, forms/roster/milestone wrapping; removed manual offsets. |
-| `/moderation` | Native reports and decisions | Changed shared forms/rows only. |
-| `/administration` | Overview/pricing/resources/products/partners/inventory/sponsorships/campaigns/orders/credits/reports | Changed vertical forms, totals/rows; scoped tables retain scrolling. |
-| `/administration/marketplace` | Moderation/policies/limits/orders/jobs/investigation | Changed forms/rows/grids/actions; financial/administrative authority unchanged. |
 
 ## Reusable Component Variants
 

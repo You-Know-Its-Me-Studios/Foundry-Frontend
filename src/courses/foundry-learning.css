@@ -1055,9 +1055,6 @@
   border-radius: var(--foundry-radius, 9px);
   background: var(--panel);
 }
-.learning-course-moderation > .page-head {
-  margin-bottom: 16px;
-}
 .learning-record-page {
   padding: 16px 24px !important;
 }

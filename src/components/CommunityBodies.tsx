@@ -47,7 +47,6 @@ export function CommunityBody({
   kind,
   record: r,
   own,
-  administrator,
   fullAccess = false,
   open,
   act,
@@ -57,7 +56,6 @@ export function CommunityBody({
   sessionPart
 }: {
   own: boolean;
-  administrator: boolean;
   fullAccess?: boolean;
   open: (a: string, p?: string) => void;
   act: (a: string, input?: Record<string, unknown>) => Promise<unknown>;
@@ -233,7 +231,6 @@ export function CommunityBody({
         kind,
         r,
         own,
-        administrator,
         open,
         act,
         pending,
@@ -279,7 +276,6 @@ type ExtendedKind = Exclude<
 >;
 type ExtendedBodyProps = {
   own: boolean;
-  administrator: boolean;
   open: (action: string, personId?: string) => void;
   pending: boolean;
   button: (action: string, title: string) => ReactNode;
@@ -842,7 +838,6 @@ type CommercialBodyProps = {
     kind: K;
     r: CommunityMap[K];
     own: boolean;
-    administrator: boolean;
     button: (action: string, title: string) => ReactNode;
     task: ReturnType<typeof useTask>;
     pending: boolean;
@@ -852,7 +847,6 @@ function CommercialBody({
   kind,
   r,
   own,
-  administrator,
   button,
   task,
   pending
@@ -887,7 +881,6 @@ function CommercialBody({
         </div>
         <div className="actions">
           {own && r.status === "draft" && button("submit", "Submit for Approval")}
-          {administrator && r.status === "submitted" && button("approve", "Approve Campaign")}
           {own && r.status === "approved" && (
             <PurchaseButton kind="campaign" targetId={r.id} title="Review Campaign Budget" />
           )}
@@ -905,16 +898,9 @@ function CommercialBody({
         <TextSection title="Confirmed Prize / Credits" text={r.prize} />
         <p>Agreed Fee: {dollars(r.price.amount)}</p>
         <div className="actions">
-          {administrator &&
-            r.status === "proposal" &&
-            button("approve", "Confirm Sponsor & Approve")}
-          {administrator &&
-            r.status === "approved" &&
-            button("invoice", "Create Sponsorship Invoice")}
           {own && r.status === "invoiced" && (
             <PurchaseButton kind="sponsorship" targetId={r.id} title="Review Sponsorship Invoice" />
           )}
-          {administrator && r.status === "paid" && button("fulfill", "Record Fulfillment")}
         </div>
         <TextSection title="Fulfillment" text={r.fulfillment} />
       </>

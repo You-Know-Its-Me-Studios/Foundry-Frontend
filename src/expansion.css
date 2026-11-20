@@ -40,19 +40,9 @@
   width: fit-content;
   color: var(--muted);
 }
-
-.community-moderation {
-  margin: 28px 0;
-}
 .dns-records code {
   white-space: normal;
   overflow-wrap: anywhere;
-}
-.admin-page .order-row {
-  overflow-wrap: anywhere;
-}
-.admin-page .business-totals dd {
-  font-variant-numeric: tabular-nums;
 }
 
 .learning-page > .page-head .lede {

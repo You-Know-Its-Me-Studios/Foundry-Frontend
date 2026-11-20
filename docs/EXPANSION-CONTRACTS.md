@@ -22,7 +22,6 @@ Frontend construction: `src/services/index.ts`; credentialed request/CSRF handli
 | Portfolios | `/portfolio/:id/domain*`, `/portfolio-metadata/:id`, `/portfolio-host/:host` | Unique ownership claims, public metadata only; custom-host boot omits private session initialization |
 | Promotion and partners | `/placements`, `/placement-events`, `/partners/:id/click` | Approved/funded inventory, signed actor-bound events, budget transactions and separate conversion records |
 | Moderation | `/community-moderation`, `/:id` and existing report routes | Explicit moderator/admin, stored outcomes and listing visibility |
-| Business controls | `/administration/*` | Explicit administrator, versioned pricing, orders/refunds, audits, credit reasons, actual conversion records |
 
 Community kinds: resources, contributions, submissions, references, crews, sessions, rolePlans, wrapUps, products, portfolios, partners, inventory, campaigns, sponsorships, support, engagements and alerts. Member sessions use the `memberSessions` collection; authentication uses `sessions`.
 

@@ -269,8 +269,6 @@ function routeQuery(
           "overview"
       }
     };
-  if (path === "/moderation")
-    return { scope: "moderation", query: { ...query, collection: params.get("filter") || "open" } };
   if (parts[0] !== "workspace") return undefined;
   if (parts.length === 1) return { scope: "workspace-projects", query: { pageSize: 4 } };
   if (parts[1] === "analytics")
@@ -386,8 +384,7 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
             "recruitment",
             "library",
             "notifications",
-            "profile-edit",
-            "moderation"
+            "profile-edit"
           ].includes(route.scope) ||
             !!app.data.session.profileId)
         }

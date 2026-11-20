@@ -76,7 +76,6 @@ export function editorReturn(kind: CommunityKind): {
   label: string;
 } {
   if (kind === "portfolios") return { to: "/workspace/publishing", label: "Portfolio Publishing" };
-  if (kind === "partners") return { to: "/administration?tab=partners", label: "Tools" };
   if (
     ["contributions", "references", "rolePlans", "wrapUps", "support", "engagements"].includes(kind)
   )

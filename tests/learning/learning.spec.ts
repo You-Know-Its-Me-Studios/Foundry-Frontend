@@ -205,25 +205,6 @@ test("resource creation starts with types, preserves drafts and publishes throug
   ).toBeVisible();
 });
 
-test("retired tool entry points redirect to Marketplace", async ({ page }) => {
-  await page.goto("/learning/tools");
-  await expect(page).toHaveURL(/marketplace\?categories=tools-utilities/);
-  await expect(
-    page.getByRole("heading", {
-      name: "Products From Independent Creators",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await login(page, "admin", "/administration?tab=partners");
-  await expect(page).toHaveURL(/administration\/marketplace/);
-  await expect(
-    page.getByRole("heading", {
-      name: "Marketplace Administration",
-      exact: true,
-    }),
-  ).toBeVisible();
-});
-
 test("unfiltered empty Learning directories use accurate labels", async ({
   page,
   browser,

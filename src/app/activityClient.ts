@@ -46,8 +46,7 @@ const enabled = () =>
   !import.meta.env.DEV &&
   !navigator.webdriver &&
   navigator.doNotTrack !== "1" &&
-  !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl &&
-  !window.location.hostname.startsWith("admin.");
+  !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
 const token = (value: string | null) =>
   value && /^[a-z0-9._+-]{1,64}$/i.test(value) ? value : undefined;
 

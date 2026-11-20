@@ -2512,9 +2512,6 @@ dialog > .actions {
 .report-card .small {
   font-size: 13px;
 }
-.moderation-page .page-head h1 {
-  max-width: 900px;
-}
 @media (max-width: 1280px) {
   .dashboard-grid {
     grid-template-columns: minmax(0, 1.5fr) minmax(235px, 1fr);
