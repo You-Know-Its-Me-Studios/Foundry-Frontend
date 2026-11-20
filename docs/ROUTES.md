@@ -44,7 +44,8 @@ All Foundry-host routes below use Layout. Custom portfolio hosts deliberately by
 | `/stores/:id` | Store branding, featured game/catalog | Changed wrapping feature rows and catalog; branding bounded. |
 | `/marketplace/cart` | Guarded seller groups, free/paid/preorder/quote/error | Changed field/action/cart-row spacing; payment behavior unchanged. |
 | `/marketplace/seller-agreement` | SellerAgreement | Consistent prose; shared headings/actions inherit corrections. |
-| `/learning/tools`, `/products/:id` | Marketplace compatibility redirects | Consistent; routes unchanged. |
+| `/products/:id` | Marketplace compatibility redirect | Consistent; routes unchanged. |
+| `/learning/tools` | Partner tools directory, shown when the `partner-tools` flag is on; otherwise redirects to `/learning` | Consistent. |
 | `/pricing` | Membership, introductions, seller plans, price/benefit definitions | Changed width-aware stacking and definition/plan tracks. Commercial rules unchanged. |
 | `/how-it-works`, `/about`, `/guidelines`, `/terms`, `/privacy`, `/commercial-access-agreement` | LiveInformation: public information and published policies | Consistent section structure; shared headings/actions corrected. |
 | `/help` | Help sections, expanded details/support links | Consistent sections; shared controls corrected. |

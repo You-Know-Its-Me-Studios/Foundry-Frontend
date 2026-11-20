@@ -28,6 +28,7 @@ import "./account-refinements.css";
 import "./expansion.css";
 import "./live.css";
 import { AppProvider, useApp } from "./app/state";
+import { PartnerToolsGate } from "./platform/PartnerToolsGate";
 import { readPublicSnapshot } from "./app/publicSnapshot";
 import type { PublicSnapshot } from "./app/publicSnapshot";
 import { PublicPageDocument } from "../worker/PublicDocument";
@@ -217,7 +218,9 @@ function ExistingCommunityRoute() {
   return kind === "products" ? (
     <Navigate replace to={`/marketplace/products/${id}`} />
   ) : kind === "partners" ? (
-    <Navigate replace to="/marketplace?categories=tools-utilities" />
+    <PartnerToolsGate>
+      <CommunityDetail />
+    </PartnerToolsGate>
   ) : (
     <CommunityDetail />
   );
@@ -228,7 +231,8 @@ function ExistingEditorRoute() {
   return kind === "products" ? (
     <Navigate replace to={`/workspace/marketplace/products/${id}`} />
   ) : kind === "partners" ? (
-    <Navigate replace to="/marketplace" />
+    // Partner tools are edited in the local Admin app.
+    <Navigate replace to="/learning/tools" />
   ) : (
     <CommunityEditor />
   );
@@ -478,7 +482,11 @@ const routes: RouteObject[] = [
           },
           {
             path: "learning/tools",
-            element: <Navigate replace to="/marketplace?categories=tools-utilities" />
+            element: (
+              <PartnerToolsGate>
+                <Learning kind="partners" />
+              </PartnerToolsGate>
+            )
           },
           { path: "marketplace", element: <Marketplace /> },
           { path: "marketplace/sell", element: <StartSelling /> },

@@ -1,9 +1,11 @@
 import { Link } from "../components/ApplicationNavigation";
+import { PARTNER_TOOLS_FEATURE, useFeature } from "../platform/state";
 export function LearningNavigation({
   active
 }: {
-  active: "courses" | "sessions" | "challenges" | "resources";
+  active: "courses" | "sessions" | "challenges" | "resources" | "tools";
 }) {
+  const tools = useFeature(PARTNER_TOOLS_FEATURE);
   return (
     <nav className="tab-bar course-learning-navigation" aria-label="Learning">
       {(
@@ -29,6 +31,15 @@ export function LearningNavigation({
       >
         Resources
       </Link>
+      {tools && (
+        <Link
+          to="/learning/tools"
+          className={active === "tools" ? "active" : ""}
+          aria-current={active === "tools" ? "page" : undefined}
+        >
+          Tools
+        </Link>
+      )}
     </nav>
   );
 }

@@ -39,7 +39,7 @@ All entries below receive the family and shared-state treatment. â€œImplementedâ
 | `/learning/sessions`                                     | discovery    | Learning                                                  | Implemented    |
 | `/learning/challenges`                                   | discovery    | Learning                                                  | Implemented    |
 | `/learning/sessions/:id`                                 | detail       | CommunityDetail                                           | Implemented    |
-| `/learning/tools`                                        | detail       | Navigate                                                  | Implemented    |
+| `/learning/tools`                                        | directory    | Learning (partner tools, flag-gated)                      | Implemented    |
 | `/marketplace`                                           | discovery    | Marketplace                                               | Implemented    |
 | `/marketplace/sell`                                      | detail       | StartSelling                                              | Implemented    |
 | `/marketplace/products/:id`                              | detail       | MarketplaceProduct                                        | Implemented    |

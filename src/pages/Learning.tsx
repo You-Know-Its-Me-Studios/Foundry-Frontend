@@ -401,7 +401,7 @@ export function Learning({
             disciplines={params.get("disciplines")?.split(",") || []}
           />
         )}
-        {!publicBrowse && <LearningNavigation active="resources" />}
+        {!publicBrowse && <LearningNavigation active={kind === "partners" ? "tools" : "resources"} />}
 
         {publicBrowse ? (
           <BrowseLayout

@@ -178,8 +178,8 @@ export default {
     if (image) return withSecurityHeaders(image);
     if (platform && ["GET", "HEAD"].includes(request.method)) {
       const legacyProduct = /^\/(?:products|community\/products)\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
-      if (legacyProduct || url.pathname === "/learning/tools") {
-        const destination = legacyProduct ? `/marketplace/products/${legacyProduct[1]}${url.search}` : "/marketplace?categories=tools-utilities";
+      if (legacyProduct) {
+        const destination = `/marketplace/products/${legacyProduct[1]}${url.search}`;
         return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz${destination}` } }));
       }
       if (url.pathname.length > 1 && url.pathname.endsWith("/") && !/^\/(assets|media|evidence|licenses)\//.test(url.pathname)) {
