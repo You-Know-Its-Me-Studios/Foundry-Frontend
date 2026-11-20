@@ -16,9 +16,7 @@ import type {
 export class HttpExpansion implements ExpansionServices {
   bundles: ExpansionServices["bundles"] = {
     list: (page = 1) => request(`/creator-bundles?page=${page}`),
-    propose: input => request("/creator-bundles", "POST", input),
-    action: (id, action, reference) =>
-      request(`/creator-bundles/${id}/actions`, "POST", { action, reference })
+    action: (id, action) => request(`/creator-bundles/${id}/actions`, "POST", { action })
   };
   community: ExpansionServices["community"] = {
     list: <K extends CommunityKind>(kind: K, filters: CommunityFilters = {}) =>

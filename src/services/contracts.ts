@@ -79,6 +79,5 @@ export interface FoundryServices {
   };
   moderation: {
     report(input: Pick<Report, "kind" | "targetId" | "reason" | "details">): Promise<Report>;
-    resolve(id: Id, outcome: "dismissed" | "hidden", note: string): Promise<void>;
   };
 }

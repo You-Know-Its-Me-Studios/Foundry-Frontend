@@ -847,7 +847,6 @@ export class HttpFoundry implements FoundryServices {
     remove: id => request(`/media/${id}`, "DELETE")
   };
   moderation: FoundryServices["moderation"] = {
-    report: b => request("/reports", "POST", b),
-    resolve: (id, outcome, note) => request(`/reports/${id}/resolve`, "POST", { outcome, note })
+    report: b => request("/reports", "POST", b)
   };
 }

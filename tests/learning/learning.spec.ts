@@ -5,7 +5,7 @@ async function fixtures(page: Page) {
 }
 async function login(
   page: Page,
-  role: "member" | "admin",
+  role: "member",
   next: string,
 ) {
   const data = await fixtures(page);
@@ -205,57 +205,3 @@ test("resource creation starts with types, preserves drafts and publishes throug
   ).toBeVisible();
 });
 
-test("unfiltered empty Learning directories use accurate labels", async ({
-  page,
-  browser,
-}) => {
-  await login(page, "admin", "/learning");
-  const session = await (
-    await page.request.get("http://localhost:3011/api/auth/session")
-  ).json();
-  for (const kind of ["resources", "sessions"]) {
-    const listed = await page.request.post(
-      `http://localhost:3011/api/community/${kind}/search`,
-      {
-        headers: { "X-CSRF-Token": session.csrfToken },
-        data: { scope: "management", pageSize: 50 },
-      },
-    );
-    expect(listed.ok()).toBe(true);
-    for (const record of (await listed.json()).items.filter(
-      (item: any) => item.state === "published",
-    )) {
-      const withdrawn = await page.request.post(
-        `http://localhost:3011/api/community/${kind}/${record.id}/actions`,
-        {
-          headers: { "X-CSRF-Token": session.csrfToken },
-          data: { action: "withdraw" },
-        },
-      );
-      expect(withdrawn.ok(), await withdrawn.text()).toBe(true);
-    }
-  }
-  for (const [path, heading, slug] of [
-    ["/learning", "No Resources Published Yet", "resources"],
-    [
-      "/learning/sessions",
-      "No Sessions or Challenges Published Yet",
-      "sessions",
-    ],
-  ]) {
-    await page.goto(path);
-    await expect(
-      page.getByRole("heading", { name: heading, exact: true }),
-    ).toBeVisible();
-    for (const width of [1440, 375])
-      await screen(page, `${slug}-unpublished-empty`, width);
-  }
-  const context = await browser.newContext();
-  const visitor = await context.newPage();
-  await visitor.goto("http://localhost:5184/learning/tools");
-  await expect(visitor).toHaveURL(/marketplace/);
-  await expect(
-    visitor.getByRole("link", { name: "Add Tool", exact: true }),
-  ).toHaveCount(0);
-  await context.close();
-});

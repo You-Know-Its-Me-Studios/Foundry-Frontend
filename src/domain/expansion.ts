@@ -425,7 +425,7 @@ export type CommunityInput<K extends CommunityKind> = Partial<
   Pick<RecordBase, "title" | "summary" | "visibility">;
 export interface CommunityFilters {
   sessionGroup?: "sessions" | "challenges";
-  scope?: "directory" | "management";
+  scope?: "directory";
   placement?: "home";
   q?: string;
   kind?: string;
@@ -726,14 +726,7 @@ export interface DomainInstructions {
 export interface ExpansionServices {
   bundles: {
     list(page?: number): Promise<ListResult<BundleAgreement>>;
-    propose(
-      input: Pick<BundleAgreement, "resourceId" | "terms" | "amount" | "startsAt" | "endsAt">
-    ): Promise<BundleAgreement>;
-    action(
-      id: string,
-      action: "accept" | "fund" | "withdraw",
-      reference?: string
-    ): Promise<BundleAgreement>;
+    action(id: string, action: "accept" | "withdraw"): Promise<BundleAgreement>;
   };
   collaboration: {
     fit(roleId: string, personId: string): Promise<FitExplanation>;
