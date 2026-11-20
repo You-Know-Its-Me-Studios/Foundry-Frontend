@@ -1,0 +1,27 @@
+/* The scope only marks which content offers passage links; it adds no box of its own. */
+.passage-scope {
+  display: contents;
+}
+.passage-link-offer {
+  position: fixed;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 6px);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+.passage-link-offer:hover {
+  background: var(--panel2, var(--panel));
+}
+/* Arriving from a passage link: the browser marks the matched text. */
+::target-text {
+  background: var(--amber-light, #f4c76a);
+  color: var(--on-amber, #231c17);
+}

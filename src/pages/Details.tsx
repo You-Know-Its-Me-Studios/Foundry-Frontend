@@ -15,6 +15,8 @@ import { CourseCompletions } from "../courses/CourseCompletions";
 
 import { localClock, utcWindow, type WorkingWindow } from "../domain/working-time";
 import { openMessages } from "../messaging/Messages";
+import { PassageLinks } from "../components/PassageLinks";
+import { SharePortfolioButton, ShareRoleButton } from "../components/share-card/ShareCard";
 import { InterestAction } from "../components/Interest";
 import {
   RolePlanPanel,
@@ -235,6 +237,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           </details>
           <ReportButton kind="project" targetId={p.id} />
         </aside>
+        <PassageLinks>
         <div className="project-content">
           <div className="detail-heading">
             <div>
@@ -443,6 +446,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             </>
           )}
         </div>
+        </PassageLinks>
       </div>
     </PageFrame>
   );
@@ -511,6 +515,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
         <ArrowLeft size={16} />
         {p.name} / Roles
       </Link>
+      <PassageLinks>
       <header className="role-identity">
         <div className="tags">
           {displayedRoleDisciplines(r).map(d => (
@@ -527,6 +532,15 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
         <p className="role-decision-facts">
           {weeklyLabel(r.terms)} · {compensationLabel(r.compensation)}
         </p>
+        <div className="actions">
+          <ShareRoleButton
+            project={p}
+            role={r}
+            status={recruitment.label}
+            tags={[...displayedRoleDisciplines(r).map(d => enumLabel(d)), enumLabel(r.relationship)]}
+            facts={`${weeklyLabel(r.terms)} · ${compensationLabel(r.compensation)}`}
+          />
+        </div>
       </header>
       <div className="two-column">
         <aside
@@ -605,6 +619,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
           )}
         </div>
       </div>
+      </PassageLinks>
     </PageFrame>
   );
 }
@@ -1010,6 +1025,7 @@ export function PersonDetail() {
                   Message
                 </button>
               )}
+              <SharePortfolioButton profile={profile} />
               <SaveButton kind="person" targetId={profile.id} compact />
               <ProfessionalProfile key={profile.id} profile={profile} />
             </>

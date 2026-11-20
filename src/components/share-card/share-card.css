@@ -1,0 +1,36 @@
+.share-card-button,
+.share-card-actions .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-dialog.share-card-dialog {
+  width: min(680px, calc(100vw - 32px));
+}
+.share-card-preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1200 / 630;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel2, var(--panel));
+}
+.share-card-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.share-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 480px) {
+  .share-card-actions .button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

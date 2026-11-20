@@ -1,6 +1,13 @@
 /** Follow a route fragment after its lazy content is visible, without pulling
  * someone back after they have started interacting with the page. */
+let firstDocumentLoad = true;
 export function followPageFragment(root: HTMLElement, hash: string) {
+  // On the first load the browser has already scrolled for the URL: to a passage link's
+  // highlighted text (#section:~:text=…, whose directive never reaches location.hash), to a plain
+  // anchor, or back to a reloaded position. Scrolling again to the section top would undo that.
+  const initial = firstDocumentLoad;
+  firstDocumentLoad = false;
+  if (initial && window.scrollY > 0) return;
   let id: string;
   try {
     id = decodeURIComponent(hash.slice(1));
