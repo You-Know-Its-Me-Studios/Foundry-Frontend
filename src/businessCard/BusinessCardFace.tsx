@@ -20,10 +20,9 @@ export function displayWebsite(url: string) {
  * band the artwork leaves clear; titles and contact lines keep to the text column. */
 const NAME_ZONE: Record<CardTemplate, number> = { chalkboard: 59, watercolor: 66, sketchbook: 67 };
 const LINE_ZONE: Record<CardTemplate, number> = { chalkboard: 50, watercolor: 50, sketchbook: 50.5 };
-/** The smallest a name or title may shrink, and the smallest the contact lines may shrink before
- * the longest is cut short with an ellipsis. */
-const MIN_SCALE = 0.32,
-  MIN_ROW_SCALE = 0.5;
+/** The smallest a name or title may shrink. Contact lines always shrink as far as they need to,
+ * so an email, phone or web address is shown in full on one line. */
+const MIN_SCALE = 0.32;
 
 /** Shrinks each [data-fit] line until it fits its zone; lines in one [data-fit-group] share the
  * smallest scale so they read as a set. Sizes are in container units, so the scale holds at every
@@ -37,7 +36,7 @@ function useFitLines(card: React.RefObject<HTMLDivElement | null>, key: string) 
       if (!width) return;
       const lines = [...element.querySelectorAll<HTMLElement>("[data-fit]")];
       const scales = lines.map(line => {
-        // Measure the full line: lift its width cap (which otherwise ellipsizes it) meanwhile.
+        // Measure the full line: lift its width cap meanwhile.
         line.style.setProperty("--fit", "1");
         line.style.maxWidth = "none";
         const room = (Number(line.dataset.fit) / 100) * width * 0.98;
@@ -52,7 +51,7 @@ function useFitLines(card: React.RefObject<HTMLDivElement | null>, key: string) 
       });
       lines.forEach((line, index) => {
         const group = line.dataset.fitGroup;
-        const scale = group ? Math.max(MIN_ROW_SCALE, groups.get(group)!) : Math.max(MIN_SCALE, scales[index]);
+        const scale = group ? groups.get(group)! : Math.max(MIN_SCALE, scales[index]);
         line.style.setProperty("--fit", String(scale));
       });
     };
@@ -140,7 +139,7 @@ export function BusinessCardFace({ template, details, heading = "p" }: { templat
               <li key={row.key} data-fit={LINE_ZONE[template]} data-fit-group="rows">
                 {template !== "sketchbook" && ICONS[row.key]}
                 <span className="sr-only">{row.label}: </span>
-                <span className={styles.rowText}>{row.text}</span>
+                <span>{row.text}</span>
               </li>
             ))}
           </ul>

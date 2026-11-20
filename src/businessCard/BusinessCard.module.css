@@ -36,6 +36,8 @@
 .name {
   position: relative;
   margin: 0;
+  /* The shared card page renders the name as its h1; keep the template's ink, not the page's. */
+  color: inherit;
   width: max-content;
   font-size: calc(10.5cqw * var(--fit, 1));
   line-height: 1.02;
@@ -60,6 +62,12 @@
   bottom: -0.02em;
   width: calc(100% + 0.24em);
   height: 0.62em;
+}
+/* Details people need to read exactly (title, email, phone, website) use the plain body face;
+ * only the name keeps the template's hand lettering. */
+.title,
+.rows {
+  font-family: var(--body, "IBM Plex Sans", Arial, sans-serif);
 }
 .title {
   margin: 0;
@@ -90,10 +98,6 @@
   font-size: calc(4.2cqw * var(--fit, 1));
   line-height: 1.15;
   white-space: nowrap;
-}
-.rowText {
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .icon {
   flex: none;
