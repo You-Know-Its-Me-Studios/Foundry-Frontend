@@ -1,10 +1,11 @@
 // Microsoft Clarity for Foundry's public pages. Loaded in <head>; the site's CSP allows no inline scripts.
-// Never loads on Alloy, member domains or private areas, and stops when the app enters one.
+// It keeps no page list of its own: the app reports each page as public or not from the site's one public-page
+// list (src/domain/public-routes.ts), so a page missing from that list is never recorded. It never runs on
+// Alloy or any other host.
 (function () {
-  var PRIVATE = /^\/(?:workspace|manage|admin|alloy|messages|inbox|billing|checkout|test-checkout|identity|account|security|settings|sign-in|sign-up|register|onboarding|commercial-onboarding|verify-email|forgot-password|reset-password|card|creators\/invitation)(?:\/|$)|^\/marketplace\/cart(?:\/|$)|^\/projects\/new$|\/edit$/;
   var KEY = "foundry.analyticsConsent", MAX_AGE = 274 * 24 * 60 * 60 * 1000;
+  var available = location.hostname === "joinfoundry.xyz";
   var loaded = false, stopped = false;
-  function allowed(path) { return location.hostname === "joinfoundry.xyz" && !PRIVATE.test(path); }
   function choice() {
     try {
       var stored = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -26,15 +27,17 @@
     consent();
   }
   window.foundryAnalytics = {
+    /** Whether Clarity can run on this host at all. */
+    available: available,
     choice: choice,
     /** Records the visitor's choice for nine months and tells Clarity at once, so a withdrawal removes its cookies. */
     setChoice: function (value) {
       try { localStorage.setItem(KEY, JSON.stringify({ choice: value, at: Date.now() })); } catch (error) { /* The choice applies to this page only. */ }
       consent();
     },
-    /** Called on every client-side route change. */
-    route: function (path) {
-      if (!allowed(path)) {
+    /** Called by the app when it starts and on every route change, with whether the page is on the public list. */
+    route: function (isPublic) {
+      if (!available || isPublic !== true) {
         if (loaded && !stopped && window.clarity) { window.clarity("stop"); stopped = true; }
         return;
       }
@@ -42,5 +45,4 @@
       if (stopped && window.clarity) { window.clarity("start"); stopped = false; consent(); }
     }
   };
-  if (allowed(location.pathname)) load();
 })();

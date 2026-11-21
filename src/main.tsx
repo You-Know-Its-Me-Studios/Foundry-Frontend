@@ -6,6 +6,7 @@ import { UsageLimitNotice } from "./usage/UsageLimitNotice";
 import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
 import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
+import { publicIndexCandidate } from "./domain/public-routes";
 import { AlloyUnreadBridge } from "./alloy/state";
 import { ShellPending } from "./alloy/ShellPending";
 
@@ -711,10 +712,12 @@ const applyBranding = (pathname: string, search: string) => {
   );
 };
 applyBranding(router.state.location.pathname, router.state.location.search);
+// Clarity records only pages on the public list: it stops before any other page renders and resumes on the next public one.
+const reportAnalyticsPage = (pathname: string) => window.foundryAnalytics?.route(publicIndexCandidate(pathname));
+reportAnalyticsPage(router.state.location.pathname);
 router.subscribe(state => {
   applyBranding(state.location.pathname, state.location.search);
-  // Clarity stops before a private page renders and resumes on public pages.
-  window.foundryAnalytics?.route(state.location.pathname);
+  reportAnalyticsPage(state.location.pathname);
 });
 
 installInputModality();
