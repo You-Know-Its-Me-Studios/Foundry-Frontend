@@ -444,7 +444,7 @@ export function ReportButton({ kind, targetId }: { kind: "project" | "person"; t
                   details
                 });
                 setOpen(false);
-              }, "Report added to the moderator queue.");
+              }, "Thanks for your report, we're looking into it.");
             }}
           >
             <Field label="Reason" required>
