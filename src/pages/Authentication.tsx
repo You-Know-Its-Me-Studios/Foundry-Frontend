@@ -241,7 +241,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                 statement: terms.statement
               };
               if (providerRegistration) {
-                const result = await authClient.completeRegistration(name, handle, acceptedTerms!);
+                const result = await authClient.completeRegistration(name, handle, acceptedTerms!, true);
                 await refresh();
                 if (currentApplication() !== application) return;
                 navigate(
@@ -259,7 +259,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
                   handle,
                   intent: "explore",
                   next: application === "foundry" ? requestedNext : next,
-                  terms: acceptedTerms!
+                  terms: acceptedTerms!,
+                  ageConfirmed: true
                 });
                 await refresh();
                 if (currentApplication() !== application) return;

@@ -196,6 +196,7 @@ it("preserves input and requires a deliberate resubmit when Terms change", async
   );
   await submit();
   expect(mock.register).toHaveBeenCalledTimes(2);
+  expect(mock.register.mock.calls[1][0].ageConfirmed).toBe(true);
   expect(mock.register.mock.calls[1][0].terms).toEqual({
     policyId: second.policyId,
     digest: second.digest,
@@ -239,6 +240,6 @@ it("binds the final OAuth create action to the shown Terms without creating anot
     guidelinesPolicyId: first.guidelinesPolicyId,
     guidelinesDigest: first.guidelinesDigest,
     statement
-  });
+  }, true);
   expect(mock.register).not.toHaveBeenCalled();
 });

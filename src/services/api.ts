@@ -554,12 +554,12 @@ export const authClient = {
   registration: () => request<{ name: string; next: string }>("/auth/registration"),
   registrationTerms: (signal?: AbortSignal) =>
     request<RegistrationTerms>("/auth/registration-terms", "GET", undefined, { signal }),
-  async completeRegistration(name: string, handle: string, terms: RegistrationTermsInput) {
+  async completeRegistration(name: string, handle: string, terms: RegistrationTermsInput, ageConfirmed: true) {
     const application = currentApplication();
     const result = await request<{ next: string }>(
       "/auth/registration",
       "POST",
-      { name, handle, terms },
+      { name, handle, terms, ageConfirmed },
       { application }
     );
     await reinitialize(application);
@@ -591,6 +591,7 @@ export const authClient = {
     intent: Profile["intent"];
     next?: string;
     terms: RegistrationTermsInput;
+    ageConfirmed: true;
   }) {
     const application = currentApplication();
     const value = await request<{
