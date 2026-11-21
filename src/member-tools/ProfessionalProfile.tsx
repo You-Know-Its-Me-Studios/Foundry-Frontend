@@ -105,7 +105,7 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
           Choose what to include. The preview shows what your files will contain. Files are created
           on this device and are not uploaded.
         </p>
-        <div className="resume-converter">
+        <div className="resume-converter" data-clarity-mask="true">
           <div className="resume-options">
             <fieldset className="resume-choice-group">
               <legend>Contact Details</legend>

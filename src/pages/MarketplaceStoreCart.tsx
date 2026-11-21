@@ -103,7 +103,7 @@ export function MarketplaceStore() {
                   >
                     Store Policies
                   </Link>
-                  {s.supportEmail && <a href={`mailto:${s.supportEmail}`}>Contact Seller</a>}
+                  {s.supportEmail && <a href={`mailto:${s.supportEmail}`} data-clarity-mask="true">Contact Seller</a>}
                 </div>
               </div>
               <button
@@ -255,7 +255,7 @@ export function MarketplaceStore() {
                   <h2>Store Policies & Support</h2>
                   <p className="preserve-lines">{s.supportText}</p>
                   {s.supportEmail && (
-                    <a className="text-link" href={`mailto:${s.supportEmail}`}>
+                    <a className="text-link" href={`mailto:${s.supportEmail}`} data-clarity-mask="true">
                       {s.supportEmail}
                     </a>
                   )}

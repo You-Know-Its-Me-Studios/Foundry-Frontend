@@ -27,11 +27,11 @@ interface PortfolioMetadata {
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' https://static.cloudflareinsights.com",
+  "script-src 'self' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https: data: blob:",
   "font-src 'self'",
-  "connect-src 'self' https://cloudflareinsights.com https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
+  "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
   "media-src 'self' https: blob:",
   "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz",
   "worker-src 'self' blob:",

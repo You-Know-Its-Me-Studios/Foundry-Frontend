@@ -711,7 +711,11 @@ const applyBranding = (pathname: string, search: string) => {
   );
 };
 applyBranding(router.state.location.pathname, router.state.location.search);
-router.subscribe(state => applyBranding(state.location.pathname, state.location.search));
+router.subscribe(state => {
+  applyBranding(state.location.pathname, state.location.search);
+  // Clarity stops before a private page renders and resumes on public pages.
+  window.foundryAnalytics?.route(state.location.pathname);
+});
 
 installInputModality();
 installLineBoil();

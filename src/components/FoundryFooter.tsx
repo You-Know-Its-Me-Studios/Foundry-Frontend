@@ -1,11 +1,13 @@
 import { Link } from "./ApplicationNavigation";
 import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
 import { HolidayGarland } from "../platform/HolidayGarland";
+import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
 
 export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
   return (
     <footer className={`foundry-footer${marketing ? " foundry-footer-marketing" : ""}`}>
       <HolidayGarland placement="footer" />
+      <AnalyticsConsent />
       <div className="foundry-footer-intro">
         <Link to="/" className="foundry-footer-wordmark" aria-label="Foundry Home">
           <img src="/media/foundry-mark.svg?v=copper" alt="" width="30" height="34" />
@@ -37,6 +39,9 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/commercial-access-agreement">Commercial Access Agreement</Link>
         <Link to="/marketplace/seller-agreement">Marketplace Seller Agreement</Link>
         <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>
+        <button type="button" className="foundry-footer-link" onClick={openAnalyticsSettings}>
+          Cookie & analytics settings
+        </button>
       </nav>
       <div className="foundry-footer-bottom">
         <small>
