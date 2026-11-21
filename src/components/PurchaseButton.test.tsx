@@ -120,6 +120,27 @@ it("uses the actual server quote when a client-requested amount differs and keep
   expect(service.checkout).not.toHaveBeenCalled();
 });
 
+it("continues to checkout for a renewing membership only after the separate renewal box is ticked", async () => {
+  const renewal = {
+    disclosure: "Foundry + Alloy PLUS renews automatically at $19.00 plus any tax every month until you cancel. Your first payment is $18.05 plus any tax. To cancel, sign in to Foundry, open Billing in your workspace and choose Cancel Membership.",
+    consent: "I agree that this membership renews automatically at $19.00 plus any tax every month until I cancel."
+  };
+  service.pricing.mockResolvedValue({ mode: "live" });
+  service.quote.mockResolvedValue({ id: "membership-quote", kind: "plus-monthly", title: "Foundry + Alloy PLUS · Monthly", subtotal: 1900, discount: 95, total: 1805, tax: "stripe", currency: "usd", recurring: "month", terms: "Terms.", renewal });
+  service.checkout.mockResolvedValue({ url: "#paid" });
+  await render();
+  const box = container.querySelector<HTMLInputElement>('input[name="renewalConsent"]')!;
+  const button = Array.from(container.querySelectorAll("button")).find(item => item.textContent?.includes("Continue to Checkout"))!;
+  expect(container.textContent).toContain(renewal.disclosure);
+  expect(box.closest("label")?.textContent).toBe(renewal.consent);
+  expect(box.checked).toBe(false);
+  expect(button.disabled).toBe(true);
+  await act(async () => box.click());
+  expect(button.disabled).toBe(false);
+  await act(async () => button.click());
+  expect(service.checkout).toHaveBeenCalledWith("membership-quote", expect.any(String), false, true);
+});
+
 it("shows the seller fee rate recorded on the server quote", async () => {
   service.quote.mockResolvedValue({
     id: "seller-quote",

@@ -52,8 +52,13 @@ export class HttpExpansion implements ExpansionServices {
     account: (page = 1, history = false) =>
       request(`/commerce/account?page=${page}&history=${history}`),
     quote: input => request("/commerce/quote", "POST", input),
-    checkout: (quoteId, requestId, anonymous) =>
-      request("/commerce/checkout", "POST", { quoteId, requestId, anonymous }),
+    checkout: (quoteId, requestId, anonymous, renewalConsent) =>
+      request("/commerce/checkout", "POST", {
+        quoteId,
+        requestId,
+        anonymous,
+        ...(renewalConsent ? { renewalConsent: true } : {})
+      }),
     portal: () => request("/commerce/portal", "POST"),
     cancel: () => request("/commerce/cancel", "POST"),
     seller: action => request("/commerce/seller", "POST", { action }),

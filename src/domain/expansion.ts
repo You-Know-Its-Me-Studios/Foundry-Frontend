@@ -518,6 +518,8 @@ export type OrderKind =
   | "sponsorship"
   | "support";
 export interface Quote {
+  /** Present on a membership that renews automatically: what the buyer is told and must agree to. */
+  renewal?: { disclosure: string; consent: string };
   discountTerms?: {
     code: string;
     percent: number;
@@ -836,7 +838,8 @@ export interface ExpansionServices {
     checkout(
       quoteId: string,
       requestId: string,
-      anonymous?: boolean
+      anonymous?: boolean,
+      renewalConsent?: boolean
     ): Promise<{ order: Order; url: string }>;
     portal(): Promise<{ url: string }>;
     cancel(): Promise<void>;

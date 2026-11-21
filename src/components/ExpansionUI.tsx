@@ -384,7 +384,8 @@ export function PurchaseButton({
     requestId = useRef(crypto.randomUUID());
   const [quote, setQuote] = useState<Quote>(),
     [open, setOpen] = useState(false),
-    [discount, setDiscount] = useState("");
+    [discount, setDiscount] = useState(""),
+    [renewalAgreed, setRenewalAgreed] = useState(false);
   const config = useExpansion("purchase-pricing", () => expansionServices.commerce.pricing());
   const load = async () => {
     if (kind === "plus-monthly" || kind === "plus-annual") {
@@ -404,6 +405,8 @@ export function PurchaseButton({
       ...(discount ? { discountCode: discount } : {})
     });
     setQuote(q);
+    // A new quote can state a different price, so agreement to renewal starts over with it.
+    setRenewalAgreed(false);
     requestId.current = crypto.randomUUID();
     setOpen(true);
   };
@@ -438,7 +441,8 @@ export function PurchaseButton({
                 const result = await expansionServices.commerce.checkout(
                   quote.id,
                   requestId.current,
-                  false
+                  false,
+                  quote.renewal ? renewalAgreed : undefined
                 );
                 window.location.assign(result.url);
                 onComplete?.();
@@ -525,6 +529,21 @@ export function PurchaseButton({
               </button>
             </details>
 
+            {quote.renewal && (
+              <div className="purchase-renewal">
+                <p className="small">{quote.renewal.disclosure}</p>
+                <label className="checkbox-label">
+                  <input
+                    name="renewalConsent"
+                    type="checkbox"
+                    required
+                    checked={renewalAgreed}
+                    onChange={event => setRenewalAgreed(event.target.checked)}
+                  />
+                  <span>{quote.renewal.consent}</span>
+                </label>
+              </div>
+            )}
             <ErrorBox error={task.error} />
             {quote.total > 0 && config.data?.mode === "disabled" && (
               <p className="info-box">
@@ -538,6 +557,7 @@ export function PurchaseButton({
               className="button full"
               disabled={
                 task.pending ||
+                (!!quote.renewal && !renewalAgreed) ||
                 (quote.total > 0 &&
                   (config.loading ||
                     !!config.error ||
