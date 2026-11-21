@@ -20,6 +20,7 @@ import { DataState, label, LinkedRecords } from "../components/ExpansionUI";
 
 import type { DomainInstructions } from "../domain/expansion";
 import type { PortfolioItem } from "../domain/models";
+import { addressesProfile, profilePath, portfolioPath } from "../domain/profile-path";
 export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   const navigate = useNavigate();
   const { personId } = useParams(),
@@ -35,7 +36,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
               destination.mode === "foundry"
                 ? await expansionServices.community.get("portfolios", destination.portfolioId)
                 : undefined,
-            profile: data.profiles.find(p => p.id === personId)
+            profile: data.profiles.find(p => addressesProfile(p, personId))
           };
         })()
   );
@@ -89,7 +90,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
         ) : (
           <>
             <p>This portfolio destination is unavailable.</p>
-            <Link className="button" to={`/people/${profile!.id}`}>
+            <Link className="button" to={profilePath(profile!)}>
               View Foundry Profile
             </Link>
           </>
@@ -120,7 +121,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
               <h1>{site.title}</h1>
               <p>{site.summary}</p>
               <div className="actions">
-                <Link className="button" to={`/people/${profile.id}`}>
+                <Link className="button" to={profilePath(profile)}>
                   View Foundry Profile
                   <ArrowRight size={16} />
                 </Link>
@@ -310,7 +311,7 @@ function PortfolioPublishing() {
                       className="text-link"
                       to={
                         site.isActiveDestination
-                          ? `/portfolio/${person.id}`
+                          ? portfolioPath(person)
                           : `/community/portfolios/${site.id}`
                       }
                     >

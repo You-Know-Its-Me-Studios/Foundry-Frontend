@@ -1,5 +1,6 @@
 import type { Profile } from "../../domain/models";
 import { enumLabel, PROFICIENCIES } from "../../domain/labels";
+import { profilePath } from "../../domain/profile-path";
 
 /**
  * One resume model feeds the preview, the PDF and the DOCX. It is built only
@@ -253,7 +254,7 @@ function candidates(
 ): Record<ResumeSectionId, Candidate[]> {
   const origin = context.origin;
   const profileUrl = profileLinkable(profile)
-    ? `${origin}/people/${encodeURIComponent(profile.id)}`
+    ? `${origin}${profilePath(profile)}`
     : undefined;
   const experience = (profile.professionalExperience || []).flatMap((row): Candidate[] => {
     const role = cleanText(row.role),
@@ -418,7 +419,7 @@ function contactOptions(profile: Profile, context: ResumeContext) {
       link: { label: "Email", text: email, href: new URL(`mailto:${email}`).href }
     });
   if (profileLinkable(profile)) {
-    const href = `${context.origin}/people/${encodeURIComponent(profile.id)}`;
+    const href = `${context.origin}${profilePath(profile)}`;
     options.push({
       key: "contact:profile",
       label: "Foundry Profile Link",

@@ -11,6 +11,7 @@ import "../foundry-commerce.css";
 import { DateLabel, ErrorBox, Modal } from "./ui";
 import { InlineLoader } from "./loading/Loaders";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import { profilePath } from "../domain/profile-path";
 export const marketLabels: Record<string, string> = {
   "small-games": "Small Games",
   "tools-utilities": "Tools & Utilities",
@@ -143,7 +144,7 @@ export function MarketCard({
       <p className="browse-card-secondary">
         {creator && (
           <>
-            <Link to={`/people/${creator.id}`}>{creator.name}</Link> ·{" "}
+            <Link to={profilePath(creator)}>{creator.name}</Link> ·{" "}
           </>
         )}
         {marketLabel(product.category)}

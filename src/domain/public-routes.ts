@@ -4,7 +4,6 @@ export const CANONICAL_ORIGIN = "https://joinfoundry.xyz";
 export const DIRECTORY_PATHS = [
   "/people",
   "/projects",
-  "/learning",
   "/learning/courses",
   "/learning/resources",
   "/learning/sessions",

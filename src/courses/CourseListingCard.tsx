@@ -6,6 +6,7 @@ import type { Course } from "../domain/courses";
 import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
 import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
+import { profilePath } from "../domain/profile-path";
 export function CourseListingCard({
   course,
   creator,
@@ -55,7 +56,7 @@ export function CourseListingCard({
         {course.difficulty && <span>{difficultyLabel(course.difficulty)}</span>}
         <span>Self-Paced Course</span>
         {creator && (
-          <Link className="course-card-creator" to={`/people/${encodeURIComponent(creator.id)}`}>
+          <Link className="course-card-creator" to={profilePath(creator)}>
             {creator.name}
           </Link>
         )}

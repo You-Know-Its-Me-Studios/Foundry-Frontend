@@ -39,7 +39,7 @@ function representation(path, query) {
   if (path.startsWith("/crews/")) add("record:crews:public:undefined:1", { id: "public", ownerId: "public", title: profile.name, summary: publicBody, kind: "crew", state: "published", visibility: "public", members: [], projectIds: [], website: "", related: publicData() });
   if (path.startsWith("/stores/")) add(`market-store:${path.split("/").at(-1)}:undefined:1`, { id: "public", name: profile.name, ownerId: "public", owner: profile, description: publicBody, products: { items: [], total: 0, page: 1, pageSize: 12 }, brandingMediaId: "public-store-branding", supportEmail: "support@example.test", supportText: "Creator support", website: "", sellerDisclosure: "" });
   if (path.startsWith("/marketplace/products/")) add("market-product:public:undefined:false:undefined:1", { product: { id: "public", title: profile.name, summary: "Public product", description: publicBody, category: "tools-utilities", pricing: "free", licenses: [], previews: [{ kind: "image", url: "https://public-assets.example/preview.webp", alt: "Public product preview" }], dependencies: [], platforms: [], deliverables: "Example", compatibility: "Web", state: "published", releaseState: "finished", ownerId: "public", storefrontId: "public", bundleProductIds: [], aiDisclosure: "", documentationUrl: "", updatePolicy: { kind: "all-updates" } }, store: { id: "public", name: "Public Store" }, releases: [], reviews: [], playables: [], policies: { licenses: [], refunds: [] }, licenses: [], refunds: [], pricing: { plans: {} }, pages: {}, rating: { count: 0 }, configuration: {}, purchased: false });
-  return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, title: path.includes("/roles/") ? role.title : profile.name, description: "Actual public work & evidence", ...(path === "/portfolio/external" ? { redirect: "https://portfolio.example/work#examples" } : path === "/portfolio/profile-fallback" ? { redirect: "/people/public" } : {}), sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
+  return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, ...(path === "/projects/demo-sample" ? { demo: true } : {}), title: path.includes("/roles/") ? role.title : profile.name, description: "Actual public work & evidence", ...(path === "/portfolio/external" ? { redirect: "https://portfolio.example/work#examples" } : path === "/portfolio/profile-fallback" ? { redirect: "/people/public" } : {}), sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
 }
 // Synthetic public pricing contract for SSR checks; never imported by application code.
 const membershipFixture = Object.fromEntries(["free", "plus", "pro"].map((id,index)=>[id,{id,name:id.toUpperCase(),purpose:"Isolated public pricing fixture",monthly:index ? 999 : 0,annual:index ? 9900 : 0,introductions:index ? 30 : 5,amityCredits:0,amityActions:null,storageBytes:1e9,paidProducts:2,productCommissionBps:1000,premium:index>0}]));
@@ -58,7 +58,7 @@ const fixture = createServer((request, response) => {
     const path = url.searchParams.get("path");
     if (/missing|private|paid-lesson/.test(path) || withdrawn) return response.writeHead(404).end("{}");
     if (/broken/.test(path)) return response.end("not json");
-    return send({ path: path === "/stores/public_handle" ? "/stores/public" : path, title: '<Avery & "Studio">', description: 'Actual public work & evidence', sections: [{ heading: "Overview", paragraphs: ['Actual public body <script>bad()</script>'], links: [{ label: "Creator", href: "/people/public" }] }] });
+    return send({ path: path === "/stores/public_handle" ? "/stores/public" : path, ...(path === "/projects/demo-sample" ? { demo: true } : {}), title: '<Avery & "Studio">', description: 'Actual public work & evidence', sections: [{ heading: "Overview", paragraphs: ['Actual public body <script>bad()</script>'], links: [{ label: "Creator", href: "/people/public" }] }] });
   }
   if (url.pathname.startsWith("/api/policies/")) return send({ title: "Published Policy", status: "published", effectiveAt: fixtureAt, version: "1", operator: { contact: "support@example.test" }, sections: [{ id: "published", title: "Actual Published Terms", paragraphs: ["Current public policy text from the policy service."] }] });
   if (url.pathname === "/api/news") return send({ items: [{ id: "story", sourceId: "fixture", title: "Public news", publisher: "Publisher", excerpt: "Public excerpt", author: "Original Author", publishedAt: fixtureAt, topics: [], url: "https://publisher.example/story", license: { attribution: "Original credit", attributionUrl: "https://publisher.example/story", label: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/", modified: true, notice: "Original notice" } }], total: 1, page: 1, pageSize: 20 });
@@ -101,7 +101,7 @@ async function publishSnapshot(excludePeople = false) {
     const file = await store(`${kind}-1.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://joinfoundry.xyz${path}</loc><lastmod>2026-10-31T12:00:00.000Z</lastmod></url></urlset>`);
     files.push({ ...file, path: `/sitemaps/${generation}/${kind}-1.xml` });
   }
-  const index = await store("index.xml", `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${files.map(file => `<sitemap><loc>https://joinfoundry.xyz${file.path}</loc></sitemap>`).join("")}</sitemapindex>`);
+  const index = await store("index.xml", `<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${files.map(file => `<sitemap><loc>https://joinfoundry.xyz/sitemaps/${file.path.split("/").at(-1)}</loc></sitemap>`).join("")}</sitemapindex>`);
   const manifest = { version: 1, fence: 1, generation, generatedAt: new Date().toISOString(), index, files };
   await bucket.put(prefix + "manifest.json", JSON.stringify(manifest));
   await bucket.put("public-discovery/v1/current.json", JSON.stringify(manifest));
@@ -287,7 +287,7 @@ try {
   assert.match(about.body, /^# About Foundry/); assert.match(about.body, /People Remain Responsible/); assert.doesNotMatch(about.body, /<!doctype/i);
   assert.match(about.headers.link, /rel="canonical"/); checks++;
   const terms = await get("/terms.md"); assert.match(terms.body, /Current public policy text/); checks++;
-  for (const path of ["/projects", "/people/public", "/projects/afterlight", "/learning", "/learning/resources", "/learning/courses/public", "/marketplace/products/public", "/stores/public", "/crews/public", "/portfolio/public"]) {
+  for (const path of ["/people/public", "/projects/afterlight", "/learning/courses/public", "/marketplace/products/public", "/stores/public", "/crews/public", "/portfolio/public"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     const publicDocument = new JSDOM(response.body).window.document;
@@ -296,8 +296,25 @@ try {
     assert.doesNotMatch(response.body, /<script>bad/);
     assert.match(response.body, /&lt;Avery &amp; &quot;Studio&quot;&gt;/);
     assert.equal(response.headers["cache-control"], "no-store");
-    assert.equal(publicDocument.title, path === "/learning" ? "Courses | Foundry" : `${profile.name} | Foundry`, path); checks++;
+    assert.equal(publicDocument.title, `${profile.name} | Foundry`, path); checks++;
   }
+  for (const [path, location] of [["/learning", "/learning/courses"], ["/learning?kind=guide", "/learning/resources?kind=guide"], ["/projects?page=1", "/projects"]]) {
+    const response = await get(path); assert.equal(response.status, 301, path); assert.equal(response.headers.location, `https://joinfoundry.xyz${location}`, path); checks++;
+  }
+  const second = await get("/projects?page=2"), secondDocument = new JSDOM(second.body).window.document;
+  assert.equal(second.status, 200); assert.equal(second.headers["x-robots-tag"], undefined);
+  assert.equal(secondDocument.querySelector('meta[name="robots"]').content, "index, follow");
+  assert.equal(secondDocument.querySelector('link[rel="canonical"]').href, "https://joinfoundry.xyz/projects?page=2");
+  assert.match(secondDocument.title, / – Page 2 \| Foundry$/); checks++;
+  const filtered = await get("/projects?q=godot");
+  assert.equal(filtered.headers["x-robots-tag"], "noindex, follow"); assert.match(filtered.body, /<meta name="robots" content="noindex, follow">/); checks++;
+  const demo = await get("/projects/demo-sample"), demoDocument = new JSDOM(demo.body).window.document;
+  assert.equal(demo.status, 200); assert.equal(demo.headers["x-robots-tag"], "noindex, follow");
+  assert.equal(demoDocument.querySelector('meta[name="robots"]').content, "noindex, follow");
+  assert.equal(demoDocument.querySelector('script[type="application/ld+json"]'), null); checks++;
+  const product = new JSDOM((await get("/marketplace/products/public")).body).window.document;
+  assert.equal(product.querySelector('meta[property="og:site_name"]').content, "Foundry");
+  assert.ok(product.querySelector('meta[name="twitter:title"]')); assert.ok(product.querySelector('meta[name="twitter:description"]')); checks++;
   const how = new JSDOM((await get("/how-it-works")).body).window.document;
   const roleResponse = await get("/projects/afterlight/roles/sound-designer");
   const roleDocument = new JSDOM(roleResponse.body).window.document;
@@ -315,7 +332,7 @@ try {
   checks += 2;
   assert.ok(how.querySelector(".page-frame .how-it-works-layout .how-it-works-steps"));
   assert.equal(how.querySelector("main.prose-page"), null);
-  for (const path of ["/projects", "/learning", "/news", "/pricing", "/how-it-works"]) {
+  for (const path of ["/projects", "/learning/courses", "/news", "/pricing", "/how-it-works"]) {
     const response = await get(path);
     const document = new JSDOM(response.body).window.document;
     assert.equal(response.status, 200, path);
@@ -407,7 +424,8 @@ try {
   assert.equal(calls.length, sitemapCallBoundary, "Sitemap delivery called the application backend");
   await publishSnapshot(true);
   assert.equal((await get("/sitemaps/people-1.xml")).status, 404);
-  assert.equal((await get(`/sitemaps/${validManifest.generation}/people-1.xml`)).status, 410, "Retired generations must not remain a public enumeration endpoint");
+  const retired = await get(`/sitemaps/${validManifest.generation}/people-1.xml`);
+  assert.equal(retired.status, 301); assert.equal(retired.headers.location, "https://joinfoundry.xyz/sitemaps/people-1.xml");
   assert.equal(calls.length, sitemapCallBoundary, "Snapshot delivery called the application backend");
   assert.equal((await get("/people/public")).status, 404); withdrawn = false; checks++;
   const robots = await get("/robots.txt"); assert.match(robots.headers["content-type"], /text\/plain/); assert.match(robots.body, /Content-Signal: search=yes, ai-input=yes, ai-train=yes/); assert.doesNotMatch(robots.body, /ai-train=no|ai-input=no|search=no/);

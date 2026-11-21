@@ -27,6 +27,7 @@ import { DateLabel, ErrorBox, Field, Modal, PageHead, Avatar } from "../componen
 import { DataState, PurchaseButton, dollars, label, recordPath } from "../components/ExpansionUI";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { CommunityBody } from "../components/CommunityBodies";
+import { profilePath } from "../domain/profile-path";
 
 type CommunityRecord = CommunityMap[CommunityKind];
 type CommunityRecordKeys<T> = T extends unknown ? keyof T : never;
@@ -313,7 +314,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                       {r.authorKind === "foundry" ? (
                         <strong>Foundry</strong>
                       ) : author ? (
-                        <Link to={`/people/${author.id}`}>
+                        <Link to={profilePath(author)}>
                           <Avatar person={author} size="small" />
                           {author.name}
                         </Link>
@@ -366,7 +367,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   {kind === "sessions" && !challenge && author && (
                     <section className="learning-session-facilitator">
                       <h2>Your Facilitator</h2>
-                      <Link to={`/people/${encodeURIComponent(author.id)}`}>
+                      <Link to={profilePath(author)}>
                         <Avatar person={author} />
                         <div>
                           <strong>{author.name}</strong>

@@ -13,6 +13,7 @@ import { useApp, usePerson, useTask } from "../../app/state";
 import { ResponsiveMedia } from "../ResponsiveMedia";
 import { MediaImage } from "./media";
 import { SHARED_ELEMENTS, useSharedElements } from "../../app/sharedElements";
+import { profilePath } from "../../domain/profile-path";
 
 export const Arrow = ({ up = false }: { up?: boolean }) =>
   up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
@@ -371,18 +372,18 @@ export function PersonCard({
   const actor = usePerson();
   const blocked = actor?.blockedIds.includes(person.id);
   const work = person.workSummary ?? person.portfolio ?? [];
-  const shared = useSharedElements(`/people/${person.id}`);
+  const shared = useSharedElements(profilePath(person));
   const nameStyle = shared.text(SHARED_ELEMENTS.personName);
   return (
     <article
       className={`browse-card browse-person-card${compact ? " browse-card-compact" : ""}${variant === "gallery" ? " browse-card-gallery" : ""}`}
     >
       <header className="browse-person-header">
-        <BrowseLink to={`/people/${person.id}`} tabIndex={-1} aria-hidden="true" {...shared.link}>
+        <BrowseLink to={profilePath(person)} tabIndex={-1} aria-hidden="true" {...shared.link}>
           <Avatar person={person} size="portrait" style={shared.element(SHARED_ELEMENTS.personAvatar)} />
         </BrowseLink>
         <h2>
-          <BrowseLink to={`/people/${person.id}`} {...shared.link}>
+          <BrowseLink to={profilePath(person)} {...shared.link}>
             {nameStyle ? <span style={nameStyle}>{person.name}</span> : person.name}
           </BrowseLink>
         </h2>
@@ -406,7 +407,7 @@ export function PersonCard({
         <div className="browse-person-work">
           <span className="small muted">Selected Work</span>
           {work.slice(0, 2).map(work => (
-            <Link key={work.id} to={`/people/${person.id}#work-${encodeURIComponent(work.id)}`}>
+            <Link key={work.id} to={`${profilePath(person)}#work-${encodeURIComponent(work.id)}`}>
               {work.title}
             </Link>
           ))}
@@ -425,7 +426,7 @@ export function PersonCard({
         {person.demo && <span className="browse-person-demo">Sample</span>}
       </div>
       <div className="browse-card-actions">
-        <Link className="text-link" to={`/people/${person.id}`} {...shared.link}>
+        <Link className="text-link" to={profilePath(person)} {...shared.link}>
           View Profile <Arrow />
         </Link>
         {actor?.id !== person.id && !blocked && (

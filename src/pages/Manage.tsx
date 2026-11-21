@@ -42,6 +42,7 @@ import {
 } from "../components/ui";
 import { TermsEditor } from "../components/TermsEditor";
 import { Freshness } from "../components/CollaborationUtilities";
+import { profilePath } from "../domain/profile-path";
 export function Manage() {
   return (
     <RequireSession>
@@ -377,7 +378,7 @@ function ProjectManagement() {
                   <div className="grow">
                     <h3>
                       {profile ? (
-                        <Link to={`/people/${profile.id}`}>{profile.name}</Link>
+                        <Link to={profilePath(profile)}>{profile.name}</Link>
                       ) : (
                         "Private Profile"
                       )}

@@ -60,7 +60,7 @@ describe("agent document", () => {
   const base = { title: "About Foundry", description: 'People & "projects"', canonical: "https://joinfoundry.xyz/about", content: "<h1>About Foundry</h1>\n<p>Body</p>" };
 
   it("carries the same metadata as the standard page in a minimal document", () => {
-    const html = renderAgentDocument({ ...base, indexable: true, markdown: "/about.md", structuredData: '{"@context":"https://schema.org"}' });
+    const html = renderAgentDocument({ ...base, robots: "index, follow", markdown: "/about.md", structuredData: '{"@context":"https://schema.org"}' });
     expect(html.startsWith("<!doctype html>")).toBe(true);
     expect(html).toContain("<title>About Foundry</title>");
     expect(html).toContain('<meta name="description" content="People &amp; &quot;projects&quot;">');
@@ -73,7 +73,7 @@ describe("agent document", () => {
   });
 
   it("adds the page title as the heading when the content has none, and marks non-indexable pages", () => {
-    const html = renderAgentDocument({ ...base, title: "Page Not Found", indexable: false, content: "<p>Gone</p>" });
+    const html = renderAgentDocument({ ...base, title: "Page Not Found", robots: "noindex, nofollow", content: "<p>Gone</p>" });
     expect(html).toContain("<main>\n<h1>Page Not Found</h1>\n<p>Gone</p>");
     expect(html).toContain('<meta name="robots" content="noindex, nofollow">');
     expect(html).not.toContain("text/markdown");

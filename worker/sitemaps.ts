@@ -7,6 +7,8 @@ const GENERATION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const FILE = /^(?:pages|(?:people|projects|roles|resources|sessions|courses|products|stores|crews)-[1-9]\d{0,5})\.xml$/;
 const HASH = /^[0-9a-f]{64}$/;
 const LIMIT = 50 * 1024 * 1024;
+// Pages re-authorize on every request, so an older inventory exposes nothing; it only goes stale.
+const MAX_AGE = 7 * 24 * 60 * 60000;
 function unavailable(status = 503) {
   return new Response(status === 404 ? "Not Found\n" : "Sitemap files are temporarily unavailable.\n", { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", ...(status === 503 ? { "Retry-After": "60" } : {}) } });
 }
@@ -63,15 +65,12 @@ async function resource(request: Request, env: SitemapEnv): Promise<Response | u
   if (!env.SITEMAPS) return unavailable();
   try {
     const current = await manifest(env.SITEMAPS);
-    // Retained bytes remain available for recovery inside private storage,
-    // while withdrawn generations stop being a public enumeration endpoint.
-    if (Date.now() - Date.parse(current.generatedAt) > 45 * 60000 || Date.parse(current.generatedAt) > Date.now() + 60000) return unavailable();
+    if (Date.now() - Date.parse(current.generatedAt) > MAX_AGE || Date.parse(current.generatedAt) > Date.now() + 60000) return unavailable();
     const parts = /^\/sitemaps\/([^/]+)\/([^/]+)$/.exec(path);
     if (parts) {
       if (!GENERATION.test(parts[1]) || !FILE.test(parts[2])) return unavailable(404);
-      if (parts[1] !== current.generation) return new Response("This sitemap generation has been retired. Reload /sitemap.xml.\n", { status: 410, headers: { "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } });
-      const file = current.files.find(item => item.path === path);
-      return file ? await serve(env.SITEMAPS, file.key, request, file) : unavailable(404);
+      // Generation URLs are internal; current or retired, each one moves to its stable URL.
+      return new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz/sitemaps/${parts[2]}`, "Cache-Control": "no-store" } });
     }
     if (path !== "/sitemap.xml" && !FILE.test(path.slice("/sitemaps/".length))) return unavailable(404);
     const file = path === "/sitemap.xml" ? current.index : current.files.find(item => item.path === `/sitemaps/${current.generation}/${path.slice("/sitemaps/".length)}`);

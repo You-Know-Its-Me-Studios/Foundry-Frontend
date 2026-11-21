@@ -15,6 +15,7 @@ import { publicRedirect } from "../domain/public-redirect";
 import { brandedTitle } from "../domain/page-title";
 import { Badge, ErrorBox } from "../components/ui";
 import { PageLoader } from "../components/loading/Loaders";
+import { profilePath } from "../domain/profile-path";
 
 // Custom domains do not initialize the Foundry session or call private APIs.
 export function CustomPortfolio() {
@@ -105,7 +106,7 @@ export function CustomPortfolio() {
               <p>{site.summary}</p>
               {site.demo && <Badge>Sample</Badge>}
               <div className="actions">
-                <a className="button" href={`https://joinfoundry.xyz/people/${person.id}`}>
+                <a className="button" href={`https://joinfoundry.xyz${profilePath(person)}`}>
                   View Foundry Profile
                 </a>
                 {site.contactUrl && (

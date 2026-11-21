@@ -25,6 +25,7 @@ import {
   type MarketSearch
 } from "../domain/marketplace";
 import { authenticationPath } from "../domain/application";
+import { profilePath } from "../domain/profile-path";
 
 export function MarketplaceStore() {
   const { id = "" } = useParams(),
@@ -95,7 +96,7 @@ export function MarketplaceStore() {
                 <p>{s.description}</p>
                 <div className="commerce-store-links">
                   <span>
-                    by <Link to={`/people/${s.ownerId}`}>{s.owner?.name || s.name}</Link>
+                    by <Link to={profilePath(s.owner || { id: s.ownerId })}>{s.owner?.name || s.name}</Link>
                   </span>
                   <Link
                     to={`?${new URLSearchParams({ ...Object.fromEntries(params), tab: "about" })}#store-policies`}

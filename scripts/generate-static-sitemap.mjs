@@ -1,15 +1,22 @@
 // This build artifact is supplied to the separately run sitemap publisher.
 // It never collects application data or executes during an HTTP request.
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { CANONICAL_ORIGIN, STATIC_PATHS, DIRECTORY_PATHS, ADDITIONAL_PUBLIC_PATHS, publicIndexCandidate } from "../src/domain/public-routes.ts";
+import { execFileSync } from "node:child_process";
+import { CANONICAL_ORIGIN, STATIC_PATHS, DIRECTORY_PATHS, ADDITIONAL_PUBLIC_PATHS, POLICY_PATHS, publicIndexCandidate } from "../src/domain/public-routes.ts";
+import policies from "../src/content/policies.json" with { type: "json" };
 import { editorialGuide } from "../src/content/editorial-guides.ts";
 const escape = value => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS.filter(path => path !== "/learning"), ...ADDITIONAL_PUBLIC_PATHS];
+const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS, ...ADDITIONAL_PUBLIC_PATHS];
 if (paths.length > 50000 || new Set(paths).size !== paths.length || paths.some(path => !publicIndexCandidate(path) || new URL(path, CANONICAL_ORIGIN).pathname !== path || /[?#]/.test(path))) throw new Error("Invalid public sitemap route inventory");
+// Real modification times only: a guide's own date, a policy's effective date, otherwise the
+// commit this build was made from. Never the time the build happens to run.
+const stamp = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined;
+let commitDate;
+try { commitDate = stamp(execFileSync("git", ["log", "-1", "--format=%cI"], { encoding: "utf8" }).trim()); } catch { commitDate = undefined; }
+const policyDates = Object.fromEntries(policies.map(policy => [policy.kind, stamp(policy.effectiveAt)]));
 const lastmod = path => {
   const guide = editorialGuide(path);
-  const value = guide?.updatedAt || guide?.publishedAt;
-  return value && Number.isFinite(Date.parse(value)) ? new Date(value).toISOString() : undefined;
+  return stamp(guide?.updatedAt || guide?.publishedAt) || policyDates[POLICY_PATHS[path]] || commitDate;
 };
 const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path => `<url><loc>${escape(CANONICAL_ORIGIN + path)}</loc>${lastmod(path) ? `<lastmod>${escape(lastmod(path))}</lastmod>` : ""}</url>`).join("")}</urlset>`;
 const output = new URL("../public/sitemaps/", import.meta.url);

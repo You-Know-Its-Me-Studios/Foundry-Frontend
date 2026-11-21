@@ -19,9 +19,9 @@ it("keeps the authored proposition and safe project destination consistent in se
     await act(async () =>
       root.render(createElement(MemoryRouter, {}, createElement(HomeHero, { start })))
     );
-    expect(host.textContent).toContain("AI-first");
+    expect(host.textContent).toContain("Hive-Coding");
     expect(host.textContent).toContain("Build what’s next.");
-    expect(host.querySelector("a")?.getAttribute("href")).toBe(start);
+    expect(host.querySelector("a.button")?.getAttribute("href")).toBe(start);
     expect(host.querySelector("canvas,picture")).toBeNull();
     const server = document.createElement("div");
     server.innerHTML = initial;

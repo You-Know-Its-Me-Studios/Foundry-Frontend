@@ -29,6 +29,7 @@ import { ArrowRight, Plus } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
 import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
+import { profilePath } from "../domain/profile-path";
 export function WorkspaceProjects() {
   const { data } = useApp();
   const person = usePerson()!;
@@ -286,7 +287,7 @@ export function Settings() {
                 : "Return to Your Task"}
             </Link>
           )}
-          <Link className="text-link" to={`/people/${person.id}`}>
+          <Link className="text-link" to={profilePath(person)}>
             View Profile
           </Link>
           <button

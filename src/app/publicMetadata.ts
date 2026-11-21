@@ -1,5 +1,7 @@
 import { informationMetadata } from "../content/information-metadata";
-import { pageStructuredData, serializeStructuredData } from "../content/structured-data";
+import { pageStructuredData, serializeStructuredData, type StructuredPage } from "../content/structured-data";
+import { readBreadcrumbs, readPublicFacts } from "../domain/public-facts";
+import { canonicalPathFor, indexes, robotsFor } from "../domain/seo";
 import { brandedTitle } from "../domain/page-title";
 import {
   ADDITIONAL_PUBLIC_PATHS,
@@ -20,13 +22,28 @@ function meta(attribute: "name" | "property", key: string, value: string) {
   node.content = value;
   return node;
 }
-const storeAlias = (from: string, to: unknown): to is string =>
-  /^\/stores\/[a-zA-Z0-9_-]+$/.test(from) &&
+const aliasKinds = /^\/(stores|people|portfolio)\/[a-zA-Z0-9_-]+$/;
+/** A store handle or a profile's old id or slug resolves to the record's current path. */
+const recordAlias = (from: string, to: unknown): to is string =>
   typeof to === "string" &&
-  /^\/stores\/[a-zA-Z0-9_-]+$/.test(to);
+  aliasKinds.test(from) &&
+  aliasKinds.test(to) &&
+  from.split("/")[1] === to.split("/")[1];
+/** Only an indexable page gets structured data. */
+function replaceStructuredData(path: string, page: StructuredPage | undefined, allowed: boolean) {
+  // A client-side navigation must not retain the previous page's structured data.
+  document.head.querySelectorAll("#foundry-structured-data").forEach(node => node.remove());
+  const structured = allowed ? pageStructuredData(path, page) : undefined;
+  if (!structured) return;
+  const script = document.createElement("script");
+  script.id = "foundry-structured-data";
+  script.type = "application/ld+json";
+  script.textContent = serializeStructuredData(structured);
+  document.head.append(script);
+}
 /** Public metadata stays separate from the shell's authorized page-title/branding authority. */
 export function updatePublicMetadata(pathname: string, search: string) {
-  const canonicalPath = pathname === "/learning" && !search ? "/learning/courses" : pathname;
+  const canonicalPath = canonicalPathFor(pathname, search);
   let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonical) {
     canonical = document.createElement("link");
@@ -34,28 +51,24 @@ export function updatePublicMetadata(pathname: string, search: string) {
     document.head.append(canonical);
   }
   canonical.href = CANONICAL_ORIGIN + canonicalPath;
-  const mayIndex =
-    window.location.hostname === "joinfoundry.xyz" && !search && publicIndexCandidate(pathname);
-  // A client-side navigation must not retain the previous page's Article,
-  // homepage identity graph, or product schema on a different destination.
-  document.head.querySelectorAll("#foundry-structured-data").forEach(node => node.remove());
-  const structured = mayIndex ? pageStructuredData(pathname) : undefined;
-  if (structured) {
-    const script = document.createElement("script");
-    script.id = "foundry-structured-data";
-    script.type = "application/ld+json";
-    script.textContent = serializeStructuredData(structured);
-    document.head.append(script);
-  }
+  const production = window.location.hostname === "joinfoundry.xyz";
   const description = document.head.querySelector<HTMLMetaElement>('meta[name="description"]');
   const initial = description?.dataset.foundryPath === pathname;
-  // Preserve the authorized initial document metadata rather than replacing it with generic copy.
+  // The server already answered robots and structured data for the first page; keep them.
   if (initial && description?.dataset.foundryPublic === "true") {
-    if (storeAlias(pathname, description.dataset.foundryCanonical))
-      canonical.href = CANONICAL_ORIGIN + description.dataset.foundryCanonical;
-    meta("name", "robots", mayIndex ? "index, follow" : "noindex, nofollow");
+    if (recordAlias(pathname, description.dataset.foundryCanonical))
+      canonical.href = CANONICAL_ORIGIN + canonicalPathFor(description.dataset.foundryCanonical, search);
     return () => undefined;
   }
+  const staticRobots = robotsFor({
+    path: pathname,
+    search,
+    eligible:
+      production &&
+      (STATIC_PATHS.includes(pathname) || ADDITIONAL_PUBLIC_PATHS.includes(pathname)) &&
+      publicIndexCandidate(pathname)
+  });
+  replaceStructuredData(pathname, undefined, indexes(staticRobots));
   document.head.querySelector('meta[property="og:image"]')?.remove();
   document.head.querySelector('link[rel="alternate"][type="text/markdown"]')?.remove();
   const info = informationMetadata[pathname];
@@ -67,13 +80,10 @@ export function updatePublicMetadata(pathname: string, search: string) {
   meta("property", "og:title", info ? brandedTitle(info.title) : "Foundry");
   meta("property", "og:description", summary);
   meta("property", "og:url", CANONICAL_ORIGIN + canonicalPath);
-  meta(
-    "name",
-    "robots",
-    mayIndex && (STATIC_PATHS.includes(pathname) || ADDITIONAL_PUBLIC_PATHS.includes(pathname))
-      ? "index, follow"
-      : "noindex, nofollow"
-  );
+  meta("property", "og:site_name", "Foundry");
+  meta("name", "twitter:title", info ? brandedTitle(info.title) : "Foundry");
+  meta("name", "twitter:description", summary);
+  meta("name", "robots", staticRobots);
   if (!publicDynamicPath(pathname)) return () => undefined;
   const controller = new AbortController(),
     timeout = setTimeout(() => controller.abort(), 10000);
@@ -90,12 +100,31 @@ export function updatePublicMetadata(pathname: string, search: string) {
       if (controller.signal.aborted || !page || typeof page !== "object") return;
       const value = page as Record<string, unknown>;
       if (
-        (value.path !== pathname && !storeAlias(pathname, value.path)) ||
+        (value.path !== pathname && !recordAlias(pathname, value.path)) ||
         typeof value.title !== "string" ||
         typeof value.description !== "string"
       )
         return;
-      const destination = storeAlias(pathname, value.path) ? value.path : canonicalPath;
+      const destination = recordAlias(pathname, value.path)
+        ? canonicalPathFor(value.path, search)
+        : canonicalPath;
+      let structured: StructuredPage | undefined;
+      try {
+        structured = {
+          title: value.title,
+          description: value.description,
+          facts: readPublicFacts(value.facts),
+          breadcrumbs: readBreadcrumbs(value.breadcrumbs)
+        };
+      } catch {
+        structured = undefined;
+      }
+      const robots = robotsFor({
+        path: pathname,
+        search,
+        eligible: production && publicIndexCandidate(pathname) && !!structured,
+        demo: value.demo === true
+      });
       canonical.href = CANONICAL_ORIGIN + destination;
       meta("property", "og:url", CANONICAL_ORIGIN + destination);
       const summaryNode = meta("name", "description", value.description);
@@ -104,7 +133,10 @@ export function updatePublicMetadata(pathname: string, search: string) {
       summaryNode.dataset.foundryCanonical = destination;
       meta("property", "og:title", value.title);
       meta("property", "og:description", value.description);
-      meta("name", "robots", mayIndex ? "index, follow" : "noindex, nofollow");
+      meta("name", "twitter:title", value.title);
+      meta("name", "twitter:description", value.description);
+      meta("name", "robots", robots);
+      replaceStructuredData(pathname, structured, indexes(robots));
     })
     .catch(() => {
       /* Metadata stays non-indexable when its anonymous authorization cannot be established. Application recovery is separate. */

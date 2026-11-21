@@ -31,6 +31,7 @@ export function LearningNavigation({
       >
         Resources
       </Link>
+      <Link to="/learning/hive-coding">What Is Hive-Coding?</Link>
       {tools && (
         <Link
           to="/learning/tools"

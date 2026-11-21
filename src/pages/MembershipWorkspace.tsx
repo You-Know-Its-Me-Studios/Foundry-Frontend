@@ -14,6 +14,7 @@ import {
 import { PageLoader } from "../components/loading/Loaders";
 import type { Profile } from "../domain/models";
 import "../foundry-commerce.css";
+import { profilePath } from "../domain/profile-path";
 
 type ShortlistStatus = { id: string; status: string };
 type ShortlistRow = {
@@ -287,7 +288,7 @@ function ShortlistManager() {
                       <h2>{row.person?.name || "Profile unavailable"}</h2>
                       {row.person && (
                         <>
-                          <Link to={`/people/${row.person.id}`}>Published profile</Link>
+                          <Link to={profilePath({ id: row.person.id || "", slug: row.person.slug })}>Published profile</Link>
                           <h3>Skills</h3>
                           <p>{row.person.skills?.join(", ") || "Not disclosed"}</p>
                           <h3>Availability</h3>

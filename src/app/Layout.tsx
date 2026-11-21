@@ -48,6 +48,7 @@ import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
 import { PageLoadingScope } from "../components/loading/Loaders";
 import { alloyPath } from "../domain/origins";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
+import { isListingPath } from "../domain/seo";
 import { MessagesHost } from "../messaging/Messages";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { isAccountDestination } from "./AccountLayout";
@@ -232,7 +233,11 @@ function FoundryLayout() {
     const updateTitle = () => {
       // The visible heading has already passed this route's data/access gates.
       // Never retain a private entity label after its content is cleared.
-      const heading = !initializing && mainElement?.querySelector("h1")?.textContent?.trim();
+      // Listing pages keep their search title rather than the shorter visible heading.
+      const heading =
+        !initializing &&
+        !isListingPath(location.pathname) &&
+        mainElement?.querySelector("h1")?.textContent?.trim();
       const context = pageLabel.includes(" · ")
         ? pageLabel.slice(0, pageLabel.lastIndexOf(" · "))
         : "";

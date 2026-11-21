@@ -2,7 +2,9 @@ import { expect, it } from "vitest";
 import { brandedTitle, foundryPageLabel } from "./page-title";
 
 it("distinguishes public, account, nested and operational tasks with Foundry branding", () => {
-  expect(brandedTitle(foundryPageLabel("/projects"))).toBe("Projects | Foundry");
+  expect(brandedTitle(foundryPageLabel("/projects"))).toBe(
+    "Game & Software Projects Looking for Team Members | Foundry"
+  );
   expect(foundryPageLabel("/workspace/settings", "?tab=experience")).toBe(
     "Experience · Your Profile"
   );
@@ -19,9 +21,14 @@ it("distinguishes public, account, nested and operational tasks with Foundry bra
   );
 });
 
-it("does not interpret generic Learning filters as a change of content family", () => {
-  for (const query of ["", "?q=guide", "?sort=title&page=2", "?categories=software&access=free"])
-    expect(foundryPageLabel("/learning", query)).toBe("Courses");
-  expect(foundryPageLabel("/learning", "?kind=guide&q=code")).toBe("Resources");
-  expect(foundryPageLabel("/learning/resources")).toBe("Resources");
+it("titles listing pages with their search titles and numbers a plain page", () => {
+  expect(foundryPageLabel("/people")).toBe("Find Game Dev & Software Collaborators");
+  expect(foundryPageLabel("/crews")).toBe("Hubs: Indie Game & Software Dev Teams");
+  expect(brandedTitle(foundryPageLabel("/marketplace", "?page=3"))).toBe(
+    "Indie Game Assets, Tools & Templates Marketplace – Page 3 | Foundry"
+  );
+  expect(foundryPageLabel("/learning/courses", "?q=godot&page=2")).toBe(
+    "Game Dev & Software Development Courses"
+  );
+  expect(foundryPageLabel("/help")).toBe("Help & Support");
 });

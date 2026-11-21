@@ -11,7 +11,7 @@ import {
   BrowseFilterToggle
 } from "../components/browse/BrowseLayout";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../components/browse/BrowseCard";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
@@ -23,27 +23,28 @@ import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
 import { LearningNavigation } from "./LearningNavigation";
 import { coursePath } from "./coursePaths";
 import { courseAuthoringTitle } from "./courseAuthoring";
-import { Learning } from "../pages/Learning";
 import { RESOURCE_TYPES } from "../domain/learning";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
 
-/** Generic search/sort parameters never change the destination's content family. */
+/** /learning has no page of its own: Resource type links open Resources, everything else opens Courses. */
 export function LearningHome() {
-  const [params] = useSearchParams();
-  const location = useLocation(),
-    navigate = useNavigate();
-  const resourceEntry = RESOURCE_TYPES.some(({ value }) => value === params.get("kind"));
-  useEffect(() => {
-    if (resourceEntry)
-      navigate(
-        { pathname: "/learning/resources", search: location.search, hash: location.hash },
-        { replace: true, state: location.state }
-      );
-  }, [resourceEntry, location.search, location.hash, location.state, navigate]);
-  // Explicit Resource type links stay in the Resource directory.
-  return resourceEntry ? <Learning /> : <CourseCatalog />;
+  const location = useLocation();
+  const resourceEntry = RESOURCE_TYPES.some(
+    ({ value }) => value === new URLSearchParams(location.search).get("kind")
+  );
+  return (
+    <Navigate
+      replace
+      state={location.state}
+      to={{
+        pathname: resourceEntry ? "/learning/resources" : "/learning/courses",
+        search: location.search,
+        hash: location.hash
+      }}
+    />
+  );
 }
 
 export function CourseCatalog({ mine = false }: { mine?: boolean }) {

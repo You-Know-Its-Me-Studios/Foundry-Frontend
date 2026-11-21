@@ -383,7 +383,7 @@ export function ApplicationDetail() {
                 <h2>{applicant?.name || "Private Profile"}</h2>
                 <p>{applicant?.headline}</p>
                 {applicant && (
-                  <Link className="text-link small" to={`/people/${applicant.id}`}>
+                  <Link className="text-link small" to={profilePath(applicant)}>
                     View Profile <ArrowRight size={15} />
                   </Link>
                 )}
@@ -1012,3 +1012,4 @@ export function OfferDetail() {
   );
 }
 import { ApplicationFeedback, FitPanel } from "../components/CollaborationExtras";
+import { profilePath } from "../domain/profile-path";

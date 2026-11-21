@@ -1,11 +1,11 @@
 import { identifyAgent } from "./agent-identity";
 import { projectContent, renderAgentDocument } from "./agent-document";
 import { recordAgentRequest } from "./agent-metrics";
-import { CANONICAL_ORIGIN, publicCanonical, publicIndexable, resolvePublicPage } from "./discovery";
+import { CANONICAL_ORIGIN, publicCanonical, publicRobots, publicStructuredData, publicTitle, resolvePublicPage } from "./discovery";
 import { publicRedirectResponse } from "./public-redirect";
 import { publicIndexCandidate } from "../src/domain/public-routes";
-import { pageStructuredData, serializeStructuredData } from "../src/content/structured-data";
-import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
+import { serializeStructuredData } from "../src/content/structured-data";
+import { indexes } from "../src/domain/seo";
 
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string };
 
@@ -37,14 +37,14 @@ export async function agentPresentation(request: Request, env: Env): Promise<Res
     return new Response(null, { status: 301, headers: { ...headers, Location: CANONICAL_ORIGIN + page.path } });
   }
   if (!page) return undefined;
-  const indexable = publicIndexable(url, page, status);
+  const robots = publicRobots(url, page, status);
   const canonical = publicCanonical(url, page);
-  const structured = indexable ? pageStructuredData(url.pathname) : undefined;
+  const structured = publicStructuredData(url, page, robots);
   const html = renderAgentDocument({
-    title: brandedTitle(url.pathname === "/learning" ? foundryPageLabel(url.pathname, url.search) : page.title),
+    title: publicTitle(url, page),
     description: page.description,
     canonical,
-    indexable,
+    robots,
     content: projectContent(page.html),
     markdown: page.markdown ? `${page.path}.md` : undefined,
     structuredData: structured ? serializeStructuredData(structured) : undefined
@@ -57,7 +57,7 @@ export async function agentPresentation(request: Request, env: Env): Promise<Res
       ...headers,
       "Content-Type": "text/html; charset=utf-8",
       Link: `<${canonical}>; rel="canonical"`,
-      ...(indexable ? {} : { "X-Robots-Tag": "noindex, nofollow" })
+      ...(indexes(robots) ? {} : { "X-Robots-Tag": robots })
     }
   });
 }

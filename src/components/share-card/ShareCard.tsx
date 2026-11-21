@@ -9,6 +9,7 @@ import { ErrorBox, Modal } from "../ui";
 import { InlineLoader } from "../loading/Loaders";
 import { composeShareCard, type ShareCard } from "./compose";
 import "./share-card.css";
+import { profilePath } from "../../domain/profile-path";
 
 // Pages with these buttons are also rendered on the server, where there is no window yet; the link
 // only matters once someone opens the share dialog in the browser.
@@ -203,7 +204,7 @@ export function SharePortfolioButton({ profile }: { profile: Profile }) {
       kind: work.kind,
       image: work.mediaId ? images[index].src : undefined
     })),
-    url: absolute(`/people/${encodeURIComponent(profile.id)}`)
+    url: absolute(profilePath(profile))
   };
   return (
     <>

@@ -24,6 +24,7 @@ import {
 } from "./api";
 import { useAction, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading } from "./ui";
+import { profilePath } from "../domain/profile-path";
 
 export type RoomSidebarView = "members" | "anchors";
 type RoomSidebarState = {
@@ -390,7 +391,7 @@ function RoomMembers({ conversation }: { conversation: Conversation }) {
               <li key={member.id}>
                 <Avatar person={member} />
                 <Link
-                  to={`/people/${encodeURIComponent(member.id)}`}
+                  to={profilePath(member)}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

@@ -87,7 +87,7 @@ export const editorialGuides: Record<string, EditorialGuideDocument> = {
       ] },
       { heading: "Define a first contribution with a finish line", paragraphs: [
         "Break a role into a deliverable that someone can review. Include required skills, expected time, a target review date, dependencies, and the person responsible for accepting it. Avoid assuming that recruiting one specialist transfers every related responsibility to them.",
-        "For hivecoding or AI-first software collaboration, identify which decisions remain human responsibilities: accepting requirements, checking generated changes, handling data and permissions, and deciding when a release is ready. Faster generation does not remove the need for a clear owner."
+        "For Hive-Coding or other AI-assisted team work, identify which decisions remain human responsibilities: accepting requirements, checking generated changes, handling data and permissions, and deciding when a release is ready. Faster generation does not remove the need for a clear owner."
       ], example: "Deliverable: add keyboard navigation to the existing inventory screen. Acceptance: every slot is reachable in a documented order, focus survives an item update, and a teammate can reproduce the supplied checks. Excludes: redesigning the inventory data model." },
       { heading: "Agree on terms before the work expands", paragraphs: [
         "Describe whether the contribution is unpaid, paid, conditional, or revenue-sharing. Address ownership or licensing, attribution, portfolio use, confidentiality, access, and departure. Separate a collaborator's project arrangement from Foundry membership and any platform commercial agreements.",
@@ -210,6 +210,41 @@ export const editorialGuides: Record<string, EditorialGuideDocument> = {
     links: [
       { label: "Prepare a collaborative project", href: "/learning/starting-project" },
       { label: "Evaluate AI-assisted collaborators", href: "/learning/vetting-ai-development-collaborators" }
+    ]
+  },
+  "/learning/hive-coding": {
+    title: "What Is Hive-Coding?",
+    description: "Hive-Coding is building software and games with AI as a team, taking the work seriously and finishing what you start. See how it differs from vibe coding and how a team does it on Foundry.",
+    publishedAt: "2026-11-21T00:00:00.000Z",
+    sections: [
+      { heading: "Hive-Coding, defined", paragraphs: [
+        "Hive-Coding is building with AI as a team. Like vibe coding, it uses AI tools to move quickly from an idea to working software or a playable game. The difference is that a group of people does it together, takes it seriously and puts real effort into what gets built.",
+        "In a Hive-Coding team, AI writes drafts, explores options and handles repetitive work. People decide what to build, review what the tools produce, test it and own the result. The goal is a finished product someone can use, not a pile of generated output."
+      ] },
+      { heading: "How it differs from vibe coding", paragraphs: [
+        "Vibe coding is usually one person prompting an AI tool and accepting whatever works well enough for the moment. That can be a fast way to try an idea. The output is often throwaway: nobody else has read it, nobody has checked the edge cases, and nobody plans to maintain it.",
+        "Hive-Coding keeps the speed and changes the standard. Work is split into roles, so a designer, a programmer and an artist can each use AI where it helps in their own area. Changes are reviewed by someone other than the person who generated them. Decisions are written down so the team can build on them. The work is meant to be finished, released and kept running."
+      ] },
+      { heading: "What a Hive-Coding team agrees on", paragraphs: [
+        "Agree on what you are building and what \"done\" means for the next milestone. A short, specific goal, such as a playable first level or a working sign-in flow, gives everyone something to review.",
+        "Agree on how AI is used. Say which tools the team uses, what kinds of work they handle and what must always be checked by a person, such as security, payments, accessibility and anything that touches user data. When someone shares AI-assisted work, they say what was generated, what they changed and what they actually tested.",
+        "Agree on review. Every meaningful change gets a second pair of eyes before it is accepted. Reviewers comment on behavior and decisions, not only on whether the code runs."
+      ] },
+      { heading: "How a team Hive-Codes on Foundry", paragraphs: [
+        "Start with a project. A Foundry project describes what you are building, its current stage and its next milestone, with links to the work that exists now.",
+        "Add roles for the help you need. Each role lists responsibilities, skills, expected weekly hours and compensation, so people can see where they fit before they apply.",
+        "Use a Hub to bring a studio or a group of projects together, so members and visitors can see who you are and what you are building.",
+        "Work together in Alloy. Rooms hold shared discussion and Threads keep replies close to a topic. Workbench Observations attach feedback to a specific iteration of a contribution. Anchors keep decisions, references and handoffs easy to find, and Kanban shows what is waiting, active, blocked or ready for review."
+      ] },
+      { heading: "Getting started", paragraphs: [
+        "Pick one small, finished result your team can reach in a few weeks. Write down how you will use AI, who reviews what and how you will know the milestone is done. Then post the project, open the roles you need and start building."
+      ] }
+    ],
+    links: [
+      { label: "Explore published projects", href: "/projects" },
+      { label: "Find collaborators", href: "/people" },
+      { label: "Evaluate AI-assisted collaborators", href: "/learning/vetting-ai-development-collaborators" },
+      { label: "Organize remote development feedback", href: "/learning/remote-development-feedback" }
     ]
   }
 };

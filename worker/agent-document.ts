@@ -1,3 +1,4 @@
+import type { RobotsDirective } from "../src/domain/seo";
 /** The agent presentation: the same public page people receive, re-rendered as a compact,
  * semantic HTML document for verified AI retrieval agents. Its body is projected from the
  * exact server render people get (same content pipeline, publication checks, status codes and
@@ -159,7 +160,7 @@ export function renderAgentDocument(input: {
   title: string;
   description: string;
   canonical: string;
-  indexable: boolean;
+  robots: RobotsDirective;
   content: string;
   markdown?: string;
   structuredData?: string;
@@ -169,7 +170,7 @@ export function renderAgentDocument(input: {
     '<meta charset="utf-8">',
     `<title>${escapeHtml(input.title)}</title>`,
     `<meta name="description" content="${escapeHtml(input.description)}">`,
-    `<meta name="robots" content="${input.indexable ? "index, follow" : "noindex, nofollow"}">`,
+    `<meta name="robots" content="${input.robots}">`,
     `<link rel="canonical" href="${escapeHtml(input.canonical)}">`,
     input.markdown ? `<link rel="alternate" type="text/markdown" href="${escapeHtml(input.markdown)}">` : "",
     '<link rel="describedby" href="/llms.txt">',

@@ -5,14 +5,16 @@ import { pages, faq } from "../src/content/information-copy";
 import { paths as learningGuides } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
 import { editorialGuide } from "../src/content/editorial-guides";
-import { pageStructuredData, serializeStructuredData } from "../src/content/structured-data";
+import { pageStructuredData, serializeStructuredData, SOCIAL_IMAGE } from "../src/content/structured-data";
+import { readBreadcrumbs, readPublicFacts, type Breadcrumb, type PublicFacts } from "../src/domain/public-facts";
+import { canonicalPathFor, indexes, paginationSuffix, robotsFor, type RobotsDirective } from "../src/domain/seo";
 import { PublicHeader } from "./HomeDocument";
 import { FoundryFooter } from "../src/components/FoundryFooter";
 import { PublicPageDocument } from "./PublicDocument";
 import { legalContactEmail, supportContactEmail, policyContactText } from "../src/content/legal-contact";
 import { emptyPublicView, publicResourceKey, PUBLIC_SNAPSHOT_ID, type PublicSnapshot } from "../src/app/publicSnapshot";
 import { newsQuery } from "../src/domain/news";
-import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
+import { brandedTitle } from "../src/domain/page-title";
 import { publicRedirect, publicRedirectResponse } from "./public-redirect";
 import { publicReadHeaders } from "./edge-identity";
 import { PUBLIC_CRAWLER_GROUP, PRIVATE_CRAWL_PATHS } from "./crawler-policy";
@@ -22,7 +24,7 @@ export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
 const disallowed = PRIVATE_CRAWL_PATHS;
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
-export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot }
+export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[] }
 class DiscoveryFailure extends Error { constructor(readonly status: number) { super("Public content is unavailable"); } }
 export function escape(value: string) { return value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!); }
 export function canonicalPath(value: unknown): string | undefined {
@@ -40,7 +42,7 @@ export function robots(production = true): string {
   return ["# Public content may be searched, retrieved by agents, and used for model training or fine-tuning.", ...PUBLIC_CRAWLER_GROUP, "Allow: /", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
 }
 export function llms(): string {
-  return `# Foundry\n\n> Foundry connects people making software, games, and digital work. Alloy is its communication application, with shared identity and separately authorized conversations.\n\nPublic information may be indexed for search, retrieved by AI agents, and crawled for model training and fine-tuning. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How It Works](${CANONICAL_ORIGIN}/how-it-works.md): Collaboration and clear expectations.\n- [Help](${CANONICAL_ORIGIN}/help.md): Accounts, products, and Alloy conversations.\n\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;
+  return `# Foundry\n\n> Foundry connects people making software, games, and digital work, including Hive-Coding: building with AI as a team, with real review and finished work. Alloy is its communication application, with shared identity and separately authorized conversations.\n\nPublic information may be indexed for search, retrieved by AI agents, and crawled for model training and fine-tuning. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How It Works](${CANONICAL_ORIGIN}/how-it-works.md): Collaboration and clear expectations.\n- [Help](${CANONICAL_ORIGIN}/help.md): Accounts, products, and Alloy conversations.\n- [What Is Hive-Coding?](${CANONICAL_ORIGIN}/learning/hive-coding.md): Building software and games with AI as a team on Foundry.\n\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;
 }
 export function agents(): string {
   // agents-txt/agents-txt v1.0 draft permits a comment-only file when no action protocol is implemented.
@@ -116,9 +118,11 @@ function staticContent(path: string, query = "", apiBase = ""): PageContent | un
   const snapshot = publicSnapshot(path, query);
   return { path, title, description, snapshot, html: renderPublic(snapshot, apiBase), markdown: `# ${title}\n\n${description}\n\n${sections.map(section => `## ${section.title}\n\n${nodeMarkdown(section.body).trim()}`).join("\n\n")}\n` };
 }
+/** A store handle, a profile's old id or a renamed profile's old slug resolves to the record's current path. */
+const aliasKinds = /^\/(stores|people|portfolio)\/[a-zA-Z0-9_-]+$/;
+const recordAlias = (from: string, to: unknown) => typeof to === "string" && aliasKinds.test(from) && aliasKinds.test(to) && from.split("/")[1] === to.split("/")[1];
 export function readPublicPage(value: unknown, path: string): PageContent {
-  const storeAlias = isObject(value) && /^\/stores\/[a-zA-Z0-9_-]+$/.test(path) && typeof value.path === "string" && /^\/stores\/[a-zA-Z0-9_-]+$/.test(value.path);
-  if (!isObject(value) || value.path !== path && !storeAlias || !canonicalPath(value.path) || typeof value.title !== "string" || typeof value.description !== "string" || !Array.isArray(value.sections) || value.sections.length > 200) throw new DiscoveryFailure(503);
+  if (!isObject(value) || value.path !== path && !recordAlias(path, value.path) || !canonicalPath(value.path) || typeof value.title !== "string" || typeof value.description !== "string" || !Array.isArray(value.sections) || value.sections.length > 200) throw new DiscoveryFailure(503);
   value.sections.forEach(section => {
     if (!isObject(section) || (section.heading !== undefined && typeof section.heading !== "string") || !Array.isArray(section.paragraphs) || section.paragraphs.some(p => typeof p !== "string") || section.paragraphs.length > 200) throw new DiscoveryFailure(503);
     const links = section.links === undefined ? [] : section.links;
@@ -127,7 +131,10 @@ export function readPublicPage(value: unknown, path: string): PageContent {
   const image = typeof value.image === "string" && href(value.image);
   const redirect = value.redirect === undefined ? undefined : publicRedirect(value.redirect, CANONICAL_ORIGIN + path);
   if (value.redirect !== undefined && !redirect) throw new DiscoveryFailure(503);
-  return { path: String(value.path), title: value.title, description: value.description, image: image || undefined, redirect, html: "" };
+  if (value.demo !== undefined && typeof value.demo !== "boolean") throw new DiscoveryFailure(503);
+  let facts: PublicFacts | undefined, breadcrumbs: Breadcrumb[] | undefined;
+  try { facts = readPublicFacts(value.facts); breadcrumbs = readBreadcrumbs(value.breadcrumbs); } catch { throw new DiscoveryFailure(503); }
+  return { path: String(value.path), title: value.title, description: value.description, image: image || undefined, redirect, html: "", demo: value.demo === true, facts, breadcrumbs };
 }
 async function content(env: Env, path: string, version?: string | null, query = ""): Promise<PageContent | undefined> {
   const local = staticContent(path, query, env.API_BASE_URL);
@@ -265,12 +272,17 @@ export async function resolvePublicPage(request: Request, env: Env): Promise<{ p
   }
   return { page, status };
 }
-/** Whether search engines may index this response; the same answer for every presentation. */
-export function publicIndexable(url: URL, page: PageContent | undefined, status: number) {
-  return !!page && status === 200 && url.hostname === "joinfoundry.xyz" && !url.search && publicIndexCandidate(url.pathname) && !privatePath(url.pathname);
+/** The robots directive for this response; the same answer for every presentation. */
+export function publicRobots(url: URL, page: PageContent | undefined, status: number): RobotsDirective {
+  const eligible = !!page && status === 200 && url.hostname === "joinfoundry.xyz" && publicIndexCandidate(url.pathname) && !privatePath(url.pathname);
+  return robotsFor({ path: url.pathname, search: url.search, eligible, demo: page?.demo });
 }
 export const publicCanonical = (url: URL, page: PageContent | undefined) =>
-  CANONICAL_ORIGIN + (url.pathname === "/learning" && !url.search ? "/learning/courses" : page?.path || url.pathname);
+  CANONICAL_ORIGIN + canonicalPathFor(page?.path || url.pathname, url.search);
+export const publicTitle = (url: URL, page: PageContent) => brandedTitle(page.title + paginationSuffix(url.pathname, url.search));
+/** Structured data only describes indexable, non-demo pages. */
+export const publicStructuredData = (url: URL, page: PageContent | undefined, robots: RobotsDirective) =>
+  page && indexes(robots) ? pageStructuredData(url.pathname, page) : undefined;
 export async function discoveryDocument(request: Request, env: Env, response: Response): Promise<Response> {
   const url = new URL(request.url);
   if (!["GET", "HEAD"].includes(request.method) || !response.headers.get("Content-Type")?.includes("text/html")) return response;
@@ -287,17 +299,17 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
       .on("summary", { element: element => { element.setAttribute("inert", ""); element.setAttribute("aria-disabled", "true"); } })
       .transform(new Response(page.html)).text();
   }
-  const indexable = publicIndexable(url, page, status);
+  const robotsDirective = publicRobots(url, page, status);
   const headers = new Headers(response.headers);
   headers.set("Cache-Control", "no-store"); headers.delete("Content-Length"); headers.delete("ETag");
-  if (indexable) headers.delete("X-Robots-Tag");
-  else headers.set("X-Robots-Tag", "noindex, nofollow");
+  if (indexes(robotsDirective)) headers.delete("X-Robots-Tag");
+  else headers.set("X-Robots-Tag", robotsDirective);
   const canonical = publicCanonical(url, page);
-  const structured = indexable ? pageStructuredData(url.pathname) : undefined;
+  const structured = publicStructuredData(url, page, robotsDirective);
   const schema = structured ? `<script id="foundry-structured-data" type="application/ld+json">${serializeStructuredData(structured)}</script>` : "";
-  const tags = `<meta name="robots" content="${indexable ? "index, follow" : "noindex, nofollow"}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" content="${escape(page.description)}"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || CANONICAL_ORIGIN + "/media/foundry-social.png")}"><meta name="twitter:card" content="summary_large_image">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
+  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
-    .on("title", { element: element => { if (page) { element.setInnerContent(brandedTitle(url.pathname === "/learning" ? foundryPageLabel(url.pathname, url.search) : page.title)); element.setAttribute("data-foundry-path", url.pathname); } } })
+    .on("title", { element: element => { if (page) { element.setInnerContent(publicTitle(url, page)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || url.pathname === "/how-it-works" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
     .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], #foundry-structured-data', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags + schema, { html: true }); } })

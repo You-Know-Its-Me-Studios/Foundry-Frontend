@@ -9,6 +9,7 @@ import { personMessageDestination } from "./conversations";
 import { useAction, useAlloy, useResource, useTaskScope } from "./state";
 import { Avatar, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
 import "./people.css";
+import { profilePath } from "../domain/profile-path";
 
 export function PeopleDirectory() {
   const actor = usePerson()!,
@@ -47,7 +48,7 @@ export function PeopleDirectory() {
           <div className="alloy-directory-name-line">
             <Link
               className="alloy-directory-name"
-              to={`/people/${encodeURIComponent(person.id)}`}
+              to={profilePath(person)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -62,7 +63,7 @@ export function PeopleDirectory() {
       <div className="alloy-directory-actions">
         <Link
           className="alloy-text-action"
-          to={`/people/${encodeURIComponent(person.id)}`}
+          to={profilePath(person)}
           target="_blank"
           rel="noopener noreferrer"
         >

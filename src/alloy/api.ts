@@ -23,6 +23,7 @@ export type PreferencePatch = {
 
 export type Person = {
   id: string;
+  slug?: string;
   name: string;
   handle?: string;
   avatar?: string;

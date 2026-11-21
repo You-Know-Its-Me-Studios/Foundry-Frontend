@@ -71,9 +71,10 @@ export const pages: Record<string, PageCopy> = {
               teach.
             </p>
             <p>
-              Hivecoding describes people developing a project together with AI. The useful part is
-              the collaboration: deciding what to make, dividing responsibility, checking the
-              results, and correcting what does not work.
+              <Link to="/learning/hive-coding">Hive-Coding</Link> is building with AI as a team,
+              taken seriously, with real effort put into what gets built. The useful part is the
+              collaboration: deciding what to make, dividing responsibility, checking the results,
+              and correcting what does not work.
             </p>
           </>
         )
@@ -257,7 +258,7 @@ export const pages: Record<string, PageCopy> = {
               credit in a wrap-up.
             </p>
             <p>
-              Hivecoding means developing together with AI. People remain responsible for decisions,
+              Hive-Coding means building with AI as a team. People remain responsible for decisions,
               review, permissions and commitments.
             </p>
             <div className="how-it-works-links">

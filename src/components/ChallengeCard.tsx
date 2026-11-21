@@ -6,6 +6,7 @@ import { BrowseLink } from "./BrowseReturn";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { listingImageIds } from "./ListingImages";
 import { dollars, recordPath } from "./ExpansionUI";
+import { profilePath } from "../domain/profile-path";
 
 export function ChallengeCard({
   challenge,
@@ -37,7 +38,7 @@ export function ChallengeCard({
         <BrowseCardTitle to={to} title={challenge.title} />
         {creator && (
           <p className="browse-card-secondary">
-            <Link to={`/people/${creator.id}`}>{creator.name}</Link>
+            <Link to={profilePath(creator)}>{creator.name}</Link>
           </p>
         )}
         <strong className="browse-card-price">{price}</strong>

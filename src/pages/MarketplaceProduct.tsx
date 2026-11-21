@@ -30,6 +30,7 @@ import { usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
 import { authenticationPath } from "../domain/application";
 import type { MarketQuote } from "../domain/marketplace";
+import { profilePath } from "../domain/profile-path";
 
 const informationTabs = [
   ["overview", "Overview"],
@@ -196,7 +197,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
             </header>
             <div className="commerce-product-byline">
               <span>
-                by <Link to={`/people/${p.ownerId}`}>{d.owner?.name || d.store.name}</Link>
+                by <Link to={profilePath(d.owner || { id: p.ownerId })}>{d.owner?.name || d.store.name}</Link>
               </span>
               <Link className="text-link" to={`/stores/${d.store.id}`}>
                 View Storefront
@@ -547,7 +548,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         </a>
                       )}
                       {p.portfolioId && (
-                        <Link className="text-link" to={`/people/${p.ownerId}#portfolio`}>
+                        <Link className="text-link" to={`${profilePath(d.owner || { id: p.ownerId })}#portfolio`}>
                           Creator’s Work
                         </Link>
                       )}

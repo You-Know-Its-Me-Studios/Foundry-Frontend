@@ -2,19 +2,60 @@ import { HOME_TITLE } from "./information-metadata";
 import { homeCopy } from "../home/content";
 import { paths as startingGuides } from "./learning-start";
 import { editorialGuide } from "./editorial-guides";
+import type { Breadcrumb, PublicFacts } from "../domain/public-facts";
 
 const origin = "https://joinfoundry.xyz";
+export const SOCIAL_IMAGE = `${origin}/media/foundry-social.png`;
 const publisher = {
   "@type": "Organization",
   "@id": `${origin}/#organization`,
   name: "You Know Its Me Studios, Inc.",
   url: origin + "/",
+  logo: { "@type": "ImageObject", url: `${origin}/media/foundry-mark.webp`, width: 128, height: 128 },
   brand: { "@type": "Brand", name: "Foundry", url: origin + "/" }
 };
 
-/** Only facts present in the public page are described. No inferred people,
- * ratings, prices, addresses, publication dates, or private records are added. */
-export function pageStructuredData(path: string): Record<string, unknown> | undefined {
+/** What a page shows, as the discovery API or the static content describes it. */
+export interface StructuredPage {
+  title: string;
+  description: string;
+  image?: string;
+  facts?: PublicFacts;
+  breadcrumbs?: Breadcrumb[];
+}
+
+const breadcrumbList = (path: string, crumbs: Breadcrumb[]) => ({
+  "@type": "BreadcrumbList",
+  "@id": `${origin}${path}#breadcrumbs`,
+  itemListElement: [{ name: "Home", path: "/" }, ...crumbs].map((crumb, index) => ({
+    "@type": "ListItem", position: index + 1, name: crumb.name, item: origin + crumb.path
+  }))
+});
+
+function entity(path: string, facts: PublicFacts) {
+  const url = origin + path, image = facts.image ? { image: facts.image } : {};
+  const description = facts.description ? { description: facts.description } : {};
+  if (facts.type === "person") return {
+    "@type": "ProfilePage", "@id": `${url}#page`, url,
+    mainEntity: { "@type": "Person", name: facts.name, url, ...description, ...image, ...(facts.skills.length ? { knowsAbout: facts.skills } : {}) }
+  };
+  if (facts.type === "product") return {
+    "@type": "Product", "@id": `${url}#product`, name: facts.name, url, ...description, ...image,
+    offers: {
+      "@type": "Offer", url, price: (facts.price / 100).toFixed(2), priceCurrency: facts.currency.toUpperCase(),
+      availability: `https://schema.org/${facts.availability}`
+    }
+  };
+  return {
+    "@type": "Event", "@id": `${url}#event`, name: facts.name, url, ...description, ...image,
+    startDate: facts.startDate, ...(facts.endDate ? { endDate: facts.endDate } : {}),
+    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+    location: { "@type": "VirtualLocation", url }
+  };
+}
+
+/** Only facts present in the public page are described. Call it only for an indexable, non-demo page. */
+export function pageStructuredData(path: string, page?: StructuredPage): Record<string, unknown> | undefined {
   if (path === "/") return {
     "@context": "https://schema.org",
     "@graph": [publisher, {
@@ -26,16 +67,25 @@ export function pageStructuredData(path: string): Record<string, unknown> | unde
   const editorial = editorialGuide(path);
   const start = /^\/learning\/start\/(join|project|work)$/.exec(path);
   const existing = start ? startingGuides[start[1] as keyof typeof startingGuides] : undefined;
-  if (!editorial && !existing) return;
-  const date = (value?: string) => value && Number.isFinite(Date.parse(value)) ? value : undefined;
+  if (editorial || existing) {
+    const headline = editorial?.title || existing!.title;
+    const date = (value?: string) => value && Number.isFinite(Date.parse(value)) ? value : undefined;
+    return {
+      "@context": "https://schema.org",
+      "@graph": [{
+        "@type": "Article", "@id": `${origin}${path}#article`,
+        headline, description: editorial?.description || existing!.intro, image: SOCIAL_IMAGE,
+        url: origin + path, mainEntityOfPage: { "@type": "WebPage", "@id": origin + path },
+        author: publisher, publisher,
+        ...(date(editorial?.publishedAt) ? { datePublished: editorial!.publishedAt } : {}),
+        ...(date(editorial?.updatedAt) ? { dateModified: editorial!.updatedAt } : {})
+      }, breadcrumbList(path, [{ name: "Learning", path: "/learning/courses" }, { name: headline, path }])]
+    };
+  }
+  if (!page?.breadcrumbs) return;
   return {
-    "@context": "https://schema.org", "@type": "Article", "@id": `${origin}${path}#article`,
-    headline: editorial?.title || existing!.title,
-    description: editorial?.description || existing!.intro,
-    url: origin + path, mainEntityOfPage: { "@type": "WebPage", "@id": origin + path },
-    author: publisher, publisher,
-    ...(date(editorial?.publishedAt) ? { datePublished: editorial!.publishedAt } : {}),
-    ...(date(editorial?.updatedAt) ? { dateModified: editorial!.updatedAt } : {})
+    "@context": "https://schema.org",
+    "@graph": [breadcrumbList(path, page.breadcrumbs), ...(page.facts ? [entity(path, page.facts)] : [])]
   };
 }
 

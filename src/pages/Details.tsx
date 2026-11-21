@@ -76,6 +76,7 @@ import {
 } from "../components/ui";
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { SectionLoader } from "../components/loading/Loaders";
+import { addressesProfile, profilePath } from "../domain/profile-path";
 export function ProjectDetail() {
   const { projectId } = useParams();
   const { data } = useApp();
@@ -211,7 +212,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               <div>
                 <span className="small muted">Project owner</span>
                 <br />
-                {owner ? <Link to={`/people/${owner.id}`}>{owner.name}</Link> : "Private profile"}
+                {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
               </div>
             </div>
           </details>
@@ -257,7 +258,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               </h1>
               <p className="lede">{p.tagline}</p>
               <p className="small muted">
-                By {owner ? <Link to={`/people/${owner.id}`}>{owner.name}</Link> : "Private profile"}
+                By {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
               </p>
             </div>
             {person?.id === p.ownerId && (
@@ -406,7 +407,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                       <Avatar person={profile} />
                       <div>
                         {profile ? (
-                          <Link to={`/people/${profile.id}`}>{profile.name}</Link>
+                          <Link to={profilePath(profile)}>{profile.name}</Link>
                         ) : (
                           <span>Private profile</span>
                         )}
@@ -857,7 +858,7 @@ function InviteForm({
               className="button"
               to={
                 (draftProject ? `/projects/${draftProject.id}/edit` : "/projects/new") +
-                `?returnTo=${encodeURIComponent(`/people/${person.id}?invite=1`)}`
+                `?returnTo=${encodeURIComponent(`${profilePath(person)}?invite=1`)}`
               }
             >
               Prepare a Project
@@ -940,10 +941,15 @@ export function PersonDetail() {
   const { personId } = useParams();
   const { data, services, appLoading, publicPresentation } = useApp();
   const actor = usePerson();
-  const profile = data.profiles.find(p => p.id === personId);
+  const profile = data.profiles.find(p => addressesProfile(p, personId));
   useEngagementTracking("profile", profile?.id);
   const location = useLocation();
   const navigate = useNavigate();
+  // An id or earlier address moves to the profile's current slug.
+  useEffect(() => {
+    if (profile?.slug && personId !== profile.slug)
+      navigate({ pathname: profilePath(profile), search: location.search, hash: location.hash }, { replace: true });
+  }, [profile, personId, location.search, location.hash, navigate]);
   const [params, setParams] = useSearchParams();
   useEffect(() => {
     if (["overview", "work", "experience"].includes(params.get("tab") || "")) {

@@ -63,11 +63,11 @@ it("does not let late public metadata overwrite a subsequent private destination
     "https://joinfoundry.xyz/workspace/account"
   );
 });
-it("uses the one canonical course directory and excludes filtered copies", async () => {
+it("keeps a plain listing page in its canonical and drops filters from it", async () => {
   vi.mocked(fetch).mockResolvedValue(new Response("{}", { status: 404 }));
-  cleanup.push(updatePublicMetadata("/learning", ""));
+  cleanup.push(updatePublicMetadata("/projects", "?page=2"));
   expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(
-    "https://joinfoundry.xyz/learning/courses"
+    "https://joinfoundry.xyz/projects?page=2"
   );
   cleanup.push(updatePublicMetadata("/projects", "?q=search"));
   expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(

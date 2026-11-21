@@ -42,6 +42,7 @@ import "./courseLearner.css";
 import "./course-authoring.css";
 
 import "./foundry-learning.css";
+import { profilePath } from "../domain/profile-path";
 
 export function CourseOverview({ preview = false }: { preview?: boolean }) {
   const { courseId = "" } = useParams();
@@ -119,7 +120,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                     {data.creator && (
                       <p className="small">
                         By{" "}
-                        <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>
+                        <Link to={profilePath(data.creator)}>
                           {data.creator.name}
                         </Link>
                       </p>
@@ -177,7 +178,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                     {(data.creator || !preview) && (
                       <footer className="course-overview-links">
                         {data.creator && (
-                          <Link to={`/people/${encodeURIComponent(data.creator.id)}`}>
+                          <Link to={profilePath(data.creator)}>
                             View Creator
                           </Link>
                         )}

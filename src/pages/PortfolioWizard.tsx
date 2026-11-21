@@ -17,6 +17,7 @@ import type { PortfolioSite } from "../domain/expansion";
 import { WorkSampleFields } from "../components/ProfileWorkSamples";
 import { DataState } from "../components/ExpansionUI";
 import { Badge, ErrorBox, Field, Modal } from "../components/ui";
+import { portfolioPath } from "../domain/profile-path";
 
 type Draft = Pick<
   PortfolioSite,
@@ -507,7 +508,7 @@ function PortfolioEditor() {
               <p role="status">
                 {notice}{" "}
                 {notice === "Portfolio published." && (
-                  <Link to={`/portfolio/${person.id}`}>View Portfolio</Link>
+                  <Link to={portfolioPath(person)}>View Portfolio</Link>
                 )}
               </p>
             )}

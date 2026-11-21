@@ -11,6 +11,7 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { Avatar, ErrorBox } from "../components/ui";
 import { request } from "../services/api";
 import "./messages.css";
+import { profilePath } from "../domain/profile-path";
 
 /** Foundry messaging. These are the member's one-to-one Alloy conversations, so a conversation
  * started here continues in Alloy, and the reverse, for anyone with Alloy access. */
@@ -324,7 +325,7 @@ function ThreadView({
           <ArrowLeft size={18} />
         </button>
         {peer && <Avatar person={peer} size="small" />}
-        {peer ? <Link to={`/people/${encodeURIComponent(peer.id)}`}>{peer.name}</Link> : <span />}
+        {peer ? <Link to={profilePath(peer)}>{peer.name}</Link> : <span />}
         {conversationId && hasAlloyWorkspace(access.data) && (
           <Link
             className="text-link small messages-in-alloy"

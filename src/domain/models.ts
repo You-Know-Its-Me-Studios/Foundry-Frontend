@@ -127,6 +127,8 @@ export interface NotificationPreferences {
 export interface Profile extends DemoMetadata {
   shippedWorkCount?: number;
   id: Id;
+  /** Public address segment; the id still resolves and redirects to it. */
+  slug?: string;
   name: string;
   handle: string;
   headline: string;

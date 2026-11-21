@@ -16,6 +16,7 @@ import { type MarketDiscount, type PublicMarketStore } from "../domain/marketpla
 import { request } from "../services/api";
 import { marketplaceServices as market } from "../services/marketplace";
 import { openStripeWindow } from "../services/stripe-window";
+import { profilePath } from "../domain/profile-path";
 export function localDateTime(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
@@ -235,7 +236,7 @@ export function StoreTeam({
       )}
       {state.data?.items.map(member => (
         <div className="setting-row" key={member.profileId}>
-          <Link className="text-link" to={`/people/${member.profileId}`}>
+          <Link className="text-link" to={profilePath(data.profiles.find(p => p.id === member.profileId) || { id: member.profileId })}>
             {data.profiles.find(p => p.id === member.profileId)?.name || member.profileId}
           </Link>
           <Badge>{marketLabel(member.status)}</Badge>

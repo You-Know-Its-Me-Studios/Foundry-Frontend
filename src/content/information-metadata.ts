@@ -1,6 +1,7 @@
 import { homeCopy } from "../home/content";
 import { editorialGuides } from "./editorial-guides";
 import { paths as startingGuides } from "./learning-start";
+import { listingMetadata } from "./listing-metadata";
 
 export const HOME_TITLE = "Foundry — AI-First Collaboration & Workspace for Builders";
 
@@ -29,7 +30,7 @@ export const informationMetadata: Record<string, { title: string; description: s
       "Prepare a meaningful project, present your skills, find collaborators, apply to openings, and agree on the work on Foundry."
   },
   "/help": {
-    title: "Help & FAQ",
+    title: "Help & Support",
     description:
       "Help with Foundry accounts, profiles, project publication, applications, offers, privacy controls, and community access."
   },
@@ -48,6 +49,7 @@ export const informationMetadata: Record<string, { title: string; description: s
     description:
       "How Foundry handles account, profile, project, conversation, upload, activity, and community information, and how to make a privacy request."
   },
+  ...listingMetadata,
   ...Object.fromEntries(Object.entries(startingGuides).map(([id, guide]) => [`/learning/start/${id}`, { title: guide.title, description: guide.intro }])),
   ...Object.fromEntries(Object.entries(editorialGuides).map(([path, guide]) => [path, { title: guide.title, description: guide.description }]))
 };

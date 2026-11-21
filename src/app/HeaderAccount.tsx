@@ -24,6 +24,7 @@ import type { Profile } from "../domain/models";
 import { authClient } from "../services/api";
 import { useApp, usePerson, useTask } from "./state";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
+import { profilePath } from "../domain/profile-path";
 
 const workspaceLinks = [
   { to: "/workspace", label: "Workspace", Icon: SquaresFour },
@@ -188,7 +189,7 @@ function AccountMenu({ person }: { person: Profile }) {
           >
             <Link
               className="header-account-identity"
-              to={`/people/${encodeURIComponent(person.id)}`}
+              to={profilePath(person)}
               onClick={() => close(true)}
             >
               <Avatar person={person} size="small" />
