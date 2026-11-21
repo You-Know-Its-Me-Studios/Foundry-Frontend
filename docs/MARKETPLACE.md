@@ -41,7 +41,7 @@ Identity is shared private account state, refreshed automatically on return/focu
 
 `src/services/marketplace.ts` is the replaceable typed HTTP interface; `src/domain/marketplace.ts` mirrors backend domain types. Pages consume those services through existing state/hooks. Private file URLs are freshly authorized per action. Uploaded browser builds use an isolated Worker origin with a sandboxed frame, restrictive CSP and no Foundry cookies or application storage.
 
-`wrangler.delivery.jsonc` configures that separate delivery Worker using the existing private R2 bucket. It does not alter the existing frontend Worker, DNS, Render, or database configuration. Its secret is backend/deployment-only. Normal frontend builds use the existing `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api`.
+`wrangler.delivery.jsonc` configures that separate delivery Worker using the existing private R2 bucket. It does not alter the existing frontend Worker, DNS, backend host, or database configuration. Its secret is backend/deployment-only. Normal frontend builds use the existing `VITE_API_BASE_URL=https://api.joinfoundry.xyz/api`.
 
 ## Exploring a ZIP package
 
