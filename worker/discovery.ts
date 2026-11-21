@@ -280,7 +280,9 @@ export function publicRobots(url: URL, page: PageContent | undefined, status: nu
 }
 export const publicCanonical = (url: URL, page: PageContent | undefined) =>
   CANONICAL_ORIGIN + canonicalPathFor(page?.path || url.pathname, url.search);
-export const publicTitle = (url: URL, page: PageContent) => brandedTitle(page.title + paginationSuffix(url.pathname, url.search));
+/** Only a listing page that loaded carries its page number; an error page is titled by what it is. */
+export const publicTitle = (url: URL, page: PageContent, status: number) =>
+  brandedTitle(page.title + (status === 200 ? paginationSuffix(url.pathname, url.search) : ""));
 /** Structured data only describes indexable, non-demo pages. */
 export const publicStructuredData = (url: URL, page: PageContent | undefined, robots: RobotsDirective) =>
   page && indexes(robots) ? pageStructuredData(url.pathname, page) : undefined;
@@ -310,7 +312,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const schema = structured ? `<script id="foundry-structured-data" type="application/ld+json">${serializeStructuredData(structured)}</script>` : "";
   const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
-    .on("title", { element: element => { if (page) { element.setInnerContent(publicTitle(url, page)); element.setAttribute("data-foundry-path", url.pathname); } } })
+    .on("title", { element: element => { if (page) { element.setInnerContent(publicTitle(url, page, status)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || url.pathname === "/how-it-works" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
     .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], #foundry-structured-data', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags + schema, { html: true }); } })

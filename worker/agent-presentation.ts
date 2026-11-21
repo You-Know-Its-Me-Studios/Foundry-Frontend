@@ -41,7 +41,7 @@ export async function agentPresentation(request: Request, env: Env): Promise<Res
   const canonical = publicCanonical(url, page);
   const structured = publicStructuredData(url, page, robots);
   const html = renderAgentDocument({
-    title: publicTitle(url, page),
+    title: publicTitle(url, page, status),
     description: page.description,
     canonical,
     robots,

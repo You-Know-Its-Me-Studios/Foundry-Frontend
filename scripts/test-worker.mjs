@@ -50,7 +50,7 @@ const fixture = createServer((request, response) => {
   const send = value => response.end(JSON.stringify(value));
   if (url.pathname === "/api/discovery/representation") {
     const path = url.searchParams.get("path"), query = url.searchParams.get("query") || "";
-    if (/missing|private|paid-lesson|closed-role/.test(path) || withdrawn) return response.writeHead(404).end("{}");
+    if (/missing|private|paid-lesson|closed-role/.test(path) || withdrawn || query === "page=99") return response.writeHead(404).end("{}");
     if (/broken/.test(path)) return response.end("not json");
     return send(representation(path, query));
   }
@@ -307,6 +307,9 @@ try {
   assert.equal(secondDocument.querySelector('meta[name="robots"]').content, "index, follow");
   assert.equal(secondDocument.querySelector('link[rel="canonical"]').href, "https://joinfoundry.xyz/projects?page=2");
   assert.match(secondDocument.title, / – Page 2 \| Foundry$/); checks++;
+  // A page past the end of a listing is a plain 404, titled without a page number.
+  const pastEnd = await get("/projects?page=99");
+  assert.equal(pastEnd.status, 404); assert.equal(new JSDOM(pastEnd.body).window.document.title, "Page Not Found | Foundry"); checks++;
   const filtered = await get("/projects?q=godot");
   assert.equal(filtered.headers["x-robots-tag"], "noindex, follow"); assert.match(filtered.body, /<meta name="robots" content="noindex, follow">/); checks++;
   const demo = await get("/projects/demo-sample"), demoDocument = new JSDOM(demo.body).window.document;
