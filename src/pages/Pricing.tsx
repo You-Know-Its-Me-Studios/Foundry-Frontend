@@ -11,6 +11,7 @@ import {
   safeTaskReturn
 } from "../components/MembershipTools";
 import { PageFrame } from "../components/PageFrame";
+import { calendarLabel } from "../components/ui";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { MembershipBenefits } from "../domain/expansion";
 import { partnershipApi } from "../partnerships/api";
@@ -45,10 +46,15 @@ export function Pricing() {
   // Complimentary full-access accounts see what visitors see.
   const sale =
     fullAccess || !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
+  const amityStarts = state.data?.amityAvailableOn;
   const allowance = (plan: MembershipBenefits) => [
     `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
     ...(plan.amityCredits > 0
-      ? [`${plan.amityCredits.toLocaleString()} Amity AI credits per subscription month`]
+      ? [
+          `${plan.amityCredits.toLocaleString()} Amity AI credits per subscription month${
+            amityStarts ? `, available ${calendarLabel(amityStarts)}` : ""
+          }`
+        ]
       : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
     plan.paidProducts === null
@@ -100,8 +106,18 @@ export function Pricing() {
             {person && <UsageWarnings />}
             {sale && (
               <p className="commerce-membership-sale" role="note">
-                <strong>Membership sale:</strong> {sale.percent}% off the first payment of{" "}
-                {saleScope(sale)}. Renewals are at the regular price.
+                {sale.firstMonthOnly ? (
+                  <>
+                    <strong>Amity AI is not available yet:</strong> {sale.percent}% off the first
+                    month of {saleScope(sale)}. On an annual plan, that is {sale.percent}% off one
+                    month’s share of the yearly price. Renewals are at the regular price.
+                  </>
+                ) : (
+                  <>
+                    <strong>Membership sale:</strong> {sale.percent}% off the first payment of{" "}
+                    {saleScope(sale)}. Renewals are at the regular price.
+                  </>
+                )}
               </p>
             )}
             <div className="commerce-pricing-period">

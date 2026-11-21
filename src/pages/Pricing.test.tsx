@@ -58,6 +58,20 @@ it("describes exactly which plans and billing periods a sale covers", () => {
   expect(saleScope({ tiers: ["plus"], periods: ["monthly", "annual"] })).toBe("a new Plus membership, monthly or annual");
 });
 
+it("shows when Amity AI credits start and the first-month discount that runs until then", async () => {
+  const base = data({ percent: 5, tiers: ["plus", "pro"], periods: ["monthly", "annual"], firstMonthOnly: true, firstPayment: { plus: { monthly: 1805, annual: 21510 }, pro: { monthly: 3705, annual: 44215 } } }, { amityAvailableOn: "2026-11-27" });
+  base.pricing.memberships.plus.amityCredits = 400;
+  pricing.value = base;
+  await render();
+  expect(host.querySelector(".commerce-membership-sale")?.textContent).toBe("Amity AI is not available yet: 5% off the first month of a new Plus or Pro membership, monthly or annual. On an annual plan, that is 5% off one month’s share of the yearly price. Renewals are at the regular price.");
+  expect(card("PLUS").textContent).toContain("400 Amity AI credits per subscription month, available Nov 27, 2026");
+  expect(card("PLUS").querySelector(".commerce-plan-price")?.textContent).toBe("Regular price $19.00$18.05first month");
+  await act(async () => annualToggle().click());
+  expect(card("PLUS").querySelector(".commerce-plan-price")?.textContent).toBe("Regular price $216.00$215.10first year");
+  expect(card("PRO").querySelector(".commerce-plan-price")?.textContent).toBe("Regular price $444.00$442.15first year");
+  expect(card("PRO").textContent).toContain("Then $444.00 / year");
+});
+
 it("discounts only the plans and billing periods the sale covers", async () => {
   pricing.value = data(proAnnual);
   await render();

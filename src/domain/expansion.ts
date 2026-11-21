@@ -812,14 +812,19 @@ export interface ExpansionServices {
       pricing: PricingConfig;
       mode: PaymentMode;
       fullAccess?: boolean;
-      /** Discounted first payment of a new membership while an operator runs a sale; only the
-       * plans and billing periods the sale covers have a first-payment price. */
+      /** Discounted first payment of a new membership while a discount runs; only the plans and
+       * billing periods it covers have a first-payment price. */
       membershipSale?: {
         percent: number;
         tiers: ("plus" | "pro")[];
         periods: ("monthly" | "annual")[];
+        /** The percentage comes off one month of the membership: a monthly plan's first payment,
+         * or one twelfth of an annual plan's. */
+        firstMonthOnly?: boolean;
         firstPayment: Partial<Record<"plus" | "pro", Partial<Record<"monthly" | "annual", number>>>>;
       } | null;
+      /** The calendar day ("2026-11-27") Amity AI credits start, while Amity is not yet available. */
+      amityAvailableOn?: string;
     }>;
     account(page?: number, history?: boolean): Promise<CommerceAccount>;
     quote(input: {
