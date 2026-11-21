@@ -58,11 +58,11 @@ export function FoundingCreatorsOverview({ program }: { program: CreatorProgram 
         <li>Every other Pro feature, including recruiting, reporting and storefront tools</li>
       </ul>
       <p>
-        Foundry’s seller fee on your paid sales stays at your own membership’s rate
-        {tiers ? `, which is ${tiers.free.productCommissionBps / 100}% on Free` : ""}. When the{" "}
-        {program.promotionDays} days end, your own membership’s limits apply again: paid products
-        above your limit become inactive, and storage above your allowance has a 30-day grace
-        period. Completed sales and your buyers’ access are kept.
+        You pay Pro’s seller fee on your paid sales
+        {tiers ? `, which is ${tiers.pro.productCommissionBps / 100}%` : ""}. When the{" "}
+        {program.promotionDays} days end, your own membership’s fee and limits apply again: paid
+        products above your limit become inactive, and storage above your allowance has a 30-day
+        grace period. Completed sales and your buyers’ access are kept.
       </p>
       <h2>How It Works</h2>
       <ol>

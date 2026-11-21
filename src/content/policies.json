@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-11-21-launch-1",
-    "publicVersion": "3.8",
+    "version": "2026-11-21-launch-2",
+    "publicVersion": "3.9",
     "effectiveAt": "2026-11-21T05:00:00.000Z",
     "revision": {
       "kind": "routine",
@@ -152,7 +152,7 @@
         "title": "Promotional Memberships",
         "paragraphs": [
           "Foundry may grant a membership for a stated period without payment. The Founding Creators program is one example: an invited creator who accepts receives the Pro membership’s features and limits, and the program’s stated monthly Amity AI credits, until the end date shown to them. A promotional membership does not start a subscription, store a payment method or create a charge.",
-          "During a promotional membership, the Foundry platform fee on your paid sales stays at the rate of your own Free or paid membership. When the promotion ends, your own membership’s allowances apply again, and the storage and listing rules in Storage and Plan Downgrades apply to anything above them. Completed sales and buyers’ delivery access are preserved as described there.",
+          "During a promotional membership, your paid sales carry that membership’s Foundry platform fee: a Founding Creator on the promotional Pro membership pays the Pro fee stated in Marketplace Products and Storefronts. Each sale keeps the fee recorded when it was made. When the promotion ends, your own membership’s fee and allowances apply again to later sales, and the storage and listing rules in Storage and Plan Downgrades apply to anything above those allowances. Completed sales and buyers’ delivery access are preserved as described there.",
           "Invitation-only programs are offered at Foundry’s discretion and have limited places. Applying does not guarantee an invitation. An invitation is for the email address it was sent to, can be used once and expires on the date it states."
         ]
       },

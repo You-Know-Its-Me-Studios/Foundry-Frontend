@@ -38,7 +38,7 @@ export function StartSelling() {
       .catch(error => {
         if (active)
           setProgramError(
-            error instanceof Error ? error.message : "Creator status could not be loaded."
+            error instanceof Error ? error.message : "Your selling options could not be loaded."
           );
       })
       .finally(() => {
@@ -84,68 +84,63 @@ export function StartSelling() {
           <div>
             <h2>Sell Paid Products</h2>
             <p>
-              Before paid publication, accept the Marketplace Seller Agreement, verify your
-              identity if needed, and set up payments. Drafts and genuinely free products do not
-              require these paid-selling steps.
+              Before paid publication, accept the Marketplace Seller Agreement, verify your identity
+              if needed, and set up payments. Drafts and genuinely free products do not require
+              these paid-selling steps.
             </p>
           </div>
         </li>
       </ol>
-      <section className="panel seller-creator-program" aria-labelledby="seller-program-title">
-        <h2 id="seller-program-title">Founding Creators</h2>
-        {loading ? (
-          <SectionLoader label="Loading your creator status…" />
-        ) : program?.creator ? (
-          <p>
-            Your creator status is <strong>{program.creator.status}</strong>
-            {program.creator.promotion?.endsAt
-              ? ` · your Pro membership runs through ${new Date(program.creator.promotion.endsAt).toLocaleDateString()}`
-              : ""}
-            .
-          </p>
-        ) : program?.application ? (
-          <p>
-            Your application status is <strong>{program.application.status}</strong>.
-          </p>
-        ) : (
-          <p>
-            {program?.rolloutControlled &&
-              "For now, publishing Marketplace products requires Founding Creator access. "}
-            Founding Creators are the first creators selling on Foundry. They get a full Pro
-            membership during their promotion, and places are limited.
-          </p>
-        )}
-        {programError && (
-          <p role="alert">
-            {programError}{" "}
-            <button
-              type="button"
-              className="button subtle"
-              onClick={() => {
-                setProgramError("");
-                setLoading(true);
-                void request<ProgramStatus>("/creator-program/me")
-                  .then(setProgram)
-                  .catch(error =>
-                    setProgramError(
-                      error instanceof Error
-                        ? error.message
-                        : "Creator status could not be loaded."
-                    )
+      {loading && <SectionLoader label="Loading your selling options…" />}
+      {programError && (
+        <p role="alert">
+          {programError}{" "}
+          <button
+            type="button"
+            className="button subtle"
+            onClick={() => {
+              setProgramError("");
+              setLoading(true);
+              void request<ProgramStatus>("/creator-program/me")
+                .then(setProgram)
+                .catch(error =>
+                  setProgramError(
+                    error instanceof Error
+                      ? error.message
+                      : "Your selling options could not be loaded."
                   )
-                  .finally(() => setLoading(false));
-              }}
-            >
-              Retry
-            </button>
-          </p>
-        )}
-        {!program?.creator && (
-          <Link className="button subtle" to="/founding-creators">
-            {program?.application ? "About Founding Creators" : "Apply to Be a Founding Creator"}
-          </Link>
-        )}
-      </section>
+                )
+                .finally(() => setLoading(false));
+            }}
+          >
+            Retry
+          </button>
+        </p>
+      )}
+      {/* Founding Creators is by invitation, so only someone already in it sees it here. */}
+      {program?.creator || program?.application ? (
+        <section className="panel seller-creator-program" aria-labelledby="seller-program-title">
+          <h2 id="seller-program-title">Founding Creators</h2>
+          {program.creator ? (
+            <p>
+              Your creator status is <strong>{program.creator.status}</strong>
+              {program.creator.promotion?.endsAt
+                ? ` · your Pro membership runs through ${new Date(program.creator.promotion.endsAt).toLocaleDateString()}`
+                : ""}
+              .
+            </p>
+          ) : (
+            <p>
+              Your application status is <strong>{program.application!.status}</strong>.
+            </p>
+          )}
+        </section>
+      ) : (
+        program?.rolloutControlled &&
+        !program.canPublish && (
+          <p>Publishing Marketplace products is limited to invited creators for now.</p>
+        )
+      )}
       <div className="actions">
         {mayOpenStorefront && (
           <Link

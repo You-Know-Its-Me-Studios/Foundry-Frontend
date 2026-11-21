@@ -128,7 +128,7 @@ it("states the promotion from the server's figures and takes a visitor's applica
   expect(text).toContain("1,000 Amity AI credits a month");
   expect(text).toContain("Unlimited paid products");
   expect(text).toContain("200 GB of storage");
-  expect(text).toContain("which is 5% on Free");
+  expect(text).toContain("You pay Pro’s seller fee on your paid sales, which is 1%.");
   expect(text).toContain("5 on Free, 25 on Plus and unlimited on Pro");
   expect(text).toContain("You do not need an account yet.");
   // Partnership terms are not final, so nothing here promises a share of revenue.
