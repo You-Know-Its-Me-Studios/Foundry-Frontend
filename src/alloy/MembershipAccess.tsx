@@ -3,6 +3,7 @@ import { supportContactEmail } from "../content/legal-contact";
 import { useAlloyPreferences } from "./preferences";
 import { useAlloyAccess } from "./access";
 import { ShellPending } from "./ShellPending";
+import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { useState, type ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
@@ -27,6 +28,7 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
       data-font-scale={appearance.textSize}
       data-density={appearance.density}
     >
+      <MaintenanceNotice />
       <main className="alloy-page content-stack">
         <div className="actions">
           <Link to={alloyPath("/alloy")}>Alloy · Project collaborations</Link>

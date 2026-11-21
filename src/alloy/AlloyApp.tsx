@@ -64,6 +64,7 @@ import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { HolidayGarland } from "../platform/HolidayGarland";
+import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { HolidaySidebarScene } from "../platform/HolidayGutters";
 import { LineBoilToggle } from "../components/LineBoilToggle";
 import { ActionPopover } from "./ActionPopover";
@@ -812,6 +813,7 @@ function Shell() {
           <AlloyAccountMenu />
         </div>
         <div className="alloy-content">
+          <MaintenanceNotice />
           <div className="alloy-shell-status">
             <ErrorNotice error={routeContext?.error || error} retry={() => void refresh()} />
           </div>

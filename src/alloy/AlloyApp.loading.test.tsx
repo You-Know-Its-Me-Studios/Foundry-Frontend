@@ -13,7 +13,8 @@ const mocks = vi.hoisted(() => ({
     data: { session: { profileId: "me" } }
   },
   alloy: {} as Record<string, unknown>,
-  settings: {} as Record<string, unknown>
+  settings: {} as Record<string, unknown>,
+  platform: null as unknown
 }));
 vi.mock("../app/state", () => ({
   AppContext: createContext(null),
@@ -48,6 +49,10 @@ vi.mock("./MembershipAccess", () => ({
   AlloyMembershipBoundary: ({ children }: { children: unknown }) => children
 }));
 vi.mock("./Tooltips", () => ({ AlloyTooltips: () => null }));
+vi.mock("../platform/state", () => ({
+  usePlatformState: () => mocks.platform,
+  useHoliday: () => null
+}));
 vi.mock("./api", () => ({ alloyApi: {} }));
 vi.mock("./Conversation", () => ({
   Conversations: () => <h1>Direct Messages</h1>,
@@ -159,6 +164,7 @@ beforeEach(() => {
   }));
   mocks.app.appLoading = false;
   mocks.app.loadError = undefined;
+  mocks.platform = null;
   mocks.alloy = {
     home,
     loading: false,
@@ -249,6 +255,26 @@ it("renders the shell before a first-visit appearance arrives and reports its fa
   await rerender();
   expect(sidebar()).toBe(navigation);
   expect(main().querySelector("h1")?.textContent).toBe("Alloy Settings");
+});
+
+it("shows the operator's maintenance notice above the page content and removes it when it ends", async () => {
+  const state = (maintenance: object) => ({
+    maintenance,
+    registrationOpen: true,
+    creatorApplicationsOpen: true,
+    holiday: null,
+    features: []
+  });
+  mocks.platform = state({ active: true, message: "Scheduled maintenance tonight.", level: "warning" });
+  await render("/alloy/messages");
+  const notice = container.querySelector(".alloy-content > .maintenance-notice");
+  expect(notice?.textContent).toContain("Scheduled maintenance tonight.");
+  expect(notice?.getAttribute("role")).toBe("alert");
+  expect(notice?.nextElementSibling?.className).toBe("alloy-shell-status");
+  expect(main().querySelector("h1")?.textContent).toBe("Direct Messages");
+  mocks.platform = state({ active: false, message: "", level: "info" });
+  await rerender();
+  expect(container.querySelector(".maintenance-notice")).toBeNull();
 });
 
 it("lays out the shell's own grid while the session first loads instead of a centered gate", async () => {
