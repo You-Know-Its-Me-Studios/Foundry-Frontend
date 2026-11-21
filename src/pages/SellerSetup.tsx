@@ -11,6 +11,7 @@ import { PageNavigation } from "../components/PageNavigation";
 import { Field, ErrorBox, DateLabel, Confirm, MediaImage, Badge } from "../components/ui";
 import { UploadField } from "../components/ui/upload-field";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
+import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
 
 const storeBlank: StoreInput = {
   handle: "",
@@ -379,6 +380,7 @@ export function SellerPaymentSetup({
             )}
           </div>
           <p>Needed before you publish paid products. Free products don’t need payment setup.</p>
+          <p>{DIRECT_PAYMENTS_NOTE}</p>
         </>
       )}
       {readiness.loading && !value && <SectionLoader label="Checking Seller Setup…" />}

@@ -16,7 +16,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { DataState, dollars, label } from "../components/ExpansionUI";
 import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
-import { StorePayouts } from "../components/StorePayouts";
+import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
 import { TabPanel, Tabs } from "../components/Tabs";
 import {
   Badge,
@@ -614,9 +614,6 @@ export function Billing() {
       {a && (
         <TabPanel id="billing" value="creator" active={tab === "creator"} keepMounted>
           <CreatorPayments seller={a.seller} refresh={state.refresh} />
-          {(a.seller.status === "ready" ||
-            a.seller.hasHistory ||
-            a.orders.some(order => order.sellerId === person?.id)) && <StorePayouts />}
         </TabPanel>
       )}
       <footer className="commerce-billing-help">
@@ -782,6 +779,7 @@ function CreatorPayments({
         Set up payments before publishing a seller-backed paid Resource or Session, or agreeing to
         paid work through Foundry. Marketplace store payments are managed separately.
       </p>
+      <p>{DIRECT_PAYMENTS_NOTE}</p>
       {!ready && (
         <p className="small muted">
           The current provider status must permit charges and payouts before paid offers can

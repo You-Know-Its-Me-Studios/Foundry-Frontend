@@ -12,6 +12,7 @@ import { SellerIdentity, SellerPaymentSetup } from "../pages/SellerSetup";
 import { SectionLoader } from "./loading/Loaders";
 import { agreementClient } from "../services/agreements";
 import { CommercialAgreement } from "./CommercialAgreement";
+import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
 
 export type SellingScope = "marketplace" | "learning";
 type Requirement = {
@@ -207,6 +208,7 @@ function CreatorPaymentsStep({ done }: { done: () => Promise<unknown> }) {
   return (
     <div className="form-stack">
       <p>Connect a payment account through Stripe so learners can pay you.</p>
+      <p className="small muted">{DIRECT_PAYMENTS_NOTE}</p>
       <div className="actions">
         <button
           type="button"

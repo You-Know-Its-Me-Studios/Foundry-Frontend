@@ -19,7 +19,6 @@ vi.mock("../app/expansion", () => ({
   }),
   expansionServices: {}
 }));
-vi.mock("../components/StorePayouts", () => ({ StorePayouts: () => null }));
 import { Billing } from "./Billing";
 let root: Root, host: HTMLDivElement;
 beforeEach(() => {

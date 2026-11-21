@@ -31,7 +31,7 @@ export function termsRows(terms: AgreementTerms): [string, string][] {
     ],
     [
       "Statements",
-      `Monthly, finalized at least ${terms.compensation.statementHoldDays} days after each month ends, then paid with your weekly seller payouts`
+      `Monthly, finalized at least ${terms.compensation.statementHoldDays} days after each month ends, then paid to your Stripe account by transfer`
     ],
     [
       "License",
@@ -797,8 +797,8 @@ function RoyaltyStatements() {
       )}
       {state.data && state.data.items.length > 0 && (
         <p className="small muted">
-          Payouts are marked paid only after Stripe confirms the bank payout. Payout details are in
-          Billing under Payouts.
+          A statement is marked paid once Stripe confirms the transfer to your Stripe account. Stripe
+          then pays your bank on your own payout schedule.
         </p>
       )}
       {state.data && (

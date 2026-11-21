@@ -1,6 +1,5 @@
 import { applicationHeaders, applicationRequestScope, applicationUrl, currentApplication } from "./application";
 import type { ViewData } from "../domain/models";
-import type { SellerPayouts, SellerPayoutDetails } from "../domain/payouts";
 import { request, API_BASE, authClient, applicationProfile } from "./api";
 import { uploadManager, type Transfer, type UploadResult } from "../uploads/manager";
 import type {
@@ -157,14 +156,6 @@ export interface MarketplaceServices {
   retry(id: string): Promise<MarketOrder | { url: string }>;
   cancelPreorder(id: string): Promise<MarketOrder>;
   library(options?: MarketReadOptions): Promise<MarketLibrary>;
-  payouts(id?: string, page?: number): Promise<SellerPayouts>;
-  payoutDetails(id: string | undefined, payoutId: string): Promise<SellerPayoutDetails>;
-  reconcilePayouts(id?: string, repaymentId?: string): Promise<void>;
-  repaySellerBalance(
-    id: string | undefined,
-    requestId: string
-  ): Promise<{ id: string; url: string }>;
-  retryPayout(id: string | undefined, payoutId: string): Promise<SellerPayouts>;
   billing(id: string, options?: MarketReadOptions): Promise<MarketBilling>;
   onboard(id: string, country?: string): Promise<{ url: string; status: string }>;
   paymentStatus(id: string): Promise<unknown>;
@@ -356,31 +347,6 @@ export class HttpMarketplace implements MarketplaceServices {
   cancelPreorder = (id: string) => request<MarketOrder>(`/marketplace/orders/${id}/cancel`, "POST");
   library = (options: MarketReadOptions = {}) =>
     request<MarketLibrary>(`/marketplace/library?${readQuery(options)}`);
-  payouts = (id?: string, page = 1) =>
-    request<SellerPayouts>(
-      `${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts?page=${page}`
-    );
-  payoutDetails = (id: string | undefined, payoutId: string) =>
-    request<SellerPayoutDetails>(
-      `${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts/${payoutId}`
-    );
-  reconcilePayouts = (id?: string, repaymentId?: string) =>
-    request<void>(
-      `${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts/reconcile`,
-      "POST",
-      { repaymentId }
-    );
-  repaySellerBalance = (id: string | undefined, requestId: string) =>
-    request<{ id: string; url: string }>(
-      `${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/repayments`,
-      "POST",
-      { requestId, accepted: true }
-    );
-  retryPayout = (id: string | undefined, payoutId: string) =>
-    request<SellerPayouts>(
-      `${id ? `/marketplace/stores/${id}` : "/commerce/seller"}/payouts/${payoutId}/retry`,
-      "POST"
-    );
   billing = (id: string, options: MarketReadOptions = {}) =>
     request<MarketBilling>(`/marketplace/stores/${id}/billing?${readQuery(options)}`);
   onboard = (id: string, country?: string) =>

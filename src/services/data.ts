@@ -141,7 +141,7 @@ export function resourceAffected(key: string, path: string) {
     return /^\/marketplace\/(?:stores\/[^/]+\/products|manage\/(?:products|releases))/.test(path);
   if (/^(?:market-support:|support-case:|support-order:)/.test(key))
     return /^\/marketplace\/(?:support|orders|refunds)/.test(path);
-  if (/^(?:market-|support-|store-payouts)/.test(key))
+  if (/^(?:market-|support-)/.test(key))
     return /^\/(?:marketplace|auth\/identity)/.test(path);
   if (/^(?:course|courses)/.test(key)) return /^\/courses/.test(path);
   if (/^(?:billing|.*-account|intro-cost|purchase-pricing|pricing)/.test(key))
