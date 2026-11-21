@@ -12,6 +12,7 @@ vi.mock("../app/expansion", () => ({
 }));
 vi.mock("../app/state", () => ({ usePerson: () => person.value }));
 vi.mock("../partnerships/api", () => ({ partnershipApi: { catalog: vi.fn() } }));
+vi.mock("../platform/state", () => ({ CREATOR_PARTNERSHIPS_FEATURE: "creator-partnerships", useFeature: () => false }));
 vi.mock("../components/ExpansionUI", () => ({
   DataState: ({ children }: { children: unknown }) => children,
   PurchaseButton: ({ title }: { title: string }) => createElement("button", null, title),

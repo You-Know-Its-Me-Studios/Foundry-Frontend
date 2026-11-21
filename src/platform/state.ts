@@ -96,6 +96,9 @@ export function useHoliday(): HolidayTheme | null {
 /** Partner tools (Learning › Tools) stay off until this flag is turned on in the local Admin app. */
 export const PARTNER_TOOLS_FEATURE = "partner-tools";
 
+/** Creator Partnerships stay out of the site until this flag is turned on in the local Admin app. */
+export const CREATOR_PARTNERSHIPS_FEATURE = "creator-partnerships";
+
 /** Whether a feature flag is enabled for the current viewer. */
 export function useFeature(key: string): boolean {
   return !!usePlatformState()?.features.includes(key);

@@ -14,6 +14,7 @@ import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { MembershipBenefits } from "../domain/expansion";
 import { partnershipApi } from "../partnerships/api";
+import { CREATOR_PARTNERSHIPS_FEATURE, useFeature } from "../platform/state";
 import { SellerSavings } from "./MembershipWorkspace";
 import "../foundry-commerce.css";
 
@@ -27,7 +28,11 @@ export function saleScope(sale: { tiers: ("plus" | "pro")[]; periods: ("monthly"
 
 export function Pricing() {
   const state = useExpansion("pricing", () => expansionServices.commerce.pricing());
-  const partnerLearning = useExpansion("pricing:partner-learning", () => partnershipApi.catalog());
+  // The comparison lists partner learning only while Creator Partnerships are on, so only then is its catalog read.
+  const partnerships = useFeature(CREATOR_PARTNERSHIPS_FEATURE);
+  const partnerLearning = useExpansion(`pricing:partner-learning:${partnerships}`, async () =>
+    partnerships ? partnershipApi.catalog() : undefined
+  );
   const [annual, setAnnual] = useState(false);
   const person = usePerson();
   const [params] = useSearchParams();
