@@ -49,8 +49,7 @@ export function StartSelling() {
     };
   }, [personId]);
 
-  // A visitor who is not signed in starts by signing in; the storefront page takes it from there.
-  const mayOpenStorefront = owned || !person || program?.canPublish;
+  const mayOpenStorefront = owned || (person && program?.canPublish);
   return (
     <PageFrame className="seller-start">
       <PageHead
