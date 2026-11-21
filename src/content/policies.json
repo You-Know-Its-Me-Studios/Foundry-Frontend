@@ -199,9 +199,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-21-launch-3",
-    "publicVersion": "3.17",
-    "effectiveAt": "2026-11-21T17:00:00.000Z",
+    "version": "2026-11-21-launch-4",
+    "publicVersion": "3.18",
+    "effectiveAt": "2026-11-21T18:30:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -261,7 +261,7 @@
         "id": "providers",
         "title": "Service Providers and External Links",
         "paragraphs": [
-          "Foundry uses Cloudflare Workers to host the website, Render to run the API, MongoDB Atlas to store application records and sessions, Cloudflare R2 for private uploaded objects, and Resend for transactional email. These providers process the information needed to deliver their service, including requests, stored content, recipient addresses, or operational logs as relevant. Anthropic processes Amity AI requests as described under How We Use Information. Stripe and Didit are described under Payments and Financial Information and under Identity Verification and Electronic Signing.",
+          "Foundry uses Cloudflare Workers to host the website, DigitalOcean App Platform to run the API, MongoDB Atlas to store application records and sessions, Cloudflare R2 for private uploaded objects, and Resend for transactional email. These providers process the information needed to deliver their service, including requests, stored content, recipient addresses, or operational logs as relevant. Anthropic processes Amity AI requests as described under How We Use Information. Stripe and Didit are described under Payments and Financial Information and under Identity Verification and Electronic Signing.",
           "Google and GitHub process sign-in when you choose them. External portfolio, repository, store, meeting, and evidence links take you to services with their own practices. We do not control those services.",
           "Our operator is in the United States. Providers may process information in the United States and other locations according to their service arrangements. This policy does not claim a certification or a particular international-transfer mechanism that has not been established."
         ]
