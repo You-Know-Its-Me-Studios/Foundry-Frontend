@@ -424,7 +424,7 @@ it("requires a predefined reason and conditional details, preserving input after
     reasonCode: "other",
     details: "An explanation"
   });
-  expect(container.textContent).toContain("Your report was submitted for moderation.");
+  expect(container.textContent).toContain("Thanks for your report, we're looking into it.");
   expect(mocks.draft.clearIfMatches).not.toHaveBeenCalled();
 });
 

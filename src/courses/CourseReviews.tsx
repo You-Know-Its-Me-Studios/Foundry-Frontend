@@ -243,7 +243,7 @@ export function CourseReportForm({ courseId, reviewId }: { courseId: string; rev
     >
       <h3>{reviewId ? "Report Review" : "Report Course"}</h3>
       {task.saved ? (
-        <p role="status">Report Submitted</p>
+        <p role="status">Thanks for your report, we're looking into it.</p>
       ) : (
         <>
           <Field label="Reason" required>

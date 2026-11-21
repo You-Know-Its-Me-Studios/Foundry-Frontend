@@ -767,7 +767,7 @@ export function ReportPanel({
       {sent ? (
         <div className="alloy-stack">
           <Check size={28} />
-          <p>Your report was submitted for moderation.</p>
+          <p>Thanks for your report, we're looking into it.</p>
           <button className="alloy-secondary" onClick={close}>
             Close
           </button>

@@ -587,15 +587,18 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               className="form-stack"
               onSubmit={e => {
                 e.preventDefault();
-                void task.run(async () => {
-                  await act(dialog, {
-                    text,
-                    url,
-                    resourceIds: selected,
-                    personId
-                  });
-                  setDialog(undefined);
-                });
+                void task.run(
+                  async () => {
+                    await act(dialog, {
+                      text,
+                      url,
+                      resourceIds: selected,
+                      personId
+                    });
+                    setDialog(undefined);
+                  },
+                  dialog === "report" ? "Thanks for your report, we're looking into it." : undefined
+                );
               }}
             >
               {["invite", "transfer"].includes(dialog) && (
