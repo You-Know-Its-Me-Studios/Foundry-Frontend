@@ -126,7 +126,7 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              Foundry is operated by You Know Its Me Studios in Saint Augustine, Florida, United
+              Foundry is operated by You Know Its Me Studios, Inc. in Saint Augustine, Florida, United
               States.
             </p>
             <p>

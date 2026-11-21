@@ -2,15 +2,15 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-11-21-launch-2",
-    "publicVersion": "3.9",
-    "effectiveAt": "2026-11-21T05:00:00.000Z",
+    "version": "2026-11-21-launch-3",
+    "publicVersion": "3.10",
+    "effectiveAt": "2026-11-21T17:00:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
     },
     "operator": {
-      "name": "You Know Its Me Studios",
+      "name": "You Know Its Me Studios, Inc.",
       "location": "Saint Augustine, Florida, United States",
       "contact": "{{FOUNDRY_LEGAL_CONTACT_EMAIL}}",
       "minimumAge": 18
@@ -20,7 +20,7 @@
         "id": "service",
         "title": "Foundry and These Terms",
         "paragraphs": [
-          "Foundry is operated by You Know Its Me Studios, based in Saint Augustine, Florida, United States. These terms govern your use of Foundry’s website, accounts, collaboration tools, and connected community features. Contact us at {{FOUNDRY_LEGAL_CONTACT_EMAIL}}.",
+          "Foundry is operated by You Know Its Me Studios, Inc., based in Saint Augustine, Florida, United States. These terms govern your use of Foundry’s website, accounts, collaboration tools, and connected community features. Contact us at {{FOUNDRY_LEGAL_CONTACT_EMAIL}}.",
           "Foundry helps people present their work, find projects and collaborators, and organize AI-assisted development. By creating an account or using the service, you agree to these terms and the Community Guidelines. Our Privacy Policy explains how we handle personal information.",
           "For account, onboarding, billing, purchase, marketplace or general support, email {{FOUNDRY_SUPPORT_CONTACT_EMAIL}}. For privacy requests, copyright and other rights reports, legal notices or questions about this document, email {{FOUNDRY_LEGAL_CONTACT_EMAIL}}. Do not email passwords or unnecessary identity documents."
         ]
@@ -56,6 +56,17 @@
           "You retain the rights you hold in the material you submit. Listing work on Foundry does not transfer its ownership to Foundry or another member. You are responsible for having the rights needed to upload, display, share, or license it, including permissions for team work, third-party assets, and AI-assisted material.",
           "You give Foundry permission to host, store, process, reproduce, format, and display your content as needed to operate the service and carry out your sharing choices. Public material may appear in discovery and previews. Private material should remain restricted to the audiences authorized by its workflow. This permission does not give Foundry ownership of your work or permission to sell it as its own product.",
           "Remove or correct content you are not authorized to share. Copies already received by other members, public links, screenshots, and records legitimately retained for collaboration or moderation may remain after you remove a public item."
+        ]
+      },
+      {
+        "id": "copyright",
+        "title": "Copyright Infringement Notices",
+        "paragraphs": [
+          "Foundry responds to notices of claimed copyright infringement under the Digital Millennium Copyright Act, 17 U.S.C. § 512. If you believe material on Foundry or Alloy infringes your copyright, send a written notice to our designated agent. The notice must include: your physical or electronic signature; identification of the copyrighted work you claim is infringed; identification of the material you claim is infringing, with information reasonably sufficient for us to locate it, such as its URL; your name, address, telephone number and email address; a statement that you have a good-faith belief that the use is not authorized by the copyright owner, its agent or the law; and a statement, under penalty of perjury, that the information in the notice is accurate and that you are the copyright owner or authorized to act on the owner’s behalf.",
+          "Designated agent: Joshua Bradford, You Know Its Me Studios, Inc., 2269 Twin Fox Trail, Saint Augustine, FL 32086, United States. Phone: 386-276-6877. Email: youknowitsmestudios@gmail.com. U.S. Copyright Office registration DMCA-1087030. Use this contact for copyright notices and counter-notices only; for anything else, use the contacts in Foundry and These Terms.",
+          "When we receive a notice that meets these requirements, we remove or disable access to the identified material and notify the member who posted it.",
+          "If your material was removed and you believe that happened because of a mistake or misidentification, you may send a counter-notice to the designated agent. It must include: your physical or electronic signature; identification of the removed material and where it appeared before removal; a statement, under penalty of perjury, that you have a good-faith belief the material was removed or disabled as a result of mistake or misidentification; and your name, address and telephone number, with a statement that you consent to the jurisdiction of the federal district court for the judicial district where your address is located, or, if your address is outside the United States, any judicial district in which Foundry may be found, and that you will accept service of process from the person who sent the original notice or that person’s agent. We forward a valid counter-notice to the person who sent the original notice and restore the material no sooner than 10 and no later than 14 business days after we receive it, unless that person tells us they have filed a court action to restrain the claimed infringement.",
+          "In appropriate circumstances, Foundry terminates the accounts of members who are repeat infringers, together with their storefronts, listings and Alloy access. Anyone who knowingly misrepresents that material is infringing, or that it was removed by mistake, may be liable for damages under 17 U.S.C. § 512(f)."
         ]
       },
       {
@@ -106,7 +117,7 @@
           "Use Report on the relevant Foundry content or Alloy message or community to raise a concern. For account or other support concerns, contact {{FOUNDRY_SUPPORT_CONTACT_EMAIL}}. For privacy or rights concerns, contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}}. Include the relevant URL and a concise description.",
           "We may review reports, request context, restrict content or access, pause a listing, or take account or community moderation action for a violation, attempted circumvention, abuse, or security concern. Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent restriction from Foundry communities, and suspension or permanent deactivation of the Foundry account. Moderation does not require proving financial loss. Reports and automated flags are prompts for human review, not automatic findings of misconduct, and no report guarantees a particular outcome.",
           "You may ask for a moderation decision to be reviewed by contacting us with its case identifier and relevant additional information. Do not include unnecessary personal information or publish private reports to pressure another member.",
-          "Separately from moderation, You Know Its Me Studios, operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable. A claim and any recovery depend on the facts, applicable law, required proof, and available defenses. These Terms impose no automatic fine, preset damages, criminal consequence, or guaranteed recovery of legal costs."
+          "Separately from moderation, You Know Its Me Studios, Inc., operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable. A claim and any recovery depend on the facts, applicable law, required proof, and available defenses. These Terms impose no automatic fine, preset damages, criminal consequence, or guaranteed recovery of legal costs."
         ]
       },
       {
@@ -188,15 +199,15 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-21-launch-2",
-    "publicVersion": "3.16",
-    "effectiveAt": "2026-11-21T05:00:00.000Z",
+    "version": "2026-11-21-launch-3",
+    "publicVersion": "3.17",
+    "effectiveAt": "2026-11-21T17:00:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
     },
     "operator": {
-      "name": "You Know Its Me Studios",
+      "name": "You Know Its Me Studios, Inc.",
       "location": "Saint Augustine, Florida, United States",
       "contact": "{{FOUNDRY_LEGAL_CONTACT_EMAIL}}",
       "minimumAge": 18
@@ -206,7 +217,7 @@
         "id": "operator",
         "title": "Who Handles Your Information",
         "paragraphs": [
-          "You Know Its Me Studios, based in Saint Augustine, Florida, United States, operates Foundry. Contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} for privacy questions and requests. This policy covers the Foundry website, account and collaboration features, and communication through Alloy.",
+          "You Know Its Me Studios, Inc., based in Saint Augustine, Florida, United States, operates Foundry. Contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} for privacy questions and requests. This policy covers the Foundry website, account and collaboration features, and communication through Alloy.",
           "Foundry is for adults aged 18 and older. We do not offer accounts for children. If you believe a child has provided personal information, contact us so we can review and address it.",
           "For account, onboarding, billing, purchase, marketplace or general support, email {{FOUNDRY_SUPPORT_CONTACT_EMAIL}}. For privacy requests, copyright and other rights reports, legal notices or questions about this document, email {{FOUNDRY_LEGAL_CONTACT_EMAIL}}. Do not email passwords or unnecessary identity documents."
         ]
@@ -329,7 +340,7 @@
         "id": "updates",
         "title": "Policy Updates and Contact",
         "paragraphs": [
-          "Questions can be sent to You Know Its Me Studios at {{FOUNDRY_LEGAL_CONTACT_EMAIL}}."
+          "Questions can be sent to You Know Its Me Studios, Inc. at {{FOUNDRY_LEGAL_CONTACT_EMAIL}}."
         ]
       },
       {
@@ -365,15 +376,15 @@
   {
     "kind": "commercial-access",
     "title": "Foundry Commercial Access Agreement",
-    "version": "2026-11-21-launch-1",
-    "publicVersion": "1.13",
-    "effectiveAt": "2026-11-21T05:00:00.000Z",
+    "version": "2026-11-21-launch-2",
+    "publicVersion": "1.14",
+    "effectiveAt": "2026-11-21T17:00:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
     },
     "operator": {
-      "name": "You Know Its Me Studios",
+      "name": "You Know Its Me Studios, Inc.",
       "location": "Saint Augustine, Florida, United States",
       "contact": "{{FOUNDRY_LEGAL_CONTACT_EMAIL}}",
       "minimumAge": 18
@@ -383,7 +394,7 @@
         "id": "about",
         "title": "About This Agreement",
         "paragraphs": [
-          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, operating Foundry from Saint Augustine, Florida, United States. It sets the commitments for optional agreement-gated commercial access on Foundry and its Alloy community. Contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} with questions.",
+          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, Inc., operating Foundry from Saint Augustine, Florida, United States. It sets the commitments for optional agreement-gated commercial access on Foundry and its Alloy community. Contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} with questions.",
           "You may continue without signing and retain otherwise eligible ordinary communication access. Signing is required only for the commercial access that expressly requires this agreement and does not promise a job, paid work, payment protection, or a successful collaboration. The general Terms of Service and Community Guidelines continue to apply to everyone."
         ]
       },
@@ -434,7 +445,7 @@
         "id": "civil-proceedings",
         "title": "Civil Proceedings and Recoverable Losses",
         "paragraphs": [
-          "Separately from moderation, You Know Its Me Studios, operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable.",
+          "Separately from moderation, You Know Its Me Studios, Inc., operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable.",
           "Monetary recovery depends on the facts, applicable law, required proof of loss and causation, available defenses, and the outcome of any proceeding. Moderation is not a ruling that money is owed. This agreement imposes no automatic fine or preset damages, makes no claim of criminal consequences, and does not guarantee recovery of damages or legal costs."
         ]
       },

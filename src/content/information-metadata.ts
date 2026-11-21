@@ -41,7 +41,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/terms": {
     title: "Terms of Service",
     description:
-      "Terms for Foundry accounts, user content, collaboration, community access, reporting, and moderation. Operated by You Know Its Me Studios."
+      "Terms for Foundry accounts, user content, collaboration, community access, reporting, and moderation. Operated by You Know Its Me Studios, Inc.."
   },
   "/privacy": {
     title: "Privacy Policy",

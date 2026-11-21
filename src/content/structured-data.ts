@@ -7,7 +7,7 @@ const origin = "https://joinfoundry.xyz";
 const publisher = {
   "@type": "Organization",
   "@id": `${origin}/#organization`,
-  name: "You Know Its Me Studios",
+  name: "You Know Its Me Studios, Inc.",
   url: origin + "/",
   brand: { "@type": "Brand", name: "Foundry", url: origin + "/" }
 };
