@@ -1,16 +1,22 @@
 import { test, expect, type Page } from "@playwright/test";
-import { mkdir,readFile } from "node:fs/promises";
-const policies=JSON.parse(await readFile(new URL("../src/content/policies.json",import.meta.url),"utf8")) as {kind:string;publicVersion?:string}[];
+import { mkdir } from "node:fs/promises";
+const policyKinds: Record<string, string> = {
+  guidelines: "guidelines",
+  terms: "terms",
+  privacy: "privacy",
+  "commercial-access-agreement": "commercial-access",
+};
 // Uses the isolated API harness; never point it at a hosted database.
 async function capture(page: Page, name: string, width: number) {
   await mkdir("artifacts/identity/integration", { recursive: true });
   await page.setViewportSize({ width, height: 1000 });
   await page.evaluate(() => document.fonts.ready);
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
+  // The header re-fits itself a moment after a resize, so the width is checked once the layout settles.
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
   await page.screenshot({
     path: `artifacts/identity/integration/${name}-${width}.png`,
     fullPage: true,
@@ -28,7 +34,7 @@ test("public pages retain metadata, current policies, accessible FAQ", async ({
     ["terms", "Terms of Service"],
     ["privacy", "Privacy Policy"],
     ["commercial-access-agreement", "Foundry Commercial Access Agreement"],
-    ["help", "Help & FAQ"],
+    ["help", "Help & Support"],
   ]) {
     await page.goto("/" + path);
     await expect(
@@ -38,15 +44,17 @@ test("public pages retain metadata, current policies, accessible FAQ", async ({
     expect(
       await page.locator('meta[name="description"]').getAttribute("content"),
     ).toBeTruthy();
-    const policy = policies.find(
-      (p) =>
-        p.kind ===
-        (path === "commercial-access-agreement" ? "commercial-access" : path),
-    );
-    if (policy)
+    const kind = policyKinds[path];
+    if (kind) {
+      // The isolated API starts from the baseline documents, so the page is checked
+      // against the version that API has in force, not production's.
+      const current = await (
+        await page.request.get(`${process.env.FOUNDRY_INFO_API}/policies/${kind}`)
+      ).json();
       await expect(page.locator(".policy-version")).toContainText(
-        "Version " + policy.publicVersion,
+        "Version " + (current.publicVersion || current.version),
       );
+    }
     const broken = await page
       .locator('main a[href^="#"]')
       .evaluateAll((links) =>
@@ -61,11 +69,11 @@ test("public pages retain metadata, current policies, accessible FAQ", async ({
   }
   const question = page
     .locator("summary")
-    .filter({ hasText: "How Do Identity Verification and Signing Work?" });
+    .filter({ hasText: "How Do I Join?" });
   await question.focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("details[open]")).toContainText(
-    "Verification alone never signs an agreement",
+    "Create a free account with email and password, Google, or GitHub.",
   );
   await page.goto("/");
   await expect(page.getByText("Explore the Demo", { exact: true })).toHaveCount(

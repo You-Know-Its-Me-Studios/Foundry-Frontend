@@ -27,6 +27,7 @@ test("verified member signs in, saves a chart, reloads it, and signs out", async
       email,
       password,
       intent: "explore",
+      ageConfirmed: true,
       terms: {
         policyId: terms.policyId,
         digest: terms.digest,

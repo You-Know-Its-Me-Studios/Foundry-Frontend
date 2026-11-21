@@ -56,7 +56,7 @@ async function newMember(page: Page) {
   await page.getByLabel("Profile Visibility", { exact: true }).selectOption("private");
   await page.getByRole("button", { name: "Finish Setup", exact: true }).click();
   await expect.poll(async () => (await session(page)).account?.onboardingRequired).toBe(false);
-  await expect(page).toHaveURL(/\/learning$/);
+  await expect(page).toHaveURL(/\/learning\/courses$/);
   return { email, handle };
 }
 
