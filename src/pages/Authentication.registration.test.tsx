@@ -10,7 +10,8 @@ const mock = vi.hoisted(() => ({
   complete: vi.fn(),
   refresh: vi.fn(),
   registration: vi.fn(),
-  names: vi.fn()
+  names: vi.fn(),
+  providers: [] as string[]
 }));
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/api")>()),
@@ -20,7 +21,8 @@ vi.mock("../services/api", async importOriginal => ({
     register: mock.register,
     completeRegistration: mock.complete,
     registration: mock.registration,
-    names: mock.names
+    names: mock.names,
+    providerURL: (provider: string) => `/auth/${provider}`
   }
 }));
 vi.mock("../app/state", async () => {
@@ -29,7 +31,7 @@ vi.mock("../app/state", async () => {
     useApp: () => ({
       application: "foundry",
       refresh: mock.refresh,
-      providers: [],
+      providers: mock.providers,
       appLoading: false,
       data: { session: { profileId: null }, profiles: [] }
     }),
@@ -104,6 +106,10 @@ async function change(label: string, value: string) {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+async function confirmAge() {
+  const box = host.querySelector<HTMLInputElement>('input[name="adult"]')!;
+  await act(async () => box.click());
+}
 async function submit() {
   await act(async () =>
     host
@@ -120,6 +126,7 @@ beforeEach(() => {
   mock.refresh.mockResolvedValue(undefined);
   mock.registration.mockResolvedValue({ name: "Provider Member" });
   mock.names.mockResolvedValue({ name: true, handle: true });
+  mock.providers = [];
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -129,7 +136,7 @@ afterEach(async () => {
   host.remove();
 });
 
-it("keeps creation pending until actual Terms load, with an exact link and no extra checkbox", async () => {
+it("keeps creation pending until actual Terms load and the age is confirmed, with an exact link", async () => {
   let resolve!: (value: typeof first) => void;
   mock.shown.mockImplementationOnce(
     () =>
@@ -143,9 +150,25 @@ it("keeps creation pending until actual Terms load, with an exact link and no ex
   await submit();
   expect(mock.register).not.toHaveBeenCalled();
   await act(async () => resolve(first));
-  expect(createButton().disabled).toBe(false);
+  expect(createButton().disabled).toBe(true);
   expect(host.querySelector(".authentication-consent a")?.getAttribute("href")).toBe(first.url);
-  expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+  // The only checkbox is the age confirmation; the Terms are accepted by the statement.
+  expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
+  expect(host.querySelector('input[name="adult"]')!.closest("label")!.textContent).toBe("I am 18 or older");
+  await submit();
+  expect(mock.register).not.toHaveBeenCalled();
+  await confirmAge();
+  expect(createButton().disabled).toBe(false);
+});
+
+it("keeps Google and GitHub sign-up closed until the age is confirmed", async () => {
+  mock.providers = ["google", "github"];
+  await render();
+  const controls = () => [...host.querySelectorAll<HTMLElement>(".authentication-providers > *")];
+  expect(controls().map(control => [control.tagName, (control as HTMLButtonElement).disabled])).toEqual([["BUTTON", true], ["BUTTON", true]]);
+  expect(host.querySelector(".authentication-providers a")).toBeNull();
+  await confirmAge();
+  expect(controls().map(control => control.getAttribute("href"))).toEqual(["/auth/google", "/auth/github"]);
 });
 
 it("preserves input and requires a deliberate resubmit when Terms change", async () => {
@@ -158,6 +181,7 @@ it("preserves input and requires a deliberate resubmit when Terms change", async
   await change("Handle", "retained_person");
   await change("Email", "retained@example.test");
   await change("Password", "A retained isolated password");
+  await confirmAge();
   await submit();
   expect(mock.register).toHaveBeenCalledTimes(1);
   expect(host.textContent).toContain("Review the updated Terms.");
@@ -193,6 +217,7 @@ it("keeps entered work and retry available when the Terms read fails", async () 
     button => button.textContent === "Retry Terms of Service"
   )!;
   await act(async () => retry.click());
+  await confirmAge();
   expect(createButton().disabled).toBe(false);
   expect(host.querySelector<HTMLInputElement>('input[type="email"]')!.value).toBe(
     "retry@example.test"
@@ -203,6 +228,10 @@ it("binds the final OAuth create action to the shown Terms without creating anot
   await render("/register?provider=connected");
   await change("Display Name", "Provider Member");
   await change("Handle", "provider_member");
+  await submit();
+  // A new provider account confirms the age here too, even when it started from Sign In.
+  expect(mock.complete).not.toHaveBeenCalled();
+  await confirmAge();
   await submit();
   expect(mock.complete).toHaveBeenCalledWith("Provider Member", "provider_member", {
     policyId: first.policyId,

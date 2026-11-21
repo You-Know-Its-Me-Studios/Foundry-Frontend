@@ -1,7 +1,7 @@
 import { BookmarkSimple, GithubLogo, GoogleLogo } from "@phosphor-icons/react";
 import { currentApplication } from "../services/application";
 import { ProfileNames } from "../components/ProfileNames";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
@@ -43,6 +43,9 @@ export function Authentication({ register = false }: { register?: boolean }) {
     [password, setPassword] = useState(""),
     [name, setName] = useState(""),
     [handle, setHandle] = useState("");
+  // Sign-up stays closed, for email and every provider, until the person confirms their age.
+  const [adult, setAdult] = useState(false),
+    signUpBlocked = register && !adult;
   const [terms, setTerms] = useState<RegistrationTerms>(),
     [termsError, setTermsError] = useState<Error>(),
     [termsRevision, setTermsRevision] = useState(0);
@@ -135,25 +138,35 @@ export function Authentication({ register = false }: { register?: boolean }) {
       </p>
     </div>
   );
+  const providerLink = (provider: (typeof providers)[number], destination: string, label: ReactNode) =>
+    signUpBlocked ? (
+      <button key={provider} type="button" className="button subtle" disabled>
+        {label}
+      </button>
+    ) : (
+      <a key={provider} className="button subtle" href={authClient.providerURL(provider, destination)}>
+        {label}
+      </a>
+    );
   const providerControls =
     !providerRegistration && providers.length > 0 ? (
       application === "foundry" ? (
         <>
           <div className="authentication-providers">
-            {providers.map(provider => (
-              <a
-                key={provider}
-                className="button subtle"
-                href={authClient.providerURL(provider, requestedNext || "")}
-              >
-                {provider === "google" ? (
-                  <GoogleLogo size={26} aria-hidden="true" />
-                ) : (
-                  <GithubLogo size={26} aria-hidden="true" />
-                )}
-                Continue with {provider === "google" ? "Google" : "GitHub"}
-              </a>
-            ))}
+            {providers.map(provider =>
+              providerLink(
+                provider,
+                requestedNext || "",
+                <>
+                  {provider === "google" ? (
+                    <GoogleLogo size={26} aria-hidden="true" />
+                  ) : (
+                    <GithubLogo size={26} aria-hidden="true" />
+                  )}
+                  Continue with {provider === "google" ? "Google" : "GitHub"}
+                </>
+              )
+            )}
           </div>
           <div className="authentication-divider">or use email</div>
         </>
@@ -161,19 +174,25 @@ export function Authentication({ register = false }: { register?: boolean }) {
         <>
           <div className="authentication-divider">Or Continue with</div>
           <div className="authentication-providers">
-            {providers.map(provider => (
-              <a
-                key={provider}
-                className="button subtle"
-                href={authClient.providerURL(provider, next)}
-              >
-                {provider === "google" ? "Google" : "GitHub"}
-              </a>
-            ))}
+            {providers.map(provider =>
+              providerLink(provider, next, provider === "google" ? "Google" : "GitHub")
+            )}
           </div>
         </>
       )
     ) : null;
+  const adultConfirmation = register && (
+    <label className="checkbox-label authentication-adult">
+      <input
+        name="adult"
+        type="checkbox"
+        required
+        checked={adult}
+        onChange={event => setAdult(event.target.checked)}
+      />
+      <span>I am 18 or older</span>
+    </label>
+  );
   if (mfaChallenge)
     return <Navigate replace to={authenticationPath("/sign-in/mfa", application, next)} />;
   return (
@@ -205,12 +224,13 @@ export function Authentication({ register = false }: { register?: boolean }) {
         </p>
       )}
       {application === "alloy" && !register && ssoControl}
+      {adultConfirmation}
       {application === "foundry" && providerControls}
       <form
         className="form-stack"
         onSubmit={event => {
           event.preventDefault();
-          if (register && !terms) return;
+          if (register && (!terms || !adult)) return;
           void task.run(async () => {
             try {
               const acceptedTerms = terms && {
@@ -309,7 +329,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
         <ErrorBox error={task.error} />
         <button
           className="button full"
-          disabled={task.pending || appLoading || (register && !terms)}
+          disabled={task.pending || appLoading || (register && !terms) || signUpBlocked}
         >
           {register ? "Create Account" : "Sign In"}
         </button>

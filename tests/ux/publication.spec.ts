@@ -74,6 +74,7 @@ test("fresh registration, captured email and Choose Later preserve private defau
   await page
     .getByLabel("Password", { exact: true })
     .fill("Isolated browser password 2026");
+  await page.getByRole("checkbox", { name: "I am 18 or older" }).check();
   await page
     .getByRole("button", { name: "Create Account", exact: true })
     .click();

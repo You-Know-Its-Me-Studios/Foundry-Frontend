@@ -38,6 +38,7 @@ async function newMember(page: Page) {
   await page.getByLabel("Handle", { exact: true }).fill(handle);
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("checkbox", { name: "I am 18 or older" }).check();
   const registration = page.waitForResponse(r => r.url() === `${api}/auth/register` && r.request().method() === "POST");
   await page.getByRole("button", { name: "Create Account", exact: true }).click();
   expect((await registration).status()).toBe(201);
