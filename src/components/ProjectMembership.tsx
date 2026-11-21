@@ -8,6 +8,8 @@ import { Badge, Confirm, DateLabel, ErrorBox, Field, Modal } from "./ui";
 import { PersonSelect } from "./PersonSelect";
 import { PageNavigation } from "./PageNavigation";
 import { SectionLoader } from "./loading/Loaders";
+import { SellingRequirements } from "./SellingRequirements";
+import { ServiceError } from "../domain/models";
 
 const preserved =
   "Contributions, credits, accepted agreements and membership history are preserved. This does not cancel paid commitments or erase obligations.";
@@ -127,7 +129,9 @@ export function OwnershipTransfers() {
       transfer: OwnershipTransfer;
       requestId: string;
       action: "accept" | "withdraw";
-    }>();
+    }>(),
+    // A paid project's new owner signs the Commercial Access Agreement here, then the same acceptance resumes.
+    [signing, setSigning] = useState<{ transfer: OwnershipTransfer; requestId: string }>();
   const state = useExpansion(`project-ownership-transfers:${person.id}:${page}`, () =>
     projectMembership.transfers(page)
   );
@@ -216,10 +220,30 @@ export function OwnershipTransfers() {
           }
           onClose={() => setConfirmation(undefined)}
           onConfirm={async () => {
-            await projectMembership[confirmation.action](
-              confirmation.transfer.id,
-              confirmation.requestId
-            );
+            try {
+              await projectMembership[confirmation.action](
+                confirmation.transfer.id,
+                confirmation.requestId
+              );
+            } catch (error) {
+              if (confirmation.action === "accept" && error instanceof ServiceError && error.fields.commercialAccess) {
+                setSigning({ transfer: confirmation.transfer, requestId: crypto.randomUUID() });
+                setConfirmation(undefined);
+                return;
+              }
+              throw error;
+            }
+            await refresh();
+            await state.refresh();
+          }}
+        />
+      )}
+      {signing && (
+        <SellingRequirements
+          commercial
+          close={() => setSigning(undefined)}
+          resume={async () => {
+            await projectMembership.accept(signing.transfer.id, signing.requestId);
             await refresh();
             await state.refresh();
           }}
