@@ -39,14 +39,16 @@ All Foundry-host routes below use Layout. Custom portfolio hosts deliberately by
 | `/card/:token` | BusinessCardPage: a shared business card for anyone with the link, standalone like portfolios (no header/footer), loading/unavailable states, Save Contact downloads a vCard | Served by the Worker as the application shell with `noindex`; disallowed in robots.txt. |
 | `/portfolio/:personId`, custom portfolio hosts | PublicPortfolio/CustomPortfolio: editorial/compact/gallery, work/contact, loading/error/permissions | Changed adaptive galleries and wrapping headers; standalone responsive layout retained. |
 | `/marketplace` | Product directory/search/filters/cards | Changed adaptive tracks, metadata and actions. |
-| `/marketplace/sell` | StartSelling: eligibility/explicit creation | Changed shared panels and creation fields. |
+| `/marketplace/sell` | StartSelling: eligibility/explicit creation, with the member's Founding Creators status and a link to `/founding-creators` | Changed shared panels and creation fields. |
+| `/founding-creators` | FoundingCreators: public program page and application form (no account needed); figures come from `GET /creator-program/status` and the membership catalog | Served by the Worker as a noindex application page. |
+| `/creators/invitation` | CreatorInvitation: opened from the invitation email; a signed-out visitor creates an account or signs in and returns to accept | Served by the Worker as a noindex application page. |
 | `/marketplace/products/:id`, `/workspace/marketplace/products/:id/preview` | Product/guarded preview: game/software media, licenses, purchase, reviews, support/report | Changed authoritative purchase layout/padding, width-based stacking, review forms. Prices and controls unchanged. |
 | `/stores/:id` | Store branding, featured game/catalog | Changed wrapping feature rows and catalog; branding bounded. |
 | `/marketplace/cart` | Guarded seller groups, free/paid/preorder/quote/error | Changed field/action/cart-row spacing; payment behavior unchanged. |
 | `/marketplace/seller-agreement` | SellerAgreement | Consistent prose; shared headings/actions inherit corrections. |
 | `/products/:id` | Marketplace compatibility redirect | Consistent; routes unchanged. |
 | `/learning/tools` | Partner tools directory, shown when the `partner-tools` flag is on; otherwise redirects to `/learning` | Consistent. |
-| `/pricing` | Membership, introductions, seller plans, price/benefit definitions | Changed width-aware stacking and definition/plan tracks. Commercial rules unchanged. |
+| `/pricing` | Membership, introductions, seller plans, price/benefit definitions. The partner learning row and its catalog read appear only while the `creator-partnerships` flag is on | Changed width-aware stacking and definition/plan tracks. Commercial rules unchanged. |
 | `/how-it-works`, `/about`, `/guidelines`, `/terms`, `/privacy`, `/commercial-access-agreement` | LiveInformation: public information and published policies | Consistent section structure; shared headings/actions corrected. |
 | `/help` | Help sections, expanded details/support links | Consistent sections; shared controls corrected. |
 | `/sign-in`, `/register` | Account authentication | Changed content-driven account grid and vertical forms. |

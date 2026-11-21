@@ -128,6 +128,9 @@ const StartSelling = lazyPage(() =>
 const CreatorInvitation = lazyPage(() =>
   import("./pages/CreatorInvitation").then(module => ({ default: module.CreatorInvitation }))
 );
+const FoundingCreators = lazyPage(() =>
+  import("./pages/FoundingCreators").then(module => ({ default: module.FoundingCreators }))
+);
 const Information = lazyPage(() =>
   import("./pages/Information").then(module => ({ default: module.Information }))
 );
@@ -491,6 +494,7 @@ const routes: RouteObject[] = [
           { path: "marketplace", element: <Marketplace /> },
           { path: "marketplace/sell", element: <StartSelling /> },
           { path: "creators/invitation", element: <CreatorInvitation /> },
+          { path: "founding-creators", element: <FoundingCreators /> },
           {
             path: "marketplace/products/:id",
             errorElement: <RouteError />,

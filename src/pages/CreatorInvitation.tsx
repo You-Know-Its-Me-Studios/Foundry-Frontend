@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { PageFrame } from "../components/PageFrame";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
+import { authenticationPath } from "../domain/application";
 import { request } from "../services/api";
 
 export function CreatorInvitation() {
@@ -12,7 +13,8 @@ export function CreatorInvitation() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [accepted, setAccepted] = useState<{ promotion?: { endsAt: string } } | null>(null);
-  const signInPath = `/sign-in?next=${encodeURIComponent(`/creators/invitation?token=${encodeURIComponent(token)}`)}`;
+  // Sign-up and sign-in both return here, through email verification and account setup.
+  const invitation = `/creators/invitation?token=${encodeURIComponent(token)}`;
 
   async function accept() {
     setBusy(true);
@@ -39,7 +41,7 @@ export function CreatorInvitation() {
       {accepted ? (
         <div role="status">
           <p>
-            Your invitation is accepted. Your creator access is active
+            Your invitation is accepted. Your Pro membership is active
             {accepted.promotion?.endsAt
               ? ` through ${new Date(accepted.promotion.endsAt).toLocaleDateString()}`
               : ""}
@@ -54,19 +56,28 @@ export function CreatorInvitation() {
       ) : !account ? (
         <>
           <p>
-            Sign in with the account whose email received this invitation, then return here to
-            accept it.
+            This invitation belongs to the email address it was sent to. Create your Foundry account
+            with that address, or sign in if you already have one. You come back here to accept.
           </p>
-          <Link className="button" to={signInPath}>
-            Sign In to Accept
-          </Link>
+          <div className="actions">
+            <Link className="button" to={authenticationPath("/register", "foundry", invitation)}>
+              Create Your Account
+            </Link>
+            <Link
+              className="button subtle"
+              to={authenticationPath("/sign-in", "foundry", invitation)}
+            >
+              Sign In to Accept
+            </Link>
+          </div>
         </>
       ) : !account.emailVerified ? (
         <p>Verify the email on this account before accepting the invitation.</p>
       ) : (
         <>
           <p>
-            Accepting activates your Founding Creator access and starts your promotional period.
+            Accepting starts your Founding Creator promotion: a full Pro membership with no payment.
+            You are signed in as <strong>{account.email}</strong>.
           </p>
           <button type="button" className="button" onClick={() => void accept()} disabled={busy}>
             {busy ? "Accepting…" : "Accept Invitation"}

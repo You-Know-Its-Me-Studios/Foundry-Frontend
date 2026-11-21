@@ -13,6 +13,10 @@
   max-width: 68ch;
   margin-bottom: 16px;
 }
+.creator-program-overview h2 {
+  margin: 12px 0 0;
+}
+.creator-program-overview ul,
 .creator-program-overview ol {
   display: grid;
   gap: 8px;
