@@ -1,4 +1,4 @@
-import { publicReadHeaders } from "./edge-identity";
+import { applicationSetCookie, publicReadHeaders } from "./edge-identity";
 
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string };
 const failure = (status: number) => new Response(null, { status, headers: { "Cache-Control": "no-store" } });
@@ -21,7 +21,7 @@ export async function presentationImage(request: Request, env: Env, context: Exe
     const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET, method);
     headers.set("Accept", "image/webp");
     const checked = await fetch(endpoint, { method, headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(10000) });
-    if (checked.status !== 200 || checked.headers.get("X-Public-Image") !== "1" || checked.headers.get("Content-Type") !== "image/webp" || checked.headers.has("Set-Cookie")) {
+    if (checked.status !== 200 || checked.headers.get("X-Public-Image") !== "1" || checked.headers.get("Content-Type") !== "image/webp" || applicationSetCookie(checked.headers)) {
       if (cached) context.waitUntil(cache.delete(key));
       await checked.body?.cancel();
       return failure([403, 404].includes(checked.status) ? 404 : 503);

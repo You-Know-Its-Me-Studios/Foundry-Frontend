@@ -1,4 +1,4 @@
-import { publicReadHeaders } from "./edge-identity";
+import { applicationSetCookie, publicReadHeaders } from "./edge-identity";
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string };
 /** Custom-host previews remain anonymous and recheck publication on every read. */
 export async function portfolioMedia(request: Request, env: Env) {
@@ -58,7 +58,7 @@ export async function portfolioMedia(request: Request, env: Env) {
         !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(
           type || "",
         )) ||
-      media.headers.has("Set-Cookie")
+      applicationSetCookie(media.headers)
     ) {
       await media.body?.cancel();
       return fail(404);

@@ -11,3 +11,11 @@ export async function publicReadHeaders(endpoint: URL, request: Request, secret?
   headers.set("X-Foundry-Client-Signature", Array.from(new Uint8Array(signature), byte => byte.toString(16).padStart(2, "0")).join(""));
   return headers;
 }
+
+/** Cloudflare's own bot-management cookies, which the network in front of the API adds to every response. */
+const EDGE_COOKIES = /^(?:__cf_bm|_cfuvid|cf_clearance)=/;
+/** Whether the application itself set a cookie. A credential-free public read must never carry one,
+ * but Cloudflare's bot-management cookies come from the network, not the application. */
+export function applicationSetCookie(headers: Headers) {
+  return headers.getSetCookie().some(cookie => !EDGE_COOKIES.test(cookie.trim()));
+}
