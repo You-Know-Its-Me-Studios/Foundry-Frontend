@@ -32,7 +32,7 @@ import type {
   WorkingRequirement
 } from "../domain/expansion";
 import type { Profile, Project } from "../domain/models";
-import { Badge, DateLabel } from "./ui";
+import { Badge, DateLabel, useViewerTimeZone } from "./ui";
 import { supportContactEmail } from "../content/legal-contact";
 import { PurchaseButton, dollars, label, recordPath, ResourceCard } from "./ExpansionUI";
 export function TextSection({ title, text, id }: { title: string; text?: string; id?: string }) {
@@ -535,7 +535,11 @@ function SessionBody({
   retry?: () => void;
   part?: "content" | "booking" | "all";
 }) {
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // While a server-rendered page hydrates, times match the server's (UTC, US English); then they
+  // switch to the viewer's own time zone and locale.
+  const hydrationZone = useViewerTimeZone();
+  const locale = hydrationZone ? "en-US" : undefined;
+  const timeZone = hydrationZone || Intl.DateTimeFormat().resolvedOptions().timeZone;
   const facts = (
     <dl className="session-facts">
       <div>
@@ -545,11 +549,12 @@ function SessionBody({
         </dt>
         <dd>
           <time dateTime={r.startsAt}>
-            {new Intl.DateTimeFormat(undefined, {
+            {new Intl.DateTimeFormat(locale, {
               weekday: "long",
               month: "short",
               day: "numeric",
-              year: "numeric"
+              year: "numeric",
+              timeZone
             }).format(new Date(r.startsAt))}
           </time>
         </dd>
@@ -560,8 +565,8 @@ function SessionBody({
           <span className="sr-only">Time</span>
         </dt>
         <dd>
-          {new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(r.startsAt))}–
-          {new Intl.DateTimeFormat(undefined, { timeStyle: "short" }).format(new Date(r.endsAt))}
+          {new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone }).format(new Date(r.startsAt))}–
+          {new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone }).format(new Date(r.endsAt))}
         </dd>
       </div>
       <div>

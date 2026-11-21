@@ -4,7 +4,7 @@ import { BrowseLink } from "./BrowseReturn";
 import { ArrowRight, CalendarBlank } from "@phosphor-icons/react";
 import type { MemberSession, LearningSession } from "../domain/expansion";
 import { label, dollars, recordPath } from "./ExpansionUI";
-import { Badge } from "./ui";
+import { Badge, useViewerTimeZone } from "./ui";
 import { useApp } from "../app/state";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { ChallengeCard } from "./ChallengeCard";
@@ -30,6 +30,7 @@ function TimedSessionCard({
   browse?: boolean;
 }) {
   const { data } = useApp();
+  const timeZone = useViewerTimeZone();
   const date = new Date(session.startsAt),
     hasDate = Number.isFinite(date.getTime());
   const creator = data.profiles.find(profile => profile.id === session.ownerId);
@@ -41,15 +42,16 @@ function TimedSessionCard({
           kind="session"
           mediaId={listingImageIds(session)[0]}
           media={session.images?.find(image => image.id === listingImageIds(session)[0])}
-          alt={hasDate ? date.toLocaleDateString("en-US", { dateStyle: "long" }) : ""}
+          alt={hasDate ? date.toLocaleDateString("en-US", { dateStyle: "long", timeZone }) : ""}
           fallback={
             hasDate ? (
               <time className="browse-session-date" dateTime={session.startsAt}>
-                <strong>{date.toLocaleDateString("en-US", { day: "numeric" })}</strong>
+                <strong>{date.toLocaleDateString("en-US", { day: "numeric", timeZone })}</strong>
                 <span>
                   {date.toLocaleDateString("en-US", {
                     month: "long",
-                    year: "numeric"
+                    year: "numeric",
+                    timeZone
                   })}
                 </span>
               </time>
@@ -77,7 +79,8 @@ function TimedSessionCard({
                 weekday: "short",
                 hour: "numeric",
                 minute: "2-digit",
-                timeZoneName: "short"
+                timeZoneName: "short",
+                timeZone
               })}
             </span>
           )}
@@ -94,9 +97,9 @@ function TimedSessionCard({
     <article className={`session-card ${compact ? "compact" : ""}`}>
       {hasDate ? (
         <time className="session-date" dateTime={session.startsAt}>
-          <strong>{date.toLocaleDateString("en-US", { day: "numeric" })}</strong>
-          <span>{date.toLocaleDateString("en-US", { month: "short" })}</span>
-          <span className="sr-only">{date.getFullYear()}</span>
+          <strong>{date.toLocaleDateString("en-US", { day: "numeric", timeZone })}</strong>
+          <span>{date.toLocaleDateString("en-US", { month: "short", timeZone })}</span>
+          <span className="sr-only">{date.toLocaleDateString("en-US", { year: "numeric", timeZone })}</span>
         </time>
       ) : (
         <CalendarBlank size={28} aria-hidden="true" />
@@ -117,7 +120,8 @@ function TimedSessionCard({
               weekday: "short",
               hour: "numeric",
               minute: "2-digit",
-              timeZoneName: "short"
+              timeZoneName: "short",
+              timeZone
             })}
           </p>
         )}

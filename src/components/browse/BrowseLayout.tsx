@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { SlidersHorizontal } from "@phosphor-icons/react";
 import { Modal } from "../ui";
 import "./browse.css";
@@ -53,6 +53,17 @@ export function BrowseFilterToggle({
   );
 }
 
+const MOBILE_QUERY = "(max-width: 800px)";
+const subscribeToMobile = (notify: () => void) => {
+  const query = matchMedia(MOBILE_QUERY);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+const isMobile = () => matchMedia(MOBILE_QUERY).matches;
+// The server cannot know the screen width. Hydration starts from the server's desktop markup, which
+// browse.css already hides at this width, and switches to the filter dialog right after.
+const serverIsMobile = () => false;
+
 export function BrowseLayout({
   children,
   filters,
@@ -66,15 +77,7 @@ export function BrowseLayout({
   onClose: () => void;
   filterTitle?: string;
 }) {
-  const [mobile, setMobile] = useState(
-    () => typeof matchMedia === "function" && matchMedia("(max-width: 800px)").matches
-  );
-  useEffect(() => {
-    const query = matchMedia("(max-width: 800px)");
-    const update = () => setMobile(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
+  const mobile = useSyncExternalStore(subscribeToMobile, isMobile, serverIsMobile);
   return (
     <div className="browse-layout">
       {mobile ? (
