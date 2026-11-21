@@ -188,8 +188,8 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-21-launch-1",
-    "publicVersion": "3.15",
+    "version": "2026-11-21-launch-2",
+    "publicVersion": "3.16",
     "effectiveAt": "2026-11-21T05:00:00.000Z",
     "revision": {
       "kind": "routine",
@@ -234,7 +234,7 @@
         "title": "How We Use Information",
         "paragraphs": [
           "We use this information to operate accounts, display the material you choose to share, support discovery and recruitment, deliver conversations and notifications, preserve collaboration records, and respond to support requests. We also use account and activity records to enforce permissions, prevent duplicates and abuse, investigate reports, and maintain the service.",
-          "Foundry does not send your uploads, messages or profile to an AI model unless Amity AI is asked to answer. Amity AI is an optional assistant in Alloy for eligible memberships. When a member asks it something, Foundry sends OpenAI that request together with a limited selection of text the member is authorized to see at that moment: relevant Alloy messages and shared-work records from the conversation or Room, and eligible public Foundry listings such as projects, roles, learning resources, products and storefronts. That text can include the names of the people who wrote it. A request made in a Room uses only that Room’s records and public listings. The contents of uploaded files are not sent. Foundry stores the request, the sources it used and the answer, and records usage for credit accounting. OpenAI processes this information under its own terms. AI tools you or another member use outside Foundry have their own data practices; do not send another person’s private work to those tools without permission."
+          "Foundry does not send your uploads, messages or profile to an AI model unless Amity AI is asked to answer. Amity AI is an optional assistant in Alloy for eligible memberships. When a member asks it something, Foundry sends Anthropic that request together with a limited selection of text the member is authorized to see at that moment: relevant Alloy messages and shared-work records from the conversation or Room, and eligible public Foundry listings such as projects, roles, learning resources, products and storefronts. That text can include the names of the people who wrote it. A request made in a Room uses only that Room’s records and public listings. The contents of uploaded files are not sent. Foundry stores the request, the sources it used and the answer, and records usage for credit accounting. Anthropic processes this information under its own terms. AI tools you or another member use outside Foundry have their own data practices; do not send another person’s private work to those tools without permission."
         ]
       },
       {
@@ -250,7 +250,7 @@
         "id": "providers",
         "title": "Service Providers and External Links",
         "paragraphs": [
-          "Foundry uses Cloudflare Workers to host the website, Render to run the API, MongoDB Atlas to store application records and sessions, Cloudflare R2 for private uploaded objects, and Resend for transactional email. These providers process the information needed to deliver their service, including requests, stored content, recipient addresses, or operational logs as relevant. OpenAI processes Amity AI requests as described under How We Use Information. Stripe and Didit are described under Payments and Financial Information and under Identity Verification and Electronic Signing.",
+          "Foundry uses Cloudflare Workers to host the website, Render to run the API, MongoDB Atlas to store application records and sessions, Cloudflare R2 for private uploaded objects, and Resend for transactional email. These providers process the information needed to deliver their service, including requests, stored content, recipient addresses, or operational logs as relevant. Anthropic processes Amity AI requests as described under How We Use Information. Stripe and Didit are described under Payments and Financial Information and under Identity Verification and Electronic Signing.",
           "Google and GitHub process sign-in when you choose them. External portfolio, repository, store, meeting, and evidence links take you to services with their own practices. We do not control those services.",
           "Our operator is in the United States. Providers may process information in the United States and other locations according to their service arrangements. This policy does not claim a certification or a particular international-transfer mechanism that has not been established."
         ]
