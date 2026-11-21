@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, type ReactN
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useNavigate } from "../components/ApplicationNavigation";
 import type { ViewData } from "../domain/models";
-import { readData, type DataPage, type DataQuery, type DataScope } from "../services/data";
+import { readData, type DataPage, type DataQuery, type DataScope, type ScopedView } from "../services/data";
 import { workspaceServices } from "../services/workspace";
 import { AppContext, useApp } from "./state";
 import { useExpansion } from "./expansion";
@@ -111,6 +111,7 @@ interface DataState {
   refresh: () => Promise<void>;
   pages: Record<string, DataPage>;
   counts?: Record<string, number>;
+  resolvedProfile?: ScopedView["resolvedProfile"];
 }
 const DataContext = createContext<DataState>({
   loading: false,
@@ -174,7 +175,8 @@ export function ScopedData({
     refreshing = active && scoped !== undefined && state.refreshing;
   const error = active ? state.error : undefined,
     pages = scoped?.pages,
-    counts = scoped?.counts;
+    counts = scoped?.counts,
+    resolvedProfile = scoped?.resolvedProfile;
   const route = useMemo(
     () => ({
       loading,
@@ -183,9 +185,10 @@ export function ScopedData({
       error,
       refresh,
       pages: pages || {},
-      counts
+      counts,
+      resolvedProfile
     }),
-    [loading, refreshing, scoped, error, refresh, pages, counts]
+    [loading, refreshing, scoped, error, refresh, pages, counts, resolvedProfile]
   );
   return (
     <AppContext.Provider value={value}>

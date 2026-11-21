@@ -132,8 +132,9 @@ export function readPublicPage(value: unknown, path: string): PageContent {
   const redirect = value.redirect === undefined ? undefined : publicRedirect(value.redirect, CANONICAL_ORIGIN + path);
   if (value.redirect !== undefined && !redirect) throw new DiscoveryFailure(503);
   if (value.demo !== undefined && typeof value.demo !== "boolean") throw new DiscoveryFailure(503);
+  // Malformed structured-data input drops the structured data, never the page.
   let facts: PublicFacts | undefined, breadcrumbs: Breadcrumb[] | undefined;
-  try { facts = readPublicFacts(value.facts); breadcrumbs = readBreadcrumbs(value.breadcrumbs); } catch { throw new DiscoveryFailure(503); }
+  try { facts = readPublicFacts(value.facts); breadcrumbs = readBreadcrumbs(value.breadcrumbs); } catch { facts = undefined; breadcrumbs = undefined; }
   return { path: String(value.path), title: value.title, description: value.description, image: image || undefined, redirect, html: "", demo: value.demo === true, facts, breadcrumbs };
 }
 async function content(env: Env, path: string, version?: string | null, query = ""): Promise<PageContent | undefined> {

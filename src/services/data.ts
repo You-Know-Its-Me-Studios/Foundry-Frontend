@@ -10,6 +10,8 @@ export interface DataPage {
 export type ScopedView = ViewData & {
   pages: Record<string, DataPage>;
   counts?: Record<string, number>;
+  /** For a profile page: the address requested and the profile it resolved to. */
+  resolvedProfile?: { address: string; profileId: string };
 };
 export type DataScope =
   | "home"

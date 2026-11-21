@@ -6,6 +6,7 @@ import "./foundry-workspace.css";
 import { WorkSampleMedia } from "../components/ProfileWorkSamples";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useRouteData } from "../app/data";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { PortfolioDestination } from "../components/PortfolioDestination";
 import { PageNavigation } from "../components/PageNavigation";
@@ -24,7 +25,8 @@ import { addressesProfile, profilePath, portfolioPath } from "../domain/profile-
 export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
   const navigate = useNavigate();
   const { personId } = useParams(),
-    { data } = useApp();
+    { data } = useApp(),
+    { resolvedProfile } = useRouteData();
   const state = useExpansion(`portfolio:${personId}:${custom}`, async () =>
     custom
       ? expansionServices.customPortfolio(window.location.hostname)
@@ -36,12 +38,13 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
               destination.mode === "foundry"
                 ? await expansionServices.community.get("portfolios", destination.portfolioId)
                 : undefined,
-            profile: data.profiles.find(p => addressesProfile(p, personId))
+            profile: data.profiles.find(p => addressesProfile(p, personId, resolvedProfile))
           };
         })()
   );
   const site = state.data?.portfolio,
-    profile = state.data?.profile,
+    // Route data may resolve an earlier slug after this page's own fetch has run.
+    profile = state.data?.profile || data.profiles.find(p => addressesProfile(p, personId, resolvedProfile)),
     destination = state.data?.destination;
   const destinationTarget = destination
     ? publicRedirect(

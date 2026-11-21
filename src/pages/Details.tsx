@@ -941,7 +941,8 @@ export function PersonDetail() {
   const { personId } = useParams();
   const { data, services, appLoading, publicPresentation } = useApp();
   const actor = usePerson();
-  const profile = data.profiles.find(p => addressesProfile(p, personId));
+  const { resolvedProfile } = useRouteData();
+  const profile = data.profiles.find(p => addressesProfile(p, personId, resolvedProfile));
   useEngagementTracking("profile", profile?.id);
   const location = useLocation();
   const navigate = useNavigate();

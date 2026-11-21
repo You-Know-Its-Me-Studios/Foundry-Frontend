@@ -44,3 +44,14 @@ it("describes only page facts: breadcrumbs, a profile, a priced product and an o
   expect(guide["@graph"][0].image).toBe("https://joinfoundry.xyz/media/foundry-social.png");
   expect(JSON.stringify(guide)).not.toMatch(/FAQPage|"Course"/);
 });
+
+it("matches a profile by id, current slug, or an earlier slug only for the address the server resolved", async () => {
+  const { addressesProfile } = await import("./profile-path");
+  const profile = { id: "person-a", slug: "joshua-bradford" };
+  expect(addressesProfile(profile, "person-a")).toBe(true);
+  expect(addressesProfile(profile, "joshua-bradford")).toBe(true);
+  expect(addressesProfile(profile, "josh-bradford")).toBe(false);
+  expect(addressesProfile(profile, "josh-bradford", { address: "josh-bradford", profileId: "person-a" })).toBe(true);
+  // A resolution left over from another address never matches.
+  expect(addressesProfile(profile, "someone-else", { address: "josh-bradford", profileId: "person-a" })).toBe(false);
+});
