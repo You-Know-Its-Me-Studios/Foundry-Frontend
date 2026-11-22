@@ -275,9 +275,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-21-launch-5",
-    "publicVersion": "3.19",
-    "effectiveAt": "2026-11-21T21:40:00.000Z",
+    "version": "2026-11-22-launch-1",
+    "publicVersion": "3.20",
+    "effectiveAt": "2026-11-22T00:45:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -321,7 +321,8 @@
         "title": "How We Use Information",
         "paragraphs": [
           "We use this information to operate accounts, display the material you choose to share, support discovery and recruitment, deliver conversations and notifications, preserve collaboration records, and respond to support requests. We also use account and activity records to enforce permissions, prevent duplicates and abuse, investigate reports, and maintain the service.",
-          "Foundry does not send your uploads, messages or profile to an AI model unless Amity AI is asked to answer. Amity AI is an optional assistant in Alloy for eligible memberships. When a member asks it something, Foundry sends Anthropic that request together with a limited selection of text the member is authorized to see at that moment: relevant Alloy messages and shared-work records from the conversation or Room, and eligible public Foundry listings such as projects, roles, learning resources, products and storefronts. That text can include the names of the people who wrote it. A request made in a Room uses only that Room’s records and public listings. The contents of uploaded files are not sent. Foundry stores the request, the sources it used and the answer, and records usage for credit accounting. Anthropic processes this information under its own terms. AI tools you or another member use outside Foundry have their own data practices; do not send another person’s private work to those tools without permission."
+          "Foundry does not send your uploads, messages or profile to an AI model unless Amity AI is asked to answer. Amity AI is an optional assistant in Alloy for eligible memberships. When a member asks it something, Foundry sends Anthropic that request together with a limited selection of text the member is authorized to see at that moment: relevant Alloy messages and shared-work records from the conversation or Room, and eligible public Foundry listings such as projects, roles, learning resources, products and storefronts. That text can include the names of the people who wrote it. A request made in a Room uses only that Room’s records and public listings. The contents of uploaded files are not sent. Foundry stores the request, the sources it used and the answer, and records usage for credit accounting. Anthropic processes this information under its own terms. AI tools you or another member use outside Foundry have their own data practices; do not send another person’s private work to those tools without permission.",
+          "We do not sell your personal information, and we do not share it with other companies for their advertising. We use Microsoft Clarity with its advertising storage switched off."
         ]
       },
       {
@@ -376,7 +377,8 @@
           "The application records relevant account, recruitment, project-bid, content, and commercial events to operate features and report activity. Signed-in views of public profiles, projects, and portfolios can be recorded with the viewer, target, and date and deduplicated for that day. Owner-facing engagement reports show aggregates rather than message contents.",
           "We also keep moderation and administrative audit records and request-security records, including hashed rate-limit keys derived from request IP information. Hosting and infrastructure providers may maintain request and operational logs. We do not include message bodies in business analytics. Demo and internal activity are separated from real financial and conversion reporting.",
           "The website measures its own use. It records page views and a small set of interface events, such as a publishing step, an upload result or an error, with the page’s route pattern (identifiers and query strings are removed), a random visitor identifier and visit identifier kept in your browser’s storage, your device type and browser family, the domain of the site that referred you and any campaign tags in the link you followed. When you are signed in, these events are associated with your account. They are not recorded when your browser sends a Do Not Track or Global Privacy Control signal. Usage events are kept for 180 days and request timing measurements for 30 days.",
-          "Feedback you send with the feedback button is stored with your account, the application you sent it from and the route pattern of the page you were on, and the operator receives it in an email summary."
+          "Feedback you send with the feedback button is stored with your account, the application you sent it from and the route pattern of the page you were on, and the operator receives it in an email summary.",
+          "We protect personal information with measures suited to its sensitivity. Connections to Foundry are encrypted. Passwords are stored only as salted hashes. Private signing evidence is encrypted. Administrative access is limited and requires multi-factor authentication. Database backups are encrypted. No system is perfectly secure. If you believe your account or information has been exposed, tell us at {{FOUNDRY_LEGAL_CONTACT_EMAIL}}."
         ]
       },
       {
@@ -384,7 +386,7 @@
         "title": "Payments and Financial Information",
         "paragraphs": [
           "Stripe hosts payment, billing-management, and seller-onboarding forms. Foundry stores provider references, purchase and subscription states, accepted terms, entitlements, and accounting records rather than full card or bank credentials. Do not put payment credentials in messages or uploads.",
-          "Financial records include prices, discounts, separately accounted taxes, Foundry platform fees and other fees, refunds, disputes, transfers, payouts, seller balances, and repayments as applicable. Provider and masked payout-destination information supports billing and seller account management. Stripe processes the information you supply under its own privacy practices. Demo payment records are simulations and do not represent charges or earnings."
+          "When you buy from a seller on Foundry, the seller is the merchant of record and your payment is processed in the seller’s own Stripe account. Through Stripe, the seller receives the payment details needed to complete, support, refund and account for the sale, such as your name, email address, billing location and the type and last four digits of your card. Plus and Pro memberships are billed by Foundry through its own Stripe account. Foundry’s financial records include prices, discounts, separately accounted taxes, Foundry platform fees, refunds and disputes as applicable. Stripe processes the information you supply under its own Privacy Policy at stripe.com/privacy. Demo payment records are simulations and do not represent charges or earnings."
         ]
       },
       {
@@ -409,7 +411,7 @@
         "id": "demo",
         "title": "First-Party Examples",
         "paragraphs": [
-          "First-party examples and fictional demonstration profiles are labeled as examples. They do not represent real members, purchases, testimonials or independently verified work. They must not be used to store confidential information. Your own account records and genuine member content are handled under the visibility, retention and access rules described in this policy."
+          "Foundry shows sample projects, profiles, products, storefronts and learning items that we created to show how the service works. Each one is labeled Demo or Sample. They are fictional. They do not represent real members, purchases, testimonials or independently verified work, and we ask search engines not to index them. They must not be used to store confidential information. Your own account records and genuine member content are handled under the visibility, retention and access rules described in this policy."
         ]
       },
       {
