@@ -27,8 +27,9 @@ import {
 import { Avatar, ErrorNotice, Loading, PageTitle, Select } from "./ui";
 import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
 import "./settings.css";
+import { AgentAccessSettings } from "./Hive";
 
-export type SettingsSection = "appearance" | "notifications" | "communication" | "profile";
+export type SettingsSection = "appearance" | "notifications" | "communication" | "profile" | "agents";
 const sections: { id: SettingsSection; label: string; path: string }[] = [
   { id: "appearance", label: "Appearance", path: alloyPath("/alloy/settings") },
   {
@@ -41,7 +42,8 @@ const sections: { id: SettingsSection; label: string; path: string }[] = [
     label: "Communication",
     path: alloyPath("/alloy/settings/communication")
   },
-  { id: "profile", label: "Profile", path: alloyPath("/alloy/settings/profile") }
+  { id: "profile", label: "Profile", path: alloyPath("/alloy/settings/profile") },
+  { id: "agents", label: "AI Agents", path: alloyPath("/alloy/settings/agents") }
 ];
 /** The two profile details people see in conversation. They belong to the one
  * profile shared with Foundry, which keeps every other account setting. */
@@ -683,6 +685,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
             </section>
           )}
           {section === "profile" && <ProfileSettings />}
+          {section === "agents" && <AgentAccessSettings />}
         </>
       )}
     </div>

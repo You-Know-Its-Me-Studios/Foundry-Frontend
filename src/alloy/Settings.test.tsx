@@ -151,7 +151,7 @@ it("lists only Alloy's own settings sections", async () => {
   const links = [...container.querySelectorAll('[aria-label="Settings Sections"] a')].map(
     link => link.textContent
   );
-  expect(links).toEqual(["Appearance", "Notifications", "Communication", "Profile"]);
+  expect(links).toEqual(["Appearance", "Notifications", "Communication", "Profile", "AI Agents"]);
   expect(container.textContent).not.toMatch(/Account & Sign-In|Security|Agreements/);
 });
 it("edits only the shared display name and photo inline, through the shared profile endpoint", async () => {

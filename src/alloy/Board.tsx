@@ -35,6 +35,7 @@ import {
   FilterChoice
 } from "./BoardControls";
 import { TaskDialog } from "./BoardTaskDialog";
+import { ContextPackDialog } from "./Hive";
 export function HubBoard({ communityId }: { communityId: string }) {
   const [params, setParams] = useSearchParams(),
     { messaging, home, routeContext } = useAlloy(),
@@ -88,6 +89,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
     currentKey = useRef(key);
   const boardRoot = useRef<HTMLDivElement>(null);
   currentKey.current = key;
+  const [packOpen, setPackOpen] = useState(false);
   const [filters, setFilters] = useState<HTMLButtonElement | null>(null),
     [boardMenu, setBoardMenu] = useState<HTMLButtonElement | null>(null);
   const [editingColumn, setEditingColumn] = useState<BoardColumn>(),
@@ -389,13 +391,19 @@ export function HubBoard({ communityId }: { communityId: string }) {
                 : "Hub Tasks"}
             </p>
           </div>
-          {state.data?.canWrite && (
-            <button type="button" className="alloy-primary" onClick={() => open("new", "backlog")}>
-              <Plus size={18} />
-              Create Task
+          <div className="alloy-actions">
+            <button type="button" className="alloy-secondary" onClick={() => setPackOpen(true)}>
+              Team Context Pack
             </button>
-          )}
+            {state.data?.canWrite && (
+              <button type="button" className="alloy-primary" onClick={() => open("new", "backlog")}>
+                <Plus size={18} />
+                Create Task
+              </button>
+            )}
+          </div>
         </header>
+        {packOpen && <ContextPackDialog hubId={communityId} close={() => setPackOpen(false)} />}
         <div className="alloy-board-toolbar">
           <label className="alloy-compound-search">
             <MagnifyingGlass size={20} />

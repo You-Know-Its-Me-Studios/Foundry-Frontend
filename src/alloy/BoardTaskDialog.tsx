@@ -39,6 +39,7 @@ import {
 import "./workbench.css";
 
 import { titleCase, Options, SourcePicker } from "./BoardControls";
+import { CardPromptDialog } from "./Hive";
 export function TaskDialog({
   hub,
   id,
@@ -86,7 +87,8 @@ export function TaskDialog({
     [confirm, setConfirm] = useState<"delete" | "reload">(),
     [picker, setPicker] = useState<"people" | "sources">(),
     [extraPeople, setExtraPeople] = useState<BoardPerson[]>([]),
-    [sourceLabels, setSourceLabels] = useState<TaskSource[]>([]);
+    [sourceLabels, setSourceLabels] = useState<TaskSource[]>([]),
+    [promptOpen, setPromptOpen] = useState(false);
   const installed = useRef(false),
     form = useRef<HTMLFormElement>(null),
     locked = useRef(false),
@@ -759,6 +761,16 @@ export function TaskDialog({
               </p>
             )}
             <footer className="alloy-task-detail-actions">
+              {!creating && resource.data && (
+                <button
+                  type="button"
+                  className="alloy-secondary"
+                  disabled={pending}
+                  onClick={() => setPromptOpen(true)}
+                >
+                  Draft Coding-Agent Prompt
+                </button>
+              )}
               <button
                 type="button"
                 className="alloy-secondary"
@@ -778,6 +790,9 @@ export function TaskDialog({
               )}
             </footer>
           </form>
+        )}
+        {promptOpen && (
+          <CardPromptDialog hubId={hub} taskId={id} close={() => setPromptOpen(false)} />
         )}
         {confirm && (
           <div className="alloy-task-confirm" role="alert">

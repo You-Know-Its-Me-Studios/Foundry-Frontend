@@ -73,6 +73,7 @@ import {
   validateSlashCommand
 } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
+import { ThreadDraftDialog } from "./Hive";
 import { Recorder, canRecord, type RecordingKind } from "./Recorder";
 import { RoomSidebar, RoomSidebarProvider, useRoomSidebar } from "./RoomSidebar";
 import { workbenchReturn } from "./workbenchNavigation";
@@ -240,6 +241,8 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     setComposePopover(current => (current?.anchor === anchor ? null : { kind, anchor }));
   }
   const thread = threadOnly ? params.get("thread") || undefined : undefined;
+  const [threadDrafts, setThreadDrafts] = useState<HTMLButtonElement | null>(null);
+  const [threadDraft, setThreadDraft] = useState<"decision" | "tasks">();
   function setThread(value?: string) {
     const next = new URLSearchParams(params);
     if (value) next.set("thread", value);
@@ -954,11 +957,51 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     }
     setSearchOpen(value => !value);
   };
+  const threadDraftMenu = threadDrafts && thread && (
+    <ActionPopover
+      anchor={threadDrafts}
+      title="Thread Drafts"
+      menu
+      close={() => setThreadDrafts(null)}
+    >
+      <button
+        type="button"
+        role="menuitem"
+        tabIndex={-1}
+        onClick={() => {
+          setThreadDrafts(null);
+          setThreadDraft("decision");
+        }}
+      >
+        Draft Decision Anchor
+      </button>
+      <button
+        type="button"
+        role="menuitem"
+        tabIndex={-1}
+        onClick={() => {
+          setThreadDrafts(null);
+          setThreadDraft("tasks");
+        }}
+      >
+        Extract Tasks from Thread
+      </button>
+    </ActionPopover>
+  );
   return (
     <div
       data-kind={conversation.kind}
       className={`alloy-conversation${threadOnly ? " alloy-thread-panel" : ""}${conversation.service === "amity" ? " alloy-amity-conversation" : ""}`}
     >
+      {threadDraftMenu}
+      {threadDraft && thread && (
+        <ThreadDraftDialog
+          kind={threadDraft}
+          conversationId={conversation.id}
+          threadId={thread}
+          close={() => setThreadDraft(undefined)}
+        />
+      )}
       <header className="alloy-conversation-heading">
         {threadOnly ? (
           <>
@@ -969,6 +1012,17 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 {conversation.subject}
               </p>
             </div>
+            {conversation.kind === "room" && thread && (
+              <button
+                type="button"
+                className="alloy-secondary"
+                aria-haspopup="menu"
+                aria-expanded={!!threadDrafts}
+                onClick={event => setThreadDrafts(threadDrafts ? null : event.currentTarget)}
+              >
+                Drafts
+              </button>
+            )}
             <button
               type="button"
               className="alloy-icon"

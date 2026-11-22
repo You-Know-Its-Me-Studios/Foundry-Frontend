@@ -855,6 +855,7 @@ function Shell() {
                     element={<AlloySettings section="communication" />}
                   />
                   <Route path="settings/profile" element={<AlloySettings section="profile" />} />
+                  <Route path="settings/agents" element={<AlloySettings section="agents" />} />
                   <Route path="invites/:inviteId" element={<InviteScreen />} />
                   <Route path="live" element={<LiveScreen />} />
                   <Route path="search" element={<SearchScreen />} />

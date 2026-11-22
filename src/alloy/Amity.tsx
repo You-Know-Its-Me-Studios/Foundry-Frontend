@@ -23,7 +23,7 @@ export type AmityQuote = {
   audience: "private" | "room";
   chargingMode: "paid" | "complimentary";
 };
-type AmityStatus = {
+export type AmityStatus = {
   message?: import("./api").Message;
   id: string;
   conversationId: string;
@@ -54,6 +54,10 @@ export const amityApi = {
       undefined,
       { signal }
     ),
+  status: (id: string, signal?: AbortSignal) =>
+    request<AmityStatus>(`/alloy/amity/requests/${encodeURIComponent(id)}`, "GET", undefined, {
+      signal
+    }),
   cancel: (id: string) =>
     request<AmityStatus>(`/alloy/amity/requests/${encodeURIComponent(id)}`, "DELETE")
 };

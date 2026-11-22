@@ -256,3 +256,11 @@ Create Room and Room Settings accept an optional purpose of up to 240 characters
 ## Contribution receipts
 
 `IterationAcceptance.tsx` sits under the displayed Iteration: the project owner accepts it (after stating whether the agreed Portfolio Use term allows public showing) or withdraws an acceptance; the contributor adds it to or removes it from their profile. `ConfirmedContributions.tsx` lists shown receipts on the person page and the public portfolio, the resume model adds a Project-Confirmed Contributions section, and `/receipts/:receiptId` (`ReceiptVerification.tsx`) shows a receipt and whether it still verifies.
+
+## Team Context Packs, AI agent access and Amity drafts
+
+- **Team Context Pack** (Kanban Board header): `ContextPackDialog` in `src/alloy/Hive.tsx` shows the Hub's `HIVE_CONTEXT.md` with its version, and offers Download, Copy and Rebuild. The pack is built by the server from what the viewer can read.
+- **AI Agents** (Alloy Settings, `/alloy/settings/agents`): `AgentAccessSettings` creates and revokes personal tokens for the read-only MCP endpoint. A new token is shown once, with the Claude Code `claude mcp add --transport http` command and the endpoint and header for other MCP clients.
+- **Draft Coding-Agent Prompt** (card details footer): `CardPromptDialog` starts from the server's card brief, which the member can edit, copy or download as `TASK.md`.
+- **Thread Drafts** (thread header, Rooms only): `ThreadDraftDialog` offers "Draft Decision Anchor", which creates a Decision Anchor on the thread's first message, and "Extract Tasks from Thread", which adds one Backlog card per line, each linked to the thread.
+- In all three, **Ask Amity to Draft** sends an ordinary request to the member's private Amity conversation after a quote, then fills the form with the answer for the member to edit. Nothing is created until the member confirms. The request names the card, or quotes the first 80 characters of the thread so Amity can find it, and tells Amity to read the records with `alloy_memory`. While Amity AI is unavailable, the dialog shows the quote's reason and the member can still write the draft themselves.
