@@ -20,6 +20,140 @@ interface Grant {
   exp: number;
   origin: string;
 }
+/** A Workbench build is played straight out of the ZIP its author uploaded. */
+interface BuildGrant {
+  v: 1;
+  scope: "alloy-build";
+  id: string;
+  key: string;
+  size: number;
+  exp: number;
+  origin: string;
+}
+/** The file types a build may contain. The backend refuses any other type when the build is shared. */
+const buildTypes: Record<string, string> = {
+  html: "text/html",
+  htm: "text/html",
+  js: "application/javascript",
+  mjs: "application/javascript",
+  css: "text/css",
+  json: "application/json",
+  wasm: "application/wasm",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  webp: "image/webp",
+  gif: "image/gif",
+  svg: "image/svg+xml",
+  ico: "image/x-icon",
+  mp3: "audio/mpeg",
+  ogg: "audio/ogg",
+  wav: "audio/wav",
+  mp4: "video/mp4",
+  webm: "video/webm",
+  woff: "font/woff",
+  woff2: "font/woff2",
+  ttf: "font/ttf",
+  txt: "text/plain",
+  data: "application/octet-stream",
+  bin: "application/octet-stream",
+  pck: "application/octet-stream",
+};
+const playPolicy =
+  "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
+type ZipEntry = { offset: number; compressed: number; size: number; method: number };
+/** Each archive's file list, kept while this instance lives and dropped when the object changes. */
+const directories = new Map<string, { etag: string; entries: Map<string, ZipEntry> }>();
+const u16 = (bytes: Uint8Array, at: number) => bytes[at] | (bytes[at + 1] << 8);
+const u32 = (bytes: Uint8Array, at: number) =>
+  (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+async function bytesOf(bucket: R2Bucket, key: string, range: R2Range) {
+  const object = await bucket.get(key, { range });
+  if (!object) throw Error("Build Unavailable.");
+  return new Uint8Array(await object.arrayBuffer());
+}
+/** Reads only the end of the ZIP, where its list of files is kept. */
+async function buildDirectory(bucket: R2Bucket, key: string) {
+  const head = await bucket.head(key);
+  if (!head) return null;
+  const cached = directories.get(key);
+  if (cached?.etag === head.etag) return cached.entries;
+  const tail = await bytesOf(bucket, key, { suffix: Math.min(head.size, 65557) });
+  let end = tail.length - 22;
+  while (end >= 0 && u32(tail, end) !== 0x06054b50) end--;
+  if (end < 0) throw Error("This build's ZIP could not be read.");
+  const size = u32(tail, end + 12),
+    start = u32(tail, end + 16),
+    tailStart = head.size - tail.length;
+  if (size > 4 * 1024 * 1024 || start + size > head.size)
+    throw Error("This build's ZIP could not be read.");
+  const list =
+    start >= tailStart
+      ? tail.subarray(start - tailStart, start - tailStart + size)
+      : await bytesOf(bucket, key, { offset: start, length: size });
+  const entries = new Map<string, ZipEntry>(),
+    decoder = new TextDecoder();
+  for (let at = 0; at + 46 <= list.length && u32(list, at) === 0x02014b50; ) {
+    const nameLength = u16(list, at + 28),
+      name = decoder.decode(list.subarray(at + 46, at + 46 + nameLength));
+    // Encrypted files and folders are never served.
+    if (!(u16(list, at + 8) & 1) && !name.endsWith("/"))
+      entries.set(name.normalize("NFC"), {
+        method: u16(list, at + 10),
+        compressed: u32(list, at + 20),
+        size: u32(list, at + 24),
+        offset: u32(list, at + 42),
+      });
+    at += 46 + nameLength + u16(list, at + 30) + u16(list, at + 32);
+  }
+  if (directories.size >= 64) directories.clear();
+  directories.set(key, { etag: head.etag, entries });
+  return entries;
+}
+async function playBuild(
+  request: Request,
+  env: DeliveryEnv,
+  grant: BuildGrant,
+  path: string,
+  baseHeaders: Record<string, string>,
+  allowed: string[],
+) {
+  if (!grant.key.startsWith("members/")) throw Error("Invalid build scope.");
+  const type = buildTypes[(path.split("/").pop() || "").split(".").pop()!.toLowerCase()],
+    entry = type
+      ? (await buildDirectory(env.UPLOADS, grant.key))?.get(path.normalize("NFC"))
+      : undefined;
+  if (!entry || ![0, 8].includes(entry.method))
+    return new Response("This file is not in the build.", { status: 404, headers: baseHeaders });
+  const headers = new Headers(baseHeaders);
+  headers.set("Content-Type", type);
+  headers.set("Content-Security-Policy", `${playPolicy}; frame-ancestors ${allowed.join(" ")}`);
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  const local = await bytesOf(env.UPLOADS, grant.key, { offset: entry.offset, length: 30 });
+  if (u32(local, 0) !== 0x04034b50) throw Error("This build's ZIP could not be read.");
+  if (!entry.compressed) return new Response(new Uint8Array(), { status: 200, headers });
+  const object = await env.UPLOADS.get(grant.key, {
+    range: {
+      offset: entry.offset + 30 + u16(local, 26) + u16(local, 28),
+      length: entry.compressed,
+    },
+  });
+  if (!object) throw Error("Build Unavailable.");
+  let sent = 0;
+  // A file never grows past the size its archive declares.
+  const bounded = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      sent += chunk.byteLength;
+      if (sent > entry.size) controller.error(new Error("Build file exceeded its declared size."));
+      else controller.enqueue(chunk);
+    },
+  });
+  const body =
+    entry.method === 8
+      ? object.body.pipeThrough(new DecompressionStream("deflate-raw"))
+      : object.body;
+  return new Response(body.pipeThrough(bounded), { status: 200, headers });
+}
 const encoder = new TextEncoder();
 function decode(value: string) {
   return Uint8Array.from(
@@ -36,7 +170,7 @@ async function key(secret: string) {
     ["sign", "verify"],
   );
 }
-async function verify(token: string, secret: string): Promise<Grant> {
+async function verify(token: string, secret: string): Promise<Grant | BuildGrant> {
   const [body, mac, ...extra] = token.split(".");
   if (!body || !mac || extra.length || !secret)
     throw Error("Invalid access link.");
@@ -49,7 +183,7 @@ async function verify(token: string, secret: string): Promise<Grant> {
     ))
   )
     throw Error("Invalid access link.");
-  const grant = JSON.parse(new TextDecoder().decode(decode(body))) as Grant;
+  const grant = JSON.parse(new TextDecoder().decode(decode(body))) as Grant | BuildGrant;
   if (
     grant.v !== 1 ||
     !grant.id ||
@@ -154,6 +288,11 @@ export default {
         .filter(Boolean);
       if (!allowed.includes(grant.origin))
         throw Error("This access link was issued by an unrecognized Foundry site.");
+      if ("scope" in grant) {
+        if (grant.scope !== "alloy-build" || placement !== "play")
+          throw Error("This link does not play a Workbench build.");
+        return await playBuild(request, env, grant, safePath(path), baseHeaders, allowed);
+      }
       const play = placement === "play";
       if (play && (!grant.prefix || !["play", "demo"].includes(grant.kind)))
         throw Error("This grant does not permit browser play.");
