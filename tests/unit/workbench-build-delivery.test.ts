@@ -118,9 +118,10 @@ describe("Playing a Workbench Build", () => {
       403
     );
     expect((await play("index.html", token({ origin: "https://example.test" }))).status).toBe(403);
-    const signed = token();
-    // Change the last character, whatever it is, so the signature no longer matches.
-    const tampered = signed.slice(0, -1) + (signed.endsWith("A") ? "B" : "A");
+    const [body, signature] = token().split(".");
+    // Change the signature's first character: the last one carries padding bits, so some
+    // replacements of it decode to the same signature.
+    const tampered = `${body}.${signature[0] === "A" ? "B" : "A"}${signature.slice(1)}`;
     expect((await play("index.html", tampered)).status).toBe(403);
     expect((await play("index.html", token({ exp: 1 }))).status).toBe(403);
   });
