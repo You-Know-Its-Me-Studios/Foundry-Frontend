@@ -1,0 +1,37 @@
+.appearance-menu {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+.appearance-menu > button[aria-expanded="true"] {
+  background: var(--amber-light);
+  color: var(--on-amber);
+}
+.appearance-panel {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  gap: 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 18px 20px 20px;
+  border: 2.5px solid var(--outline);
+  border-radius: var(--radius-card);
+  background: var(--popover-bg, var(--panel));
+  color: var(--outline);
+  box-shadow: var(--shadow);
+}
+.appearance-panel > h2 {
+  margin: 0 0 2px;
+  color: var(--outline);
+  font: 700 1.3rem/1.2 var(--body);
+}
+/* Navbar divider between a site's links and the Appearance button. */
+.navbar-divider {
+  flex: 0 0 auto;
+  align-self: center;
+  width: 1.5px;
+  height: 26px;
+  background: var(--pencil);
+}

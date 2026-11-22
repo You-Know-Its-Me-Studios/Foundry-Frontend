@@ -79,7 +79,6 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
   }, []);
   return (
     <nav className="secondary-navigation" aria-label="About Foundry">
-      <NavLink to="/how-it-works" prefetch="intent">How It Works</NavLink>
       <details
         className="site-more"
         ref={more}
@@ -100,6 +99,7 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
       >
         <summary>More</summary>
         <div>
+          <NavLink to="/how-it-works" prefetch="intent">How It Works</NavLink>
           <NavLink to="/marketplace" prefetch="intent">Marketplace</NavLink>
           <NavLink to="/news" prefetch="intent">News</NavLink>
           <NavLink to="/pricing" prefetch="intent">Pricing</NavLink>
