@@ -53,3 +53,7 @@ Identity is shared private account state, refreshed automatically on return/focu
 - **Other files:** listed without a preview.
 
 Download Package hands off to the usual download flow. Paid packages ask for immediate-delivery consent first. Store managers get the same Explore Contents in the release manager to preview their own packages.
+
+## Marketplace trust on the page
+
+`src/components/MarketTrust.tsx`: `UsedInProjects` (product Overview tab) and `WhatsInside` (product Deliverables tab, file types first and the file list and README on request), `PackagePreviewToggle` (release manager, ZIP full-product files), `BuiltWithSection` (project page) and `BuiltWithEditor` (project editor evidence step, choosing from the owner's Marketplace purchases), and `CourseGraduates` (course page, with the graduate's own opt-in). The API client is `src/services/trust.ts`.

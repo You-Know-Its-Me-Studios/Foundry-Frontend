@@ -1,0 +1,282 @@
+import { useState } from "react";
+import { useExpansion } from "../app/expansion";
+import { usePerson, useTask } from "../app/state";
+import { Link } from "./ApplicationNavigation";
+import { marketFileSize } from "./MarketplaceUI";
+import { ErrorBox } from "./ui";
+import { profilePath } from "../domain/profile-path";
+import { marketplaceServices } from "../services/marketplace";
+import { trustApi, type PackagePreview as Preview } from "../services/trust";
+import styles from "./MarketTrust.module.css";
+
+const LIMIT = 12;
+const productPath = (id: string) => `/marketplace/products/${encodeURIComponent(id)}`;
+const projectPath = (id: string) => `/projects/${encodeURIComponent(id)}`;
+
+/** Project page: the Marketplace products the project lists as Built With. */
+export function BuiltWithSection({ projectId }: { projectId: string }) {
+  const state = useExpansion(`built-with:${projectId}`, () => trustApi.projectProducts(projectId));
+  if (!state.data?.items.length) return null;
+  return (
+    <section className="detail-section" aria-labelledby="built-with-heading">
+      <h2 id="built-with-heading">Built With</h2>
+      <ul className={styles.list}>
+        {state.data.items.map(product => (
+          <li key={product.id}>
+            <Link to={productPath(product.id)}>{product.title}</Link>
+            <span className="small muted">{product.summary}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Project editor: choose up to twelve products from the owner's Marketplace purchases. */
+export function BuiltWithEditor({
+  value,
+  onChange
+}: {
+  value: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const library = useExpansion("built-with-library", () => marketplaceServices.library());
+  const owned = [
+    ...new Map((library.data?.items || []).map(item => [item.product.id, item.product])).values()
+  ];
+  const unknown = value.filter(id => !owned.some(product => product.id === id));
+  return (
+    <fieldset className={styles.editor}>
+      <legend className="field-label">Built With (Optional)</legend>
+      <p className="small muted">
+        List up to {LIMIT} Marketplace products you bought and use in this project. Each product
+        page then links here while the project is published.
+      </p>
+      <ErrorBox error={library.error} />
+      {library.data && !owned.length && !value.length && (
+        <p className="small muted">Products you buy on the Marketplace appear here.</p>
+      )}
+      <div className={styles.choices}>
+        {owned.map(product => (
+          <label className="check-label" key={product.id}>
+            <input
+              type="checkbox"
+              checked={value.includes(product.id)}
+              disabled={!value.includes(product.id) && value.length >= LIMIT}
+              onChange={event =>
+                onChange(
+                  event.target.checked
+                    ? [...value, product.id]
+                    : value.filter(id => id !== product.id)
+                )
+              }
+            />
+            {product.title}
+          </label>
+        ))}
+        {unknown.map(id => (
+          <label className="check-label" key={id}>
+            <input
+              type="checkbox"
+              checked
+              onChange={() => onChange(value.filter(item => item !== id))}
+            />
+            A listed product you sell or no longer hold
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/** Product page: published Foundry projects that list this product. */
+export function UsedInProjects({ productId }: { productId: string }) {
+  const state = useExpansion(`product-projects:${productId}`, () =>
+    trustApi.productProjects(productId)
+  );
+  if (!state.data?.total) return null;
+  const { total, items } = state.data;
+  return (
+    <section className="commerce-product-section" aria-labelledby="used-in-heading">
+      <h2 id="used-in-heading">
+        Used in {total} Published Foundry {total === 1 ? "Project" : "Projects"}
+      </h2>
+      <ul className={styles.list}>
+        {items.map(project => (
+          <li key={project.id}>
+            <Link to={projectPath(project.id)}>{project.name}</Link>
+            <span className="small muted">{project.tagline}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function PackageContents({ productId, preview }: { productId: string; preview: Preview }) {
+  const [open, setOpen] = useState(false);
+  const state = useExpansion(
+    `package-contents:${productId}:${preview.fileId}`,
+    () => trustApi.packageContents(productId, preview.fileId),
+    { enabled: open }
+  );
+  return (
+    <article className={styles.package}>
+      <h3>{preview.name}</h3>
+      <p className="small muted">
+        Version {preview.version} · {preview.platform} · {preview.fileCount.toLocaleString()}{" "}
+        {preview.fileCount === 1 ? "file" : "files"} · {marketFileSize(preview.totalSize)} unpacked
+      </p>
+      <ul className={styles.types} aria-label="File Types">
+        {preview.extensions.map(type => (
+          <li key={type.extension || "none"}>
+            {type.extension ? `.${type.extension}` : "No extension"} · {type.files}
+          </li>
+        ))}
+        {preview.otherExtensions > 0 && <li>{preview.otherExtensions} more types</li>}
+      </ul>
+      {!open ? (
+        <button type="button" className="button subtle" onClick={() => setOpen(true)}>
+          {preview.readme ? "View Files and README" : "View Files"}
+        </button>
+      ) : (
+        <>
+          <ErrorBox error={state.error} />
+          {state.data?.readme?.text && (
+            <details open>
+              <summary>{state.data.readme.path}</summary>
+              <pre className={styles.readme}>{state.data.readme.text}</pre>
+              {state.data.readme.truncated && (
+                <p className="small muted">The README is longer than this preview.</p>
+              )}
+            </details>
+          )}
+          {state.data?.entries && (
+            <details>
+              <summary>All Files</summary>
+              <ul className={styles.tree}>
+                {state.data.entries.map(entry => (
+                  <li key={entry.path}>
+                    <span>{entry.path}</span>
+                    <span className="muted">{marketFileSize(entry.size)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      )}
+    </article>
+  );
+}
+
+/** Product page: packages whose seller shows the file list and README before purchase. */
+export function WhatsInside({ productId }: { productId: string }) {
+  const state = useExpansion(`package-preview:${productId}`, () =>
+    trustApi.packagePreviews(productId)
+  );
+  if (!state.data?.packages.length) return null;
+  return (
+    <section aria-labelledby="whats-inside-heading">
+      <h3 id="whats-inside-heading">What&apos;s Inside</h3>
+      <p className="small muted">
+        The seller shows each package&apos;s files and README before purchase. Files download after
+        purchase.
+      </p>
+      {state.data.packages.map(preview => (
+        <PackageContents key={preview.fileId} productId={productId} preview={preview} />
+      ))}
+    </section>
+  );
+}
+
+/** Seller release manager: show or hide one ZIP package's contents before purchase. */
+export function PackagePreviewToggle({
+  fileId,
+  enabled,
+  onChanged
+}: {
+  fileId: string;
+  enabled: boolean;
+  onChanged: () => void;
+}) {
+  const task = useTask();
+  return (
+    <>
+      <label className="check-label">
+        <input
+          type="checkbox"
+          checked={enabled}
+          disabled={task.pending}
+          onChange={event => {
+            const next = event.target.checked;
+            void task.run(
+              async () => {
+                await trustApi.setPackagePreview(fileId, next);
+                onChanged();
+              },
+              next ? "Contents shown before purchase." : "Contents hidden before purchase."
+            );
+          }}
+        />
+        Show Contents Before Purchase
+      </label>
+      <ErrorBox error={task.error} />
+    </>
+  );
+}
+
+/** Course page: graduates who chose to be listed and are building in a published project. */
+export function CourseGraduates({ courseId }: { courseId: string }) {
+  const person = usePerson();
+  const state = useExpansion(`course-graduates:${courseId}`, () => trustApi.graduates(courseId));
+  const mine = useExpansion(`course-graduate:${courseId}`, () => trustApi.graduate(courseId), {
+    enabled: !!person
+  });
+  const task = useTask();
+  const listed = state.data?.items || [];
+  if (!listed.length && !mine.data?.completed) return null;
+  return (
+    <section aria-labelledby="graduates-heading">
+      <h2 id="graduates-heading">Graduates Building on Foundry</h2>
+      {listed.length > 0 ? (
+        <ul className={styles.list}>
+          {listed.map(item => (
+            <li key={item.person.id}>
+              <Link to={profilePath(item.person)}>{item.person.name}</Link>
+              <span className="small muted">
+                Building{" "}
+                {item.projects.map((project, index) => (
+                  <span key={project.id}>
+                    {index > 0 && ", "}
+                    <Link to={projectPath(project.id)}>{project.name}</Link>
+                  </span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="small muted">No graduates are listed yet.</p>
+      )}
+      {mine.data?.completed && (
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={mine.data.showAsGraduate}
+            disabled={task.pending}
+            onChange={event => {
+              const show = event.target.checked;
+              void task.run(async () => {
+                await trustApi.setGraduate(courseId, show);
+                await Promise.all([mine.refresh(), state.refresh()]);
+              });
+            }}
+          />
+          List me here while I&apos;m building in a published project
+        </label>
+      )}
+      <ErrorBox error={task.error} />
+    </section>
+  );
+}

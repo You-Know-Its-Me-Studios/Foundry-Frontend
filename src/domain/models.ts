@@ -229,6 +229,8 @@ export interface Project extends DemoMetadata {
   humanReview: string;
   expectations: string;
   evidence: Evidence[];
+  /** Marketplace products the project lists as Built With. */
+  builtWith?: Id[];
   terms: CollaborationTerms;
   termsHistory: TermsRevision[];
   createdAt: ISODate;

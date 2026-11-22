@@ -83,6 +83,7 @@ import {
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { SectionLoader } from "../components/loading/Loaders";
 import { addressesProfile, profilePath } from "../domain/profile-path";
+import { BuiltWithSection } from "../components/MarketTrust";
 export function ProjectDetail() {
   const { projectId } = useParams();
   const { data } = useApp();
@@ -333,6 +334,9 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                   </div>
                 </div>
               </section>
+            )}
+            {["overview", "evidence"].includes(selectedSection) && (
+              <BuiltWithSection projectId={p.id} />
             )}
             {selectedSection === "roles" && (
               <section id="roles" className="detail-section">

@@ -31,6 +31,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { authenticationPath } from "../domain/application";
 import type { MarketQuote } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
+import { UsedInProjects, WhatsInside } from "../components/MarketTrust";
 
 const informationTabs = [
   ["overview", "Overview"],
@@ -555,10 +556,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </details>
                   </>
                 )}
+                {tab === "overview" && !preview && <UsedInProjects productId={p.id} />}
                 {tab === "deliverables" && (
                   <section className="commerce-product-section">
                     <h2>Deliverables</h2>
                     <p className="preserve-lines">{p.deliverables}</p>
+                    {!preview && <WhatsInside productId={p.id} />}
                     {p.bundleProductIds.length > 0 && (
                       <section>
                         <h3>Included Products</h3>

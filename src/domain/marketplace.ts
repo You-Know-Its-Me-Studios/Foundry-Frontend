@@ -161,6 +161,8 @@ export interface MarketRelease {
 }
 export interface MarketFile {
   id: string;
+  /** The seller shows this ZIP package's file list and README before purchase. */
+  packagePreview?: boolean;
   storefrontId: string;
   productId: string;
   releaseId: string;
