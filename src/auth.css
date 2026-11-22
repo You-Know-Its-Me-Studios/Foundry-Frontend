@@ -141,11 +141,6 @@
   margin: 24px 0 0 !important;
   font-size: 13px !important;
 }
-.authentication-consent {
-  font-size: 13px !important;
-  line-height: 1.6 !important;
-  margin: 20px 0 0 !important;
-}
 .authentication-sso {
   margin-bottom: 24px;
 }

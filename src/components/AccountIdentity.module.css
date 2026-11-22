@@ -1,0 +1,63 @@
+.card {
+  display: grid;
+  gap: 12px;
+}
+.card h2 {
+  margin: 0;
+}
+.lede {
+  margin: 0;
+  color: var(--muted);
+}
+.status {
+  margin: 0;
+  font-weight: 600;
+}
+.form {
+  display: grid;
+  gap: 14px;
+}
+.needsTitle {
+  margin: 4px 0 0;
+  font-size: 1rem;
+}
+.needs {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.needs li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.needs svg {
+  flex: none;
+}
+.footer {
+  display: grid;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line, var(--outline));
+}
+.consent {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.consent input {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+}
+.consent a {
+  color: var(--accent);
+  font-weight: 600;
+}

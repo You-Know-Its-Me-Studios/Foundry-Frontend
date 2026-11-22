@@ -16,6 +16,7 @@ import {
   safeApplicationDestination
 } from "../domain/application";
 import { InlineLoader } from "../components/loading/Loaders";
+import { ConsentBox, ConsentStatement } from "../components/ConsentText";
 const providerErrors: Record<string, string> = {
   "oauth-state": "Your sign-in request expired. Please try again.",
   "oauth-cancelled": "Sign-in was canceled.",
@@ -334,6 +335,37 @@ export function Authentication({ register = false }: { register?: boolean }) {
         >
           {register ? "Create Account" : "Sign In"}
         </button>
+        {register && (
+          <ConsentBox>
+            {terms ? (
+              <p>
+                <ConsentStatement
+                  text={terms.statement}
+                  links={[
+                    { phrase: "Terms of Service", to: terms.url },
+                    { phrase: "Community Guidelines", to: terms.guidelinesUrl }
+                  ]}
+                />{" "}
+                See our{" "}
+                <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+                  Privacy Policy
+                </Link>
+                . Accounts are for adults aged 18 and older.
+              </p>
+            ) : termsError ? (
+              <>
+                <ErrorBox error={termsError} />
+                <button type="button" className="button subtle" onClick={reloadTerms}>
+                  Retry Terms of Service
+                </button>
+              </>
+            ) : (
+              <p>
+                <InlineLoader status label="Loading the Terms of Service…" />
+              </p>
+            )}
+          </ConsentBox>
+        )}
       </form>
       {application === "alloy" && providerControls}
       {appLoading && !loadError && (
@@ -366,41 +398,6 @@ export function Authentication({ register = false }: { register?: boolean }) {
           <summary>Already Signed In to Alloy?</summary>
           {ssoControl}
         </details>
-      )}
-      {register && (
-        <div className="authentication-consent">
-          <p>
-            Accounts are for adults aged 18 and older.{" "}
-            {terms &&
-              terms.statement.split(/(Terms of Service|Community Guidelines)/).map((part, index) =>
-                part === "Terms of Service" ? (
-                  <Link key={index} to={terms.url}>
-                    {part}
-                  </Link>
-                ) : part === "Community Guidelines" ? (
-                  <Link key={index} to={terms.guidelinesUrl}>
-                    {part}
-                  </Link>
-                ) : (
-                  part
-                )
-              )}{" "}
-            See our <Link to="/privacy">Privacy Policy</Link>.
-          </p>
-          {!terms && !termsError && (
-            <p>
-              <InlineLoader status label="Loading the Terms of Service…" />
-            </p>
-          )}
-          {termsError && (
-            <>
-              <ErrorBox error={termsError} />
-              <button type="button" className="button subtle" onClick={reloadTerms}>
-                Retry Terms of Service
-              </button>
-            </>
-          )}
-        </div>
       )}
     </AuthenticationFrame>
   );

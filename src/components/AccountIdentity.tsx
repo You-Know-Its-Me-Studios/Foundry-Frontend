@@ -8,6 +8,15 @@ import { request } from "../services/api";
 import { identityLabels, type IdentityStatus } from "../domain/identity";
 import { ErrorBox } from "./ui";
 import { DiditVerification, type VerificationSession } from "./DiditVerification";
+import { CheckCircle } from "@phosphor-icons/react";
+import styles from "./AccountIdentity.module.css";
+
+/** What a member needs ready before the camera opens. */
+const NEEDS = [
+  "A valid government-issued photo ID",
+  "A device camera that is uncovered and working",
+  "To take a selfie, a short video and photos of your ID"
+];
 interface Verification {
   available: boolean;
   verified: boolean;
@@ -124,23 +133,30 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
       await refreshIdentity();
     });
   };
+  const status = (
+    verified ? "verified" : v?.identityStatus || account?.identityStatus || "not-started"
+  ) as IdentityStatus;
   return (
-    <section className="panel form-stack" id="identity" aria-label="Identity Verification">
-      <h2>Identity Verification</h2>
-      {!error && (
-        <p role="status">
-          {
-            identityLabels[
-              (verified
-                ? "verified"
-                : v?.identityStatus || account?.identityStatus || "not-started") as IdentityStatus
-            ]
-          }
+    <section className={`panel ${styles.card}`} id="identity" aria-labelledby="identity-heading">
+      <h2 id="identity-heading">ID Verification</h2>
+      <p className={styles.lede}>
+        {verified
+          ? "Your identity is verified."
+          : "Verify your account with a government-issued ID. This usually takes a few minutes."}
+      </p>
+      {!error && status !== "not-started" && !verified && (
+        <p className={styles.status} role="status">
+          {identityLabels[status]}
+        </p>
+      )}
+      {verified && (
+        <p className={styles.status} role="status">
+          {identityLabels.verified}
         </p>
       )}
       {!verified && v && !session && (
         <form
-          className="form-stack"
+          className={styles.form}
           onSubmit={e => {
             e.preventDefault();
             if (pending) return;
@@ -154,54 +170,58 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
           }}
         >
           {!error && v.reason && <p role="status">{v.reason}</p>}
-          <p>{v.disclosure.text}</p>
-          <p>
-            <Link
-              className="text-link"
-              to="/biometric-data-policy"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Biometric Data Policy
-            </Link>
-            {" · "}
-            <Link className="text-link" to="/privacy" target="_blank" rel="noopener noreferrer">
-              Privacy Policy
-            </Link>
-            {" · "}
-            <a
-              className="text-link"
-              href={v.disclosure.providerPrivacyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Didit Privacy Policy
-            </a>
-          </p>
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={disclosure}
-              onChange={e => setDisclosure(e.target.checked)}
-              required={!checkOnly}
-            />
-            I agree to this collection and use of my ID images and face data
-          </label>
-          <ErrorBox variant="inline" error={error} />
-          <button
-            className="button"
-            disabled={pending || !v.available || (!checkOnly && !disclosure)}
-          >
-            {checkOnly ? (
-              "Check Verification"
-            ) : v.canResume ? (
-              "Continue Verification"
-            ) : error ? (
-              "Retry Verification"
-            ) : (
-              "Verify Identity"
+          {!checkOnly && (
+            <>
+              <h3 className={styles.needsTitle}>What You Will Need</h3>
+              <ul className={styles.needs}>
+                {NEEDS.map(need => (
+                  <li key={need}>
+                    <CheckCircle size={20} weight="fill" aria-hidden="true" />
+                    {need}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <div className={styles.footer}>
+            {!checkOnly && (
+              <label className={styles.consent}>
+                <input
+                  type="checkbox"
+                  checked={disclosure}
+                  onChange={e => setDisclosure(e.target.checked)}
+                  required
+                />
+                <span>
+                  {v.disclosure.text}{" "}
+                  <Link to="/biometric-data-policy" target="_blank" rel="noopener noreferrer">
+                    Learn More
+                  </Link>
+                  {" · "}
+                  <a
+                    href={v.disclosure.providerPrivacyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Didit Privacy Policy
+                  </a>
+                </span>
+              </label>
             )}
-          </button>
+            <ErrorBox variant="inline" error={error} />
+            <button
+              className="button full"
+              disabled={pending || !v.available || (!checkOnly && !disclosure)}
+            >
+              {checkOnly
+                ? "Check Verification"
+                : v.canResume
+                  ? "Continue Verification"
+                  : error
+                    ? "Retry Verification"
+                    : "Continue"}
+            </button>
+          </div>
         </form>
       )}
       {!verified && session && (
@@ -220,8 +240,8 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
         />
       )}
       {!verified && session && (
-        <button type="button" className="text-link" disabled={pending} onClick={cancel}>
-          Cancel Verification
+        <button type="button" className="button subtle full" disabled={pending} onClick={cancel}>
+          Cancel
         </button>
       )}
       {(verified || !v) && <ErrorBox variant="inline" error={error} />}
