@@ -2,9 +2,9 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-11-21-launch-3",
-    "publicVersion": "3.10",
-    "effectiveAt": "2026-11-21T17:00:00.000Z",
+    "version": "2026-11-22-launch-1",
+    "publicVersion": "3.11",
+    "effectiveAt": "2026-11-22T00:15:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -16,6 +16,13 @@
       "minimumAge": 18
     },
     "sections": [
+      {
+        "id": "dispute-notice",
+        "title": "Important Notice About Disputes",
+        "paragraphs": [
+          "Please read Dispute Resolution and Arbitration below. It requires most disputes between you and Foundry to be resolved by binding individual arbitration instead of in court, and it includes a waiver of class actions and jury trials. You can opt out within 30 days after you first accept these Terms by sending one email to {{FOUNDRY_LEGAL_CONTACT_EMAIL}}, as that section explains. Opting out does not affect your account."
+        ]
+      },
       {
         "id": "service",
         "title": "Foundry and These Terms",
@@ -55,7 +62,8 @@
         "paragraphs": [
           "You retain the rights you hold in the material you submit. Listing work on Foundry does not transfer its ownership to Foundry or another member. You are responsible for having the rights needed to upload, display, share, or license it, including permissions for team work, third-party assets, and AI-assisted material.",
           "You give Foundry permission to host, store, process, reproduce, format, and display your content as needed to operate the service and carry out your sharing choices. Public material may appear in discovery and previews. Private material should remain restricted to the audiences authorized by its workflow. This permission does not give Foundry ownership of your work or permission to sell it as its own product.",
-          "Remove or correct content you are not authorized to share. Copies already received by other members, public links, screenshots, and records legitimately retained for collaboration or moderation may remain after you remove a public item."
+          "Remove or correct content you are not authorized to share. Copies already received by other members, public links, screenshots, and records legitimately retained for collaboration or moderation may remain after you remove a public item.",
+          "If you send us feedback or suggestions about Foundry, you allow us to use them without restriction or payment. You do not have to give feedback, and this gives us no rights in your projects, products or other content."
         ]
       },
       {
@@ -85,10 +93,23 @@
           "Eligible purchases and subscriptions use Stripe-hosted checkout. The purchase screen states the price, billing frequency, delivery, and applicable conditions before payment. Free registration does not require a card.",
           "Members may describe cash-paid work or other collaboration terms in roles and offers. A listing or accepted offer does not mean Foundry has collected funds or guaranteed payment. Foundry does not currently provide escrow, insured payments, payment protection, guaranteed payouts, or a guaranteed dispute outcome.",
           "Any future paid feature must show its actual price, deliverable, renewal conditions where relevant, and applicable purchase policies before payment. These terms do not invent a refund entitlement or take away rights provided by applicable law. Do not send card details, banking credentials, or identity documents through ordinary conversations.",
-          "For a specific commercial opportunity first established through Foundry’s website or Alloy community, do not deliberately divert the arrangement to avoid an applicable, previously disclosed Foundry fee or a required workflow that is actually available. This includes diversion through DMs, external services, direct payments, intermediaries, or falsely describing paid work as unpaid. The rule applies to all users, including community members who have not signed the optional Foundry Commercial Access Agreement.",
+          "For a specific commercial opportunity first established through Foundry’s website or Alloy community, do not deliberately divert the arrangement to avoid an applicable, previously disclosed Foundry fee or a required workflow that is actually available. This includes diversion through DMs, external services, direct payments, intermediaries, or falsely describing paid work as unpaid. The rule applies to every member, whether or not they have signed the Foundry Commercial Access Agreement.",
           "The restriction follows that identified opportunity and the agreed scope or expressly agreed changes subject to its disclosed obligations. It does not cover every future transaction between members. Genuine unpaid collaboration remains free. An independently established relationship or unrelated later project is not covered merely because both people use Foundry.",
           "Paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing, and members must use available application, invitation, offer, scope, and delivery controls for that opportunity. Discussions may use Alloy or other communication tools. No requirement applies to an unavailable checkout and no fee is created solely by a direct payment made while the relevant Foundry payment workflow was unavailable. Processing requirements and fees apply only when available, clearly disclosed, and agreed before becoming payable; they cannot be imposed retroactively on earlier free activity.",
-          "The optional Foundry Commercial Access Agreement explains the commitments for agreement-gated access. It requires separate explicit acceptance; general Terms acceptance does not sign that agreement. The basic anti-circumvention rule and moderation standards in these Terms and the Community Guidelines apply whether or not you choose optional commercial access."
+          "The Foundry Commercial Access Agreement is required to start or join a paid project: you must sign it before you publish a project with paid roles, take one over or join one. It requires separate explicit acceptance; accepting these Terms does not sign it. The anti-circumvention rule and moderation standards in these Terms and the Community Guidelines apply whether or not you have signed it.",
+          "Foundry’s current membership prices and platform fees are listed on the Pricing page. We give at least 30 days’ notice before a price or fee increase applies to you. An increase never applies to a period you have already paid for or to a sale already made.",
+          "Payment processing services for sellers on Foundry are provided by Stripe and are subject to the Stripe Connected Account Agreement (stripe.com/legal/connect-account), which includes the Stripe Services Agreement (stripe.com/legal/ssa). By agreeing to these Terms or continuing to operate as a seller on Foundry, you agree to be bound by those agreements, as Stripe may modify them from time to time. As a condition of Foundry enabling payment processing through Stripe, you agree to give Foundry accurate and complete information about you and your business, and you authorize Foundry to share it, and transaction information related to your use of Stripe’s payment processing services, with Stripe. Stripe’s Privacy Policy (stripe.com/privacy) explains how Stripe handles personal information."
+        ]
+      },
+      {
+        "id": "memberships",
+        "title": "Paid Memberships and Automatic Renewal",
+        "paragraphs": [
+          "Plus and Pro are paid memberships billed in advance, monthly or annually, through Stripe-hosted checkout. A membership renews automatically at the end of each period, at the price stated when you bought it or later notified to you, until you cancel. Before you pay, the purchase screen states the price, the billing period and how to cancel, and asks for your separate agreement to automatic renewal.",
+          "You can cancel online at any time: open Billing in your workspace and choose Cancel Membership. Cancellation takes effect at the end of the period you have paid for. Your membership stays active until then and does not renew. We do not refund the unused part of a period unless the law requires it.",
+          "After you buy a membership we email you an acknowledgment with its price, its renewal terms and how to cancel. If you are on an annual plan, we email you a reminder 30 to 60 days before each renewal.",
+          "We give at least 30 days’ notice by email before a price increase applies to your renewal. If you do not agree, cancel before the renewal date. Taxes are calculated at checkout and can change with the law or your location.",
+          "Monthly allowances, such as project bids and Amity AI credits, are issued each subscription month and do not roll over."
         ]
       },
       {
@@ -116,16 +137,20 @@
         "paragraphs": [
           "Use Report on the relevant Foundry content or Alloy message or community to raise a concern. For account or other support concerns, contact {{FOUNDRY_SUPPORT_CONTACT_EMAIL}}. For privacy or rights concerns, contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}}. Include the relevant URL and a concise description.",
           "We may review reports, request context, restrict content or access, pause a listing, or take account or community moderation action for a violation, attempted circumvention, abuse, or security concern. Violations or attempted circumvention may result in removal of commercial access, a temporary or permanent restriction from Foundry communities, and suspension or permanent deactivation of the Foundry account. Moderation does not require proving financial loss. Reports and automated flags are prompts for human review, not automatic findings of misconduct, and no report guarantees a particular outcome.",
+          "We do not tell the person who made a report what action, if any, was taken. When we remove your content, we tell you and give you a case identifier.",
           "You may ask for a moderation decision to be reviewed by contacting us with its case identifier and relevant additional information. Do not include unnecessary personal information or publish private reports to pressure another member.",
           "Separately from moderation, You Know Its Me Studios, Inc., operating Foundry, may pursue civil legal proceedings and legally available remedies for recoverable losses caused by a violation, including applicable unpaid fees where recoverable. A claim and any recovery depend on the facts, applicable law, required proof, and available defenses. These Terms impose no automatic fine, preset damages, criminal consequence, or guaranteed recovery of legal costs."
         ]
       },
       {
         "id": "ending",
-        "title": "Ending Your Use",
+        "title": "Ending Your Use, Suspension and Termination",
         "paragraphs": [
           "You may stop using Foundry, sign out, change your visibility, withdraw eligible applications, and leave communities through the available controls. Contact us to request account closure or personal-data removal; these requests are handled manually and may require identity confirmation.",
-          "Account closure or suspension does not cancel obligations you have agreed with another member, transfer ownership, erase another person’s legitimate contribution, or guarantee removal of copies already shared. We may retain records needed for existing collaborations, security, reports, legal obligations, and resolving a request, as described in the Privacy Policy."
+          "Account closure or suspension does not cancel obligations you have agreed with another member, transfer ownership, erase another person’s legitimate contribution, or guarantee removal of copies already shared. We may retain records needed for existing collaborations, security, reports, legal obligations, and resolving a request, as described in the Privacy Policy.",
+          "We may suspend or end your access to all or part of Foundry if you violate these Terms, the Community Guidelines or the law, if your use creates a security or legal risk, or if we stop offering the service. Where we reasonably can, we tell you why and give you a chance to respond, unless the law or an ongoing investigation prevents it.",
+          "Ending or suspending an account does not cancel a completed purchase or take away amounts a seller has already earned from completed sales. Stripe pays those amounts under the seller’s Stripe account terms, subject to refunds, disputes, chargebacks and legal holds. If we end an account for a violation, access to the service, including items delivered through it, may end. If we end a paid membership for a reason other than your violation, we refund the unused part of the paid period.",
+          "The sections that by their nature should continue after your use ends continue to apply. They include Your Content and Rights for content already shared, Agreements Between Members, Disclaimer of Warranties, Limitation of Liability, Indemnification, Dispute Resolution and Arbitration, Governing Law and Venue, and General Terms."
         ]
       },
       {
@@ -137,13 +162,60 @@
         ]
       },
       {
+        "id": "disclaimers",
+        "title": "Disclaimer of Warranties",
+        "paragraphs": [
+          "To the extent permitted by law, Foundry and Alloy are provided “as is” and “as available”. You Know Its Me Studios, Inc. makes no warranties, express or implied, including implied warranties of merchantability, fitness for a particular purpose, title and non-infringement. We do not warrant that the service will be uninterrupted, secure or free of errors, or that content from members or from Amity AI is accurate or reliable.",
+          "Some laws do not allow certain warranties to be excluded. Where that is so, these exclusions apply only as far as the law allows, and you keep any rights the law says cannot be waived."
+        ]
+      },
+      {
+        "id": "liability",
+        "title": "Limitation of Liability",
+        "paragraphs": [
+          "To the extent permitted by law, You Know Its Me Studios, Inc. and its officers, employees and agents are not liable for indirect, incidental, special, consequential, exemplary or punitive damages, or for lost profits, revenue, data or goodwill, arising from or related to Foundry, Alloy or these Terms, whatever the legal theory and even if we were told the damage was possible.",
+          "To the extent permitted by law, our total liability for all claims arising from or related to Foundry, Alloy or these Terms is limited to the greater of the fees you paid to Foundry in the three months before the claim arose and $100.",
+          "Nothing in these Terms limits liability that the law does not allow to be limited, including liability for fraud, gross negligence or willful misconduct."
+        ]
+      },
+      {
+        "id": "indemnification",
+        "title": "Indemnification",
+        "paragraphs": [
+          "You agree to indemnify and hold harmless You Know Its Me Studios, Inc. and its officers, employees and agents from third-party claims, and from the resulting losses, damages and reasonable costs including attorneys’ fees, to the extent they arise from your content, your conduct on Foundry or Alloy, or your violation of these Terms. Your obligation is limited to those three causes. We will tell you promptly about a claim, and you are not responsible for any part of a claim caused by our own conduct."
+        ]
+      },
+      {
+        "id": "disputes",
+        "title": "Dispute Resolution and Arbitration",
+        "paragraphs": [
+          "This section applies to any dispute, claim or controversy between you and You Know Its Me Studios, Inc. about Foundry, Alloy or your use of them, including these Terms. It applies only to those disputes. It does not apply to disputes between members.",
+          "Before starting an arbitration or a court case, the party with the dispute must send the other a written notice describing the dispute and the outcome it wants: you to {{FOUNDRY_LEGAL_CONTACT_EMAIL}}, and we to the email address on your account. Both sides then have 30 days to try to resolve it. Any time limit for bringing the claim is paused during those 30 days.",
+          "If the dispute is not resolved in that time, you and we agree to resolve it by binding individual arbitration administered by the American Arbitration Association (AAA) under its Consumer Arbitration Rules, instead of in court, except as stated in this section. The arbitrator’s decision is final and may be entered as a judgment in any court with jurisdiction. The AAA’s rules and fee information are at adr.org. The Federal Arbitration Act governs this section.",
+          "You and we each give up the right to a jury trial and the right to bring or take part in a class action, a class arbitration or any other representative proceeding. Claims may be brought only on an individual basis. An arbitrator may not combine more than one person’s claims without the agreement of everyone involved, except as described for mass filings below.",
+          "Either of us may bring an individual claim in small claims court instead of arbitration if it qualifies. A claim for public injunctive relief, meaning relief that mainly benefits the general public, is decided by a court and not by an arbitrator. That court claim is paused until the individual claims between you and us have been arbitrated.",
+          "This agreement is mutual. It gives us no right to go to court that you do not also have, and it applies to our claims against you in the same way that it applies to your claims against us.",
+          "You may opt out of this arbitration agreement within 30 days after you first accept these Terms by sending one email from your account’s email address to {{FOUNDRY_LEGAL_CONTACT_EMAIL}} saying that you opt out of arbitration. You only need to do this once. It never has to be repeated or renewed. If you opt out, disputes are resolved in court under Governing Law and Venue, and the rest of these Terms still applies.",
+          "If 25 or more similar demands are filed against us by or with the help of the same law firm or organization, the AAA may administer them in batches under its rules for mass arbitrations. Time limits for the claims waiting in later batches are paused until those claims are heard. The result of one case does not decide any other case unless the people in that other case agree. No bellwether result is binding on anyone else.",
+          "This section does not apply to a claim that was already filed in court or arbitration, or that one of us had already notified the other of in writing, before you accepted this version of the Terms. If we change this section, the change applies to you only after we give you notice and you accept the changed Terms, and never to a dispute that had already been filed or notified.",
+          "If the class action waiver is found unenforceable for a particular claim, that claim is decided in court and the rest of this section still applies to every other claim."
+        ]
+      },
+      {
+        "id": "governing-law",
+        "title": "Governing Law and Venue",
+        "paragraphs": [
+          "These Terms are governed by the laws of the State of Florida, without regard to its conflict-of-law rules, and by the Federal Arbitration Act for the arbitration agreement. Any dispute that is not arbitrated, including one brought after an opt-out, is brought only in the state or federal courts located in or serving St. Johns County, Florida, and you and we consent to those courts. This does not take away consumer protections that the law of the place where you live says cannot be waived."
+        ]
+      },
+      {
         "id": "changes",
         "title": "Changes and Contact",
         "paragraphs": [
-          "We may update these Terms and the Commercial Access Agreement. Each revised document will show its effective date.",
+          "We may update these Terms. Each revised version shows its effective date.",
           "For changes that materially affect your rights or obligations, we will provide at least 30 days’ advance notice by email or a prominent notice within Foundry. Changes required by law or urgently needed to address security or abuse may take effect sooner, with notice as soon as reasonably practicable.",
           "By continuing to use the affected services after the revised terms take effect and the required notice has been provided, you agree to those changes, except where applicable law requires separate express agreement. If you do not agree, you must stop using the affected services.",
-          "Changes apply prospectively. Where separate express agreement is required, we will request it before applying the relevant change to you."
+          "Changes apply prospectively. Where separate express agreement is required, we will request it before applying the relevant change to you. Changes to Dispute Resolution and Arbitration follow the rule stated in that section."
         ]
       },
       {
@@ -151,11 +223,12 @@
         "title": "Marketplace Products and Storefronts",
         "paragraphs": [
           "Marketplace products are acquired through a Foundry account and delivered through Foundry. Free claims do not require a payment card. Product listings identify the seller, release state, deliverables, compatibility, AI involvement, license, update entitlement and refund policy. A preorder is a commitment to a future charge after the promised usable product is available; a demo or placeholder does not fulfil that promise. Buyers may cancel before release charging, receive delay notices and retain the agreed terms. Payment recovery does not grant access before a successful payment.",
-          "Adults may operate one owned storefront. A free storefront and free products need no identity verification, seller agreement or payment setup. Before publishing paid products or taking paid transactions, the owner must have valid Foundry identity verification, expressly accept the separate Marketplace Seller Agreement and be ready to take payments through Stripe. Invited verified staff can manage products and support; only the storefront owner controls payment accounts, subscriptions, billing and refund decisions. One recipient receives proceeds and handles collaborator distributions. Sellers must hold distribution rights, preserve upstream licenses and notices, describe AI involvement honestly, and avoid malicious or misleading files and manipulated reviews. Plugins for major corporate ecosystems are outside the launch scope; standalone games made with commercial engines are permitted.",
-          "New memberships include Foundry and Alloy under the current access rules. Free includes 5 active paid products and a 5% Foundry platform fee. Plus includes 25 active paid products and a 3% Foundry platform fee. Pro includes unlimited active paid products and a 1% Foundry platform fee. The Foundry platform fee is deducted from each paid product sale to operate the platform and provide its current hosting and delivery services. Payment-processing costs and applicable taxes are separate. Free products do not count toward the paid-product allowance. Existing seller subscriptions, published catalogs, purchased allowances, orders and acquired buyer rights retain their established terms; the new memberships do not silently reprice or cancel them.",
+          "Adults may operate one owned storefront. A free storefront and free products need no identity verification, seller agreement or payment setup. Before publishing paid products or taking paid transactions, the owner must have valid Foundry identity verification, expressly accept the separate Marketplace Seller Agreement and be ready to take payments through Stripe. Invited verified staff can manage products and support; only the storefront owner controls payment accounts, subscriptions, billing and refund decisions. One recipient receives proceeds and handles collaborator distributions. Sellers must hold distribution rights, preserve upstream licenses and notices, describe AI involvement honestly, and avoid malicious or misleading files and manipulated reviews.",
+          "New memberships include Foundry and Alloy under the current access rules. Each membership’s paid-product allowance and Foundry platform fee are listed on the Pricing page. The platform fee is taken from each paid product sale to operate the platform and provide its current hosting and delivery services. Payment-processing costs and applicable taxes are separate. Free products do not count toward the paid-product allowance. We give at least 30 days’ notice before a fee increase applies, and a sale keeps the fee recorded when it was made. Existing seller subscriptions, published catalogs, purchased allowances, orders and acquired buyer rights retain their established terms; the new memberships do not silently reprice or cancel them.",
           "Commission is calculated on the product amount after discounts and before separately collected tax. Processing and applicable account or payout costs are separate seller expenses; transaction records distinguish them from Foundry fees. Seller-specific checkouts preserve accepted prices and policies. Paid transactions require the displayed payment capability and applicable provider and tax requirements. No unavailable payment workflow or undisclosed retroactive fee is imposed.",
           "The selected versioned license and update policy remain attached to an acquisition. Ordinary delisting stops new acquisitions while preserving entitled access. Security, rights or legal removals can suspend affected files with a support path. Contact the seller first for ordinary product support; an unanswered request is eligible for Foundry escalation after seven calendar days. An automated acknowledgment is not a substantive response. Fraud, safety, security and rights reports can go directly to Foundry.",
-          "Foundry refund templates distinguish a 14-day change-of-mind window before full-product access from individually reviewed exceptions after access. The post-delivery window does not run while waiting for a preorder. Nondelivery, faults, misrepresentation, duplicate charges and mandatory consumer rights are separate. Any legally applicable loss of withdrawal rights requires explicit consent to immediate digital delivery and acknowledgment before delivery begins. Downloading alone is not a universal waiver. Foundry cannot measure offline playtime, stop copying or erase local files. Foundry returns its Foundry platform fee proportionally on completed product refunds; processing costs may not be recoverable. Pending or failed refunds do not constitute completed returns."
+          "Foundry refund templates distinguish a 14-day change-of-mind window before full-product access from individually reviewed exceptions after access. The post-delivery window does not run while waiting for a preorder. Nondelivery, faults, misrepresentation, duplicate charges and mandatory consumer rights are separate. Any legally applicable loss of withdrawal rights requires explicit consent to immediate digital delivery and acknowledgment before delivery begins. Downloading alone is not a universal waiver. Foundry cannot measure offline playtime, stop copying or erase local files. Foundry returns its Foundry platform fee proportionally on completed product refunds; processing costs may not be recoverable. Pending or failed refunds do not constitute completed returns.",
+          "The seller is the merchant of record for each paid sale. A paid sale is charged through the seller’s own Stripe account, Foundry’s platform fee is taken from the sale as it is made, and Stripe pays the seller under the seller’s Stripe payout schedule. Sellers are responsible for their own refunds, disputes and chargebacks. Sellers are also responsible for determining, collecting, reporting and remitting any sales, use, value-added or similar taxes on their sales, and for income taxes on what they earn. Stripe, not Foundry, issues any tax forms it is required to issue to sellers, such as IRS Form 1099-K. Foundry does not give tax advice."
         ]
       },
       {
@@ -163,7 +236,7 @@
         "title": "Promotional Memberships",
         "paragraphs": [
           "Foundry may grant a membership for a stated period without payment. The Founding Creators program is one example: an invited creator who accepts receives the Pro membership’s features and limits, and the program’s stated monthly Amity AI credits, until the end date shown to them. A promotional membership does not start a subscription, store a payment method or create a charge.",
-          "During a promotional membership, your paid sales carry that membership’s Foundry platform fee: a Founding Creator on the promotional Pro membership pays the Pro fee stated in Marketplace Products and Storefronts. Each sale keeps the fee recorded when it was made. When the promotion ends, your own membership’s fee and allowances apply again to later sales, and the storage and listing rules in Storage and Plan Downgrades apply to anything above those allowances. Completed sales and buyers’ delivery access are preserved as described there.",
+          "During a promotional membership, your paid sales carry that membership’s Foundry platform fee: a Founding Creator on the promotional Pro membership pays the Pro fee shown on the Pricing page. Each sale keeps the fee recorded when it was made. When the promotion ends, your own membership’s fee and allowances apply again to later sales, and the storage and listing rules in Storage and Plan Downgrades apply to anything above those allowances. Completed sales and buyers’ delivery access are preserved as described there.",
           "Invitation-only programs are offered at Foundry’s discretion and have limited places. Applying does not guarantee an invitation. An invitation is for the email address it was sent to, can be used once and expires on the date it states."
         ]
       },
@@ -172,7 +245,7 @@
         "title": "Project Bids",
         "paragraphs": [
           "Project bids are proposals submitted to join a project or project role. One bid is deducted only when a new proposal or application is successfully submitted. Invalid or failed submissions consume no bids, and retrying the same submission does not charge twice. Editing, replying, negotiating and messaging about a proposal consume no additional bids. An existing relationship with the project owner does not waive a new proposal bid.",
-          "Free includes 10 project bids per UTC calendar month. Plus includes 50 and Pro includes 150 per subscription month, including annual memberships. Included monthly bids do not roll over. Previously purchased balances were mapped to project bids one-for-one; purchased pack quantities, prices, expiry terms and transaction history are preserved. Ordinary interest messages, contact, replies, edits and invitations do not consume bids."
+          "The number of project bids included with each membership is listed on the Pricing page. Free bids are counted per UTC calendar month. Plus and Pro bids are counted per subscription month, including on annual memberships. Included monthly bids do not roll over. Previously purchased balances were mapped to project bids one-for-one; purchased pack quantities, prices, expiry terms and transaction history are preserved. Ordinary interest messages, contact, replies, edits and invitations do not consume bids."
         ]
       },
       {
@@ -181,17 +254,20 @@
         "paragraphs": [
           "Storage is one allowance shared across Foundry, Alloy, courses and marketplace uploads, including retained file versions and generated variants. A lower plan takes effect after the existing paid entitlement ends, not when cancellation is requested. Additional uploads are blocked while personal storage exceeds the effective allowance.",
           "If personal storage exceeds a lower allowance, a 30-day grace period begins when that lower entitlement takes effect. My Files shows current usage, the new allowance, the exact deadline and eligible uploads scheduled for removal. You can choose eligible files to keep within the allowance, download or delete files, or restore sufficient paid capacity. Pending cleanup stops if capacity is restored before deletion begins.",
-          "After the grace period, excess eligible uploads are permanently removed from storage. Unless you choose files to retain, unselected eligible uploads are removed oldest first, using creation date and then file key, until storage fits. Removing an upload may make its existing work previews, attachments or versions unavailable; messages and other underlying records are not erased by file cleanup. Deletion already begun or completed cannot be undone.",
+          "After the grace period, excess eligible uploads are permanently removed from storage. Unless you choose files to keep, eligible uploads are removed oldest first until storage fits. Help explains the exact order. Removing an upload may make its existing work previews, attachments or versions unavailable; messages and other underlying records are not erased by file cleanup. Deletion already begun or completed cannot be undone.",
           "Purchase and contract records and delivery files required for completed sales or retained buyer rights are protected. Protected delivery retention is accounted for separately and cannot be reused as general personal storage. Existing buyers retain their acquired delivery access. Files with unresolved payment or processing obligations may be temporarily held and remain charged to personal storage until resolved.",
-          "Excess active paid listings become inactive under the effective lower listing allowance. Sellers can choose which listings remain active; otherwise selected listings are kept first and then the newest published listings, with listing ID breaking ties. Completed orders and buyer delivery access are preserved. These changes apply prospectively after the applicable policy notice; no deletion deadline is backdated.",
+          "Excess active paid listings become inactive under the effective lower listing allowance. Sellers can choose which listings remain active; otherwise the most recently published listings are kept. Help explains the exact order. Completed orders and buyer delivery access are preserved. These changes apply prospectively after the applicable policy notice; no deletion deadline is backdated.",
           "Keep selections must fit the effective allowance. If an earlier selection exceeds a lower allowance, it is cleared with notice so you can choose again; the disclosed oldest-first policy applies after the grace period until a valid selection is saved."
         ]
       },
       {
-        "id": "retired-project-funding",
-        "title": "Project Contributions",
+        "id": "general",
+        "title": "General Terms",
         "paragraphs": [
-          "New voluntary project-support or contribution purchases are no longer offered. Old contribution links and unpaid pending checkouts cannot be used to start a new contribution charge. Historical payment, receipt, refund and dispute records remain available under their original terms. Ordinary paid work and services and marketplace product sales continue with their applicable existing platform fees."
+          "These Terms, with the Community Guidelines and any agreement you separately accept on Foundry, such as the Commercial Access Agreement or the Marketplace Seller Agreement, are the entire agreement between you and You Know Its Me Studios, Inc. about Foundry and Alloy. If a separately accepted agreement conflicts with these Terms on its own subject, that agreement controls for that subject.",
+          "If part of these Terms is found unenforceable, the rest stays in effect, subject to the specific rule for the class action waiver in Dispute Resolution and Arbitration. If we do not enforce a term, that is not a waiver of it.",
+          "You may not transfer your account or your rights under these Terms without our written consent. We may assign these Terms as part of a merger, acquisition or sale of the business, with notice to you.",
+          "You may not use Foundry or Alloy in violation of United States export control or sanctions laws, or if those laws prohibit us from providing the service to you."
         ]
       }
     ]
@@ -394,8 +470,8 @@
         "id": "about",
         "title": "About This Agreement",
         "paragraphs": [
-          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, Inc., operating Foundry from Saint Augustine, Florida, United States. It sets the commitments for optional agreement-gated commercial access on Foundry and its Alloy community. Contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} with questions.",
-          "You may continue without signing and retain otherwise eligible ordinary communication access. Signing is required only for the commercial access that expressly requires this agreement and does not promise a job, paid work, payment protection, or a successful collaboration. The general Terms of Service and Community Guidelines continue to apply to everyone."
+          "This Foundry Commercial Access Agreement is between you and You Know Its Me Studios, Inc., operating Foundry from Saint Augustine, Florida, United States. You must sign it before you start or join a paid project on Foundry: publishing a project with paid roles, taking one over, or joining one. It sets the commitments that apply to that commercial access on Foundry and its Alloy community. Contact {{FOUNDRY_LEGAL_CONTACT_EMAIL}} with questions.",
+          "Without signing, you can still use Foundry for unpaid collaboration and keep your otherwise eligible ordinary communication access. Signing does not promise a job, paid work, payment protection, or a successful collaboration. The general Terms of Service and Community Guidelines continue to apply to everyone."
         ]
       },
       {
@@ -412,7 +488,7 @@
         "title": "Available Workflows and Applicable Fees",
         "paragraphs": [
           "Paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing. For a Foundry-originated opportunity, use the application, invitation, offer, scope, and delivery controls that are actually available for the arrangement. Keep the responsibilities, consideration, and material changes accurate. Alloy discussion and other communication tools remain permitted; they must not be used to conceal the arrangement or bypass an applicable requirement.",
-          "An applicable Foundry fee is a fee specifically disclosed for the covered arrangement and agreed before it becomes payable. This agreement does not itself set a percentage, subscription price, minimum charge, or new payment obligation. Development prices, demo transactions, and disabled controls do not establish an applicable live fee.",
+          "An applicable Foundry fee is a fee specifically disclosed for the covered arrangement and agreed before it becomes payable. Foundry’s current fees are listed on the Pricing page, and an increase comes with at least 30 days’ notice. This agreement does not itself set a percentage, subscription price, minimum charge, or new payment obligation. Development prices, demo transactions, and disabled controls do not establish an applicable live fee.",
           "Foundry’s payment workflows are available only where displayed and eligible. You are not required to use an unavailable checkout. An independently arranged direct payment made while the relevant Foundry workflow was unavailable does not, by itself, create a Foundry processing fee or establish fee evasion; the available listing and offer requirements still apply. Do not describe an external payment as collected, guaranteed, protected, or held in escrow by Foundry.",
           "If Foundry later activates a payment service or paid workflow, its requirements and actual fees must be available and clearly disclosed before the parties agree to the affected transaction or change. They apply only on those disclosed terms. No undisclosed or retroactive fee is imposed on earlier free activity or an earlier arrangement for which it was not agreed."
         ]
@@ -457,45 +533,9 @@
           "That signing action records acceptance of this specific Foundry Commercial Access Agreement version for your signed-in Foundry account and verified identity. Acceptance of general Terms, an older acceptance without the required identity and signature evidence, or a different document does not count. Your electronic signature is an evidence-backed acceptance; it is not notarized or a qualified signature and is not a cryptographic signature made by you.",
           "Foundry preserves the exact accepted agreement, document identity, versions, content hash, authenticated account association, verification receipt and relevant check evidence, exact consent, acceptance identifier and server signing timestamp. The encrypted record and private backup support a downloadable signed copy. Previously executed copies remain unchanged.",
           "Otherwise eligible ordinary communication remains available without verification or signing. Account eligibility, applicable verification, community membership, and moderation restrictions still apply. Leaving a community does not erase signing or moderation history; see the Privacy Policy for retention and requests.",
+          "We replace this agreement only by publishing a new version with an effective date. The version you signed stays in force until that date. From then on, you are asked to sign the new version the next time you use a feature that requires this agreement.",
           "The effective date and public version appear with this document. Questions about verification or review of an account decision can be sent to {{FOUNDRY_SUPPORT_CONTACT_EMAIL}}. Legal questions about the agreement can be sent to {{FOUNDRY_LEGAL_CONTACT_EMAIL}}. Do not email identity photographs or selfies. Nothing here promises an outcome or removes rights that applicable law does not permit to be waived.",
           "For account, onboarding, billing, purchase, marketplace or general support, email {{FOUNDRY_SUPPORT_CONTACT_EMAIL}}. For privacy requests, copyright and other rights reports, legal notices or questions about this document, email {{FOUNDRY_LEGAL_CONTACT_EMAIL}}. Do not email passwords or unnecessary identity documents."
-        ]
-      },
-      {
-        "id": "changes",
-        "title": "Changes to This Agreement",
-        "paragraphs": [
-          "We may update these Terms and the Commercial Access Agreement. Each revised document will show its effective date.",
-          "For changes that materially affect your rights or obligations, we will provide at least 30 days’ advance notice by email or a prominent notice within Foundry. Changes required by law or urgently needed to address security or abuse may take effect sooner, with notice as soon as reasonably practicable.",
-          "By continuing to use the affected services after the revised terms take effect and the required notice has been provided, you agree to those changes, except where applicable law requires separate express agreement. If you do not agree, you must stop using the affected services.",
-          "Changes apply prospectively. Where separate express agreement is required, we will request it before applying the relevant change to you."
-        ]
-      },
-      {
-        "id": "project-bids",
-        "title": "Project Bids",
-        "paragraphs": [
-          "Project bids are proposals submitted to join a project or project role. One bid is deducted only when a new proposal or application is successfully submitted. Invalid or failed submissions consume no bids, and retrying the same submission does not charge twice. Editing, replying, negotiating and messaging about a proposal consume no additional bids. An existing relationship with the project owner does not waive a new proposal bid.",
-          "Free includes 10 project bids per UTC calendar month. Plus includes 50 and Pro includes 150 per subscription month, including annual memberships. Included monthly bids do not roll over. Existing purchased introduction balances become project bids one-for-one; purchased pack quantities, prices, expiry terms and transaction history are preserved. Ordinary interest messages, contact, replies, edits and invitations do not consume bids."
-        ]
-      },
-      {
-        "id": "storage-downgrades",
-        "title": "Storage and Plan Downgrades",
-        "paragraphs": [
-          "Storage is one allowance shared across Foundry, Alloy, courses and marketplace uploads, including retained file versions and generated variants. A lower plan takes effect after the existing paid entitlement ends, not when cancellation is requested. Additional uploads are blocked while personal storage exceeds the effective allowance.",
-          "If personal storage exceeds a lower allowance, a 30-day grace period begins when that lower entitlement takes effect. My Files shows current usage, the new allowance, the exact deadline and eligible uploads scheduled for removal. You can choose eligible files to keep within the allowance, download or delete files, or restore sufficient paid capacity. Pending cleanup stops if capacity is restored before deletion begins.",
-          "After the grace period, excess eligible uploads are permanently removed from storage. Unless you choose files to retain, unselected eligible uploads are removed oldest first, using creation date and then file key, until storage fits. Removing an upload may make its existing work previews, attachments or versions unavailable; messages and other underlying records are not erased by file cleanup. Deletion already begun or completed cannot be undone.",
-          "Purchase and contract records and delivery files required for completed sales or retained buyer rights are protected. Protected delivery retention is accounted for separately and cannot be reused as general personal storage. Existing buyers retain their acquired delivery access. Files with unresolved payment or processing obligations may be temporarily held and remain charged to personal storage until resolved.",
-          "Excess active paid listings become inactive under the effective lower listing allowance. Sellers can choose which listings remain active; otherwise selected listings are kept first and then the newest published listings, with listing ID breaking ties. Completed orders and buyer delivery access are preserved. These changes apply prospectively after the applicable policy notice; no deletion deadline is backdated.",
-          "Keep selections must fit the effective allowance. If an earlier selection exceeds a lower allowance, it is cleared with notice so you can choose again; the disclosed oldest-first policy applies after the grace period until a valid selection is saved."
-        ]
-      },
-      {
-        "id": "retired-project-funding",
-        "title": "Project Contributions",
-        "paragraphs": [
-          "New voluntary project-support or contribution purchases are no longer offered. Old contribution links and unpaid pending checkouts cannot be used to start a new contribution charge. Historical payment, receipt, refund and dispute records remain available under their original terms. Ordinary paid work and services and marketplace product sales continue with their applicable existing platform fees."
         ]
       }
     ]

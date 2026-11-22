@@ -473,10 +473,12 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           while over quota. <Link to="/workspace/files?retention=1">My Files</Link> shows your
           usage, new limit, exact 30-day deadline and scheduled uploads. Choose eligible files to
           keep within the allowance, download or delete files, or restore capacity. After the
-          deadline, unselected eligible files are removed oldest first until usage fits. Required
+          deadline, unselected eligible files are removed oldest first until usage fits: by creation
+          date, then by file key when two files were created at the same moment. Required
           completed-sale deliveries and contract records remain protected separately. Excess paid
-          listings become inactive; select which to retain. Existing orders and buyer access remain
-          available.
+          listings become inactive; select which to retain. If you do not choose, listings you
+          selected earlier are kept first, then the most recently published, with the listing ID
+          breaking ties. Existing orders and buyer access remain available.
         </p>
       ],
       [
