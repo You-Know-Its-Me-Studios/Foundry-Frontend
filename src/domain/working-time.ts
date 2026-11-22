@@ -67,3 +67,9 @@ export function overlapHours(a: [number, number], b: [number, number]): number {
     0
   );
 }
+/** The last moment of a calendar day (YYYY-MM-DD) in this browser's timezone, as one instant. A
+ * target date picked here then shows as the same deadline, in local time, to every collaborator. */
+export function endOfLocalDay(date: string): string {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(year, month - 1, day, 23, 59, 59, 999).toISOString();
+}

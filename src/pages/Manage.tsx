@@ -43,6 +43,7 @@ import {
 import { TermsEditor } from "../components/TermsEditor";
 import { Freshness } from "../components/CollaborationUtilities";
 import { profilePath } from "../domain/profile-path";
+import { endOfLocalDay } from "../domain/working-time";
 export function Manage() {
   return (
     <RequireSession>
@@ -647,6 +648,7 @@ function UpdateManager({ projectId, owner }: { projectId: string; owner: boolean
 }
 function MilestoneManager({ projectId, owner }: { projectId: string; owner: boolean }) {
   const { data, services } = useApp();
+  const { refresh } = useRouteData();
   const task = useTask();
   const [title, setTitle] = useState("");
   const [dueAt, setDueAt] = useState("2026-11-30");
@@ -669,19 +671,15 @@ function MilestoneManager({ projectId, owner }: { projectId: string; owner: bool
                 aria-label={`Status for ${m.title}`}
                 value={m.status}
                 onChange={e => {
-                  void task.run(
-                    () =>
-                      services.progress.milestone(
-                        projectId,
-                        {
-                          title: m.title,
-                          dueAt: m.dueAt,
-                          status: e.target.value as Milestone["status"]
-                        },
-                        m.id
-                      ),
-                    "Milestone updated."
-                  );
+                  const status = e.target.value as Milestone["status"];
+                  void task.run(async () => {
+                    await services.progress.milestone(
+                      projectId,
+                      { title: m.title, dueAt: m.dueAt, status },
+                      m.id
+                    );
+                    await refresh();
+                  }, "Milestone updated.");
                 }}
                 disabled={task.pending}
               >
@@ -712,10 +710,11 @@ function MilestoneManager({ projectId, owner }: { projectId: string; owner: bool
             void task.run(async () => {
               await services.progress.milestone(projectId, {
                 title,
-                dueAt,
+                dueAt: endOfLocalDay(dueAt),
                 status: "planned"
               });
               setTitle("");
+              await refresh();
             }, "Milestone added.");
           }}
         >
