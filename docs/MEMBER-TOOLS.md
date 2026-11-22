@@ -22,3 +22,7 @@ Source/diff review only. No tests, builds, typechecks, browser checks, screensho
 ## Scoped Trials
 
 `RoleTrialEditor` (role editor) attaches an optional Scoped Trial to a role. `RoleTrialSummary` shows it on the public role page. `TrialPanel` on the application and invitation pages shows the trial to both parties with the next action for each: offer, accept or decline, open the trial workspace (the pair's project conversation), accept the result, send the full offer, and accept the full offer and join. Client copy is in `src/components/ScopedTrial.tsx`; the API client is `src/services/trials.ts`.
+
+## Devlog cards and the progress badge
+
+On the project page, the owner sees "Share Devlog Card" on each completed milestone. It composes a 1200 by 630 image with `composeShareCard` (`kind: "devlog"`: the project, the milestone, the tagline, milestone progress and open roles, with the project cover) and offers the share sheet, a download, the link, and a ready-to-post text with links that start a post on X, Bluesky, Reddit and LinkedIn; the image is attached by hand there. "Get Progress Badge" (`src/components/share-card/ProjectBadge.tsx`) shows the live badge and its Markdown and HTML embeds, or why the project cannot be shared yet.

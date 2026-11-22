@@ -22,7 +22,12 @@ import { ConfirmedContributions } from "../components/ConfirmedContributions";
 import { localClock, utcWindow, type WorkingWindow } from "../domain/working-time";
 import { openMessages } from "../messaging/Messages";
 import { PassageLinks } from "../components/PassageLinks";
-import { SharePortfolioButton, ShareRoleButton } from "../components/share-card/ShareCard";
+import {
+  SharePortfolioButton,
+  ShareRoleButton,
+  ShareDevlogButton
+} from "../components/share-card/ShareCard";
+import { ProjectBadgeButton } from "../components/share-card/ProjectBadge";
 import { InterestAction } from "../components/Interest";
 import {
   RolePlanPanel,
@@ -239,12 +244,21 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                     <small>
                       {enumLabel(m.status)} · <DateLabel value={m.dueAt} />
                     </small>
+                    {person?.id === p.ownerId && m.status === "complete" && (
+                      <ShareDevlogButton
+                        project={p}
+                        milestone={m}
+                        milestones={milestones}
+                        openRoles={roles.filter(role => role.status === "open").length}
+                      />
+                    )}
                   </div>
                 </div>
               ))
             ) : (
               <p className="small muted">The owner has not added a milestone yet.</p>
             )}
+            {person?.id === p.ownerId && <ProjectBadgeButton projectId={p.id} />}
           </details>
           <ReportButton kind="project" targetId={p.id} />
         </aside>

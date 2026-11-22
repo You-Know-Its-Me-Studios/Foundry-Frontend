@@ -1,7 +1,7 @@
 import { Copy, DownloadSimple, ShareNetwork } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { useApp } from "../../app/state";
-import type { Profile, Project, Role } from "../../domain/models";
+import type { Milestone, Profile, Project, Role } from "../../domain/models";
 import { projectCoverMediaId } from "../../domain/project-media";
 import { ServiceError } from "../../domain/models";
 import { useMediaSource } from "../ResponsiveMedia";
@@ -16,21 +16,41 @@ import { profilePath } from "../../domain/profile-path";
 const absolute = (path: string) =>
   typeof window === "undefined" ? path : new URL(path, window.location.origin).href;
 const slug = (text: string) =>
-  text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "foundry";
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 60) || "foundry";
 
 /** Prepares the card image and offers the device's share sheet (with the image where the device
  * accepts files), a download, and the link. */
+/** Where a post can be started with its text and link filled in. The image is attached by hand,
+ * because these pages accept text and links only. */
+function postLinks(text: string, url: string, title: string) {
+  const enc = encodeURIComponent;
+  return [
+    ["X", `https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`],
+    ["Bluesky", `https://bsky.app/intent/compose?text=${enc(`${text} ${url}`)}`],
+    ["Reddit", `https://www.reddit.com/submit?url=${enc(url)}&title=${enc(title)}`],
+    ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}`]
+  ] as const;
+}
+
 function ShareCardDialog({
   title,
   card,
   fileName,
+  post,
   onClose
 }: {
   title: string;
   card: ShareCard;
   fileName: string;
+  /** Ready-to-post text, offered with links to start a post on each network. */
+  post?: string;
   onClose: () => void;
 }) {
+  const [postCopied, setPostCopied] = useState(false);
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();
   const [error, setError] = useState<Error>();
@@ -45,7 +65,9 @@ function ShareCardDialog({
         setFile(new File([blob], `${fileName}.png`, { type: "image/png" }));
         setPreview(url);
       })
-      .catch(reason => current && setError(reason instanceof Error ? reason : new Error(String(reason))));
+      .catch(
+        reason => current && setError(reason instanceof Error ? reason : new Error(String(reason)))
+      );
     return () => {
       current = false;
       if (url) URL.revokeObjectURL(url);
@@ -58,7 +80,8 @@ function ShareCardDialog({
     const timer = window.setTimeout(() => setCopied(false), 2500);
     return () => window.clearTimeout(timer);
   }, [copied]);
-  const shareFiles = !!file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+  const shareFiles =
+    !!file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
   const shareLink = typeof navigator.share === "function";
   const share = async () => {
     setError(undefined);
@@ -69,7 +92,12 @@ function ShareCardDialog({
     } catch (reason) {
       // Closing the share sheet is not a failure.
       if ((reason as DOMException)?.name !== "AbortError")
-        setError(new ServiceError("PERMISSION", "Sharing is unavailable here. Download the image or copy the link."));
+        setError(
+          new ServiceError(
+            "PERMISSION",
+            "Sharing is unavailable here. Download the image or copy the link."
+          )
+        );
     }
   };
   const download = () => {
@@ -85,7 +113,12 @@ function ShareCardDialog({
       await navigator.clipboard.writeText(card.url);
       setCopied(true);
     } catch {
-      setError(new ServiceError("PERMISSION", "Copying is unavailable here. Copy the address from your browser."));
+      setError(
+        new ServiceError(
+          "PERMISSION",
+          "Copying is unavailable here. Copy the address from your browser."
+        )
+      );
     }
   };
   return (
@@ -114,6 +147,44 @@ function ShareCardDialog({
           {copied ? "Link Copied" : "Copy Link"}
         </button>
       </div>
+      {post && (
+        <div className="share-card-post">
+          <p className="preserve-lines">{post}</p>
+          <div className="share-card-actions">
+            <button
+              type="button"
+              className="button subtle"
+              onClick={() =>
+                void navigator.clipboard.writeText(`${post}\n${card.url}`).then(
+                  () => setPostCopied(true),
+                  () =>
+                    setError(
+                      new ServiceError(
+                        "PERMISSION",
+                        "Copying is unavailable here. Select the text instead."
+                      )
+                    )
+                )
+              }
+            >
+              <Copy size={17} aria-hidden="true" />
+              {postCopied ? "Post Copied" : "Copy Post"}
+            </button>
+            {postLinks(post, card.url, title).map(([network, href]) => (
+              <a
+                key={network}
+                className="button subtle"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Post on {network}
+              </a>
+            ))}
+          </div>
+          <p className="small muted">Download the image and attach it to your post.</p>
+        </div>
+      )}
     </Modal>
   );
 }
@@ -124,6 +195,51 @@ function ShareButton({ label, onOpen }: { label: string; onOpen: () => void }) {
       <ShareNetwork size={17} aria-hidden="true" />
       {label}
     </button>
+  );
+}
+
+/** A devlog card for one completed milestone, with a post ready for X, Bluesky, Reddit and LinkedIn. */
+export function ShareDevlogButton({
+  project,
+  milestone,
+  milestones,
+  openRoles
+}: {
+  project: Project;
+  milestone: Milestone;
+  milestones: Milestone[];
+  openRoles: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const coverImage = useMediaSource(projectCoverMediaId(project), undefined, 960);
+  const complete = milestones.filter(item => item.status === "complete").length;
+  const url = absolute(`/projects/${encodeURIComponent(project.id)}`);
+  const card: ShareCard = {
+    kind: "devlog",
+    project: project.name,
+    milestone: milestone.title,
+    summary: project.tagline,
+    progress: { complete, total: milestones.length },
+    openRoles,
+    cover: coverImage.src,
+    url
+  };
+  const post = `Devlog: ${project.name} just finished "${milestone.title}". ${complete} of ${milestones.length} milestones complete${openRoles ? `, and we're recruiting for ${openRoles} open ${openRoles === 1 ? "role" : "roles"}` : ""}.`;
+  return (
+    <>
+      <button type="button" className="text-link" onClick={() => setOpen(true)}>
+        Share Devlog Card
+      </button>
+      {open && (
+        <ShareCardDialog
+          title={`${project.name} · ${milestone.title}`}
+          card={card}
+          fileName={slug(`${project.name}-${milestone.title}-devlog`)}
+          post={post}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
   );
 }
 
@@ -158,7 +274,9 @@ export function ShareRoleButton({
     status,
     cover: coverImage.src,
     owner: owner ? { name: owner.name, avatar: ownerImage.src } : undefined,
-    url: absolute(`/projects/${encodeURIComponent(project.id)}/roles/${encodeURIComponent(role.id)}`)
+    url: absolute(
+      `/projects/${encodeURIComponent(project.id)}/roles/${encodeURIComponent(role.id)}`
+    )
   };
   return (
     <>
