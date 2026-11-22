@@ -114,7 +114,9 @@ describe("Playing a Workbench Build", () => {
   });
   it("refuses a download of the ZIP, another storage area and a changed link", async () => {
     expect((await play("index.html", token(), "download")).status).toBe(403);
-    expect((await play("index.html", token({ key: "marketplace/quarantine/file" }))).status).toBe(403);
+    expect((await play("index.html", token({ key: "marketplace/quarantine/file" }))).status).toBe(
+      403
+    );
     expect((await play("index.html", token({ origin: "https://example.test" }))).status).toBe(403);
     expect((await play("index.html", token().replace(/.$/, "A"))).status).toBe(403);
     expect((await play("index.html", token({ exp: 1 }))).status).toBe(403);

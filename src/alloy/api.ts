@@ -189,10 +189,25 @@ export type ArtifactVersion = {
   createdAt: string;
   authorId: string;
   notes: string;
-  metadata?: { downloadName?: string };
+  metadata?: {
+    downloadName?: string;
+    entryPoint?: string;
+    sprite?: SpriteSheet;
+    /** Present once the server has checked a playable build's ZIP. */
+    build?: { entry: string; fileCount: number; bytes: number };
+  };
 };
+/** How an image divides into animation frames, read left to right, top to bottom. */
+export type SpriteSheet = { columns: number; rows: number; fps: number; frames?: number };
 export type Anchor =
   | { kind: "image"; x: number; y: number }
+  | { kind: "build"; x: number; y: number }
+  | {
+      kind: "model";
+      position: [number, number, number];
+      target: [number, number, number];
+      label: string;
+    }
   | { kind: "audio" | "video"; seconds: number }
   | {
       kind: "text" | "code";
@@ -209,6 +224,8 @@ export type Annotation = {
   authorId: string;
   body: string;
   anchor: Anchor;
+  /** A voice note, screen clip or screenshot attached to the observation. */
+  mediaId?: string;
   createdAt: string;
   resolved?: boolean;
 };
@@ -598,8 +615,17 @@ export const alloyApi = {
     ),
   version: (id: string, input: Record<string, unknown>) =>
     request<ArtifactVersion>(`/alloy/artifacts/${path(id)}/versions`, "POST", input),
-  annotate: (id: string, input: { versionId: string; body: string; anchor: Anchor }) =>
-    request<Annotation>(`/alloy/artifacts/${path(id)}/annotations`, "POST", input),
+  annotate: (
+    id: string,
+    input: { versionId: string; body: string; anchor: Anchor; mediaId?: string }
+  ) => request<Annotation>(`/alloy/artifacts/${path(id)}/annotations`, "POST", input),
+  /** A short-lived link that plays one iteration of a build. `isolated` is false in local development. */
+  playBuild: (id: string, versionId: string) =>
+    request<{ url: string; expiresAt: string; isolated: boolean }>(
+      `/alloy/artifacts/${path(id)}/play`,
+      "POST",
+      { versionId }
+    ),
   requestWork: (id: string, input: Record<string, unknown>) =>
     request<WorkRequest>(`/alloy/conversations/${path(id)}/requests`, "POST", input),
   requestAction: (id: string, action: string) =>
