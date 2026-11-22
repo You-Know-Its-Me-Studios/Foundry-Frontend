@@ -32,11 +32,12 @@ export const roadmap: RoadmapItem[] = [
   },
   {
     id: "delete-account",
-    stage: "building",
+    stage: "shipped",
     title: "Delete Your Own Account",
     summary:
-      "A Danger Zone in settings where you can delete your account yourself, and stop a pending deletion.",
-    area: "Account"
+      "A Danger Zone in Account & Sign-In where you can delete your account yourself, and stop it until the day it happens.",
+    area: "Account",
+    date: "2026-11-21"
   },
   {
     id: "room-order",

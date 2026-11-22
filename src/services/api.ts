@@ -15,6 +15,7 @@ import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
 import { announceUsageLimit, parseUsageLimit } from "../usage/events";
 import { uploadManager } from "../uploads/manager";
 import type { MediaAttachment } from "../domain/models";
+import type { AccountDeletionStatus } from "../domain/account-deletion";
 import type { FoundryServices } from "./contracts";
 import type { AccountIdentity } from "../domain/identity";
 import {
@@ -545,6 +546,12 @@ export type DevicePage = {
   page: number;
   nextPage?: number;
   activityIntervalMinutes: number;
+};
+export const accountDeletionClient = {
+  status: () => request<AccountDeletionStatus>("/account/deletion"),
+  request: (timeZone: string) => request<AccountDeletionStatus>("/account/deletion", "POST", { timeZone }),
+  stop: (keepMembership: boolean) =>
+    request<AccountDeletionStatus>("/account/deletion/stop", "POST", { keepMembership })
 };
 export const authClient = {
   names: (name: string, handle: string) =>
