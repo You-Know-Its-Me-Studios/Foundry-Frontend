@@ -27,7 +27,9 @@ interface PortfolioMetadata {
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms",
+  // 'wasm-unsafe-eval' lets the Workbench 3D viewer compile its meshopt decoder (WebAssembly only;
+  // JavaScript eval stays blocked).
+  "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https: data: blob:",
   "font-src 'self'",

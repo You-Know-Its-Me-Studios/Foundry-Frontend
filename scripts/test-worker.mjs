@@ -187,7 +187,9 @@ function security(response) {
   assert.equal(response.headers["strict-transport-security"], "max-age=31536000");
   const policy = response.headers["content-security-policy"];
   assert.match(policy, /script-src 'self'/);
-  assert.doesNotMatch(policy, /script-src(?:-elem|-attr)?[^;]*(?:unsafe-inline|unsafe-eval)/);
+  // JavaScript eval and inline scripts stay blocked; only WebAssembly compilation is allowed.
+  assert.doesNotMatch(policy, /script-src(?:-elem|-attr)?[^;]*'(?:unsafe-inline|unsafe-eval)'/);
+  assert.match(policy, /script-src [^;]*'wasm-unsafe-eval'/);
   assert.match(policy, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms https:\/\/api\.joinfoundry\.xyz wss:\/\/api\.joinfoundry\.xyz/);
   assert.match(policy, /script-src [^;]*https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms/);
   assert.match(policy, /frame-src 'self' https:\/\/verify\.didit\.me https:\/\/api\.joinfoundry\.xyz https:\/\/downloads\.joinfoundry\.xyz(?:;|$)/);
