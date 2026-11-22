@@ -10,7 +10,9 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
+  ArrowDown,
   ArrowLeft,
+  ArrowUp,
   ArrowUpRight,
   CaretDown,
   DotsThree,
@@ -489,6 +491,7 @@ export function CommunitySettings() {
     await state.refresh();
     await global.refresh();
   };
+  const ordering = useAction();
   if (state.loading && !state.data) return <Loading page label="Opening Hub Settings…" />;
   if (!state.data)
     return (
@@ -547,7 +550,7 @@ export function CommunitySettings() {
             ? "Review the new owner before continuing."
             : `${community.name} · ${spaceTypeLabel(community.template)}`}
         </p>
-        <ErrorNotice error={state.error || paging.error} />
+        <ErrorNotice error={state.error || paging.error || ordering.error} />
         <div className="alloy-settings-layout alloy-hub-settings">
           {section !== "ownership" && (
             <nav className="alloy-hub-settings-nav" aria-label="Hub Settings">
@@ -629,7 +632,7 @@ export function CommunitySettings() {
                         </button>
                       </div>
                       <div className="alloy-hub-room-list">
-                        {rooms.map(room => (
+                        {rooms.map((room, index) => (
                           <div className="alloy-hub-room-row" key={room.id}>
                             <Hash size={22} />
                             <strong>{room.subject}</strong>
@@ -642,7 +645,20 @@ export function CommunitySettings() {
                               Open Room
                               <ArrowUpRight size={17} />
                             </Link>
-                            <RoomMenu room={room} />
+                            <RoomMenu
+                              room={room}
+                              first={index === 0}
+                              last={index === rooms.length - 1 && !state.data?.next}
+                              move={
+                                community.permissions?.owner && !ordering.pending
+                                  ? direction =>
+                                      void ordering.run(async () => {
+                                        await alloyApi.moveRoom(community.id, room.id, direction);
+                                        await done();
+                                      })
+                                  : undefined
+                              }
+                            />
                           </div>
                         ))}
                       </div>
@@ -793,7 +809,18 @@ function HubSettingsMenu({ communityId }: { communityId: string }) {
   );
 }
 
-function RoomMenu({ room }: { room: import("./api").Conversation }) {
+/** `move` is present only for the Hub owner, who alone sets the order Rooms appear in. */
+function RoomMenu({
+  room,
+  first,
+  last,
+  move
+}: {
+  room: import("./api").Conversation;
+  first: boolean;
+  last: boolean;
+  move?: (direction: "up" | "down") => void;
+}) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   return (
     <>
@@ -825,6 +852,36 @@ function RoomMenu({ room }: { room: import("./api").Conversation }) {
           >
             Room Settings
           </Link>
+        )}
+        {move && (
+          <>
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              disabled={first}
+              onClick={() => {
+                setAnchor(null);
+                move("up");
+              }}
+            >
+              <ArrowUp size={18} />
+              Move Up
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              disabled={last}
+              onClick={() => {
+                setAnchor(null);
+                move("down");
+              }}
+            >
+              <ArrowDown size={18} />
+              Move Down
+            </button>
+          </>
         )}
       </ActionPopover>
     </>

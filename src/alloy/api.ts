@@ -541,6 +541,12 @@ export const alloyApi = {
     }),
   createRoom: (id: string, data: Record<string, unknown>) =>
     request<Conversation>(`/alloy/communities/${path(id)}/rooms`, "POST", data),
+  moveRoom: (id: string, roomId: string, direction: "up" | "down") =>
+    request<{ roomIds: string[] }>(
+      `/alloy/communities/${path(id)}/rooms/${path(roomId)}/move`,
+      "POST",
+      { direction }
+    ),
   invite: (id: string, input: Record<string, unknown>) =>
     request<{ token: string; invite: Invite }>(
       `/alloy/communities/${path(id)}/invites`,
