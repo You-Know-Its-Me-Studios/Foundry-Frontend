@@ -2,9 +2,9 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-11-22-launch-1",
-    "publicVersion": "3.11",
-    "effectiveAt": "2026-11-22T00:15:00.000Z",
+    "version": "2026-11-22-launch-2",
+    "publicVersion": "3.12",
+    "effectiveAt": "2026-11-22T02:44:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -146,7 +146,7 @@
         "id": "ending",
         "title": "Ending Your Use, Suspension and Termination",
         "paragraphs": [
-          "You may stop using Foundry, sign out, change your visibility, withdraw eligible applications, and leave communities through the available controls. Contact us to request account closure or personal-data removal; these requests are handled manually and may require identity confirmation.",
+          "You may stop using Foundry, sign out, change your visibility, withdraw eligible applications, and leave communities through the available controls. You can delete your account yourself in the Danger Zone in Account & Sign-In. It is deleted at 11:59 pm in your time zone on your last day: the last day of a paid membership period, whose renewal is turned off, or otherwise the day you ask. You can stop the deletion until then. Hubs, crews and projects that other members have joined must first be transferred or closed, and open refunds, disputes, checkouts and paid work must be settled. You can also contact us to request account closure or personal-data removal.",
           "Account closure or suspension does not cancel obligations you have agreed with another member, transfer ownership, erase another person’s legitimate contribution, or guarantee removal of copies already shared. We may retain records needed for existing collaborations, security, reports, legal obligations, and resolving a request, as described in the Privacy Policy.",
           "We may suspend or end your access to all or part of Foundry if you violate these Terms, the Community Guidelines or the law, if your use creates a security or legal risk, or if we stop offering the service. Where we reasonably can, we tell you why and give you a chance to respond, unless the law or an ongoing investigation prevents it.",
           "Ending or suspending an account does not cancel a completed purchase or take away amounts a seller has already earned from completed sales. Stripe pays those amounts under the seller’s Stripe account terms, subject to refunds, disputes, chargebacks and legal holds. If we end an account for a violation, access to the service, including items delivered through it, may end. If we end a paid membership for a reason other than your violation, we refund the unused part of the paid period.",
@@ -275,9 +275,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-22-launch-2",
-    "publicVersion": "3.21",
-    "effectiveAt": "2026-11-22T01:23:00.000Z",
+    "version": "2026-11-22-launch-3",
+    "publicVersion": "3.22",
+    "effectiveAt": "2026-11-22T02:44:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -393,8 +393,9 @@
         "id": "retention",
         "title": "Retention and Removal",
         "paragraphs": [
-          "We retain account, project, collaboration, and content records while needed to provide the associated service and handle security, moderation, rights, and legal matters. There is no general automatic account-and-content deletion schedule at present. Expiring sessions, authentication tokens, and temporary upload records have their own cleanup behavior; expiration of those records does not delete your account. Excess eligible uploads are removed after the prospective storage grace period described in the Terms of Service. Required delivery retention is separate from reusable personal storage; purchase, contract and historical financial records are preserved.",
-          "You can edit your profile and visibility, withdraw eligible activity, remove supported content, and delete an unreferenced upload through the available controls. Account closure, access/export requests, and broader deletion requests are handled manually through the contact below. Some records may need to remain for another member’s collaboration history, contribution credit, a dispute, abuse prevention, or legal obligations. We review those needs when handling a request rather than promise that every copy will disappear immediately.",
+          "We retain account, project, collaboration, and content records while needed to provide the associated service and handle security, moderation, rights, and legal matters. Your account and content are kept until you delete your account or ask us to remove them. Expiring sessions, authentication tokens, and temporary upload records have their own cleanup behavior; expiration of those records does not delete your account. Excess eligible uploads are removed after the prospective storage grace period described in the Terms of Service. Required delivery retention is separate from reusable personal storage; purchase, contract and historical financial records are preserved.",
+          "You can edit your profile and visibility, withdraw eligible activity, remove supported content, and delete an unreferenced upload through the available controls. You can delete your account yourself in the Danger Zone in Account & Sign-In. Access and export requests, and other deletion requests, are handled through the contact below. Some records may need to remain for another member’s collaboration history, contribution credit, a dispute, abuse prevention, or legal obligations. We review those needs when handling a request rather than promise that every copy will disappear immediately.",
+          "An account deleted from the Danger Zone is deleted at 11:59 pm in your time zone on your last day, and you can stop the deletion until then. We then remove your sign-in, profile details, settings, saved items, notifications, the uploads that buyers do not need, projects and Hubs you own that no one else has joined, your memberships in other projects and Hubs, conversations only you took part in, and your Amity AI history. Your profile is replaced by a placeholder named Deleted member, so messages and shared work you contributed to other people’s conversations and Hubs remain under that name. Orders, receipts, tax and payment records, signed agreements, identity verification records, moderation records, and the access of people who bought from you are kept as described in this policy.",
           "Private uploads use authorized, short-lived retrieval links. A link can remain usable until it expires, and someone who has already downloaded a file may retain a copy. Removing public visibility is not a guarantee of removing search-engine caches, shared copies, or provider backups."
         ]
       },
@@ -403,7 +404,7 @@
         "title": "Your Choices and Privacy Requests",
         "paragraphs": [
           "Use Profile Settings for visibility and availability, Account Settings for email notifications and security, and the project and conversation controls for the relevant work. Turning off optional notifications does not remove messages needed for sign-in, verification, recovery, or an essential account notice.",
-          "For access, correction, export, deletion, account closure, or a privacy concern, email {{FOUNDRY_LEGAL_CONTACT_EMAIL}} from your account address where possible. Include your handle and the type of request; do not email a password or unnecessary identity documents. We may ask for proportionate information to confirm account ownership before acting.",
+          "To delete your account, use the Danger Zone in Account & Sign-In. For access, correction, export, other deletion requests, or a privacy concern, email {{FOUNDRY_LEGAL_CONTACT_EMAIL}} from your account address where possible. Include your handle and the type of request; do not email a password or unnecessary identity documents. We may ask for proportionate information to confirm account ownership before acting.",
           "Privacy rights and available remedies depend on the law that applies to you. We will assess your request under applicable requirements; this policy does not require you to waive those rights or prevent you from contacting a relevant regulator."
         ]
       },
