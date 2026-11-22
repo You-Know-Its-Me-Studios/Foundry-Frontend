@@ -1,10 +1,13 @@
 import { ServiceError } from "../domain/models";
 import type { Application } from "../domain/application";
 import { currentApplication } from "./application";
+import { DEV_PREVIEW_HOST } from "../domain/site-hosts";
 
 export const API_ROOT = (
-  import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? "http://localhost:3000/api" : "https://api.joinfoundry.xyz/api")
+  typeof window !== "undefined" && window.location.hostname === DEV_PREVIEW_HOST
+    ? `${window.location.origin}/api`
+    : import.meta.env.VITE_API_BASE_URL ||
+      (import.meta.env.DEV ? "http://localhost:3000/api" : "https://api.joinfoundry.xyz/api")
 ).replace(/\/+$/, "");
 const RECOVERY_LIMIT = 120_000;
 const REQUEST_LIMIT = 15_000;

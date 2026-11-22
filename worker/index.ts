@@ -1,6 +1,6 @@
 import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
-import { isFoundryHost } from "../src/domain/site-hosts";
+import { DEV_PREVIEW_HOST, isFoundryHost } from "../src/domain/site-hosts";
 import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource } from "./discovery";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
@@ -158,6 +158,10 @@ export default {
       );
     }
 
+    if (url.hostname === DEV_PREVIEW_HOST && url.pathname.startsWith("/api/")) {
+      const api = new URL(env.API_BASE_URL);
+      return fetch(new Request(`${api.origin}${url.pathname}${url.search}`, request), { redirect: "manual" });
+    }
     const redirect = applicationHostRedirect(request);
     if (redirect) return withSecurityHeaders(redirect);
     if (/\.workers\.dev$/.test(url.hostname) && !isFoundryHost(url.hostname)) return withSecurityHeaders(new Response("This application is available on joinfoundry.xyz.\n", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } }));
