@@ -23,7 +23,7 @@ vi.mock("./state", () => ({
     data: key.startsWith("board-task:")
       ? mocks.detail
       : key.startsWith("board-options:")
-        ? { items: [{ id: "project-1", name: "Current Project" }] }
+        ? { items: [{ id: "person-1", name: "Current Assignee" }] }
         : mocks.page,
     loading: false,
     refresh: mocks.refresh,
@@ -79,7 +79,6 @@ beforeEach(() => {
     ...task,
     description: "A saved task",
     blockedReason: "",
-    projectId: null,
     sources: [],
     checklist: [],
     createdAt: "2026-11-03T10:00:00Z",
@@ -172,9 +171,9 @@ it("keeps filter selection in the existing query and supports Escape dismissal",
   await act(() => trigger.click());
   const choice = [
     ...container.querySelectorAll<HTMLButtonElement>(".alloy-board-options button")
-  ].find(button => button.textContent === "Current Project")!;
+  ].find(button => button.textContent === "Current Assignee")!;
   await act(() => choice.click());
-  expect(trigger.textContent).toBe("Current Project");
+  expect(trigger.textContent).toBe("Current Assignee");
   expect(container.querySelector(".alloy-board-filter-options")).toBeNull();
 });
 

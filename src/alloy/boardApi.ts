@@ -22,14 +22,13 @@ export type TaskFields = {
   dueDate: string | null;
   labels: string[];
   checklist: { id: string; text: string; done: boolean }[];
-  projectId: string | null;
   sources: TaskSource[];
   blocked: boolean;
   blockedReason: string;
 };
 export type TaskSummary = Omit<
   TaskFields,
-  "description" | "blockedReason" | "sources" | "projectId" | "checklist"
+  "description" | "blockedReason" | "sources" | "checklist"
 > & {
   id: string;
   communityId: string;
@@ -46,7 +45,6 @@ export type BoardPerson = { id: string; name: string; handle?: string; avatarMed
 export type TaskDetail = Omit<TaskSummary, "checklist"> &
   TaskFields & {
     createdAt: string;
-    project?: { id: string; name: string } | null;
     people: BoardPerson[];
     canWrite: boolean;
     canManage: boolean;
@@ -77,7 +75,6 @@ export type BoardOption = {
 };
 export type BoardQuery = {
   q?: string;
-  projectId?: string;
   assigneeId?: string;
   priority?: string;
   blocked?: string;
@@ -136,7 +133,7 @@ export const boardApi = {
     }),
   options: (
     hub: string,
-    kind: "people" | "projects" | "rooms" | "message" | "anchor" | "artifact",
+    kind: "people" | "rooms" | "message" | "anchor" | "artifact",
     q = "",
     after?: string,
     roomId?: string,
@@ -157,7 +154,6 @@ export const newTask = (): TaskFields => ({
   dueDate: null,
   labels: [],
   checklist: [],
-  projectId: null,
   sources: [],
   blocked: false,
   blockedReason: ""
@@ -170,7 +166,6 @@ export const taskFields = (task: TaskFields): TaskFields => ({
   dueDate: task.dueDate,
   labels: task.labels,
   checklist: task.checklist,
-  projectId: task.projectId,
   sources: task.sources.map(({ kind, id }) => ({ kind, id })),
   blocked: task.blocked,
   blockedReason: task.blockedReason

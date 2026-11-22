@@ -44,7 +44,6 @@ export function HubBoard({ communityId }: { communityId: string }) {
     (routeContext?.community?.id === communityId ? routeContext.community.name : undefined);
   const query = {
     q: params.get("q") || "",
-    projectId: params.get("project") || undefined,
     assigneeId: params.get("assignee") || undefined,
     priority: params.get("priority") || undefined,
     blocked: params.get("blocked") || undefined,
@@ -418,13 +417,9 @@ export function HubBoard({ communityId }: { communityId: string }) {
           >
             <SlidersHorizontal size={20} />
             Filters
-            {[query.projectId, query.assigneeId, query.priority, query.blocked].filter(Boolean)
-              .length > 0 && (
+            {[query.assigneeId, query.priority, query.blocked].filter(Boolean).length > 0 && (
               <span className="alloy-count">
-                {
-                  [query.projectId, query.assigneeId, query.priority, query.blocked].filter(Boolean)
-                    .length
-                }
+                {[query.assigneeId, query.priority, query.blocked].filter(Boolean).length}
               </span>
             )}
           </button>
@@ -446,13 +441,6 @@ export function HubBoard({ communityId }: { communityId: string }) {
           close={() => setFilters(null)}
         >
           <div className="alloy-board-filters">
-            <FilterChoice
-              hub={communityId}
-              kind="projects"
-              label="Project"
-              value={query.projectId}
-              change={value => change("project", value)}
-            />
             <FilterChoice
               hub={communityId}
               kind="people"

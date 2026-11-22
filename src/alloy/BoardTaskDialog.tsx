@@ -11,7 +11,6 @@ import {
   Circle,
   Flag,
   UsersThree,
-  Stack,
   Cube,
   ChatCircle,
   LinkSimple,
@@ -85,14 +84,12 @@ export function TaskDialog({
     [error, setError] = useState(""),
     [fieldErrors, setFieldErrors] = useState<Record<string, string>>({}),
     [confirm, setConfirm] = useState<"delete" | "reload">(),
-    [picker, setPicker] = useState<"people" | "projects" | "sources">(),
-    [projectName, setProjectName] = useState(""),
+    [picker, setPicker] = useState<"people" | "sources">(),
     [extraPeople, setExtraPeople] = useState<BoardPerson[]>([]),
     [sourceLabels, setSourceLabels] = useState<TaskSource[]>([]);
   const installed = useRef(false),
     form = useRef<HTMLFormElement>(null),
     locked = useRef(false),
-    originalProject = useRef<string | null>(null),
     permitExit = useRef(false);
   const location = useLocation();
   useEffect(() => {
@@ -123,11 +120,9 @@ export function TaskDialog({
   }, []);
   const install = (task: TaskDetail) => {
     const next = taskFields(task);
-    originalProject.current = task.projectId;
     setData(next);
     setBaseline(next);
     setRevision(task.revision);
-    setProjectName(task.project?.name || "");
     setLabelsText(task.labels.join(", "));
     setSourceLabels([]);
     setError("");
@@ -139,21 +134,6 @@ export function TaskDialog({
       install(resource.data);
     }
   }, [resource.data]);
-  useEffect(() => {
-    if (resource.data && originalProject.current && !resource.data.projectId) {
-      const hidden = originalProject.current;
-      originalProject.current = null;
-      setData(previous =>
-        previous.projectId === hidden ? { ...previous, projectId: null } : previous
-      );
-      setBaseline(previous => ({ ...previous, projectId: null }));
-      setProjectName("");
-    }
-  }, [resource.data]);
-  useEffect(() => {
-    if (resource.data?.project?.id === data.projectId)
-      setProjectName(resource.data?.project?.name || "");
-  }, [resource.data?.project, data.projectId]);
   useEffect(
     () =>
       messaging.onEvent(event => {
@@ -165,7 +145,6 @@ export function TaskDialog({
           setPicker(undefined);
           setSourceLabels([]);
           setExtraPeople([]);
-          setProjectName("");
         }
       }),
     [messaging, hub, id, creating, resource.refresh, resource.invalidate, resource.data?.sources]
@@ -551,60 +530,6 @@ export function TaskDialog({
                           { id: person.id, name: person.name || "Member" }
                         ]);
                         update("assigneeIds", [...new Set([...data.assigneeIds, person.id])]);
-                      }}
-                    />
-                  )}
-                </div>
-                <div
-                  className="alloy-task-field"
-                  role="group"
-                  aria-labelledby={`${fieldId}-project`}
-                >
-                  <span className="alloy-task-field-label" id={`${fieldId}-project`}>
-                    <Stack size={16} />
-                    Project<small className="alloy-task-optional">Optional</small>
-                  </span>
-                  {data.projectId ? (
-                    <ul className="alloy-task-chip-list">
-                      <li className="alloy-task-chip">
-                        <span>{projectName || "Selected Project"}</span>
-                        <button
-                          type="button"
-                          className="alloy-icon"
-                          aria-label="Remove Project"
-                          onClick={() => {
-                            update("projectId", null);
-                            setProjectName("");
-                          }}
-                        >
-                          <X size={14} />
-                        </button>
-                      </li>
-                    </ul>
-                  ) : (
-                    <p className="alloy-task-empty">No Project</p>
-                  )}
-                  <button
-                    type="button"
-                    className="alloy-secondary alloy-task-add"
-                    aria-expanded={picker === "projects"}
-                    data-task-field="projectId"
-                    onClick={() => setPicker(picker === "projects" ? undefined : "projects")}
-                  >
-                    <Plus size={16} />
-                    {data.projectId ? "Change Project" : "Choose Project"}
-                  </button>
-                  {fieldErrors.projectId && (
-                    <small className="alloy-task-error">{fieldErrors.projectId}</small>
-                  )}
-                  {picker === "projects" && (
-                    <Options
-                      hub={hub}
-                      kind="projects"
-                      select={project => {
-                        update("projectId", project.id);
-                        setProjectName(project.name || "");
-                        setPicker(undefined);
                       }}
                     />
                   )}

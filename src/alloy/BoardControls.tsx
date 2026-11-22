@@ -37,7 +37,7 @@ export function Options({
   select
 }: {
   hub: string;
-  kind: "people" | "projects" | "rooms" | "message" | "anchor" | "artifact";
+  kind: "people" | "rooms" | "message" | "anchor" | "artifact";
   roomId?: string;
   select: (item: BoardOption) => void;
 }) {
@@ -244,7 +244,7 @@ export function FilterChoice({
   change
 }: {
   hub: string;
-  kind: "people" | "projects";
+  kind: "people";
   label: string;
   value?: string;
   change: (id?: string) => void;
@@ -276,9 +276,7 @@ export function FilterChoice({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {value
-          ? name || `${label} Selected`
-          : `All ${label === "Assignee" ? "Assignees" : "Projects"}`}
+        {value ? name || `${label} Selected` : "All Assignees"}
       </button>
       {open && (
         <div id={optionsId} className="alloy-board-filter-options">
