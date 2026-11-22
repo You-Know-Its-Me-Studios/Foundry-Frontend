@@ -61,12 +61,11 @@ import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
 import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { AppearanceMenu } from "../components/AppearanceMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { HolidayGarland } from "../platform/HolidayGarland";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { HolidaySidebarScene } from "../platform/HolidayGutters";
-import { LineBoilToggle } from "../components/LineBoilToggle";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -575,8 +574,8 @@ function Shell() {
           <div className="alloy-context-actions">
             <FeedbackButton className="alloy-icon" size={18} />
             {foundryLink}
-            <LineBoilToggle />
-            <ThemeToggle />
+            <span className="navbar-divider" aria-hidden="true" />
+            <AppearanceMenu buttonClassName="alloy-icon" iconSize={18} />
           </div>
         </header>
         <aside

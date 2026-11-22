@@ -3,9 +3,8 @@ import { Link } from "../components/ApplicationNavigation";
 import { List, X } from "@phosphor-icons/react";
 import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
-import { ThemeToggle } from "../components/ThemeToggle";
+import { AppearanceMenu } from "../components/AppearanceMenu";
 import { HolidayGarland } from "../platform/HolidayGarland";
-import { LineBoilToggle } from "../components/LineBoilToggle";
 
 /** Shared public and interactive presentation. Account identity and browser
  * behavior are supplied by the persistent application layout after startup. */
@@ -77,9 +76,11 @@ export const FoundryHeader = forwardRef<
           {collapsed && aboutNavigation}
         </HeaderNavigation>
         <div className="header-actions" onFocusCapture={onAccountFocus}>
-          <LineBoilToggle disabled={!onToggle} />
-          <ThemeToggle disabled={!onToggle} />
           {!collapsed && aboutNavigation}
+          {!collapsed && <span className="navbar-divider" aria-hidden="true" />}
+          <span className="notification-menu">
+            <AppearanceMenu buttonClassName="icon-button notification-link" disabled={!onToggle} />
+          </span>
           <HeaderAccountSlot>{account}</HeaderAccountSlot>
         </div>
       </div>

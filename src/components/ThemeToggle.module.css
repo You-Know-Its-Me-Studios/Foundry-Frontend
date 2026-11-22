@@ -1,28 +1,22 @@
+/* Both switches and the slider sit in the navbar Appearance panel (AppearanceMenu). */
 .controls {
-  --auto-target: 24px;
+  --auto-target: 44px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 6px;
-  flex: 0 1 auto;
-  box-sizing: border-box;
-  inline-size: 244px;
+  gap: 10px;
   min-inline-size: 0;
-  max-inline-size: 100%;
-  padding-inline: 4px;
   color: var(--outline);
 }
 
 .auto {
+  --auto-target: 44px;
   position: relative;
   display: flex;
   align-items: center;
-  justify-self: center;
-  gap: 5px;
+  justify-content: space-between;
+  gap: 12px;
   min-block-size: var(--auto-target);
-  padding-inline: 4px;
   color: var(--outline);
-  font: 1.06rem/1 var(--font-hand);
+  font: 1.3rem/1 var(--font-hand);
   cursor: pointer;
 }
 
@@ -46,33 +40,18 @@
   cursor: pointer;
 }
 
-.lineBoil {
-  --auto-target: 44px;
-  flex: 0 0 auto;
-  justify-content: center;
-  white-space: nowrap;
-}
-
 .lineBoil:has(input:disabled),
 .lineBoil input:disabled {
   cursor: default;
-}
-
-@media (max-width: 760px) {
-  .lineBoil {
-    flex-direction: column;
-    gap: 2px;
-    min-inline-size: 44px;
-    font-size: 0.95rem;
-  }
 }
 
 .switchShape {
   display: block;
   position: relative;
   box-sizing: border-box;
-  width: 31px;
-  height: 18px;
+  flex: none;
+  width: 46px;
+  height: 26px;
   pointer-events: none;
   background: var(--paper-alt);
   border: 2px solid var(--outline);
@@ -85,8 +64,8 @@
   content: "";
   inset: 2px auto auto 2px;
   box-sizing: border-box;
-  width: 10px;
-  height: 10px;
+  width: 16px;
+  height: 16px;
   border: 2px solid var(--outline);
   border-radius: 50%;
   background: var(--panel);
@@ -106,12 +85,15 @@
 
 .dial {
   display: grid;
+  gap: 6px;
   min-inline-size: 0;
+  padding: 14px 6px 0;
+  border-block-start: 1.5px solid var(--pencil);
 }
 
 .markers {
   position: relative;
-  block-size: 24px;
+  block-size: 36px;
 }
 
 .dial .marker {
@@ -119,7 +101,7 @@
   inset-block: 0;
   display: grid;
   place-items: center;
-  inline-size: min(24px, 20%);
+  inline-size: min(40px, 20%);
   padding: 0;
   border: 0;
   border-radius: var(--radius-small);
@@ -134,8 +116,8 @@
 
 .marker svg {
   display: block;
-  width: min(21px, 100%);
-  height: 21px;
+  width: min(28px, 100%);
+  height: 28px;
   overflow: visible;
 }
 
@@ -144,7 +126,7 @@
   display: grid;
   align-items: center;
   min-inline-size: 0;
-  min-block-size: 24px;
+  min-block-size: 32px;
   border-radius: var(--radius-small);
   cursor: grab;
   touch-action: none;
@@ -213,28 +195,6 @@
 .dial .marker:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-}
-
-@media (max-width: 640px), (pointer: coarse) {
-  .controls {
-    --auto-target: 44px;
-    inline-size: 232px;
-  }
-
-  .dial .marker {
-    inline-size: min(36px, 20%);
-  }
-
-  .marker svg {
-    width: min(23px, 100%);
-    height: 23px;
-  }
-}
-
-@media (max-width: 380px) {
-  .controls {
-    padding-inline: 0;
-  }
 }
 
 @media (forced-colors: active) {
