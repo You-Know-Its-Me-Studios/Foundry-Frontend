@@ -45,7 +45,7 @@ export type Person = {
   avatarMediaId?: string;
   role?: string;
   status?: string;
-  service?: "amity";
+  service?: "amity" | "github";
   kind?: "user" | "bot";
   demo?: boolean;
 };

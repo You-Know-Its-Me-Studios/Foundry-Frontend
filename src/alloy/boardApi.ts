@@ -36,6 +36,8 @@ export type TaskSummary = Omit<
   rank: string;
   revision: number;
   orderRevision: number;
+  /** The card's number in its Hub, written ALLOY-12. */
+  number?: number;
   createdBy: string;
   updatedAt: string;
   archivedAt?: string;

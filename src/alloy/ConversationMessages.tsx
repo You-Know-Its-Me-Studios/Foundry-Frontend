@@ -23,7 +23,7 @@ import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { ServiceError } from "../domain/models";
 import { alloyApi, type AttachmentSummary, type Detail, type Message } from "./api";
 import { useAction, useResource } from "./state";
-import { AMITY_PROFILE, Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
+import { AMITY_PROFILE, GITHUB_PROFILE, Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
 import { messageIdentity, type TimelineMessage } from "./delivery";
 import { revealMessage } from "./useTimelineScroll";
 import { submitMessageOnEnter } from "./messageKeyboard";
@@ -170,7 +170,9 @@ export function MessageRow({
     sender =
       message.senderId === AMITY_PROFILE.id
         ? AMITY_PROFILE
-        : detail.members.find(p => p.id === message.senderId),
+        : message.senderId === GITHUB_PROFILE.id
+          ? GITHUB_PROFILE
+          : detail.members.find(p => p.id === message.senderId),
     canManage = message.senderId === person.id || detail.conversation.permissions?.manageMessages;
   const support = detail.conversation.kind === "support";
   const canEdit = !support && message.senderId === person.id;

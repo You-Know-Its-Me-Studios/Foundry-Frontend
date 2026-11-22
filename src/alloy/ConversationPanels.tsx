@@ -21,6 +21,7 @@ import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
 import { ActionPopover } from "./ActionPopover";
 import { AnchorList } from "./RoomSidebar";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import { RoomGitHubSetting } from "./GitHubConnection";
 
 export function ConversationMenu({
   conversation,
@@ -145,6 +146,9 @@ export function ConversationMenu({
         )}
         {room && conversation.permissions.owner && (
           <RoomAmitySetting conversation={conversation} done={done} />
+        )}
+        {room && conversation.permissions.owner && (
+          <RoomGitHubSetting conversationId={conversation.id} />
         )}
         {conversation.kind === "room" && canManage && (
           <button className="alloy-secondary" onClick={() => setAcl(true)}>

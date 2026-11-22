@@ -295,7 +295,10 @@ export function TaskDialog({
       }}
     >
       <header className="alloy-task-drawer-header">
-        <h2 id={headingId}>{creating ? "Create Task" : "Task Details"}</h2>
+        <h2 id={headingId}>
+          {creating ? "Create Task" : "Task Details"}
+          {!creating && resource.data?.number && <small> ALLOY-{resource.data.number}</small>}
+        </h2>
         {canManageTask && (
           <button
             type="button"

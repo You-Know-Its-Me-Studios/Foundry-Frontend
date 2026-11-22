@@ -264,3 +264,7 @@ Create Room and Room Settings accept an optional purpose of up to 240 characters
 - **Draft Coding-Agent Prompt** (card details footer): `CardPromptDialog` starts from the server's card brief, which the member can edit, copy or download as `TASK.md`.
 - **Thread Drafts** (thread header, Rooms only): `ThreadDraftDialog` offers "Draft Decision Anchor", which creates a Decision Anchor on the thread's first message, and "Extract Tasks from Thread", which adds one Backlog card per line, each linked to the thread.
 - In all three, **Ask Amity to Draft** sends an ordinary request to the member's private Amity conversation after a quote, then fills the form with the answer for the member to edit. Nothing is created until the member confirms. The request names the card, or quotes the first 80 characters of the thread so Amity can find it, and tells Amity to read the records with `alloy_memory`. While Amity AI is unavailable, the dialog shows the quote's reason and the member can still write the draft themselves.
+
+## GitHub in Rooms and card numbers
+
+Room Settings shows the Hub owner a GitHub section (`src/alloy/GitHubConnection.tsx`): Connect GitHub, the webhook URL and secret with copy buttons, the steps to add the webhook in GitHub, Rotate Secret and Disconnect GitHub. Messages from the webhook show the sender GitHub (`GITHUB_PROFILE`). Cards show their number (`ALLOY-12`) in the card footer and the details heading; writing it in a branch, commit or pull request links the event onto the card.

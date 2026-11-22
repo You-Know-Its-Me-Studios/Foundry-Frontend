@@ -634,6 +634,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
                           </div>
                         )}
                         <footer>
+                          {task.number && <span>ALLOY-{task.number}</span>}
                           {task.dueDate && (
                             <span className="alloy-task-due">
                               <CalendarBlank size={16} />
