@@ -4,6 +4,8 @@ import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
 import { ContributorTrackRecord, OwnerReliability } from "../member-tools/Reliability";
 import { OverlapBar } from "../components/OverlapBar";
+import { SuggestedPrep } from "../courses/SuggestedPrep";
+import { ShowcasedSolutions } from "../courses/ChallengeSolution";
 import { SaveOpportunity } from "../member-tools/Organizer";
 import { useRecruitment } from "../components/useRecruitment";
 import { projectListingImageIds } from "../domain/project-media";
@@ -604,6 +606,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
               compensation: r.compensation.kinds
             }}
           />
+          <SuggestedPrep ids={r.suggestedPrepIds} />
           <FitPanel roleId={r.id} personId={person?.id} />
           <section className="detail-section">
             <p className="eyebrow">Compensation & Expectations</p>
@@ -1143,6 +1146,7 @@ export function PersonDetail() {
             }
           />
           <ConfirmedContributions profileId={profile.id} />
+          <ShowcasedSolutions profileId={profile.id} />
           <Freshness personId={profile.id} />
           <ProfileExtras personId={profile.id} />
         </div>

@@ -37,3 +37,7 @@ Run `npm test`, `npm run typecheck`, and `npm run build`. Explicit `playwright.c
 Current evidence is under parent `QA/Combined/20261031-course-hubs/`. Browser work stopped on the owner's instruction. One creator journey passed. Two learner journeys failed at completion-display interaction after earlier workflows succeeded; the state repair received source/type checks only. No overall browser acceptance is claimed. Physical devices, real scanner/R2 capacity, Course provider transactions and moderator UI remain unverified.
 
 Private uploads require the existing file-inspection process. Incomplete or failed inspection blocks release. Supported video plays in-app without an offered download control; this is not DRM or transcoding. Course catalog activation and unresolved refund criteria are recorded in Backend `docs/COURSE-SDK-IMPLEMENTATION.md` and `docs/COURSE-OPERATIONS.md`.
+
+## Challenge Solutions and Suggested Prep
+
+`ChallengeSolutionPanel` on a Challenge page submits and manages the member's solution; `/learning/solutions/:solutionId` shows one solution with a report action; `ShowcasedSolutions` lists them on the person page. `SuggestedPrepEditor` in the role editor picks up to three published Challenges, `SuggestedPrep` shows them on the public role, and `ApplicantPrep` shows the owner an applicant's showcased solutions to them in the bid review.

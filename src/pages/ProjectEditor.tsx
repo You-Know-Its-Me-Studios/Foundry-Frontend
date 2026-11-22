@@ -53,6 +53,7 @@ import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 
 import { trackWorkflow } from "../app/siteActivity";
+import { SuggestedPrepEditor } from "../courses/SuggestedPrep";
 import {
   blankRole,
   blankTerms,
@@ -1145,6 +1146,12 @@ function Editor() {
                           }
                         />
                       </Field>
+                      <SuggestedPrepEditor
+                        value={r.suggestedPrepIds || []}
+                        onChange={suggestedPrepIds =>
+                          setRoles(roles.map((x, n) => (n === i ? { ...x, suggestedPrepIds } : x)))
+                        }
+                      />
                       <details open>
                         <summary>Compensation</summary>
                         <CompensationEditor

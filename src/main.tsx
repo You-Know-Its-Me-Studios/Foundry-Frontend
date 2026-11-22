@@ -208,6 +208,9 @@ const PersonDetail = personDetail.Component;
 const Roadmap = lazyPage(() =>
   import("./pages/Roadmap").then(module => ({ default: module.Roadmap }))
 );
+const ChallengeSolutionPage = lazyPage(() =>
+  import("./courses/ChallengeSolution").then(module => ({ default: module.ChallengeSolutionPage }))
+);
 const ReceiptVerification = lazyPage(() =>
   import("./pages/ReceiptVerification").then(module => ({ default: module.ReceiptVerification }))
 );
@@ -486,6 +489,7 @@ const routes: RouteObject[] = [
           { path: "learning/resources", element: <Learning /> },
           { path: "learning/sessions", element: <Learning kind="sessions" /> },
           { path: "learning/challenges", element: <Learning kind="sessions" challenges /> },
+          { path: "learning/solutions/:solutionId", element: <ChallengeSolutionPage /> },
           {
             path: "learning/sessions/:id",
             element: <CommunityDetail kind="sessions" />

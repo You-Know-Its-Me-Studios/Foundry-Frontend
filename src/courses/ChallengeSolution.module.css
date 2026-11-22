@@ -1,0 +1,44 @@
+.submitted {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.submitted svg {
+  color: var(--success);
+}
+.files,
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.files li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.list li {
+  display: grid;
+  gap: 2px;
+}
+.prep {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.prep li {
+  display: grid;
+  gap: 2px;
+}
+.prepPicker {
+  display: grid;
+  gap: 6px;
+}

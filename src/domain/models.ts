@@ -257,6 +257,8 @@ export interface Role {
   ownershipOverride?: boolean;
   seats: number;
   opportunities: Opportunity[];
+  /** Suggested Prep: up to three published Challenges the owner recommends for this role. */
+  suggestedPrepIds?: Id[];
 }
 export interface SavedSearch {
   id: Id;
