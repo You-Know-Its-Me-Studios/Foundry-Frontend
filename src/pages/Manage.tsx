@@ -723,7 +723,14 @@ function MilestoneManager({ projectId, owner }: { projectId: string; owner: bool
             <input value={title} onChange={e => setTitle(e.target.value)} minLength={5} required />
           </Field>
           <Field label="Target Date" required>
-            <input type="date" value={dueAt} onChange={e => setDueAt(e.target.value)} required />
+            <input
+              type="date"
+              value={dueAt}
+              min="2000-01-01"
+              max="9999-12-31"
+              onChange={e => setDueAt(e.target.value)}
+              required
+            />
           </Field>
           <button className="button" disabled={task.pending}>
             <Plus size={17} />
