@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("../services/api", () => ({ request: mocks.request }));
-vi.mock("./Hive", () => ({
+vi.mock("./AgentAccess", () => ({
   CopyButton: ({ label }: { label: string }) => <button type="button">{label}</button>
 }));
 vi.mock("./ui", () => ({

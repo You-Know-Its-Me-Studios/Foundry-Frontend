@@ -27,7 +27,7 @@ import {
 import { Avatar, ErrorNotice, Loading, PageTitle, Select } from "./ui";
 import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
 import "./settings.css";
-import { AgentAccessSettings } from "./Hive";
+import { AgentAccessSettings } from "./AgentAccess";
 
 export type SettingsSection = "appearance" | "notifications" | "communication" | "profile" | "agents";
 const sections: { id: SettingsSection; label: string; path: string }[] = [

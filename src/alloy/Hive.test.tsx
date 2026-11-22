@@ -78,7 +78,8 @@ vi.mock("./state", async () => {
     }
   };
 });
-import { AgentAccessSettings, CardPromptDialog, ThreadDraftDialog } from "./Hive";
+import { AgentAccessSettings } from "./AgentAccess";
+import { CardPromptDialog, ThreadDraftDialog } from "./Hive";
 
 let root: Root, host: HTMLDivElement;
 beforeEach(() => {

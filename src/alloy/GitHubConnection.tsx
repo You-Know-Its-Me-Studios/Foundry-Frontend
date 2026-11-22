@@ -1,5 +1,5 @@
 import { request } from "../services/api";
-import { CopyButton } from "./Hive";
+import { CopyButton } from "./AgentAccess";
 import { useAction, useResource } from "./state";
 import { ErrorNotice, Loading } from "./ui";
 
