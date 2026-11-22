@@ -41,3 +41,7 @@ Private uploads require the existing file-inspection process. Incomplete or fail
 ## Challenge Solutions and Suggested Prep
 
 `ChallengeSolutionPanel` on a Challenge page submits and manages the member's solution; `/learning/solutions/:solutionId` shows one solution with a report action; `ShowcasedSolutions` lists them on the person page. `SuggestedPrepEditor` in the role editor picks up to three published Challenges, `SuggestedPrep` shows them on the public role, and `ApplicantPrep` shows the owner an applicant's showcased solutions to them in the bid review.
+
+## Sprints and Jams
+
+`src/pages/Sprints.tsx` adds a Sprints tab to Learning: the list at `/learning/sprints`, the host form at `/learning/sprints/new` and `/learning/sprints/:slug/edit`, and the Sprint page at `/learning/sprints/:slug`. The Sprint page shows the theme (kept secret until the start), a countdown, rules, teams and submitted builds with Play Build, and observations. Signed-in members join with roles and hours, start a team (which opens its own Alloy Hub), accept invitations, and, as captain, use the Team Finder, invite people and submit a playable build from the team Hub. The API client is `src/services/sprints.ts`.

@@ -3,7 +3,7 @@ import { PARTNER_TOOLS_FEATURE, useFeature } from "../platform/state";
 export function LearningNavigation({
   active
 }: {
-  active: "courses" | "sessions" | "challenges" | "resources" | "tools";
+  active: "courses" | "sessions" | "challenges" | "sprints" | "resources" | "tools";
 }) {
   const tools = useFeature(PARTNER_TOOLS_FEATURE);
   return (
@@ -12,7 +12,8 @@ export function LearningNavigation({
         [
           ["courses", "/learning", "Courses"],
           ["sessions", "/learning/sessions", "Sessions"],
-          ["challenges", "/learning/challenges", "Challenges"]
+          ["challenges", "/learning/challenges", "Challenges"],
+          ["sprints", "/learning/sprints", "Sprints"]
         ] as const
       ).map(([key, to, label]) => (
         <Link
