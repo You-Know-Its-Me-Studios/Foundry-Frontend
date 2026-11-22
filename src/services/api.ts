@@ -22,6 +22,7 @@ import {
   API_ROOT,
   captureReadOptions,
   fetchJsonWithRecovery,
+  previewApiUrl,
   withReadScope,
   type RequestOptions
 } from "./connection";
@@ -387,15 +388,16 @@ async function resolveMediaUrl(id: string): Promise<string> {
     )
       .then(result => {
         if (!valid() || controller.signal.aborted) throw abortSession();
+        const url = previewApiUrl(result.url);
         const expires = result.expiresAt ? Date.parse(result.expiresAt) - 10_000 : 0;
         if (Number.isFinite(expires) && expires > Date.now()) {
           if (cache.size >= 256) {
             const oldest = cache.keys().next().value;
             if (oldest !== undefined) cache.delete(oldest);
           }
-          cache.set(key, { url: result.url, expires: Math.min(expires, Date.now() + 290_000) });
+          cache.set(key, { url, expires: Math.min(expires, Date.now() + 290_000) });
         }
-        return result.url;
+        return url;
       })
       .finally(() => {
         if (flights.get(key) === next) flights.delete(key);

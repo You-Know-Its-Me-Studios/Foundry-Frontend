@@ -9,6 +9,14 @@ export const API_ROOT = (
     : import.meta.env.VITE_API_BASE_URL ||
       (import.meta.env.DEV ? "http://localhost:3000/api" : "https://api.joinfoundry.xyz/api")
 ).replace(/\/+$/, "");
+/** On the dev preview, addresses the API hands out for its own host go through the preview too,
+ * where the browser has the dev session. Everywhere else the address is used unchanged. */
+export function previewApiUrl(url: string) {
+  if (typeof window === "undefined" || window.location.hostname !== DEV_PREVIEW_HOST) return url;
+  return url.startsWith("https://api.joinfoundry.xyz/")
+    ? `${window.location.origin}${url.slice("https://api.joinfoundry.xyz".length)}`
+    : url;
+}
 const RECOVERY_LIMIT = 120_000;
 const REQUEST_LIMIT = 15_000;
 const transientStatuses = new Set([408, 429, 502, 503, 504]);
