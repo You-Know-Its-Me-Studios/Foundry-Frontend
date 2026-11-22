@@ -443,3 +443,85 @@
     font-size: 20px;
   }
 }
+
+/* Phones. Every rule here applies only at 640px wide and narrower, so desktop and tablet
+   layouts are unchanged. */
+@media (max-width: 640px) {
+  /* One header row (menu, logo, account) instead of two. Line Boil and Theme by Time appear
+     in a second row only while the navigation menu is open. */
+  html:root {
+    --site-header-height: 58px;
+  }
+  html:root:has(.site-header #app-navigation[data-open="true"]) {
+    --site-header-height: 112px;
+  }
+  :root .site-header .site-header-inner {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    column-gap: 8px;
+    padding-block: 6px;
+  }
+  :root .site-header .header-actions {
+    display: contents;
+  }
+  :root .site-header .header-account-slot {
+    grid-row: 1;
+    grid-column: 3;
+    justify-self: end;
+  }
+  :root .site-header:not([data-navigation="inline"]) .header-actions > .secondary-navigation,
+  :root
+    .site-header:not(:has(#app-navigation[data-open="true"]))
+    .header-actions
+    > :is(label, div:not(.header-account-slot)) {
+    display: none;
+  }
+  :root .site-header:has(#app-navigation[data-open="true"]) .header-actions > label {
+    position: static;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  :root
+    .site-header:has(#app-navigation[data-open="true"])
+    .header-actions
+    > div:not(.header-account-slot) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
+  /* Less empty space between the header and the page. */
+  .app-content .page-frame {
+    margin-top: 16px;
+    margin-bottom: 32px;
+  }
+
+  /* The course and sign-in pages added a second side inset inside the page gutter. */
+  .app-content .page-frame:is(.course-page, .foundry-authentication) {
+    padding-inline: 0;
+  }
+  /* foundry-learning.css sets this padding with !important, so only !important can narrow it. */
+  .app-content .page-frame.learning-course-overview {
+    padding-inline: 0 !important;
+  }
+  .foundry-authentication .authentication-providers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The purchase box's card background is drawn by a layer positioned against the box itself.
+     The narrow-screen rule made the box static, so that layer covered the product title. */
+  .app-content .market-purchase {
+    position: relative;
+    inset: auto;
+  }
+
+  /* The role page's application card kept its desktop offset and overlapped the role brief. */
+  .role-detail .application-panel {
+    inset: auto;
+  }
+  .role-detail .application-panel > :is(.button, a.button) + * {
+    margin-top: 16px;
+  }
+}
