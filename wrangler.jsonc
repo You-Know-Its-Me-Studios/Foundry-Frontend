@@ -6,6 +6,8 @@
   "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\"}" },
   "rules": [{ "type": "Text", "globs": ["**/*.css"], "fallthrough": true }],
   "workers_dev": false,
+  // Keeps the dev preview URL on. Left unset, every deploy switches Preview URLs off to match workers_dev.
+  "preview_urls": true,
   "r2_buckets": [{ "binding": "SITEMAPS", "bucket_name": "foundry-public-sitemaps" }],
   "triggers": { "crons": ["*/15 * * * *"] },
   "assets": {
