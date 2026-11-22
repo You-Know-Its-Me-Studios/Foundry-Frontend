@@ -103,6 +103,7 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
           <NavLink to="/marketplace" prefetch="intent">Marketplace</NavLink>
           <NavLink to="/news" prefetch="intent">News</NavLink>
           <NavLink to="/pricing" prefetch="intent">Pricing</NavLink>
+          <NavLink to="/roadmap" prefetch="intent">Roadmap</NavLink>
         </div>
       </details>
     </nav>

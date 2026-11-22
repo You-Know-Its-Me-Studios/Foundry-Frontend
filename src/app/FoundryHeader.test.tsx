@@ -31,7 +31,8 @@ const destinations = [
   "/how-it-works",
   "/marketplace",
   "/news",
-  "/pricing"
+  "/pricing",
+  "/roadmap"
 ];
 
 it("keeps Alloy navigation gated on initial delivery", () => {

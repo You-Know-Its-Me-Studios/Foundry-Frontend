@@ -1,0 +1,66 @@
+.roadmap-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+.roadmap-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.roadmap-panel {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.roadmap-panel h2,
+.roadmap-full h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.roadmap-full {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.roadmap-list {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+}
+.roadmap-item {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.roadmap-item h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.roadmap-item p {
+  margin: 0;
+}
+.roadmap-item-area {
+  font-size: 13px;
+  opacity: 0.8;
+}
+.roadmap-panel > .text-link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 900px) {
+  .roadmap-overview {
+    grid-template-columns: 1fr;
+  }
+}

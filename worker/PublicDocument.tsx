@@ -15,6 +15,7 @@ import { Marketplace, MarketplaceProduct, MarketplaceStore } from "../src/pages/
 import { PublicPortfolio } from "../src/pages/Portfolio";
 import { News } from "../src/pages/News";
 import { Pricing } from "../src/pages/Pricing";
+import { Roadmap } from "../src/pages/Roadmap";
 import { services } from "../src/services";
 import { PublicApiBase, PublicPageFrame } from "../src/app/publicPresentation";
 import { RouteDataContext } from "../src/app/data";
@@ -72,6 +73,7 @@ export function PublicDocument({ snapshot, apiBase }: { snapshot: PublicSnapshot
     <Route path="portfolio/:personId" element={<PublicPortfolio />} />
     <Route path="news" element={<News />} />
     <Route path="pricing" element={<Pricing />} />
-    {["about", "how-it-works", "guidelines", "help", "terms", "privacy", "commercial-access-agreement"].map(page => <Route key={page} path={page} element={<LiveInformation page={page} />} />)}
+    <Route path="roadmap" element={<Roadmap />} />
+    {["about", "biometric-data-policy", "how-it-works", "guidelines", "help", "terms", "privacy", "commercial-access-agreement"].map(page => <Route key={page} path={page} element={<LiveInformation page={page} />} />)}
   </Routes></RouteDataContext.Provider></AppContext.Provider></PublicApiBase.Provider>;
 }

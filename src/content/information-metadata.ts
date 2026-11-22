@@ -19,6 +19,16 @@ export const informationMetadata: Record<string, { title: string; description: s
     description:
       "Commercial-access commitments for Foundry-originated opportunities, applicable workflows and fees, moderation, and civil remedies."
   },
+  "/biometric-data-policy": {
+    title: "Biometric Data Policy",
+    description:
+      "What ID images and face data Foundry’s identity verification collects, why, who holds them, and the schedule for destroying them."
+  },
+  "/roadmap": {
+    title: "Roadmap",
+    description:
+      "What Foundry has shipped, what is being built now, and ideas under consideration."
+  },
   "/about": {
     title: "About Foundry",
     description:

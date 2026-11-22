@@ -218,7 +218,7 @@ try {
   assert.ok(ready, `Local Worker did not start: ${log}`);
   calls.length = 0;
   let checks = 0;
-  for (const path of ["/", "/about", "/how-it-works", "/guidelines", "/help", "/learning/start/work", "/terms", "/privacy", "/news", "/pricing"]) {
+  for (const path of ["/", "/about", "/how-it-works", "/guidelines", "/help", "/learning/start/work", "/terms", "/privacy", "/news", "/pricing", "/roadmap", "/biometric-data-policy"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.match(response.body, /<h1[ >]/, path);

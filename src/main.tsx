@@ -205,6 +205,9 @@ const RoleDetail = lazyPage(() =>
   import("./pages/Details").then(module => ({ default: module.RoleDetail }))
 );
 const PersonDetail = personDetail.Component;
+const Roadmap = lazyPage(() =>
+  import("./pages/Roadmap").then(module => ({ default: module.Roadmap }))
+);
 const Pricing = lazyPage(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
 );
@@ -528,9 +531,11 @@ const routes: RouteObject[] = [
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
           { path: "pricing", element: <Pricing /> },
+          { path: "roadmap", element: <Roadmap /> },
           ...[
             "how-it-works",
             "about",
+            "biometric-data-policy",
             "guidelines",
             "terms",
             "privacy",

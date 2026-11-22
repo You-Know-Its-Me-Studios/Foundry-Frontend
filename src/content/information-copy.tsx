@@ -142,6 +142,109 @@ export const pages: Record<string, PageCopy> = {
       }
     ]
   },
+  "biometric-data-policy": {
+    title: "Biometric Data Policy",
+    intro:
+      "How Foundry handles the ID images and face data used for identity verification: what is collected, why, who holds it and when it is destroyed. Effective November 22, 2026.",
+    sections: [
+      {
+        id: "collected",
+        title: "What Is Collected and Why",
+        body: (
+          <>
+            <p>
+              Some Foundry features require a verified identity, such as signing the Commercial
+              Access Agreement and selling paid products. To verify you, our provider Didit takes a
+              photo of your government ID, a selfie and a short liveness video, and compares the
+              geometry of your face in the selfie with the photo on your ID. That face data is
+              biometric information.
+            </p>
+            <p>
+              It is collected and used for one purpose only: to confirm that you are the person on
+              the ID. It is never sold, leased, traded or used for anything else.
+            </p>
+          </>
+        )
+      },
+      {
+        id: "consent",
+        title: "Your Consent Comes First",
+        body: (
+          <p>
+            Nothing is captured until you agree. Before verification starts, Foundry shows you what
+            will be collected, the purpose, who processes it and when it is destroyed, and asks you
+            to tick a box to consent. Foundry records the version of that notice and the time you
+            agreed. Verification is optional: without it you can still use everything that does not
+            require a verified identity.
+          </p>
+        )
+      },
+      {
+        id: "holder",
+        title: "Who Holds It",
+        body: (
+          <p>
+            Didit collects, processes and stores the ID images, selfie, liveness video and face
+            data for Foundry. Foundry receives the verification result and check references, and
+            keeps an encrypted record of them. Foundry never receives or stores your images or
+            face data. They are disclosed to no one else unless the law requires it.
+          </p>
+        )
+      },
+      {
+        id: "schedule",
+        title: "Retention and Destruction Schedule",
+        body: (
+          <>
+            <p>
+              Foundry has Didit permanently delete each verification, including the ID images,
+              selfie, liveness video, document details and face data, within 30 days after the
+              verification decision. If you start a verification and do not finish it, what was
+              captured is deleted within 30 days after you started. A verification still under
+              review is deleted within 30 days after it is decided.
+            </p>
+            <p>
+              In every case, biometric data is destroyed no later than one year after the purpose
+              it was collected for has ended. Deletion is permanent and cannot be undone.
+            </p>
+            <p>
+              After deletion, Foundry keeps only the record that you were verified, the date, and
+              the check references, as described in the{" "}
+              <Link to="/privacy">Privacy Policy</Link>. That record contains no images and no face
+              data.
+            </p>
+          </>
+        )
+      },
+      {
+        id: "protection",
+        title: "How It Is Protected",
+        body: (
+          <p>
+            Biometric data is treated as sensitive information. It is sent over encrypted
+            connections, held by Didit under its security controls, and never copied into
+            Foundry’s database, logs or backups. Access to Foundry’s verification records is
+            limited to you and to authorized administrators.
+          </p>
+        )
+      },
+      {
+        id: "contact",
+        title: "Questions and Requests",
+        body: (
+          <p>
+            To ask a question or make a request about your verification data, email{" "}
+            <a href={`mailto:${legalContactEmail}`}>{legalContactEmail}</a> from your account’s
+            address. Didit’s own practices are described in the{" "}
+            <a href="https://didit.me/terms/privacy-policy/" target="_blank" rel="noopener noreferrer">
+              Didit Privacy Policy
+            </a>
+            .
+          </p>
+        )
+      }
+    ]
+  },
   "how-it-works": {
     title: "How It Works",
     intro:

@@ -8,6 +8,7 @@ import { editorialGuide } from "../src/content/editorial-guides";
 import { pageStructuredData, serializeStructuredData, SOCIAL_IMAGE } from "../src/content/structured-data";
 import { readBreadcrumbs, readPublicFacts, type Breadcrumb, type PublicFacts } from "../src/domain/public-facts";
 import { canonicalPathFor, indexes, paginationSuffix, robotsFor, type RobotsDirective } from "../src/domain/seo";
+import { ROADMAP_INTRO, roadmapMarkdown } from "../src/content/roadmap";
 import { PublicHeader } from "./HomeDocument";
 import { FoundryFooter } from "../src/components/FoundryFooter";
 import { PublicPageDocument } from "./PublicDocument";
@@ -111,6 +112,10 @@ function staticContent(path: string, query = "", apiBase = ""): PageContent | un
     const value = learningGuides[guide[1] as keyof typeof learningGuides];
     const snapshot = publicSnapshot(path, query);
     return { path, title: value.title, description: value.intro, snapshot, html: renderPublic(snapshot, apiBase), markdown: `# ${value.title}\n\n${value.intro}\n\n${value.steps.map(([heading, body]) => `## ${heading}\n\n${body}`).join("\n\n")}\n` };
+  }
+  if (path === "/roadmap") {
+    const snapshot = publicSnapshot(path, query);
+    return { path, title: informationMetadata[path].title, description: ROADMAP_INTRO, snapshot, html: renderPublic(snapshot, apiBase), markdown: roadmapMarkdown() };
   }
   if (!informative.includes(path)) return;
   const sections = path === "/help" ? faq.flatMap(group => group.items.map(([title, body], index) => ({ id: `${group.id}-${index}`, title, body }))) : pages[path.slice(1)].sections;

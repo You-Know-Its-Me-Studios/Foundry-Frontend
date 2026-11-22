@@ -156,6 +156,15 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
           {!error && v.reason && <p role="status">{v.reason}</p>}
           <p>{v.disclosure.text}</p>
           <p>
+            <Link
+              className="text-link"
+              to="/biometric-data-policy"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Biometric Data Policy
+            </Link>
+            {" · "}
             <Link className="text-link" to="/privacy" target="_blank" rel="noopener noreferrer">
               Privacy Policy
             </Link>
@@ -176,7 +185,7 @@ function AccountIdentityForm({ onVerified }: IdentityProps) {
               onChange={e => setDisclosure(e.target.checked)}
               required={!checkOnly}
             />
-            I Have Reviewed the Identity Verification Privacy Disclosure
+            I agree to this collection and use of my ID images and face data
           </label>
           <ErrorBox variant="inline" error={error} />
           <button

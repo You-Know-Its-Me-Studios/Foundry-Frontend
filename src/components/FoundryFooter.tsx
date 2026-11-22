@@ -28,6 +28,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/how-it-works">How It Works</Link>
         <Link to="/pricing">Pricing</Link>
         <Link to="/news">News</Link>
+        <Link to="/roadmap">Roadmap</Link>
         <Link to="/help">Help & FAQ</Link>
         <a href={`mailto:${supportContactEmail}`}>Contact Support</a>
       </nav>
@@ -36,6 +37,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/guidelines">Community Guidelines</Link>
         <Link to="/terms">Terms of Service</Link>
         <Link to="/privacy">Privacy Policy</Link>
+        <Link to="/biometric-data-policy">Biometric Data Policy</Link>
         <Link to="/commercial-access-agreement">Commercial Access Agreement</Link>
         <Link to="/marketplace/seller-agreement">Marketplace Seller Agreement</Link>
         <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>

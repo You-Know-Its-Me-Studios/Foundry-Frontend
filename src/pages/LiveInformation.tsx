@@ -225,14 +225,16 @@ export function LiveInformation({ page }: { page: string }) {
       <PageHead title={c.title} body={c.intro} />
       <Contents sections={c.sections} />
       <SectionList sections={c.sections} />
-      <div className="actions">
-        <Link className="button" to="/projects">
-          Explore Projects
-        </Link>
-        <Link className="text-link" to="/people">
-          Find Collaborators
-        </Link>
-      </div>
+      {page === "about" && (
+        <div className="actions">
+          <Link className="button" to="/projects">
+            Explore Projects
+          </Link>
+          <Link className="text-link" to="/people">
+            Find Collaborators
+          </Link>
+        </div>
+      )}
     </PageFrame>
   );
 }
