@@ -98,6 +98,7 @@
   margin: 0;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) > :is(a, button),
+.alloy-app .alloy-sidebar-row > a,
 .alloy-app .alloy-context-rooms > :is(a, button) {
   position: relative;
   display: flex;
@@ -129,6 +130,40 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Direct Messages keeps its link and a separate chevron for the recent conversations list. */
+.alloy-app .alloy-sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.alloy-app .alloy-sidebar-row > a {
+  flex: 1;
+}
+.alloy-app .alloy-sidebar-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--alloy-control-radius);
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-sidebar-expand:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-sidebar-expand > svg {
+  transition: transform 120ms ease-out;
+}
+.alloy-app .alloy-sidebar-expand[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.alloy-app .alloy-sidebar-dms > a .alloy-conversation-avatar {
+  flex-shrink: 0;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) a:hover,
 .alloy-app .alloy-rooms-trigger:hover {
@@ -430,6 +465,7 @@
     padding-top: 8px;
   }
   .alloy-app[data-sidebar="collapsed"] :is(.alloy-workspace-nav, .alloy-sidebar-space) > :is(a, button),
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-row > a,
   .alloy-app[data-sidebar="collapsed"] .alloy-hub-trigger {
     justify-content: center;
     gap: 0;

@@ -29,6 +29,9 @@
   padding-left: 6px;
   margin-bottom: 12px;
 }
+.alloy-app .alloy-dm-inbox {
+  max-width: 960px;
+}
 .alloy-app .alloy-dm-inbox .alloy-page-title {
   margin-bottom: 10px;
 }

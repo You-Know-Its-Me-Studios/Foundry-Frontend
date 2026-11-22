@@ -49,6 +49,7 @@ vi.mock("./MembershipAccess", () => ({
   AlloyMembershipBoundary: ({ children }: { children: unknown }) => children
 }));
 vi.mock("./Tooltips", () => ({ AlloyTooltips: () => null }));
+vi.mock("./access", () => ({ useAlloyAccess: () => ({ data: undefined, enabled: true }) }));
 vi.mock("../platform/state", () => ({
   usePlatformState: () => mocks.platform,
   useHoliday: () => null

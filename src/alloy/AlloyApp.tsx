@@ -39,6 +39,7 @@ import {
   AMITY_AVATAR,
   AMITY_PROFILE,
   Avatar,
+  ConversationAvatar,
   Empty,
   ErrorNotice,
   PagePending,
@@ -57,6 +58,7 @@ import { PeopleDirectory } from "./People";
 import { directConversations, isDirectConversation } from "./conversations";
 import { type Community } from "./api";
 import { AlloyTooltips } from "./Tooltips";
+import { useAlloyAccess } from "./access";
 import { removeRetiredMessageDrafts } from "./retiredMessageDrafts";
 import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
@@ -396,6 +398,18 @@ function Shell() {
           ? "home"
           : undefined;
   usePageScroll("#alloy-main");
+  // Personal conversations, newest first; Amity has its own entry under Tools.
+  const recentDms = directConversations(home?.conversations || [])
+    .filter(dm => dm.service !== "amity")
+    .slice(0, 8);
+  const access = useAlloyAccess();
+  const amityId =
+    access.data?.amityConversationId || home?.conversations.find(c => c.service === "amity")?.id;
+  const inPersonalDm = !!current && isDirectConversation(current) && current.service !== "amity";
+  const [dmsOpen, setDmsOpen] = useState(inPersonalDm);
+  useEffect(() => {
+    if (inPersonalDm) setDmsOpen(true);
+  }, [inPersonalDm, current?.id]);
   const community = home?.communities.find(c => c.id === communityId) || routeContext?.community;
   useEffect(() => {
     const query = new URLSearchParams(location.search);
@@ -694,28 +708,65 @@ function Shell() {
                 <House size={20} />
                 <span>Home Base</span>
               </Link>
-              <Link
-                to={alloyPath("/alloy/messages")}
-                data-tooltip={tip("Direct Messages")}
-                className={
-                  primaryDestination === "messages" && current?.service !== "amity"
-                    ? "active"
-                    : undefined
-                }
-                aria-current={
-                  primaryDestination === "messages" && current?.service !== "amity"
-                    ? "page"
-                    : undefined
-                }
-              >
-                <ChatCircle size={20} />
-                <span>Direct Messages</span>
-                {unread > 0 && (
-                  <span className="alloy-sidebar-unread" aria-label={`${unread} Unread`}>
-                    {unread > 99 ? "99+" : unread}
-                  </span>
+              <div className="alloy-sidebar-row">
+                <Link
+                  to={alloyPath("/alloy/messages")}
+                  data-tooltip={tip("Direct Messages")}
+                  className={
+                    primaryDestination === "messages" && current?.service !== "amity"
+                      ? "active"
+                      : undefined
+                  }
+                  aria-current={
+                    primaryDestination === "messages" && current?.service !== "amity"
+                      ? "page"
+                      : undefined
+                  }
+                >
+                  <ChatCircle size={20} />
+                  <span>Direct Messages</span>
+                  {unread > 0 && (
+                    <span className="alloy-sidebar-unread" aria-label={`${unread} Unread`}>
+                      {unread > 99 ? "99+" : unread}
+                    </span>
+                  )}
+                </Link>
+                {!sidebarCollapsed && (
+                  <button
+                    type="button"
+                    className="alloy-sidebar-expand"
+                    aria-label={
+                      dmsOpen ? "Hide Recent Direct Messages" : "Show Recent Direct Messages"
+                    }
+                    aria-expanded={dmsOpen}
+                    aria-controls="alloy-sidebar-dms"
+                    onClick={() => setDmsOpen(open => !open)}
+                  >
+                    <CaretDown size={16} />
+                  </button>
                 )}
-              </Link>
+              </div>
+              {dmsOpen && !sidebarCollapsed && (
+                <div id="alloy-sidebar-dms" className="alloy-context-rooms alloy-sidebar-dms">
+                  {recentDms.map(dm => (
+                    <NavLink key={dm.id} to={alloyPath(`/alloy/messages/${dm.id}`)}>
+                      <ConversationAvatar conversation={dm} small initials />
+                      <span className="alloy-room-label">
+                        <span>{(dm.kind === "dm" && dm.peer?.name) || dm.subject}</span>
+                      </span>
+                      {dm.unread > 0 && (
+                        <span className="alloy-sidebar-unread">
+                          {dm.unread > 99 ? "99+" : dm.unread}
+                        </span>
+                      )}
+                    </NavLink>
+                  ))}
+                  <Link to={alloyPath("/alloy/messages/new")}>
+                    <Plus size={18} />
+                    New Message
+                  </Link>
+                </div>
+              )}
               <NavLink to={alloyPath("/alloy/people")} data-tooltip={tip("People")}>
                 <UsersThree size={20} />
                 <span>People</span>
@@ -853,7 +904,7 @@ function Shell() {
             {!sidebarCollapsed && <HolidaySidebarScene />}
             <nav className="alloy-workspace-nav alloy-sidebar-tools" aria-label="Tools">
               <Link
-                to={alloyPath("/alloy/amity")}
+                to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}
                 data-tooltip={tip(AMITY_PROFILE.name)}
                 className={
                   primaryDestination === "amity" || current?.service === "amity"

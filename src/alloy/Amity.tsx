@@ -263,13 +263,8 @@ export function AmityScreen() {
           aria-busy={amity.pending || undefined}
           onClick={amity.open}
         >
-          {amity.pending ? "Opening…" : "Talk to Amity AI"}
+          {amity.pending ? "Opening…" : "Open Amity AI"}
         </button>
-        {amity.existing && (
-          <Link className="alloy-secondary" to={alloyPath(`/alloy/messages/${amity.existing}`)}>
-            Continue Existing Conversation <ArrowRight size={16} />
-          </Link>
-        )}
         <Link className="alloy-text-action" to={alloyPath("/alloy/amity/billing")}>
           Usage &amp; Billing <ArrowRight size={16} />
         </Link>
