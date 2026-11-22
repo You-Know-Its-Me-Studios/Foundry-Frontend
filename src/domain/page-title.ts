@@ -32,14 +32,17 @@ const workspace: Record<string, string> = {
   analytics: "Analytics"
 };
 export const brandedTitle = (label: string) =>
-  label === "Foundry" || label === HOME_TITLE || label.endsWith(" | Foundry") ? label : `${label} | Foundry`;
+  label === "Foundry" || label === HOME_TITLE || label.endsWith(" | Foundry")
+    ? label
+    : `${label} | Foundry`;
 
 /** Route-only labels never expose a private entity before its current read is authorized. */
 export function foundryPageLabel(path: string, search = ""): string {
   const parts = path.split("/").filter(Boolean),
     params = new URLSearchParams(search);
   if (!parts.length) return HOME_TITLE;
-  if (informationMetadata[path]) return informationMetadata[path].title + paginationSuffix(path, search);
+  if (informationMetadata[path])
+    return informationMetadata[path].title + paginationSuffix(path, search);
   if (path === "/workspace/notifications/preferences") return "Notification Preferences";
   if (parts[0] === "workspace") {
     const page = workspace[parts[1]] || words(parts[1] || "Workspace");
@@ -70,6 +73,12 @@ export function foundryPageLabel(path: string, search = ""): string {
           ? "Course Assessment"
           : "Course Lesson"
         : "Course Overview";
+    if (parts[1] === "sprints")
+      return parts[2] === "new" || parts[3] === "edit"
+        ? "Host a Sprint"
+        : parts[2]
+          ? "Sprint"
+          : "Sprints and Jams";
     if (["resources", "sessions", "challenges"].includes(parts[1]))
       return parts[1] === "sessions" ? "Session or Challenge" : "Resource";
     return "Learning Resource";
