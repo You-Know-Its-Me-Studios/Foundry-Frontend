@@ -475,7 +475,10 @@ export function PurchaseButton({
                 <dt>{quote.tax === "stripe" ? "Subtotal Before Tax" : "Total"}</dt>
                 <dd>
                   {dollars(quote.total)}
-                  {quote.recurring && ` / ${quote.recurring}`}
+                  {quote.recurring &&
+                    (quote.discount > 0 && quote.discountTerms?.recurringDuration?.kind === "once"
+                      ? ` first ${quote.recurring}`
+                      : ` / ${quote.recurring}`)}
                 </dd>
               </div>
               {quote.sellerId && (
