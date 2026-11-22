@@ -26,4 +26,28 @@
       "API_BASE_URL": "https://api.joinfoundry.xyz/api",
     },
   },
+  "env": {
+    // The dev branch on dev.joinfoundry.xyz. It shares the site with api.joinfoundry.xyz, so the
+    // production API's SameSite=Lax session and CSRF cookies work. It has no cron: payment
+    // maintenance runs only from the production Worker.
+    "dev": {
+      "name": "foundry-frontend-dev",
+      "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\"}" },
+      "workers_dev": false,
+      "preview_urls": false,
+      "routes": [{ "pattern": "dev.joinfoundry.xyz", "custom_domain": true }],
+      "r2_buckets": [{ "binding": "SITEMAPS", "bucket_name": "foundry-public-sitemaps" }],
+      "triggers": { "crons": [] },
+      "assets": {
+        "directory": "./dist",
+        "binding": "ASSETS",
+        "html_handling": "none",
+        "not_found_handling": "single-page-application",
+        "run_worker_first": true,
+      },
+      "vars": {
+        "API_BASE_URL": "https://api.joinfoundry.xyz/api",
+      },
+    },
+  },
 }
