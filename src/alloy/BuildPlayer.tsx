@@ -3,6 +3,8 @@ import { ArrowClockwise, ArrowsOut, MapPin, Play } from "@phosphor-icons/react";
 import { alloyApi, type Anchor, type Annotation, type ArtifactVersion } from "./api";
 import { errorText, formatBytes, useAction } from "./state";
 import { ErrorNotice } from "./ui";
+import styles from "./WorkbenchMedia.module.css";
+import "./workbench.css";
 
 type PlayLink = { url: string; expiresAt: string; isolated: boolean };
 
@@ -46,9 +48,9 @@ export function BuildPlayer({
   );
   const build = version.metadata?.build;
   return (
-    <div className="alloy-build-player">
+    <div className={styles.buildPlayer}>
       <ErrorNotice error={opening.error || frameError} retry={open} />
-      <div ref={stage} className={`alloy-build-stage${link ? " is-playing" : ""}`}>
+      <div ref={stage} className={styles.buildStage}>
         {link ? (
           <iframe
             key={link.url}
@@ -67,7 +69,7 @@ export function BuildPlayer({
             }
           />
         ) : (
-          <div className="alloy-build-start">
+          <div className={styles.buildStart}>
             <button
               type="button"
               className="alloy-primary"
@@ -90,7 +92,7 @@ export function BuildPlayer({
         {link && pinning && (
           <button
             type="button"
-            className="alloy-build-pin-layer"
+            className={styles.buildPinLayer}
             aria-label="Choose the spot for your observation"
             onClick={event => {
               const box = event.currentTarget.getBoundingClientRect();
@@ -133,7 +135,7 @@ export function BuildPlayer({
         )}
       </div>
       {link && (
-        <div className="alloy-build-controls">
+        <div className={styles.buildControls}>
           {canObserve && (
             <button
               type="button"

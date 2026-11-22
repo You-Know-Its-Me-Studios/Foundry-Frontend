@@ -3,6 +3,7 @@ import { Microphone, MonitorPlay, Record, Stop, X } from "@phosphor-icons/react"
 import { useAction } from "./state";
 import { ErrorNotice } from "./ui";
 import { formatSeconds } from "./IterationCompare";
+import styles from "./WorkbenchMedia.module.css";
 
 export type RecordingKind = "voice" | "screen";
 const settings = {
@@ -169,8 +170,8 @@ export function Recorder({
     }
   }
   return (
-    <div className="alloy-recorder" role="group" aria-label={option.title}>
-      <div className="alloy-recorder-head">
+    <div className={styles.recorder} role="group" aria-label={option.title}>
+      <div className={styles.recorderHead}>
         <strong>
           {kind === "voice" ? <Microphone size={18} /> : <MonitorPlay size={18} />}
           {option.title}
@@ -186,7 +187,7 @@ export function Recorder({
       </div>
       <ErrorNotice error={error || saving.error} />
       {phase === "ready" && (
-        <div className="alloy-recorder-row">
+        <div className={styles.recorderRow}>
           <button type="button" className="alloy-secondary" onClick={() => void start()}>
             <Record size={18} weight="fill" />
             Start Recording
@@ -199,7 +200,7 @@ export function Recorder({
         </div>
       )}
       {phase === "recording" && (
-        <div className="alloy-recorder-row">
+        <div className={styles.recorderRow}>
           <button
             type="button"
             className="alloy-secondary"
@@ -208,7 +209,7 @@ export function Recorder({
             <Stop size={18} weight="fill" />
             Stop
           </button>
-          <span className="alloy-recorder-live" role="status">
+          <span className={styles.recorderLive} role="status">
             <span aria-hidden="true" />
             Recording · {formatSeconds(seconds)} of {formatSeconds(option.seconds)}
           </span>
@@ -221,7 +222,7 @@ export function Recorder({
           ) : (
             <video controls playsInline src={take.url} aria-label="Recorded Screen Clip" />
           )}
-          <div className="alloy-recorder-row">
+          <div className={styles.recorderRow}>
             <button
               type="button"
               className="alloy-primary"
@@ -264,32 +265,4 @@ export function Recorder({
       )}
     </div>
   );
-}
-
-/** Plays a recording or shows a screenshot attached to an observation or a message. */
-export function RecordingPlayer({
-  url,
-  mime,
-  label
-}: {
-  url: string;
-  mime: string;
-  label: string;
-}) {
-  if (mime.startsWith("audio/"))
-    return (
-      <audio className="alloy-recording" controls preload="metadata" src={url} aria-label={label} />
-    );
-  if (mime.startsWith("video/"))
-    return (
-      <video
-        className="alloy-recording"
-        controls
-        playsInline
-        preload="metadata"
-        src={url}
-        aria-label={label}
-      />
-    );
-  return null;
 }

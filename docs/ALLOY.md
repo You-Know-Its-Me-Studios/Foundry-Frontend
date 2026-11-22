@@ -243,3 +243,12 @@ The Alloy sidebar shows the Amity AI mark by itself. Amity's profile pictures us
 ## Room purpose
 
 Create Room and Room Settings accept an optional purpose of up to 240 characters. The conversation displays the saved purpose beneath the Room name, above the scrolling timeline. Members with the Manage Rooms permission can edit or clear it. Existing posts stay in the timeline.
+
+## Workbench viewers and recordings
+
+- `IterationCompare.tsx`: text and code Iterations compare as one line-by-line diff (`textDiff.ts`, a Myers shortest edit script with a cut-off for very different texts) with Show Only Changes; images compare Side by Side, as a draggable and keyboard-operable Wipe, or as an Onion Skin; audio compares A/B on one transport, switching which mix is heard without moving the playhead.
+- Observations on text or code from the three Iterations before the displayed one are carried forward while their lines are unchanged, and listed under Still Applies From Earlier Iterations.
+- `SpriteStepper.tsx` steps an image as a spritesheet (grid and speed from the Iteration, adjustable for the viewer only). `ModelTurntable.tsx` shows a `.glb` or self-contained `.gltf` with three.js (loaded only when opened) and can save the current camera view as an observation's spot. Both are lazy-loaded.
+- `BuildPlayer.tsx` plays a build Iteration in a sandboxed frame from a short-lived link and pins observations to a spot on top of it.
+- `Recorder.tsx` records a voice note (up to 3 minutes) or a screen clip (up to 60 seconds) with `MediaRecorder`, refuses recordings over 10 MB, and lets the member review before attaching. It appears in the message composer menu and in the observation form (`ObservationMedia.tsx`); browsers that cannot record do not show the buttons. Messages play attached voice notes and clips in place.
+- Styles for these components are in `WorkbenchMedia.module.css`.

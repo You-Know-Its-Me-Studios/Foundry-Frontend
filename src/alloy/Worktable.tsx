@@ -49,6 +49,7 @@ import { AttachmentControls, ObservationAttachment, useAttachmentUpload } from "
 import { carryThrough, lineMaps } from "./textDiff";
 import { comparableKinds } from "./workbenchFormats";
 import type { ModelView } from "./ModelTurntable";
+import styles from "./WorkbenchMedia.module.css";
 export { HubWorkbenchCollection, ArtifactCreator } from "./WorkbenchCollection";
 
 // The frame stepper and the 3D viewer load only when a Contribution needs them.
@@ -550,12 +551,12 @@ export function Worktable({
             </div>
           )}
           {comparison && (
-            <div className="alloy-compare-controls">
+            <div className={styles.compareControls}>
               {artifact.kind === "image" && (
                 <CompareModePicker mode={compareMode} setMode={setCompareMode} />
               )}
               {(artifact.kind !== "image" || overlayCompare) && (
-                <div className="alloy-compare-pickers">
+                <div className={styles.comparePickers}>
                   <IterationPicker
                     version={comparison}
                     versions={versions}
@@ -1076,7 +1077,7 @@ export function Worktable({
           )}
           {carried.length > 0 && (
             <section
-              className="alloy-carried-observations"
+              className={styles.carriedObservations}
               aria-labelledby={`carried-observations-${id}`}
             >
               <h3 id={`carried-observations-${id}`}>Still Applies From Earlier Iterations</h3>

@@ -19,6 +19,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ArrowCounterClockwise, Pause, Play } from "@phosphor-icons/react";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { Select } from "./ui";
+import styles from "./WorkbenchMedia.module.css";
+import "./alloy.css";
 
 export type ModelView = { position: [number, number, number]; target: [number, number, number] };
 type Stats = { triangles: number; meshes: number; materials: number; clips: AnimationClip[] };
@@ -223,9 +225,9 @@ export default function ModelTurntable({
     current.controls.target.set(...current.home.target);
   };
   return (
-    <div className="alloy-model-viewer">
-      <div ref={stage} className="alloy-model-stage" />
-      <div className="alloy-model-controls">
+    <div className={styles.modelViewer}>
+      <div ref={stage} className={styles.modelStage} />
+      <div className={styles.modelControls}>
         <button
           type="button"
           className="alloy-secondary"

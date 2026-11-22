@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import type { SpriteSheet } from "./api";
+import styles from "./WorkbenchMedia.module.css";
+import "./alloy.css";
 
 const clamp = (value: number, low: number, high: number) =>
   Math.max(low, Math.min(high, Number.isFinite(value) ? value : low));
@@ -36,7 +38,7 @@ function GridField({
   change: (value: number) => void;
 }) {
   return (
-    <label className="alloy-sprite-field">
+    <label className={styles.spriteField}>
       <span>{label}</span>
       <input
         type="number"
@@ -133,8 +135,8 @@ export default function SpriteStepper({
     setFrame(current => (current + change + total) % total);
   };
   return (
-    <div className="alloy-sprite-stepper">
-      <div className="alloy-sprite-stage">
+    <div className={styles.spriteStepper}>
+      <div className={styles.spriteStage}>
         {image ? (
           <canvas
             ref={canvas}
@@ -145,7 +147,7 @@ export default function SpriteStepper({
           <p className="alloy-muted">Loading Spritesheet…</p>
         )}
       </div>
-      <div className="alloy-sprite-transport">
+      <div className={styles.spriteTransport}>
         <button
           type="button"
           className="alloy-icon"
@@ -157,7 +159,7 @@ export default function SpriteStepper({
         </button>
         <button
           type="button"
-          className="alloy-audio-play"
+          className={styles.audioPlay}
           aria-label={playing ? "Pause Animation" : "Play Animation"}
           disabled={total < 2}
           onClick={() => setPlaying(!playing)}
@@ -186,11 +188,11 @@ export default function SpriteStepper({
             setFrame(Number(event.target.value));
           }}
         />
-        <span className="alloy-audio-time" role="status">
+        <span className={styles.audioTime} role="status">
           Frame {Math.min(frame, total - 1) + 1} of {total}
         </span>
       </div>
-      <div className="alloy-sprite-grid">
+      <div className={styles.spriteGrid}>
         <GridField
           label="Columns"
           value={sheet.columns}

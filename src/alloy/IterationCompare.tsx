@@ -11,6 +11,7 @@ import { Pause, Play } from "@phosphor-icons/react";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import type { Anchor, Annotation } from "./api";
 import { diffLines, diffSummary, type DiffRow } from "./textDiff";
+import styles from "./WorkbenchMedia.module.css";
 
 export type CompareMode = "side" | "wipe" | "onion";
 const compareModes: { id: CompareMode; label: string }[] = [
@@ -27,7 +28,7 @@ export function CompareModePicker({
   setMode: (mode: CompareMode) => void;
 }) {
   return (
-    <div className="alloy-segmented" role="group" aria-label="Comparison View">
+    <div className={styles.segmented} role="group" aria-label="Comparison View">
       {compareModes.map(item => (
         <button
           key={item.id}
@@ -83,10 +84,10 @@ export function ImageOverlayCompare({
     event.preventDefault();
   };
   return (
-    <div className="alloy-overlay-compare-wrap">
+    <div className={styles.overlayWrap}>
       <div
         ref={frame}
-        className={`alloy-overlay-compare is-${mode}`}
+        className={`${styles.overlay}${mode === "wipe" ? ` ${styles.wipe}` : ""}`}
         onPointerDown={
           mode === "wipe"
             ? event => {
@@ -101,7 +102,7 @@ export function ImageOverlayCompare({
         onPointerCancel={() => (dragging.current = false)}
       >
         <img
-          className="alloy-overlay-base"
+          className={styles.overlayBase}
           src={after.src}
           srcSet={after.srcSet}
           sizes="(max-width: 768px) 100vw, 75vw"
@@ -111,7 +112,7 @@ export function ImageOverlayCompare({
           onError={failed}
         />
         <img
-          className="alloy-overlay-top"
+          className={styles.overlayTop}
           src={before.src}
           srcSet={before.srcSet}
           sizes="(max-width: 768px) 100vw, 75vw"
@@ -127,10 +128,10 @@ export function ImageOverlayCompare({
         />
         {mode === "wipe" && (
           <>
-            <span className="alloy-overlay-tag is-before">{before.label}</span>
-            <span className="alloy-overlay-tag is-after">{after.label}</span>
+            <span className={`${styles.overlayTag} ${styles.tagBefore}`}>{before.label}</span>
+            <span className={`${styles.overlayTag} ${styles.tagAfter}`}>{after.label}</span>
             <div
-              className="alloy-wipe-handle"
+              className={styles.wipeHandle}
               role="slider"
               tabIndex={0}
               aria-label="Wipe Position"
@@ -147,7 +148,7 @@ export function ImageOverlayCompare({
         )}
       </div>
       {mode === "onion" && (
-        <label className="alloy-onion-control">
+        <label className={styles.onionControl}>
           <span>{after.label}</span>
           <input
             type="range"
@@ -227,7 +228,7 @@ export function Waveform({
     width = bars.length * 8;
   return (
     <svg
-      className={`alloy-waveform${peaks ? "" : " is-pending"}`}
+      className={`${styles.waveform}${peaks ? "" : ` ${styles.waveformPending}`}`}
       viewBox={`0 0 ${width} 80`}
       preserveAspectRatio="none"
       role="img"
@@ -246,7 +247,7 @@ export function Waveform({
         return (
           <rect
             key={index}
-            className={(index + 0.5) / bars.length <= progress ? "is-played" : undefined}
+            className={(index + 0.5) / bars.length <= progress ? styles.played : undefined}
             x={index * 8 + 2}
             y={(80 - height) / 2}
             width="4"
@@ -258,7 +259,7 @@ export function Waveform({
       {marks.map((mark, index) => (
         <line
           key={index}
-          className="alloy-waveform-mark"
+          className={styles.waveformMark}
           x1={mark * width}
           x2={mark * width}
           y1="0"
@@ -266,7 +267,7 @@ export function Waveform({
         />
       ))}
       <line
-        className="alloy-waveform-playhead"
+        className={styles.waveformPlayhead}
         x1={progress * width}
         x2={progress * width}
         y1="0"
@@ -305,7 +306,7 @@ export function AudioReview({
     [time, setTime] = useState(0),
     [duration, setDuration] = useState(0);
   return (
-    <div className="alloy-media-preview">
+    <div className={styles.audioCompare}>
       <Waveform
         peaks={peaks}
         progress={duration ? Math.min(1, time / duration) : 0}
@@ -442,7 +443,7 @@ export function AudioCompare({
     />
   );
   const row = (which: "earlier" | "selected", source: ComparedAudio, peaks?: number[]) => (
-    <div className={`alloy-audio-compare-row${heard === which ? " is-heard" : ""}`}>
+    <div className={`${styles.audioCompareRow}${heard === which ? ` ${styles.heard}` : ""}`}>
       <button type="button" aria-pressed={heard === which} onClick={() => setHeard(which)}>
         <strong>{which === "earlier" ? "A" : "B"}</strong>
         <span>{source.label}</span>
@@ -459,13 +460,13 @@ export function AudioCompare({
     </div>
   );
   return (
-    <div className="alloy-audio-compare">
+    <div className={styles.audioCompare}>
       {audio("earlier", earlier)}
       {audio("selected", selected)}
-      <div className="alloy-audio-transport">
+      <div className={styles.audioTransport}>
         <button
           type="button"
-          className="alloy-audio-play"
+          className={styles.audioPlay}
           aria-label={playing ? "Pause Both Iterations" : "Play Both Iterations"}
           onClick={() => void toggle()}
         >
@@ -481,7 +482,7 @@ export function AudioCompare({
           aria-valuetext={`${formatSeconds(time)} of ${formatSeconds(length)}`}
           onChange={event => seek(Number(event.target.value))}
         />
-        <span className="alloy-audio-time">
+        <span className={styles.audioTime}>
           {formatSeconds(time)} / {formatSeconds(length)}
         </span>
       </div>
@@ -507,6 +508,14 @@ export type CarriedObservation = {
   endLine: number;
 };
 
+const toneClass: Record<DiffRow["kind"] | "blank", string> = {
+  same: "",
+  changed: styles.lineChanged,
+  removed: styles.lineRemoved,
+  added: styles.lineAdded,
+  blank: styles.lineBlank
+};
+
 function DiffLine({
   number,
   text,
@@ -525,7 +534,9 @@ function DiffLine({
   carried?: number;
 }) {
   return (
-    <div className={`alloy-diff-line is-${tone}${selected ? " selected" : ""}`}>
+    <div
+      className={`${styles.diffLine} ${toneClass[tone]}${selected ? ` ${styles.selected}` : ""}`}
+    >
       {number && select ? (
         <button
           type="button"
@@ -536,15 +547,15 @@ function DiffLine({
           {number}
         </button>
       ) : (
-        <span className="alloy-diff-number">{number || ""}</span>
+        <span className={styles.diffNumber}>{number || ""}</span>
       )}
-      <span className="alloy-diff-marker" aria-hidden="true">
+      <span className={styles.diffMarker} aria-hidden="true">
         {marker}
       </span>
       <code>{text === undefined ? "" : text || " "}</code>
       {!!carried && (
         <span
-          className="alloy-diff-carried"
+          className={styles.diffCarried}
           title="An earlier observation still applies to this line"
         >
           {carried}
@@ -596,15 +607,15 @@ export function TextDiffView({
     return rows.map((row, index) => ({ row, index })).filter(item => keep.has(item.index));
   }, [rows, changesOnly]);
   return (
-    <div className={`alloy-text-diff ${kind}`}>
-      <div className="alloy-diff-summary">
+    <div className={`${styles.textDiff}${kind === "text" ? ` ${styles.prose}` : ""}`}>
+      <div className={styles.diffSummary}>
         <p role="status">
           {summary.added || summary.removed ? (
             <>
-              <span className="is-added">
+              <span className={styles.added}>
                 +{summary.added} {summary.added === 1 ? "line" : "lines"}
               </span>{" "}
-              <span className="is-removed">
+              <span className={styles.removed}>
                 −{summary.removed} {summary.removed === 1 ? "line" : "lines"}
               </span>
             </>
@@ -613,7 +624,7 @@ export function TextDiffView({
           )}
         </p>
         {(summary.added > 0 || summary.removed > 0) && (
-          <label className="alloy-diff-toggle">
+          <label className={styles.diffToggle}>
             <input
               type="checkbox"
               checked={changesOnly}
@@ -623,12 +634,12 @@ export function TextDiffView({
           </label>
         )}
       </div>
-      <div className="alloy-diff-headings" aria-hidden="true">
+      <div className={styles.diffHeadings} aria-hidden="true">
         <span>{beforeLabel}</span>
         <span>{afterLabel}</span>
       </div>
       <div
-        className="alloy-diff-rows"
+        className={styles.diffRows}
         role="table"
         aria-label={`${beforeLabel} compared with ${afterLabel}`}
       >
@@ -636,7 +647,7 @@ export function TextDiffView({
           <div
             key={index}
             role="row"
-            className={`alloy-diff-row${position > 0 && visible[position - 1].index !== index - 1 ? " after-gap" : ""}`}
+            className={`${styles.diffRow}${position > 0 && visible[position - 1].index !== index - 1 ? ` ${styles.afterGap}` : ""}`}
           >
             <div role="cell">
               <DiffLine

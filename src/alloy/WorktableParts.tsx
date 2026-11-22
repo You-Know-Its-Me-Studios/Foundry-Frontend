@@ -24,6 +24,7 @@ import {
 } from "./workbenchFormats";
 
 import "./workbench.css";
+import styles from "./WorkbenchMedia.module.css";
 
 export function IterationPicker({
   version,
@@ -133,7 +134,7 @@ export function TextPreview({
               <code>{line || " "}</code>
               {earlier > 0 && (
                 <span
-                  className="alloy-diff-carried"
+                  className={styles.diffCarried}
                   title="An earlier observation still applies to this line"
                 >
                   {earlier}
@@ -178,7 +179,7 @@ export function SpriteFields({
       <p className="alloy-muted">
         If this image is a spritesheet, enter its grid so reviewers can step through the frames.
       </p>
-      <div className="alloy-sprite-grid">
+      <div className={styles.spriteGrid}>
         <Field label="Columns">
           <input
             type="number"
@@ -213,7 +214,7 @@ export function SpriteFields({
     </>
   );
   return expanded ? (
-    <fieldset className="alloy-stack alloy-sprite-fields">
+    <fieldset className={`alloy-stack ${styles.spriteFields}`}>
       <legend>Spritesheet</legend>
       {fields}
     </fieldset>

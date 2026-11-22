@@ -9,6 +9,7 @@ import { uploadManager } from "../uploads/manager";
 import { Recorder, canRecord, type RecordingKind } from "./Recorder";
 import { useAction, useResource } from "./state";
 import { ErrorNotice } from "./ui";
+import styles from "./WorkbenchMedia.module.css";
 
 const PENDING = ["Queued", "Uploading", "Processing"],
   FAILED = ["Failed", "Inspection Failed", "Review Required", "Threat Detected"];
@@ -65,7 +66,7 @@ export function AttachmentControls({
     choosing = useAction();
   if (attachment.media)
     return (
-      <div className="alloy-attached-file">
+      <div className={styles.attachedFile}>
         <span>
           {attachment.media.mime.startsWith("audio/") ? (
             <Microphone size={16} />
@@ -88,7 +89,7 @@ export function AttachmentControls({
       </div>
     );
   return (
-    <div className="alloy-attach-controls">
+    <div className={styles.attachControls}>
       <ErrorNotice error={attachment.failure || choosing.error} />
       {attachment.processing ? (
         <p className="alloy-muted" role="status">
@@ -101,7 +102,7 @@ export function AttachmentControls({
           close={() => setRecording(undefined)}
         />
       ) : (
-        <div className="alloy-attach-buttons" role="group" aria-label="Attach to This Observation">
+        <div className={styles.attachButtons} role="group" aria-label="Attach to This Observation">
           {canRecord("voice") && (
             <button
               type="button"
@@ -185,7 +186,7 @@ export function ObservationAttachment({
   if (media.mime.startsWith("audio/"))
     return (
       <audio
-        className="alloy-recording"
+        className={styles.recording}
         controls
         preload="metadata"
         src={source.data}
@@ -196,7 +197,7 @@ export function ObservationAttachment({
   if (media.mime.startsWith("video/"))
     return (
       <video
-        className="alloy-recording"
+        className={styles.recording}
         controls
         playsInline
         preload="metadata"
@@ -207,7 +208,7 @@ export function ObservationAttachment({
     );
   return (
     <a
-      className="alloy-observation-image"
+      className={styles.observationImage}
       href={source.data}
       target="_blank"
       rel="noopener noreferrer"

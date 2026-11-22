@@ -1,0 +1,592 @@
+/* Workbench viewers and recorders: comparisons, waveforms, frames, models, builds and recordings. */
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius);
+  overflow: hidden;
+  background: var(--alloy-raised);
+}
+.segmented button {
+  min-height: var(--alloy-button-height);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  font-weight: 600;
+}
+.segmented button + button {
+  border-left: 1px solid var(--alloy-border);
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+}
+
+.compareControls {
+  display: grid;
+  gap: 12px;
+  padding: 12px 0 16px;
+}
+.comparePickers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.overlayWrap {
+  display: grid;
+  gap: 12px;
+}
+.overlay {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--alloy-raised);
+  touch-action: none;
+  user-select: none;
+}
+.wipe {
+  cursor: ew-resize;
+}
+.overlayBase {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.overlayTop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.overlayTag {
+  position: absolute;
+  top: 10px;
+  padding: 2px 8px;
+  border-radius: var(--alloy-control-radius);
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  font-size: var(--alloy-meta-size);
+  pointer-events: none;
+}
+.tagBefore {
+  left: 10px;
+}
+.tagAfter {
+  right: 10px;
+}
+.wipeHandle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  cursor: ew-resize;
+}
+.wipeHandle::before {
+  content: "";
+  width: 2px;
+  height: 100%;
+  background: var(--alloy-accent);
+}
+.wipeHandle span {
+  position: absolute;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  transform: translateY(-50%);
+  border: 2px solid var(--alloy-accent);
+  border-radius: 50%;
+  background: var(--alloy-surface);
+}
+.wipeHandle:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.onionControl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+
+.waveform {
+  display: block;
+  width: 100%;
+  height: 64px;
+  cursor: pointer;
+  fill: var(--alloy-border);
+}
+.waveform .played {
+  fill: var(--alloy-accent);
+}
+.waveformPending {
+  opacity: 0.6;
+}
+.waveformMark {
+  stroke: var(--alloy-danger);
+  stroke-width: 3;
+}
+.waveformPlayhead {
+  stroke: var(--alloy-text);
+  stroke-width: 2;
+}
+
+.audioCompare {
+  display: grid;
+  gap: 12px;
+}
+.audioTransport {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.audioPlay {
+  display: grid;
+  place-items: center;
+  width: var(--alloy-button-height);
+  height: var(--alloy-button-height);
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--alloy-border);
+  border-radius: 50%;
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+}
+.audioTime {
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.audioCompareRow {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--alloy-raised);
+}
+.audioCompareRow > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--alloy-button-height);
+  padding: 0 10px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius);
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  text-align: left;
+}
+.audioCompareRow > button strong {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--alloy-border);
+}
+.heard {
+  border-color: var(--alloy-accent);
+}
+.heard > button strong {
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+}
+
+.textDiff {
+  min-width: 0;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  overflow: hidden;
+  background: var(--alloy-raised);
+}
+.diffSummary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.diffSummary p {
+  margin: 0;
+}
+.added {
+  color: var(--success);
+}
+.removed {
+  color: var(--error);
+}
+.diffToggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--alloy-meta-size);
+}
+.diffHeadings {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-bottom: 1px solid var(--alloy-border);
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.diffHeadings span {
+  padding: 6px 14px;
+}
+.diffRows {
+  max-height: 70vh;
+  overflow: auto;
+  padding: 6px 0;
+  font:
+    var(--alloy-body-size) / 1.6 "IBM Plex Mono",
+    monospace;
+}
+.prose .diffRows {
+  font-family: var(--body);
+}
+.diffRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.diffRow > div {
+  min-width: 0;
+}
+.afterGap {
+  margin-top: 10px;
+  border-top: 1px dashed var(--alloy-border);
+  padding-top: 10px;
+}
+.diffLine {
+  display: flex;
+  align-items: baseline;
+  min-height: 100%;
+  border-left: 4px solid transparent;
+}
+.diffLine code {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.lineChanged,
+.lineAdded {
+  background: var(--success-bg);
+}
+.lineRemoved {
+  background: var(--error-bg);
+}
+.diffRow > div:first-child .lineChanged {
+  background: var(--error-bg);
+}
+.lineBlank {
+  background: var(--alloy-surface);
+}
+.selected {
+  border-left-color: var(--alloy-danger);
+}
+.diffNumber,
+.diffLine > button {
+  width: 46px;
+  flex: 0 0 46px;
+  min-height: 0;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--alloy-secondary);
+  font: inherit;
+  font-size: var(--alloy-meta-size);
+  text-align: right;
+}
+.diffMarker {
+  width: 16px;
+  flex: 0 0 16px;
+  color: var(--alloy-secondary);
+}
+.diffCarried {
+  flex: none;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-inline: 6px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--alloy-accent-soft);
+  color: var(--alloy-text);
+  font-family: var(--body);
+  font-size: var(--alloy-meta-size);
+}
+.carriedObservations {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--alloy-border);
+}
+.carriedObservations h3,
+.carriedObservations > p {
+  margin: 0;
+}
+
+.spriteStepper {
+  display: grid;
+  gap: 14px;
+}
+.spriteStage {
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  padding: 16px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: repeating-conic-gradient(var(--alloy-surface) 0% 25%, var(--alloy-raised) 0% 50%)
+    50% / 24px 24px;
+}
+.spriteStage canvas {
+  max-width: 100%;
+  max-height: 60vh;
+  width: min(100%, 480px);
+  height: auto;
+  image-rendering: pixelated;
+}
+.spriteTransport {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.spriteGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.spriteField {
+  display: grid;
+  gap: 4px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.spriteField input {
+  min-height: var(--alloy-input-height);
+}
+.spriteFields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.spriteFields legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.modelViewer {
+  display: grid;
+  gap: 12px;
+}
+.modelStage {
+  position: relative;
+  height: min(60vh, 520px);
+  min-height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--alloy-raised);
+  touch-action: none;
+}
+.modelStage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.modelControls,
+.buildControls,
+.recorderRow,
+.attachButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.buildPlayer {
+  display: grid;
+  gap: 12px;
+}
+.buildStage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  max-height: 72vh;
+  overflow: hidden;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--alloy-raised);
+}
+.buildStage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+.buildStart {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 24px;
+  text-align: center;
+}
+.buildStart p {
+  max-width: 46ch;
+  margin: 0;
+}
+.buildPinLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 0;
+  padding: 12px;
+  border: 2px dashed var(--alloy-accent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--alloy-surface) 18%, transparent);
+  cursor: crosshair;
+}
+.buildPinLayer span {
+  padding: 4px 10px;
+  border-radius: var(--alloy-control-radius);
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  font-size: var(--alloy-meta-size);
+}
+
+.recorder {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--alloy-raised);
+}
+.recorderHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.recorderHead strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.recorderLive {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.recorderLive span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--alloy-danger);
+  animation: recordingPulse 1.2s ease-in-out infinite;
+}
+@keyframes recordingPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recorderLive span {
+    animation: none;
+  }
+}
+.recording,
+.attachmentPlayer {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin-top: 8px;
+}
+video.recording,
+video.attachmentPlayer {
+  max-height: 320px;
+  border-radius: var(--alloy-control-radius);
+  background: #000;
+}
+
+.attachControls {
+  display: grid;
+  gap: 8px;
+}
+.attachedFile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius);
+  background: var(--alloy-raised);
+}
+.attachedFile span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.observationImage img {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  margin-top: 8px;
+  border-radius: var(--alloy-control-radius);
+}
+
+@media (max-width: 720px) {
+  .comparePickers,
+  .diffHeadings,
+  .diffRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .diffHeadings span:first-child,
+  .diffRow > div:first-child:has(.lineBlank) {
+    display: none;
+  }
+  .audioCompareRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .spriteGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .spriteTransport {
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+  }
+  .spriteTransport .audioTime {
+    grid-column: 1 / -1;
+  }
+  .buildStage {
+    aspect-ratio: 4 / 3;
+  }
+}

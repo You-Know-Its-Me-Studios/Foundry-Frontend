@@ -31,6 +31,7 @@ import { AmityAnswer } from "./Amity";
 import { EmojiPicker } from "./EmojiPicker";
 import { ActionPopover } from "./ActionPopover";
 import { InlineLoader } from "../components/loading/Loaders";
+import styles from "./WorkbenchMedia.module.css";
 export function messageDay(value?: string) {
   if (!value) return "";
   const date = new Date(value);
@@ -731,7 +732,7 @@ function MessageAttachment({
           )}
           {recording === "audio" && !playFailed && (
             <audio
-              className="alloy-attachment-player"
+              className={styles.attachmentPlayer}
               controls
               preload="metadata"
               src={original}
@@ -741,7 +742,7 @@ function MessageAttachment({
           )}
           {recording === "video" && !playFailed && (
             <video
-              className="alloy-attachment-player"
+              className={styles.attachmentPlayer}
               controls
               playsInline
               preload="metadata"
