@@ -275,9 +275,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-22-launch-1",
-    "publicVersion": "3.20",
-    "effectiveAt": "2026-11-22T00:45:00.000Z",
+    "version": "2026-11-22-launch-2",
+    "publicVersion": "3.21",
+    "effectiveAt": "2026-11-22T01:23:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -356,10 +356,10 @@
         "id": "identity-signing",
         "title": "Identity Verification and Electronic Signing",
         "paragraphs": [
-          "Agreement-gated commercial access requires identity verification and electronic signing where specified. Before verification, Foundry displays a privacy disclosure. Didit processes identity-document capture, selfie liveness and face matching. These checks may involve sensitive identity and biometric information. Foundry receives verification decisions and check references; review Didit’s privacy information before proceeding.",
+          "Some features require identity verification and electronic signing. Before anything is captured, Foundry shows a biometric consent notice and asks for your agreement, and records the version of that notice and the time you agreed. Didit then captures your identity document, a selfie and a liveness video and matches your face to the document. This involves sensitive identity and biometric information. Foundry receives verification decisions and check references, never your images or face data. The Biometric Data Policy at joinfoundry.xyz/biometric-data-policy sets out what is collected, why, and when it is destroyed.",
           "Foundry receives authenticated verification results, check references and account-bound session receipts. Signing records include the accepted document, exact consent and server timestamp. Foundry does not copy ID photographs, selfies, raw document numbers, birth dates or full provider reports into its identity records. Browser events and verification alone do not accept an agreement.",
           "After explicit electronic signing, Foundry retains the exact agreement, document identity and version, content hash, authenticated account association, verification references and relevant check evidence, exact consent and disclosure version, acceptance identifier, and server timestamp. Private signing evidence is encrypted in MongoDB and backed up as encrypted objects in private Cloudflare R2 storage. Downloads are restricted to the signer and authorized administrators. Previously executed documents remain unchanged, and private signing evidence does not appear on public profiles or in community posts.",
-          "Verification status is rechecked to maintain access, including after relevant Didit events. Failed, incomplete, expired, invalidated, or otherwise unapproved verification cannot grant commercial access. Signing history remains when terms change, verification expires, or a community membership ends. Retention follows the agreement, security, moderation, rights, and legal needs described below; there is no promise that leaving a community deletes the record. Contact us to request access, correction, or deletion. Didit has its own privacy terms and retention settings; Foundry does not claim a verified deletion schedule for provider-held material."
+          "Until Didit’s copy is deleted, verification status is rechecked to maintain access, including after relevant Didit events. Failed, incomplete, expired, invalidated, or otherwise unapproved verification cannot grant commercial access. Signing history remains when terms change, verification expires, or a community membership ends. Retention follows the agreement, security, moderation, rights, and legal needs described below; there is no promise that leaving a community deletes the record. Contact us to request access, correction, or deletion. Foundry has Didit permanently delete each verification, including the ID images, selfie, liveness video, document details and face data, within 30 days after the verification decision, and never later than one year after the purpose it was collected for has ended. Biometric information is never sold and is used only to verify identity. After that deletion, your verified status rests on Foundry’s stored result and is no longer checked again with Didit."
         ]
       },
       {
