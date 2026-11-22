@@ -222,7 +222,7 @@ function RoomAmitySetting({
   }, [conversation.id, conversation.amityEnabled]);
   return (
     <div className="alloy-stack">
-      <label className="alloy-check">
+      <label className="alloy-check alloy-toggle">
         <input
           type="checkbox"
           role="switch"
@@ -286,7 +286,7 @@ function RoomPermissions({
               });
             }}
           >
-            <fieldset className="alloy-stack" disabled={action.pending}>
+            <fieldset className="alloy-stack alloy-form-fields" disabled={action.pending}>
               <RoomAccessFields roles={state.data.community.roles} value={acl} onChange={setAcl} />
               <fieldset>
                 <legend>Deny Access Entirely</legend>

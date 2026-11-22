@@ -22,6 +22,9 @@ const ALLOWED = {
   // Alloy primitives are styled only under .alloy-app, which loads its own CSS.
   "alloy/ui.tsx": "*",
   "alloy/Amity.tsx": "*",
+  // Lazy Workbench viewers render only inside the Worktable, under the loaded .alloy-app CSS.
+  "alloy/ModelTurntable.tsx": ["alloy-secondary", "alloy-muted"],
+  "alloy/SpriteStepper.tsx": ["alloy-icon", "alloy-muted"],
   "main.tsx": ["alloy-gate"],
   // Scoped hooks: these classes are styled only inside one page's selectors.
   "components/PageFrame.tsx": ["foundry-page"],

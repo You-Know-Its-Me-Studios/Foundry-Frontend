@@ -30,7 +30,8 @@ import {
   Cube,
   Stack,
   Kanban,
-  CaretDown
+  CaretDown,
+  SidebarSimple
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { useAction, useAlloy } from "./state";
@@ -152,13 +153,15 @@ function HubSelector({
   selected,
   next,
   loading,
-  loadMore
+  loadMore,
+  collapsed
 }: {
   hubs: Community[];
   selected?: Community;
   next?: string;
   loading: boolean;
   loadMore: () => Promise<unknown>;
+  collapsed: boolean;
 }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null),
     action = useAction();
@@ -180,6 +183,7 @@ function HubSelector({
         type="button"
         className="alloy-hub-trigger"
         aria-label={selected ? `Switch Hub: ${selected.name}` : "Switch Hub"}
+        data-tooltip={collapsed ? selected?.name || "Your Hubs" : undefined}
         aria-haspopup="menu"
         aria-expanded={!!anchor}
         onClick={event => {
@@ -311,6 +315,24 @@ function Shell() {
   const searchField = useRef<HTMLInputElement>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
+  const sidebarKey = `foundry:alloy:sidebar-collapsed:${person.id}`;
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(sidebarKey) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const tip = (label: string) => (sidebarCollapsed ? label : undefined);
+  const desktop = () => window.matchMedia("(min-width: 900px)").matches;
+  const collapseSidebar = (collapsed: boolean) => {
+    setSidebarCollapsed(collapsed);
+    try {
+      localStorage.setItem(sidebarKey, String(collapsed));
+    } catch {
+      // The choice still applies for this visit when browser storage is unavailable.
+    }
+  };
   const [pageContext, setPageContext] = useState<AlloyPageContext>();
   const [inputMode, setInputMode] = useState("none");
   const searchFocus = useRef<number | undefined>(undefined);
@@ -319,7 +341,9 @@ function Shell() {
     scope: shell,
     allowFrom: searchField,
     invoke: () => {
-      if (!searchField.current || searchField.current.disabled) return false;
+      if (sidebarCollapsed && desktop()) {
+        collapseSidebar(false);
+      } else if (!searchField.current || searchField.current.disabled) return false;
       if (window.matchMedia("(max-width:899px)").matches) setNavigationOpen(true);
       if (searchFocus.current !== undefined) cancelAnimationFrame(searchFocus.current);
       searchFocus.current = requestAnimationFrame(() => {
@@ -335,6 +359,15 @@ function Shell() {
     },
     [location.key]
   );
+  const sidebarShortcut = usePrimaryShortcut({
+    key: "\\",
+    scope: shell,
+    invoke: () => {
+      if (!desktop()) return false;
+      collapseSidebar(!sidebarCollapsed);
+      return true;
+    }
+  });
   const toggle = useRef<HTMLButtonElement>(null),
     back = useRef<HTMLButtonElement>(null);
   const conversationRoute = useMatch(alloyPath("/alloy/messages/:conversationId"));
@@ -472,7 +505,9 @@ function Shell() {
                   ? "Communication"
                   : location.pathname.endsWith("/profile")
                     ? "Profile"
-                    : "Appearance"
+                    : location.pathname.endsWith("/agents")
+                      ? "AI Agents"
+                      : "Appearance"
             }
           ]
         : privateConversation && current
@@ -530,6 +565,7 @@ function Shell() {
         className="alloy-app alloy-layout"
         data-font-scale={appearance.textSize}
         data-density={appearance.density}
+        data-sidebar={sidebarCollapsed ? "collapsed" : "expanded"}
         data-navigation={navigationOpen ? "navigation" : "content"}
         data-input-mode={inputMode}
         onPointerDownCapture={() => setInputMode("pointer")}
@@ -557,6 +593,18 @@ function Shell() {
           aria-busy={contextPending || undefined}
         >
           {mobileNavigation}
+          <button
+            type="button"
+            className="alloy-icon alloy-sidebar-collapse"
+            aria-label={sidebarCollapsed ? "Expand Navigation" : "Collapse Navigation"}
+            aria-controls="alloy-navigation"
+            aria-expanded={!sidebarCollapsed}
+            aria-keyshortcuts={sidebarShortcut}
+            data-tooltip={sidebarCollapsed ? "Expand Navigation" : "Collapse Navigation"}
+            onClick={() => collapseSidebar(!sidebarCollapsed)}
+          >
+            <SidebarSimple size={18} />
+          </button>
           <nav ref={contextPath} className="alloy-context-path" aria-label="Current Location">
             {crumbs.map((crumb, index) => (
               <span className="alloy-breadcrumb" key={`${index}:${crumb.label}`}>
@@ -593,6 +641,24 @@ function Shell() {
             <ArrowLeft size={18} />
             Back to Content
           </button>
+          <div className="alloy-drawer-actions">
+            <FeedbackButton className="alloy-icon" size={18} />
+            {foundryLink}
+            <AppearanceMenu buttonClassName="alloy-icon" iconSize={18} />
+          </div>
+          <button
+            type="button"
+            className="alloy-icon alloy-sidebar-search-trigger"
+            aria-label="Search Alloy"
+            aria-keyshortcuts={searchShortcut}
+            data-tooltip="Search Alloy"
+            onClick={() => {
+              collapseSidebar(false);
+              requestAnimationFrame(() => searchField.current?.focus());
+            }}
+          >
+            <MagnifyingGlass size={18} />
+          </button>
           <form
             className="alloy-toolbar-search alloy-sidebar-search"
             role="search"
@@ -621,6 +687,7 @@ function Shell() {
             <nav className="alloy-workspace-nav" aria-label="Workspace">
               <Link
                 to={alloyPath("/alloy")}
+                data-tooltip={tip("Home Base")}
                 className={primaryDestination === "home" ? "active" : undefined}
                 aria-current={primaryDestination === "home" ? "page" : undefined}
               >
@@ -629,6 +696,7 @@ function Shell() {
               </Link>
               <Link
                 to={alloyPath("/alloy/messages")}
+                data-tooltip={tip("Direct Messages")}
                 className={
                   primaryDestination === "messages" && current?.service !== "amity"
                     ? "active"
@@ -648,7 +716,7 @@ function Shell() {
                   </span>
                 )}
               </Link>
-              <NavLink to={alloyPath("/alloy/people")}>
+              <NavLink to={alloyPath("/alloy/people")} data-tooltip={tip("People")}>
                 <UsersThree size={20} />
                 <span>People</span>
               </NavLink>
@@ -664,11 +732,13 @@ function Shell() {
                 next={home?.pages?.hubs}
                 loading={loading}
                 loadMore={() => loadPage("hubs", undefined, home?.pages?.hubs)}
+                collapsed={sidebarCollapsed}
               />
               {community && (
                 <nav className="alloy-sidebar-space" aria-label={`${community.name} navigation`}>
                   <Link
                     to={alloyPath(`/alloy/communities/${community.id}`)}
+                    data-tooltip={tip("Briefing")}
                     className={
                       !current && !params.get("view") && !location.pathname.includes("/settings")
                         ? "active"
@@ -685,6 +755,7 @@ function Shell() {
                   </Link>
                   <Link
                     to={alloyPath(`/alloy/communities/${community.id}?view=work`)}
+                    data-tooltip={tip("Workbench")}
                     className={
                       params.get("view") === "work" || params.has("artifact") ? "active" : undefined
                     }
@@ -697,6 +768,7 @@ function Shell() {
                   </Link>
                   <Link
                     to={alloyPath(`/alloy/communities/${community.id}?view=board`)}
+                    data-tooltip={tip("Kanban Board")}
                     className={params.get("view") === "board" ? "active" : undefined}
                     aria-current={params.get("view") === "board" ? "page" : undefined}
                   >
@@ -706,10 +778,14 @@ function Shell() {
                   <button
                     type="button"
                     className="alloy-rooms-trigger"
-                    aria-expanded={roomsOpen}
+                    data-tooltip={tip("Rooms")}
+                    aria-expanded={roomsOpen && !sidebarCollapsed}
                     aria-controls="alloy-context-rooms"
                     onClick={() => {
-                      setRoomsOpen(open => !open);
+                      if (sidebarCollapsed) {
+                        collapseSidebar(false);
+                        setRoomsOpen(true);
+                      } else setRoomsOpen(open => !open);
                       if (!Object.hasOwn(home?.pages || {}, `rooms:${community.id}`))
                         void paging.run(() => loadPage("rooms", community.id));
                     }}
@@ -718,7 +794,7 @@ function Shell() {
                     <span>Rooms</span>
                     <CaretDown size={16} />
                   </button>
-                  {roomsOpen && (
+                  {roomsOpen && !sidebarCollapsed && (
                     <div id="alloy-context-rooms" className="alloy-context-rooms">
                       {home?.conversations
                         .filter(room => room.communityId === community.id)
@@ -774,10 +850,11 @@ function Shell() {
               )}
               <ErrorNotice error={paging.error} />
             </section>
-            <HolidaySidebarScene />
+            {!sidebarCollapsed && <HolidaySidebarScene />}
             <nav className="alloy-workspace-nav alloy-sidebar-tools" aria-label="Tools">
               <Link
                 to={alloyPath("/alloy/amity")}
+                data-tooltip={tip(AMITY_PROFILE.name)}
                 className={
                   primaryDestination === "amity" || current?.service === "amity"
                     ? "active"
@@ -803,7 +880,11 @@ function Shell() {
             }
           }}
         >
-          <Link to={alloyPath("/alloy/settings")} className="alloy-sidebar-profile">
+          <Link
+            to={alloyPath("/alloy/settings")}
+            className="alloy-sidebar-profile"
+            data-tooltip={tip(person.name)}
+          >
             <Avatar person={person} />
             <span>
               <strong>{person.name}</strong>

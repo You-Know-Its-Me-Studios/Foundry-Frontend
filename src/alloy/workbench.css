@@ -94,10 +94,12 @@
   min-height: 56px;
   text-decoration: none;
   color: var(--alloy-text);
-  --ink-fill: var(--card-warm);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius);
+  background: var(--alloy-surface);
 }
 .alloy-app .alloy-briefing-item:hover {
-  --ink-fill: var(--alloy-hover);
+  background: var(--alloy-hover);
 }
 .alloy-app .alloy-briefing-item-icon {
   grid-column: 1;
@@ -180,9 +182,9 @@
   grid-column: 3;
 }
 .alloy-app .alloy-briefing-section.problems .alloy-briefing-item {
-  --ink-line: var(--alloy-danger);
+  border-left: 3px solid var(--alloy-danger);
   grid-template-columns:
-    minmax(270px, 1.3fr) minmax(120px, 0.5fr) minmax(100px, 0.4fr) minmax(180px, 1.4fr)
+    minmax(200px, 1.3fr) minmax(110px, 0.5fr) minmax(90px, 0.4fr) minmax(150px, 1.4fr)
     22px;
 }
 .alloy-app .alloy-briefing-section.problems .alloy-briefing-item > p {
@@ -234,9 +236,11 @@
   padding: 0 12px;
   min-height: var(--alloy-input-height);
   margin: 0;
-  --ink-filter: url(#boil-sm);
-  --ink-radius: var(--radius-button);
-  --ink-shadow: none;
+  border: 1px solid var(--alloy-border);
+  background: var(--alloy-input);
+  border-radius: var(--alloy-control-radius);
+  box-shadow: none;
+  filter: none;
 }
 .alloy-app .alloy-compound-search input {
   border: 0;
@@ -263,9 +267,11 @@
   min-height: var(--alloy-input-height);
   padding: 0 12px;
   margin: 0;
-  --ink-filter: url(#boil-sm);
-  --ink-radius: var(--radius-button);
-  --ink-shadow: none;
+  border: 1px solid var(--alloy-border);
+  background: var(--alloy-input);
+  border-radius: var(--alloy-control-radius);
+  box-shadow: none;
+  filter: none;
 }
 .alloy-app .alloy-workbench-room-filter:focus-within {
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
@@ -667,8 +673,10 @@
   gap: 16px;
 }
 .alloy-app .alloy-media-preview :is(video, audio) {
+  display: block;
   max-width: 100%;
   width: 100%;
+  max-height: 520px;
 }
 .alloy-app .alloy-worktable-actions {
   display: flex;
@@ -1090,7 +1098,7 @@
   min-width: 0;
   padding: 0 12px 16px;
   background: var(--alloy-sidebar);
-  border: 2px solid var(--outline);
+  border: 1px solid var(--alloy-border);
   border-radius: var(--radius-card);
 }
 .alloy-app .alloy-board-column > header {
@@ -1190,13 +1198,18 @@
   min-width: 0;
   padding: 12px;
   overflow-wrap: anywhere;
-  --ink-width: 2px;
+  --ink-width: 1.5px;
+  --ink-line: var(--alloy-border);
   --ink-radius: var(--radius-small);
+  --ink-shadow: none;
+}
+.alloy-app .alloy-task-card:is(:hover, .is-selected) {
+  --ink-width: 2px;
+  --ink-line: var(--outline);
   --ink-shadow: var(--shadow-sm);
 }
 .alloy-app .alloy-task-card.is-selected {
   --ink-fill: var(--card-warm);
-  --ink-line: var(--alloy-danger);
 }
 .alloy-app .alloy-task-card.is-grabbed {
   outline: 2px dashed var(--alloy-focus, var(--alloy-danger));
@@ -1779,13 +1792,12 @@
     grid-template-columns: minmax(0, 1fr) 320px;
   }
 }
-@media (max-width: 899px) {
-  .alloy-app .alloy-briefing-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
+/* Between the desktop breakpoint and wide screens the four-column rows would overflow,
+   so problems and work stack into two lines and the contribution table drops its floors. */
+@media (max-width: 1199px) {
   .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item {
     grid-template-columns: minmax(0, 1fr) 22px;
+    gap: 4px 12px;
   }
   .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item-heading {
     grid-column: 1;
@@ -1802,6 +1814,18 @@
   .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-open {
     grid-column: 2;
     grid-row: 1;
+  }
+  .alloy-app .alloy-contribution-columns,
+  .alloy-app .alloy-contribution-row {
+    grid-template-columns:
+      minmax(180px, 1.6fr) minmax(120px, 1fr) minmax(96px, 0.75fr) minmax(90px, 0.65fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 899px) {
+  .alloy-app .alloy-briefing-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
   .alloy-app .alloy-worktable {
     display: block;

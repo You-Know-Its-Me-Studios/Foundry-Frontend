@@ -137,7 +137,14 @@
   min-width: 0;
   min-height: 176px;
   padding: var(--alloy-panel-padding);
-  --ink-fill: var(--card-warm);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--alloy-surface);
+  box-shadow: none;
+}
+.alloy-app .alloy-hub-card:hover {
+  border-color: var(--alloy-border-hover);
+  background: var(--alloy-raised);
 }
 .alloy-app .alloy-hub-card-main {
   display: grid;
@@ -1154,7 +1161,8 @@ html[data-theme="dark"]
     grid-template-columns: minmax(180px, 28%) minmax(0, 1fr);
   }
 }
-@media (max-width: 1050px) {
+/* Below 1250px the 360px drawer would squeeze the Invitations and Rooms tables, so it overlays. */
+@media (max-width: 1250px) {
   .alloy-app .alloy-hub-settings-screen[data-drawer="true"] {
     grid-template-columns: minmax(0, 1fr);
   }

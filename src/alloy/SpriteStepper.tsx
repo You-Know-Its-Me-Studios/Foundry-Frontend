@@ -3,7 +3,6 @@ import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import type { SpriteSheet } from "./api";
 import styles from "./WorkbenchMedia.module.css";
-import "./alloy.css";
 
 const clamp = (value: number, low: number, high: number) =>
   Math.max(low, Math.min(high, Number.isFinite(value) ? value : low));

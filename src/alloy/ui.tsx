@@ -661,9 +661,6 @@ export function ConversationRow({
       <span className="alloy-conversation-row-meta">
         {timestamp && <time dateTime={conversation.lastMessageAt}>{timestamp}</time>}
         {conversation.unread > 0 && (
-          <span className="alloy-conversation-unread-dot" aria-hidden="true" />
-        )}
-        {conversation.unread > 0 && (
           <span
             className="alloy-conversation-row-unread"
             aria-label={`${conversation.unread} unread`}

@@ -20,7 +20,6 @@ import { ArrowCounterClockwise, Pause, Play } from "@phosphor-icons/react";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { Select } from "./ui";
 import styles from "./WorkbenchMedia.module.css";
-import "./alloy.css";
 
 export type ModelView = { position: [number, number, number]; target: [number, number, number] };
 type Stats = { triangles: number; meshes: number; materials: number; clips: AnimationClip[] };

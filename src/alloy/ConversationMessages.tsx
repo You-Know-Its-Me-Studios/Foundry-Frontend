@@ -145,7 +145,9 @@ export function MessageRow({
   reply,
   thread,
   refresh,
-  retry
+  retry,
+  actionsOpen = false,
+  toggleActions
 }: {
   selected?: boolean;
   inThread?: boolean;
@@ -158,6 +160,9 @@ export function MessageRow({
   reply: () => void;
   thread: () => void;
   refresh: () => Promise<void>;
+  /** Touch screens show one message's actions at a time, after a tap on that message. */
+  actionsOpen?: boolean;
+  toggleActions?: () => void;
 }) {
   const person = usePerson()!,
     [editing, setEditing] = useState(false),
@@ -228,9 +233,33 @@ export function MessageRow({
       data-message-key={messageIdentity(message)}
       data-delivery={message.delivery}
       data-own={message.senderId === person.id || undefined}
+      // A continuation hides its repeated name and time unless something in that line matters.
+      data-meta={
+        continuation &&
+        !(message.work || pinned || message.editedAt || (message.delivery && message.delivery !== "pending"))
+          ? "quiet"
+          : undefined
+      }
       className={`alloy-message ${continuation ? "alloy-message-continuation" : "alloy-message-group-start"}${message.deletedAt ? " deleted" : ""}`}
+      onClick={event => {
+        if (
+          toggleActions &&
+          !(event.target as Element).closest("a, button, input, textarea, select, [role='menu']") &&
+          window.matchMedia("(max-width: 899px), (pointer: coarse)").matches
+        )
+          toggleActions();
+      }}
     >
       <Avatar person={sender} initials />
+      {continuation && (
+        <span className="alloy-message-gutter-time" aria-hidden="true">
+          {new Date(message.createdAt).toLocaleTimeString(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+          })}
+        </span>
+      )}
       <div className="alloy-message-content">
         <div className="alloy-message-meta">
           <strong>{sender?.name || "Member"}</strong>
@@ -329,7 +358,10 @@ export function MessageRow({
               <button onClick={retry}>Retry</button>
             )}
             {!message.delivery && (
-              <div className="alloy-message-actions" data-open={!!more || !!reactionPicker}>
+              <div
+                className="alloy-message-actions"
+                data-open={!!more || !!reactionPicker || actionsOpen}
+              >
                 <button aria-label="Reply" data-tooltip="Reply" onClick={reply}>
                   <ArrowBendUpLeft size={20} weight="bold" />
                 </button>
