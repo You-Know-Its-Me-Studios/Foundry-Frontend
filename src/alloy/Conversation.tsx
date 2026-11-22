@@ -33,6 +33,8 @@ import {
   FolderOpen,
   Hash,
   MagnifyingGlass,
+  Microphone,
+  MonitorPlay,
   Smiley,
   Paperclip,
   Plus,
@@ -71,6 +73,7 @@ import {
   validateSlashCommand
 } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
+import { Recorder, canRecord, type RecordingKind } from "./Recorder";
 import { RoomSidebar, RoomSidebarProvider, useRoomSidebar } from "./RoomSidebar";
 import { workbenchReturn } from "./workbenchNavigation";
 import {
@@ -226,6 +229,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     composerAdd = useRef<HTMLButtonElement>(null),
     searchInput = useRef<HTMLInputElement>(null);
   const [headerMenu, setHeaderMenu] = useState<HTMLButtonElement | null>(null);
+  const [recording, setRecording] = useState<RecordingKind>();
   const [composerMenu, setComposerMenu] = useState<HTMLButtonElement | null>(null),
     [emojiAnchor, setEmojiAnchor] = useState<HTMLButtonElement | null>(null),
     [searchOpen, setSearchOpen] = useState(submittedSearch !== null);
@@ -349,6 +353,24 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         })
       );
     });
+  /** A recorded voice note or screen clip joins the message like any other attachment. */
+  const attachRecording = async (file: File) => {
+    if (state.data?.conversation.kind === "support")
+      throw new Error("Support conversations accept text only.");
+    if (draft.snapshot().mediaIds.length >= 10)
+      throw new Error(
+        "A message can have up to 10 attachments. Remove an attachment before adding another."
+      );
+    await services.media.upload(file, {
+      destination: {
+        key: uploadDestination,
+        label: thread ? "Thread Attachments" : "Message Attachments",
+        href: alloyPath(
+          `/alloy/messages/${id}${thread ? `?thread=${encodeURIComponent(thread)}` : ""}`
+        )
+      }
+    });
+  };
   const requestedUploadWork = params.get("uploadWork"),
     uploadWork =
       requestedUploadWork && ["image", "code", "text", "file"].includes(requestedUploadWork)
@@ -1351,6 +1373,13 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 </div>
               )}
               <ErrorNotice error={upload.error} />
+              {recording && (
+                <Recorder
+                  kind={recording}
+                  attach={attachRecording}
+                  close={() => setRecording(undefined)}
+                />
+              )}
               {commands.popup}
               {composeError && (
                 <p className="alloy-error-text" role="alert">
@@ -1662,6 +1691,32 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         >
           <FolderOpen size={20} /> My Files
         </button>
+        {canRecord("voice") && (
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => {
+              setComposerMenu(null);
+              setRecording("voice");
+            }}
+          >
+            <Microphone size={20} /> Record Voice Note
+          </button>
+        )}
+        {canRecord("screen") && (
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => {
+              setComposerMenu(null);
+              setRecording("screen");
+            }}
+          >
+            <MonitorPlay size={20} /> Record Screen Clip
+          </button>
+        )}
         <button
           type="button"
           role="menuitem"

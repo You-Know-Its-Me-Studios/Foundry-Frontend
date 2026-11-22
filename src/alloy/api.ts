@@ -71,8 +71,11 @@ export type Conversation = {
   alert?: { id: string; body: string; createdAt: string };
   ownerId?: string;
 };
+export type AttachmentSummary = { name: string; mime: string; size: number };
 export type Message = {
   author?: Person;
+  /** What each attached file is, so the page can show a player for a voice note or a clip. */
+  attachments?: (AttachmentSummary & { id: string })[];
   source?: {
     conversationId: string;
     kind: Conversation["kind"];
@@ -226,6 +229,8 @@ export type Annotation = {
   anchor: Anchor;
   /** A voice note, screen clip or screenshot attached to the observation. */
   mediaId?: string;
+  /** What that attached file is, when it is still available. */
+  media?: AttachmentSummary;
   createdAt: string;
   resolved?: boolean;
 };

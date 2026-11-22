@@ -124,26 +124,33 @@ export function diffSummary(rows: DiffRow[]) {
   return { added, removed };
 }
 
-/** Follows a line range through successive iterations; undefined once any of its lines changes. */
-export function carryRange(
-  texts: string[],
+/** Where the unchanged lines of each text sit in the next one, for a run of successive iterations. */
+export function lineMaps(texts: string[]) {
+  return texts.slice(1).map((text, index) => unchangedLines(diffLines(texts[index], text)));
+}
+
+/** Follows a line range through those maps; undefined once any of its lines changes or the lines separate. */
+export function carryThrough(
+  maps: Map<number, number>[],
   startLine: number,
   endLine: number
 ): { startLine: number; endLine: number } | undefined {
   let start = startLine,
     end = endLine;
-  for (let index = 0; index + 1 < texts.length; index++) {
-    const map = unchangedLines(diffLines(texts[index], texts[index + 1]));
+  for (const map of maps) {
     const moved: number[] = [];
     for (let line = start; line <= end; line++) {
       const next = map.get(line);
       if (next === undefined) return undefined;
       moved.push(next);
     }
-    // The lines must still sit together, in order.
     if (moved.some((line, position) => line !== moved[0] + position)) return undefined;
     start = moved[0];
     end = moved[moved.length - 1];
   }
   return { startLine: start, endLine: end };
 }
+
+/** Follows a line range through successive iterations of a text. */
+export const carryRange = (texts: string[], startLine: number, endLine: number) =>
+  carryThrough(lineMaps(texts), startLine, endLine);

@@ -1,4 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type RefObject
+} from "react";
 import { Pause, Play } from "@phosphor-icons/react";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import type { Anchor, Annotation } from "./api";
@@ -276,16 +284,78 @@ export function formatSeconds(value: number) {
 type ComparedAudio = { url: string; label: string };
 
 /** Two mixes on one transport: the toggle swaps which is heard without moving the playhead. */
+/** One audio iteration: its waveform with observation marks, the browser's own player, and a way to pin an observation. */
+export function AudioReview({
+  url,
+  title,
+  marks,
+  player,
+  failed,
+  observe
+}: {
+  url: string;
+  title: string;
+  /** Observation times in seconds. */
+  marks: number[];
+  player: RefObject<(HTMLVideoElement & HTMLAudioElement) | null>;
+  failed: (message: string) => void;
+  observe?: (seconds: number) => void;
+}) {
+  const peaks = useWaveform(url),
+    [time, setTime] = useState(0),
+    [duration, setDuration] = useState(0);
+  return (
+    <div className="alloy-media-preview">
+      <Waveform
+        peaks={peaks}
+        progress={duration ? Math.min(1, time / duration) : 0}
+        label={`Waveform of ${title}`}
+        marks={duration ? marks.filter(mark => mark <= duration).map(mark => mark / duration) : []}
+        seek={share => {
+          if (player.current && duration) player.current.currentTime = share * duration;
+        }}
+      />
+      <audio
+        ref={player}
+        src={url}
+        controls
+        preload="metadata"
+        onLoadedMetadata={event =>
+          setDuration(
+            Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0
+          )
+        }
+        onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
+        onError={() =>
+          failed("Your browser cannot preview this audio file. You can download the original.")
+        }
+      />
+      {observe && (
+        <button
+          type="button"
+          className="alloy-secondary"
+          onClick={() => observe(player.current?.currentTime || 0)}
+        >
+          Add an Observation at Current Time
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function AudioCompare({
   earlier,
   selected,
   failed,
-  observe
+  observe,
+  request
 }: {
   earlier: ComparedAudio;
   selected: ComparedAudio;
   failed: (message: string) => void;
   observe?: (seconds: number) => void;
+  /** A time to move both playheads to, such as a selected observation. */
+  request?: { seconds: number; at: number };
 }) {
   const first = useRef<HTMLAudioElement>(null),
     second = useRef<HTMLAudioElement>(null);
@@ -311,6 +381,15 @@ export function AudioCompare({
       player.currentTime = Math.min(target, player.duration || target);
     setTime(target);
   }
+  const requested = useRef(request?.at);
+  useEffect(() => {
+    if (!request || requested.current === request.at || !length) return;
+    requested.current = request.at;
+    const target = Math.max(0, Math.min(length, request.seconds));
+    for (const player of [first.current, second.current])
+      if (player) player.currentTime = Math.min(target, player.duration || target);
+    setTime(target);
+  }, [request, length]);
   async function toggle() {
     if (playing) {
       for (const player of players()) player.pause();

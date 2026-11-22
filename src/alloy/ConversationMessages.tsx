@@ -21,7 +21,7 @@ import { API_BASE, request } from "../services/api";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { ServiceError } from "../domain/models";
-import { alloyApi, type Detail, type Message } from "./api";
+import { alloyApi, type AttachmentSummary, type Detail, type Message } from "./api";
 import { useAction, useResource } from "./state";
 import { AMITY_PROFILE, Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
 import { messageIdentity, type TimelineMessage } from "./delivery";
@@ -312,7 +312,12 @@ export function MessageRow({
             {message.mediaIds.length > 0 && (
               <div className="alloy-message-attachments">
                 {message.mediaIds.map((mediaId, index) => (
-                  <MessageAttachment key={mediaId} mediaId={mediaId} index={index} />
+                  <MessageAttachment
+                    key={mediaId}
+                    mediaId={mediaId}
+                    index={index}
+                    summary={message.attachments?.find(item => item.id === mediaId)}
+                  />
                 ))}
               </div>
             )}
@@ -613,11 +618,22 @@ function attachmentSize(bytes: number) {
     scale = unit === "KB" ? 1024 : 1024 * 1024;
   return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(bytes / scale)} ${unit}`;
 }
-function MessageAttachment({ mediaId, index }: { mediaId: string; index: number }) {
+function MessageAttachment({
+  mediaId,
+  index,
+  summary
+}: {
+  mediaId: string;
+  index: number;
+  /** What the file is, as the server described it; the member's own uploads are also known locally. */
+  summary?: AttachmentSummary;
+}) {
   const { services, data } = useApp(),
-    attachment = data.media.find(item => item.id === mediaId),
+    own = data.media.find(item => item.id === mediaId),
+    attachment = own || summary,
     download = useAction(),
     [previewFailed, setPreviewFailed] = useState(false),
+    [playFailed, setPlayFailed] = useState(false),
     [dimensions, setDimensions] = useState<{ width: number; height: number }>(),
     objectUrl = useRef(""),
     controller = useRef<AbortController | null>(null);
@@ -628,7 +644,13 @@ function MessageAttachment({ mediaId, index }: { mediaId: string; index: number 
     },
     []
   );
-  const imageSource = useMediaSource(mediaId, undefined, 768, attachment);
+  const imageSource = useMediaSource(mediaId, undefined, 768, own);
+  // Voice notes and screen clips play in place.
+  const recording = attachment?.mime.startsWith("audio/")
+    ? "audio"
+    : ["video/mp4", "video/webm"].includes(attachment?.mime || "")
+      ? "video"
+      : undefined;
   const original = `${API_BASE}/alloy/media/${encodeURIComponent(mediaId)}/content?app=alloy`;
   const name = attachment?.name || `Attachment ${index + 1}`;
   const canPreview =
@@ -668,10 +690,13 @@ function MessageAttachment({ mediaId, index }: { mediaId: string; index: number 
           download.error ||
           (previewFailed && attachment?.mime.startsWith("image/")
             ? "The image could not load. Retry or download the attachment."
-            : undefined)
+            : playFailed
+              ? "This recording could not be played here. Retry or download it."
+              : undefined)
         }
         retry={() => {
           setPreviewFailed(false);
+          setPlayFailed(false);
         }}
       />
       {original && (
@@ -703,6 +728,27 @@ function MessageAttachment({ mediaId, index }: { mediaId: string; index: number 
                 onError={() => setPreviewFailed(true)}
               />
             </a>
+          )}
+          {recording === "audio" && !playFailed && (
+            <audio
+              className="alloy-attachment-player"
+              controls
+              preload="metadata"
+              src={original}
+              aria-label={`Play ${name}`}
+              onError={() => setPlayFailed(true)}
+            />
+          )}
+          {recording === "video" && !playFailed && (
+            <video
+              className="alloy-attachment-player"
+              controls
+              playsInline
+              preload="metadata"
+              src={original}
+              aria-label={`Play ${name}`}
+              onError={() => setPlayFailed(true)}
+            />
           )}
           <figcaption>
             {!canPreview && <File size={20} aria-hidden="true" />}

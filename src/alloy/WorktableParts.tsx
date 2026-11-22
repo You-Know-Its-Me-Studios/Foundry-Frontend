@@ -8,12 +8,20 @@ import {
 } from "../uploads/hooks";
 import { MY_FILES_DESTINATION } from "../domain/uploads";
 import type { MediaAttachment } from "../domain/models";
-import { ArrowLeft, Anchor as AnchorIcon } from "@phosphor-icons/react";
+import { ArrowLeft, Anchor as AnchorIcon, CaretDown } from "@phosphor-icons/react";
 import { ActionPopover } from "./ActionPopover";
 import { useApp } from "../app/state";
 import { alloyApi, type Anchor, type Artifact, type ArtifactVersion } from "./api";
 import { humanDate, useAction, useTaskScope } from "./state";
 import { ErrorNotice, Field, Select } from "./ui";
+import {
+  contributionTypeLabel,
+  emptySpriteDraft,
+  isUploadedKind,
+  spriteFromDraft,
+  uploadRules,
+  type SpriteDraft
+} from "./workbenchFormats";
 
 import "./workbench.css";
 
@@ -54,7 +62,8 @@ export function TextPreview({
   select,
   versions,
   choose,
-  context
+  context,
+  carried = []
 }: {
   version: ArtifactVersion;
   kind: "text" | "code";
@@ -64,6 +73,8 @@ export function TextPreview({
   versions?: ArtifactVersion[];
   choose?: (id: string) => void;
   context?: string;
+  /** Line ranges that observations on earlier iterations still apply to. */
+  carried?: { startLine: number; endLine: number }[];
 }) {
   return (
     <div className={`alloy-text-preview ${kind}`}>
@@ -89,41 +100,56 @@ export function TextPreview({
         </header>
       )}
       <pre>
-        {(version.text || "").split("\n").map((line, index) => (
-          <div
-            className={
-              selected &&
-              (selected.kind === "code" || selected.kind === "text") &&
-              selected.startLine === index + 1
-                ? "selected"
-                : ""
-            }
-            key={index}
-          >
-            <button
-              type="button"
-              disabled={!select}
-              aria-label={`Add an observation on line ${index + 1}`}
-              aria-pressed={
-                !!(
-                  selected &&
-                  (selected.kind === "code" || selected.kind === "text") &&
-                  selected.startLine === index + 1
-                )
+        {(version.text || "").split("\n").map((line, index) => {
+          const earlier = carried.filter(
+            range => index + 1 >= range.startLine && index + 1 <= range.endLine
+          ).length;
+          return (
+            <div
+              className={
+                selected &&
+                (selected.kind === "code" || selected.kind === "text") &&
+                selected.startLine === index + 1
+                  ? "selected"
+                  : ""
               }
-              onClick={() => select?.({ kind, startLine: index + 1, endLine: index + 1 })}
+              key={index}
             >
-              {index + 1}
-            </button>
-            <code>{line || " "}</code>
-          </div>
-        ))}
+              <button
+                type="button"
+                disabled={!select}
+                aria-label={`Add an observation on line ${index + 1}`}
+                aria-pressed={
+                  !!(
+                    selected &&
+                    (selected.kind === "code" || selected.kind === "text") &&
+                    selected.startLine === index + 1
+                  )
+                }
+                onClick={() => select?.({ kind, startLine: index + 1, endLine: index + 1 })}
+              >
+                {index + 1}
+              </button>
+              <code>{line || " "}</code>
+              {earlier > 0 && (
+                <span
+                  className="alloy-diff-carried"
+                  title="An earlier observation still applies to this line"
+                >
+                  {earlier}
+                </span>
+              )}
+            </div>
+          );
+        })}
       </pre>
     </div>
   );
 }
 export function anchorLabel(anchor: Anchor, index?: number) {
-  if (anchor.kind === "image") return index ? `Spot ${index}` : "Selected spot";
+  if (anchor.kind === "image" || anchor.kind === "build")
+    return index ? `Spot ${index}` : "Selected spot";
+  if (anchor.kind === "model") return anchor.label || "Saved view";
   if (anchor.kind === "audio" || anchor.kind === "video")
     return `${Math.floor(anchor.seconds / 60)}:${Math.floor(anchor.seconds % 60)
       .toString()
@@ -136,6 +162,90 @@ export function anchorLabel(anchor: Anchor, index?: number) {
       : anchor.label
     : "Observation";
 }
+
+/** The grid that turns an image into animation frames. Left empty, the image is not a spritesheet. */
+export function SpriteFields({
+  value,
+  change,
+  expanded = false
+}: {
+  value: SpriteDraft;
+  change: (value: SpriteDraft) => void;
+  expanded?: boolean;
+}) {
+  const fields = (
+    <>
+      <p className="alloy-muted">
+        If this image is a spritesheet, enter its grid so reviewers can step through the frames.
+      </p>
+      <div className="alloy-sprite-grid">
+        <Field label="Columns">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={64}
+            value={value.columns}
+            onChange={event => change({ ...value, columns: event.target.value })}
+          />
+        </Field>
+        <Field label="Rows">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={64}
+            value={value.rows}
+            onChange={event => change({ ...value, rows: event.target.value })}
+          />
+        </Field>
+        <Field label="Frames per Second">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={60}
+            value={value.fps}
+            onChange={event => change({ ...value, fps: event.target.value })}
+          />
+        </Field>
+      </div>
+    </>
+  );
+  return expanded ? (
+    <fieldset className="alloy-stack alloy-sprite-fields">
+      <legend>Spritesheet</legend>
+      {fields}
+    </fieldset>
+  ) : (
+    <details className="alloy-contribution-context">
+      <summary>
+        <CaretDown size={18} />
+        Spritesheet (Optional)
+      </summary>
+      {fields}
+    </details>
+  );
+}
+
+/** Where a playable build starts, when that is not index.html at the top of the ZIP. */
+export function BuildStartField({
+  value,
+  change
+}: {
+  value: string;
+  change: (value: string) => void;
+}) {
+  return (
+    <Field
+      label="Start Page (Optional)"
+      hint="Leave empty when index.html is at the top of the ZIP. Otherwise enter its path, such as web/index.html."
+    >
+      <input value={value} maxLength={300} onChange={event => change(event.target.value)} />
+    </Field>
+  );
+}
+
 export function VersionCreator({
   artifact,
   latest,
@@ -148,12 +258,25 @@ export function VersionCreator({
   done: () => Promise<void>;
 }) {
   const isCurrentTask = useTaskScope(artifact.id);
+  const written = !isUploadedKind(artifact.kind),
+    rules = isUploadedKind(artifact.kind) ? uploadRules[artifact.kind] : undefined,
+    savedSprite = latest.metadata?.sprite;
   const { services } = useApp(),
     [baselineVersion] = useState(artifact.latestVersion),
     [text, setText] = useState(latest.text || ""),
     [notes, setNotes] = useState(""),
     [mediaId, setMediaId] = useState(""),
     [name, setName] = useState(""),
+    [sprite, setSprite] = useState<SpriteDraft>(
+      savedSprite
+        ? {
+            columns: String(savedSprite.columns),
+            rows: String(savedSprite.rows),
+            fps: String(savedSprite.fps)
+          }
+        : emptySpriteDraft
+    ),
+    [entryPoint, setEntryPoint] = useState(latest.metadata?.entryPoint || ""),
     action = useAction(),
     upload = useAction();
   const openPicker = useUploadPicker();
@@ -178,13 +301,20 @@ export function VersionCreator({
         onSubmit={e => {
           e.preventDefault();
           void action.run(async () => {
-            if (!["text", "code"].includes(artifact.kind) && !mediaId)
-              throw new Error("Upload or choose a file first.");
+            if (!written && !mediaId) throw new Error("Upload or choose a file first.");
+            const spriteSheet = artifact.kind === "image" ? spriteFromDraft(sprite) : undefined;
+            const metadata = {
+              ...(spriteSheet ? { sprite: spriteSheet } : {}),
+              ...(artifact.kind === "build" && entryPoint.trim()
+                ? { entryPoint: entryPoint.trim() }
+                : {})
+            };
             await alloyApi.version(artifact.id, {
-              text: artifact.kind === "code" || artifact.kind === "text" ? text : undefined,
+              text: written ? text : undefined,
               mediaId: mediaId || undefined,
               notes,
-              expectedVersion: baselineVersion
+              expectedVersion: baselineVersion,
+              ...(Object.keys(metadata).length ? { metadata } : {})
             });
             if (!isCurrentTask()) return;
             await done();
@@ -200,7 +330,7 @@ export function VersionCreator({
               to review it before publishing.
             </p>
           )}
-          {artifact.kind === "code" || artifact.kind === "text" ? (
+          {written ? (
             <Field label="Updated Content">
               <textarea
                 required
@@ -215,7 +345,7 @@ export function VersionCreator({
           ) : (
             <Field
               label="Updated File"
-              hint="The first file attaches to this iteration; additional files are saved in My Files."
+              hint={`The first file attaches to this iteration; additional files are saved in My Files. ${rules?.hint || ""}`}
             >
               <button
                 type="button"
@@ -224,11 +354,8 @@ export function VersionCreator({
                 onClick={() =>
                   openPicker({
                     destination: "Workbench Iteration",
-                    accept:
-                      artifact.kind === "image"
-                        ? "image/png,image/jpeg,image/webp,image/gif"
-                        : "text/plain,text/markdown,.txt,.md",
-                    hint: `The first file attaches to this iteration; additional files are saved in My Files. ${artifact.kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`,
+                    accept: rules?.accept,
+                    hint: `The first file attaches to this iteration; additional files are saved in My Files. ${rules?.hint || ""}`,
                     choose: files =>
                       selectUploadFiles(upload.run, () =>
                         uploadFiles(files, (file, index) =>
@@ -255,6 +382,12 @@ export function VersionCreator({
             </Field>
           )}
           {name && <p>{name} uploaded</p>}
+          {artifact.kind === "image" && (
+            <SpriteFields value={sprite} change={setSprite} expanded={!!savedSprite} />
+          )}
+          {artifact.kind === "build" && (
+            <BuildStartField value={entryPoint} change={setEntryPoint} />
+          )}
           <Field label="What Changed?">
             <textarea
               value={notes}
@@ -263,7 +396,10 @@ export function VersionCreator({
               onChange={e => setNotes(e.target.value)}
             />
           </Field>
-          <p className="alloy-muted">Earlier iterations and their observations remain available.</p>
+          <p className="alloy-muted">
+            Earlier iterations and their observations remain available.
+            {!written && ` This contribution holds ${contributionTypeLabel(artifact.kind)} files.`}
+          </p>
           <div className="alloy-popover-actions">
             <button type="button" className="alloy-secondary" onClick={close}>
               Cancel

@@ -1,6 +1,6 @@
 import { alloyPath } from "../domain/origins";
 import { useSessionSelection } from "../app/useSessionSelection";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import {
@@ -9,6 +9,7 @@ import {
   ClockCounterClockwise,
   DownloadSimple,
   File,
+  FilmStrip,
   MagnifyingGlassMinus,
   MagnifyingGlassPlus,
   Plus,
@@ -34,7 +35,25 @@ import {
   VersionCreator,
   AnchorContribution
 } from "./WorktableParts";
+import {
+  AudioCompare,
+  AudioReview,
+  CompareModePicker,
+  ImageOverlayCompare,
+  TextDiffView,
+  type CarriedObservation,
+  type CompareMode
+} from "./IterationCompare";
+import { BuildPlayer } from "./BuildPlayer";
+import { AttachmentControls, ObservationAttachment, useAttachmentUpload } from "./ObservationMedia";
+import { carryThrough, lineMaps } from "./textDiff";
+import { comparableKinds } from "./workbenchFormats";
+import type { ModelView } from "./ModelTurntable";
 export { HubWorkbenchCollection, ArtifactCreator } from "./WorkbenchCollection";
+
+// The frame stepper and the 3D viewer load only when a Contribution needs them.
+const SpriteStepper = lazy(() => import("./SpriteStepper"));
+const ModelTurntable = lazy(() => import("./ModelTurntable"));
 
 export function Worktable({
   id,
@@ -56,7 +75,15 @@ export function Worktable({
   const [params, setParams] = useSearchParams();
   const versionId = params.get("iteration") || "";
   const [history, setHistory] = useSessionSelection(`artifact-history-open:${id}`, false),
-    [compareId, setCompareId] = useSessionSelection(`artifact-compare:${id}`, "");
+    [compareId, setCompareId] = useSessionSelection(`artifact-compare:${id}`, ""),
+    [compareMode, setCompareMode] = useSessionSelection<CompareMode>(
+      `artifact-compare-mode:${id}`,
+      "side"
+    ),
+    [spriteChoice, setSpriteChoice] = useSessionSelection<"" | "on" | "off">(
+      `artifact-sprite:${id}`,
+      ""
+    );
   const state = useResource(
     signal => alloyApi.artifact(id, signal, { ...(versionId ? { versionId } : {}) }),
     `artifact:${id}:${versionId}`,
@@ -73,9 +100,12 @@ export function Worktable({
     [previewAttempt, setPreviewAttempt] = useState(0),
     [zoom, setZoom] = useState(1),
     [anchor, setAnchor] = useState<Anchor>(),
-    [body, setBody] = useState("");
+    [body, setBody] = useState(""),
+    [modelView, setModelView] = useState<ModelView>(),
+    [seekRequest, setSeekRequest] = useState<{ seconds: number; at: number }>();
   const [observationsOpen, setObservationsOpen] = useState(false),
     observationInput = useRef<HTMLTextAreaElement>(null);
+  const attachment = useAttachmentUpload(`observation:${id}`, "Observation Attachment");
   const paging = useAction();
   async function moreIterations() {
     const before = iterations.data?.nextVersion;
@@ -134,14 +164,61 @@ export function Worktable({
   const media = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const action = useAction(state.refresh),
     urlAction = useAction();
-  const versions = [
-      ...new Map(
-        [...(iterations.data?.versions || []), ...(state.data?.versions || [])].map(v => [v.id, v])
-      ).values()
-    ].sort((a, b) => a.version - b.version),
-    version = versions.find(v => v.id === versionId) || versions.at(-1),
+  const loadedIterations = iterations.data?.versions,
+    selectedIterations = state.data?.versions;
+  const versions = useMemo(
+    () =>
+      [
+        ...new Map(
+          [...(loadedIterations || []), ...(selectedIterations || [])].map(v => [v.id, v])
+        ).values()
+      ].sort((a, b) => a.version - b.version),
+    [loadedIterations, selectedIterations]
+  );
+  const version = versions.find(v => v.id === versionId) || versions.at(-1),
     artifact = state.data?.artifact,
-    comparison = versions.find(v => v.id === (params.get("compare") || compareId));
+    comparison =
+      artifact && comparableKinds.includes(artifact.kind)
+        ? versions.find(v => v.id === (params.get("compare") || compareId))
+        : undefined;
+  const written = artifact?.kind === "text" || artifact?.kind === "code";
+  // Observations on the three iterations before this one are checked against the text as it is now.
+  const earlierIds =
+    written && version
+      ? versions
+          .filter(item => item.version < version.version)
+          .slice(-3)
+          .map(item => item.id)
+      : [];
+  const earlierObservations = useResource(
+    signal =>
+      Promise.all(
+        earlierIds.map(earlierId => alloyApi.artifact(id, signal, { versionId: earlierId }))
+      ).then(pages => pages.flatMap(page => page.annotations)),
+    `artifact-earlier-observations:${id}:${earlierIds.join(",")}`,
+    { enabled: earlierIds.length > 0, roomId: conversation.id, hubId: conversation.communityId }
+  );
+  const earlierRows = earlierObservations.data,
+    selectedVersion = version?.version;
+  const carried = useMemo(() => {
+    if (!earlierRows?.length || selectedVersion === undefined) return [];
+    const chain = versions.filter(item => item.version <= selectedVersion),
+      mapsFrom = new Map<string, Map<number, number>[]>(),
+      found: CarriedObservation[] = [];
+    for (const annotation of earlierRows) {
+      if (annotation.anchor.kind !== "text" && annotation.anchor.kind !== "code") continue;
+      const start = chain.findIndex(item => item.id === annotation.versionId);
+      if (start < 0) continue;
+      let maps = mapsFrom.get(annotation.versionId);
+      if (!maps) {
+        maps = lineMaps(chain.slice(start).map(item => item.text || ""));
+        mapsFrom.set(annotation.versionId, maps);
+      }
+      const range = carryThrough(maps, annotation.anchor.startLine, annotation.anchor.endLine);
+      if (range) found.push({ annotation, fromVersion: chain[start].version, ...range });
+    }
+    return found;
+  }, [earlierRows, versions, selectedVersion]);
   const community =
     global.home?.communities.find(item => item.id === conversation.communityId) ||
     global.routeContext?.community;
@@ -196,8 +273,14 @@ export function Worktable({
     setBody("");
     setPreviewAttempt(0);
     setObservationsOpen(false);
+    setModelView(undefined);
+    setSeekRequest(undefined);
   }, [id, version?.id]);
   const mediaId = version?.mediaId;
+  const spriteActive =
+    artifact?.kind === "image" &&
+    !comparison &&
+    (spriteChoice ? spriteChoice === "on" : !!version?.metadata?.sprite);
   const mediaSource = useResource(
     () => {
       if (!mediaId) throw new Error("This contribution has no media file.");
@@ -205,7 +288,9 @@ export function Worktable({
     },
     `media-url:${mediaId || ""}`,
     {
-      enabled: !!mediaId && artifact?.kind !== "image",
+      // A build plays through its own link, and an image uses sized variants unless its frames are stepped.
+      enabled:
+        !!mediaId && artifact?.kind !== "build" && (artifact?.kind !== "image" || spriteActive),
       maxAge: 60_000,
       roomId: conversation.id,
       hubId: conversation.communityId
@@ -266,10 +351,7 @@ export function Worktable({
         <button onClick={close}>Close Contribution</button>
       </section>
     );
-  const canRevise =
-    conversation.permissions.send &&
-    artifact.ownerId === person.id &&
-    ["image", "text", "code", "file"].includes(artifact.kind);
+  const canRevise = conversation.permissions.send && artifact.ownerId === person.id;
   if (addVersion && !canRevise)
     return (
       <section className="alloy-worktable">
@@ -307,7 +389,10 @@ export function Worktable({
     );
   const comments = (state.data?.annotations || []).filter(a => a.versionId === version.id),
     author = artifact.owner || members.find(m => m.id === artifact.ownerId),
-    canComment = conversation.permissions.send;
+    canComment = conversation.permissions.send,
+    canPin = canComment && !action.pending;
+  const overlayCompare = artifact.kind === "image" && !!comparison && compareMode !== "side";
+  const selectedLabel = `Iteration ${version.version}`;
   return (
     <section
       className={`alloy-worktable${comparison ? " is-comparing" : ""}`}
@@ -370,7 +455,7 @@ export function Worktable({
                     </option>
                   ))}
                 </Select>
-                {["image", "text", "code"].includes(artifact.kind) && (
+                {comparableKinds.includes(artifact.kind) && (
                   <button
                     type="button"
                     className="alloy-secondary"
@@ -382,6 +467,20 @@ export function Worktable({
                     }
                   >
                     Compare Iterations
+                  </button>
+                )}
+                {artifact.kind === "image" && (
+                  <button
+                    type="button"
+                    className="alloy-secondary"
+                    aria-pressed={spriteActive}
+                    onClick={() => {
+                      setAnchor(undefined);
+                      setSpriteChoice(spriteActive ? "off" : "on");
+                    }}
+                  >
+                    <FilmStrip size={18} />
+                    Step Frames
                   </button>
                 )}
               </div>
@@ -404,7 +503,7 @@ export function Worktable({
                     <DownloadSimple size={22} />
                   </button>
                 )}
-                {artifact.kind === "image" && (
+                {artifact.kind === "image" && !spriteActive && (
                   <>
                     <button
                       className="alloy-icon"
@@ -423,23 +522,21 @@ export function Worktable({
                     >
                       <MagnifyingGlassPlus size={18} />
                     </button>
+                    <button
+                      type="button"
+                      className="alloy-icon"
+                      aria-label="View Image Fullscreen"
+                      onClick={event => {
+                        const viewer = event.currentTarget.closest("figure");
+                        if (viewer?.requestFullscreen)
+                          void viewer
+                            .requestFullscreen()
+                            .catch(error => setMediaError(errorText(error)));
+                      }}
+                    >
+                      <ArrowsOut size={22} />
+                    </button>
                   </>
-                )}
-                {artifact.kind === "image" && (
-                  <button
-                    type="button"
-                    className="alloy-icon"
-                    aria-label="View Image Fullscreen"
-                    onClick={event => {
-                      const viewer = event.currentTarget.closest("figure");
-                      if (viewer?.requestFullscreen)
-                        void viewer
-                          .requestFullscreen()
-                          .catch(error => setMediaError(errorText(error)));
-                    }}
-                  >
-                    <ArrowsOut size={22} />
-                  </button>
                 )}
                 <button
                   className="alloy-icon"
@@ -452,7 +549,69 @@ export function Worktable({
               </div>
             </div>
           )}
-          {artifact.kind === "image" && url ? (
+          {comparison && (
+            <div className="alloy-compare-controls">
+              {artifact.kind === "image" && (
+                <CompareModePicker mode={compareMode} setMode={setCompareMode} />
+              )}
+              {(artifact.kind !== "image" || overlayCompare) && (
+                <div className="alloy-compare-pickers">
+                  <IterationPicker
+                    version={comparison}
+                    versions={versions}
+                    choose={chooseComparison}
+                    context="Previous"
+                  />
+                  <IterationPicker
+                    version={version}
+                    versions={versions}
+                    choose={setVersionId}
+                    context="Selected Iteration"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+          {overlayCompare && comparison && url ? (
+            comparisonUrl ? (
+              <ImageOverlayCompare
+                key={`${comparison.id}:${version.id}:${previewAttempt}`}
+                mode={compareMode === "onion" ? "onion" : "wipe"}
+                before={{
+                  src: comparisonUrl,
+                  srcSet: comparisonImage.srcSet,
+                  label: `Iteration ${comparison.version}`
+                }}
+                after={{ src: url, srcSet: imageSource.srcSet, label: selectedLabel }}
+                title={artifact.title}
+                failed={() =>
+                  setMediaError(
+                    "The comparison could not be displayed. Retry or choose another iteration."
+                  )
+                }
+              />
+            ) : (
+              <Loading label="Loading Comparison Image…" />
+            )
+          ) : spriteActive ? (
+            mediaSource.data ? (
+              <Suspense fallback={<Loading label="Loading Frame Stepper…" />}>
+                <SpriteStepper
+                  key={`${version.id}:${previewAttempt}`}
+                  src={mediaSource.data}
+                  title={artifact.title}
+                  sheet={version.metadata?.sprite}
+                  failed={() =>
+                    setMediaError(
+                      "This spritesheet could not be displayed. Download the file or try again."
+                    )
+                  }
+                />
+              </Suspense>
+            ) : (
+              !mediaSource.error && <Loading label="Loading Spritesheet…" />
+            )
+          ) : artifact.kind === "image" && url ? (
             <div className={comparison ? "alloy-image-comparison" : undefined}>
               {comparison && (
                 <section className="alloy-image-comparison-pane">
@@ -535,7 +694,7 @@ export function Worktable({
                         )
                       }
                       onClick={e => {
-                        if (!canComment || action.pending) return;
+                        if (!canPin) return;
                         const box = e.currentTarget.getBoundingClientRect();
                         setAnchor({
                           kind: "image",
@@ -587,55 +746,55 @@ export function Worktable({
               </div>
             </div>
           ) : artifact.kind === "text" || artifact.kind === "code" ? (
-            <div className={`alloy-text-comparison${comparison ? " comparing" : ""}`}>
-              {comparison && (
-                <TextPreview
-                  version={comparison}
-                  kind={artifact.kind}
-                  label={`Iteration ${comparison.version}`}
-                  versions={versions}
-                  choose={chooseComparison}
-                  context="Previous"
-                />
-              )}
-              <TextPreview
-                version={version}
+            comparison ? (
+              <TextDiffView
                 kind={artifact.kind}
-                label={comparison ? `Iteration ${version.version}` : undefined}
-                versions={comparison ? versions : undefined}
-                choose={comparison ? setVersionId : undefined}
-                context={comparison ? "Selected Iteration" : undefined}
+                before={comparison.text || ""}
+                after={version.text || ""}
+                beforeLabel={`Iteration ${comparison.version}`}
+                afterLabel={selectedLabel}
                 selected={anchor}
-                select={canComment && !action.pending ? setAnchor : undefined}
+                select={canPin ? setAnchor : undefined}
+                carried={carried}
               />
-            </div>
+            ) : (
+              <div className="alloy-text-comparison">
+                <TextPreview
+                  version={version}
+                  kind={artifact.kind}
+                  selected={anchor}
+                  select={canPin ? setAnchor : undefined}
+                  carried={carried}
+                />
+              </div>
+            )
           ) : artifact.kind === "audio" && url ? (
-            <div className="alloy-media-preview">
-              <audio
-                ref={media}
-                src={url}
-                controls
-                preload="metadata"
-                onError={() =>
-                  setMediaError(
-                    "Your browser cannot preview this audio file. You can download the original."
-                  )
-                }
+            comparison ? (
+              comparisonUrl ? (
+                <AudioCompare
+                  key={`${comparison.id}:${version.id}`}
+                  earlier={{ url: comparisonUrl, label: `Iteration ${comparison.version}` }}
+                  selected={{ url, label: selectedLabel }}
+                  failed={setMediaError}
+                  request={seekRequest}
+                  observe={canPin ? seconds => setAnchor({ kind: "audio", seconds }) : undefined}
+                />
+              ) : (
+                !comparisonMedia.error && <Loading label="Loading Comparison Audio…" />
+              )
+            ) : (
+              <AudioReview
+                key={version.id}
+                url={url}
+                title={artifact.title}
+                marks={comments.flatMap(comment =>
+                  comment.anchor.kind === "audio" ? [comment.anchor.seconds] : []
+                )}
+                player={media}
+                failed={setMediaError}
+                observe={canPin ? seconds => setAnchor({ kind: "audio", seconds }) : undefined}
               />
-              {canComment && (
-                <button
-                  className="alloy-secondary"
-                  onClick={() =>
-                    setAnchor({
-                      kind: "audio",
-                      seconds: media.current?.currentTime || 0
-                    })
-                  }
-                >
-                  Add an Observation at Current Time
-                </button>
-              )}
-            </div>
+            )
           ) : artifact.kind === "video" && url ? (
             <div className="alloy-media-preview">
               <video
@@ -664,15 +823,38 @@ export function Worktable({
                 </button>
               )}
             </div>
-          ) : artifact.kind === "image" ||
-            artifact.kind === "audio" ||
-            artifact.kind === "video" ? (
-            !mediaError && <Loading label="Loading File…" />
+          ) : artifact.kind === "model" && url && !mediaError ? (
+            <Suspense fallback={<Loading label="Loading 3D Viewer…" />}>
+              <ModelTurntable
+                key={`${version.id}:${previewAttempt}`}
+                url={url}
+                title={artifact.title}
+                view={modelView}
+                failed={setMediaError}
+                saveView={
+                  canPin
+                    ? view => setAnchor({ kind: "model", ...view, label: "Saved View" })
+                    : undefined
+                }
+              />
+            </Suspense>
+          ) : artifact.kind === "build" ? (
+            <BuildPlayer
+              artifactId={artifact.id}
+              version={version}
+              title={artifact.title}
+              observations={comments}
+              anchor={anchor}
+              setAnchor={setAnchor}
+              canObserve={canPin}
+            />
+          ) : ["image", "audio", "video", "model"].includes(artifact.kind) && !url ? (
+            !mediaError && !mediaSource.error && <Loading label="Loading File…" />
           ) : (
             <Empty title="Original File">
               <p>
                 {artifact.kind === "model"
-                  ? "3D preview is not available yet. Download the original model to open it in your tools."
+                  ? "Download the original model to open it in your own tools."
                   : "Download this file to open it in a compatible application."}
               </p>
               {version.mediaId && (
@@ -737,7 +919,7 @@ export function Worktable({
                     {v.notes ? ` · ${v.notes}` : ""}
                   </small>
                 </button>
-                {["image", "code", "text"].includes(artifact.kind) && v.id !== version.id && (
+                {comparableKinds.includes(artifact.kind) && v.id !== version.id && (
                   <button
                     className="alloy-secondary alloy-iteration-compare"
                     type="button"
@@ -758,7 +940,13 @@ export function Worktable({
               ? "Select a spot on the image to add an observation."
               : artifact.kind === "text" || artifact.kind === "code"
                 ? "Select a line for your observation."
-                : "Observations stay attached to this iteration."}
+                : artifact.kind === "build"
+                  ? "Play the build, then use Pin an Observation to choose a spot."
+                  : artifact.kind === "model"
+                    ? "Orbit the model, then add an observation from the view you are looking at."
+                    : artifact.kind === "audio" || artifact.kind === "video"
+                      ? "Play to a moment, then add an observation at the current time."
+                      : "Observations stay attached to this iteration."}
         </p>
         {version.notes &&
           (comparison ? (
@@ -846,11 +1034,15 @@ export function Worktable({
                   className="alloy-anchor-label"
                   onClick={() => {
                     setAnchor(comment.anchor);
-                    if (
-                      (comment.anchor.kind === "audio" || comment.anchor.kind === "video") &&
-                      media.current
-                    )
-                      media.current.currentTime = comment.anchor.seconds;
+                    if (comment.anchor.kind === "audio" || comment.anchor.kind === "video") {
+                      if (media.current) media.current.currentTime = comment.anchor.seconds;
+                      setSeekRequest({ seconds: comment.anchor.seconds, at: Date.now() });
+                    }
+                    if (comment.anchor.kind === "model")
+                      setModelView({
+                        position: comment.anchor.position,
+                        target: comment.anchor.target
+                      });
                   }}
                 >
                   {anchorLabel(comment.anchor, index + 1)}
@@ -859,7 +1051,10 @@ export function Worktable({
                   Iteration {version.version} ·{" "}
                   <time dateTime={comment.createdAt}>{humanDate(comment.createdAt)}</time>
                 </p>
-                <p>{comment.body}</p>
+                {comment.body && <p>{comment.body}</p>}
+                {comment.mediaId && (
+                  <ObservationAttachment mediaId={comment.mediaId} media={comment.media} />
+                )}
               </div>
             </article>
           ))}
@@ -873,6 +1068,63 @@ export function Worktable({
               More Observations
             </button>
           )}
+          {written && earlierObservations.error && (
+            <ErrorNotice
+              error="Observations from earlier iterations could not be loaded."
+              retry={() => void earlierObservations.refresh()}
+            />
+          )}
+          {carried.length > 0 && (
+            <section
+              className="alloy-carried-observations"
+              aria-labelledby={`carried-observations-${id}`}
+            >
+              <h3 id={`carried-observations-${id}`}>Still Applies From Earlier Iterations</h3>
+              <p className="alloy-muted">
+                These lines have not changed since the observation was written.
+              </p>
+              {carried.map(item => {
+                const writer =
+                  item.annotation.author || members.find(p => p.id === item.annotation.authorId);
+                return (
+                  <article className="alloy-annotation" key={item.annotation.id}>
+                    <Avatar person={writer} small />
+                    <div>
+                      <div className="alloy-message-meta">
+                        <strong>{writer?.name || "Member"}</strong>
+                      </div>
+                      <button
+                        className="alloy-anchor-label"
+                        onClick={() =>
+                          setAnchor({
+                            kind: artifact.kind === "code" ? "code" : "text",
+                            startLine: item.startLine,
+                            endLine: item.endLine
+                          })
+                        }
+                      >
+                        Line {item.startLine}
+                        {item.endLine !== item.startLine ? `–${item.endLine}` : ""}
+                      </button>
+                      <p className="alloy-observation-date">
+                        From Iteration {item.fromVersion} ·{" "}
+                        <time dateTime={item.annotation.createdAt}>
+                          {humanDate(item.annotation.createdAt)}
+                        </time>
+                      </p>
+                      {item.annotation.body && <p>{item.annotation.body}</p>}
+                      {item.annotation.mediaId && (
+                        <ObservationAttachment
+                          mediaId={item.annotation.mediaId}
+                          media={item.annotation.media}
+                        />
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          )}
         </div>
         {canComment && (!comparison || observationsOpen) && (
           <form
@@ -883,11 +1135,13 @@ export function Worktable({
                 await alloyApi.annotate(id, {
                   versionId: version.id,
                   body,
-                  anchor: anchor || { kind: "file", label: "General Observation" }
+                  anchor: anchor || { kind: "file", label: "General Observation" },
+                  ...(attachment.media ? { mediaId: attachment.media.id } : {})
                 });
                 if (!isCurrentTask()) return;
                 setBody("");
                 setAnchor(undefined);
+                attachment.clear();
               });
             }}
           >
@@ -910,13 +1164,18 @@ export function Worktable({
               onKeyDown={submitMessageOnEnter}
               disabled={action.pending}
               rows={3}
-              placeholder="What’s working? What could be better?"
+              placeholder={
+                attachment.media
+                  ? "Add a note to go with your attachment (optional)."
+                  : "What’s working? What could be better?"
+              }
               value={body}
-              required
+              required={!attachment.media}
               maxLength={5000}
               onChange={e => setBody(e.target.value)}
             />
-            <button className="alloy-primary" disabled={action.pending}>
+            <AttachmentControls attachment={attachment} disabled={action.pending} />
+            <button className="alloy-primary" disabled={action.pending || attachment.processing}>
               Add an Observation
             </button>
           </form>
