@@ -2,7 +2,7 @@ import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
 import { DEV_PREVIEW_HOST, isFoundryHost } from "../src/domain/site-hosts";
 import { runPaymentJobs } from "./payment-jobs";
-import { discoveryDocument, discoveryResource } from "./discovery";
+import { discoveryDocument, discoveryResource, siteOrigin } from "./discovery";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
 import { publicRedirectResponse } from "./public-redirect";
 import { publicPermanentRedirect } from "./permanent-redirects";
@@ -191,13 +191,13 @@ export default {
       const legacyProduct = /^\/(?:products|community\/products)\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
       if (legacyProduct) {
         const destination = `/marketplace/products/${legacyProduct[1]}${url.search}`;
-        return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz${destination}` } }));
+        return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${siteOrigin(url)}${destination}` } }));
       }
       if (url.pathname.length > 1 && url.pathname.endsWith("/") && !/^\/(assets|media|evidence|licenses)\//.test(url.pathname)) {
         return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${url.origin}${url.pathname.replace(/\/+$/, "")}${url.search}` } }));
       }
       const permanent = publicPermanentRedirect(url);
-      if (permanent) return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz${permanent}` } }));
+      if (permanent) return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${siteOrigin(url)}${permanent}` } }));
     }
     if (platform) {
       const sitemap = await sitemapResource(request, env);

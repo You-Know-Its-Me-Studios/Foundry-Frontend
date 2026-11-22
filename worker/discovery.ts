@@ -19,9 +19,12 @@ import { brandedTitle } from "../src/domain/page-title";
 import { publicRedirect, publicRedirectResponse } from "./public-redirect";
 import { publicReadHeaders } from "./edge-identity";
 import { PUBLIC_CRAWLER_GROUP, PRIVATE_CRAWL_PATHS } from "./crawler-policy";
+import { DEV_PREVIEW_HOST } from "../src/domain/site-hosts";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
+/** Where a redirect from this request should land: the dev preview stays on its own host. */
+export const siteOrigin = (url: URL) => (url.hostname === DEV_PREVIEW_HOST ? url.origin : CANONICAL_ORIGIN);
 const disallowed = PRIVATE_CRAWL_PATHS;
 type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
@@ -298,7 +301,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const page = resolved.page;
   const status = resolved.status === 200 ? response.status : resolved.status;
   if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
-  if (page && page.path !== url.pathname) return new Response(null, { status: 301, headers: { Location: CANONICAL_ORIGIN + page.path + url.search, "Cache-Control": "no-store" } });
+  if (page && page.path !== url.pathname) return new Response(null, { status: 301, headers: { Location: siteOrigin(url) + page.path + url.search, "Cache-Control": "no-store" } });
   if (page && !page.snapshot) {
     // Static controls have no handlers yet. Native links remain usable, while
     // editing/toggling waits for the real controller rather than losing input.

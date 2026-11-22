@@ -1,7 +1,7 @@
 import { identifyAgent } from "./agent-identity";
 import { projectContent, renderAgentDocument } from "./agent-document";
 import { recordAgentRequest } from "./agent-metrics";
-import { CANONICAL_ORIGIN, publicCanonical, publicRobots, publicStructuredData, publicTitle, resolvePublicPage } from "./discovery";
+import { publicCanonical, siteOrigin, publicRobots, publicStructuredData, publicTitle, resolvePublicPage } from "./discovery";
 import { publicRedirectResponse } from "./public-redirect";
 import { publicIndexCandidate } from "../src/domain/public-routes";
 import { serializeStructuredData } from "../src/content/structured-data";
@@ -34,7 +34,7 @@ export async function agentPresentation(request: Request, env: Env): Promise<Res
   }
   if (page && page.path !== url.pathname) {
     recordAgentRequest({ identity, representation: "agent", path: url.pathname, status: 301, durationMs: Date.now() - started });
-    return new Response(null, { status: 301, headers: { ...headers, Location: CANONICAL_ORIGIN + page.path } });
+    return new Response(null, { status: 301, headers: { ...headers, Location: siteOrigin(url) + page.path } });
   }
   if (!page) return undefined;
   const robots = publicRobots(url, page, status);
