@@ -7,7 +7,9 @@ export function isFoundryHost(hostname: string): boolean {
     "[::1]",
     "joinfoundry.xyz",
     "www.joinfoundry.xyz",
-    "alloy.joinfoundry.xyz"
+    "alloy.joinfoundry.xyz",
+    // Cloudflare preview build of the dev branch.
+    "dev-foundry-frontend.youknowitsmestudios.workers.dev"
   ].includes(host);
 }
 
