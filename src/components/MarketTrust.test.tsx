@@ -10,10 +10,11 @@ const mocks = vi.hoisted(() => ({
   packageContents: vi.fn(),
   graduates: vi.fn(),
   graduate: vi.fn(),
-  setGraduate: vi.fn()
+  setGraduate: vi.fn(),
+  library: vi.fn()
 }));
 vi.mock("../services/trust", () => ({ trustApi: mocks }));
-vi.mock("../services/marketplace", () => ({ marketplaceServices: {} }));
+vi.mock("../services/marketplace", () => ({ marketplaceServices: { library: mocks.library } }));
 vi.mock("../app/state", () => ({
   usePerson: () => ({ id: "me" }),
   useTask: () => ({
@@ -43,7 +44,7 @@ vi.mock("../app/expansion", async () => {
 });
 vi.mock("./ui", () => ({ ErrorBox: () => null }));
 vi.mock("./MarketplaceUI", () => ({ marketFileSize: (bytes: number) => `${bytes} B` }));
-import { CourseGraduates, UsedInProjects, WhatsInside } from "./MarketTrust";
+import { BuiltWithEditor, CourseGraduates, UsedInProjects, WhatsInside } from "./MarketTrust";
 
 let root: Root, host: HTMLDivElement;
 beforeEach(() => {
@@ -99,6 +100,19 @@ it("shows a package's file types, then its files and README on request", async (
   expect(mocks.packageContents).toHaveBeenCalledWith("product", "f1");
   expect(host.textContent).toContain("# Kit");
   expect(host.textContent).toContain("scripts/player.gd");
+});
+
+it("offers only published, non-sample products for Built With", async () => {
+  const product = (id: string, title: string, extra: object = {}) => ({ product: { id, title, state: "published", ...extra } });
+  mocks.library.mockResolvedValue({
+    items: [
+      product("live", "Night Kit"),
+      product("sample", "Sample Kit", { demo: true }),
+      product("delisted", "Old Kit", { state: "removed" })
+    ]
+  });
+  await render(<BuiltWithEditor value={[]} onChange={() => {}} />);
+  expect([...host.querySelectorAll("label")].map(label => label.textContent)).toEqual(["Night Kit"]);
 });
 
 it("lets a graduate opt in to the course page listing", async () => {

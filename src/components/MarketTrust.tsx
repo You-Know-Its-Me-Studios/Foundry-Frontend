@@ -41,8 +41,13 @@ export function BuiltWithEditor({
   onChange: (ids: string[]) => void;
 }) {
   const library = useExpansion("built-with-library", () => marketplaceServices.library());
+  // Only products Built With accepts: published Marketplace listings that are not sample data.
   const owned = [
-    ...new Map((library.data?.items || []).map(item => [item.product.id, item.product])).values()
+    ...new Map(
+      (library.data?.items || [])
+        .filter(item => item.product.state === "published" && !item.product.demo)
+        .map(item => [item.product.id, item.product])
+    ).values()
   ];
   const unknown = value.filter(id => !owned.some(product => product.id === id));
   return (
