@@ -81,7 +81,7 @@ Conversations have project/role context and explicit participants. Messages refe
 ## Important transitions
 
 - **Draft → published:** public visibility; clear basics, substantive completed work, next milestone, stack/platform, AI responsibility/review; a public non-cover evidence artifact with description and URL/stored media; at least one complete open role. The completeness checklist makes no authenticity claim.
-- **Submitted → shortlisted/declined:** owner review only. An optional scoped-trial discussion note does not create an agreement or membership.
+- **Submitted → shortlisted/declined:** owner review only. A role's optional Scoped Trial is offered separately and creates no membership until its full offer is accepted.
 - **Application → offered → accepted:** an owner’s offer preserves explicit compensation and work terms. Acceptance checks the latest revision, recipient, expiry, active or reviewing recruitment, role state and seat capacity, then atomically creates one membership, closes a filled role and creates relevant notifications. An accepted offer is frozen.
 - **Pending invitation → conversation/declined:** recipient only. Conversation acceptance creates or reuses a participant thread without creating membership. A subsequent offer can lead to membership.
 - **Pending offer → changes requested → new pending revision:** each revision appends a snapshot; old revisions remain readable and cannot be accepted after a change. Pending offers can be withdrawn or declined. Expiry is checked both in read views and acceptance.

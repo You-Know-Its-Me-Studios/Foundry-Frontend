@@ -259,6 +259,8 @@ export interface Role {
   opportunities: Opportunity[];
   /** Suggested Prep: up to three published Challenges the owner recommends for this role. */
   suggestedPrepIds?: Id[];
+  /** Optional Scoped Trial an applicant or invited person can be offered before a full offer. */
+  trial?: import("../services/trials").RoleTrial;
 }
 export interface SavedSearch {
   id: Id;
@@ -288,7 +290,6 @@ export interface Application {
   availability: string;
   status: "submitted" | "shortlisted" | "declined" | "withdrawn" | "offered" | "accepted";
   createdAt: ISODate;
-  trial?: string;
 }
 export interface Invitation {
   id: Id;

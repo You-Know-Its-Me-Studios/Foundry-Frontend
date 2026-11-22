@@ -765,7 +765,7 @@ export class HttpFoundry implements FoundryServices {
     expressInterest: b => request("/interest", "POST", b),
     reviewInterest: (id, action) => request(`/interest/${id}`, "PATCH", { action }),
     apply: b => request("/applications", "POST", b),
-    review: (id, status, trial) => request(`/applications/${id}`, "PATCH", { status, trial }),
+    review: (id, status) => request(`/applications/${id}`, "PATCH", { status }),
     withdraw: id => request(`/applications/${id}/withdraw`, "POST"),
     invite: b => request("/invitations", "POST", b),
     respondInvitation: (id, accept) => request(`/invitations/${id}/respond`, "POST", { accept }),

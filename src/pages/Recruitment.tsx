@@ -207,12 +207,8 @@ export function Recruitment() {
         </div>
       ) : (
         <Empty
-          title={
-            `No ${params.size > (params.has("tab") ? 1 : 0) ? "Matching " : ""}${uiLabel(tab)}`
-          }
-          body={
-            ""
-          }
+          title={`No ${params.size > (params.has("tab") ? 1 : 0) ? "Matching " : ""}${uiLabel(tab)}`}
+          body={""}
           action={
             <Link className="button" to={tab === "invitations" ? "/people" : "/projects"}>
               {controlLabel(tab === "invitations" ? "Explore people" : "Explore projects")}
@@ -327,13 +323,7 @@ function OfferEditorForm({
             Cancel
           </button>
           <button className="button" disabled={task.pending}>
-            {controlLabel(
-              offer ? (
-                "Send new revision"
-              ) : (
-                "Send offer"
-              )
-            )}
+            {controlLabel(offer ? "Send new revision" : "Send offer")}
             <ArrowRight size={17} />
           </button>
         </div>
@@ -350,8 +340,6 @@ export function ApplicationDetail() {
   const task = useTask();
   const [compose, setCompose] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const [showTrial, setShowTrial] = useState(false);
-  const [trial, setTrial] = useState("");
   if (!a) return <Unavailable label="Application" />;
   const p = data.projects.find(p => p.id === a.projectId);
   const r = data.roles.find(r => r.id === a.roleId);
@@ -359,6 +347,17 @@ export function ApplicationDetail() {
   const owner = p?.ownerId === person.id;
   const offers = data.offers.filter(o => o.applicationId === a.id);
   const active = ["submitted", "shortlisted"].includes(a.status);
+  const canOffer =
+    !!(
+      p &&
+      r &&
+      recruitmentPolicy(
+        p,
+        r,
+        counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length
+      ).offer
+    ) && r?.status === "open";
+  const trialOpen = canOffer && ["submitted", "shortlisted", "offered"].includes(a.status);
   return (
     <>
       <Link className="back-link" to="/workspace/recruitment">
@@ -391,7 +390,9 @@ export function ApplicationDetail() {
             </div>
             {applicant && <PreferenceSummary profile={applicant} />}
             {applicant && owner && <ContributorTrackRecord profileId={applicant.id} showEmpty />}
-            {applicant && owner && <ApplicantPrep applicantId={applicant.id} ids={r?.suggestedPrepIds} />}
+            {applicant && owner && (
+              <ApplicantPrep applicantId={applicant.id} ids={r?.suggestedPrepIds} />
+            )}
             <h3>Application</h3>
             <p className="preserve-lines">{a.message}</p>
             <h3>Availability</h3>
@@ -420,16 +421,6 @@ export function ApplicationDetail() {
                 </div>
               );
             })}
-            {a.trial && (
-              <div className="info-box">
-                <h3>Proposed Scoped Trial</h3>
-                <p>{a.trial}</p>
-                <p className="small muted">
-                  Discuss and agree on the scope and compensation before starting. This note is not
-                  acceptance.
-                </p>
-              </div>
-            )}
           </section>
           {offers.length > 0 && (
             <section className="panel">
@@ -478,55 +469,10 @@ export function ApplicationDetail() {
                     <button
                       className="button full"
                       onClick={() => setCompose(true)}
-                      disabled={
-                        task.pending ||
-                        !(
-                          p &&
-                          r &&
-                          recruitmentPolicy(
-                            p,
-                            r,
-                            counts?.[`role:${r.id}`] ??
-                              data.memberships.filter(member => member.roleId === r.id).length
-                          ).offer
-                        ) ||
-                        r?.status !== "open"
-                      }
+                      disabled={task.pending || !canOffer}
                     >
                       Send Offer <ArrowRight size={17} />
                     </button>
-                    <button className="text-link" onClick={() => setShowTrial(!showTrial)}>
-                      Propose a Scoped Trial
-                    </button>
-                    {showTrial && (
-                      <form
-                        className="form-stack"
-                        onSubmit={e => {
-                          e.preventDefault();
-                          void task.run(
-                            () => services.recruitment.review(a.id, "shortlisted", trial),
-                            "Trial scope recorded for discussion."
-                          );
-                        }}
-                      >
-                        <Field
-                          label="Trial Scope, Duration, Pay and Review"
-                          required
-                          hint="At least 20 characters. A trial needs stated compensation."
-                        >
-                          <textarea
-                            value={trial}
-                            onChange={e => setTrial(e.target.value)}
-                            rows={5}
-                            minLength={20}
-                            required
-                          />
-                        </Field>
-                        <button className="button subtle" disabled={task.pending}>
-                          Record Proposed Trial
-                        </button>
-                      </form>
-                    )}
                   </>
                 )}
                 <button
@@ -560,6 +506,12 @@ export function ApplicationDetail() {
               </Link>
             )}
           </section>
+          <TrialPanel
+            source={{ applicationId: a.id }}
+            owner={owner}
+            roleTrial={trialOpen ? r?.trial : undefined}
+            canOffer={trialOpen}
+          />
         </aside>
       </div>
       {compose && <OfferEditor application={a} onClose={() => setCompose(false)} />}{" "}
@@ -600,6 +552,18 @@ export function InvitationDetail() {
   const sender = data.profiles.find(p => p.id === i.senderId);
   const to = data.profiles.find(p => p.id === i.recipientId);
   const offers = data.offers.filter(o => o.invitationId === i.id);
+  const invitationCanOffer =
+    i.status === "conversation" &&
+    !!(
+      p &&
+      r &&
+      recruitmentPolicy(
+        p,
+        r,
+        counts?.[`role:${r.id}`] ?? data.memberships.filter(member => member.roleId === r.id).length
+      ).offer
+    ) &&
+    r?.status === "open";
   return (
     <>
       <Link className="back-link" to="/workspace/recruitment?tab=invitations">
@@ -614,29 +578,39 @@ export function InvitationDetail() {
         actions={<Badge>{enumLabel(i.status)}</Badge>}
       />
       <div className="recruitment-detail">
-        <section className="panel">
-          <h2>A Note From {sender?.name.split(" ")[0]}</h2>
-          {to && <PreferenceSummary profile={to} />}
-          <p className="body-large preserve-lines">{i.message}</p>
-          <DateLabel value={i.createdAt} />
-          {r && (
-            <>
-              <hr />
-              <TermsSummary
-                compensation={r.compensation}
-                terms={r.terms}
-                opportunities={r.opportunities}
-              />
-            </>
+        <div>
+          <section className="panel">
+            <h2>A Note From {sender?.name.split(" ")[0]}</h2>
+            {to && <PreferenceSummary profile={to} />}
+            <p className="body-large preserve-lines">{i.message}</p>
+            <DateLabel value={i.createdAt} />
+            {r && (
+              <>
+                <hr />
+                <TermsSummary
+                  compensation={r.compensation}
+                  terms={r.terms}
+                  opportunities={r.opportunities}
+                />
+              </>
+            )}
+            {offers.map(o => (
+              <Link className="activity-row" to={`/workspace/offers/${o.id}`} key={o.id}>
+                <span>Offer Revision {o.revisions.length}</span>
+                <Badge>{enumLabel(o.status)}</Badge>
+                <ArrowRight size={17} />
+              </Link>
+            ))}
+          </section>
+          {i.status === "conversation" && (
+            <TrialPanel
+              source={{ invitationId: i.id }}
+              owner={p?.ownerId === person.id}
+              roleTrial={invitationCanOffer ? r?.trial : undefined}
+              canOffer={invitationCanOffer}
+            />
           )}
-          {offers.map(o => (
-            <Link className="activity-row" to={`/workspace/offers/${o.id}`} key={o.id}>
-              <span>Offer Revision {o.revisions.length}</span>
-              <Badge>{enumLabel(o.status)}</Badge>
-              <ArrowRight size={17} />
-            </Link>
-          ))}
-        </section>
+        </div>
         <aside className="panel fit">
           <h2>{recipient ? "Review the Invitation" : "What Happens Next"}</h2>
           {recipient && i.status === "pending" && (
@@ -915,11 +889,7 @@ export function OfferDetail() {
                   );
                 }}
               >
-                {controlLabel(
-                  (
-                    `Accept revision ${selected.revision}`
-                  )
-                )}
+                {controlLabel(`Accept revision ${selected.revision}`)}
               </button>
               <div className="actions wrap">
                 <button className="text-link" onClick={() => setRequest(!request)}>
@@ -1017,3 +987,4 @@ import { ApplicationFeedback, FitPanel } from "../components/CollaborationExtras
 import { profilePath } from "../domain/profile-path";
 import { ContributorTrackRecord } from "../member-tools/Reliability";
 import { ApplicantPrep } from "../courses/SuggestedPrep";
+import { TrialPanel } from "../components/ScopedTrial";

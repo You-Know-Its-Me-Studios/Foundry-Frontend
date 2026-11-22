@@ -54,6 +54,7 @@ import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 
 import { trackWorkflow } from "../app/siteActivity";
 import { SuggestedPrepEditor } from "../courses/SuggestedPrep";
+import { RoleTrialEditor } from "../components/ScopedTrial";
 import {
   blankRole,
   blankTerms,
@@ -1146,6 +1147,12 @@ function Editor() {
                           }
                         />
                       </Field>
+                      <RoleTrialEditor
+                        value={r.trial}
+                        onChange={trial =>
+                          setRoles(roles.map((x, n) => (n === i ? { ...x, trial } : x)))
+                        }
+                      />
                       <SuggestedPrepEditor
                         value={r.suggestedPrepIds || []}
                         onChange={suggestedPrepIds =>
