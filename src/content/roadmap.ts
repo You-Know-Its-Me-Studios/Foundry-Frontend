@@ -11,7 +11,7 @@ export type RoadmapItem = {
 
 export const ROADMAP_TITLE = "Roadmap";
 export const ROADMAP_INTRO =
-  "What we have shipped, what we are building now, and ideas we are considering.";
+  "See what shipped, what's next, and help shape what comes after.";
 export const ROADMAP_STAGES: RoadmapStage[] = ["building", "shipped", "ideas"];
 export const roadmapStageLabels: Record<RoadmapStage, string> = {
   building: "In Progress",

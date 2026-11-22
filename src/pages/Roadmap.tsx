@@ -1,130 +1,189 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { ChatsCircle } from "@phosphor-icons/react";
+import { useState, type FormEvent } from "react";
+import { usePerson, useTask } from "../app/state";
+import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
-import { BrowseHeader } from "../components/browse/BrowseLayout";
-import { calendarLabel } from "../components/ui";
-import {
-  ROADMAP_INTRO,
-  ROADMAP_STAGES,
-  ROADMAP_TITLE,
-  roadmapItems,
-  roadmapStageLabels,
-  type RoadmapItem,
-  type RoadmapStage
-} from "../content/roadmap";
+import { ErrorBox, calendarLabel } from "../components/ui";
+import { ROADMAP_INTRO, ROADMAP_TITLE, roadmapItems, type RoadmapItem } from "../content/roadmap";
+import { request } from "../services/api";
 import "./roadmap.css";
 
-/** How many items the first screen shows per stage, and how many a full list adds at a time. */
+/** Shipped updates shown before the full list is opened. */
 const HIGHLIGHTS = 3;
-const PAGE = 8;
 
-function Item({ item }: { item: RoadmapItem }) {
-  const when = item.date
-    ? item.stage === "shipped"
-      ? calendarLabel(item.date)
-      : `Planned ${calendarLabel(item.date)}`
-    : "";
+const localDay = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+/** Shipped items grouped by the day they went live, newest day first, keeping content order within a day. */
+function byDay(items: RoadmapItem[]) {
+  const days = new Map<string, RoadmapItem[]>();
+  for (const item of items) days.set(item.date || "", [...(days.get(item.date || "") || []), item]);
+  return [...days.entries()].sort(([a], [b]) => b.localeCompare(a));
+}
+
+function Marker({ kind }: { kind: "planned" | "today" | "shipped" | "idea" }) {
+  return <span className={`roadmap-node roadmap-node-${kind}`} aria-hidden="true" />;
+}
+
+function UpdateList({ items }: { items: RoadmapItem[] }) {
   return (
-    <article className="roadmap-item">
-      <p className="roadmap-item-area">
-        {item.area}
-        {when && ` · ${when}`}
-      </p>
-      <h3>{item.title}</h3>
-      <p>{item.summary}</p>
-    </article>
+    <ul className="roadmap-updates">
+      {items.map(item => (
+        <li key={item.id}>
+          <h3>{item.title}</h3>
+          <span>{item.area}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-const emptyText: Record<RoadmapStage, string> = {
-  building: "Nothing is in progress right now.",
-  shipped: "Nothing has shipped yet.",
-  ideas: "No ideas are listed yet."
-};
-
-/** The first screen shows the top few items of each stage; each stage opens into its full list. */
-export function Roadmap() {
-  const [params, setParams] = useSearchParams();
-  const requested = params.get("view");
-  const view = ROADMAP_STAGES.find(stage => stage === requested);
-  const [shown, setShown] = useState(PAGE);
-  const open = (stage?: RoadmapStage) => {
-    setShown(PAGE);
-    setParams(stage ? { view: stage } : {}, { preventScrollReset: true });
-  };
-  const items = view ? roadmapItems(view) : [];
+function Timeline() {
+  const [expanded, setExpanded] = useState(false);
+  const building = roadmapItems("building"),
+    shipped = roadmapItems("shipped"),
+    ideas = roadmapItems("ideas"),
+    today = localDay(new Date());
+  const visible = expanded ? shipped : shipped.slice(0, HIGHLIGHTS);
   return (
-    <PageFrame className="roadmap-page">
-      <BrowseHeader title={ROADMAP_TITLE} body={ROADMAP_INTRO} />
-      <div className="roadmap-tabs" role="group" aria-label="Roadmap sections">
-        <button
-          type="button"
-          className={view ? "button subtle" : "button"}
-          aria-pressed={!view}
-          onClick={() => open()}
-        >
-          Overview
-        </button>
-        {ROADMAP_STAGES.map(stage => (
-          <button
-            type="button"
-            key={stage}
-            className={view === stage ? "button" : "button subtle"}
-            aria-pressed={view === stage}
-            onClick={() => open(stage)}
-          >
-            {roadmapStageLabels[stage]} ({roadmapItems(stage).length})
-          </button>
-        ))}
-      </div>
-      {view ? (
-        <section className="roadmap-full" aria-labelledby="roadmap-view-title">
-          <h2 id="roadmap-view-title">{roadmapStageLabels[view]}</h2>
-          {items.length ? (
-            <div className="roadmap-list">
-              {items.slice(0, shown).map(item => (
-                <Item item={item} key={item.id} />
-              ))}
-            </div>
-          ) : (
-            <p className="muted">{emptyText[view]}</p>
-          )}
-          {items.length > shown && (
+    <ol className="roadmap-timeline" aria-label="Roadmap timeline">
+      {ideas.length > 0 && (
+        <li className="roadmap-row roadmap-row-future">
+          <div className="roadmap-when">
+            <strong>Later</strong>
+          </div>
+          <Marker kind="idea" />
+          <div className="roadmap-body">
+            <h2 className="roadmap-group-title">Ideas</h2>
+            <UpdateList items={ideas} />
+          </div>
+        </li>
+      )}
+      {building.map(item => (
+        <li className="roadmap-row roadmap-row-future" key={item.id}>
+          <div className="roadmap-when">
+            {item.date && <strong>{calendarLabel(item.date)}</strong>}
+            {item.date && <span>Target date</span>}
+          </div>
+          <Marker kind="planned" />
+          <article className="roadmap-building">
+            <p className="roadmap-stage">In Development</p>
+            <h2>{item.title}</h2>
+            <p>{item.summary}</p>
+          </article>
+        </li>
+      ))}
+      <li className="roadmap-row roadmap-row-today">
+        <div className="roadmap-when">
+          <strong>{calendarLabel(today)}</strong>
+        </div>
+        <Marker kind="today" />
+        <div className="roadmap-body">
+          <span className="roadmap-today">Today</span>
+        </div>
+      </li>
+      {byDay(visible).map(([day, items], index) => (
+        <li className="roadmap-row" key={day || "undated"}>
+          <div className="roadmap-when">{day && <strong>{calendarLabel(day)}</strong>}</div>
+          <Marker kind="shipped" />
+          <div className="roadmap-body">
+            {index === 0 && <h2 className="roadmap-group-title">Shipped</h2>}
+            <UpdateList items={items} />
+          </div>
+        </li>
+      ))}
+      {shipped.length === 0 && (
+        <li className="roadmap-row">
+          <div className="roadmap-when" />
+          <Marker kind="shipped" />
+          <div className="roadmap-body">
+            <h2 className="roadmap-group-title">Shipped</h2>
+            <p className="muted">Nothing has shipped yet.</p>
+          </div>
+        </li>
+      )}
+      {shipped.length > HIGHLIGHTS && (
+        <li className="roadmap-row roadmap-row-more">
+          <div className="roadmap-when" />
+          <span className="roadmap-node-spacer" aria-hidden="true" />
+          <div className="roadmap-body">
             <button
               type="button"
-              className="button subtle"
-              onClick={() => setShown(shown + PAGE)}
+              className="roadmap-more"
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
             >
-              Show More
+              {expanded ? "Show Fewer Updates" : `View All ${shipped.length} Updates`}
+              <span aria-hidden="true">{expanded ? " ↑" : " →"}</span>
             </button>
-          )}
-        </section>
-      ) : (
-        <div className="roadmap-overview">
-          {ROADMAP_STAGES.map(stage => {
-            const all = roadmapItems(stage);
-            return (
-              <section className="roadmap-panel" key={stage} aria-labelledby={`roadmap-${stage}`}>
-                <h2 id={`roadmap-${stage}`}>{roadmapStageLabels[stage]}</h2>
-                {all.length ? (
-                  <div className="roadmap-list">
-                    {all.slice(0, HIGHLIGHTS).map(item => (
-                      <Item item={item} key={item.id} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="muted">{emptyText[stage]}</p>
-                )}
-                {all.length > HIGHLIGHTS && (
-                  <button type="button" className="text-link" onClick={() => open(stage)}>
-                    See All {all.length} {roadmapStageLabels[stage]}
-                  </button>
-                )}
-              </section>
-            );
-          })}
-        </div>
+          </div>
+        </li>
       )}
+    </ol>
+  );
+}
+
+/** Suggestions go to the same feedback inbox as the header's Send Feedback button. */
+function SuggestIdea() {
+  const person = usePerson(),
+    task = useTask(),
+    [idea, setIdea] = useState("");
+  const body = idea.trim();
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const sent = await task.run(
+      () => request("/feedback", "POST", { body, route: "/roadmap", workflow: "roadmap-suggestion" }),
+      "Thanks. Your suggestion was sent."
+    );
+    if (sent) setIdea("");
+  };
+  return (
+    <aside className="roadmap-suggest" aria-labelledby="roadmap-suggest-title">
+      <div className="roadmap-suggest-heading">
+        <h2 id="roadmap-suggest-title">Suggest an Idea</h2>
+        <ChatsCircle size={56} weight="fill" aria-hidden="true" />
+      </div>
+      <p>What would make Foundry or Alloy better for you?</p>
+      {person ? (
+        <form onSubmit={event => void submit(event)}>
+          <label htmlFor="roadmap-idea">Your Idea</label>
+          <textarea
+            id="roadmap-idea"
+            value={idea}
+            onChange={event => setIdea(event.target.value)}
+            placeholder="Tell us what you'd like to do"
+            rows={5}
+            maxLength={4000}
+            required
+            disabled={task.pending}
+          />
+          <p className="roadmap-suggest-note">Please leave out passwords and payment details.</p>
+          <ErrorBox error={task.error} />
+          <button type="submit" className="button" disabled={task.pending || !body}>
+            {task.pending ? "Sending…" : "Send Suggestion"}
+          </button>
+        </form>
+      ) : (
+        <p className="roadmap-suggest-signin">
+          <Link to="/sign-in?next=%2Froadmap">Sign in</Link> to send a suggestion.
+        </p>
+      )}
+    </aside>
+  );
+}
+
+export function Roadmap() {
+  return (
+    <PageFrame className="roadmap-page">
+      <header className="roadmap-hero">
+        <p className="roadmap-eyebrow">Foundry</p>
+        <h1>{ROADMAP_TITLE}</h1>
+        <p>{ROADMAP_INTRO}</p>
+      </header>
+      <div className="roadmap-layout">
+        <Timeline />
+        <SuggestIdea />
+      </div>
     </PageFrame>
   );
 }

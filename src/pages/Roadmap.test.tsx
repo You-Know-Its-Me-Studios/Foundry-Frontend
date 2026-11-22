@@ -5,17 +5,26 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const content = vi.hoisted(() => {
-  const item = (stage: string, n: number) => ({ id: `${stage}-${n}`, stage, title: `${stage} ${n}`, summary: `Summary ${n}`, area: "Alloy", ...(stage === "shipped" ? { date: "2026-11-21" } : {}) });
-  const roadmap = [...Array.from({ length: 2 }, (_, n) => item("building", n + 1)), ...Array.from({ length: 11 }, (_, n) => item("shipped", n + 1))];
+  const item = (stage: string, n: number, date?: string) => ({ id: `${stage}-${n}`, stage, title: `${stage} ${n}`, summary: `Summary ${n}`, area: `Area ${n}`, ...(date ? { date } : {}) });
+  const roadmap = [
+    item("building", 1, "2026-11-27"),
+    ...Array.from({ length: 4 }, (_, n) => item("shipped", n + 1, "2026-11-21")),
+    ...Array.from({ length: 4 }, (_, n) => item("shipped", n + 5, "2026-11-10"))
+  ];
   return {
     ROADMAP_TITLE: "Roadmap",
     ROADMAP_INTRO: "Intro",
-    ROADMAP_STAGES: ["building", "shipped", "ideas"],
-    roadmapStageLabels: { building: "In Progress", shipped: "Shipped", ideas: "Ideas" },
     roadmapItems: (stage: string) => roadmap.filter(row => row.stage === stage)
   };
 });
+const state = vi.hoisted(() => ({ person: null as null | { id: string }, run: vi.fn(async (task: () => Promise<unknown>) => task()) }));
+const api = vi.hoisted(() => ({ request: vi.fn(async () => ({ id: "feedback-1" })) }));
 vi.mock("../content/roadmap", () => content);
+vi.mock("../services/api", async importOriginal => ({ ...(await importOriginal<object>()), request: api.request }));
+vi.mock("../app/state", () => ({
+  usePerson: () => state.person,
+  useTask: () => ({ pending: false, error: undefined, run: state.run, clearError: () => undefined })
+}));
 
 import { Roadmap } from "./Roadmap";
 
@@ -25,44 +34,58 @@ beforeEach(() => {
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
+  state.person = null;
+  api.request.mockClear();
 });
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
 });
-const show = (path = "/roadmap") => act(async () => root.render(createElement(MemoryRouter, { initialEntries: [path] }, createElement(Roadmap))));
-const titles = () => [...host.querySelectorAll(".roadmap-item h3")].map(heading => heading.textContent);
-const button = (name: string) => [...host.querySelectorAll("button")].find(item => item.textContent === name)!;
+const show = () => act(async () => root.render(createElement(MemoryRouter, { initialEntries: ["/roadmap"] }, createElement(Roadmap))));
+const shippedTitles = () => [...host.querySelectorAll(".roadmap-updates h3")].map(heading => heading.textContent);
+const button = (text: string) => [...host.querySelectorAll("button")].find(item => item.textContent?.startsWith(text));
 
-it("opens on the few most important items of each stage, not the whole list", async () => {
+it("shows what is in development with its target date, then Today, then the latest shipped updates", async () => {
   await show();
-  expect([...host.querySelectorAll(".roadmap-panel h2")].map(heading => heading.textContent)).toEqual(["In Progress", "Shipped", "Ideas"]);
-  expect(titles()).toEqual(["building 1", "building 2", "shipped 1", "shipped 2", "shipped 3"]);
-  expect(host.querySelector(".roadmap-panel:last-child")?.textContent).toContain("No ideas are listed yet.");
-  // Only a stage with more than fits offers the rest.
-  expect(button("See All 11 Shipped")).toBeTruthy();
-  expect(button("See All 2 In Progress")).toBeUndefined();
+  const rows = [...host.querySelectorAll(".roadmap-row")];
+  expect(rows[0].textContent).toContain("Nov 27, 2026");
+  expect(rows[0].textContent).toContain("Target date");
+  expect(rows[0].querySelector(".roadmap-stage")?.textContent).toBe("In Development");
+  expect(rows[0].querySelector("h2")?.textContent).toBe("building 1");
+  expect(rows[1].querySelector(".roadmap-today")?.textContent).toBe("Today");
+  expect(rows[2].textContent).toContain("Nov 21, 2026");
+  expect(rows[2].querySelector(".roadmap-group-title")?.textContent).toBe("Shipped");
+  expect(shippedTitles()).toEqual(["shipped 1", "shipped 2", "shipped 3"]);
+  expect(rows[2].textContent).toContain("Area 1");
 });
 
-it("opens a stage's full list from the first screen and adds more on request", async () => {
+it("opens every shipped update, grouped by the day it shipped, and closes again", async () => {
   await show();
-  await act(async () => button("See All 11 Shipped").click());
-  expect(host.querySelector("#roadmap-view-title")?.textContent).toBe("Shipped");
-  expect(titles()).toHaveLength(8);
-  expect(button("Shipped (11)").getAttribute("aria-pressed")).toBe("true");
-  await act(async () => button("Show More").click());
-  expect(titles()).toHaveLength(11);
-  expect(button("Show More")).toBeUndefined();
-  await act(async () => button("Overview").click());
-  expect(host.querySelectorAll(".roadmap-panel")).toHaveLength(3);
+  await act(async () => button("View All 8 Updates")!.click());
+  expect(shippedTitles()).toHaveLength(8);
+  const days = [...host.querySelectorAll(".roadmap-row .roadmap-when strong")].map(day => day.textContent);
+  expect(days).toContain("Nov 10, 2026");
+  expect(host.querySelectorAll(".roadmap-group-title")).toHaveLength(1);
+  await act(async () => button("Show Fewer Updates")!.click());
+  expect(shippedTitles()).toHaveLength(3);
 });
 
-it("opens directly on a stage named in the address and ignores an unknown one", async () => {
-  await show("/roadmap?view=ideas");
-  expect(host.querySelector("#roadmap-view-title")?.textContent).toBe("Ideas");
-  expect(host.textContent).toContain("No ideas are listed yet.");
-  await act(async () => root.unmount());
-  root = createRoot(host);
-  await show("/roadmap?view=nothing");
-  expect(host.querySelectorAll(".roadmap-panel")).toHaveLength(3);
+it("asks a signed-out visitor to sign in before suggesting an idea", async () => {
+  await show();
+  expect(host.querySelector(".roadmap-suggest textarea")).toBeNull();
+  expect(host.querySelector(".roadmap-suggest a")?.getAttribute("href")).toBe("/sign-in?next=%2Froadmap");
+});
+
+it("sends a member's suggestion through the feedback route and clears the field", async () => {
+  state.person = { id: "person-1" };
+  await show();
+  const field = host.querySelector<HTMLTextAreaElement>(".roadmap-suggest textarea")!;
+  const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+  await act(async () => {
+    setValue.call(field, "  Let me pin a Room  ");
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => button("Send Suggestion")!.click());
+  expect(api.request).toHaveBeenCalledWith("/feedback", "POST", { body: "Let me pin a Room", route: "/roadmap", workflow: "roadmap-suggestion" });
+  expect(field.value).toBe("");
 });
