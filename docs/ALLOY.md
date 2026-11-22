@@ -252,3 +252,7 @@ Create Room and Room Settings accept an optional purpose of up to 240 characters
 - `BuildPlayer.tsx` plays a build Iteration in a sandboxed frame from a short-lived link and pins observations to a spot on top of it.
 - `Recorder.tsx` records a voice note (up to 3 minutes) or a screen clip (up to 60 seconds) with `MediaRecorder`, refuses recordings over 10 MB, and lets the member review before attaching. It appears in the message composer menu and in the observation form (`ObservationMedia.tsx`); browsers that cannot record do not show the buttons. Messages play attached voice notes and clips in place.
 - Styles for these components are in `WorkbenchMedia.module.css`.
+
+## Contribution receipts
+
+`IterationAcceptance.tsx` sits under the displayed Iteration: the project owner accepts it (after stating whether the agreed Portfolio Use term allows public showing) or withdraws an acceptance; the contributor adds it to or removes it from their profile. `ConfirmedContributions.tsx` lists shown receipts on the person page and the public portfolio, the resume model adds a Project-Confirmed Contributions section, and `/receipts/:receiptId` (`ReceiptVerification.tsx`) shows a receipt and whether it still verifies.

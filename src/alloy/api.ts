@@ -1,5 +1,20 @@
 import type { Profile } from "../domain/models";
 import { request } from "../services/api";
+import type { ContributionReceipt } from "../services/receipts";
+
+export type IterationReceiptStatus =
+  | { available: false; reason: string }
+  | {
+      available: true;
+      projectName: string;
+      viewer: "owner" | "contributor" | "member";
+      canAccept: boolean;
+      /** Why the owner cannot accept this Iteration, when they cannot. */
+      reason?: string;
+      /** The Portfolio Use term the parties agreed to, as written. */
+      portfolioUse: string;
+      receipt?: ContributionReceipt;
+    };
 
 export type AlloyPreferences = {
   revision: number;
@@ -624,6 +639,16 @@ export const alloyApi = {
     id: string,
     input: { versionId: string; body: string; anchor: Anchor; mediaId?: string }
   ) => request<Annotation>(`/alloy/artifacts/${path(id)}/annotations`, "POST", input),
+  /** Whether this Iteration is accepted, and what the viewer may do about it. */
+  receiptStatus: (id: string, versionId: string, signal?: AbortSignal) =>
+    request<IterationReceiptStatus>(
+      `/alloy/artifacts/${path(id)}/receipt?${new URLSearchParams({ versionId })}`,
+      "GET",
+      undefined,
+      { signal }
+    ),
+  acceptIteration: (id: string, input: { versionId: string; publicSharing: boolean }) =>
+    request<ContributionReceipt>(`/alloy/artifacts/${path(id)}/receipt`, "POST", input),
   /** A short-lived link that plays one iteration of a build. `isolated` is false in local development. */
   playBuild: (id: string, versionId: string) =>
     request<{ url: string; expiresAt: string; isolated: boolean }>(

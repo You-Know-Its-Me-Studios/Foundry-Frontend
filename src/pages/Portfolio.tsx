@@ -4,6 +4,7 @@ import { AccountPage } from "../app/AccountLayout";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
 import { WorkSampleMedia } from "../components/ProfileWorkSamples";
+import { ConfirmedContributions } from "../components/ConfirmedContributions";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useRouteData } from "../app/data";
@@ -168,6 +169,7 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
                   </article>
                 ))}
             </div>
+            <ConfirmedContributions profileId={profile.id} />
             <LinkedRecords
               kind="contributions"
               ownerId={profile.id}

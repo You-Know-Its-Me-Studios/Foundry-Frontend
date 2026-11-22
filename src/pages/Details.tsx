@@ -12,6 +12,7 @@ import { BrowseLink, BrowseReturn } from "../components/BrowseReturn";
 import { DataPagination, ScopedData, useRouteData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { CourseCompletions } from "../courses/CourseCompletions";
+import { ConfirmedContributions } from "../components/ConfirmedContributions";
 
 import { localClock, utcWindow, type WorkingWindow } from "../domain/working-time";
 import { openMessages } from "../messaging/Messages";
@@ -1115,6 +1116,7 @@ export function PersonDetail() {
               </>
             }
           />
+          <ConfirmedContributions profileId={profile.id} />
           <Freshness personId={profile.id} />
           <ProfileExtras personId={profile.id} />
         </div>

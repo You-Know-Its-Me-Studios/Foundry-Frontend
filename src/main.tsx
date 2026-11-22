@@ -208,6 +208,9 @@ const PersonDetail = personDetail.Component;
 const Roadmap = lazyPage(() =>
   import("./pages/Roadmap").then(module => ({ default: module.Roadmap }))
 );
+const ReceiptVerification = lazyPage(() =>
+  import("./pages/ReceiptVerification").then(module => ({ default: module.ReceiptVerification }))
+);
 const Pricing = lazyPage(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
 );
@@ -532,6 +535,7 @@ const routes: RouteObject[] = [
           { path: "card/:token", element: <BusinessCardPage /> },
           { path: "pricing", element: <Pricing /> },
           { path: "roadmap", element: <Roadmap /> },
+          { path: "receipts/:receiptId", element: <ReceiptVerification /> },
           ...[
             "how-it-works",
             "about",

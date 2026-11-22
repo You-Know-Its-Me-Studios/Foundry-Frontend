@@ -8,6 +8,7 @@ import { PageResourceCache } from "../app/resources";
 import { emptyPublicView } from "../app/publicSnapshot";
 import type { Profile } from "../domain/models";
 import { portfolioDestination } from "../services/portfolioDestination";
+import { receiptsApi } from "../services/receipts";
 import { ProfessionalProfile } from "./ProfessionalProfile";
 import { resumeProfile } from "./resume/test-profile";
 
@@ -40,6 +41,7 @@ beforeEach(() => {
     url: "https://ada.example",
     selectionRequired: false
   });
+  vi.spyOn(receiptsApi, "confirmed").mockResolvedValue({ receipts: [] });
 });
 afterEach(async () => {
   await act(async () => root.unmount());

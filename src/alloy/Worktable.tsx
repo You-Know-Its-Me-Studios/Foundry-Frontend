@@ -45,6 +45,7 @@ import {
   type CompareMode
 } from "./IterationCompare";
 import { BuildPlayer } from "./BuildPlayer";
+import { IterationAcceptance } from "./IterationAcceptance";
 import { AttachmentControls, ObservationAttachment, useAttachmentUpload } from "./ObservationMedia";
 import { carryThrough, lineMaps } from "./textDiff";
 import { comparableKinds } from "./workbenchFormats";
@@ -884,6 +885,14 @@ export function Worktable({
             </figcaption>
           )}
         </figure>
+        {!comparison && (
+          <IterationAcceptance
+            artifactId={artifact.id}
+            versionId={version.id}
+            version={version.version}
+            conversation={conversation}
+          />
+        )}
         {history && (
           <div className="alloy-version-history">
             <h3>Iterations</h3>

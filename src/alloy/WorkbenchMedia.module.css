@@ -590,3 +590,53 @@ video.attachmentPlayer {
     aspect-ratio: 4 / 3;
   }
 }
+
+.acceptance {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--alloy-raised);
+}
+.acceptance h3,
+.acceptance p {
+  margin: 0;
+}
+.acceptanceStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acceptanceStatus svg {
+  flex: none;
+  color: var(--success);
+}
+.acceptanceActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.acceptanceTerm {
+  padding: 10px 12px;
+  border-left: 3px solid var(--alloy-accent);
+  background: var(--alloy-surface);
+}
+.acceptanceChoice {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.acceptanceChoice legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.acceptanceChoice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
