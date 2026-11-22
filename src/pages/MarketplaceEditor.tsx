@@ -19,6 +19,7 @@ import { Confirm, Empty, ErrorBox, Field, PageHead } from "../components/ui";
 import { MARKET_CATEGORIES, type MarketProductInput } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { ReleaseManager } from "./MarketplaceReleaseManager";
+import { TeamTierEditor } from "../components/TeamLicense";
 const dependencyKeys = new WeakMap<object, string>();
 function dependencyKey(dependency: object) {
   let key = dependencyKeys.get(dependency);
@@ -764,6 +765,17 @@ export function MarketplaceEditor() {
                           >
                             Remove License Option
                           </button>
+                        )}
+                        {form.pricing === "fixed" && (
+                          <TeamTierEditor
+                            price={l.price}
+                            value={l.team}
+                            onChange={team =>
+                              change({
+                                licenses: form.licenses.map((v, n) => (n === i ? { ...v, team } : v))
+                              })
+                            }
+                          />
                         )}
                       </section>
                     ))}

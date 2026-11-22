@@ -1,0 +1,24 @@
+.tier,
+.choice,
+.library {
+  display: grid;
+  gap: 8px;
+}
+.choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.people {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.people li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}

@@ -57,3 +57,7 @@ Download Package hands off to the usual download flow. Paid packages ask for imm
 ## Marketplace trust on the page
 
 `src/components/MarketTrust.tsx`: `UsedInProjects` (product Overview tab) and `WhatsInside` (product Deliverables tab, file types first and the file list and README on request), `PackagePreviewToggle` (release manager, ZIP full-product files), `BuiltWithSection` (project page) and `BuiltWithEditor` (project editor evidence step, choosing from the owner's Marketplace purchases), and `CourseGraduates` (course page, with the graduate's own opt-in). The API client is `src/services/trust.ts`.
+
+## Project Team License on the page
+
+`src/components/TeamLicense.tsx`: `TeamTierEditor` in the product editor (fixed-price license options, starting at 2.5 times the single price for five seats), `TeamPurchaseChoice` on the product page ("Just Me" or "A Project Team", choosing from projects the buyer owns; team licenses use Buy Now, not the cart), and `TeamLibraryInfo` in the library (seats in use, why files are unavailable without a seat, and the owner's Manage Seats).

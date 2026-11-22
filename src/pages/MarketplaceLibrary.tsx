@@ -11,6 +11,7 @@ import { PageHead, Badge, Empty, ErrorBox, DateLabel, Confirm } from "../compone
 import { DataState } from "../components/ExpansionUI";
 import { PackageExplorer } from "../components/PackageExplorer";
 import { supportContactEmail } from "../content/legal-contact";
+import { TeamLibraryInfo } from "../components/TeamLicense";
 import {
   MarketAccess,
   MarketCapability,
@@ -175,6 +176,13 @@ export function MarketplaceLibrary() {
                               Acquired <DateLabel value={item.entitlement.acquiredAt} />
                             </p>
                           </details>
+                          {item.team && (
+                            <TeamLibraryInfo
+                              entitlementId={item.entitlement.id}
+                              team={item.team}
+                              onChanged={() => void state.refresh()}
+                            />
+                          )}
                           {item.available ? (
                             item.files.map(file => (
                               <div className="market-file" key={file.id}>
@@ -189,7 +197,7 @@ export function MarketplaceLibrary() {
                                     onClick={() =>
                                       setAccess({
                                         file,
-                                        paid: !!item.order?.productAmount,
+                                        paid: item.team ? item.team.paid : !!item.order?.productAmount,
                                         kind: "download"
                                       })
                                     }
@@ -199,7 +207,7 @@ export function MarketplaceLibrary() {
                                   {file.explorable && (
                                     <button
                                       className="button subtle"
-                                      onClick={() => setExplore({ file, paid: !!item.order?.productAmount })}
+                                      onClick={() => setExplore({ file, paid: item.team ? item.team.paid : !!item.order?.productAmount })}
                                     >
                                       Explore Contents
                                     </button>
@@ -211,7 +219,7 @@ export function MarketplaceLibrary() {
                                       onClick={() =>
                                         setAccess({
                                           file,
-                                          paid: !!item.order?.productAmount,
+                                          paid: item.team ? item.team.paid : !!item.order?.productAmount,
                                           kind: "play"
                                         })
                                       }

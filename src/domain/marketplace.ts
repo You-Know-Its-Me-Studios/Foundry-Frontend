@@ -42,7 +42,23 @@ export interface MarketLicense {
   upstreamText: string;
   attribution: string;
   templateVersion?: string;
+  /** The seller's Project Team License tier on this option. */
+  team?: TeamTier;
 }
+/** A Project Team License: one price for up to `seats` people on one Foundry project. */
+export type TeamTier = { price: number; seats: number };
+/** What a Project Team License row in the library means for the person viewing it. */
+export type TeamLibraryView = {
+  projectId: string;
+  projectName: string;
+  seats: number;
+  seatsInUse: number;
+  seat: boolean;
+  member: boolean;
+  owner: boolean;
+  buyer: boolean;
+  paid: boolean;
+};
 export interface UpdatePolicy {
   kind: "purchased-release" | "one-year" | "all-updates" | "major-version";
   majorVersion: string;
@@ -546,6 +562,7 @@ export interface MarketLibrary {
     available: boolean;
     /** `explorable`: a ZIP package whose files can be browsed before downloading it. */
   files: (Pick<MarketFile, "id" | "name" | "size" | "platform" | "purpose"> & { explorable?: boolean })[];
+    team?: TeamLibraryView;
   }[];
   orders: MarketOrder[];
   legacyOrders: { id: string; targetId: string; quote?: { title?: string } }[];

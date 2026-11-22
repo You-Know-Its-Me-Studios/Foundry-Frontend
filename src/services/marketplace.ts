@@ -68,7 +68,8 @@ export interface MarketBilling {
 export interface QuoteInput {
   storefrontId: string;
   kind: MarketOrder["kind"];
-  lines?: MarketCartLine[];
+  /** `team` buys a Project Team License for a project the buyer owns. */
+  lines?: (MarketCartLine & { team?: { projectId: string } })[];
   code?: string;
 }
 export interface CheckoutInput {
