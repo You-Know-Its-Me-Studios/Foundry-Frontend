@@ -9,7 +9,6 @@ import { DataState } from "../components/ExpansionUI";
 import { marketLabel } from "../components/MarketplaceUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
-import { StorePayouts } from "../components/StorePayouts";
 import { Badge, Empty, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
 import { marketplaceServices as market } from "../services/marketplace";
 import {
@@ -189,10 +188,10 @@ export function MarketplaceStudio() {
             )}
             {selected && selected.permission !== "visitor" && (
               <nav className="tab-bar" aria-label="Storefront Management">
-                {["setup", "products", "team", "billing", "payouts", "discounts", "transactions"]
+                {["setup", "products", "team", "billing", "discounts", "transactions"]
                   .filter(
                     t =>
-                      !["billing", "setup", "payouts"].includes(t) ||
+                      !["billing", "setup"].includes(t) ||
                       selected.permission === "owner"
                   )
                   .map(t => (
@@ -208,7 +207,6 @@ export function MarketplaceStudio() {
                           products: "Products",
                           team: "Team",
                           billing: "Payments & Plan",
-                          payouts: "Payouts",
                           discounts: "Discounts & Scheduled Sales",
                           transactions: "Orders & Transactions"
                         }[t]
@@ -260,9 +258,6 @@ export function MarketplaceStudio() {
             {selected && tab === "billing" && selected.permission === "owner" && (
               <StoreBilling store={selected} />
             )}{" "}
-            {selected && tab === "payouts" && selected.permission === "owner" && (
-              <StorePayouts key={selected.id} storeId={selected.id} />
-            )}
             {selected && selected.permission !== "visitor" && tab === "discounts" && (
               <StoreDiscounts store={selected} />
             )}{" "}

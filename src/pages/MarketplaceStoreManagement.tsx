@@ -17,6 +17,7 @@ import { request } from "../services/api";
 import { marketplaceServices as market } from "../services/marketplace";
 import { openStripeWindow } from "../services/stripe-window";
 import { profilePath } from "../domain/profile-path";
+import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
 export function localDateTime(value: string) {
   const date = new Date(value);
   return Number.isFinite(date.getTime())
@@ -299,6 +300,7 @@ export function StoreBilling({ store }: { store: PublicMarketStore }) {
               <h2>Payment Account</h2>
               <Badge>{marketLabel(b.store.paymentStatus || "not-started")}</Badge>
             </div>
+            <p>{DIRECT_PAYMENTS_NOTE}</p>
             {!b.paidAvailable && (
               <p className="info-box">{b.reason} Free products do not require Stripe onboarding.</p>
             )}

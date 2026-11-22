@@ -194,12 +194,9 @@ export const approvalLabels: Record<ApprovalStatus, string> = {
   declined: "Declined"
 };
 export const payoutLabels: Record<string, string> = {
-  finalized: "Final, Awaiting Payout Posting",
+  pending: "Awaiting Transfer",
   "awaiting-payout-setup": "Complete Creator Payments Setup to Receive",
-  "awaiting-weekly-payout": "Awaiting Weekly Payout",
-  "in-progress": "Payout in Progress",
-  "needs-attention": "Payout Needs Attention",
-  held: "Held",
+  "needs-attention": "Transfer Needs Attention",
   paid: "Paid"
 };
 export const percent = (bps: number) =>
