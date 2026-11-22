@@ -224,7 +224,7 @@ export function ShareDevlogButton({
     cover: coverImage.src,
     url
   };
-  const post = `Devlog: ${project.name} just finished "${milestone.title}". ${complete} of ${milestones.length} milestones complete${openRoles ? `, and we're recruiting for ${openRoles} open ${openRoles === 1 ? "role" : "roles"}` : ""}.`;
+  const post = `Devlog: ${project.name} just finished "${milestone.title}". ${complete} of ${milestones.length} ${milestones.length === 1 ? "milestone" : "milestones"} complete${openRoles ? `, and we're recruiting for ${openRoles} open ${openRoles === 1 ? "role" : "roles"}` : ""}.`;
   return (
     <>
       <button type="button" className="text-link" onClick={() => setOpen(true)}>

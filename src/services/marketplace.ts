@@ -519,9 +519,16 @@ export class HttpMarketplace implements MarketplaceServices {
                 transfer.progress(start + e.loaded, file.size);
                 progress?.(Math.min(99, Math.floor(((start + e.loaded) / file.size) * 100)));
               };
+              // Browsers report a lost connection and a storage refusal (CORS) the same way.
               xhr.onerror = () => {
                 detach();
-                reject(new Error("The upload was interrupted. Retry the file."));
+                reject(
+                  new Error(
+                    navigator.onLine
+                      ? "Storage refused the upload from this site. Retry the file, and contact support if it fails again."
+                      : "The upload was interrupted because you are offline. Reconnect and retry the file."
+                  )
+                );
               };
               xhr.onload = () => {
                 detach();

@@ -340,7 +340,7 @@ async function drawDevlog(
   ctx.fillStyle = t.text;
   ctx.font = `600 22px ${t.font}`;
   ctx.fillText(
-    `${card.progress.complete} of ${card.progress.total} milestones complete`,
+    `${card.progress.complete} of ${card.progress.total} ${card.progress.total === 1 ? "milestone" : "milestones"} complete`,
     left,
     barY + 28
   );

@@ -192,7 +192,8 @@ export const SHARED_LABELS: Record<string, string> = {
   updates: "Updates",
   milestones: "Milestones",
   terms: "Terms",
-  settings: "Settings"
+  settings: "Settings",
+  builtWith: "Built With"
 };
 const protectedWords: Record<string, string> = {
   ai: "AI",
