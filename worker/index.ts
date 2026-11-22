@@ -160,7 +160,10 @@ export default {
 
     if (url.hostname === DEV_PREVIEW_HOST && url.pathname.startsWith("/api/")) {
       const api = new URL(env.API_BASE_URL);
-      return fetch(new Request(`${api.origin}${url.pathname}${url.search}`, request), { redirect: "manual" });
+      const forwarded = new Request(`${api.origin}${url.pathname}${url.search}`, request);
+      // The API sends Google and GitHub sign-in started here back to this host.
+      forwarded.headers.set("X-Foundry-Return-Origin", url.origin);
+      return fetch(forwarded, { redirect: "manual" });
     }
     const redirect = applicationHostRedirect(request);
     if (redirect) return withSecurityHeaders(redirect);
