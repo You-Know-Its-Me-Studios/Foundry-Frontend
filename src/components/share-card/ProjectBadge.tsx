@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useExpansion } from "../../app/expansion";
 import { request } from "../../services/api";
+import { previewApiUrl } from "../../services/connection";
 import { ErrorBox, Field, Modal } from "../ui";
 import styles from "./ProjectBadge.module.css";
 
@@ -60,8 +61,9 @@ function BadgeDialog({ projectId, onClose }: { projectId: string; onClose: () =>
               A live image of this project&apos;s milestones and open roles for a GitHub README, an
               itch.io page or a website. It updates as the project changes.
             </p>
+            {/* The embed code keeps the public address; only this preview follows the dev site. */}
             <img
-              src={data.badge.image}
+              src={previewApiUrl(data.badge.image)}
               width={data.badge.width}
               height={data.badge.height}
               alt="Project progress and open roles on Foundry"
