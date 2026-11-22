@@ -35,7 +35,8 @@ const contentSecurityPolicy = [
   "font-src 'self'",
   "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
   "media-src 'self' https: blob:",
-  "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz",
+  // foundry-delivery-dev plays Workbench builds for the dev branch preview.
+  "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://foundry-delivery-dev.youknowitsmestudios.workers.dev",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'none'",

@@ -192,7 +192,7 @@ function security(response) {
   assert.match(policy, /script-src [^;]*'wasm-unsafe-eval'/);
   assert.match(policy, /connect-src 'self' https:\/\/cloudflareinsights\.com https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms https:\/\/api\.joinfoundry\.xyz wss:\/\/api\.joinfoundry\.xyz/);
   assert.match(policy, /script-src [^;]*https:\/\/www\.clarity\.ms https:\/\/\*\.clarity\.ms/);
-  assert.match(policy, /frame-src 'self' https:\/\/verify\.didit\.me https:\/\/api\.joinfoundry\.xyz https:\/\/downloads\.joinfoundry\.xyz(?:;|$)/);
+  assert.match(policy, /frame-src 'self' https:\/\/verify\.didit\.me https:\/\/api\.joinfoundry\.xyz https:\/\/downloads\.joinfoundry\.xyz https:\/\/foundry-delivery-dev\.youknowitsmestudios\.workers\.dev(?:;|$)/);
   for (const directive of ["object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'", "form-action 'self'"])
     assert.ok(policy.split(";").map(value => value.trim()).includes(directive));
   if (!response.headers["content-type"]?.includes("text/html")) return;
