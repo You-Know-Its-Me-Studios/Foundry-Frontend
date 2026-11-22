@@ -390,6 +390,7 @@ export function ApplicationDetail() {
               </div>
             </div>
             {applicant && <PreferenceSummary profile={applicant} />}
+            {applicant && owner && <ContributorTrackRecord profileId={applicant.id} showEmpty />}
             <h3>Application</h3>
             <p className="preserve-lines">{a.message}</p>
             <h3>Availability</h3>
@@ -1013,3 +1014,4 @@ export function OfferDetail() {
 }
 import { ApplicationFeedback, FitPanel } from "../components/CollaborationExtras";
 import { profilePath } from "../domain/profile-path";
+import { ContributorTrackRecord } from "../member-tools/Reliability";

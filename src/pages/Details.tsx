@@ -2,6 +2,8 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { profileTimeZoneLabel } from "../domain/profile-timezone";
 import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
+import { ContributorTrackRecord, OwnerReliability } from "../member-tools/Reliability";
+import { OverlapBar } from "../components/OverlapBar";
 import { SaveOpportunity } from "../member-tools/Organizer";
 import { useRecruitment } from "../components/useRecruitment";
 import { projectListingImageIds } from "../domain/project-media";
@@ -509,6 +511,7 @@ function RecruitmentHistory({ projectId, roleId }: { projectId?: string; roleId?
 }
 function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role }) {
   const person = usePerson();
+  const owner = useApp().data.profiles.find(profile => profile.id === p.ownerId);
   const recruitment = useRecruitment(p, r);
   const available = recruitment.apply;
   return (
@@ -551,6 +554,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
         >
           <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
           <OwnerResponsiveness ownerId={p.ownerId} />
+          <OwnerReliability ownerId={p.ownerId} />
           <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
           {p.demo && (
             <p className="small muted">
@@ -590,6 +594,16 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
             <Tags items={r.skills} />
           </section>
           <RolePlanPanel projectId={p.id} roleId={r.id} />
+          <OverlapBar
+            mode="role"
+            otherLabel="the project owner"
+            otherId={p.ownerId}
+            other={{
+              window: owner?.workingWindow,
+              weekly: r.terms,
+              compensation: r.compensation.kinds
+            }}
+          />
           <FitPanel roleId={r.id} personId={person?.id} />
           <section className="detail-section">
             <p className="eyebrow">Compensation & Expectations</p>
@@ -1088,8 +1102,20 @@ export function PersonDetail() {
             </>
           )}
         </dl>
+        <ContributorTrackRecord profileId={profile.id} />
       </div>
+      <OverlapBar
+        mode="person"
+        otherLabel={profile.name.split(" ")[0] || profile.name}
+        otherId={profile.id}
+        other={{
+          window: profile.workingWindow,
+          weekly: profile,
+          compensation: profile.compensationPreferences || []
+        }}
+      />
       <OwnerResponsiveness ownerId={profile.id} />
+      <OwnerReliability ownerId={profile.id} />
       <div className="profile-body">
         <div>
           <ProfessionalSections

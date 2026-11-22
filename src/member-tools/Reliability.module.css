@@ -1,0 +1,22 @@
+.record {
+  display: grid;
+  gap: 4px 12px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.record dt {
+  font-weight: 600;
+}
+.record dd {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 8px;
+}
+.record small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.track {
+  margin: 8px 0 0;
+  font-size: 14px;
+}

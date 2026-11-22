@@ -14,3 +14,7 @@ Resume code lives in `src/member-tools/resume/`: `model.ts` (pure profile + choi
 Backend contract, cache/data behavior and additive rollback guidance are in the Backend repository's `docs/MEMBER-TOOLS.md`. Primary PDF reference consulted: [pdf-lib document and font API](https://pdf-lib.js.org/docs/api/classes/pdfdocument#embedfont); font format support was checked against the installed fontkit README and annotation signatures against installed pdf-lib declarations.
 
 Source/diff review only. No tests, builds, typechecks, browser checks, screenshots, QA or live deployment checks were run, per the owner's instructions. GitHub API integration, generated PDF rendering and external image-proxy refresh remain runtime verification limits.
+
+## Overlap Bar and track records
+
+`OverlapBar` (role and person pages) compares the viewer with the project owner or the person using only stated data: a 24-hour strip in the viewer's time zone with shared hours highlighted, whether weekly hour ranges meet, and compensation types in common (`src/domain/overlap.ts`). Missing data is named as missing, and signed-out visitors see the other side's hours with a prompt to sign in. `OwnerReliability` shows the owner's bid-decision record and update cadence; `ContributorTrackRecord` counts Project-Confirmed Contributions and completed courses from their public endpoints, on the person page and in the owner's application review.
