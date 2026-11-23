@@ -12,14 +12,20 @@ import { ErrorNotice, Field, Loading, PageTitle, Select } from "./ui";
 import { InlineLoader } from "../components/loading/Loaders";
 import "./hubs.css";
 
-import { useActivePage, useCommunityDraft, detailsErrors, communityNameLimit } from "./communityShared";
-const creationSteps = ["type", "details", "joining", "visibility", "review"] as const;
+import {
+  useActivePage,
+  useCommunityDraft,
+  detailsErrors,
+  communityNameLimit
+} from "./communityShared";
+// Two steps: choose the Hub type, then name it and set how people join and find it. "review" is
+// only the confirmation shown once a Hub exists or while an unconfirmed creation is retried.
+const creationSteps = ["type", "details", "review"] as const;
 type CreationStep = (typeof creationSteps)[number];
+const progressSteps: CreationStep[] = ["type", "details"];
 const stepLabels: Record<CreationStep, string> = {
-  type: "Type",
-  details: "Details",
-  joining: "Joining",
-  visibility: "Visibility",
+  type: "Hub Type",
+  details: "Name, Purpose, Joining & Visibility",
   review: "Review"
 };
 const joiningOptions = [
@@ -93,11 +99,14 @@ function SpaceCreation() {
   const inviteOnly = joiningPolicy === "invite-only";
   const effectiveListing = inviteOnly ? "unlisted" : listingVisibility;
   const selectedListing = listingOptions.find(option => option.value === effectiveListing);
-  const activeSteps = creationSteps.filter(item => !(inviteOnly && item === "visibility"));
+  const activeSteps = progressSteps;
   const rawStep = query.get("step") || "type";
-  const requestedStep: CreationStep = creationSteps.includes(rawStep as CreationStep)
-    ? (rawStep as CreationStep)
-    : "type";
+  // Older links named the joining and visibility steps; both now live in the details step.
+  const requestedStep: CreationStep = ["joining", "visibility"].includes(rawStep)
+    ? "details"
+    : creationSteps.includes(rawStep as CreationStep)
+      ? (rawStep as CreationStep)
+      : "type";
   const invalid = {
     name: detailsErrors(name, "").name,
     purpose: selectedPurpose ? "" : "Select a purpose."
@@ -111,16 +120,9 @@ function SpaceCreation() {
     ? "review"
     : templatesReady && !selectedTemplate
       ? "type"
-      : ["joining", "visibility", "review"].includes(requestedStep) &&
-          (invalid.name || invalid.purpose)
+      : requestedStep === "review" && !submissionStarted
         ? "details"
-        : ["visibility", "review"].includes(requestedStep) && !selectedJoining
-          ? "joining"
-          : requestedStep === "visibility" && inviteOnly
-            ? "review"
-            : requestedStep === "review" && !selectedListing
-              ? "visibility"
-              : requestedStep;
+        : requestedStep;
   function go(next: CreationStep, replace = false) {
     setQuery(next === "type" ? {} : { step: next }, { replace });
   }
@@ -136,47 +138,21 @@ function SpaceCreation() {
     setErrors(current => ({ ...current, [field]: "" }));
     action.clearError();
   }
-  function continueDetails(event: FormEvent) {
-    event.preventDefault();
-    setErrors(invalid);
-    if (!invalid.name && !invalid.purpose) go("joining");
-  }
-  function continueJoining(event: FormEvent) {
-    event.preventDefault();
-    if (!selectedJoining) {
-      setJoiningError("Choose how people can join your hub.");
-      return;
-    }
-    go(inviteOnly ? "review" : "visibility");
-  }
-  function continueVisibility(event: FormEvent) {
-    event.preventDefault();
-    if (!selectedListing) {
-      setVisibilityError("Choose where people can find this hub.");
-      return;
-    }
-    go("review");
-  }
   async function create(event: FormEvent) {
     event.preventDefault();
-    if (step !== "review" || (!createdId && !selectedTemplate)) {
+    if (step === "type" || (!createdId && !selectedTemplate)) {
       go("type");
       return;
     }
-    if (!createdId && (invalid.name || invalid.purpose)) {
+    if (!createdId) {
+      // Every answer is on one page, so each problem is shown beside its field.
       setErrors(invalid);
-      go("details");
-      return;
-    }
-    if (!createdId && !selectedJoining) {
-      setJoiningError("Choose how people can join your hub.");
-      go("joining");
-      return;
-    }
-    if (!createdId && !selectedListing) {
-      setVisibilityError("Choose where people can find this hub.");
-      go("visibility");
-      return;
+      setJoiningError(selectedJoining ? "" : "Choose how people can join your hub.");
+      setVisibilityError(selectedListing ? "" : "Choose where people can find this hub.");
+      if (invalid.name || invalid.purpose || !selectedJoining || !selectedListing) {
+        if (step !== "details") go("details");
+        return;
+      }
     }
     const before = draft.value;
     const submitted = { ...before, submissionStarted: 1 };
@@ -348,11 +324,11 @@ function SpaceCreation() {
         <form
           className="alloy-stack alloy-creation-step"
           aria-label="Hub Details"
-          onSubmit={continueDetails}
+          onSubmit={create}
           noValidate
         >
           <h2 ref={title} tabIndex={-1}>
-            Details
+            Name, Purpose, Joining &amp; Visibility
           </h2>
           <fieldset className="alloy-stack alloy-form-fields" disabled={locked}>
             <Field label="Name" hint={`${name.length}/${communityNameLimit} characters`}>
@@ -396,30 +372,6 @@ function SpaceCreation() {
               </p>
             )}
           </fieldset>
-          <div className="alloy-actions">
-            <button
-              type="button"
-              className="alloy-secondary"
-              disabled={action.pending}
-              onClick={() => go("type")}
-            >
-              Back
-            </button>
-            <button className="alloy-primary" disabled={action.pending}>
-              Continue
-            </button>
-          </div>
-        </form>
-      ) : step === "joining" ? (
-        <form
-          className="alloy-stack alloy-creation-step"
-          aria-label="Hub Joining"
-          onSubmit={continueJoining}
-          noValidate
-        >
-          <h2 ref={title} tabIndex={-1}>
-            How Can People Join?
-          </h2>
           <fieldset
             className="alloy-membership-options"
             disabled={locked}
@@ -427,6 +379,7 @@ function SpaceCreation() {
             aria-invalid={!!joiningError}
             aria-describedby={joiningError ? "space-joining-error" : undefined}
           >
+            <legend>How Can People Join?</legend>
             {availableJoiningOptions.map(option => (
               <label
                 key={option.value}
@@ -461,82 +414,76 @@ function SpaceCreation() {
               {joiningError}
             </p>
           )}
-          <div className="alloy-actions">
-            <button
-              type="button"
-              className="alloy-secondary"
-              disabled={action.pending}
-              onClick={() => go("details")}
-            >
-              Back
-            </button>
-            <button className="alloy-primary" disabled={action.pending}>
-              Continue
-            </button>
-          </div>
-        </form>
-      ) : step === "visibility" ? (
-        <form
-          className="alloy-stack alloy-creation-step"
-          aria-label="Hub Visibility"
-          onSubmit={continueVisibility}
-          noValidate
-        >
-          <h2 ref={title} tabIndex={-1}>
-            Where Can People Find This Hub?
-          </h2>
-          <fieldset
-            className="alloy-membership-options"
-            disabled={locked}
-            aria-label="Where Can People Find This Hub?"
-            aria-invalid={!!visibilityError}
-            aria-describedby={visibilityError ? "space-visibility-error" : undefined}
-          >
-            {listingOptions.map(option => (
-              <label
-                key={option.value}
-                className="alloy-membership-option"
-                data-selected={listingVisibility === option.value}
+          {/* Invite-only Hubs are always unlisted, so there is no visibility choice. */}
+          {!inviteOnly && (
+            <>
+              <fieldset
+                className="alloy-membership-options"
+                disabled={locked}
+                aria-label="Where Can People Find This Hub?"
+                aria-invalid={!!visibilityError}
+                aria-describedby={visibilityError ? "space-visibility-error" : undefined}
               >
-                <input
-                  type="radio"
-                  name="space-visibility"
-                  value={option.value}
-                  checked={listingVisibility === option.value}
-                  onChange={() => {
-                    draft.update(current => ({
-                      ...current,
-                      listingVisibility: option.value
-                    }));
-                    setVisibilityError("");
-                    action.clearError();
-                  }}
-                  required
-                />
-                <span>
-                  <strong>{option.label}</strong>
-                  <br />
-                  <span className="alloy-muted">{option.description}</span>
-                </span>
-              </label>
-            ))}
-          </fieldset>
-          {visibilityError && (
-            <p id="space-visibility-error" role="alert" className="alloy-error-text">
-              {visibilityError}
-            </p>
+                <legend>Where Can People Find This Hub?</legend>
+                {listingOptions.map(option => (
+                  <label
+                    key={option.value}
+                    className="alloy-membership-option"
+                    data-selected={listingVisibility === option.value}
+                  >
+                    <input
+                      type="radio"
+                      name="space-visibility"
+                      value={option.value}
+                      checked={listingVisibility === option.value}
+                      onChange={() => {
+                        draft.update(current => ({
+                          ...current,
+                          listingVisibility: option.value
+                        }));
+                        setVisibilityError("");
+                        action.clearError();
+                      }}
+                      required
+                    />
+                    <span>
+                      <strong>{option.label}</strong>
+                      <br />
+                      <span className="alloy-muted">{option.description}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+              {visibilityError && (
+                <p id="space-visibility-error" role="alert" className="alloy-error-text">
+                  {visibilityError}
+                </p>
+              )}
+            </>
+          )}
+          {!!selectedTemplate?.rooms.length && (
+            <section className="alloy-space-review-section" aria-labelledby="space-starting-rooms">
+              <h3 id="space-starting-rooms">Starting Rooms</h3>
+              <ul className="alloy-space-review-channels">
+                {selectedTemplate.rooms.map(room => (
+                  <li key={room}>
+                    <ChatCircle size={20} aria-hidden="true" />#{room}
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
           <div className="alloy-actions">
             <button
               type="button"
               className="alloy-secondary"
               disabled={action.pending}
-              onClick={() => go("joining")}
+              onClick={() => go("type")}
             >
               Back
             </button>
-            <button className="alloy-primary" disabled={action.pending}>
-              Continue
+            <button className="alloy-primary" disabled={locked}>
+              {action.pending ? "Creating Hub…" : "Create Hub"}
             </button>
           </div>
         </form>
@@ -570,7 +517,7 @@ function SpaceCreation() {
             <section className="alloy-space-review-section">
               <header>
                 <h2>Joining</h2>
-                {edit("joining", "Edit joining")}
+                {edit("details", "Edit joining")}
               </header>
               <div>
                 <strong>
@@ -590,7 +537,7 @@ function SpaceCreation() {
             <section className="alloy-space-review-section">
               <header>
                 <h2>Visibility</h2>
-                {!inviteOnly && edit("visibility", "Edit visibility")}
+                {!inviteOnly && edit("details", "Edit visibility")}
               </header>
               <div>
                 <strong>{selectedListing?.label || "Not set at creation."}</strong>
@@ -626,18 +573,18 @@ function SpaceCreation() {
               type="button"
               className="alloy-secondary"
               disabled={action.pending || !!createdId}
-              onClick={() => go("visibility")}
+              onClick={() => go("details")}
             >
               Back
             </button>
             <button className="alloy-primary" disabled={action.pending}>
-              {action.pending ? (
-                createdId ? "Opening Hub…" : "Creating Hub…"
-              ) : createdId ? (
-                "Continue to Hub"
-              ) : (
-                "Create Hub"
-              )}
+              {action.pending
+                ? createdId
+                  ? "Opening Hub…"
+                  : "Creating Hub…"
+                : createdId
+                  ? "Continue to Hub"
+                  : "Create Hub"}
             </button>
             {!createdId && (
               <span className="alloy-muted">You can manage rooms and members after creation.</span>

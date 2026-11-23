@@ -252,12 +252,6 @@ async function choosePurpose(label = "Discussion and knowledge sharing") {
   expect(option, `Purpose option ${label}`).toBeTruthy();
   await act(async () => option!.click());
 }
-async function continueToReview() {
-  await submit("Hub Details");
-  expect(router.state.location.search).toBe("?step=joining");
-  await submit("Hub Joining");
-  expect(router.state.location.search).toBe("?step=review");
-}
 beforeEach(() => {
   resources = new PageResourceCache();
   (
@@ -315,10 +309,9 @@ it("opens creation as a page, restores navigation drafts and isolates different 
   const stored = JSON.parse(localStorage.getItem(draftKey())!);
   expect(stored.clientId).toBeTruthy();
   expect(stored.purpose).toBe("showcase-feedback");
-  await continueToReview();
   expect(
-    container.querySelector('form[aria-label="Create a Hub"]')?.textContent,
-  ).toContain("Animation collective");
+    container.querySelector('form[aria-label="Hub Details"]')?.textContent,
+  ).toContain("Starting Rooms");
   expect(mocked.saveCommunity).not.toHaveBeenCalled();
   await act(async () => router.navigate("/alloy/communities"));
   await act(async () => router.navigate("/alloy/communities/new?step=details"));
@@ -342,7 +335,6 @@ it("keeps a stable creation request after failure and remount, locks double subm
   await chooseCommunity();
   await fill("Name", "Retry community");
   await choosePurpose();
-  await continueToReview();
   let reject!: (error: Error) => void;
   mocked.saveCommunity.mockImplementationOnce(
     () =>
@@ -350,8 +342,8 @@ it("keeps a stable creation request after failure and remount, locks double subm
         reject = fail;
       }),
   );
-  await submit("Create a Hub");
-  await submit("Create a Hub");
+  await submit("Hub Details");
+  await submit("Hub Details");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   const payload = mocked.saveCommunity.mock.calls[0][0];
   expect(payload.purpose).toBe("discussion");
@@ -398,8 +390,7 @@ it("ignores retired creation artwork drafts and validates required details inlin
   expect(router.state.location.search).toBe("?step=details");
   await fill("Name", "Restored community");
   await choosePurpose();
-  await continueToReview();
-  await submit("Create a Hub");
+  await submit("Hub Details");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(mocked.saveCommunity.mock.calls[0][0]).not.toHaveProperty(
     "artworkMediaId",
@@ -414,11 +405,10 @@ it("does not repeat a successful creation when the following refresh fails", asy
   await chooseCommunity();
   await fill("Name", "Created before refresh");
   await choosePurpose();
-  await continueToReview();
   mocked.refresh.mockRejectedValueOnce(
     new Error("Refresh temporarily unavailable"),
   );
-  await submit("Create a Hub");
+  await submit("Hub Details");
   expect(mocked.saveCommunity).toHaveBeenCalledTimes(1);
   expect(router.state.location.pathname).toBe("/alloy/communities/new");
   expect(container.textContent).toContain("Refresh temporarily unavailable");
@@ -443,7 +433,6 @@ it("keeps a newer setup draft and its route when an earlier page's request finis
   await chooseCommunity();
   await fill("Name", "Submitted community");
   await choosePurpose();
-  await continueToReview();
   let finish!: (community: { id: string }) => void;
   mocked.saveCommunity.mockImplementationOnce(
     () =>
@@ -451,7 +440,7 @@ it("keeps a newer setup draft and its route when an earlier page's request finis
         finish = resolve;
       }),
   );
-  await submit("Create a Hub");
+  await submit("Hub Details");
   await act(async () => router.navigate("/alloy/communities"));
   const newClientId = crypto.randomUUID();
   expect(newClientId).not.toBe(mocked.saveCommunity.mock.calls[0][0].clientId);
