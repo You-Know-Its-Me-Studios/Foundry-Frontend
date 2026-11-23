@@ -69,7 +69,7 @@ export function SavedItems() {
           )
         }
       />
-      <nav className="tab-bar wrapped-tabs" aria-label="Bookmarks">
+      <nav className="tab-bar" aria-label="Bookmarks">
         {[
           ["projects", "Projects"],
           ["organizer", "Opportunity Organizer"],

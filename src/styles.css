@@ -4421,11 +4421,6 @@ dialog > .actions {
 .linked-records .record-row p {
   font-size: 13px;
 }
-.wrapped-tabs {
-  flex-wrap: wrap;
-  white-space: normal;
-  row-gap: 2px;
-}
 .seller-setup {
   margin: 28px 0;
 }
@@ -4793,15 +4788,6 @@ dialog > .actions {
   .results-toolbar label {
     width: 100%;
     justify-content: space-between;
-  }
-  .wrapped-tabs {
-    column-gap: 18px;
-  }
-  .wrapped-tabs > button,
-  .wrapped-tabs > a {
-    font-size: 13px;
-    padding-left: 0;
-    padding-right: 0;
   }
   .expansion-page .page-head,
   .expansion-editor .page-head {

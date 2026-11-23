@@ -97,7 +97,7 @@
     grid-column: 1 / -1;
     grid-row: 3;
   }
-  .app-content .browse-toolbar:has(.browse-result-count) {
+  .app-content .browse-toolbar:has(.browse-result-count):not(:has(.browse-search)) {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -118,6 +118,20 @@
     grid-column: 1 / -1;
     grid-row: 3;
     width: 100%;
+  }
+  .app-content .browse-toolbar:has(.browse-search) .browse-result-count {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: center;
+  }
+  .app-content .browse-toolbar:has(.browse-search) .browse-actions {
+    grid-column: 2;
+    grid-row: 3;
+    justify-self: end;
+  }
+  .app-content .learning-inline-browse .browse-toolbar:has(.browse-search) .browse-result-count {
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 }
 

@@ -274,7 +274,6 @@ export function FileDetails({
     >
       <header>
         <h2 id="my-files-details-title">File details</h2>
-        <FileActions row={row} view={view} busy={busy} run={run} onAction={onAction} />
         <button
           type="button"
           className="my-files-detail-close"

@@ -1667,10 +1667,6 @@
   .commerce-purchase-panel {
     max-width: none;
   }
-  .commerce-product-preview {
-    height: auto;
-    aspect-ratio: 2.25;
-  }
   .commerce-product-overview {
     grid-template-columns: 1fr 1fr;
   }

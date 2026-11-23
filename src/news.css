@@ -172,6 +172,8 @@
 .news-story-lead .news-story-copy {
   grid-column: 1;
   grid-row: 1;
+  display: flex;
+  flex-direction: column;
 }
 .news-story-lead .news-image {
   grid-column: 2;
@@ -179,9 +181,10 @@
   margin: 0;
 }
 .news-directory .news-story-lead h3 {
+  order: -1;
   font-size: 28px;
   line-height: 1.13;
-  margin: 16px 0 16px;
+  margin: 0 0 12px;
 }
 .news-story-lead .news-attribution {
   font-size: 15px;
