@@ -31,6 +31,7 @@ import { useApp } from "../app/state";
 import { alloyApi, type Artifact, type Conversation, type Person } from "./api";
 import { humanDate, useAction, useAlloy, useTaskScope } from "./state";
 import { Empty, ErrorNotice, Field, Select } from "./ui";
+import { ActionPopover } from "./ActionPopover";
 
 import { contributionPath } from "./workbenchNavigation";
 import "./workbench.css";
@@ -135,13 +136,52 @@ export function HubWorkbenchCollection({
     ...(roomId ? { roomId } : {})
   });
   const returnTo = alloyPath(`/alloy/communities/${communityId}?${context}`);
+  const [addButton, setAddButton] = useState<HTMLButtonElement | null>(null);
+  const closeRoomChoice = () => {
+    const next = new URLSearchParams(params);
+    next.delete("addWork");
+    setParams(next);
+  };
   return (
     <section className="alloy-workbench-collection" aria-labelledby="hub-workbench-title">
+      {/* Title, search, Room filter and Add to Workbench share one header. */}
       <header className="alloy-workbench-heading">
-        <div>
-          <h1 id="hub-workbench-title">Workbench</h1>
-          <p>Work shared across this Hub.</p>
-        </div>
+        <h1 id="hub-workbench-title">Workbench</h1>
+        <form
+          className="alloy-workbench-toolbar"
+          onSubmit={event => {
+            event.preventDefault();
+            filter("q", query.trim());
+          }}
+        >
+          <label className="alloy-compound-search">
+            <MagnifyingGlass size={20} />
+            <span className="sr-only">Find a Contribution</span>
+            <input
+              type="search"
+              value={query}
+              maxLength={200}
+              placeholder="Find a contribution"
+              onChange={event => setQuery(event.target.value)}
+            />
+          </label>
+          <label className="alloy-workbench-room-filter">
+            <Hash size={18} />
+            <span className="sr-only">Filter by Room</span>
+            <Select
+              aria-label="Filter by Room"
+              value={roomId}
+              onChange={event => filter("roomId", event.target.value)}
+            >
+              <option value="">All Rooms</option>
+              {rooms.map(room => (
+                <option key={room.id} value={room.id}>
+                  {room.subject || "Room"}
+                </option>
+              ))}
+            </Select>
+          </label>
+        </form>
         {joined &&
           canAdd &&
           (onAdd ? (
@@ -151,9 +191,16 @@ export function HubWorkbenchCollection({
             </button>
           ) : (
             <button
+              ref={setAddButton}
               type="button"
               className="alloy-primary"
+              aria-haspopup="dialog"
+              aria-expanded={params.has("addWork")}
               onClick={() => {
+                if (params.has("addWork")) {
+                  closeRoomChoice();
+                  return;
+                }
                 const next = new URLSearchParams(params);
                 next.set("addWork", "true");
                 setParams(next);
@@ -164,41 +211,6 @@ export function HubWorkbenchCollection({
             </button>
           ))}
       </header>
-      <form
-        className="alloy-workbench-toolbar"
-        onSubmit={event => {
-          event.preventDefault();
-          filter("q", query.trim());
-        }}
-      >
-        <label className="alloy-compound-search">
-          <MagnifyingGlass size={22} />
-          <span className="sr-only">Find a Contribution</span>
-          <input
-            type="search"
-            value={query}
-            maxLength={200}
-            placeholder="Find a contribution"
-            onChange={event => setQuery(event.target.value)}
-          />
-        </label>
-        <label className="alloy-workbench-room-filter">
-          <Hash size={20} />
-          <span className="sr-only">Filter by Room</span>
-          <Select
-            aria-label="Filter by Room"
-            value={roomId}
-            onChange={event => filter("roomId", event.target.value)}
-          >
-            <option value="">All Rooms</option>
-            {rooms.map(room => (
-              <option key={room.id} value={room.id}>
-                {room.subject || "Room"}
-              </option>
-            ))}
-          </Select>
-        </label>
-      </form>
       {artifacts.length ? (
         <div className="alloy-contribution-table" role="table" aria-label="Hub Contributions">
           <div role="row" className="alloy-contribution-columns">
@@ -288,9 +300,14 @@ export function HubWorkbenchCollection({
         </Empty>
       )}
       {more && <div className="alloy-workbench-more">{more}</div>}
-      {params.has("addWork") && canAdd && (
-        <section className="alloy-workbench-room-choice">
-          <h2>Choose a Room</h2>
+      <ActionPopover
+        anchor={params.has("addWork") && canAdd ? addButton : null}
+        title="Choose a Room"
+        width={280}
+        align="end"
+        close={closeRoomChoice}
+      >
+        <div className="alloy-workbench-room-choice">
           <p>Your contribution will be shared in this Room.</p>
           {rooms
             .filter(room => room.permissions.send)
@@ -304,19 +321,8 @@ export function HubWorkbenchCollection({
                 #{room.subject}
               </Link>
             ))}
-          <button
-            type="button"
-            className="alloy-secondary"
-            onClick={() => {
-              const next = new URLSearchParams(params);
-              next.delete("addWork");
-              setParams(next);
-            }}
-          >
-            Cancel
-          </button>
-        </section>
-      )}
+        </div>
+      </ActionPopover>
     </section>
   );
 }
@@ -477,6 +483,15 @@ export function ArtifactCreator({
                 ))}
               </Select>
             </Field>
+            <Field label="Sharing Purpose">
+              <Select value={intent} onChange={e => setIntent(e.target.value)}>
+                {Object.entries(intentLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
           </div>
           {kind === "text" || kind === "code" ? (
             <Field label={kind === "code" ? "Code" : "Text"}>
@@ -546,15 +561,6 @@ export function ArtifactCreator({
           )}
           {kind === "image" && <SpriteFields value={sprite} change={setSprite} />}
           {kind === "build" && <BuildStartField value={entryPoint} change={setEntryPoint} />}
-          <Field label="Sharing Purpose">
-            <Select value={intent} onChange={e => setIntent(e.target.value)}>
-              {Object.entries(intentLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </Field>
           <details className="alloy-contribution-context">
             <summary>
               <CaretDown size={18} />

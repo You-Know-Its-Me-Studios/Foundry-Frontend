@@ -28,7 +28,14 @@ export function BuildPlayer({
 }) {
   const [link, setLink] = useState<PlayLink>(),
     [pinning, setPinning] = useState(false),
-    [frameError, setFrameError] = useState("");
+    [frameError, setFrameError] = useState(""),
+    [fullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const change = () =>
+      setFullscreen(!!stage.current && document.fullscreenElement === stage.current);
+    document.addEventListener("fullscreenchange", change);
+    return () => document.removeEventListener("fullscreenchange", change);
+  }, []);
   const stage = useRef<HTMLDivElement>(null),
     opening = useAction();
   useEffect(() => {
@@ -133,43 +140,44 @@ export function BuildPlayer({
             <MapPin size={16} weight="fill" />
           </span>
         )}
-      </div>
-      {link && (
-        <div className={styles.buildControls}>
-          {canObserve && (
+        {/* Inside the stage so a playtester can pin an observation without leaving fullscreen. */}
+        {link && (
+          <div className={styles.buildControls}>
+            {canObserve && (
+              <button
+                type="button"
+                className="alloy-secondary"
+                aria-pressed={pinning}
+                onClick={() => setPinning(!pinning)}
+              >
+                <MapPin size={17} />
+                {pinning ? "Cancel Pin" : "Pin an Observation"}
+              </button>
+            )}
             <button
               type="button"
               className="alloy-secondary"
-              aria-pressed={pinning}
-              onClick={() => setPinning(!pinning)}
+              disabled={opening.pending}
+              onClick={open}
             >
-              <MapPin size={17} />
-              {pinning ? "Cancel Pin" : "Pin an Observation"}
+              <ArrowClockwise size={17} />
+              Reload Build
             </button>
-          )}
-          <button
-            type="button"
-            className="alloy-secondary"
-            disabled={opening.pending}
-            onClick={open}
-          >
-            <ArrowClockwise size={17} />
-            Reload Build
-          </button>
-          <button
-            type="button"
-            className="alloy-secondary"
-            onClick={() =>
-              void stage.current
-                ?.requestFullscreen?.()
-                .catch(error => setFrameError(errorText(error)))
-            }
-          >
-            <ArrowsOut size={17} />
-            Fullscreen
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              className="alloy-secondary"
+              onClick={() =>
+                void (
+                  fullscreen ? document.exitFullscreen() : stage.current?.requestFullscreen?.()
+                )?.catch(error => setFrameError(errorText(error)))
+              }
+            >
+              <ArrowsOut size={17} />
+              {fullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            </button>
+          </div>
+        )}
+      </div>
       {link && canObserve && (
         <p className="alloy-muted">
           Pin an Observation pauses your clicks from reaching the build until you choose a spot.

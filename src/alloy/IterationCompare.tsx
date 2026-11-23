@@ -587,7 +587,8 @@ export function TextDiffView({
 }) {
   const rows = useMemo(() => diffLines(before, after), [before, after]),
     summary = diffSummary(rows),
-    [changesOnly, setChangesOnly] = useState(false);
+    [changesOnly, setChangesOnly] = useState(false),
+    [unified, setUnified] = useState(false);
   const carriedOn = (line?: number) =>
     line ? carried.filter(item => line >= item.startLine && line <= item.endLine).length : 0;
   const isSelected = (line?: number) =>
@@ -633,13 +634,17 @@ export function TextDiffView({
             Show Only Changes
           </label>
         )}
-      </div>
-      <div className={styles.diffHeadings} aria-hidden="true">
-        <span>{beforeLabel}</span>
-        <span>{afterLabel}</span>
+        <div className={styles.diffLayout} role="group" aria-label="Comparison Layout">
+          <button type="button" aria-pressed={!unified} onClick={() => setUnified(false)}>
+            Side-by-Side
+          </button>
+          <button type="button" aria-pressed={unified} onClick={() => setUnified(true)}>
+            Unified
+          </button>
+        </div>
       </div>
       <div
-        className={styles.diffRows}
+        className={`${styles.diffRows}${unified ? ` ${styles.unified}` : ""}`}
         role="table"
         aria-label={`${beforeLabel} compared with ${afterLabel}`}
       >
@@ -649,29 +654,55 @@ export function TextDiffView({
             role="row"
             className={`${styles.diffRow}${position > 0 && visible[position - 1].index !== index - 1 ? ` ${styles.afterGap}` : ""}`}
           >
-            <div role="cell">
-              <DiffLine
-                number={row.before}
-                text={row.beforeText}
-                tone={row.before ? (row.kind === "added" ? "blank" : row.kind) : "blank"}
-                marker={row.kind === "removed" || row.kind === "changed" ? "−" : ""}
-              />
-            </div>
-            <div role="cell">
-              <DiffLine
-                number={row.after}
-                text={row.afterText}
-                tone={row.after ? (row.kind === "removed" ? "blank" : row.kind) : "blank"}
-                marker={row.kind === "added" || row.kind === "changed" ? "+" : ""}
-                selected={isSelected(row.after)}
-                select={
-                  select && row.after
-                    ? () => select({ kind, startLine: row.after!, endLine: row.after! })
-                    : undefined
-                }
-                carried={carriedOn(row.after)}
-              />
-            </div>
+            {unified ? (
+              // One column: the earlier line, then the line it became.
+              <div role="cell">
+                {row.before && row.kind !== "same" && (
+                  <DiffLine number={row.before} text={row.beforeText} tone="removed" marker="−" />
+                )}
+                {row.after && (
+                  <DiffLine
+                    number={row.after}
+                    text={row.afterText}
+                    tone={row.kind === "same" ? "same" : "added"}
+                    marker={row.kind === "same" ? "" : "+"}
+                    selected={isSelected(row.after)}
+                    select={
+                      select
+                        ? () => select({ kind, startLine: row.after!, endLine: row.after! })
+                        : undefined
+                    }
+                    carried={carriedOn(row.after)}
+                  />
+                )}
+              </div>
+            ) : (
+              <>
+                <div role="cell">
+                  <DiffLine
+                    number={row.before}
+                    text={row.beforeText}
+                    tone={row.before ? (row.kind === "added" ? "blank" : row.kind) : "blank"}
+                    marker={row.kind === "removed" || row.kind === "changed" ? "−" : ""}
+                  />
+                </div>
+                <div role="cell">
+                  <DiffLine
+                    number={row.after}
+                    text={row.afterText}
+                    tone={row.after ? (row.kind === "removed" ? "blank" : row.kind) : "blank"}
+                    marker={row.kind === "added" || row.kind === "changed" ? "+" : ""}
+                    selected={isSelected(row.after)}
+                    select={
+                      select && row.after
+                        ? () => select({ kind, startLine: row.after!, endLine: row.after! })
+                        : undefined
+                    }
+                    carried={carriedOn(row.after)}
+                  />
+                </div>
+              </>
+            )}
           </div>
         ))}
       </div>

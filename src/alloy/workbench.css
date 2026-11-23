@@ -205,27 +205,22 @@
 }
 .alloy-app .alloy-workbench-heading {
   display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
 }
 .alloy-app .alloy-workbench-heading h1 {
   font-size: var(--alloy-title-size);
   line-height: 1.1;
   margin: 0;
 }
-.alloy-app .alloy-workbench-heading p {
-  margin: 4px 0 0;
-  font-size: var(--alloy-body-size);
-  line-height: 1.3;
-  color: var(--alloy-secondary);
-}
 .alloy-app .alloy-workbench-toolbar {
   display: flex;
-  gap: 12px;
+  flex: 1 1 420px;
+  gap: 8px;
   align-items: center;
-  margin-bottom: 16px;
+  min-width: 0;
 }
 .alloy-app .alloy-compound-search {
   display: flex;
@@ -389,10 +384,22 @@
   padding: 16px 0;
 }
 .alloy-app .alloy-workbench-room-choice {
-  margin-top: 20px;
   display: grid;
-  gap: 12px;
-  max-width: 560px;
+  gap: 6px;
+}
+.alloy-app .alloy-workbench-room-choice > p {
+  margin: 0 0 4px;
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-workbench-room-choice > a {
+  padding: 6px 8px;
+  border-radius: var(--alloy-control-radius);
+  color: var(--alloy-text);
+  text-decoration: none;
+}
+.alloy-app .alloy-workbench-room-choice > a:hover {
+  background: var(--alloy-hover);
 }
 
 .alloy-app .alloy-contribution-editor {
@@ -1918,10 +1925,6 @@
   }
 }
 @media (max-width: 650px) {
-  .alloy-app .alloy-workbench-heading {
-    flex-wrap: wrap;
-    gap: 18px;
-  }
   .alloy-app .alloy-workbench-toolbar {
     flex-wrap: wrap;
   }

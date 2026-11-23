@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
+import {
+  CaretLeft,
+  CaretRight,
+  MagnifyingGlassMinus,
+  MagnifyingGlassPlus,
+  Pause,
+  Play
+} from "@phosphor-icons/react";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import type { SpriteSheet } from "./api";
 import styles from "./WorkbenchMedia.module.css";
@@ -66,7 +73,9 @@ export default function SpriteStepper({
   const [sheet, setSheet] = useState<SpriteSheet>(saved || { columns: 4, rows: 1, fps: 12 }),
     [frame, setFrame] = useState(0),
     [playing, setPlaying] = useState(false),
-    [image, setImage] = useState<HTMLImageElement>();
+    [image, setImage] = useState<HTMLImageElement>(),
+    // Pixel art can be enlarged past the default 480px; nearest-neighbour scaling keeps it sharp.
+    [zoom, setZoom] = useState(1);
   const canvas = useRef<HTMLCanvasElement>(null),
     reportFailure = useRef(failed);
   reportFailure.current = failed;
@@ -139,6 +148,10 @@ export default function SpriteStepper({
         {image ? (
           <canvas
             ref={canvas}
+            style={{
+              width: `min(100%, ${480 * zoom}px)`,
+              maxHeight: zoom > 1 ? "none" : undefined
+            }}
             role="img"
             aria-label={`${title} · Frame ${frame + 1} of ${total}`}
           />
@@ -190,37 +203,63 @@ export default function SpriteStepper({
         <span className={styles.audioTime} role="status">
           Frame {Math.min(frame, total - 1) + 1} of {total}
         </span>
+        <span className={styles.spriteZoom}>
+          <button
+            type="button"
+            className="alloy-icon"
+            aria-label="Zoom Out"
+            disabled={zoom <= 1}
+            onClick={() => setZoom(Math.max(1, zoom - 1))}
+          >
+            <MagnifyingGlassMinus size={18} />
+          </button>
+          <button
+            type="button"
+            className="alloy-icon"
+            aria-label="Zoom In"
+            disabled={zoom >= 4}
+            onClick={() => setZoom(Math.min(4, zoom + 1))}
+          >
+            <MagnifyingGlassPlus size={18} />
+          </button>
+        </span>
       </div>
-      <div className={styles.spriteGrid}>
-        <GridField
-          label="Columns"
-          value={sheet.columns}
-          min={1}
-          max={64}
-          change={columns => setSheet({ ...sheet, columns, frames: undefined })}
-        />
-        <GridField
-          label="Rows"
-          value={sheet.rows}
-          min={1}
-          max={64}
-          change={rows => setSheet({ ...sheet, rows, frames: undefined })}
-        />
-        <GridField
-          label="Frames"
-          value={total}
-          min={1}
-          max={sheet.columns * sheet.rows}
-          change={frames => setSheet({ ...sheet, frames })}
-        />
-        <GridField
-          label="Frames per Second"
-          value={sheet.fps}
-          min={1}
-          max={60}
-          change={fps => setSheet({ ...sheet, fps })}
-        />
-      </div>
+      {/* A saved grid needs no setup, so its settings stay folded behind a summary. */}
+      <details className={styles.spriteSettings} open={!saved}>
+        <summary>
+          Grid: {sheet.columns}×{sheet.rows} · {sheet.fps} fps
+        </summary>
+        <div className={styles.spriteGrid}>
+          <GridField
+            label="Columns"
+            value={sheet.columns}
+            min={1}
+            max={64}
+            change={columns => setSheet({ ...sheet, columns, frames: undefined })}
+          />
+          <GridField
+            label="Rows"
+            value={sheet.rows}
+            min={1}
+            max={64}
+            change={rows => setSheet({ ...sheet, rows, frames: undefined })}
+          />
+          <GridField
+            label="Frames"
+            value={total}
+            min={1}
+            max={sheet.columns * sheet.rows}
+            change={frames => setSheet({ ...sheet, frames })}
+          />
+          <GridField
+            label="Frames per Second"
+            value={sheet.fps}
+            min={1}
+            max={60}
+            change={fps => setSheet({ ...sheet, fps })}
+          />
+        </div>
+      </details>
       {image && (
         <p className="alloy-muted">
           Each frame is {Math.round(image.naturalWidth / sheet.columns)} ×{" "}
