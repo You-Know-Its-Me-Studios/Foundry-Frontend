@@ -8,7 +8,6 @@ import { useAction, useAlloy, useResource } from "./state";
 import { alloyApi } from "./api";
 import { directConversations } from "./conversations";
 import {
-  CommunityArtwork,
   Empty,
   ErrorNotice,
   Loading,
@@ -16,21 +15,10 @@ import {
   ConversationCard,
   ConversationRow,
   ConversationAvatar,
-  spaceTypeLabel,
   Status
 } from "./ui";
 import { NextSteps } from "../onboarding/NextSteps";
 
-export function communityInitials(name: string) {
-  const words = name.trim().split(/\s+/);
-  return (
-    words.length > 1
-      ? words.slice(0, 2).map(word => Array.from(word)[0])
-      : Array.from(words[0]).slice(0, 2)
-  )
-    .join("")
-    .toLocaleUpperCase();
-}
 export function HomeScreen() {
   const location = useLocation();
   const invitationRows = useRef(new Map<string, HTMLDivElement>());
@@ -112,6 +100,10 @@ export function HomeScreen() {
     conversations.some(conversation => conversation.id === artifact.conversationId)
   );
   const recentConversations = directConversations(conversations);
+  // Unread Hub Rooms first; with nothing unread, the most recently active Rooms.
+  const hubRooms = conversations.filter(conversation => !!conversation.communityId);
+  const unreadRooms = hubRooms.filter(room => room.unread > 0);
+  const activeRooms = (unreadRooms.length ? unreadRooms : hubRooms).slice(0, 4);
   const pending = conversations.filter(
     conversation => conversation.requestState === "pending" && conversation.requestBy !== person.id
   );
@@ -247,19 +239,10 @@ export function HomeScreen() {
         <div className="alloy-home-primary">
           <header className="alloy-home-header">
             <h1>Home Base</h1>
-            <p>Conversations, contributions, and the people you build with.</p>
-            <div className="alloy-actions">
-              <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
-                <Plus size={18} />
-                New Conversation
-              </Link>
-              <Link className="alloy-text-action" to={alloyPath("/alloy/communities")}>
-                Explore Hubs <ArrowRight size={18} />
-              </Link>
-              <Link className="alloy-text-action" to="/workspace/saved?tab=organizer">
-                Opportunity Organizer in Foundry <ArrowRight size={18} />
-              </Link>
-            </div>
+            <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
+              <Plus size={18} />
+              New Conversation
+            </Link>
           </header>
           <ErrorNotice
             error={action.error || activity.error || paging.error}
@@ -269,7 +252,11 @@ export function HomeScreen() {
           <section className="alloy-section alloy-home-attention">
             <div className="alloy-section-title">
               <h2>On Your Radar</h2>
-              {radarCount > 0 && <span className="sr-only">{radarCount} items</span>}
+              {radarCount > 0 && (
+                <span className="alloy-count" aria-label={`${radarCount} items`}>
+                  {radarCount}
+                </span>
+              )}
               {radarRows.length > 3 && (
                 <button
                   className="alloy-text-action"
@@ -323,51 +310,22 @@ export function HomeScreen() {
               )}
             </div>
           </section>
-          <NextSteps />
+          <NextSteps dismissible />
         </div>
         <aside className="alloy-home-supporting">
-          <section className="alloy-section">
+          {/* Joined Hubs are in the sidebar; here are the Hub Rooms that want attention. */}
+          <section className="alloy-section alloy-home-rooms">
             <div className="alloy-section-title">
-              <h2>Your Hubs</h2>
+              <h2>{unreadRooms.length ? "Unread Hub Rooms" : "Active Hub Rooms"}</h2>
             </div>
-            <div className="alloy-home-community-grid">
-              {communities.slice(0, 3).map(community => (
-                <Link
-                  className="alloy-home-community"
-                  to={alloyPath(`/alloy/communities/${community.id}`)}
-                  key={community.id}
-                >
-                  <div className="alloy-home-community-artwork">
-                    {community.artworkMediaId ? (
-                      <CommunityArtwork mediaId={community.artworkMediaId} name={community.name} />
-                    ) : (
-                      <span className="alloy-community-initials" aria-hidden="true">
-                        {communityInitials(community.name)}
-                      </span>
-                    )}
-                  </div>
-                  <div className="alloy-home-community-copy">
-                    <h3>{community.name}</h3>
-                    <p>{spaceTypeLabel(community.template)}</p>
-                  </div>
-                  {!!community.unread && (
-                    <span
-                      className="alloy-sidebar-unread"
-                      aria-label={`${community.unread} Unread`}
-                    >
-                      {community.unread > 99 ? "99+" : community.unread}
-                    </span>
-                  )}
-                  <ArrowRight size={20} aria-hidden="true" />
-                </Link>
+            <div className="alloy-home-conversation-list">
+              {activeRooms.map(room => (
+                <ConversationRow key={room.id} conversation={room} showDestination />
               ))}
-              {!communities.length && (
-                <p className="alloy-muted">Your joined Hubs will appear here.</p>
+              {!activeRooms.length && (
+                <p className="alloy-muted">Rooms in your Hubs will appear here.</p>
               )}
             </div>
-            <Link className="alloy-home-browse" to={alloyPath("/alloy/communities")}>
-              Explore Hubs <ArrowRight size={18} />
-            </Link>
           </section>
           <section className="alloy-section alloy-home-work">
             <div className="alloy-section-title">
