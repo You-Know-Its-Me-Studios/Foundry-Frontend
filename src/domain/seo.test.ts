@@ -41,7 +41,7 @@ it("describes only page facts: breadcrumbs, a profile, a priced product and an o
   expect(pageStructuredData("/projects/p", { title: "P", description: "" })).toBeUndefined();
   const guide = pageStructuredData("/learning/hive-coding") as { "@graph": Record<string, any>[] };
   expect(guide["@graph"][0]).toMatchObject({ "@type": "Article", headline: "What Is Hive-Coding?", datePublished: "2026-11-21T00:00:00.000Z" });
-  expect(guide["@graph"][0].image).toBe("https://joinfoundry.xyz/media/foundry-social.png");
+  expect(guide["@graph"][0].image).toBe("https://joinfoundry.xyz/media/foundry-share-card.png");
   expect(JSON.stringify(guide)).not.toMatch(/FAQPage|"Course"/);
 });
 
