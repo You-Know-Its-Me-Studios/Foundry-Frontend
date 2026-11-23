@@ -8,7 +8,7 @@
   height: var(--alloy-input-height);
 }
 .alloy-app .alloy-global-search .alloy-tabs {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 .alloy-app .alloy-search-results {
   display: grid;

@@ -343,6 +343,14 @@ export const AMITY_PROFILE: Person = {
   role: "AI assistant",
   service: "amity"
 };
+/** The sender of messages a Room's GitHub webhook posts. */
+export const GITHUB_PROFILE: Person = {
+  id: "github-webhook",
+  name: "GitHub",
+  role: "Integration",
+  service: "github",
+  kind: "bot"
+};
 
 export function Avatar({
   person,
@@ -652,9 +660,6 @@ export function ConversationRow({
       </span>
       <span className="alloy-conversation-row-meta">
         {timestamp && <time dateTime={conversation.lastMessageAt}>{timestamp}</time>}
-        {conversation.unread > 0 && (
-          <span className="alloy-conversation-unread-dot" aria-hidden="true" />
-        )}
         {conversation.unread > 0 && (
           <span
             className="alloy-conversation-row-unread"

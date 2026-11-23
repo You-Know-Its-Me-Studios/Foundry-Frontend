@@ -23,8 +23,10 @@
   "previews": {
     // Preview Workers do not inherit this build-time definition from production.
     "define": { "import.meta.env": "{\"DEV\":false,\"MODE\":\"production\"}" },
+    // The dev branch preview uses the dev backend (DigitalOcean app foundry-backend-dev, built
+    // from Backend dev, live database, background jobs off).
     "vars": {
-      "API_BASE_URL": "https://api.joinfoundry.xyz/api",
+      "API_BASE_URL": "https://foundry-backend-dev-hci68.ondigitalocean.app/api",
     },
   },
 }

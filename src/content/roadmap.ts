@@ -57,6 +57,123 @@ export const roadmap: RoadmapItem[] = [
     date: "2026-11-22"
   },
   {
+    id: "alloy-layout",
+    stage: "shipped",
+    title: "A Calmer Alloy Layout",
+    summary:
+      "Quieter headers, a collapsible sidebar, one context rail in Rooms, recent DMs in the sidebar and a tighter Kanban board.",
+    area: "Alloy",
+    date: "2026-11-22"
+  },
+  {
+    id: "workbench-compare",
+    stage: "shipped",
+    title: "Compare Every Kind of Work",
+    summary:
+      "The Workbench compares text, images, audio, spritesheets and 3D models, plays builds and attaches recordings to observations.",
+    area: "Alloy",
+    date: "2026-11-22"
+  },
+  {
+    id: "team-context-packs",
+    stage: "shipped",
+    title: "Team Context Packs and AI Agent Access",
+    summary:
+      "Give coding agents a Hub’s context, connect them with personal read-only tokens and copy ready prompts from cards.",
+    area: "Alloy",
+    date: "2026-11-22"
+  },
+  {
+    id: "github-rooms",
+    stage: "shipped",
+    title: "GitHub Updates in Rooms",
+    summary:
+      "Connect a repository so its activity posts into a Room, and numbered cards link when they are mentioned.",
+    area: "Alloy",
+    date: "2026-11-22"
+  },
+  {
+    id: "contribution-receipts",
+    stage: "shipped",
+    title: "Accepted Contribution Receipts",
+    summary:
+      "When an owner accepts your work, you get a signed receipt to show on your profile, portfolio and resume.",
+    area: "Profiles",
+    date: "2026-11-22"
+  },
+  {
+    id: "sprints-jams",
+    stage: "shipped",
+    title: "Sprints and Game Jams",
+    summary:
+      "Host or join a sprint or jam with a theme, countdown, Team Finder, one-click team Hubs and playable submissions.",
+    area: "Community",
+    date: "2026-11-22"
+  },
+  {
+    id: "scoped-trials",
+    stage: "shipped",
+    title: "First-Milestone Trials",
+    summary:
+      "Owners can offer a scoped first milestone as a trial before a full offer.",
+    area: "Projects",
+    date: "2026-11-22"
+  },
+  {
+    id: "challenge-solutions",
+    stage: "shipped",
+    title: "Challenge Solutions and Suggested Prep",
+    summary:
+      "Share one solution per Challenge on your profile, and roles can suggest Challenges to prepare with.",
+    area: "Challenges",
+    date: "2026-11-22"
+  },
+  {
+    id: "track-records",
+    stage: "shipped",
+    title: "Overlap and Track Records",
+    summary:
+      "Role and person pages show working-hours overlap and a track record for owners and contributors.",
+    area: "Projects",
+    date: "2026-11-22"
+  },
+  {
+    id: "devlog-badges",
+    stage: "shipped",
+    title: "Devlog Cards and Progress Badges",
+    summary:
+      "Completed milestones get ready-to-post devlog cards, and owners can add a live progress badge to a README.",
+    area: "Projects",
+    date: "2026-11-22"
+  },
+  {
+    id: "marketplace-trust",
+    stage: "shipped",
+    title: "What’s Inside and Built With",
+    summary:
+      "Preview a package’s files before you buy, and see which projects are built with a product.",
+    area: "Marketplace",
+    date: "2026-11-22"
+  },
+  {
+    id: "project-team-license",
+    stage: "shipped",
+    title: "Project Team Licenses",
+    summary:
+      "Sellers can offer one license for a whole project team, with seats that follow the current team.",
+    area: "Marketplace",
+    date: "2026-11-22"
+  },
+  {
+    id: "agreement-screens",
+    stage: "shipped",
+    title: "Clearer Agreement and ID Screens",
+    summary:
+      "The consent line sits beside the button, and ID verification has a checklist with its consent checkbox.",
+    area: "Account",
+    date: "2026-11-22"
+  },
+  {
     id: "delete-account",
     stage: "shipped",
     title: "Delete Your Own Account",

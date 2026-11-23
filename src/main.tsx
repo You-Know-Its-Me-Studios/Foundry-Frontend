@@ -208,6 +208,21 @@ const PersonDetail = personDetail.Component;
 const Roadmap = lazyPage(() =>
   import("./pages/Roadmap").then(module => ({ default: module.Roadmap }))
 );
+const SprintsPage = lazyPage(() =>
+  import("./pages/Sprints").then(module => ({ default: module.SprintsPage }))
+);
+const SprintPage = lazyPage(() =>
+  import("./pages/Sprints").then(module => ({ default: module.SprintPage }))
+);
+const SprintEditorPage = lazyPage(() =>
+  import("./pages/Sprints").then(module => ({ default: module.SprintEditorPage }))
+);
+const ChallengeSolutionPage = lazyPage(() =>
+  import("./courses/ChallengeSolution").then(module => ({ default: module.ChallengeSolutionPage }))
+);
+const ReceiptVerification = lazyPage(() =>
+  import("./pages/ReceiptVerification").then(module => ({ default: module.ReceiptVerification }))
+);
 const Pricing = lazyPage(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
 );
@@ -483,6 +498,11 @@ const routes: RouteObject[] = [
           { path: "learning/resources", element: <Learning /> },
           { path: "learning/sessions", element: <Learning kind="sessions" /> },
           { path: "learning/challenges", element: <Learning kind="sessions" challenges /> },
+          { path: "learning/solutions/:solutionId", element: <ChallengeSolutionPage /> },
+          { path: "learning/sprints", element: <SprintsPage /> },
+          { path: "learning/sprints/new", element: <SprintEditorPage /> },
+          { path: "learning/sprints/:slug", element: <SprintPage /> },
+          { path: "learning/sprints/:slug/edit", element: <SprintEditorPage /> },
           {
             path: "learning/sessions/:id",
             element: <CommunityDetail kind="sessions" />
@@ -532,6 +552,7 @@ const routes: RouteObject[] = [
           { path: "card/:token", element: <BusinessCardPage /> },
           { path: "pricing", element: <Pricing /> },
           { path: "roadmap", element: <Roadmap /> },
+          { path: "receipts/:receiptId", element: <ReceiptVerification /> },
           ...[
             "how-it-works",
             "about",

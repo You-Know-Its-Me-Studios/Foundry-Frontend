@@ -43,6 +43,7 @@ import "./course-authoring.css";
 
 import "./foundry-learning.css";
 import { profilePath } from "../domain/profile-path";
+import { CourseGraduates } from "../components/MarketTrust";
 
 export function CourseOverview({ preview = false }: { preview?: boolean }) {
   const { courseId = "" } = useParams();
@@ -279,6 +280,8 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       <CourseInstruction text={data.details.finishedResult} />
                     </section>
                   )}
+
+                  {!preview && <CourseGraduates courseId={courseId} />}
 
                   {data.materials?.validationInstruction && (
                     <section>

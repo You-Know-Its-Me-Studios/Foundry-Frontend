@@ -110,15 +110,23 @@ export function HubBriefing({
   };
   const briefing = state.data;
   const nextCursor = briefing?.next;
+  // Catch Up stays visible while it loads or fails; other sections show only with entries.
+  const hasEntries = (key: (typeof sections)[number][0]) =>
+    key === "catchUp"
+      ? !catchUp.data || !!catchUp.error || !!catchUp.data.sections.catchUp?.length
+      : !!briefing?.sections[key].length;
+  const shownSections = sections.filter(([key]) => hasEntries(key)),
+    quietSections = sections.filter(([key]) => !hasEntries(key));
   return (
     <section className="alloy-briefing" aria-labelledby="hub-briefing-heading">
       <header className="alloy-briefing-heading">
         <div>
           <h1 id="hub-briefing-heading">Briefing</h1>
-          <p className="alloy-briefing-lead">
-            What’s moving, what’s blocked, and where your help matters.
-          </p>
-          {purpose && <p>{purpose}</p>}
+          {purpose && (
+            <p className="alloy-briefing-lead" title={purpose}>
+              {purpose}
+            </p>
+          )}
         </div>
         {controls}
       </header>
@@ -129,7 +137,7 @@ export function HubBriefing({
         briefing && (
           <>
             <div className="alloy-briefing-grid">
-              {sections.map(([key, title, empty]) => {
+              {shownSections.map(([key, title, empty]) => {
                 const entries =
                   key === "catchUp" ? catchUp.data?.sections.catchUp || [] : briefing.sections[key];
                 const showAll = expanded.includes(key),
@@ -204,6 +212,23 @@ export function HubBriefing({
                 );
               })}
             </div>
+            {/* Empty sections share one quiet line instead of a block each. */}
+            <footer className="alloy-briefing-quiet">
+              {quietSections.length > 0 && (
+                <p>
+                  <strong>Quiet right now:</strong>{" "}
+                  {quietSections.map(([, , empty]) => empty).join(" · ")}
+                </p>
+              )}
+              <span>
+                <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)}>
+                  Open Kanban Board
+                </Link>
+                <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)}>
+                  Open Workbench
+                </Link>
+              </span>
+            </footer>
             {(page > 0 || nextCursor) && (
               <nav className="alloy-actions" aria-label="Briefing Pages">
                 <button disabled={!page} onClick={() => changePage({ cursors, page: page - 1 })}>

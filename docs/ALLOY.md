@@ -243,3 +243,28 @@ The Alloy sidebar shows the Amity AI mark by itself. Amity's profile pictures us
 ## Room purpose
 
 Create Room and Room Settings accept an optional purpose of up to 240 characters. The conversation displays the saved purpose beneath the Room name, above the scrolling timeline. Members with the Manage Rooms permission can edit or clear it. Existing posts stay in the timeline.
+
+## Workbench viewers and recordings
+
+- `IterationCompare.tsx`: text and code Iterations compare as one line-by-line diff (`textDiff.ts`, a Myers shortest edit script with a cut-off for very different texts) with Show Only Changes; images compare Side by Side, as a draggable and keyboard-operable Wipe, or as an Onion Skin; audio compares A/B on one transport, switching which mix is heard without moving the playhead.
+- Observations on text or code from the three Iterations before the displayed one are carried forward while their lines are unchanged, and listed under Still Applies From Earlier Iterations.
+- `SpriteStepper.tsx` steps an image as a spritesheet (grid and speed from the Iteration, adjustable for the viewer only). `ModelTurntable.tsx` shows a `.glb` or self-contained `.gltf` with three.js (loaded only when opened) and can save the current camera view as an observation's spot. Both are lazy-loaded.
+- `BuildPlayer.tsx` plays a build Iteration in a sandboxed frame from a short-lived link and pins observations to a spot on top of it.
+- `Recorder.tsx` records a voice note (up to 3 minutes) or a screen clip (up to 60 seconds) with `MediaRecorder`, refuses recordings over 10 MB, and lets the member review before attaching. It appears in the message composer menu and in the observation form (`ObservationMedia.tsx`); browsers that cannot record do not show the buttons. Messages play attached voice notes and clips in place.
+- Styles for these components are in `WorkbenchMedia.module.css`.
+
+## Contribution receipts
+
+`IterationAcceptance.tsx` sits under the displayed Iteration: the project owner accepts it (after stating whether the agreed Portfolio Use term allows public showing) or withdraws an acceptance; the contributor adds it to or removes it from their profile. `ConfirmedContributions.tsx` lists shown receipts on the person page and the public portfolio, the resume model adds a Project-Confirmed Contributions section, and `/receipts/:receiptId` (`ReceiptVerification.tsx`) shows a receipt and whether it still verifies.
+
+## Team Context Packs, AI agent access and Amity drafts
+
+- **Team Context Pack** (Kanban Board header): `ContextPackDialog` in `src/alloy/Hive.tsx` shows the Hub's `HIVE_CONTEXT.md` with its version, and offers Download, Copy and Rebuild. The pack is built by the server from what the viewer can read.
+- **AI Agents** (Alloy Settings, `/alloy/settings/agents`): `AgentAccessSettings` creates and revokes personal tokens for the read-only MCP endpoint. A new token is shown once, with the Claude Code `claude mcp add --transport http` command and the endpoint and header for other MCP clients.
+- **Draft Coding-Agent Prompt** (card details footer): `CardPromptDialog` starts from the server's card brief, which the member can edit, copy or download as `TASK.md`.
+- **Thread Drafts** (thread header, Rooms only): `ThreadDraftDialog` offers "Draft Decision Anchor", which creates a Decision Anchor on the thread's first message, and "Extract Tasks from Thread", which adds one Backlog card per line, each linked to the thread.
+- In all three, **Ask Amity to Draft** sends an ordinary request to the member's private Amity conversation after a quote, then fills the form with the answer for the member to edit. Nothing is created until the member confirms. The request names the card, or quotes the first 80 characters of the thread so Amity can find it, and tells Amity to read the records with `alloy_memory`. While Amity AI is unavailable, the dialog shows the quote's reason and the member can still write the draft themselves.
+
+## GitHub in Rooms and card numbers
+
+Room Settings shows the Hub owner a GitHub section (`src/alloy/GitHubConnection.tsx`): Connect GitHub, the webhook URL and secret with copy buttons, the steps to add the webhook in GitHub, Rotate Secret and Disconnect GitHub. Messages from the webhook show the sender GitHub (`GITHUB_PROFILE`). Cards show their number (`ALLOY-12`) in the card footer and the details heading; writing it in a branch, commit or pull request links the event onto the card.

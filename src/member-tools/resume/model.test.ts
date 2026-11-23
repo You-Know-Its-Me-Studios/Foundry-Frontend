@@ -260,6 +260,37 @@ describe("resume model", () => {
       expect(text).not.toContain(value);
   });
 
+  it("lists Project-Confirmed Contributions with a link to verify each receipt", () => {
+    const withReceipts: ResumeContext = {
+      ...context,
+      confirmedContributions: [
+        {
+          id: "receipt-1",
+          projectName: "Night Signal",
+          contributionTitle: "Radio dial mix",
+          version: 3,
+          role: "Sound Designer",
+          aiDisclosure: "Cleaned noise with an AI tool, mixed by hand",
+          acceptedAt: "2026-11-02T10:00:00.000Z"
+        }
+      ]
+    };
+    const options = resumeOptions(minimal(), withReceipts);
+    expect(options.sections.map(section => section.id)).toEqual(["confirmed"]);
+    expect(options.missing.some(item => item.id === "confirmed")).toBe(false);
+    const section = buildResume(minimal(), emptyResumeChoices(), withReceipts).sections[0];
+    expect(section.title).toBe("Project-Confirmed Contributions");
+    expect(section.entries[0]).toMatchObject({
+      title: "Radio dial mix",
+      subtitle: "Night Signal",
+      dates: "Nov 2026",
+      meta: "Sound Designer · Iteration 3 accepted by the project",
+      details: [
+        { label: "AI Workflow Disclosed", text: "Cleaned noise with an AI tool, mixed by hand" }
+      ],
+      link: { href: "https://foundry.test/receipts/receipt-1" }
+    });
+  });
   it("formats dates and accepts only HTTP(S) or Foundry-relative links", () => {
     expect(resumeDate("2024-02")).toBe("Feb 2024");
     expect(resumeDate("2024-02-29")).toBe("Feb 2024");

@@ -5,9 +5,9 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: 176px;
+  height: 96px;
   overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-panel-radius);
   background: var(--alloy-raised);
@@ -23,8 +23,8 @@
 }
 @media (max-width: 700px) {
   .alloy-app .alloy-hub-cover {
-    height: 112px;
-    margin-bottom: 16px;
+    height: 72px;
+    margin-bottom: 12px;
   }
 }
 .alloy-app .alloy-hub-directory > .alloy-page-title {
@@ -137,7 +137,14 @@
   min-width: 0;
   min-height: 176px;
   padding: var(--alloy-panel-padding);
-  --ink-fill: var(--card-warm);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--alloy-surface);
+  box-shadow: none;
+}
+.alloy-app .alloy-hub-card:hover {
+  border-color: var(--alloy-border-hover);
+  background: var(--alloy-raised);
 }
 .alloy-app .alloy-hub-card-main {
   display: grid;
@@ -186,6 +193,10 @@
   margin: 6px 0 0;
   font-size: var(--alloy-body-size);
   line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .alloy-app .alloy-hub-card footer {
   display: flex;
@@ -349,6 +360,11 @@ html[data-theme="dark"]
   padding: var(--alloy-panel-padding);
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-control-radius, 10px);
+}
+@media (max-width: 899px), (pointer: coarse) {
+  .alloy-app :is(.alloy-space-type-card, .alloy-membership-option) {
+    min-height: 44px;
+  }
 }
 .alloy-app .alloy-membership-option[data-selected="true"] {
   border-color: var(--alloy-accent);
@@ -1154,7 +1170,8 @@ html[data-theme="dark"]
     grid-template-columns: minmax(180px, 28%) minmax(0, 1fr);
   }
 }
-@media (max-width: 1050px) {
+/* Below 1250px the 360px drawer would squeeze the Invitations and Rooms tables, so it overlays. */
+@media (max-width: 1250px) {
   .alloy-app .alloy-hub-settings-screen[data-drawer="true"] {
     grid-template-columns: minmax(0, 1fr);
   }

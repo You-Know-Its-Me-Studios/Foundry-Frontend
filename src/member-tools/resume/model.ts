@@ -7,7 +7,7 @@ import { profilePath } from "../../domain/profile-path";
  * from the signed-in owner's own profile and account; nothing is inferred.
  */
 export type ResumeSectionId =
-  "summary" | "experience" | "projects" | "portfolio" | "skills" | "education";
+  "summary" | "experience" | "projects" | "confirmed" | "portfolio" | "skills" | "education";
 export type ResumeFormat = "pdf" | "docx";
 export type ResumePaper = "letter" | "a4";
 
@@ -55,6 +55,17 @@ export interface ResumeContext {
   email?: string;
   /** The owner's resolved public portfolio destination, when it is not the profile itself. */
   portfolioUrl?: string;
+  /** Accepted Iterations the owner chose to show; each links to its public receipt. */
+  confirmedContributions?: ResumeConfirmedContribution[];
+}
+export interface ResumeConfirmedContribution {
+  id: string;
+  projectName: string;
+  contributionTitle: string;
+  version: number;
+  role: string;
+  aiDisclosure: string;
+  acceptedAt: string;
 }
 export interface ResumeOption {
   key: string;
@@ -107,11 +118,13 @@ const SECTION_TITLES: Record<ResumeSectionId, string> = {
   summary: "Summary",
   experience: "Professional Experience",
   projects: "Shipped Projects",
+  confirmed: "Project-Confirmed Contributions",
   portfolio: "Portfolio",
   skills: "Skills",
   education: "Education & Training"
 };
-const MISSING: Record<ResumeSectionId, Omit<ResumeMissing, "id">> = {
+/** Confirmed contributions come from project owners, so the resume offers no prompt to add them. */
+const MISSING: Partial<Record<ResumeSectionId, Omit<ResumeMissing, "id">>> = {
   summary: {
     message: "No headline or bio yet.",
     action: "Add Them in Your Profile",
@@ -147,6 +160,7 @@ const ORDER: ResumeSectionId[] = [
   "summary",
   "experience",
   "projects",
+  "confirmed",
   "portfolio",
   "skills",
   "education"
@@ -253,9 +267,7 @@ function candidates(
   context: ResumeContext
 ): Record<ResumeSectionId, Candidate[]> {
   const origin = context.origin;
-  const profileUrl = profileLinkable(profile)
-    ? `${origin}${profilePath(profile)}`
-    : undefined;
+  const profileUrl = profileLinkable(profile) ? `${origin}${profilePath(profile)}` : undefined;
   const experience = (profile.professionalExperience || []).flatMap((row): Candidate[] => {
     const role = cleanText(row.role),
       organization = cleanText(row.organization);
@@ -340,6 +352,25 @@ function candidates(
     };
     return [{ key: `portfolio:${row.id}`, label: title, detail: entry.meta, entry }];
   });
+  const confirmed = (context.confirmedContributions || []).flatMap((row): Candidate[] => {
+    const title = cleanText(row.contributionTitle);
+    if (!title) return [];
+    const disclosure = cleanText(row.aiDisclosure);
+    const entry: ResumeEntry = {
+      id: row.id,
+      title,
+      subtitle: cleanText(row.projectName) || undefined,
+      dates: resumeDate(row.acceptedAt.slice(0, 7)),
+      meta: [cleanText(row.role), `Iteration ${row.version} accepted by the project`]
+        .filter(Boolean)
+        .join(" · "),
+      paragraphs: [],
+      bullets: [],
+      details: disclosure ? [{ label: "AI Workflow Disclosed", text: disclosure }] : [],
+      link: link("Verify", `/receipts/${encodeURIComponent(row.id)}`, origin)
+    };
+    return [{ key: `confirmed:${row.id}`, label: title, detail: entry.subtitle, entry }];
+  });
   const technologies = unique(
     (profile.technologyExperience || []).map(row => {
       const level = proficiency(row.proficiency);
@@ -394,6 +425,7 @@ function candidates(
     ],
     experience,
     projects,
+    confirmed,
     portfolio,
     skills: groups
       .filter(([, , items]) => items.length)
@@ -452,7 +484,10 @@ export function resumeOptions(profile: Profile, context: ResumeContext): ResumeO
       label: SECTION_TITLES[id],
       items: found[id].map(({ key, label, detail }) => ({ key, label, detail }))
     })),
-    missing: ORDER.filter(id => !found[id].length).map(id => ({ id, ...MISSING[id] }))
+    missing: ORDER.flatMap(id => {
+      const missing = MISSING[id];
+      return !found[id].length && missing ? [{ id, ...missing }] : [];
+    })
   };
 }
 

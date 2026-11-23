@@ -53,6 +53,9 @@ import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 
 import { trackWorkflow } from "../app/siteActivity";
+import { SuggestedPrepEditor } from "../courses/SuggestedPrep";
+import { RoleTrialEditor } from "../components/ScopedTrial";
+import { BuiltWithEditor } from "../components/MarketTrust";
 import {
   blankRole,
   blankTerms,
@@ -914,6 +917,10 @@ function Editor() {
                     <Plus size={17} />
                     Add Evidence Artifact
                   </button>
+                  <BuiltWithEditor
+                    value={input.builtWith || []}
+                    onChange={builtWith => setInput(current => ({ ...current, builtWith }))}
+                  />
                 </>
               ) : step === 2 ? (
                 <>
@@ -1145,6 +1152,18 @@ function Editor() {
                           }
                         />
                       </Field>
+                      <RoleTrialEditor
+                        value={r.trial}
+                        onChange={trial =>
+                          setRoles(roles.map((x, n) => (n === i ? { ...x, trial } : x)))
+                        }
+                      />
+                      <SuggestedPrepEditor
+                        value={r.suggestedPrepIds || []}
+                        onChange={suggestedPrepIds =>
+                          setRoles(roles.map((x, n) => (n === i ? { ...x, suggestedPrepIds } : x)))
+                        }
+                      />
                       <details open>
                         <summary>Compensation</summary>
                         <CompensationEditor

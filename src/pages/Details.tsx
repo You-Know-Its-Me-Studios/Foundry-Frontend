@@ -2,6 +2,11 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { profileTimeZoneLabel } from "../domain/profile-timezone";
 import { ProfessionalProfile } from "../member-tools/ProfessionalProfile";
 import { OwnerResponsiveness } from "../member-tools/RecruitmentTools";
+import { ContributorTrackRecord, OwnerReliability } from "../member-tools/Reliability";
+import { OverlapBar } from "../components/OverlapBar";
+import { SuggestedPrep } from "../courses/SuggestedPrep";
+import { RoleTrialSummary } from "../components/ScopedTrial";
+import { ShowcasedSolutions } from "../courses/ChallengeSolution";
 import { SaveOpportunity } from "../member-tools/Organizer";
 import { useRecruitment } from "../components/useRecruitment";
 import { projectListingImageIds } from "../domain/project-media";
@@ -12,11 +17,17 @@ import { BrowseLink, BrowseReturn } from "../components/BrowseReturn";
 import { DataPagination, ScopedData, useRouteData } from "../app/data";
 import { ActivityTimeline } from "../components/ActivityTimeline";
 import { CourseCompletions } from "../courses/CourseCompletions";
+import { ConfirmedContributions } from "../components/ConfirmedContributions";
 
 import { localClock, utcWindow, type WorkingWindow } from "../domain/working-time";
 import { openMessages } from "../messaging/Messages";
 import { PassageLinks } from "../components/PassageLinks";
-import { SharePortfolioButton, ShareRoleButton } from "../components/share-card/ShareCard";
+import {
+  SharePortfolioButton,
+  ShareRoleButton,
+  ShareDevlogButton
+} from "../components/share-card/ShareCard";
+import { ProjectBadgeButton } from "../components/share-card/ProjectBadge";
 import { InterestAction } from "../components/Interest";
 import {
   RolePlanPanel,
@@ -77,6 +88,7 @@ import {
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { SectionLoader } from "../components/loading/Loaders";
 import { addressesProfile, profilePath } from "../domain/profile-path";
+import { BuiltWithSection } from "../components/MarketTrust";
 export function ProjectDetail() {
   const { projectId } = useParams();
   const { data } = useApp();
@@ -119,7 +131,10 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
       <div className="container detail-top">
         <BrowseReturn paths={["/projects"]} fallback="/projects" label="All Projects" />
       </div>
-      <figure className="project-cover" style={{ viewTransitionName: SHARED_ELEMENTS.projectArtwork }}>
+      <figure
+        className="project-cover"
+        style={{ viewTransitionName: SHARED_ELEMENTS.projectArtwork }}
+      >
         {projectListingImageIds(p).length ? (
           <ListingImageCarousel
             key={p.id}
@@ -229,224 +244,245 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                     <small>
                       {enumLabel(m.status)} · <DateLabel value={m.dueAt} />
                     </small>
+                    {person?.id === p.ownerId && m.status === "complete" && (
+                      <ShareDevlogButton
+                        project={p}
+                        milestone={m}
+                        milestones={milestones}
+                        openRoles={roles.filter(role => role.status === "open").length}
+                      />
+                    )}
                   </div>
                 </div>
               ))
             ) : (
               <p className="small muted">The owner has not added a milestone yet.</p>
             )}
+            {person?.id === p.ownerId && <ProjectBadgeButton projectId={p.id} />}
           </details>
           <ReportButton kind="project" targetId={p.id} />
         </aside>
         <PassageLinks>
-        <div className="project-content">
-          <div className="detail-heading">
-            <div>
-              <div className="tags">
-                {p.demo && <Badge>Sample</Badge>}
-                {categoryLabels(p.categories, p.legacyCategory)
-                  .slice(0, 1)
-                  .map(c => (
-                    <Badge key={c}>{c}</Badge>
-                  ))}
-                {p.earlyAccess && <Badge>Early Access</Badge>}
-                <Badge>{recruitment.label}</Badge>
-                {p.status === "draft" && <Badge>Draft</Badge>}
+          <div className="project-content">
+            <div className="detail-heading">
+              <div>
+                <div className="tags">
+                  {p.demo && <Badge>Sample</Badge>}
+                  {categoryLabels(p.categories, p.legacyCategory)
+                    .slice(0, 1)
+                    .map(c => (
+                      <Badge key={c}>{c}</Badge>
+                    ))}
+                  {p.earlyAccess && <Badge>Early Access</Badge>}
+                  <Badge>{recruitment.label}</Badge>
+                  {p.status === "draft" && <Badge>Draft</Badge>}
+                </div>
+                <h1>
+                  <span style={sharedText(SHARED_ELEMENTS.projectTitle)}>{p.name}</span>
+                </h1>
+                <p className="lede">{p.tagline}</p>
+                <p className="small muted">
+                  By {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
+                </p>
               </div>
-              <h1>
-                <span style={sharedText(SHARED_ELEMENTS.projectTitle)}>{p.name}</span>
-              </h1>
-              <p className="lede">{p.tagline}</p>
-              <p className="small muted">
-                By {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
-              </p>
+              {person?.id === p.ownerId && (
+                <div className="actions">
+                  <Link className="button" to={`/manage/${p.id}`}>
+                    Manage Project <ArrowRight size={17} />
+                  </Link>
+                </div>
+              )}
             </div>
-            {person?.id === p.ownerId && (
-              <div className="actions">
-                <Link className="button" to={`/manage/${p.id}`}>
-                  Manage Project <ArrowRight size={17} />
-                </Link>
+            {p.status === "draft" && (
+              <div className="info-box">
+                This is your private draft preview.{" "}
+                <Link to={`/projects/${p.id}/edit`}>Return to Editing</Link> to complete the
+                publication checklist.
               </div>
             )}
-          </div>
-          {p.status === "draft" && (
-            <div className="info-box">
-              This is your private draft preview.{" "}
-              <Link to={`/projects/${p.id}/edit`}>Return to Editing</Link> to complete the publication
-              checklist.
-            </div>
-          )}
-          {selectedSection === "overview" && (
-            <section id="overview" className="detail-section">
-              <p className="eyebrow">The Project</p>
-              <h2>What We’re Making</h2>
-              <p className="body-large">{p.overview}</p>
-              <div className="next-block">
-                <span className="eyebrow">Next Milestone</span>
-                <h3>{p.nextMilestone}</h3>
-              </div>
-            </section>
-          )}
-          {["overview", "evidence"].includes(selectedSection) && (
-            <section id="evidence" className="detail-section">
-              <h2>Work You Can Inspect</h2>
-              <div className="project-evidence-layout">
-                <div className="evidence-list">
-                  {p.evidence.map(e => (
-                    <article className="evidence-card" key={e.id}>
-                      <FileText size={25} />
+            {selectedSection === "overview" && (
+              <section id="overview" className="detail-section">
+                <p className="eyebrow">The Project</p>
+                <h2>What We’re Making</h2>
+                <p className="body-large">{p.overview}</p>
+                <div className="next-block">
+                  <span className="eyebrow">Next Milestone</span>
+                  <h3>{p.nextMilestone}</h3>
+                </div>
+              </section>
+            )}
+            {["overview", "evidence"].includes(selectedSection) && (
+              <section id="evidence" className="detail-section">
+                <h2>Work You Can Inspect</h2>
+                <div className="project-evidence-layout">
+                  <div className="evidence-list">
+                    {p.evidence.map(e => (
+                      <article className="evidence-card" key={e.id}>
+                        <FileText size={25} />
+                        <div>
+                          <div className="tags">
+                            <Badge>{enumLabel(e.kind)}</Badge>
+                            {e.visibility === "private" && (
+                              <Badge>Private supporting material</Badge>
+                            )}
+                          </div>
+                          <h3>{e.title}</h3>
+                          {e.description && <p>{e.description}</p>}
+                          {e.mediaId ? (
+                            <MediaLink mediaId={e.mediaId} label="Open Stored Artifact" />
+                          ) : (
+                            e.url && (
+                              <a
+                                href={e.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-link"
+                              >
+                                Read artifact <ArrowUpRight size={16} />
+                              </a>
+                            )
+                          )}
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+            {["overview", "evidence"].includes(selectedSection) && (
+              <BuiltWithSection projectId={p.id} />
+            )}
+            {selectedSection === "roles" && (
+              <section id="roles" className="detail-section">
+                <div className="section-heading">
+                  <h2>Where You Could Contribute</h2>
+                  <Badge>
+                    {p.recruitment === "interest"
+                      ? `${recruitment.roleCount} planned`
+                      : `${recruitment.openRoles.length} accepting bids`}
+                  </Badge>
+                </div>
+                <p className="info-box">{recruitment.reason}</p>
+                {roles.length ? (
+                  roles.map(r => (
+                    <article className="role-card" key={r.id}>
                       <div>
                         <div className="tags">
-                          <Badge>{enumLabel(e.kind)}</Badge>
-                          {e.visibility === "private" && <Badge>Private supporting material</Badge>}
+                          {displayedRoleDisciplines(r).map(d => (
+                            <Badge key={d}>{enumLabel(d)}</Badge>
+                          ))}
+                          <Badge>{enumLabel(r.relationship)}</Badge>
+                          {r.status === "closed" && <Badge>Closed</Badge>}
                         </div>
-                        <h3>{e.title}</h3>
-                        {e.description && <p>{e.description}</p>}
-                        {e.mediaId ? (
-                          <MediaLink mediaId={e.mediaId} label="Open Stored Artifact" />
-                        ) : (
-                          e.url && (
-                            <a href={e.url} target="_blank" rel="noreferrer" className="text-link">
-                              Read artifact <ArrowUpRight size={16} />
-                            </a>
-                          )
-                        )}
+                        <h3>
+                          <BrowseLink to={`/projects/${p.id}/roles/${r.id}`}>{r.title}</BrowseLink>
+                        </h3>
+                        <p>{r.description}</p>
+                        <p className="role-pay">{compensationLabel(r.compensation)}</p>
+                        <span className="small muted">
+                          {weeklyLabel(r.terms)} · {r.terms.duration}
+                        </span>
                       </div>
+                      <RoleRecruitmentAction project={p} role={r} />
                     </article>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-          {selectedSection === "roles" && (
-            <section id="roles" className="detail-section">
-              <div className="section-heading">
-                <h2>Where You Could Contribute</h2>
-                <Badge>
-                  {p.recruitment === "interest"
-                    ? `${recruitment.roleCount} planned`
-                    : `${recruitment.openRoles.length} accepting bids`}
-                </Badge>
-              </div>
-              <p className="info-box">{recruitment.reason}</p>
-              {roles.length ? (
-                roles.map(r => (
-                  <article className="role-card" key={r.id}>
-                    <div>
-                      <div className="tags">
-                        {displayedRoleDisciplines(r).map(d => (
-                          <Badge key={d}>{enumLabel(d)}</Badge>
-                        ))}
-                        <Badge>{enumLabel(r.relationship)}</Badge>
-                        {r.status === "closed" && <Badge>Closed</Badge>}
-                      </div>
-                      <h3>
-                        <BrowseLink to={`/projects/${p.id}/roles/${r.id}`}>{r.title}</BrowseLink>
-                      </h3>
-                      <p>{r.description}</p>
-                      <p className="role-pay">{compensationLabel(r.compensation)}</p>
-                      <span className="small muted">
-                        {weeklyLabel(r.terms)} · {r.terms.duration}
-                      </span>
-                    </div>
-                    <RoleRecruitmentAction project={p} role={r} />
-                  </article>
-                ))
-              ) : (
-                <Empty
-                  title="No Roles Listed Yet"
-                  body="The owner is still defining the next contribution. Check back when another role opens."
-                />
-              )}
-              <DataPagination collection="roles" selectCollection />
-            </section>
-          )}
-          {["overview", "evidence"].includes(selectedSection) && (
-            <details className="detail-section project-ai-disclosure" open>
-              <summary>How AI Fits into the Work</summary>
-              <dl className="editorial-dl">
-                <dt>Tools</dt>
-                <dd>{p.aiTools}</dd>
-                <dt>Contributor Responsibility</dt>
-                <dd>{p.aiResponsibilities}</dd>
-                <dt>Human Review</dt>
-                <dd>{p.humanReview}</dd>
-              </dl>
-            </details>
-          )}
-          {selectedSection === "updates" && (
-            <section id="updates" className="detail-section">
-              <h2>Project Updates</h2>
-              {updates.length ? (
-                <ActivityTimeline
-                  entries={updates.map(u => ({
-                    id: u.id,
-                    at: u.createdAt,
-                    title: u.title,
-                    body: u.body,
-                    label: "Project Update"
-                  }))}
-                />
-              ) : (
-                <Empty
-                  title="No Public Updates Yet"
-                  body="Published progress notes will appear here when the owner shares them."
-                />
-              )}
-              <DataPagination collection="updates" selectCollection />
-            </section>
-          )}
-          {selectedSection === "team" && (
-            <section id="team" className="detail-section">
-              <h2>The People Responsible</h2>
-              <div className="team-grid">
-                {team.map(m => {
-                  const profile = data.profiles.find(p => p.id === m.profileId);
-                  return (
-                    <div className="team-person" key={m.id}>
-                      <Avatar person={profile} />
-                      <div>
-                        {profile ? (
-                          <Link to={profilePath(profile)}>{profile.name}</Link>
-                        ) : (
-                          <span>Private profile</span>
-                        )}
-                        <p>{m.title}</p>
-                        <Badge>{m.permission === "owner" ? "Project owner" : "Team member"}</Badge>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              <DataPagination collection="memberships" selectCollection />
-            </section>
-          )}
-          {selectedSection === "overview" && (
-            <section className="detail-section">
-              <h2>Collaboration Expectations</h2>
-              <p>{p.expectations}</p>
-              <details>
-                <summary>Contribution Ownership, Access and Departure</summary>
+                  ))
+                ) : (
+                  <Empty
+                    title="No Roles Listed Yet"
+                    body="The owner is still defining the next contribution. Check back when another role opens."
+                  />
+                )}
+                <DataPagination collection="roles" selectCollection />
+              </section>
+            )}
+            {["overview", "evidence"].includes(selectedSection) && (
+              <details className="detail-section project-ai-disclosure" open>
+                <summary>How AI Fits into the Work</summary>
                 <dl className="editorial-dl">
-                  {(["ownership", "portfolioUse", "credit", "access", "departure"] as const).map(
-                    k => (
-                      <div key={k}>
-                        <dt>{k === "portfolioUse" ? "Portfolio Use" : enumLabel(k)}</dt>
-                        <dd>{p.terms[k]}</dd>
-                      </div>
-                    )
-                  )}
+                  <dt>Tools</dt>
+                  <dd>{p.aiTools}</dd>
+                  <dt>Contributor Responsibility</dt>
+                  <dd>{p.aiResponsibilities}</dd>
+                  <dt>Human Review</dt>
+                  <dd>{p.humanReview}</dd>
                 </dl>
               </details>
-            </section>
-          )}
-          {selectedSection === "overview" && (
-            <>
-              <Freshness projectId={p.id} />
-              <ProjectExtras projectId={p.id} />
-            </>
-          )}
-        </div>
+            )}
+            {selectedSection === "updates" && (
+              <section id="updates" className="detail-section">
+                <h2>Project Updates</h2>
+                {updates.length ? (
+                  <ActivityTimeline
+                    entries={updates.map(u => ({
+                      id: u.id,
+                      at: u.createdAt,
+                      title: u.title,
+                      body: u.body,
+                      label: "Project Update"
+                    }))}
+                  />
+                ) : (
+                  <Empty
+                    title="No Public Updates Yet"
+                    body="Published progress notes will appear here when the owner shares them."
+                  />
+                )}
+                <DataPagination collection="updates" selectCollection />
+              </section>
+            )}
+            {selectedSection === "team" && (
+              <section id="team" className="detail-section">
+                <h2>The People Responsible</h2>
+                <div className="team-grid">
+                  {team.map(m => {
+                    const profile = data.profiles.find(p => p.id === m.profileId);
+                    return (
+                      <div className="team-person" key={m.id}>
+                        <Avatar person={profile} />
+                        <div>
+                          {profile ? (
+                            <Link to={profilePath(profile)}>{profile.name}</Link>
+                          ) : (
+                            <span>Private profile</span>
+                          )}
+                          <p>{m.title}</p>
+                          <Badge>
+                            {m.permission === "owner" ? "Project owner" : "Team member"}
+                          </Badge>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <DataPagination collection="memberships" selectCollection />
+              </section>
+            )}
+            {selectedSection === "overview" && (
+              <section className="detail-section">
+                <h2>Collaboration Expectations</h2>
+                <p>{p.expectations}</p>
+                <details>
+                  <summary>Contribution Ownership, Access and Departure</summary>
+                  <dl className="editorial-dl">
+                    {(["ownership", "portfolioUse", "credit", "access", "departure"] as const).map(
+                      k => (
+                        <div key={k}>
+                          <dt>{k === "portfolioUse" ? "Portfolio Use" : enumLabel(k)}</dt>
+                          <dd>{p.terms[k]}</dd>
+                        </div>
+                      )
+                    )}
+                  </dl>
+                </details>
+              </section>
+            )}
+            {selectedSection === "overview" && (
+              <>
+                <Freshness projectId={p.id} />
+                <ProjectExtras projectId={p.id} />
+              </>
+            )}
+          </div>
         </PassageLinks>
       </div>
     </PageFrame>
@@ -508,6 +544,7 @@ function RecruitmentHistory({ projectId, roleId }: { projectId?: string; roleId?
 }
 function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role }) {
   const person = usePerson();
+  const owner = useApp().data.profiles.find(profile => profile.id === p.ownerId);
   const recruitment = useRecruitment(p, r);
   const available = recruitment.apply;
   return (
@@ -517,109 +554,128 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
         {p.name} / Roles
       </Link>
       <PassageLinks>
-      <header className="role-identity">
-        <div className="tags">
-          {displayedRoleDisciplines(r).map(d => (
-            <Badge key={d}>{enumLabel(d)}</Badge>
-          ))}
-          <Badge>{enumLabel(r.relationship)}</Badge>
-          <Badge tone={available ? "active" : "neutral"}>{recruitment.label}</Badge>
-        </div>
-        <h1>{r.title}</h1>
-        <p className="lede">
-          {p.name} · {p.tagline}
-        </p>
-        <p className="role-proposition">{r.description}</p>
-        <p className="role-decision-facts">
-          {weeklyLabel(r.terms)} · {compensationLabel(r.compensation)}
-        </p>
-        <div className="actions">
-          <ShareRoleButton
-            project={p}
-            role={r}
-            status={recruitment.label}
-            tags={[...displayedRoleDisciplines(r).map(d => enumLabel(d)), enumLabel(r.relationship)]}
-            facts={`${weeklyLabel(r.terms)} · ${compensationLabel(r.compensation)}`}
-          />
-        </div>
-      </header>
-      <div className="two-column">
-        <aside
-          className="application-panel"
-          id={recruitment.state === "bid" ? "application-summary" : "application"}
-        >
-          <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
-          <OwnerResponsiveness ownerId={p.ownerId} />
-          <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
-          {p.demo && (
-            <p className="small muted">
-              {"Example project: participation follows the recruitment state and account permissions shown here."}
-            </p>
-          )}
-          {recruitment.state === "bid" ? (
-            <a className="button full" href="#application">
-              Apply for This Role
-              <ArrowRight size={18} />
-            </a>
-          ) : (
-            <>
-              <p>{recruitment.reason}</p>
-              {recruitment.state === "interest" ? (
-                <InterestAction project={p} />
-              ) : (
-                recruitment.href && (
-                  <Link className="button full" to={recruitment.href}>
-                    {recruitment.action}
-                    <ArrowRight size={18} />
-                  </Link>
-                )
-              )}
-            </>
-          )}
-        </aside>
-        <div className="role-brief">
-          <section className="detail-section">
-            <div className="role-contribution-intro">
-              <ProjectMedia project={p} />
-              <div>
-                <h2>What You’d Be Responsible For</h2>
-                <p>{r.responsibilities}</p>
-              </div>
-            </div>
-            <Tags items={r.skills} />
-          </section>
-          <RolePlanPanel projectId={p.id} roleId={r.id} />
-          <FitPanel roleId={r.id} personId={person?.id} />
-          <section className="detail-section">
-            <p className="eyebrow">Compensation & Expectations</p>
-            <TermsSummary
-              compensation={r.compensation}
-              terms={r.terms}
-              opportunities={r.opportunities}
+        <header className="role-identity">
+          <div className="tags">
+            {displayedRoleDisciplines(r).map(d => (
+              <Badge key={d}>{enumLabel(d)}</Badge>
+            ))}
+            <Badge>{enumLabel(r.relationship)}</Badge>
+            <Badge tone={available ? "active" : "neutral"}>{recruitment.label}</Badge>
+          </div>
+          <h1>{r.title}</h1>
+          <p className="lede">
+            {p.name} · {p.tagline}
+          </p>
+          <p className="role-proposition">{r.description}</p>
+          <p className="role-decision-facts">
+            {weeklyLabel(r.terms)} · {compensationLabel(r.compensation)}
+          </p>
+          <div className="actions">
+            <ShareRoleButton
+              project={p}
+              role={r}
+              status={recruitment.label}
+              tags={[
+                ...displayedRoleDisciplines(r).map(d => enumLabel(d)),
+                enumLabel(r.relationship)
+              ]}
+              facts={`${weeklyLabel(r.terms)} · ${compensationLabel(r.compensation)}`}
             />
-          </section>
-          <section className="detail-section">
-            <h2>The Recruitment Process</h2>
-            <ol className="process-list">
-              <li>The owner reviews your relevant examples and working availability.</li>
-              <li>
-                You can discuss the scope in a project conversation. A trial needs its own stated
-                work and compensation.
-              </li>
-              <li>
-                If there’s a fit, you’ll receive an offer with explicit terms. Joining the team
-                requires acceptance of the current revision.
-              </li>
-            </ol>
-          </section>
-          {recruitment.state === "bid" && (
-            <section id="application" className="detail-section role-application-section">
-              <h2>Your Application</h2>
-              <ApplicationForm role={r} />
+          </div>
+        </header>
+        <div className="two-column">
+          <aside
+            className="application-panel"
+            id={recruitment.state === "bid" ? "application-summary" : "application"}
+          >
+            <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
+            <OwnerResponsiveness ownerId={p.ownerId} />
+            <OwnerReliability ownerId={p.ownerId} />
+            <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
+            {p.demo && (
+              <p className="small muted">
+                {
+                  "Example project: participation follows the recruitment state and account permissions shown here."
+                }
+              </p>
+            )}
+            {recruitment.state === "bid" ? (
+              <a className="button full" href="#application">
+                Apply for This Role
+                <ArrowRight size={18} />
+              </a>
+            ) : (
+              <>
+                <p>{recruitment.reason}</p>
+                {recruitment.state === "interest" ? (
+                  <InterestAction project={p} />
+                ) : (
+                  recruitment.href && (
+                    <Link className="button full" to={recruitment.href}>
+                      {recruitment.action}
+                      <ArrowRight size={18} />
+                    </Link>
+                  )
+                )}
+              </>
+            )}
+          </aside>
+          <div className="role-brief">
+            <section className="detail-section">
+              <div className="role-contribution-intro">
+                <ProjectMedia project={p} />
+                <div>
+                  <h2>What You’d Be Responsible For</h2>
+                  <p>{r.responsibilities}</p>
+                </div>
+              </div>
+              <Tags items={r.skills} />
             </section>
-          )}
+            <RolePlanPanel projectId={p.id} roleId={r.id} />
+            <OverlapBar
+              mode="role"
+              otherLabel="the project owner"
+              otherId={p.ownerId}
+              other={{
+                window: owner?.workingWindow,
+                weekly: r.terms,
+                compensation: r.compensation.kinds
+              }}
+            />
+            <SuggestedPrep ids={r.suggestedPrepIds} />
+            <FitPanel roleId={r.id} personId={person?.id} />
+            <section className="detail-section">
+              <p className="eyebrow">Compensation & Expectations</p>
+              <TermsSummary
+                compensation={r.compensation}
+                terms={r.terms}
+                opportunities={r.opportunities}
+              />
+            </section>
+            <RoleTrialSummary trial={r.trial} />
+            <section className="detail-section">
+              <h2>The Recruitment Process</h2>
+              <ol className="process-list">
+                <li>The owner reviews your relevant examples and working availability.</li>
+                <li>
+                  {r.trial
+                    ? "The owner may offer this role's Scoped Trial first. Its work, hours and compensation are stated above."
+                    : "You can discuss the scope in a project conversation. A trial needs its own stated work and compensation."}
+                </li>
+                <li>
+                  If there’s a fit, you’ll receive an offer with explicit terms. Joining the team
+                  requires acceptance of the current revision.
+                </li>
+              </ol>
+            </section>
+            {recruitment.state === "bid" && (
+              <section id="application" className="detail-section role-application-section">
+                <h2>Your Application</h2>
+                <ApplicationForm role={r} />
+              </section>
+            )}
+          </div>
         </div>
-      </div>
       </PassageLinks>
     </PageFrame>
   );
@@ -772,11 +828,9 @@ function ApplicationFields({ role }: { role: Role }) {
         <ErrorBox error={task.error} />
         <button className="button full" disabled={task.pending || !person.portfolio.length}>
           {controlLabel(
-            (
-              <>
-                Submit Application <ArrowRight size={18} />
-              </>
-            )
+            <>
+              Submit Application <ArrowRight size={18} />
+            </>
           )}
         </button>
       </form>
@@ -949,7 +1003,10 @@ export function PersonDetail() {
   // An id or earlier address moves to the profile's current slug.
   useEffect(() => {
     if (profile?.slug && personId !== profile.slug)
-      navigate({ pathname: profilePath(profile), search: location.search, hash: location.hash }, { replace: true });
+      navigate(
+        { pathname: profilePath(profile), search: location.search, hash: location.hash },
+        { replace: true }
+      );
   }, [profile, personId, location.search, location.hash, navigate]);
   const [params, setParams] = useSearchParams();
   useEffect(() => {
@@ -970,7 +1027,11 @@ export function PersonDetail() {
       <BrowseReturn paths={["/people"]} fallback="/people" label="All People" />
       <div className="profile-header">
         <div className="profile-portrait ink">
-          <Avatar person={profile} size="hero" style={{ viewTransitionName: SHARED_ELEMENTS.personAvatar }} />
+          <Avatar
+            person={profile}
+            size="hero"
+            style={{ viewTransitionName: SHARED_ELEMENTS.personAvatar }}
+          />
         </div>
         <div className="profile-heading">
           <h1>
@@ -1060,7 +1121,7 @@ export function PersonDetail() {
               </dd>
             </>
           )}
-          {(profile.workingHours.trim()) && (
+          {profile.workingHours.trim() && (
             <>
               <dt>Working Availability</dt>
               <dd>{profile.workingHours}</dd>
@@ -1072,8 +1133,7 @@ export function PersonDetail() {
               <dd>{profileTimeZoneLabel(profile.timezone)}</dd>
             </>
           )}
-          {(profile.projectInterests.length > 0 ||
-            profile.legacyInterests?.length) && (
+          {(profile.projectInterests.length > 0 || profile.legacyInterests?.length) && (
             <>
               <dt>Project Interests</dt>
               <dd>
@@ -1087,8 +1147,20 @@ export function PersonDetail() {
             </>
           )}
         </dl>
+        <ContributorTrackRecord profileId={profile.id} />
       </div>
+      <OverlapBar
+        mode="person"
+        otherLabel={profile.name.split(" ")[0] || profile.name}
+        otherId={profile.id}
+        other={{
+          window: profile.workingWindow,
+          weekly: profile,
+          compensation: profile.compensationPreferences || []
+        }}
+      />
       <OwnerResponsiveness ownerId={profile.id} />
+      <OwnerReliability ownerId={profile.id} />
       <div className="profile-body">
         <div>
           <ProfessionalSections
@@ -1101,7 +1173,8 @@ export function PersonDetail() {
                     <Tags items={profile.skills} />
                     {profile.disciplines.length > 0 && (
                       <p className="small muted">
-                        <strong>Disciplines:</strong> {profile.disciplines.map(enumLabel).join(" · ")}
+                        <strong>Disciplines:</strong>{" "}
+                        {profile.disciplines.map(enumLabel).join(" · ")}
                       </p>
                     )}
                   </section>
@@ -1115,6 +1188,8 @@ export function PersonDetail() {
               </>
             }
           />
+          <ConfirmedContributions profileId={profile.id} />
+          <ShowcasedSolutions profileId={profile.id} />
           <Freshness personId={profile.id} />
           <ProfileExtras personId={profile.id} />
         </div>

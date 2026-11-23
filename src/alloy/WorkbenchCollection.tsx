@@ -15,22 +15,36 @@ import {
   ArrowLeft,
   Code,
   CaretDown,
+  Cube,
   FileText,
+  FilmSlate,
+  GameController,
   Hash,
   Image as ImageIcon,
   MagnifyingGlass,
   File,
-  Plus
+  Plus,
+  Waveform
 } from "@phosphor-icons/react";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useApp } from "../app/state";
 import { alloyApi, type Artifact, type Conversation, type Person } from "./api";
 import { humanDate, useAction, useAlloy, useTaskScope } from "./state";
 import { Empty, ErrorNotice, Field, Select } from "./ui";
+import { ActionPopover } from "./ActionPopover";
 
 import { contributionPath } from "./workbenchNavigation";
 import "./workbench.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import { BuildStartField, SpriteFields } from "./WorktableParts";
+import {
+  contributionTypes,
+  emptySpriteDraft,
+  isUploadedKind,
+  spriteFromDraft,
+  uploadRules,
+  type SpriteDraft
+} from "./workbenchFormats";
 
 export const intentLabels = {
   "just-sharing": "Take a Look",
@@ -44,17 +58,29 @@ type CollectionArtifact = Artifact & {
   owner?: Person;
   roomName?: string;
 };
+/** The icon that stands for a contribution's type, in lists and thumbnails. */
+function KindIcon({ kind, size }: { kind: Artifact["kind"]; size: number }) {
+  if (kind === "code") return <Code size={size} />;
+  if (kind === "image") return <ImageIcon size={size} />;
+  if (kind === "text") return <FileText size={size} />;
+  if (kind === "audio") return <Waveform size={size} />;
+  if (kind === "video") return <FilmSlate size={size} />;
+  if (kind === "model") return <Cube size={size} />;
+  if (kind === "build") return <GameController size={size} />;
+  return <File size={size} />;
+}
+const kindNames: Record<Artifact["kind"], string> = {
+  image: "Image",
+  text: "Text",
+  code: "Code",
+  audio: "Audio",
+  video: "Video",
+  model: "3D Model",
+  build: "Playable Build",
+  file: "File"
+};
 function ContributionThumbnail({ artifact }: { artifact: CollectionArtifact }) {
-  const fallback =
-    artifact.kind === "code" ? (
-      <Code size={34} />
-    ) : artifact.kind === "image" ? (
-      <ImageIcon size={34} />
-    ) : artifact.kind === "text" ? (
-      <FileText size={32} />
-    ) : (
-      <File size={32} />
-    );
+  const fallback = <KindIcon kind={artifact.kind} size={34} />;
   return (
     <span className="alloy-contribution-thumbnail">
       {artifact.previewMediaId ? (
@@ -110,13 +136,52 @@ export function HubWorkbenchCollection({
     ...(roomId ? { roomId } : {})
   });
   const returnTo = alloyPath(`/alloy/communities/${communityId}?${context}`);
+  const [addButton, setAddButton] = useState<HTMLButtonElement | null>(null);
+  const closeRoomChoice = () => {
+    const next = new URLSearchParams(params);
+    next.delete("addWork");
+    setParams(next);
+  };
   return (
     <section className="alloy-workbench-collection" aria-labelledby="hub-workbench-title">
+      {/* Title, search, Room filter and Add to Workbench share one header. */}
       <header className="alloy-workbench-heading">
-        <div>
-          <h1 id="hub-workbench-title">Workbench</h1>
-          <p>Work shared across this Hub.</p>
-        </div>
+        <h1 id="hub-workbench-title">Workbench</h1>
+        <form
+          className="alloy-workbench-toolbar"
+          onSubmit={event => {
+            event.preventDefault();
+            filter("q", query.trim());
+          }}
+        >
+          <label className="alloy-compound-search">
+            <MagnifyingGlass size={20} />
+            <span className="sr-only">Find a Contribution</span>
+            <input
+              type="search"
+              value={query}
+              maxLength={200}
+              placeholder="Find a contribution"
+              onChange={event => setQuery(event.target.value)}
+            />
+          </label>
+          <label className="alloy-workbench-room-filter">
+            <Hash size={18} />
+            <span className="sr-only">Filter by Room</span>
+            <Select
+              aria-label="Filter by Room"
+              value={roomId}
+              onChange={event => filter("roomId", event.target.value)}
+            >
+              <option value="">All Rooms</option>
+              {rooms.map(room => (
+                <option key={room.id} value={room.id}>
+                  {room.subject || "Room"}
+                </option>
+              ))}
+            </Select>
+          </label>
+        </form>
         {joined &&
           canAdd &&
           (onAdd ? (
@@ -126,9 +191,16 @@ export function HubWorkbenchCollection({
             </button>
           ) : (
             <button
+              ref={setAddButton}
               type="button"
               className="alloy-primary"
+              aria-haspopup="dialog"
+              aria-expanded={params.has("addWork")}
               onClick={() => {
+                if (params.has("addWork")) {
+                  closeRoomChoice();
+                  return;
+                }
                 const next = new URLSearchParams(params);
                 next.set("addWork", "true");
                 setParams(next);
@@ -139,41 +211,6 @@ export function HubWorkbenchCollection({
             </button>
           ))}
       </header>
-      <form
-        className="alloy-workbench-toolbar"
-        onSubmit={event => {
-          event.preventDefault();
-          filter("q", query.trim());
-        }}
-      >
-        <label className="alloy-compound-search">
-          <MagnifyingGlass size={22} />
-          <span className="sr-only">Find a Contribution</span>
-          <input
-            type="search"
-            value={query}
-            maxLength={200}
-            placeholder="Find a contribution"
-            onChange={event => setQuery(event.target.value)}
-          />
-        </label>
-        <label className="alloy-workbench-room-filter">
-          <Hash size={20} />
-          <span className="sr-only">Filter by Room</span>
-          <Select
-            aria-label="Filter by Room"
-            value={roomId}
-            onChange={event => filter("roomId", event.target.value)}
-          >
-            <option value="">All Rooms</option>
-            {rooms.map(room => (
-              <option key={room.id} value={room.id}>
-                {room.subject || "Room"}
-              </option>
-            ))}
-          </Select>
-        </label>
-      </form>
       {artifacts.length ? (
         <div className="alloy-contribution-table" role="table" aria-label="Hub Contributions">
           <div role="row" className="alloy-contribution-columns">
@@ -196,16 +233,8 @@ export function HubWorkbenchCollection({
                       {artifact.title}
                     </Link>
                     <small>
-                      {artifact.kind === "code" ? (
-                        <Code size={18} />
-                      ) : artifact.kind === "image" ? (
-                        <ImageIcon size={18} />
-                      ) : (
-                        <FileText size={18} />
-                      )}
-                      {artifact.kind === "text"
-                        ? "Text"
-                        : artifact.kind.charAt(0).toUpperCase() + artifact.kind.slice(1)}
+                      <KindIcon kind={artifact.kind} size={18} />
+                      {kindNames[artifact.kind]}
                       {artifact.observationCount !== undefined && (
                         <>
                           {" "}
@@ -271,9 +300,14 @@ export function HubWorkbenchCollection({
         </Empty>
       )}
       {more && <div className="alloy-workbench-more">{more}</div>}
-      {params.has("addWork") && canAdd && (
-        <section className="alloy-workbench-room-choice">
-          <h2>Choose a Room</h2>
+      <ActionPopover
+        anchor={params.has("addWork") && canAdd ? addButton : null}
+        title="Choose a Room"
+        width={280}
+        align="end"
+        close={closeRoomChoice}
+      >
+        <div className="alloy-workbench-room-choice">
           <p>Your contribution will be shared in this Room.</p>
           {rooms
             .filter(room => room.permissions.send)
@@ -287,19 +321,8 @@ export function HubWorkbenchCollection({
                 #{room.subject}
               </Link>
             ))}
-          <button
-            type="button"
-            className="alloy-secondary"
-            onClick={() => {
-              const next = new URLSearchParams(params);
-              next.delete("addWork");
-              setParams(next);
-            }}
-          >
-            Cancel
-          </button>
-        </section>
-      )}
+        </div>
+      </ActionPopover>
     </section>
   );
 }
@@ -360,21 +383,21 @@ export function ArtifactCreator({
     [intent, setIntent] = useState("just-sharing"),
     [text, setText] = useState(""),
     [notes, setNotes] = useState(""),
-    [media, setMedia] = useState<{ id: string; name: string }>();
+    [media, setMedia] = useState<{ id: string; name: string }>(),
+    [sprite, setSprite] = useState<SpriteDraft>(emptySpriteDraft),
+    [entryPoint, setEntryPoint] = useState("");
   const action = useAction(),
     upload = useAction();
   const openPicker = useUploadPicker();
   const uploadDestination = `artifact:new:${conversationId}:${kind}`;
+  const rules = isUploadedKind(kind) ? uploadRules[kind] : undefined,
+    fileHint = `The first file attaches to this contribution; additional files are saved in My Files. ${rules?.hint || ""}`;
   const [existingFiles, setExistingFiles] = useState(false);
   const previousInitialKind = useRef(initialKind);
   useEffect(() => {
     if (previousInitialKind.current === initialKind) return;
     previousInitialKind.current = initialKind;
-    if (
-      initialKind &&
-      initialKind !== kind &&
-      ["image", "code", "text", "file"].includes(initialKind)
-    ) {
+    if (initialKind && initialKind !== kind) {
       setMedia(undefined);
       setKind(initialKind);
     }
@@ -388,13 +411,19 @@ export function ArtifactCreator({
     await action.run(async () => {
       if (!["text", "code"].includes(kind) && !media)
         throw new Error("Upload or choose a file first.");
+      const spriteSheet = kind === "image" ? spriteFromDraft(sprite) : undefined;
+      const metadata = {
+        ...(spriteSheet ? { sprite: spriteSheet } : {}),
+        ...(kind === "build" && entryPoint.trim() ? { entryPoint: entryPoint.trim() } : {})
+      };
       const artifact = await alloyApi.createArtifact(conversationId, {
         title,
         kind,
         intent,
         text: kind === "text" || kind === "code" ? text : undefined,
         mediaId: media?.id,
-        notes
+        notes,
+        ...(Object.keys(metadata).length ? { metadata } : {})
       });
       if (isCurrentTask()) {
         setTitle("");
@@ -403,6 +432,8 @@ export function ArtifactCreator({
         setText("");
         setNotes("");
         setMedia(undefined);
+        setSprite(emptySpriteDraft);
+        setEntryPoint("");
         upload.clearError();
         done(artifact);
       }
@@ -445,10 +476,20 @@ export function ArtifactCreator({
                   setMedia(undefined);
                 }}
               >
-                <option value="image">Image</option>
-                <option value="text">Writing</option>
-                <option value="code">Code</option>
-                <option value="file">Plain Text File</option>
+                {contributionTypes.map(type => (
+                  <option key={type.kind} value={type.kind}>
+                    {type.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Sharing Purpose">
+              <Select value={intent} onChange={e => setIntent(e.target.value)}>
+                {Object.entries(intentLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
               </Select>
             </Field>
           </div>
@@ -465,14 +506,7 @@ export function ArtifactCreator({
               />
             </Field>
           ) : (
-            <Field
-              label="File"
-              hint={
-                kind === "image"
-                  ? "The first file attaches to this contribution; additional files are saved in My Files. PNG, JPEG, WebP, or GIF."
-                  : "The first file attaches to this contribution; additional files are saved in My Files. UTF-8 plain text or Markdown files."
-              }
-            >
+            <Field label="File" hint={fileHint}>
               <button
                 type="button"
                 className="alloy-secondary"
@@ -480,11 +514,8 @@ export function ArtifactCreator({
                 onClick={() =>
                   openPicker({
                     destination: "New Workbench Contribution",
-                    accept:
-                      kind === "image"
-                        ? "image/png,image/jpeg,image/webp,image/gif"
-                        : "text/plain,text/markdown,.txt,.md",
-                    hint: `The first file attaches to this contribution; additional files are saved in My Files. ${kind === "image" ? "PNG, JPEG, WebP, or GIF." : "UTF-8 plain text or Markdown."}`,
+                    accept: rules?.accept,
+                    hint: fileHint,
                     choose: files =>
                       selectUploadFiles(upload.run, () =>
                         uploadFiles(files, (file, index) =>
@@ -518,11 +549,7 @@ export function ArtifactCreator({
           )}
           {existingFiles && (
             <ExistingFilePicker
-              accept={
-                kind === "image"
-                  ? ["image/png", "image/jpeg", "image/webp", "image/gif"]
-                  : ["text/plain", "text/markdown"]
-              }
+              accept={rules?.mimes || []}
               close={() => setExistingFiles(false)}
               choose={row => {
                 supersedeUpload();
@@ -532,15 +559,8 @@ export function ArtifactCreator({
               }}
             />
           )}
-          <Field label="Sharing Purpose">
-            <Select value={intent} onChange={e => setIntent(e.target.value)}>
-              {Object.entries(intentLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          {kind === "image" && <SpriteFields value={sprite} change={setSprite} />}
+          {kind === "build" && <BuildStartField value={entryPoint} change={setEntryPoint} />}
           <details className="alloy-contribution-context">
             <summary>
               <CaretDown size={18} />
@@ -566,9 +586,11 @@ export function ArtifactCreator({
               action.pending || upload.pending || (!(kind === "code" || kind === "text") && !media)
             }
           >
-            {upload.pending ? "Uploading…" : action.pending ? "Adding to Workbench…" : (
-              "Add to Workbench"
-            )}
+            {upload.pending
+              ? "Uploading…"
+              : action.pending
+                ? "Adding to Workbench…"
+                : "Add to Workbench"}
           </button>
         </div>
       </form>

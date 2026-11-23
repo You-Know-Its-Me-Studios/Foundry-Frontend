@@ -26,6 +26,7 @@ import { fileApi } from "../files/api";
 import { marketplaceServices as market } from "../services/marketplace";
 import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hooks";
 import { localDateTime } from "./MarketplaceStoreManagement";
+import { PackagePreviewToggle } from "../components/MarketTrust";
 
 export function ReleaseManager({
   product,
@@ -482,6 +483,13 @@ export function ReleaseManager({
                       <button className="text-link" onClick={() => setExplore(file)}>
                         Explore Contents
                       </button>
+                    )}
+                    {fileReady(file) && isZipPackage(file) && file.purpose === "full" && (
+                      <PackagePreviewToggle
+                        fileId={file.id}
+                        enabled={file.packagePreview === true}
+                        onChanged={() => void details.refresh()}
+                      />
                     )}
                   </article>
                 ))

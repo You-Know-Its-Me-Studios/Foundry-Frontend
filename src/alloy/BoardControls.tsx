@@ -16,13 +16,16 @@ import "./workbench.css";
 
 export const titleCase = (value: string) =>
   value.replace(/(^|[- ])\w/g, part => part.replace("-", " ").toUpperCase());
-export const formatTaskDate = (value: string) =>
-  new Intl.DateTimeFormat(undefined, {
+/** A due date; the year shows only when it is not the current year. */
+export const formatTaskDate = (value: string, now = new Date()) => {
+  const date = new Date(value.length === 10 ? `${value}T00:00:00Z` : value);
+  return new Intl.DateTimeFormat(undefined, {
     month: "short",
     day: "numeric",
-    year: "numeric",
+    year: date.getUTCFullYear() === now.getUTCFullYear() ? undefined : "numeric",
     timeZone: "UTC"
-  }).format(new Date(value.length === 10 ? `${value}T00:00:00Z` : value));
+  }).format(date);
+};
 export const initials = (value: string) =>
   value
     .split(/\s+/)

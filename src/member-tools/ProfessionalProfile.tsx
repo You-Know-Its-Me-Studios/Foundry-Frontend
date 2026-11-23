@@ -3,6 +3,7 @@ import type { Profile } from "../domain/models";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { portfolioDestination } from "../services/portfolioDestination";
+import { receiptsApi } from "../services/receipts";
 import { Link } from "../components/ApplicationNavigation";
 import { ErrorBox, Modal } from "../components/ui";
 import {
@@ -36,6 +37,11 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
     () => portfolioDestination.resolve(profile.id),
     { enabled: !!owner && open }
   );
+  const confirmed = useExpansion(
+    `confirmed-contributions:${profile.id}`,
+    () => receiptsApi.confirmed(profile.id),
+    { enabled: !!owner && open }
+  );
   if (!owner) return null;
   const button = (
     <button
@@ -55,7 +61,8 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
     origin: window.location.origin,
     email: account?.email,
     portfolioUrl:
-      destination.data && destination.data.mode !== "profile" ? destination.data.url : undefined
+      destination.data && destination.data.mode !== "profile" ? destination.data.url : undefined,
+    confirmedContributions: confirmed.data?.receipts
   };
   const options = resumeOptions(owner, context),
     resume = buildResume(owner, choices, context);
@@ -181,9 +188,7 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
             disabled={task.pending}
             onClick={() => download("docx")}
           >
-            {(
-              "Download Word Document"
-            )}
+            {"Download Word Document"}
           </button>
         </div>
         <ErrorBox error={task.error} />

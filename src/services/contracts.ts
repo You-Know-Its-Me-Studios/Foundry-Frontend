@@ -29,7 +29,7 @@ export interface FoundryServices {
     expressInterest(input: { projectId: Id; message: string }): Promise<ExpressionOfInterest>;
     reviewInterest(id: Id, action: "reviewed" | "withdrawn"): Promise<void>;
     apply(input: ApplicationInput): Promise<Application>;
-    review(id: Id, status: "shortlisted" | "declined", trial?: string): Promise<void>;
+    review(id: Id, status: "shortlisted" | "declined"): Promise<void>;
     withdraw(id: Id): Promise<void>;
     invite(input: InvitationInput): Promise<Invitation>;
     respondInvitation(id: Id, accept: boolean): Promise<Conversation | undefined>;

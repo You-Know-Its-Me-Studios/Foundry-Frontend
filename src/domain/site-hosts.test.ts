@@ -7,7 +7,8 @@ describe("hosting identity", () => {
       "joinfoundry.xyz",
       "www.joinfoundry.xyz",
       "alloy.joinfoundry.xyz",
-      "localhost"
+      "localhost",
+      "dev-foundry-frontend.youknowitsmestudios.workers.dev"
     ])
       expect(isFoundryHost(host)).toBe(true);
   });

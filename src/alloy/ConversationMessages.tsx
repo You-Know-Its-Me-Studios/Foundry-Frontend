@@ -21,9 +21,9 @@ import { API_BASE, request } from "../services/api";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { ServiceError } from "../domain/models";
-import { alloyApi, type Detail, type Message } from "./api";
+import { alloyApi, type AttachmentSummary, type Detail, type Message } from "./api";
 import { useAction, useResource } from "./state";
-import { AMITY_PROFILE, Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
+import { AMITY_PROFILE, GITHUB_PROFILE, Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
 import { messageIdentity, type TimelineMessage } from "./delivery";
 import { revealMessage } from "./useTimelineScroll";
 import { submitMessageOnEnter } from "./messageKeyboard";
@@ -31,6 +31,7 @@ import { AmityAnswer } from "./Amity";
 import { EmojiPicker } from "./EmojiPicker";
 import { ActionPopover } from "./ActionPopover";
 import { InlineLoader } from "../components/loading/Loaders";
+import styles from "./WorkbenchMedia.module.css";
 export function messageDay(value?: string) {
   if (!value) return "";
   const date = new Date(value);
@@ -144,7 +145,9 @@ export function MessageRow({
   reply,
   thread,
   refresh,
-  retry
+  retry,
+  actionsOpen = false,
+  toggleActions
 }: {
   selected?: boolean;
   inThread?: boolean;
@@ -157,6 +160,9 @@ export function MessageRow({
   reply: () => void;
   thread: () => void;
   refresh: () => Promise<void>;
+  /** Touch screens show one message's actions at a time, after a tap on that message. */
+  actionsOpen?: boolean;
+  toggleActions?: () => void;
 }) {
   const person = usePerson()!,
     [editing, setEditing] = useState(false),
@@ -169,7 +175,9 @@ export function MessageRow({
     sender =
       message.senderId === AMITY_PROFILE.id
         ? AMITY_PROFILE
-        : detail.members.find(p => p.id === message.senderId),
+        : message.senderId === GITHUB_PROFILE.id
+          ? GITHUB_PROFILE
+          : detail.members.find(p => p.id === message.senderId),
     canManage = message.senderId === person.id || detail.conversation.permissions?.manageMessages;
   const support = detail.conversation.kind === "support";
   const canEdit = !support && message.senderId === person.id;
@@ -225,9 +233,33 @@ export function MessageRow({
       data-message-key={messageIdentity(message)}
       data-delivery={message.delivery}
       data-own={message.senderId === person.id || undefined}
+      // A continuation hides its repeated name and time unless something in that line matters.
+      data-meta={
+        continuation &&
+        !(message.work || pinned || message.editedAt || (message.delivery && message.delivery !== "pending"))
+          ? "quiet"
+          : undefined
+      }
       className={`alloy-message ${continuation ? "alloy-message-continuation" : "alloy-message-group-start"}${message.deletedAt ? " deleted" : ""}`}
+      onClick={event => {
+        if (
+          toggleActions &&
+          !(event.target as Element).closest("a, button, input, textarea, select, [role='menu']") &&
+          window.matchMedia?.("(max-width: 899px), (pointer: coarse)").matches
+        )
+          toggleActions();
+      }}
     >
       <Avatar person={sender} initials />
+      {continuation && (
+        <span className="alloy-message-gutter-time" aria-hidden="true">
+          {new Date(message.createdAt).toLocaleTimeString(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+          })}
+        </span>
+      )}
       <div className="alloy-message-content">
         <div className="alloy-message-meta">
           <strong>{sender?.name || "Member"}</strong>
@@ -312,7 +344,12 @@ export function MessageRow({
             {message.mediaIds.length > 0 && (
               <div className="alloy-message-attachments">
                 {message.mediaIds.map((mediaId, index) => (
-                  <MessageAttachment key={mediaId} mediaId={mediaId} index={index} />
+                  <MessageAttachment
+                    key={mediaId}
+                    mediaId={mediaId}
+                    index={index}
+                    summary={message.attachments?.find(item => item.id === mediaId)}
+                  />
                 ))}
               </div>
             )}
@@ -321,7 +358,10 @@ export function MessageRow({
               <button onClick={retry}>Retry</button>
             )}
             {!message.delivery && (
-              <div className="alloy-message-actions" data-open={!!more || !!reactionPicker}>
+              <div
+                className="alloy-message-actions"
+                data-open={!!more || !!reactionPicker || actionsOpen}
+              >
                 <button aria-label="Reply" data-tooltip="Reply" onClick={reply}>
                   <ArrowBendUpLeft size={20} weight="bold" />
                 </button>
@@ -613,11 +653,22 @@ function attachmentSize(bytes: number) {
     scale = unit === "KB" ? 1024 : 1024 * 1024;
   return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(bytes / scale)} ${unit}`;
 }
-function MessageAttachment({ mediaId, index }: { mediaId: string; index: number }) {
+function MessageAttachment({
+  mediaId,
+  index,
+  summary
+}: {
+  mediaId: string;
+  index: number;
+  /** What the file is, as the server described it; the member's own uploads are also known locally. */
+  summary?: AttachmentSummary;
+}) {
   const { services, data } = useApp(),
-    attachment = data.media.find(item => item.id === mediaId),
+    own = data.media.find(item => item.id === mediaId),
+    attachment = own || summary,
     download = useAction(),
     [previewFailed, setPreviewFailed] = useState(false),
+    [playFailed, setPlayFailed] = useState(false),
     [dimensions, setDimensions] = useState<{ width: number; height: number }>(),
     objectUrl = useRef(""),
     controller = useRef<AbortController | null>(null);
@@ -628,7 +679,13 @@ function MessageAttachment({ mediaId, index }: { mediaId: string; index: number 
     },
     []
   );
-  const imageSource = useMediaSource(mediaId, undefined, 768, attachment);
+  const imageSource = useMediaSource(mediaId, undefined, 768, own);
+  // Voice notes and screen clips play in place.
+  const recording = attachment?.mime.startsWith("audio/")
+    ? "audio"
+    : ["video/mp4", "video/webm"].includes(attachment?.mime || "")
+      ? "video"
+      : undefined;
   const original = `${API_BASE}/alloy/media/${encodeURIComponent(mediaId)}/content?app=alloy`;
   const name = attachment?.name || `Attachment ${index + 1}`;
   const canPreview =
@@ -668,10 +725,13 @@ function MessageAttachment({ mediaId, index }: { mediaId: string; index: number 
           download.error ||
           (previewFailed && attachment?.mime.startsWith("image/")
             ? "The image could not load. Retry or download the attachment."
-            : undefined)
+            : playFailed
+              ? "This recording could not be played here. Retry or download it."
+              : undefined)
         }
         retry={() => {
           setPreviewFailed(false);
+          setPlayFailed(false);
         }}
       />
       {original && (
@@ -703,6 +763,27 @@ function MessageAttachment({ mediaId, index }: { mediaId: string; index: number 
                 onError={() => setPreviewFailed(true)}
               />
             </a>
+          )}
+          {recording === "audio" && !playFailed && (
+            <audio
+              className={styles.attachmentPlayer}
+              controls
+              preload="metadata"
+              src={original}
+              aria-label={`Play ${name}`}
+              onError={() => setPlayFailed(true)}
+            />
+          )}
+          {recording === "video" && !playFailed && (
+            <video
+              className={styles.attachmentPlayer}
+              controls
+              playsInline
+              preload="metadata"
+              src={original}
+              aria-label={`Play ${name}`}
+              onError={() => setPlayFailed(true)}
+            />
           )}
           <figcaption>
             {!canPreview && <File size={20} aria-hidden="true" />}

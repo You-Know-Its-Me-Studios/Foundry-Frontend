@@ -21,6 +21,7 @@ import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
 import { ActionPopover } from "./ActionPopover";
 import { AnchorList } from "./RoomSidebar";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import { RoomGitHubSetting } from "./GitHubConnection";
 
 export function ConversationMenu({
   conversation,
@@ -61,133 +62,127 @@ export function ConversationMenu({
       backLabel={room ? "Back to Room" : "Back to Conversation"}
       className={room ? "alloy-room-settings-page" : ""}
     >
-      <div className="alloy-stack">
+      <div className="alloy-room-settings">
         <ErrorNotice error={action.error} />
-        {conversation.projectId && (
-          <Link
-            className="alloy-secondary"
-            to={`/projects/${conversation.projectId}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            View Foundry Project <ArrowUpRight size={16} />
-          </Link>
-        )}
-        <button
-          className="alloy-secondary"
-          disabled={action.pending}
-          onClick={() =>
-            void action.run(() =>
-              alloyApi.conversationAction(conversation.id, "mute", {
-                muted: !conversation.muted
-              })
-            )
-          }
+        <section
+          className="alloy-settings-group"
+          aria-labelledby={`settings-general-${conversation.id}`}
         >
-          <BellSlash size={18} />
-          {conversation.muted
-            ? room
-              ? "Unmute Room"
-              : "Unmute Conversation"
-            : room
-              ? "Mute Room"
-              : "Mute Conversation"}
-        </button>
-        {canManage && (
-          <form
-            className="alloy-stack"
-            onSubmit={e => {
-              e.preventDefault();
-              void action
-                .run(async () => {
-                  await alloyApi.conversationAction(conversation.id, "rename", {
-                    subject: subject ?? conversation.subject,
-                    ...(room && purpose !== undefined ? { purpose: purpose.trim() } : {})
-                  });
-                  return true;
-                })
-                .then(saved => {
-                  if (saved && isCurrentTask()) {
-                    setSubject(undefined);
-                    setPurpose(undefined);
-                  }
-                });
-            }}
-          >
-            <Field label={room ? "Room Name" : "Conversation Name"}>
-              <input
-                value={subject ?? conversation.subject}
-                required
-                maxLength={100}
-                disabled={action.pending}
-                onChange={e => setSubject(e.target.value)}
-              />
-            </Field>
-            {room && (
-              <Field
-                label="Room Purpose"
-                hint="Shown under the room name at the top of the conversation."
-              >
-                <textarea
-                  name="purpose"
-                  rows={2}
-                  maxLength={ROOM_PURPOSE_MAX_LENGTH}
-                  value={purpose ?? conversation.purpose ?? ""}
-                  disabled={action.pending}
-                  onChange={event => setPurpose(event.target.value)}
-                />
-              </Field>
-            )}
-            <button className="alloy-secondary" disabled={action.pending}>
-              {room ? "Save Room Details" : "Save Name"}
-            </button>
-          </form>
-        )}
-        {room && conversation.permissions.owner && (
-          <RoomAmitySetting conversation={conversation} done={done} />
-        )}
-        {conversation.kind === "room" && canManage && (
-          <button className="alloy-secondary" onClick={() => setAcl(true)}>
-            Room Permissions
-          </button>
-        )}
-        <button className="alloy-text-action" onClick={() => setReport(true)}>
-          <Flag size={18} /> {room ? "Report Room" : "Report Conversation"}
-        </button>
-        {conversation.kind === "group" && !conversation.permissions.owner && (
+          <h3 id={`settings-general-${conversation.id}`}>General</h3>
+          {conversation.projectId && (
+            <Link
+              className="alloy-secondary"
+              to={`/projects/${conversation.projectId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Foundry Project <ArrowUpRight size={16} />
+            </Link>
+          )}
           <button
+            className="alloy-secondary"
             disabled={action.pending}
             onClick={() =>
-              void action.run(async () => {
-                await alloyApi.conversationAction(conversation.id, "leave");
-                await global.refresh();
-                if (!isCurrentTask()) return;
-                close();
-                navigate(alloyPath("/alloy/messages"));
-              })
+              void action.run(() =>
+                alloyApi.conversationAction(conversation.id, "mute", {
+                  muted: !conversation.muted
+                })
+              )
             }
           >
-            Leave Group
+            <BellSlash size={18} />
+            {conversation.muted
+              ? room
+                ? "Unmute Room"
+                : "Unmute Conversation"
+              : room
+                ? "Mute Room"
+                : "Mute Conversation"}
           </button>
+          {canManage && (
+            <form
+              className="alloy-stack"
+              onSubmit={e => {
+                e.preventDefault();
+                void action
+                  .run(async () => {
+                    await alloyApi.conversationAction(conversation.id, "rename", {
+                      subject: subject ?? conversation.subject,
+                      ...(room && purpose !== undefined ? { purpose: purpose.trim() } : {})
+                    });
+                    return true;
+                  })
+                  .then(saved => {
+                    if (saved && isCurrentTask()) {
+                      setSubject(undefined);
+                      setPurpose(undefined);
+                    }
+                  });
+              }}
+            >
+              <Field label={room ? "Room Name" : "Conversation Name"}>
+                <input
+                  value={subject ?? conversation.subject}
+                  required
+                  maxLength={100}
+                  disabled={action.pending}
+                  onChange={e => setSubject(e.target.value)}
+                />
+              </Field>
+              {room && (
+                <Field
+                  label="Room Purpose"
+                  hint="Shown under the room name at the top of the conversation."
+                >
+                  <textarea
+                    name="purpose"
+                    rows={2}
+                    maxLength={ROOM_PURPOSE_MAX_LENGTH}
+                    value={purpose ?? conversation.purpose ?? ""}
+                    disabled={action.pending}
+                    onChange={event => setPurpose(event.target.value)}
+                  />
+                </Field>
+              )}
+              <button className="alloy-secondary" disabled={action.pending}>
+                {room ? "Save Room Details" : "Save Name"}
+              </button>
+            </form>
+          )}
+        </section>
+        {room && conversation.permissions.owner && (
+          <section
+            className="alloy-settings-group"
+            aria-labelledby={`settings-amity-${conversation.id}`}
+          >
+            <h3 id={`settings-amity-${conversation.id}`}>Amity AI</h3>
+            <RoomAmitySetting conversation={conversation} done={done} />
+          </section>
         )}
-        {canManage && (
-          <button className="alloy-danger-text" onClick={() => setRemove(true)}>
-            {room ? "Delete Room" : "Delete Conversation"}
+        {room && conversation.permissions.owner && (
+          <RoomGitHubSetting conversationId={conversation.id} />
+        )}
+        <section
+          className="alloy-settings-group"
+          aria-labelledby={`settings-danger-${conversation.id}`}
+        >
+          <h3 id={`settings-danger-${conversation.id}`}>
+            {room && canManage ? "Permissions & Danger Zone" : "Safety"}
+          </h3>
+          {conversation.kind === "room" && canManage && (
+            <button className="alloy-secondary" onClick={() => setAcl(true)}>
+              Room Permissions
+            </button>
+          )}
+          <button className="alloy-text-action" onClick={() => setReport(true)}>
+            <Flag size={18} /> {room ? "Report Room" : "Report Conversation"}
           </button>
-        )}
-        {remove && (
-          <div className="alloy-confirm">
-            <p>
-              {room
-                ? "Delete this Room and remove access for its members?"
-                : "Delete this conversation and remove access for its participants?"}
-            </p>
+          {conversation.kind === "group" && !conversation.permissions.owner && (
             <button
-              className="alloy-danger"
               disabled={action.pending}
               onClick={() =>
                 void action.run(async () => {
-                  await alloyApi.conversationAction(conversation.id, "delete");
+                  await alloyApi.conversationAction(conversation.id, "leave");
                   await global.refresh();
                   if (!isCurrentTask()) return;
                   close();
@@ -195,10 +190,39 @@ export function ConversationMenu({
                 })
               }
             >
+              Leave Group
+            </button>
+          )}
+          {canManage && (
+            <button className="alloy-danger-text" onClick={() => setRemove(true)}>
               {room ? "Delete Room" : "Delete Conversation"}
             </button>
-          </div>
-        )}
+          )}
+          {remove && (
+            <div className="alloy-confirm">
+              <p>
+                {room
+                  ? "Delete this Room and remove access for its members?"
+                  : "Delete this conversation and remove access for its participants?"}
+              </p>
+              <button
+                className="alloy-danger"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(async () => {
+                    await alloyApi.conversationAction(conversation.id, "delete");
+                    await global.refresh();
+                    if (!isCurrentTask()) return;
+                    close();
+                    navigate(alloyPath("/alloy/messages"));
+                  })
+                }
+              >
+                {room ? "Delete Room" : "Delete Conversation"}
+              </button>
+            </div>
+          )}
+        </section>
       </div>
     </TaskPage>
   );
@@ -218,7 +242,7 @@ function RoomAmitySetting({
   }, [conversation.id, conversation.amityEnabled]);
   return (
     <div className="alloy-stack">
-      <label className="alloy-check">
+      <label className="alloy-check alloy-toggle">
         <input
           type="checkbox"
           role="switch"
@@ -282,7 +306,7 @@ function RoomPermissions({
               });
             }}
           >
-            <fieldset className="alloy-stack" disabled={action.pending}>
+            <fieldset className="alloy-stack alloy-form-fields" disabled={action.pending}>
               <RoomAccessFields roles={state.data.community.roles} value={acl} onChange={setAcl} />
               <fieldset>
                 <legend>Deny Access Entirely</legend>

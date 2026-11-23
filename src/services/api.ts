@@ -23,6 +23,7 @@ import {
   API_ROOT,
   captureReadOptions,
   fetchJsonWithRecovery,
+  previewApiUrl,
   withReadScope,
   type RequestOptions
 } from "./connection";
@@ -388,15 +389,16 @@ async function resolveMediaUrl(id: string): Promise<string> {
     )
       .then(result => {
         if (!valid() || controller.signal.aborted) throw abortSession();
+        const url = previewApiUrl(result.url);
         const expires = result.expiresAt ? Date.parse(result.expiresAt) - 10_000 : 0;
         if (Number.isFinite(expires) && expires > Date.now()) {
           if (cache.size >= 256) {
             const oldest = cache.keys().next().value;
             if (oldest !== undefined) cache.delete(oldest);
           }
-          cache.set(key, { url: result.url, expires: Math.min(expires, Date.now() + 290_000) });
+          cache.set(key, { url, expires: Math.min(expires, Date.now() + 290_000) });
         }
-        return result.url;
+        return url;
       })
       .finally(() => {
         if (flights.get(key) === next) flights.delete(key);
@@ -773,7 +775,7 @@ export class HttpFoundry implements FoundryServices {
     expressInterest: b => request("/interest", "POST", b),
     reviewInterest: (id, action) => request(`/interest/${id}`, "PATCH", { action }),
     apply: b => request("/applications", "POST", b),
-    review: (id, status, trial) => request(`/applications/${id}`, "PATCH", { status, trial }),
+    review: (id, status) => request(`/applications/${id}`, "PATCH", { status }),
     withdraw: id => request(`/applications/${id}/withdraw`, "POST"),
     invite: b => request("/invitations", "POST", b),
     respondInvitation: (id, accept) => request(`/invitations/${id}/respond`, "POST", { accept }),

@@ -10,12 +10,13 @@ body:has(.alloy-layout) {
   background: var(--alloy-bg, #ffffff);
 }
 .alloy-app.alloy-layout {
-  --alloy-header-height: 62px;
+  --alloy-header-height: 48px;
+  --alloy-sidebar-width: 240px;
   position: relative;
   top: var(--alloy-viewport-top, 0px);
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  grid-template-rows: var(--alloy-header-height) minmax(0, 1fr) 64px;
+  grid-template-columns: var(--alloy-sidebar-width) minmax(0, 1fr);
+  grid-template-rows: var(--alloy-header-height) minmax(0, 1fr) 54px;
   grid-template-areas: "brand toolbar" "sidebar content" "account content";
   width: 100%;
   height: var(--alloy-viewport-height, 100dvh);
@@ -26,9 +27,9 @@ body:has(.alloy-layout) {
   overflow: hidden;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 899px) {
   .alloy-app.alloy-layout {
-    --alloy-header-height: 108px;
+    --alloy-header-height: 52px;
   }
 }
 .alloy-app .alloy-shell-brand {
@@ -40,7 +41,7 @@ body:has(.alloy-layout) {
   align-items: center;
   gap: 4px;
   padding: 0 16px;
-  border-right: 2.5px solid var(--outline);
+  border-right: 1px solid var(--alloy-border);
   background: var(--alloy-sidebar);
   font-size: 22px;
   font-weight: 700;
@@ -60,7 +61,7 @@ body:has(.alloy-layout) {
   min-width: 0;
   min-height: var(--alloy-header-height);
   padding: 4px 20px;
-  border-bottom: 2.5px solid var(--outline);
+  border-bottom: 1px solid var(--alloy-border);
   background: var(--alloy-bg);
   z-index: 30;
 }
@@ -71,7 +72,7 @@ body:has(.alloy-layout) {
   min-height: 0;
   min-width: 0;
   background: var(--alloy-sidebar);
-  border-right: 2.5px solid var(--outline);
+  border-right: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-sidebar-account {
   grid-area: account;
@@ -81,7 +82,7 @@ body:has(.alloy-layout) {
   min-width: 0;
   padding: 10px 12px;
   background: var(--alloy-sidebar);
-  border-right: 2.5px solid var(--outline);
+  border-right: 1px solid var(--alloy-border);
   position: relative;
 }
 .alloy-sidebar-account::before {
@@ -129,7 +130,7 @@ body:has(.alloy-layout) {
     gap: 8px;
     min-height: var(--alloy-header-height);
     padding: 4px 12px;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
   }
   .alloy-app .alloy-sidebar,
   .alloy-app .alloy-sidebar-account {

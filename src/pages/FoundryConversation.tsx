@@ -7,7 +7,7 @@ import { useExpansion } from "../app/expansion";
 import { useApp, useTask } from "../app/state";
 import { request } from "../services/api";
 import { DataState } from "../components/ExpansionUI";
-import { ALLOY_ORIGIN } from "../domain/origins";
+import { alloyPath } from "../domain/origins";
 type TranscriptMessage = ComponentProps<typeof FoundryTranscript>["messages"][number];
 type ConversationPage = {
   conversation: { subject: string };
@@ -145,7 +145,7 @@ export function FoundryConversation() {
               and seller support stays in its existing support flow.
             </p>
             <Link
-              to={ALLOY_ORIGIN}
+              to={alloyPath("/alloy")}
               onClick={event => {
                 if (
                   !window.dispatchEvent(

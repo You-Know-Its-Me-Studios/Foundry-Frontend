@@ -519,7 +519,7 @@ export type OrderKind =
   | "support";
 export interface Quote {
   /** Present on a membership that renews automatically: what the buyer is told and must agree to. */
-  renewal?: { disclosure: string; consent: string };
+  renewal?: { disclosure: string; consent: string; notice: string };
   discountTerms?: {
     code: string;
     percent: number;

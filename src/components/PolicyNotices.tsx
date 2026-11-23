@@ -4,6 +4,13 @@ import { useApp, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
 import { DateLabel, ErrorBox } from "./ui";
+import { ConsentBox, ConsentStatement } from "./ConsentText";
+
+/** The statements the server records, word for word, when a member agrees to a revision. */
+const revisionConsent = (kind: string) =>
+  kind === "privacy"
+    ? "By selecting “Agree and Continue”, I agree to the personal-information processing described in this revision of the Privacy Policy."
+    : "By selecting “Agree and Continue”, I agree to this revision of the Terms of Service.";
 type Notice = {
   id: string;
   policyId: string;
@@ -18,8 +25,7 @@ type Notice = {
 };
 export function PolicyNotices({ onboarding = false }: { onboarding?: boolean } = {}) {
   const { data, account } = useApp();
-  if (!data.session.profileId || (account?.onboardingRequired && !onboarding))
-    return null;
+  if (!data.session.profileId || (account?.onboardingRequired && !onboarding)) return null;
   return <MemberNotices key={data.session.profileId} onboarding={onboarding} />;
 }
 function MemberNotices({ onboarding }: { onboarding: boolean }) {
@@ -38,7 +44,6 @@ function MemberNotices({ onboarding }: { onboarding: boolean }) {
   );
   const unseen = useMemo(() => notices?.filter(notice => !notice.delivered) || [], [notices]);
   const refresh = state.refresh;
-  const [consent, setConsent] = useState<string[]>([]);
   const [deliveryError, setDeliveryError] = useState<Error>();
   useEffect(() => {
     let active = true;
@@ -100,34 +105,31 @@ function MemberNotices({ onboarding }: { onboarding: boolean }) {
           )}
           {n.kind === "express" && ["privacy", "terms"].includes(n.policyKind) && (
             <>
-              <label className="check-label">
-                <input
-                  type="checkbox"
-                  checked={consent.includes(n.id)}
-                  onChange={e =>
-                    setConsent(
-                      e.target.checked ? [...consent, n.id] : consent.filter(id => id !== n.id)
-                    )
-                  }
-                />
-                {n.policyKind === "privacy"
-                  ? "I agree to the personal-information processing described in this Privacy Policy revision."
-                  : "I have read and agree to this revision of the Terms of Service."}
-              </label>
+              <ConsentBox>
+                <p>
+                  <ConsentStatement
+                    text={revisionConsent(n.policyKind)}
+                    links={[
+                      {
+                        phrase: n.policyKind === "privacy" ? "Privacy Policy" : "Terms of Service",
+                        to: n.url,
+                        external: true
+                      }
+                    ]}
+                  />
+                </p>
+              </ConsentBox>
               <button
                 type="button"
                 className="button"
-                disabled={task.pending || !consent.includes(n.id)}
+                disabled={task.pending}
                 onClick={() =>
                   void task.run(async () => {
                     await request("/auth/policy-consent", "POST", {
                       policyId: n.policyId,
                       digest: n.digest,
                       accepted: true,
-                      text:
-                        n.policyKind === "privacy"
-                          ? "I agree to the personal-information processing described in this Privacy Policy revision."
-                          : "I have read and agree to this revision of the Terms of Service."
+                      text: revisionConsent(n.policyKind)
                     });
                     await request("/auth/policy-notices/seen", "POST", {
                       id: n.id,
@@ -137,7 +139,7 @@ function MemberNotices({ onboarding }: { onboarding: boolean }) {
                   }, "Consent saved.")
                 }
               >
-                Confirm Consent
+                Agree and Continue
               </button>
             </>
           )}

@@ -26,7 +26,19 @@ export type PortfolioCard = {
   works: { title: string; kind?: string; image?: string }[];
   url: string;
 };
-export type ShareCard = RoleCard | PortfolioCard;
+/** A devlog post for one completed milestone: what shipped, how far the project is, and the
+ * roles it is still recruiting for. */
+export type DevlogCard = {
+  kind: "devlog";
+  project: string;
+  milestone: string;
+  summary?: string;
+  progress: { complete: number; total: number };
+  openRoles: number;
+  cover?: string;
+  url: string;
+};
+export type ShareCard = RoleCard | PortfolioCard | DevlogCard;
 
 const WIDTH = 1200,
   HEIGHT = 630,
@@ -60,11 +72,26 @@ async function load(src?: string): Promise<ImageBitmap | undefined> {
   }
 }
 
-function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+function rounded(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
-function cover(ctx: CanvasRenderingContext2D, image: ImageBitmap, x: number, y: number, w: number, h: number, r: number) {
+function cover(
+  ctx: CanvasRenderingContext2D,
+  image: ImageBitmap,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
   const scale = Math.max(w / image.width, h / image.height);
   const sw = w / scale,
     sh = h / scale;
@@ -101,7 +128,14 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, lines:
   }
   return out;
 }
-function pill(ctx: CanvasRenderingContext2D, label: string, x: number, y: number, color: string, filled = false) {
+function pill(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  x: number,
+  y: number,
+  color: string,
+  filled = false
+) {
   const width = ctx.measureText(label).width + 28;
   rounded(ctx, x, y, width, 36, 18);
   if (filled) {
@@ -114,7 +148,16 @@ function pill(ctx: CanvasRenderingContext2D, label: string, x: number, y: number
   }
   return width;
 }
-function avatar(ctx: CanvasRenderingContext2D, t: ReturnType<typeof tokens>, image: ImageBitmap | undefined, name: string, x: number, y: number, size: number, radius: number) {
+function avatar(
+  ctx: CanvasRenderingContext2D,
+  t: ReturnType<typeof tokens>,
+  image: ImageBitmap | undefined,
+  name: string,
+  x: number,
+  y: number,
+  size: number,
+  radius: number
+) {
   if (image) cover(ctx, image, x, y, size, size, radius);
   else {
     rounded(ctx, x, y, size, size, radius);
@@ -124,7 +167,12 @@ function avatar(ctx: CanvasRenderingContext2D, t: ReturnType<typeof tokens>, ima
     ctx.font = `700 ${Math.round(size * 0.4)}px ${t.font}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const initials = name.split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase();
+    const initials = name
+      .split(/\s+/)
+      .map(part => part[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
     ctx.fillText(initials, x + size / 2, y + size / 2 + 2);
     ctx.textAlign = "left";
   }
@@ -152,7 +200,11 @@ function footer(ctx: CanvasRenderingContext2D, t: ReturnType<typeof tokens>, url
   ctx.textAlign = "left";
 }
 
-async function drawRole(ctx: CanvasRenderingContext2D, t: ReturnType<typeof tokens>, card: RoleCard) {
+async function drawRole(
+  ctx: CanvasRenderingContext2D,
+  t: ReturnType<typeof tokens>,
+  card: RoleCard
+) {
   const [image, ownerImage] = await Promise.all([load(card.cover), load(card.owner?.avatar)]);
   const left = PAD,
     columnWidth = 640;
@@ -178,7 +230,12 @@ async function drawRole(ctx: CanvasRenderingContext2D, t: ReturnType<typeof toke
   y += 4;
   ctx.fillStyle = t.muted;
   ctx.font = `500 24px ${t.font}`;
-  for (const line of wrap(ctx, [card.project, card.tagline].filter(Boolean).join(" · "), columnWidth, 1)) {
+  for (const line of wrap(
+    ctx,
+    [card.project, card.tagline].filter(Boolean).join(" · "),
+    columnWidth,
+    1
+  )) {
     ctx.fillText(line, left, y);
     y += 34;
   }
@@ -191,7 +248,8 @@ async function drawRole(ctx: CanvasRenderingContext2D, t: ReturnType<typeof toke
   }
   ctx.fillStyle = t.accent;
   ctx.font = `600 23px ${t.font}`;
-  for (const line of wrap(ctx, card.facts, columnWidth, 1)) ctx.fillText(line, left, Math.max(y + 16, 430));
+  for (const line of wrap(ctx, card.facts, columnWidth, 1))
+    ctx.fillText(line, left, Math.max(y + 16, 430));
   // Project cover, framed like the page's media, with the role's recruitment status.
   const coverX = left + columnWidth + 48,
     coverY = PAD,
@@ -222,14 +280,108 @@ async function drawRole(ctx: CanvasRenderingContext2D, t: ReturnType<typeof toke
     ctx.fillStyle = t.muted;
     ctx.font = `500 20px ${t.font}`;
     ctx.textBaseline = "middle";
-    ctx.fillText(wrap(ctx, `Posted by ${card.owner.name}`, coverW - 60, 1)[0] || "", coverX + 56, coverY + coverH + 44);
+    ctx.fillText(
+      wrap(ctx, `Posted by ${card.owner.name}`, coverW - 60, 1)[0] || "",
+      coverX + 56,
+      coverY + coverH + 44
+    );
   }
   footer(ctx, t, card.url);
 }
 
-async function drawPortfolio(ctx: CanvasRenderingContext2D, t: ReturnType<typeof tokens>, card: PortfolioCard) {
+async function drawDevlog(
+  ctx: CanvasRenderingContext2D,
+  t: ReturnType<typeof tokens>,
+  card: DevlogCard
+) {
+  const image = await load(card.cover);
+  const left = PAD,
+    columnWidth = 640;
+  ctx.textBaseline = "top";
+  ctx.font = `700 18px ${t.font}`;
+  pill(ctx, "DEVLOG", left, PAD, t.accent, true);
+  ctx.fillStyle = t.bg;
+  ctx.fillText("DEVLOG", left + 14, PAD + 9);
+  ctx.fillStyle = t.muted;
+  ctx.font = `600 24px ${t.font}`;
+  ctx.fillText(wrap(ctx, card.project, columnWidth - 140, 1)[0] || "", left + 132, PAD + 6);
+  let y = PAD + 64;
+  ctx.fillStyle = t.muted;
+  ctx.font = `600 22px ${t.font}`;
+  ctx.fillText("Milestone Complete", left, y);
+  y += 38;
+  ctx.fillStyle = t.text;
+  ctx.font = `700 52px ${t.font}`;
+  for (const line of wrap(ctx, card.milestone, columnWidth, 2)) {
+    ctx.fillText(line, left, y);
+    y += 60;
+  }
+  if (card.summary) {
+    y += 8;
+    ctx.font = `400 23px ${t.font}`;
+    for (const line of wrap(ctx, card.summary, columnWidth, 2)) {
+      ctx.fillText(line, left, y);
+      y += 33;
+    }
+  }
+  // Progress across every recorded milestone, then the roles still open.
+  const barY = Math.max(y + 24, 400),
+    share = card.progress.total
+      ? Math.min(card.progress.complete, card.progress.total) / card.progress.total
+      : 0;
+  rounded(ctx, left, barY, columnWidth, 14, 7);
+  ctx.fillStyle = t.line;
+  ctx.fill();
+  if (share > 0) {
+    rounded(ctx, left, barY, Math.max(14, columnWidth * share), 14, 7);
+    ctx.fillStyle = t.accent;
+    ctx.fill();
+  }
+  ctx.fillStyle = t.text;
+  ctx.font = `600 22px ${t.font}`;
+  ctx.fillText(
+    `${card.progress.complete} of ${card.progress.total} ${card.progress.total === 1 ? "milestone" : "milestones"} complete`,
+    left,
+    barY + 28
+  );
+  ctx.fillStyle = t.accent;
+  ctx.textAlign = "right";
+  ctx.fillText(
+    `${card.openRoles} open ${card.openRoles === 1 ? "role" : "roles"}`,
+    left + columnWidth,
+    barY + 28
+  );
+  ctx.textAlign = "left";
+  const coverX = left + columnWidth + 48,
+    coverW = WIDTH - PAD - coverX,
+    coverH = 400;
+  if (image) cover(ctx, image, coverX, PAD, coverW, coverH, 20);
+  else {
+    rounded(ctx, coverX, PAD, coverW, coverH, 20);
+    ctx.fillStyle = t.panel;
+    ctx.fill();
+    ctx.fillStyle = t.muted;
+    ctx.font = `700 34px ${t.font}`;
+    for (const [i, line] of wrap(ctx, card.project, coverW - 60, 3).entries())
+      ctx.fillText(line, coverX + 30, PAD + 40 + i * 44);
+  }
+  rounded(ctx, coverX, PAD, coverW, coverH, 20);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = t.line;
+  ctx.stroke();
+  footer(ctx, t, card.url);
+}
+
+async function drawPortfolio(
+  ctx: CanvasRenderingContext2D,
+  t: ReturnType<typeof tokens>,
+  card: PortfolioCard
+) {
   const works = card.works.slice(0, 3);
-  const [photo, ...images] = await Promise.all([load(card.avatar), ...works.map(work => load(work.image))]);
+  const [photo, ...images] = await Promise.all([
+    load(card.avatar),
+    ...works.map(work => load(work.image))
+  ]);
   // Identity, as at the top of the profile.
   avatar(ctx, t, photo, card.name, PAD, PAD, 168, 14);
   const textX = PAD + 168 + 36,
@@ -300,10 +452,14 @@ export async function composeShareCard(card: ShareCard): Promise<Blob> {
   ctx.fillStyle = t.bg;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   if (card.kind === "role") await drawRole(ctx, t, card);
+  else if (card.kind === "devlog") await drawDevlog(ctx, t, card);
   else await drawPortfolio(ctx, t, card);
   return new Promise((resolve, reject) =>
     canvas.toBlob(
-      blob => (blob ? resolve(blob) : reject(new Error("The image could not be created. Copy the link instead."))),
+      blob =>
+        blob
+          ? resolve(blob)
+          : reject(new Error("The image could not be created. Copy the link instead.")),
       "image/png"
     )
   );

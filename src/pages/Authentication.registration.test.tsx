@@ -136,6 +136,11 @@ afterEach(async () => {
   host.remove();
 });
 
+/** The Terms of Service link in the agreement statement under Create Account. */
+const termsLink = () =>
+  [...host.querySelectorAll<HTMLAnchorElement>("a")].find(
+    link => link.textContent === "Terms of Service"
+  );
 it("keeps creation pending until actual Terms load and the age is confirmed, with an exact link", async () => {
   let resolve!: (value: typeof first) => void;
   mock.shown.mockImplementationOnce(
@@ -151,10 +156,12 @@ it("keeps creation pending until actual Terms load and the age is confirmed, wit
   expect(mock.register).not.toHaveBeenCalled();
   await act(async () => resolve(first));
   expect(createButton().disabled).toBe(true);
-  expect(host.querySelector(".authentication-consent a")?.getAttribute("href")).toBe(first.url);
+  expect(termsLink()?.getAttribute("href")).toBe(first.url);
   // The only checkbox is the age confirmation; the Terms are accepted by the statement.
   expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
-  expect(host.querySelector('input[name="adult"]')!.closest("label")!.textContent).toBe("I am 18 or older");
+  expect(host.querySelector('input[name="adult"]')!.closest("label")!.textContent).toBe(
+    "I am 18 or older"
+  );
   await submit();
   expect(mock.register).not.toHaveBeenCalled();
   await confirmAge();
@@ -165,10 +172,18 @@ it("keeps Google and GitHub sign-up closed until the age is confirmed", async ()
   mock.providers = ["google", "github"];
   await render();
   const controls = () => [...host.querySelectorAll<HTMLElement>(".authentication-providers > *")];
-  expect(controls().map(control => [control.tagName, (control as HTMLButtonElement).disabled])).toEqual([["BUTTON", true], ["BUTTON", true]]);
+  expect(
+    controls().map(control => [control.tagName, (control as HTMLButtonElement).disabled])
+  ).toEqual([
+    ["BUTTON", true],
+    ["BUTTON", true]
+  ]);
   expect(host.querySelector(".authentication-providers a")).toBeNull();
   await confirmAge();
-  expect(controls().map(control => control.getAttribute("href"))).toEqual(["/auth/google", "/auth/github"]);
+  expect(controls().map(control => control.getAttribute("href"))).toEqual([
+    "/auth/google",
+    "/auth/github"
+  ]);
 });
 
 it("preserves input and requires a deliberate resubmit when Terms change", async () => {
@@ -185,7 +200,7 @@ it("preserves input and requires a deliberate resubmit when Terms change", async
   await submit();
   expect(mock.register).toHaveBeenCalledTimes(1);
   expect(host.textContent).toContain("Review the updated Terms.");
-  expect(host.querySelector(".authentication-consent a")?.getAttribute("href")).toBe(second.url);
+  expect(termsLink()?.getAttribute("href")).toBe(second.url);
   expect([...host.querySelectorAll<HTMLInputElement>("input")].map(input => input.value)).toEqual(
     expect.arrayContaining([
       "Retained Person",
@@ -234,12 +249,17 @@ it("binds the final OAuth create action to the shown Terms without creating anot
   expect(mock.complete).not.toHaveBeenCalled();
   await confirmAge();
   await submit();
-  expect(mock.complete).toHaveBeenCalledWith("Provider Member", "provider_member", {
-    policyId: first.policyId,
-    digest: first.digest,
-    guidelinesPolicyId: first.guidelinesPolicyId,
-    guidelinesDigest: first.guidelinesDigest,
-    statement
-  }, true);
+  expect(mock.complete).toHaveBeenCalledWith(
+    "Provider Member",
+    "provider_member",
+    {
+      policyId: first.policyId,
+      digest: first.digest,
+      guidelinesPolicyId: first.guidelinesPolicyId,
+      guidelinesDigest: first.guidelinesDigest,
+      statement
+    },
+    true
+  );
   expect(mock.register).not.toHaveBeenCalled();
 });

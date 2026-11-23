@@ -27,8 +27,9 @@ import {
 import { Avatar, ErrorNotice, Loading, PageTitle, Select } from "./ui";
 import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
 import "./settings.css";
+import { AgentAccessSettings } from "./AgentAccess";
 
-export type SettingsSection = "appearance" | "notifications" | "communication" | "profile";
+export type SettingsSection = "appearance" | "notifications" | "communication" | "profile" | "agents";
 const sections: { id: SettingsSection; label: string; path: string }[] = [
   { id: "appearance", label: "Appearance", path: alloyPath("/alloy/settings") },
   {
@@ -41,7 +42,8 @@ const sections: { id: SettingsSection; label: string; path: string }[] = [
     label: "Communication",
     path: alloyPath("/alloy/settings/communication")
   },
-  { id: "profile", label: "Profile", path: alloyPath("/alloy/settings/profile") }
+  { id: "profile", label: "Profile", path: alloyPath("/alloy/settings/profile") },
+  { id: "agents", label: "AI Agents", path: alloyPath("/alloy/settings/agents") }
 ];
 /** The two profile details people see in conversation. They belong to the one
  * profile shared with Foundry, which keeps every other account setting. */
@@ -87,7 +89,7 @@ function ProfileSettings() {
     >
       <header className="alloy-settings-section-heading">
         <div>
-          <h2 id="profile-heading">Profile</h2>
+          <h2 id="profile-heading" className="sr-only">Profile</h2>
           <p>Your name and photo in Alloy and on Foundry.</p>
         </div>
         <p className="alloy-settings-status" role="status">
@@ -391,7 +393,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               <section className="alloy-settings-section" aria-labelledby="appearance-heading">
                 <header className="alloy-settings-section-heading">
                   <div>
-                    <h2 id="appearance-heading">Appearance</h2>
+                    <h2 id="appearance-heading" className="sr-only">Appearance</h2>
                     <p>Saved to your account across devices.</p>
                   </div>
                 </header>
@@ -465,7 +467,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               aria-labelledby="notifications-heading"
             >
               <header className="alloy-settings-section-heading">
-                <h2 id="notifications-heading">Notifications</h2>
+                <h2 id="notifications-heading" className="sr-only">Notifications</h2>
                 {saveState}
               </header>
               {bootstrap?.messageNotificationsEnabled === false && (
@@ -614,7 +616,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               className="alloy-settings-section alloy-communication-settings"
               aria-labelledby="communication-heading"
             >
-              <h2 id="communication-heading">Communication</h2>
+              <h2 id="communication-heading" className="sr-only">Communication</h2>
               <div className="alloy-settings-group">
                 <h3>Blocked People</h3>
                 <p>
@@ -683,6 +685,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
             </section>
           )}
           {section === "profile" && <ProfileSettings />}
+          {section === "agents" && <AgentAccessSettings />}
         </>
       )}
     </div>

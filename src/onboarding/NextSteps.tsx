@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Check } from "@phosphor-icons/react";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
@@ -23,18 +24,33 @@ type Suggestions = {
     complete: boolean;
   }[];
 };
-/** Mounted by the two home pages only. Completion comes from saved records. */
-export function NextSteps() {
+/** Mounted by the two home pages only. Completion comes from saved records. A dismissible list
+ * (Alloy Home Base) can be hidden per profile and hides itself once every step is complete. */
+export function NextSteps({ dismissible = false }: { dismissible?: boolean } = {}) {
   const person = usePerson(),
     { account } = useApp(),
     application = currentApplication();
   const enabled = !!person && !account?.onboardingRequired;
+  const hiddenKey = `foundry:${application}:next-steps-hidden:${person?.id || "public"}`;
+  const [hidden, setHidden] = useState(() => {
+    if (!dismissible) return false;
+    try {
+      return localStorage.getItem(hiddenKey) === "true";
+    } catch {
+      return false;
+    }
+  });
   const state = useExpansion(
     `next-steps:${application}:${person?.id || "public"}`,
     () => request<Suggestions>("/workspace/next-steps"),
     { enabled }
   );
   if (!enabled) return null;
+  if (
+    dismissible &&
+    (hidden || (!!state.data?.total && state.data.completed >= state.data.total))
+  )
+    return null;
   return (
     <section className="setup-suggestions" aria-labelledby="next-steps-heading">
       <header>
@@ -46,6 +62,24 @@ export function NextSteps() {
           <span>
             {state.data.completed} of {state.data.total} complete
           </span>
+        )}
+        {dismissible && (
+          <button
+            type="button"
+            className="text-link"
+            onClick={event => {
+              // Focus would be lost with the section, so it moves to the page's main region.
+              event.currentTarget.closest<HTMLElement>("main")?.focus({ preventScroll: true });
+              setHidden(true);
+              try {
+                localStorage.setItem(hiddenKey, "true");
+              } catch {
+                // Hidden for this visit when browser storage is unavailable.
+              }
+            }}
+          >
+            Hide
+          </button>
         )}
       </header>
       <ErrorBox error={state.error} />

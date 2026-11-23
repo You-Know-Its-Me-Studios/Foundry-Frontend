@@ -35,8 +35,10 @@ export function publicDynamicPath(path: string) {
     DIRECTORY_PATHS.includes(path) ||
     (/^\/(people|projects|portfolio|stores|crews)\/[a-zA-Z0-9_-]+$/.test(path) &&
       path !== "/projects/new") ||
-    (!EDITORIAL_PATHS.includes(path) && /^\/learning\/(?!start\/|courses\/|sessions\/)[a-zA-Z0-9_-]+$/.test(path) &&
-      path !== "/learning/tools") ||
+    (!EDITORIAL_PATHS.includes(path) &&
+      /^\/learning\/(?!start\/|courses\/|sessions\/)[a-zA-Z0-9_-]+$/.test(path) &&
+      path !== "/learning/tools" &&
+      path !== "/learning/sprints") ||
     /^\/learning\/(courses|sessions)\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/learning\/courses\/[a-zA-Z0-9_-]+\/lessons\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/projects\/[a-zA-Z0-9_-]{1,100}\/roles\/[a-zA-Z0-9_-]{1,100}$/.test(path) ||

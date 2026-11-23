@@ -205,54 +205,78 @@ const render = (query = "") =>
     )
   );
 const sidebar = () => container.querySelector<HTMLElement>(".alloy-room-sidebar");
+const sidebars = () => container.querySelectorAll(".alloy-room-sidebar");
+const heading = () => sidebar()?.querySelector("h2")?.textContent;
 const anchorsButton = () =>
   container.querySelector<HTMLButtonElement>(".alloy-room-anchors-toggle")!;
+const membersButton = () =>
+  container.querySelector<HTMLButtonElement>(".alloy-room-members-toggle")!;
+const workbenchButton = () =>
+  container.querySelector<HTMLButtonElement>(".alloy-room-workbench-toggle")!;
+const tab = (label: string) =>
+  [...(sidebar()?.querySelectorAll<HTMLButtonElement>('[role="tab"]') || [])].find(
+    item => item.textContent === label
+  )!;
 const settle = () =>
   act(async () => {
     await Promise.resolve();
     await Promise.resolve();
   });
 
-it("shows the room's authorized members beside a mounted conversation by default", async () => {
+it("keeps the context rail closed by default on wide and narrow screens", async () => {
   await render();
   await settle();
-  expect(sidebar()?.dataset.presentation).toBe("column");
-  expect(sidebar()?.querySelector("h2")?.textContent).toBe("Members");
-  expect(mocks.sections).toHaveBeenCalledWith("room", "members", undefined, expect.anything());
-  expect(
-    [...sidebar()!.querySelectorAll(".alloy-room-members li strong")].map(node => node.textContent)
-  ).toEqual(["Current Member", "Reader Member"]);
-  expect(sidebar()!.querySelector('a[href="/people/author-only"]')).not.toBeNull();
-  // The persistent column replaces every Members control.
-  expect(
-    container.querySelector(".alloy-room-members-toggle, .alloy-chat-members-button")
-  ).toBeNull();
+  expect(sidebar()).toBeNull();
+  expect(mocks.sections).not.toHaveBeenCalledWith("room", "members", undefined, expect.anything());
+  await act(() => root.unmount());
+  root = createRoot(container);
+  mocks.wide = false;
+  await render();
+  await settle();
+  expect(sidebar()).toBeNull();
   expect(container.querySelector(".alloy-history")).not.toBeNull();
-  expect(container.querySelector(".alloy-composer")).not.toBeNull();
   expect(container.textContent).not.toMatch(/Online|Offline/);
 });
 
-it("toggles Anchors in place without unmounting the conversation or composer", async () => {
+it("opens Members, Anchors and Workbench as one docked column without unmounting the chat", async () => {
   await render();
   await settle();
   const history = container.querySelector(".alloy-history"),
     composer = container.querySelector(".alloy-composer");
-  expect(anchorsButton().getAttribute("aria-pressed")).toBe("false");
+  await act(async () => membersButton().click());
+  await settle();
+  expect(sidebar()?.dataset.presentation).toBe("column");
+  expect(heading()).toBe("Members");
+  expect(membersButton().getAttribute("aria-pressed")).toBe("true");
+  expect(
+    [...sidebar()!.querySelectorAll(".alloy-room-members li strong")].map(node => node.textContent)
+  ).toEqual(["Current Member", "Reader Member"]);
+  expect(sidebar()!.querySelector('a[href="/people/author-only"]')).not.toBeNull();
   await act(async () => anchorsButton().click());
   await settle();
-  expect(anchorsButton().getAttribute("aria-pressed")).toBe("true");
-  expect(sidebar()?.querySelector("h2")?.textContent).toBe("Anchors");
+  expect(heading()).toBe("Anchors");
   expect(sidebar()?.textContent).toContain(
     "Anchor important messages and content from this room to find them here."
   );
   expect(sidebar()?.textContent).not.toContain("Add Anchor");
+  await act(async () => workbenchButton().click());
+  await settle();
+  expect(heading()).toBe("Workbench");
+  expect(sidebar()?.textContent).toContain("No Contributions Yet");
+  expect(sidebars()).toHaveLength(1);
   expect(container.querySelector(".alloy-history")).toBe(history);
   expect(container.querySelector(".alloy-composer")).toBe(composer);
   expect(mocks.location.search).toBe("");
+  // Pressing the active tool closes the rail; so does the rail's own Close button.
+  await act(async () => workbenchButton().click());
+  await settle();
+  expect(sidebar()).toBeNull();
   await act(async () => anchorsButton().click());
   await settle();
-  expect(anchorsButton().getAttribute("aria-pressed")).toBe("false");
-  expect(sidebar()?.querySelector("h2")?.textContent).toBe("Members");
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('[aria-label="Close Anchors"]')!.click()
+  );
+  expect(sidebar()).toBeNull();
 });
 
 it("lists source-linked anchors with navigation and Unanchor, and offers no free-standing creation", async () => {
@@ -342,26 +366,34 @@ it("keeps the tools menu free of a Members entry and separates its navigation ac
   const menu = document.querySelector('[role="menu"][aria-label="Conversation Tools"]')!;
   const labels = [...menu.querySelectorAll('[role="menuitem"]')].map(item => item.textContent);
   expect(labels).not.toContain("Members");
+  expect(labels).not.toContain("Search Messages");
+  expect(labels.some(label => label?.startsWith("Back to"))).toBe(false);
   expect(labels[0]).toBe("Anchors");
   expect(menu.querySelector('[role="separator"]')).not.toBeNull();
   await act(async () => menu.querySelector<HTMLButtonElement>('[role="menuitem"]')!.click());
   await settle();
-  expect(sidebar()?.querySelector("h2")?.textContent).toBe("Anchors");
+  expect(heading()).toBe("Anchors");
 });
 
-it("uses a closable drawer instead of a third column on narrow screens", async () => {
+it("uses a closable drawer on narrow screens", async () => {
   mocks.wide = false;
   await render();
   await settle();
   expect(sidebar()).toBeNull();
-  const members = container.querySelector<HTMLButtonElement>(".alloy-room-members-toggle")!;
+  const members = membersButton();
   expect(members.getAttribute("aria-pressed")).toBe("false");
   members.focus();
   await act(async () => members.click());
   await settle();
   expect(sidebar()?.dataset.presentation).toBe("drawer");
   expect(members.getAttribute("aria-pressed")).toBe("true");
-  expect(document.activeElement).toBe(sidebar()!.querySelector("h2"));
+  // Focus lands on the visible active tab, and the conversation behind the drawer is inert.
+  expect(document.activeElement).toBe(
+    sidebar()!.querySelector('[role="tab"][aria-selected="true"]')
+  );
+  expect(container.querySelector(".alloy-conversation-workspace")?.hasAttribute("inert")).toBe(
+    true
+  );
   expect(container.querySelector(".alloy-history")).not.toBeNull();
   await act(async () => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -370,17 +402,68 @@ it("uses a closable drawer instead of a third column on narrow screens", async (
   expect(document.activeElement).toBe(members);
   await act(async () => anchorsButton().click());
   await settle();
-  expect(sidebar()?.querySelector("h2")?.textContent).toBe("Anchors");
+  expect(heading()).toBe("Anchors");
   await act(async () =>
     container.querySelector<HTMLButtonElement>('[aria-label="Close Anchors"]')!.click()
   );
   expect(sidebar()).toBeNull();
 });
 
-it("opens an older ?panel=pins link as the Anchors sidebar and keeps the anchor target", async () => {
+it("switches between Thread, Anchors, Workbench and Members inside one rail", async () => {
+  await render("?thread=decision-message");
+  await settle();
+  expect(sidebars()).toHaveLength(1);
+  expect(heading()).toBe("Thread");
+  expect(
+    [...sidebar()!.querySelectorAll('[role="tab"]')].map(item => item.textContent)
+  ).toEqual(["Thread", "Anchors", "Workbench", "Members"]);
+  expect(sidebar()!.querySelector(".alloy-thread-panel")).not.toBeNull();
+  for (const label of ["Anchors", "Workbench", "Members", "Thread"]) {
+    await act(async () => tab(label).click());
+    await settle();
+    expect(heading()).toBe(label);
+    expect(sidebars()).toHaveLength(1);
+  }
+  // Closing the rail closes the thread too.
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('[aria-label="Close Thread"]')!.click()
+  );
+  await settle();
+  expect(sidebar()).toBeNull();
+  expect(mocks.location.search).toBe("");
+});
+
+it("returns to the Thread tab when the open thread is chosen again from another tab", async () => {
+  await render("?thread=decision-message");
+  await settle();
+  await act(async () => tab("Anchors").click());
+  await settle();
+  expect(heading()).toBe("Anchors");
+  await act(async () =>
+    container
+      .querySelector<HTMLButtonElement>('.alloy-history .alloy-message [aria-label="Thread"]')!
+      .click()
+  );
+  await settle();
+  expect(heading()).toBe("Thread");
+});
+
+it("leaves the rail out entirely while a Contribution or upload fills the pane", async () => {
+  await render("?thread=decision-message&artifact=contribution-1");
+  await settle();
+  expect(sidebar()).toBeNull();
+  await act(() => root.unmount());
+  root = createRoot(container);
+  await render("?uploadWork=image");
+  await settle();
+  expect(sidebar()).toBeNull();
+  expect(mocks.sections).not.toHaveBeenCalledWith("room", "members", undefined, expect.anything());
+});
+
+it("opens an older ?panel=pins link as the Anchors rail and keeps the anchor target", async () => {
   await render("?panel=pins#alloy-anchor-pin-9");
   await settle();
-  expect(sidebar()?.querySelector("h2")?.textContent).toBe("Anchors");
+  expect(heading()).toBe("Anchors");
   expect(mocks.location.search).toBe("");
   expect(mocks.location.hash).toBe("#alloy-anchor-pin-9");
   expect(mocks.sections).toHaveBeenCalledWith(

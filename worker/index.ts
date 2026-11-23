@@ -1,8 +1,8 @@
 import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
-import { isFoundryHost } from "../src/domain/site-hosts";
+import { DEV_PREVIEW_HOST, isFoundryHost } from "../src/domain/site-hosts";
 import { runPaymentJobs } from "./payment-jobs";
-import { discoveryDocument, discoveryResource } from "./discovery";
+import { discoveryDocument, discoveryResource, siteOrigin } from "./discovery";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
 import { publicRedirectResponse } from "./public-redirect";
 import { publicPermanentRedirect } from "./permanent-redirects";
@@ -27,13 +27,16 @@ interface PortfolioMetadata {
 
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://challenges.cloudflare.com",
+  // 'wasm-unsafe-eval' lets the Workbench 3D viewer compile its meshopt decoder (WebAssembly only;
+  // JavaScript eval stays blocked).
+  "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://challenges.cloudflare.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' https: data: blob:",
   "font-src 'self'",
   "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
   "media-src 'self' https: blob:",
-  "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://challenges.cloudflare.com",
+  // foundry-delivery-dev plays Workbench builds for the dev branch preview.
+  "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://foundry-delivery-dev.youknowitsmestudios.workers.dev https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'none'",
@@ -158,9 +161,16 @@ export default {
       );
     }
 
+    if (url.hostname === DEV_PREVIEW_HOST && url.pathname.startsWith("/api/")) {
+      const api = new URL(env.API_BASE_URL);
+      const forwarded = new Request(`${api.origin}${url.pathname}${url.search}`, request);
+      // The API sends Google and GitHub sign-in started here back to this host.
+      forwarded.headers.set("X-Foundry-Return-Origin", url.origin);
+      return fetch(forwarded, { redirect: "manual" });
+    }
     const redirect = applicationHostRedirect(request);
     if (redirect) return withSecurityHeaders(redirect);
-    if (/\.workers\.dev$/.test(url.hostname)) return withSecurityHeaders(new Response("This application is available on joinfoundry.xyz.\n", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } }));
+    if (/\.workers\.dev$/.test(url.hostname) && !isFoundryHost(url.hostname)) return withSecurityHeaders(new Response("This application is available on joinfoundry.xyz.\n", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } }));
     if (/^\/(?:\.git|\.env|backups?|logs?)(?:[/.]|$)/i.test(url.pathname) || /\.(?:map|bak|sql|log|toml|env)$/i.test(url.pathname)) return withSecurityHeaders(new Response("Not Found\n", { status: 404 }));
     const shell = await applicationShell(request, env.ASSETS);
     if (shell) return withSecurityHeaders(shell);
@@ -181,13 +191,13 @@ export default {
       const legacyProduct = /^\/(?:products|community\/products)\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
       if (legacyProduct) {
         const destination = `/marketplace/products/${legacyProduct[1]}${url.search}`;
-        return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz${destination}` } }));
+        return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${siteOrigin(url)}${destination}` } }));
       }
       if (url.pathname.length > 1 && url.pathname.endsWith("/") && !/^\/(assets|media|evidence|licenses)\//.test(url.pathname)) {
         return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${url.origin}${url.pathname.replace(/\/+$/, "")}${url.search}` } }));
       }
       const permanent = publicPermanentRedirect(url);
-      if (permanent) return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `https://joinfoundry.xyz${permanent}` } }));
+      if (permanent) return withSecurityHeaders(new Response(null, { status: 301, headers: { Location: `${siteOrigin(url)}${permanent}` } }));
     }
     if (platform) {
       const sitemap = await sitemapResource(request, env);

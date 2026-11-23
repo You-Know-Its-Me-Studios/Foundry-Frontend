@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type ReactNode, type InputHTMLAttributes }
 
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
+import { ConsentBox, ConsentStatement } from "./ConsentText";
 import { resourceTypeLabel } from "../domain/learning";
 import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -384,8 +385,7 @@ export function PurchaseButton({
     requestId = useRef(crypto.randomUUID());
   const [quote, setQuote] = useState<Quote>(),
     [open, setOpen] = useState(false),
-    [discount, setDiscount] = useState(""),
-    [renewalAgreed, setRenewalAgreed] = useState(false);
+    [discount, setDiscount] = useState("");
   const config = useExpansion("purchase-pricing", () => expansionServices.commerce.pricing());
   const load = async () => {
     if (kind === "plus-monthly" || kind === "plus-annual") {
@@ -405,8 +405,6 @@ export function PurchaseButton({
       ...(discount ? { discountCode: discount } : {})
     });
     setQuote(q);
-    // A new quote can state a different price, so agreement to renewal starts over with it.
-    setRenewalAgreed(false);
     requestId.current = crypto.randomUUID();
     setOpen(true);
   };
@@ -438,11 +436,12 @@ export function PurchaseButton({
             onSubmit={e => {
               e.preventDefault();
               void task.run(async () => {
+                // Selecting the button under the renewal statement is the agreement to it.
                 const result = await expansionServices.commerce.checkout(
                   quote.id,
                   requestId.current,
                   false,
-                  quote.renewal ? renewalAgreed : undefined
+                  quote.renewal ? true : undefined
                 );
                 window.location.assign(result.url);
                 onComplete?.();
@@ -503,16 +502,6 @@ export function PurchaseButton({
               <summary>Full Purchase Terms</summary>
               <p className="preserve-lines small">{quote.terms}</p>
             </details>
-            <p className="small">
-              <Link
-                to="/terms"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Payment Terms and Refund Policy (Opens in a New Tab)"
-              >
-                Payment Terms and Refund Policy <ArrowUpRight size={14} />
-              </Link>
-            </p>
             <details className="purchase-discount">
               <summary>Discount Code</summary>
               <Field label="Code">
@@ -532,21 +521,6 @@ export function PurchaseButton({
               </button>
             </details>
 
-            {quote.renewal && (
-              <div className="purchase-renewal">
-                <p className="small">{quote.renewal.disclosure}</p>
-                <label className="checkbox-label">
-                  <input
-                    name="renewalConsent"
-                    type="checkbox"
-                    required
-                    checked={renewalAgreed}
-                    onChange={event => setRenewalAgreed(event.target.checked)}
-                  />
-                  <span>{quote.renewal.consent}</span>
-                </label>
-              </div>
-            )}
             <ErrorBox error={task.error} />
             {quote.total > 0 && config.data?.mode === "disabled" && (
               <p className="info-box">
@@ -556,11 +530,36 @@ export function PurchaseButton({
             {quote.total > 0 && (
               <ErrorBox error={config.error} retry={() => void config.refresh()} />
             )}
+            <ConsentBox>
+              {quote.renewal ? (
+                <p className="purchase-renewal">
+                  <ConsentStatement
+                    text={quote.renewal.consent}
+                    links={[
+                      { phrase: "Terms of Service", to: "/terms" },
+                      { phrase: "Privacy Policy", to: "/privacy" }
+                    ]}
+                  />{" "}
+                  {quote.renewal.notice}
+                </p>
+              ) : (
+                <p>
+                  This purchase follows the Full Purchase Terms above, the{" "}
+                  <Link to="/terms" target="_blank" rel="noopener noreferrer">
+                    Terms of Service
+                  </Link>{" "}
+                  and the{" "}
+                  <Link to="/terms" target="_blank" rel="noopener noreferrer">
+                    Payment Terms and Refund Policy
+                  </Link>
+                  .
+                </p>
+              )}
+            </ConsentBox>
             <button
               className="button full"
               disabled={
                 task.pending ||
-                (!!quote.renewal && !renewalAgreed) ||
                 (quote.total > 0 &&
                   (config.loading ||
                     !!config.error ||
@@ -568,9 +567,10 @@ export function PurchaseButton({
                     config.data?.mode === "disabled"))
               }
             >
-              {quote.total === 0 ? (
+              {quote.total === 0 && !quote.renewal ? (
                 "Confirm No-Charge Acquisition"
               ) : (
+                // The renewal statement names this label; keep the two the same.
                 "Continue to Checkout"
               )}
               <ArrowRight size={18} />

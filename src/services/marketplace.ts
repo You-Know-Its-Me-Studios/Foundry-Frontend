@@ -68,7 +68,8 @@ export interface MarketBilling {
 export interface QuoteInput {
   storefrontId: string;
   kind: MarketOrder["kind"];
-  lines?: MarketCartLine[];
+  /** `team` buys a Project Team License for a project the buyer owns. */
+  lines?: (MarketCartLine & { team?: { projectId: string } })[];
   code?: string;
 }
 /** Coding Assistant Tools only: the coding agent a file is for and the Windows versions it supports. */
@@ -531,9 +532,16 @@ export class HttpMarketplace implements MarketplaceServices {
                 transfer.progress(start + e.loaded, file.size);
                 progress?.(Math.min(99, Math.floor(((start + e.loaded) / file.size) * 100)));
               };
+              // Browsers report a lost connection and a storage refusal (CORS) the same way.
               xhr.onerror = () => {
                 detach();
-                reject(new Error("The upload was interrupted. Retry the file."));
+                reject(
+                  new Error(
+                    navigator.onLine
+                      ? "Storage refused the upload from this site. Retry the file, and contact support if it fails again."
+                      : "The upload was interrupted because you are offline. Reconnect and retry the file."
+                  )
+                );
               };
               xhr.onload = () => {
                 detach();

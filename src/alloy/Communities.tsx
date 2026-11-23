@@ -308,7 +308,8 @@ export function Communities() {
                   )}
                   {community.joined ? "Joined" : membershipLabels[community.visibility]}
                 </span>
-                {community.joined || community.visibility === "private" ? (
+                {/* A joined Hub opens from the card itself. */}
+                {community.joined ? null : community.visibility === "private" ? (
                   <Link
                     className="alloy-secondary"
                     to={alloyPath(`/alloy/communities/${community.id}`)}

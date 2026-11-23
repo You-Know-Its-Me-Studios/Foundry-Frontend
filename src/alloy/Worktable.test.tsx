@@ -75,6 +75,7 @@ vi.mock("../app/useSessionSelection", async () => {
 vi.mock("../uploads/hooks", () => ({
   useUploadDestination: () => vi.fn(),
   useUploadPicker: () => vi.fn(),
+  useUploads: () => undefined,
   selectUploadFiles: vi.fn()
 }));
 vi.mock("../files/MyFiles", () => ({ ExistingFilePicker: () => null }));
@@ -219,7 +220,11 @@ it("keeps comparison choices in the URL and returns to the full-width contributi
       .click()
   );
   expect(search).toContain("compare=v1");
-  expect(container.querySelectorAll(".alloy-text-comparison .alloy-text-preview")).toHaveLength(2);
+  // The two iterations are shown as one line-by-line comparison.
+  expect(
+    container.querySelector("[role=table][aria-label='Iteration 1 compared with Iteration 2']")
+  ).not.toBeNull();
+  expect(container.querySelectorAll(".alloy-text-comparison .alloy-text-preview")).toHaveLength(0);
   expect(container.textContent).toContain("Current iteration observation");
   await act(() =>
     [...container.querySelectorAll<HTMLButtonElement>("button")]
@@ -227,6 +232,7 @@ it("keeps comparison choices in the URL and returns to the full-width contributi
       .click()
   );
   expect(search).not.toContain("compare=");
+  expect(container.querySelector("[role=table]")).toBeNull();
   expect(container.querySelectorAll(".alloy-text-comparison .alloy-text-preview")).toHaveLength(1);
 });
 it("does not expose iteration creation or observation mutation without permission", async () => {
@@ -287,7 +293,7 @@ it("keeps a manual contribution type until the requested initial type changes", 
   await act(() => select.click());
   await act(() =>
     [...document.querySelectorAll<HTMLElement>("[role=option]")]
-      .find(option => option.textContent === "Image")!
+      .find(option => option.textContent === "Image or Spritesheet")!
       .click()
   );
   expect(select.textContent).toContain("Image");

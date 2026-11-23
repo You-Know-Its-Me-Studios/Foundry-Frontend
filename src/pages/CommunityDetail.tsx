@@ -28,6 +28,7 @@ import { DataState, PurchaseButton, dollars, label, recordPath } from "../compon
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { CommunityBody } from "../components/CommunityBodies";
 import { profilePath } from "../domain/profile-path";
+import { ChallengeSolutionPanel } from "../courses/ChallengeSolution";
 
 type CommunityRecord = CommunityMap[CommunityKind];
 type CommunityRecordKeys<T> = T extends unknown ? keyof T : never;
@@ -424,6 +425,12 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                   >
                     {detail?.kind === "sessions" && detail.record.kind === "challenge" && (
                       <ChallengeAccess challenge={detail.record} />
+                    )}
+                    {detail?.kind === "sessions" && detail.record.kind === "challenge" && !own && (
+                      <ChallengeSolutionPanel
+                        challengeId={detail.record.id}
+                        challengeTitle={detail.record.title}
+                      />
                     )}
                     {detail?.kind === "sessions" && !challenge && (
                       <CommunityBody

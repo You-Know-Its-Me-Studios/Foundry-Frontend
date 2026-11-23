@@ -54,27 +54,6 @@
   font-weight: 600;
   margin: 0;
 }
-.alloy-app .alloy-hub-context-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.alloy-app .alloy-hub-context-actions > a {
-  min-height: var(--alloy-button-height);
-  padding: 5px 12px;
-  font-size: var(--alloy-nav-size);
-}
-.alloy-member-stack {
-  display: flex;
-  padding-left: 8px;
-}
-.alloy-member-stack .alloy-avatar {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  margin-left: -8px;
-  border: 2px solid var(--alloy-bg);
-}
 .alloy-app .alloy-sidebar-search {
   display: flex;
   flex: 0 0 auto;
@@ -83,8 +62,11 @@
   min-height: var(--alloy-input-height);
   margin: 12px 12px 10px;
   padding: 0 12px;
-  --ink-shadow: none;
-  --ink-width: 2px;
+  border: 1px solid var(--alloy-border);
+  background: var(--alloy-input);
+  border-radius: var(--alloy-control-radius);
+  box-shadow: none;
+  filter: none;
 }
 .alloy-app .alloy-sidebar-search input {
   min-width: 0;
@@ -116,6 +98,7 @@
   margin: 0;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) > :is(a, button),
+.alloy-app .alloy-sidebar-row > a,
 .alloy-app .alloy-context-rooms > :is(a, button) {
   position: relative;
   display: flex;
@@ -147,6 +130,40 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Direct Messages keeps its link and a separate chevron for the recent conversations list. */
+.alloy-app .alloy-sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.alloy-app .alloy-sidebar-row > a {
+  flex: 1;
+}
+.alloy-app .alloy-sidebar-expand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--alloy-control-radius);
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-sidebar-expand:hover {
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-sidebar-expand > svg {
+  transition: transform 120ms ease-out;
+}
+.alloy-app .alloy-sidebar-expand[aria-expanded="true"] > svg {
+  transform: rotate(180deg);
+}
+.alloy-app .alloy-sidebar-dms > a .alloy-conversation-avatar {
+  flex-shrink: 0;
 }
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) a:hover,
 .alloy-app .alloy-rooms-trigger:hover {
@@ -209,7 +226,11 @@
   padding: 0 12px;
   font-size: var(--alloy-nav-size);
   font-weight: 400;
-  --ink-shadow: none;
+  border: 1px solid var(--alloy-border);
+  background: var(--alloy-input);
+  border-radius: var(--alloy-control-radius);
+  box-shadow: none;
+  filter: none;
 }
 .alloy-hub-trigger > svg {
   flex-shrink: 0;
@@ -400,15 +421,100 @@
   background: var(--alloy-accent);
 }
 .alloy-app .alloy-navigation-toggle,
-.alloy-app .alloy-navigation-back {
+.alloy-app .alloy-navigation-back,
+.alloy-app .alloy-drawer-actions,
+.alloy-app .alloy-sidebar-search-trigger {
   display: none;
+}
+.alloy-app .alloy-sidebar-collapse {
+  flex-shrink: 0;
+  margin-left: -8px;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-sidebar-collapse:hover {
+  color: var(--alloy-text);
+}
+
+/* Collapsed desktop navigation: an icon rail that keeps every destination reachable. */
+@media (min-width: 900px) {
+  .alloy-app.alloy-layout[data-sidebar="collapsed"] {
+    --alloy-sidebar-width: 56px;
+  }
+  .alloy-app[data-sidebar="collapsed"] .alloy-shell-brand {
+    justify-content: center;
+    padding: 0;
+  }
+  .alloy-app[data-sidebar="collapsed"] .alloy-shell-brand span,
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-search,
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-section-label,
+  .alloy-app[data-sidebar="collapsed"] .alloy-hub-trigger > svg:last-child,
+  .alloy-app[data-sidebar="collapsed"] .alloy-rooms-trigger > svg:last-child {
+    display: none;
+  }
+  /* Labels leave the rail visually but stay as each control's accessible name. */
+  .alloy-app[data-sidebar="collapsed"] .alloy-hub-trigger > span:first-of-type,
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-profile > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-search-trigger {
+    display: inline-flex;
+    align-self: center;
+    margin: 10px 0 6px;
+  }
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-scroll {
+    padding: 0 6px 12px;
+  }
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-hubs {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  .alloy-app[data-sidebar="collapsed"] :is(.alloy-workspace-nav, .alloy-sidebar-space) > :is(a, button),
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-row > a,
+  .alloy-app[data-sidebar="collapsed"] .alloy-hub-trigger {
+    justify-content: center;
+    gap: 0;
+    padding: 5px 0;
+  }
+  .alloy-app[data-sidebar="collapsed"] :is(.alloy-workspace-nav, .alloy-sidebar-space) :is(a, button) > span:not(.alloy-sidebar-unread) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .alloy-app[data-sidebar="collapsed"] :is(.alloy-sidebar-unread, .alloy-hub-unread) {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+  .alloy-app[data-sidebar="collapsed"] .alloy-hub-trigger {
+    position: relative;
+  }
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-account {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 0;
+  }
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-account::before {
+    left: 8px;
+    right: 8px;
+  }
 }
 @media (max-width: 1199px) {
   .alloy-app .alloy-context-actions {
     gap: 16px;
-  }
-  .alloy-member-stack {
-    display: none;
   }
   .alloy-app .alloy-context-path {
     gap: 8px;
@@ -417,6 +523,9 @@
   }
 }
 @media (max-width: 899px) {
+  .alloy-app .alloy-sidebar-collapse {
+    display: none;
+  }
   .alloy-app .alloy-navigation-toggle {
     display: inline-flex;
     align-items: center;
@@ -442,9 +551,6 @@
   .alloy-app .alloy-context-actions {
     margin-left: 0;
     gap: 8px;
-  }
-  .alloy-app .alloy-hub-context-actions {
-    display: none;
   }
   .alloy-app .alloy-foundry-link {
     font-size: var(--alloy-meta-size);
@@ -587,16 +693,16 @@
   outline-offset: 2px;
 }
 
+/* Phones keep one header row; Feedback, Foundry and Appearance move into the navigation drawer. */
 @media (max-width: 640px) {
-  .alloy-app .alloy-context-toolbar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 4px 8px;
-  }
   .alloy-app .alloy-context-actions {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: end;
-    max-inline-size: 100%;
+    display: none;
+  }
+  .alloy-app .alloy-drawer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 4px 16px 0;
   }
 }

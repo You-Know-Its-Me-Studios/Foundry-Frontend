@@ -15,4 +15,20 @@
     // the shared secret). Local development shares the production database.
     "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,http://localhost:5173,http://127.0.0.1:5173",
   },
+  "env": {
+    // Delivery for the dev branch (foundry-delivery-dev): the dev backend issues its links, and
+    // Workbench builds may be embedded on the dev preview. Same uploads bucket and secret.
+    "dev": {
+      "name": "foundry-delivery-dev",
+      "workers_dev": true,
+      "preview_urls": false,
+      "routes": [],
+      "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "foundry-uploads" }],
+      "vars": {
+        "API_URL": "https://foundry-backend-dev-hci68.ondigitalocean.app",
+        "LIVE_ORIGIN": "https://joinfoundry.xyz",
+        "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://dev-foundry-frontend.youknowitsmestudios.workers.dev",
+      },
+    },
+  },
 }

@@ -35,6 +35,8 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { authenticationPath } from "../domain/application";
 import type { MarketQuote } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
+import { UsedInProjects, WhatsInside } from "../components/MarketTrust";
+import { TeamPurchaseChoice } from "../components/TeamLicense";
 
 const informationTabs = [
   ["overview", "Overview"],
@@ -62,6 +64,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   );
   const d = state.data,
     p = d?.product;
+  const [teamProject, setTeamProject] = useState<string | null>(null);
   const [licenseId, setLicenseId] = useState(""),
     [amount, setAmount] = useState(""),
     [rating, setRating] = useState(0),
@@ -261,13 +264,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     ? "Pay What You Want"
                     : p.pricing === "free"
                       ? "Free"
-                      : money(option?.price || 0)}
+                      : money((teamProject !== null && option?.team?.price) || option?.price || 0)}
                 </h2>
                 <Field label="License" labelHidden>
                   <select
                     value={licenseId}
                     onChange={event => {
                       setLicenseId(event.target.value);
+                      setTeamProject(null);
                       const chosen = p.licenses.find(item => item.id === event.target.value);
                       setAmount(String((chosen?.price || 0) / 100));
                     }}
@@ -282,6 +286,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </select>
                 </Field>
                 {license?.text && <p className="commerce-license-excerpt">{license.text}</p>}
+                {option?.team && p.pricing === "fixed" && p.releaseState !== "preorder" && !preview && (
+                  <TeamPurchaseChoice
+                    tier={option.team}
+                    singlePrice={option.price}
+                    projectId={teamProject}
+                    onChange={setTeamProject}
+                  />
+                )}
                 {p.pricing === "pay-what-you-want" && (
                   <Field
                     label="Your Price (USD)"
@@ -313,7 +325,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 <div className="commerce-purchase-actions">
                   <button
                     className="button"
-                    disabled={unavailable}
+                    disabled={unavailable || teamProject !== null}
                     onClick={() =>
                       signedAction(async () => {
                         await market.addCart(selectedLine());
@@ -325,14 +337,19 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </button>
                   <button
                     className="button subtle"
-                    disabled={unavailable}
+                    disabled={unavailable || teamProject === ""}
                     onClick={() =>
                       signedAction(async () =>
                         setQuote(
                           await market.quote({
                             storefrontId: d.store.id,
                             kind: p.releaseState === "preorder" ? "preorder" : "purchase",
-                            lines: [selectedLine()]
+                            lines: [
+                              {
+                                ...selectedLine(),
+                                ...(teamProject ? { team: { projectId: teamProject } } : {})
+                              }
+                            ]
                           })
                         )
                       )
@@ -605,10 +622,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </details>
                   </>
                 )}
+                {tab === "overview" && !preview && <UsedInProjects productId={p.id} />}
                 {tab === "deliverables" && (
                   <section className="commerce-product-section">
                     <h2>Deliverables</h2>
                     <p className="preserve-lines">{p.deliverables}</p>
+                    {!preview && <WhatsInside productId={p.id} />}
                     {p.bundleProductIds.length > 0 && (
                       <section>
                         <h3>Included Products</h3>

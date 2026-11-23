@@ -10,7 +10,8 @@ import {
   MagnifyingGlass,
   SlidersHorizontal,
   Flag,
-  PencilSimple
+  PencilSimple,
+  X
 } from "@phosphor-icons/react";
 import { useAlloy, useResource, useTaskScope, errorText } from "./state";
 import { ErrorNotice, Loading } from "./ui";
@@ -35,6 +36,7 @@ import {
   FilterChoice
 } from "./BoardControls";
 import { TaskDialog } from "./BoardTaskDialog";
+import { ContextPackDialog } from "./Hive";
 export function HubBoard({ communityId }: { communityId: string }) {
   const [params, setParams] = useSearchParams(),
     { messaging, home, routeContext } = useAlloy(),
@@ -88,6 +90,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
     currentKey = useRef(key);
   const boardRoot = useRef<HTMLDivElement>(null);
   currentKey.current = key;
+  const [packOpen, setPackOpen] = useState(false);
   const [filters, setFilters] = useState<HTMLButtonElement | null>(null),
     [boardMenu, setBoardMenu] = useState<HTMLButtonElement | null>(null);
   const [editingColumn, setEditingColumn] = useState<BoardColumn>(),
@@ -128,6 +131,14 @@ export function HubBoard({ communityId }: { communityId: string }) {
       }),
     [messaging, communityId, state.refresh, state.invalidate]
   );
+  // Applied filters appear in the bar so each can be removed in place.
+  const assignee = state.data?.people.find(person => person.id === query.assigneeId);
+  const activeFilters = [
+    query.assigneeId && { key: "assignee", label: `Assignee: ${assignee?.name || "Selected"}` },
+    query.priority && { key: "priority", label: `Priority: ${titleCase(query.priority)}` },
+    query.blocked && { key: "blocked", label: query.blocked === "yes" ? "Blocked" : "Not Blocked" },
+    query.archived === "true" && { key: "archived", label: "Archived" }
+  ].filter((filter): filter is { key: string; label: string } => !!filter);
   const change = (name: string, value?: string) => {
     const next = new URLSearchParams(params);
     value ? next.set(name, value) : next.delete(name);
@@ -374,29 +385,14 @@ export function HubBoard({ communityId }: { communityId: string }) {
         ref={boardRoot}
         inert={!!selectedTask && narrow}
       >
-        <header className="alloy-board-heading">
-          <div>
-            <h1>Kanban Board</h1>
-            <p>
-              {hubName && (
-                <>
-                  {hubName}
-                  <span aria-hidden="true"> · </span>
-                </>
-              )}
-              {state.data
-                ? `${count} ${query.archived === "true" ? "Archived " : ""}${count === 1 ? "Task" : "Tasks"}`
-                : "Hub Tasks"}
-            </p>
-          </div>
-          {state.data?.canWrite && (
-            <button type="button" className="alloy-primary" onClick={() => open("new", "backlog")}>
-              <Plus size={18} />
-              Create Task
-            </button>
-          )}
-        </header>
-        <div className="alloy-board-toolbar">
+        {/* One bar: what is on the board, how to narrow it, and what to do next. */}
+        <header className="alloy-board-bar">
+          <h1 className="sr-only">Kanban Board{hubName ? ` · ${hubName}` : ""}</h1>
+          <span className="alloy-board-count">
+            {state.data
+              ? `${count} ${query.archived === "true" ? "Archived " : ""}${count === 1 ? "Task" : "Tasks"}`
+              : "Hub Tasks"}
+          </span>
           <label className="alloy-compound-search">
             <MagnifyingGlass size={20} />
             <span className="sr-only">Search Tasks</span>
@@ -433,7 +429,35 @@ export function HubBoard({ communityId }: { communityId: string }) {
           >
             <DotsThree size={22} />
           </button>
-        </div>
+          {activeFilters.length > 0 && (
+            <div className="alloy-board-chips" aria-label="Active Filters">
+              {activeFilters.map(filter => (
+                <button
+                  key={filter.key}
+                  type="button"
+                  className="alloy-board-chip"
+                  aria-label={`Remove Filter: ${filter.label}`}
+                  onClick={() => change(filter.key, undefined)}
+                >
+                  {filter.label}
+                  <X size={12} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="alloy-board-bar-actions">
+            <button type="button" className="alloy-secondary" onClick={() => setPackOpen(true)}>
+              Team Context Pack
+            </button>
+            {state.data?.canWrite && (
+              <button type="button" className="alloy-primary" onClick={() => open("new", "backlog")}>
+                <Plus size={18} />
+                Create Task
+              </button>
+            )}
+          </span>
+        </header>
+        {packOpen && <ContextPackDialog hubId={communityId} close={() => setPackOpen(false)} />}
         <ActionPopover
           anchor={filters}
           title="Filter Tasks"
@@ -605,48 +629,76 @@ export function HubBoard({ communityId }: { communityId: string }) {
                           )}
                           {task.title}
                         </button>
-                        <div className="alloy-task-labels">
-                          {task.labels.map(label => (
-                            <span key={label}>{label}</span>
-                          ))}
-                          {task.blocked && <span className="alloy-task-blocked">Blocked</span>}
-                        </div>
-                        {column !== "done" && (
-                          <div className="alloy-task-card-top">
-                            <span className={`alloy-task-priority priority-${task.priority}`}>
-                              <span />
-                              {titleCase(task.priority)}
-                            </span>
-                            {task.checklist.total > 0 && (
-                              <span>
-                                <CheckSquare size={14} />
-                                {task.checklist.done}/{task.checklist.total}
+                        {(task.labels.length > 0 || task.blocked) && (
+                          <div className="alloy-task-labels">
+                            {task.labels.slice(0, 2).map(label => (
+                              <span key={label}>{label}</span>
+                            ))}
+                            {task.labels.length > 2 && (
+                              <span
+                                className="alloy-task-more"
+                                data-tooltip={task.labels.slice(2).join(", ")}
+                                aria-label={`${task.labels.length - 2} more: ${task.labels.slice(2).join(", ")}`}
+                              >
+                                +{task.labels.length - 2}
                               </span>
                             )}
+                            {task.blocked && <span className="alloy-task-blocked">Blocked</span>}
                           </div>
                         )}
                         <footer>
+                          {column !== "done" && (
+                            <span
+                              className={`alloy-task-priority priority-${task.priority}`}
+                              data-tooltip={`${titleCase(task.priority)} Priority`}
+                              aria-label={`${titleCase(task.priority)} Priority`}
+                            >
+                              <span />
+                            </span>
+                          )}
+                          {task.number && <span>ALLOY-{task.number}</span>}
+                          {column !== "done" && task.checklist.total > 0 && (
+                            <span>
+                              <CheckSquare size={14} />
+                              {task.checklist.done}/{task.checklist.total}
+                            </span>
+                          )}
                           {task.dueDate && (
                             <span className="alloy-task-due">
-                              <CalendarBlank size={16} />
+                              <CalendarBlank size={14} />
                               <time dateTime={task.dueDate}>{formatTaskDate(task.dueDate)}</time>
                             </span>
                           )}
                           <span className="alloy-task-assignees">
-                            {task.assigneeIds.flatMap(id => {
-                              const person = state.data!.people.find(person => person.id === id);
-                              return person
-                                ? [
-                                    <span
-                                      key={id}
-                                      data-tooltip={person.name}
-                                      aria-label={person.name}
-                                    >
-                                      {initials(person.name)}
-                                    </span>
-                                  ]
-                                : [];
-                            })}
+                            {(() => {
+                              const people = task.assigneeIds.flatMap(id => {
+                                const person = state.data!.people.find(person => person.id === id);
+                                return person ? [person] : [];
+                              });
+                              const hidden = people.slice(2);
+                              return [
+                                ...people.slice(0, 2).map(person => (
+                                  <span
+                                    key={person.id}
+                                    data-tooltip={person.name}
+                                    aria-label={person.name}
+                                  >
+                                    {initials(person.name)}
+                                  </span>
+                                )),
+                                ...(hidden.length
+                                  ? [
+                                      <span
+                                        key="more"
+                                        data-tooltip={hidden.map(person => person.name).join(", ")}
+                                        aria-label={`${hidden.length} more: ${hidden.map(person => person.name).join(", ")}`}
+                                      >
+                                        +{hidden.length}
+                                      </span>
+                                    ]
+                                  : [])
+                              ];
+                            })()}
                           </span>
                         </footer>
                         {state.data!.canWrite && query.archived !== "true" && (
