@@ -385,8 +385,8 @@ test("real API: experience, invitations, uploads, saved items and published upda
     );
   await rp
     .getByLabel("Upload Supporting Material")
-    .setInputFiles(resolve("public/media/foundry-mark.webp"));
-  await expect(rp.getByText(/foundry-mark.webp · Stored/)).toBeVisible();
+    .setInputFiles(resolve("public/media/foundry-f.png"));
+  await expect(rp.getByText(/foundry-f.png · Stored/)).toBeVisible();
   await rp.getByRole("button", { name: "Save Changes", exact: true }).click();
   await expect(rp.getByRole("status")).toContainText(
     "Profile and preferences saved.",

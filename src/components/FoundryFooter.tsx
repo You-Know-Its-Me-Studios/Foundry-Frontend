@@ -10,8 +10,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
       <AnalyticsConsent />
       <div className="foundry-footer-intro">
         <Link to="/" className="foundry-footer-wordmark" aria-label="Foundry Home">
-          <img src="/media/foundry-mark.svg?v=copper" alt="" width="30" height="34" />
-          <span>foundry</span>
+          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="2169" height="725" />
         </Link>
         <p>From Idea to Finished Work.</p>
       </div>

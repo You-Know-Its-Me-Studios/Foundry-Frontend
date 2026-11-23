@@ -38,10 +38,8 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
             to={alloyPath("/alloy")}
             aria-label={`${name} Home`}
           >
-            <img
-              src={alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-mark.svg?v=copper"}
-              alt=""
-            />
+            {/* Only Alloy reaches this card; Foundry returns its own layout above. */}
+            <img src="/media/alloy-mark.svg?v=copper" alt="" />
             <span>{name}</span>
           </Link>
           <div className="authentication-form-content">{children}</div>

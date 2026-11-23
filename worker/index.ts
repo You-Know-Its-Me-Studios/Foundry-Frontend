@@ -214,8 +214,8 @@ export default {
       response = new HTMLRewriter()
         .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
         .on('link[rel="icon"]', { element: element => {
-          element.setAttribute("type", "image/svg+xml");
-          element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-mark.svg?v=copper");
+          element.setAttribute("type", alloy ? "image/svg+xml" : "image/png");
+          element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png");
         } })
         .transform(response);
     }
