@@ -21,7 +21,7 @@ it("preserves authorized initial titles and supports meaningful client titles wi
   apply()("/people", document, "People | Foundry");
   expect(document.title).toBe("People | Foundry");
   expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain(
-    "foundry-mark.svg"
+    "foundry-f.png"
   );
   apply()("/workspace/security", document, "Security | Foundry");
   expect(document.title).not.toContain("People");

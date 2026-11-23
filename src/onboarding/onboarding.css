@@ -394,14 +394,9 @@
 .setup-modal-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
-  font-size: 17px;
-  font-weight: 600;
 }
-.setup-modal-brand img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
+.setup-modal-brand .foundry-wordmark {
+  height: 34px;
 }
 .setup-modal-progress {
   flex: none;

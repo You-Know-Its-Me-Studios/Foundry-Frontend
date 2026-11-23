@@ -97,8 +97,7 @@ export function IdentityComplete() {
     <main className="container section narrow">
       <section className="panel form-stack" aria-labelledby="identity-complete-title">
         <span className="setup-modal-brand">
-          <img src="/media/foundry-mark.svg?v=copper" alt="" />
-          <span>foundry</span>
+          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="2169" height="725" />
         </span>
         <h1 id="identity-complete-title">Identity Verification</h1>
         {!result && !error ? (

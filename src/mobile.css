@@ -379,11 +379,8 @@
 }
 
 @media (max-width: 420px) {
-  .site-header .brand span {
-    font-size: 20px;
-  }
-  .site-header .brand {
-    gap: 6px;
+  .site-header .brand .foundry-wordmark {
+    height: 34px;
   }
   .app-content .page-head > .actions > .button {
     flex: 1 1 130px;
@@ -436,11 +433,8 @@
     padding-inline: 8px;
     gap: 4px;
   }
-  .site-header .brand {
-    gap: 5px;
-  }
-  .site-header .brand span {
-    font-size: 20px;
+  .site-header .brand .foundry-wordmark {
+    height: 34px;
   }
 }
 

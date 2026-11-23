@@ -63,8 +63,7 @@ export const FoundryHeader = forwardRef<
           {open ? <X size={23} /> : <List size={23} />}
         </button>
         <Link className="brand" to="/" prefetch="intent" aria-label="Foundry Home">
-          <img src="/media/foundry-mark.svg?v=copper" alt="" />
-          <span>foundry</span>
+          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="2169" height="725" />
         </Link>
         <HeaderNavigation
           pathname={pathname}
