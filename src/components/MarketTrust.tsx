@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CaretDown, CaretUp, FileArchive } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "./ApplicationNavigation";
@@ -125,51 +126,84 @@ function PackageContents({ productId, preview }: { productId: string; preview: P
     () => trustApi.packageContents(productId, preview.fileId),
     { enabled: open }
   );
+  const drawer = `package-drawer-${preview.fileId}`;
   return (
     <article className={styles.package}>
-      <h3>{preview.name}</h3>
-      <p className="small muted">
-        Version {preview.version} · {preview.platform} · {preview.fileCount.toLocaleString()}{" "}
-        {preview.fileCount === 1 ? "file" : "files"} · {marketFileSize(preview.totalSize)} unpacked
-      </p>
+      <div className={styles.packageHeader}>
+        <div className={styles.packageIdentity}>
+          <span className={styles.packageIcon}>
+            <FileArchive size={20} aria-hidden="true" />
+          </span>
+          <div className={styles.packageMeta}>
+            <h4>{preview.name}</h4>
+            <p>
+              Version {preview.version} · {preview.platform} · {preview.fileCount.toLocaleString()}{" "}
+              {preview.fileCount === 1 ? "file" : "files"} · {marketFileSize(preview.totalSize)}{" "}
+              unpacked
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className={`button subtle ${styles.packageToggle}`}
+          aria-expanded={open}
+          aria-controls={drawer}
+          onClick={() => setOpen(value => !value)}
+        >
+          {open ? <CaretUp size={15} aria-hidden="true" /> : <CaretDown size={15} aria-hidden="true" />}
+          {open ? "Hide Contents" : preview.readme ? "Inspect Files & README" : "Inspect Files"}
+        </button>
+      </div>
       <ul className={styles.types} aria-label="File Types">
         {preview.extensions.map(type => (
           <li key={type.extension || "none"}>
-            {type.extension ? `.${type.extension}` : "No extension"} · {type.files}
+            <span className={styles.typeName}>{type.extension ? `.${type.extension}` : "No extension"}</span>
+            <span className={styles.typeCount}>{type.files}</span>
           </li>
         ))}
-        {preview.otherExtensions > 0 && <li>{preview.otherExtensions} more types</li>}
+        {preview.otherExtensions > 0 && (
+          <li>
+            <span className={styles.typeCount}>{preview.otherExtensions} more types</span>
+          </li>
+        )}
       </ul>
-      {!open ? (
-        <button type="button" className="button subtle" onClick={() => setOpen(true)}>
-          {preview.readme ? "View Files and README" : "View Files"}
-        </button>
-      ) : (
-        <>
+      {open && (
+        <div className={styles.packageDrawer} id={drawer}>
           <ErrorBox error={state.error} />
+          {state.loading && !state.data && (
+            <p className="small muted" role="status">
+              Loading package contents...
+            </p>
+          )}
           {state.data?.readme?.text && (
-            <details open>
+            <details open className={styles.manifestBlock}>
               <summary>{state.data.readme.path}</summary>
               <pre className={styles.readme}>{state.data.readme.text}</pre>
               {state.data.readme.truncated && (
-                <p className="small muted">The README is longer than this preview.</p>
+                <p className={`small muted ${styles.manifestNote}`}>The README is longer than this preview.</p>
               )}
             </details>
           )}
           {state.data?.entries && (
-            <details>
-              <summary>All Files</summary>
+            <details className={styles.manifestBlock}>
+              <summary>
+                All Files
+                <span className={styles.summaryCount}>
+                  {state.data.entries.length.toLocaleString()}{" "}
+                  {state.data.entries.length === 1 ? "file" : "files"}
+                </span>
+              </summary>
               <ul className={styles.tree}>
                 {state.data.entries.map(entry => (
                   <li key={entry.path}>
                     <span>{entry.path}</span>
-                    <span className="muted">{marketFileSize(entry.size)}</span>
+                    <span>{marketFileSize(entry.size)}</span>
                   </li>
                 ))}
               </ul>
             </details>
           )}
-        </>
+        </div>
       )}
     </article>
   );
@@ -182,15 +216,19 @@ export function WhatsInside({ productId }: { productId: string }) {
   );
   if (!state.data?.packages.length) return null;
   return (
-    <section aria-labelledby="whats-inside-heading">
-      <h3 id="whats-inside-heading">What&apos;s Inside</h3>
-      <p className="small muted">
-        The seller shows each package&apos;s files and README before purchase. Files download after
-        purchase.
-      </p>
-      {state.data.packages.map(preview => (
-        <PackageContents key={preview.fileId} productId={productId} preview={preview} />
-      ))}
+    <section className={styles.whatsInside} aria-labelledby="whats-inside-heading">
+      <div className={styles.whatsInsideHeader}>
+        <h3 id="whats-inside-heading">What&apos;s Inside</h3>
+        <p>
+          The seller shows each package&apos;s files and README before purchase. Files download
+          after purchase.
+        </p>
+      </div>
+      <div className={styles.packageList}>
+        {state.data.packages.map(preview => (
+          <PackageContents key={preview.fileId} productId={productId} preview={preview} />
+        ))}
+      </div>
     </section>
   );
 }

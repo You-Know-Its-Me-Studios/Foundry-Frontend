@@ -207,6 +207,43 @@
   font: 600 20px/1.25 var(--font-sans, "IBM Plex Sans", sans-serif);
   margin: 0 0 14px;
 }
+/* Deliverables tab: summary, What's Inside and included products in one vertical rhythm. */
+.commerce-product-section.commerce-product-deliverables {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.commerce-product-section.commerce-product-deliverables .commerce-deliverables-head {
+  display: grid;
+  gap: 8px;
+}
+.commerce-product-section.commerce-product-deliverables .commerce-deliverables-head h2 {
+  margin: 0;
+}
+.commerce-product-section.commerce-product-deliverables .commerce-deliverables-head p {
+  margin: 0;
+  max-width: 68ch;
+  line-height: 1.6;
+}
+.commerce-product-section.commerce-product-deliverables .commerce-included-products {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.commerce-product-section.commerce-product-deliverables .commerce-included-products h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.commerce-product-section.commerce-product-deliverables .commerce-included-products ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .commerce-product-overview > div > section {
   display: flex;
   gap: 14px;
