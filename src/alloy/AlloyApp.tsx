@@ -318,15 +318,26 @@ function Shell() {
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
   const sidebarKey = `foundry:alloy:sidebar-collapsed:${person.id}`;
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+  const [collapsedPreference, setSidebarCollapsed] = useState(() => {
     try {
       return localStorage.getItem(sidebarKey) === "true";
     } catch {
       return false;
     }
   });
+  const desktop = () => window.matchMedia?.("(min-width: 900px)").matches ?? true;
+  // The icon rail exists only on desktop; the phone and tablet drawer always shows everything.
+  const [wideViewport, setWideViewport] = useState(desktop);
+  useEffect(() => {
+    const media = window.matchMedia?.("(min-width: 900px)");
+    if (!media) return;
+    const update = () => setWideViewport(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const sidebarCollapsed = collapsedPreference && wideViewport;
   const tip = (label: string) => (sidebarCollapsed ? label : undefined);
-  const desktop = () => window.matchMedia("(min-width: 900px)").matches;
   const collapseSidebar = (collapsed: boolean) => {
     setSidebarCollapsed(collapsed);
     try {

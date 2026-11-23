@@ -76,6 +76,7 @@ import { Recorder, canRecord, type RecordingKind } from "./Recorder";
 import {
   RoomSidebar,
   RoomSidebarProvider,
+  RoomSidebarWorkspace,
   useRoomSidebar,
   type RoomSidebarView
 } from "./RoomSidebar";
@@ -120,9 +121,9 @@ export function ConversationScreen() {
         views={railViews}
         suppressed={fullCanvasView}
       >
-        <div className="alloy-conversation-workspace">
+        <RoomSidebarWorkspace>
           <ConversationContent key={conversationId} id={conversationId} />
-        </div>
+        </RoomSidebarWorkspace>
         {!fullCanvasView && <RoomSidebarHost id={conversationId} />}
       </RoomSidebarProvider>
     </div>
@@ -1122,6 +1123,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 <button
                   type="button"
                   className="alloy-secondary alloy-room-anchors-toggle"
+                  aria-label="Anchors"
                   aria-pressed={sidebar.open && sidebar.view === "anchors"}
                   data-tooltip="Anchors"
                   onClick={() => sidebar.toggle("anchors")}
@@ -1134,6 +1136,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 <button
                   type="button"
                   className="alloy-secondary alloy-room-workbench-toggle"
+                  aria-label="Workbench"
                   aria-pressed={sidebar.open && sidebar.view === "workbench"}
                   data-tooltip="Workbench"
                   onClick={() => sidebar.toggle("workbench")}
@@ -1146,6 +1149,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 <button
                   type="button"
                   className="alloy-secondary alloy-room-members-toggle"
+                  aria-label="Members"
                   aria-pressed={sidebar.open && sidebar.view === "members"}
                   data-tooltip="Members"
                   onClick={() => sidebar.toggle("members")}
@@ -1407,6 +1411,8 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                       idPrefix={threadOnly ? "alloy-thread-message-" : "alloy-message-"}
                       thread={() => {
                         setThread(message.threadId || message.id);
+                        // The thread may already be in the URL while the rail shows another tab.
+                        sidebar?.show("thread");
                         setMatches(null);
                       }}
                       refresh={async () => {

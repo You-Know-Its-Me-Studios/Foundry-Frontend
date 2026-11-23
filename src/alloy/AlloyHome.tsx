@@ -310,7 +310,7 @@ export function HomeScreen() {
               )}
             </div>
           </section>
-          <NextSteps dismissible />
+          <NextSteps key={person.id} dismissible />
         </div>
         <aside className="alloy-home-supporting">
           {/* Joined Hubs are in the sidebar; here are the Hub Rooms that want attention. */}

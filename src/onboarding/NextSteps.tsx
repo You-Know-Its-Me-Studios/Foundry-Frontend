@@ -67,7 +67,9 @@ export function NextSteps({ dismissible = false }: { dismissible?: boolean } = {
           <button
             type="button"
             className="text-link"
-            onClick={() => {
+            onClick={event => {
+              // Focus would be lost with the section, so it moves to the page's main region.
+              event.currentTarget.closest<HTMLElement>("main")?.focus({ preventScroll: true });
               setHidden(true);
               try {
                 localStorage.setItem(hiddenKey, "true");

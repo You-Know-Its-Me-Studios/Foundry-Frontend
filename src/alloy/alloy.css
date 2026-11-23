@@ -1615,7 +1615,8 @@ html[data-theme="dark"] .alloy-modal {
 }
 
 @media (max-width: 899px), (pointer: coarse) {
-  .alloy-app:not(.alloy-modal-content) {
+  .alloy-app:not(.alloy-modal-content),
+  :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-density] {
     --alloy-input-height: 44px;
     --alloy-button-height: 44px;
     --alloy-row-height: 44px;
@@ -1934,10 +1935,20 @@ html[data-theme="dark"] .alloy-modal {
     padding: 12px 8px;
   }
   /* Touch: one message's actions at a time, shown after a tap on that message. */
+  /* Clipped rather than removed, so keyboard focus can still reach and reveal them. */
   .alloy-app .alloy-message-actions {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
+  .alloy-app .alloy-message:focus-within .alloy-message-actions,
   .alloy-app .alloy-message-actions[data-open="true"] {
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
     position: static;
     display: flex;
     max-width: none;

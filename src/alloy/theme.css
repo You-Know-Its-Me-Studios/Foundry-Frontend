@@ -112,13 +112,6 @@
   padding-block: var(--alloy-panel-padding);
 }
 @media (max-width: 899px), (pointer: coarse) {
-  :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"]) {
-    --alloy-button-height: 44px;
-    --alloy-input-height: 44px;
-    --alloy-row-height: 44px;
-    --alloy-composer-height: 48px;
-    --alloy-input-size: max(16px, var(--alloy-body-size));
-  }
   .alloy-app .account-page :is(.text-link, .account-section-chooser a) {
     min-height: 44px;
   }
@@ -178,4 +171,17 @@ body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy
   --alloy-control-radius: 6px;
   --alloy-panel-radius: 8px;
   --alloy-popup-radius: 8px;
+}
+
+/* Touch: 44px targets and a 16px input font win over both density presets, so this comes after
+   the token defaults and matches the density selector's specificity. */
+@media (max-width: 899px), (pointer: coarse) {
+  :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"]),
+  :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-density] {
+    --alloy-button-height: 44px;
+    --alloy-input-height: 44px;
+    --alloy-row-height: 44px;
+    --alloy-composer-height: 48px;
+    --alloy-input-size: max(16px, var(--alloy-body-size));
+  }
 }

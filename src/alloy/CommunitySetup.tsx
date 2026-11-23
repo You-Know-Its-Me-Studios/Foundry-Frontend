@@ -100,6 +100,7 @@ function SpaceCreation() {
   const effectiveListing = inviteOnly ? "unlisted" : listingVisibility;
   const selectedListing = listingOptions.find(option => option.value === effectiveListing);
   const activeSteps = progressSteps;
+  // The review screen comes after both steps, so both show as complete there.
   const rawStep = query.get("step") || "type";
   // Older links named the joining and visibility steps; both now live in the details step.
   const requestedStep: CreationStep = ["joining", "visibility"].includes(rawStep)
@@ -123,6 +124,7 @@ function SpaceCreation() {
       : requestedStep === "review" && !submissionStarted
         ? "details"
         : requestedStep;
+  const progressIndex = step === "review" ? activeSteps.length : activeSteps.indexOf(step);
   function go(next: CreationStep, replace = false) {
     setQuery(next === "type" ? {} : { step: next }, { replace });
   }
@@ -231,7 +233,7 @@ function SpaceCreation() {
           <li
             key={item}
             data-current={step === item}
-            data-complete={index < activeSteps.indexOf(step)}
+            data-complete={index < progressIndex}
             aria-current={step === item ? "step" : undefined}
           >
             {index > 0 && (
@@ -241,7 +243,7 @@ function SpaceCreation() {
             )}
             <span className="alloy-creation-step-label">
               <span className="alloy-creation-step-mark" aria-hidden="true">
-                {index < activeSteps.indexOf(step) ? <Check size={14} weight="bold" /> : index + 1}
+                {index < progressIndex ? <Check size={14} weight="bold" /> : index + 1}
               </span>
               {stepLabels[item]}
             </span>

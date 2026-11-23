@@ -387,7 +387,13 @@ it("uses a closable drawer on narrow screens", async () => {
   await settle();
   expect(sidebar()?.dataset.presentation).toBe("drawer");
   expect(members.getAttribute("aria-pressed")).toBe("true");
-  expect(document.activeElement).toBe(sidebar()!.querySelector("h2"));
+  // Focus lands on the visible active tab, and the conversation behind the drawer is inert.
+  expect(document.activeElement).toBe(
+    sidebar()!.querySelector('[role="tab"][aria-selected="true"]')
+  );
+  expect(container.querySelector(".alloy-conversation-workspace")?.hasAttribute("inert")).toBe(
+    true
+  );
   expect(container.querySelector(".alloy-history")).not.toBeNull();
   await act(async () => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
@@ -425,6 +431,21 @@ it("switches between Thread, Anchors, Workbench and Members inside one rail", as
   await settle();
   expect(sidebar()).toBeNull();
   expect(mocks.location.search).toBe("");
+});
+
+it("returns to the Thread tab when the open thread is chosen again from another tab", async () => {
+  await render("?thread=decision-message");
+  await settle();
+  await act(async () => tab("Anchors").click());
+  await settle();
+  expect(heading()).toBe("Anchors");
+  await act(async () =>
+    container
+      .querySelector<HTMLButtonElement>('.alloy-history .alloy-message [aria-label="Thread"]')!
+      .click()
+  );
+  await settle();
+  expect(heading()).toBe("Thread");
 });
 
 it("leaves the rail out entirely while a Contribution or upload fills the pane", async () => {

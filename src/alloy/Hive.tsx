@@ -84,6 +84,11 @@ function AmityDraftPanel({
   onDraft: (text: string) => void;
 }) {
   const [quote, setQuote] = useState<AmityQuote>();
+  // The button that opened this panel is gone, so focus moves to the panel itself.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, []);
   const [status, setStatus] = useState<AmityStatus>();
   const conversation = useRef<string>(undefined);
   const action = useAction();
@@ -118,7 +123,9 @@ function AmityDraftPanel({
   }, [status, onDraft]);
   return (
     <section className={styles.amity} aria-label="Amity AI Draft">
-      <h3>Amity AI Draft</h3>
+      <h3 ref={heading} tabIndex={-1}>
+        Amity AI Draft
+      </h3>
       <ErrorNotice error={action.error} />
       {!quote && !action.error && <Loading label="Checking Amity AI…" />}
       {quote && !quote.enabled && (

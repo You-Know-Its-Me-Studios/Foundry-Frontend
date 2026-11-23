@@ -101,11 +101,17 @@ export function RoomSidebarProvider({
     shownConversation.current = conversationId;
     setRail({ view: first, open: false });
   }, [conversationId, first]);
-  // Opening a thread opens the rail to it; a thread closed elsewhere closes its tab.
+  // Opening a thread opens the rail to it; a thread closed elsewhere closes its tab. Only a change
+  // of thread does this, so a tab the member chose is kept while the conversation loads.
+  const firstView = useRef(first);
+  firstView.current = first;
   useEffect(() => {
     if (thread) setRail({ view: "thread", open: true });
-    else setRail(current => (current.view === "thread" ? { view: first, open: false } : current));
-  }, [thread, first]);
+    else
+      setRail(current =>
+        current.view === "thread" ? { view: firstView.current, open: false } : current
+      );
+  }, [thread]);
   const offered = baseViews.join(",");
   // Older links open these with ?panel= or ?workbench=1; they now open the rail in place.
   useEffect(() => {
@@ -490,16 +496,26 @@ export function RoomSidebar({
 }) {
   const state = useRoomSidebar(),
     surface = useRef<HTMLElement>(null),
-    returnFocus = useRef<HTMLElement | null>(null);
+    returnFocus = useRef<HTMLElement | null>(null),
+    wasOpen = useRef(false);
   const drawer = !!state && state.presentation === "drawer" && state.open;
+  const open = !!state?.open;
+  // Focus moves only when the drawer opens or closes, never when a resize changes presentation.
   useLayoutEffect(() => {
-    if (!drawer) return;
-    returnFocus.current = document.activeElement as HTMLElement | null;
-    surface.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
-    return () => {
-      if (returnFocus.current?.isConnected) returnFocus.current.focus({ preventScroll: true });
-    };
-  }, [drawer]);
+    const opened = open && !wasOpen.current,
+      closed = !open && wasOpen.current;
+    wasOpen.current = open;
+    if (opened && state?.presentation === "drawer") {
+      returnFocus.current = document.activeElement as HTMLElement | null;
+      surface.current
+        ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+        ?.focus({ preventScroll: true });
+    }
+    if (closed && returnFocus.current) {
+      if (returnFocus.current.isConnected) returnFocus.current.focus({ preventScroll: true });
+      returnFocus.current = null;
+    }
+  }, [open, state?.presentation]);
   useEffect(() => {
     if (!drawer || !state) return;
     const escape = (event: KeyboardEvent) => {
@@ -513,6 +529,25 @@ export function RoomSidebar({
   }, [drawer, state]);
   if (!state || !state.open) return null;
   const label = viewLabels[state.view];
+  const tabId = (view: RoomSidebarView) => `alloy-room-sidebar-tab-${view}`;
+  // Arrow keys move between tabs (roving tab stop), as in other Alloy tab lists.
+  const moveTab = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    const index = state.views.indexOf(state.view);
+    const next =
+      event.key === "ArrowRight"
+        ? state.views[(index + 1) % state.views.length]
+        : event.key === "ArrowLeft"
+          ? state.views[(index - 1 + state.views.length) % state.views.length]
+          : event.key === "Home"
+            ? state.views[0]
+            : event.key === "End"
+              ? state.views.at(-1)
+              : undefined;
+    if (!next) return;
+    event.preventDefault();
+    state.show(next);
+    requestAnimationFrame(() => document.getElementById(tabId(next))?.focus());
+  };
   return (
     <>
       {drawer && (
@@ -524,19 +559,24 @@ export function RoomSidebar({
         data-presentation={drawer ? "drawer" : "column"}
         data-view={state.view}
         aria-labelledby="alloy-room-sidebar-heading"
+        aria-modal={drawer || undefined}
+        role={drawer ? "dialog" : undefined}
       >
         <header>
-          <h2 id="alloy-room-sidebar-heading" className="sr-only" tabIndex={-1}>
+          <h2 id="alloy-room-sidebar-heading" className="sr-only">
             {label}
           </h2>
           <div className="alloy-room-sidebar-tabs" role="tablist" aria-label="Context">
             {state.views.map(view => (
               <button
                 key={view}
+                id={tabId(view)}
                 type="button"
                 role="tab"
                 aria-selected={state.view === view}
                 aria-controls="alloy-room-sidebar-panel"
+                tabIndex={state.view === view ? 0 : -1}
+                onKeyDown={moveTab}
                 onClick={() => state.show(view)}
               >
                 {viewLabels[view]}
@@ -556,7 +596,7 @@ export function RoomSidebar({
           className="alloy-room-sidebar-scroll"
           id="alloy-room-sidebar-panel"
           role="tabpanel"
-          aria-labelledby="alloy-room-sidebar-heading"
+          aria-labelledby={tabId(state.view)}
         >
           {state.view === "thread" ? (
             thread
@@ -570,5 +610,18 @@ export function RoomSidebar({
         </div>
       </aside>
     </>
+  );
+}
+
+/** While the rail is a drawer, the conversation behind it is inert, so focus stays in the drawer. */
+export function RoomSidebarWorkspace({ children }: { children: ReactNode }) {
+  const state = useRoomSidebar();
+  return (
+    <div
+      className="alloy-conversation-workspace"
+      inert={!!state && state.open && state.presentation === "drawer"}
+    >
+      {children}
+    </div>
   );
 }

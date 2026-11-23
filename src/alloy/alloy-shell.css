@@ -447,10 +447,19 @@
   .alloy-app[data-sidebar="collapsed"] .alloy-shell-brand span,
   .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-search,
   .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-section-label,
-  .alloy-app[data-sidebar="collapsed"] .alloy-hub-trigger > :is(span:first-of-type, svg:last-child),
-  .alloy-app[data-sidebar="collapsed"] .alloy-rooms-trigger > svg:last-child,
-  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-profile > span {
+  .alloy-app[data-sidebar="collapsed"] .alloy-hub-trigger > svg:last-child,
+  .alloy-app[data-sidebar="collapsed"] .alloy-rooms-trigger > svg:last-child {
     display: none;
+  }
+  /* Labels leave the rail visually but stay as each control's accessible name. */
+  .alloy-app[data-sidebar="collapsed"] .alloy-hub-trigger > span:first-of-type,
+  .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-profile > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .alloy-app[data-sidebar="collapsed"] .alloy-sidebar-search-trigger {
     display: inline-flex;
@@ -472,7 +481,12 @@
     padding: 5px 0;
   }
   .alloy-app[data-sidebar="collapsed"] :is(.alloy-workspace-nav, .alloy-sidebar-space) :is(a, button) > span:not(.alloy-sidebar-unread) {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .alloy-app[data-sidebar="collapsed"] :is(.alloy-sidebar-unread, .alloy-hub-unread) {
     position: absolute;

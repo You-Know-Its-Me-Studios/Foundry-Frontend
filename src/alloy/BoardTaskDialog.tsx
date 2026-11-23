@@ -274,6 +274,7 @@ export function TaskDialog({
   }
   // Status moves the card through the board's ordered move, never through the field save.
   const [moveStatus, setMoveStatus] = useState("");
+  const statusSelect = useRef<HTMLSelectElement>(null);
   async function moveTo(next: BoardColumn) {
     const task = resource.data;
     if (!task || locked.current || next === task.column) return;
@@ -292,7 +293,11 @@ export function TaskDialog({
       if (isCurrent()) setError(errorText(cause));
     } finally {
       locked.current = false;
-      if (mounted.current) setPending(false);
+      if (mounted.current) {
+        setPending(false);
+        // The select is disabled while the move runs; give it focus back afterwards.
+        requestAnimationFrame(() => statusSelect.current?.focus());
+      }
     }
   }
   const requestClose = () => {
@@ -463,6 +468,7 @@ export function TaskDialog({
                       Status
                     </span>
                     <select
+                      ref={statusSelect}
                       data-task-field="column"
                       value={resource.data.column}
                       disabled={dirty || pending}
