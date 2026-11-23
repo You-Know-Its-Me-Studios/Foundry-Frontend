@@ -1337,9 +1337,20 @@
   min-height: 260px;
 }
 .commerce-plan.featured {
-  --ink-fill: linear-gradient(var(--amber-fill) 0 10px, var(--outline) 10px 12px, var(--card-warm) 12px);
   --ink-shadow: var(--shadow-xl);
-  padding-top: 30px;
+  position: relative;
+}
+/* The featured accent sits inside the card's border instead of running into it. */
+.commerce-plan.featured::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 18px;
+  right: 18px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--amber-fill);
+  pointer-events: none;
 }
 .commerce-plan h2 {
   font-size: 20px;
@@ -2213,11 +2224,6 @@
 }
 .membership-pricing-grid .commerce-plan-price {
   font-size: clamp(30px, 3vw, 44px);
-}
-@media (min-width: 961px) {
-  .membership-pricing-grid .commerce-plan.featured {
-    translate: 0 -14px;
-  }
 }
 @media (max-width: 960px) {
   .membership-pricing-grid {

@@ -17,6 +17,12 @@
   padding-inline: clamp(16px, 3vw, 40px);
   min-width: 0;
 }
+/* On browse pages the header spans the same 1680px body plus the same gutter, so the logo
+ * lines up with the page's left edge. */
+body:has(.app-content[data-layout="discovery"]) .site-header-inner {
+  max-width: calc(1680px + 2 * clamp(16px, 3.125vw, 40px));
+  padding-inline: clamp(16px, 3.125vw, 40px);
+}
 /* With the workspace rail open, the brand lines up above the rail instead of centering. */
 @media (min-width: 901px) {
   body:has(.workspace-navigation) .site-header-inner {

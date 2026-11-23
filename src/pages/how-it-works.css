@@ -134,21 +134,25 @@
   padding: 0;
   border: 0;
 }
+/* A light disclosure: a hairline above, no box or shadow. */
 .how-it-works-details summary {
-  --ink-fill: var(--paper-alt);
-  --ink-shadow: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 38px;
-  padding: 8px 14px;
-  font-size: 15px;
+  padding: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 14px;
   cursor: pointer;
   list-style: none;
   line-height: 1.4;
 }
 .how-it-works-details summary:hover {
-  --ink-fill: var(--card-warm);
+  color: var(--text);
 }
 .how-it-works-details summary:focus-visible {
   outline: 2px solid var(--focus-ring);

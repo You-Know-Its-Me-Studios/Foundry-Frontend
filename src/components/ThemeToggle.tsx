@@ -227,9 +227,12 @@ export function ThemeToggle({ disabled }: { disabled?: boolean }) {
             viewBox={`0 0 ${VIEW_WIDTH} 28`}
             aria-hidden="true"
           >
-            <g className={styles.boiled}>
+            {/* The boil filter tears the narrow two-stroke track, so only the thumb boils. */}
+            <g className={styles.trackLine}>
               <path className={styles.trackOutline} d={trackPath} />
               <path className={styles.trackFill} d={trackPath} />
+            </g>
+            <g className={styles.boiled}>
               <circle className={styles.thumb} cx={trackX(fraction)} cy={thumbY} r="6" />
             </g>
           </svg>

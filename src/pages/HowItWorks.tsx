@@ -110,7 +110,7 @@ export function HowItWorks() {
                     <p>{stepSummaries[section.id]}</p>
                     {links}
                     <details className="how-it-works-details">
-                      <summary className="ink-sm">Details</summary>
+                      <summary>Details</summary>
                       <div>{details}</div>
                     </details>
                   </div>

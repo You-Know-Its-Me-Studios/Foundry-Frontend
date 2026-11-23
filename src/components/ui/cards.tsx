@@ -252,9 +252,9 @@ function ProjectBrowseCard({
         {project.earlyAccess && " · Early Access"}
       </p>
       <BrowseMetadata>
-        <span>
-          {policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label}
-        </span>
+        {(policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label) && (
+          <span>{policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label}</span>
+        )}
         {project.recruitment === "active" && openRoleCount > 0 && displayedRoles.length === 0 && (
           <span>
             {openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}
@@ -396,16 +396,14 @@ export function PersonCard({
       </header>
       {person.headline && <p className="browse-card-description">{person.headline}</p>}
       {!!person.disciplines.length && (
-        <BrowseMetadata>
-          {person.disciplines.slice(0, 3).map(discipline => (
-            <span key={discipline}>{enumLabel(discipline)}</span>
-          ))}
-        </BrowseMetadata>
+        <p className="browse-person-disciplines">
+          {person.disciplines.slice(0, 3).map(enumLabel).join(", ")}
+        </p>
       )}
       {person.skills?.length > 0 && (
         <p className="browse-person-skills">
-          {person.skills.slice(0, 4).join(" · ")}
-          {person.skills.length > 4 && ` · +${person.skills.length - 4}`}
+          {person.skills.slice(0, 4).join(", ")}
+          {person.skills.length > 4 && `, +${person.skills.length - 4}`}
         </p>
       )}
       {work.length > 0 && (

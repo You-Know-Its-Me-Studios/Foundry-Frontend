@@ -156,6 +156,10 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.trackLine {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .moon,
 .sun,
