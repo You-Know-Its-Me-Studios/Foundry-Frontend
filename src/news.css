@@ -155,6 +155,7 @@
   grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
   gap: 16px;
   margin-bottom: 16px;
+  align-items: start;
 }
 .news-story-lead {
   display: grid;
@@ -165,9 +166,12 @@
   padding: 20px;
   --ink-shadow: var(--shadow-lg);
 }
+/* Without an image the lead sizes to its text instead of floating in a tall empty box. */
 .news-story-lead.news-story-text-only {
   grid-template-columns: 1fr;
   min-height: 0;
+  align-items: start;
+  align-content: start;
 }
 .news-story-lead .news-story-copy {
   grid-column: 1;

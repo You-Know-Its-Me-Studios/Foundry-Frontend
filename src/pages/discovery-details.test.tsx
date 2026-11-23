@@ -138,7 +138,7 @@ describe("bounded truthful discovery evidence", () => {
       portfolio: [{ ...data.profiles[0].portfolio[0], id: "private", title: "Stale private work" }]
     });
     await render(<PersonCard person={fresh} />);
-    expect(host.textContent).toContain("Interface design · Accessibility");
+    expect(host.textContent).toContain("Interface design, Accessibility");
     expect(host.textContent).toContain("Actual prototype");
     expect(host.textContent).not.toMatch(/Not displayed|Stale/);
     expect(host.querySelector('a[href="/people/summary-person#work-work%201"]')).not.toBeNull();

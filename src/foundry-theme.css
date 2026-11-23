@@ -284,6 +284,15 @@ body {
   cursor: not-allowed;
   --ink-shadow: none;
 }
+/* Dark mode: a faded terracotta primary leaves its dark label unreadable. A disabled primary
+ * instead takes a quiet panel fill with a legible muted label. */
+:root[data-theme="dark"]
+  .button:not(.subtle, .secondary, .danger):disabled:where(:not(:is(.alloy-app, [data-application="alloy"]) *)) {
+  opacity: 1;
+  --ink-fill: var(--panel2);
+  --ink-line: var(--line);
+  color: var(--muted);
+}
 .text-link {
   color: var(--outline);
   font-weight: 600;

@@ -18,14 +18,22 @@
 .app-content[data-application="foundry"]:has(.workspace-frame) > main {
   max-width: 1440px;
 }
-/* Browse pages get room for four cards on wide screens. */
+/* Browse pages use wide screens instead of leaving large side margins. The surrounding
+ * .app-content gutter already pads them, matching the header (shell.css). */
 .app-content[data-application="foundry"][data-layout="discovery"] > main,
 .page-frame[data-layout="discovery"] {
-  max-width: 1360px;
+  max-width: 1680px;
 }
 .app-content[data-application="foundry"][data-workspace] > main {
   /* Keep the footer below the working viewport while its sections arrive. */
   min-height: calc(100svh - var(--site-header-height));
+}
+/* Workspace pages sit right beside the workspace rail, after the content gutter, instead of
+ * centering away from it on wide screens. */
+.app-content[data-application="foundry"][data-workspace] > main,
+.app-content[data-application="foundry"]:has(.workspace-frame) > main,
+.app-content[data-application="foundry"] .workspace-frame {
+  margin-inline: 0;
 }
 .app-content .container {
   width: 100%;

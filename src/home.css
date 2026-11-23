@@ -362,15 +362,15 @@
   font-size: 22px;
   line-height: 1.25;
 }
+/* One grid for every row, so values sit just after the longest label. */
 .project-spotlight-facts {
   display: grid;
-  gap: 6px;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 20px;
   margin: 0;
 }
 .project-spotlight-facts > div {
-  display: grid;
-  grid-template-columns: 7.5em minmax(0, 1fr);
-  gap: 12px;
+  display: contents;
 }
 .project-spotlight-facts dt {
   color: var(--muted);
@@ -390,9 +390,12 @@
   gap: 8px;
 }
 @media (max-width: 600px) {
-  .project-spotlight-facts > div {
+  .project-spotlight-facts {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
+  }
+  .project-spotlight-facts > div + div > dt {
+    margin-top: 6px;
   }
 }
 

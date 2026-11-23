@@ -46,6 +46,8 @@ export function Marketplace() {
     next.delete("page");
     setParams(next, { replace: true, preventScrollReset: true });
   };
+  // Active filters, as on Projects and People: search, sort and paging are not filters.
+  const filterCount = [...params.keys()].filter(key => !["q", "sort", "page"].includes(key) && params.get(key)).length;
   const filters: MarketSearch = {
     q: params.get("q") || undefined,
     categories: get("categories") as MarketCategory[],
@@ -119,6 +121,15 @@ export function Marketplace() {
         onClose={() => setFiltersOpen(false)}
         filters={
           <>
+            <div className="browse-filter-heading">
+              <h2>Filters {filterCount > 0 && <span>{filterCount}</span>}</h2>
+              <button
+                className="text-link small"
+                onClick={() => setParams({}, { preventScrollReset: true })}
+              >
+                Reset All
+              </button>
+            </div>
             <MultiSelect
               label="Categories"
               searchable
@@ -195,12 +206,6 @@ export function Marketplace() {
                 />
               </Field>
             </BrowseFilterSection>
-            <button
-              className="text-link browse-reset"
-              onClick={() => setParams({}, { preventScrollReset: true })}
-            >
-              Reset Filters
-            </button>
           </>
         }
       >

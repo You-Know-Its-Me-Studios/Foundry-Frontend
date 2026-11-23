@@ -457,6 +457,14 @@
   margin-top: auto;
   padding-top: 8px;
   font-size: 13px;
+  justify-content: space-between;
+  gap: 14px;
+}
+.browse-person-disciplines {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 .browse-card-compact > .browse-media {
   aspect-ratio: 1;
@@ -565,6 +573,7 @@
   color: var(--foundry-muted, #60665f);
   font-size: 14px;
   line-height: 1.3;
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -595,9 +604,10 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.browse-metadata > span + span::before {
+/* The dot ends the item before it, so a wrapped line never starts with a stray dot. */
+.browse-metadata > span:not(:last-child)::after {
   content: "·";
-  margin-right: 8px;
+  margin-left: 8px;
   color: var(--muted);
 }
 .browse-card-actions {
@@ -771,6 +781,16 @@
 @media (min-width: 1440px) {
   .browse-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* People cards carry a lot of detail; they stay at three columns. */
+  .browse-grid:has(> .browse-person-card) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* One or two course cards keep a readable width instead of a quarter of the row. */
+@media (min-width: 1040px) {
+  .browse-grid.learning-catalog-grid:not(:has(> :nth-child(3))) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 380px));
   }
 }
 @media (max-width: 760px), (pointer: coarse) {

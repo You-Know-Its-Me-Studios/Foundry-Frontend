@@ -127,14 +127,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
           open={navigationOpen}
           onClose={() => setNavigationOpen(false)}
           filterTitle="Explore Learning"
-          filters={
-            <>
-              <LearningNavigation active="courses" />
-              <div className="browse-sidebar-links">
-                <Link to="/workspace/learning/courses">My Learning</Link>
-              </div>
-            </>
-          }
+          filters={<LearningNavigation active="courses" />}
         >
           <BrowseToolbar>
             <form
