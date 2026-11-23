@@ -157,22 +157,6 @@
   border: 0;
   background: none;
 }
-.my-files[data-application="foundry"] .my-files-details dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 14px;
-}
-.my-files[data-application="foundry"] .my-files-details dt {
-  color: var(--muted);
-}
-.my-files[data-application="foundry"] .my-files-details dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-  text-align: right;
-}
 .my-files[data-application="foundry"] .my-files-detail-actions {
   display: grid;
   gap: 8px;

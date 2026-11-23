@@ -130,14 +130,15 @@
   border: 3px solid var(--roadmap-planned);
 }
 
+/* The milestone in progress is the one highlighted card on the timeline. */
 .roadmap-building {
   display: grid;
   gap: 4px;
   padding: 16px 22px 18px;
-  border: 1px solid var(--line);
-  border-bottom: 4px solid var(--roadmap-planned);
+  border: 1.5px solid var(--outline);
   border-radius: var(--radius-card);
-  background: var(--panel);
+  background: var(--card-warm);
+  box-shadow: 4px 4px 0 var(--accent);
 }
 .roadmap-building h2 {
   margin: 0;
@@ -222,10 +223,11 @@
 .roadmap-suggest {
   display: grid;
   gap: 14px;
-  padding: clamp(22px, 3vw, 32px);
+  padding: clamp(20px, 2.6vw, 28px);
+  border: 1.5px solid var(--strong-line);
   border-radius: var(--radius-card-alt);
-  background: var(--card-warm);
-  box-shadow: 8px 8px 0 var(--accent);
+  background: var(--paper-alt);
+  box-shadow: var(--shadow-sm);
 }
 .roadmap-suggest-heading {
   display: flex;
@@ -235,9 +237,9 @@
 }
 .roadmap-suggest-heading h2 {
   margin: 0;
-  font-size: clamp(2rem, 3.4vw, 2.6rem);
+  font-size: 22px;
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1.2;
 }
 .roadmap-suggest-heading svg {
   flex: none;

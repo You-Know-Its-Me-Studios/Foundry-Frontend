@@ -170,98 +170,6 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
         </div>
       </div>
       <div className="container project-detail-body">
-        <aside className="project-sidebar">
-          <section className="sidebar-box project-contribution-summary">
-            <h2>{p.recruitment === "interest" ? "Interest Before Recruitment" : "Recruitment"}</h2>
-            <p>{recruitment.reason}</p>
-            {recruitment.openRoles.slice(0, 3).map(role => (
-              <div className="project-role-preview" key={role.id}>
-                <FileText size={25} />
-                <span>
-                  <strong>{role.title}</strong>
-                  <small>
-                    {weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}
-                  </small>
-                </span>
-                <RoleRecruitmentAction project={p} role={role} />
-              </div>
-            ))}
-            {recruitment.state === "interest" ? (
-              <InterestAction project={p} />
-            ) : (
-              // Each listed role already carries its own bid action; the general
-              // button is only needed when no role is listed here.
-              recruitment.href &&
-              !recruitment.openRoles.length && (
-                <Link className="button full" to={recruitment.href}>
-                  {recruitment.action}
-                </Link>
-              )
-            )}
-            <SaveOpportunity key={p.id} projectId={p.id} />
-            <OwnerResponsiveness ownerId={p.ownerId} />
-            <div className="actions project-save-actions">
-              <SaveButton kind="project" targetId={p.id} />
-            </div>
-          </section>
-          <details className="sidebar-box project-metadata">
-            <summary>Project Details</summary>
-            <dl>
-              <dt>Categories</dt>
-              <dd>{categoryLabels(p.categories, p.legacyCategory).join(" · ")}</dd>
-              <dt>Recruitment Model</dt>
-              <dd>{enumLabel(p.recruitmentType || "fixed")}</dd>
-              <dt>Development</dt>
-              <dd>{enumLabel(p.stage)}</dd>
-              <dt>Funding Source</dt>
-              <dd>{enumLabel(p.funding)}</dd>
-              <dt>Platform</dt>
-              <dd>{p.platforms}</dd>
-              <dt>Engine & Stack</dt>
-              <dd>
-                <Tags items={p.stack} />
-              </dd>
-            </dl>
-            <div className="sidebar-owner">
-              <Avatar person={owner} size="small" />
-              <div>
-                <span className="small muted">Project owner</span>
-                <br />
-                {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
-              </div>
-            </div>
-          </details>
-          <details className="sidebar-box project-metadata">
-            <summary>Milestones</summary>
-            {milestones.length ? (
-              milestones.map(m => (
-                <div className="milestone-mini" key={m.id}>
-                  <span>
-                    {m.status === "complete" ? <CheckCircle size={18} /> : <Clock size={18} />}
-                  </span>
-                  <div>
-                    {m.title}
-                    <small>
-                      {enumLabel(m.status)} · <DateLabel value={m.dueAt} />
-                    </small>
-                    {person?.id === p.ownerId && m.status === "complete" && (
-                      <ShareDevlogButton
-                        project={p}
-                        milestone={m}
-                        milestones={milestones}
-                        openRoles={roles.filter(role => role.status === "open").length}
-                      />
-                    )}
-                  </div>
-                </div>
-              ))
-            ) : (
-              <p className="small muted">The owner has not added a milestone yet.</p>
-            )}
-            {person?.id === p.ownerId && <ProjectBadgeButton projectId={p.id} />}
-          </details>
-          <ReportButton kind="project" targetId={p.id} />
-        </aside>
         <PassageLinks>
           <div className="project-content">
             <div className="detail-heading">
@@ -484,6 +392,98 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             )}
           </div>
         </PassageLinks>
+        <aside className="project-sidebar">
+          <section className="sidebar-box project-contribution-summary">
+            <h2>{p.recruitment === "interest" ? "Interest Before Recruitment" : "Recruitment"}</h2>
+            <p>{recruitment.reason}</p>
+            {recruitment.openRoles.slice(0, 3).map(role => (
+              <div className="project-role-preview" key={role.id}>
+                <FileText size={25} />
+                <span>
+                  <strong>{role.title}</strong>
+                  <small>
+                    {weeklyLabel(role.terms)} · {compensationLabel(role.compensation)}
+                  </small>
+                </span>
+                <RoleRecruitmentAction project={p} role={role} />
+              </div>
+            ))}
+            {recruitment.state === "interest" ? (
+              <InterestAction project={p} />
+            ) : (
+              // Each listed role already carries its own bid action; the general
+              // button is only needed when no role is listed here.
+              recruitment.href &&
+              !recruitment.openRoles.length && (
+                <Link className="button full" to={recruitment.href}>
+                  {recruitment.action}
+                </Link>
+              )
+            )}
+            <OwnerResponsiveness ownerId={p.ownerId} />
+            <div className="actions project-save-actions">
+              <SaveButton kind="project" targetId={p.id} />
+              <SaveOpportunity key={p.id} projectId={p.id} />
+            </div>
+          </section>
+          <details className="sidebar-box project-metadata">
+            <summary>Project Details</summary>
+            <dl>
+              <dt>Categories</dt>
+              <dd>{categoryLabels(p.categories, p.legacyCategory).join(" · ")}</dd>
+              <dt>Recruitment Model</dt>
+              <dd>{enumLabel(p.recruitmentType || "fixed")}</dd>
+              <dt>Development</dt>
+              <dd>{enumLabel(p.stage)}</dd>
+              <dt>Funding Source</dt>
+              <dd>{enumLabel(p.funding)}</dd>
+              <dt>Platform</dt>
+              <dd>{p.platforms}</dd>
+              <dt>Engine & Stack</dt>
+              <dd>
+                <Tags items={p.stack} />
+              </dd>
+            </dl>
+            <div className="sidebar-owner">
+              <Avatar person={owner} size="small" />
+              <div>
+                <span className="small muted">Project owner</span>
+                <br />
+                {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
+              </div>
+            </div>
+          </details>
+          <details className="sidebar-box project-metadata">
+            <summary>Milestones</summary>
+            {milestones.length ? (
+              milestones.map(m => (
+                <div className="milestone-mini" key={m.id}>
+                  <span>
+                    {m.status === "complete" ? <CheckCircle size={18} /> : <Clock size={18} />}
+                  </span>
+                  <div>
+                    {m.title}
+                    <small>
+                      {enumLabel(m.status)} · <DateLabel value={m.dueAt} />
+                    </small>
+                    {person?.id === p.ownerId && m.status === "complete" && (
+                      <ShareDevlogButton
+                        project={p}
+                        milestone={m}
+                        milestones={milestones}
+                        openRoles={roles.filter(role => role.status === "open").length}
+                      />
+                    )}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="small muted">The owner has not added a milestone yet.</p>
+            )}
+            {person?.id === p.ownerId && <ProjectBadgeButton projectId={p.id} />}
+          </details>
+          <ReportButton kind="project" targetId={p.id} />
+        </aside>
       </div>
     </PageFrame>
   );
@@ -584,42 +584,6 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
           </div>
         </header>
         <div className="two-column">
-          <aside
-            className="application-panel"
-            id={recruitment.state === "bid" ? "application-summary" : "application"}
-          >
-            <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
-            <OwnerResponsiveness ownerId={p.ownerId} />
-            <OwnerReliability ownerId={p.ownerId} />
-            <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
-            {p.demo && (
-              <p className="small muted">
-                {
-                  "Example project: participation follows the recruitment state and account permissions shown here."
-                }
-              </p>
-            )}
-            {recruitment.state === "bid" ? (
-              <a className="button full" href="#application">
-                Apply for This Role
-                <ArrowRight size={18} />
-              </a>
-            ) : (
-              <>
-                <p>{recruitment.reason}</p>
-                {recruitment.state === "interest" ? (
-                  <InterestAction project={p} />
-                ) : (
-                  recruitment.href && (
-                    <Link className="button full" to={recruitment.href}>
-                      {recruitment.action}
-                      <ArrowRight size={18} />
-                    </Link>
-                  )
-                )}
-              </>
-            )}
-          </aside>
           <div className="role-brief">
             <section className="detail-section">
               <div className="role-contribution-intro">
@@ -675,6 +639,42 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
               </section>
             )}
           </div>
+          <aside
+            className="application-panel"
+            id={recruitment.state === "bid" ? "application-summary" : "application"}
+          >
+            <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
+            <OwnerResponsiveness ownerId={p.ownerId} />
+            <OwnerReliability ownerId={p.ownerId} />
+            <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
+            {p.demo && (
+              <p className="small muted">
+                {
+                  "Example project: participation follows the recruitment state and account permissions shown here."
+                }
+              </p>
+            )}
+            {recruitment.state === "bid" ? (
+              <a className="button full" href="#application">
+                Apply for This Role
+                <ArrowRight size={18} />
+              </a>
+            ) : (
+              <>
+                <p>{recruitment.reason}</p>
+                {recruitment.state === "interest" ? (
+                  <InterestAction project={p} />
+                ) : (
+                  recruitment.href && (
+                    <Link className="button full" to={recruitment.href}>
+                      {recruitment.action}
+                      <ArrowRight size={18} />
+                    </Link>
+                  )
+                )}
+              </>
+            )}
+          </aside>
         </div>
       </PassageLinks>
     </PageFrame>
@@ -1041,6 +1041,17 @@ export function PersonDetail() {
           <span className="inline-badges">
             <span className="muted">@{profile.handle}</span>
             {profile.demo && <Badge>Sample</Badge>}
+            <Badge tone={profile.availability === "open" ? "active" : "neutral"}>
+              {profile.availability === "open"
+                ? "Open to projects"
+                : profile.availability === "limited"
+                  ? "Limited availability"
+                  : profile.availability === "unset"
+                    ? "Availability Not Set"
+                    : "Unavailable"}
+              {" · "}
+              {weeklyLabel(profile)}
+            </Badge>
           </span>
         </div>
         <div
@@ -1100,55 +1111,6 @@ export function PersonDetail() {
           )}
         </div>
       </div>
-      <div className="sidebar-box profile-availability">
-        <Badge tone={profile.availability === "open" ? "active" : "neutral"}>
-          {profile.availability === "open"
-            ? "Open to projects"
-            : profile.availability === "limited"
-              ? "Limited availability"
-              : profile.availability === "unset"
-                ? "Availability Not Set"
-                : "Unavailable"}
-        </Badge>
-        <dl>
-          <dt>Weekly Commitment</dt>
-          <dd>{weeklyLabel(profile)}</dd>
-          {profile.workingWindow && (
-            <>
-              <dt>Working Window</dt>
-              <dd>
-                <WorkingWindowLabel window={profile.workingWindow} />
-              </dd>
-            </>
-          )}
-          {profile.workingHours.trim() && (
-            <>
-              <dt>Working Availability</dt>
-              <dd>{profile.workingHours}</dd>
-            </>
-          )}
-          {profile.showTimezone && profileTimeZoneLabel(profile.timezone) && (
-            <>
-              <dt>Time Zone</dt>
-              <dd>{profileTimeZoneLabel(profile.timezone)}</dd>
-            </>
-          )}
-          {(profile.projectInterests.length > 0 || profile.legacyInterests?.length) && (
-            <>
-              <dt>Project Interests</dt>
-              <dd>
-                <Tags
-                  items={categoryLabels(
-                    profile.projectInterests,
-                    profile.legacyInterests?.includes("software") ? "software" : undefined
-                  )}
-                />
-              </dd>
-            </>
-          )}
-        </dl>
-        <ContributorTrackRecord profileId={profile.id} />
-      </div>
       <OverlapBar
         mode="person"
         otherLabel={profile.name.split(" ")[0] || profile.name}
@@ -1194,6 +1156,46 @@ export function PersonDetail() {
           <ProfileExtras personId={profile.id} />
         </div>
         <aside className="project-sidebar">
+          <section className="sidebar-box profile-availability" aria-label="Availability">
+            <dl>
+              <dt>Weekly Commitment</dt>
+              <dd>{weeklyLabel(profile)}</dd>
+              {profile.workingWindow && (
+                <>
+                  <dt>Working Window</dt>
+                  <dd>
+                    <WorkingWindowLabel window={profile.workingWindow} />
+                  </dd>
+                </>
+              )}
+              {profile.workingHours.trim() && (
+                <>
+                  <dt>Working Availability</dt>
+                  <dd>{profile.workingHours}</dd>
+                </>
+              )}
+              {profile.showTimezone && profileTimeZoneLabel(profile.timezone) && (
+                <>
+                  <dt>Time Zone</dt>
+                  <dd>{profileTimeZoneLabel(profile.timezone)}</dd>
+                </>
+              )}
+              {(profile.projectInterests.length > 0 || profile.legacyInterests?.length) && (
+                <>
+                  <dt>Project Interests</dt>
+                  <dd>
+                    <Tags
+                      items={categoryLabels(
+                        profile.projectInterests,
+                        profile.legacyInterests?.includes("software") ? "software" : undefined
+                      )}
+                    />
+                  </dd>
+                </>
+              )}
+            </dl>
+            <ContributorTrackRecord profileId={profile.id} />
+          </section>
           <CourseCompletions profileId={profile.id} />
           {memberProjects.length > 0 && (
             <section className="detail-section">

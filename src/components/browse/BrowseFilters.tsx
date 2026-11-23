@@ -56,10 +56,11 @@ export function BrowseChoices({
   const matching = options.filter(option =>
     `${option.label} ${option.group || ""}`.toLowerCase().includes(query.toLowerCase())
   );
+  // Long lists show five options (plus any chosen) so the filters below stay in view.
   const visible =
-    options.length <= 12 || expanded || query
+    options.length <= 5 || expanded || query
       ? matching
-      : matching.filter((option, index) => index < 6 || value.includes(option.value));
+      : matching.filter((option, index) => index < 5 || value.includes(option.value));
   return (
     <BrowseFilterSection label={label} count={value.length}>
       {options.length > 12 && searchable && (
@@ -94,14 +95,14 @@ export function BrowseChoices({
       </div>
       {!matching.length && <p className="browse-filter-empty">No Matching Options</p>}
       <div className="browse-filter-actions">
-        {options.length > 12 && !query && matching.length > 6 && (
+        {options.length > 5 && !query && matching.length > 5 && (
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
             aria-expanded={expanded}
             aria-controls={id}
           >
-            {expanded ? "Show Less" : "Show More"}
+            {expanded ? "Show Fewer" : "Show All"}
           </button>
         )}
         {value.length > 0 && (

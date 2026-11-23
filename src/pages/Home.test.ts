@@ -106,8 +106,6 @@ it("shows only eligible public work and retains demo labeling", async () => {
   expect(spotlight.textContent).toContain("Demo");
   expect(container.textContent).not.toMatch(/Hidden|Private|Blocked/);
   expect(container.querySelectorAll(".project-spotlight-card")).toHaveLength(1);
-  // A single eligible project needs no carousel controls.
-  expect(container.querySelector(".carousel-controls")).toBeNull();
 });
 
 it("shows the project's own recruitment facts and omits details it does not supply", async () => {
@@ -154,52 +152,31 @@ it("shows the project's own recruitment facts and omits details it does not supp
   expect(sparse).not.toHaveProperty("Commitment");
 });
 
-it("moves between projects only when asked, by buttons, positions or arrow keys", async () => {
-  vi.useFakeTimers();
-  mocks.app.data.projects = ["first", "second", "third"].map(id => ({
-    ...project,
-    id,
-    name: `Project ${id}`
-  }));
-  mocks.app.data.roles = ["first", "second", "third"].map(id => ({
+it("puts the first recruiting project beside the hero and the next three in one row", async () => {
+  const ids = ["first", "second", "third", "fourth", "fifth"];
+  mocks.app.data.projects = ids.map(id => ({ ...project, id, name: `Project ${id}` }));
+  mocks.app.data.saved = [];
+  mocks.app.data.roles = ids.map(id => ({
     id: `${id}-role`,
     projectId: id,
     title: "Designer",
     status: "open",
     seats: 1,
     skills: [],
-    terms: { hours: 0 }
+    terms: { hours: 0 },
+    compensation: { kinds: [] }
   }));
   await render();
-  const name = () => container.querySelector(".project-spotlight-card h2")?.textContent;
-  const button = (label: string) =>
-    container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+  const spotlight = container.querySelector(".foundry-home-opening .project-spotlight-card");
+  expect(spotlight?.querySelector("h2")?.textContent).toBe("Project first");
+  const row = [...container.querySelectorAll(".foundry-project-row li")].map(item =>
+    item.querySelector('a[href^="/projects/"]')?.getAttribute("href")
+  );
+  expect(row).toEqual(["/projects/second", "/projects/third", "/projects/fourth"]);
+  expect(container.querySelectorAll(".project-spotlight-card")).toHaveLength(1);
   expect(
-    container.querySelector('[aria-roledescription="carousel"]')?.getAttribute("aria-label")
-  ).toBe("Projects Recruiting Now");
-  expect(name()).toBe("Project first");
-  expect(container.querySelector(".carousel-status")?.textContent).toBe("1 of 3");
-  expect(button("Previous Project").disabled).toBe(true);
-  // No autoplay: time passing changes nothing.
-  await act(async () => {
-    vi.advanceTimersByTime(10_000);
-  });
-  expect(name()).toBe("Project first");
-  await act(async () => button("Next Project").click());
-  expect(name()).toBe("Project second");
-  expect(
-    container.querySelector('[aria-roledescription="slide"]')?.getAttribute("aria-label")
-  ).toBe("Project 2 of 3");
-  expect(button("Project 2 of 3").getAttribute("aria-current")).toBe("true");
-  await act(async () => button("Project 3 of 3").click());
-  expect(name()).toBe("Project third");
-  expect(button("Next Project").disabled).toBe(true);
-  const region = container.querySelector('[aria-roledescription="carousel"]')!;
-  await act(async () => {
-    region.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
-  });
-  expect(name()).toBe("Project second");
-  vi.useRealTimers();
+    container.querySelector('.foundry-project-row a[href="/projects"]')?.textContent
+  ).toContain("Explore All Projects");
 });
 
 it("preserves the project destination through registration and MFA", async () => {

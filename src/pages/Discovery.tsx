@@ -458,6 +458,19 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 )}
               </select>
             </label>
+            {result && (
+              <>
+                <div className="browse-result-count">
+                  <span>
+                    {`${result.total} ${people ? (result.total === 1 ? "Person" : "People") : result.total === 1 ? "Project" : "Projects"}`}
+                  </span>
+                </div>
+                <div className="browse-actions">
+                  <SavedSearchAccess kind={people ? "people" : "projects"} />
+                  <SaveSearchButton kind={people ? "people" : "projects"} query={key} />
+                </div>
+              </>
+            )}
           </BrowseToolbar>
           {(
             <ActiveFilters
@@ -476,19 +489,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
               ? `${result.total} ${people ? (result.total === 1 ? "person" : "people") : result.total === 1 ? "project" : "projects"} found.`
               : ""}
           </span>
-          {result && (
-            <BrowseToolbar>
-              <div className="browse-result-count">
-                <span>
-                  {`${result.total} ${people ? (result.total === 1 ? "Person" : "People") : result.total === 1 ? "Project" : "Projects"}`}
-                </span>
-              </div>
-              <div className="browse-actions">
-                <SavedSearchAccess kind={people ? "people" : "projects"} />
-                <SaveSearchButton kind={people ? "people" : "projects"} query={key} />
-              </div>
-            </BrowseToolbar>
-          )}
 
           <div>
             {error && (

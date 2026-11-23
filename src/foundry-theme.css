@@ -173,10 +173,15 @@ body {
     box-shadow: var(--shadow-sm);
   }
 }
-.commerce-purchase-panel:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
-  filter: none;
+/* The purchase panel can scroll inside itself, so it paints its own surface instead of an ink layer. */
+.commerce-purchase-panel:where(:not(:is(.alloy-app, [data-application="alloy"]) *)) {
+  background: var(--card-warm);
   border: 1.5px solid var(--outline);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
+}
+.commerce-purchase-panel:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+  content: none;
 }
 :is(
   :is([data-layout="operational"], [data-layout="editor"], [data-layout="conversation"], .workspace-frame) .panel,

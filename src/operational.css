@@ -10,15 +10,7 @@
 .operational-page > section > h2,
 .operational-page > section > .section-heading > h2,
 .operational-page :is(.market-support-layout > aside > h2, .market-form > h2, .market-form > h3),
-.operational-section :is(h2, h3),
-.management-page
-  :is(
-    .section-heading h2,
-    .section-heading h3,
-    .manage-split > section > h2,
-    .panel > h2,
-    .detail-section > h2
-  ) {
+.operational-section :is(h2, h3) {
   font-family: var(--body);
   font-size: 18px;
   font-weight: 600;
@@ -26,8 +18,7 @@
   letter-spacing: normal;
 }
 .operational-section,
-.operational-page > .panel,
-.management-page :is(.panel, .manage-split > section) {
+.operational-page > .panel {
   padding: 16px;
   margin-block: 0 16px;
   border-radius: var(--foundry-radius, 12px);
@@ -63,8 +54,7 @@
 .operational-page > section > h2 {
   margin: 0 0 16px;
 }
-.operational-section:not(.panel),
-.management-page .manage-split > section:not(.panel) {
+.operational-section:not(.panel) {
   border: 2px solid var(--outline);
   background: var(--panel);
   box-shadow: var(--shadow-sm);
@@ -93,25 +83,9 @@
 .operational-page .managed-record h2 {
   font: 600 18px/1.4 var(--body);
 }
-.management-page > .section-navigation {
-  margin-block: 16px;
-}
-.management-page .settings-form {
-  max-width: 940px;
-}
-.management-page .roster-row .grow h3 {
-  font: 600 16px/1.4 var(--body);
-}
-.management-page .panel > .panel {
-  --ink-fill: var(--bg);
-}
 .operational-page :is(.market-support-layout > aside, .market-support-layout .market-form) {
   padding: 16px;
   border-radius: var(--foundry-radius, 12px);
-}
-.management-page :is(.recruitment-settings, .recruitment-settings-fields fieldset) {
-  border-radius: var(--foundry-radius, 10px);
-  background: var(--panel);
 }
 .project-membership-panel .record-row {
   flex-flow: row wrap;
@@ -252,8 +226,7 @@
     margin-bottom: 16px;
   }
   .operational-section,
-  .operational-page > .panel,
-  .management-page :is(.panel, .manage-split > section) {
+  .operational-page > .panel {
     padding: 16px;
     margin-bottom: 16px;
   }

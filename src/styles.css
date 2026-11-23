@@ -1732,9 +1732,9 @@ dialog > .actions {
   margin-bottom: 8px;
 }
 .prose-sections p {
-  font-size: 14px;
-  line-height: 1.95;
-  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
   max-width: 820px;
 }
 .faq-list {
@@ -2385,9 +2385,6 @@ dialog > .actions {
 .draft-preview .role-card {
   display: block;
 }
-.management-page .page-head .lede {
-  font-size: 16px;
-}
 .management-overview {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
@@ -2924,10 +2921,6 @@ dialog > .actions {
     gap: 20px;
     padding: 28px 0;
   }
-  .prose-sections p {
-    font-size: 13px;
-    line-height: 1.9;
-  }
   .prose-page > .actions {
     flex-wrap: wrap;
   }
@@ -3302,12 +3295,6 @@ dialog > .actions {
   }
   .draft-preview > .project-art {
     margin-bottom: 20px;
-  }
-  .management-page .page-head .lede {
-    font-size: 15px;
-  }
-  .management-page .page-head > .actions {
-    margin-top: 23px;
   }
   .management-overview .panel {
     padding: 23px;

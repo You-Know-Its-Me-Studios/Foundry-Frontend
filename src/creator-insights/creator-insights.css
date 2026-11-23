@@ -161,9 +161,7 @@
 .creator-metric--long .creator-metric-value {
   font-size: 1.02rem;
 }
-.creator-metric > small,
-.creator-metric-comparison small,
-.creator-metric-progress small {
+.creator-metric > small {
   color: var(--muted);
   font-size: 0.69rem;
   line-height: 1.3;

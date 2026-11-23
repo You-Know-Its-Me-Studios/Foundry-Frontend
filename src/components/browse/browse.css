@@ -6,12 +6,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding-top: 8px;
-  margin-bottom: 24px;
+  padding-top: 0;
+  margin-bottom: 14px;
 }
 .browse-header h1 {
   margin: 0;
-  font: 700 clamp(32px, 4.2vw, 52px)/1.05 var(--body);
+  font: 700 clamp(26px, 3vw, 36px)/1.05 var(--body);
   letter-spacing: -0.03em;
 }
 .browse-header p {
@@ -42,12 +42,16 @@
   padding: 18px;
   font-size: 14px;
 }
+/* One strip: search, filters, sort, result count and saved searches. */
 .browse-toolbar {
   display: flex;
-  align-items: end;
+  align-items: center;
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 16px;
+}
+.browse-toolbar > .browse-actions {
+  margin-left: auto;
 }
 .browse-toolbar > .browse-search {
   flex: 1 1 230px;
@@ -59,7 +63,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  margin: 0 auto 0 0;
+  margin: 0;
   align-self: center;
 }
 .browse-result-count {
@@ -123,7 +127,6 @@
 }
 .browse-page .browse-layout :is(input, select):not([type="checkbox"]) {
   font-size: 14px;
-  height: 34px;
   min-height: 40px;
   border-radius: var(--foundry-radius, 8px);
   background-color: var(--paper-alt);
@@ -328,8 +331,11 @@
   pointer-events: none;
 }
 .browse-project-card:where(:not(.browse-card-compact)) > .browse-media {
-  aspect-ratio: 4 / 3;
   border-radius: 3px;
+}
+/* One card image shape across Projects, People, Marketplace and storefronts. */
+.browse-card:where(:not(.browse-card-compact)) > .browse-media {
+  aspect-ratio: 16 / 10;
 }
 .browse-card {
   min-width: 0;
@@ -337,6 +343,37 @@
   flex-direction: column;
   align-items: stretch;
   gap: 8px;
+}
+/* Sessions and Challenges: section tabs, then one toolbar with the single filter inline. */
+.learning-inline-browse > .course-learning-navigation {
+  margin-bottom: 16px;
+}
+.learning-inline-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.learning-inline-filters > :is(.field, .multi-select) {
+  margin: 0;
+}
+/* "Seeking" and the open-role count share one line. */
+.browse-card-seeking {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+}
+.browse-card-seeking > .browse-card-contributions {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.browse-card-role-count {
+  flex: none;
+  color: var(--muted);
+  font-size: 13px;
 }
 .browse-media {
   display: flex;
@@ -650,6 +687,8 @@
     grid-template-columns: 184px minmax(0, 1fr);
     gap: 20px;
   }
+}
+@media (max-width: 1039px) {
   .browse-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

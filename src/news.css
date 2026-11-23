@@ -135,6 +135,11 @@
 .news-empty h2 {
   margin-bottom: 16px;
 }
+@media (max-width: 1080px) {
+  .news-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 760px) {
   .news-list {
     grid-template-columns: minmax(0, 1fr);
@@ -162,6 +167,7 @@
 }
 .news-story-lead.news-story-text-only {
   grid-template-columns: 1fr;
+  min-height: 0;
 }
 .news-story-lead .news-story-copy {
   grid-column: 1;
@@ -247,6 +253,7 @@
   .news-story-lead {
     display: flex;
     flex-direction: column;
+    min-height: 0;
     padding: 16px;
   }
   .news-story-lead .news-story-copy {
@@ -269,6 +276,6 @@
   }
   .news-topics .chip {
     font-size: 15px;
-    padding-inline: 4px;
+    padding-inline: 12px;
   }
 }

@@ -12,7 +12,7 @@
 }
 .help-layout {
   display: grid;
-  grid-template-columns: 332px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: 20px;
 }
 .help-layout > nav {
@@ -128,7 +128,7 @@
 }
 @media (max-width: 1100px) {
   .help-layout {
-    grid-template-columns: 250px minmax(0, 1fr);
+    grid-template-columns: 220px minmax(0, 1fr);
     gap: 16px;
   }
   .help-contact {

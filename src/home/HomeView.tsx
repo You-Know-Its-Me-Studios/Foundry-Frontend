@@ -12,12 +12,10 @@ import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   ChatCircle,
   CheckCircle,
   Folder,
   MagnifyingGlass,
-  Newspaper,
   Play,
   Pause,
   Stack
@@ -187,6 +185,7 @@ export function HomePeople({ state }: { state: HomePeopleState }) {
 export function HomeView({
   start,
   hero,
+  spotlight,
   peopleState = { status: "loading" },
   nextSteps,
   showcase,
@@ -196,6 +195,8 @@ export function HomeView({
 }: {
   start: string;
   hero: ReactNode;
+  /** A live recruiting project shown beside the hero on wide screens. */
+  spotlight?: ReactNode;
   peopleState?: HomePeopleState;
   nextSteps?: ReactNode;
   showcase: ReactNode;
@@ -205,7 +206,12 @@ export function HomeView({
 }) {
   return (
     <div className="foundry-home-page">
-      <div className="foundry-home-opening">{hero}</div>
+      <div className="foundry-home-opening">
+        <div className="foundry-home-opening-row">
+          {hero}
+          {spotlight}
+        </div>
+      </div>
       <div className="foundry-home-shell">
         <section className="foundry-home-resources" aria-label="Marketplace, Learning and News">
           <article className="foundry-home-resource foundry-station ink">
@@ -213,6 +219,7 @@ export function HomeView({
               Station 01
             </p>
             <h2>Marketplace</h2>
+            <p>Games, tools and creative assets delivered through Foundry.</p>
             <Link className="foundry-home-link" to="/marketplace">
               Find Products <ArrowRight size={18} />
             </Link>
@@ -222,7 +229,6 @@ export function HomeView({
               Station 02
             </p>
             <div className="foundry-resource-heading">
-              <BookOpen size={30} weight="light" />
               <div>
                 <h2>Learning</h2>
                 <p>
@@ -245,7 +251,6 @@ export function HomeView({
               Station 03
             </p>
             <div className="foundry-resource-heading">
-              <Newspaper size={30} weight="light" />
               <div>
                 <h2>News</h2>
                 <p>Latest news from around the web.</p>

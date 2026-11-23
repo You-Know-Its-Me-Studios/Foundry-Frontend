@@ -94,40 +94,7 @@ html[data-input-mode="keyboard"]
   gap: 8px;
   margin: 12px 0;
 }
-.analytics-bar {
-  display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(100px, 3fr) auto;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-}
-.analytics-bar .track {
-  height: 12px;
-  background: var(--line);
-  border-radius: 2px;
-  overflow: hidden;
-}
-.analytics-bar .fill {
-  height: 100%;
-  background: var(--accent);
-}
-.analytics-section {
-  min-width: 0;
-}
-.analytics-section table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.analytics-section th,
-.analytics-section td {
-  padding: 10px;
-  text-align: left;
-  border-bottom: 1px solid var(--line);
-}
 @media (max-width: 600px) {
-  .analytics-bar {
-    grid-template-columns: minmax(80px, 1fr) minmax(70px, 2fr) auto;
-  }
   .storage-summary h2 {
     font-size: 15px;
   }
@@ -160,13 +127,6 @@ html[data-input-mode="keyboard"]
 }
 .error-box strong {
   overflow-wrap: anywhere;
-}
-
-.analytics-section table small {
-  display: block;
-  color: var(--muted);
-  font-weight: 400;
-  margin-top: 3px;
 }
 
 :is(.app-content[data-application="foundry"], .alloy-app) {
@@ -246,14 +206,6 @@ html[data-input-mode="keyboard"]
 }
 .membership-report-filters {
   margin-bottom: 20px;
-}
-.pro-report-heading {
-  margin: 32px 0 16px;
-}
-.analytics-section h2 small {
-  display: inline-block;
-  font: 400 13px var(--body);
-  margin-left: 8px;
 }
 @media (max-width: 480px) {
   .membership-report-filters > .field {

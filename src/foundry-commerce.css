@@ -11,7 +11,6 @@
 }
 .commerce-marketplace-page .market-card .browse-media,
 .storefront-page .market-card .browse-media {
-  aspect-ratio: 2.29;
   min-height: 0;
 }
 .market-card .browse-card-heading {
@@ -123,7 +122,9 @@
 }
 .commerce-product-preview {
   position: relative;
-  height: 280px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 420px;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -217,12 +218,19 @@
 }
 .commerce-purchase-panel {
   position: sticky;
-  top: 80px;
+  top: calc(var(--site-header-height) + 16px);
   min-width: 0;
   padding: 16px;
   display: grid;
   gap: 16px;
   --ink-fill: var(--card-warm);
+}
+/* Long license, team-seat and preorder controls scroll inside the panel on desktop. */
+@media (min-width: 1001px) {
+  .market-product-layout > .market-purchase.commerce-purchase-panel {
+    max-height: calc(100dvh - var(--site-header-height) - 32px);
+    overflow-y: auto;
+  }
 }
 .commerce-purchase-panel h2 {
   font: 600 20px/1.2 var(--font-sans, "IBM Plex Sans", sans-serif);
@@ -337,9 +345,6 @@
 }
 .storefront-gallery {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.storefront-gallery .browse-media {
-  aspect-ratio: 2.98 !important;
 }
 .commerce-store-about {
   max-width: 850px;
@@ -1420,7 +1425,6 @@
 .commerce-studio-product details > summary {
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 6px);
-  height: 34px;
   min-height: 40px;
   width: 42px;
 }
@@ -2076,13 +2080,21 @@
 /* The public membership offer is one comparison across both applications. */
 .membership-pricing-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 26px;
   padding-top: 14px;
 }
 .membership-pricing-grid .commerce-plan {
   gap: 16px;
   min-height: 0;
+}
+/* Equal-height cards with every call to action on the same line. */
+.membership-pricing-grid .commerce-plan > ul {
+  flex: 1 0 auto;
+}
+.membership-pricing-grid .commerce-plan h3 {
+  font: 400 15px/1.45 var(--body);
+  color: var(--graphite);
 }
 .membership-pricing-grid .commerce-plan-price {
   font-size: clamp(30px, 3vw, 44px);
@@ -2126,5 +2138,10 @@
   .commerce-comparison td {
     padding: 12px 8px;
     font-size: 14px;
+  }
+  /* Checkmark columns stay narrow so the table fits a phone without scrolling sideways. */
+  .app-content .commerce-comparison .table-scroll td {
+    min-width: 64px;
+    width: 64px;
   }
 }

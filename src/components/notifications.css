@@ -180,14 +180,6 @@
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring, var(--accent));
   outline-offset: 3px;
 }
-
-.notification-center-time {
-  color: var(--muted);
-  font: 400 var(--text-meta-size, 13px)/1.5 var(--body);
-}
-.notification-center-row > .notification-event-icon {
-  margin-top: 3px;
-}
 @media (max-width: 680px) {
   .notification-popover {
     position: fixed;

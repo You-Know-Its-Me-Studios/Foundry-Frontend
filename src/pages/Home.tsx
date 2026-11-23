@@ -5,7 +5,6 @@ import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
 import { ErrorBox, PersonCard, ProjectCard } from "../components/ui";
-import { Carousel } from "../components/Carousel";
 import { authenticationPath } from "../domain/application";
 import { homeProjects, projectSearchPath } from "../domain/home";
 import { HomeView, type HomePeopleState } from "../home/HomeView";
@@ -56,10 +55,19 @@ export function Home() {
   const featured = homeProjects(data.projects, data.roles, excludedPeople, route.counts).map(
     ({ project }) => project
   );
+  // The first recruiting project sits beside the hero; the next three fill the discovery row.
+  const [lead, ...more] = featured;
   return (
     <HomeView
       start={start}
       hero={<HomeHero start={start} />}
+      spotlight={
+        lead ? (
+          <aside className="foundry-home-spotlight" aria-label="Recruiting Now">
+            <ProjectCard project={lead} variant="spotlight" />
+          </aside>
+        ) : undefined
+      }
       peopleState={peopleState}
       nextSteps={<NextSteps key={data.session.profileId || "public"} />}
       query={query}
@@ -82,15 +90,19 @@ export function Home() {
           </div>
         ) : route.loading && !featured.length ? (
           <SectionLoader className="foundry-home-loading" label="Loading Projects…" />
-        ) : featured.length ? (
-          <Carousel
-            className="foundry-project-carousel"
-            label="Projects Recruiting Now"
-            itemLabel="Project"
-            items={featured}
-            getKey={project => project.id}
-            render={project => <ProjectCard project={project} variant="spotlight" />}
-          />
+        ) : more.length ? (
+          <div className="foundry-project-row">
+            <ul aria-label="More Projects Recruiting Now">
+              {more.slice(0, 3).map(project => (
+                <li key={project.id}>
+                  <ProjectCard project={project} variant="gallery" />
+                </li>
+              ))}
+            </ul>
+            <Link className="foundry-home-link" to="/projects">
+              Explore All Projects <ArrowRight size={18} />
+            </Link>
+          </div>
         ) : (
           <div className="foundry-home-load-state">
             <p>Explore projects, or give your own idea a place to begin.</p>

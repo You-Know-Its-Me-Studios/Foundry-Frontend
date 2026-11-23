@@ -340,20 +340,6 @@
   margin: 29px 0 0;
 }
 
-.workspace-course-fallback {
-  width: 155px;
-  height: 88px;
-  object-fit: cover;
-  border-radius: var(--foundry-radius, 6px);
-}
-.workspace-course-fallback {
-  display: grid;
-  place-items: center;
-  background: var(--panel2);
-  font-size: 20px;
-  color: var(--muted);
-}
-
 .notification-preferences .notification-preferences-panel {
   padding: 0;
   background: none;
@@ -550,11 +536,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .notification-save-button:disabled,
 .notification-preferences-footer .notification-action:disabled {
   opacity: 0.4;
-}
-.notification-essential-note,
-.notification-channel-note {
-  color: var(--muted);
-  line-height: 1.6;
 }
 .notification-save-error {
   margin: 16px 0;
@@ -924,8 +905,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .project-editor-operational .project-step-fields > .field {
   margin: 16px 0;
 }
-.project-editor-operational .project-step-fields .panel {
-}
 .project-editor-operational > .page-head {
   margin-bottom: 0;
 }
@@ -1107,9 +1086,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .foundry-management > .back-link {
   margin-bottom: 8px;
-}
-.foundry-management > .tabs {
-  margin-bottom: 0;
 }
 .management-project-media {
   width: 210px;
@@ -1427,11 +1403,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     min-width: 700px;
   }
 }
-@media (max-width: 767px) {
-  .administration-orders-table {
-    min-width: 650px;
-  }
-}
 .foundry-public-portfolio .portfolio-header {
   display: block;
   max-width: 1100px;
@@ -1447,7 +1418,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .foundry-public-portfolio .portfolio-header h1 {
   font-family: var(--body);
-  font-size: 28px;
+  font-size: clamp(30px, 3.6vw, 44px);
   font-weight: 500;
   line-height: 1.1;
   margin: 0 0 16px;
@@ -1477,7 +1448,8 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .foundry-public-portfolio .portfolio-work :is(.work-sample-media, img) {
   width: 100%;
-  height: 188px;
+  height: auto;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
   border-radius: var(--foundry-radius, 6px);
   overflow: hidden;
@@ -1511,7 +1483,36 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
   }
 }
-@media (max-width: 767px) {
+.notification-preferences .notification-preferences-footer {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+@media (max-width: 1200px) {
+  .notification-preferences .notification-preferences-table th:not(:first-child),
+  .notification-preferences .notification-preferences-table td {
+    width: 140px;
+  }
+}
+
+.recruitment-person > .avatar {
+  border-radius: 50%;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Phones (760px, Foundry's mobile breakpoint): every workspace page rule in one block. */
+@media (max-width: 760px) {
+  .administration-orders-table {
+    min-width: 650px;
+  }
+
   .project-editor-operational .editor-layout {
     display: block;
     margin: 16px 0 0;
@@ -1617,9 +1618,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   .portfolio-order-row p {
     font-size: 13px;
   }
-  .foundry-public-portfolio .portfolio-header h1 {
-    font-size: 28px;
-  }
   .foundry-public-portfolio .portfolio-header > p:not(.eyebrow) {
     font-size: 14px;
   }
@@ -1629,33 +1627,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   .foundry-public-portfolio .portfolio-work h3 {
     font-size: 18px;
   }
-}
-.notification-preferences .notification-preferences-footer {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.notification-preferences .notification-essential-note {
-  font-size: 14px;
-  margin: 16px 0 10px;
-}
-.notification-preferences .notification-channel-note {
-  font-size: 13px;
-  max-width: none;
-}
-@media (max-width: 1200px) {
-  .notification-preferences .notification-preferences-table th:not(:first-child),
-  .notification-preferences .notification-preferences-table td {
-    width: 140px;
-  }
-}
-@media (max-width: 767px) {
+
   .account-save-footer {
     align-items: flex-start;
     flex-wrap: wrap;
@@ -1705,10 +1677,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     flex-wrap: wrap;
     gap: 8px;
     font-size: 14px;
-  }
-  .workspace-course-fallback {
-    width: 100px;
-    height: 70px;
   }
   .notification-preferences .notification-preferences-summary {
     padding: 10px 12px;
@@ -1824,22 +1792,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   .notification-preferences .notification-preferences-footer p {
     font-size: 13px;
   }
-  .notification-preferences .notification-essential-note {
-    font-size: 13px;
-    line-height: 1.6;
-  }
-  .notification-preferences .notification-channel-note {
-    font-size: 13px;
-  }
-}
 
-.recruitment-person > .avatar {
-  border-radius: 50%;
-  white-space: nowrap;
-  overflow: hidden;
-}
-
-@media (max-width: 767px) {
   .notification-preferences > .page-head h1 {
     font-size: 26px;
     line-height: 1.2;
@@ -1851,8 +1804,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   .notification-preferences > .page-head {
     margin-bottom: 16px;
   }
-}
-@media (max-width: 767px) {
+
   .account-password-form > .button {
     margin-top: 0;
   }

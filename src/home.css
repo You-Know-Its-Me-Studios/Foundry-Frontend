@@ -9,16 +9,37 @@
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
-  border-bottom: 2.5px solid var(--outline);
-  box-shadow: 0 20px 0 var(--nav);
-  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
 }
-.foundry-home-hero {
+/* Hero on the left, a live recruiting project on the right on wide screens. */
+.foundry-home-opening-row {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 72px var(--home-gutter) 80px;
+  padding-inline: var(--home-gutter);
+}
+.foundry-home-hero {
+  margin: 0;
+  padding: 36px 0 44px;
   display: grid;
   gap: 24px;
+}
+.foundry-home-spotlight {
+  min-width: 0;
+  padding-bottom: 36px;
+}
+.foundry-home-spotlight .project-spotlight-card .browse-media {
+  aspect-ratio: 16 / 10;
+}
+@media (min-width: 960px) {
+  .foundry-home-opening-row:has(> .foundry-home-spotlight) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: 40px;
+    align-items: center;
+  }
+  .foundry-home-spotlight {
+    padding-block: 36px 44px;
+  }
 }
 .foundry-home-hero h1 {
   margin: 0;
@@ -119,9 +140,6 @@
 .foundry-resource-heading {
   display: grid;
   gap: 8px;
-}
-.foundry-resource-heading > svg {
-  display: none;
 }
 .foundry-resource-heading p {
   margin-top: 8px;
@@ -270,70 +288,23 @@
   min-width: 0;
 }
 
-/* Homepage project carousel: one pinned ProjectCard spotlight at a time, moved only by the visitor. */
-.foundry-project-carousel {
+/* Homepage project row: three recruiting projects side by side. */
+.foundry-project-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-}
-.foundry-project-carousel .carousel-slide {
   min-width: 0;
-  padding-top: 8px;
 }
-.carousel-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-}
-.carousel-positions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-}
-.carousel-position {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  position: relative;
-}
-.carousel-position::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border: 2px solid var(--outline);
-  border-radius: 50%;
-  background: var(--panel);
-}
-.carousel-position[aria-current="true"]::after {
-  inset: 5px;
-  background: var(--amber-fill);
-}
-.carousel-position:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.carousel-status {
+.foundry-project-row > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
   margin: 0;
-  min-width: 4.5em;
-  text-align: center;
-  color: var(--muted);
-  font: 500 13px/1.4 var(--font-mono);
-  font-variant-numeric: tabular-nums;
+  padding: 0;
+  list-style: none;
 }
-.carousel-step {
-  border: 2px solid var(--outline);
-  background: var(--panel);
-}
-.carousel-step:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.foundry-project-row > ul > li {
+  display: grid;
+  min-width: 0;
 }
 /* Pinned card: white, square-ish corners, a copper pin at the top. */
 .project-spotlight-card {
@@ -648,7 +619,7 @@
   font-weight: 700;
 }
 
-/* Load and empty states keep the carousel's footprint. */
+/* Load and empty states keep the project row's footprint. */
 .foundry-home-load-state {
   min-height: 420px;
   display: grid;
@@ -677,7 +648,7 @@
 }
 @media (max-width: 800px) {
   .foundry-home-hero {
-    padding-block: 48px 56px;
+    padding-block: 32px 36px;
   }
   .foundry-home-hero h1 {
     font-size: clamp(36px, 11.5vw, 60px);

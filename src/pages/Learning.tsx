@@ -136,6 +136,20 @@ export function Learning({
       </select>
     </label>
   );
+  const resultCount = state.data && (
+    <p className="browse-result-count" role="status">
+      {state.data.total}{" "}
+      {kind === "sessions"
+        ? challenges
+          ? state.data.total === 1
+            ? "Challenge"
+            : "Challenges"
+          : state.data.total === 1
+            ? "Session"
+            : "Sessions"
+        : directoryCountLabel(kind, state.data.total)}
+    </p>
+  );
   const filters = (
     <>
       {kind === "resources" && (
@@ -234,25 +248,18 @@ export function Learning({
         retry={() => void state.refresh()}
         loadingLabel={`Loading ${heading}…`}
       >
-        {state.data && (
-          <div className={publicBrowse ? "browse-toolbar" : "results-toolbar"}>
-            <p className={publicBrowse ? "browse-result-count" : undefined} role="status">
-              {state.data.total}{" "}
-              {kind === "sessions"
-                ? challenges
-                  ? state.data.total === 1 ? "Challenge" : "Challenges"
-                  : state.data.total === 1 ? "Session" : "Sessions"
-                : directoryCountLabel(kind, state.data.total)}
+        {state.data && !publicBrowse && (
+          <div className="results-toolbar">
+            <p role="status">
+              {state.data.total} {directoryCountLabel(kind, state.data.total)}
             </p>
-            {!publicBrowse && (
-              <label>
-                Sort By{" "}
-                <select aria-label="Sort By" value={f.sort} onChange={e => set("sort", e.target.value)}>
-                  <option value="recent">Recently Updated</option>
-                  <option value="title">Title</option>
-                </select>
-              </label>
-            )}
+            <label>
+              Sort By{" "}
+              <select aria-label="Sort By" value={f.sort} onChange={e => set("sort", e.target.value)}>
+                <option value="recent">Recently Updated</option>
+                <option value="title">Title</option>
+              </select>
+            </label>
           </div>
         )}
         {state.data &&
@@ -403,19 +410,33 @@ export function Learning({
         )}
         {!publicBrowse && <LearningNavigation active={kind === "partners" ? "tools" : "resources"} />}
 
-        {publicBrowse ? (
+        {publicBrowse && kind === "sessions" ? (
+          // Sessions and Challenges have one filter, so it sits in the toolbar and the list spans the page.
+          <div className="learning-inline-browse">
+            <LearningNavigation active={challenges ? "challenges" : "sessions"} />
+            <BrowseToolbar>
+              <label className="browse-search">
+                <MagnifyingGlass size={17} />
+                <span className="sr-only">Search {heading}</span>{" "}
+                <input
+                  value={params.get("q") || ""}
+                  onChange={e => set("q", e.target.value)}
+                  placeholder={challenges ? "Search Challenges" : "Search Sessions"}
+                />
+              </label>
+              <div className="learning-inline-filters">{filters}</div>
+              {sorting}
+              {resultCount}
+            </BrowseToolbar>
+            {results}
+          </div>
+        ) : publicBrowse ? (
           <BrowseLayout
             open={browseFiltersOpen}
             onClose={() => setBrowseFiltersOpen(false)}
             filters={
               <>
-                {kind !== "crews" && (
-                  <LearningNavigation
-                    active={
-                      kind === "sessions" ? (challenges ? "challenges" : "sessions") : "resources"
-                    }
-                  />
-                )}
+                {kind !== "crews" && <LearningNavigation active="resources" />}
                 {filters}
               </>
             }
@@ -427,13 +448,7 @@ export function Learning({
                 <input
                   value={params.get("q") || ""}
                   onChange={e => set("q", e.target.value)}
-                  placeholder={
-                    kind === "sessions"
-                      ? challenges
-                        ? "Search Challenges"
-                        : "Search Sessions"
-                      : directory?.search || "Search Hubs"
-                  }
+                  placeholder={directory?.search || "Search Hubs"}
                 />
               </label>
               <BrowseFilterToggle
@@ -444,6 +459,7 @@ export function Learning({
                   .reduce((count, [, value]) => count + value.split(",").filter(Boolean).length, 0)}
               />
               {sorting}
+              {resultCount}
             </BrowseToolbar>
             {results}
           </BrowseLayout>

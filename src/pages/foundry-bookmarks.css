@@ -1,8 +1,4 @@
-.bookmarks-availability {
-  font-size: 15px;
-  color: var(--muted);
-  margin: -12px 0 14px;
-}
+
 .bookmarks-count {
   font: 600 24px/1.2 var(--body);
   margin: 16px 0;

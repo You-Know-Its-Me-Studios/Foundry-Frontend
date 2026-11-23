@@ -236,11 +236,16 @@ function ProjectBrowseCard({
       />
       <p className="browse-card-description">{project.tagline}</p>
       {project.recruitment === "active" && openRoleCount > 0 && displayedRoles.length > 0 && (
-        <p className="browse-card-contributions">
-          <strong>Seeking:</strong> {displayedRoles.join(" · ")}
-          {openRoleCount > displayedRoles.length &&
-            ` · +${openRoleCount - displayedRoles.length} more`}
-        </p>
+        <div className="browse-card-seeking">
+          <p className="browse-card-contributions">
+            <strong>Seeking:</strong> {displayedRoles.join(" · ")}
+            {openRoleCount > displayedRoles.length &&
+              ` · +${openRoleCount - displayedRoles.length} more`}
+          </p>
+          <span className="browse-card-role-count">
+            {openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}
+          </span>
+        </div>
       )}
       <p className="browse-card-secondary">
         {enumLabel(project.stage)}
@@ -250,7 +255,7 @@ function ProjectBrowseCard({
         <span>
           {policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label}
         </span>
-        {project.recruitment === "active" && openRoleCount > 0 && (
+        {project.recruitment === "active" && openRoleCount > 0 && displayedRoles.length === 0 && (
           <span>
             {openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}
           </span>
