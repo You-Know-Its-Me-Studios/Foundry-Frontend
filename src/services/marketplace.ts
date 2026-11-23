@@ -71,6 +71,11 @@ export interface QuoteInput {
   lines?: MarketCartLine[];
   code?: string;
 }
+/** Coding Assistant Tools only: the coding agent a file is for and the Windows versions it supports. */
+export interface MarketFileLabels {
+  agent?: import("../domain/marketplace").CodingAgent;
+  windows?: import("../domain/marketplace").WindowsVersion[];
+}
 export interface CheckoutInput {
   quoteId: string;
   requestId: string;
@@ -181,18 +186,21 @@ export interface MarketplaceServices {
     file: File,
     platform: string,
     purpose: "full" | "demo" | "browser",
-    progress?: (percent: number) => void
+    progress?: (percent: number) => void,
+    labels?: MarketFileLabels
   ): Promise<{ id: string; state: string }>;
   removeFile(id: string): Promise<void>;
   exploreContents(id: string, immediateDelivery: boolean, preview?: boolean): Promise<MarketPackageContents>;
   exploreText(id: string, session: string, path: string): Promise<MarketPackageText>;
   /** An image from an explored package, as a blob the caller turns into an object URL. */
   exploreImage(id: string, session: string, path: string): Promise<Blob>;
+  /** `humanToken` is the Turnstile token a no-account download sends. */
   access(
     id: string,
     kind: "download" | "play" | "demo",
     immediateDelivery: boolean,
-    preview?: boolean
+    preview?: boolean,
+    humanToken?: string
   ): Promise<{
     url: string;
     expiresAt: string;
@@ -382,7 +390,8 @@ export class HttpMarketplace implements MarketplaceServices {
     file: File,
     platform: string,
     purpose: "full" | "demo" | "browser",
-    progress?: (percent: number) => void
+    progress?: (percent: number) => void,
+    labels: MarketFileLabels = {}
   ) {
     const application = currentApplication(),
       expected = applicationProfile(application),
@@ -395,7 +404,7 @@ export class HttpMarketplace implements MarketplaceServices {
       application,
       profileId,
       {
-        key: `market:${productId}:${releaseId}:${purpose}:${platform}`,
+        key: `market:${productId}:${releaseId}:${purpose}:${platform}:${labels.agent || ""}`,
         label: "Product Release Files",
         href: `/workspace/marketplace/products/${encodeURIComponent(productId)}`
       },
@@ -408,7 +417,8 @@ export class HttpMarketplace implements MarketplaceServices {
           purpose,
           progress,
           transfer,
-          application
+          application,
+          labels
         );
         uploadManager.acknowledge(transfer.clientId);
         return result;
@@ -432,7 +442,8 @@ export class HttpMarketplace implements MarketplaceServices {
     purpose: "full" | "demo" | "browser",
     progress: ((percent: number) => void) | undefined,
     transfer: Transfer,
-    application: import("./application").Application
+    application: import("./application").Application,
+    labels: MarketFileLabels
   ) {
     const scope = applicationRequestScope(application, transfer.signal),
       options = { application, signal: scope.signal };
@@ -464,6 +475,8 @@ export class HttpMarketplace implements MarketplaceServices {
           mime: file.type || "application/octet-stream",
           platform,
           purpose,
+          ...(labels.agent ? { agent: labels.agent } : {}),
+          ...(labels.windows?.length ? { windows: labels.windows } : {}),
           fingerprint,
           clientId: transfer.clientId
         },
@@ -559,7 +572,8 @@ export class HttpMarketplace implements MarketplaceServices {
     id: string,
     kind: "download" | "play" | "demo",
     immediateDelivery: boolean,
-    preview = false
+    preview = false,
+    humanToken?: string
   ) =>
     request<{ url: string; expiresAt: string; kind: string }>(
       `/marketplace/files/${id}/access`,
@@ -568,7 +582,8 @@ export class HttpMarketplace implements MarketplaceServices {
         kind,
         immediateDelivery,
         withdrawalAcknowledged: immediateDelivery,
-        preview
+        preview,
+        ...(humanToken ? { humanToken } : {})
       }
     );
   exploreContents = (id: string, immediateDelivery: boolean, preview = false) =>

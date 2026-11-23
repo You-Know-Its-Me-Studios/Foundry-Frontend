@@ -9,6 +9,7 @@ import {
   type Application
 } from "./application";
 import { safeApplicationDestination } from "../domain/application";
+import { bindPendingSave, clearPendingSave } from "../domain/pending-library-save";
 import { clearApplicationSetupReturns, clearSetupReturn } from "./setupReturn";
 import { clearAccountRefundIntents } from "./refundIntent";
 import { ServiceError, type ErrorCode, type Profile } from "../domain/models";
@@ -570,6 +571,8 @@ export const authClient = {
       { application }
     );
     await reinitialize(application);
+    const created = sessions[application].profileId;
+    if (created) bindPendingSave(created);
     return result;
   },
   session: (signal?: AbortSignal, application = currentApplication()) =>
@@ -587,6 +590,7 @@ export const authClient = {
       },
       { application }
     );
+    clearPendingSave();
     await reinitialize(application);
     return value;
   },
@@ -605,6 +609,7 @@ export const authClient = {
       profile: Profile;
       emailStatus: "sent" | "failed";
     }>("/auth/register", "POST", input, { application });
+    bindPendingSave(value.profile.id);
     await reinitialize(application);
     return value;
   },
@@ -618,17 +623,20 @@ export const authClient = {
         : {},
       { application }
     );
+    clearPendingSave();
     await reinitialize(application);
     return value;
   },
   async logout() {
     const application = currentApplication();
     await request("/auth/logout", "POST", undefined, { application });
+    clearPendingSave();
     broadcastLogout([application]);
   },
   async logoutAll() {
     const application = currentApplication();
     await request("/auth/logout-all", "POST", undefined, { application });
+    clearPendingSave();
     broadcastLogout(["foundry", "alloy"]);
   },
   devices: (page = 1) => request<DevicePage>(`/auth/devices?page=${page}`),

@@ -19,14 +19,18 @@ import { Badge, DateLabel, Empty, ErrorBox, Field } from "../components/ui";
 import { PageNavigation } from "../components/PageNavigation";
 import { RatingStars, StarRatingInput } from "../components/StarRating";
 import {
+  CodingBadges,
   MarketAccess,
   MarketCapability,
   MarketCheckout,
+  MarketRatingSummary,
   marketLabel,
   money
 } from "../components/MarketplaceUI";
+import { MarketFreeDownload } from "../components/MarketFreeDownload";
+import { clearPendingSave, readPendingSave } from "../domain/pending-library-save";
 import { useExpansion } from "../app/expansion";
-import { usePerson, useTask } from "../app/state";
+import { useApp, usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
 import { authenticationPath } from "../domain/application";
 import type { MarketQuote } from "../domain/marketplace";
@@ -44,7 +48,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     person = usePerson(),
     navigate = useNavigate(),
     location = useLocation(),
-    task = useTask();
+    task = useTask(),
+    { account } = useApp();
   const [params, setParams] = useSearchParams(),
     page = Math.max(1, Number(params.get("page")) || 1),
     collection = params.get("collection") || undefined;
@@ -85,6 +90,42 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     setQuote(undefined);
     setPlay(undefined);
   }, [person?.id, id]);
+  // Someone who downloaded without an account and then signed up gets the product added to their
+  // library through the normal free claim, once their account is eligible (verified email).
+  const savingFor = useRef<string | undefined>(undefined),
+    [saved, setSaved] = useState(false);
+  const pendingSave = person && p ? readPendingSave(p.id) : null;
+  useEffect(() => {
+    if (!person || !p || !d || !pendingSave || savingFor.current === p.id) return;
+    // Only the account created after the download may claim it; any other account clears it.
+    if (pendingSave.profileId !== person.id || d.acquired) return clearPendingSave();
+    if (account?.emailVerified !== true || p.pricing !== "free" || p.state !== "published") return;
+    savingFor.current = p.id;
+    void task.run(async () => {
+      const next = await market.quote({
+        storefrontId: d.store.id,
+        kind: "purchase",
+        lines: [{ productId: p.id, licenseId: pendingSave.licenseId }]
+      });
+      // Only the exact statement the person ticked is recorded for them; otherwise they review the claim.
+      if (next.total !== 0 || next.acceptanceText !== pendingSave.acceptanceText) {
+        clearPendingSave();
+        setQuote(next);
+        return;
+      }
+      await market.checkout({
+        quoteId: next.id,
+        requestId: crypto.randomUUID(),
+        accepted: true,
+        immediateDelivery: false,
+        withdrawalAcknowledged: false,
+        preorderConsent: ""
+      });
+      clearPendingSave();
+      setSaved(true);
+      await state.refresh();
+    });
+  }, [person, p, d, pendingSave, account?.emailVerified, task, state]);
   useEffect(() => {
     setRating(d?.ownReview?.rating ?? 0);
     setReview(d?.ownReview?.text ?? "");
@@ -179,6 +220,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <h1>{p.title}</h1>
                 </div>
                 <p>{p.summary}</p>
+                <MarketRatingSummary rating={p.rating} />
+                <CodingBadges product={p} />
               </div>
               <button
                 className="button subtle"
@@ -332,6 +375,13 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     Your payment is collected when the promised product is available.
                   </p>
                 )}
+                {!person && !preview && d.freeDownload && (
+                  <MarketFreeDownload detail={d} licenseId={licenseId} />
+                )}
+                {pendingSave?.profileId === person?.id && !d.acquired && account?.emailVerified !== true && (
+                  <p className="info-box">Verify your email and this product will be added to your library.</p>
+                )}
+                {saved && d.acquired && <p className="info-box" role="status">Saved to Your Library</p>}
                 {d.acquired && (
                   <Link className="button subtle" to="/workspace/library">
                     Open Your Library

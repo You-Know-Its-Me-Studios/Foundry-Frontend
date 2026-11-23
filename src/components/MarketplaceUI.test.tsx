@@ -48,3 +48,28 @@ it("uses contained public product previews and preserves a real destination afte
   ).not.toBeNull();
   expect(host.textContent).toContain("From $5.00");
 });
+
+it("shows the average rating, review count and Coding Assistant Tools badges on cards", async () => {
+  const coding = {
+    ...product,
+    category: "coding-assistant-tools",
+    demo: false,
+    rating: { average: 4.5, count: 2 },
+    codingCompatibility: { agents: ["claude-code", "codex"], windows: ["windows-11"] }
+  } as MarketProduct;
+  await act(() => root.render(createElement(MemoryRouter, {}, createElement(MarketCard, { product: coding }))));
+  expect(host.querySelector('[aria-label="4.5 out of 5 stars"]')).not.toBeNull();
+  expect(host.textContent).toContain("2 Reviews");
+  expect([...host.querySelectorAll('[aria-label="Works With"] li')].map(item => item.textContent)).toEqual([
+    "Claude Code",
+    "Codex",
+    "Windows 11"
+  ]);
+  await act(() =>
+    root.render(
+      createElement(MemoryRouter, {}, createElement(MarketCard, { product: { ...product, rating: { average: null, count: 0 } } }))
+    )
+  );
+  expect(host.textContent).toContain("No Reviews Yet");
+  expect(host.querySelector('[aria-label="Works With"]')).toBeNull();
+});

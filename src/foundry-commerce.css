@@ -20,6 +20,66 @@
 .market-wishlist {
   flex: none;
 }
+.market-rating {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.market-compatibility {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.market-free-download {
+  display: grid;
+  gap: 12px;
+  padding-block-start: 16px;
+  border-top: 1px solid var(--line);
+}
+.market-free-download h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.market-free-files {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.market-free-files li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.market-free-files li > span {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.market-free-files small {
+  color: var(--muted);
+}
+.market-save-prompt {
+  display: grid;
+  gap: 8px;
+}
+.market-save-prompt p {
+  margin: 0;
+}
+.market-compatibility li {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
 .market-wishlist[aria-pressed="true"] {
   color: var(--foundry-selected-text);
 }
@@ -1438,6 +1498,24 @@
   gap: 16px;
   align-items: end;
   margin: 16px 0 12px;
+}
+.commerce-upload-controls.commerce-upload-coding {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+.commerce-windows-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.commerce-windows-choice > legend {
+  margin-block-end: 4px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 .commerce-upload-controls > .button {
   min-height: 40px;

@@ -13,7 +13,15 @@ import {
   inspectionFailed,
   inspectionNeedsReview
 } from "../domain/file-inspection";
-import type { MarketProduct, MarketRelease } from "../domain/marketplace";
+import {
+  CODING_AGENTS,
+  CODING_ASSISTANT_CATEGORY,
+  WINDOWS_VERSIONS,
+  type CodingAgent,
+  type MarketProduct,
+  type MarketRelease,
+  type WindowsVersion
+} from "../domain/marketplace";
 import { fileApi } from "../files/api";
 import { marketplaceServices as market } from "../services/marketplace";
 import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hooks";
@@ -46,6 +54,8 @@ export function ReleaseManager({
     ),
     [platform, setPlatform] = useState(product.platforms[0] || "Windows"),
     [purpose, setPurpose] = useState<"full" | "demo" | "browser">("full"),
+    [agent, setAgent] = useState<CodingAgent | "">(""),
+    [windows, setWindows] = useState<WindowsVersion[]>([]),
     [confirm, setConfirm] = useState<{
       id: string;
       scheduled: boolean;
@@ -57,6 +67,7 @@ export function ReleaseManager({
       purpose: string;
     }>(),
     [explore, setExplore] = useState<{ id: string; name: string }>();
+  const coding = product.category === CODING_ASSISTANT_CATEGORY;
   useEffect(() => {
     onPendingChange(task.pending);
   }, [task.pending, onPendingChange]);
@@ -247,7 +258,7 @@ export function ReleaseManager({
             <p className="small muted">
               5 GB Total per Downloadable Release · 500 MB Extracted per Browser Build
             </p>
-            <div className="commerce-upload-controls">
+            <div className={`commerce-upload-controls${coding ? " commerce-upload-coding" : ""}`}>
               <Field label="Platform">
                 <input
                   value={platform}
@@ -265,10 +276,43 @@ export function ReleaseManager({
                   <option value="demo">Optional Demo</option>
                 </select>
               </Field>
+              {coding && (
+                <>
+                  <Field label="Coding Agent" required={purpose === "full"}>
+                    <select value={agent} onChange={e => setAgent(e.target.value as CodingAgent | "")}>
+                      <option value="">{purpose === "full" ? "Choose an Agent" : "Not Agent-Specific"}</option>
+                      {CODING_AGENTS.map(item => (
+                        <option key={item.value} value={item.value}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <fieldset className="commerce-windows-choice">
+                    <legend>Supported Windows Versions</legend>
+                    {WINDOWS_VERSIONS.map(item => (
+                      <label className="checkbox-label" key={item.value}>
+                        <input
+                          type="checkbox"
+                          checked={windows.includes(item.value)}
+                          onChange={e =>
+                            setWindows(current =>
+                              e.target.checked
+                                ? [...current, item.value]
+                                : current.filter(value => value !== item.value)
+                            )
+                          }
+                        />
+                        {item.label}
+                      </label>
+                    ))}
+                  </fieldset>
+                </>
+              )}
               <button
                 type="button"
                 className="button subtle"
-                disabled={task.pending || !detail.uploadAvailable}
+                disabled={task.pending || !detail.uploadAvailable || (coding && purpose === "full" && !agent)}
                 onClick={() =>
                   openPicker({
                     destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : purpose === "browser" ? "Browser Build" : "Release Files"}`,
@@ -280,7 +324,15 @@ export function ReleaseManager({
                     choose: files =>
                       selectUploadFiles(task.run, async () => {
                         await uploadFiles(files, file =>
-                          market.upload(product.id, selected.id, file, platform, purpose)
+                          market.upload(
+                            product.id,
+                            selected.id,
+                            file,
+                            platform,
+                            purpose,
+                            undefined,
+                            coding ? { ...(agent ? { agent } : {}), windows } : undefined
+                          )
                         );
                         await details.refresh();
                         await onSaved();
@@ -305,6 +357,8 @@ export function ReleaseManager({
                 </div>
                 <p>
                   {marketFileSize(file.size)} · {file.platform} ·{" "}
+                  {file.agent && <>{marketLabel(file.agent)} · </>}
+                  {file.windows?.map(version => <span key={version}>{marketLabel(version)} · </span>)}
                   {file.purpose === "demo"
                     ? "Demo"
                     : file.purpose === "browser"

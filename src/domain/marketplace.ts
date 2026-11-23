@@ -6,9 +6,32 @@ export const MARKET_CATEGORIES = [
   { value: "templates-starters", label: "Templates & Starter Projects" },
   { value: "code-components", label: "Code Components" },
   { value: "ai-workflows", label: "AI Workflows & Automations" },
-  { value: "audio", label: "Audio" }
+  { value: "audio", label: "Audio" },
+  { value: "coding-assistant-tools", label: "Coding Assistant Tools" }
 ] as const;
 export type MarketCategory = (typeof MARKET_CATEGORIES)[number]["value"];
+/** Hooks, skills, agents, MCP configs and similar tools for AI coding assistants. */
+export const CODING_ASSISTANT_CATEGORY = "coding-assistant-tools";
+export const CODING_AGENTS = [
+  { value: "claude-code", label: "Claude Code" },
+  { value: "codex", label: "Codex" }
+] as const;
+export type CodingAgent = (typeof CODING_AGENTS)[number]["value"];
+export const WINDOWS_VERSIONS = [
+  { value: "windows-10", label: "Windows 10" },
+  { value: "windows-11", label: "Windows 11" }
+] as const;
+export type WindowsVersion = (typeof WINDOWS_VERSIONS)[number]["value"];
+/** Worked out by the server from the labeled files of the published release. */
+export interface CodingCompatibility {
+  agents: CodingAgent[];
+  windows: WindowsVersion[];
+}
+/** Average of a product's published reviews; average is null when it has none. */
+export interface MarketRating {
+  average: number | null;
+  count: number;
+}
 export const MARKET_DEFAULTS = {
   version: 1,
   currency: "usd" as const,
@@ -93,6 +116,8 @@ export interface MarketProduct {
   removalReason?: string;
   demo?: boolean;
   demoBatch?: string;
+  codingCompatibility?: CodingCompatibility;
+  rating?: MarketRating;
 }
 export type MarketProductInput = Omit<
   MarketProduct,
@@ -109,6 +134,8 @@ export type MarketProductInput = Omit<
   | "demo"
   | "demoBatch"
   | "removalReason"
+  | "codingCompatibility"
+  | "rating"
 >;
 export interface MarketStore {
   id: string;
@@ -169,6 +196,8 @@ export interface MarketFile {
   mime: string;
   platform: string;
   purpose: "full" | "demo" | "browser";
+  agent?: CodingAgent;
+  windows?: WindowsVersion[];
   objectKey: string;
   uploadId?: string;
   partCount: number;
@@ -360,7 +389,10 @@ export interface MarketSearch {
   storefrontId?: string;
   page?: number;
   pageSize?: number;
-  sort?: "recent" | "price-low" | "title";
+  minimumRating?: number;
+  agents?: CodingAgent[];
+  windows?: WindowsVersion[];
+  sort?: "recent" | "price-low" | "title" | "rating";
 }
 export interface MarketPage<T> {
   wishlistedIds?: string[];
@@ -498,6 +530,12 @@ export interface MarketProductDetail extends MarketConfiguration {
     signInRequired: boolean;
     acquisitionRequired: boolean;
   }[];
+  /** Files anyone may download without an account, with the Turnstile site key; null when that does not apply. */
+  freeDownload: {
+    siteKey: string;
+    files: { id: string; name: string; size: number; agent?: CodingAgent; windows?: WindowsVersion[] }[];
+    acceptanceText: string;
+  } | null;
   product: MarketProduct;
   store: PublicMarketStore;
   owner: { id: string; name: string; handle: string; avatar: string } | null;

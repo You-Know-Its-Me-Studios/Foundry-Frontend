@@ -12,6 +12,7 @@ import { DateLabel, ErrorBox, Modal } from "./ui";
 import { InlineLoader } from "./loading/Loaders";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { profilePath } from "../domain/profile-path";
+import { RatingStars } from "./StarRating";
 export const marketLabels: Record<string, string> = {
   "small-games": "Small Games",
   "tools-utilities": "Tools & Utilities",
@@ -21,6 +22,11 @@ export const marketLabels: Record<string, string> = {
   "code-components": "Code Components",
   "ai-workflows": "AI Workflows & Automations",
   audio: "Audio",
+  "coding-assistant-tools": "Coding Assistant Tools",
+  "claude-code": "Claude Code",
+  codex: "Codex",
+  "windows-10": "Windows 10",
+  "windows-11": "Windows 11",
   free: "Free",
   fixed: "Fixed Price",
   purchase: "Product Purchase",
@@ -110,6 +116,35 @@ export function productPrice(product: MarketProduct) {
         : "Pay What You Want"
       : `From ${money(min)}`;
 }
+/** A product's average star rating and review count, on cards and product pages. */
+export function MarketRatingSummary({ rating }: { rating?: MarketProduct["rating"] }) {
+  if (!rating?.count || rating.average === null)
+    return <p className="rating-summary market-rating">No Reviews Yet</p>;
+  return (
+    <p className="rating-summary market-rating">
+      <RatingStars value={rating.average} />
+      <span>
+        <span aria-hidden="true">
+          {new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(rating.average)} / 5 ·{" "}
+        </span>
+        {rating.count} {rating.count === 1 ? "Review" : "Reviews"}
+      </span>
+    </p>
+  );
+}
+/** Coding Assistant Tools compatibility, as plain text badges: the companies' brand terms do not
+ * permit using their logos here without approval. */
+export function CodingBadges({ product }: { product: MarketProduct }) {
+  const badges = [...(product.codingCompatibility?.agents || []), ...(product.codingCompatibility?.windows || [])];
+  if (!badges.length) return null;
+  return (
+    <ul className="market-compatibility" aria-label="Works With">
+      {badges.map(badge => (
+        <li key={badge}>{marketLabel(badge)}</li>
+      ))}
+    </ul>
+  );
+}
 export function MarketCard({
   product,
   variant = "gallery",
@@ -150,6 +185,8 @@ export function MarketCard({
         {marketLabel(product.category)}
       </p>
       <strong className="browse-card-price">{productPrice(product)}</strong>
+      <MarketRatingSummary rating={product.rating} />
+      <CodingBadges product={product} />
       <p className="browse-card-description">{product.summary}</p>
       <BrowseMetadata>
         <span>{marketLabel(product.releaseState)}</span>

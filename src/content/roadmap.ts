@@ -31,6 +31,32 @@ export const roadmap: RoadmapItem[] = [
     date: "2026-11-27"
   },
   {
+    id: "coding-assistant-tools",
+    stage: "shipped",
+    title: "Coding Assistant Tools in the Marketplace",
+    summary:
+      "A new category for hooks, skills, agents and MCP configs, with Claude Code, Codex, Windows 10 and Windows 11 badges and filters.",
+    area: "Marketplace",
+    date: "2026-11-22"
+  },
+  {
+    id: "marketplace-ratings",
+    stage: "shipped",
+    title: "Star Ratings on Every Product",
+    summary: "Every product shows its average rating and review count, and you can filter and sort by rating.",
+    area: "Marketplace",
+    date: "2026-11-22"
+  },
+  {
+    id: "free-tools-without-account",
+    stage: "shipped",
+    title: "Free Coding Tools Without an Account",
+    summary:
+      "Download free Coding Assistant Tools without signing in, then save them to your library when you create an account.",
+    area: "Marketplace",
+    date: "2026-11-22"
+  },
+  {
     id: "delete-account",
     stage: "shipped",
     title: "Delete Your Own Account",

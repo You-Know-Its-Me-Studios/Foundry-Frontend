@@ -181,6 +181,7 @@ export function MarketplaceStore() {
                       <option value="recent">Newest Releases</option>
                       <option value="title">Title</option>
                       <option value="price-low">Price: Low to High</option>
+                      <option value="rating">Highest Rated</option>
                     </select>
                   </label>
                   <p className="commerce-store-count" role="status">

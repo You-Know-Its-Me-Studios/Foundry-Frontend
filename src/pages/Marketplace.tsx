@@ -22,7 +22,13 @@ import { Field, Empty } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { MarketCard, MarketWishlistButton, marketLabel } from "../components/MarketplaceUI";
 import { marketplaceServices as market } from "../services/marketplace";
-import { MARKET_CATEGORIES, type MarketCategory, type MarketSearch } from "../domain/marketplace";
+import {
+  CODING_AGENTS,
+  MARKET_CATEGORIES,
+  WINDOWS_VERSIONS,
+  type MarketCategory,
+  type MarketSearch
+} from "../domain/marketplace";
 export function Marketplace() {
   const { workspace } = useApp(),
     person = usePerson();
@@ -48,6 +54,9 @@ export function Marketplace() {
     maximumPrice: params.get("max") ? Math.round(Number(params.get("max")) * 100) : undefined,
     platforms: get("platforms"),
     releases: get("releases") as MarketSearch["releases"],
+    minimumRating: [1, 2, 3, 4, 5].find(stars => String(stars) === params.get("rating")),
+    agents: get("agents") as MarketSearch["agents"],
+    windows: get("windows") as MarketSearch["windows"],
     sort: (params.get("sort") || "recent") as MarketSearch["sort"],
     page: Number(params.get("page") || 1),
     pageSize: 12
@@ -126,6 +135,28 @@ export function Marketplace() {
               value={get("pricing")}
               onChange={v => set("pricing", v)}
             />
+            <Field label="Minimum Rating">
+              <select value={params.get("rating") || ""} onChange={e => set("rating", e.target.value)}>
+                <option value="">Any Rating</option>
+                {[5, 4, 3, 2, 1].map(stars => (
+                  <option key={stars} value={stars}>
+                    {stars === 5 ? "5 Stars" : `${stars} Stars & Up`}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <MultiSelect
+              label="Coding Agent"
+              options={CODING_AGENTS.map(agent => ({ ...agent }))}
+              value={get("agents")}
+              onChange={v => set("agents", v)}
+            />
+            <MultiSelect
+              label="Windows"
+              options={WINDOWS_VERSIONS.map(version => ({ ...version }))}
+              value={get("windows")}
+              onChange={v => set("windows", v)}
+            />
             <BrowseFilterSection label="Price & Compatibility" open={false}>
               <MultiSelect
                 label="Release State"
@@ -193,6 +224,7 @@ export function Marketplace() {
               <option value="recent">Newest Releases</option>
               <option value="title">Title</option>
               <option value="price-low">Price: Low to High</option>
+              <option value="rating">Highest Rated</option>
             </select>
           </label>
         </BrowseToolbar>
@@ -203,7 +235,10 @@ export function Marketplace() {
             max: "Maximum USD",
             platforms: "Platform",
             pricing: "Price",
-            releases: "Release"
+            releases: "Release",
+            rating: "Minimum Stars",
+            agents: "Coding Agent",
+            windows: "Windows"
           }}
         />
         <DataState
