@@ -5,6 +5,7 @@ import { Invitations, InviteCreator } from "./CommunityInvitations";
 import { TransferOwnership, MembersPanel } from "./CommunityMembers";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { HubBriefing } from "./Briefing";
+import { ContextPackDialog } from "./Hive";
 import { HubWorkbenchCollection } from "./Worktable";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -332,21 +333,24 @@ function CommunityWorkspace() {
       </button>
     )
   ) : (
-    <div className="alloy-actions">
-      {person.id !== community.ownerId && (
-        <button
-          disabled={action.pending}
-          onClick={() =>
-            void action.run(async () => {
-              await alloyApi.communityAction(communityId, "leave");
-              navigate(alloyPath("/alloy/communities"));
-            })
-          }
-        >
-          Leave {typeLabel.toLowerCase()}
-        </button>
-      )}
-    </div>
+    <HubBriefingActions
+      communityId={communityId}
+      canManage={
+        person.id === community.ownerId ||
+        !!community.permissions?.owner ||
+        !!community.permissions?.manageRooms ||
+        !!community.permissions?.manageInvites ||
+        !!community.permissions?.manageMembers
+      }
+      leaveLabel={person.id !== community.ownerId ? `Leave ${typeLabel.toLowerCase()}` : undefined}
+      pending={action.pending}
+      leave={() =>
+        void action.run(async () => {
+          await alloyApi.communityAction(communityId, "leave");
+          navigate(alloyPath("/alloy/communities"));
+        })
+      }
+    />
   );
   return (
     <div className="alloy-page">
@@ -540,18 +544,14 @@ export function CommunitySettings() {
         >
           <ArrowLeft size={17} /> {section === "ownership" ? "Back to Hub Settings" : "Back to Hub"}
         </Link>
-        <PageTitle title={section === "ownership" ? "Transfer Ownership" : "Hub Settings"}>
-          {section === "appearance" && permissions.owner && (
-            <HubSettingsMenu communityId={communityId} />
-          )}
-        </PageTitle>
+        <PageTitle title={section === "ownership" ? "Transfer Ownership" : "Hub Settings"} />
         <p className="alloy-lede">
           {section === "ownership"
             ? "Review the new owner before continuing."
             : `${community.name} · ${spaceTypeLabel(community.template)}`}
         </p>
         <ErrorNotice error={state.error || paging.error || ordering.error} />
-        <div className="alloy-settings-layout alloy-hub-settings">
+        <div className="alloy-hub-settings">
           {section !== "ownership" && (
             <nav className="alloy-hub-settings-nav" aria-label="Hub Settings">
               {sections
@@ -769,43 +769,77 @@ function HubDrawer({
   );
 }
 
-function HubSettingsMenu({ communityId }: { communityId: string }) {
-  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+/** Briefing header actions: what members reach for, with Leave tucked behind More. */
+function HubBriefingActions({
+  communityId,
+  canManage,
+  leaveLabel,
+  pending,
+  leave
+}: {
+  communityId: string;
+  canManage: boolean;
+  leaveLabel?: string;
+  pending: boolean;
+  leave: () => void;
+}) {
+  const [packOpen, setPackOpen] = useState(false),
+    [more, setMore] = useState<HTMLButtonElement | null>(null);
   return (
-    <>
-      <button
-        type="button"
-        className="alloy-icon"
-        aria-label="Hub Actions"
-        aria-haspopup="menu"
-        aria-expanded={!!anchor}
-        onClick={event => setAnchor(event.currentTarget)}
-      >
-        <DotsThree size={22} weight="bold" />
+    <div className="alloy-actions alloy-briefing-actions">
+      <button type="button" className="alloy-secondary" onClick={() => setPackOpen(true)}>
+        Team Context Pack
       </button>
-      <ActionPopover
-        anchor={anchor}
-        title="Hub Actions"
-        close={() => setAnchor(null)}
-        menu
-        topLayer
+      <Link
+        className="alloy-secondary"
+        to={alloyPath(`/alloy/communities/${communityId}?view=board&task=new&column=backlog`)}
       >
+        New Task
+      </Link>
+      {canManage && (
         <Link
-          role="menuitem"
-          tabIndex={-1}
-          to={alloyPath(`/alloy/communities/${communityId}/settings/ownership`)}
+          className="alloy-secondary"
+          to={alloyPath(`/alloy/communities/${communityId}/settings`)}
         >
-          Transfer Ownership
+          Hub Settings
         </Link>
-        <Link
-          role="menuitem"
-          tabIndex={-1}
-          to={alloyPath(`/alloy/communities/${communityId}/settings/rooms`)}
-        >
-          Manage Rooms
-        </Link>
-      </ActionPopover>
-    </>
+      )}
+      {leaveLabel && (
+        <>
+          <button
+            type="button"
+            className="alloy-icon"
+            aria-label="More Hub Actions"
+            aria-haspopup="menu"
+            aria-expanded={!!more}
+            onClick={event => setMore(more ? null : event.currentTarget)}
+          >
+            <DotsThree size={20} weight="bold" />
+          </button>
+          <ActionPopover
+            anchor={more}
+            title="More Hub Actions"
+            menu
+            align="end"
+            close={() => setMore(null)}
+          >
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              disabled={pending}
+              onClick={() => {
+                setMore(null);
+                leave();
+              }}
+            >
+              {leaveLabel}
+            </button>
+          </ActionPopover>
+        </>
+      )}
+      {packOpen && <ContextPackDialog hubId={communityId} close={() => setPackOpen(false)} />}
+    </div>
   );
 }
 
@@ -1179,11 +1213,9 @@ export function InviteScreen() {
                   })
                 }
               >
-                {Date.parse(state.data.invite.expiresAt) < Date.now() ? (
-                  "Invitation Expired"
-                ) : (
-                  "Join Hub"
-                )}
+                {Date.parse(state.data.invite.expiresAt) < Date.now()
+                  ? "Invitation Expired"
+                  : "Join Hub"}
               </button>
               <Link className="alloy-secondary" to={alloyPath("/alloy")}>
                 Cancel

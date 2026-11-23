@@ -411,10 +411,18 @@ function Shell() {
     if (inPersonalDm) setDmsOpen(true);
   }, [inPersonalDm, current?.id]);
   const community = home?.communities.find(c => c.id === communityId) || routeContext?.community;
+  // A Hub keeps its Rooms listed so unread Rooms are visible everywhere in it, unless the
+  // member folds the list for that Hub.
+  const foldedRooms = useRef(new Set<string>());
   useEffect(() => {
     const query = new URLSearchParams(location.search);
-    setRoomsOpen(!!current?.communityId && !query.has("artifact") && !query.has("uploadWork"));
-  }, [current?.id, current?.communityId, communityId, location.search]);
+    setRoomsOpen(
+      !!communityId &&
+        !foldedRooms.current.has(communityId) &&
+        !query.has("artifact") &&
+        !query.has("uploadWork")
+    );
+  }, [current?.id, communityId, location.search]);
   const privateConversation = !!conversationId && conversationId !== "new";
   const privateHub = !!spaceRoute?.params.communityId && spaceRoute.params.communityId !== "new";
   const contextResolved = privateConversation
@@ -836,7 +844,12 @@ function Shell() {
                       if (sidebarCollapsed) {
                         collapseSidebar(false);
                         setRoomsOpen(true);
-                      } else setRoomsOpen(open => !open);
+                      } else
+                        setRoomsOpen(open => {
+                          if (open) foldedRooms.current.add(community.id);
+                          else foldedRooms.current.delete(community.id);
+                          return !open;
+                        });
                       if (!Object.hasOwn(home?.pages || {}, `rooms:${community.id}`))
                         void paging.run(() => loadPage("rooms", community.id));
                     }}
@@ -897,6 +910,30 @@ function Shell() {
                       )}
                     </div>
                   )}
+                  {community.joined !== false &&
+                    (() => {
+                      // Owners and managers open Hub Settings; other members open its Members page.
+                      const manages =
+                        community.ownerId === person.id ||
+                        !!community.permissions?.owner ||
+                        !!community.permissions?.manageRooms ||
+                        !!community.permissions?.manageInvites ||
+                        !!community.permissions?.manageMembers;
+                      const label = manages ? "Hub Settings" : "Members & Info";
+                      return (
+                        <Link
+                          to={alloyPath(
+                            `/alloy/communities/${community.id}/settings${manages ? "" : "/members"}`
+                          )}
+                          data-tooltip={tip(label)}
+                          className={location.pathname.includes("/settings") ? "active" : undefined}
+                          aria-current={location.pathname.includes("/settings") ? "page" : undefined}
+                        >
+                          <GearSix size={20} />
+                          <span>{label}</span>
+                        </Link>
+                      );
+                    })()}
                 </nav>
               )}
               <ErrorNotice error={paging.error} />
