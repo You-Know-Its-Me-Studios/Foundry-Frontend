@@ -34,18 +34,17 @@ The image CDN retrieval parameters were `auto=format&fit=crop&w=1400&q=90`; the 
 
 Software projects now use individually generated interface mockups, documented below. Foundry itself remains real HTML, CSS and interactive React components. Other contributor avatars use initials.
 
-## Foundry mark
+## Foundry wordmark and F
 
-The authoritative mark geometry comes from the owner's supplied `../External Logos/` asset set. Foundry and Alloy retain their distinct existing SVG marks; the application navigation, host branding and favicons use these marks in copper `#B5472E`. No artwork was generated or redrawn. Older raster exports are retained as source assets and are not used for current application branding. Project covers, portraits, news imagery and other content media are unchanged.
+The owner supplied both images; they are used unedited.
 
-| Supplied source | Files | Preserved properties |
-| --- | ---: | --- |
-| `foundry-mark.svg` | 1 | Paths, viewBox, dimensions and `fill="none"`; only the existing group fill changed |
-| `png/foundry-mark-{size}.png` | 11 | Original 16, 32, 48, 64, 128, 180, 192, 256, 512, 1024 and 2048px dimensions; every alpha value and antialiased contour |
-| `web/apple-touch-icon.png`, `web/icon-192.png`, `web/icon-512.png` | 3 | Original opaque `#111111` background and alpha; amber foreground composited using each matching transparent source's unchanged coverage |
-| `web/favicon.ico` | 1 | All 16, 32 and 48px frames; original 32-bit DIB headers, alpha bytes and AND masks |
+| File | Size | Use |
+| --- | --- | --- |
+| `public/media/foundry-wordmark.png` | 2169 × 725 | Coral and cream wordmark in the site header, footer, Foundry sign-in, onboarding and identity verification. It is sized by height so it keeps its aspect ratio. |
+| `public/media/foundry-f.png` | 457 × 472 | Stylized F for the browser tab icon, the Stripe setup tab and the structured-data logo. |
+| `public/favicon.ico` | 16, 32 and 48 px | Converted from a copy of `foundry-f.png`, centered on a transparent square so it is not stretched. |
 
-The source folder contains 16 files and sits outside the frontend Git repository. The table records the original supplied export geometry and raster provenance. The redesign changes the runtime SVG fill only; paths, viewBox and dimensions remain intact. Earlier raster recoloring evidence under ignored `artifacts/redesign/brand-assets-*` is historical.
+Alloy keeps its own `alloy-mark.svg`. The previous Foundry mark files (`foundry-mark.svg`, `foundry-mark.webp`, `foundry-favicon.png` and the old `favicon.ico`) were removed.
 
 IBM Plex Sans and IBM Plex Mono are bundled locally from Fontsource under SIL Open Font License 1.1. Their license is included at `public/fonts/OFL.txt`. Inter (regular and bold) remains solely for the Convert Profile to Resume PDF, with its license at `public/licenses/inter-ofl.txt`. Phosphor Icons retain their MIT notice at `public/licenses/phosphor-mit.txt`. Gochi Hand 5.3.0 is self-hosted from Fontsource for handwritten workshop notes under SIL Open Font License 1.1. Its license is included at `public/licenses/gochi-hand-ofl.txt`. No remote font service is used. Existing news imagery retains its approved source and attribution.
 

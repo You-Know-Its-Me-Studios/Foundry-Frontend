@@ -22,14 +22,15 @@
   flex: 0 0 auto;
   color: var(--outline);
 }
-.site-header .brand img {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
+/* The wordmark PNG has transparent margins, so its box is taller than the letters. Height
+   is set and width follows, so it is never stretched. */
+.foundry-wordmark {
+  display: block;
+  width: auto;
+  max-width: none;
 }
-.site-header .brand span {
-  font: 700 23px/1.2 var(--body);
-  letter-spacing: -0.02em;
+.site-header .brand .foundry-wordmark {
+  height: 40px;
 }
 .site-navigation {
   display: flex;
@@ -512,13 +513,9 @@
 .foundry-footer-wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  color: var(--text);
-  font: 600 28px/1.2 var(--body);
-  letter-spacing: normal;
 }
-.foundry-footer-wordmark img {
-  object-fit: contain;
+.foundry-footer-wordmark .foundry-wordmark {
+  height: 48px;
 }
 .foundry-footer-intro p {
   margin-top: 24px;
@@ -663,15 +660,8 @@
     padding-inline: 16px;
     gap: 12px;
   }
-  .site-header .brand {
-    gap: 10px;
-  }
-  .site-header .brand img {
-    width: 25px;
-    height: 28px;
-  }
-  .site-header .brand span {
-    font-size: 22px;
+  .site-header .brand .foundry-wordmark {
+    height: 38px;
   }
   .header-actions {
     gap: 8px;
@@ -755,12 +745,8 @@
   .site-header .brand {
     margin-right: auto;
   }
-  .site-header .brand img {
-    width: 25px;
-    height: 28px;
-  }
-  .site-header .brand span {
-    font-size: 24px;
+  .site-header .brand .foundry-wordmark {
+    height: 38px;
   }
   .site-header .header-actions {
     margin-left: 0;
@@ -771,15 +757,8 @@
   :root {
     --site-header-height: 60px;
   }
-  .site-header .brand img {
-    width: 23px;
-    height: 26px;
-  }
-  .site-header .brand span {
-    font-size: 24px;
-  }
-  .site-header .brand {
-    gap: 8px;
+  .site-header .brand .foundry-wordmark {
+    height: 34px;
   }
   .site-header .header-account .avatar {
     width: 28px;

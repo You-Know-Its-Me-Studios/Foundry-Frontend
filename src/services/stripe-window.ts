@@ -14,10 +14,11 @@ export async function openStripeWindow(
   const panel = doc.createElement("main");
   panel.style.cssText = "max-width:420px;padding:32px";
   const brand = doc.createElement("img");
-  brand.src = new URL("/media/foundry-mark.svg?v=copper", window.location.origin).href;
+  brand.src = new URL("/media/foundry-f.png", window.location.origin).href;
   brand.alt = "Foundry";
-  brand.width = 44;
+  // The F is 457 x 472, so its width follows from this height.
   brand.height = 44;
+  brand.style.width = "auto";
   const heading = doc.createElement("h1");
   heading.style.cssText = "font-size:24px;margin:20px 0 8px";
   heading.textContent = "Opening Stripe…";

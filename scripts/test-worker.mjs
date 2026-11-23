@@ -68,7 +68,7 @@ const fixture = createServer((request, response) => {
   if (url.pathname === "/api/portfolio-host/previous.example.test") return send({ destination: { mode: "foundry", url: "/portfolio/public" }, profile: { name: "Avery & Co" } });
   if (url.pathname === "/api/media/public-file/url") return send({url:`http://127.0.0.1:${fixturePort}/api/media/public-file/content`});
   if (url.pathname === "/api/media/public-file/content") { response.setHeader("Content-Type","text/html");return response.end("attachment fixture"); }
-  if (url.pathname.startsWith("/api/portfolio-host/")) return send({ profile: { name: "Avery & Co", bio: "Selected work", avatar: "/media/foundry-mark.webp", portfolio:[{id:"work",mediaId:"public-file"}] }, portfolio: { title: "Independent Practice", description: "Interfaces and research",selectedWorkIds:["work"] } });
+  if (url.pathname.startsWith("/api/portfolio-host/")) return send({ profile: { name: "Avery & Co", bio: "Selected work", avatar: "/media/foundry-f.png", portfolio:[{id:"work",mediaId:"public-file"}] }, portfolio: { title: "Independent Practice", description: "Interfaces and research",selectedWorkIds:["work"] } });
   response.writeHead(404).end("{}");
 });
 fixture.listen(0, "127.0.0.1");
@@ -464,7 +464,7 @@ try {
   assert.doesNotMatch((await get("/agents.txt")).body, /^(Protocols|Authorization|MCP|Skills|A2A):/m);
   const build = await readFile("dist/index.html", "utf8"); const script = build.match(/src="(\/assets\/[^\"]+\.js)"/)[1];
   const count = calls.length;
-  for (const [path, type] of [[script, "javascript"], ["/media/foundry-mark.webp", "image/webp"]]) { const response = await get(path); assert.equal(response.status, 200); assert.ok(response.headers["content-type"].includes(type)); security(response); checks++; }
+  for (const [path, type] of [[script, "javascript"], ["/media/foundry-f.png", "image/png"]]) { const response = await get(path); assert.equal(response.status, 200); assert.ok(response.headers["content-type"].includes(type)); security(response); checks++; }
   assert.equal(calls.length, count);
   for (const path of ["/sitemap.xml", "/robots.txt", "/people/public", "/about.md"]) { const response = await get(path, "joinfoundry.xyz", "HEAD"); assert.equal(response.status, 200); assert.equal(response.body, ""); checks++; }
   for (const [path, target] of [["/products/public", "https://joinfoundry.xyz/marketplace/products/public"], ["/community/products/public", "https://joinfoundry.xyz/marketplace/products/public"]]) { const response = await get(path); assert.equal(response.status, 301); assert.equal(new URL(response.headers.location).host, new URL(target).host); assert.equal(new URL(response.headers.location).pathname + new URL(response.headers.location).search, new URL(target).pathname + new URL(target).search); checks++; }

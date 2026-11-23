@@ -52,8 +52,7 @@ export function FoundrySetupFrame({
       onClose={onClose}
       header={
         <span className="setup-modal-brand">
-          <img src="/media/foundry-mark.svg?v=copper" alt="" />
-          <span>foundry</span>
+          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="2169" height="725" />
         </span>
       }
     >
