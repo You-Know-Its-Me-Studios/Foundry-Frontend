@@ -245,7 +245,7 @@ export function MessageRow({
         if (
           toggleActions &&
           !(event.target as Element).closest("a, button, input, textarea, select, [role='menu']") &&
-          window.matchMedia("(max-width: 899px), (pointer: coarse)").matches
+          window.matchMedia?.("(max-width: 899px), (pointer: coarse)").matches
         )
           toggleActions();
       }}

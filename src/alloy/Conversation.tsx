@@ -927,7 +927,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         members={detail.members}
         related={detail.artifacts}
         close={closeContribution}
-        backLabel={backLabel}
       />
     );
   if ((composePopover?.kind === "share" || uploadWork) && canSend && !support)
