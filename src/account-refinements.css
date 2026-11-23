@@ -68,6 +68,10 @@ html[data-input-mode="keyboard"]
   background: transparent;
   border: 1px solid var(--line);
 }
+/* The chip keeps its transparent background when checked, so its text keeps the page color. */
+.app-content[data-application="foundry"] .choice-chip:has(input:checked) {
+  color: var(--text);
+}
 .storage-summary {
   margin-bottom: 20px;
 }
