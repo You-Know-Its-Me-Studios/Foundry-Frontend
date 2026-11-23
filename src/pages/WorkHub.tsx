@@ -162,16 +162,6 @@ function LegacyWorkHub({
       : `/workspace/editor/${kind}/new?${projectId ? `projectId=${projectId}&` : ""}returnTo=${encodeURIComponent(section === "project" ? `/manage/${projectId}/work?tab=${kind}` : section === "teams" ? "/workspace/teams" : section === "commercial" ? `/workspace/creator?tab=${kind}` : creator ? "/workspace/creator" : `/workspace/learning?tab=${kind}`)}`;
   return (
     <>
-      {!section && (
-        <div className="actions">
-          <Link
-            className="button subtle"
-            to={creator ? "/workspace/store" : "/workspace/learning/courses"}
-          >
-            {creator ? "My Store" : "My Courses"}
-          </Link>
-        </div>
-      )}
       <PageHead
         variant="operational"
         title={
@@ -186,12 +176,22 @@ function LegacyWorkHub({
                   : "Learning Activity"
         }
         actions={
-          canCreate ? (
+          canCreate || !section ? (
             <div className="actions">
+              {!section && (
+                <Link
+                  className="button subtle"
+                  to={creator ? "/workspace/store" : "/workspace/learning/courses"}
+                >
+                  {creator ? "My Store" : "My Courses"}
+                </Link>
+              )}
+              {canCreate && (
               <Link className={`button${section === "teams" ? "" : " subtle"}`} to={create}>
                 {actions[kind]}
               </Link>
-              {kind === "sessions" && (
+              )}
+              {canCreate && kind === "sessions" && (
                 <Link className="button subtle" to={`${create}&sessionType=challenge`}>
                   Create a Challenge
                 </Link>

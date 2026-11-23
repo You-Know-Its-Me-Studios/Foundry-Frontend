@@ -237,14 +237,6 @@ function ProjectManagement() {
                   </Link>
                 )}
               </div>
-              <Link className="management-activity-link" to={`/manage/${p.id}/work`}>
-                Contributions & Shared Work
-                <ArrowRight size={16} />
-              </Link>
-              <Link className="management-activity-link" to={`/manage/${p.id}/team`}>
-                Team & Membership History
-                <ArrowRight size={16} />
-              </Link>
             </aside>
           </div>
         </>
@@ -263,7 +255,15 @@ function ProjectManagement() {
             <div className="info-box">{recruitmentPolicy(p).reason}</div>
           )}
           {owner && <RecruitmentCardTools projectId={p.id} />}
-          {owner && <RecruitmentSettings key={`${p.id}:${p.editingRevision ?? 0}`} project={p} />}
+          {owner && (
+            <p className="small muted">
+              Recruitment status, who can apply and recruitment type are in{" "}
+              <Link className="text-link" to={`/manage/${p.id}/settings`}>
+                Recruitment Settings
+              </Link>
+              .
+            </p>
+          )}
           {owner && (
             <section>
               <h2>Interest Messages</h2>

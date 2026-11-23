@@ -179,16 +179,16 @@ export function Recruitment() {
                         </div>
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Project">
                       {data.projects.find(project => project.id === item.projectId)?.name ||
                         "Unavailable Project"}
                     </td>
-                    <td>
+                    <td data-label="Submitted">
                       <DateLabel
                         value={"createdAt" in item ? item.createdAt : item.revisions[0]?.createdAt}
                       />
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <Badge tone={item.status === "accepted" ? "active" : "neutral"}>
                         {enumLabel(item.status)}
                       </Badge>

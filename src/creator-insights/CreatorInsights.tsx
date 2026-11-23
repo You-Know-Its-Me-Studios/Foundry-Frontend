@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
@@ -272,8 +273,11 @@ function ChartCard({ children }: { children: ReactNode }) {
   return <div className="creator-analytics-card">{children}</div>;
 }
 
-export function CreatorAnalytics() {
+/** `actionsTarget` is the page heading's actions slot, where Refresh and Export sit. */
+export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElement | null }) {
   const [params, setParams] = useSearchParams();
+  // While the custom report builder is open it has its own range and actions, so the page's are hidden.
+  const [building, setBuilding] = useState(false);
   const membership = useMembership();
   const isPro = !!membership.data?.features["advanced-reporting"];
   const tabValue = params.get("tab");
@@ -362,27 +366,36 @@ export function CreatorAnalytics() {
   return (
     <MetricCardProvider>
       <section className="creator-analytics">
-        <div className="creator-analytics-actions">
-          <button
-            type="button"
-            className="button subtle small"
-            disabled={state.refreshing}
-            onClick={() => void state.refresh()}
-          >
-            Refresh
-          </button>
-          {isPro && (
-            <button
-              type="button"
-              className="button subtle small"
-              disabled={task.pending}
-              onClick={exportCsv}
-            >
-              Export CSV
-            </button>
-          )}
-        </div>
-        <form className="creator-analytics-filters" onSubmit={applyRange}>
+        {(() => {
+          const actions = !(building && activeTab === "charts") && (
+            <div className="creator-analytics-actions">
+              <button
+                type="button"
+                className="button subtle small"
+                disabled={state.refreshing}
+                onClick={() => void state.refresh()}
+              >
+                Refresh
+              </button>
+              {isPro && (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  disabled={task.pending}
+                  onClick={exportCsv}
+                >
+                  Export CSV
+                </button>
+              )}
+            </div>
+          );
+          return actionsTarget ? createPortal(actions, actionsTarget) : actions;
+        })()}
+        <form
+          className="creator-analytics-filters"
+          onSubmit={applyRange}
+          hidden={(building && activeTab === "charts") || undefined}
+        >
           <label>
             From{" "}
             <input
@@ -434,6 +447,7 @@ export function CreatorAnalytics() {
           aria-label="Analytics sections"
           aria-busy={(plus.loading && !plus.data) || undefined}
           inert={(plus.loading && !plus.data) || undefined}
+          hidden={(building && activeTab === "charts") || undefined}
           ref={tabsRef}
         >
           {tabs
@@ -461,7 +475,10 @@ export function CreatorAnalytics() {
         </nav>
         {activeTab === "charts" ? (
           <Suspense fallback={<SectionLoader label="Loading your chart workspace…" />}>
-            <ChartsGraphsTab inheritedRange={{ from, to, interval }} />
+            <ChartsGraphsTab
+              inheritedRange={{ from, to, interval }}
+              onBuildingChange={setBuilding}
+            />
           </Suspense>
         ) : needsPro && !isPro ? (
           <section className="creator-analytics-lock">

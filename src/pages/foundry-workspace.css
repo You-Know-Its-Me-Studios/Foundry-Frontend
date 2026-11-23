@@ -218,10 +218,15 @@
   line-height: 1.5;
   margin-bottom: 16px;
 }
-.account-settings-columns {
+/* Account and security forms read as one focused column. */
+.account-settings-columns,
+.security-columns {
   display: grid;
-  grid-template-columns: minmax(0, 2.15fr) minmax(240px, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 780px;
+}
+.account-help-line {
+  margin-top: 16px;
 }
 .account-settings-primary {
   min-width: 0;
@@ -333,26 +338,6 @@
 .account-password-form > .button {
   flex: 0 0 auto;
   margin: 29px 0 0;
-}
-.account-settings-help {
-  border-left: 1px solid var(--line);
-  padding-left: 28px;
-  font-size: 15px;
-  color: var(--muted);
-}
-.account-settings-help h2 {
-  font-size: 20px;
-  color: var(--text);
-  margin: 12px 0;
-}
-.account-settings-help h3 {
-  font-size: 16px;
-  color: var(--text);
-  margin-top: 16px;
-}
-.account-settings-help p {
-  line-height: 1.6;
-  margin-bottom: 14px;
 }
 
 .workspace-course-fallback {
@@ -579,11 +564,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     transition: none;
   }
 }
-.security-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
-  gap: 20px;
-}
 .security-primary {
   min-width: 0;
 }
@@ -643,31 +623,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .security-action-list > section > .button {
   flex: 0 0 240px;
-}
-.security-help {
-  padding-left: 28px;
-  border-left: 1px solid var(--line);
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--muted);
-}
-.security-help h2 {
-  font-size: 20px;
-  color: var(--text);
-  margin: 0 0 16px;
-}
-.security-help h3 {
-  font-family: "IBM Plex Sans", sans-serif;
-  color: var(--text);
-  font-size: 16px;
-}
-.security-help p {
-  margin-bottom: 16px;
-}
-.security-help hr {
-  border: 0;
-  border-top: 1px solid var(--line);
-  margin: 20px 0;
 }
 .portfolio-stepper {
   display: flex;
@@ -870,7 +825,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .project-editor-operational .editor-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 26%);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 24px;
   margin-block: 24px;
@@ -1119,23 +1074,13 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   color: var(--text);
   font-size: 15px;
 }
-.project-editor-help {
-  padding: 16px 20px;
-  margin: 10px 0 0;
+.project-step-hint {
+  margin: -4px 0 4px;
+  color: var(--muted);
+  font-size: 14px;
 }
-.project-editor-help h2 {
-  font:
-    600 20px/1.3 "IBM Plex Sans",
-    sans-serif;
-  color: var(--text);
-  margin: 0 0 16px;
-}
-.project-editor-help ul {
-  padding-left: 20px;
-  margin: 16px 0;
-}
-.project-editor-help li {
-  margin: 12px 0;
+.project-editor-operational .project-step-fields .multi-select {
+  grid-column: 1 / -1;
 }
 .project-editor-operational > .editor-footer {
   display: flex;
@@ -1253,17 +1198,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.management-activity-link {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--text);
-  font-size: 14px;
-  text-decoration: none;
-}
 .recruitment-page .recruitment-actions {
   margin-block-end: 16px;
 }
@@ -1336,6 +1270,46 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 }
 .recruitment-table tbody tr:last-child td {
   border-bottom: 0;
+}
+/* Phones: each record becomes a card with labeled lines instead of a wide table. */
+@media (max-width: 760px) {
+  .recruitment-table-wrap {
+    border: 0;
+    overflow: visible;
+  }
+  .recruitment-table-wrap > .recruitment-table,
+  .recruitment-table :is(tbody, tr, td) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .recruitment-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .recruitment-table tr {
+    margin-bottom: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--foundry-radius, 9px);
+    background: var(--panel);
+  }
+  .recruitment-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+  }
+  .recruitment-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .recruitment-table tbody tr td:last-child {
+    border-bottom: 0;
+  }
 }
 .recruitment-person {
   display: flex;
@@ -1519,14 +1493,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   line-height: 1.55;
 }
 @media (max-width: 1199px) {
-  .security-columns {
-    grid-template-columns: 1fr;
-  }
-  .security-help {
-    padding: 16px 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
   .portfolio-arrangement {
     grid-template-columns: 1fr;
   }
@@ -1561,9 +1527,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     border-bottom: 1px solid var(--line);
   }
   .project-editor-operational .editor-content {
-    padding: 16px 16px;
-  }
-  .project-editor-help {
     padding: 16px 16px;
   }
   .project-editor-operational > .editor-footer {
@@ -1687,14 +1650,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   max-width: none;
 }
 @media (max-width: 1200px) {
-  .account-settings-columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .account-settings-help {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 16px 0;
-  }
   .notification-preferences .notification-preferences-table th:not(:first-child),
   .notification-preferences .notification-preferences-table td {
     width: 140px;

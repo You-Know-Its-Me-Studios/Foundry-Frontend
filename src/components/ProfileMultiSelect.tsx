@@ -74,7 +74,8 @@ export function MultiSelect({
   );
   const choices = (
     <>
-      {searchable && (options.length > 12 || allowCustom) && (
+      {/* Long lists get a filter; every option stays rendered while the filter is empty. */}
+      {(options.length > 10 || (searchable && allowCustom)) && (
         <Field label={`Search ${label}`} labelHidden={true}>
           <input
             type="search"

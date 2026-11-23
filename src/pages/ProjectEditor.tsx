@@ -64,6 +64,16 @@ import {
   safeReturnPath
 } from "../domain/live-ux";
 const steps = ["Basics", "Evidence", "Scope", "Workflow", "Team", "Open roles", "Publish"];
+/** One line of guidance at the top of each step. */
+const stepHints = [
+  "Name the project, give it a one-sentence pitch and choose its categories.",
+  "Show work that already exists. Recruiting needs at least one public artifact showing real work.",
+  "Set the next milestone, how collaborators work with you, and the shared ownership terms.",
+  "Say which engine, platforms and AI tools you use, and how people review the work.",
+  "Check who is already on the project.",
+  "Describe each role you are recruiting for, with its pay, hours and terms.",
+  "Review the draft. It stays private until you publish."
+];
 const evidenceLimit = 30;
 const blank = (): ProjectInput => ({
   name: "",
@@ -120,6 +130,10 @@ function Editor() {
   );
   const [roles, setRoles] = useState<RoleInput[]>(
     data.roles.filter(r => r.projectId === projectId).map(r => structuredClone(r))
+  );
+  // Roles already saved start with their pay and terms folded; new roles open them.
+  const [savedRoleIds] = useState(
+    () => new Set(data.roles.filter(r => r.projectId === projectId).flatMap(r => (r.id ? [r.id] : [])))
   );
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [baseline, setBaseline] = useState(() =>
@@ -637,6 +651,7 @@ function Editor() {
                 Step {visibleSteps.findIndex(s => s.index === step) + 1} / {visibleSteps.length}
               </p>
               <h2 tabIndex={-1}>{uiLabel(steps[step])}</h2>
+              <p className="project-step-hint">{stepHints[step]}</p>
               {fieldErrors.categories && (
                 <p className="field-error" role="alert">
                   {fieldErrors.categories}
@@ -1068,8 +1083,7 @@ function Editor() {
                           }
                         />
                       </Field>
-                      <div className="form-row">
-                        <DisciplineSelect
+                      <DisciplineSelect
                           label="Disciplines"
                           value={roleDisciplines(r)}
                           onChange={disciplines =>
@@ -1086,6 +1100,7 @@ function Editor() {
                             )
                           }
                         />
+                      <div className="form-row">
                         <Field label="Relationship">
                           <select
                             value={r.relationship}
@@ -1164,7 +1179,7 @@ function Editor() {
                           setRoles(roles.map((x, n) => (n === i ? { ...x, suggestedPrepIds } : x)))
                         }
                       />
-                      <details open>
+                      <details open={!(r.id && savedRoleIds.has(r.id))}>
                         <summary>Compensation</summary>
                         <CompensationEditor
                           value={r.compensation}
@@ -1179,7 +1194,7 @@ function Editor() {
                           }
                         />
                       </details>
-                      <details open={true}>
+                      <details open={!(r.id && savedRoleIds.has(r.id))}>
                         <summary>Hours, Deliverables & Terms</summary>
                         <TermsEditor
                           ownershipDefaults={input.terms}
@@ -1363,23 +1378,6 @@ function Editor() {
             </fieldset>
           </form>
         </div>
-        <aside className="project-editor-help ink-sm taped-note">
-          <h2>{step === 1 ? "Useful Evidence" : "Keep Your Project Clear"}</h2>
-          <p>
-            {step === 1
-              ? "Show the work that already exists and make your contribution easy to understand."
-              : "Describe the current work, the next outcome and the responsibilities you want to share."}
-          </p>
-          <ul>
-            <li>Use a descriptive title for each artifact.</li>
-            <li>Explain what someone can inspect.</li>
-            <li>Identify your contribution and relevant limitations.</li>
-          </ul>
-          <p className="small muted">
-            Recruitment requires at least one public artifact showing substantive work. Your
-            unpublished draft remains private.
-          </p>
-        </aside>
       </div>
       <div className="editor-footer">
         <button
@@ -1394,21 +1392,6 @@ function Editor() {
           {dirty ? "Unsaved changes" : savedId ? "All changes saved" : "New draft"}
         </span>
         <div className="actions">
-          {step === 6 && (
-            <button
-              type="button"
-              className="button subtle"
-              disabled={task.pending}
-              onClick={() => {
-                void task.run(
-                  () => save(),
-                  existing?.status === "published" ? "Changes saved." : "Draft saved."
-                );
-              }}
-            >
-              {existing?.status === "published" ? "Save Changes" : "Save Draft"}
-            </button>
-          )}
           <button
             form="foundry-project-editor"
             className="button"

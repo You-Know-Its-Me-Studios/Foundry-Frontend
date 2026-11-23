@@ -8,8 +8,7 @@ import {
   CheckCircle,
   WarningCircle,
   GithubLogo,
-  GoogleLogo,
-  ShieldCheck
+  GoogleLogo
 } from "@phosphor-icons/react";
 import { useApp, useTask } from "../app/state";
 import { AccountPage } from "../app/AccountLayout";
@@ -22,6 +21,8 @@ import "./foundry-workspace.css";
 
 export function AccountSettings() {
   const [current, setCurrent] = useState("");
+  // Connecting a provider asks for the current password only once a provider is chosen.
+  const [connecting, setConnecting] = useState<"google" | "github">();
   const [passwordCurrent, setPasswordCurrent] = useState("");
   const [password, setPassword] = useState("");
   const task = useTask();
@@ -85,12 +86,14 @@ export function AccountSettings() {
                         <button
                           className="button subtle small"
                           disabled={task.pending}
+                          aria-expanded={a.hasPassword ? connecting === provider : undefined}
                           onClick={() =>
-                            void task.run(async () => {
-                              if (a.hasPassword) await authClient.reauthenticate(current);
-                              const result = await authClient.link(provider);
-                              window.location.assign(result.url);
-                            })
+                            a.hasPassword
+                              ? setConnecting(connecting === provider ? undefined : provider)
+                              : void task.run(async () => {
+                                  const result = await authClient.link(provider);
+                                  window.location.assign(result.url);
+                                })
                           }
                         >
                           Connect
@@ -99,17 +102,43 @@ export function AccountSettings() {
                     </div>
                   ))}
               </div>
-              {a.hasPassword && (
-                <div className="account-current-password">
+              {a.hasPassword && connecting && (
+                <form
+                  className="account-current-password"
+                  onSubmit={event => {
+                    event.preventDefault();
+                    void task.run(async () => {
+                      await authClient.reauthenticate(current);
+                      const result = await authClient.link(connecting);
+                      window.location.assign(result.url);
+                    });
+                  }}
+                >
                   <AuthenticationPassword
                     label="Current Password"
                     value={current}
                     onChange={setCurrent}
                   />
                   <p className="muted small">
-                    Confirm your current password when connecting another sign-in provider.
+                    Confirm your current password to connect{" "}
+                    {connecting === "google" ? "Google" : "GitHub"}.
                   </p>
-                </div>
+                  <div className="actions">
+                    <button className="button" disabled={task.pending}>
+                      Continue to {connecting === "google" ? "Google" : "GitHub"}
+                    </button>
+                    <button
+                      type="button"
+                      className="button subtle"
+                      onClick={() => {
+                        setConnecting(undefined);
+                        setCurrent("");
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
               )}
             </section>
             <section className="account-form-section">
@@ -154,21 +183,20 @@ export function AccountSettings() {
             <ErrorBox error={task.error} />
             <SignedInDevices />
             <DangerZone />
+            <p className="small muted account-help-line">
+              Authenticator and recovery options are in{" "}
+              <Link className="text-link" to={securityPath}>
+                Security
+              </Link>
+              . Need help?{" "}
+              <a
+                className="text-link"
+                href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}
+              >
+                Contact Account Support
+              </a>
+            </p>
           </div>
-          <aside className="account-settings-help">
-            <ShieldCheck size={24} />
-            <h2>Keep Your Account Secure</h2>
-            <p>Manage your authenticator and recovery options in Security.</p>
-            <Link className="text-link" to={securityPath}>
-              Account Security
-            </Link>
-            <a className="text-link" href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Account Support</a>
-            <h3>Notification Preferences</h3>
-            <p>Choose optional in-app and email notifications.</p>
-            <Link className="text-link" to="/workspace/notifications/preferences">
-              Notification Preferences
-            </Link>
-          </aside>
         </div>
       ) : (
         <Link className="button" to={authenticationPath("/sign-in", application, accountPath)}>

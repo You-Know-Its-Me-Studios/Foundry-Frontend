@@ -40,6 +40,15 @@
   padding-top: 20px;
   border-top: 2px dashed var(--pencil);
 }
+/* With unsaved changes on a long form, Save stays in view at the bottom of the window. */
+.account-page-footer:has(> .account-save-footer[data-dirty]) {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  padding: 12px 0;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+}
 .account-section-chooser {
   display: none;
 }

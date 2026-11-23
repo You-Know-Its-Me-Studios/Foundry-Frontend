@@ -133,6 +133,45 @@ export function ReleaseManager({
       <div className="commerce-release-main">
         <h2>Releases & Files</h2>
         <p className="muted">Manage the next release, upload its files, and keep a changelog.</p>
+      <details className="commerce-existing-releases">
+        <summary>
+          Existing Releases ({detail.pages?.releases?.total ?? detail.releases.length})
+        </summary>
+        <div className="commerce-release-choices">
+        {detail.releases.map(item => (
+          <button
+            className="commerce-release-choice"
+            key={item.id}
+            onClick={() => requestRelease(item)}
+            aria-pressed={release?.id === item.id}
+          >
+            <strong>v{item.version}</strong>
+            <span>
+              {marketLabel(item.state)}
+              {item.publishedAt && (
+                <>
+                  {" "}
+                  · <DateLabel value={item.publishedAt} />
+                </>
+              )}
+            </span>
+          </button>
+        ))}
+        </div>
+        {!detail.releases.length && <p>No saved releases yet.</p>}
+        <p className="small muted">Published releases retain their recorded files and version.</p>
+        {detail.pages?.releases && (
+          <PageNavigation
+            {...detail.pages.releases}
+            pending={details.loading}
+            onPage={value => {
+              setList("releases");
+              setReleasePage(value);
+            }}
+            label="Release Pages"
+          />
+        )}
+      </details>
         <ErrorBox error={details.error} />
         {publicationConflict && (
           <div className="notice" role="status">
@@ -602,41 +641,6 @@ export function ReleaseManager({
           />
         )}
       </div>
-      <aside className="commerce-existing-releases">
-        <h3>Existing Releases</h3>
-        {detail.releases.map(item => (
-          <button
-            className="commerce-release-choice"
-            key={item.id}
-            onClick={() => requestRelease(item)}
-            aria-pressed={release?.id === item.id}
-          >
-            <strong>v{item.version}</strong>
-            <span>
-              {marketLabel(item.state)}
-              {item.publishedAt && (
-                <>
-                  {" "}
-                  · <DateLabel value={item.publishedAt} />
-                </>
-              )}
-            </span>
-          </button>
-        ))}
-        {!detail.releases.length && <p>No saved releases yet.</p>}
-        <p className="small muted">Published releases retain their recorded files and version.</p>
-        {detail.pages?.releases && (
-          <PageNavigation
-            {...detail.pages.releases}
-            pending={details.loading}
-            onPage={value => {
-              setList("releases");
-              setReleasePage(value);
-            }}
-            label="Release Pages"
-          />
-        )}
-      </aside>
     </section>
   );
 }

@@ -158,7 +158,10 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
   return (
     <section className="panel form-stack security-recovery" aria-labelledby="recovery-heading">
       <h2 id="recovery-heading">Save Your Recovery Codes</h2>
-      <p>Keep these somewhere safe. Each code works once. These codes will not be shown again.</p>
+      <p>
+        Keep these somewhere safe and separate from your authenticator, and never share them. Each
+        code works once. These codes will not be shown again.
+      </p>
       <ul className="recovery-codes">
         {codes.map(code => (
           <li key={code}>
@@ -873,33 +876,14 @@ function SecuritySettings() {
                 />
               )}
               <p className="small">
-                <Link to="/help">Account Help</Link>
+                <Link to="/help">Account Help</Link> ·{" "}
+                <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>
+                  Contact Account Support
+                </a>
               </p>
             </>
           )}
         </div>
-        <aside className="security-help">
-          <h2>Keep Recovery Codes Safe</h2>
-          <p>
-            Recovery codes let you sign in if you cannot use your authenticator. Each code works
-            once.
-          </p>
-          <p>
-            Keep them somewhere secure and separate from your authenticator. Generating new codes
-            invalidates the previous set.
-          </p>
-          <p>Never share a code with another person.</p>
-          <Link className="text-link" to="/help">
-            Account Help
-          </Link>
-          <a className="text-link" href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>Contact Account Support</a>
-          <hr />
-          <h3>Sign-In Methods</h3>
-          <p>Manage your email, password and connected providers in Account & Sign-In.</p>
-          <Link className="text-link" to="/workspace/account">
-            Account & Sign-In
-          </Link>
-        </aside>
       </div>
     </AccountPage>
   );

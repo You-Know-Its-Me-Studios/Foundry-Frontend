@@ -8,10 +8,19 @@
 }
 .my-files-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 28px;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+}
+.my-files-heading > .storage-meter {
+  margin-inline-start: auto;
+}
+/* When storage needs attention the full panel takes its own row under the heading. */
+.my-files-heading > :is(.storage-summary, .info-box) {
+  order: 3;
+  flex: 1 0 100%;
 }
 .my-files-heading h1 {
   font: 600 23px/1.3 var(--body);
@@ -35,41 +44,13 @@
   min-height: 36px;
 }
 .my-files-layout {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: 22px;
+  display: block;
 }
-.my-files-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  align-items: stretch;
-  padding-top: 5px;
+.my-files-views {
+  margin-bottom: 12px;
 }
-.my-files-sidebar > button {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--files-control-size, 13px);
-  text-align: left;
-  padding: 10px 12px;
-  border-radius: var(--foundry-radius, 5px);
-  min-width: 0;
-}
-.my-files-sidebar > button.selected {
-  background: var(--surface, #ffffff);
-}
-.my-files-sidebar .my-files-tree-folder {
-  padding-left: 22px;
-}
-.my-files-tree-folder > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.my-files-views > button {
+  gap: 7px;
 }
 .my-files-workspace {
   position: relative;
@@ -782,9 +763,9 @@ html[data-theme="dark"] .my-files-drop {
   display: grid;
   place-items: center;
   padding: 0;
-  flex: 0 0 72px;
-  width: 72px;
-  height: 72px;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
   border: 0;
   background: var(--panel);
   border-radius: 4px;

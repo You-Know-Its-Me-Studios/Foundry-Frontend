@@ -214,7 +214,8 @@ it("dismisses file actions with Escape and returns focus to the same file's summ
 it("opens one contextual details pane beside the file list that releases its column when closed", async () => {
   narrow = false;
   await mount();
-  expect(container.querySelector(".my-files-sidebar")).not.toBeNull();
+  expect(container.querySelector(".my-files-views")).not.toBeNull();
+  expect(container.querySelector(".my-files-sidebar")).toBeNull();
   expect(container.querySelector(".my-files-details")).toBeNull();
   const open = [...container.querySelectorAll<HTMLButtonElement>(".my-files-name > button")].find(
     button => button.textContent?.includes(file.name)

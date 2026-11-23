@@ -13,8 +13,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 12px;
-  padding: 16px 18px;
+  gap: 8px 12px;
+  padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius);
   background: var(--panel);
@@ -109,16 +109,16 @@
   position: relative;
   box-sizing: border-box;
   min-width: 0;
-  height: 146px;
+  min-height: 96px;
   display: grid;
   grid-template-rows: 31px minmax(0, 1fr) 34px;
   align-content: start;
   gap: 5px;
   padding: 13px 14px;
   background: var(--panel);
-  border: 2.5px solid var(--outline);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  box-shadow: none;
 }
 .creator-metric::before {
   content: "";

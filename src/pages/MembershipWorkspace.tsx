@@ -6,11 +6,7 @@ import { useExpansion } from "../app/expansion";
 import { useTask } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { PageHead, Field, ErrorBox } from "../components/ui";
-import {
-  FeatureGate,
-  tool,
-  useUpgradeDraft,
-} from "../components/MembershipTools";
+import { FeatureGate, tool, useUpgradeDraft } from "../components/MembershipTools";
 import { PageLoader } from "../components/loading/Loaders";
 import type { Profile } from "../domain/models";
 import "../foundry-commerce.css";
@@ -288,7 +284,11 @@ function ShortlistManager() {
                       <h2>{row.person?.name || "Profile unavailable"}</h2>
                       {row.person && (
                         <>
-                          <Link to={profilePath({ id: row.person.id || "", slug: row.person.slug })}>Published profile</Link>
+                          <Link
+                            to={profilePath({ id: row.person.id || "", slug: row.person.slug })}
+                          >
+                            Published profile
+                          </Link>
                           <h3>Skills</h3>
                           <p>{row.person.skills?.join(", ") || "Not disclosed"}</p>
                           <h3>Availability</h3>
@@ -458,12 +458,18 @@ const CreatorInsights = lazy(() =>
   }))
 );
 export function MembershipAnalytics() {
+  // Creator Insights places its Refresh and Export actions in this heading.
+  const [actions, setActions] = useState<HTMLDivElement | null>(null);
   return (
     <>
-      <PageHead variant="operational" title="Analytics" />
+      <PageHead
+        variant="operational"
+        title="Analytics"
+        actions={<div className="actions" ref={setActions} />}
+      />
       <FeatureGate feature="basic-analytics">
         <Suspense fallback={<PageLoader label="Loading creator insights…" />}>
-          <CreatorInsights />
+          <CreatorInsights actionsTarget={actions} />
         </Suspense>
       </FeatureGate>
     </>

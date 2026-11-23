@@ -271,7 +271,7 @@ export function Settings() {
     }, "Profile saved.");
   const saveFooter =
     (
-      <div className="account-save-footer">
+      <div className="account-save-footer" data-dirty={profileDirty || undefined}>
         <span className="muted small" role="status">
           {task.pending ? null : profileDirty ? (
             "Unsaved changes"

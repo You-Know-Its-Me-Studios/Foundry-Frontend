@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BookOpen, Browser, RocketLaunch, PencilSimple, Eye, Plus } from "@phosphor-icons/react";
+import {
+  BookOpen,
+  Browser,
+  RocketLaunch,
+  PencilSimple,
+  Eye,
+  Plus,
+  SidebarSimple
+} from "@phosphor-icons/react";
 import { useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
@@ -106,7 +114,9 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     [removeAssessment, setRemoveAssessment] = useState<string>(),
     [discard, setDiscard] = useState(false),
     [recoveryOpen, setRecoveryOpen] = useState(false),
-    [deleteOpen, setDeleteOpen] = useState(false);
+    [deleteOpen, setDeleteOpen] = useState(false),
+    [sidebarHidden, setSidebarHidden] = useState(false),
+    [sidebarTab, setSidebarTab] = useState<"outline" | "files">("outline");
   const [picker, setPicker] = useState<{
     kind: CourseMediaKind;
     resolve: (id?: string | string[]) => void;
@@ -204,25 +214,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
       setQuery(next, { replace: true, preventScrollReset: true });
     }
   }, [area, query, requestedArea, setQuery]);
-  useLayoutEffect(() => {
-    const root = form.current,
-      header = root?.querySelector<HTMLElement>(".course-workspace-header");
-    if (!root || !header) return;
-    const measure = () => {
-      root.style.setProperty(
-        "--course-workspace-header-height",
-        `${header.getBoundingClientRect().height}px`
-      );
-      root.style.setProperty(
-        "--course-editor-toolbar-top",
-        "calc(var(--site-header-height, 60px) + var(--course-workspace-header-height))"
-      );
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(header);
-    return () => observer.disconnect();
-  }, [editor.loading, options.loading]);
   const hasEditorForm = !!editor.form;
   const positionKey = `foundry:course-position:${profileId}:${id}`;
   useLayoutEffect(() => {
@@ -555,6 +546,18 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           </div>
         </div>
         <div className="course-workspace-header-actions">
+          <span className="course-required-note">* Required to publish</span>
+          <button
+            type="button"
+            className="icon-button course-sidebar-toggle"
+            aria-controls="course-workspace-sidebar"
+            aria-expanded={!sidebarHidden}
+            aria-label={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
+            title={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
+            onClick={() => setSidebarHidden(!sidebarHidden)}
+          >
+            <SidebarSimple size={18} aria-hidden="true" />
+          </button>
           <div className="course-preview-control">
             <button
               type="button"
@@ -594,8 +597,12 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           </button>
         </div>
       </header>
-      <div className="course-workspace-layout">
-        <aside className="course-workspace-sidebar" inert={editingLocked}>
+      <div className="course-workspace-layout" data-sidebar={sidebarHidden ? "hidden" : undefined}>
+        <aside
+          id="course-workspace-sidebar"
+          className="course-workspace-sidebar"
+          inert={editingLocked}
+        >
           <nav className="course-workspace-areas" aria-label="Course authoring areas">
             {areas.map(({ id: areaId, label, icon: Icon }) => (
               <button
@@ -610,27 +617,65 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             ))}
           </nav>
           {area === "lessons" && (
-            <CourseOutlineEditor
+            <div className="tab-bar course-sidebar-tabs" role="tablist" aria-label="Course Sidebar">
+              {(
+                [
+                  ["outline", "Outline"],
+                  ["files", "Files"]
+                ] as const
+              ).map(([tab, label]) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  id={`course-sidebar-tab-${tab}`}
+                  aria-controls={`course-sidebar-panel-${tab}`}
+                  aria-selected={sidebarTab === tab}
+                  className={sidebarTab === tab ? "active" : undefined}
+                  onClick={() => setSidebarTab(tab)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {area === "lessons" && (
+            <div
+              role="tabpanel"
+              id="course-sidebar-panel-outline"
+              aria-labelledby="course-sidebar-tab-outline"
+              hidden={sidebarTab !== "outline"}
+            >
+              <CourseOutlineEditor
+                courseId={id}
+                data={data}
+                change={change}
+                selected={selectedAssessment || selectedLesson}
+                select={select}
+                disabled={editingLocked}
+              />
+            </div>
+          )}
+          {/* Files stay mounted while the Outline tab shows, so an upload in progress carries on. */}
+          <div
+            role={area === "lessons" ? "tabpanel" : undefined}
+            id="course-sidebar-panel-files"
+            aria-labelledby={area === "lessons" ? "course-sidebar-tab-files" : undefined}
+            hidden={area === "lessons" && sidebarTab !== "files"}
+          >
+            <CourseFiles
               courseId={id}
               data={data}
               change={change}
-              selected={selectedAssessment || selectedLesson}
-              select={select}
-              disabled={editingLocked}
+              persist={editor.persist}
+              files={files}
+              refresh={refresh}
+              onBusy={onBusy}
+              error={fieldError("materialIds") || fieldError("downloadIds")}
+              fieldError={fieldError}
+              onSelectLesson={lesson => select("lesson", lesson)}
             />
-          )}
-          <CourseFiles
-            courseId={id}
-            data={data}
-            change={change}
-            persist={editor.persist}
-            files={files}
-            refresh={refresh}
-            onBusy={onBusy}
-            error={fieldError("materialIds") || fieldError("downloadIds")}
-            fieldError={fieldError}
-            onSelectLesson={lesson => select("lesson", lesson)}
-          />
+          </div>
           <div className="course-workspace-course-actions">
             <CourseWorkspaceMenu label="Course Actions">
               {!!course.publishedVersion && (editor.hasDraft || editor.dirty) && (
@@ -655,9 +700,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         </aside>
         <div className="course-workspace-main">
           <div className="course-workspace-feedback">
-            <p className="course-required-note">
-              * Required to publish. Save an unfinished draft at any time.
-            </p>
             {notice && (
               <p className="notice" role="status">
                 {notice}

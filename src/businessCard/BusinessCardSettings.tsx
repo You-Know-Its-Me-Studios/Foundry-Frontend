@@ -123,7 +123,7 @@ function BusinessCardEditor({ initial, onSaved }: { initial: OwnBusinessCard; on
 
   const preview = recipientCard(draft, saved.available, "#");
   const footer = (
-    <div className="account-save-footer">
+    <div className="account-save-footer" data-dirty={dirty || undefined}>
       <span className="muted small" role="status">
         {task.pending ? null : dirty ? "Unsaved changes" : saved.saved ? "All changes saved" : "Not saved yet"}
       </span>

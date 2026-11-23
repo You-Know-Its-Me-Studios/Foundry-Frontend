@@ -200,12 +200,12 @@ function FilesContent() {
     >
       <div className="my-files-main" inert={compactDetails && !!detail ? true : undefined}>
         <UsageWarnings metric="storage" />
-        <StorageRetention />
         <header className="my-files-heading">
           <div>
             <h1>My Files</h1>
             <p>Your uploaded files and folders.</p>
           </div>
+          <StorageRetention />
           <div className="my-files-actions">
             {view !== "bin" && (
               <>
@@ -232,44 +232,30 @@ function FilesContent() {
           </div>
         </header>
         <div className="my-files-layout">
-          {!narrow && (
-            <aside className="my-files-sidebar" aria-label="File Views">
-              {fileViews.map(item => (
-                <button
-                  type="button"
-                  className={view === item.id ? "selected" : ""}
-                  aria-pressed={view === item.id}
-                  key={item.id}
-                  onClick={() =>
-                    change({
-                      view: item.id === "files" ? null : item.id,
-                      folder: null,
-                      search: null
-                    })
-                  }
-                >
-                  <item.icon size={18} />
-                  {item.label}
-                </button>
-              ))}
-              {view === "files" &&
-                rows
-                  .filter(row => row.kind === "folder")
-                  .map(row => (
-                    <button
-                      type="button"
-                      className="my-files-tree-folder"
-                      key={row.id}
-                      onClick={() => open(row)}
-                    >
-                      <CaretRight size={12} />
-                      <Folder size={16} />
-                      <span title={row.name}>{row.name}</span>
-                    </button>
-                  ))}
-            </aside>
-          )}
           <section className="my-files-workspace" aria-label="Files">
+            {/* Views sit in one strip above the toolbar, so no second sidebar sits beside the workspace rail. */}
+            {!narrow && (
+              <nav className="tab-bar my-files-views" aria-label="File Views">
+                {fileViews.map(item => (
+                  <button
+                    type="button"
+                    className={view === item.id ? "active" : undefined}
+                    aria-pressed={view === item.id}
+                    key={item.id}
+                    onClick={() =>
+                      change({
+                        view: item.id === "files" ? null : item.id,
+                        folder: null,
+                        search: null
+                      })
+                    }
+                  >
+                    <item.icon size={17} aria-hidden="true" />
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+            )}
             {narrow && (
               <div className="my-files-mobile-locations">
                 <label>

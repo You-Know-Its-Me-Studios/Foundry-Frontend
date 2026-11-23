@@ -4667,12 +4667,16 @@ dialog > .actions {
 }
 .opportunity-comparison {
   display: grid;
-  gap: 26px;
-  margin-top: 34px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 16px;
+  margin-top: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
 .comparison-column {
   min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
 }
 .comparison-column > .project-art {
   width: 100%;

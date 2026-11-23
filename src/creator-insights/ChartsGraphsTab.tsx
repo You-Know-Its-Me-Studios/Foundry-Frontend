@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { usePageResource } from "../app/usePageResource";
 import { useSessionSelection } from "../app/useSessionSelection";
 import {
@@ -14,7 +14,8 @@ import {
   DownloadSimple as Download,
   Pencil,
   PushPin as Pin,
-  PushPinSlash as PinOff
+  PushPinSlash as PinOff,
+  DotsThree
 } from "@phosphor-icons/react";
 import { tool, useMembership, UpgradeLink } from "../components/MembershipTools";
 import { Confirm, ErrorBox } from "../components/ui";
@@ -151,46 +152,6 @@ function SavedChart({
           <button
             type="button"
             className="charts-icon-button"
-            title={item.width === "full" ? "Half width" : "Full width"}
-            aria-label={`${item.width === "full" ? "Make half width" : "Make full width"} ${report.name}`}
-            disabled={busy}
-            onClick={onResize}
-          >
-            {item.width === "full" ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
-          </button>
-          <button
-            type="button"
-            className="charts-icon-button"
-            title={item.height === "large" ? "Standard height" : "Taller chart"}
-            aria-label={`${item.height === "large" ? "Make standard height" : "Make taller"} ${report.name}`}
-            disabled={busy}
-            onClick={onHeight}
-          >
-            <LayoutGrid size={17} />
-          </button>
-          <button
-            type="button"
-            className="charts-icon-button"
-            title="Move earlier"
-            aria-label={`Move ${report.name} earlier`}
-            disabled={busy || position === 0}
-            onClick={() => onMove(-1)}
-          >
-            <ArrowUp size={17} />
-          </button>
-          <button
-            type="button"
-            className="charts-icon-button"
-            title="Move later"
-            aria-label={`Move ${report.name} later`}
-            disabled={busy || position === total - 1}
-            onClick={() => onMove(1)}
-          >
-            <ArrowDown size={17} />
-          </button>
-          <button
-            type="button"
-            className="charts-icon-button"
             title="Refresh chart"
             aria-label={`Refresh ${report.name}`}
             disabled={loading || refreshing}
@@ -198,16 +159,32 @@ function SavedChart({
           >
             <RotateCw size={17} />
           </button>
-          <button
-            type="button"
-            className="charts-icon-button"
-            title="Remove from dashboard"
-            aria-label={`Remove ${report.name} from dashboard`}
-            disabled={busy}
-            onClick={onRemove}
-          >
-            <PinOff size={17} />
-          </button>
+          <ChartCardMenu label={`More actions for ${report.name}`}>
+            <button type="button" disabled={busy} onClick={onResize}>
+              {item.width === "full" ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              {item.width === "full" ? "Make Half Width" : "Make Full Width"}
+            </button>
+            <button type="button" disabled={busy} onClick={onHeight}>
+              <LayoutGrid size={16} />
+              {item.height === "large" ? "Standard Height" : "Taller Chart"}
+            </button>
+            <button type="button" disabled={busy || position === 0} onClick={() => onMove(-1)}>
+              <ArrowUp size={16} />
+              Move Earlier
+            </button>
+            <button
+              type="button"
+              disabled={busy || position === total - 1}
+              onClick={() => onMove(1)}
+            >
+              <ArrowDown size={16} />
+              Move Later
+            </button>
+            <button type="button" disabled={busy} onClick={onRemove}>
+              <PinOff size={16} />
+              Remove from Dashboard
+            </button>
+          </ChartCardMenu>
         </div>
       </header>
       <div
@@ -261,7 +238,54 @@ function SavedChart({
   );
 }
 
-export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
+/** A small overflow menu: closes on outside press, Escape, leaving focus, or choosing an item. */
+function ChartCardMenu({ label, children }: { label: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (ref.current?.open && !ref.current.contains(event.target as Node))
+        ref.current.open = false;
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
+  return (
+    <details
+      ref={ref}
+      className="charts-card-menu"
+      onKeyDown={event => {
+        if (event.key === "Escape" && ref.current?.open) {
+          event.stopPropagation();
+          ref.current.open = false;
+          ref.current.querySelector("summary")?.focus();
+        }
+      }}
+      onBlur={event => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
+          event.currentTarget.open = false;
+      }}
+    >
+      <summary className="charts-icon-button" aria-label={label} title="More Actions">
+        <DotsThree size={18} weight="bold" aria-hidden="true" />
+      </summary>
+      <div
+        onClick={event => {
+          if ((event.target as HTMLElement).closest("button") && ref.current)
+            ref.current.open = false;
+        }}
+      >
+        {children}
+      </div>
+    </details>
+  );
+}
+export function ChartsGraphsTab({
+  inheritedRange,
+  onBuildingChange
+}: {
+  inheritedRange: Range;
+  onBuildingChange?: (building: boolean) => void;
+}) {
   const membership = useMembership();
   const library = usePageResource<LibrarySnapshot>("custom-report-library", async () => {
     const [reports, dashboard] = await Promise.all([
@@ -306,6 +330,10 @@ export function ChartsGraphsTab({ inheritedRange }: { inheritedRange: Range }) {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<SavedReport>();
   const [building, setBuilding] = useState(false);
+  useEffect(() => {
+    onBuildingChange?.(building);
+  }, [building, onBuildingChange]);
+  useEffect(() => () => onBuildingChange?.(false), [onBuildingChange]);
   const [deleteId, setDeleteId] = useState<string>();
   const [usePageRange, setUsePageRange] = useSessionSelection("charts-page-range", true);
   const canExportData = !!membership.data?.features["advanced-reporting"];

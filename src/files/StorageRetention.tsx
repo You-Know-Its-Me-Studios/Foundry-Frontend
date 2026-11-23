@@ -33,6 +33,33 @@ export function StorageRetention() {
         <ErrorBox error={state.error} retry={() => void state.refresh()} />
       </aside>
     );
+  const nearLimit =
+    value.overQuota || (value.limitBytes !== null && value.usedBytes >= value.limitBytes * 0.85);
+  // Usually a compact meter beside the heading; the full panel only when storage needs attention.
+  if (!nearLimit)
+    return (
+      <details className="storage-meter">
+        <summary>
+          <span>Storage</span>
+          <span>
+            {(value.usedBytes / 1e9).toFixed(2)} GB /{" "}
+            {value.limitBytes === null
+              ? "Unlimited"
+              : `${Number((value.limitBytes / 1e9).toFixed(2))} GB`}
+          </span>
+          {value.limitBytes !== null && (
+            <progress
+              aria-label="Storage used"
+              max={value.limitBytes || 1}
+              value={Math.min(value.usedBytes, value.limitBytes || 1)}
+            />
+          )}
+        </summary>
+        <div className="storage-meter-details">
+          <StorageDetails value={value} />
+        </div>
+      </details>
+    );
   return (
     <section className="storage-summary panel">
       <div className="section-heading">
@@ -56,54 +83,61 @@ export function StorageRetention() {
       )}
       <details className="storage-retention" open={value.overQuota || undefined}>
         <summary>Storage Details</summary>
-        <p>
-          Your storage covers everything you upload across Foundry, Alloy, courses and the
-          Marketplace, including older versions and resized copies.
-        </p>
-        {value.protectedBytes > 0 && (
-          <p>
-            Files kept for buyer deliveries ({size(value.protectedBytes)}) are stored separately and
-            don’t count toward your storage.
-          </p>
-        )}
-        <p>
-          If you go over your storage, your oldest uploads are removed first. Buyer deliveries and
-          signed records are never removed.
-        </p>
-        {value.overQuota && (
-          <p role="status">
-            You’re over your storage, so new uploads are blocked.{" "}
-            {value.deadline ? (
-              <>
-                Free up space before{" "}
-                <time dateTime={value.deadline}>{new Date(value.deadline).toLocaleString()}</time>,
-                or your oldest uploads will be removed.
-              </>
-            ) : (
-              "Nothing will be removed before the updated Terms apply to your account."
-            )}
-          </p>
-        )}
-        {!value.overQuota && value.nextStorageBytes !== undefined && (
-          <p>
-            When your paid plan ends
-            {value.nextAllowanceAt && (
-              <>
-                {" "}
-                on{" "}
-                <time dateTime={value.nextAllowanceAt}>
-                  {new Date(value.nextAllowanceAt).toLocaleDateString()}
-                </time>
-              </>
-            )}
-            , your storage becomes {size(value.nextStorageBytes)}. Canceling doesn’t start a removal
-            deadline.
-          </p>
-        )}
-        <Link className="button subtle" to="/pricing">
-          Compare Plans
-        </Link>
+        <StorageDetails value={value} />
       </details>
     </section>
+  );
+}
+function StorageDetails({ value }: { value: Retention }) {
+  return (
+    <>
+      <p>
+        Your storage covers everything you upload across Foundry, Alloy, courses and the
+        Marketplace, including older versions and resized copies.
+      </p>
+      {value.protectedBytes > 0 && (
+        <p>
+          Files kept for buyer deliveries ({size(value.protectedBytes)}) are stored separately and
+          don’t count toward your storage.
+        </p>
+      )}
+      <p>
+        If you go over your storage, your oldest uploads are removed first. Buyer deliveries and
+        signed records are never removed.
+      </p>
+      {value.overQuota && (
+        <p role="status">
+          You’re over your storage, so new uploads are blocked.{" "}
+          {value.deadline ? (
+            <>
+              Free up space before{" "}
+              <time dateTime={value.deadline}>{new Date(value.deadline).toLocaleString()}</time>, or
+              your oldest uploads will be removed.
+            </>
+          ) : (
+            "Nothing will be removed before the updated Terms apply to your account."
+          )}
+        </p>
+      )}
+      {!value.overQuota && value.nextStorageBytes !== undefined && (
+        <p>
+          When your paid plan ends
+          {value.nextAllowanceAt && (
+            <>
+              {" "}
+              on{" "}
+              <time dateTime={value.nextAllowanceAt}>
+                {new Date(value.nextAllowanceAt).toLocaleDateString()}
+              </time>
+            </>
+          )}
+          , your storage becomes {size(value.nextStorageBytes)}. Canceling doesn’t start a removal
+          deadline.
+        </p>
+      )}
+      <Link className="button subtle" to="/pricing">
+        Compare Plans
+      </Link>
+    </>
   );
 }

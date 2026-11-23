@@ -356,6 +356,13 @@
   padding: 0 !important;
   overflow: clip;
 }
+/* Lessons use a wider frame than other reading pages; the prose itself keeps a readable measure. */
+.page-frame.learning-reader-page[data-layout] {
+  max-width: 1240px;
+}
+.app-content[data-layout="reading"]:has(.learning-reader-page) > main {
+  max-width: 1240px;
+}
 .learning-reader-heading {
   display: flex;
   align-items: center;
@@ -460,6 +467,26 @@
 .learning-reader-page .course-outline-desktop {
   display: block;
 }
+/* The lesson nav column already draws its own edge, so the outline inside it is not boxed again. */
+.learning-reader-page .course-lesson-nav .learning-reader-outline {
+  padding: 0;
+}
+.learning-reader-page .course-lesson-nav .learning-reader-outline::before {
+  content: none;
+}
+@media (min-width: 801px) {
+  .learning-reader-page .course-reader-layout[data-outline="collapsed"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-reader-page .course-reader-layout[data-outline="collapsed"] > .course-lesson-nav {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .learning-outline-toggle {
+    display: none;
+  }
+}
 .learning-reader-page .course-outline-mobile {
   display: none;
 }
@@ -506,7 +533,7 @@
   margin: 0 0 14px;
 }
 .learning-instruction {
-  max-width: 100%;
+  max-width: 74ch;
   font-size: 16px;
   line-height: 1.6;
 }
@@ -1598,7 +1625,7 @@
     gap: 16px;
   }
   .learning-reader-page .course-reader-layout {
-    grid-template-columns: 275px minmax(0, 1fr);
+    grid-template-columns: 220px minmax(0, 1fr);
   }
   .learning-reader-page .course-reader-content {
     padding: 16px 20px;

@@ -258,19 +258,17 @@ export function MarketplaceEditor() {
                 Preview Listing
               </Link>
             )}
-            <button
-              className="button"
-              type="submit"
-              form="market-product-form"
-              disabled={
-                task.pending ||
-                releasePending ||
-                !shop ||
-                (editorStage === "releases" && !state.data)
-              }
-            >
-              {"Save Changes"}
-            </button>
+            {/* The releases stage has its own Save Draft Release action. */}
+            {editorStage !== "releases" && (
+              <button
+                className="button"
+                type="submit"
+                form="market-product-form"
+                disabled={task.pending || releasePending || !shop}
+              >
+                {"Save Changes"}
+              </button>
+            )}
           </>
         }
       />

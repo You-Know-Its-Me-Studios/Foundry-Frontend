@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, ArrowRight, CaretDown } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, CaretDown, SidebarSimple } from "@phosphor-icons/react";
 import { PageFrame } from "../components/PageFrame";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
@@ -70,6 +70,8 @@ function Reader({
     { enabled: !!data?.enrolled && !preview }
   );
   const currentTest = data?.assessments.find(test => test.id === testId);
+  // Expanded by default (and on the server); readers can fold the desktop outline away.
+  const [outlineCollapsed, setOutlineCollapsed] = useState(false);
   return (
     <PageFrame
       className={`course-page learning-reader-page${testId ? " learning-assessment-page" : ""}`}
@@ -128,6 +130,18 @@ function Reader({
                   )}
                 </div>
               )}
+              {!testId && (
+                <button
+                  type="button"
+                  className="button subtle small learning-outline-toggle"
+                  aria-expanded={!outlineCollapsed}
+                  aria-controls="course-reader-outline"
+                  onClick={() => setOutlineCollapsed(!outlineCollapsed)}
+                >
+                  <SidebarSimple size={16} aria-hidden="true" />
+                  {outlineCollapsed ? "Show Outline" : "Hide Outline"}
+                </button>
+              )}
               {!testId && lessonId && data.enrolled && !preview && (
                 <CourseLessonProblem
                   courseId={courseId}
@@ -149,7 +163,10 @@ function Reader({
                 <span>Course v{data.version}</span>
               </header>
             )}
-            <div className={testId ? "learning-assessment-content" : "course-reader-layout"}>
+            <div
+              className={testId ? "learning-assessment-content" : "course-reader-layout"}
+              data-outline={!testId && outlineCollapsed ? "collapsed" : undefined}
+            >
               {!testId && (
                 <CourseLessonNavigation
                   overview={data}
@@ -275,7 +292,7 @@ type LessonNavigationProps = {
 export function CourseLessonNavigation(props: LessonNavigationProps) {
   const { overview: data, lessonId, testId, returnTo } = props;
   return (
-    <nav className="course-lesson-nav" aria-label="Course Lessons">
+    <nav id="course-reader-outline" className="course-lesson-nav" aria-label="Course Lessons">
       <div className="course-outline-desktop">
         <h2>Course Outline</h2>
         <CourseStructure
