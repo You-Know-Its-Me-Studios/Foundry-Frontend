@@ -213,17 +213,88 @@
   gap: 20px;
   align-content: start;
 }
-.commerce-product-section.commerce-product-deliverables .commerce-deliverables-head {
+/* Delivery summary card: what the download contains and how it is delivered. */
+.commerce-product-deliverables .commerce-deliverables-summary {
   display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+}
+.commerce-product-deliverables .commerce-deliverables-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.commerce-product-deliverables .commerce-deliverables-title {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  min-width: 0;
+  color: var(--muted);
 }
-.commerce-product-section.commerce-product-deliverables .commerce-deliverables-head h2 {
+.commerce-product-section.commerce-product-deliverables .commerce-deliverables-heading {
   margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
 }
-.commerce-product-section.commerce-product-deliverables .commerce-deliverables-head p {
+.commerce-product-deliverables .commerce-deliverables-doc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+}
+.commerce-product-deliverables .commerce-deliverables-note {
   margin: 0;
-  max-width: 68ch;
-  line-height: 1.6;
+  max-width: 72ch;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.commerce-product-deliverables .commerce-deliverables-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.commerce-product-deliverables .commerce-deliverables-facts > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.commerce-product-deliverables .commerce-deliverables-facts dt {
+  margin: 0;
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.commerce-product-deliverables .commerce-deliverables-facts dd {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+/* The summary is its own bordered card, so What's Inside below drops its top hairline and
+ * the two read as one stack separated by the section's 20px gap. */
+.commerce-product-deliverables > section[aria-labelledby="whats-inside-heading"] {
+  padding-top: 0;
+  border-top: 0;
+}
+@media (max-width: 600px) {
+  .commerce-product-deliverables .commerce-deliverables-summary {
+    gap: 14px;
+    padding: 14px 16px;
+  }
 }
 .commerce-product-section.commerce-product-deliverables .commerce-included-products {
   display: grid;
