@@ -14,7 +14,7 @@
   }
   .preview {
     position: sticky;
-    top: calc(var(--header-height, 78px) + 16px);
+    top: calc(var(--site-header-height) + 16px);
   }
 }
 .form {

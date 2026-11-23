@@ -55,6 +55,7 @@
 }
 .how-it-works-projects p {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 14px;
   line-height: 1.4;
   color: var(--muted);

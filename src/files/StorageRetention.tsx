@@ -1,4 +1,5 @@
 import "./storage-retention.css";
+import { useEffect, useRef } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import { useResource } from "../alloy/state";
 import { request } from "../services/api";
@@ -25,6 +26,25 @@ export function StorageRetention() {
     "storage-retention"
   );
   const value = state.data;
+  // The storage popover closes on Escape or a press outside it, like other menus.
+  const meter = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (meter.current?.open && !meter.current.contains(event.target as Node)) meter.current.open = false;
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && meter.current?.open) {
+        meter.current.open = false;
+        meter.current.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
   if (!value)
     return state.loading ? (
       <SectionLoader label="Loading storage…" />
@@ -38,7 +58,7 @@ export function StorageRetention() {
   // Usually a compact meter beside the heading; the full panel only when storage needs attention.
   if (!nearLimit)
     return (
-      <details className="storage-meter">
+      <details className="storage-meter" ref={meter}>
         <summary>
           <span>Storage</span>
           <span>

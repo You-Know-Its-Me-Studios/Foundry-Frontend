@@ -31,6 +31,15 @@ export const roadmap: RoadmapItem[] = [
     date: "2026-11-27"
   },
   {
+    id: "foundry-layout",
+    stage: "shipped",
+    title: "More Room for Your Work in Foundry",
+    summary:
+      "A slimmer header, a workspace sidebar that folds to icons, wider editors and browse pages, and calmer cards so projects and products stand out.",
+    area: "Foundry",
+    date: "2026-11-22"
+  },
+  {
     id: "coding-assistant-tools",
     stage: "shipped",
     title: "Coding Assistant Tools in the Marketplace",

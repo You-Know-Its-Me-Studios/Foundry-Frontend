@@ -446,7 +446,8 @@
     padding-inline: 0;
   }
   .workspace-navigation[data-collapsed] nav a[data-sub] {
-    display: none;
+    padding-inline: 0;
+    box-shadow: none;
   }
 }
 @media (max-width: 900px) {

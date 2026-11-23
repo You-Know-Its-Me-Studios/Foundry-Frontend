@@ -617,7 +617,20 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             ))}
           </nav>
           {area === "lessons" && (
-            <div className="tab-bar course-sidebar-tabs" role="tablist" aria-label="Course Sidebar">
+            <div
+              className="tab-bar course-sidebar-tabs"
+              role="tablist"
+              aria-label="Course Sidebar"
+              onKeyDown={event => {
+                // Arrow keys move between the two tabs, following the tab pattern.
+                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                event.preventDefault();
+                const next =
+                  event.key === "Home" ? "outline" : event.key === "End" ? "files" : sidebarTab === "outline" ? "files" : "outline";
+                setSidebarTab(next);
+                event.currentTarget.querySelector<HTMLElement>(`#course-sidebar-tab-${next}`)?.focus();
+              }}
+            >
               {(
                 [
                   ["outline", "Outline"],
@@ -631,6 +644,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                   id={`course-sidebar-tab-${tab}`}
                   aria-controls={`course-sidebar-panel-${tab}`}
                   aria-selected={sidebarTab === tab}
+                  tabIndex={sidebarTab === tab ? 0 : -1}
                   className={sidebarTab === tab ? "active" : undefined}
                   onClick={() => setSidebarTab(tab)}
                 >

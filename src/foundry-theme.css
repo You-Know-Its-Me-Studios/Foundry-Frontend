@@ -146,8 +146,8 @@ body {
   .panel
 ):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
   filter: none;
-  border: 1.5px solid var(--strong-line);
-  border-radius: var(--radius-card);
+  border: var(--ink-width, 1.5px) solid var(--ink-line, var(--strong-line));
+  border-radius: var(--ink-radius, var(--radius-card));
   box-shadow: none;
 }
 @media (hover: hover) {
@@ -199,8 +199,8 @@ body {
   .news-headlines
 ):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
   filter: none;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
+  border: var(--ink-width, 1px) solid var(--ink-line, var(--line));
+  border-radius: var(--ink-radius, var(--foundry-radius, 8px));
   box-shadow: none;
 }
 :is(.browse-search, .search-input):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
@@ -261,11 +261,11 @@ body {
 /* Secondary actions are quiet hairline controls; only the primary action boils. */
 .button:is(.subtle, .secondary, .danger):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
   filter: none;
-  border: 1px solid var(--control-boundary);
+  border: var(--ink-width, 1px) solid var(--ink-line, var(--control-boundary));
   box-shadow: none;
 }
 .button.danger:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
-  border-color: var(--error);
+  border-color: var(--ink-line, var(--error));
 }
 .button.large {
   min-height: 52px;

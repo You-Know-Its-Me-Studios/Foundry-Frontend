@@ -140,6 +140,9 @@ html[data-input-mode="keyboard"]
 .app-content[data-application="foundry"] .multi-select-options {
   display: grid;
   gap: 18px;
+}
+/* Long option lists scroll inside a contained box under their filter. */
+.app-content[data-application="foundry"] .multi-select-options.is-long {
   max-height: 220px;
   overflow-y: auto;
   padding: 8px;

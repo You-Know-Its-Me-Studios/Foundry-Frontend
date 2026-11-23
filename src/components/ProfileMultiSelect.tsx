@@ -121,10 +121,13 @@ export function MultiSelect({
             Add “{query.trim()}”
           </button>
         )}
-      {searchable && !visible.length && !allowCustom && (
+      {query && !visible.length && !allowCustom && (
         <p className="small muted">No matching options.</p>
       )}
-      <div className="multi-select-options" id={searchId}>
+      <div
+        className={`multi-select-options${options.length > 10 ? " is-long" : ""}`}
+        id={searchId}
+      >
         {Array.from(groups, ([group, items]) =>
           group ? (
             <fieldset className="multi-select-group" key={group}>

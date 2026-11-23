@@ -771,6 +771,9 @@ html[data-theme="dark"] .my-files-drop {
   border-radius: 4px;
   overflow: hidden;
 }
+.my-files .my-files-table .my-files-name > .file-thumbnail-action {
+  flex: 0 0 36px;
+}
 .my-files .file-thumbnail-action img {
   max-width: 100%;
   max-height: 100%;

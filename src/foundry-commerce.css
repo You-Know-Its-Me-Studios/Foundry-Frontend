@@ -1656,7 +1656,7 @@
   .commerce-cart-layout {
     grid-template-columns: 1fr;
   }
-  /* The panel's card layer is positioned against the panel, so it must stay positioned. */
+  /* One column: the panel stops sticking and flows with the page. */
   .market-product-page .market-purchase {
     position: relative;
     top: auto;

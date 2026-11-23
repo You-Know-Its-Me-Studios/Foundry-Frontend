@@ -103,6 +103,12 @@ export function Home() {
               Explore All Projects <ArrowRight size={18} />
             </Link>
           </div>
+        ) : lead ? (
+          <div className="foundry-project-row">
+            <Link className="foundry-home-link" to="/projects">
+              Explore All Projects <ArrowRight size={18} />
+            </Link>
+          </div>
         ) : (
           <div className="foundry-home-load-state">
             <p>Explore projects, or give your own idea a place to begin.</p>

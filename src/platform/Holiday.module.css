@@ -1,6 +1,6 @@
 /* Holiday decorations only occupy space that holds no content, and never take pointer events.
  * - header: the band between the vertically centred header controls and the bottom border
- *   (78px with 46px controls leaves 16px);
+ *   (60px with 34px controls leaves 13px);
  * - brand: the band under Alloy's 32px brand mark in its 62px corner cell (hidden below 900px;
  *   Alloy's toolbar has no free band because its appearance controls reach its bottom edge);
  * - footer: the footer's top padding (32px or more; the string reaches 24px);

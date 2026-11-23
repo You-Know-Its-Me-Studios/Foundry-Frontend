@@ -9,6 +9,10 @@
   justify-content: flex-end;
   gap: 12px;
 }
+.creator-analytics-filters[hidden],
+.creator-analytics-tabs[hidden] {
+  display: none;
+}
 .creator-analytics-filters {
   display: flex;
   flex-wrap: wrap;

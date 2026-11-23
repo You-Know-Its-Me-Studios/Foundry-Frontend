@@ -403,7 +403,7 @@ function FoundryLayout() {
 }
 /** Deep editors get the full canvas: the desktop rail collapses while one is open. */
 const editorFocusRoute = (pathname: string) =>
-  /^\/projects\/(?:new|[^/]+\/edit\/?)$|^\/workspace\/(?:courses\/[^/]+\/edit|marketplace\/products\/[^/]+(?:\/releases)?|portfolio\/)/.test(
+  /^\/projects\/(?:new|[^/]+\/edit)\/?$|^\/workspace\/(?:courses\/[^/]+\/edit|marketplace\/products\/[^/]+(?:\/releases)?)\/?$|^\/workspace\/portfolio\//.test(
     pathname
   );
 const accountIcons: Record<string, Icon> = {
@@ -623,7 +623,7 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
           </Link>,
           ...subLinks(path).map(([href, label, SubIcon, current]) => (
             <Link
-              key={href}
+              key={`sub:${href}`}
               to={href}
               prefetch="intent"
               data-group={group}
