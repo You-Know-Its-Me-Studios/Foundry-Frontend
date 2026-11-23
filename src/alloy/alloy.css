@@ -1613,62 +1613,7 @@ html[data-theme="dark"] .alloy-modal {
   color: var(--alloy-muted);
   font-size: var(--alloy-meta-size);
 }
-.alloy-app .alloy-space-type-card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 8px;
-  min-width: 0;
-  min-height: var(--alloy-button-height);
-  padding: var(--alloy-panel-padding);
-  border: 1px solid var(--alloy-border);
-  border-radius: 0;
-  background: var(--alloy-surface);
-  color: var(--alloy-text);
-  text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.alloy-app .alloy-space-type-card strong {
-  font-size: var(--alloy-section-size);
-  line-height: 1.333;
-  font-weight: 600;
-}
-.alloy-app .alloy-space-type-card p {
-  color: var(--alloy-secondary);
-  line-height: var(--alloy-body-line);
-}
-.alloy-app .alloy-space-type-card:hover:not(:disabled):not([data-selected="true"]) {
-  border-color: var(--alloy-border-hover);
-  background: var(--alloy-hover);
-  color: var(--alloy-text);
-}
-.alloy-app .alloy-space-type-card[data-selected="true"] {
-  border-color: var(--alloy-accent);
-  background: var(--alloy-accent-soft);
-}
-.alloy-app .alloy-membership-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0;
-  padding: var(--alloy-panel-padding);
-  background: var(--alloy-surface);
-  border: 1px solid var(--alloy-border);
-  border-radius: 0;
-  cursor: pointer;
-}
-.alloy-app .alloy-membership-option > span {
-  min-width: 0;
-}
-.alloy-app .alloy-membership-option input {
-  margin-top: 2px;
-}
-.alloy-app .alloy-membership-option[data-selected="true"] {
-  border-color: var(--alloy-accent);
-  background: var(--alloy-accent-soft);
-}
+
 @media (max-width: 899px), (pointer: coarse) {
   .alloy-app:not(.alloy-modal-content) {
     --alloy-input-height: 44px;
@@ -1689,10 +1634,6 @@ html[data-theme="dark"] .alloy-modal {
   .alloy-app .alloy-message-actions > button {
     width: 44px;
     height: 44px;
-  }
-  .alloy-app .alloy-space-type-card,
-  .alloy-app .alloy-membership-option {
-    min-height: 44px;
   }
 }
 @media (max-width: 700px) {

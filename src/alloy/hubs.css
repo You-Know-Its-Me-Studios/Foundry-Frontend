@@ -361,6 +361,11 @@ html[data-theme="dark"]
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-control-radius, 10px);
 }
+@media (max-width: 899px), (pointer: coarse) {
+  .alloy-app :is(.alloy-space-type-card, .alloy-membership-option) {
+    min-height: 44px;
+  }
+}
 .alloy-app .alloy-membership-option[data-selected="true"] {
   border-color: var(--alloy-accent);
 }
