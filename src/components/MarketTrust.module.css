@@ -141,13 +141,17 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-.manifestBlock {
+/* Scoped under the drawer so these win over the Marketplace page's general details/summary spacing. */
+.packageDrawer .manifestBlock {
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--bg);
   overflow: hidden;
 }
-.manifestBlock > summary {
+.packageDrawer .manifestBlock > summary {
+  margin: 0;
+  line-height: 1.4;
   display: flex;
   align-items: center;
   justify-content: space-between;
