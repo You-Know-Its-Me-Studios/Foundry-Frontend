@@ -65,8 +65,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   const d = state.data,
     p = d?.product;
   const [teamProject, setTeamProject] = useState<string | null>(null);
-  const [licenseId, setLicenseId] = useState(""),
-    [amount, setAmount] = useState(""),
+  const [amount, setAmount] = useState(""),
     [rating, setRating] = useState(0),
     [review, setReview] = useState("");
   const [selectedPreview, setSelectedPreview] = useState(0),
@@ -83,7 +82,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   useEffect(() => {
     if (p && initializedProduct.current !== p.id) {
       initializedProduct.current = p.id;
-      setLicenseId(p.licenses[0]?.id || "");
       setAmount(String((p.licenses[0]?.price || 0) / 100));
       setSelectedPreview(0);
       setFailedPreview(false);
@@ -133,7 +131,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     setRating(d?.ownReview?.rating ?? 0);
     setReview(d?.ownReview?.text ?? "");
   }, [id, person?.id, d?.ownReview?.id, d?.ownReview?.rating, d?.ownReview?.text]);
-  const option = p?.licenses.find(license => license.id === licenseId),
+  // The product's license is applied automatically; buyers don't pick one.
+  const option = p?.licenses[0],
+    licenseId = option?.id || "",
     media = p?.previews[Math.min(selectedPreview, Math.max(0, p.previews.length - 1))];
   const license =
     option?.kind === "upstream"
@@ -266,25 +266,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       ? "Free"
                       : money((teamProject !== null && option?.team?.price) || option?.price || 0)}
                 </h2>
-                <Field label="License" labelHidden>
-                  <select
-                    value={licenseId}
-                    onChange={event => {
-                      setLicenseId(event.target.value);
-                      setTeamProject(null);
-                      const chosen = p.licenses.find(item => item.id === event.target.value);
-                      setAmount(String((chosen?.price || 0) / 100));
-                    }}
-                  >
-                    {p.licenses.map(item => (
-                      <option value={item.id} key={item.id}>
-                        {d.licenses.find(template => template.id === item.kind)?.title ||
-                          item.upstreamName ||
-                          "License"}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
                 {license?.text && <p className="commerce-license-excerpt">{license.text}</p>}
                 {option?.team && p.pricing === "fixed" && p.releaseState !== "preorder" && !preview && (
                   <TeamPurchaseChoice
