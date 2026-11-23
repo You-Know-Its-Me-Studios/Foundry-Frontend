@@ -1380,12 +1380,7 @@ html[data-theme="dark"] .alloy-modal {
   -webkit-line-clamp: 6;
   overflow: hidden;
 }
-.alloy-app .alloy-community-setup {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  align-items: start;
-  gap: 24px;
-}
+
 .alloy-app .alloy-popover-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1719,12 +1714,23 @@ html[data-theme="dark"] .alloy-modal {
   .alloy-app .alloy-card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .alloy-app .alloy-community-setup {
-    grid-template-columns: minmax(0, 1fr);
-  }
+}
+/* Reading and admin pages keep a readable measure; Rooms, the Kanban Board and the Workbench
+   use the full width. */
+.alloy-app
+  :is(
+    .alloy-people-page,
+    .alloy-global-search,
+    .alloy-hub-directory,
+    .alloy-settings,
+    .alloy-hub-settings-page
+  ) {
+  max-width: 1000px;
+}
+.alloy-app .alloy-hub-edit .alloy-hub-advanced {
+  max-width: 700px;
 }
 @media (min-width: 900px) and (max-width: 1199px) {
-  .alloy-app .alloy-card-grid,
   .alloy-app .alloy-request-list,
   .alloy-app .alloy-form-row {
     grid-template-columns: minmax(0, 1fr);

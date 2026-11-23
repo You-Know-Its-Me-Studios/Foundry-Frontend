@@ -49,7 +49,9 @@ export function Invitations({
                     : "Active";
               return (
                 <div role="row" key={invite.id}>
-                  <strong role="cell">Invitation</strong>
+                  <strong role="cell">
+                    {invite.token ? `Code ${invite.token.slice(0, 8)}…` : "Invitation Link"}
+                  </strong>
                   <span role="cell">
                     <time dateTime={invite.expiresAt} title={humanDate(invite.expiresAt)}>
                       {invitationDate(invite.expiresAt)}

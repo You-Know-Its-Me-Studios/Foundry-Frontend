@@ -11,7 +11,6 @@ import { useActivePage, useCommunityDraft } from "./communityShared";
 export const permissionLabels: Record<string, string> = {
   read: "Read Rooms",
   send: "Send Messages",
-  call: "Calls (Unavailable)",
   manageRooms: "Manage Rooms",
   manageMembers: "Manage Members",
   manageInvites: "Manage Invitations",
@@ -29,7 +28,7 @@ export function RolesPanel({
   const [selected, setSelected] = useState<Role | null>(
     () =>
       community.roles.find(role => role.id === params.get("role")) ||
-      community.roles.find(role => !assignableRole(role)) ||
+      community.roles.find(role => assignableRole(role)) ||
       community.roles[0] ||
       null
   );

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { hiveApi, mcpEndpoint, type AgentToken } from "./hiveApi";
 import { useAction, useResource } from "./state";
-import { ErrorNotice, Field } from "./ui";
+import { ErrorNotice, Field, Modal } from "./ui";
 import styles from "./Hive.module.css";
 
 export const shortDateTime = (value: string) =>
@@ -48,36 +48,45 @@ export function AgentAccessSettings() {
   const full = !!tokens.data && tokens.data.items.length >= tokens.data.limit;
   return (
     <section className="alloy-settings-section" aria-labelledby="agents-heading">
-      <h2 id="agents-heading">AI Agent Access</h2>
+      <h2 id="agents-heading" className="sr-only">
+        AI Agent Access
+      </h2>
       <p>
         Connect Claude Code, Codex, Cursor or another MCP client so it can read your Hubs&apos; Team
         Context Packs, card briefs and threads. Access is read-only and limited to what you can read
         in Alloy. Foundry runs no AI for this, so it uses no Amity AI credits.
       </p>
+      {/* A new token opens over the page so the list below never jumps. */}
       {created && (
-        <div className={styles.created} role="status">
-          <strong>Copy this token now. It will not be shown again.</strong>
-          <code className={styles.secret}>{created.token}</code>
-          <div className="alloy-actions">
-            <CopyButton text={created.token} label="Copy Token" />
-            <button type="button" className="alloy-secondary" onClick={() => setCreated(undefined)}>
-              Done
-            </button>
+        <Modal title="Your New Agent Token" close={() => setCreated(undefined)}>
+          <div className={styles.created} role="status">
+            <strong>Copy this token now. It will not be shown again.</strong>
+            <code className={styles.secret}>{created.token}</code>
+            <div className="alloy-actions">
+              <CopyButton text={created.token} label="Copy Token" />
+              <button
+                type="button"
+                className="alloy-secondary"
+                onClick={() => setCreated(undefined)}
+              >
+                Done
+              </button>
+            </div>
+            <h3>Claude Code</h3>
+            <pre className={styles.command}>
+              {`claude mcp add --transport http foundry-alloy ${endpoint} --header "Authorization: Bearer ${created.token}"`}
+            </pre>
+            <CopyButton
+              text={`claude mcp add --transport http foundry-alloy ${endpoint} --header "Authorization: Bearer ${created.token}"`}
+              label="Copy Command"
+            />
+            <h3>Other MCP Clients</h3>
+            <p>
+              Add a Streamable HTTP server with the endpoint <code>{endpoint}</code> and the header{" "}
+              <code>Authorization: Bearer</code> followed by the token.
+            </p>
           </div>
-          <h3>Claude Code</h3>
-          <pre className={styles.command}>
-            {`claude mcp add --transport http foundry-alloy ${endpoint} --header "Authorization: Bearer ${created.token}"`}
-          </pre>
-          <CopyButton
-            text={`claude mcp add --transport http foundry-alloy ${endpoint} --header "Authorization: Bearer ${created.token}"`}
-            label="Copy Command"
-          />
-          <h3>Other MCP Clients</h3>
-          <p>
-            Add a Streamable HTTP server with the endpoint <code>{endpoint}</code> and the header{" "}
-            <code>Authorization: Bearer</code> followed by the token.
-          </p>
-        </div>
+        </Modal>
       )}
       <form className={styles.tokenForm} onSubmit={create}>
         <Field label="Token Name" hint="Name the device or agent, such as Work Laptop.">

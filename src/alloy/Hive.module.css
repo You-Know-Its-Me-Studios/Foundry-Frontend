@@ -69,6 +69,11 @@
   align-items: flex-end;
   gap: 12px;
 }
+/* The field's hint sits below its input, so the button lines up with the input instead. */
+.tokenForm > button {
+  align-self: flex-start;
+  margin-top: 26px;
+}
 .tokenForm > label {
   flex: 1 1 220px;
 }

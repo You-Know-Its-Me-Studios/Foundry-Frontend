@@ -214,10 +214,7 @@ export function MembersPanel({
   return (
     <section aria-label="Hub Members" className="alloy-hub-members">
       <div className="alloy-section-title">
-        <div>
-          <h2>Members</h2>
-          <p className="alloy-muted">Roles determine access within this Hub.</p>
-        </div>
+        <p className="alloy-muted">Roles determine access within this Hub.</p>
         {community.permissions?.manageInvites && (
           <Link
             className="alloy-primary"

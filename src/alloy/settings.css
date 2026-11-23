@@ -1,3 +1,6 @@
+.alloy-app .alloy-settings-agents {
+  max-width: 840px;
+}
 .alloy-app .alloy-settings {
   width: 100%;
   min-width: 0;
@@ -327,25 +330,7 @@
 .alloy-app .alloy-communication-settings {
   max-width: 1088px;
 }
-.alloy-app .alloy-visibility-setting {
-  padding: 20px 0;
-  margin: 20px 0;
-  border-block: 1px solid var(--alloy-border);
-}
-.alloy-app .alloy-visibility-setting .alloy-setting-row {
-  padding: 0;
-  border: 0;
-}
-.alloy-app .alloy-visibility-setting strong {
-  display: block;
-  font-size: var(--alloy-section-size);
-}
-.alloy-app .alloy-visibility-setting small {
-  font-size: var(--alloy-body-size);
-}
-.alloy-app .alloy-visibility-setting .alloy-select {
-  flex-basis: 298px;
-}
+
 .alloy-app .alloy-form-feedback:empty {
   display: none;
 }
@@ -370,13 +355,7 @@
 .alloy-app .alloy-communication-settings .alloy-settings-status {
   margin-top: 20px;
 }
-.alloy-app .alloy-account-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 720px;
-  padding: 20px 0 0;
-}
+
 .alloy-app .alloy-account-edit-row {
   display: grid;
   grid-template-columns: 128px minmax(0, 1fr);
@@ -417,46 +396,7 @@
   gap: 16px;
   margin-left: 144px;
 }
-.alloy-app .alloy-account-form > .alloy-form-feedback {
-  margin-left: 144px;
-}
-.alloy-app .alloy-account-form .profile-photo-field {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-.alloy-app .alloy-account-form .profile-photo-field > .avatar {
-  width: 64px;
-  height: 64px;
-  min-width: 64px;
-}
-.alloy-app .alloy-account-form .profile-photo-copy {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  gap: 8px 20px;
-}
-.alloy-app .alloy-account-form .profile-photo-label {
-  font-size: var(--alloy-body-size);
-  font-weight: 600;
-}
-.alloy-app .alloy-account-form .profile-photo-label .muted,
-.alloy-app .alloy-account-form .profile-photo-copy small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.alloy-app .alloy-account-form .profile-photo-copy button {
-  min-width: 120px;
-  min-height: var(--alloy-button-height);
-}
+
 .alloy-app .alloy-amity-page {
   display: flex;
   flex-direction: column;
@@ -627,15 +567,7 @@
   .alloy-app .alloy-sound-setting > button {
     margin-left: auto;
   }
-  .alloy-app .alloy-visibility-setting .alloy-setting-row {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 20px;
-  }
-  .alloy-app .alloy-visibility-setting .alloy-select {
-    flex-basis: auto;
-    width: 100%;
-  }
+
   .alloy-app .alloy-blocked-person {
     gap: 12px;
     flex-wrap: wrap;
@@ -643,25 +575,12 @@
   .alloy-app .alloy-blocked-person > span:not(.alloy-avatar) {
     flex: 1;
   }
-  .alloy-app .alloy-account-form {
-    padding: 24px 0 0;
-  }
+
   .alloy-app .alloy-account-edit-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
-  .alloy-app .alloy-account-edit-actions,
-  .alloy-app .alloy-account-email-steps,
-  .alloy-app .alloy-account-form > .alloy-form-feedback {
-    margin-left: 0;
-  }
-  .alloy-app .alloy-account-form .profile-photo-field {
-    gap: 18px;
-  }
-  .alloy-app .alloy-account-form .profile-photo-copy {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
-  }
+
   .alloy-app .alloy-amity-page {
     padding: 24px 16px;
   }

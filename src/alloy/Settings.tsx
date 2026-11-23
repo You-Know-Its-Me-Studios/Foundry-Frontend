@@ -89,7 +89,7 @@ function ProfileSettings() {
     >
       <header className="alloy-settings-section-heading">
         <div>
-          <h2 id="profile-heading">Profile</h2>
+          <h2 id="profile-heading" className="sr-only">Profile</h2>
           <p>Your name and photo in Alloy and on Foundry.</p>
         </div>
         <p className="alloy-settings-status" role="status">
@@ -393,7 +393,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               <section className="alloy-settings-section" aria-labelledby="appearance-heading">
                 <header className="alloy-settings-section-heading">
                   <div>
-                    <h2 id="appearance-heading">Appearance</h2>
+                    <h2 id="appearance-heading" className="sr-only">Appearance</h2>
                     <p>Saved to your account across devices.</p>
                   </div>
                 </header>
@@ -467,7 +467,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               aria-labelledby="notifications-heading"
             >
               <header className="alloy-settings-section-heading">
-                <h2 id="notifications-heading">Notifications</h2>
+                <h2 id="notifications-heading" className="sr-only">Notifications</h2>
                 {saveState}
               </header>
               {bootstrap?.messageNotificationsEnabled === false && (
@@ -616,7 +616,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
               className="alloy-settings-section alloy-communication-settings"
               aria-labelledby="communication-heading"
             >
-              <h2 id="communication-heading">Communication</h2>
+              <h2 id="communication-heading" className="sr-only">Communication</h2>
               <div className="alloy-settings-group">
                 <h3>Blocked People</h3>
                 <p>
