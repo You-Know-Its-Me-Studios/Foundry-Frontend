@@ -15,7 +15,7 @@ export function ContextPackDialog({ hubId, close }: { hubId: string; close: () =
   const pack = useResource(signal => hiveApi.pack(hubId, signal), `hive-pack:${hubId}`);
   return (
     <Modal title="Team Context Pack" close={close}>
-      <div className={styles.stack}>
+      <div className={`${styles.stack} ${styles.wide}`}>
         <p>
           HIVE_CONTEXT.md lists this Hub&apos;s anchored decisions, references and handoffs, open
           Kanban cards, accepted Iterations and Workbench feedback, limited to what you can read.
@@ -64,6 +64,25 @@ const active = (status?: AmityStatus) =>
  * approve; nothing is created until they do.
  */
 function AmityDraft({ prompt, onDraft }: { prompt: string; onDraft: (text: string) => void }) {
+  // Nothing is asked of Amity AI, not even a price check, until the member chooses to.
+  const [open, setOpen] = useState(false);
+  if (!open)
+    return (
+      <section className={styles.amity} aria-label="Amity AI Draft">
+        <button type="button" className="alloy-secondary" onClick={() => setOpen(true)}>
+          Draft with Amity AI
+        </button>
+      </section>
+    );
+  return <AmityDraftPanel prompt={prompt} onDraft={onDraft} />;
+}
+function AmityDraftPanel({
+  prompt,
+  onDraft
+}: {
+  prompt: string;
+  onDraft: (text: string) => void;
+}) {
   const [quote, setQuote] = useState<AmityQuote>();
   const [status, setStatus] = useState<AmityStatus>();
   const conversation = useRef<string>(undefined);
@@ -174,7 +193,7 @@ export function CardPromptDialog({
   const text = draft ?? brief.data?.markdown ?? "";
   return (
     <Modal title="Draft Coding-Agent Prompt" close={close}>
-      <div className={styles.stack}>
+      <div className={`${styles.stack} ${styles.wide}`}>
         <p>
           A brief for Claude Code, Codex or another coding agent, built from this card&apos;s
           checklist, linked Anchors, Contributions and threads, and the Hub&apos;s decisions. Review
@@ -257,7 +276,7 @@ export function ThreadDraftDialog({
       title={kind === "decision" ? "Draft Decision Anchor" : "Extract Tasks from Thread"}
       close={close}
     >
-      <div className={styles.stack}>
+      <div className={`${styles.stack} ${styles.wide}`}>
         <ErrorNotice error={thread.error} retry={() => void thread.refresh()} />
         {!thread.data && !thread.error && <Loading label="Reading the thread…" />}
         {done && <p role="status">{done}</p>}

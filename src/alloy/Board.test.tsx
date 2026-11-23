@@ -183,6 +183,24 @@ it("does not expose task movement to a read-only Board", async () => {
   expect(container.querySelector(".alloy-task-move-trigger")).toBeNull();
 });
 
+it("changes a task's column from the drawer through the ordered move, not the field save", async () => {
+  await mount();
+  await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
+  const status = container.querySelector<HTMLSelectElement>(
+    '.alloy-task-drawer select[data-task-field="column"]'
+  )!;
+  expect(status.value).toBe("backlog");
+  mocks.move.mockResolvedValueOnce({ ...mocks.detail, column: "in-progress", revision: 4 });
+  await act(async () => {
+    status.value = "in-progress";
+    status.dispatchEvent(new Event("change", { bubbles: true }));
+    await Promise.resolve();
+  });
+  expect(mocks.move).toHaveBeenCalledWith("hub-1", mocks.detail, "in-progress");
+  expect(mocks.save).not.toHaveBeenCalled();
+  expect(mocks.refresh).toHaveBeenCalled();
+});
+
 it("opens a contextual drawer and preserves unsaved input when saving fails", async () => {
   await mount();
   await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());

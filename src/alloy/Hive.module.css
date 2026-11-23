@@ -2,6 +2,30 @@
   display: grid;
   gap: 12px;
 }
+/* Hive dialogs hold long previews: a wider dialog where only the preview or draft scrolls. */
+:global(.alloy-modal[open]):has(.wide) {
+  display: flex;
+  flex-direction: column;
+  width: min(740px, calc(100vw - 32px));
+  max-width: min(740px, calc(100vw - 32px));
+}
+:global(.alloy-modal[open]):has(.wide) > :global(.alloy-modal-content) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.wide {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+.wide > .preview,
+.wide > .draft {
+  flex: 1 1 auto;
+  min-height: 160px;
+}
 .meta {
   color: var(--alloy-muted);
   font-size: 13px;

@@ -127,6 +127,9 @@ it("shows the card's brief for copying and says when Amity AI is unavailable", a
   await render(<CardPromptDialog hubId="hub" taskId="task" close={() => undefined} />);
   expect(host.querySelector("textarea")?.value).toBe("# Task: Save menu");
   expect(button("Copy Prompt")).toBeDefined();
+  // Opening the dialog asks nothing of Amity AI until the member chooses to draft.
+  expect(mocks.quote).not.toHaveBeenCalled();
+  await act(async () => button("Draft with Amity AI")!.click());
   expect(host.textContent).toContain(
     "Amity AI is temporarily unavailable. You can still edit the draft yourself."
   );

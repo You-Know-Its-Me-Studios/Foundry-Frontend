@@ -112,7 +112,7 @@ export const boardApi = {
     }),
   move: (
     hub: string,
-    task: TaskSummary,
+    task: Pick<TaskSummary, "id" | "orderRevision">,
     column: BoardColumn,
     beforeId?: string,
     afterId?: string

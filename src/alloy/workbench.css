@@ -1032,46 +1032,70 @@
 }
 
 .alloy-app .alloy-board {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   height: 100%;
   min-height: 0;
   overflow: hidden;
 }
-.alloy-app .alloy-board.has-task-drawer {
-  grid-template-columns: minmax(0, 1fr) min(480px, 100vw);
-}
+/* The bar stays put; each column scrolls on its own. */
 .alloy-app .alloy-board-working {
   display: flex;
   flex-direction: column;
+  height: 100%;
   min-height: 0;
   min-width: 0;
-  gap: 8px;
-  overflow: auto;
-}
-.alloy-app .alloy-board-heading {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-.alloy-app .alloy-board-heading h1 {
-  font-size: var(--alloy-title-size);
-  line-height: 1.2;
-  margin: 0;
-}
-.alloy-app .alloy-board-heading p {
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-body-size);
-  margin: 6px 0 0;
-}
-.alloy-app .alloy-board-toolbar {
-  display: flex;
   gap: 12px;
-  align-items: center;
+  padding: 14px var(--alloy-content-padding);
+  overflow: hidden;
 }
-.alloy-app .alloy-board-toolbar > .alloy-icon {
+.alloy-app .alloy-board-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 40px;
+}
+.alloy-app .alloy-board-count {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--alloy-raised);
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-meta-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.alloy-app .alloy-board-bar > .alloy-compound-search {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+.alloy-app .alloy-board-bar > .alloy-icon {
   flex: 0 0 var(--alloy-button-height);
+}
+.alloy-app .alloy-board-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.alloy-app .alloy-board-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 2px 8px 2px 10px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: 999px;
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-board-bar-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }
 .alloy-app .alloy-board-filters {
   display: grid;
@@ -1087,16 +1111,22 @@
 }
 .alloy-app .alloy-board-columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
   gap: 12px;
+  flex: 1;
   min-width: 0;
-  flex: 1 0 auto;
   min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
   align-items: stretch;
 }
 .alloy-app .alloy-board-column {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  padding: 0 12px 16px;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0 12px;
   background: var(--alloy-sidebar);
   border: 1px solid var(--alloy-border);
   border-radius: var(--radius-card);
@@ -1191,7 +1221,12 @@
 }
 .alloy-app .alloy-board-cards {
   display: grid;
-  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  gap: 10px;
+  padding-bottom: 12px;
 }
 .alloy-app .alloy-task-card {
   position: relative;
@@ -1220,7 +1255,7 @@
   align-items: flex-start;
   gap: 12px;
   border: 0;
-  padding: 0;
+  padding: 0 48px 0 0;
   min-height: 0;
   width: 100%;
   background: transparent;
@@ -1230,6 +1265,10 @@
   font-weight: 600;
   text-align: left;
   white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .alloy-app .alloy-task-completed {
   width: 18px;
@@ -1247,7 +1286,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .alloy-app .alloy-task-labels:empty {
   display: none;
@@ -1262,19 +1301,6 @@
 .alloy-app .alloy-task-labels > .alloy-task-blocked {
   color: var(--alloy-danger);
   background: var(--alloy-surface);
-}
-.alloy-app .alloy-task-card-top {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 10px;
-  font-size: var(--alloy-meta-size);
-}
-.alloy-app .alloy-task-card-top > span {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
 }
 .alloy-app .alloy-task-priority > span {
   width: 9px;
@@ -1294,10 +1320,10 @@
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-  margin-top: 12px;
+  margin-top: 8px;
   font-size: var(--alloy-meta-size);
   color: var(--alloy-secondary);
-  min-height: 25px;
+  min-height: 24px;
 }
 .alloy-app .alloy-task-card footer > span {
   display: flex;
@@ -1307,9 +1333,12 @@
 .alloy-app .alloy-task-card footer .alloy-task-assignees {
   margin-left: auto;
 }
+.alloy-app .alloy-task-card footer .alloy-task-assignees {
+  gap: 2px;
+}
 .alloy-app .alloy-task-assignees > span {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -1320,8 +1349,8 @@
 .alloy-app .alloy-task-controls {
   display: flex;
   position: absolute;
-  right: 4px;
-  bottom: 2px;
+  top: 6px;
+  right: 6px;
   gap: 2px;
   opacity: 0;
   background: var(--alloy-raised);
@@ -1383,7 +1412,12 @@
 .alloy-app .alloy-task-move-popover .alloy-secondary {
   justify-content: flex-start;
 }
+/* Below 1600px the task opens as a sheet over the board, so the columns are never crushed. */
 .alloy-app .alloy-task-drawer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 20;
+  width: min(100%, 460px);
   display: flex;
   flex-direction: column;
   padding: 0;
@@ -1392,6 +1426,20 @@
   min-height: 0;
   overflow: hidden;
   background: var(--alloy-surface);
+  box-shadow: -12px 0 32px var(--theme-shadow);
+}
+@media (min-width: 1600px) {
+  .alloy-app .alloy-board.has-task-drawer {
+    grid-template-columns: minmax(0, 1fr) 460px;
+  }
+  .alloy-app .alloy-task-drawer {
+    position: static;
+    width: auto;
+    box-shadow: none;
+  }
+}
+.alloy-app .alloy-task-labels > .alloy-task-more {
+  color: var(--alloy-secondary);
 }
 .alloy-app .alloy-task-drawer-header {
   display: flex;
@@ -1401,6 +1449,12 @@
   padding: 16px 24px 14px;
   border-bottom: 1px solid var(--alloy-border);
   flex-shrink: 0;
+}
+.alloy-app .alloy-task-drawer-header .alloy-task-prompt {
+  min-height: 30px;
+  padding: 3px 10px;
+  font-size: var(--alloy-meta-size);
+  white-space: nowrap;
 }
 .alloy-app .alloy-task-drawer-header h2 {
   flex: 1;
@@ -1441,8 +1495,8 @@
 }
 .alloy-app .alloy-task-section {
   display: grid;
-  gap: 16px;
-  padding: 20px 0;
+  gap: 14px;
+  padding: 12px 0;
   border-top: 1px solid var(--alloy-border);
   min-width: 0;
 }
@@ -1780,14 +1834,6 @@
     flex-basis: 80px;
     height: 56px;
   }
-  .alloy-app .alloy-board.has-task-drawer {
-    grid-template-columns: minmax(0, 1fr) 440px;
-  }
-  .alloy-app .alloy-board.has-task-drawer .alloy-board-columns {
-    grid-template-columns: repeat(4, minmax(195px, 1fr));
-    overflow-x: auto;
-    padding-bottom: 16px;
-  }
   .alloy-app .alloy-worktable {
     grid-template-columns: minmax(0, 1fr) 320px;
   }
@@ -1851,29 +1897,6 @@
   .alloy-app .alloy-contribution-editor {
     padding: 24px 20px;
   }
-  .alloy-app .alloy-board.has-task-drawer {
-    display: block;
-    position: relative;
-  }
-  .alloy-app .alloy-board-working {
-    height: 100%;
-  }
-  .alloy-app .alloy-board-columns {
-    grid-template-columns: repeat(4, minmax(230px, 1fr));
-    overflow-x: auto;
-    padding-bottom: 14px;
-  }
-  .alloy-app .alloy-task-drawer {
-    position: absolute;
-    inset: 0 0 0 auto;
-    width: min(100%, 480px);
-    z-index: 15;
-    border-left: 1px solid var(--alloy-border);
-    box-shadow: -12px 0 32px #1f26231a;
-  }
-  html[data-theme="dark"] .alloy-app .alloy-task-drawer {
-    box-shadow: -12px 0 32px var(--theme-shadow);
-  }
 }
 @media (max-width: 650px) {
   .alloy-app .alloy-workbench-heading {
@@ -1917,15 +1940,12 @@
   .alloy-app .alloy-image-comparison {
     grid-template-columns: minmax(0, 1fr);
   }
-  .alloy-app .alloy-board-toolbar {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .alloy-app .alloy-board-toolbar > .alloy-compound-search {
+  .alloy-app .alloy-board-bar > .alloy-compound-search {
     flex-basis: 100%;
+    max-width: none;
   }
-  .alloy-app .alloy-board-heading {
-    flex-wrap: wrap;
+  .alloy-app .alloy-board-bar-actions {
+    margin-left: 0;
   }
   .alloy-app .alloy-task-drawer {
     width: 100%;

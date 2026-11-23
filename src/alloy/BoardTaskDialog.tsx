@@ -272,6 +272,29 @@ export function TaskDialog({
       if (mounted.current) setPending(false);
     }
   }
+  // Status moves the card through the board's ordered move, never through the field save.
+  const [moveStatus, setMoveStatus] = useState("");
+  async function moveTo(next: BoardColumn) {
+    const task = resource.data;
+    if (!task || locked.current || next === task.column) return;
+    locked.current = true;
+    setPending(true);
+    setError("");
+    setMoveStatus("");
+    try {
+      const moved = await boardApi.move(hub, task, next);
+      if (!isCurrent()) return;
+      resource.setData(moved);
+      install(moved);
+      setMoveStatus(`Moved to ${titles[next]}.`);
+      await saved(moved.id);
+    } catch (cause) {
+      if (isCurrent()) setError(errorText(cause));
+    } finally {
+      locked.current = false;
+      if (mounted.current) setPending(false);
+    }
+  }
   const requestClose = () => {
     if (pending) return;
     if (dirty) {
@@ -299,6 +322,16 @@ export function TaskDialog({
           {creating ? "Create Task" : "Task Details"}
           {!creating && resource.data?.number && <small> ALLOY-{resource.data.number}</small>}
         </h2>
+        {!creating && resource.data && (
+          <button
+            type="button"
+            className="alloy-secondary alloy-task-prompt"
+            disabled={pending}
+            onClick={() => setPromptOpen(true)}
+          >
+            Draft Coding-Agent Prompt
+          </button>
+        )}
         {canManageTask && (
           <button
             type="button"
@@ -422,6 +455,29 @@ export function TaskDialog({
                         </option>
                       ))}
                     </select>
+                  </label>
+                ) : resource.data && writable && !resource.data.archivedAt ? (
+                  <label className="alloy-task-field">
+                    <span className="alloy-task-field-label">
+                      <Circle size={16} />
+                      Status
+                    </span>
+                    <select
+                      data-task-field="column"
+                      value={resource.data.column}
+                      disabled={dirty || pending}
+                      title={dirty ? "Save or discard your edits to change the status." : undefined}
+                      onChange={event => void moveTo(event.target.value as BoardColumn)}
+                    >
+                      {columns.map(value => (
+                        <option key={value} value={value}>
+                          {titles[value]}
+                        </option>
+                      ))}
+                    </select>
+                    <small className="sr-only" role="status">
+                      {moveStatus}
+                    </small>
                   </label>
                 ) : (
                   resource.data && (
@@ -599,7 +655,7 @@ export function TaskDialog({
                 )}
               </div>
               <div className="alloy-task-section">
-                <details className="alloy-task-checklist">
+                <details className="alloy-task-checklist" open={data.checklist.length > 0}>
                   <summary>
                     <CheckSquare size={18} />
                     Checklist
@@ -669,7 +725,7 @@ export function TaskDialog({
                     <small className="alloy-task-error">{fieldErrors.checklist}</small>
                   )}
                 </details>
-                <details className="alloy-task-sources" open>
+                <details className="alloy-task-sources" open={data.sources.length > 0}>
                   <summary>
                     <LinkSimple size={18} />
                     Linked Sources
@@ -764,16 +820,6 @@ export function TaskDialog({
               </p>
             )}
             <footer className="alloy-task-detail-actions">
-              {!creating && resource.data && (
-                <button
-                  type="button"
-                  className="alloy-secondary"
-                  disabled={pending}
-                  onClick={() => setPromptOpen(true)}
-                >
-                  Draft Coding-Agent Prompt
-                </button>
-              )}
               <button
                 type="button"
                 className="alloy-secondary"
