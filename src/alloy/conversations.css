@@ -1111,3 +1111,35 @@ html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
     opacity: 1;
   }
 }
+/* Room Settings: labeled groups with tight spacing; standalone buttons keep their own width. */
+.alloy-app .alloy-room-settings {
+  display: grid;
+  gap: 16px;
+}
+.alloy-app .alloy-settings-group {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-settings-group:last-child {
+  border-bottom: 0;
+}
+.alloy-app .alloy-settings-group > h3 {
+  margin: 0;
+  font-size: var(--alloy-body-size);
+  font-weight: 600;
+}
+.alloy-app .alloy-settings-group > :is(button, a, .alloy-actions) {
+  align-self: flex-start;
+  justify-self: start;
+}
+.alloy-app .alloy-github-steps > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.alloy-app .alloy-github-steps > ol {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+}

@@ -35,8 +35,8 @@ export function RoomGitHubSetting({ conversationId }: { conversationId: string }
   const action = useAction(status.refresh);
   const data = status.data;
   return (
-    <section className="alloy-stack" aria-labelledby={`github-${conversationId}`}>
-      <h3 id={`github-${conversationId}`}>GitHub</h3>
+    <section className="alloy-settings-group" aria-labelledby={`github-${conversationId}`}>
+      <h3 id={`github-${conversationId}`}>GitHub Webhook</h3>
       <p>
         Post a repository&apos;s pushes, pull requests and releases in this Room. Foundry receives
         GitHub&apos;s webhook and never holds a GitHub token, so it cannot change the repository.
@@ -63,20 +63,23 @@ export function RoomGitHubSetting({ conversationId }: { conversationId: string }
               : "Waiting for GitHub's first delivery."}
             {data.lastDeliveryAt ? ` Last delivery ${when(data.lastDeliveryAt)}.` : ""}
           </p>
-          <ol className="alloy-stack">
-            <li>In the repository on GitHub, open Settings, then Webhooks, then Add webhook.</li>
-            <li>
-              Payload URL: <code>{data.url}</code> <CopyButton text={data.url} label="Copy URL" />
-            </li>
-            <li>Content type: application/json.</li>
-            <li>
-              Secret: <CopyButton text={data.secret} label="Copy Secret" />
-            </li>
-            <li>
-              Choose &quot;Let me select individual events&quot; and select Pushes, Pull requests
-              and Releases.
-            </li>
-          </ol>
+          <details className="alloy-github-steps">
+            <summary>Webhook Setup Steps</summary>
+            <ol>
+              <li>In the repository on GitHub, open Settings, then Webhooks, then Add webhook.</li>
+              <li>
+                Payload URL: <code>{data.url}</code> <CopyButton text={data.url} label="Copy URL" />
+              </li>
+              <li>Content type: application/json.</li>
+              <li>
+                Secret: <CopyButton text={data.secret} label="Copy Secret" />
+              </li>
+              <li>
+                Choose &quot;Let me select individual events&quot; and select Pushes, Pull requests
+                and Releases.
+              </li>
+            </ol>
+          </details>
           <div className="alloy-actions">
             <button
               type="button"
