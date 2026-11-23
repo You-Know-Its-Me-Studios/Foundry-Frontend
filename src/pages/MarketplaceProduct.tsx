@@ -10,7 +10,8 @@ import {
   FileText,
   Cube,
   Monitor,
-  Cpu
+  Cpu,
+  Package
 } from "@phosphor-icons/react";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseReturn } from "../components/BrowseReturn";
@@ -606,10 +607,55 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 {tab === "overview" && !preview && <UsedInProjects productId={p.id} />}
                 {tab === "deliverables" && (
                   <section className="commerce-product-section commerce-product-deliverables">
-                    <header className="commerce-deliverables-head">
-                      <h2>Deliverables</h2>
-                      <p className="preserve-lines">{p.deliverables}</p>
-                    </header>
+                    <div className="commerce-deliverables-summary">
+                      <div className="commerce-deliverables-titlebar">
+                        <div className="commerce-deliverables-title">
+                          <Package size={18} aria-hidden="true" />
+                          <h2 className="commerce-deliverables-heading">Included in Your Download</h2>
+                        </div>
+                        {p.documentationUrl && (
+                          <a
+                            className="text-link commerce-deliverables-doc-link"
+                            href={p.documentationUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Documentation <ArrowSquareOut size={15} aria-hidden="true" />
+                          </a>
+                        )}
+                      </div>
+                      {p.deliverables?.trim() && (
+                        <p className="preserve-lines commerce-deliverables-note">{p.deliverables.trim()}</p>
+                      )}
+                      <dl className="commerce-deliverables-facts">
+                        <div>
+                          <dt>Delivery</dt>
+                          <dd>{p.releaseState === "preorder" ? "Preorder Release" : "Digital Download"}</dd>
+                        </div>
+                        <div>
+                          <dt>Latest Release</dt>
+                          <dd>
+                            {d.releases[0]?.version
+                              ? `Version ${d.releases[0].version}`
+                              : marketLabel(p.releaseState)}
+                          </dd>
+                        </div>
+                        {p.platforms.length > 0 && (
+                          <div>
+                            <dt>Platforms</dt>
+                            <dd>{p.platforms.join(", ")}</dd>
+                          </div>
+                        )}
+                        <div>
+                          <dt>Updates</dt>
+                          <dd>
+                            {p.updatePolicy.kind === "major-version" && p.updatePolicy.majorVersion
+                              ? `Major Version ${p.updatePolicy.majorVersion}`
+                              : marketLabel(p.updatePolicy.kind)}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
                     {!preview && <WhatsInside productId={p.id} />}
                     {p.bundleProductIds.length > 0 && (
                       <section className="commerce-included-products" aria-labelledby="included-products-heading">
