@@ -381,54 +381,6 @@ for (const width of [320, 360, 390, 412, 768, 1440])
     );
   });
 
-test("correction: catalog-backed pricing and real synthetic-account Full Access", async ({
-  page,
-  context
-}) => {
-  await page.goto("/alloy/amity");
-  await expect(
-    page.getByText("Use Amity in a DM or with /amity in an enabled Room.", { exact: true })
-  ).toBeVisible();
-  const catalog = await (await context.request.get(`${api}/alloy/amity/billing`)).json();
-  for (const offer of catalog.offers) {
-    const section = page
-      .locator(".alloy-amity-offers section")
-      .filter({
-        has: page.getByRole("heading", {
-          name: offer.id === "pack" ? "Credit Pack" : offer.id === "yearly" ? "Yearly" : "Monthly",
-          exact: true
-        })
-      });
-    await expect(section).toContainText(
-      new Intl.NumberFormat("en-US", { style: "currency", currency: offer.currency }).format(
-        offer.amount / 100
-      )
-    );
-    await expect(section).toContainText(String(offer.credits));
-  }
-  await capture(page, "amity-pricing-desktop");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await capture(page, "amity-pricing-ordinary");
-  await page
-    .getByRole("heading", { name: "Billing Details", exact: true })
-    .scrollIntoViewIfNeeded();
-  await capture(page, "amity-billing-details");
-  await context.request.post("http://localhost:4320/qa-amity-access", {
-    data: { fullAccess: true }
-  });
-  await page.reload();
-  await expect(page.getByRole("heading", { name: "Full Access", exact: true })).toBeVisible();
-  await expect(page.getByText("No credits required.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Your Amity Wallet", exact: true })).toHaveCount(
-    0
-  );
-  await expect(page.getByText(/Unitemized provider/)).toHaveCount(0);
-  await capture(page, "amity-pricing-full-access");
-  await context.request.post("http://localhost:4320/qa-amity-access", {
-    data: { fullAccess: false }
-  });
-});
-
 test("correction: hidden message announcements do not create document overflow", async ({
   page,
   context

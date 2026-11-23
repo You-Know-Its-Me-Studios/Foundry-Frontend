@@ -570,9 +570,6 @@ test("matching alerts keep search context, account redirects, billing and analyt
   await expect(
     page.getByRole("button", { name: "Checkout Unavailable" }).first(),
   ).toBeDisabled();
-  await expect(
-    page.getByRole("button", { name: "Review Credit Pack" }),
-  ).toHaveCount(0);
 });
 test("task forms use currencies, named price inputs and contextual agreement sources", async ({
   page,

@@ -46,7 +46,7 @@ Earlier release evidence remains in `artifacts/redesign-release.json`, `artifact
 
 ## Shared Bento Pricing Components
 
-Plan/package pricing and purchase surfaces use `src/components/ui/bento-pricing.tsx`: Foundry Free/Plus/project bid packs, public and owner seller plans, extra release slots, Alloy Amity offers, account access summaries, Course enrollment, Marketplace license purchases and legacy resource/session access. Data and actions come from the existing catalogs, permissions, quotes, checkout review and subscription owners. Financial histories, negotiated terms and creator price-entry forms keep their existing purpose. No sample tiers, amounts, claims or recommendation labels are published.
+Plan/package pricing and purchase surfaces use `src/components/ui/bento-pricing.tsx`: Foundry Free/Plus/Pro, public and owner seller plans, account access summaries, Course enrollment, Marketplace license purchases and legacy resource/session access. Data and actions come from the existing catalogs, permissions, quotes, checkout review and subscription owners. Financial histories, negotiated terms and creator price-entry forms keep their existing purpose. No sample tiers, amounts, claims or recommendation labels are published.
 
 TypeScript was already installed. Tailwind v4 now uses the Vite plugin, `src/styles/tailwind.css`, `tw:`-prefixed utilities and no Preflight reset. Its explicit source directory is the shared UI folder; prefixed important utilities allow these components to coexist with the existing unlayered styles without changing unrelated class names. Theme tokens map to Foundry/Alloy surfaces and amber; Alloy retains zero rectangular corner radii. No images or additional providers are required.
 

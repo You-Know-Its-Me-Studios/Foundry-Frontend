@@ -175,7 +175,7 @@ async function content(env: Env, path: string, version?: string | null, query = 
   if (path === "/pricing") {
     const value = await api(env, "/discovery/pricing");
     const pricing = isObject(value) && value.pricing;
-    if (!isObject(pricing) || ["freeIntroductions", "plusIntroductions", "plusMonthly", "plusAnnual", "packCredits", "packPrice"].some(key => !Number.isSafeInteger(pricing[key]) || Number(pricing[key]) < 0)) throw new DiscoveryFailure(503);
+    if (!isObject(pricing) || ["freeIntroductions", "plusIntroductions", "plusMonthly", "plusAnnual"].some(key => !Number.isSafeInteger(pricing[key]) || Number(pricing[key]) < 0)) throw new DiscoveryFailure(503);
     const page: PageContent = { path, title: "Plans & Pricing", description: "Applications, replies and existing collaborations stay free.", html: "" };
     page.snapshot = publicSnapshot(path, query, [{ key: "pricing", data: value }]);
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);

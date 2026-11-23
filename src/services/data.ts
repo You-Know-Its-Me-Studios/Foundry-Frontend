@@ -89,7 +89,7 @@ export function resourceAffected(key: string, path: string) {
   if (/^alloy-account:/.test(key)) return /^\/(?:auth|alloy\/account|profiles)(?:\/|$)/.test(path);
   if (/^alloy-shared-notifications:/.test(key)) return /^\/workspace\/preferences/.test(path);
   if (
-    /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|amity-requests:|amity-billing|alloy-search:|alloy-activity:|alloy-invite:)/.test(
+    /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|amity-requests:|amity-usage|alloy-search:|alloy-activity:|alloy-invite:)/.test(
       key
     )
   ) {

@@ -12,7 +12,7 @@ import { DataState } from "../components/ExpansionUI";
 import { tool, UpgradeLink } from "../components/MembershipTools";
 import { ConversationScreen } from "./Conversation";
 import { HubBoard } from "./Board";
-import { AmityBillingScreen } from "./Amity";
+import { AmityUsageScreen } from "./Amity";
 import { useParams } from "react-router-dom";
 export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
   const {
@@ -71,8 +71,8 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
                   path="communities/:communityId"
                   element={state.data.active ? <ScopedBoard /> : <ScopedList active={false} />}
                 />
-                <Route path="amity" element={<AmityBillingScreen />} />
-                <Route path="amity/billing" element={<AmityBillingScreen />} />
+                <Route path="amity" element={<AmityUsageScreen />} />
+                <Route path="amity/usage" element={<AmityUsageScreen />} />
                 <Route path="*" element={<ScopedList active={state.data.active} />} />
               </Routes>
             </>

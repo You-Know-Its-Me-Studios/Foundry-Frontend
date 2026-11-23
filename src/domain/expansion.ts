@@ -481,8 +481,6 @@ export interface PricingConfig {
   effectiveAt: string;
   freeIntroductions: number;
   plusIntroductions: number;
-  packCredits: number;
-  packPrice: number;
   plusMonthly: number;
   plusAnnual: number;
   marketplaceFeeBps: number;
@@ -505,7 +503,6 @@ export interface PricingConfig {
   }[];
 }
 export type OrderKind =
-  | "introductions"
   | "plus-monthly"
   | "plus-annual"
   | "resource"
@@ -553,7 +550,6 @@ export interface Quote {
   expiresAt: string;
   sellerId?: string;
   terms: string;
-  credits?: number;
   recurring?: "month" | "year";
   fileVersionIds?: string[];
   updateAccess?: "all-versions" | "purchased-version" | "one-year";
@@ -562,8 +558,6 @@ export interface Order {
   zeroPriceConfirmed?: true;
   membershipFulfillmentHeld?: boolean;
   courseFulfillmentHeld?: boolean;
-  suspendedCredits?: number;
-  suspensionRevision?: number;
   id: string;
   buyerId: string;
   sellerId?: string;
@@ -593,10 +587,9 @@ export interface Order {
   updatedAt: string;
 }
 export interface CreditEntry {
-  frozenBy?: string;
   id: string;
   profileId: string;
-  kind: "included" | "purchase" | "spend" | "reversal" | "adjustment";
+  kind: "included" | "spend";
   amount: number;
   remaining?: number;
   expiresAt?: string;
@@ -645,7 +638,6 @@ export interface Entitlements {
   plus: boolean;
   introductions: number;
   included: number;
-  purchased: number;
   resetAt: string;
   premiumResources: boolean;
   portfolioPublishing: boolean;

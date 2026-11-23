@@ -25,7 +25,7 @@ Backend `docs/MARKETPLACE.md` contains the requirement matrix, accounting defaul
 
 Use Node 22.23.4 and `npm ci --legacy-peer-deps`. Start the API separately for development. Isolated verification harnesses and their simulated identity, payment and scanner adapters never authorize production access.
 
-Historical browser journeys cover catalog filters and empty results, a free claim/download/review/support request, persistent seller drafts and validation, owner/admin views, isolated checkout, subscriptions, extra slots, partial refunds and upload/validation/release/publication. Their screenshots are under `artifacts/marketplace/screenshots/` at 375, 768, 1280 and 1440 pixels. Those historical results do not verify the current revision or a real payment provider.
+Historical browser journeys cover catalog filters and empty results, a free claim/download/review/support request, persistent seller drafts and validation, owner/admin views, isolated checkout, subscriptions, partial refunds and upload/validation/release/publication. Their screenshots are under `artifacts/marketplace/screenshots/` at 375, 768, 1280 and 1440 pixels. Those historical results do not verify the current revision or a real payment provider.
 
 No tests, lint, typechecks, builds or browser QA were run for the current implementation pass. Source inspection and diff review do not establish runtime success.
 

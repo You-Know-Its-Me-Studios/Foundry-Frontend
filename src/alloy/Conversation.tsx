@@ -1115,8 +1115,8 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             </div>
             <div className="alloy-actions alloy-conversation-tools">
               {amity && (
-                <Link className="alloy-text-action" to={alloyPath("/alloy/amity/billing")}>
-                  About &amp; Billing
+                <Link className="alloy-text-action" to={alloyPath("/alloy/amity/usage")}>
+                  About &amp; Usage
                 </Link>
               )}
               {sidebar && railHas("anchors") && (

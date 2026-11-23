@@ -14,7 +14,7 @@ The owner-confirmed Zoho legal and support inboxes are active defaults in the su
 
 # Alloy Messages, Amity and application branding, 2026-10-29
 
-The production build includes personal-inbox classification, topic-free first-message DM creation, Amity recipient/credit controls and owner-only Room opt-in. Amity purchasing and generation are enabled through the backend's ordinary operational checks. Supported usage settles within the authorized ceiling; answers remain available while incomplete accounting is reconciled or assigned to platform expense. No provider generation or Amity tests were run.
+The production build includes personal-inbox classification, topic-free first-message DM creation, Amity recipient/credit controls and owner-only Room opt-in. Amity generation is enabled through the backend's ordinary operational checks. Supported usage settles within the authorized ceiling; answers remain available while incomplete accounting is reconciled or assigned to platform expense. No provider generation or Amity tests were run.
 
 Amity has a persistent navigation entry above the Alloy account footer. Messages keeps its DM-only list and groups New conversation and Search messages in one action row. Server-resolved Full access appears across Amity, Plus, project bids and applicable seller features while preserving actual balances, subscriptions and billing management. No account entitlement properties are modified by this release.
 

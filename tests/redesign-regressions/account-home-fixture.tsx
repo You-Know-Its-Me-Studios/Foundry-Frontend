@@ -11,7 +11,7 @@ import { AlloyUnreadBridge } from "../../src/alloy/AlloyApp";
 import { AlloyAppearanceContext } from "../../src/alloy/appearance";
 import { Home } from "../../src/pages/Home";
 import { Billing } from "../../src/pages/Billing";
-import { AmityBillingScreen } from "../../src/alloy/Amity";
+import { AmityUsageScreen } from "../../src/alloy/Amity";
 import "../../src/fonts.css";
 import "../../src/styles.css";
 import "../../src/shell.css";
@@ -98,7 +98,7 @@ function Fixture() {
                 <Home />
               ) : amity ? (
                 <AlloyUnreadBridge>
-                  <AmityBillingScreen />
+                  <AmityUsageScreen />
                 </AlloyUnreadBridge>
               ) : (
                 <Billing />

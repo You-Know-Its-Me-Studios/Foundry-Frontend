@@ -52,7 +52,7 @@ import { CommunitySetup } from "./CommunitySetup";
 import { CommunityScreen, CommunitySettings, InviteScreen } from "./CommunityManagement";
 import { SearchScreen } from "./Search";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
-import { AmityBillingScreen, AmityScreen } from "./Amity";
+import { AmityScreen, AmityUsageScreen } from "./Amity";
 import { AlloySettings } from "./Settings";
 import { PeopleDirectory } from "./People";
 import { directConversations, isDirectConversation } from "./conversations";
@@ -1011,7 +1011,7 @@ function Shell() {
                     <Route path="home" element={<HomeScreen />} />
                   )}
                   <Route path="amity" element={<AmityScreen />} />
-                  <Route path="amity/billing" element={<AmityBillingScreen />} />
+                  <Route path="amity/usage" element={<AmityUsageScreen />} />
                   <Route path="messages" element={<Conversations />} />
                   <Route path="people" element={<PeopleDirectory />} />
                   <Route path="messages/new" element={<NewConversationScreen />} />

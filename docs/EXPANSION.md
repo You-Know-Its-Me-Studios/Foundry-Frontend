@@ -9,7 +9,7 @@ The React/TypeScript/Vite application uses Foundry's authenticated API. The desi
 | `/learning/sessions`, `/learning/sessions/:id`, `/learning/tools`, `/crews`, `/crews/:id` | Workshops/challenges, registration/submission/feedback, actual partner disclosures, persistent crew permissions |
 | `/community/:kind/:id` | Credits/confirmations/corrections, practice work, references, contribution plans, wrap-ups, engagements, campaigns, sponsorship and support |
 | `/products/:id` | Direct public product preview, license, price, versioned delivery and purchase flow |
-| `/pricing`, `/workspace/billing` | Server-owned plans/prices, included and purchased credits, checkout/receipts, subscription management/cancellation and refunds |
+| `/pricing`, `/workspace/billing` | Server-owned plans/prices, included project bids, checkout/receipts, subscription management/cancellation and refunds |
 | `/workspace/learning`, `/workspace/creator`, `/workspace/editor/:kind/:id` | Connected member/creator management, draft/save/edit/preview/publication and workflow-specific controls |
 | `/portfolio/:personId`, `/workspace/publishing`, custom portfolio root | Curated profile work, presentation, metadata/social previews, domain claims/verification and downgrade fallback |
 | `/workspace/compare`, `/workspace/analytics` | Saved role comparison and actual signed-in member engagement |

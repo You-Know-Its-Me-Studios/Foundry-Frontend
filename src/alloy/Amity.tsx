@@ -79,8 +79,7 @@ export function AmityMembershipNotice() {
     <div className="alloy-callout" role="status">
       <strong>Amity AI requires Plus or Pro.</strong>
       <p>
-        Free has no included Amity AI actions or credits. Your existing messages and previously
-        purchased access are preserved.
+        Free has no included Amity AI actions or credits. Your existing messages are preserved.
       </p>
       <Link className="alloy-text-action" to={access.data.upgradeHref}>
         Compare Plus and Pro
@@ -168,7 +167,7 @@ export function AmityAnswer({ body }: { body: string }) {
   return <CourseInstruction text={body} renderInline={amityInline} className="alloy-amity-answer" />;
 }
 
-type BillingView = {
+type UsageView = {
   eligible: boolean;
   upgradeHref: string;
   membership?: { tier: string; monthlyCredits: number; resetAt: string };
@@ -178,7 +177,6 @@ type BillingView = {
   balanceMicroUsd: number;
   balanceCredits: number;
   includedCredits: number;
-  purchasedCredits: number;
   reservedCredits: number;
   reversalDebtCredits: number;
   renewalAt?: string;
@@ -265,8 +263,8 @@ export function AmityScreen() {
         >
           {amity.pending ? "Opening…" : "Open Amity AI"}
         </button>
-        <Link className="alloy-text-action" to={alloyPath("/alloy/amity/billing")}>
-          Usage &amp; Billing <ArrowRight size={16} />
+        <Link className="alloy-text-action" to={alloyPath("/alloy/amity/usage")}>
+          Usage <ArrowRight size={16} />
         </Link>
       </div>
       <ErrorNotice error={amity.error} />
@@ -299,23 +297,23 @@ export function AmityScreen() {
   );
 }
 
-export function AmityBillingScreen() {
+export function AmityUsageScreen() {
   const amity = useAmityConversation();
   useAlloyBreadcrumbs([
     { label: "Amity AI", to: alloyPath("/alloy/amity") },
-    { label: "Usage & Billing" }
+    { label: "Usage" }
   ]);
   const state = useResource(
-    signal => request<BillingView>("/alloy/amity/billing", "GET", undefined, { signal }),
-    "amity-billing",
+    signal => request<UsageView>("/alloy/amity/usage", "GET", undefined, { signal }),
+    "amity-usage",
     { maxAge: 15_000 }
   );
-  const billing = state.data;
+  const usage = state.data;
   return (
     <div className="alloy-amity-page">
       <header className="alloy-amity-heading">
         <div>
-          <h1>Usage & Billing</h1>
+          <h1>Usage</h1>
           <p>Amity AI credits, usage and membership.</p>
         </div>
         <Link className="alloy-primary" to="/workspace/billing?tab=plan">
@@ -324,39 +322,35 @@ export function AmityBillingScreen() {
       </header>
       <UsageWarnings metric="amity" />
       <ErrorNotice error={state.error} retry={() => void state.refresh()} />
-      {state.loading && !billing ? (
-        <Loading label="Loading Amity AI Billing…" />
-      ) : billing ? (
+      {state.loading && !usage ? (
+        <Loading label="Loading Amity AI Usage…" />
+      ) : usage ? (
         <>
           <section className="alloy-amity-section">
-            <h2>{billing.fullAccess ? "Full Access" : "Available Credits"}</h2>
-            {billing.fullAccess ? (
-              <p>No credits required. Recorded purchased credits are preserved.</p>
+            <h2>{usage.fullAccess ? "Full Access" : "Available Credits"}</h2>
+            {usage.fullAccess ? (
+              <p>No credits required.</p>
             ) : (
               <>
-                <strong className="amity-balance">{creditAmount(billing.balanceCredits)}</strong>
+                <strong className="amity-balance">{creditAmount(usage.balanceCredits)}</strong>
                 <dl className="amity-balance-breakdown">
                   <div>
                     <dt>Included Balance</dt>
-                    <dd>{creditAmount(billing.includedCredits)}</dd>
-                  </div>
-                  <div>
-                    <dt>Purchased Balance</dt>
-                    <dd>{creditAmount(billing.purchasedCredits)}</dd>
+                    <dd>{creditAmount(usage.includedCredits)}</dd>
                   </div>
                   <div>
                     <dt>Reserved for Requests</dt>
-                    <dd>{creditAmount(billing.reservedCredits)}</dd>
+                    <dd>{creditAmount(usage.reservedCredits)}</dd>
                   </div>
-                  {billing.reversalDebtCredits > 0 && (
+                  {usage.reversalDebtCredits > 0 && (
                     <div>
                       <dt>Reversal Adjustment Due</dt>
-                      <dd>{creditAmount(billing.reversalDebtCredits)}</dd>
+                      <dd>{creditAmount(usage.reversalDebtCredits)}</dd>
                     </div>
                   )}
                 </dl>
-                {billing.balanceCredits === 0 && <p>No credits are currently available.</p>}
-                {billing.reservedCredits > 0 && (
+                {usage.balanceCredits === 0 && <p>No credits are currently available.</p>}
+                {usage.reservedCredits > 0 && (
                   <p>
                     Reserved credits are set aside for requests. Unused reserved credits return to
                     your balance.
@@ -367,61 +361,60 @@ export function AmityBillingScreen() {
           </section>
           <section className="alloy-amity-section">
             <h2>Membership & Allowance</h2>
-            {billing.fullAccess ? (
+            {usage.fullAccess ? (
               <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
-            ) : !billing.eligible ? (
+            ) : !usage.eligible ? (
               <>
                 <p>
                   Amity AI requires Plus or Pro. Free has no included Amity AI actions or credits.
-                  Previously purchased access keeps its original terms.
                 </p>
-                <Link className="alloy-text-action" to={billing.upgradeHref}>
+                <Link className="alloy-text-action" to={usage.upgradeHref}>
                   Compare Plus and Pro
                 </Link>
               </>
-            ) : billing.membership?.tier === "legacy" ? (
+            ) : usage.membership?.tier === "legacy" ? (
               <p>Your previous access keeps its original terms.</p>
-            ) : billing.membership ? (
+            ) : usage.membership ? (
               <>
                 <p>
-                  {billing.membership.tier === "plus"
+                  {usage.membership.tier === "plus"
                     ? "Plus"
-                    : billing.membership.tier === "pro"
+                    : usage.membership.tier === "pro"
                       ? "Pro"
-                      : billing.membership.tier}{" "}
-                  · {creditAmount(billing.membership.monthlyCredits)} credits per month
+                      : usage.membership.tier}{" "}
+                  · {creditAmount(usage.membership.monthlyCredits)} credits per month
                 </p>
                 <p>Included monthly credits do not roll over.</p>
               </>
             ) : (
               <p>No current monthly allowance is recorded.</p>
             )}
-            {billing.renewalAt && (
+            {usage.renewalAt && (
               <p>
                 Current Included Credits Expire:{" "}
-                <time dateTime={billing.renewalAt}>
-                  {new Date(billing.renewalAt).toLocaleDateString()}
+                <time dateTime={usage.renewalAt}>
+                  {new Date(usage.renewalAt).toLocaleDateString()}
                 </time>
               </p>
             )}
-            {!billing.enabled && <p role="status">Amity AI requests are currently unavailable.</p>}
-            {billing.enabled && !billing.fullAccess && (
-              <p>Maximum per request: {creditAmount(billing.maximumRequestCredits)} credits</p>
+            {!usage.enabled && <p role="status">Amity AI requests are currently unavailable.</p>}
+            {usage.enabled && !usage.fullAccess && (
+              <p>Maximum per request: {creditAmount(usage.maximumRequestCredits)} credits</p>
             )}
           </section>
           <section className="alloy-amity-section" aria-labelledby="amity-usage-heading">
             <h2 id="amity-usage-heading">Recent Credit Activity</h2>
-            {billing.ledger === undefined ? (
+            {usage.ledger === undefined ? (
               <p>Credit activity is unavailable.</p>
-            ) : billing.ledger.length === 0 ? (
+            ) : usage.ledger.length === 0 ? (
               <p>No credit activity is recorded yet.</p>
             ) : (
               <>
                 <p>
-                  The latest {billing.ledger.length} recorded events. Reservations are not charges.
+                  The latest {usage.ledger.length} recorded events. Reservations are not charges.
                 </p>
                 <ol className="amity-credit-activity">
-                  {billing.ledger.map(entry => (
+                  {usage.ledger.map(entry => (
                     <li key={entry.id}>
                       <div>
                         <strong>{creditActivityLabels[entry.kind] || "Credit Adjustment"}</strong>
@@ -445,7 +438,7 @@ export function AmityBillingScreen() {
           </section>
         </>
       ) : (
-        !state.error && <p role="status">Amity AI billing is unavailable.</p>
+        !state.error && <p role="status">Amity AI usage is unavailable.</p>
       )}
       <div className="alloy-amity-chat-link">
         <ErrorNotice error={amity.error} />

@@ -31,6 +31,15 @@ export const roadmap: RoadmapItem[] = [
     date: "2026-11-27"
   },
   {
+    id: "amity-usage",
+    stage: "shipped",
+    title: "Simpler Amity AI and Project Bids",
+    summary:
+      "Amity AI comes with Plus and Pro, and its credits page is now called Usage. Billing shows the project bids your membership includes each month.",
+    area: "Alloy",
+    date: "2026-11-23"
+  },
+  {
     id: "foundry-layout",
     stage: "shipped",
     title: "More Room for Your Work in Foundry",

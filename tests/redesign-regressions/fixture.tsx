@@ -15,7 +15,7 @@ import {
   SupportConversation,
   CollaborationHistory
 } from "../../src/pages/FoundryConversation";
-import { AmityBillingScreen } from "../../src/alloy/Amity";
+import { AmityUsageScreen } from "../../src/alloy/Amity";
 import { Modal } from "../../src/components/ui";
 import "../../src/fonts.css";
 import "../../src/styles.css";

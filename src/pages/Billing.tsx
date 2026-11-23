@@ -276,10 +276,7 @@ export function Billing() {
               priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}
             >
               {a.entitlements.introductionsUnlimited && (
-                <p>
-                  Your existing full access includes project bids. Your purchased project bid
-                  balances are preserved.
-                </p>
+                <p>Your existing full access includes project bids.</p>
               )}
               <dl className="compact-definition">
                 <div>
@@ -289,10 +286,6 @@ export function Billing() {
                       : "Included"}
                   </dt>
                   <dd>{a.entitlements.included}</dd>
-                </div>
-                <div>
-                  <dt>Purchased / Adjusted</dt>
-                  <dd>{a.entitlements.purchased}</dd>
                 </div>
                 {!a.entitlements.introductionsUnlimited && (
                   <div>
@@ -321,7 +314,6 @@ export function Billing() {
                   </div>
                 )}
               </dl>
-              <p className="small muted">Purchased project bids do not expire.</p>
             </PricingCard>
           </div>
         </TabPanel>
@@ -579,8 +571,6 @@ export function Billing() {
                           <>
                             Expires <DateLabel value={c.expiresAt} />
                           </>
-                        ) : c.kind === "purchase" ? (
-                          "No Expiry"
                         ) : (
                           <DateLabel value={c.createdAt} />
                         )}
@@ -628,8 +618,8 @@ export function Billing() {
           title="Cancel Membership Renewal?"
           body={
             a?.entitlements.fullAccess
-              ? "This cancels your existing paid membership renewal. Your complimentary access, purchases and unused purchased project bids are preserved."
-              : "Your membership continues through the paid period. Your profile, projects, messages, purchases and unused purchased project bids are preserved."
+              ? "This cancels your existing paid membership renewal. Your complimentary access and purchases are preserved."
+              : "Your membership continues through the paid period. Your profile, projects, messages and purchases are preserved."
           }
           confirmLabel="Cancel Renewal"
           onClose={() => setCancel(false)}

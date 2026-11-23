@@ -111,9 +111,8 @@ function account(status: string) {
     seller: { status: "not-started", chargesEnabled: false, payoutsEnabled: false },
     entitlements: {
       plus: paid && status !== "past_due",
-      introductions: 10,
+      introductions: 8,
       included: 8,
-      purchased: 2,
       resetAt: "2026-12-01T00:00:00Z",
       fullAccess: false
     },
@@ -178,7 +177,7 @@ test("F14: actual balances, allowance, usage events, unavailable and retry state
 }) => {
   let variant = "normal";
   await setup(page, "amity", path =>
-    path === "/alloy/amity/billing"
+    path === "/alloy/amity/usage"
       ? variant === "error"
         ? new Error("Local Amity load failed")
         : {
@@ -189,7 +188,6 @@ test("F14: actual balances, allowance, usage events, unavailable and retry state
             balanceCredits: variant === "long" ? 999999999.1234 : 0,
             balanceMicroUsd: 0,
             includedCredits: 0,
-            purchasedCredits: 0,
             reservedCredits: 0,
             reversalDebtCredits: 0,
             maximumRequestCredits: 50,
@@ -216,7 +214,7 @@ test("F14: actual balances, allowance, usage events, unavailable and retry state
           }
       : undefined
   );
-  await expect(page.getByRole("heading", { name: "Usage & Billing", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Usage", exact: true })).toBeVisible();
   await expect(page.getByText("No credits are currently available.")).toBeVisible();
   await expect(page.getByText("No credit activity is recorded yet.")).toBeVisible();
   const manage = page.getByRole("link", { name: "Manage Membership" });

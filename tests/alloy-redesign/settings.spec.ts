@@ -334,7 +334,7 @@ test("23 Communication and 24 Account preserve shared identity, verification and
   }
 });
 
-test("33 Amity billing shows Full Access only for its real fixture entitlement and preserves paid offers", async ({
+test("33 Amity shows Full Access only for its real fixture entitlement", async ({
   page,
   context
 }) => {
@@ -345,9 +345,7 @@ test("33 Amity billing shows Full Access only for its real fixture entitlement a
   expect(changed.ok()).toBe(true);
   await page.goto("/alloy/amity");
   await expect(page.getByRole("heading", { name: "Full Access", exact: true })).toBeVisible();
-  await capture(page, "33-Amity-Access-and-Billing.png");
-  await page.getByText("Billing Details", { exact: true }).click();
-  await expect(page.getByText("Pack credits do not expire.", { exact: false })).toBeVisible();
+  await capture(page, "33-Amity-Access.png");
   const before = await read(context, "/navigation?scope=direct");
   await page.getByRole("button", { name: "Open Amity Chat", exact: true }).click();
   await expect(page).toHaveURL(/\/alloy\/messages\//);

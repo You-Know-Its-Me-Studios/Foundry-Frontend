@@ -41,8 +41,6 @@ beforeEach(() => {
       effectiveAt: "2026-11-01T00:00:00Z",
       freeIntroductions: 10,
       plusIntroductions: 30,
-      packCredits: 10,
-      packPrice: 0,
       plusMonthly: 0,
       plusAnnual: 0,
       marketplaceFeeBps: 0,
@@ -67,7 +65,6 @@ beforeEach(() => {
       plus: true,
       introductions: 10,
       included: 10,
-      purchased: 0,
       resetAt: "2026-12-01T12:00:00Z",
       fullAccess: false,
       premiumResources: false,
@@ -206,9 +203,7 @@ it("opens Your Plan first and keeps the whole plan summary in that one tab", asy
     "Compare Memberships",
     "Project Bids",
     "Included",
-    "Purchased / Adjusted",
-    "Next Allowance Within This Paid Period",
-    "Purchased project bids do not expire."
+    "Next Allowance Within This Paid Period"
   ])
     expect(plan.textContent, text).toContain(text);
   // The retired overview and expandable section are gone, so nothing repeats the plan elsewhere.
