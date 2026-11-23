@@ -347,9 +347,6 @@
   font-weight: 650;
   letter-spacing: -0.015em;
 }
-.creator-analytics-card:has(.creator-chart) {
-  border-top: 2px solid color-mix(in srgb, var(--accent) 48%, var(--line));
-}
 .creator-analytics-card > .creator-analytics-heading {
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);

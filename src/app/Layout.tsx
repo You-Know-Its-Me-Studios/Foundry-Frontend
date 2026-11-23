@@ -8,18 +8,29 @@ import { FoundryHeader } from "./FoundryHeader";
 import { followPageFragment } from "./fragmentScroll";
 import { HeaderAccount } from "./HeaderAccount";
 import { headerNeedsCollapse } from "./headerFit";
-import { shouldDismissOnEscape } from "./keyboardShortcuts";
+import { shouldDismissOnEscape, usePrimaryShortcut } from "./keyboardShortcuts";
 import { usePageScroll } from "./usePageScroll";
 
 import {
   Bell,
   BookmarkSimple,
+  Briefcase,
   CaretDown,
+  ChartLine,
   Folder,
+  FolderOpen,
   Gear,
-  Rss,
+  GraduationCap,
+  IdentificationCard,
+  Notebook,
+  ShieldCheck,
+  SidebarSimple,
+  Signature,
   Storefront,
-  Users
+  UserCircle,
+  Users,
+  Wallet,
+  type Icon
 } from "@phosphor-icons/react";
 import {
   Suspense,
@@ -33,7 +44,6 @@ import {
 import { Outlet, useLocation } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { PolicyNotices } from "../components/PolicyNotices";
-import { SectionNavigation } from "../components/SectionNavigation";
 import { ContentLoading, ErrorBox, RequireSession } from "../components/ui";
 import { layoutFamily } from "../domain/layout-family";
 import { workspaceContext, workspaceProjectSection } from "../domain/workspace-navigation";
@@ -51,7 +61,7 @@ import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { isListingPath } from "../domain/seo";
 import { MessagesHost } from "../messaging/Messages";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
-import { isAccountDestination } from "./AccountLayout";
+import { accountDestinations, isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
 export function Layout() {
   return (
@@ -391,13 +401,71 @@ function FoundryLayout() {
     </>
   );
 }
+/** Deep editors get the full canvas: the desktop rail collapses while one is open. */
+const editorFocusRoute = (pathname: string) =>
+  /^\/projects\/(?:new|[^/]+\/edit\/?)$|^\/workspace\/(?:courses\/[^/]+\/edit|marketplace\/products\/[^/]+(?:\/releases)?|portfolio\/)/.test(
+    pathname
+  );
+const accountIcons: Record<string, Icon> = {
+  "/workspace/settings": UserCircle,
+  "/workspace/business-card": IdentificationCard,
+  "/workspace/account": Gear,
+  "/workspace/security": ShieldCheck,
+  "/workspace/agreements": Signature,
+  "/workspace/notifications/preferences": Bell,
+  "/workspace/billing": Wallet,
+  "/workspace/publishing": Notebook
+};
+const desktopRail = () => window.matchMedia?.("(min-width: 901px)").matches ?? true;
+function readRailPreference(key: string | undefined) {
+  if (!key) return false;
+  try {
+    return localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
 function WorkspaceNavigation({ pending: accountPending = false }: { pending?: boolean }) {
   const { workspace, workspaceLoading } = useApp(),
+    person = usePerson(),
     location = useLocation();
   const pending = accountPending || (!!workspaceLoading && !workspace);
   const [open, setOpen] = useState(false),
     toggle = useRef<HTMLButtonElement>(null),
-    root = useRef<HTMLElement>(null);
+    root = useRef<HTMLElement>(null),
+    page = useRef<HTMLElement | null>(null);
+  const preferenceKey = person ? `foundry:workspace-rail-collapsed:${person.id}` : undefined;
+  const [userCollapsed, setUserCollapsed] = useState(() => readRailPreference(preferenceKey));
+  const [expandedInEditor, setExpandedInEditor] = useState(false);
+  const editorRoute = editorFocusRoute(location.pathname);
+  const collapsed = editorRoute ? !expandedInEditor : userCollapsed;
+  useEffect(() => setUserCollapsed(readRailPreference(preferenceKey)), [preferenceKey]);
+  useEffect(() => setExpandedInEditor(false), [location.pathname]);
+  useEffect(() => {
+    page.current = document.body;
+  }, []);
+  const collapse = (next: boolean) => {
+    if (editorRoute) {
+      setExpandedInEditor(!next);
+      return;
+    }
+    setUserCollapsed(next);
+    if (preferenceKey)
+      try {
+        localStorage.setItem(preferenceKey, String(next));
+      } catch {
+        /* The choice still applies for this visit when storage is unavailable. */
+      }
+  };
+  const railShortcut = usePrimaryShortcut({
+    key: "\\",
+    scope: page,
+    invoke: () => {
+      if (!desktopRail()) return false;
+      collapse(!collapsed);
+      return true;
+    }
+  });
   useEffect(() => setOpen(false), [location.pathname]);
   useEffect(() => {
     if (!open) return;
@@ -422,17 +490,17 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
     ["/workspace/notifications", "Notifications", Bell],
     ["/workspace/saved", "Bookmarks", BookmarkSimple],
     ["/workspace/files", "My Files", Folder],
-    ["/workspace/analytics", "Analytics", Rss],
+    ["/workspace/analytics", "Analytics", ChartLine],
     ["/workspace/settings", "Profile & Account", Gear]
   ] as const;
   const activity = [
     ["projects", "/workspace/projects", "Projects", Folder],
-    ["learning", "/workspace/learning", "Learning Activity", Rss],
-    ["content", "/workspace/creator", "Your Content", Folder],
+    ["learning", "/workspace/learning", "Learning Activity", GraduationCap],
+    ["content", "/workspace/creator", "Your Content", FolderOpen],
     ["storefront", "/workspace/store", "My Store", Storefront],
     ["library", "/workspace/library", "Library", BookmarkSimple],
     ["teams", "/workspace/teams", "Hubs", Users],
-    ["publishing", "/workspace/publishing", "Portfolio Publishing", Rss]
+    ["publishing", "/workspace/publishing", "Portfolio Publishing", Notebook]
   ] as const;
   const context = workspaceContext(location.pathname);
   const activeActivity = activity.filter(
@@ -450,6 +518,20 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
     ? "/workspace/settings"
     : context || links.find(([path]) => location.pathname.startsWith(path))?.[0] || "/workspace";
   const selectedLabel = links.find(([path]) => path === selected)?.[1] || "Your Workspace";
+  // Recruitment sits under Projects, and account pages list their sections under Profile & Account.
+  const recruiting = workspaceProjectSection(location.pathname) === "recruitment";
+  const accountCurrent = location.pathname.startsWith("/workspace/portfolio/")
+    ? "/workspace/publishing"
+    : location.pathname.replace(/\/+$/, "");
+  const accountPage = isAccountDestination(location.pathname);
+  const subLinks = (path: string): (readonly [string, string, Icon, boolean])[] =>
+    path === "/workspace/projects"
+      ? [["/workspace/recruitment", "Recruitment", Briefcase, recruiting]]
+      : path === "/workspace/settings" && accountPage
+        ? accountDestinations.map(
+            ([href, label]) => [href, label, accountIcons[href] || Gear, accountCurrent === href] as const
+          )
+        : [];
   useLayoutEffect(() => {
     const nav = root.current?.querySelector<HTMLElement>("nav");
     const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
@@ -473,6 +555,7 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
       aria-busy={pending || undefined}
       ref={root}
       data-open={open}
+      data-collapsed={collapsed || undefined}
       onBlur={event => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
           setOpen(false);
@@ -492,6 +575,17 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
           Your Workspace
         </Link>
         <button
+          type="button"
+          className="workspace-collapse-toggle icon-button"
+          aria-label={collapsed ? "Expand Workspace Navigation" : "Collapse Workspace Navigation"}
+          title={collapsed ? "Expand Workspace Navigation" : "Collapse Workspace Navigation"}
+          aria-expanded={!collapsed}
+          aria-keyshortcuts={railShortcut}
+          onClick={() => collapse(!collapsed)}
+        >
+          <SidebarSimple size={18} aria-hidden="true" />
+        </button>
+        <button
           ref={toggle}
           disabled={pending}
           className="workspace-navigation-toggle"
@@ -508,7 +602,7 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
         aria-label="Workspace"
         aria-hidden={pending || undefined}
       >
-        {links.map(([path, title, , group]) => (
+        {links.map(([path, title, LinkIcon, group]) => [
           <Link
             key={path}
             to={path}
@@ -516,15 +610,39 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
             data-group={group}
             className={selected === path ? "active" : undefined}
             aria-current={selected === path ? "page" : undefined}
+            aria-label={collapsed ? title : undefined}
+            title={collapsed ? title : undefined}
             aria-disabled={pending || undefined}
             tabIndex={pending ? -1 : undefined}
             onClick={event => {
               if (pending) event.preventDefault();
             }}
           >
+            <LinkIcon size={18} aria-hidden="true" />
             <span>{title}</span>
-          </Link>
-        ))}
+          </Link>,
+          ...subLinks(path).map(([href, label, SubIcon, current]) => (
+            <Link
+              key={href}
+              to={href}
+              prefetch="intent"
+              data-group={group}
+              data-sub="true"
+              className={current ? "current" : undefined}
+              aria-current={current ? "true" : undefined}
+              aria-label={collapsed ? label : undefined}
+              title={collapsed ? label : undefined}
+              aria-disabled={pending || undefined}
+              tabIndex={pending ? -1 : undefined}
+              onClick={event => {
+                if (pending) event.preventDefault();
+              }}
+            >
+              <SubIcon size={16} aria-hidden="true" />
+              <span>{label}</span>
+            </Link>
+          ))
+        ])}
       </nav>
     </section>
   );
@@ -532,22 +650,11 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
 export function WorkspaceLayout() {
   const { pathname } = useLocation();
   const courseAuthoring = /^\/workspace\/courses\/[^/]+\/edit\/?$/.test(pathname);
-  const projectSection = workspaceProjectSection(pathname);
   return (
     <RequireSession>
       <PageFrame
         className={`workspace-main workspace-frame operational-page${courseAuthoring ? " course-writing-frame" : ""}`}
       >
-        {projectSection && (
-          <SectionNavigation
-            label="Projects"
-            value={projectSection}
-            items={[
-              { value: "list", label: "Project List", href: "/workspace/projects" },
-              { value: "recruitment", label: "Recruitment", href: "/workspace/recruitment" }
-            ]}
-          />
-        )}
         <RouteContent>
           <Outlet />
           <RoutePages />

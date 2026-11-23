@@ -144,7 +144,7 @@ export function CourseDashboard() {
               </button>
             </nav>
             <div className="learning-dashboard-layout">
-              <main>
+              <div>
                 {tab === "tests" ? (
                   <TestPerformance data={data} />
                 ) : tab === "problems" ? (
@@ -156,7 +156,7 @@ export function CourseDashboard() {
                 ) : (
                   <CourseSubmissions courseId={courseId} version={data.version || undefined} />
                 )}
-              </main>
+              </div>
               <aside className="learning-dashboard-summary">
                 <h2>
                   {tab === "problems"

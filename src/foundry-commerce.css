@@ -800,7 +800,8 @@
   gap: 16px;
 }
 .commerce-studio-product-fallback {
-  width: 150px;
+  width: 100%;
+  max-width: 120px;
   height: 48px;
   display: grid;
   place-items: center;
@@ -861,12 +862,12 @@
   gap: 16px;
 }
 .commerce-release-fields .form-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 16px;
 }
 .commerce-release-main .market-file {
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) 150px auto auto;
+  grid-template-columns: minmax(160px, 1fr) auto auto;
   gap: 12px;
   align-items: center;
   padding: 12px;
@@ -881,9 +882,18 @@
   font-size: 13px;
   margin: 0;
 }
-.commerce-release-main .market-file .section-heading {
-  gap: 8px;
+.commerce-release-main .market-file-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.commerce-release-main .market-file > .actions {
+  display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+}
+.commerce-release-main .market-file > .error-box {
+  grid-column: 1 / -1;
 }
 .commerce-release-main .market-file .text-link {
   font-size: 13px;
@@ -1232,7 +1242,7 @@
 }
 .commerce-billing-page .commerce-order-item {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-columns: 52px minmax(0, 1fr);
   gap: 4px 16px;
   align-items: start;
 }
@@ -1373,14 +1383,14 @@
   display: grid;
   align-items: center;
   border-bottom: 1px solid var(--line);
-  grid-template-columns: 150px minmax(0, 1fr) 160px 175px 185px 150px;
+  grid-template-columns: 120px minmax(340px, 1fr) 120px 140px 140px 130px;
   gap: 16px;
   padding: 10px 16px;
   min-height: 48px;
 }
 .commerce-studio-product-labels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 160px 175px 185px 150px;
+  grid-template-columns: minmax(0, 1fr) 120px 140px 140px 130px;
   gap: 16px;
   padding: 12px 16px;
   background: var(--panel2);
@@ -1575,12 +1585,30 @@
     grid-template-columns: 210px minmax(0, 1fr);
   }
 }
+/* Wider breakpoint first, so the 1200px studio layout below can override it. */
+@media (max-width: 1400px) {
+  .commerce-studio-product {
+    grid-template-columns: 120px minmax(0, 1fr) 110px 130px 110px 130px;
+    gap: 14px;
+  }
+  .commerce-studio-product > img {
+    width: 120px;
+  }
+  .commerce-studio-product-labels {
+    grid-template-columns: minmax(0, 1fr) 110px 130px 110px 130px;
+    gap: 14px;
+  }
+}
 @media (max-width: 1200px) {
   .market-product-page .market-product-layout {
     grid-template-columns: minmax(0, 1fr) 330px;
   }
   .commerce-product-overview {
     grid-template-columns: 1fr;
+  }
+  .commerce-product-overview > div {
+    border-left: 0;
+    padding-left: 0;
   }
   .commerce-cart-layout {
     grid-template-columns: minmax(0, 1fr) 290px;
@@ -1614,8 +1642,13 @@
   .commerce-cart-layout {
     grid-template-columns: 1fr;
   }
+  /* The panel's card layer is positioned against the panel, so it must stay positioned. */
   .market-product-page .market-purchase {
-    position: static;
+    position: relative;
+    top: auto;
+  }
+  .commerce-editor-navigation {
+    border-right: 0;
   }
   .commerce-purchase-panel {
     max-width: none;
@@ -1963,19 +1996,6 @@
   }
   .commerce-library-media > img {
     object-fit: contain;
-  }
-}
-@media (max-width: 1400px) {
-  .commerce-studio-product {
-    grid-template-columns: 120px minmax(0, 1fr) 110px 130px 110px 130px;
-    gap: 14px;
-  }
-  .commerce-studio-product > img {
-    width: 120px;
-  }
-  .commerce-studio-product-labels {
-    grid-template-columns: minmax(0, 1fr) 110px 130px 110px 130px;
-    gap: 14px;
   }
 }
 @media (max-width: 1100px) {

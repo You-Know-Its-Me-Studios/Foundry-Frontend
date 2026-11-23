@@ -704,12 +704,9 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   color: var(--text);
 }
 .portfolio-stepper > button.active > span {
-  color: var(--muted);
+  color: var(--ink);
   background: var(--accent);
   border-color: var(--accent);
-}
-html[data-theme="dark"] .portfolio-stepper > button.active > span {
-  color: var(--ink);
 }
 .portfolio-editor .portfolio-step {
   padding: 0;
@@ -740,9 +737,10 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
   min-width: 18px;
 }
 .portfolio-order-row :is(.portfolio-order-media, .portfolio-order-fallback) {
+  display: block;
   width: 120px;
   height: 68px;
-  flex: 0 0 156px;
+  flex: 0 0 120px;
   object-fit: cover;
   border-radius: var(--foundry-radius, 5px);
   background: var(--panel);
@@ -1144,8 +1142,8 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
   justify-content: space-between;
   align-items: center;
   border-top: 1px solid var(--line);
-  margin: 0 -28px -28px;
-  padding: 16px 20px;
+  margin: 20px 0 0;
+  padding: 14px 0;
 }
 .project-draft-preview > :is(.project-preview, .project-art) {
   width: 100%;
@@ -1460,9 +1458,6 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
     min-width: 650px;
   }
 }
-.foundry-public-portfolio {
-  padding: 24px !important;
-}
 .foundry-public-portfolio .portfolio-header {
   display: block;
   max-width: 1100px;
@@ -1572,8 +1567,6 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
     padding: 16px 16px;
   }
   .project-editor-operational > .editor-footer {
-    margin: 0 -16px -16px;
-    padding: 16px;
     gap: 12px;
   }
   .project-editor-operational .project-step-fields > h2 {
@@ -1660,9 +1653,6 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
   }
   .portfolio-order-row p {
     font-size: 13px;
-  }
-  .foundry-public-portfolio {
-    padding: 16px 16px !important;
   }
   .foundry-public-portfolio .portfolio-header h1 {
     font-size: 28px;
@@ -1767,14 +1757,9 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
   }
   .notification-preferences .notification-preferences-summary {
     padding: 10px 12px;
-    min-height: 58px;
-    gap: 10px;
-  }
-  .notification-preferences .notification-preferences-summary {
-    padding: 0 10px;
     min-height: 44px;
-    gap: 6px;
-    flex-wrap: nowrap;
+    gap: 6px 10px;
+    flex-wrap: wrap;
     margin-bottom: 10px;
   }
   .notification-preferences .notification-preferences-summary strong {
@@ -1784,7 +1769,6 @@ html[data-theme="dark"] .portfolio-stepper > button.active > span {
   .notification-preferences .notification-email-control {
     font-size: 13px;
     gap: 6px;
-    white-space: nowrap;
   }
   .notification-email-control > svg {
     display: none;

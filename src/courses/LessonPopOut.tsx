@@ -46,6 +46,11 @@ function adopt(target: Window) {
       }
     }
   }
+  // The ink outlines refer to the page's #boil filters; without them Chromium paints primary
+  // buttons with no fill in the window.
+  const filters = document.querySelector("svg:has(#boil)");
+  if (filters)
+    target.document.body.insertBefore(target.document.importNode(filters, true), target.document.body.firstChild);
   const mirror = () => {
     for (const { name, value } of [...document.documentElement.attributes])
       target.document.documentElement.setAttribute(name, value);

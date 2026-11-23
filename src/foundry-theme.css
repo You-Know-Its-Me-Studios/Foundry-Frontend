@@ -126,6 +126,86 @@ body {
   }
 }
 
+/* ---------- Visual weight tiers ----------
+ * Tier 1 keeps the boiling ink and hard shadow: primary buttons, featured cards, the active
+ * navigation swash, notes, dialogs and toasts. Tier 2 catalog and content cards and Tier 3
+ * utility chrome keep their ink layer and fill but stop boiling, so the work on the page leads.
+ * Alloy keeps its own approved treatment. */
+:is(
+  .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
+  .role-card,
+  .evidence-card,
+  .attention-card,
+  .portfolio-item,
+  .portfolio-work,
+  .dashboard-project,
+  .foundry-hub-card,
+  .commerce-library-card,
+  .news-story-directory:where(:not(.news-story-compact)),
+  .commerce-plan:where(:not(.featured)),
+  .panel
+):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+  filter: none;
+  border: 1.5px solid var(--strong-line);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  :is(
+    a.role-card,
+    a.evidence-card,
+    a.portfolio-item,
+    .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
+    .foundry-hub-card,
+    .commerce-library-card
+  ):where(:not(:is(.alloy-app, [data-application="alloy"]) *)):hover {
+    transform: translate(-1px, -1px);
+  }
+  :is(
+    a.role-card,
+    a.evidence-card,
+    a.portfolio-item,
+    .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
+    .foundry-hub-card,
+    .commerce-library-card
+  ):where(:not(:is(.alloy-app, [data-application="alloy"]) *)):hover::before {
+    border-color: var(--outline);
+    box-shadow: var(--shadow-sm);
+  }
+}
+.commerce-purchase-panel:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+  filter: none;
+  border: 1.5px solid var(--outline);
+  box-shadow: var(--shadow-sm);
+}
+:is(
+  :is([data-layout="operational"], [data-layout="editor"], [data-layout="conversation"], .workspace-frame) .panel,
+  .browse-sidebar,
+  .browse-search,
+  .search-input,
+  .sidebar-box,
+  .application-panel,
+  .next-block,
+  .summary-card,
+  .creator-analytics-card,
+  .learning-course-outline,
+  .learning-reader-outline,
+  .help-contact,
+  .news-headlines
+):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+  filter: none;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  box-shadow: none;
+}
+:is(.browse-search, .search-input):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+  background: var(--panel);
+  border-color: var(--control-boundary);
+}
+.browse-sidebar:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+  background: var(--paper-alt);
+}
+
 /* ---------- Buttons ---------- */
 .button {
   --ink-fill: var(--accent);
@@ -172,6 +252,15 @@ body {
 .button.danger:hover:not(:disabled) {
   --ink-fill: var(--error-bg);
   color: var(--error);
+}
+/* Secondary actions are quiet hairline controls; only the primary action boils. */
+.button:is(.subtle, .secondary, .danger):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+  filter: none;
+  border: 1px solid var(--control-boundary);
+  box-shadow: none;
+}
+.button.danger:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+  border-color: var(--error);
 }
 .button.large {
   min-height: 52px;
@@ -360,21 +449,21 @@ hr,
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--outline);
-  background: var(--panel);
-  border: 2px solid var(--outline);
+  background: var(--paper-alt);
+  border: 1px solid var(--strong-line);
   border-radius: 6px;
   padding: 2px 8px;
 }
 .badge.active {
   color: var(--on-amber);
   background: var(--amber-light);
-  border-color: var(--outline);
+  border: 1.5px solid var(--outline);
 }
 .tags > span:not(.badge),
 .choice-chip {
   color: var(--text);
-  background: var(--panel);
-  border: 2px solid var(--outline);
+  background: var(--paper-alt);
+  border: 1px solid var(--strong-line);
   border-radius: 999px;
   padding: 3px 12px;
   font-size: 14px;
@@ -384,6 +473,7 @@ hr,
 .choice-chip:has(input:checked) {
   background: var(--amber-light);
   color: var(--on-amber);
+  border: 1.5px solid var(--outline);
   font-weight: 600;
 }
 .avatar {
@@ -412,13 +502,13 @@ hr,
   select,
   textarea
 ) {
-  border: 2px solid var(--control-boundary);
-  border-radius: 10px;
+  border: 1.5px solid var(--control-boundary);
+  border-radius: 8px;
   background-color: var(--paper-alt);
 }
 :where(.app-content, .site-header, [data-application="foundry"]) select {
-  border: 2px solid var(--control-boundary);
-  border-radius: 10px;
+  border: 1.5px solid var(--control-boundary);
+  border-radius: 8px;
   background-color: var(--paper-alt);
 }
 .field > label,
@@ -505,6 +595,33 @@ progress::-moz-progress-bar {
     background: var(--panel);
     border-color: var(--outline);
     border-block-end-color: transparent;
+  }
+}
+/* Inside workspace tools, tabs are a flat underline strip with one accent indicator. */
+:is(.workspace-frame, [data-layout="operational"], [data-layout="editor"])
+  :is(.tab-bar, .section-navigation-strip:where(:not(.foundry-profile *)), .creator-analytics-tabs) {
+  &::after {
+    border-block-end: 1px solid var(--line);
+  }
+  & > :is(button, a) {
+    border: 0;
+    border-block-end: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+  &
+    > :is(button, a):is(
+      .active,
+      [aria-selected="true"],
+      [aria-pressed="true"],
+      [aria-current="page"],
+      [aria-current="location"]
+    ) {
+    color: var(--text);
+    background: none;
+    border-block-end-color: var(--line);
+    box-shadow: inset 0 -2px 0 var(--accent);
   }
 }
 .tab-bar .count {

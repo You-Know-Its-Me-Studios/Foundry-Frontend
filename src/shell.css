@@ -5,15 +5,24 @@
   z-index: 50;
   height: var(--site-header-height);
   background: var(--bg);
-  border-bottom: 2.5px solid var(--outline);
+  border-bottom: 1px solid var(--line);
 }
 .site-header-inner {
   display: flex;
   align-items: center;
   gap: 32px;
   height: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
   padding-inline: clamp(16px, 3vw, 40px);
   min-width: 0;
+}
+/* With the workspace rail open, the brand lines up above the rail instead of centering. */
+@media (min-width: 901px) {
+  body:has(.workspace-navigation) .site-header-inner {
+    max-width: none;
+    margin-inline: 0;
+  }
 }
 .site-header .brand {
   display: inline-flex;
@@ -298,12 +307,14 @@
 .header-account-feedback p {
   margin: 0;
 }
-/* Workspace rail: a pegboard beside the page on wide screens, a menu on narrow ones. */
+/* Workspace rail: beside the page on wide screens (collapsible to icons), a menu on narrow ones. */
+:root {
+  --workspace-rail-width: 236px;
+}
 .workspace-navigation {
   min-width: 0;
   background-color: var(--nav);
-  background-image: radial-gradient(var(--rail-dots) 1.6px, transparent 2px);
-  background-size: 20px 20px;
+  background-image: none;
 }
 .workspace-label {
   font: 500 12px/1.5 var(--font-mono);
@@ -330,16 +341,22 @@
   font-weight: 500;
   line-height: 1.35;
 }
-/* Activity destinations carry an ink dot; account tools follow a dashed rule. */
-.workspace-navigation nav a[data-group="activity"] > span::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 10px;
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: 2px;
+/* Account tools follow a dashed rule. */
+.workspace-navigation nav a > span {
+  min-width: 0;
+}
+/* Sub-destinations (Recruitment, account sections) sit indented under their parent. */
+.workspace-navigation nav a[data-sub] {
+  min-height: 34px;
+  padding: 6px 12px 6px 36px;
+  color: var(--graphite);
+  font-size: 14px;
+  font-weight: 400;
+}
+.workspace-navigation nav a[data-sub].current {
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 .workspace-navigation nav a[data-group="account"] {
   color: var(--graphite);
@@ -348,7 +365,7 @@
 .workspace-navigation nav a[data-group="activity"] + a[data-group="account"] {
   margin-top: 18px;
 }
-.workspace-navigation nav a[data-group="activity"] + a[data-group="account"]::after {
+.workspace-navigation nav a[data-group="activity"] + a[data-group="account"]:not(.active)::after {
   content: "";
   position: absolute;
   top: -11px;
@@ -381,16 +398,60 @@
     bottom: 0;
     left: 0;
     z-index: 20;
-    width: 250px;
+    width: var(--workspace-rail-width);
     overflow-y: auto;
-    padding: 24px 16px;
-    border-right: 2.5px solid var(--outline);
+    padding: 20px 12px;
+    border-right: 1px solid var(--line);
   }
   .workspace-navigation-heading {
-    padding: 0 12px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px 8px 12px;
+  }
+  .workspace-collapse-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
   }
   .workspace-navigation ~ .app-content {
-    margin-left: 250px;
+    margin-left: var(--workspace-rail-width);
+  }
+  /* Collapsed: an icon rail. Every link keeps its accessible name through aria-label. */
+  body:has(.workspace-navigation[data-collapsed]) {
+    --workspace-rail-width: 56px;
+  }
+  .workspace-navigation[data-collapsed] {
+    padding-inline: 8px;
+  }
+  .workspace-navigation[data-collapsed] .workspace-navigation-heading {
+    justify-content: center;
+    padding: 0 0 8px;
+  }
+  .workspace-navigation[data-collapsed] .workspace-label,
+  .workspace-navigation[data-collapsed] nav a > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .workspace-navigation[data-collapsed] nav a {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .workspace-navigation[data-collapsed] nav a[data-sub] {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .workspace-collapse-toggle {
+    display: none;
   }
 }
 .workspace-navigation svg {
@@ -607,7 +668,10 @@
     display: block;
     height: auto;
     padding: 10px var(--foundry-layout-gutter, 24px);
-    border-bottom: 2.5px solid var(--outline);
+    border-bottom: 1px solid var(--line);
+  }
+  .workspace-navigation nav a[data-sub] {
+    padding-inline-start: 12px;
   }
   .workspace-navigation-heading {
     display: flex;
@@ -755,7 +819,7 @@
 
 @media (max-width: 760px) {
   :root {
-    --site-header-height: 60px;
+    --site-header-height: 56px;
   }
   .site-header .brand .foundry-wordmark {
     height: 34px;
@@ -766,7 +830,8 @@
   }
 }
 
-@media (max-width: 760px) {
+/* At 900px and below, account pages use their own section chooser instead of the rail menu. */
+@media (max-width: 900px) {
   .workspace-navigation[data-account="true"] {
     display: none;
   }

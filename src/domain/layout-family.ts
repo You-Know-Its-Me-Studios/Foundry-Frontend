@@ -6,11 +6,12 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
   if (["/marketplace/cart", "/marketplace/sell", "/founding-creators"].includes(route)) return "detail";
   if (/^\/workspace\/marketplace\/products\/[^/]+\/preview$/.test(route)) return "detail";
   if (
-    /\/lessons\/|\/(?:terms|privacy|commercial-access-agreement|seller-agreement|guidelines|about|help)(?:\/|$)|^\/portfolio\//.test(
+    /\/lessons\/|\/(?:terms|privacy|commercial-access-agreement|seller-agreement|guidelines|about|help)(?:\/|$)/.test(
       route
     )
   )
     return "reading";
+  if (/^\/portfolio\//.test(route)) return "detail";
   if (/^\/workspace\/courses\/[^/]+\/preview$/.test(route)) return "detail";
   if (
     /\/(?:edit|editor)(?:\/|$)|^\/projects\/new$|^\/workspace\/(?:settings|portfolio\/|marketplace\/products\/[^/]+$)/.test(

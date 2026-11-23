@@ -6,7 +6,8 @@ import { PageHead } from "../components/ui";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import "./account-layout.css";
 
-const foundryDestinations = [
+/** Account sections, listed under Profile & Account in the workspace rail and in the phone chooser. */
+export const accountDestinations = [
   ["/workspace/settings", "Profile & Privacy"],
   ["/workspace/business-card", "Business Card"],
   ["/workspace/account", "Account & Sign-In"],
@@ -21,7 +22,7 @@ const normalizedPath = (pathname: string) => pathname.replace(/\/+$/, "");
 
 export function isAccountDestination(pathname: string) {
   if (pathname.startsWith("/workspace/portfolio/")) return true;
-  return foundryDestinations.some(([path]) => path === normalizedPath(pathname));
+  return accountDestinations.some(([path]) => path === normalizedPath(pathname));
 }
 
 export function AccountLayout() {
@@ -48,7 +49,7 @@ export function AccountPage({
   className?: string;
 }) {
   const { pathname } = useLocation();
-  const destinations = foundryDestinations;
+  const destinations = accountDestinations;
   const chooser = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     if (chooser.current) chooser.current.open = false;
@@ -96,18 +97,6 @@ export function AccountPage({
           <Link to="/workspace">Return to Workspace</Link>
         </nav>
       </details>
-      <nav className="account-section-navigation" aria-label="Profile and Account">
-        {destinations.map(([href, label]) => (
-          <Link
-            key={href}
-            to={href}
-            className={current === href ? "active" : undefined}
-            aria-current={current === href ? "page" : undefined}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
       <PageHead title={title} body={body} actions={actions} variant="operational" />
       <div className="account-page-content">{children}</div>
       {footer && <footer className="account-page-footer">{footer}</footer>}

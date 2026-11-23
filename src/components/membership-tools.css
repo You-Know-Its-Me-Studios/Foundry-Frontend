@@ -45,8 +45,8 @@
   align-items: end;
   flex-wrap: wrap;
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .candidate-comparison {
-    grid-template-columns: repeat(3, minmax(260px, 1fr));
+    grid-template-columns: minmax(0, 1fr);
   }
 }

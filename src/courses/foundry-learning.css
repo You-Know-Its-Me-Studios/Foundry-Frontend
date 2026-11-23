@@ -135,8 +135,8 @@
   border: 1px solid var(--accent);
   border-radius: var(--foundry-radius, 6px);
 }
-.learning-course-overview {
-  padding: 24px 24px !important;
+.page-frame.learning-course-overview {
+  padding-block: 24px;
 }
 .learning-course-overview > .text-link {
   display: inline-flex;
@@ -727,8 +727,17 @@
 }
 .learning-assessment-grid {
   display: grid;
-  grid-template-columns: 319px minmax(0, 1fr) 286px;
+  grid-template-columns: 240px minmax(0, 1fr) 220px;
   align-items: stretch;
+}
+/* The form shares the question grid's columns, so its status, errors and actions line up with the
+   questions in the middle column. */
+.learning-assessment-page .course-test form {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 220px;
+}
+.learning-assessment-page .course-test form > * {
+  grid-column: 1 / -1;
 }
 .learning-question-nav {
   border-right: 1px solid var(--line);
@@ -843,12 +852,9 @@
   margin: 0;
   color: var(--text);
 }
-.learning-assessment-page .course-test form > .course-test-save,
-.learning-assessment-page .course-test form > .actions,
-.learning-assessment-page .course-test form > .error-box,
-.learning-assessment-page .course-test-conflict {
-  margin-left: 349px;
-  margin-right: 316px;
+.learning-assessment-page .course-test form > :is(.course-test-save, .actions, .error-box, .course-test-conflict) {
+  grid-column: 2;
+  padding-inline: 30px;
 }
 .learning-assessment-page .course-test form > .actions {
   justify-content: flex-end;
@@ -1055,8 +1061,8 @@
   border-radius: var(--foundry-radius, 9px);
   background: var(--panel);
 }
-.learning-record-page {
-  padding: 16px 24px !important;
+.page-frame.learning-record-page {
+  padding-block: 16px;
 }
 .learning-record-page > .back-link {
   font-size: 14px;
@@ -1327,11 +1333,15 @@
   margin: 0;
   padding: 0;
 }
+/* One column unless the resource has a contents list to sit beside it. */
 .learning-resource-reader {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+}
+.learning-resource-reader:has(> .learning-resource-contents) {
+  grid-template-columns: 232px minmax(0, 1fr);
 }
 .learning-resource-contents {
   border-right: 1px solid var(--line);
@@ -1578,8 +1588,10 @@
     gap: 16px;
   }
   .learning-resource-reader {
-    grid-template-columns: 180px minmax(0, 1fr);
     gap: 16px;
+  }
+  .learning-resource-reader:has(> .learning-resource-contents) {
+    grid-template-columns: 180px minmax(0, 1fr);
   }
   .learning-course-overview .course-overview-grid {
     grid-template-columns: minmax(0, 1fr) 330px;
@@ -1591,7 +1603,8 @@
   .learning-reader-page .course-reader-content {
     padding: 16px 20px;
   }
-  .learning-assessment-grid {
+  .learning-assessment-grid,
+  .learning-assessment-page .course-test form {
     grid-template-columns: 220px minmax(0, 1fr);
   }
   .learning-test-details {
@@ -1600,13 +1613,7 @@
     border-top: 1px solid var(--line);
     padding: 16px 20px;
   }
-  .learning-assessment-page .course-test form > .course-test-save,
-  .learning-assessment-page .course-test form > .actions,
-  .learning-assessment-page .course-test form > .error-box,
-  .learning-assessment-page .course-test-conflict {
-    margin-left: 250px;
-    margin-right: 30px;
-  }
+
 }
 @media (max-width: 800px) {
   .foundry-page .course-table-scroll {
@@ -1644,9 +1651,6 @@
   .learning-activity-records > article > div {
     flex-basis: 100%;
   }
-  .learning-record-page {
-    padding: 16px !important;
-  }
   .learning-session-composition {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1673,7 +1677,8 @@
     display: flex;
     flex-direction: column;
   }
-  .learning-resource-reader {
+  .learning-resource-reader,
+  .learning-resource-reader:has(> .learning-resource-contents) {
     grid-template-columns: minmax(0, 1fr);
   }
   .learning-resource-contents {
@@ -1701,8 +1706,8 @@
   .learning-dashboard-tabs {
     gap: 16px;
   }
-  .learning-course-overview {
-    padding: 16px !important;
+  .page-frame.learning-course-overview {
+    padding-block: 16px;
   }
   .learning-course-overview .course-overview-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1821,7 +1826,8 @@
   .learning-assessment-heading p {
     font-size: 15px;
   }
-  .learning-assessment-grid {
+  .learning-assessment-grid,
+  .learning-assessment-page .course-test form {
     grid-template-columns: minmax(0, 1fr);
   }
   .learning-question-nav {
@@ -1868,18 +1874,12 @@
     grid-column: auto;
     padding: 16px 16px;
   }
-  .learning-assessment-page .course-test form > .course-test-save,
-  .learning-assessment-page .course-test form > .actions,
-  .learning-assessment-page .course-test form > .error-box,
-  .learning-assessment-page .course-test-conflict {
-    margin-left: 24px;
-    margin-right: 24px;
+  .learning-assessment-page .course-test form > :is(.course-test-save, .actions, .error-box, .course-test-conflict) {
+    grid-column: 1;
+    padding-inline: 24px;
   }
 }
 @media (max-width: 480px) {
-  .learning-course-overview {
-    padding: 16px !important;
-  }
   .learning-reader-heading {
     position: relative;
     padding: 10px 15px;

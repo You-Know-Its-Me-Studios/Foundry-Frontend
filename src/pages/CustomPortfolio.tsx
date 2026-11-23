@@ -62,94 +62,96 @@ export function CustomPortfolio() {
     if (target) window.location.replace(target);
   }, [target]);
   return (
-    <main className="custom-portfolio-root">
-      <PageFrame className={`foundry-public-portfolio ${site?.theme || "editorial"}`}>
-        {error ? (
-          <>
-            <h1>Portfolio Unavailable</h1>
-            <ErrorBox error={error} />
-            <button
-              className="button subtle"
-              onClick={() => {
-                if (!connectionRecovery.retry()) setRetry(n => n + 1);
-              }}
-            >
-              Retry
-            </button>
-          </>
-        ) : data?.destination && !site ? (
-          <>
-            <h1>Portfolio Destination</h1>
-            {target ? (
-              <>
-                <p>Continue to the current portfolio destination.</p>
-                <a className="button" href={target}>
-                  Open Portfolio Destination
-                </a>
-              </>
-            ) : (
-              <>
-                <p>This portfolio destination is unavailable.</p>
-                <a className="button" href="https://joinfoundry.xyz">
-                  Foundry Home
-                </a>
-              </>
-            )}
-          </>
-        ) : !site || !person ? (
-          <PageLoader label="Loading Portfolio…" />
-        ) : (
-          <>
-            <header className="portfolio-header">
-              <p className="eyebrow">{person.name} · Portfolio</p>
-              <h1>{site.title}</h1>
-              <p>{site.summary}</p>
-              {site.demo && <Badge>Sample</Badge>}
-              <div className="actions">
-                <a className="button" href={`https://joinfoundry.xyz${profilePath(person)}`}>
-                  View Foundry Profile
-                </a>
-                {site.contactUrl && (
-                  <a
-                    className="button subtle"
-                    href={site.contactUrl}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Contact
+    <div className="app-content" data-application="foundry" data-layout="detail">
+      <main id="main" className="custom-portfolio-root">
+        <PageFrame className={`foundry-public-portfolio ${site?.theme || "editorial"}`}>
+          {error ? (
+            <>
+              <h1>Portfolio Unavailable</h1>
+              <ErrorBox error={error} />
+              <button
+                className="button subtle"
+                onClick={() => {
+                  if (!connectionRecovery.retry()) setRetry(n => n + 1);
+                }}
+              >
+                Retry
+              </button>
+            </>
+          ) : data?.destination && !site ? (
+            <>
+              <h1>Portfolio Destination</h1>
+              {target ? (
+                <>
+                  <p>Continue to the current portfolio destination.</p>
+                  <a className="button" href={target}>
+                    Open Portfolio Destination
                   </a>
-                )}
+                </>
+              ) : (
+                <>
+                  <p>This portfolio destination is unavailable.</p>
+                  <a className="button" href="https://joinfoundry.xyz">
+                    Foundry Home
+                  </a>
+                </>
+              )}
+            </>
+          ) : !site || !person ? (
+            <PageLoader label="Loading Portfolio…" />
+          ) : (
+            <>
+              <header className="portfolio-header">
+                <p className="eyebrow">{person.name} · Portfolio</p>
+                <h1>{site.title}</h1>
+                <p>{site.summary}</p>
+                {site.demo && <Badge>Sample</Badge>}
+                <div className="actions">
+                  <a className="button" href={`https://joinfoundry.xyz${profilePath(person)}`}>
+                    View Foundry Profile
+                  </a>
+                  {site.contactUrl && (
+                    <a
+                      className="button subtle"
+                      href={site.contactUrl}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      Contact
+                    </a>
+                  )}
+                </div>
+              </header>
+              <h2>Selected Work</h2>
+              <div className="portfolio-work-grid">
+                {site.selectedWorkIds
+                  .map(id => person.portfolio.find(w => w.id === id))
+                  .filter(w => !!w)
+                  .map(w => (
+                    <article key={w.id} className="portfolio-work">
+                      {w.mediaId && <PublicWorkMedia mediaId={w.mediaId} title={w.title} />}
+                      <h3>{w.title}</h3>
+                      <p>{w.description}</p>
+                      {w.url && (
+                        <a className="text-link" href={w.url} rel="noreferrer" target="_blank">
+                          Open Work
+                        </a>
+                      )}
+                      {w.aiContribution && (
+                        <details>
+                          <summary>AI and Human Contributions</summary>
+                          <p>{w.aiContribution}</p>
+                          <p>{w.humanContribution}</p>
+                          <p>{w.review}</p>
+                        </details>
+                      )}
+                    </article>
+                  ))}
               </div>
-            </header>
-            <h2>Selected Work</h2>
-            <div className="portfolio-work-grid">
-              {site.selectedWorkIds
-                .map(id => person.portfolio.find(w => w.id === id))
-                .filter(w => !!w)
-                .map(w => (
-                  <article key={w.id} className="portfolio-work">
-                    {w.mediaId && <PublicWorkMedia mediaId={w.mediaId} title={w.title} />}
-                    <h3>{w.title}</h3>
-                    <p>{w.description}</p>
-                    {w.url && (
-                      <a className="text-link" href={w.url} rel="noreferrer" target="_blank">
-                        Open Work
-                      </a>
-                    )}
-                    {w.aiContribution && (
-                      <details>
-                        <summary>AI and Human Contributions</summary>
-                        <p>{w.aiContribution}</p>
-                        <p>{w.humanContribution}</p>
-                        <p>{w.review}</p>
-                      </details>
-                    )}
-                  </article>
-                ))}
-            </div>
-          </>
-        )}
-      </PageFrame>
-    </main>
+            </>
+          )}
+        </PageFrame>
+      </main>
+    </div>
   );
 }

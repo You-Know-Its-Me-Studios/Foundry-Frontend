@@ -25,36 +25,6 @@
 .account-page > .page-head .lede {
   margin: 8px 0 0;
 }
-/* Account sections: a wrapping row of pills above the page title. */
-.account-section-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 6px;
-  margin-bottom: 28px;
-}
-.account-section-navigation a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 2px solid var(--outline);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--text);
-  font-size: 14px;
-  text-decoration: none;
-}
-.account-section-navigation a:hover {
-  background: var(--card-warm);
-  color: var(--text);
-}
-.account-section-navigation a.active {
-  border-width: 2.5px;
-  background: var(--amber-light);
-  color: var(--on-amber);
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-}
 .account-page-content {
   min-width: 0;
 }
@@ -73,10 +43,8 @@
 .account-section-chooser {
   display: none;
 }
-@media (max-width: 760px) {
-  .account-section-navigation {
-    display: none;
-  }
+/* On wide screens the workspace rail lists the account sections; narrower screens use this chooser. */
+@media (max-width: 900px) {
   .account-section-chooser {
     display: block;
     position: relative;

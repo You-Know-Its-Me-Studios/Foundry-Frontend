@@ -653,7 +653,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             </CourseWorkspaceMenu>
           </div>
         </aside>
-        <main className="course-workspace-main">
+        <div className="course-workspace-main">
           <div className="course-workspace-feedback">
             <p className="course-required-note">
               * Required to publish. Save an unfinished draft at any time.
@@ -788,7 +788,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               )}
             </fieldset>
           </CourseEditorPendingContext.Provider>
-        </main>
+        </div>
       </div>
       {deleteOpen && (
         <CourseDeleteDialog

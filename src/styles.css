@@ -105,7 +105,7 @@ html:has(.alloy-layout) {
   --error-border: var(--error);
   --warning: #855900;
   --warning-border: var(--warning);
-  --site-header-height: 78px;
+  --site-header-height: 60px;
   color-scheme: light;
   --foundry-label-size: 14px;
   --foundry-help-size: 14px;

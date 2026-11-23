@@ -3,11 +3,13 @@
   min-height: 520px;
   --files-control-size: 15px;
 }
+/* With a file open on wide screens, the details panel sits beside the whole main column, so the
+   heading and toolbar always stay above the table. */
 .my-files[data-application="foundry"].has-file-details {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
-  grid-template-rows: auto minmax(0, 1fr);
   gap: 16px;
+  align-items: start;
 }
 .my-files[data-application="foundry"] .my-files-main {
   min-width: 0;
@@ -68,6 +70,13 @@
 }
 .my-files[data-application="foundry"] .my-files-search {
   min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 10px;
+  border: 1.5px solid var(--control-boundary);
+  border-radius: 8px;
+  background: var(--panel);
 }
 .my-files[data-application="foundry"] .my-files-search input {
   min-height: 40px;
@@ -188,26 +197,14 @@
   gap: 8px;
   margin-top: 16px;
 }
-@media (min-width: 1101px) {
-  .my-files[data-application="foundry"].has-file-details .my-files-main {
-    display: contents;
-  }
-  .my-files[data-application="foundry"].has-file-details .my-files-heading {
-    grid-column: 1/-1;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 20px;
-    margin-bottom: 0;
-  }
-  .my-files[data-application="foundry"].has-file-details .my-files-layout {
-    grid-column: 1;
-    grid-row: 2;
-  }
+@media (min-width: 1381px) {
   .my-files[data-application="foundry"].has-file-details .my-files-details {
-    grid-column: 2;
-    grid-row: 2;
+    position: sticky;
+    top: calc(var(--site-header-height) + 16px);
   }
 }
-@media (max-width: 1100px) {
+/* Below 1380px the details open as a slide-over drawer so the Name column keeps its width. */
+@media (max-width: 1380px) {
   .my-files[data-application="foundry"].has-file-details {
     display: block;
   }
@@ -247,10 +244,7 @@
     width: 100%;
   }
   .my-files[data-application="foundry"] .my-files-toolbar {
-    flex-wrap: wrap;
-  }
-  .my-files[data-application="foundry"] .my-files-search {
-    flex: 1 0 100%;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

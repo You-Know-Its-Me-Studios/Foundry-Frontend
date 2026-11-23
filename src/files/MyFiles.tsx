@@ -99,7 +99,7 @@ function FilesContent() {
   const detailTrigger = useRef<HTMLElement | null>(null);
   const openPicker = useUploadPicker(),
     narrowViewport = useNarrowFileLayout(),
-    compactDetails = useNarrowFileLayout(1100);
+    compactDetails = useNarrowFileLayout(1380);
   const narrow = narrowViewport;
   const change = (values: Record<string, string | null>) => {
     const next = new URLSearchParams(params);

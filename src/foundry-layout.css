@@ -30,12 +30,6 @@
 .container.narrow {
   max-width: 760px;
 }
-.browse-layout {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 32px;
-}
-.browse-grid,
 .project-grid:not(.two),
 .course-catalog-grid,
 .learning-grid,
@@ -45,16 +39,8 @@
   align-items: start;
   gap: 24px;
 }
-.browse-grid > :not(.foundry-loader):not(.foundry-loading-scope) {
-  max-width: 400px;
-}
 .browse-results {
   min-width: 0;
-}
-@media (max-width: 800px) {
-  .browse-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 :is(

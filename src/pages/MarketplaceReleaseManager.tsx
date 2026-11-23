@@ -280,8 +280,13 @@ export function ReleaseManager({
               {coding && (
                 <>
                   <Field label="Coding Agent" required={purpose === "full"}>
-                    <select value={agent} onChange={e => setAgent(e.target.value as CodingAgent | "")}>
-                      <option value="">{purpose === "full" ? "Choose an Agent" : "Not Agent-Specific"}</option>
+                    <select
+                      value={agent}
+                      onChange={e => setAgent(e.target.value as CodingAgent | "")}
+                    >
+                      <option value="">
+                        {purpose === "full" ? "Choose an Agent" : "Not Agent-Specific"}
+                      </option>
                       {CODING_AGENTS.map(item => (
                         <option key={item.value} value={item.value}>
                           {item.label}
@@ -313,7 +318,11 @@ export function ReleaseManager({
               <button
                 type="button"
                 className="button subtle"
-                disabled={task.pending || !detail.uploadAvailable || (coding && purpose === "full" && !agent)}
+                disabled={
+                  task.pending ||
+                  !detail.uploadAvailable ||
+                  (coding && purpose === "full" && !agent)
+                }
                 onClick={() =>
                   openPicker({
                     destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : purpose === "browser" ? "Browser Build" : "Release Files"}`,
@@ -352,79 +361,83 @@ export function ReleaseManager({
             )}
             {files.map(file => (
               <article className="market-file" key={file.id}>
-                <div className="section-heading">
+                <div className="market-file-info">
                   <h4>{file.name}</h4>
-                  <Badge>{fileInspectionLabel(file)}</Badge>
+                  <p>
+                    {marketFileSize(file.size)} · {file.platform} ·{" "}
+                    {file.agent && <>{marketLabel(file.agent)} · </>}
+                    {file.windows?.map(version => (
+                      <span key={version}>{marketLabel(version)} · </span>
+                    ))}
+                    {file.purpose === "demo"
+                      ? "Demo"
+                      : file.purpose === "browser"
+                        ? "Browser Build"
+                        : "Full Product"}
+                  </p>
                 </div>
-                <p>
-                  {marketFileSize(file.size)} · {file.platform} ·{" "}
-                  {file.agent && <>{marketLabel(file.agent)} · </>}
-                  {file.windows?.map(version => <span key={version}>{marketLabel(version)} · </span>)}
-                  {file.purpose === "demo"
-                    ? "Demo"
-                    : file.purpose === "browser"
-                      ? "Browser Build"
-                      : "Full Product"}
-                </p>
-                {(file.validationError || file.scan?.reason) && (
-                  <p className="error-box">{file.validationError || file.scan?.reason}</p>
-                )}
-                {inspectionFailed(file) && (
+                <Badge>{fileInspectionLabel(file)}</Badge>
+                <div className="actions">
+                  {inspectionFailed(file) && (
+                    <button
+                      type="button"
+                      className="text-link"
+                      disabled={task.pending}
+                      onClick={() =>
+                        void task.run(async () => {
+                          await fileApi.retryInspection({ source: "market", id: file.id });
+                          await details.refresh();
+                        })
+                      }
+                    >
+                      Retry Inspection
+                    </button>
+                  )}
+                  {inspectionNeedsReview(file) && (
+                    <Link className="text-link" to="/help">
+                      Help &amp; Support
+                    </Link>
+                  )}
+                  {fileReady(file) && (
+                    <button className="text-link" onClick={() => setPreview(file)}>
+                      {file.purpose === "browser" ? "Preview Build" : "Download"}
+                    </button>
+                  )}
+                  {fileReady(file) && isZipPackage(file) && (
+                    <button className="text-link" onClick={() => setExplore(file)}>
+                      Explore Contents
+                    </button>
+                  )}
                   <button
-                    type="button"
                     className="text-link"
                     disabled={task.pending}
                     onClick={() =>
                       void task.run(async () => {
-                        await fileApi.retryInspection({ source: "market", id: file.id });
-                        await details.refresh();
+                        const r = await market.saveRelease(
+                          product.id,
+                          {
+                            version: selected.version,
+                            revision: selected.revision ?? 0,
+                            majorVersion: selected.majorVersion,
+                            changelog: selected.changelog,
+                            availableAt: selected.availableAt,
+                            files: selected.files.filter(id => id !== file.id),
+                            demoFiles: selected.demoFiles.filter(id => id !== file.id)
+                          },
+                          selected.id
+                        );
+                        await market.removeFile(file.id);
+                        setRelease(r);
+                        await onSaved();
                       })
                     }
                   >
-                    Retry Inspection
+                    Remove from Draft
                   </button>
+                </div>
+                {(file.validationError || file.scan?.reason) && (
+                  <p className="error-box">{file.validationError || file.scan?.reason}</p>
                 )}
-                {inspectionNeedsReview(file) && (
-                  <Link className="text-link" to="/help">
-                    Help &amp; Support
-                  </Link>
-                )}
-                {fileReady(file) && (
-                  <button className="text-link" onClick={() => setPreview(file)}>
-                    {file.purpose === "browser" ? "Preview Build" : "Download"}
-                  </button>
-                )}
-                {fileReady(file) && isZipPackage(file) && (
-                  <button className="text-link" onClick={() => setExplore(file)}>
-                    Explore Contents
-                  </button>
-                )}
-                <button
-                  className="text-link"
-                  disabled={task.pending}
-                  onClick={() =>
-                    void task.run(async () => {
-                      const r = await market.saveRelease(
-                        product.id,
-                        {
-                          version: selected.version,
-                          revision: selected.revision ?? 0,
-                          majorVersion: selected.majorVersion,
-                          changelog: selected.changelog,
-                          availableAt: selected.availableAt,
-                          files: selected.files.filter(id => id !== file.id),
-                          demoFiles: selected.demoFiles.filter(id => id !== file.id)
-                        },
-                        selected.id
-                      );
-                      await market.removeFile(file.id);
-                      setRelease(r);
-                      await onSaved();
-                    })
-                  }
-                >
-                  Remove from Draft
-                </button>
               </article>
             ))}
             <div className="actions">
@@ -580,7 +593,14 @@ export function ReleaseManager({
             onClose={() => setPreview(undefined)}
           />
         )}
-        {explore && <PackageExplorer file={explore} paid={false} preview onClose={() => setExplore(undefined)} />}
+        {explore && (
+          <PackageExplorer
+            file={explore}
+            paid={false}
+            preview
+            onClose={() => setExplore(undefined)}
+          />
+        )}
       </div>
       <aside className="commerce-existing-releases">
         <h3>Existing Releases</h3>

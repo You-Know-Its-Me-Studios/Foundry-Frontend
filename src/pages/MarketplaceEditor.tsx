@@ -312,7 +312,7 @@ export function MarketplaceEditor() {
             </aside>
             <div className="commerce-editor-main">
               <form
-                className="panel market-form"
+                className="market-form"
                 id="market-product-form"
                 hidden={editorStage === "releases"}
                 onSubmit={e => {

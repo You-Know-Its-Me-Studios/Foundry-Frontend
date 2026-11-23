@@ -1,7 +1,7 @@
 /* Two classes so the shared ink card rules cannot put the panel back into the page flow. */
 .messages-dock.ink {
   position: fixed;
-  z-index: 55;
+  z-index: 45;
   top: calc(var(--site-header-height, 68px) + 12px);
   right: 16px;
   display: flex;
@@ -10,9 +10,9 @@
   width: min(380px, calc(100vw - 32px));
   height: min(620px, calc(100dvh - var(--site-header-height, 68px) - 28px));
   padding: 16px;
-  background: var(--panel);
   color: var(--text);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  --ink-fill: var(--panel);
+  --ink-shadow: var(--shadow-xl);
 }
 .messages-dock-head {
   display: flex;

@@ -136,10 +136,10 @@
 .portfolio-work > .text-link {
   margin-top: 18px;
 }
-.public-portfolio.editorial .portfolio-work:first-child {
+.foundry-public-portfolio.editorial .portfolio-work:first-child {
   grid-column: 1 / -1;
 }
-.public-portfolio.compact .portfolio-work-grid {
+.foundry-public-portfolio.compact .portfolio-work-grid {
   grid-template-columns: minmax(0, 1fr);
   max-width: 900px;
 }

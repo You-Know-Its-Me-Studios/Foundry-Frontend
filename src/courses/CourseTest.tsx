@@ -541,9 +541,11 @@ function PreviewTest({
             change={(id, value) => setAnswers(current => ({ ...current, [id]: value }))}
           />
           <ErrorBox error={error} />
-          <button className="button primary" disabled={pending}>
-            {pending ? "Checking…" : "Submit Preview"}
-          </button>
+          <div className="actions">
+            <button className="button primary" disabled={pending}>
+              {pending ? "Checking…" : "Submit Preview"}
+            </button>
+          </div>
         </>
       )}
     </form>
