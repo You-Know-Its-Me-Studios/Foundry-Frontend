@@ -1103,6 +1103,17 @@
 .storefront-page .commerce-store-toolbar {
   margin-bottom: 20px;
 }
+/* Search, category and sort share one height, text size and corner so they line up on one row. */
+.storefront-page .commerce-store-toolbar .field {
+  margin: 0;
+}
+.storefront-page .commerce-store-toolbar .browse-search,
+.storefront-page .commerce-store-toolbar select {
+  height: 44px;
+  min-height: 44px;
+  font-size: 14px;
+  border-radius: 8px;
+}
 .commerce-store-links a {
   color: var(--text);
   text-decoration: underline;
