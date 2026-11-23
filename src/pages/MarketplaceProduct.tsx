@@ -605,20 +605,24 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 )}
                 {tab === "overview" && !preview && <UsedInProjects productId={p.id} />}
                 {tab === "deliverables" && (
-                  <section className="commerce-product-section">
-                    <h2>Deliverables</h2>
-                    <p className="preserve-lines">{p.deliverables}</p>
+                  <section className="commerce-product-section commerce-product-deliverables">
+                    <header className="commerce-deliverables-head">
+                      <h2>Deliverables</h2>
+                      <p className="preserve-lines">{p.deliverables}</p>
+                    </header>
                     {!preview && <WhatsInside productId={p.id} />}
                     {p.bundleProductIds.length > 0 && (
-                      <section>
-                        <h3>Included Products</h3>
-                        {p.bundleProductIds.map(part => (
-                          <p key={part}>
-                            <Link className="text-link" to={`/marketplace/products/${part}`}>
-                              View Included Product <ArrowRight size={16} />
-                            </Link>
-                          </p>
-                        ))}
+                      <section className="commerce-included-products" aria-labelledby="included-products-heading">
+                        <h3 id="included-products-heading">Included Products</h3>
+                        <ul>
+                          {p.bundleProductIds.map(part => (
+                            <li key={part}>
+                              <Link className="text-link" to={`/marketplace/products/${part}`}>
+                                View Included Product <ArrowRight size={16} />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
                       </section>
                     )}
                   </section>

@@ -20,46 +20,214 @@
   display: grid;
   gap: 6px;
 }
-.package {
+/* What's Inside: a header, then one card per package. */
+.whatsInside {
   display: grid;
-  gap: 8px;
-  padding: 12px 0;
+  gap: 14px;
+  padding-top: 20px;
   border-top: 1px solid var(--line);
 }
-.package h3 {
+.whatsInsideHeader {
+  display: grid;
+  gap: 4px;
+}
+.whatsInsideHeader h3 {
   margin: 0;
   font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.whatsInsideHeader p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.packageList {
+  display: grid;
+  gap: 12px;
+}
+.package {
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+}
+.packageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.packageIdentity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.packageIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.packageMeta {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.packageMeta h4 {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
   overflow-wrap: anywhere;
 }
+.packageMeta p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.packageToggle {
+  flex: none;
+  align-self: flex-start;
+  white-space: nowrap;
+}
+/* File types as pills: the extension, then its count. */
 .types {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+}
+.types li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.typeName {
+  color: var(--text);
+  font-weight: 500;
+}
+.typeCount {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* The opened package: README and the full file list. */
+.packageDrawer {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.manifestBlock {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  overflow: hidden;
+}
+.manifestBlock > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--panel2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.summaryCount {
+  color: var(--muted);
+  font-weight: 400;
+}
+.manifestNote {
+  margin: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
 }
 .readme {
+  margin: 0;
+  padding: 12px 14px;
   max-height: 360px;
   overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font-size: 13px;
+  border-top: 1px solid var(--line);
 }
 .tree {
   display: grid;
-  gap: 2px;
   max-height: 360px;
+  overflow: auto;
   margin: 0;
   padding: 0;
-  overflow: auto;
   list-style: none;
-  font-size: 13px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
 }
 .tree li {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.tree li:last-child {
+  border-bottom: 0;
+}
+.tree li:hover {
+  background: var(--panel2);
+}
+.tree li > span:first-child {
   overflow-wrap: anywhere;
+  color: var(--text);
+}
+.tree li > span:last-child {
+  flex: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .package {
+    padding: 14px;
+  }
+  .packageHeader {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .packageIdentity {
+    flex: none;
+  }
+  .packageToggle {
+    align-self: flex-start;
+  }
 }

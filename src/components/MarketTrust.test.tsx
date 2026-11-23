@@ -94,12 +94,20 @@ it("shows a package's file types, then its files and README on request", async (
     entries: [{ path: "scripts/player.gd", size: 10, kind: "text" }]
   });
   await render(<WhatsInside productId="product" />);
-  expect(host.textContent).toContain(".gd · 1");
+  const pill = host.querySelector('[aria-label="File Types"] li');
+  expect(pill?.textContent).toBe(".gd1");
   expect(mocks.packageContents).not.toHaveBeenCalled();
-  await act(async () => button("View Files and README")!.click());
+  const inspect = button("Inspect Files & README")!;
+  expect(inspect.getAttribute("aria-expanded")).toBe("false");
+  await act(async () => inspect.click());
   expect(mocks.packageContents).toHaveBeenCalledWith("product", "f1");
   expect(host.textContent).toContain("# Kit");
   expect(host.textContent).toContain("scripts/player.gd");
+  const hide = button("Hide Contents")!;
+  expect(hide.getAttribute("aria-expanded")).toBe("true");
+  await act(async () => hide.click());
+  expect(host.textContent).not.toContain("scripts/player.gd");
+  expect(button("Inspect Files & README")).toBeTruthy();
 });
 
 it("offers only published, non-sample products for Built With", async () => {
