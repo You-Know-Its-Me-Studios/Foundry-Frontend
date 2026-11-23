@@ -1280,6 +1280,12 @@
   gap: 10px;
   padding-bottom: 12px;
 }
+/* Where a dragged task will land: a dashed outline the size of the card. */
+.alloy-app .alloy-task-ghost {
+  border: 2px dashed var(--alloy-border);
+  border-radius: var(--radius-small);
+  background: color-mix(in srgb, var(--alloy-border) 12%, transparent);
+}
 .alloy-app .alloy-task-card {
   position: relative;
   min-width: 0;

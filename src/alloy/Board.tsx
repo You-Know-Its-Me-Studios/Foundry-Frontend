@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Plus,
@@ -85,6 +85,17 @@ export function HubBoard({ communityId }: { communityId: string }) {
     [announcement, setAnnouncement] = useState(""),
     [grabbed, setGrabbed] = useState<string>(),
     [loadingMore, setLoadingMore] = useState<BoardColumn>();
+  // While a card is dragged: which card it is, its height, and where it would land.
+  const [dragging, setDragging] = useState<{ id: string; height: number }>(),
+    [landing, setLanding] = useState<{ column: BoardColumn; beforeId?: string }>();
+  const endDrag = () => {
+    setDragging(undefined);
+    setLanding(undefined);
+  };
+  const aim = (column: BoardColumn, beforeId?: string) =>
+    setLanding(current =>
+      current?.column === column && current.beforeId === beforeId ? current : { column, beforeId }
+    );
   const moveLock = useRef(false),
     generation = useRef(0),
     currentKey = useRef(key);
@@ -325,6 +336,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
   }
   function drop(event: DragEvent, column: BoardColumn, beforeId?: string) {
     const id = event.dataTransfer.getData("application/x-alloy-task");
+    endDrag();
     if (!id) return;
     event.preventDefault();
     event.stopPropagation();
@@ -541,10 +553,18 @@ export function HubBoard({ communityId }: { communityId: string }) {
                       state.data?.canWrite &&
                       query.archived !== "true" &&
                       event.dataTransfer.types.includes("application/x-alloy-task")
-                    )
+                    ) {
                       event.preventDefault();
+                      // Over the column's open space, the task would land at the end.
+                      if (event.target === event.currentTarget || !(event.target as Element).closest(".alloy-task-card, .alloy-task-ghost"))
+                        aim(column);
+                    }
                   }}
-                  onDrop={event => drop(event, column)}
+                  onDragLeave={event => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+                      setLanding(current => (current?.column === column ? undefined : current));
+                  }}
+                  onDrop={event => drop(event, column, landing?.column === column ? landing.beforeId : undefined)}
                 >
                   <header>
                     <h2 id={`column-${column}`}>
@@ -602,6 +622,16 @@ export function HubBoard({ communityId }: { communityId: string }) {
                   )}
                   <div className="alloy-board-cards">
                     {rows(column).map((task, index) => (
+                      <Fragment key={task.id}>
+                      {dragging && landing?.column === column && landing.beforeId === task.id && landing.beforeId !== dragging.id && (
+                        <div
+                          className="alloy-task-ghost"
+                          style={{ height: dragging.height }}
+                          aria-hidden="true"
+                          onDragOver={event => event.preventDefault()}
+                          onDrop={event => drop(event, column, task.id)}
+                        />
+                      )}
                       <article
                         className={`alloy-task-card${grabbed === task.id ? " is-grabbed" : ""}${selectedTask === task.id ? " is-selected" : ""}`}
                         key={task.id}
@@ -609,10 +639,14 @@ export function HubBoard({ communityId }: { communityId: string }) {
                         onDragStart={event => {
                           event.dataTransfer.setData("application/x-alloy-task", task.id);
                           event.dataTransfer.effectAllowed = "move";
+                          setDragging({ id: task.id, height: event.currentTarget.offsetHeight });
                         }}
+                        onDragEnd={endDrag}
                         onDragOver={event => {
-                          if (event.dataTransfer.types.includes("application/x-alloy-task"))
+                          if (event.dataTransfer.types.includes("application/x-alloy-task")) {
                             event.preventDefault();
+                            aim(column, task.id);
+                          }
                         }}
                         onDrop={event => drop(event, column, task.id)}
                       >
@@ -735,8 +769,20 @@ export function HubBoard({ communityId }: { communityId: string }) {
                           </div>
                         )}
                       </article>
+                      </Fragment>
                     ))}
-                    {!rows(column).length && <p className="alloy-board-empty">No Tasks</p>}
+                    {dragging && landing?.column === column && !landing.beforeId && (
+                      <div
+                        className="alloy-task-ghost"
+                        style={{ height: dragging.height }}
+                        aria-hidden="true"
+                        onDragOver={event => event.preventDefault()}
+                        onDrop={event => drop(event, column)}
+                      />
+                    )}
+                    {!rows(column).length && !(dragging && landing?.column === column) && (
+                      <p className="alloy-board-empty">No Tasks</p>
+                    )}
                     {state.data!.columns[column]?.next && (
                       <button
                         type="button"
