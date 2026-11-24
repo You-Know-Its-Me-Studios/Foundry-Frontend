@@ -61,7 +61,7 @@ const areaFor = (path: string): CourseArea =>
       : "course-page";
 export function CourseEditor() {
   const { courseId = "" } = useParams();
-  const { data, toast } = useApp();
+  const { data } = useApp();
   return (
     <CourseEditorBody
       key={`${data.session.profileId}:${courseId}`}
@@ -71,6 +71,7 @@ export function CourseEditor() {
   );
 }
 function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) {
+  const { toast } = useApp();
   const editor = useCourseDraft(id),
     navigate = useNavigate(),
     location = useLocation(),
