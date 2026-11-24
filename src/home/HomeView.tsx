@@ -213,15 +213,18 @@ export function HomeView({
         </div>
       </div>
       <div className="foundry-home-shell">
-        <section className="foundry-home-resources" aria-label="Marketplace, Learning and News">
+        <section className="foundry-home-resources" aria-label="Marketplace, Learning and Alloy">
           <article className="foundry-home-resource foundry-station ink">
             <p className="foundry-station-label" data-station="1">
               Station 01
             </p>
             <h2>Marketplace</h2>
-            <p>Games, tools and creative assets delivered through Foundry.</p>
+            <p>
+              Download and sell developer tools, games, and assets. Every upload is malware-scanned,
+              and paid sales pay out directly through Stripe.
+            </p>
             <Link className="foundry-home-link" to="/marketplace">
-              Find Products <ArrowRight size={18} />
+              Browse Marketplace <ArrowRight size={18} />
             </Link>
           </article>
           <div className="foundry-resource-block foundry-station ink">
@@ -232,17 +235,17 @@ export function HomeView({
               <div>
                 <h2>Learning</h2>
                 <p>
-                  Build the skills, workflows, and creative practice to do your best work with
-                  others.
+                  Practical courses, build breakdowns, and engineering workflows shared by working
+                  builders.
                 </p>
               </div>
             </div>
             <Link to="/learning/resources">
-              <span>Discover practical resources</span>
+              <span>Browse practical resources</span>
               <ArrowRight size={18} />
             </Link>
             <Link to="/learning/courses">
-              <span>Find your next course</span>
+              <span>Explore courses</span>
               <ArrowRight size={18} />
             </Link>
           </div>
@@ -252,26 +255,29 @@ export function HomeView({
             </p>
             <div className="foundry-resource-heading">
               <div>
-                <h2>News</h2>
-                <p>Latest news from around the web.</p>
+                <h2>Alloy Workspaces</h2>
+                <p>
+                  Private project rooms, versioned file reviews, and task boards built for small
+                  shipping teams.
+                </p>
               </div>
             </div>
-            <Link to="/news">
-              <span>Latest News</span>
+            <Link to="/how-it-works">
+              <span>See how Foundry + Alloy work</span>
               <ArrowRight size={18} />
             </Link>
           </div>
         </section>
         <section className="foundry-home-discovery" aria-labelledby="foundry-discovery-title">
           <div className="foundry-section-copy">
-            <p className="foundry-home-kicker">Built around the work</p>
+            <p className="foundry-home-kicker">Built around shipping</p>
             <h2 id="foundry-discovery-title">
-              The right connection <br />
-              changes the work.
+              Clear roles, real work, <br />
+              direct collaboration.
             </h2>
             <p>
-              Find projects to join or the people to bring yours to life. Start with a clear brief,
-              discover what others bring, and build a team around something that matters.
+              Publish a project brief with explicit scope and terms, inspect real portfolios before
+              inviting collaborators, and move straight into a dedicated Alloy workspace.
             </p>
             <form
               action="/projects"
@@ -323,30 +329,32 @@ export function HomeView({
             <div className="foundry-home-featured">{showcase}</div>
           </div>
         </section>
-        <section className="foundry-home-people" aria-labelledby="home-people">
-          <div className="foundry-window-heading">
-            <h2 id="home-people">People Behind the Work</h2>
-            <Link to="/people">
-              Explore People <ArrowRight size={18} />
-            </Link>
-          </div>
-          <div className="browse-grid">
-            <HomePeople state={peopleState} />
-          </div>
-        </section>
+        {peopleState.status !== "empty" && (
+          <section className="foundry-home-people" aria-labelledby="home-people">
+            <div className="foundry-window-heading">
+              <h2 id="home-people">People Behind the Work</h2>
+              <Link to="/people">
+                Explore People <ArrowRight size={18} />
+              </Link>
+            </div>
+            <div className="browse-grid">
+              <HomePeople state={peopleState} />
+            </div>
+          </section>
+        )}
         <section
           className="foundry-home-collaboration"
           aria-labelledby="foundry-collaboration-heading"
         >
           <div className="foundry-section-copy">
-            <p className="foundry-home-kicker">Alloy / your shared workspace</p>
+            <p className="foundry-home-kicker">Alloy · Shared Team Workspace</p>
             <h2 id="foundry-collaboration-heading">
-              When the team clicks, <br />
-              give the work a place.
+              Discussions, files, and <br />
+              tasks in one place.
             </h2>
             <p>
-              Keep the conversation, contributions, and next steps together. Alloy connects your
-              team’s discussions, shared work, feedback, and tasks in one focused workspace.
+              Keep versioned builds, audio/image feedback, room threads, and task boards together in
+              Alloy without juggling five disconnected tools.
             </p>
           </div>
           <CollaborationExample />
@@ -354,16 +362,19 @@ export function HomeView({
         <div className="foundry-home-next-steps">{nextSteps}</div>
         <section className="foundry-home-closing ink" aria-labelledby="foundry-closing-heading">
           <div className="foundry-home-closing-copy">
-            <p className="foundry-home-kicker">Your next chapter starts with a connection</p>
-            <h2 id="foundry-closing-heading">Ready to build with the right people?</h2>
-            <p>Post a project, find collaborators, or discover your next opportunity on Foundry.</p>
+            <p className="foundry-home-kicker">Start for free</p>
+            <h2 id="foundry-closing-heading">Ready to build and ship?</h2>
+            <p>
+              Start a project, open a free storefront, or browse developer tools and assets on
+              Foundry.
+            </p>
           </div>
           <div className="foundry-home-actions">
             <Link className="button large foundry-home-primary" to={start}>
               Post a project <ArrowRight size={18} />
             </Link>
-            <Link className="button large foundry-home-secondary" to="/people">
-              Find talent <ArrowRight size={18} />
+            <Link className="button large foundry-home-secondary" to="/marketplace">
+              Browse Marketplace <ArrowRight size={18} />
             </Link>
           </div>
         </section>

@@ -102,9 +102,9 @@ export function SetupProfile({
               })
             }
           >
-            <option value="private">Private</option>
-            <option value="members">Members — signed-in members</option>
-            <option value="public">Public — anyone</option>
+            <option value="private">Private (only you)</option>
+            <option value="members">Signed-In Users (Foundry accounts only)</option>
+            <option value="public">Public (anyone)</option>
           </select>
         </label>
         <p className="muted small">You can add work samples and more profile details later.</p>
@@ -120,7 +120,7 @@ export function SetupProfile({
             {value.visibility === "private"
               ? "Private Profile"
               : value.visibility === "members"
-                ? "Visible to Members"
+                ? "Signed-In Users Only"
                 : "Public Profile"}
           </small>
         </aside>

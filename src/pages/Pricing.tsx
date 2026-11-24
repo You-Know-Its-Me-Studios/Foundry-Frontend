@@ -48,15 +48,15 @@ export function Pricing() {
     fullAccess || !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
   const amityStarts = state.data?.amityAvailableOn;
   const allowance = (plan: MembershipBenefits) => [
-    `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
+    `${plan.introductions} project bids per month`,
     ...(plan.amityCredits > 0
       ? [
           plan.id === "free"
-            ? `${plan.amityCredits.toLocaleString()} Amity AI credits per calendar month, Fast mode (verified email)${
-                amityStarts ? `, available ${calendarLabel(amityStarts)}` : ""
+            ? `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast mode, verified email)${
+                amityStarts ? `, starting ${calendarLabel(amityStarts)}` : ""
               }`
-            : `${plan.amityCredits.toLocaleString()} Amity AI credits per subscription month, Fast and Deep modes${
-                amityStarts ? `, available ${calendarLabel(amityStarts)}` : ""
+            : `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast & Deep modes)${
+                amityStarts ? `, starting ${calendarLabel(amityStarts)}` : ""
               }`
         ]
       : []),
@@ -112,9 +112,10 @@ export function Pricing() {
               <p className="commerce-membership-sale" role="note">
                 {sale.firstMonthOnly ? (
                   <>
-                    <strong>Amity AI is not available yet:</strong> {sale.percent}% off the first
-                    month of {saleScope(sale)}. On an annual plan, that is {sale.percent}% off one
-                    month’s share of the yearly price. Renewals are at the regular price.
+                    <strong>Early-bird launch offer:</strong> {sale.percent}% off the first month of{" "}
+                    {saleScope(sale)} ahead of Amity AI’s rollout. On an annual plan, that is{" "}
+                    {sale.percent}% off one month’s share of the yearly price. Renewals are at the
+                    regular price.
                   </>
                 ) : (
                   <>
@@ -223,6 +224,12 @@ export function Pricing() {
                 );
               })}
             </div>
+            <p className="commerce-pricing-trust" role="note">
+              <span>Powered by Stripe</span>
+              <span>Direct payouts with no Foundry holds</span>
+              <span>Free products are always free to list</span>
+              <span>Cancel anytime</span>
+            </p>
             {p.featureMatrix?.length ? (
               <section className="commerce-comparison">
                 <h2>Compare Memberships</h2>
@@ -274,25 +281,52 @@ export function Pricing() {
             ) : null}
             {person && <SellerSavings annual={annual} />}
             <section className="commerce-commercial-copy" id="marketplace-plans">
-              <h2>Good to know</h2>
-              <ul className="commerce-fine-print">
-                <li>
-                  A project bid is only used when a new project or role proposal goes through.
-                </li>
-                <li>Project bids and Amity AI credits refresh monthly and don’t roll over.</li>
-                <li>
-                  Prefer not to subscribe? Amity AI credit packs are pay-as-you-go: 250 credits for
-                  $5 or 600 for $10, one-time, and pack credits never expire.
-                </li>
-                <li>Storage is shared across Foundry, Alloy, courses and the marketplace.</li>
-                <li>If you downgrade, you get 30 days to bring your files under the new limit.</li>
-                <li>
-                  Platform fee on paid sales: {tiers.free.productCommissionBps / 100}% Free,{" "}
-                  {tiers.plus.productCommissionBps / 100}% Plus,{" "}
-                  {tiers.pro.productCommissionBps / 100}% Pro ({p.marketplaceFeeBps / 100}% on cash
-                  work and services). Taxes and processing are shown at checkout.
-                </li>
-              </ul>
+              <h2>Pricing & Billing FAQ</h2>
+              <div className="commerce-pricing-faq">
+                <details>
+                  <summary>Can I publish free products on the Free plan?</summary>
+                  <p>
+                    Yes. Free storefronts and genuinely free products do not count toward your paid
+                    product limit and do not require Stripe onboarding or identity verification.
+                  </p>
+                </details>
+                <details>
+                  <summary>How do paid sales and payouts work?</summary>
+                  <p>
+                    Paid sales run as direct charges on your own Stripe Connected Account. Stripe
+                    pays you on your own payout schedule; Foundry never holds your funds and only
+                    takes its disclosed platform fee ({tiers.free.productCommissionBps / 100}% Free,{" "}
+                    {tiers.plus.productCommissionBps / 100}% Plus,{" "}
+                    {tiers.pro.productCommissionBps / 100}% Pro; {p.marketplaceFeeBps / 100}% on
+                    cash work and services).
+                  </p>
+                </details>
+                <details>
+                  <summary>How does shared storage work?</summary>
+                  <p>
+                    Storage is shared across Foundry, Alloy, Courses, and the Marketplace. When you
+                    publish a newer version of a Marketplace product and choose Replace Previous
+                    Release, old files stop counting toward your storage limit.
+                  </p>
+                </details>
+                <details>
+                  <summary>What happens if I downgrade or cancel?</summary>
+                  <p>
+                    You keep your current plan until the end of your paid billing period. If your
+                    stored files exceed the lower tier, you get 30 days to trim uploads before
+                    oldest non-protected files are cleaned up. Existing buyer deliveries stay safe.
+                  </p>
+                </details>
+                <details>
+                  <summary>How do Project Bids and Amity AI credits work?</summary>
+                  <p>
+                    A project bid is only used when a new project or role proposal is submitted.
+                    Monthly bids and Amity AI credits refresh each billing period and do not roll
+                    over. One-time Amity AI credit packs (250 credits for $5 or 600 for $10) never
+                    expire.
+                  </p>
+                </details>
+              </div>
             </section>
           </>
         )}

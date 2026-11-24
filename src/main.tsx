@@ -594,6 +594,7 @@ const routes: RouteObject[] = [
           ...[
             "how-it-works",
             "about",
+            "security",
             "biometric-data-policy",
             "guidelines",
             "terms",

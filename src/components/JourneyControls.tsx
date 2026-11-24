@@ -45,9 +45,9 @@ export function ProfileVisibility({
     <fieldset>
       <legend>Who Can Discover Your Profile?</legend>
       {[
-        ["private", "Keep My Profile Private"],
-        ["members", "Signed-In Members"],
-        ["public", "Everyone in People"]
+        ["private", "Private (Only Visible to You)"],
+        ["members", "Signed-In Users (Foundry Accounts Only)"],
+        ["public", "Public (Anyone, Including Visitors Without an Account)"]
       ].map(([id, title]) => (
         <label className="radio-option" key={id}>
           <input

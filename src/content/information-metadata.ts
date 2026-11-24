@@ -34,6 +34,11 @@ export const informationMetadata: Record<string, { title: string; description: s
     description:
       "An AI-first community welcoming AI-assisted and conventional development. Present your work, learn, find collaborators, and distribute products."
   },
+  "/security": {
+    title: "Security & Trust",
+    description:
+      "How Foundry scans uploaded files, isolates downloads, processes direct Stripe payments, and protects account and identity data."
+  },
   "/how-it-works": {
     title: "How It Works",
     description:

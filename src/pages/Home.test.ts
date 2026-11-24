@@ -253,23 +253,23 @@ it("does not confuse spotlight owner data with the homepage people request", asy
     { id: "spotlight-owner", name: "Spotlight Owner", visibility: "public" }
   ];
   await render();
-  const section = () => container.querySelector(".foundry-home-people")!;
-  expect(section().textContent).toContain("Loading People");
-  expect(section().textContent).not.toContain("Spotlight Owner");
+  const section = () => container.querySelector(".foundry-home-people");
+  expect(section()?.textContent).toContain("Loading People");
+  expect(section()?.textContent).not.toContain("Spotlight Owner");
   mocks.people.data = { items: [], total: 0 };
   await render();
-  expect(section().textContent).toContain("No public profiles to display");
+  expect(section()).toBeNull();
   mocks.people.error = new Error("People request failed");
   await render();
-  expect(section().querySelector('[role="alert"]')?.textContent).toContain(
+  expect(section()?.querySelector('[role="alert"]')?.textContent).toContain(
     "People could not be loaded"
   );
-  await act(() => section().querySelector<HTMLButtonElement>("button")!.click());
+  await act(() => section()!.querySelector<HTMLButtonElement>("button")!.click());
   expect(mocks.people.refresh).toHaveBeenCalledOnce();
   mocks.people.error = undefined;
   mocks.people.data = { items: [], total: 0 };
   await render();
-  expect(section().textContent).toContain("No public profiles");
+  expect(section()).toBeNull();
 });
 
 it("keeps the actual server people markup identical to the initial client state", async () => {

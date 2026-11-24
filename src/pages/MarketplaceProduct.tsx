@@ -11,7 +11,8 @@ import {
   Cube,
   Monitor,
   Cpu,
-  Package
+  Package,
+  ShieldCheck
 } from "@phosphor-icons/react";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseReturn } from "../components/BrowseReturn";
@@ -422,6 +423,23 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </button>
                 ))}
                 <ErrorBox error={task.error} />
+                <ul className="market-trust-list" aria-label="Safety and Delivery">
+                  <li>
+                    <ShieldCheck size={16} aria-hidden="true" />
+                    <span>Scanned with ClamAV &amp; served from isolated delivery storage</span>
+                  </li>
+                  {p.pricing !== "free" && (
+                    <li>
+                      <ShieldCheck size={16} aria-hidden="true" />
+                      <span>Direct Stripe checkout to the creator’s verified account</span>
+                    </li>
+                  )}
+                  <li>
+                    <Link className="text-link" to="/security" target="_blank" rel="noopener noreferrer">
+                      How Foundry protects downloads &amp; payments
+                    </Link>
+                  </li>
+                </ul>
                 <div className="market-purchase-secondary">
                   <Link className="text-link" to={`/workspace/marketplace-support?product=${id}`}>
                     Product Support

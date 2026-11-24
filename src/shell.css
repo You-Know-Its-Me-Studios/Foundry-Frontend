@@ -652,6 +652,14 @@
   line-height: 1.5;
   margin: 0;
 }
+.foundry-footer-social a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.foundry-footer-social a:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
 @media (max-width: 760px) {
   .foundry-footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));

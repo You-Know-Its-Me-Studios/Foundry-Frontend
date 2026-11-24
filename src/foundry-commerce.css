@@ -388,6 +388,27 @@
   display: grid;
   gap: 12px;
 }
+.market-trust-list {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.market-trust-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  line-height: 1.45;
+}
+.market-trust-list svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--success, var(--accent));
+}
 .commerce-store-identity {
   display: flex;
   align-items: center;
@@ -654,6 +675,35 @@
 }
 .commerce-fine-print li + li {
   margin-top: 4px;
+}
+.commerce-pricing-trust {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 13px;
+}
+.commerce-pricing-faq {
+  display: grid;
+  gap: 4px;
+}
+.commerce-pricing-faq details {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.commerce-pricing-faq summary {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.commerce-pricing-faq details p {
+  margin: 8px 0 4px;
 }
 .commerce-library-page .market-library-grid {
   display: grid;

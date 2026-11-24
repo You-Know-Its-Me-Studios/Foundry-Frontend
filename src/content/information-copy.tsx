@@ -127,17 +127,117 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              Foundry is operated by You Know Its Me Studios, Inc. in Saint Augustine, Florida, United
-              States.
+              Foundry is operated by You Know Its Me Studios in Saint Augustine, Florida, United
+              States. Follow studio updates on{" "}
+              <a href="https://x.com/_ykims_" target="_blank" rel="noopener noreferrer">
+                X (@_ykims_)
+              </a>{" "}
+              and{" "}
+              <a
+                href="https://www.reddit.com/user/YouKnowItsMeStudios/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Reddit (u/YouKnowItsMeStudios)
+              </a>
+              .
             </p>
             <p>
               For support or questions about the service, contact {contact}. Send legal and privacy
-              requests to {legalContact}. Read
-              the <Link to="/terms">Terms of Service</Link>,{" "}
+              requests to {legalContact}. Read the <Link to="/security">Security & Trust</Link>{" "}
+              overview, <Link to="/terms">Terms of Service</Link>,{" "}
               <Link to="/privacy">Privacy Policy</Link>, and{" "}
               <Link to="/guidelines">Community Guidelines</Link>.
             </p>
           </>
+        )
+      }
+    ]
+  },
+  security: {
+    title: "Security & Trust",
+    intro:
+      "How Foundry inspects uploaded files, isolates downloads, processes payments, and protects member accounts and identity verification data.",
+    sections: [
+      {
+        id: "files",
+        title: "Automated File Inspection & Isolated Delivery",
+        body: (
+          <>
+            <p>
+              Every file uploaded to Foundry, Alloy, Courses, or the Marketplace passes automated
+              file inspection and ClamAV malware scanning before it becomes downloadable. Files that
+              fail inspection or trigger a threat detection are quarantined and blocked from
+              distribution.
+            </p>
+            <p>
+              Approved downloads are served from isolated Cloudflare R2 delivery origins using
+              short-lived, signed access links. For ZIP packages where the creator enables preview,
+              buyers can inspect the file tree and README directly in the browser via{" "}
+              <strong>What’s Inside</strong> before downloading anything to their machine.
+            </p>
+          </>
+        )
+      },
+      {
+        id: "payments",
+        title: "Direct Stripe Payments & Zero Payout Holds",
+        body: (
+          <>
+            <p>
+              All paid memberships and Marketplace transactions are processed by Stripe. Foundry
+              never sees or stores full credit card numbers or bank account credentials.
+            </p>
+            <p>
+              Paid Marketplace sales run as direct charges on the seller’s own Stripe Connected
+              Account. Sellers receive payouts directly on Stripe’s schedule rather than waiting on
+              Foundry to hold or manually release funds.
+            </p>
+          </>
+        )
+      },
+      {
+        id: "accounts",
+        title: "Account Protection & Abuse Prevention",
+        body: (
+          <>
+            <p>
+              Passwords are stored as salted hashes, application sessions use HTTP-only cookies, and
+              members can enable TOTP multi-factor authentication (MFA) and review or revoke
+              signed-in devices from Account & Sign-In settings.
+            </p>
+            <p>
+              Authentication endpoints and anonymous free downloads are protected by Cloudflare
+              Turnstile and rate limiting to block automated credential stuffing and download abuse.
+            </p>
+          </>
+        )
+      },
+      {
+        id: "identity",
+        title: "Privacy-First Identity Verification",
+        body: (
+          <p>
+            Paid selling requires government-ID verification handled by Didit. Foundry receives only
+            the verification decision and check references, never your ID images, selfie, or face
+            data. Didit destroys captured verification images and biometric data within 30 days. See
+            the{" "}
+            <Link to="/biometric-data-policy" target="_blank" rel="noopener noreferrer">
+              Biometric Data Policy
+            </Link>{" "}
+            for full details.
+          </p>
+        )
+      },
+      {
+        id: "reporting",
+        title: "Reporting Vulnerabilities or Malicious Files",
+        body: (
+          <p>
+            If you discover a security issue, suspicious package, or rights violation, report it
+            directly from the listing or email {legalContact} (or {contact} for general account
+            support).
+          </p>
         )
       }
     ]

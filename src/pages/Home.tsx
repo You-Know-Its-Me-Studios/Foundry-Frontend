@@ -23,18 +23,19 @@ export function Home() {
     person && !mfaChallenge
       ? "/projects/new"
       : authenticationPath(mfaChallenge ? "/sign-in/mfa" : "/register", "foundry", "/projects/new");
-  const excludedPeople = [
-    ...data.blockedPeople.map(person => person.id),
+  const blockedIds = data.blockedPeople.map(person => person.id);
+  const excludedProjectOwners = [
+    ...blockedIds,
     ...(data.session.profileId ? [data.session.profileId] : [])
   ];
   // One bounded public-directory read, independent of the spotlight's owners.
-  // It starts in the same loading state as the server's anonymous first paint.
+  // Public profiles (including your own if set to Public) appear here.
   const people = useExpansion("catalog:true:home", () =>
-    services.catalog.people({ page: 1, pageSize: 3, publicOnly: true, excludeSelf: true })
+    services.catalog.people({ page: 1, pageSize: 3, publicOnly: true })
   );
   const publicPeople =
     people.data?.items.filter(
-      profile => profile.visibility === "public" && !excludedPeople.includes(profile.id)
+      profile => profile.visibility === "public" && !blockedIds.includes(profile.id)
     ) || [];
   const peopleState: HomePeopleState = people.error
     ? { status: "error", retry: () => void people.refresh() }
@@ -52,7 +53,7 @@ export function Home() {
             )
           }
         : { status: "empty" };
-  const featured = homeProjects(data.projects, data.roles, excludedPeople, route.counts).map(
+  const featured = homeProjects(data.projects, data.roles, excludedProjectOwners, route.counts).map(
     ({ project }) => project
   );
   // The first recruiting project sits beside the hero; the next three fill the discovery row.

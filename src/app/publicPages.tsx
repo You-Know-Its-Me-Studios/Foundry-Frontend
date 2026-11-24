@@ -7,7 +7,7 @@ import { EDITORIAL_PATHS } from "../domain/editorial-paths";
 type PageComponent = ComponentType<any>;
 type PublicPage = { path: string; load: () => Promise<PageComponent>; props?: Record<string, unknown> };
 
-const INFORMATION_PAGES = ["about", "biometric-data-policy", "how-it-works", "guidelines", "help", "terms", "privacy", "commercial-access-agreement"];
+const INFORMATION_PAGES = ["about", "security", "biometric-data-policy", "how-it-works", "guidelines", "help", "terms", "privacy", "commercial-access-agreement"];
 
 /** Every page the edge renders for anonymous visitors. The worker renders the matched page into
  * the initial HTML; the browser loads only that page's code before hydrating it. */

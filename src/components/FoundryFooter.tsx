@@ -28,6 +28,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/pricing">Pricing</Link>
         <Link to="/news">News</Link>
         <Link to="/roadmap">Roadmap</Link>
+        <Link to="/security">Security & Trust</Link>
         <Link to="/help">Help & FAQ</Link>
         <a href={`mailto:${supportContactEmail}`}>Contact Support</a>
       </nav>
@@ -46,9 +47,21 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
       </nav>
       <div className="foundry-footer-bottom">
         <small>
-          © {new Date().getFullYear()} Foundry
+          © {new Date().getFullYear()} Foundry · You Know Its Me Studios
         </small>
-        <span>Bring Your Idea. Build What Comes Next.</span>
+        <div className="foundry-footer-social">
+          <a href="https://x.com/_ykims_" target="_blank" rel="noopener noreferrer">
+            X (@_ykims_)
+          </a>
+          {" · "}
+          <a
+            href="https://www.reddit.com/user/YouKnowItsMeStudios/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Reddit (YouKnowItsMeStudios)
+          </a>
+        </div>
       </div>
     </footer>
   );

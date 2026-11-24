@@ -11,7 +11,7 @@ export const DIRECTORY_PATHS = [
   "/marketplace",
   "/crews"
 ];
-export const INFORMATION_PATHS = ["/about", "/how-it-works", "/help", "/biometric-data-policy"];
+export const INFORMATION_PATHS = ["/about", "/security", "/how-it-works", "/help", "/biometric-data-policy"];
 export const POLICY_PATHS: Record<string, string> = {
   "/terms": "terms",
   "/privacy": "privacy",
