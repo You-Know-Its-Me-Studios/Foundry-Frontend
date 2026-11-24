@@ -3,7 +3,7 @@ import { ServiceError } from "../domain/models";
 import { useEffectEvent, useEffect, useRef, useState, type SetStateAction } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { useApp, useTask } from "../app/state";
+import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market, type StoreInput } from "../services/marketplace";
 import type { MarketAccount, PublicMarketStore } from "../domain/marketplace";
@@ -22,6 +22,9 @@ const storeBlank: StoreInput = {
   supportEmail: "",
   supportText: "",
   sellerDisclosure: "",
+  defaultLicenseKind: "",
+  defaultRefundPolicyId: "",
+  defaultUpdatePolicy: "",
   revision: 0
 };
 export function StorefrontForm({
@@ -113,6 +116,9 @@ export function StorefrontForm({
             supportEmail: store.supportEmail,
             supportText: store.supportText,
             sellerDisclosure: store.sellerDisclosure,
+            defaultLicenseKind: store.defaultLicenseKind || "",
+            defaultRefundPolicyId: store.defaultRefundPolicyId || "",
+            defaultUpdatePolicy: store.defaultUpdatePolicy || "",
             revision: store.revision,
             ...(onboarding ? initialDraft : {})
           }
@@ -268,6 +274,12 @@ export function StorefrontForm({
                 onChange={e => setForm({ ...form, sellerDisclosure: e.target.value })}
               />
             </Field>
+            <StoreProductDefaults
+              storeId={store.id}
+              value={form}
+              error={errors.defaultRefundPolicyId}
+              onChange={value => setForm(current => ({ ...current, ...value }))}
+            />
           </>
         )}
         <ErrorBox
@@ -325,6 +337,83 @@ export function StorefrontForm({
         />
       )}
     </>
+  );
+}
+
+type ProductDefaults = Pick<
+  StoreInput,
+  "defaultLicenseKind" | "defaultRefundPolicyId" | "defaultUpdatePolicy"
+>;
+/** Terms a storefront's new products start from. Each product still saves its own exact
+ * license, refund and update policy versions when it is created. */
+function StoreProductDefaults({
+  storeId,
+  value,
+  error,
+  onChange
+}: {
+  storeId: string;
+  value: ProductDefaults;
+  error?: string;
+  onChange: (value: Partial<ProductDefaults>) => void;
+}) {
+  const person = usePerson()!;
+  // Shares the product editor's account read, which carries the current policy choices.
+  const account = useExpansion(`market-editor-account:${person.id}:${storeId}`, () =>
+    market.account({ targetId: storeId })
+  );
+  return (
+    <fieldset className="form-stack">
+      <legend>Default Terms for New Products</legend>
+      <p className="small muted">
+        New products start with these terms. You confirm them on each product before it is
+        published, and each product keeps the exact policy version it was published with.
+      </p>
+      <ErrorBox error={account.error} retry={() => void account.refresh()} />
+      <div className="form-grid">
+        <Field label="Default License">
+          <select
+            value={value.defaultLicenseKind}
+            onChange={e => onChange({ defaultLicenseKind: e.target.value })}
+          >
+            <option value="">No Default</option>
+            {account.data?.licenses.map(license => (
+              <option value={license.id} key={`${license.id}@${license.version}`}>
+                {license.title}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Default Refund Policy" error={error}>
+          <select
+            value={value.defaultRefundPolicyId}
+            onChange={e => onChange({ defaultRefundPolicyId: e.target.value })}
+          >
+            <option value="">No Default</option>
+            {account.data?.refunds.map(policy => (
+              <option value={policy.id} key={policy.id}>
+                {policy.title}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Default Update Entitlement">
+          <select
+            value={value.defaultUpdatePolicy}
+            onChange={e =>
+              onChange({
+                defaultUpdatePolicy: e.target.value as ProductDefaults["defaultUpdatePolicy"]
+              })
+            }
+          >
+            <option value="">No Default</option>
+            <option value="purchased-release">Purchased Release</option>
+            <option value="one-year">One Year of Updates</option>
+            <option value="all-updates">All Future Updates</option>
+          </select>
+        </Field>
+      </div>
+    </fieldset>
   );
 }
 

@@ -477,6 +477,9 @@ export interface PublicMarketStore {
   supportEmail: string;
   supportText: string;
   sellerDisclosure: string;
+  defaultLicenseKind?: string;
+  defaultRefundPolicyId?: string;
+  defaultUpdatePolicy?: "" | "purchased-release" | "one-year" | "all-updates";
   ownerId: string;
   state: string;
   revision: number;

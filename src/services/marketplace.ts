@@ -57,6 +57,9 @@ export interface StoreInput {
   supportEmail: string;
   supportText: string;
   sellerDisclosure: string;
+  defaultLicenseKind: string;
+  defaultRefundPolicyId: string;
+  defaultUpdatePolicy: "" | "purchased-release" | "one-year" | "all-updates";
   revision: number;
 }
 export interface MarketBilling {

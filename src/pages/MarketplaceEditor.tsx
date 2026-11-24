@@ -15,8 +15,19 @@ import {
 } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements, sellingRequirementsOf } from "../components/SellingRequirements";
+import {
+  ReadyToSellChecklist,
+  readyToSell,
+  useSellingReadiness,
+  type ReadyItem
+} from "../components/ReadyToSell";
 import { Confirm, Empty, ErrorBox, Field, PageHead } from "../components/ui";
-import { MARKET_CATEGORIES, type MarketProductInput } from "../domain/marketplace";
+import {
+  MARKET_CATEGORIES,
+  type LicenseKind,
+  type MarketProductInput,
+  type PublicMarketStore
+} from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { ReleaseManager } from "./MarketplaceReleaseManager";
 import { TeamTierEditor } from "../components/TeamLicense";
@@ -69,6 +80,48 @@ const blankProduct = (): MarketProductInput => ({
   freePlay: "members",
   demoPlay: "anonymous"
 });
+/** The license templates the server accepts for each category. The first is the standard
+ * personal license a free product starts with. */
+function categoryLicenses(category: MarketProductInput["category"]): LicenseKind[] {
+  if (category === "small-games") return ["game-personal"];
+  if (category === "game-assets") return ["asset-personal", "asset-commercial"];
+  if (category === "audio") return ["audio-personal", "audio-commercial"];
+  return ["code-commercial"];
+}
+/** The license a product in this category starts with: the store default when it fits. */
+function startingLicense(category: MarketProductInput["category"], shop?: PublicMarketStore) {
+  const allowed = categoryLicenses(category);
+  const preferred = shop?.defaultLicenseKind as LicenseKind | undefined;
+  return preferred && allowed.includes(preferred) ? preferred : allowed[0];
+}
+/** A new product starts from the storefront's default terms. Saving still stamps the exact
+ * policy versions onto the product. */
+function withStoreDefaults(product: MarketProductInput, shop?: PublicMarketStore) {
+  if (!shop) return product;
+  const kind = startingLicense(product.category, shop);
+  return {
+    ...product,
+    licenses: product.licenses.map(license =>
+      license.kind === "upstream" ? license : { ...license, kind, templateVersion: undefined }
+    ),
+    refundPolicyId: shop.defaultRefundPolicyId || product.refundPolicyId,
+    updatePolicy: shop.defaultUpdatePolicy
+      ? { kind: shop.defaultUpdatePolicy, majorVersion: "" }
+      : product.updatePolicy
+  };
+}
+const AI_DISCLOSURES = [
+  ["No AI Used", "No AI tools were used to create this product."],
+  [
+    "AI-Assisted",
+    "AI tools assisted with parts of this product. I reviewed, edited and tested everything included."
+  ],
+  [
+    "AI-Generated",
+    "Significant parts of this product were generated with AI tools. I reviewed and tested the generated work before including it."
+  ]
+] as const;
+const TERMS_FIELDS = ["licenses", "refundPolicyId", "updatePolicy", "pricing"] as const;
 
 export function MarketplaceEditor() {
   const [discard, setDiscard] = useState(false),
@@ -93,7 +146,10 @@ export function MarketplaceEditor() {
     [form, setForm] = useState<MarketProductInput>(blankProduct),
     [dirty, setDirty] = useState(false),
     [confirm, setConfirm] = useState<"publish" | "delist" | "abandon">(),
-    [sellingOpen, setSellingOpen] = useState(false),
+    // "publish" retries the publish after setup; "setup" only refreshes the checklist.
+    [sellingOpen, setSellingOpen] = useState<false | "publish" | "setup">(false),
+    [termsConfirmed, setTermsConfirmed] = useState(false),
+    [editTerms, setEditTerms] = useState(false),
     [date, setDate] = useState(""),
     [reason, setReason] = useState("");
   const promotionMembership = useMembership();
@@ -154,6 +210,42 @@ export function MarketplaceEditor() {
       ].map(policy => [policy.id, policy])
     ).values()
   ];
+  // Fixed Price and Pay What You Want listings pass the Ready to Sell checklist; free ones skip it.
+  const paid = form.pricing !== "free";
+  const readiness = useSellingReadiness("marketplace", paid);
+  const termsValid =
+    !!form.refundPolicyId &&
+    (form.updatePolicy.kind !== "major-version" || !!form.updatePolicy.majorVersion.trim()) &&
+    form.licenses.every(
+      license =>
+        license.kind !== "upstream" || (!!license.upstreamName.trim() && !!license.upstreamText.trim())
+    );
+  const sellItems: ReadyItem[] = [
+    {
+      id: "terms",
+      label: "License, Refund Policy and Update Policy Confirmed",
+      complete: termsValid && termsConfirmed
+    },
+    {
+      id: "rights",
+      label: "Rights and AI Disclosure Confirmed",
+      complete: form.rightsConfirmed && !!form.aiDisclosure.trim()
+    }
+  ];
+  const sellReady = !paid || readyToSell(readiness, sellItems);
+  const storeDefaults =
+    !!shop && !!(shop.defaultRefundPolicyId || shop.defaultUpdatePolicy || shop.defaultLicenseKind);
+  const usingStoreDefaults =
+    storeDefaults &&
+    (!shop.defaultRefundPolicyId || form.refundPolicyId === shop.defaultRefundPolicyId) &&
+    (!shop.defaultUpdatePolicy || form.updatePolicy.kind === shop.defaultUpdatePolicy) &&
+    (!shop.defaultLicenseKind || form.licenses.every(license => license.kind === shop.defaultLicenseKind));
+  const defaultsApplied = useRef(false);
+  useEffect(() => {
+    if (id !== "new" || !shop || dirty || defaultsApplied.current) return;
+    defaultsApplied.current = true;
+    setForm(current => withStoreDefaults(current, shop));
+  }, [id, shop, dirty]);
   useEffect(() => {
     if (
       state.data &&
@@ -242,6 +334,8 @@ export function MarketplaceEditor() {
   const change = (value: Partial<MarketProductInput>) => {
     editRevision.current++;
     setSaveNotice("");
+    // Changed terms need a fresh confirmation before a paid listing can publish.
+    if (TERMS_FIELDS.some(key => key in value)) setTermsConfirmed(false);
     setForm(current => ({ ...current, ...value }));
     setDirty(true);
   };
@@ -345,11 +439,23 @@ export function MarketplaceEditor() {
                       <Field label="Category">
                         <select
                           value={form.category}
-                          onChange={e =>
+                          onChange={e => {
+                            const category = e.target.value as MarketProductInput["category"];
+                            const allowed = categoryLicenses(category);
+                            // Licenses that do not fit the new category switch to its standard one.
                             change({
-                              category: e.target.value as MarketProductInput["category"]
-                            })
-                          }
+                              category,
+                              licenses: form.licenses.map(license =>
+                                license.kind === "upstream" || allowed.includes(license.kind)
+                                  ? license
+                                  : {
+                                      ...license,
+                                      kind: startingLicense(category, shop),
+                                      templateVersion: undefined
+                                    }
+                              )
+                            });
+                          }}
                         >
                           {MARKET_CATEGORIES.map(c => (
                             <option key={c.value} value={c.value}>
@@ -456,6 +562,39 @@ export function MarketplaceEditor() {
                         />
                       </Field>
                     )}
+                    {/* Rights and AI disclosure sit with the details so a free product needs
+                        only Details, Previews and Releases before it publishes. */}
+                    <Field label="AI Involvement">
+                      <div className="market-ai-presets" role="group" aria-label="AI Involvement Presets">
+                        {AI_DISCLOSURES.map(([label, text]) => (
+                          <button
+                            key={label}
+                            type="button"
+                            className="button subtle small"
+                            aria-pressed={form.aiDisclosure === text}
+                            onClick={() => change({ aiDisclosure: text })}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                      <textarea
+                        value={form.aiDisclosure}
+                        maxLength={4000}
+                        aria-label="AI Involvement Details"
+                        placeholder="What AI contributed and what you reviewed, changed or created yourself. State if none was used."
+                        onChange={e => change({ aiDisclosure: e.target.value })}
+                      />
+                    </Field>
+                    <label className="checkbox-label market-consent">
+                      <input
+                        type="checkbox"
+                        checked={form.rightsConfirmed}
+                        onChange={e => change({ rightsConfirmed: e.target.checked })}
+                      />
+                      I Have the Distribution Rights and Have Included Required Upstream Licenses
+                      and Notices
+                    </label>
                   </>
                 )}
                 {editorStage === productStages[1][0] && (
@@ -496,14 +635,6 @@ export function MarketplaceEditor() {
                         />
                       </Field>
                     </div>
-                    <Field label="AI Involvement">
-                      <textarea
-                        value={form.aiDisclosure}
-                        maxLength={4000}
-                        placeholder="What AI contributed and what you reviewed, changed or created yourself. State if none was used."
-                        onChange={e => change({ aiDisclosure: e.target.value })}
-                      />
-                    </Field>
                     <h3>Dependencies & Notices</h3>
                     {form.dependencies.map((dep, i) => (
                       <div className="market-editor-row" key={dependencyKey(dep)}>
@@ -575,22 +706,32 @@ export function MarketplaceEditor() {
                 {editorStage === productStages[3][0] && (
                   <>
                     <h3>Price & Licenses</h3>
-                    <Field
-                      label="Product Tax Classification"
-                      hint="Required before paid checkout. Select the actual product and delivery type."
-                    >
-                      <select
-                        value={form.taxCode || ""}
-                        onChange={e => change({ taxCode: e.target.value })}
+                    {paid && (
+                      <ReadyToSellChecklist
+                        scope="marketplace"
+                        readiness={readiness}
+                        items={sellItems}
+                        onSetup={() => setSellingOpen("setup")}
+                      />
+                    )}
+                    {paid && (
+                      <Field
+                        label="Product Tax Classification"
+                        hint="Required before paid checkout. Select the actual product and delivery type."
                       >
-                        <option value="">Not Selected</option>
-                        {account.data?.taxCodes.map(t => (
-                          <option value={t.id} key={t.id}>
-                            {t.label}
-                          </option>
-                        ))}
-                      </select>
-                    </Field>
+                        <select
+                          value={form.taxCode || ""}
+                          onChange={e => change({ taxCode: e.target.value })}
+                        >
+                          <option value="">Not Selected</option>
+                          {account.data?.taxCodes.map(t => (
+                            <option value={t.id} key={t.id}>
+                              {t.label}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    )}
                     <Field label="Pricing">
                       <select
                         value={form.pricing}
@@ -615,6 +756,13 @@ export function MarketplaceEditor() {
                         <option value="pay-what-you-want">Pay What You Want</option>
                       </select>
                     </Field>
+                    {!paid && (
+                      <p className="small muted">
+                        Free products need no payout setup, refund policy or update terms. To
+                        sell, choose Fixed Price or Pay What You Want and complete the Ready to
+                        Sell checklist.
+                      </p>
+                    )}
                     <ErrorBox error={policyChoices.error} />
                     {(policyChoices.data?.policyPages?.licenses ||
                       account.data?.policyPages?.licenses) && (
@@ -777,28 +925,45 @@ export function MarketplaceEditor() {
                         )}
                       </section>
                     ))}
-                    <button
-                      className="button subtle"
-                      type="button"
-                      onClick={() =>
-                        change({
-                          licenses: [
-                            ...form.licenses,
-                            {
-                              id: crypto.randomUUID(),
-                              kind: "code-commercial",
-                              price: 0,
-                              minimum: 0,
-                              upstreamName: "",
-                              upstreamText: "",
-                              attribution: ""
-                            }
-                          ]
-                        })
-                      }
-                    >
-                      Add License Option
-                    </button>
+                    {paid && (
+                      <button
+                        className="button subtle"
+                        type="button"
+                        onClick={() =>
+                          change({
+                            licenses: [
+                              ...form.licenses,
+                              {
+                                id: crypto.randomUUID(),
+                                kind: startingLicense(form.category, shop),
+                                price: 0,
+                                minimum: 0,
+                                upstreamName: "",
+                                upstreamText: "",
+                                attribution: ""
+                              }
+                            ]
+                          })
+                        }
+                      >
+                        Add License Option
+                      </button>
+                    )}
+                    {paid && usingStoreDefaults && !editTerms && (
+                      <p className="market-store-defaults">
+                        <span>
+                          Using your store defaults:{" "}
+                          {refundPolicies.find(r => r.id === form.refundPolicyId)?.title ||
+                            "Refund Policy"}{" "}
+                          · {marketLabel(form.updatePolicy.kind)}
+                        </span>
+                        <button className="text-link" type="button" onClick={() => setEditTerms(true)}>
+                          Change
+                        </button>
+                      </p>
+                    )}
+                    {paid && (!usingStoreDefaults || editTerms) && (
+                      <>
                     <div className="form-grid">
                       <Field label="Update Entitlement">
                         <select
@@ -866,6 +1031,19 @@ export function MarketplaceEditor() {
                       <summary>Selected Refund Policy</summary>
                       <p>{refundPolicies.find(r => r.id === form.refundPolicyId)?.text}</p>
                     </details>
+                      </>
+                    )}
+                    {paid && (
+                      <label className="checkbox-label market-consent">
+                        <input
+                          type="checkbox"
+                          checked={termsConfirmed}
+                          disabled={!termsValid}
+                          onChange={e => setTermsConfirmed(e.target.checked)}
+                        />
+                        I Confirm This Product's License, Refund Policy and Update Entitlement
+                      </label>
+                    )}
                   </>
                 )}
                 {editorStage === productStages[4][0] && (
@@ -940,15 +1118,6 @@ export function MarketplaceEditor() {
                         </select>
                       </Field>
                     </div>
-                    <label className="checkbox-label market-consent">
-                      <input
-                        type="checkbox"
-                        checked={form.rightsConfirmed}
-                        onChange={e => change({ rightsConfirmed: e.target.checked })}
-                      />
-                      I Have the Distribution Rights and Have Included Required Upstream Licenses
-                      and Notices
-                    </label>
                   </>
                 )}
                 {saveNotice && <p role="status">{saveNotice}</p>}
@@ -980,13 +1149,22 @@ export function MarketplaceEditor() {
                     <button
                       className="button subtle"
                       type="button"
-                      disabled={task.pending || dirty}
+                      disabled={task.pending || dirty || !sellReady}
                       onClick={() => setConfirm("publish")}
                     >
                       Publish Product
                     </button>
                   )}
                 </div>
+                {id !== "new" && !sellReady && (
+                  <p className="small muted">
+                    Complete the Ready to Sell checklist in{" "}
+                    <button className="text-link" type="button" onClick={() => selectStage("pricing")}>
+                      Price & Licenses
+                    </button>{" "}
+                    to publish this paid product.
+                  </p>
+                )}
               </form>
               {editorStage === "releases" && !state.data && (
                 <Empty
@@ -1078,7 +1256,7 @@ export function MarketplaceEditor() {
           confirmLabel="Discard Changes"
           onClose={() => setDiscard(false)}
           onConfirm={async () => {
-            if (id === "new") setForm(blankProduct());
+            if (id === "new") setForm(withStoreDefaults(blankProduct(), shop));
             setDirty(false);
             setFormReset(value => value + 1);
             setDiscard(false);
@@ -1116,7 +1294,7 @@ export function MarketplaceEditor() {
               // Paid products open Selling Requirements; the product stays as saved.
               if (confirm === "publish" && sellingRequirementsOf(cause)) {
                 setConfirm(undefined);
-                setSellingOpen(true);
+                setSellingOpen("publish");
                 return;
               }
               throw cause;
@@ -1130,6 +1308,10 @@ export function MarketplaceEditor() {
           scope="marketplace"
           close={() => setSellingOpen(false)}
           resume={async () => {
+            if (sellingOpen === "setup") {
+              await readiness.refresh();
+              return;
+            }
             await market.productAction(id, "publish");
             await state.refresh();
           }}

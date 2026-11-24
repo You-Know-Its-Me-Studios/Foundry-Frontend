@@ -1,5 +1,5 @@
 import type { Project, Role } from "./models";
-import { recruitmentChecklist } from "./validation";
+import { publicationChecklist } from "./validation";
 
 export type StepIssues = Record<string, string>[];
 export function availableStep(issues: StepIssues): number {
@@ -18,7 +18,7 @@ export function projectIssueStep(message: string) {
 }
 export function projectWorkflowIssues(project: Project, roles: Role[]): StepIssues {
   const issues: StepIssues = Array.from({ length: 7 }, () => ({}));
-  for (const message of recruitmentChecklist(project, roles)) {
+  for (const message of publicationChecklist(project, roles)) {
     const stage = projectIssueStep(message);
     const field =
       stage === 5

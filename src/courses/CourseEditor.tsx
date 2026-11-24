@@ -381,7 +381,8 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     navigate(kind === "listing" ? `${url}${url.includes("?") ? "&" : "?"}listing=true` : url);
   }
   // A paid course opens Selling Requirements instead of a generic error; the draft stays saved.
-  const [sellingOpen, setSellingOpen] = useState(false);
+  // "publish" retries the publish after setup; "setup" only completes the requirements.
+  const [sellingOpen, setSellingOpen] = useState<false | "publish" | "setup">(false);
   async function publishCourse() {
     setPublishing(true);
     try {
@@ -399,7 +400,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         await courseServices.publish(id, saved.revision, saved.data.updateMessage);
       } catch (cause) {
         if (sellingRequirementsOf(cause)) {
-          setSellingOpen(true);
+          setSellingOpen("publish");
           return;
         }
         throw cause;
@@ -810,6 +811,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                   {...props}
                   course={course}
                   checklist={checklist}
+                  setupSelling={() => setSellingOpen("setup")}
                   checking={checking}
                   checkError={checkError ? courseFormError(checkError) : undefined}
                   pending={publishing}
@@ -865,7 +867,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         <SellingRequirements
           scope="learning"
           close={() => setSellingOpen(false)}
-          resume={publishCourse}
+          resume={sellingOpen === "setup" ? async () => undefined : publishCourse}
         />
       )}
       {picker && (

@@ -59,6 +59,9 @@ import { BuiltWithEditor } from "../components/MarketTrust";
 import {
   blankRole,
   blankTerms,
+  presetRole,
+  ROLE_PRESETS,
+  type RolePreset,
   liveProjectDraft,
   checklistDestination,
   safeReturnPath
@@ -82,7 +85,9 @@ const blank = (): ProjectInput => ({
   overview: "",
   category: "software",
   stage: "prototype",
-  recruitment: "active",
+  // A new project starts as a showcase that publishes from its basics. Adding an open role
+  // starts recruitment, which requires the full checklist.
+  recruitment: "closed",
   applicationAccess: "open-applications",
   recruitmentType: "fixed",
   earlyAccess: false,
@@ -233,6 +238,34 @@ function Editor() {
         )
       );
     setInput(v => ({ ...v, ...p }));
+  };
+  const recruiting = ["active", "interest"].includes(input.recruitment);
+  const [choosingRole, setChoosingRole] = useState(false);
+  const addRole = (preset?: RolePreset) => {
+    const start = preset ? presetRole(preset) : undefined;
+    const base = blankRole();
+    setRoles(current => [
+      ...current,
+      {
+        ...base,
+        ...(start ? { relationship: start.relationship, compensation: start.compensation } : {}),
+        id: `role-${crypto.randomUUID()}`,
+        terms: {
+          ...blankTerms(),
+          ownership: input.terms.ownership,
+          portfolioUse: input.terms.portfolioUse,
+          credit: input.terms.credit,
+          access: input.terms.access,
+          departure: input.terms.departure,
+          ...(start?.terms || {}),
+          deliverables: input.nextMilestone
+        }
+      }
+    ]);
+    // An unpublished showcase starts recruiting with its first role. Publishing then requires
+    // the full checklist; a published project changes recruitment from the Publish step.
+    if (!recruiting && input.status !== "published") set({ recruitment: "active" });
+    setChoosingRole(false);
   };
   const addEvidence = (mediaId?: string, title = "") => {
     if (mediaId && input.evidence.some(artifact => artifact.mediaId === mediaId)) return;
@@ -959,17 +992,25 @@ function Editor() {
                       onChange={e => set({ expectations: e.target.value })}
                     />
                   </Field>
-                  <h3>
-                    {"Shared Ownership & Access Terms"}
-                  </h3>
-                  <TermsEditor
-                    principlesOnly={true}
-                    value={{
-                      ...input.terms,
-                      deliverables: input.nextMilestone || input.terms.deliverables
-                    }}
-                    onChange={terms => set({ terms })}
-                  />
+                  {recruiting || roles.length > 0 ? (
+                    <>
+                      <h3>
+                        {"Shared Ownership & Access Terms"}
+                      </h3>
+                      <TermsEditor
+                        principlesOnly={true}
+                        value={{
+                          ...input.terms,
+                          deliverables: input.nextMilestone || input.terms.deliverables
+                        }}
+                        onChange={terms => set({ terms })}
+                      />
+                    </>
+                  ) : (
+                    <p className="small muted">
+                      Ownership and access terms appear when you add an open role.
+                    </p>
+                  )}
                 </>
               ) : step === 3 ? (
                 <>
@@ -1258,30 +1299,35 @@ function Editor() {
                   <button
                     type="button"
                     className="button subtle"
-                    onClick={() =>
-                      setRoles([
-                        ...roles,
-                        {
-                          ...(blankRole()),
-                          id: `role-${crypto.randomUUID()}`,
-                          terms: {
-                            ...({
-                                  ...blankTerms(),
-                                  ownership: input.terms.ownership,
-                                  portfolioUse: input.terms.portfolioUse,
-                                  credit: input.terms.credit,
-                                  access: input.terms.access,
-                                  departure: input.terms.departure
-                                }),
-                            deliverables: input.nextMilestone
-                          }
-                        }
-                      ])
-                    }
+                    aria-expanded={choosingRole}
+                    aria-controls="project-role-presets"
+                    onClick={() => setChoosingRole(open => !open)}
                   >
                     <Plus size={17} />
                     Add Open Role
                   </button>
+                  {choosingRole && (
+                    <div
+                      id="project-role-presets"
+                      className="actions"
+                      role="group"
+                      aria-label="Start the Role From"
+                    >
+                      {ROLE_PRESETS.map(preset => (
+                        <button
+                          key={preset.id}
+                          type="button"
+                          className="button subtle"
+                          onClick={() => addRole(preset.id)}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                      <button type="button" className="text-link" onClick={() => addRole()}>
+                        Start From Blank
+                      </button>
+                    </div>
+                  )}
                 </>
               ) : (
                 <>

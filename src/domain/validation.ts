@@ -137,12 +137,24 @@ export function validateTerms(t: CollaborationTerms) {
       errors
     );
 }
-export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
+/** A published showcase that accepts no applications, bids or offers needs only its basics. */
+export function showcaseChecklist(p: Project): string[] {
   const missing: string[] = [];
   if (!p.categories.length && !p.legacyCategory)
     missing.push("Select at least one project category");
   if (p.name.trim().length < 3) missing.push("A project name of at least 3 characters");
   if (p.tagline.trim().length < 15) missing.push("A clear pitch of at least 15 characters");
+  return missing;
+}
+/** Recruiting (active or interest-only) projects need the full recruitment checklist,
+ * including complete roles, compensation and terms. Every other project is a showcase. */
+export function publicationChecklist(p: Project, roles: Role[]): string[] {
+  return ["active", "interest"].includes(p.recruitment)
+    ? recruitmentChecklist(p, roles)
+    : showcaseChecklist(p);
+}
+export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
+  const missing = showcaseChecklist(p);
   if (p.overview.trim().length < 80) missing.push("An overview of at least 80 characters");
   if (!p.nextMilestone.trim()) missing.push("A defined next milestone");
   if (!p.stack.some(x => x.trim()) || !p.platforms.trim())

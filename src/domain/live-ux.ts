@@ -35,6 +35,54 @@ export function blankRole(): RoleInput {
     opportunities: []
   };
 }
+export type RolePreset = "unpaid" | "revenue-share" | "paid-contract";
+export const ROLE_PRESETS: { id: RolePreset; label: string }[] = [
+  { id: "unpaid", label: "Hobby / Unpaid Collaboration" },
+  { id: "revenue-share", label: "Rev-Share" },
+  { id: "paid-contract", label: "Paid Contract" }
+];
+/** Starting pay and terms for a new role. The creator reviews and completes them (a share
+ * percentage or cash range is never guessed), and the server validates every open role
+ * before the project can accept applications, bids or offers. */
+export function presetRole(preset: RolePreset): Pick<RoleInput, "relationship" | "compensation"> & {
+  terms: Pick<CollaborationTerms, "duration" | "review" | "weeklyCommitment">;
+} {
+  const review = "Written review of each deliverable within five business days of submission.";
+  if (preset === "unpaid")
+    return {
+      relationship: "ongoing collaborator",
+      compensation: {
+        ...blankCompensation(),
+        kinds: ["unpaid"],
+        unpaidCredit: "Credit by name in the project credits and on the project page."
+      },
+      terms: { duration: "Ongoing, with a monthly check-in", review, weeklyCommitment: { flexible: true } }
+    };
+  if (preset === "revenue-share")
+    return {
+      relationship: "ongoing collaborator",
+      compensation: {
+        ...blankCompensation(),
+        kinds: ["revenue share"],
+        negotiable: true,
+        revenueBasis:
+          "Net revenue the project receives after platform and payment processing fees.",
+        revenueDeductions: "Platform fees, payment processing fees, refunds and collected taxes.",
+        revenueDuration: "For as long as the project earns revenue."
+      },
+      terms: { duration: "Through the next release", review, weeklyCommitment: { flexible: true } }
+    };
+  return {
+    relationship: "contractor",
+    compensation: {
+      ...blankCompensation(),
+      kinds: ["cash"],
+      cashBasis: "fixed fee",
+      paymentSchedule: "Paid within 14 days of each accepted milestone."
+    },
+    terms: { duration: "Until the agreed deliverables are accepted", review, weeklyCommitment: { flexible: false } }
+  };
+}
 export function liveProjectDraft(input: ProjectInput): ProjectInput {
   return {
     ...input,

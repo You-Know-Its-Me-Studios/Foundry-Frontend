@@ -4,6 +4,7 @@ import { ErrorBox } from "../components/ui";
 import { CheckField, TextField, type EditorFields } from "./CourseEditorFields";
 import { CoursePricingFields } from "./CoursePricingFields";
 import { courseIssueText } from "./courseFormErrors";
+import { ReadyToSellChecklist, readyToSell, useSellingReadiness } from "../components/ReadyToSell";
 
 const confirmations = new Set([
   "rightsAttested",
@@ -22,6 +23,7 @@ export function CoursePublish({
   publish,
   pending,
   blocked,
+  setupSelling,
   ...fields
 }: EditorFields & {
   course: Course;
@@ -33,9 +35,17 @@ export function CoursePublish({
   publish: () => void;
   pending: boolean;
   blocked?: string;
+  setupSelling: () => void;
 }) {
   const { data, change, error, files } = fields;
   const issues = (checklist?.issues || []).filter(issue => !confirmations.has(issue.path));
+  // A paid course passes the Ready to Sell checklist; the server enforces it again on publish.
+  const paid = data.pricing.mode === "paid";
+  const readiness = useSellingReadiness("learning", paid);
+  const sellItems = [
+    { id: "rights", label: "Rights to All Included Material Confirmed", complete: data.rightsAttested }
+  ];
+  const sellReady = !paid || readyToSell(readiness, sellItems);
   return (
     <div className="course-publish">
       <header className="course-surface-heading">
@@ -46,6 +56,14 @@ export function CoursePublish({
         </p>
       </header>
       <CoursePricingFields {...fields} course={course} />
+      {paid && (
+        <ReadyToSellChecklist
+          scope="learning"
+          readiness={readiness}
+          items={sellItems}
+          onSetup={setupSelling}
+        />
+      )}
       <section className="course-publish-readiness" aria-labelledby="publication-readiness">
         <div className="course-section-heading">
           <h2 id="publication-readiness">Publication readiness</h2>
@@ -131,7 +149,7 @@ export function CoursePublish({
         <button
           type="button"
           className="button primary"
-          disabled={pending || !!blocked}
+          disabled={pending || !!blocked || !sellReady}
           onClick={publish}
         >
           {pending ? "Publishing…" : course.publishedVersion ? (
@@ -144,6 +162,11 @@ export function CoursePublish({
         {blocked && (
           <p className="small muted" role="status">
             {blocked}
+          </p>
+        )}
+        {!blocked && !sellReady && (
+          <p className="small muted" role="status">
+            Complete the Ready to Sell checklist to publish this paid course.
           </p>
         )}
       </div>

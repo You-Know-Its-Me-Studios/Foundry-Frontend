@@ -2266,3 +2266,57 @@
     width: 64px;
   }
 }
+/* Ready to Sell: the paid-listing checklist in the product and course editors. */
+.ready-to-sell {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel);
+}
+.ready-to-sell h3,
+.ready-to-sell p {
+  margin: 0;
+}
+.ready-to-sell-items {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ready-to-sell-items li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.ready-to-sell-items li > svg {
+  flex: none;
+  color: var(--muted);
+}
+.ready-to-sell-items li[data-complete="true"] > svg {
+  color: var(--success);
+}
+.ready-to-sell-items li > span {
+  display: grid;
+  gap: 2px;
+}
+.ready-to-sell > .button {
+  justify-self: start;
+}
+/* One line that stands in for the store's default terms until the seller changes them. */
+.market-store-defaults {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  margin: 0;
+  font-size: 14px;
+}
+.market-ai-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
