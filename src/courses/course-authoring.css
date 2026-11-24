@@ -546,10 +546,7 @@
   margin-inline: auto;
   width: 100%;
 }
-.course-page:has(.course-preview-narrow)
-  :is(.course-overview-grid, .course-reader-layout, .learning-course-preparation) {
-  grid-template-columns: minmax(0, 1fr);
-}
+
 .course-page:has(.course-preview-narrow) .course-reader-content {
   min-width: 0;
   padding: 16px;

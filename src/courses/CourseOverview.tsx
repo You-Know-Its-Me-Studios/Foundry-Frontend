@@ -43,6 +43,7 @@ import "./course-authoring.css";
 
 import "./foundry-learning.css";
 import { profilePath } from "../domain/profile-path";
+import { enumLabel } from "../domain/labels";
 import { CourseGraduates, useCourseGraduates } from "../components/MarketTrust";
 import { courseOverviewResource } from "../app/pageResources";
 
@@ -113,6 +114,16 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
               <>
                 <header className="course-page-heading">
                   <div>
+                    {(data.details.categories[0] || data.details.difficulty) && (
+                      <p className="course-overview-eyebrow">
+                        {[
+                          data.details.categories[0] && enumLabel(data.details.categories[0]),
+                          data.details.difficulty && enumLabel(data.details.difficulty)
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
                     <h1>
                       {preview ? courseAuthoringTitle(data.details.title) : data.details.title}
                     </h1>
@@ -120,10 +131,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                     <p>{data.details.summary}</p>
                     {data.creator && (
                       <p className="small">
-                        By{" "}
-                        <Link to={profilePath(data.creator)}>
-                          {data.creator.name}
-                        </Link>
+                        By <Link to={profilePath(data.creator)}>{data.creator.name}</Link>
                       </p>
                     )}
                   </div>
@@ -137,25 +145,27 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                   )}
                 </header>
                 <div className="course-overview-grid">
-                  <div className="course-overview-preview">
-                    {data.details.imageIds?.length ? (
-                      <ListingImageCarousel
-                        title={data.details.title}
-                        images={data.details.imageIds.map(id => ({
-                          id,
-                          src: courseFileUrl(courseId, id, data.version, preview)
-                        }))}
-                      />
-                    ) : (
-                      <CourseThumbnail
-                        courseId={courseId}
-                        fileId={data.details.thumbnailId}
-                        difficulty={data.details.difficulty}
-                        version={data.version}
-                        preview={preview}
-                      />
-                    )}
-
+                  <div className="course-overview-main">
+                    {/* The cover keeps its 16:10 frame, even on a draft without one. */}
+                    <div className="course-overview-cover">
+                      {data.details.imageIds?.length ? (
+                        <ListingImageCarousel
+                          title={data.details.title}
+                          images={data.details.imageIds.map(id => ({
+                            id,
+                            src: courseFileUrl(courseId, id, data.version, preview)
+                          }))}
+                        />
+                      ) : (
+                        <CourseThumbnail
+                          courseId={courseId}
+                          fileId={data.details.thumbnailId}
+                          difficulty={data.details.difficulty}
+                          version={data.version}
+                          preview={preview}
+                        />
+                      )}
+                    </div>
                     {data.details.introVideoId && (
                       <section>
                         <h2>Introduction</h2>
@@ -168,186 +178,200 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                         />
                       </section>
                     )}
+                    <section>
+                      <h2>About This Course</h2>
+                      <CourseInstruction text={data.details.description} />
+                    </section>
+                    <section>
+                      <h2>What You'll Learn</h2>
+                      {data.details.outcomes.length ? (
+                        <ul>
+                          {data.details.outcomes.map((outcome, index) => (
+                            <li key={index}>{outcome}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="muted">No outcomes added yet.</p>
+                      )}
+                    </section>
+                    <section>
+                      <h2>Lesson Outline</h2>
+                      {data.lessons.length ? (
+                        <CourseStructure data={data} returnTo={returnTo} overview />
+                      ) : (
+                        <p className="muted">No lessons added yet.</p>
+                      )}
+                    </section>
+                    {!!data.materials?.downloadIds?.length && (
+                      <CourseDownloads
+                        courseId={courseId}
+                        ids={data.materials.downloadIds}
+                        version={data.version}
+                        preview={preview}
+                        title="Course Files"
+                        includeVideos
+                        names={data.materials.downloadNames}
+                      />
+                    )}
+                    {(!!data.details.prerequisites || !!data.details.tools.length) && (
+                      <section>
+                        <h2>Before You Start</h2>
+                        <dl className="course-facts">
+                          {data.details.prerequisites && (
+                            <div>
+                              <dt>Prerequisites</dt>
+                              <dd>
+                                <CourseInstruction text={data.details.prerequisites} />
+                              </dd>
+                            </div>
+                          )}
+                          {!!data.details.tools.length && (
+                            <div>
+                              <dt>Software & Tools</dt>
+                              <dd>
+                                <ul>
+                                  {data.details.tools.map((tool, index) => (
+                                    <li key={index}>
+                                      {tool.name} {tool.version}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </dd>
+                            </div>
+                          )}
+                        </dl>
+                      </section>
+                    )}
+                    <section className="course-overview-license">
+                      <h2>Code & Asset Reuse</h2>
+                      <p>{data.license.title}</p>
+                      <details>
+                        <summary>View License Terms</summary>
+                        <p className="preserve-lines">{data.license.text}</p>
+                        {data.details.attribution && (
+                          <>
+                            <h3>Attribution</h3>
+                            <CourseInstruction text={data.details.attribution} />
+                          </>
+                        )}
+                      </details>
+                    </section>
+                    {data.details.buildOriented && (
+                      <section>
+                        <h2>Finished Result</h2>
+                        <CourseInstruction text={data.details.finishedResult} />
+                      </section>
+                    )}
+                    {!preview && <CourseGraduates courseId={courseId} />}
+                    {data.materials?.validationInstruction && (
+                      <section>
+                        <h2>Validation & Recovery</h2>
+                        <CourseInstruction text={data.materials.validationInstruction} />
+                      </section>
+                    )}
+                    {!!data.exercises.some(exercise => exercise.feedback) && (
+                      <section>
+                        <h2>Exercise Feedback</h2>
+                        <ul>
+                          {data.exercises
+                            .filter(exercise => exercise.feedback)
+                            .map(exercise => {
+                              const feedback = exercise.feedback;
+                              if (!feedback) return null;
+                              return (
+                                <li key={exercise.id}>
+                                  <strong>{exercise.title}</strong>: Response within{" "}
+                                  {new Intl.NumberFormat().format(feedback.responseHours)}{" "}
+                                  {feedback.responseHours === 1 ? "hour" : "hours"}.
+                                  {feedback.maxRounds !== undefined && (
+                                    <>
+                                      {" "}
+                                      Up to {feedback.maxRounds}{" "}
+                                      {feedback.maxRounds === 1 ? "round" : "rounds"}.
+                                    </>
+                                  )}
+                                </li>
+                              );
+                            })}
+                        </ul>
+                      </section>
+                    )}
+                    {!preview && (
+                      <details className="learning-course-version-tools">
+                        <summary>Version {data.version} &amp; Update History</summary>
+                        <CourseVersions
+                          courseId={courseId}
+                          selected={data.version}
+                          entitled={data.entitled}
+                          latest={data.course.publishedVersion}
+                        />
+                      </details>
+                    )}
                   </div>
-                  <aside className="course-overview-aside ink">
+                  <aside className="course-overview-aside" aria-label="Course Access">
+                    <div className="course-buy-head">
+                      {preview && (
+                        <h2 className="learning-enrollment-price">
+                          {data.details.pricing.mode === "paid"
+                            ? dollars(data.details.pricing.amount)
+                            : "Free"}
+                        </h2>
+                      )}
+                      <Badge>Self-Paced</Badge>
+                    </div>
+                    {preview && (
+                      <button type="button" className="button" disabled>
+                        Draft Preview
+                      </button>
+                    )}
                     <CourseEnrollment
                       overview={data}
                       refresh={() => void state.refresh()}
                       returnTo={returnTo}
                     />
-
-                    {(data.creator || !preview) && (
+                    <dl className="course-buy-specs">
+                      <div>
+                        <dt>Lessons</dt>
+                        <dd>{data.lessons.length}</dd>
+                      </div>
+                      <div>
+                        <dt>Difficulty</dt>
+                        <dd>
+                          {data.details.difficulty ? enumLabel(data.details.difficulty) : "Not Set"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>AI Disclosure</dt>
+                        <dd>
+                          {[
+                            ...(data.details.teachesAiWorkflow ? ["Teaches an AI Workflow"] : []),
+                            ...data.details.aiUses.map(
+                              use =>
+                                ({
+                                  writing: "AI-Assisted Writing",
+                                  narration: "AI-Assisted Narration",
+                                  images: "AI-Assisted Images",
+                                  code: "AI-Assisted Code"
+                                })[use]
+                            )
+                          ].join(" · ") || "No AI Used"}
+                        </dd>
+                      </div>
+                      {data.creator && (
+                        <div>
+                          <dt>Instructor</dt>
+                          <dd>
+                            <Link to={profilePath(data.creator)}>{data.creator.name}</Link>
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                    {!preview && (
                       <footer className="course-overview-links">
-                        {data.creator && (
-                          <Link to={profilePath(data.creator)}>
-                            View Creator
-                          </Link>
-                        )}
-                        {!preview && <Link to="/terms">Purchase & Refund Terms</Link>}
+                        <Link to="/terms">Purchase & Refund Terms</Link>
                       </footer>
                     )}
                   </aside>
-                </div>
-                <div className="course-overview-main">
-                  <section>
-                    <h2>About This Course</h2>
-                    <CourseInstruction text={data.details.description} />
-                  </section>
-
-                  <section>
-                    <h2>Learning Outcomes</h2>
-                    {data.details.outcomes.length ? (
-                      <ul>
-                        {data.details.outcomes.map((outcome, index) => (
-                          <li key={index}>{outcome}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="muted">No outcomes added yet.</p>
-                    )}
-                  </section>
-
-                  <section>
-                    <h2>Lesson Outline</h2>
-                    {data.lessons.length ? (
-                      <CourseStructure data={data} returnTo={returnTo} overview />
-                    ) : (
-                      <p className="muted">No lessons added yet.</p>
-                    )}
-                  </section>
-
-                  {!!data.materials?.downloadIds?.length && (
-                    <CourseDownloads
-                      courseId={courseId}
-                      ids={data.materials.downloadIds}
-                      version={data.version}
-                      preview={preview}
-                      title="Course Files"
-                      includeVideos
-                      names={data.materials.downloadNames}
-                    />
-                  )}
-
-                  <div className="learning-course-preparation">
-                    {" "}
-                    <section>
-                      <h2>Before You Start</h2>
-                      <dl className="course-facts">
-                        <div>
-                          <dt>Prerequisites</dt>
-                          <dd>
-                            {data.details.prerequisites ? (
-                              <CourseInstruction text={data.details.prerequisites} />
-                            ) : (
-                              "None specified."
-                            )}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Software & Tools</dt>
-                          <dd>
-                            {data.details.tools.length ? (
-                              <ul>
-                                {data.details.tools.map((tool, index) => (
-                                  <li key={index}>
-                                    {tool.name} {tool.version}
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                              "None specified."
-                            )}
-                          </dd>
-                        </div>
-                      </dl>
-                    </section>{" "}
-                    <section>
-                      <h2>Code & Asset Reuse</h2>
-                      <h3>{data.license.title}</h3>
-                      <p className="preserve-lines">{data.license.text}</p>
-                      {data.details.attribution && (
-                        <>
-                          <h3>Attribution</h3>
-                          <CourseInstruction text={data.details.attribution} />
-                        </>
-                      )}
-                    </section>
-                  </div>
-
-                  {data.details.buildOriented && (
-                    <section>
-                      <h2>Finished Result</h2>
-                      <CourseInstruction text={data.details.finishedResult} />
-                    </section>
-                  )}
-
-                  {!preview && <CourseGraduates courseId={courseId} />}
-
-                  {data.materials?.validationInstruction && (
-                    <section>
-                      <h2>Validation & Recovery</h2>
-                      <CourseInstruction text={data.materials.validationInstruction} />
-                    </section>
-                  )}
-
-                  {!!data.exercises.some(exercise => exercise.feedback) && (
-                    <section>
-                      <h2>Exercise Feedback</h2>
-                      <ul>
-                        {data.exercises
-                          .filter(exercise => exercise.feedback)
-                          .map(exercise => {
-                            const feedback = exercise.feedback;
-                            if (!feedback) return null;
-                            return (
-                              <li key={exercise.id}>
-                                <strong>{exercise.title}</strong>: Response within{" "}
-                                {new Intl.NumberFormat().format(feedback.responseHours)}{" "}
-                                {feedback.responseHours === 1 ? "hour" : "hours"}.
-                                {feedback.maxRounds !== undefined && (
-                                  <>
-                                    {" "}
-                                    Up to {feedback.maxRounds}{" "}
-                                    {feedback.maxRounds === 1 ? "round" : "rounds"}.
-                                  </>
-                                )}
-                              </li>
-                            );
-                          })}
-                      </ul>
-                    </section>
-                  )}
-
-                  {!!data.details.aiUses.length && (
-                    <section>
-                      <h2>AI Involvement</h2>
-                      <p>
-                        {data.details.aiUses
-                          .map(
-                            use =>
-                              ({
-                                writing: "Writing",
-                                narration: "Narration",
-                                images: "Images",
-                                code: "Code"
-                              })[use]
-                          )
-                          .join(" · ")}
-                      </p>
-                    </section>
-                  )}
-
-                  {!preview && (
-                    <details className="learning-course-version-tools">
-                      <summary>Version {data.version} &amp; Update History</summary>
-                      <CourseVersions
-                        courseId={courseId}
-                        selected={data.version}
-                        entitled={data.entitled}
-                        latest={data.course.publishedVersion}
-                      />
-                    </details>
-                  )}
                 </div>
               </>
             )}
@@ -512,7 +536,7 @@ export function CourseEnrollment({
           />
         ) : person ? (
           <button className={buttonVariants()} disabled={pending} onClick={() => void enroll()}>
-            {pending ? "Enrolling…" : "Enroll Free"}
+            {pending ? "Enrolling…" : "Start Free Course"}
           </button>
         ) : (
           <Link

@@ -185,12 +185,83 @@
   padding-left: 20px;
   line-height: 1.8;
 }
+/* The enroll card: a quiet structured panel that stays in view beside the content. */
 .learning-course-overview .course-overview-aside {
-  --ink-fill: var(--card-warm);
+  position: sticky;
+  top: 88px;
   display: grid;
   min-inline-size: 0;
   padding: 20px;
-  gap: 16px;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 10px);
+  background: var(--panel);
+}
+.course-buy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.course-buy-head:not(:has(h2)) {
+  justify-content: flex-end;
+}
+.course-buy-specs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.course-buy-specs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.course-buy-specs dt {
+  color: var(--muted);
+}
+.course-buy-specs dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.course-overview-eyebrow {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+/* A 16:10 cover frame; a draft without a cover shows the frame, not a tall empty box. */
+.learning-course-overview .course-overview-cover {
+  aspect-ratio: 16 / 10;
+  margin: 0 0 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel2);
+}
+.learning-course-overview .course-overview-cover > * {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.learning-course-overview .course-overview-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.course-overview-license > p {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.course-overview-license details {
+  padding: 0;
+  border-bottom: 0;
 }
 .course-overview-links {
   display: flex;
@@ -208,9 +279,9 @@
 .course-overview-links a:hover {
   color: var(--accent);
 }
-.learning-course-overview .course-thumbnail {
-  aspect-ratio: 2.18;
-  border-radius: var(--foundry-radius, 8px);
+.learning-course-overview .course-overview-cover .course-thumbnail {
+  aspect-ratio: auto;
+  border-radius: 0;
 }
 .learning-course-overview .course-enrollment h2.learning-enrollment-price {
   font: 600 28px/1.15 var(--body);
@@ -225,45 +296,7 @@
   margin-bottom: 0;
   line-height: 1.5;
 }
-.learning-course-preparation {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 16px;
-}
-.learning-course-preparation > section {
-  padding: 16px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 10px);
-  background: var(--panel);
-  min-width: 0;
-}
-.learning-course-preparation h2 {
-  font-size: 20px !important;
-}
-.learning-course-preparation .course-facts {
-  gap: 12px;
-  font-size: 13px;
-}
-.learning-course-preparation .course-facts > div {
-  display: flex;
-  gap: 10px;
-}
-.learning-course-preparation .course-facts dt {
-  flex: 0 0 auto;
-}
-.learning-course-preparation .course-facts ul {
-  margin: 0;
-  padding-left: 15px;
-}
-.learning-course-preparation h3 {
-  font-size: 15px;
-  margin: 10px 0;
-}
-.learning-course-preparation p {
-  font-size: 13px;
-  line-height: 1.5;
-}
+
 .learning-course-version-tools {
   margin-top: 16px;
   font-size: 13px;
@@ -1655,9 +1688,7 @@
   .foundry-page :is(.course-question-editor) {
     padding: 16px;
   }
-  .learning-course-preparation {
-    grid-template-columns: minmax(0, 1fr);
-  }
+
   .learning-event-row {
     flex-wrap: wrap;
     gap: 12px;
@@ -2144,18 +2175,7 @@
 .learning-course-overview .course-overview-grid {
   margin-bottom: 32px;
 }
-.course-overview-preview {
-  min-width: 0;
-}
-.course-overview-preview > section {
-  margin-top: 24px;
-}
-.course-overview-preview :is(img, video) {
-  width: 100%;
-  max-height: 520px;
-  object-fit: contain;
-  background: var(--panel2);
-}
+
 .learning-course-overview .course-overview-main {
   max-width: 76ch;
 }
@@ -2180,4 +2200,12 @@
   font-size: clamp(32px, 4.2vw, 52px);
   font-weight: 700;
   letter-spacing: -0.03em;
+}
+@media (max-width: 1000px) {
+  .learning-course-overview .course-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learning-course-overview .course-overview-aside {
+    position: static;
+  }
 }
