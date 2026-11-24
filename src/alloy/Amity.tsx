@@ -182,6 +182,7 @@ type UsageView = {
   balanceMicroUsd: number;
   balanceCredits: number;
   includedCredits: number;
+  packCredits?: number;
   reservedCredits: number;
   reversalDebtCredits: number;
   renewalAt?: string;
@@ -343,6 +344,12 @@ export function AmityUsageScreen() {
                     <dt>Included Balance</dt>
                     <dd>{creditAmount(usage.includedCredits)}</dd>
                   </div>
+                  {!!usage.packCredits && (
+                    <div>
+                      <dt>Pack Credits (Never Expire)</dt>
+                      <dd>{creditAmount(usage.packCredits)}</dd>
+                    </div>
+                  )}
                   <div>
                     <dt>Reserved for Requests</dt>
                     <dd>{creditAmount(usage.reservedCredits)}</dd>
@@ -410,6 +417,19 @@ export function AmityUsageScreen() {
               <p>Maximum per request: {creditAmount(usage.maximumRequestCredits)} credits</p>
             )}
           </section>
+          {!usage.fullAccess && usage.eligible && (
+            <section className="alloy-amity-section">
+              <h2>Buy Credit Pack</h2>
+              <p>
+                250 credits for $5 or 600 credits for $10, one-time. Pack credits never expire and
+                are used after your monthly credits. Checkout runs in Foundry Billing.
+              </p>
+              <Link className="alloy-text-action" to="/workspace/billing" target="_blank">
+                Buy in Foundry Billing
+                <ArrowUpRight size={16} />
+              </Link>
+            </section>
+          )}
           <section className="alloy-amity-section" aria-labelledby="amity-usage-heading">
             <h2 id="amity-usage-heading">Recent Credit Activity</h2>
             {usage.ledger === undefined ? (

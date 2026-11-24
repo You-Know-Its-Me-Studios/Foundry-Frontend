@@ -112,6 +112,8 @@ export const displayLabels: Record<string, string> = {
   private: "Private",
   "plus-monthly": "Membership Monthly",
   "plus-annual": "Membership Annual",
+  "amity-pack-5": "Amity AI Credits (250)",
+  "amity-pack-10": "Amity AI Credits (600)",
   resource: "Resource",
   engagement: "Engagement",
   session: "Session",

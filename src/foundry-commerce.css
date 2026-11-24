@@ -2717,3 +2717,18 @@
     margin-left: 0;
   }
 }
+
+.commerce-billing-page .billing-amity-packs {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.commerce-billing-page .billing-amity-packs h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.commerce-billing-page .billing-amity-packs p,
+.commerce-billing-page .billing-amity-packs .actions {
+  margin: 0;
+}

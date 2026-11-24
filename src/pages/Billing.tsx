@@ -14,7 +14,7 @@ import { expansionServices, useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
 import { Link } from "../components/ApplicationNavigation";
-import { DataState, dollars, label } from "../components/ExpansionUI";
+import { DataState, PurchaseButton, dollars, label } from "../components/ExpansionUI";
 import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
@@ -848,6 +848,7 @@ type AmityUsageView = {
   fullAccess: boolean;
   balanceCredits: number;
   includedCredits: number;
+  packCredits?: number;
   reservedCredits: number;
   membership?: { tier: string; monthlyCredits: number; resetAt: string };
   availableOn?: string;
@@ -902,6 +903,12 @@ function AmityCredits() {
             <dt>Included Remaining</dt>
             <dd>{credits(u.includedCredits)}</dd>
           </div>
+          {!!u.packCredits && (
+            <div>
+              <dt>Pack Credits (Never Expire)</dt>
+              <dd>{credits(u.packCredits)}</dd>
+            </div>
+          )}
           {u.reservedCredits > 0 && (
             <div>
               <dt>Reserved for Requests</dt>
@@ -916,6 +923,26 @@ function AmityCredits() {
           </div>
         </dl>
       ) : null}
+      {u && !u.fullAccess && u.eligible && (
+        <div className="billing-amity-packs">
+          <h3>Buy Credit Pack</h3>
+          <p className="small muted">One-time purchase. Pack credits never expire and are used after your monthly credits.</p>
+          <div className="actions">
+            <PurchaseButton
+              kind="amity-pack-5"
+              title="250 Credits · $5"
+              className="button subtle small"
+              onComplete={() => void usage.refresh()}
+            />
+            <PurchaseButton
+              kind="amity-pack-10"
+              title="600 Credits · $10"
+              className="button subtle small"
+              onComplete={() => void usage.refresh()}
+            />
+          </div>
+        </div>
+      )}
       {u && (u.fullAccess || u.eligible) && (
         <Link className="text-link" to="/alloy/amity/usage" target="_blank">
           Open Amity AI in Alloy ↗

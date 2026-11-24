@@ -280,6 +280,10 @@ export function Pricing() {
                   A project bid is only used when a new project or role proposal goes through.
                 </li>
                 <li>Project bids and Amity AI credits refresh monthly and don’t roll over.</li>
+                <li>
+                  Prefer not to subscribe? Amity AI credit packs are pay-as-you-go: 250 credits for
+                  $5 or 600 for $10, one-time, and pack credits never expire.
+                </li>
                 <li>Storage is shared across Foundry, Alloy, courses and the marketplace.</li>
                 <li>If you downgrade, you get 30 days to bring your files under the new limit.</li>
                 <li>

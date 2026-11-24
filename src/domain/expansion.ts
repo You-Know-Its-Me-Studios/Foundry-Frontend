@@ -505,6 +505,8 @@ export interface PricingConfig {
 export type OrderKind =
   | "plus-monthly"
   | "plus-annual"
+  | "amity-pack-5"
+  | "amity-pack-10"
   | "resource"
   | "course"
   | "product"
