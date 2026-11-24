@@ -77,9 +77,9 @@ export function AmityMembershipNotice() {
   if (!access.data || access.data.eligible) return null;
   return (
     <div className="alloy-callout" role="status">
-      <strong>Amity AI requires Plus or Pro.</strong>
+      <strong>Verify your email to use Amity AI.</strong>
       <p>
-        Free has no included Amity AI actions or credits. Your existing messages are preserved.
+        Verify your account email to get 25 free Amity AI credits each month (Fast mode). Plus includes 400 and Pro 1,000 credits a month, with Fast and Deep modes. Your existing messages are preserved.
       </p>
       <Link className="alloy-text-action" to={access.data.upgradeHref}>
         Compare Plus and Pro
@@ -366,7 +366,7 @@ export function AmityUsageScreen() {
             ) : !usage.eligible ? (
               <>
                 <p>
-                  Amity AI requires Plus or Pro. Free has no included Amity AI actions or credits.
+                  Verify your account email to get 25 free Amity AI credits each month (Fast mode). Plus includes 400 and Pro 1,000 credits a month, with Fast and Deep modes.
                 </p>
                 <Link className="alloy-text-action" to={usage.upgradeHref}>
                   Compare Plus and Pro
@@ -381,8 +381,11 @@ export function AmityUsageScreen() {
                     ? "Plus"
                     : usage.membership.tier === "pro"
                       ? "Pro"
-                      : usage.membership.tier}{" "}
-                  · {creditAmount(usage.membership.monthlyCredits)} credits per month
+                      : usage.membership.tier === "free"
+                        ? "Free"
+                        : usage.membership.tier}{" "}
+                  · {creditAmount(usage.membership.monthlyCredits)} credits per month ·{" "}
+                  {usage.membership.tier === "free" ? "Fast mode" : "Fast and Deep modes"}
                 </p>
                 <p>Included monthly credits do not roll over.</p>
               </>

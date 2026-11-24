@@ -887,7 +887,7 @@ function AmityCredits() {
         <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
       ) : u && !u.eligible ? (
         <>
-          <p>Not included on Free.</p>
+          <p>Verify your account email to get 25 free credits each month (Fast mode).</p>
           <Link className="text-link" to="/pricing">
             Compare Memberships
           </Link>

@@ -51,9 +51,13 @@ export function Pricing() {
     `${plan.introductions} project bids per ${plan.id === "free" ? "calendar" : "subscription"} month`,
     ...(plan.amityCredits > 0
       ? [
-          `${plan.amityCredits.toLocaleString()} Amity AI credits per subscription month${
-            amityStarts ? `, available ${calendarLabel(amityStarts)}` : ""
-          }`
+          plan.id === "free"
+            ? `${plan.amityCredits.toLocaleString()} Amity AI credits per calendar month, Fast mode (verified email)${
+                amityStarts ? `, available ${calendarLabel(amityStarts)}` : ""
+              }`
+            : `${plan.amityCredits.toLocaleString()} Amity AI credits per subscription month, Fast and Deep modes${
+                amityStarts ? `, available ${calendarLabel(amityStarts)}` : ""
+              }`
         ]
       : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
