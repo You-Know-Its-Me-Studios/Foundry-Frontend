@@ -11,7 +11,7 @@ const workspace: Record<string, string> = {
   account: "Account & Sign-In",
   security: "Security",
   notifications: "Notifications",
-  billing: "Billing & Project Bids",
+  billing: "Billing & Usage",
   publishing: "Portfolio Publishing",
   portfolio: "Portfolio Editor",
   projects: "Projects",

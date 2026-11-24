@@ -12,6 +12,7 @@ import { useSearchParams } from "react-router-dom";
 import { AccountPage } from "../app/AccountLayout";
 import { expansionServices, useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
+import { request } from "../services/api";
 import { Link } from "../components/ApplicationNavigation";
 import { DataState, dollars, label } from "../components/ExpansionUI";
 import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
@@ -134,8 +135,8 @@ export function Billing() {
   return (
     <AccountPage
       className="commerce-billing-page"
-      title="Billing & Project Bids"
-      body="Your access, project bids and purchase history."
+      title="Billing & Usage"
+      body="Your access, project bids, Amity AI credits and purchase history."
       actions={
         <Link className="button subtle" to="/pricing">
           Plans & Pricing
@@ -315,6 +316,7 @@ export function Billing() {
                 )}
               </dl>
             </PricingCard>
+            <AmityCredits />
           </div>
         </TabPanel>
       )}
@@ -837,5 +839,88 @@ function MembershipReturn({ funded, tier }: { funded: boolean; tier?: string }) 
         Continue your original task
       </Link>
     </p>
+  );
+}
+
+type AmityUsageView = {
+  eligible: boolean;
+  enabled: boolean;
+  fullAccess: boolean;
+  balanceCredits: number;
+  includedCredits: number;
+  reservedCredits: number;
+  membership?: { tier: string; monthlyCredits: number; resetAt: string };
+  availableOn?: string;
+};
+const credits = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+/** The member's Amity AI credits, read from the same usage view Alloy shows. */
+function AmityCredits() {
+  const person = usePerson();
+  const usage = useExpansion(
+    `billing-amity-usage:${person?.id || ""}`,
+    () => request<AmityUsageView>("/alloy/amity/usage"),
+    { enabled: !!person }
+  );
+  const u = usage.data;
+  return (
+    <PricingCard
+      titleBadge="Amity AI Credits"
+      valueKind={u && u.eligible && !u.fullAccess ? "amount" : "text"}
+      priceLabel={
+        !u ? "…" : u.fullAccess ? "Included" : u.eligible ? credits(u.balanceCredits) : "0"
+      }
+      priceSuffix={u && !u.fullAccess && u.eligible ? "available" : undefined}
+    >
+      <ErrorBox error={usage.error} retry={() => void usage.refresh()} />
+      {u && !u.enabled && (
+        <p className="small muted">
+          Amity AI is not available yet
+          {u.availableOn && (
+            <>
+              . Credits start on <DateLabel value={`${u.availableOn}T00:00:00Z`} />
+            </>
+          )}
+          .
+        </p>
+      )}
+      {u?.fullAccess ? (
+        <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
+      ) : u && !u.eligible ? (
+        <>
+          <p>Not included on Free.</p>
+          <Link className="text-link" to="/pricing">
+            Compare Memberships
+          </Link>
+        </>
+      ) : u?.membership ? (
+        <dl className="compact-definition">
+          <div>
+            <dt>Monthly Allowance</dt>
+            <dd>{credits(u.membership.monthlyCredits)}</dd>
+          </div>
+          <div>
+            <dt>Included Remaining</dt>
+            <dd>{credits(u.includedCredits)}</dd>
+          </div>
+          {u.reservedCredits > 0 && (
+            <div>
+              <dt>Reserved for Requests</dt>
+              <dd>{credits(u.reservedCredits)}</dd>
+            </div>
+          )}
+          <div>
+            <dt>Resets</dt>
+            <dd>
+              <DateLabel value={u.membership.resetAt} />
+            </dd>
+          </div>
+        </dl>
+      ) : null}
+      {u && (u.fullAccess || u.eligible) && (
+        <Link className="text-link" to="/alloy/amity/usage" target="_blank">
+          Open Amity AI in Alloy ↗
+        </Link>
+      )}
+    </PricingCard>
   );
 }

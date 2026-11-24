@@ -33,7 +33,7 @@ const workspaceLinks = [
   { to: "/workspace/library", label: "Your Library", Icon: Books }
 ];
 const accountLinks = [
-  { to: "/workspace/billing", label: "Billing & Project Bids", Icon: CreditCard },
+  { to: "/workspace/billing", label: "Billing & Usage", Icon: CreditCard },
   { to: "/workspace/settings", label: "Profile & Account", Icon: Gear },
   { to: "/help", label: "Help & Support", Icon: Question }
 ];

@@ -83,7 +83,7 @@ it("opens from the avatar without navigating and exposes only the approved ident
     ["Bookmarks", "/workspace/saved"],
     ["My Files", "/workspace/files"],
     ["Your Library", "/workspace/library"],
-    ["Billing & Project Bids", "/workspace/billing"],
+    ["Billing & Usage", "/workspace/billing"],
     ["Profile & Account", "/workspace/settings"],
     ["Help & Support", "/help"]
   ]);

@@ -1245,7 +1245,7 @@ function CommunityEditorContent() {
                         seller and offer when you proceed.
                       </p>
                       <Link className="text-link" to="/workspace/billing?tab=creator">
-                        Review Creator Payments in Billing & Project Bids
+                        Review Creator Payments in Billing & Usage
                       </Link>
                     </section>
                   )}
