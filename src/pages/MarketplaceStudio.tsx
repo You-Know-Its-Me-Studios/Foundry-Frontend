@@ -24,12 +24,14 @@ import {
   storefrontReadiness,
   type StorefrontFormControl
 } from "./SellerSetup";
+import { CourseCatalog } from "../courses/CourseCatalog";
 import { StartSelling } from "./StartSelling";
 
-type StudioTab = "products" | "orders" | "promotions" | "settings";
+type StudioTab = "products" | "courses" | "orders" | "promotions" | "settings";
 type SettingsSection = "branding" | "support" | "payouts" | "team";
 const TABS: [StudioTab, string][] = [
   ["products", "Products"],
+  ["courses", "Courses"],
   ["orders", "Orders"],
   ["promotions", "Promotions"],
   ["settings", "Store Settings"]
@@ -123,7 +125,8 @@ export function MarketplaceStudio() {
     state.data &&
     !state.data.stores.length &&
     !state.data.selectedStore &&
-    params.get("create") !== "true"
+    params.get("create") !== "true" &&
+    tab !== "courses"
   )
     return <StartSelling />;
   const managing = !!selected && selected.permission !== "visitor";
@@ -220,7 +223,7 @@ export function MarketplaceStudio() {
                 label="Storefront Choices"
               />
             )}
-            {!selected && (
+            {!selected && tab !== "courses" && (
               <StorefrontForm
                 canCreate={!state.data.storeSummary?.owned}
                 onSaved={async id => {
@@ -234,21 +237,24 @@ export function MarketplaceStudio() {
                 }}
               />
             )}
-            {managing && (
+            {(managing || tab === "courses") && (
               <nav className="tab-bar" aria-label="My Store">
-                {TABS.map(([key, label]) => (
-                  <button
-                    key={key}
-                    className={tab === key ? "active" : ""}
-                    aria-current={tab === key ? "page" : undefined}
-                    onClick={() => open(key)}
-                  >
-                    {label}
-                  </button>
-                ))}
+                {(managing ? TABS : TABS.filter(([key]) => key === "products" || key === "courses")).map(
+                  ([key, label]) => (
+                    <button
+                      key={key}
+                      className={tab === key ? "active" : ""}
+                      aria-current={tab === key ? "page" : undefined}
+                      onClick={() => open(key)}
+                    >
+                      {label}
+                    </button>
+                  )
+                )}
               </nav>
             )}
             {managing && tab === "products" && <StoreProducts store={selected} />}
+            {tab === "courses" && <CourseCatalog mine embedded />}
             {managing && tab === "orders" && <StoreTransactions store={selected} />}
             {managing && tab === "promotions" && <StoreDiscounts store={selected} />}
             {managing && tab === "settings" && (
@@ -370,9 +376,6 @@ function StoreHeader({ store }: { store: PublicMarketStore }) {
       <div className="actions">
         <Link className="button subtle" to={`/stores/${store.handle}`}>
           {draft ? "Preview Storefront" : "View Public Storefront"}
-        </Link>
-        <Link className="button" to={`/workspace/marketplace/products/new?store=${store.id}`}>
-          + New Product
         </Link>
       </div>
     </header>

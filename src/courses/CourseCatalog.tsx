@@ -47,7 +47,13 @@ export function LearningHome() {
   );
 }
 
-export function CourseCatalog({ mine = false }: { mine?: boolean }) {
+export function CourseCatalog({
+  mine = false,
+  embedded = false
+}: {
+  mine?: boolean;
+  embedded?: boolean;
+}) {
   const person = usePerson(),
     location = useLocation(),
     navigate = useNavigate(),
@@ -249,20 +255,31 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
           {location.state.deletedCourse} was permanently deleted.
         </p>
       )}
-      <PageHead
-        variant="operational"
-        title="My Courses"
-        actions={
-          <>
-            <Link className="button subtle" to="/learning">
-              Explore Courses
-            </Link>
-            <button className="button" disabled={pending} onClick={() => void create()}>
-              {pending ? "Creating…" : "Create Course"}
-            </button>
-          </>
-        }
-      />
+      {embedded ? (
+        <div className="commerce-filter-row" style={{ justifyContent: "space-between", marginBottom: 16 }}>
+          <Link className="button subtle" to="/learning">
+            Explore Courses
+          </Link>
+          <button className="button" disabled={pending} onClick={() => void create()}>
+            {pending ? "Creating…" : "+ Create Course"}
+          </button>
+        </div>
+      ) : (
+        <PageHead
+          variant="operational"
+          title="My Courses"
+          actions={
+            <>
+              <Link className="button subtle" to="/learning">
+                Explore Courses
+              </Link>
+              <button className="button" disabled={pending} onClick={() => void create()}>
+                {pending ? "Creating…" : "+ Create Course"}
+              </button>
+            </>
+          }
+        />
+      )}
       <ErrorBox error={error} />
       <DataState
         variant="page"
@@ -337,7 +354,13 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
         page={page}
         next={state.data?.next}
         pending={state.loading}
-        onPage={value => setParams({ page: String(value) })}
+        onPage={value =>
+          setParams(previous => {
+            const next = new URLSearchParams(previous);
+            next.set("page", String(value));
+            return next;
+          })
+        }
       />
     </div>
   );

@@ -57,8 +57,8 @@ function Manage({ courseId }: { courseId: string }) {
   };
   return (
     <div className="course-page course-operational">
-      <Link to="/workspace/courses" className="text-link">
-        Back to My Courses
+      <Link to="/workspace/store?tab=courses" className="text-link">
+        Back to My Store
       </Link>
       <DataState
         loading={state.loading}

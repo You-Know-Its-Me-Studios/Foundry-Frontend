@@ -827,12 +827,12 @@ export function DestructiveDialog({
               setError(undefined);
               void (async () => {
                 if (!deleting) await fileApi.change(action.rows, "bin");
-                else
-                  for (const row of [
+                else {
+                  const pendingRows = [
                     ...action.rows.filter(row => row.kind === "file"),
                     ...action.rows.filter(row => row.kind === "folder")
-                  ]) {
-                    if (removed.current.has(row.key)) continue;
+                  ].filter(row => !removed.current.has(row.key));
+                  if (pendingRows.length) {
                     if (
                       controller.current.signal.aborted ||
                       applicationProfile(application) !== ownerId
@@ -840,13 +840,24 @@ export function DestructiveDialog({
                       throw new Error(
                         "The account changed. Reopen My Files before deleting more files."
                       );
-                    await fileApi.remove(row, {
-                      application,
-                      signal: controller.current.signal,
-                      force: inUseKeys.has(row.key)
-                    });
-                    removed.current.add(row.key);
+                    await fileApi.removeBatch(
+                      pendingRows.map(row => ({
+                        source: row.source,
+                        id: row.id,
+                        ...(row.kind === "folder"
+                          ? { revision: row.revision }
+                          : inUseKeys.has(row.key)
+                            ? { force: true }
+                            : {})
+                      })),
+                      {
+                        application,
+                        signal: controller.current.signal
+                      }
+                    );
+                    for (const row of pendingRows) removed.current.add(row.key);
                   }
+                }
                 await done();
               })()
                 .catch(cause =>
@@ -861,7 +872,13 @@ export function DestructiveDialog({
                 .finally(() => setBusy(false));
             }}
           >
-            {deleting ? "Delete Permanently" : "Move to Bin"}
+            {busy
+              ? deleting
+                ? "Deleting…"
+                : "Moving…"
+              : deleting
+                ? "Delete Permanently"
+                : "Move to Bin"}
           </button>
         </div>
       </div>

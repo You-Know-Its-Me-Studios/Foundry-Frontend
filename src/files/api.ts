@@ -97,6 +97,13 @@ export const fileApi = {
       row.source === "folder" ? { revision: row.revision } : undefined,
       options ? { application: options.application, signal: options.signal } : undefined
     ),
+  removeBatch: (
+    items: { source: FileRow["source"]; id: string; force?: boolean; revision?: number }[],
+    options?: {
+      application: import("../domain/application").Application;
+      signal: AbortSignal;
+    }
+  ) => request("/files/delete", "POST", { items }, options),
   retryInspection: (row: Pick<FileRow, "source" | "id">) =>
     request<import("../domain/file-inspection").InspectedFile>(
       row.source === "media"

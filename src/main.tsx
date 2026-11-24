@@ -346,9 +346,6 @@ const CourseManage = lazyPage(() =>
 const CourseDashboard = lazyPage(() =>
   import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard }))
 );
-const MyStore = lazyPage(() =>
-  import("./pages/MyStore").then(module => ({ default: module.MyStore }))
-);
 const MarketplaceStudio = lazyPage(() =>
   import("./pages/MarketplaceStudio").then(module => ({ default: module.MarketplaceStudio }))
 );
@@ -659,7 +656,7 @@ const routes: RouteObject[] = [
               },
               { path: "learning", element: <WorkHub /> },
               { path: "learning/courses", element: <CourseLibrary /> },
-              { path: "courses", element: <CourseCatalog mine /> },
+              { path: "courses", element: <Navigate replace to="/workspace/store?tab=courses" /> },
               {
                 path: "courses/:courseId",
                 errorElement: <RouteError />,
@@ -686,7 +683,7 @@ const routes: RouteObject[] = [
               },
               { path: "creator", element: <WorkHub creator /> },
               { path: "teams", element: <WorkHub section="teams" /> },
-              { path: "store", element: <MyStore /> },
+              { path: "store", errorElement: <RouteError />, element: <MarketplaceStudio /> },
               { path: "storefront", errorElement: <RouteError />, element: <MarketplaceStudio /> },
               {
                 path: "marketplace/products/:id",
