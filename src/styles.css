@@ -1293,6 +1293,21 @@ summary {
   line-height: 1.7;
   list-style-position: inside;
   color: var(--muted);
+  user-select: none;
+  -webkit-user-select: none;
+}
+button,
+.button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="option"],
+.tab-bar a,
+.market-pricing-card,
+label:has(> input[type="checkbox"]):not(.market-consent),
+label:has(> input[type="radio"]) {
+  user-select: none;
+  -webkit-user-select: none;
 }
 summary:hover {
   color: var(--accent);
