@@ -671,7 +671,13 @@ export function DestructiveDialog({
   const [references, setReferences] = useState<{ row: FileRow; uses: FileReferences }[]>(),
     [error, setError] = useState<Error>(),
     [busy, setBusy] = useState(false),
-    [retry, setRetry] = useState(0);
+    [retry, setRetry] = useState(0),
+    [agreed, setAgreed] = useState(false),
+    [acknowledged, setAcknowledged] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    setAgreed(false);
+    setAcknowledged(new Set());
+  }, [action]);
   useEffect(() => {
     let active = true;
     void Promise.all(
@@ -694,7 +700,15 @@ export function DestructiveDialog({
     };
   }, [action, retry]);
   const deleting = action.kind === "delete",
-    blocked = deleting && references?.some(item => item.uses.used);
+    inUseKeys = new Set(
+      (references || []).filter(item => item.uses.used).map(item => item.row.key)
+    ),
+    inUseList = [...inUseKeys],
+    allInUseAcknowledged = inUseList.every(key => acknowledged.has(key)),
+    canSubmit =
+      !busy &&
+      !!references &&
+      (!deleting || (agreed && allInUseAcknowledged));
   return (
     <Modal
       title={deleting ? "Delete Permanently?" : "Move to Bin?"}
@@ -704,36 +718,95 @@ export function DestructiveDialog({
       <div className="content-stack">
         <p>
           {deleting
-            ? "Permanent deletion removes these stored files and cannot be undone. Unfinished transfers are stopped. Referenced and published files remain protected."
+            ? "Do you agree to permanently delete these files? They are not recoverable after this point."
             : "Files in Bin stay available to existing attachments and published content. You can restore them later."}
         </p>
+        {deleting && inUseList.length > 1 && (
+          <label className="checkbox-label file-delete-agree">
+            <input
+              type="checkbox"
+              checked={allInUseAcknowledged}
+              disabled={busy}
+              onChange={event =>
+                setAcknowledged(event.target.checked ? new Set(inUseList) : new Set())
+              }
+            />
+            <span>
+              Acknowledge all {inUseList.length} in-use files (will need to be replaced with new
+              files)
+            </span>
+          </label>
+        )}
         <ul className="file-reference-list">
-          {action.rows.map(row => (
-            <li key={row.key}>
-              <strong>{row.name}</strong>
-              {row.kind === "folder" && (
-                <small>
-                  {deleting
-                    ? "Folders must be empty before permanent deletion."
-                    : "The folder and its contents move to Bin together."}
-                </small>
-              )}
-              {references
-                ?.find(item => item.row.key === row.key)
-                ?.uses.items.map((item, index) => (
-                  <small key={index}>
-                    {item.href ? <Link to={item.href}>{item.label}</Link> : item.label}
-                  </small>
-                ))}
-            </li>
-          ))}
+          {action.rows.map(row => {
+            const refEntry = references?.find(item => item.row.key === row.key);
+            const isInUse = deleting && !!refEntry?.uses.used;
+            return (
+              <li key={row.key} className={isInUse ? "is-in-use" : undefined}>
+                {isInUse ? (
+                  <label className="file-reference-check">
+                    <input
+                      type="checkbox"
+                      checked={acknowledged.has(row.key)}
+                      disabled={busy}
+                      onChange={event =>
+                        setAcknowledged(prev => {
+                          const next = new Set(prev);
+                          if (event.target.checked) next.add(row.key);
+                          else next.delete(row.key);
+                          return next;
+                        })
+                      }
+                    />
+                    <span>
+                      <strong>{row.name}</strong>
+                      {refEntry.uses.items.map((item, index) => (
+                        <small key={index}>
+                          {item.href ? <Link to={item.href}>{item.label}</Link> : item.label}
+                        </small>
+                      ))}
+                      <small className="file-reference-replace-note">
+                        In use: deleting this file means it will need to be replaced with a new
+                        file.
+                      </small>
+                    </span>
+                  </label>
+                ) : (
+                  <>
+                    <strong>{row.name}</strong>
+                    {row.kind === "folder" && (
+                      <small>
+                        {deleting
+                          ? "Folders must be empty before permanent deletion."
+                          : "The folder and its contents move to Bin together."}
+                      </small>
+                    )}
+                    {refEntry?.uses.items.map((item, index) => (
+                      <small key={index}>
+                        {item.href ? <Link to={item.href}>{item.label}</Link> : item.label}
+                      </small>
+                    ))}
+                  </>
+                )}
+              </li>
+            );
+          })}
         </ul>
         {!references && !error && <p role="status">Checking Where Files Are Used…</p>}
-        {blocked && (
-          <p>
-            Remove editable references first. Published versions and shared history retain their
-            files.
-          </p>
+        {deleting && references && (
+          <label className="checkbox-label file-delete-agree">
+            <input
+              type="checkbox"
+              checked={agreed}
+              disabled={busy}
+              onChange={event => setAgreed(event.target.checked)}
+            />
+            <span>
+              I agree to permanently delete{" "}
+              {action.rows.length === 1 ? "this item" : `these ${action.rows.length} items`} and
+              understand {action.rows.length === 1 ? "it is" : "they are"} not recoverable.
+            </span>
+          </label>
         )}
         <ErrorBox error={error} />
         {error && !references && (
@@ -748,7 +821,7 @@ export function DestructiveDialog({
           <button
             type="button"
             className={deleting ? "button danger" : "button"}
-            disabled={busy || !references || !!blocked}
+            disabled={!canSubmit}
             onClick={() => {
               setBusy(true);
               setError(undefined);
@@ -769,7 +842,8 @@ export function DestructiveDialog({
                       );
                     await fileApi.remove(row, {
                       application,
-                      signal: controller.current.signal
+                      signal: controller.current.signal,
+                      force: inUseKeys.has(row.key)
                     });
                     removed.current.add(row.key);
                   }

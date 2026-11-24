@@ -19,6 +19,8 @@ export type FileRow = {
   createdAt: string;
   folderId: string | null;
   keep?: boolean;
+  inUse?: boolean;
+  usageLabels?: string[];
   binnedAt?: string;
   revision: number;
   deletionPending?: boolean;
@@ -81,15 +83,19 @@ export const fileApi = {
     ),
   remove: (
     row: FileRow,
-    options?: { application: import("../domain/application").Application; signal: AbortSignal }
+    options?: {
+      application: import("../domain/application").Application;
+      signal: AbortSignal;
+      force?: boolean;
+    }
   ) =>
     request(
       row.source === "folder"
         ? `/files/folders/${encodeURIComponent(row.id)}`
-        : `/files/${row.source}/${encodeURIComponent(row.id)}`,
+        : `/files/${row.source}/${encodeURIComponent(row.id)}${options?.force ? "?force=1" : ""}`,
       "DELETE",
       row.source === "folder" ? { revision: row.revision } : undefined,
-      options
+      options ? { application: options.application, signal: options.signal } : undefined
     ),
   retryInspection: (row: Pick<FileRow, "source" | "id">) =>
     request<import("../domain/file-inspection").InspectedFile>(

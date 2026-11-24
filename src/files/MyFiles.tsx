@@ -94,7 +94,8 @@ function FilesContent() {
     [preview, setPreview] = useState<FileRow>(),
     [error, setError] = useState<Error>(),
     [busy, setBusy] = useState(false),
-    [dragging, setDragging] = useState(false);
+    [dragging, setDragging] = useState(false),
+    [usageFilter, setUsageFilter] = useState<"all" | "unused" | "in-use">("all");
   const [detailKey, setDetailKey] = useState<string>();
   const detailTrigger = useRef<HTMLElement | null>(null);
   const openPicker = useUploadPicker(),
@@ -111,9 +112,15 @@ function FilesContent() {
       replace: Object.keys(values).length === 1 && Object.hasOwn(values, "search")
     });
   };
-  const rows = state.data?.items || [],
+  const allRows = state.data?.items || [],
+    rows =
+      usageFilter === "all"
+        ? allRows
+        : usageFilter === "in-use"
+          ? allRows.filter(row => row.kind === "file" && !!row.inUse)
+          : allRows.filter(row => row.kind === "folder" || !row.inUse),
     chosen = rows.filter(row => selected.has(row.key));
-  const detail = rows.find(row => row.key === detailKey);
+  const detail = allRows.find(row => row.key === detailKey);
   useEffect(() => {
     setDetailKey(undefined);
   }, [key]);
@@ -259,6 +266,25 @@ function FilesContent() {
               )}
               {chosen.length === 0 && (
                 <div className="my-files-topbar-controls">
+                  <div className="my-files-usage-filter" role="group" aria-label="Filter by usage">
+                    {(
+                      [
+                        ["all", "All"],
+                        ["unused", "Unused"],
+                        ["in-use", "In Use"]
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        className={usageFilter === id ? "active" : undefined}
+                        aria-pressed={usageFilter === id}
+                        onClick={() => setUsageFilter(id)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                   <label className="my-files-search">
                     <span className="sr-only">Search Files</span>
                     <input
@@ -532,6 +558,14 @@ function FilesContent() {
                         <span>
                           {row.name}
                           <small>{fileType(row)}</small>
+                          {row.kind === "file" && row.inUse && (
+                            <span
+                              className="my-files-in-use-badge"
+                              title={row.usageLabels?.join(", ") || "In use"}
+                            >
+                              In Use{row.usageLabels?.[0] ? ` · ${row.usageLabels[0]}` : ""}
+                            </span>
+                          )}
                         </span>
                       </button>
                       <FileActions
@@ -658,6 +692,14 @@ function FilesContent() {
                                 {grid && <small>{fileType(row)}</small>}
                               </span>
                             </button>
+                            {row.kind === "file" && row.inUse && (
+                              <span
+                                className="my-files-in-use-badge"
+                                title={row.usageLabels?.join(", ") || "In use"}
+                              >
+                                In Use{row.usageLabels?.[0] ? ` · ${row.usageLabels[0]}` : ""}
+                              </span>
+                            )}
                             <KeepToggle row={row} onError={setError} />
                           </div>
                         </td>

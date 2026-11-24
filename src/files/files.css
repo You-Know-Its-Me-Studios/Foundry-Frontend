@@ -360,6 +360,73 @@ html[data-theme="dark"] .my-files-drop {
   color: var(--muted);
   margin-top: 5px;
 }
+.file-reference-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+.file-reference-check input[type="checkbox"] {
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+.file-reference-check > span {
+  min-width: 0;
+}
+.file-reference-replace-note {
+  color: var(--danger, #d96b43);
+}
+.file-delete-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--type-meta-size, 14px);
+  cursor: pointer;
+}
+.file-delete-agree input[type="checkbox"] {
+  margin-top: 3px;
+  flex: 0 0 auto;
+}
+.my-files-in-use-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid color-mix(in srgb, var(--accent, #d97a54) 45%, transparent);
+  background: color-mix(in srgb, var(--accent, #d97a54) 14%, transparent);
+  color: var(--ink);
+  flex: 0 0 auto;
+}
+.my-files-usage-filter {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line, #d9dcd2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.my-files-usage-filter button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.my-files-usage-filter button + button {
+  border-left: 1px solid var(--line, #d9dcd2);
+}
+.my-files-usage-filter button.active {
+  background: var(--surface-alt, rgba(255, 255, 255, 0.08));
+  color: var(--ink);
+}
 .file-folder-chooser,
 .file-existing-picker {
   display: grid;
