@@ -146,7 +146,7 @@ export function MarketplaceEditor() {
   const [discard, setDiscard] = useState(false),
     [formReset, setFormReset] = useState(0),
     [releasePending, setReleasePending] = useState(false);
-  const { data: core } = useApp();
+  const { data: core, toast } = useApp();
   const { id = "new" } = useParams(),
     [params, setParams] = useSearchParams(),
     person = usePerson()!,
@@ -1247,9 +1247,7 @@ export function MarketplaceEditor() {
                 <button
                   className="button"
                   type="button"
-                  disabled={
-                    task.pending || dirty || id === "new" || missing.length > 0 || releasePending
-                  }
+                  disabled={task.pending || missing.length > 0 || releasePending}
                   onClick={() => setConfirm("publish")}
                 >
                   {published
@@ -1385,6 +1383,10 @@ export function MarketplaceEditor() {
           onClose={() => setConfirm(undefined)}
           onConfirm={async () => {
             try {
+              let targetId = id;
+              if (confirm === "publish" && (id === "new" || dirty)) {
+                targetId = await ensureSaved();
+              }
               // The first package publishes as its release, then the product goes live.
               if (
                 confirm === "publish" &&
@@ -1397,9 +1399,18 @@ export function MarketplaceEditor() {
                 await market.publishRelease(draftRelease.id, false, draftRelease.revision ?? 0);
                 releasedFirst.current = draftRelease.id;
                 // The release is live now, even if the product publish below fails.
-                await state.refresh();
+                await latestState.current.refresh();
               }
-              await market.productAction(id, confirm);
+              await market.productAction(targetId, confirm);
+              toast?.(
+                confirm === "publish"
+                  ? published
+                    ? "Product Changes Published!"
+                    : "Product Published!"
+                  : confirm === "abandon"
+                    ? "Preorder Abandoned."
+                    : "Product Delisted."
+              );
             } catch (cause) {
               // Paid products open Selling Requirements; the product stays as saved.
               if (confirm === "publish" && sellingRequirementsOf(cause)) {
@@ -1409,7 +1420,7 @@ export function MarketplaceEditor() {
               }
               throw cause;
             } finally {
-              await state.refresh();
+              await latestState.current.refresh();
             }
           }}
         />

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Trash } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, DotsSixVertical, Trash } from "@phosphor-icons/react";
 import type { MediaAttachment } from "../domain/models";
 import { ResponsiveMedia } from "./ResponsiveMedia";
 import { UploadField } from "./ui/upload-field";
@@ -127,70 +127,133 @@ export function ListingImageManager({
   const change = useRef(onChange);
   change.current = onChange;
   const [message, setMessage] = useState("");
+  const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
+  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
   const batches = useRef(new Map<string, Map<number, string>>());
   const commit = (next: string[]) => {
     current.current = next;
     change.current(next);
   };
-  const move = (index: number, direction: number) => {
+  const reorder = (from: number, to: number) => {
+    if (from === to || from < 0 || to < 0 || from >= current.current.length || to >= current.current.length)
+      return;
     const next = [...current.current];
-    [next[index], next[index + direction]] = [next[index + direction], next[index]];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
     commit(next);
   };
   return (
     <div className="listing-image-manager" data-field="imageMediaIds">
       <p className="hint">
-        {ids.length} / {LISTING_IMAGE_LIMIT} images. Reorder images to set their display order.
-        {thumbnail ? " The first image is the thumbnail." : ""}
+        {ids.length} / {LISTING_IMAGE_LIMIT} images. Drag images to reorder. The first large slot is
+        the {thumbnail ? "thumbnail" : "main image"}.
       </p>
-      <ol className="listing-image-list">
-        {ids.map((mediaId, index) => (
-          <li key={mediaId}>
-            <ResponsiveMedia
-              mediaId={mediaId}
-              alt={
-                thumbnail && index === 0
-                  ? "Resource thumbnail preview"
-                  : `Listing image ${index + 1}`
-              }
-              imageWidth={512}
-              sizes="180px"
-            />
-            <div className="listing-image-actions">
-              <span>{thumbnail && index === 0 ? "Thumbnail" : `Image ${index + 1}`}</span>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Move Image ${index + 1} Earlier`}
-                disabled={index === 0}
-                onClick={() => move(index, -1)}
-              >
-                <ArrowUp size={16} />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Move Image ${index + 1} Later`}
-                disabled={index === ids.length - 1}
-                onClick={() => move(index, 1)}
-              >
-                <ArrowDown size={16} />
-              </button>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label={`Remove Image ${index + 1}`}
-                onClick={() => {
-                  setMessage("");
-                  commit(current.current.filter(id => id !== mediaId));
+      {ids.length > 0 && (
+        <ol className="preview-gallery-grid listing-image-list">
+          {ids.map((mediaId, index) => {
+            const isMain = index === 0;
+            const isDragging = draggingIndex === index;
+            const isDropTarget = dropTargetIndex === index && draggingIndex !== index;
+            return (
+              <li
+                key={mediaId}
+                className={`preview-gallery-tile${isMain ? " is-main" : ""}${isDragging ? " is-dragging" : ""}${isDropTarget ? " is-drop-target" : ""}`}
+                draggable={ids.length > 1}
+                onDragStart={event => {
+                  setDraggingIndex(index);
+                  event.dataTransfer.effectAllowed = "move";
+                  event.dataTransfer.setData("text/plain", String(index));
+                }}
+                onDragOver={event => {
+                  if (draggingIndex === null) return;
+                  event.preventDefault();
+                  event.dataTransfer.dropEffect = "move";
+                  if (dropTargetIndex !== index) setDropTargetIndex(index);
+                }}
+                onDragLeave={event => {
+                  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                    setDropTargetIndex(currentIndex => (currentIndex === index ? null : currentIndex));
+                  }
+                }}
+                onDrop={event => {
+                  if (draggingIndex === null) return;
+                  event.preventDefault();
+                  reorder(draggingIndex, index);
+                  setDraggingIndex(null);
+                  setDropTargetIndex(null);
+                }}
+                onDragEnd={() => {
+                  setDraggingIndex(null);
+                  setDropTargetIndex(null);
                 }}
               >
-                <Trash size={16} />
-              </button>
-            </div>
-          </li>
-        ))}
-      </ol>
+                <div className="preview-gallery-media">
+                  <ResponsiveMedia
+                    mediaId={mediaId}
+                    alt={
+                      thumbnail && isMain
+                        ? "Resource thumbnail preview"
+                        : `Listing image ${index + 1}`
+                    }
+                    imageWidth={isMain ? 1024 : 512}
+                    sizes={isMain ? "360px" : "180px"}
+                  />
+                  {isMain && (
+                    <span className="preview-gallery-badge">
+                      {thumbnail ? "Thumbnail" : "Main Cover"}
+                    </span>
+                  )}
+                  {ids.length > 1 && (
+                    <span className="preview-gallery-drag-hint" aria-hidden="true">
+                      <DotsSixVertical size={15} />
+                    </span>
+                  )}
+                </div>
+                <div className="preview-gallery-controls">
+                  <span className="preview-gallery-caption">
+                    {thumbnail && isMain ? "Thumbnail" : `Image ${index + 1}`}
+                  </span>
+                  <div className="preview-gallery-buttons">
+                    {ids.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          className="icon-button"
+                          aria-label={`Move Image ${index + 1} Earlier`}
+                          disabled={index === 0}
+                          onClick={() => reorder(index, index - 1)}
+                        >
+                          <ArrowLeft size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          className="icon-button"
+                          aria-label={`Move Image ${index + 1} Later`}
+                          disabled={index === ids.length - 1}
+                          onClick={() => reorder(index, index + 1)}
+                        >
+                          <ArrowRight size={14} />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className="icon-button"
+                      aria-label={`Remove Image ${index + 1}`}
+                      onClick={() => {
+                        setMessage("");
+                        commit(current.current.filter(id => id !== mediaId));
+                      }}
+                    >
+                      <Trash size={14} />
+                    </button>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )}
       <fieldset className="listing-image-upload" disabled={ids.length >= LISTING_IMAGE_LIMIT}>
         <UploadField
           destinationKey={destinationKey}
