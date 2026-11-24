@@ -804,218 +804,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 .portfolio-save-footer > span {
   flex: 1;
 }
-.project-editor-operational .editor-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
-  margin-block: 24px;
-  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
-}
-.project-editor-operational .editor-steps {
-  grid-column: 1 / -1;
-  position: static;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 0 0 10px;
-  margin: 0;
-  background: none;
-}
-.project-editor-operational .editor-steps > button {
-  flex: 1 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 4px 0;
-  border: 0;
-  font-size: 14px;
-  text-align: left;
-  white-space: nowrap;
-  background: none;
-  color: var(--muted);
-}
-.project-editor-operational .editor-steps > button:not(:last-child)::after {
-  content: "";
-  flex: 1 1 16px;
-  margin-inline: 4px;
-  border-top: 2.5px dashed var(--pencil);
-}
-.project-editor-operational .editor-steps > button[data-completed]::after {
-  border-top-style: solid;
-  border-color: var(--outline);
-}
-.project-editor-operational .editor-steps > button > span {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border: 2px solid var(--pencil);
-  border-radius: 50%;
-  background: var(--panel);
-}
-.project-editor-operational .editor-steps > button[data-completed] > span {
-  background: var(--outline);
-  border-color: var(--outline);
-  color: var(--bg);
-}
-.project-editor-operational .editor-steps > button.active {
-  color: var(--text);
-  font-weight: 700;
-}
-.project-editor-operational .editor-steps > button.active > span {
-  background: var(--amber-light);
-  border-color: var(--outline);
-  color: var(--on-amber);
-}
-.project-editor-operational .editor-content {
-  padding: clamp(16px, 3vw, 32px);
-  min-width: 0;
-  max-width: none;
-  min-height: 0;
-  border: 0;
-  background: transparent;
-}
-.project-editor-operational .project-step-fields {
-  display: block;
-  border: 0;
-  padding: 0;
-  min-width: 0;
-}
-.project-editor-operational .project-step-fields > .eyebrow {
-  display: none;
-}
-.project-editor-operational .project-step-fields > h2 {
-  font:
-    600 20px/1.2 "IBM Plex Sans",
-    sans-serif;
-  margin: 0 0 8px;
-  letter-spacing: normal;
-}
-.project-editor-operational .project-step-fields > p.muted {
-  margin: 0 0 16px;
-  line-height: 1.45;
-}
-.project-editor-operational .project-step-fields > .field {
-  margin: 16px 0;
-}
-.project-editor-operational > .page-head {
-  margin-bottom: 0;
-}
-.project-editor-operational > .page-head > .actions {
-  flex-wrap: nowrap;
-  max-width: none;
-  width: auto;
-  gap: 16px;
-}
-.project-evidence-video {
-  min-width: 0;
-  border: 0;
-  padding: 0;
-  margin: 16px 0;
-}
-.evidence-editor {
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 12px);
-  background: var(--panel);
-  margin: 16px 0;
-  overflow: hidden;
-}
-.evidence-editor > summary {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  cursor: pointer;
-  list-style: disclosure-closed;
-  margin: 0;
-  padding: 10px 16px;
-  font: 600 16px/1.4 var(--body);
-  background: var(--panel2);
-}
-.evidence-editor > summary > .small {
-  font-size: 13px;
-  font-weight: 400;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-left: auto;
-}
-.evidence-editor-fields {
-  padding: 12px 16px;
-}
-.evidence-editor-fields > .field {
-  margin: 0 0 10px;
-}
-.evidence-editor-fields .field {
-  gap: 4px;
-}
-.evidence-editor-fields .field label {
-  font-size: 14px;
-  line-height: 18px;
-}
-.evidence-editor-fields .field > small {
-  font-size: 13px;
-  line-height: 1.4;
-}
-.evidence-editor-fields .field :is(input, select) {
-  height: 38px;
-  min-height: 38px;
-  padding-block: 8px;
-}
-.evidence-editor-fields textarea {
-  height: 78px;
-  min-height: 74px;
-  line-height: 1.4;
-  font-size: 15px;
-}
-.evidence-editor-fields > .form-row {
-  margin: 0 0 10px;
-}
-.evidence-editor-fields > .form-row > .field {
-  margin: 0;
-}
-.evidence-editor-fields .upload-field {
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 7px);
-  background: var(--panel2);
-}
-.evidence-editor-fields .upload-field .field {
-  margin: 0;
-}
-.evidence-editor-fields .upload-field .field small {
-  font-size: 13px;
-}
-.evidence-editor-fields .upload-field {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 12px 0;
-}
-.evidence-editor-fields .upload-field > .field {
-  display: contents;
-}
-.evidence-editor-fields .upload-field > .field > label {
-  flex-basis: 100%;
-  font-size: 14px;
-}
-.evidence-editor-fields .upload-field > .field > small {
-  order: 2;
-  flex-basis: 100%;
-  margin: 0;
-}
-.evidence-editor-fields > .actions {
-  margin-top: 14px;
-}
+
 .foundry-management .management-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1053,31 +842,13 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   color: var(--text);
   font-size: 15px;
 }
-.project-step-hint {
-  margin: -4px 0 4px;
-  color: var(--muted);
-  font-size: 14px;
-}
-.project-editor-operational .project-step-fields .multi-select {
-  grid-column: 1 / -1;
-}
-.project-editor-operational > .editor-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid var(--line);
-  margin: 20px 0 0;
-  padding: 14px 0;
-}
+
 .project-draft-preview > :is(.project-preview, .project-art) {
   width: 100%;
   height: 220px;
   border-radius: var(--foundry-radius, 8px);
 }
-.project-editor-start > form {
-  max-width: 700px;
-  margin-top: 24px;
-}
+
 .management-project-header {
   display: flex;
   align-items: center;
@@ -1513,29 +1284,6 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
     min-width: 650px;
   }
 
-  .project-editor-operational .editor-layout {
-    display: block;
-    margin: 16px 0 0;
-  }
-  .project-editor-operational .editor-steps {
-    display: none;
-  }
-  .project-editor-operational .mobile-editor-stage {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--line);
-  }
-  .project-editor-operational .editor-content {
-    padding: 16px 16px;
-  }
-  .project-editor-operational > .editor-footer {
-    gap: 12px;
-  }
-  .project-editor-operational .project-step-fields > h2 {
-    font-size: 20px;
-  }
   .management-project-header {
     align-items: flex-start;
     gap: 16px;
@@ -1834,4 +1582,295 @@ body:has(.foundry-public-portfolio) {
 /* Deleting a draft is permanent, so the control reads as a quiet warning. */
 .button.subtle.project-delete-draft {
   color: var(--error);
+}
+/* Project editor: one page in three sections, a live card preview and a sticky footer. */
+.project-editor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+.project-editor-form,
+.project-editor-fields {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.project-import-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--paper-alt, var(--panel2));
+}
+.project-import-strip p {
+  margin: 0;
+  font-size: 14px;
+}
+.project-editor-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 10px);
+  background: var(--panel);
+}
+.project-editor-section h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.project-editor-section h3,
+.project-editor-section h4 {
+  margin: 0;
+  font-size: 16px;
+}
+.project-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.project-chip-picker {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.project-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.project-chip {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.project-chip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--panel2);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.project-chip-other {
+  display: flex;
+  gap: 8px;
+  max-width: 360px;
+}
+.project-chip-other input {
+  flex: 1;
+  min-width: 0;
+}
+.project-media-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.project-media-panel,
+.project-links-panel {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px dashed var(--strong-line, var(--line));
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--paper-alt, var(--panel2));
+}
+.project-media-panel p {
+  margin: 0;
+}
+.project-links-panel > .button {
+  justify-self: start;
+}
+.project-link-row {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) minmax(0, 1.4fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+.project-link-row :is(input, select) {
+  min-width: 0;
+}
+.project-clip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 14px;
+}
+.project-mode-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.project-mode-toggle button {
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+.project-mode-toggle button[aria-checked="true"] {
+  background: var(--panel2);
+  color: var(--text);
+  font-weight: 600;
+}
+.project-readiness {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.project-readiness li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.project-readiness li[data-complete="true"] {
+  color: var(--success);
+}
+.project-access-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.project-access-choice legend {
+  width: 100%;
+  margin-bottom: 4px;
+}
+.project-roles {
+  display: grid;
+  gap: 10px;
+}
+.project-role-card {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--bg);
+}
+.project-role-card > summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+.project-role-card[open] > summary {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.project-role-fields {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+.project-role-fields > .text-link {
+  justify-self: start;
+}
+.project-shared-terms {
+  padding: 0;
+  border-bottom: 0;
+}
+.project-editor-aside {
+  position: sticky;
+  top: 88px;
+  display: grid;
+  gap: 8px;
+}
+.project-editor-aside > p {
+  margin: 0;
+}
+.project-card-preview h3 {
+  margin: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.project-editor-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 10px);
+  background: var(--bg);
+}
+.project-footer-readiness {
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel2);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.project-footer-readiness[data-ready="true"] {
+  color: var(--success);
+}
+.project-footer-missing {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.project-editor-footer > .actions {
+  margin-left: auto;
+}
+@media (max-width: 1000px) {
+  .project-editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .project-editor-aside {
+    position: static;
+  }
+  .project-media-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .project-link-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .project-link-row select {
+    grid-column: 1 / -1;
+  }
+  .project-editor-footer > .actions {
+    margin-left: 0;
+  }
 }

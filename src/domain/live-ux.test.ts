@@ -3,7 +3,6 @@ import {
   blankCompensation,
   blankRole,
   blankTerms,
-  checklistDestination,
   editorReturn,
   interfaceLabel,
   safeReturnPath
@@ -53,14 +52,6 @@ describe("Live UX Defaults and Navigation", () => {
     expect(safeReturnPath("/people?search=TypeScript", "/workspace")).toBe(
       "/people?search=TypeScript"
     );
-  });
-  it("routes missing publication requirements to their actual steps", () => {
-    expect(checklistDestination("A public evidence artifact with a link")).toBe(1);
-    expect(
-      checklistDestination("Role “Engineer”: valid compensation and complete collaboration terms")
-    ).toBe(5);
-    expect(checklistDestination("A defined next milestone")).toBe(2);
-    expect(checklistDestination("AI tools, responsibilities and human review process")).toBe(3);
   });
   it("preserves product spellings while correcting unit labels", () =>
     expect(interfaceLabel("Price (usd), Starts At (utc), TypeScript, iOS and C++")).toBe(

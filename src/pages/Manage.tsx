@@ -247,7 +247,7 @@ function ProjectManagement() {
           <div className="section-heading">
             <h2>Roles & Project Bids</h2>
             {owner && (
-              <Link className="button subtle" to={`/projects/${p.id}/edit?step=5`}>
+              <Link className="button subtle" to={`/projects/${p.id}/edit`}>
                 <Plus size={17} />
                 Edit Roles
               </Link>
@@ -446,7 +446,7 @@ function ProjectManagement() {
         <div className="settings-form">
           <section className="panel">
             <h2>Project Visibility & Content</h2>
-            <Link className="button subtle" to={`/projects/${p.id}/edit?step=6`}>
+            <Link className="button subtle" to={`/projects/${p.id}/edit`}>
               Edit Project Settings <ArrowRight size={17} />
             </Link>
           </section>

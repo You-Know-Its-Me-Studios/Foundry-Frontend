@@ -36,11 +36,6 @@ export function blankRole(): RoleInput {
   };
 }
 export type RolePreset = "unpaid" | "revenue-share" | "paid-contract";
-export const ROLE_PRESETS: { id: RolePreset; label: string }[] = [
-  { id: "unpaid", label: "Hobby / Unpaid Collaboration" },
-  { id: "revenue-share", label: "Rev-Share" },
-  { id: "paid-contract", label: "Paid Contract" }
-];
 /** Starting pay and terms for a new role. The creator reviews and completes them (a share
  * percentage or cash range is never guessed), and the server validates every open role
  * before the project can accept applications, bids or offers. */
@@ -144,7 +139,6 @@ export function safeReturnPath(value: string | null, fallback: string): string {
     ? value
     : fallback;
 }
-export { projectIssueStep as checklistDestination } from "./editor-workflow";
 export function interfaceLabel(text: string): string {
   return text.replace(/\b(usd|utc)\b/gi, word => word.toUpperCase());
 }

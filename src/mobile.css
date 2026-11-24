@@ -1,7 +1,4 @@
-/* Foundry's narrow task layouts. Alloy keeps its own navigation and composition. */
-.mobile-editor-stage {
-  display: none;
-}
+
 
 @media (max-width: 1000px) {
   .app-content
@@ -48,11 +45,7 @@
   .app-content .editor-layout {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app-content .editor-steps {
-    position: static;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
+
 }
 
 /* Browse toolbars switch to the modal filter layout where the browse sidebar does (800px). */
@@ -242,21 +235,6 @@
     margin-top: 16px;
   }
 
-  /* Narrow editors select a current step using the exact existing guarded handlers. */
-  .mobile-editor-stage {
-    display: grid;
-    width: 100%;
-    gap: 8px;
-    margin-bottom: 16px;
-    font: 500 14px/1.5 var(--body);
-  }
-  .mobile-editor-stage select {
-    width: 100%;
-    min-height: 48px;
-  }
-  .app-content .mobile-editor-stage + .editor-steps {
-    display: none;
-  }
   .app-content .editor-layout {
     display: flex;
     flex-direction: column;
@@ -265,18 +243,7 @@
   .app-content .editor-layout > * {
     width: 100%;
   }
-  .app-content
-    :is(
-      .editor-content,
-      .editor-fieldset,
-      .editor-record,
-      .market-editor-row,
-      .market-license-editor
-    ) {
-    padding: 16px;
-    min-width: 0;
-    max-width: 100%;
-  }
+
   .app-content :is(.editor-footer, .editor-save-bar) {
     flex-wrap: wrap;
     gap: 12px;

@@ -2242,87 +2242,11 @@ dialog > .actions {
   align-items: start;
   gap: var(--layout-gap);
 }
-.editor-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  position: sticky;
-  top: calc(var(--site-header-height) + 25px);
-}
-.editor-steps > button {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 13px;
-  text-align: left;
-  padding: 13px 10px;
-  color: var(--muted);
-  border-left: 2px solid transparent;
-}
-.editor-steps > button > span {
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
-}
-.editor-steps > button.active {
-  background: var(--panel);
-  border-left-color: var(--accent);
-  color: var(--foundry-selected-text);
-}
-.editor-steps > button.active > span {
-  background: var(--accent);
-  color: var(--ink);
-  border-color: var(--accent);
-}
-.editor-content {
-  max-width: 850px;
-  width: 100%;
-  border: 1px solid var(--line);
-  padding: 24px;
-  background: var(--bg);
-  min-width: 0;
-}
-.editor-content h2 {
-  margin-bottom: 28px;
-}
-.editor-content .eyebrow {
-  font-size: 13px;
-}
-.editor-content form > .muted {
-  font-size: 13px;
-  margin-bottom: 25px;
-}
-.editor-content .panel {
-  background: var(--panel);
-  border-color: var(--line);
-}
-.editor-content > .panel {
-  padding: 25px;
-}
-.editor-content .terms-editor h3 {
-  margin-top: 25px;
-}
-.editor-content .terms-editor {
-  margin-top: 25px;
-}
-.editor-content .section-heading {
-  margin-bottom: 22px;
-}
-.editor-content .section-heading h3 {
-  margin: 0;
-}
-.evidence-editor .field > label,
+
 .role-editor .field > label {
   font-size: var(--foundry-label-size);
 }
-.editor-content .info-box {
-  font-size: 13px;
-}
+
 .editor-footer {
   display: flex;
   align-items: center;
@@ -2336,34 +2260,7 @@ dialog > .actions {
 .editor-footer .button {
   font-size: 13px;
 }
-.publication-checklist {
-  border: 1px solid var(--warning-border);
-  background: var(--panel);
-  padding: 24px;
-  margin: 25px 0;
-}
-.publication-checklist h3 {
-  margin-bottom: 15px;
-}
-.publication-checklist ul {
-  padding-left: 19px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 2;
-}
-.publication-checklist .success-box {
-  margin: 0;
-  border: 0;
-  padding: 0;
-  background: none;
-}
-.publication-checklist > .small {
-  font-size: 13px;
-  margin-top: 18px;
-}
-.publication-checklist .muted {
-  font-size: 13px;
-}
+
 .draft-preview > .project-art {
   aspect-ratio: 2;
   max-height: 300px;
@@ -2541,9 +2438,7 @@ dialog > .actions {
   .editor-layout {
     grid-template-columns: 190px minmax(0, 1fr);
   }
-  .editor-content {
-    padding: 30px;
-  }
+
   .manage-split {
     gap: 23px;
   }
@@ -2648,13 +2543,7 @@ dialog > .actions {
   .editor-layout {
     grid-template-columns: 160px minmax(0, 1fr);
   }
-  .editor-steps > button {
-    gap: 10px;
-    font-size: 13px;
-  }
-  .editor-content {
-    padding: 27px;
-  }
+
   .editor-page .page-head {
     align-items: flex-start;
   }
@@ -3207,63 +3096,7 @@ dialog > .actions {
   .editor-layout {
     display: block;
   }
-  .editor-steps {
-    position: static;
-    flex-direction: row;
-    gap: 4px;
-    overflow-x: auto;
-    padding-bottom: 12px;
-    margin-bottom: 18px;
-  }
-  .editor-steps > button {
-    flex-shrink: 0;
-    padding: 10px 12px;
-    font-size: 13px;
-    border-left: 0;
-    border-bottom: 2px solid transparent;
-    gap: 8px;
-  }
-  .editor-steps > button > span {
-    width: 21px;
-    height: 21px;
-    font-size: 13px;
-  }
-  .editor-steps > button.active {
-    border-bottom-color: var(--accent);
-  }
-  .editor-content {
-    padding: 23px 21px;
-  }
-  .editor-content form > .muted {
-    font-size: 13px;
-  }
-  .editor-content .panel {
-    padding: 20px 18px;
-  }
-  .editor-content .field > label {
-    font-size: var(--foundry-label-size);
-  }
-  .editor-content .field input,
-  .editor-content .field textarea,
-  .editor-content .field select {
-    font-size: 16px;
-  }
-  .editor-content .field small {
-    font-size: var(--foundry-help-size);
-  }
-  .editor-content .option-grid {
-    gap: 8px;
-  }
-  .editor-content .choice-chip {
-    padding: 8px 9px;
-    font-size: var(--foundry-label-size);
-  }
-  .editor-content .upload-field {
-    padding: 14px;
-  }
-  .editor-content .upload-field input {
-    font-size: 13px;
-  }
+
   .editor-footer {
     gap: 12px;
     padding-top: 23px;
@@ -3280,14 +3113,7 @@ dialog > .actions {
     font-size: 13px;
     min-height: 42px;
   }
-  .publication-checklist {
-    padding: 19px;
-  }
-  .publication-checklist li {
-    font-size: 13px;
-    line-height: 1.9;
-    margin-bottom: 9px;
-  }
+
   .draft-preview .role-card {
     padding: 20px 0;
   }
@@ -3499,23 +3325,7 @@ dialog > .actions {
   .editor-page .page-head .actions > .small {
     font-size: 13px;
   }
-  .editor-content {
-    padding: 22px 18px;
-  }
-  .editor-content .panel {
-    padding: 19px 15px;
-  }
-  .editor-content .field input,
-  .editor-content .field select,
-  .editor-content .field textarea {
-    font-size: 16px;
-  }
-  .editor-content .field > label {
-    font-size: var(--foundry-label-size);
-  }
-  .editor-content .publication-checklist {
-    padding: 18px;
-  }
+
   .management-overview .panel {
     padding: 22px;
   }
@@ -4985,15 +4795,6 @@ dialog > .actions {
     gap: 9px;
     padding: 22px 0;
   }
-}
-
-.project-step-fields {
-  display: grid;
-  gap: 24px;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  min-width: 0;
 }
 
 /* Shared control sizes apply equally to legacy and component-based buttons. */

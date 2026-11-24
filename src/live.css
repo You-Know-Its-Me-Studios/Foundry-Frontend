@@ -41,12 +41,7 @@ html:root .live-active-filters button {
   background: var(--bg);
   font-size: 13px;
 }
-html:root .checklist-link {
-  color: inherit;
-  text-align: left;
-  text-decoration: none;
-  text-underline-offset: 3px;
-}
+
 html:root .live-context-summary {
   margin: 0 0 24px;
 }

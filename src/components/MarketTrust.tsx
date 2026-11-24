@@ -63,6 +63,8 @@ export function BuiltWithEditor({
     ).values()
   ];
   const unknown = value.filter(id => !owned.some(product => product.id === id));
+  // Nothing to choose from: the editor shows no Built With section at all.
+  if (!library.error && (!library.data || (!owned.length && !value.length))) return null;
   return (
     <fieldset className={styles.editor}>
       <legend className="field-label">Built With (Optional)</legend>
@@ -71,9 +73,6 @@ export function BuiltWithEditor({
         page then links here while the project is published.
       </p>
       <ErrorBox error={library.error} />
-      {library.data && !owned.length && !value.length && (
-        <p className="small muted">Products you buy on the Marketplace appear here.</p>
-      )}
       <div className={styles.choices}>
         {owned.map(product => (
           <label className="check-label" key={product.id}>

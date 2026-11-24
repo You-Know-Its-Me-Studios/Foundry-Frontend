@@ -5,10 +5,8 @@ import {
   APPLICATION_ACCESS,
   DISCIPLINE_OPTIONS,
   RECRUITMENT_OPTIONS,
-  RECRUITMENT_TYPES,
-  STAGE_OPTIONS
+  RECRUITMENT_TYPES
 } from "../domain/collaboration";
-import { enumLabel } from "../domain/labels";
 import { MultiSelect } from "./ProfileMultiSelect";
 import { Field } from "./ui";
 
@@ -169,41 +167,6 @@ export function WeeklyEditor({
         </label>
       )}
     </fieldset>
-  );
-}
-export function StageFields({
-  value,
-  onChange
-}: {
-  value: Pick<Project, "stage" | "earlyAccess">;
-  onChange: (value: Partial<Project>) => void;
-}) {
-  return (
-    <div>
-      <Field label="Development Stage">
-        <select
-          value={value.stage}
-          onChange={e => onChange({ stage: e.target.value as Project["stage"] })}
-        >
-          {![...STAGE_OPTIONS.map(o => String(o[0]))].includes(value.stage) && (
-            <option value={value.stage}>{enumLabel(value.stage)}</option>
-          )}
-          {STAGE_OPTIONS.map(([id, label]) => (
-            <option value={id} key={id}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <label className="checkbox-label">
-        <input
-          type="checkbox"
-          checked={!!value.earlyAccess}
-          onChange={e => onChange({ earlyAccess: e.target.checked })}
-        />
-        Early Access
-      </label>
-    </div>
   );
 }
 export function RecruitmentFields({

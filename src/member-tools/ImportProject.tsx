@@ -30,10 +30,10 @@ export function ImportExistingProject({
   return (
     <>
       <button type="button" className="button subtle" onClick={() => setOpen(true)}>
-        Import Existing Project
+        Import from GitHub / README
       </button>
       {open && (
-        <Modal title="Import Existing Project" onClose={() => setOpen(false)}>
+        <Modal title="Import from GitHub / README" onClose={() => setOpen(false)}>
           <form
             className="form-stack"
             onSubmit={event => {
@@ -131,8 +131,8 @@ export function ImportExistingProject({
                 ))}
               </ul>
               <p>
-                Review this private draft, complete the existing evidence, roles, compensation and
-                publication requirements, and confirm your rights before publishing.
+                This fills the project name, pitch, overview and links. Review them before you save
+                or publish.
               </p>
               <button
                 type="button"
@@ -147,7 +147,7 @@ export function ImportExistingProject({
                   })
                 }
               >
-                Create Private Editable Draft
+                Fill Project Details
               </button>
             </section>
           )}
