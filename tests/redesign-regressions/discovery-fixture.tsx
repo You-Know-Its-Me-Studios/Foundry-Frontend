@@ -5,7 +5,8 @@ import { createBrowserRouter, RouterProvider, useLocation } from "react-router-d
 import { AppContext } from "../../src/app/state";
 import { PageResourceCache } from "../../src/app/resources";
 import { makeSeed } from "../fixtures/domain-data";
-import { ProjectDetail, PersonDetail } from "../../src/pages/Details";
+import { ProjectDetail } from "../../src/pages/ProjectDetail";
+import { PersonDetail } from "../../src/pages/PersonDetail";
 import { PersonCard, ProjectCard } from "../../src/components/ui";
 import { MarketplaceProduct } from "../../src/pages/MarketplaceProduct";
 import { LearningInstruction } from "../../src/courses/LearningInstruction";

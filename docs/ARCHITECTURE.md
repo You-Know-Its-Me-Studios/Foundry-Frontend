@@ -2,7 +2,7 @@
 
 ## Split-Application Authentication Candidate
 
-`ApplicationRoot` is now a router element. It owns the application-keyed `AppProvider`, `AlloyUnreadBridge` and outlet, so the bridge's `useLocation` call is inside React Router. The previous outside-router mount could fail before bootstrap effects started. A root route error boundary now handles render failures. The supplied blocked analytics beacon is not required for application initialization; its configuration is unchanged.
+`ApplicationRoot` is now a router element. It owns the application-keyed `AppProvider`, Foundry's Alloy unread reader (`FoundryAlloyUnread`) and outlet, so every `useLocation` call is inside React Router. Alloy's own provider (`AlloyProvider`) mounts inside `AlloyApp`. The previous outside-router mount could fail before bootstrap effects started. A root route error boundary now handles render failures. The supplied blocked analytics beacon is not required for application initialization; its configuration is unchanged.
 
 `src/domain/application.ts` validates app context and safe internal return paths. `src/services/application.ts` scopes requests, cancellation and cross-tab session-control events by application. `src/services/api.ts` maintains separate session/CSRF bootstrap state and request epochs for Foundry and Alloy. Authentication requests use `X-Foundry-App`; native protected media, playback and download URLs use a non-secret `app` selector. Credentials and session tokens remain in server-managed HttpOnly cookies, never browser storage or URL parameters.
 

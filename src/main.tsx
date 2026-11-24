@@ -789,8 +789,15 @@ if (initialPublicSnapshot && isFoundryHost(window.location.hostname)) {
     import("../worker/PublicDocument"),
     import("./app/publicPages").then(pages => pages.loadPublicPage(snapshot.location)),
     snapshot.location.split("?")[0] === "/" ? home.preload() : undefined
-  ]).then(([{ PublicPageDocument }]) =>
-    ReactDOM.hydrateRoot(root, <InitialPublicPresentation snapshot={snapshot} Document={PublicPageDocument} />)
+  ]).then(
+    ([{ PublicPageDocument }]) =>
+      ReactDOM.hydrateRoot(root, <InitialPublicPresentation snapshot={snapshot} Document={PublicPageDocument} />),
+    // A page file that cannot load (a dropped connection, a tab older than a deploy) must not
+    // leave the server's page unresponsive: start the application normally instead.
+    () => {
+      installAutocompletePolicy();
+      ReactDOM.createRoot(root).render(applicationTree);
+    }
   );
 } else {
   installAutocompletePolicy();

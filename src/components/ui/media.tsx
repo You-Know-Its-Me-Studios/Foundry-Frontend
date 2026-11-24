@@ -10,29 +10,49 @@ export function MediaLink({ mediaId, label }: { mediaId: string; label: string }
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
   // The address is read when the link is about to be used (pointer or keyboard focus), not
-  // for every attachment on the page; a click always opens a freshly issued address.
-  const prepared = useRef<{ alive: boolean; objectUrl: string; started: boolean }>({ alive: true, objectUrl: "", started: false });
+  // for every attachment on the page; opening it always uses a freshly issued address.
+  const prepared = useRef({ generation: 0, objectUrl: "", started: false });
+  // A new attachment starts over; an answer for the previous one is ignored.
   useEffect(() => {
     const state = prepared.current;
-    state.alive = true;
+    state.generation++;
+    state.started = false;
+    setUrl("");
+    setError("");
     return () => {
-      state.alive = false;
+      state.generation++;
       if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+      state.objectUrl = "";
     };
-  }, []);
+  }, [mediaId]);
   const prepare = () => {
-    const state = prepared.current;
+    const state = prepared.current, generation = state.generation;
     if (state.started) return;
     state.started = true;
     void services.media
       .url(mediaId)
       .then(u => {
+        if (generation !== state.generation) return URL.revokeObjectURL(u);
         state.objectUrl = u;
-        if (state.alive) setUrl(u);
-        else URL.revokeObjectURL(u);
+        setUrl(u);
       })
       .catch(e => {
-        if (state.alive) setError(e.message);
+        if (generation === state.generation) setError(e.message);
+      });
+  };
+  const open = () => {
+    const generation = prepared.current.generation;
+    const popup = window.open("about:blank", "_blank");
+    if (popup) popup.opener = null;
+    void services.media
+      .url(mediaId)
+      .then(fresh => {
+        if (generation === prepared.current.generation) setUrl(fresh);
+        if (popup) popup.location.href = fresh;
+      })
+      .catch(e => {
+        popup?.close();
+        if (generation === prepared.current.generation) setError(e.message);
       });
   };
   return error ? (
@@ -47,23 +67,16 @@ export function MediaLink({ mediaId, label }: { mediaId: string; label: string }
       className="text-link"
       onPointerEnter={prepare}
       onFocus={prepare}
-      onClick={
-        event => {
-              event.preventDefault();
-              const popup = window.open("about:blank", "_blank");
-              if (popup) popup.opener = null;
-              void services.media
-                .url(mediaId)
-                .then(fresh => {
-                  setUrl(fresh);
-                  if (popup) popup.location.href = fresh;
-                })
-                .catch(e => {
-                  popup?.close();
-                  setError(e.message);
-                });
-            }
-      }
+      onClick={event => {
+        event.preventDefault();
+        open();
+      }}
+      // A middle click opens the attachment too, never the placeholder address.
+      onAuxClick={event => {
+        if (event.button !== 1) return;
+        event.preventDefault();
+        open();
+      }}
     >
       {label}
       <ArrowUpRight size={18} />

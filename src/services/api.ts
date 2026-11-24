@@ -273,9 +273,11 @@ export async function request<T = void>(
   const appScope = applicationRequestScope(application, options.signal);
   try {
     const captured = { ...options, signal: appScope.signal };
-    // Only requests that carry the CSRF token wait for the session; a GET sends the same cookie
-    // either way, so reads start alongside the session request instead of after it.
-    if (method.toUpperCase() !== "GET") await ready(captured);
+    // Requests that carry the CSRF token wait for the session. A GET sends the same cookie either
+    // way, so it starts alongside the session request, except after a known session was cleared
+    // (logout, expiry): re-establishing it changes the account epoch, so the read waits for that.
+    const state = sessions[application];
+    if (method.toUpperCase() !== "GET" || (!state.csrfToken && state.profileId !== undefined)) await ready(captured);
     const epoch = sessions[application].epoch,
       profileId = sessions[application].profileId;
     const { response, data } = await fetchJsonWithRecovery<unknown>(
