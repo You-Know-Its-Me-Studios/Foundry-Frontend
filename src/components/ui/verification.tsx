@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ErrorBox, Modal } from "../ui";
 import { Field } from "./field";
 import { CodeInput, FactorField } from "./code-input";
@@ -66,11 +66,24 @@ export function VerificationCode({
       await onVerify(code.trim(), factor.trim());
     } catch (cause) {
       setFailure(asError(cause));
+      // A rejected code is cleared and the first box takes focus again.
       setCode("");
+      if (secondFactor) setFactor("");
     } finally {
       lock.current = false;
       setPending(false);
     }
+  };
+  // A caller that reports its own error clears the code the same way.
+  useEffect(() => {
+    if (!error) return;
+    setCode("");
+    if (secondFactor) setFactor("");
+  }, [error, secondFactor]);
+  /** Finishing the last digit submits; with a second factor, only once both six-digit codes are in. */
+  const complete = () => {
+    if (secondFactor && !(code.length === CODE_LENGTH && /^\d{6}$/.test(factor))) return;
+    void submit();
   };
   const resend = async () => {
     if (!onResend || working) return;
@@ -96,7 +109,13 @@ export function VerificationCode({
       {showTitle && <h2 id={titleId}>{title}</h2>}
       {description && <p className="verification-code-description">{description}</p>}
       {kind === "authenticator" ? (
-        <FactorField value={code} onChange={setCode} recovery={recovery} disabled={working} />
+        <FactorField
+          value={code}
+          onChange={setCode}
+          recovery={recovery}
+          disabled={working}
+          onComplete={complete}
+        />
       ) : (
         <Field label="Verification Code" labelHidden required>
           <CodeInput
@@ -105,10 +124,19 @@ export function VerificationCode({
             onChange={setCode}
             disabled={working}
             autoFocus
+            onComplete={complete}
           />
         </Field>
       )}
-      {secondFactor && <FactorField value={factor} onChange={setFactor} disabled={working} />}
+      {secondFactor && (
+        <FactorField
+          value={factor}
+          onChange={setFactor}
+          disabled={working}
+          onComplete={complete}
+          refocusOnClear={false}
+        />
+      )}
       <ErrorBox error={shownError} />
       {resent && <p role="status">{resent}</p>}
       <div className="verification-code-actions">

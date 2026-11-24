@@ -11,7 +11,9 @@ export function CodeInput({
   onChange,
   disabled = false,
   required = true,
-  autoFocus = false
+  autoFocus = false,
+  onComplete,
+  refocusOnClear = true
 }: {
   length: number;
   value: string;
@@ -19,6 +21,10 @@ export function CodeInput({
   disabled?: boolean;
   required?: boolean;
   autoFocus?: boolean;
+  /** Called once when typing or pasting fills the last box, after that value has rendered. */
+  onComplete?: (code: string) => void;
+  /** Return focus to the first box when the value is cleared, as after a rejected code. */
+  refocusOnClear?: boolean;
 }) {
   const control = useFieldControl();
   const boxes = useRef<(HTMLInputElement | null)[]>([]);
@@ -28,6 +34,22 @@ export function CodeInput({
   useEffect(() => {
     boxes.current[0]?.setCustomValidity(required && !complete ? `Enter all ${length} digits.` : "");
   }, [required, complete, length]);
+  // Set by input that fills the last box; a re-render with the same value never submits again.
+  const filled = useRef(false),
+    previous = useRef(code),
+    completed = useRef(onComplete);
+  completed.current = onComplete;
+  useEffect(() => {
+    if (filled.current && complete) {
+      filled.current = false;
+      completed.current?.(code);
+    }
+    if (refocusOnClear && previous.current && !code) {
+      boxes.current[0]?.focus();
+      boxes.current[0]?.select();
+    }
+    previous.current = code;
+  }, [code, complete, refocusOnClear]);
   useEffect(() => {
     if (autoFocus) boxes.current[Math.min(code.length, length - 1)]?.focus();
     // Only when the field first appears.
@@ -43,6 +65,7 @@ export function CodeInput({
     const digits = text.replace(/\D/g, "");
     if (!digits) return;
     const next = (code.slice(0, from) + digits + code.slice(from + digits.length)).slice(0, length);
+    if (next.length === length && next !== code) filled.current = true;
     onChange(next);
     focus(Math.min(from + digits.length, length - 1));
   };
@@ -113,13 +136,18 @@ export function FactorField({
   onChange,
   recovery = true,
   disabled = false,
-  error
+  error,
+  onComplete,
+  refocusOnClear = true
 }: {
   value: string;
   onChange: (value: string) => void;
   recovery?: boolean;
   disabled?: boolean;
   error?: string;
+  /** Called when all six authenticator digits are in; a recovery code never completes early. */
+  onComplete?: (code: string) => void;
+  refocusOnClear?: boolean;
 }) {
   const [useRecovery, setUseRecovery] = useState(false);
   return (
@@ -140,7 +168,15 @@ export function FactorField({
         </Field>
       ) : (
         <Field label="Authenticator Code" required error={error}>
-          <CodeInput length={6} value={value} onChange={onChange} disabled={disabled} autoFocus />
+          <CodeInput
+            length={6}
+            value={value}
+            onChange={onChange}
+            disabled={disabled}
+            autoFocus
+            onComplete={onComplete}
+            refocusOnClear={refocusOnClear}
+          />
         </Field>
       )}
       {recovery && (

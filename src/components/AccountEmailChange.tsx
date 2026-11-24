@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useApp, useTask } from "../app/state";
 import { usePageResource } from "../app/usePageResource";
@@ -43,6 +43,7 @@ export function AccountEmailChange() {
   const [identityCode, setIdentityCode] = useState(""),
     [codeOpen, setCodeOpen] = useState(true);
   const [notice, setNotice] = useState("");
+  const form = useRef<HTMLFormElement>(null);
   const pending = state.data?.pending,
     status = state.data?.status;
   const needsIdentity = !status?.recentPrimaryAuthentication;
@@ -65,11 +66,15 @@ export function AccountEmailChange() {
             await authClient.reauthenticate(password);
             setPassword("");
           } else if (status.emailConfirmation) {
-            await authClient.mfa.confirmEmail(
-              status.emailConfirmation.confirmationId,
-              identityCode.trim()
-            );
-            setIdentityCode("");
+            try {
+              await authClient.mfa.confirmEmail(
+                status.emailConfirmation.confirmationId,
+                identityCode.trim()
+              );
+            } finally {
+              // A rejected code is cleared; the code boxes return focus to the first one.
+              setIdentityCode("");
+            }
           } else throw new Error("Confirm your connected sign-in first.");
         }
         await emailApi.start(email.trim().toLowerCase());
@@ -149,7 +154,7 @@ export function AccountEmailChange() {
       </div>
     );
   return (
-    <form className="account-email-change form-stack" onSubmit={submit}>
+    <form ref={form} className="account-email-change form-stack" onSubmit={submit}>
       {state.error && <ErrorBox error={state.error} retry={() => void state.refresh()} />}
       <>
           <Field label="New Email" required error={fields.email}>
@@ -186,6 +191,10 @@ export function AccountEmailChange() {
                   value={identityCode}
                   onChange={setIdentityCode}
                   disabled={task.pending}
+                  onComplete={() => {
+                    // Submits once the rest of the form, such as the new email, is filled in.
+                    if (!task.pending && form.current?.checkValidity()) form.current.requestSubmit();
+                  }}
                 />
               </Field>
             ) : (

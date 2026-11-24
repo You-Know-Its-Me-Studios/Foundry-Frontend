@@ -229,6 +229,10 @@ export function EnrollmentSetup({
   const [qr, setQr] = useState("");
   const [qrError, setQrError] = useState<Error>();
   const [code, setCode] = useState("");
+  // A rejected code is cleared; the code boxes return focus to the first one.
+  useEffect(() => {
+    if (error) setCode("");
+  }, [error]);
   const [expired, setExpired] = useState(Date.parse(enrollment.expiresAt) <= Date.now());
   useEffect(() => {
     let current = true;
@@ -307,7 +311,15 @@ export function EnrollmentSetup({
               if (!busy) onConfirm(code);
             }}
           >
-            <FactorField value={code} onChange={setCode} recovery={false} />
+            <FactorField
+              value={code}
+              onChange={setCode}
+              recovery={false}
+              disabled={busy}
+              onComplete={value => {
+                if (!busy) onConfirm(value);
+              }}
+            />
             <ErrorBox error={error} />
             <div className="actions">
               <button className="button" disabled={busy}>
