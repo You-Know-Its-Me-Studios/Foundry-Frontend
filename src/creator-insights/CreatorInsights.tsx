@@ -278,6 +278,14 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
   const [params, setParams] = useSearchParams();
   // While the custom report builder is open it has its own range and actions, so the page's are hidden.
   const [building, setBuilding] = useState(false);
+  // The report builder has its own actions; the page heading's slot is hidden while it is open.
+  useEffect(() => {
+    if (!actionsTarget) return;
+    actionsTarget.hidden = building && params.get("tab") === "charts";
+    return () => {
+      actionsTarget.hidden = false;
+    };
+  }, [actionsTarget, building, params]);
   const membership = useMembership();
   const isPro = !!membership.data?.features["advanced-reporting"];
   const tabValue = params.get("tab");
@@ -833,14 +841,23 @@ function ContentSection({ visual }: { visual: Visual }) {
               <div className="creator-analytics-content-list">
                 {items.map(item => (
                   <Link key={`${item.kind}:${item.id}`} to={contentPath(item)}>
-                    <strong>{item.title}</strong>
+                    <strong>{item.title?.trim() || `Untitled ${contentKind(item)}`}</strong>
                     <small>
                       {contentKind(item)} · {item.state}
                     </small>
-                    <span>{number(item.views)} views</span>
-                    <span>{number(item.downloads)} downloads</span>
-                    <span>{number(item.enrollments)} enrollments</span>
-                    <span>{number(item.purchases)} purchases</span>
+                    {/* A measure that does not apply to this content shows a dash. */}
+                    {(
+                      [
+                        [item.views, "views"],
+                        [item.downloads, "downloads"],
+                        [item.enrollments, "enrollments"],
+                        [item.purchases, "purchases"]
+                      ] as const
+                    ).map(([value, label]) => (
+                      <span key={label}>
+                        {value === null || value === undefined ? "—" : `${number(value)} ${label}`}
+                      </span>
+                    ))}
                   </Link>
                 ))}
               </div>

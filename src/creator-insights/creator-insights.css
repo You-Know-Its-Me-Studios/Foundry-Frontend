@@ -534,3 +534,30 @@
 .creator-analytics-tabs[aria-busy="true"] > * {
   visibility: hidden;
 }
+
+/* Tighter Analytics: the date controls are an inline toolbar, and empty states are one line. */
+.creator-analytics {
+  gap: 12px;
+}
+.creator-analytics-filters {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  gap: 8px 12px;
+}
+.creator-metric {
+  min-height: 76px;
+  padding: 12px 14px;
+}
+.creator-metric-value.is-empty {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.creator-analytics-card .creator-analytics-empty {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.9rem;
+}

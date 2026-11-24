@@ -365,3 +365,18 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* The chart types are a compact wrapped strip so the live chart sits higher. */
+.custom-report-visuals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.custom-report-visuals button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+}

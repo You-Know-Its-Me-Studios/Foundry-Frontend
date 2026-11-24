@@ -309,8 +309,12 @@ export function MetricCard({
       </div>
       {style === "number" ? (
         <>
-          <strong className="creator-metric-value" title={show(current)}>
-            {show(current)}
+          {/* A metric with nothing recorded reads as a quiet note, not a bold "Unavailable". */}
+          <strong
+            className={`creator-metric-value${current === null || current === undefined ? " is-empty" : ""}`}
+            title={current === null || current === undefined ? "No data yet" : show(current)}
+          >
+            {current === null || current === undefined ? "No data yet" : show(current)}
           </strong>
           {previous !== undefined && (
             <small>

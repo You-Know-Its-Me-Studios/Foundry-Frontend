@@ -450,24 +450,7 @@ export function ChartsGraphsTab({
     );
   return (
     <section className="charts-graphs-tab" aria-label="Custom charts and graphs">
-      <header className="charts-graphs-intro">
-        <div>
-          <span className="charts-graphs-eyebrow">YOUR ANALYTICS WORKSPACE</span>
-          <h2>Charts &amp; Graphs</h2>
-          <p>Build reports around the work and outcomes you want to track.</p>
-        </div>
-        <button
-          type="button"
-          className="button charts-graphs-create"
-          disabled={!data}
-          onClick={() => {
-            setEditing(undefined);
-            setBuilding(true);
-          }}
-        >
-          <Plus size={18} /> Create Chart
-        </button>
-      </header>
+      {/* The Analytics tab already names this view; with no charts, the empty state offers Create Chart. */}
       <div className="charts-graphs-toolbar">
         <label>
           <input
@@ -485,6 +468,18 @@ export function ChartsGraphsTab({
         >
           <RotateCw size={16} /> {refreshing && data ? "Refreshing library…" : "Refresh library"}
         </button>
+        {!!data && cards.length > 0 && (
+          <button
+            type="button"
+            className="button charts-graphs-create"
+            onClick={() => {
+              setEditing(undefined);
+              setBuilding(true);
+            }}
+          >
+            <Plus size={18} /> Create Chart
+          </button>
+        )}
       </div>
       <ErrorBox error={actionError} />
       {notice && (
