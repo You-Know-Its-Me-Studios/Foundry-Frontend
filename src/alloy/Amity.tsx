@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { alloyPath } from "../domain/origins";
 import { UsageWarnings } from "../components/MembershipTools";
 import { CourseInstruction } from "../courses/CourseInstruction";
@@ -12,7 +13,9 @@ import { alloyApi } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
 
+export type AmityMode = "fast" | "deep";
 export type AmityQuote = {
+  mode: AmityMode;
   enabled: boolean;
   reason?: string;
   estimateUnits: number;
@@ -38,14 +41,15 @@ export type AmityStatus = {
   billingNotice?: string;
 };
 export const amityApi = {
-  quote: (conversationId: string, body: string, signal: AbortSignal) =>
-    request<AmityQuote>("/alloy/amity/quote", "POST", { conversationId, body }, { signal }),
+  quote: (conversationId: string, body: string, signal: AbortSignal, mode: AmityMode = "fast") =>
+    request<AmityQuote>("/alloy/amity/quote", "POST", { conversationId, body, mode }, { signal }),
   submit: (input: {
     conversationId: string;
     body: string;
     clientId: string;
     maxChargeUnits: number;
     threadId?: string;
+    mode?: AmityMode;
   }) => request<AmityStatus>("/alloy/amity/requests", "POST", input),
   requests: (conversationId: string, signal: AbortSignal) =>
     request<{ requests: AmityStatus[] }>(
@@ -168,6 +172,7 @@ export function AmityAnswer({ body }: { body: string }) {
 }
 
 type UsageView = {
+  allowedModes?: AmityMode[];
   eligible: boolean;
   upgradeHref: string;
   membership?: { tier: string; monthlyCredits: number; resetAt: string };
@@ -462,6 +467,49 @@ export function AmityUsageScreen() {
           Privacy Policy <ArrowUpRight size={16} />
         </Link>
       </div>
+    </div>
+  );
+}
+
+/** Fast or Deep for the next Amity AI request. Free accounts see Deep as a Plus or Pro option. */
+export function AmityModeSelect({ value, onChange }: { value: AmityMode; onChange: (mode: AmityMode) => void }) {
+  const usage = useResource(
+    signal => request<UsageView>("/alloy/amity/usage", "GET", undefined, { signal }),
+    "amity-usage",
+    { maxAge: 15_000 }
+  );
+  const deep = usage.data?.allowedModes?.includes("deep") ?? false;
+  useEffect(() => {
+    if (value === "deep" && usage.data && !deep) onChange("fast");
+  }, [value, deep, usage.data, onChange]);
+  return (
+    <div className="alloy-amity-mode" role="radiogroup" aria-label="Amity AI Mode">
+      <button
+        type="button"
+        role="radio"
+        aria-checked={value === "fast"}
+        className={value === "fast" ? "is-selected" : undefined}
+        onClick={() => onChange("fast")}
+      >
+        Fast
+      </button>
+      {deep ? (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={value === "deep"}
+          className={value === "deep" ? "is-selected" : undefined}
+          onClick={() => onChange("deep")}
+        >
+          Deep
+        </button>
+      ) : (
+        usage.data && (
+          <Link className="alloy-amity-mode-upgrade" to={usage.data.upgradeHref || "/pricing"} target="_blank">
+            Deep (Plus/Pro)
+          </Link>
+        )
+      )}
     </div>
   );
 }

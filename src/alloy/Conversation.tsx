@@ -69,7 +69,7 @@ import { submitMessageOnEnter } from "./messageKeyboard";
 // The Worktable opens from a contribution or the share action; its code loads then.
 const Worktable = lazy(() => import("./Worktable").then(module => ({ default: module.Worktable })));
 const ArtifactCreator = lazy(() => import("./Worktable").then(module => ({ default: module.ArtifactCreator })));
-import { AmityRequestActivity, AmityMembershipNotice } from "./Amity";
+import { AmityModeSelect, AmityRequestActivity, AmityMembershipNotice, type AmityMode } from "./Amity";
 import {
   isIncompleteSlashCommand,
   parseSlashCommand,
@@ -695,6 +695,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     conversation?.service === "amity" ||
     (conversation?.kind === "room" &&
       parseSlashCommand(draft.draft.body)?.definition.argument === "prompt");
+  const [amityMode, setAmityMode] = useState<AmityMode>("fast");
   const [composeError, setComposeError] = useState("");
   useEffect(() => setComposeError(""), [draft.draft.body, draft.draft.mediaIds]);
   const baseVisible =
@@ -940,6 +941,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       conversationId: id,
       senderId: person.id,
       amity: amityInvocation,
+      ...(amityInvocation ? { amityMode } : {}),
       body: contents.body,
       mediaIds: [...contents.mediaIds],
       replyToId: reply?.id,
@@ -1614,6 +1616,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   }}
                 />
                 <div className="alloy-composer-controls">
+                  {amityInvocation && <AmityModeSelect value={amityMode} onChange={setAmityMode} />}
                   {!support && !amity && (
                     <button
                       ref={composerAdd}

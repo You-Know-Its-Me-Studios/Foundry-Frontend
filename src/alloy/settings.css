@@ -692,3 +692,33 @@
   grid-column: 2 / -1;
   margin: 0;
 }
+
+.alloy-amity-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: auto;
+  padding: 2px;
+  border: 1px solid var(--alloy-border);
+  border-radius: 999px;
+  font-size: 12px;
+}
+.alloy-amity-mode button {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--alloy-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.alloy-amity-mode button.is-selected {
+  background: var(--alloy-primary);
+  color: var(--alloy-primary-ink);
+}
+.alloy-amity-mode-upgrade {
+  padding: 3px 10px;
+  color: var(--alloy-muted);
+  font-weight: 600;
+}

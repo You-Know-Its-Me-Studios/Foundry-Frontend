@@ -15,6 +15,7 @@ export type OutgoingMessage = Readonly<{
   mentionIds: string[];
   createdAt: string;
   amity: boolean;
+  amityMode?: "fast" | "deep";
 }>;
 export type TimelineMessage = Message & {
   delivery?: "pending" | "failed" | "rejected";
@@ -159,7 +160,8 @@ export class MessagingSession {
           const quote = await amityApi.quote(
             payload.conversationId,
             payload.body,
-            new AbortController().signal
+            new AbortController().signal,
+            payload.amityMode
           );
           if (!quote.enabled)
             throw new ServiceError(
@@ -174,7 +176,8 @@ export class MessagingSession {
           clientId: payload.clientId,
           body: payload.body,
           threadId: payload.threadId,
-          maxChargeUnits: item.maximum
+          maxChargeUnits: item.maximum,
+          mode: payload.amityMode
         });
         if (!result.message)
           throw new Error("Delivery could not be confirmed. Retry this message.");
