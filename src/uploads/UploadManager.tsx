@@ -146,9 +146,12 @@ export function UploadManagerHost() {
   return (
     <Modal title="Upload File(s)" onClose={uploadManager.close}>
       <div className="upload-manager">
-        <p className="upload-summary">
-          {completed} of {jobs.length} Complete · {fileSize(total)} Total
-        </p>
+        {/* Counts and transfer totals appear once something is queued. */}
+        {jobs.length > 0 && (
+          <p className="upload-summary">
+            {completed} of {jobs.length} Complete · {fileSize(total)} Total
+          </p>
+        )}
         <p className="upload-destination">{picker?.destination || "My Files"}</p>
         <div
           className="upload-drop-zone"
@@ -263,9 +266,8 @@ export function UploadManagerHost() {
               </article>
             ))}
           </section>
-        ) : (
-          <p className="muted">Choose Upload or attach a file from the place you want to use it.</p>
-        )}
+        ) : null}
+        {jobs.length > 0 && (
         <footer className="upload-manager-footer">
           <span>
             {fileSize(loaded)} of {fileSize(total)} Transferred
@@ -287,6 +289,7 @@ export function UploadManagerHost() {
             Clear Completed
           </button>
         </footer>
+        )}
       </div>
     </Modal>
   );

@@ -66,9 +66,17 @@ export function MarketplaceLibrary() {
         eyebrow="Marketplace"
         title="Your Library"
         actions={
-          <Link className="button subtle" to="/marketplace">
-            Browse Marketplace
-          </Link>
+          <>
+            <Link className="button subtle" to="/workspace/saved?tab=products">
+              Product Wishlist
+            </Link>
+            <Link className="button subtle" to="/workspace/marketplace-support">
+              Product Support
+            </Link>
+            <Link className="button subtle" to="/marketplace">
+              Browse Marketplace
+            </Link>
+          </>
         }
       />
       <nav className="tab-bar" aria-label="Library History">
@@ -414,17 +422,6 @@ export function MarketplaceLibrary() {
           />
         )}
       </DataState>
-      <div className="actions mt">
-        <Link className="text-link" to="/workspace/saved?tab=products">
-          Product Wishlist
-        </Link>
-        <Link className="text-link" to="/workspace/marketplace-support">
-          Product Support
-        </Link>
-        <Link className="text-link" to="/workspace/notifications/preferences">
-          Notification Preferences
-        </Link>
-      </div>
       <ErrorBox error={task.error} />
       {access && <MarketAccess {...access} onClose={() => setAccess(undefined)} />}{" "}
       {explore && (

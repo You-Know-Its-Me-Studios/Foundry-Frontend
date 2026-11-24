@@ -43,3 +43,11 @@
     aspect-ratio: 1.8;
   }
 }
+/* An empty Bookmarks tab is a short note, not a tall box. */
+.tab-bar[aria-label="Bookmarks"] ~ .empty {
+  margin-top: 16px;
+  padding: 20px 24px;
+}
+.tab-bar[aria-label="Bookmarks"] ~ .empty .empty-icon {
+  margin-bottom: 10px;
+}

@@ -90,7 +90,17 @@ export function SavedItems() {
           </button>
         ))}
       </nav>
-      {!["courses", "organizer", "searches", "following"].includes(tab) && (
+      {/* With nothing saved on this tab, the empty state says so; no "0 Saved" heading. */}
+      {!["courses", "organizer", "searches", "following"].includes(tab) &&
+        (tab === "projects"
+          ? pages.projects?.total ?? projects.length
+          : tab === "people"
+            ? pages.people?.total ?? people.length
+            : tab === "resources"
+              ? resources.data?.total
+              : tab === "products"
+                ? products.data?.pages?.products?.total
+                : undefined) !== 0 && (
         <h2 className="bookmarks-count">
           {tab === "projects"
             ? `${pages.projects?.total ?? projects.length} Saved Projects`
