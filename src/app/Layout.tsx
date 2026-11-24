@@ -51,7 +51,7 @@ import { OnboardingShell } from "../onboarding/Gate";
 import "../onboarding/onboarding.css";
 import { OnboardingProvider } from "../onboarding/state";
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
-import { useApp, usePerson } from "./state";
+import { useApp, usePerson, useWorkspaceSummary } from "./state";
 
 import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
@@ -63,6 +63,7 @@ import { MessagesHost } from "../messaging/Messages";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { accountDestinations, isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
+import { RootFlag } from "./rootFlags";
 export function Layout() {
   return (
     <RouteDataProvider>
@@ -174,6 +175,13 @@ function FoundryLayout() {
   const location = useLocation();
   const [collapsedNavigation, setCollapsedNavigation] = useState(false);
   const mfaRequired = !!mfaChallenge;
+  // Shared portfolios and business cards stand alone, without Foundry's header and footer.
+  const standalonePage =
+    isPublicPortfolioPath(location.pathname) || /^\/card\/[^/]+\/?$/.test(location.pathname);
+  // The header is measured again whenever it appears (see the early returns below).
+  const headerShown =
+    !standalonePage &&
+    !(application === "alloy" && (isAuthenticationPath(location.pathname) || account?.onboardingRequired));
   useLayoutEffect(() => {
     const element = header.current;
     const inner = element?.querySelector<HTMLElement>(".site-header-inner");
@@ -198,7 +206,7 @@ function FoundryLayout() {
     alloyEntry,
     alloyUnread,
     alloyUnreadError,
-    location.pathname
+    headerShown
   ]);
   useEffect(() => {
     if (!collapsedNavigation) setMenu(false);
@@ -223,9 +231,6 @@ function FoundryLayout() {
     };
   }, [menu]);
   const isHome = location.pathname === "/";
-  // Shared portfolios and business cards stand alone, without Foundry's header and footer.
-  const standalonePage =
-    isPublicPortfolioPath(location.pathname) || /^\/card\/[^/]+\/?$/.test(location.pathname);
   const publicSample =
     publicPresentation && /^\/learning\/courses\/[^/]+\/lessons\/[^/]+\/?$/.test(location.pathname);
   const initializing = appLoading && protectedEntry(location.pathname) && !publicSample;
@@ -240,6 +245,10 @@ function FoundryLayout() {
   );
   useLayoutEffect(() => {
     const mainElement = main.current;
+    // Page changes arrive as many mutations; the title is worked out once per frame and
+    // applied only when it changes.
+    let applied: string | undefined,
+      frame = 0;
     const updateTitle = () => {
       // The visible heading has already passed this route's data/access gates.
       // Never retain a private entity label after its content is cleared.
@@ -252,6 +261,8 @@ function FoundryLayout() {
         ? pageLabel.slice(0, pageLabel.lastIndexOf(" · "))
         : "";
       const label = heading ? (context ? `${context} · ${heading}` : heading) : pageLabel;
+      if (label === applied) return;
+      applied = label;
       (
         window as Window & {
           applyApplicationBranding?: (path: string, target: Document, title?: string) => void;
@@ -264,9 +275,19 @@ function FoundryLayout() {
     };
     updateTitle();
     if (!mainElement) return;
-    const observer = new MutationObserver(updateTitle);
+    const observer = new MutationObserver(() => {
+      // A background tab draws no frames, so its title updates at once.
+      if (document.visibilityState === "hidden") return updateTitle();
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        updateTitle();
+      });
+    });
     observer.observe(mainElement, { childList: true, subtree: true, characterData: true });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [location.pathname, pageLabel, initializing, application]);
   useEffect(() => {
     setMenu(false);
@@ -336,6 +357,7 @@ function FoundryLayout() {
         data-layout={layoutFamily(location.pathname, location.search)}
         data-workspace={workspaceRoute || undefined}
       >
+        {layoutFamily(location.pathname, location.search) === "discovery" && <RootFlag name="discoveryLayout" />}
         <main id="main" ref={main}>
           {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
           {account?.onboardingRequired &&
@@ -426,7 +448,7 @@ function readRailPreference(key: string | undefined) {
   }
 }
 function WorkspaceNavigation({ pending: accountPending = false }: { pending?: boolean }) {
-  const { workspace, workspaceLoading } = useApp(),
+  const { workspace, workspaceLoading } = useWorkspaceSummary(),
     person = usePerson(),
     location = useLocation();
   const pending = accountPending || (!!workspaceLoading && !workspace);
@@ -561,6 +583,8 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
           setOpen(false);
       }}
     >
+      <RootFlag name="workspaceRail" />
+      {collapsed && <RootFlag name="workspaceRailCollapsed" />}
       <div className="workspace-navigation-heading">
         <Link
           to="/workspace"

@@ -7,6 +7,7 @@ import { Field } from "./ui";
 import { alloyPath } from "../domain/origins";
 import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
+import { RootFlag } from "../app/rootFlags";
 
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
   const { application } = useApp(),
@@ -31,6 +32,7 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
       data-application={application}
       className={`authentication-page authentication-${application}`}
     >
+      {application === "alloy" && <RootFlag name="alloySurface" />}
       <div className="authentication-card">
         <section className="authentication-form-side" aria-label={`${name} Account`}>
           <Link

@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { Bell, ChatCircle, Checks, Megaphone, Users } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
-import { useApp } from "../app/state";
+import { useNotificationSummary } from "../app/state";
 import { notificationServices, subscribeMutations } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "./useNotificationRead";
@@ -34,7 +34,7 @@ export function NotificationEventIcon({ kind, size = 15 }: { kind: string; size?
 }
 
 export function NotificationMenu() {
-  const { notificationSummary, notificationSummaryError, refreshNotificationSummary } = useApp();
+  const { notificationSummary, notificationSummaryError, refreshNotificationSummary } = useNotificationSummary();
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<"all" | "unread">("all");

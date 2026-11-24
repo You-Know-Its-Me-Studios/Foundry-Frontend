@@ -24,7 +24,9 @@ vi.mock("../app/state", () => ({
     appLoading: false,
     resources: mock.cache,
     services: { notifications: { read: mock.read } },
-    refreshNotifications: mock.refresh,
+    refreshNotifications: mock.refresh
+  }),
+  useNotificationSummary: () => ({
     refreshNotificationSummary: mock.refreshSummary,
     notificationSummary: {
       profileId: "member",

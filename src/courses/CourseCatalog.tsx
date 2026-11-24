@@ -18,7 +18,6 @@ import { usePerson } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
 import { Badge, ErrorBox, PageHead } from "../components/ui";
 import { courseServices, type CourseCatalogueItem } from "../services/courses";
-import type { CourseData } from "../domain/courses";
 import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
 import { LearningNavigation } from "./LearningNavigation";
 import { coursePath } from "./coursePaths";
@@ -27,6 +26,7 @@ import { RESOURCE_TYPES } from "../domain/learning";
 import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
+import { courseListQuery, courseListResource } from "../app/pageResources";
 
 /** /learning has no page of its own: Resource type links open Resources, everything else opens Courses. */
 export function LearningHome() {
@@ -52,19 +52,12 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
     location = useLocation(),
     navigate = useNavigate(),
     [params, setParams] = useSearchParams(),
-    page = Math.max(1, Number(params.get("page")) || 1),
-    q = params.get("q")?.trim() || "",
-    difficulty = (
-      ["beginner", "intermediate", "advanced"].includes(params.get("difficulty") || "")
-        ? params.get("difficulty")
-        : undefined
-    ) as CourseData["difficulty"];
+    listQuery = courseListQuery(params),
+    { page, q, difficulty } = listQuery;
   const [search, setSearch] = useState(q);
   useEffect(() => setSearch(q), [q]);
-  const state = useExpansion(
-    `courses:${mine}:${page}${q || difficulty ? `:${q}:${difficulty || ""}` : ""}`,
-    () => courseServices.list(page, mine, { q, difficulty })
-  );
+  const listResource = courseListResource(mine, listQuery);
+  const state = useExpansion(listResource.key, listResource.load);
   const creators = useRelatedData(
     {
       profileIds: [...new Set(state.data?.items.map(course => course.ownerId) || [])].join(",")

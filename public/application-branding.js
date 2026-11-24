@@ -314,9 +314,11 @@
     target.title = alloy ? "Alloy" : title || initialTitle || "Foundry";
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
-    icon.rel = "icon";
-    icon.type = alloy ? "image/svg+xml" : "image/png";
-    icon.href = alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png";
+    // Rewriting an unchanged icon makes the browser fetch and repaint it again.
+    const type = alloy ? "image/svg+xml" : "image/png", href = alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png";
+    if (icon.rel !== "icon") icon.rel = "icon";
+    if (icon.getAttribute("type") !== type) icon.type = type;
+    if (icon.getAttribute("href") !== href) icon.href = href;
   }
   window.applyApplicationBranding = apply;
   const shared = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(location.pathname.toLowerCase());

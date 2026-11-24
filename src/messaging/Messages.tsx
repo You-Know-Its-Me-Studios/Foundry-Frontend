@@ -49,8 +49,13 @@ export function MessagesButton() {
     () => undefined
   );
   useEffect(() => {
-    const refresh = () => {
-      if (document.visibilityState === "visible") void loadInbox().catch(() => undefined);
+    let last = 0;
+    const refresh = (event?: Event) => {
+      if (document.visibilityState !== "visible") return;
+      // Returning to the tab rechecks at most every 20 seconds.
+      if (event?.type === "focus" && Date.now() - last < 20_000) return;
+      last = Date.now();
+      void loadInbox().catch(() => undefined);
     };
     refresh();
     const timer = window.setInterval(refresh, 60000);

@@ -6,10 +6,11 @@ import { useNavigate } from "../components/ApplicationNavigation";
 import type { ViewData } from "../domain/models";
 import { readData, type DataPage, type DataQuery, type DataScope, type ScopedView } from "../services/data";
 import { workspaceServices } from "../services/workspace";
-import { AppContext, useApp } from "./state";
+import { AppContext, useApp, WorkspaceSummaryContext } from "./state";
 import { useExpansion } from "./expansion";
 import { PageLoader } from "../components/loading/Loaders";
 import type { PageResourceCache } from "./resources";
+import type { FoundryServices } from "../services/contracts";
 import { setRouteDataPrefetch } from "./routePrefetch";
 
 const arrays = [
@@ -329,9 +330,21 @@ function routeQuery(
 
 /** Loads a page's route data into the shared cache ahead of navigating to it, under the key its
  * route will read, so the page opens rendered. `fresh` is true when nothing needed loading. */
+/** Who is signed in, for the page resources warming reads; RouteDataProvider keeps it current. */
+let warmContext: { profileId: string | undefined; services: FoundryServices } | undefined;
+/** Browse and detail pages read through `useExpansion` (src/app/pageResources.ts); their loader
+ * code loads with the first link that needs it. */
+const pageResourcePath = (path: string) =>
+  /^\/(?:projects|people|marketplace|learning\/courses|news)$/.test(path) ||
+  /^\/(?:marketplace\/products|learning\/courses)\/[^/]+$/.test(path);
 export function warmRouteData(resources: PageResourceCache, href: string) {
   const url = new URL(href, window.location.origin);
   const route = routeQuery(url.pathname, url.searchParams);
+  if (!route && warmContext && pageResourcePath(url.pathname)) {
+    const { profileId, services } = warmContext;
+    // Warming only helps; if its code or data cannot load, the page loads them itself.
+    return { fresh: false, ready: import("./pageResources").then(module => module.warmPageResource(resources, url, profileId, services)).catch(() => undefined) };
+  }
   if (!route) return { fresh: true, ready: Promise.resolve() };
   const entry = resources.get(`data:${route.scope}:${JSON.stringify(route.query)}`);
   if (!entry.stale()) return { fresh: true, ready: Promise.resolve() };
@@ -342,7 +355,15 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
   const { pathname, search } = useLocation(),
     app = useApp();
   const { resources } = app,
-    signedIn = !!app.data.session.profileId;
+    signedIn = !!app.data.session.profileId,
+    profileId = app.data.session.profileId || undefined,
+    services = app.services;
+  useEffect(() => {
+    warmContext = { profileId, services };
+    return () => {
+      warmContext = undefined;
+    };
+  }, [profileId, services]);
   // Links prefetched on intent (src/app/routePrefetch.ts) warm their data through this cache, which
   // skips entries that are still fresh. Signed-out visitors cannot read workspace data.
   useEffect(() => {
@@ -368,14 +389,14 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
       !app.account?.onboardingRequired &&
       !app.appLoading
   });
-  const value = useMemo(
-    () => ({ ...app, workspace: workspace.data, workspaceLoading: workspace.loading }),
-    [app, workspace.data, workspace.loading]
+  const summary = useMemo(
+    () => ({ workspace: workspace.data, workspaceLoading: workspace.loading }),
+    [workspace.data, workspace.loading]
   );
   // Keep the same provider ancestry across route families. Changing whether
   // ScopedData exists would remount the global header and every routed editor.
   return (
-    <AppContext.Provider value={value}>
+    <WorkspaceSummaryContext.Provider value={summary}>
       <ScopedData
         scope={route?.scope}
         query={route?.query}
@@ -394,7 +415,7 @@ export function RouteDataProvider({ children }: { children: ReactNode }) {
       >
         {children}
       </ScopedData>
-    </AppContext.Provider>
+    </WorkspaceSummaryContext.Provider>
   );
 }
 

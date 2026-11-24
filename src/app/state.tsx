@@ -41,8 +41,6 @@ export interface AppState {
   data: ViewData;
   appLoading: boolean;
   publicPresentation?: boolean;
-  workspace?: WorkspaceSummary;
-  workspaceLoading?: boolean;
   loadError?: string;
   account: AuthSession["account"];
   mfaChallenge?: AuthSession["mfaChallenge"];
@@ -50,13 +48,26 @@ export interface AppState {
   services: FoundryServices;
   refresh: () => Promise<void>;
   refreshNotifications: (signal?: AbortSignal) => Promise<void>;
-  notificationSummary?: NotificationSummary;
-  refreshNotificationSummary: (fresh?: boolean) => Promise<void>;
-  notificationSummaryError?: Error;
   act: <T>(task: () => Promise<T>, message?: string) => Promise<T>;
   toast: (message: string) => void;
 }
 export const AppContext = createContext<AppState | null>(null);
+/** The unread count changes often and only the notification menu shows it, so it has its own
+ * context and an update never re-renders the rest of the app. */
+export interface NotificationSummaryState {
+  notificationSummary?: NotificationSummary;
+  notificationSummaryError?: Error;
+  refreshNotificationSummary: (fresh?: boolean) => Promise<void>;
+}
+export const NotificationSummaryContext = createContext<NotificationSummaryState | null>(null);
+export function useNotificationSummary() {
+  const c = useContext(NotificationSummaryContext);
+  if (!c) throw new Error("AppProvider is missing");
+  return c;
+}
+/** The workspace navigation summary, which only the workspace layout reads. */
+export const WorkspaceSummaryContext = createContext<{ workspace?: WorkspaceSummary; workspaceLoading: boolean }>({ workspaceLoading: false });
+export const useWorkspaceSummary = () => useContext(WorkspaceSummaryContext);
 // Shape only: consumers must use appLoading until session bootstrap completes.
 const unloadedView: ViewData = {
   schemaVersion: 6,
@@ -421,9 +432,13 @@ export function AppProvider({
     const accountSequence = accountGeneration;
     const notificationSequence = notificationGeneration;
     const auxiliaryRequests = auxiliary.current;
-    let focusing = false;
-    const focus = async () => {
+    let focusing = false,
+      lastFocus = 0;
+    const focus = async (event?: Event) => {
       if (document.visibilityState === "hidden" || navigator.onLine === false || focusing) return;
+      // Returning to the tab refreshes at most every 20 seconds; reconnecting always does.
+      if (event?.type !== "online" && Date.now() - lastFocus < 20_000) return;
+      lastFocus = Date.now();
       focusing = true;
       const epoch = scope.current;
       try {
@@ -624,9 +639,6 @@ export function AppProvider({
       services,
       refresh,
       refreshNotifications,
-      notificationSummary,
-      notificationSummaryError,
-      refreshNotificationSummary,
       act,
       toast
     }),
@@ -640,19 +652,22 @@ export function AppProvider({
       refreshAccount,
       refresh,
       refreshNotifications,
-      notificationSummary,
-      notificationSummaryError,
-      refreshNotificationSummary,
       act,
       toast
     ]
   );
+  const summary = useMemo<NotificationSummaryState>(
+    () => ({ notificationSummary, notificationSummaryError, refreshNotificationSummary }),
+    [notificationSummary, notificationSummaryError, refreshNotificationSummary]
+  );
   return (
     <AppContext.Provider value={value}>
-      {children}
-      <div className={`toast ${notice ? "visible" : ""}`} role="status">
-        {notice}
-      </div>
+      <NotificationSummaryContext.Provider value={summary}>
+        {children}
+        <div className={`toast ${notice ? "visible" : ""}`} role="status">
+          {notice}
+        </div>
+      </NotificationSummaryContext.Provider>
     </AppContext.Provider>
   );
 }

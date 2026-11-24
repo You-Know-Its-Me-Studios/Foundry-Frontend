@@ -1309,14 +1309,16 @@ export function useAlloy() {
   return state;
 }
 
+// Built once: lists format many dates per render.
+const shortDateTime = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  hour: "numeric",
+  minute: "2-digit"
+});
 export function humanDate(date?: string) {
   if (!date || !Number.isFinite(Date.parse(date))) return "";
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  }).format(new Date(date));
+  return shortDateTime.format(new Date(date));
 }
 export function formatBytes(size?: number) {
   if (size == null) return "";

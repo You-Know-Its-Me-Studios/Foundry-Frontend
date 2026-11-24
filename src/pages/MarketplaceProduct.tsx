@@ -38,6 +38,7 @@ import type { MarketQuote } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
 import { UsedInProjects, usePackagePreviews, useProductProjects, WhatsInside } from "../components/MarketTrust";
 import { TeamPurchaseChoice } from "../components/TeamLicense";
+import { marketProductResource } from "../app/pageResources";
 
 const informationTabs = [
   ["overview", "Overview"],
@@ -61,10 +62,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   const requestedTab =
     params.get("tab") || (location.hash.startsWith("#review-") ? "reviews" : collection);
   const tab = informationTabs.some(([key]) => key === requestedTab) ? requestedTab : "overview";
-  const state = useExpansion(
-    `market-product:${id}:${person?.id}:${preview}:${collection}:${page}`,
-    () => market.product(id, preview, { collection, page, pageSize: 20 })
-  );
+  const productResource = marketProductResource(id, person?.id, preview, collection, page);
+  const state = useExpansion(productResource.key, productResource.load);
   const d = state.data,
     p = d?.product;
   const [teamProject, setTeamProject] = useState<string | null>(null);

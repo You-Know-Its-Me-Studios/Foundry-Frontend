@@ -13,8 +13,7 @@ vi.mock("../app/state", () => ({
   useApp: () => ({
     data: { notifications: mock.notifications },
     services: { notifications: { read: mock.read, readAll: mock.readAll } },
-    refreshNotifications: mock.refresh,
-    refreshNotificationSummary: async () => {}
+    refreshNotifications: mock.refresh
   })
 }));
 vi.mock("../services/data", () => ({

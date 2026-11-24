@@ -79,7 +79,8 @@ export function useSharedElements(href: string) {
         if (warm.fresh) return;
         event.preventDefault();
         const wait = new Promise(resolve => window.setTimeout(resolve, WARM_WAIT_MS));
-        void Promise.race([warm.ready, wait]).then(() =>
+        // The click always navigates, whether or not the data arrived first.
+        void Promise.race([warm.ready, wait]).catch(() => undefined).then(() =>
           navigate(href, { viewTransition: true, state: origin ? { browseLocation: origin } : undefined })
         );
       }

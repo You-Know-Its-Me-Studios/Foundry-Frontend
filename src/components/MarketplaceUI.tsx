@@ -97,8 +97,9 @@ export const marketLabels: Record<string, string> = {
   "major-version": "Selected Major Version"
 };
 export const marketLabel = (value: string) => marketLabels[value] || value;
-export const money = (amount: number) =>
-  new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amount / 100);
+// Built once: product grids format many prices per render.
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+export const money = (amount: number) => usd.format(amount / 100);
 export function marketFileSize(bytes: number) {
   const unit = bytes >= 1e9 ? "GB" : bytes >= 1e6 ? "MB" : bytes >= 1e3 ? "KB" : "B",
     divisor = unit === "GB" ? 1e9 : unit === "MB" ? 1e6 : unit === "KB" ? 1e3 : 1;

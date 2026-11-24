@@ -6,7 +6,8 @@
   background: var(--bg);
   color: var(--text);
 }
-body:has(.alloy-layout) {
+/* `data-alloy-layout` is set while an Alloy shell is shown (src/app/rootFlags.tsx). */
+html[data-alloy-layout] body {
   background: var(--alloy-bg, #ffffff);
 }
 .alloy-app.alloy-layout {

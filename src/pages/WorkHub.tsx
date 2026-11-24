@@ -7,7 +7,7 @@ import { CreatorPartnership } from "../partnerships/CreatorPartnership";
 import { CREATOR_PARTNERSHIPS_FEATURE, useFeature } from "../platform/state";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
-import { useApp, usePerson } from "../app/state";
+import { useApp, usePerson, useWorkspaceSummary } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap, Crew } from "../domain/expansion";
 import { Badge, DateLabel, Empty, Field, PageHead } from "../components/ui";
@@ -74,7 +74,8 @@ function LegacyWorkHub({
   const [params, setParams] = useSearchParams(),
     person = usePerson()!,
     partnerships = useFeature(CREATOR_PARTNERSHIPS_FEATURE),
-    { workspace, data: app } = useApp(),
+    { workspace } = useWorkspaceSummary(),
+    { data: app } = useApp(),
     route = useParams();
   const projectId = givenProject || route.projectId || params.get("projectId") || undefined,
     legacy = params.get("tab") as CommunityKind;

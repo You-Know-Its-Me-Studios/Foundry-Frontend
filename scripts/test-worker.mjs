@@ -256,11 +256,12 @@ try {
     assert.deepEqual(await readFile(`dist${source}`), await readFile(`node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff2`), `Use the approved IBM Plex Sans ${weight} font`);
     checks++;
   }
-  // The text-first loading policy preloads only the two above-the-fold weights.
-  // They must reuse the same hashed assets as CSS, never external or stale URLs.
+  // The text-first loading policy preloads only the above-the-fold weights: body (400),
+  // emphasis and labels (600) and headings (700). They must reuse the same hashed assets
+  // as CSS, never external or stale URLs.
   const fontPreloads = [...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')];
-  assert.equal(fontPreloads.length, 2, "Preload only the primary body and heading fonts");
-  for (const weight of [400, 700]) {
+  assert.equal(fontPreloads.length, 3, "Preload only the primary body, label and heading fonts");
+  for (const weight of [400, 600, 700]) {
     const preload = fontPreloads.find(link => link.href.includes(`ibm-plex-sans-latin-${weight}-normal-`));
     assert.ok(preload, `Preload the primary ${weight} weight`);
     assert.match(preload.getAttribute("href"), /^\/assets\/.+\.woff2$/);
