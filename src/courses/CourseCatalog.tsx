@@ -110,12 +110,13 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
               <Link className="button subtle" to="/workspace/learning/courses">
                 My Learning
               </Link>
-              <Link className="button subtle" to="/workspace/store">
-                My Store
-              </Link>
+              <button className="button" disabled={pending} onClick={() => void create()}>
+                {pending ? "Creating…" : "+ Create Course"}
+              </button>
             </>
           }
         />
+        <ErrorBox error={error} />
         <BrowseLayout
           open={navigationOpen}
           onClose={() => setNavigationOpen(false)}
@@ -218,6 +219,11 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                   matching="No matching courses"
                   filtered={!!(q || difficulty)}
                   pageEmpty={!!state.data.total}
+                  action={
+                    <button className="button" disabled={pending} onClick={() => void create()}>
+                      {pending ? "Creating…" : "+ Create Course"}
+                    </button>
+                  }
                 />
               ))}
             <CoursePagination

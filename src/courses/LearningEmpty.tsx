@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "../components/ApplicationNavigation";
 import { Empty } from "../components/ui";
 
@@ -7,13 +8,16 @@ export function LearningEmpty({
   matching,
   filtered = false,
   pageEmpty = false,
-  startSessionTo
+  startSessionTo,
+  action
 }: {
   title: string;
   matching?: string;
   filtered?: boolean;
   pageEmpty?: boolean;
   startSessionTo?: string;
+  /** The next step offered when nothing exists yet (not when filters or paging hide results). */
+  action?: ReactNode;
 }) {
   return (
     <Empty
@@ -33,7 +37,9 @@ export function LearningEmpty({
             : ""
       }
       action={
-        !filtered && !pageEmpty && startSessionTo ? (
+        !filtered && !pageEmpty && action ? (
+          action
+        ) : !filtered && !pageEmpty && startSessionTo ? (
           <Link className="button subtle" to={startSessionTo}>
             Start a Session
           </Link>

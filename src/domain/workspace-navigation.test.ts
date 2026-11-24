@@ -17,14 +17,14 @@ describe("workspace context", () => {
       expect(workspaceContext(`/workspace/editor/${kind}/new`)).toBe("/workspace/learning");
     expect(workspaceContext("/workspace/learning")).toBe("/workspace/learning");
     expect(workspaceContext("/workspace/creator")).toBe("/workspace/creator");
+    for (const path of ["/workspace/storefront", "/workspace/marketplace/products/new"])
+      expect(workspaceContext(path)).toBe("/workspace/store");
     for (const path of [
       "/workspace/courses",
       "/workspace/courses/course/edit",
-      "/workspace/courses/course/dashboard",
-      "/workspace/storefront",
-      "/workspace/marketplace/products/new"
+      "/workspace/courses/course/dashboard"
     ])
-      expect(workspaceContext(path)).toBe("/workspace/store");
+      expect(workspaceContext(path)).toBe("/workspace/learning");
     expect(workspaceContext("/workspace/learning/courses")).toBe("/workspace/learning");
     expect(workspaceContext("/workspace/editor/resources/new")).toBe("/workspace/creator");
     expect(workspaceContext("/workspace/portfolio/new")).toBe("/workspace/settings");

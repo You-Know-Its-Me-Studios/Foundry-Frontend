@@ -8,8 +8,10 @@ export function workspaceProjectSection(path: string): "list" | "recruitment" | 
 }
 
 export function workspaceContext(path: string): string | undefined {
-  if (/^\/workspace\/(?:store|storefront|courses|marketplace\/products)(?:\/|$)/.test(path))
+  if (/^\/workspace\/(?:store|storefront|marketplace\/products)(?:\/|$)/.test(path))
     return "/workspace/store";
+  // My Courses and the course editor are learning work, not the store.
+  if (/^\/workspace\/courses(?:\/|$)/.test(path)) return "/workspace/learning";
   if (workspaceProjectSection(path)) return "/workspace/projects";
   if (/^\/workspace\/learning\/courses(?:\/|$)/.test(path)) return "/workspace/learning";
   if (

@@ -680,6 +680,12 @@ function Editor() {
                     The first image is the card cover (16:10). Add a short MP4 or WebM clip to show
                     it working.
                   </p>
+                  {/* The private draft is created with the first media, which needs a name. */}
+                  {!savedId && input.name.trim().length < 3 && (
+                    <p className="info-box" role="status">
+                      Enter a project name (3+ characters) before uploading media.
+                    </p>
+                  )}
                   <ListingImageManager
                     ids={projectListingImageIds(input)}
                     destinationKey={galleryUploadKey.current}
