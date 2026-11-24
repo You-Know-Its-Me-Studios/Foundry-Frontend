@@ -28,6 +28,10 @@ import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hook
 import { localDateTime } from "./MarketplaceStoreManagement";
 import { PackagePreviewToggle } from "../components/MarketTrust";
 
+/** File types a downloadable release accepts. */
+export const RELEASE_FILE_TYPES =
+  ".zip,.exe,.msi,.dmg,.pkg,.appimage,.deb,.rpm,.apk,.aab,.wasm,.json,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.blend,.fbx,.gltf,.glb,.obj,.wav,.mp3,.ogg,.flac,.mp4,.webm,.js,.ts,.py,.unitypackage,.godot,.pck,.cs,.cpp,.h,.uplugin,.uproject,.csv,.yaml,.yml,.toml,.html,.css";
+
 export function ReleaseManager({
   product,
   detail: initialDetail,
@@ -368,7 +372,7 @@ export function ReleaseManager({
                     accept:
                       purpose === "browser"
                         ? ".zip"
-                        : ".zip,.exe,.msi,.dmg,.pkg,.appimage,.deb,.rpm,.apk,.aab,.wasm,.json,.txt,.md,.pdf,.png,.jpg,.jpeg,.webp,.gif,.svg,.blend,.fbx,.gltf,.glb,.obj,.wav,.mp3,.ogg,.flac,.mp4,.webm,.js,.ts,.py,.unitypackage,.godot,.pck,.cs,.cpp,.h,.uplugin,.uproject,.csv,.yaml,.yml,.toml,.html,.css",
+                        : RELEASE_FILE_TYPES,
                     hint: "Files are added to this release for the selected platform and purpose.",
                     choose: files =>
                       selectUploadFiles(task.run, async () => {

@@ -23,13 +23,19 @@ import {
 } from "../components/ReadyToSell";
 import { Confirm, Empty, ErrorBox, Field, PageHead } from "../components/ui";
 import {
+  CODING_ASSISTANT_CATEGORY,
   MARKET_CATEGORIES,
   type LicenseKind,
   type MarketProductInput,
   type PublicMarketStore
 } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
-import { ReleaseManager } from "./MarketplaceReleaseManager";
+import { RELEASE_FILE_TYPES, ReleaseManager } from "./MarketplaceReleaseManager";
+import { fileInspectionLabel, fileReady } from "../domain/file-inspection";
+import { isZipPackage } from "../components/PackageExplorer";
+import { PackagePreviewToggle } from "../components/MarketTrust";
+import { marketFileSize } from "../components/MarketplaceUI";
+import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hooks";
 import { TeamTierEditor } from "../components/TeamLicense";
 const dependencyKeys = new WeakMap<object, string>();
 function dependencyKey(dependency: object) {
@@ -122,6 +128,13 @@ const AI_DISCLOSURES = [
   ]
 ] as const;
 const TERMS_FIELDS = ["licenses", "refundPolicyId", "updatePolicy", "pricing"] as const;
+/** Older stage links open the matching section of the single product form. */
+const SECTION_FOR_STAGE: Record<string, string> = {
+  details: "market-section-product",
+  previews: "market-section-product",
+  pricing: "market-section-pricing",
+  dependencies: "market-section-details"
+};
 
 export function MarketplaceEditor() {
   const [discard, setDiscard] = useState(false),
@@ -305,17 +318,14 @@ export function MarketplaceEditor() {
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
-  const productStages = [
-    ["details", "Product Details"],
-    ["previews", "Previews"],
-    ["dependencies", "Dependencies"],
-    ["pricing", "Price & Licenses"],
-    ["listing", "Listing Status"],
-    ["releases", "Releases & Files"]
-  ] as const;
-  const editorStage = productStages.some(([key]) => key === params.get("stage"))
-    ? params.get("stage")!
-    : "details";
+  // A saved product has Product, Releases and (once published) Listing views. Older stage
+  // links open the Product view at the matching section.
+  const editorStage =
+    params.get("stage") === "releases"
+      ? "releases"
+      : params.get("stage") === "listing" && state.data?.product.state === "published"
+        ? "listing"
+        : "product";
   const observedEditorStage = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (observedEditorStage.current === editorStage) return;
@@ -326,11 +336,21 @@ export function MarketplaceEditor() {
     );
     observedEditorStage.current = editorStage;
   }, [editorStage]);
-  const selectStage = (stage: string) => {
+  const sectionTarget = SECTION_FOR_STAGE[params.get("stage") || ""];
+  useEffect(() => {
+    if (!sectionTarget || state.loading) return;
+    requestAnimationFrame(() =>
+      document.getElementById(sectionTarget)?.scrollIntoView({ block: "start" })
+    );
+  }, [sectionTarget, state.loading]);
+  const selectStage = (stage: "product" | "releases" | "listing") => {
     const next = new URLSearchParams(params);
-    next.set("stage", stage);
+    if (stage === "product") next.delete("stage");
+    else next.set("stage", stage);
     setParams(next);
   };
+  const showSection = (section: string) =>
+    document.getElementById(section)?.scrollIntoView({ block: "start", behavior: "smooth" });
   const change = (value: Partial<MarketProductInput>) => {
     editRevision.current++;
     setSaveNotice("");
@@ -339,32 +359,219 @@ export function MarketplaceEditor() {
     setForm(current => ({ ...current, ...value }));
     setDirty(true);
   };
+  const latestState = useRef(state);
+  latestState.current = state;
+  /** Saves the draft and returns its id; a new product gets its address here. */
+  const saveDraft = async () => {
+    if (!shop) throw new Error("Create a storefront first.");
+    const submittedRevision = editRevision.current;
+    const p = await market.saveProduct(shop.id, form, id === "new" ? undefined : id);
+    acknowledgedRevision.current = { id: p.id, revision: p.revision };
+    const changedDuringSave = editRevision.current !== submittedRevision;
+    setDirty(changedDuringSave);
+    setForm(current => ({ ...current, revision: p.revision }));
+    setSaveNotice(changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved.");
+    galleryUpload.current.savedId = p.id;
+    if (id === "new") navigate(`/workspace/marketplace/products/${p.id}`, { replace: true });
+    else if (!changedDuringSave) await state.refresh();
+    return p.id;
+  };
+  const formElement = useRef<HTMLFormElement>(null);
+  /** The package uploader saves a new or edited draft before it attaches a file. */
+  const ensureSaved = async () => {
+    if (id !== "new" && !dirty) return id;
+    if (!formElement.current?.reportValidity())
+      throw new Error("Add the required product details before uploading the package.");
+    return saveDraft();
+  };
+  const releases = state.data?.releases || [];
+  const liveRelease = releases.find(release => release.state === "published");
+  const draftRelease = releases.find(release => release.state === "draft");
+  const draftFiles = (state.data?.files || []).filter(
+    file => file.releaseId === draftRelease?.id && file.purpose === "full"
+  );
+  const packageReady =
+    !!liveRelease ||
+    draftFiles.some(file => fileReady(file)) ||
+    form.bundleProductIds.length > 0 ||
+    form.releaseState === "preorder";
+  // Mirrors the server's publication checks so the bar can say what is left.
+  const missing = [
+    !form.title.trim() && "Title",
+    !form.summary.trim() && "Summary",
+    form.description.trim().length < 120 && "Description of at least 120 characters",
+    form.deliverables.trim().length < 30 && "What buyers receive (at least 30 characters)",
+    (form.compatibility.trim().length < 10 || !form.platforms.length) &&
+      "Compatibility and a platform",
+    (!form.previews.length ||
+      form.previews.some(
+        preview => !((preview.kind === "image" && preview.mediaId) || preview.url) || !preview.alt
+      )) &&
+      "A preview with alt text",
+    !form.rightsConfirmed && "Rights confirmed",
+    !form.aiDisclosure.trim() && "AI involvement",
+    !packageReady && "A deliverable package",
+    form.releaseState === "preorder" && !form.releaseDate && "A release date",
+    paid && !sellReady && "The Ready to Sell checklist"
+  ].filter((item): item is string => !!item);
+  const licenseTitle = (license: MarketProductInput["licenses"][number]) =>
+    license.kind === "upstream"
+      ? license.upstreamName || "Upstream License"
+      : licenseTemplates.find(template => template.id === license.kind)?.title ||
+        marketLabel(license.kind);
+  const setPricing = (pricing: MarketProductInput["pricing"]) =>
+    change({
+      pricing,
+      ...(pricing === "free"
+        ? { licenses: form.licenses.map(l => ({ ...l, price: 0, minimum: 0 })) }
+        : {})
+    });
+  const published = state.data?.product.state === "published";
+  const licenseEditor = (l: MarketProductInput["licenses"][number], i: number) => (
+    <section className="market-license-editor" key={l.id}>
+      <div className="form-grid">
+        {editTerms && (
+          <Field label="License Template">
+            <select
+              value={l.kind === "upstream" ? "upstream" : `${l.kind}@${l.templateVersion || "1.0"}`}
+              onChange={e =>
+                change({
+                  licenses: form.licenses.map((v, n) =>
+                    n === i
+                      ? {
+                          ...v,
+                          kind: e.target.value.split("@")[0] as typeof v.kind,
+                          templateVersion: e.target.value.split("@")[1]
+                        }
+                      : v
+                  )
+                })
+              }
+            >
+              {licenseTemplates.map(t => (
+                <option value={`${t.id}@${t.version}`} key={`${t.id}@${t.version}`}>
+                  {t.title} · {t.version}
+                </option>
+              ))}
+              <option value="upstream">Upstream License</option>
+            </select>
+          </Field>
+        )}
+        {paid && (
+          <Field
+            label={
+              form.licenses.length > 1
+                ? `${licenseTitle(l)} · ${form.pricing === "fixed" ? "Price (USD)" : "Suggested Price (USD)"}`
+                : form.pricing === "fixed"
+                  ? "Price (USD)"
+                  : "Suggested Price (USD)"
+            }
+            required
+          >
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              value={l.price / 100}
+              onChange={e =>
+                change({
+                  licenses: form.licenses.map((v, n) =>
+                    n === i ? { ...v, price: Math.round(Number(e.target.value) * 100) } : v
+                  )
+                })
+              }
+            />
+          </Field>
+        )}
+        {form.pricing === "pay-what-you-want" && (
+          <Field label="Minimum Price (USD)">
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              value={l.minimum / 100}
+              onChange={e =>
+                change({
+                  licenses: form.licenses.map((v, n) =>
+                    n === i ? { ...v, minimum: Math.round(Number(e.target.value) * 100) } : v
+                  )
+                })
+              }
+            />
+          </Field>
+        )}
+      </div>
+      {editTerms && l.kind === "upstream" && (
+        <>
+          <Field label="Upstream License Name">
+            <input
+              value={l.upstreamName}
+              onChange={e =>
+                change({
+                  licenses: form.licenses.map((v, n) =>
+                    n === i ? { ...v, upstreamName: e.target.value } : v
+                  )
+                })
+              }
+            />
+          </Field>
+          <Field label="Exact Upstream License">
+            <textarea
+              value={l.upstreamText}
+              rows={5}
+              onChange={e =>
+                change({
+                  licenses: form.licenses.map((v, n) =>
+                    n === i ? { ...v, upstreamText: e.target.value } : v
+                  )
+                })
+              }
+            />
+          </Field>
+        </>
+      )}
+      {editTerms && (
+        <Field label="Required Attribution">
+          <textarea
+            value={l.attribution}
+            onChange={e =>
+              change({
+                licenses: form.licenses.map((v, n) =>
+                  n === i ? { ...v, attribution: e.target.value } : v
+                )
+              })
+            }
+          />
+        </Field>
+      )}
+      {paid && form.licenses.length > 1 && (
+        <button
+          className="text-link"
+          type="button"
+          onClick={() => change({ licenses: form.licenses.filter((_, n) => n !== i) })}
+        >
+          Remove License Option
+        </button>
+      )}
+      {form.pricing === "fixed" && (
+        <TeamTierEditor
+          price={l.price}
+          value={l.team}
+          onChange={team =>
+            change({
+              licenses: form.licenses.map((v, n) => (n === i ? { ...v, team } : v))
+            })
+          }
+        />
+      )}
+    </section>
+  );
   return (
     <div className="commerce-product-editor">
       <PageHead
         variant="operational"
-        title={id === "new" ? "Create Product" : "Edit Product"}
+        title={id === "new" ? "New Product" : "Edit Product"}
         body={state.data?.product.title}
-        actions={
-          <>
-            {id !== "new" && (
-              <Link className="button subtle" to={`/workspace/marketplace/products/${id}/preview`}>
-                Preview Listing
-              </Link>
-            )}
-            {/* The releases stage has its own Save Draft Release action. */}
-            {editorStage !== "releases" && (
-              <button
-                className="button"
-                type="submit"
-                form="market-product-form"
-                disabled={task.pending || releasePending || !shop}
-              >
-                {"Save Changes"}
-              </button>
-            )}
-          </>
-        }
       />
       <DataState
         loading={state.loading || account.loading}
@@ -386,584 +593,244 @@ export function MarketplaceEditor() {
             }
           />
         ) : (
-          <div className="commerce-editor-layout">
-            <aside>
-              <nav className="commerce-editor-navigation" aria-label="Product Editor Steps">
-                {productStages.map(([key, label], index) => (
+          <>
+            {id !== "new" && (
+              <nav className="tab-bar" aria-label="Product Editor">
+                {(
+                  [
+                    ["product", "Product"],
+                    ["releases", "Releases"],
+                    ...(published ? ([["listing", "Listing"]] as const) : [])
+                  ] as const
+                ).map(([key, label]) => (
                   <button
                     key={key}
                     type="button"
-                    aria-current={editorStage === key ? "step" : undefined}
+                    className={editorStage === key ? "active" : ""}
+                    aria-current={editorStage === key ? "page" : undefined}
                     onClick={() => selectStage(key)}
                   >
-                    <span>{index + 1}</span>
                     {label}
                   </button>
                 ))}
               </nav>
-            </aside>
-            <div className="commerce-editor-main">
-              <form
-                className="market-form"
-                id="market-product-form"
-                hidden={editorStage === "releases"}
-                onSubmit={e => {
-                  e.preventDefault();
-                  void task.run(async () => {
-                    const submittedRevision = editRevision.current;
-                    const p = await market.saveProduct(
-                      shop.id,
-                      form,
-                      id === "new" ? undefined : id
-                    );
-                    acknowledgedRevision.current = { id: p.id, revision: p.revision };
-                    const changedDuringSave = editRevision.current !== submittedRevision;
-                    setDirty(changedDuringSave);
-                    setForm(current => ({ ...current, revision: p.revision }));
-                    setSaveNotice(
-                      changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved."
-                    );
-                    galleryUpload.current.savedId = p.id;
-                    if (id === "new")
-                      navigate(`/workspace/marketplace/products/${p.id}`, {
-                        replace: true
-                      });
-                    else if (!changedDuringSave) await state.refresh();
-                  });
-                }}
-              >
-                {editorStage === productStages[0][0] && (
-                  <>
-                    <h2>Product Details</h2>
-                    <div className="form-grid">
-                      <Field label="Category">
-                        <select
-                          value={form.category}
-                          onChange={e => {
-                            const category = e.target.value as MarketProductInput["category"];
-                            const allowed = categoryLicenses(category);
-                            // Licenses that do not fit the new category switch to its standard one.
-                            change({
-                              category,
-                              licenses: form.licenses.map(license =>
-                                license.kind === "upstream" || allowed.includes(license.kind)
-                                  ? license
-                                  : {
-                                      ...license,
-                                      kind: startingLicense(category, shop),
-                                      templateVersion: undefined
-                                    }
-                              )
-                            });
-                          }}
-                        >
-                          {MARKET_CATEGORIES.map(c => (
-                            <option key={c.value} value={c.value}>
-                              {c.label}
-                            </option>
-                          ))}
-                        </select>
-                      </Field>
-                      <Field label="Release State">
-                        <select
-                          value={form.releaseState}
-                          onChange={e =>
-                            change({
-                              releaseState: e.target.value as MarketProductInput["releaseState"]
-                            })
-                          }
-                        >
-                          <option value="finished">Finished</option>
-                          <option value="early-access">Early Access · Usable Build</option>
-                          <option value="preorder">Preorder · Not Available Yet</option>
-                        </select>
-                      </Field>
-                    </div>
-                    <Field label="Product Title" required>
-                      <input
-                        value={form.title}
-                        required
-                        maxLength={120}
-                        onChange={e => change({ title: e.target.value })}
-                      />
-                    </Field>
-                    <Field label="Short Description">
-                      <input
-                        value={form.summary}
-                        maxLength={280}
-                        onChange={e => change({ summary: e.target.value })}
-                      />
-                    </Field>
-                    <Field label="Description">
-                      <textarea
-                        value={form.description}
-                        rows={6}
-                        maxLength={15000}
-                        onChange={e => change({ description: e.target.value })}
-                      />
-                    </Field>
-                    <Field label="Deliverables">
-                      <textarea
-                        value={form.deliverables}
-                        maxLength={5000}
-                        onChange={e => change({ deliverables: e.target.value })}
-                      />
-                    </Field>
-                    <Field label="Compatibility & Requirements">
-                      <textarea
-                        value={form.compatibility}
-                        maxLength={4000}
-                        onChange={e => change({ compatibility: e.target.value })}
-                      />
-                    </Field>
-                    <div className="form-grid">
-                      <Field label="Related Portfolio Work">
-                        <select
-                          value={form.portfolioId || ""}
-                          onChange={e => change({ portfolioId: e.target.value || undefined })}
-                        >
-                          <option value="">No Portfolio Entry Linked</option>
-                          {core.profiles
-                            .find(p => p.id === shop.ownerId)
-                            ?.portfolio.map(w => (
-                              <option value={w.id} key={w.id}>
-                                {w.title}
-                              </option>
-                            ))}
-                        </select>
-                      </Field>
-                    </div>
-                    <Field label="Platforms">
-                      <input
-                        value={form.platforms.join(", ")}
-                        placeholder="Windows, macOS, Linux, Browser"
-                        onChange={e =>
-                          change({
-                            platforms: e.target.value
-                              .split(",")
-                              .map(s => s.trim())
-                              .filter(Boolean)
-                          })
-                        }
-                      />
-                    </Field>
-                    {form.releaseState === "preorder" && (
-                      <Field label="Announced Release Date">
-                        <input
-                          type="date"
-                          value={form.releaseDate?.slice(0, 10) || ""}
-                          onChange={e =>
-                            change({
-                              releaseDate: e.target.value
-                                ? new Date(e.target.value + "T23:59:59Z").toISOString()
-                                : null
-                            })
-                          }
-                        />
-                      </Field>
-                    )}
-                    {/* Rights and AI disclosure sit with the details so a free product needs
-                        only Details, Previews and Releases before it publishes. */}
-                    <Field label="AI Involvement">
-                      <div className="market-ai-presets" role="group" aria-label="AI Involvement Presets">
-                        {AI_DISCLOSURES.map(([label, text]) => (
-                          <button
-                            key={label}
-                            type="button"
-                            className="button subtle small"
-                            aria-pressed={form.aiDisclosure === text}
-                            onClick={() => change({ aiDisclosure: text })}
-                          >
-                            {label}
-                          </button>
-                        ))}
-                      </div>
-                      <textarea
-                        value={form.aiDisclosure}
-                        maxLength={4000}
-                        aria-label="AI Involvement Details"
-                        placeholder="What AI contributed and what you reviewed, changed or created yourself. State if none was used."
-                        onChange={e => change({ aiDisclosure: e.target.value })}
-                      />
-                    </Field>
-                    <label className="checkbox-label market-consent">
-                      <input
-                        type="checkbox"
-                        checked={form.rightsConfirmed}
-                        onChange={e => change({ rightsConfirmed: e.target.checked })}
-                      />
-                      I Have the Distribution Rights and Have Included Required Upstream Licenses
-                      and Notices
-                    </label>
-                  </>
+            )}
+            <form
+              ref={formElement}
+              className="market-form market-product-sections"
+              id="market-product-form"
+              hidden={editorStage !== "product"}
+              onSubmit={e => {
+                e.preventDefault();
+                void task.run(saveDraft);
+              }}
+            >
+              <section className="market-product-section" id="market-section-product">
+                <h2>
+                  <span className="market-section-number">1</span> Product & Files
+                </h2>
+                <Field label="Title" required>
+                  <input
+                    value={form.title}
+                    required
+                    maxLength={120}
+                    onChange={e => change({ title: e.target.value })}
+                  />
+                </Field>
+                <div className="form-grid">
+                  <Field label="Category" required>
+                    <select
+                      value={form.category}
+                      onChange={e => {
+                        const category = e.target.value as MarketProductInput["category"];
+                        const allowed = categoryLicenses(category);
+                        // Licenses that do not fit the new category switch to its standard one.
+                        change({
+                          category,
+                          licenses: form.licenses.map(license =>
+                            license.kind === "upstream" || allowed.includes(license.kind)
+                              ? license
+                              : {
+                                  ...license,
+                                  kind: startingLicense(category, shop),
+                                  templateVersion: undefined
+                                }
+                          )
+                        });
+                      }}
+                    >
+                      {MARKET_CATEGORIES.map(c => (
+                        <option key={c.value} value={c.value}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Release State">
+                    <select
+                      value={form.releaseState}
+                      onChange={e =>
+                        change({
+                          releaseState: e.target.value as MarketProductInput["releaseState"]
+                        })
+                      }
+                    >
+                      <option value="finished">Finished</option>
+                      <option value="early-access">Early Access · Usable Build</option>
+                      <option value="preorder">Preorder · Not Available Yet</option>
+                    </select>
+                  </Field>
+                </div>
+                {form.releaseState === "preorder" && (
+                  <Field label="Announced Release Date" required>
+                    <input
+                      type="date"
+                      value={form.releaseDate?.slice(0, 10) || ""}
+                      onChange={e =>
+                        change({
+                          releaseDate: e.target.value
+                            ? new Date(e.target.value + "T23:59:59Z").toISOString()
+                            : null
+                        })
+                      }
+                    />
+                  </Field>
                 )}
-                {editorStage === productStages[1][0] && (
-                  <>
-                    <h3>Product Previews</h3>
+                <Field label="Summary" required hint="One line that tells buyers what this is.">
+                  <input
+                    value={form.summary}
+                    required
+                    maxLength={280}
+                    onChange={e => change({ summary: e.target.value })}
+                  />
+                </Field>
+                <div className="market-product-media">
+                  <div>
+                    <h3>Cover & Screenshots</h3>
                     <MarketplacePreviewEditor
                       value={form.previews}
                       onChange={previews => change({ previews })}
                       destinationKey={galleryUpload.current.key}
                     />
-                  </>
-                )}
-                {editorStage === productStages[2][0] && (
-                  <>
-                    <div className="form-grid">
-                      <Field label="Ecosystem">
-                        <select
-                          value={form.ecosystem}
-                          onChange={e =>
-                            change({
-                              ecosystem: e.target.value as MarketProductInput["ecosystem"]
-                            })
-                          }
-                        >
-                          <option value="standalone">Standalone Product</option>
-                          <option value="independent">Independent Ecosystem</option>
-                          <option value="open-source">Open-Source Ecosystem</option>
-                          <option value="corporate">
-                            Major Corporate Plugin Ecosystem · Outside Launch Scope
-                          </option>
-                        </select>
-                      </Field>
-                      <Field label="Documentation URL">
-                        <input
-                          type="url"
-                          value={form.documentationUrl}
-                          onChange={e => change({ documentationUrl: e.target.value })}
-                        />
-                      </Field>
-                    </div>
-                    <h3>Dependencies & Notices</h3>
-                    {form.dependencies.map((dep, i) => (
-                      <div className="market-editor-row" key={dependencyKey(dep)}>
-                        <Field label="Dependency">
-                          <input
-                            value={dep.name}
-                            onChange={e =>
-                              change({
-                                dependencies: form.dependencies.map((v, n) =>
-                                  n === i ? editedDependency(v, { ...v, name: e.target.value }) : v
-                                )
-                              })
-                            }
-                          />
-                        </Field>
-                        <Field label="Documentation Link">
-                          <input
-                            type="url"
-                            value={dep.url}
-                            onChange={e =>
-                              change({
-                                dependencies: form.dependencies.map((v, n) =>
-                                  n === i ? editedDependency(v, { ...v, url: e.target.value }) : v
-                                )
-                              })
-                            }
-                          />
-                        </Field>
-                        <Field label="License / Notice">
-                          <textarea
-                            value={dep.license}
-                            onChange={e =>
-                              change({
-                                dependencies: form.dependencies.map((v, n) =>
-                                  n === i
-                                    ? editedDependency(v, { ...v, license: e.target.value })
-                                    : v
-                                )
-                              })
-                            }
-                          />
-                        </Field>
-                        <button
-                          type="button"
-                          className="text-link"
-                          onClick={() =>
-                            change({
-                              dependencies: form.dependencies.filter((_, n) => n !== i)
-                            })
-                          }
-                        >
-                          Remove Dependency
-                        </button>
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      className="button subtle"
-                      onClick={() =>
-                        change({
-                          dependencies: [...form.dependencies, { name: "", url: "", license: "" }]
-                        })
-                      }
+                  </div>
+                  <FirstPackage
+                    detail={state.data || undefined}
+                    category={form.category}
+                    platform={form.platforms[0] || "Windows"}
+                    productState={form.releaseState === "early-access" ? "early-access" : "finished"}
+                    ensureSaved={ensureSaved}
+                    onChanged={() => latestState.current.refresh()}
+                    openReleases={() => selectStage("releases")}
+                  />
+                </div>
+              </section>
+              <section className="market-product-section" id="market-section-pricing">
+                <h2>
+                  <span className="market-section-number">2</span> Pricing & Licensing
+                </h2>
+                <div className="market-pricing-cards" role="radiogroup" aria-label="Pricing">
+                  {(
+                    [
+                      ["free", "Free", "Anyone can get it. No payout setup."],
+                      ["fixed", "Fixed Price", "Set a price for each license."],
+                      ["pay-what-you-want", "Pay What You Want", "Buyers choose, above your minimum."]
+                    ] as const
+                  ).map(([value, label, hint]) => (
+                    <label
+                      key={value}
+                      className="market-pricing-card"
+                      data-selected={form.pricing === value}
                     >
-                      Add Dependency
+                      <input
+                        type="radio"
+                        name="pricing"
+                        checked={form.pricing === value}
+                        onChange={() => setPricing(value)}
+                      />
+                      <strong>{label}</strong>
+                      <span>{hint}</span>
+                    </label>
+                  ))}
+                </div>
+                {!paid && (
+                  <p className="market-terms-summary">
+                    <span>
+                      Standard Free License · No payout or refund setup required
+                      <span className="small muted"> · {licenseTitle(form.licenses[0])}</span>
+                    </span>
+                    <button
+                      className="text-link"
+                      type="button"
+                      onClick={() => setEditTerms(open => !open)}
+                    >
+                      {editTerms ? "Done" : "Change License"}
                     </button>
-                  </>
+                  </p>
                 )}
-                {editorStage === productStages[3][0] && (
+                {paid && (
+                  <ReadyToSellChecklist
+                    scope="marketplace"
+                    readiness={readiness}
+                    items={sellItems}
+                    onSetup={() => setSellingOpen("setup")}
+                  />
+                )}
+                {paid && !editTerms && (
+                  <p className="market-terms-summary">
+                    <span>
+                      {usingStoreDefaults && <span className="muted">Store defaults: </span>}
+                      {form.licenses.map(licenseTitle).join(" + ")} ·{" "}
+                      {refundPolicies.find(r => r.id === form.refundPolicyId)?.title ||
+                        "Refund Policy"}{" "}
+                      · {marketLabel(form.updatePolicy.kind)}
+                    </span>
+                    <button className="text-link" type="button" onClick={() => setEditTerms(true)}>
+                      Edit
+                    </button>
+                  </p>
+                )}
+                <ErrorBox error={policyChoices.error} />
+                {editTerms &&
+                  (policyChoices.data?.policyPages?.licenses ||
+                    account.data?.policyPages?.licenses) && (
+                    <PageNavigation
+                      {...(policyChoices.data?.policyPages?.licenses ||
+                        account.data!.policyPages!.licenses)}
+                      pending={policyChoices.loading}
+                      onPage={value => {
+                        setPolicyCollection("licenses");
+                        setPolicyPage(value);
+                      }}
+                      label="License Template Choices"
+                    />
+                  )}
+                {(paid || editTerms) && form.licenses.map(licenseEditor)}
+                {paid && (
+                  <button
+                    className="button subtle"
+                    type="button"
+                    onClick={() =>
+                      change({
+                        licenses: [
+                          ...form.licenses,
+                          {
+                            id: crypto.randomUUID(),
+                            kind: startingLicense(form.category, shop),
+                            price: 0,
+                            minimum: 0,
+                            upstreamName: "",
+                            upstreamText: "",
+                            attribution: ""
+                          }
+                        ]
+                      })
+                    }
+                  >
+                    Add License Option
+                  </button>
+                )}
+                {paid && editTerms && (
                   <>
-                    <h3>Price & Licenses</h3>
-                    {paid && (
-                      <ReadyToSellChecklist
-                        scope="marketplace"
-                        readiness={readiness}
-                        items={sellItems}
-                        onSetup={() => setSellingOpen("setup")}
-                      />
-                    )}
-                    {paid && (
-                      <Field
-                        label="Product Tax Classification"
-                        hint="Required before paid checkout. Select the actual product and delivery type."
-                      >
-                        <select
-                          value={form.taxCode || ""}
-                          onChange={e => change({ taxCode: e.target.value })}
-                        >
-                          <option value="">Not Selected</option>
-                          {account.data?.taxCodes.map(t => (
-                            <option value={t.id} key={t.id}>
-                              {t.label}
-                            </option>
-                          ))}
-                        </select>
-                      </Field>
-                    )}
-                    <Field label="Pricing">
-                      <select
-                        value={form.pricing}
-                        onChange={e => {
-                          const pricing = e.target.value as MarketProductInput["pricing"];
-                          change({
-                            pricing,
-                            ...(pricing === "free"
-                              ? {
-                                  licenses: form.licenses.map(l => ({
-                                    ...l,
-                                    price: 0,
-                                    minimum: 0
-                                  }))
-                                }
-                              : {})
-                          });
-                        }}
-                      >
-                        <option value="free">Free</option>
-                        <option value="fixed">Fixed Price</option>
-                        <option value="pay-what-you-want">Pay What You Want</option>
-                      </select>
-                    </Field>
-                    {!paid && (
-                      <p className="small muted">
-                        Free products need no payout setup, refund policy or update terms. To
-                        sell, choose Fixed Price or Pay What You Want and complete the Ready to
-                        Sell checklist.
-                      </p>
-                    )}
-                    <ErrorBox error={policyChoices.error} />
-                    {(policyChoices.data?.policyPages?.licenses ||
-                      account.data?.policyPages?.licenses) && (
-                      <PageNavigation
-                        {...(policyChoices.data?.policyPages?.licenses ||
-                          account.data!.policyPages!.licenses)}
-                        pending={policyChoices.loading}
-                        onPage={value => {
-                          setPolicyCollection("licenses");
-                          setPolicyPage(value);
-                        }}
-                        label="License Template Choices"
-                      />
-                    )}
-                    {form.licenses.map((l, i) => (
-                      <section className="market-license-editor" key={l.id}>
-                        <div className="form-grid">
-                          <Field label="License Template">
-                            <select
-                              value={
-                                l.kind === "upstream"
-                                  ? "upstream"
-                                  : `${l.kind}@${l.templateVersion || "1.0"}`
-                              }
-                              onChange={e =>
-                                change({
-                                  licenses: form.licenses.map((v, n) =>
-                                    n === i
-                                      ? {
-                                          ...v,
-                                          kind: e.target.value.split("@")[0] as typeof v.kind,
-                                          templateVersion: e.target.value.split("@")[1]
-                                        }
-                                      : v
-                                  )
-                                })
-                              }
-                            >
-                              {licenseTemplates.map(t => (
-                                <option value={`${t.id}@${t.version}`} key={`${t.id}@${t.version}`}>
-                                  {t.title} · {t.version}
-                                </option>
-                              ))}
-                              <option value="upstream">Upstream License</option>
-                            </select>
-                          </Field>
-                          {form.pricing !== "free" && (
-                            <Field
-                              label={
-                                form.pricing === "fixed" ? "Price (USD)" : "Suggested Price (USD)"
-                              }
-                            >
-                              <input
-                                type="number"
-                                min={0}
-                                step="0.01"
-                                value={l.price / 100}
-                                onChange={e =>
-                                  change({
-                                    licenses: form.licenses.map((v, n) =>
-                                      n === i
-                                        ? {
-                                            ...v,
-                                            price: Math.round(Number(e.target.value) * 100)
-                                          }
-                                        : v
-                                    )
-                                  })
-                                }
-                              />
-                            </Field>
-                          )}
-                          {form.pricing === "pay-what-you-want" && (
-                            <Field label="Minimum Price (USD)">
-                              <input
-                                type="number"
-                                min={0}
-                                step="0.01"
-                                value={l.minimum / 100}
-                                onChange={e =>
-                                  change({
-                                    licenses: form.licenses.map((v, n) =>
-                                      n === i
-                                        ? {
-                                            ...v,
-                                            minimum: Math.round(Number(e.target.value) * 100)
-                                          }
-                                        : v
-                                    )
-                                  })
-                                }
-                              />
-                            </Field>
-                          )}
-                        </div>
-                        {l.kind === "upstream" && (
-                          <>
-                            <Field label="Upstream License Name">
-                              <input
-                                value={l.upstreamName}
-                                onChange={e =>
-                                  change({
-                                    licenses: form.licenses.map((v, n) =>
-                                      n === i ? { ...v, upstreamName: e.target.value } : v
-                                    )
-                                  })
-                                }
-                              />
-                            </Field>
-                            <Field label="Exact Upstream License">
-                              <textarea
-                                value={l.upstreamText}
-                                rows={5}
-                                onChange={e =>
-                                  change({
-                                    licenses: form.licenses.map((v, n) =>
-                                      n === i ? { ...v, upstreamText: e.target.value } : v
-                                    )
-                                  })
-                                }
-                              />
-                            </Field>
-                          </>
-                        )}
-                        <Field label="Required Attribution">
-                          <textarea
-                            value={l.attribution}
-                            onChange={e =>
-                              change({
-                                licenses: form.licenses.map((v, n) =>
-                                  n === i ? { ...v, attribution: e.target.value } : v
-                                )
-                              })
-                            }
-                          />
-                        </Field>
-                        {form.licenses.length > 1 && (
-                          <button
-                            className="text-link"
-                            type="button"
-                            onClick={() =>
-                              change({
-                                licenses: form.licenses.filter((_, n) => n !== i)
-                              })
-                            }
-                          >
-                            Remove License Option
-                          </button>
-                        )}
-                        {form.pricing === "fixed" && (
-                          <TeamTierEditor
-                            price={l.price}
-                            value={l.team}
-                            onChange={team =>
-                              change({
-                                licenses: form.licenses.map((v, n) => (n === i ? { ...v, team } : v))
-                              })
-                            }
-                          />
-                        )}
-                      </section>
-                    ))}
-                    {paid && (
-                      <button
-                        className="button subtle"
-                        type="button"
-                        onClick={() =>
-                          change({
-                            licenses: [
-                              ...form.licenses,
-                              {
-                                id: crypto.randomUUID(),
-                                kind: startingLicense(form.category, shop),
-                                price: 0,
-                                minimum: 0,
-                                upstreamName: "",
-                                upstreamText: "",
-                                attribution: ""
-                              }
-                            ]
-                          })
-                        }
-                      >
-                        Add License Option
-                      </button>
-                    )}
-                    {paid && usingStoreDefaults && !editTerms && (
-                      <p className="market-store-defaults">
-                        <span>
-                          Using your store defaults:{" "}
-                          {refundPolicies.find(r => r.id === form.refundPolicyId)?.title ||
-                            "Refund Policy"}{" "}
-                          · {marketLabel(form.updatePolicy.kind)}
-                        </span>
-                        <button className="text-link" type="button" onClick={() => setEditTerms(true)}>
-                          Change
-                        </button>
-                      </p>
-                    )}
-                    {paid && (!usingStoreDefaults || editTerms) && (
-                      <>
                     <div className="form-grid">
                       <Field label="Update Entitlement">
                         <select
@@ -992,10 +859,7 @@ export function MarketplaceEditor() {
                             value={form.updatePolicy.majorVersion}
                             onChange={e =>
                               change({
-                                updatePolicy: {
-                                  ...form.updatePolicy,
-                                  majorVersion: e.target.value
-                                }
+                                updatePolicy: { ...form.updatePolicy, majorVersion: e.target.value }
                               })
                             }
                           />
@@ -1031,222 +895,429 @@ export function MarketplaceEditor() {
                       <summary>Selected Refund Policy</summary>
                       <p>{refundPolicies.find(r => r.id === form.refundPolicyId)?.text}</p>
                     </details>
-                      </>
-                    )}
-                    {paid && (
-                      <label className="checkbox-label market-consent">
+                    <button className="text-link" type="button" onClick={() => setEditTerms(false)}>
+                      Done Editing Terms
+                    </button>
+                  </>
+                )}
+                {paid && (
+                  <Field
+                    label="Product Tax Classification"
+                    hint="Required before paid checkout. Select the actual product and delivery type."
+                  >
+                    <select
+                      value={form.taxCode || ""}
+                      onChange={e => change({ taxCode: e.target.value })}
+                    >
+                      <option value="">Not Selected</option>
+                      {account.data?.taxCodes.map(t => (
+                        <option value={t.id} key={t.id}>
+                          {t.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                )}
+                {paid && (
+                  <label className="checkbox-label market-consent">
+                    <input
+                      type="checkbox"
+                      checked={termsConfirmed}
+                      disabled={!termsValid}
+                      onChange={e => setTermsConfirmed(e.target.checked)}
+                    />
+                    I Confirm This Product's License, Refund Policy and Update Entitlement
+                  </label>
+                )}
+              </section>
+              <section className="market-product-section" id="market-section-details">
+                <h2>
+                  <span className="market-section-number">3</span> Details & Rights
+                </h2>
+                <Field
+                  label="Description"
+                  required
+                  hint="At least 120 characters about what it does and who it is for."
+                >
+                  <textarea
+                    value={form.description}
+                    rows={6}
+                    maxLength={15000}
+                    onChange={e => change({ description: e.target.value })}
+                  />
+                </Field>
+                <Field label="What Buyers Receive" required hint="The files or playable product included.">
+                  <textarea
+                    value={form.deliverables}
+                    maxLength={5000}
+                    onChange={e => change({ deliverables: e.target.value })}
+                  />
+                </Field>
+                <div className="form-grid">
+                  <Field label="Compatibility & Requirements" required>
+                    <textarea
+                      value={form.compatibility}
+                      maxLength={4000}
+                      onChange={e => change({ compatibility: e.target.value })}
+                    />
+                  </Field>
+                  <Field label="Platforms" required>
+                    <input
+                      value={form.platforms.join(", ")}
+                      placeholder="Windows, macOS, Linux, Browser"
+                      onChange={e =>
+                        change({
+                          platforms: e.target.value
+                            .split(",")
+                            .map(s => s.trim())
+                            .filter(Boolean)
+                        })
+                      }
+                    />
+                  </Field>
+                </div>
+                <details className="market-more-details">
+                  <summary>More Details (Optional)</summary>
+                  <div className="form-grid">
+                    <Field label="Documentation URL">
+                      <input
+                        type="url"
+                        value={form.documentationUrl}
+                        onChange={e => change({ documentationUrl: e.target.value })}
+                      />
+                    </Field>
+                    <Field label="Ecosystem">
+                      <select
+                        value={form.ecosystem}
+                        onChange={e =>
+                          change({ ecosystem: e.target.value as MarketProductInput["ecosystem"] })
+                        }
+                      >
+                        <option value="standalone">Standalone Product</option>
+                        <option value="independent">Independent Ecosystem</option>
+                        <option value="open-source">Open-Source Ecosystem</option>
+                        <option value="corporate">
+                          Major Corporate Plugin Ecosystem · Outside Launch Scope
+                        </option>
+                      </select>
+                    </Field>
+                    <Field label="Related Portfolio Work">
+                      <select
+                        value={form.portfolioId || ""}
+                        onChange={e => change({ portfolioId: e.target.value || undefined })}
+                      >
+                        <option value="">No Portfolio Entry Linked</option>
+                        {core.profiles
+                          .find(p => p.id === shop.ownerId)
+                          ?.portfolio.map(w => (
+                            <option value={w.id} key={w.id}>
+                              {w.title}
+                            </option>
+                          ))}
+                      </select>
+                    </Field>
+                    <Field label="Free Browser Play">
+                      <select
+                        value={form.freePlay}
+                        onChange={e =>
+                          change({ freePlay: e.target.value as "anonymous" | "members" })
+                        }
+                      >
+                        <option value="members">Sign-In Required</option>
+                        <option value="anonymous">Anyone Can Play</option>
+                      </select>
+                    </Field>
+                    <Field label="Playable Demo Access">
+                      <select
+                        value={form.demoPlay}
+                        onChange={e =>
+                          change({ demoPlay: e.target.value as "anonymous" | "members" })
+                        }
+                      >
+                        <option value="anonymous">Anyone Can Play</option>
+                        <option value="members">Sign-In Required</option>
+                      </select>
+                    </Field>
+                  </div>
+                  <h3>Dependencies & Notices</h3>
+                  {form.dependencies.map((dep, i) => (
+                    <div className="market-editor-row" key={dependencyKey(dep)}>
+                      <Field label="Dependency">
                         <input
-                          type="checkbox"
-                          checked={termsConfirmed}
-                          disabled={!termsValid}
-                          onChange={e => setTermsConfirmed(e.target.checked)}
-                        />
-                        I Confirm This Product's License, Refund Policy and Update Entitlement
-                      </label>
-                    )}
-                  </>
-                )}
-                {editorStage === productStages[4][0] && (
-                  <>
-                    <fieldset>
-                      <legend>Same-Storefront Bundle</legend>
-                      <UsageWarnings metric="products" />
-                      {!promotionMembership.data?.features["storefront-promotions"] && (
-                        <p>
-                          Create and edit product bundles with Pro. Published bundles and buyer
-                          rights are preserved. <UpgradeLink feature="storefront-promotions" />
-                        </p>
-                      )}
-                      {all.data?.items
-                        .filter(
-                          p => p.id !== id && p.state === "published" && !p.bundleProductIds.length
-                        )
-                        .map(p => (
-                          <label className="checkbox-label market-consent" key={p.id}>
-                            <input
-                              type="checkbox"
-                              disabled={
-                                !promotionMembership.data?.features["storefront-promotions"]
-                              }
-                              checked={form.bundleProductIds.includes(p.id)}
-                              onChange={e =>
-                                change({
-                                  bundleProductIds: e.target.checked
-                                    ? [...form.bundleProductIds, p.id]
-                                    : form.bundleProductIds.filter(v => v !== p.id)
-                                })
-                              }
-                            />
-                            {p.title}
-                          </label>
-                        ))}
-                      <ErrorBox error={all.error} />
-                      {all.data && (
-                        <PageNavigation
-                          {...all.data}
-                          pending={all.loading}
-                          onPage={setBundlePage}
-                          label="Bundle Product Choices"
-                        />
-                      )}
-                    </fieldset>
-                    <div className="form-grid">
-                      <Field label="Free Browser Play">
-                        <select
-                          value={form.freePlay}
+                          value={dep.name}
                           onChange={e =>
                             change({
-                              freePlay: e.target.value as "anonymous" | "members"
+                              dependencies: form.dependencies.map((v, n) =>
+                                n === i ? editedDependency(v, { ...v, name: e.target.value }) : v
+                              )
                             })
                           }
-                        >
-                          <option value="members">Sign-In Required</option>
-                          <option value="anonymous">Anyone Can Play</option>
-                        </select>
+                        />
                       </Field>
-                      <Field label="Playable Demo Access">
-                        <select
-                          value={form.demoPlay}
+                      <Field label="Documentation Link">
+                        <input
+                          type="url"
+                          value={dep.url}
                           onChange={e =>
                             change({
-                              demoPlay: e.target.value as "anonymous" | "members"
+                              dependencies: form.dependencies.map((v, n) =>
+                                n === i ? editedDependency(v, { ...v, url: e.target.value }) : v
+                              )
                             })
                           }
-                        >
-                          <option value="anonymous">Anyone Can Play</option>
-                          <option value="members">Sign-In Required</option>
-                        </select>
+                        />
                       </Field>
+                      <Field label="License / Notice">
+                        <textarea
+                          value={dep.license}
+                          onChange={e =>
+                            change({
+                              dependencies: form.dependencies.map((v, n) =>
+                                n === i
+                                  ? editedDependency(v, { ...v, license: e.target.value })
+                                  : v
+                              )
+                            })
+                          }
+                        />
+                      </Field>
+                      <button
+                        type="button"
+                        className="text-link"
+                        onClick={() =>
+                          change({ dependencies: form.dependencies.filter((_, n) => n !== i) })
+                        }
+                      >
+                        Remove Dependency
+                      </button>
                     </div>
-                  </>
-                )}
-                {saveNotice && <p role="status">{saveNotice}</p>}
-                <ErrorBox error={task.error} />
-                <div className="commerce-editor-footer">
-                  <span className="small muted" role="status">
-                    {dirty
-                      ? "Unsaved Changes"
-                      : id === "new"
-                        ? "Product Draft Not Saved"
-                        : "Saved Product Details"}
-                  </span>
+                  ))}
                   <button
-                    className="button subtle"
                     type="button"
-                    disabled={!dirty || task.pending}
+                    className="button subtle"
+                    onClick={() =>
+                      change({
+                        dependencies: [...form.dependencies, { name: "", url: "", license: "" }]
+                      })
+                    }
+                  >
+                    Add Dependency
+                  </button>
+                  <fieldset>
+                    <legend>Same-Storefront Bundle</legend>
+                    <UsageWarnings metric="products" />
+                    {!promotionMembership.data?.features["storefront-promotions"] && (
+                      <p>
+                        Create and edit product bundles with Pro. Published bundles and buyer rights
+                        are preserved. <UpgradeLink feature="storefront-promotions" />
+                      </p>
+                    )}
+                    {all.data?.items
+                      .filter(
+                        p => p.id !== id && p.state === "published" && !p.bundleProductIds.length
+                      )
+                      .map(p => (
+                        <label className="checkbox-label market-consent" key={p.id}>
+                          <input
+                            type="checkbox"
+                            disabled={!promotionMembership.data?.features["storefront-promotions"]}
+                            checked={form.bundleProductIds.includes(p.id)}
+                            onChange={e =>
+                              change({
+                                bundleProductIds: e.target.checked
+                                  ? [...form.bundleProductIds, p.id]
+                                  : form.bundleProductIds.filter(v => v !== p.id)
+                              })
+                            }
+                          />
+                          {p.title}
+                        </label>
+                      ))}
+                    <ErrorBox error={all.error} />
+                    {all.data && (
+                      <PageNavigation
+                        {...all.data}
+                        pending={all.loading}
+                        onPage={setBundlePage}
+                        label="Bundle Product Choices"
+                      />
+                    )}
+                  </fieldset>
+                </details>
+                <Field label="AI Involvement" required>
+                  <div className="market-ai-presets" role="group" aria-label="AI Involvement Presets">
+                    {AI_DISCLOSURES.map(([label, text]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        className="button subtle small"
+                        aria-pressed={form.aiDisclosure === text}
+                        onClick={() => change({ aiDisclosure: text })}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <textarea
+                    value={form.aiDisclosure}
+                    maxLength={4000}
+                    aria-label="AI Involvement Details"
+                    placeholder="What AI contributed and what you reviewed, changed or created yourself. State if none was used."
+                    onChange={e => change({ aiDisclosure: e.target.value })}
+                  />
+                </Field>
+                <label className="checkbox-label market-consent">
+                  <input
+                    type="checkbox"
+                    checked={form.rightsConfirmed}
+                    onChange={e => change({ rightsConfirmed: e.target.checked })}
+                  />
+                  <span>
+                    Rights Confirmed <span aria-hidden="true">*</span>: I Have the Distribution
+                    Rights and Have Included Required Upstream Licenses and Notices
+                  </span>
+                </label>
+              </section>
+              {saveNotice && <p role="status">{saveNotice}</p>}
+              <ErrorBox error={task.error} />
+              <div className="market-publish-bar">
+                {missing.length ? (
+                  <details className="market-readiness">
+                    <summary>
+                      {missing.length} Required {missing.length === 1 ? "Item" : "Items"} Left
+                    </summary>
+                    <ul>
+                      {missing.map(item => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <span className="market-readiness" data-ready="true">
+                    Ready to Publish
+                  </span>
+                )}
+                <span className="small muted" role="status">
+                  {dirty ? "Unsaved Changes" : id === "new" ? "Not Saved Yet" : "Saved"}
+                </span>
+                {dirty && (
+                  <button
+                    className="text-link"
+                    type="button"
+                    disabled={task.pending}
                     onClick={() => setDiscard(true)}
                   >
                     Discard Changes
                   </button>
-                  <button className="button" disabled={task.pending}>
-                    {id === "new" ? (
-                      "Create Product Draft"
-                    ) : (
-                      "Save Changes"
-                    )}
-                  </button>
-                  {id !== "new" && (
-                    <button
-                      className="button subtle"
-                      type="button"
-                      disabled={task.pending || dirty || !sellReady}
-                      onClick={() => setConfirm("publish")}
-                    >
-                      Publish Product
-                    </button>
-                  )}
-                </div>
-                {id !== "new" && !sellReady && (
-                  <p className="small muted">
-                    Complete the Ready to Sell checklist in{" "}
-                    <button className="text-link" type="button" onClick={() => selectStage("pricing")}>
-                      Price & Licenses
-                    </button>{" "}
-                    to publish this paid product.
-                  </p>
                 )}
-              </form>
-              {editorStage === "releases" && !state.data && (
-                <Empty
-                  icon="products"
-                  title="Save Your Product First"
-                  body="Create the product draft before adding release files."
-                  action={
-                    <button className="button" onClick={() => selectStage("details")}>
-                      Product Details
-                    </button>
-                  }
-                />
-              )}
-              {state.data && (
-                <div hidden={editorStage !== "releases"}>
-                  <ReleaseManager
-                    product={state.data.product}
-                    detail={state.data}
-                    onPendingChange={setReleasePending}
-                    onSaved={() => state.refresh()}
-                  />
-                </div>
-              )}{" "}
-              {editorStage === "listing" && state.data?.product.state === "published" && (
-                <section className="panel">
-                  <h2>Listing Status</h2>
+                <button className="button subtle" disabled={task.pending || releasePending}>
+                  Save Draft
+                </button>
+                {id !== "new" && (
                   <Link
-                    className="text-link"
-                    to={`/workspace/editor/campaigns/new?targetKind=product&targetId=${id}&returnTo=${encodeURIComponent(`/workspace/marketplace/products/${id}`)}`}
+                    className="button subtle"
+                    to={`/workspace/marketplace/products/${id}/preview`}
                   >
-                    Promote Product
+                    Preview
                   </Link>
-                  <div className="actions">
-                    <button className="button subtle" onClick={() => setConfirm("delist")}>
-                      Delist Product
-                    </button>
-                    {state.data.product.releaseState === "preorder" && (
-                      <button className="text-link" onClick={() => setConfirm("abandon")}>
-                        Abandon Preorder
-                      </button>
-                    )}
-                  </div>
-                  {state.data.product.releaseState === "preorder" && (
-                    <form
-                      className="form-stack"
-                      onSubmit={e => {
-                        e.preventDefault();
-                        void task.run(async () => {
-                          await market.productAction(id, "delay", {
-                            date: new Date(date + "T23:59:59Z").toISOString(),
-                            reason
-                          });
-                          await state.refresh();
-                        });
-                      }}
-                    >
-                      <h3>Announce a Release Delay</h3>
-                      <Field label="New Release Date" required>
-                        <input
-                          type="date"
-                          value={date}
-                          required
-                          onChange={e => setDate(e.target.value)}
-                        />
-                      </Field>
-                      <Field label="Reason" required>
-                        <textarea
-                          value={reason}
-                          required
-                          minLength={10}
-                          onChange={e => setReason(e.target.value)}
-                        />
-                      </Field>
-                      <button className="button subtle" disabled={task.pending}>
-                        Notify Preorder Buyers
-                      </button>
-                    </form>
-                  )}
-                </section>
+                )}
+                <button
+                  className="button"
+                  type="button"
+                  disabled={
+                    task.pending || dirty || id === "new" || missing.length > 0 || releasePending
+                  }
+                  onClick={() => setConfirm("publish")}
+                >
+                  {published
+                    ? "Publish Changes"
+                    : paid
+                      ? "Publish Paid Product"
+                      : "Publish Free Product"}
+                </button>
+              </div>
+              {paid && !sellReady && (
+                <p className="small muted">
+                  Complete the{" "}
+                  <button
+                    className="text-link"
+                    type="button"
+                    onClick={() => showSection("market-section-pricing")}
+                  >
+                    Ready to Sell checklist
+                  </button>{" "}
+                  to publish this paid product.
+                </p>
               )}
-            </div>
-          </div>
+            </form>
+            {state.data && (
+              <div hidden={editorStage !== "releases"}>
+                <ReleaseManager
+                  product={state.data.product}
+                  detail={state.data}
+                  onPendingChange={setReleasePending}
+                  onSaved={() => state.refresh()}
+                />
+              </div>
+            )}
+            {editorStage === "listing" && state.data?.product.state === "published" && (
+              <section className="panel">
+                <h2>Listing</h2>
+                <Link
+                  className="text-link"
+                  to={`/workspace/editor/campaigns/new?targetKind=product&targetId=${id}&returnTo=${encodeURIComponent(`/workspace/marketplace/products/${id}`)}`}
+                >
+                  Promote Product
+                </Link>
+                <div className="actions">
+                  <button className="button subtle" onClick={() => setConfirm("delist")}>
+                    Delist Product
+                  </button>
+                  {state.data.product.releaseState === "preorder" && (
+                    <button className="text-link" onClick={() => setConfirm("abandon")}>
+                      Abandon Preorder
+                    </button>
+                  )}
+                </div>
+                {state.data.product.releaseState === "preorder" && (
+                  <form
+                    className="form-stack"
+                    onSubmit={e => {
+                      e.preventDefault();
+                      void task.run(async () => {
+                        await market.productAction(id, "delay", {
+                          date: new Date(date + "T23:59:59Z").toISOString(),
+                          reason
+                        });
+                        await state.refresh();
+                      });
+                    }}
+                  >
+                    <h3>Announce a Release Delay</h3>
+                    <Field label="New Release Date" required>
+                      <input
+                        type="date"
+                        value={date}
+                        required
+                        onChange={e => setDate(e.target.value)}
+                      />
+                    </Field>
+                    <Field label="Reason" required>
+                      <textarea
+                        value={reason}
+                        required
+                        minLength={10}
+                        onChange={e => setReason(e.target.value)}
+                      />
+                    </Field>
+                    <button className="button subtle" disabled={task.pending}>
+                      Notify Preorder Buyers
+                    </button>
+                  </form>
+                )}
+              </section>
+            )}
+          </>
         )}
       </DataState>
       {discard && (
@@ -1274,9 +1345,11 @@ export function MarketplaceEditor() {
           }
           body={
             confirm === "publish"
-              ? shop?.allowance?.fullAccess
-                ? "Automated checks must pass. Your full access includes paid releases. A usable full build is required for finished and early-access products."
-                : "Automated checks must pass. Paid releases use the applicable annual allowance. A usable full build is required for finished and early-access products."
+              ? `${!liveRelease && draftRelease && form.releaseState !== "preorder" ? `Release v${draftRelease.version} is published with it. ` : ""}${
+                  shop?.allowance?.fullAccess
+                    ? "Automated checks must pass. Your full access includes paid releases."
+                    : "Automated checks must pass. Paid releases use the applicable annual allowance."
+                }`
               : "New acquisitions stop. Existing acquired rights remain; uncharged preorder commitments are canceled."
           }
           confirmLabel={
@@ -1289,6 +1362,15 @@ export function MarketplaceEditor() {
           onClose={() => setConfirm(undefined)}
           onConfirm={async () => {
             try {
+              // The first package publishes as its release, then the product goes live.
+              if (
+                confirm === "publish" &&
+                !liveRelease &&
+                draftRelease &&
+                form.releaseState !== "preorder" &&
+                draftFiles.some(file => fileReady(file))
+              )
+                await market.publishRelease(draftRelease.id, false, draftRelease.revision ?? 0);
               await market.productAction(id, confirm);
             } catch (cause) {
               // Paid products open Selling Requirements; the product stays as saved.
@@ -1298,8 +1380,9 @@ export function MarketplaceEditor() {
                 return;
               }
               throw cause;
+            } finally {
+              await state.refresh();
             }
-            await state.refresh();
           }}
         />
       )}
@@ -1316,6 +1399,117 @@ export function MarketplaceEditor() {
             await state.refresh();
           }}
         />
+      )}
+    </div>
+  );
+}
+/** The first deliverable, uploaded from the product form. It saves the draft first when
+ * needed, then attaches the file to a v1.0.0 draft release that publishes with the product.
+ * Later versions are managed in Releases. */
+function FirstPackage({
+  detail,
+  category,
+  platform,
+  productState,
+  ensureSaved,
+  onChanged,
+  openReleases
+}: {
+  detail?: Awaited<ReturnType<typeof market.product>>;
+  category: MarketProductInput["category"];
+  platform: string;
+  productState: "finished" | "early-access";
+  ensureSaved: () => Promise<string>;
+  onChanged: () => Promise<unknown>;
+  openReleases: () => void;
+}) {
+  const openPicker = useUploadPicker(),
+    task = useTask();
+  const releases = detail?.releases || [];
+  const live = releases.find(release => release.state === "published");
+  const draft = releases.find(release => release.state === "draft");
+  const files = (detail?.files || []).filter(
+    file => file.releaseId === draft?.id && file.purpose === "full"
+  );
+  const coding = category === CODING_ASSISTANT_CATEGORY;
+  return (
+    <div className="market-first-package">
+      <h3>Deliverable Package {live ? `(v${live.version})` : "(v1.0.0)"}</h3>
+      {live ? (
+        <p className="small muted">
+          v{live.version} is live.{" "}
+          <button className="text-link" type="button" onClick={openReleases}>
+            Upload a new version in Releases
+          </button>
+        </p>
+      ) : coding ? (
+        <p className="small muted">
+          Coding assistant packages need a coding agent for each file. Save the product, then add
+          the package in{" "}
+          <button className="text-link" type="button" onClick={openReleases}>
+            Releases
+          </button>
+          .
+        </p>
+      ) : (
+        <>
+          <p className="small muted">
+            The ZIP or download buyers receive. Up to 5 GB per release.
+          </p>
+          <button
+            type="button"
+            className="button subtle"
+            disabled={task.pending || detail?.uploadAvailable === false}
+            onClick={() =>
+              openPicker({
+                destination: "Deliverable Package · v1.0.0",
+                accept: RELEASE_FILE_TYPES,
+                hint: "Attached to version 1.0.0, which publishes with the product.",
+                choose: files =>
+                  selectUploadFiles(task.run, async () => {
+                    const productId = await ensureSaved();
+                    const release =
+                      draft ||
+                      (await market.saveRelease(productId, {
+                        version: "1.0.0",
+                        revision: 0,
+                        productState,
+                        majorVersion: "1",
+                        changelog: "Initial release.",
+                        availableAt: null,
+                        files: [],
+                        demoFiles: []
+                      }));
+                    await uploadFiles(files, file =>
+                      market.upload(productId, release.id, file, platform, "full")
+                    );
+                    await onChanged();
+                  })
+              })
+            }
+          >
+            Upload Package
+          </button>
+          {detail?.uploadAvailable === false && (
+            <p className="small muted">Uploads are unavailable right now. Try again shortly.</p>
+          )}
+          {files.map(file => (
+            <div className="market-first-package-file" key={file.id}>
+              <span>
+                {file.name} · {marketFileSize(file.size)} · {fileInspectionLabel(file)}
+              </span>
+              {fileReady(file) && isZipPackage(file) && (
+                <PackagePreviewToggle
+                  fileId={file.id}
+                  enabled={file.packagePreview === true}
+                  label="Show files & README in What's Inside before download"
+                  onChanged={() => void onChanged()}
+                />
+              )}
+            </div>
+          ))}
+          <ErrorBox error={task.error} />
+        </>
       )}
     </div>
   );

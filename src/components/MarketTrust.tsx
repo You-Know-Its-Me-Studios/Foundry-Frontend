@@ -245,11 +245,13 @@ export function WhatsInside({ productId }: { productId: string }) {
 export function PackagePreviewToggle({
   fileId,
   enabled,
-  onChanged
+  onChanged,
+  label = "Show Contents Before Purchase"
 }: {
   fileId: string;
   enabled: boolean;
   onChanged: () => void;
+  label?: string;
 }) {
   const task = useTask();
   return (
@@ -270,7 +272,7 @@ export function PackagePreviewToggle({
             );
           }}
         />
-        Show Contents Before Purchase
+        {label}
       </label>
       <ErrorBox error={task.error} />
     </>
