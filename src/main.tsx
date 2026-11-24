@@ -164,6 +164,31 @@ const BusinessCardPage = lazyPage(() =>
 const SellerAgreement = lazyPage(() =>
   import("./pages/SellerAgreement").then(module => ({ default: module.SellerAgreement }))
 );
+const CHUNK_LOAD_ERROR =
+  /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS|Loading (?:CSS )?chunk/i;
+const CHUNK_RELOAD_WINDOW_MS = 15_000;
+
+function isChunkLoadError(error: unknown): boolean {
+  const message =
+    error instanceof Error ? error.message : typeof error === "string" ? error : "";
+  return CHUNK_LOAD_ERROR.test(message);
+}
+
+/** Reloads once when a newly deployed build invalidates an open tab's cached chunk hashes. */
+function recoverFromStaleChunk(): boolean {
+  try {
+    const key = `foundry:chunk-reload:${window.location.pathname}${window.location.search}`;
+    const now = Date.now();
+    const last = Number(window.sessionStorage.getItem(key) || 0);
+    if (last && now - last < CHUNK_RELOAD_WINDOW_MS) return false;
+    window.sessionStorage.setItem(key, String(now));
+    window.location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** React.lazy with a `preload()` that shares its loader, so intent prefetching
  * (src/app/routePrefetch.ts) and the page's own render download the code once. */
 // The constraint mirrors React.lazy's own signature so each page keeps its prop types.
@@ -175,7 +200,14 @@ function lazyPage<T extends React.ComponentType<any>>(load: () => Promise<{ defa
       pending = undefined;
       throw error;
     }));
-  return Object.assign(React.lazy(once), { preload: once });
+  const loadForRender = () =>
+    once().catch(error => {
+      if (isChunkLoadError(error) && recoverFromStaleChunk()) {
+        return new Promise<{ default: T }>(() => {});
+      }
+      throw error;
+    });
+  return Object.assign(React.lazy(loadForRender), { preload: once });
 }
 const AlloyApp = lazyPage(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
@@ -390,8 +422,12 @@ const MarketplaceCart = lazyPage(() =>
   import("./pages/MarketplaceStoreCart").then(module => ({ default: module.MarketplaceCart }))
 );
 function RouteError() {
-  useRouteError();
-  React.useEffect(() => reportBrowserEvent("page-error"), []);
+  const error = useRouteError();
+  const [reloading] = React.useState(() => isChunkLoadError(error) && recoverFromStaleChunk());
+  React.useEffect(() => {
+    if (!reloading) reportBrowserEvent("page-error");
+  }, [reloading]);
+  if (reloading) return null;
   return (
     <div className="container narrow section content-stack">
       <h1>This View Couldn't Open</h1>

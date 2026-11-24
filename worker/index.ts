@@ -173,7 +173,7 @@ export default {
     if (/\.workers\.dev$/.test(url.hostname) && !isFoundryHost(url.hostname)) return withSecurityHeaders(new Response("This application is available on joinfoundry.xyz.\n", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } }));
     if (/^\/(?:\.git|\.env|backups?|logs?)(?:[/.]|$)/i.test(url.pathname) || /\.(?:map|bak|sql|log|toml|env)$/i.test(url.pathname)) return withSecurityHeaders(new Response("Not Found\n", { status: 404 }));
     // Build output under /assets is named by its content hash, so an address never changes.
-    // A missing file (the SPA fallback page) continues below and is never marked immutable.
+    // A missing hashed asset (e.g. after a new deploy) returns 404 instead of the SPA HTML fallback.
     if (/^\/assets\/[^/]+$/.test(url.pathname) && ["GET", "HEAD"].includes(request.method)) {
       const asset = await env.ASSETS.fetch(request.method === "HEAD" ? new Request(request, { method: "GET" }) : request);
       if (asset.ok && !asset.headers.get("Content-Type")?.includes("text/html")) {
@@ -181,6 +181,12 @@ export default {
         response.headers.set("Cache-Control", "public, max-age=31536000, immutable");
         return request.method === "HEAD" ? new Response(null, response) : response;
       }
+      return withSecurityHeaders(
+        new Response(request.method === "HEAD" ? null : "Asset not found.\n", {
+          status: 404,
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+        }),
+      );
     }
     const shell = await applicationShell(request, env.ASSETS);
     if (shell) return withSecurityHeaders(shell);
