@@ -1,6 +1,40 @@
 .notification-center-groups {
   margin-top: 16px;
 }
+/* Start Here: a compact launchpad for a new account's first visit to Workspace. */
+.start-here {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.start-here h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.start-here-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.start-here-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+.start-here-card:hover {
+  border-color: var(--strong-line, var(--line));
+}
+.start-here-card span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
 .notification-center-groups > section + section {
   margin-top: 20px;
 }

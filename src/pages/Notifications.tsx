@@ -7,9 +7,50 @@ import { alloyDestination } from "../alloy/navigation";
 import { useNotificationRead } from "../components/useNotificationRead";
 import { NotificationEventIcon, notificationAge } from "../components/NotificationMenu";
 import { Empty, ErrorBox, PageHead, RefreshIndicator } from "../components/ui";
+import { useWorkspaceSummary } from "../app/state";
+import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import "./foundry-notifications.css";
 
 import { SectionLoader } from "../components/loading/Loaders";
+
+/** The Workspace landing for a new account (no projects and no storefront): three first
+ * steps, plus connecting a coding agent when the account can use Alloy. */
+function StartHere() {
+  const { workspace } = useWorkspaceSummary();
+  const alloy = hasAlloyWorkspace(useAlloyAccess().data);
+  if (
+    !workspace ||
+    workspace.counts.projects > 0 ||
+    workspace.ownedProjectIds.length > 0 ||
+    (workspace.storeCount ?? 0) > 0
+  )
+    return null;
+  return (
+    <section className="start-here" aria-labelledby="start-here-title">
+      <h2 id="start-here-title">Start Here</h2>
+      <div className="start-here-cards">
+        <Link className="start-here-card" to="/projects/new">
+          <strong>Start a Free Project</strong>
+          <span>Show what you are building. Add open roles when you are ready to recruit.</span>
+        </Link>
+        <Link className="start-here-card" to="/projects">
+          <strong>Browse Open Roles</strong>
+          <span>Find a project that needs your skills.</span>
+        </Link>
+        <Link className="start-here-card" to="/workspace/marketplace/products/new">
+          <strong>Share a Free Tool or Asset</strong>
+          <span>List something you made for free. Free listings need no payout setup.</span>
+        </Link>
+        {alloy && (
+          <Link className="start-here-card" to="/alloy/settings/agents" target="_blank">
+            <strong>Connect Your Coding Agent ↗</strong>
+            <span>Let your coding agent work with your Alloy Hubs.</span>
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
 
 export function Notifications() {
   const read = useNotificationRead();
@@ -74,6 +115,7 @@ export function Notifications() {
           Unread <span>{state.data?.unread || 0}</span>
         </button>
       </div>
+      <StartHere />
       <ErrorBox error={state.error} />
       {state.error && (
         <button className="button subtle" onClick={() => void state.refresh()}>
@@ -175,9 +217,14 @@ export function Notifications() {
             ""
           }
           action={
-            <Link className="text-link" to="/workspace/notifications/preferences">
-              Notification Preferences <ArrowRight size={16} />
-            </Link>
+            <div className="actions">
+              <Link className="button subtle" to="/projects">
+                Explore Projects
+              </Link>
+              <Link className="text-link" to="/workspace/notifications/preferences">
+                Notification Preferences <ArrowRight size={16} />
+              </Link>
+            </div>
           }
         />
       ) : null}
