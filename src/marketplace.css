@@ -268,9 +268,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.store-branding {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-bottom: var(--space-4);
-}

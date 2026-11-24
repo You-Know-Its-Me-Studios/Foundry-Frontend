@@ -121,6 +121,8 @@ export interface MarketProduct {
   ecosystem: "standalone" | "independent" | "open-source" | "corporate";
   taxCode?: string;
   releaseDate: string | null;
+  /** On a store's own product list: the latest published release version. */
+  latestVersion?: string;
   releaseDateHistory: { date: string; changedAt: string; reason: string }[];
   bundleProductIds: string[];
   freePlay: "anonymous" | "members";
@@ -160,8 +162,10 @@ export interface MarketStore {
   handle: string;
   name: string;
   description: string;
-  brandingUrl: string;
+  /** Legacy single branding image; read only, shown where the logo or banner is unset. */
   brandingMediaId?: string;
+  logoMediaId?: string;
+  bannerMediaId?: string;
   visibility?: "private" | "public";
   publishedAt?: string;
   website: string;
@@ -469,8 +473,10 @@ export interface PublicMarketStore {
   handle: string;
   name: string;
   description: string;
-  brandingUrl: string;
+  /** Legacy single branding image; read only, shown where the logo or banner is unset. */
   brandingMediaId?: string;
+  logoMediaId?: string;
+  bannerMediaId?: string;
   visibility?: "private" | "public";
   publishedAt?: string;
   website: string;
@@ -613,3 +619,34 @@ export interface MarketLibrary {
 export type MarketPackageEntry = { path: string; size: number; kind: "text" | "image" | "other" };
 export type MarketPackageContents = { session: string; expiresAt: string; name: string; entries: MarketPackageEntry[] };
 export type MarketPackageText = { kind: "text"; text: string; size: number; truncated: boolean };
+
+/** Storefront logos are square; banners are wide headers. The server applies the same rule. */
+export const STORE_IMAGE_RULES = {
+  logo: "Store logo must be square (1:1) and at least 256 × 256 px. Recommended: 512 × 512 px.",
+  banner:
+    "Store banner must be a wide header (3:1 to 4:1) and at least 900 × 300 px. Recommended: 1500 × 500 px."
+} as const;
+export function storeImageProblem(
+  slot: keyof typeof STORE_IMAGE_RULES,
+  width: number,
+  height: number
+) {
+  if (!width || !height) return STORE_IMAGE_RULES[slot];
+  const ratio = width / height;
+  const fits =
+    slot === "logo"
+      ? Math.abs(ratio - 1) <= 0.02 && width >= 256 && height >= 256
+      : ratio >= 2.5 && ratio <= 4.5 && width >= 900 && height >= 300;
+  return fits ? undefined : STORE_IMAGE_RULES[slot];
+}
+/** Up to two initials for a storefront without a logo. */
+export function storeInitials(name: string) {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(word => word[0]?.toUpperCase() || "")
+      .join("") || "S"
+  );
+}

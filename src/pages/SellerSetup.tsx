@@ -6,7 +6,12 @@ import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market, type StoreInput } from "../services/marketplace";
-import type { MarketAccount, PublicMarketStore } from "../domain/marketplace";
+import {
+  storeImageProblem,
+  storeInitials,
+  type MarketAccount,
+  type PublicMarketStore
+} from "../domain/marketplace";
 import { PageNavigation } from "../components/PageNavigation";
 import { Field, ErrorBox, DateLabel, Confirm, MediaImage, Badge } from "../components/ui";
 import { UploadField } from "../components/ui/upload-field";
@@ -17,7 +22,8 @@ const storeBlank: StoreInput = {
   handle: "",
   name: "",
   description: "",
-  brandingUrl: "",
+  logoMediaId: "",
+  bannerMediaId: "",
   website: "",
   supportEmail: "",
   supportText: "",
@@ -26,6 +32,48 @@ const storeBlank: StoreInput = {
   defaultRefundPolicyId: "",
   defaultUpdatePolicy: "",
   revision: 0
+};
+export type StoreSettingsSection = "branding" | "support" | "payouts";
+/** Lets the Studio save pending settings edits before it publishes the storefront. */
+export type StorefrontFormControl = { saveIfDirty: () => Promise<void> };
+export const STOREFRONT_SETTINGS_FORM = "storefront-settings-form";
+/** The storefront publish requirements, in the order the readiness banner shows them. */
+export function storefrontReadiness(
+  store: Pick<StoreInput, "description" | "supportEmail" | "supportText" | "sellerDisclosure">
+) {
+  return [
+    {
+      field: "description",
+      section: "branding",
+      label: "Description",
+      complete: store.description.trim().length >= 30
+    },
+    {
+      field: "supportEmail",
+      section: "support",
+      label: "Support Email",
+      complete: !!store.supportEmail.trim()
+    },
+    {
+      field: "supportText",
+      section: "support",
+      label: "Support Details",
+      complete: store.supportText.trim().length >= 10
+    },
+    {
+      field: "sellerDisclosure",
+      section: "support",
+      label: "Seller Disclosures",
+      complete: store.sellerDisclosure.trim().length >= 10
+    }
+  ] as const;
+}
+/** Search parameters other than the settings section and focused field. */
+const sectionParams = (search: string) => {
+  const params = new URLSearchParams(search);
+  params.delete("section");
+  params.delete("focus");
+  return params.toString();
 };
 export function StorefrontForm({
   store,
@@ -37,7 +85,10 @@ export function StorefrontForm({
   beforeSave,
   onPendingChange,
   fieldErrors = {},
-  setupError
+  setupError,
+  section,
+  focusField,
+  controller
 }: {
   store?: PublicMarketStore;
   canCreate: boolean;
@@ -49,6 +100,11 @@ export function StorefrontForm({
   onPendingChange?: (pending: boolean) => void;
   fieldErrors?: Record<string, string>;
   setupError?: Error;
+  /** The settings section to show for an existing storefront; "team" shows no form fields. */
+  section?: StoreSettingsSection | "team";
+  /** A field to focus once it is shown, such as one the readiness banner links to. */
+  focusField?: string;
+  controller?: { current: StorefrontFormControl | null };
 }) {
   const task = useTask(),
     [form, installForm] = useState<StoreInput>(storeBlank);
@@ -59,6 +115,8 @@ export function StorefrontForm({
   const dirty = useRef(false),
     loadedId = useRef(store?.id),
     formElement = useRef<HTMLFormElement>(null),
+    logoField = useRef<HTMLDivElement>(null),
+    bannerField = useRef<HTMLDivElement>(null),
     committed = useRef<PublicMarketStore | undefined>(store);
   const errors = { ...fieldErrors, ...(task.error?.fields || {}) };
   const inlineFieldError =
@@ -72,6 +130,16 @@ export function StorefrontForm({
         ?.querySelector<HTMLElement>(`[data-field="${key}"] input, [data-field="${key}"] textarea`)
         ?.focus();
   }, [task.error]);
+  useEffect(() => {
+    if (!focusField) return;
+    requestAnimationFrame(() =>
+      formElement.current
+        ?.querySelector<HTMLElement>(
+          `[data-field="${focusField}"] input, [data-field="${focusField}"] textarea`
+        )
+        ?.focus()
+    );
+  }, [focusField, section]);
   const setForm = (value: SetStateAction<StoreInput>) => {
     dirty.current = true;
     task.clearError();
@@ -86,12 +154,13 @@ export function StorefrontForm({
   useEffect(() => {
     notifyDraft(form.name, form.handle);
   }, [form.name, form.handle]);
+  // Moving between settings sections keeps unsaved edits; leaving them asks first.
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       !onboarding &&
       dirty.current &&
       (currentLocation.pathname !== nextLocation.pathname ||
-        currentLocation.search !== nextLocation.search)
+        sectionParams(currentLocation.search) !== sectionParams(nextLocation.search))
   );
   useBeforeUnload(e => {
     if (dirty.current) {
@@ -110,8 +179,8 @@ export function StorefrontForm({
             handle: store.handle,
             name: store.name,
             description: store.description,
-            brandingUrl: store.brandingUrl,
-            brandingMediaId: store.brandingMediaId,
+            logoMediaId: store.logoMediaId || "",
+            bannerMediaId: store.bannerMediaId || "",
             website: store.website,
             supportEmail: store.supportEmail,
             supportText: store.supportText,
@@ -125,162 +194,272 @@ export function StorefrontForm({
         : { ...storeBlank, ...initialDraft }
     );
   }, [store, initialDraft, onboarding]);
+  const save = async () => {
+    await beforeSave?.();
+    let s: PublicMarketStore;
+    try {
+      s = await market.saveStore(
+        { ...form, revision: committed.current?.revision ?? form.revision },
+        committed.current?.id || store?.id
+      );
+    } catch (cause) {
+      if (!onboarding || store) throw cause;
+      // Validation/conflict responses are definite failures, not lost
+      // creation responses. Preserve their field errors immediately.
+      if (cause instanceof ServiceError && !["STORAGE", "UNAVAILABLE"].includes(cause.code))
+        throw cause;
+      let current: MarketAccount;
+      try {
+        current = await market.account();
+      } catch {
+        throw cause;
+      }
+      const committed = current.stores.find(
+        candidate =>
+          candidate.permission === "owner" &&
+          candidate.handle === form.handle.trim() &&
+          candidate.name === form.name.trim()
+      );
+      if (!committed) throw cause;
+      s = committed;
+    }
+    committed.current = s;
+    dirty.current = false;
+    await onSaved(s.id);
+  };
+  useEffect(() => {
+    if (!controller) return;
+    controller.current = {
+      saveIfDirty: async () => {
+        if (!dirty.current) return;
+        if (!formElement.current?.reportValidity())
+          throw new Error("Fix the highlighted storefront settings, then publish again.");
+        const saved = await task.run(async () => {
+          await save();
+          return true;
+        });
+        if (!saved) throw new Error("Fix the storefront settings below, then publish again.");
+      }
+    };
+    return () => {
+      controller.current = null;
+    };
+  });
   if (!store && !canCreate) return null;
+  const settings = !!store && !onboarding;
+  // A store from before separate images shows its branding image in both slots.
+  const logo = form.logoMediaId || store?.brandingMediaId || "";
+  const banner = form.bannerMediaId || store?.brandingMediaId || "";
+  const openUpload = (field: { current: HTMLDivElement | null }) =>
+    field.current?.querySelector<HTMLButtonElement>(".upload-field .button")?.click();
+  const shown = (name: StoreSettingsSection) => !settings || (section || "branding") === name;
   return (
     <>
       <form
         ref={formElement}
-        id={onboarding ? "onboarding-storefront-form" : undefined}
-        className="panel market-form"
+        id={
+          onboarding ? "onboarding-storefront-form" : settings ? STOREFRONT_SETTINGS_FORM : undefined
+        }
+        className={settings ? "market-form store-settings-form" : "panel market-form"}
         onSubmit={e => {
           e.preventDefault();
-          void task.run(async () => {
-            await beforeSave?.();
-            let s: PublicMarketStore;
-            try {
-              s = await market.saveStore(
-                { ...form, revision: committed.current?.revision ?? form.revision },
-                committed.current?.id || store?.id
-              );
-            } catch (cause) {
-              if (!onboarding || store) throw cause;
-              // Validation/conflict responses are definite failures, not lost
-              // creation responses. Preserve their field errors immediately.
-              if (cause instanceof ServiceError && !["STORAGE", "UNAVAILABLE"].includes(cause.code))
-                throw cause;
-              let current: MarketAccount;
-              try {
-                current = await market.account();
-              } catch {
-                throw cause;
-              }
-              const committed = current.stores.find(
-                candidate =>
-                  candidate.permission === "owner" &&
-                  candidate.handle === form.handle.trim() &&
-                  candidate.name === form.name.trim()
-              );
-              if (!committed) throw cause;
-              s = committed;
-            }
-            committed.current = s;
-            dirty.current = false;
-            await onSaved(s.id);
-          });
+          void task.run(save);
         }}
       >
-        {!onboarding && (
-          <h2>{store ? "Storefront Details" : "Your Storefront Name and Address"}</h2>
-        )}
-        <div className="form-grid">
-          <Field label="Storefront Name" name="name" error={errors.name} required>
-            <input
-              value={form.name}
-              required
-              minLength={2}
-              maxLength={100}
-              onChange={e => setForm({ ...form, name: e.target.value })}
-            />
-          </Field>
-          <Field label="Storefront Handle" name="handle" error={errors.handle} required>
-            <input
-              value={form.handle}
-              required
-              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-              minLength={3}
-              maxLength={60}
-              onChange={e => setForm({ ...form, handle: e.target.value.toLowerCase() })}
-            />
-          </Field>
-        </div>
-        <p className="journey-url">
-          Public URL: {window.location.origin}/stores/
-          {form.handle || "your-handle"}
-        </p>
-        {store && !onboarding && (
-          <>
-            <Field label="Description">
+        {!onboarding && !store && <h2>Your Storefront Name and Address</h2>}
+        <section className="store-settings-section" hidden={!shown("branding")}>
+          {settings && (
+            <>
+              <div className="store-header-preview" aria-label="Storefront Header Preview">
+                <div className="store-header-banner">
+                  {banner ? (
+                    <MediaImage mediaId={banner} alt="" />
+                  ) : (
+                    <span className="muted small">Banner · 1500 × 500 px</span>
+                  )}
+                  <button
+                    type="button"
+                    className="button subtle small store-header-banner-change"
+                    onClick={() => openUpload(bannerField)}
+                  >
+                    Change Banner
+                  </button>
+                </div>
+                <div className="store-header-identity">
+                  <div className="store-header-logo">
+                    {logo ? (
+                      <MediaImage mediaId={logo} alt="" />
+                    ) : (
+                      <span aria-hidden="true">{storeInitials(form.name)}</span>
+                    )}
+                    <button
+                      type="button"
+                      className="button subtle small"
+                      onClick={() => openUpload(logoField)}
+                    >
+                      Edit
+                    </button>
+                  </div>
+                  <div className="store-header-name">
+                    <strong>{form.name || "Storefront Name"}</strong>
+                    <span className="store-handle">/stores/{form.handle || "your-handle"}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="store-image-specs">
+                <p>
+                  <strong>Store Logo</strong> 512 × 512 px square, min 256 × 256
+                </p>
+                <p>
+                  <strong>Store Banner</strong> 1500 × 500 px 3:1, up to 4:1, min 900 × 300
+                </p>
+              </div>
+              <div className="form-grid">
+                <div ref={logoField}>
+                  <UploadField
+                    destinationKey={`storefront-logo:${store.id}`}
+                    imageOnly
+                    single
+                    label="Store Logo"
+                    actionLabel="Upload Logo"
+                    existingLabel="Logo from My Files"
+                    name="logoMediaId"
+                    error={errors.logoMediaId}
+                    initialMediaId={form.logoMediaId || undefined}
+                    checkImage={(width, height) => storeImageProblem("logo", width, height)}
+                    onStored={id => setForm(v => ({ ...v, logoMediaId: id }))}
+                    onRemove={() => setForm(v => ({ ...v, logoMediaId: "" }))}
+                  />
+                </div>
+                <div ref={bannerField}>
+                  <UploadField
+                    destinationKey={`storefront-banner:${store.id}`}
+                    imageOnly
+                    single
+                    label="Store Banner"
+                    actionLabel="Upload Banner"
+                    existingLabel="Banner from My Files"
+                    name="bannerMediaId"
+                    error={errors.bannerMediaId}
+                    initialMediaId={form.bannerMediaId || undefined}
+                    checkImage={(width, height) => storeImageProblem("banner", width, height)}
+                    onStored={id => setForm(v => ({ ...v, bannerMediaId: id }))}
+                    onRemove={() => setForm(v => ({ ...v, bannerMediaId: "" }))}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+          <div className="form-grid">
+            <Field label="Storefront Name" name="name" error={errors.name} required>
+              <input
+                value={form.name}
+                required
+                minLength={2}
+                maxLength={100}
+                onChange={e => setForm({ ...form, name: e.target.value })}
+              />
+            </Field>
+            <Field label="Storefront Handle" name="handle" error={errors.handle} required>
+              <input
+                value={form.handle}
+                required
+                pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
+                minLength={3}
+                maxLength={60}
+                onChange={e => setForm({ ...form, handle: e.target.value.toLowerCase() })}
+              />
+            </Field>
+          </div>
+          {!settings && (
+            <p className="journey-url">
+              Public URL: {window.location.origin}/stores/
+              {form.handle || "your-handle"}
+            </p>
+          )}
+          {settings && (
+            <Field
+              label="Description"
+              name="description"
+              hint="Required to publish. At least 30 characters about what you make."
+            >
               <textarea
                 value={form.description}
+                rows={4}
                 maxLength={3000}
                 onChange={e => setForm({ ...form, description: e.target.value })}
               />
             </Field>
+          )}
+        </section>
+        {settings && (
+          <section className="store-settings-section" hidden={!shown("support")}>
             <div className="form-grid">
-              <div>
-                {form.brandingMediaId && (
-                  <MediaImage
-                    mediaId={form.brandingMediaId}
-                    alt={`${form.name} branding`}
-                    className="store-branding"
-                  />
-                )}
-                <UploadField
-                  destinationKey={`storefront-branding:${store?.id || "new"}`}
-                  imageOnly
-                  label="Storefront Branding"
-                  onStored={id => setForm(v => ({ ...v, brandingMediaId: id }))}
-                />
-                <details>
-                  <summary>Use an Image Link</summary>
-                  <Field label="Branding Image Link">
-                    <input
-                      value={form.brandingUrl}
-                      type="url"
-                      onChange={e => setForm({ ...form, brandingUrl: e.target.value })}
-                    />
-                  </Field>
-                </details>
-              </div>
-              <Field label="Creator Website">
-                <input
-                  value={form.website}
-                  type="url"
-                  placeholder="https://"
-                  onChange={e => setForm({ ...form, website: e.target.value })}
-                />
-              </Field>
               <Field
                 label="Public Support Email"
-                required={store.visibility !== "private"}
+                name="supportEmail"
+                required
                 hint={
-                  store.visibility === "private"
-                    ? "Required to publish your storefront."
-                    : undefined
+                  store.visibility === "private" ? "Required to publish your storefront." : undefined
                 }
               >
                 <input
                   type="email"
                   value={form.supportEmail}
                   required={store.visibility !== "private"}
+                  placeholder="support@your-studio.com"
                   onChange={e => setForm({ ...form, supportEmail: e.target.value })}
                 />
               </Field>
-              <Field label="Support Arrangements">
+              <Field label="Creator Website (Optional)">
                 <input
-                  value={form.supportText}
-                  maxLength={1500}
-                  onChange={e => setForm({ ...form, supportText: e.target.value })}
+                  value={form.website}
+                  type="url"
+                  placeholder="https://your-site.com"
+                  onChange={e => setForm({ ...form, website: e.target.value })}
                 />
               </Field>
             </div>
             <Field
+              label="Support Details"
+              name="supportText"
+              required
+              hint="Tell buyers how and when they can reach you for help. Required to publish."
+            >
+              <input
+                value={form.supportText}
+                maxLength={1500}
+                placeholder="e.g., Email support Mon-Fri, replies within 2 business days"
+                onChange={e => setForm({ ...form, supportText: e.target.value })}
+              />
+            </Field>
+            <Field
               label="Public Seller Disclosures"
-              hint="Include the business or trader information required for your selling status. Identity-verification data stays private."
+              name="sellerDisclosure"
+              required
+              hint="Required to publish. Include the business or trader information required for your selling status. Identity-verification data stays private."
             >
               <textarea
                 value={form.sellerDisclosure}
+                rows={4}
                 maxLength={2000}
+                placeholder={
+                  'Solo creator: "Sold by Alex Rivera, an individual creator based in Canada."\nRegistered business: "Sold by Rivera Games LLC, 100 Main St, Austin, TX, USA. Registration no. 123456."'
+                }
                 onChange={e => setForm({ ...form, sellerDisclosure: e.target.value })}
               />
             </Field>
+          </section>
+        )}
+        {settings && (
+          <section className="store-settings-section" hidden={!shown("payouts")}>
             <StoreProductDefaults
               storeId={store.id}
               value={form}
               error={errors.defaultRefundPolicyId}
               onChange={value => setForm(current => ({ ...current, ...value }))}
             />
-          </>
+          </section>
         )}
         <ErrorBox
           variant={onboarding ? "inline" : "section"}
@@ -311,17 +490,10 @@ export function StorefrontForm({
               {task.error.code === "CONFLICT" ? "Reload Storefront" : "Retry"}
             </button>
           )}
-        {!onboarding && (
-          <>
-            <button className="button" disabled={task.pending}>
-              {store ? "Save Storefront Changes" : "Create Storefront"}
-            </button>
-          </>
-        )}
-        {store && !onboarding && (
-          <Link className="text-link" to={`/stores/${store.id}`}>
-            View Storefront
-          </Link>
+        {!onboarding && !store && (
+          <button className="button" disabled={task.pending}>
+            Create Storefront
+          </button>
         )}
       </form>
       {blocker.state === "blocked" && (

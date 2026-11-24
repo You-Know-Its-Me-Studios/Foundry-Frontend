@@ -30,6 +30,7 @@ export interface MarketReadOptions {
   collection?: string;
   targetId?: string;
   q?: string;
+  state?: "published" | "draft";
 }
 export interface StoreBrowseOptions {
   q?: string;
@@ -51,8 +52,9 @@ export interface StoreInput {
   handle: string;
   name: string;
   description: string;
-  brandingUrl: string;
-  brandingMediaId?: string;
+  /** "" removes the image. */
+  logoMediaId: string;
+  bannerMediaId: string;
   website: string;
   supportEmail: string;
   supportText: string;

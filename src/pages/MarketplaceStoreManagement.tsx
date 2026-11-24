@@ -70,18 +70,60 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
     };
   }, []);
   const [page, setPage] = useState(1),
-    state = useExpansion(`market-own-products:${store.id}:${page}`, () =>
-      market.products(store.id, { page, pageSize: 20 })
-    );
+    [filter, setFilter] = useState<"all" | "published" | "draft">("all"),
+    [query, setQuery] = useState(""),
+    [search, setSearch] = useState("");
+  // Typing settles briefly before the list reloads.
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSearch(query.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
+  const state = useExpansion(`market-own-products:${store.id}:${page}:${filter}:${search}`, () =>
+    market.products(store.id, {
+      page,
+      pageSize: 20,
+      ...(filter === "all" ? {} : { state: filter }),
+      ...(search ? { q: search } : {})
+    })
+  );
   return (
     <>
-      <div className="section-heading">
-        <div>
-          <h2>Your Products</h2>
-          <p className="muted">Drafts stay private until published.</p>
+      <div className="commerce-products-toolbar">
+        <div className="commerce-filter-pills" role="group" aria-label="Product Status">
+          {(
+            [
+              ["all", "All"],
+              ["published", "Published"],
+              ["draft", "Drafts"]
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={filter === value ? "active" : ""}
+              aria-pressed={filter === value}
+              onClick={() => {
+                setFilter(value);
+                setPage(1);
+              }}
+            >
+              {label}
+            </button>
+          ))}
         </div>
+        <input
+          type="search"
+          className="commerce-products-search"
+          value={query}
+          placeholder="Search products"
+          aria-label="Search Products"
+          onChange={e => setQuery(e.target.value)}
+        />
         <Link className="button" to={`/workspace/marketplace/products/new?store=${store.id}`}>
-          Create Product
+          + New Product
         </Link>
       </div>
       <DataState
@@ -94,17 +136,23 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
           (!state.data.items.length ? (
             <Empty
               icon="products"
-              title="No Product Drafts Yet"
-              body="Start with the product, deliverables and license. Add validated release files before publishing a finished product."
+              title={
+                search || filter !== "all" ? "No Matching Products" : "No Product Drafts Yet"
+              }
+              body={
+                search || filter !== "all"
+                  ? "Try another search or status."
+                  : "Start with the product, its files and its price. Drafts stay private until published."
+              }
             />
           ) : (
             <div className="commerce-studio-products" ref={listRoot}>
               <div className="commerce-studio-product-labels" aria-hidden="true">
                 <span>Product</span>
                 <span>Price</span>
-                <span>Release</span>
+                <span>Version</span>
                 <span>Status</span>
-                <span>Edit</span>
+                <span>Actions</span>
               </div>
               {state.data.items.map(product => {
                 const image = product.previews.find(preview => preview.kind === "image");
@@ -115,9 +163,9 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
                         mediaId={image.mediaId}
                         media={image.media}
                         src={image.url}
-                        alt={product.title}
+                        alt=""
                         imageWidth={256}
-                        sizes="100px"
+                        sizes="112px"
                       />
                     ) : (
                       <div className="commerce-studio-product-fallback">
@@ -131,15 +179,15 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
                         </Link>
                       </h3>
                       <p>
-                        {marketLabel(product.category)} · Updated{" "}
-                        <DateLabel value={product.updatedAt} />
+                        {marketLabel(product.category)}
+                        {product.releaseState !== "finished" && ` · ${marketLabel(product.releaseState)}`}
                       </p>
                     </div>
                     <div>
                       <strong>{productPrice(product)}</strong>
                     </div>
                     <span className="commerce-release-label">
-                      {marketLabel(product.releaseState)}
+                      {product.latestVersion ? `v${product.latestVersion.replace(/^v/i, "")}` : "No Release"}
                     </span>
                     <Badge tone={product.state === "published" ? "commerce-published" : "neutral"}>
                       {marketLabel(product.state)}
@@ -150,6 +198,12 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
                         to={`/workspace/marketplace/products/${product.id}`}
                       >
                         Edit
+                      </Link>
+                      <Link
+                        className="button subtle"
+                        to={`/workspace/marketplace/products/${product.id}?stage=releases`}
+                      >
+                        New Release
                       </Link>
                       <details
                         onToggle={event => {
@@ -165,9 +219,6 @@ export function StoreProducts({ store }: { store: PublicMarketStore }) {
                         <div>
                           <Link to={`/workspace/marketplace/products/${product.id}/preview`}>
                             Preview Listing
-                          </Link>
-                          <Link to={`/workspace/marketplace/products/${product.id}?stage=releases`}>
-                            Manage Releases
                           </Link>
                           <Link
                             to={`/workspace/marketplace-support?store=${store.id}&product=${product.id}`}
@@ -465,7 +516,7 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
     [editing, setEditing] = useState<string>();
   return (
     <section className="panel">
-      <h2>Discount Codes & Scheduled Sales</h2>
+      <h2>Promotions</h2>
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}
@@ -649,7 +700,7 @@ export function StoreTransactions({ store }: { store: PublicMarketStore }) {
   );
   return (
     <section className="panel">
-      <h2>Product Orders & Transactions</h2>
+      <h2>Orders</h2>
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}

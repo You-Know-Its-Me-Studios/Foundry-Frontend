@@ -78,12 +78,19 @@ export function MarketplaceStore() {
       >
         {s && (
           <>
+            {/* A store from before separate images shows its branding image in both slots. */}
+            <div className="commerce-store-banner">
+              {(s.bannerMediaId || s.brandingMediaId) && (
+                <MediaImage mediaId={(s.bannerMediaId || s.brandingMediaId)!} alt="" />
+              )}
+            </div>
             <header className="commerce-store-identity">
               <div className="commerce-store-mark">
-                {s.brandingMediaId ? (
-                  <MediaImage mediaId={s.brandingMediaId} alt={`${s.name} branding`} />
-                ) : s.brandingUrl ? (
-                  <img src={s.brandingUrl} alt={`${s.name} branding`} />
+                {s.logoMediaId || s.brandingMediaId ? (
+                  <MediaImage
+                    mediaId={(s.logoMediaId || s.brandingMediaId)!}
+                    alt={`${s.name} logo`}
+                  />
                 ) : (
                   <Storefront size={42} />
                 )}

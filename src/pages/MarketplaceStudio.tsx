@@ -1,5 +1,4 @@
-import { Storefront } from "@phosphor-icons/react";
-import { useEffectEvent, useEffect, useState } from "react";
+import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { useIdentitySync } from "../app/identity";
@@ -9,7 +8,8 @@ import { DataState } from "../components/ExpansionUI";
 import { marketLabel } from "../components/MarketplaceUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
-import { Badge, Empty, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
+import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
+import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import {
   StoreBilling,
@@ -18,8 +18,37 @@ import {
   StoreTeam,
   StoreTransactions
 } from "./MarketplaceStoreManagement";
-import { StorefrontForm } from "./SellerSetup";
+import {
+  STOREFRONT_SETTINGS_FORM,
+  StorefrontForm,
+  storefrontReadiness,
+  type StorefrontFormControl
+} from "./SellerSetup";
 import { StartSelling } from "./StartSelling";
+
+type StudioTab = "products" | "orders" | "promotions" | "settings";
+type SettingsSection = "branding" | "support" | "payouts" | "team";
+const TABS: [StudioTab, string][] = [
+  ["products", "Products"],
+  ["orders", "Orders"],
+  ["promotions", "Promotions"],
+  ["settings", "Store Settings"]
+];
+const SECTIONS: [SettingsSection, string][] = [
+  ["branding", "Branding & Profile"],
+  ["support", "Support & Disclosures"],
+  ["payouts", "Payouts & Legal"],
+  ["team", "Team"]
+];
+/** Links from before the four-tab layout open the matching tab and settings section. */
+const LEGACY_TABS: Record<string, [StudioTab, SettingsSection?]> = {
+  setup: ["settings", "branding"],
+  billing: ["settings", "payouts"],
+  team: ["settings", "team"],
+  discounts: ["promotions"],
+  transactions: ["orders"]
+};
+
 export function MarketplaceStudio() {
   const identitySync = useIdentitySync();
   const person = usePerson()!,
@@ -32,7 +61,9 @@ export function MarketplaceStudio() {
           targetId: params.get("store") || undefined
         })
     ),
-    task = useTask();
+    task = useTask(),
+    publishing = useTask();
+  const settingsForm = useRef<StorefrontFormControl | null>(null);
   const returnedOrder = params.get("order");
   const reconcileOrder = useEffectEvent((order: string) => {
     void task.run(async () => {
@@ -43,18 +74,51 @@ export function MarketplaceStudio() {
   useEffect(() => {
     if (returnedOrder) reconcileOrder(returnedOrder);
   }, [returnedOrder]);
+  const legacy = LEGACY_TABS[params.get("tab") || ""];
+  useEffect(() => {
+    if (!legacy) return;
+    setParams(
+      previous => {
+        const next = new URLSearchParams(previous);
+        next.set("tab", legacy[0]);
+        if (legacy[1]) next.set("section", legacy[1]);
+        return next;
+      },
+      { replace: true }
+    );
+  }, [legacy, setParams]);
   const creating = params.get("create") === "true" && !state.data?.storeSummary?.owned;
   const selected = creating
-      ? undefined
-      : state.data?.selectedStore ||
-        state.data?.stores.find(s => s.id === params.get("store")) ||
-        state.data?.stores[0],
-    tab = params.get("tab") || (selected ? "products" : "setup");
-  const select = (key: string, value: string) => {
-    const next = new URLSearchParams(params);
-    next.set(key, value);
-    setParams(next);
-  };
+    ? undefined
+    : state.data?.selectedStore ||
+      state.data?.stores.find(s => s.id === params.get("store")) ||
+      state.data?.stores[0];
+  const owner = selected?.permission === "owner";
+  const requested = (legacy?.[0] || params.get("tab")) as StudioTab;
+  const tab: StudioTab = TABS.some(([key]) => key === requested) ? requested : "products";
+  // Managers work on products, orders, promotions and the team; the rest is the owner's.
+  const sections = SECTIONS.filter(([key]) => owner || key === "team");
+  const requestedSection = (legacy?.[1] || params.get("section")) as SettingsSection;
+  const section = sections.some(([key]) => key === requestedSection)
+    ? requestedSection
+    : sections[0][0];
+  const open = (next: StudioTab, nextSection?: SettingsSection, focus?: string) =>
+    setParams(previous => {
+      const query = new URLSearchParams(previous);
+      query.set("tab", next);
+      query.delete("section");
+      query.delete("focus");
+      if (nextSection) query.set("section", nextSection);
+      if (focus) query.set("focus", focus);
+      return query;
+    });
+  const publish = () =>
+    void publishing.run(async () => {
+      if (!selected) return;
+      await settingsForm.current?.saveIfDirty();
+      await market.publishStore(selected.id);
+      await state.refresh();
+    });
   if (
     state.data &&
     !state.data.stores.length &&
@@ -62,19 +126,18 @@ export function MarketplaceStudio() {
     params.get("create") !== "true"
   )
     return <StartSelling />;
+  const managing = !!selected && selected.permission !== "visitor";
   return (
     <div className="commerce-studio-page">
       <PageHead
         variant="operational"
         title={
           !state.data
-            ? "Storefront"
+            ? "My Store"
             : selected?.permission === "visitor"
               ? "Storefront Invitations"
               : selected
-                ? selected.permission === "manager"
-                  ? "Manage Storefront"
-                  : "Your Storefront"
+                ? "My Store"
                 : "Create a Storefront"
         }
         actions={
@@ -106,63 +169,28 @@ export function MarketplaceStudio() {
       >
         {state.data && (
           <>
-            {selected && selected.permission !== "visitor" && (
-              <header className="commerce-store-identity">
-                <div className="commerce-store-mark">
-                  {selected.brandingMediaId ? (
-                    <MediaImage
-                      mediaId={selected.brandingMediaId}
-                      alt={`${selected.name} branding`}
-                    />
-                  ) : selected.brandingUrl ? (
-                    <img src={selected.brandingUrl} alt={`${selected.name} branding`} />
-                  ) : (
-                    <Storefront size={38} />
-                  )}
-                </div>
-                <div>
-                  <h2>
-                    {selected.name}{" "}
-                    <span className="muted">
-                      · {selected.permission === "owner" ? "Owner" : "Manager"}
-                    </span>
-                    {selected.demo && <Badge>Sample</Badge>}
-                  </h2>
-                  {selected.visibility === "private" && (
-                    <p>Draft Storefront · Complete setup before publishing.</p>
-                  )}
-                </div>
-                <Link className="button subtle" to={`/stores/${selected.handle}`}>
-                  {selected.visibility === "private"
-                    ? "Preview Storefront"
-                    : "View Public Storefront"}
-                </Link>
-              </header>
-            )}
-            {selected?.visibility === "private" && selected.permission === "owner" && (
-              <section className="panel">
-                <h2>Complete Your Seller Setup</h2>
-                <p>
-                  Add your public storefront and support details before publishing. Identity,
-                  seller agreement and payment setup are required only for paid products.
-                </p>
-                <button
-                  className="button"
-                  disabled={task.pending}
-                  onClick={() =>
-                    void task.run(async () => {
-                      await market.publishStore(selected.id);
-                      await state.refresh();
-                    })
-                  }
-                >
-                  Publish Storefront
-                </button>
-              </section>
+            {managing && <StoreHeader store={selected} />}
+            {managing && owner && selected.visibility === "private" && (
+              <DraftReadiness
+                store={selected}
+                pending={publishing.pending}
+                error={publishing.error}
+                publish={publish}
+                openField={(nextSection, field) => open("settings", nextSection, field)}
+              />
             )}
             {(state.data.pages?.stores?.total || state.data.stores.length) > 1 && (
               <Field label="Manage Storefront">
-                <select value={selected?.id || ""} onChange={e => select("store", e.target.value)}>
+                <select
+                  value={selected?.id || ""}
+                  onChange={e =>
+                    setParams(previous => {
+                      const query = new URLSearchParams(previous);
+                      query.set("store", e.target.value);
+                      return query;
+                    })
+                  }
+                >
                   {[
                     ...new Map(
                       [
@@ -182,88 +210,112 @@ export function MarketplaceStudio() {
               <PageNavigation
                 {...state.data.pages.stores}
                 pending={state.loading}
-                onPage={value => select("storePage", String(value))}
+                onPage={value =>
+                  setParams(previous => {
+                    const query = new URLSearchParams(previous);
+                    query.set("storePage", String(value));
+                    return query;
+                  })
+                }
                 label="Storefront Choices"
               />
             )}
-            {selected && selected.permission !== "visitor" && (
-              <nav className="tab-bar" aria-label="Storefront Management">
-                {["setup", "products", "team", "billing", "discounts", "transactions"]
-                  .filter(
-                    t =>
-                      !["billing", "setup"].includes(t) ||
-                      selected.permission === "owner"
-                  )
-                  .map(t => (
-                    <button
-                      key={t}
-                      className={tab === t ? "active" : ""}
-                      aria-pressed={tab === t}
-                      onClick={() => select("tab", t)}
-                    >
-                      {
-                        {
-                          setup: "Setup",
-                          products: "Products",
-                          team: "Team",
-                          billing: "Payments & Plan",
-                          discounts: "Discounts & Scheduled Sales",
-                          transactions: "Orders & Transactions"
-                        }[t]
-                      }
-                    </button>
-                  ))}
+            {!selected && (
+              <StorefrontForm
+                canCreate={!state.data.storeSummary?.owned}
+                onSaved={async id => {
+                  await state.refresh();
+                  setParams(p => {
+                    const q = new URLSearchParams(p);
+                    q.delete("create");
+                    q.set("store", id);
+                    return q;
+                  });
+                }}
+              />
+            )}
+            {managing && (
+              <nav className="tab-bar" aria-label="My Store">
+                {TABS.map(([key, label]) => (
+                  <button
+                    key={key}
+                    className={tab === key ? "active" : ""}
+                    aria-current={tab === key ? "page" : undefined}
+                    onClick={() => open(key)}
+                  >
+                    {label}
+                  </button>
+                ))}
               </nav>
             )}
-            {(!selected || tab === "setup") && (
-              <>
-                {(!selected || selected.permission === "owner") && (
+            {managing && tab === "products" && <StoreProducts store={selected} />}
+            {managing && tab === "orders" && <StoreTransactions store={selected} />}
+            {managing && tab === "promotions" && <StoreDiscounts store={selected} />}
+            {managing && tab === "settings" && (
+              <div className="store-settings">
+                <nav className="commerce-filter-pills" aria-label="Store Settings">
+                  {sections.map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      className={section === key ? "active" : ""}
+                      aria-current={section === key ? "page" : undefined}
+                      onClick={() => open("settings", key)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </nav>
+                {owner && section === "payouts" && <PaidSelling />}
+                {owner && (
                   <StorefrontForm
-                    store={selected?.permission === "owner" ? selected : undefined}
-                    canCreate={!state.data.storeSummary?.owned}
-                    onSaved={async id => {
+                    store={selected}
+                    canCreate={false}
+                    section={section}
+                    focusField={params.get("focus") || undefined}
+                    controller={settingsForm}
+                    onSaved={async () => {
                       await state.refresh();
-                      setParams(p => {
-                        const q = new URLSearchParams(p);
-                        q.delete("create");
-                        q.set("store", id);
-                        return q;
-                      });
                     }}
                   />
                 )}
-                {selected?.permission === "owner" && <PaidSelling />}
-              </>
+                {owner && section === "payouts" && <StoreBilling store={selected} />}
+                {section === "team" && (
+                  <StoreTeam store={selected} onSaved={() => state.refresh()} />
+                )}
+                {owner && (
+                  <div className="store-settings-bar">
+                    <span className="small muted">
+                      {selected.visibility === "private" ? "Draft Storefront" : "Live Storefront"}
+                    </span>
+                    {selected.visibility === "private" ? (
+                      <>
+                        <button
+                          className="button subtle"
+                          type="submit"
+                          form={STOREFRONT_SETTINGS_FORM}
+                          disabled={publishing.pending}
+                        >
+                          Save Draft
+                        </button>
+                        <button
+                          className="button"
+                          type="button"
+                          disabled={publishing.pending}
+                          onClick={publish}
+                        >
+                          Save & Publish Storefront
+                        </button>
+                      </>
+                    ) : (
+                      <button className="button" type="submit" form={STOREFRONT_SETTINGS_FORM}>
+                        Save Changes
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
-            {selected?.permission === "manager" && ["setup", "billing"].includes(tab) && (
-              <Empty
-                title="Managed by the Storefront Owner"
-                body="Storefront details, seller agreements, payment accounts and subscriptions are controlled by the owner."
-                action={
-                  <Link
-                    className="button subtle"
-                    to={`/workspace/storefront?store=${selected.id}&tab=products`}
-                  >
-                    Manage Products
-                  </Link>
-                }
-              />
-            )}
-            {selected && selected.permission !== "visitor" && tab === "products" && (
-              <StoreProducts store={selected} />
-            )}{" "}
-            {selected && selected.permission !== "visitor" && tab === "team" && (
-              <StoreTeam store={selected} onSaved={() => state.refresh()} />
-            )}{" "}
-            {selected && tab === "billing" && selected.permission === "owner" && (
-              <StoreBilling store={selected} />
-            )}{" "}
-            {selected && selected.permission !== "visitor" && tab === "discounts" && (
-              <StoreDiscounts store={selected} />
-            )}{" "}
-            {selected && selected.permission !== "visitor" && tab === "transactions" && (
-              <StoreTransactions store={selected} />
-            )}{" "}
             {state.data.stores
               .filter(s => s.permission === "visitor")
               .map(s => (
@@ -291,6 +343,88 @@ export function MarketplaceStudio() {
     </div>
   );
 }
+/** The store's square logo (or initials), name, status, address and main actions. */
+function StoreHeader({ store }: { store: PublicMarketStore }) {
+  const draft = store.visibility === "private";
+  return (
+    <header className="commerce-store-identity">
+      <div className="commerce-store-mark">
+        {store.logoMediaId ? (
+          <MediaImage mediaId={store.logoMediaId} alt={`${store.name} logo`} />
+        ) : (
+          <span className="store-monogram" aria-hidden="true">
+            {storeInitials(store.name)}
+          </span>
+        )}
+      </div>
+      <div className="studio-store-title">
+        <h2>
+          {store.name}
+          <Badge tone={draft ? "neutral" : "commerce-published"}>{draft ? "Draft" : "Live"}</Badge>
+          {store.permission === "manager" && <span className="muted">· Manager</span>}
+          {store.demo && <Badge>Sample</Badge>}
+        </h2>
+        <p className="store-handle">/stores/{store.handle}</p>
+        {store.description && <p className="studio-store-description">{store.description}</p>}
+      </div>
+      <div className="actions">
+        <Link className="button subtle" to={`/stores/${store.handle}`}>
+          {draft ? "Preview Storefront" : "View Public Storefront"}
+        </Link>
+        <Link className="button" to={`/workspace/marketplace/products/new?store=${store.id}`}>
+          + New Product
+        </Link>
+      </div>
+    </header>
+  );
+}
+/** Shown to the owner until the storefront is published. Each missing requirement opens
+ * the setting that completes it; publishing saves pending settings first. */
+function DraftReadiness({
+  store,
+  pending,
+  error,
+  publish,
+  openField
+}: {
+  store: PublicMarketStore;
+  pending: boolean;
+  error?: Error;
+  publish: () => void;
+  openField: (section: "branding" | "support", field: string) => void;
+}) {
+  const items = storefrontReadiness(store);
+  return (
+    <section className="store-readiness" aria-labelledby="store-readiness-title">
+      <div className="store-readiness-copy">
+        <h2 id="store-readiness-title">Publish Your Storefront</h2>
+        <p className="small muted">
+          Complete these to go live. Paid products also need Payouts & Legal.
+        </p>
+      </div>
+      <ul className="store-readiness-pills">
+        {items.map(item => (
+          <li key={item.field}>
+            <button
+              type="button"
+              data-complete={item.complete}
+              onClick={() => openField(item.section, item.field)}
+            >
+              <span aria-hidden="true">{item.complete ? "✓" : "○"}</span> {item.label}
+              <span className="sr-only">{item.complete ? ", complete" : ", not complete"}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="store-readiness-action">
+        <button className="button" type="button" disabled={pending} onClick={publish}>
+          Save & Publish Storefront
+        </button>
+        <ErrorBox error={error} variant="inline" />
+      </div>
+    </section>
+  );
+}
 /** Free products need nothing more. This opens the same workflow a paid publish would. */
 function PaidSelling() {
   const [open, setOpen] = useState(false);
@@ -305,7 +439,10 @@ function PaidSelling() {
       <button type="button" className="button subtle" onClick={() => setOpen(true)}>
         Review Selling Requirements
       </button>
-      <Link className="text-link" to="/workspace/commercial-onboarding?capabilities=commercial,marketplace&returnTo=%2Fworkspace%2Fstorefront">
+      <Link
+        className="text-link"
+        to="/workspace/commercial-onboarding?capabilities=commercial,marketplace&returnTo=%2Fworkspace%2Fstorefront"
+      >
         Set Up Commercial Access and Paid Selling Together
       </Link>
       {open && (

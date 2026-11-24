@@ -26,13 +26,28 @@ import { ExistingFilePicker } from "../../files/MyFiles";
 import { Field, useFieldControl } from "./field";
 import { ErrorBox } from "./errors";
 
-function UploadAction({ pending, open }: { pending: boolean; open: () => void }) {
+function UploadAction({
+  pending,
+  open,
+  label = "Upload File(s)"
+}: {
+  pending: boolean;
+  open: () => void;
+  label?: string;
+}) {
   const { "aria-required": _required, ...control } = useFieldControl() || {};
   return (
     <button type="button" {...control} className="button subtle" disabled={pending} onClick={open}>
-      Upload File(s)
+      {label}
     </button>
   );
+}
+/** The pixel size of a chosen image, read in the browser before it uploads. */
+async function imageSize(file: File) {
+  const bitmap = await createImageBitmap(file);
+  const size = { width: bitmap.width, height: bitmap.height };
+  bitmap.close();
+  return size;
 }
 export function UploadField({
   onStored,
@@ -48,7 +63,11 @@ export function UploadField({
   multiple = false,
   maxFiles,
   onSelection,
-  required = false
+  required = false,
+  single = false,
+  actionLabel,
+  existingLabel = "Choose From My Files",
+  checkImage
 }: {
   onStored: (mediaId: Id, name: string, selectionIndex?: number, batchId?: string) => void;
   destinationKey: string;
@@ -64,6 +83,12 @@ export function UploadField({
   maxFiles?: number;
   onSelection?: (batchId: string) => void;
   required?: boolean;
+  /** Accept exactly one file; nothing extra is saved to My Files. */
+  single?: boolean;
+  actionLabel?: string;
+  existingLabel?: string;
+  /** Rejects an image whose pixel size does not fit this slot, with the message to show. */
+  checkImage?: (width: number, height: number) => string | undefined;
 }) {
   const { services, application, data } = useApp(),
     task = useTask(),
@@ -225,7 +250,7 @@ export function UploadField({
       : archive
         ? "ZIP, images, PDF, text or Markdown"
         : "Images, PDF, text or Markdown";
-  const hint = `${formats} · up to 10 MB per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`;
+  const hint = `${formats} · up to 10 MB${single ? "." : ` per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`}`;
   const failed = !!media && inspectionFailed(media),
     blocked = !!media && inspectionBlocked(media),
     review = !!media && inspectionNeedsReview(media);
@@ -234,6 +259,7 @@ export function UploadField({
       <Field required={required} label={label} hint={hint} name={fieldName} error={error}>
         <UploadAction
           pending={task.pending}
+          label={actionLabel}
           open={() =>
             openPicker({
               destination: label,
@@ -242,7 +268,16 @@ export function UploadField({
                 : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]
               ).join(","),
               hint,
-              choose: files => {
+              choose: async files => {
+                if (single && files.length > 1) throw new Error("Choose one file.");
+                if (checkImage)
+                  for (const file of files) {
+                    const size = await imageSize(file).catch(() => undefined);
+                    const problem = size
+                      ? checkImage(size.width, size.height)
+                      : "This image could not be read. Choose a PNG, JPEG or WebP image.";
+                    if (problem) throw new Error(problem);
+                  }
                 const remaining = remainingFiles();
                 if (multiple && files.length > remaining)
                   throw new Error(
@@ -331,7 +366,7 @@ export function UploadField({
           disabled={task.pending}
           onClick={() => setExisting(true)}
         >
-          Choose From My Files
+          {existingLabel}
         </button>
         {onRemove && (media || initialMediaId) && (
           <button
@@ -367,6 +402,8 @@ export function UploadField({
                 );
               const result = await services.media.status(row.id);
               if (latestScope.current !== scope || selectionRevision.current !== selection) return;
+              const problem = checkImage?.(result.image?.width || 0, result.image?.height || 0);
+              if (problem) throw new Error(problem);
               receive.current(result, 0, batchId);
               setExisting(false);
             });
