@@ -867,7 +867,7 @@ function AmityCredits() {
       titleBadge="Amity AI Credits"
       valueKind={u && u.eligible && !u.fullAccess ? "amount" : "text"}
       priceLabel={
-        !u ? "…" : u.fullAccess ? "Included" : u.eligible ? credits(u.balanceCredits) : "0"
+        !u ? (usage.error ? "Unavailable" : "…") : u.fullAccess ? "Included" : u.eligible ? credits(u.balanceCredits) : "0"
       }
       priceSuffix={u && !u.fullAccess && u.eligible ? "available" : undefined}
     >
