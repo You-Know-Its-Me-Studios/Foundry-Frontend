@@ -71,7 +71,11 @@
 .market-form .text-link {
   justify-self: start;
 }
-.market-form fieldset {
+.market-form .inline-upload-dropzone > .button {
+  justify-self: center;
+  align-self: center;
+}
+.market-form fieldset:not(.listing-image-upload) {
   border: 1px solid var(--line);
   padding: 1.1rem;
 }

@@ -162,14 +162,13 @@ dialog:has(.upload-manager) {
 .upload-drop-zone button {
   padding: 4px 12px;
 }
-.upload-field .button {
-  justify-self: start;
-}
 .inline-upload-dropzone {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 18px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px 18px;
   border: 1px dashed var(--strong-line, var(--line, #d9dcd2));
   border-radius: var(--foundry-radius, 8px);
   background: var(--panel2, var(--bg, #ffffff));
@@ -177,10 +176,8 @@ dialog:has(.upload-manager) {
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 .inline-upload-dropzone.is-compact {
-  display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
   gap: 8px 12px;
   padding: 12px 14px;
 }
@@ -192,9 +189,11 @@ dialog:has(.upload-manager) {
   font-size: 13px;
   color: var(--muted);
 }
-.inline-upload-dropzone .button,
-.inline-upload-dropzone .alloy-secondary {
+.inline-upload-dropzone > .button,
+.inline-upload-dropzone > .alloy-secondary {
+  align-self: center;
   justify-self: center;
+  margin: 0;
 }
 .inline-upload-dropzone.is-dragging {
   border-style: solid;
