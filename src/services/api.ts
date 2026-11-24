@@ -54,6 +54,8 @@ export type AuthSession = {
   csrfToken: string;
   account: Account | null;
   mfaChallenge?: { expiresAt: string; next: string };
+  /** Present when sign-up requires the Turnstile human check. */
+  turnstileSiteKey?: string | null;
 };
 export type MfaStatus = {
   enabled: boolean;
@@ -74,6 +76,7 @@ export type MfaEnrollment = {
   replacing: boolean;
 };
 export type MfaEnrollmentStart = MfaEnrollment | { confirmationRequired: true };
+export type PendingRegistration = { registrationId: string; email: string; expiresAt: string };
 export type LoginResult =
   | { profileId: string; emailVerified: boolean; next?: string; mfaRequired?: false }
   | { mfaRequired: true; expiresAt: string; next: string };
@@ -600,7 +603,8 @@ export const authClient = {
     await reinitialize(application);
     return value;
   },
-  async register(input: {
+  /** Sign-up step 1: emails a code. No account exists until verifyRegistration. */
+  register: (input: {
     email: string;
     password: string;
     name: string;
@@ -609,12 +613,20 @@ export const authClient = {
     next?: string;
     terms: RegistrationTermsInput;
     ageConfirmed: true;
-  }) {
+    humanToken?: string;
+  }) =>
+    request<PendingRegistration>("/auth/register", "POST", input, { application: currentApplication() }),
+  resendRegistration: (registrationId: string) =>
+    request<PendingRegistration>("/auth/register/resend", "POST", { registrationId }, { application: currentApplication() }),
+  /** Sign-up step 2: the emailed code creates the verified account and signs in. */
+  async verifyRegistration(registrationId: string, code: string) {
     const application = currentApplication();
-    const value = await request<{
-      profile: Profile;
-      emailStatus: "sent" | "failed";
-    }>("/auth/register", "POST", input, { application });
+    const value = await request<LoginResult & { profile: Profile }>(
+      "/auth/register/verify",
+      "POST",
+      { registrationId, code },
+      { application }
+    );
     bindPendingSave(value.profile.id);
     await reinitialize(application);
     return value;

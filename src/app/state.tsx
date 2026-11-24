@@ -44,6 +44,8 @@ export interface AppState {
   loadError?: string;
   account: AuthSession["account"];
   mfaChallenge?: AuthSession["mfaChallenge"];
+  /** Sign-up shows the Turnstile check when this is set. */
+  turnstileSiteKey?: string | null;
   refreshAccount: (reconcile?: boolean) => Promise<void>;
   services: FoundryServices;
   refresh: () => Promise<void>;
@@ -634,6 +636,7 @@ export function AppProvider({
       publicPresentation,
       loadError: error,
       mfaChallenge: bootstrap?.session.mfaChallenge,
+      turnstileSiteKey: bootstrap?.session.turnstileSiteKey || null,
       account: bootstrap?.session.account || null,
       refreshAccount,
       services,

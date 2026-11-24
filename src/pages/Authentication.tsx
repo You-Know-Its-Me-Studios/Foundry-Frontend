@@ -5,7 +5,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
-import { authClient, type LoginResult, type RegistrationTerms } from "../services/api";
+import { authClient, type LoginResult, type PendingRegistration, type RegistrationTerms } from "../services/api";
+import { Turnstile } from "../components/Turnstile";
+import { VerificationCode } from "../components/ui/verification";
 import { ServiceError } from "../domain/models";
 import { ErrorBox, Field } from "../components/ui";
 import { AuthenticationFrame, AuthenticationPassword } from "../components/AuthenticationFrame";
@@ -27,10 +29,11 @@ const providerErrors: Record<string, string> = {
 };
 export function Authentication({ register = false }: { register?: boolean }) {
   const [params] = useSearchParams(),
+    providerRegistration = register && params.get("provider") === "connected",
     navigate = useNavigate(),
     app = useApp(),
     task = useTask();
-  const { application, refresh, mfaChallenge, providers, appLoading, loadError } = app;
+  const { application, refresh, mfaChallenge, providers, appLoading, loadError, turnstileSiteKey } = app;
   const appName = application === "alloy" ? "Alloy" : "Foundry",
     next = safeApplicationDestination(params.get("next"), application),
     requestedNext =
@@ -44,6 +47,11 @@ export function Authentication({ register = false }: { register?: boolean }) {
     [password, setPassword] = useState(""),
     [name, setName] = useState(""),
     [handle, setHandle] = useState("");
+  // Email sign-up: the human check token (single use) and, once submitted, the emailed-code step.
+  const [humanToken, setHumanToken] = useState<string | null>(null),
+    [humanReset, setHumanReset] = useState(0),
+    [pendingSignUp, setPendingSignUp] = useState<PendingRegistration>();
+  const humanCheck = register && !providerRegistration && !!turnstileSiteKey;
   // Sign-up stays closed, for email and every provider, until the person confirms their age.
   const [adult, setAdult] = useState(false),
     signUpBlocked = register && !adult;
@@ -70,7 +78,6 @@ export function Authentication({ register = false }: { register?: boolean }) {
       });
     return () => controller.abort();
   }, [register, application, termsRevision]);
-  const providerRegistration = register && params.get("provider") === "connected";
   useEffect(() => {
     if (!providerRegistration) return;
     let active = true;
@@ -197,6 +204,35 @@ export function Authentication({ register = false }: { register?: boolean }) {
   );
   if (mfaChallenge)
     return <Navigate replace to={authenticationPath("/sign-in/mfa", application, next)} />;
+  if (pendingSignUp)
+    return (
+      <AuthenticationFrame>
+        <h1>Check Your Email</h1>
+        <VerificationCode
+          title="Enter Your Sign-Up Code"
+          showTitle={false}
+          description={
+            <>
+              Enter the 6-digit code we sent to <strong>{pendingSignUp.email}</strong>. Your account is
+              created once the code is confirmed.
+            </>
+          }
+          verifyLabel="Create Account"
+          cancelLabel="Edit Email"
+          onVerify={async code => {
+            const result = await authClient.verifyRegistration(pendingSignUp.registrationId, code);
+            await finish(result);
+          }}
+          onResend={async () =>
+            setPendingSignUp(await authClient.resendRegistration(pendingSignUp.registrationId))
+          }
+          onCancel={() => {
+            setPendingSignUp(undefined);
+            task.clearError();
+          }}
+        />
+      </AuthenticationFrame>
+    );
   return (
     <AuthenticationFrame>
       {application === "foundry" && params.has("next") && (
@@ -254,28 +290,24 @@ export function Authentication({ register = false }: { register?: boolean }) {
                   )
                 );
               } else if (register) {
-                const result = await authClient.register({
-                  email,
-                  password,
-                  name,
-                  handle,
-                  intent: "explore",
-                  next: application === "foundry" ? requestedNext : next,
-                  terms: acceptedTerms!,
-                  ageConfirmed: true
-                });
-                await refresh();
-                if (currentApplication() !== application) return;
-                navigate(
-                  application === "foundry"
-                    ? onboardingPath(application, requestedNext)
-                    : authenticationPath(
-                        "/verify-email",
-                        application,
-                        next,
-                        result.emailStatus === "failed" ? { delivery: "failed" } : {}
-                      )
-                );
+                try {
+                  setPendingSignUp(
+                    await authClient.register({
+                      email,
+                      password,
+                      name,
+                      handle,
+                      intent: "explore",
+                      next: application === "foundry" ? requestedNext : next,
+                      terms: acceptedTerms!,
+                      ageConfirmed: true,
+                      ...(humanToken ? { humanToken } : {})
+                    })
+                  );
+                } finally {
+                  // A Turnstile token works once, so every attempt needs a new check.
+                  if (humanCheck) setHumanReset(value => value + 1);
+                }
               } else
                 await finish(
                   await authClient.login(
@@ -329,10 +361,20 @@ export function Authentication({ register = false }: { register?: boolean }) {
             )}
           </>
         )}
+        {humanCheck && (
+          <Turnstile
+            siteKey={turnstileSiteKey!}
+            action="register"
+            resetKey={humanReset}
+            onToken={setHumanToken}
+          />
+        )}
         <ErrorBox error={task.error} />
         <button
           className="button full"
-          disabled={task.pending || appLoading || (register && !terms) || signUpBlocked}
+          disabled={
+            task.pending || appLoading || (register && !terms) || signUpBlocked || (humanCheck && !humanToken)
+          }
         >
           {register ? "Create Account" : "Sign In"}
         </button>
