@@ -1135,6 +1135,12 @@ html[data-theme="dark"] .alloy-modal {
   --muted: var(--alloy-muted);
   --line: var(--alloy-border);
 }
+/* On Home Base, Suggested Next Steps sits apart from the conversations above it. */
+.alloy-app .alloy-home-recent + .setup-suggestions {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--alloy-border);
+}
 .alloy-app[data-input-mode="keyboard"] .alloy-toolbar-search:has(input:focus-visible),
 .alloy-app[data-input-mode="keyboard"] .alloy-search-form:has(input:focus-visible),
 .alloy-app[data-input-mode="keyboard"] .alloy-composer:has(textarea:focus-visible) {

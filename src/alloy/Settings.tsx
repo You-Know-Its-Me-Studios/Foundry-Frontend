@@ -681,7 +681,8 @@ function SettingsView({ section }: { section: SettingsSection }) {
                   Block or report someone from their conversation.
                 </p>
               </div>
-              {saveState}
+              {/* Nothing here is edited in place, so the saved status shows only for an error. */}
+              {!!error && saveState}
             </section>
           )}
           {section === "profile" && <ProfileSettings />}

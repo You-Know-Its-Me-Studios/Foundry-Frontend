@@ -186,3 +186,10 @@ html[data-alloy-surface] body,
     --alloy-input-size: max(16px, var(--alloy-body-size));
   }
 }
+
+/* Dark mode: a disabled primary keeps a legible label on a quiet fill instead of fading out. */
+:root[data-theme="dark"] .alloy-app :is(.alloy-primary, .alloy-send):disabled {
+  opacity: 1;
+  --ink-fill: var(--panel2);
+  color: var(--muted);
+}

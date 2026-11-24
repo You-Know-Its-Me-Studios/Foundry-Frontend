@@ -654,3 +654,41 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Change Photo and Remove sit side by side beside the avatar, as in Foundry. */
+.alloy-app .alloy-profile-settings .profile-photo-field {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "avatar label label ."
+    "avatar upload remove .";
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: center;
+}
+.alloy-app .alloy-profile-settings .profile-photo-field > .avatar {
+  grid-area: avatar;
+}
+.alloy-app .alloy-profile-settings .profile-photo-copy {
+  display: contents;
+}
+.alloy-app .alloy-profile-settings .profile-photo-label {
+  grid-area: label;
+}
+.alloy-app .alloy-profile-settings .profile-photo-copy > .button {
+  grid-area: upload;
+  --ink-shadow: none;
+  --ink-filter: none;
+  box-shadow: none;
+  filter: none;
+  border: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-profile-settings .profile-photo-field > .text-link {
+  grid-area: remove;
+  margin: 0;
+  justify-self: start;
+}
+.alloy-app .alloy-profile-settings .profile-photo-field > :is(p, small) {
+  grid-column: 2 / -1;
+  margin: 0;
+}
