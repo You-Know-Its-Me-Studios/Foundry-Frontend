@@ -139,8 +139,9 @@ export function Authentication({ register = false }: { register?: boolean }) {
       </p>
     </div>
   );
+  // A provider link waits for the session bootstrap so both requests share this browser's cookies.
   const providerLink = (provider: (typeof providers)[number], destination: string, label: ReactNode) =>
-    signUpBlocked ? (
+    signUpBlocked || appLoading ? (
       <button key={provider} type="button" className="button subtle" disabled>
         {label}
       </button>
