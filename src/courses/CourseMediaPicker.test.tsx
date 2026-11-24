@@ -4,7 +4,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CourseFiles, CourseMediaPicker } from "./CourseFiles";
-import { CourseImageGalleryEditor } from "./CourseImageGalleryEditor";
 import { courseServices } from "../services/courses";
 import { uploadManager } from "../uploads/manager";
 import type { CourseData, CourseFile } from "../domain/courses";
@@ -73,24 +72,6 @@ function Harness() {
     setBusy: busy
   });
 }
-function GalleryHarness({ initialIds = [] }: { initialIds?: string[] }) {
-  const [files, setFiles] = useState(records),
-    [ids, setIds] = useState(initialIds);
-  return createElement(CourseImageGalleryEditor, {
-    courseId: "course",
-    ids,
-    files,
-    onChange: next => {
-      changed(next);
-      setIds(next);
-    },
-    persist: async next => {
-      setIds(next);
-    },
-    refresh: async () => setFiles(records),
-    setBusy: busy
-  });
-}
 function FilesHarness({ initialIds = [] }: { initialIds?: string[] }) {
   const [files, setFiles] = useState(records),
     [data, setData] = useState<CourseData>({
@@ -124,12 +105,12 @@ async function choose(
 ) {
   await act(async () =>
     Array.from(container.querySelectorAll("button"))
-      .find(button => button.textContent?.trim() === (singleton ? "Upload File(s)" : "Add Images"))!
+      .find(button => button.textContent?.trim() === "Upload File(s)")!
       .click()
   );
   const picker = uploadManager.getPicker("foundry", "owner")!;
   expect(picker.hint).toContain(
-    singleton ? "The first file becomes the thumbnail" : "The first image is the thumbnail"
+    singleton ? "The first file becomes the thumbnail" : "One image"
   );
   let failure: unknown;
   await act(async () => {
@@ -313,66 +294,6 @@ it("keeps successful extra files when the first file fails without using an extr
   expect(container.querySelector("img")?.src).toContain("previous");
   expect(uploadManager.getSnapshot().map(job => job.status)).toEqual(["Failed", "Uploaded"]);
 });
-it("adds every passed gallery image in selection order even when the second file finishes first", async () => {
-  await act(async () =>
-    root.render(
-      createElement(MemoryRouter, null, createElement(GalleryHarness, { initialIds: ["previous"] }))
-    )
-  );
-  completed.set("extra", { ...previous, id: "extra", name: "Extra.png" });
-  await choose(
-    [
-      new File(["first"], "New.png", { type: "image/png" }),
-      new File(["extra"], "Extra.png", { type: "image/png" })
-    ],
-    false
-  );
-  expect(changed).toHaveBeenLastCalledWith(["previous", "extra"]);
-  await inspect("replacement", { state: "inspection_passed", inspectionState: "passed" });
-  expect(changed).toHaveBeenLastCalledWith(["previous", "replacement", "extra"]);
-  expect(
-    uploadManager
-      .getSnapshot()
-      .every(
-        job =>
-          job.destination.key === "course:course:imageIds" &&
-          job.destination.replace === false &&
-          job.consumed
-      )
-  ).toBe(true);
-});
-it("counts inspecting gallery images toward the ten-image limit before accepting another selection", async () => {
-  await act(async () =>
-    root.render(
-      createElement(
-        MemoryRouter,
-        null,
-        createElement(GalleryHarness, {
-          initialIds: Array.from({ length: 9 }, (_, index) => `existing-${index}`)
-        })
-      )
-    )
-  );
-  await choose([new File(["first"], "New.png", { type: "image/png" })], false);
-  expect(courseServices.beginUpload).toHaveBeenCalledTimes(1);
-  const picker = uploadManager.getPicker("foundry", "owner")!;
-  let failure: unknown;
-  await act(async () => {
-    try {
-      await picker.choose([new File(["extra"], "Extra.png", { type: "image/png" })]);
-    } catch (cause) {
-      failure = cause;
-    }
-  });
-  expect(String(failure)).toContain("Choose at most 0 more images");
-  expect(courseServices.beginUpload).toHaveBeenCalledTimes(1);
-  expect(
-    Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(
-      button => button.textContent === "Add Images"
-    )?.disabled
-  ).toBe(true);
-});
-
 it("removes only the draft attachment while preserving the uploaded file", async () => {
   records = [
     previous,

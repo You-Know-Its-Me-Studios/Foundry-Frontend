@@ -3,12 +3,10 @@ import { CaretDown } from "@phosphor-icons/react";
 
 export function CourseWorkspaceMenu({
   label,
-  children,
-  compact = false
+  children
 }: {
   label: string;
   children: ReactNode;
-  compact?: boolean;
 }) {
   const ref = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -21,7 +19,7 @@ export function CourseWorkspaceMenu({
   return (
     <details
       ref={ref}
-      className={`course-workspace-menu${compact ? " is-compact" : ""}`}
+      className="course-workspace-menu"
       onKeyDown={event => {
         if (event.key === "Escape" && ref.current?.open) {
           event.stopPropagation();
@@ -34,8 +32,8 @@ export function CourseWorkspaceMenu({
           event.currentTarget.open = false;
       }}
     >
-      <summary aria-label={compact ? label : undefined}>
-        {!compact && label}
+      <summary>
+        {label}
         <CaretDown size={15} aria-hidden="true" />
       </summary>
       <div

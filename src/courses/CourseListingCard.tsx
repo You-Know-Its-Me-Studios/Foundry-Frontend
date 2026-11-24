@@ -13,7 +13,8 @@ export function CourseListingCard({
   action,
   preview = false,
   returnTo,
-  priority = false
+  priority = false,
+  lessonCount
 }: {
   course: Course;
   creator?: { id: string; name: string };
@@ -22,6 +23,8 @@ export function CourseListingCard({
   returnTo?: string | null;
   /** One of the first cards on screen: loads at once, ahead of other images. */
   priority?: boolean;
+  /** Shown by the editor's live preview while lessons are being written. */
+  lessonCount?: number;
 }) {
   const href = coursePath(course.id, { preview, returnTo });
   return (
@@ -58,6 +61,11 @@ export function CourseListingCard({
       <p className="browse-card-description">{course.summary}</p>
       <BrowseMetadata>
         {course.difficulty && <span>{difficultyLabel(course.difficulty)}</span>}
+        {lessonCount !== undefined && (
+          <span>
+            {lessonCount} {lessonCount === 1 ? "Lesson" : "Lessons"}
+          </span>
+        )}
         <span>Self-Paced Course</span>
         {creator && (
           <Link className="course-card-creator" to={profilePath(creator)}>

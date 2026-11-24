@@ -19,34 +19,42 @@ export function CoursePricingFields({
   }).data?.membership?.platformFeeBps;
   return (
     <section className="course-publish-access" aria-labelledby="course-access-heading">
-      <h2 id="course-access-heading">Access &amp; pricing</h2>
+      <h2 id="course-access-heading">Pricing, License &amp; Confirmations</h2>
       <p className="muted">
         {course.state === "published"
           ? "The published version is visible in Learning. These draft edits are visible only to you."
           : "This draft is private. Publishing makes its course page visible in Learning."}
       </p>
       <div className="course-access-fields">
-        <div data-course-path="pricing.mode">
-          <Field required label="Learner Access" error={error("pricing.mode")}>
-            <select
-              aria-required="true"
-              disabled={!!course.firstPublishedAt}
-              value={data.pricing.mode}
-              onChange={event =>
-                change(current => ({
-                  ...current,
-                  pricing: {
-                    ...current.pricing,
-                    mode: event.target.value as "free" | "paid",
-                    amount: event.target.value === "free" ? 0 : current.pricing.amount
-                  }
-                }))
-              }
-            >
-              <option value="free">Free enrollment</option>
-              <option value="paid">One-time purchase</option>
-            </select>
-          </Field>
+        <div data-course-path="pricing.mode" className="course-access-cards" role="radiogroup" aria-label="Learner Access">
+          {(
+            [
+              ["free", "Free Course", "Anyone can enroll. No payout setup."],
+              ["paid", "Paid Course", "A one-time purchase. Needs verified payouts."]
+            ] as const
+          ).map(([mode, label, hint]) => (
+            <label key={mode} className="course-access-card" data-selected={data.pricing.mode === mode}>
+              <input
+                type="radio"
+                name="course-access"
+                checked={data.pricing.mode === mode}
+                disabled={!!course.firstPublishedAt}
+                onChange={() =>
+                  change(current => ({
+                    ...current,
+                    pricing: {
+                      ...current.pricing,
+                      mode,
+                      amount: mode === "free" ? 0 : current.pricing.amount
+                    }
+                  }))
+                }
+              />
+              <strong>{label}</strong>
+              <span>{hint}</span>
+            </label>
+          ))}
+          {error("pricing.mode") && <small className="field-error">{error("pricing.mode")}</small>}
         </div>
         {paid && (
           <div data-course-path="pricing.amount">
@@ -99,7 +107,12 @@ export function CoursePricingFields({
           </select>
         </Field>
       </div>
-      {license && <p className="small muted course-permissions-summary">{license.text}</p>}
+      {license && (
+        <details className="course-permissions-summary">
+          <summary>View License Terms</summary>
+          <p className="small muted preserve-lines">{license.text}</p>
+        </details>
+      )}
       <div data-course-path="attribution">
         <Field
           label="Attribution (Optional)"

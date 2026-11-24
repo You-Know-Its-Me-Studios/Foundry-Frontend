@@ -1,3 +1,4 @@
+import { CaretDown } from "@phosphor-icons/react";
 import {
   fileReady,
   inspectionPending,
@@ -66,13 +67,13 @@ function AddCourseFiles({
       <button
         ref={trigger}
         type="button"
-        className="button subtle"
+        className="button subtle course-files-add-trigger"
         disabled={disabled}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(value => !value)}
       >
-        Add Files <span aria-hidden="true">⌄</span>
+        Add Files <CaretDown size={14} aria-hidden="true" />
       </button>
       {open && (
         <div id={id} className="course-files-add-options">

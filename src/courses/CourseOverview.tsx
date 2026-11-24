@@ -31,7 +31,6 @@ import { CourseReviews, CourseReportForm } from "./CourseReviews";
 
 import { courseAuthoringTitle } from "./courseAuthoring";
 
-import { CourseListingCard } from "./CourseListingCard";
 
 import { coursePath, courseVersion, safeCourseReturn } from "./coursePaths";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
@@ -59,8 +58,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
   const person = usePerson(),
     [params] = useSearchParams(),
     version = courseVersion(params),
-    returnTo = params.get("returnTo"),
-    listing = preview && params.get("listing") === "true";
+    returnTo = params.get("returnTo");
 
   const overviewResource = courseOverviewResource(courseId, version, preview);
   const state = useExpansion(overviewResource.key, overviewResource.load);
@@ -89,29 +87,6 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
       >
         {data && (
           <>
-            {listing ? (
-              <section className="course-listing-preview">
-                <h1>Listing Preview</h1>
-                <p className="muted">
-                  This is how the current draft appears in the course directory.
-                </p>
-                <CourseListingCard
-                  preview
-                  returnTo={returnTo}
-                  creator={data.creator}
-                  course={{
-                    ...data.course,
-                    title: data.details.title,
-                    summary: data.details.summary,
-                    thumbnailId: data.details.thumbnailId,
-                    difficulty: data.details.difficulty,
-                    pricingMode: data.details.pricing.mode,
-                    price: { amount: data.details.pricing.amount, currency: "usd" }
-                  }}
-                />
-              </section>
-            ) : (
-              <>
                 <header className="course-page-heading">
                   <div>
                     {(data.details.categories[0] || data.details.difficulty) && (
@@ -373,8 +348,6 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                     )}
                   </aside>
                 </div>
-              </>
-            )}
             {!preview && (
               <>
                 <CourseReviews courseId={courseId} ownerId={data.course.ownerId} />

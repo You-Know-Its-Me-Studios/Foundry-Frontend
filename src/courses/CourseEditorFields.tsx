@@ -255,6 +255,61 @@ function CourseChoices({
     </div>
   );
 }
+/** Selectable chips for a short list of choices. */
+function CourseChips({
+  label,
+  path,
+  values,
+  options,
+  change,
+  required = false,
+  error
+}: {
+  label: string;
+  path: string;
+  values: string[];
+  options: { value: string; label: string }[];
+  change: (value: string[]) => void;
+  required?: boolean;
+  error?: string;
+}) {
+  const disabled = useContext(CourseEditorPendingContext),
+    id = useId();
+  return (
+    <div data-course-path={path} className={`field course-page-chips${error ? " field-invalid" : ""}`}>
+      <span id={id}>
+        {label}
+        {required && (
+          <span className="required" aria-hidden="true">
+            {" "}
+            *
+          </span>
+        )}
+      </span>
+      <div className="course-chips" role="group" aria-labelledby={id}>
+        {options.map(option => (
+          <button
+            key={option.value}
+            type="button"
+            className="course-chip"
+            aria-pressed={values.includes(option.value)}
+            disabled={disabled}
+            onClick={() =>
+              change(
+                values.includes(option.value)
+                  ? values.filter(value => value !== option.value)
+                  : [...values, option.value]
+              )
+            }
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+      {error && <small className="field-error">{error}</small>}
+    </div>
+  );
+}
 export function CoursePageFields({
   data,
   change,
@@ -325,8 +380,8 @@ export function CoursePageFields({
         />
       </div>
       <div className="course-page-taxonomy">
-        <CourseChoices
-          label="Categories"
+        <CourseChips
+          label="Category"
           path="categories"
           required
           values={data.categories}
@@ -630,38 +685,52 @@ export function CoursePageFields({
       <section className="course-page-ai">
         <h3>AI Disclosure</h3>
         <p className="small muted">Select how AI was used to create this course, if applicable.</p>
-        <div className="course-page-ai-options">
+        <div className="course-chips" role="group" aria-label="AI Disclosure">
+          <button
+            type="button"
+            className="course-chip"
+            aria-pressed={data.teachesAiWorkflow}
+            onClick={() =>
+              change(current => ({ ...current, teachesAiWorkflow: !current.teachesAiWorkflow }))
+            }
+          >
+            Teaches an AI Workflow
+          </button>
           {options.aiUses.map(value => (
-            <CheckField
+            <button
               key={value}
-              label={
-                { writing: "Writing", narration: "Narration", images: "Images", code: "Code" }[
-                  value
-                ]
-              }
-              path={`aiUses.${value}`}
-              checked={data.aiUses.includes(value)}
-              change={checked =>
+              type="button"
+              className="course-chip"
+              aria-pressed={data.aiUses.includes(value)}
+              onClick={() =>
                 change(current => ({
                   ...current,
-                  aiUses: checked
-                    ? [...current.aiUses, value]
-                    : current.aiUses.filter(item => item !== value)
+                  aiUses: current.aiUses.includes(value)
+                    ? current.aiUses.filter(item => item !== value)
+                    : [...current.aiUses, value]
                 }))
               }
-            />
+            >
+              {
+                {
+                  writing: "AI-Assisted Writing",
+                  narration: "AI-Assisted Narration",
+                  images: "AI-Assisted Images",
+                  code: "AI-Assisted Code"
+                }[value]
+              }
+            </button>
           ))}
+          <button
+            type="button"
+            className="course-chip"
+            aria-pressed={!data.teachesAiWorkflow && !data.aiUses.length}
+            onClick={() => change(current => ({ ...current, teachesAiWorkflow: false, aiUses: [] }))}
+          >
+            No AI Used
+          </button>
         </div>
         <div className="course-page-ai-workflow">
-          <CheckField
-            label="This course teaches an AI workflow"
-            path="teachesAiWorkflow"
-            checked={data.teachesAiWorkflow}
-            change={teachesAiWorkflow => change(current => ({ ...current, teachesAiWorkflow }))}
-          />
-          <p className="small muted">
-            Select this when learners use AI as part of the process taught in the course.
-          </p>
           {workflow && (
             <TextField
               path="validationInstruction"

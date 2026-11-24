@@ -1,111 +1,40 @@
-import { CheckCircle, ArrowRight } from "@phosphor-icons/react";
-import type { Course, CourseChecklist, CourseIssue } from "../domain/courses";
-import { ErrorBox } from "../components/ui";
+import type { Course } from "../domain/courses";
 import { CheckField, TextField, type EditorFields } from "./CourseEditorFields";
 import { CoursePricingFields } from "./CoursePricingFields";
-import { courseIssueText } from "./courseFormErrors";
-import { ReadyToSellChecklist, readyToSell, useSellingReadiness } from "../components/ReadyToSell";
+import { ReadyToSellChecklist, useSellingReadiness } from "../components/ReadyToSell";
 
-const confirmations = new Set([
-  "rightsAttested",
-  "testedAttested",
-  "outcomeCompleteAttested",
-  "updateMessage"
-]);
+/** Rights to the included material; a paid course lists it in its checklist. */
+export const courseSellItems = (rightsAttested: boolean) => [
+  { id: "rights", label: "Rights to All Included Material Confirmed", complete: rightsAttested }
+];
 
+/** Section B of Course Details & Pricing: price and license, the paid-course checklist and the
+ * final confirmations. Readiness and the publish action are in the editor's footer. */
 export function CoursePublish({
   course,
-  checklist,
-  checking,
-  checkError,
-  retry,
-  openIssue,
-  publish,
-  pending,
-  blocked,
   setupSelling,
   ...fields
 }: EditorFields & {
   course: Course;
-  checklist?: CourseChecklist;
-  checking: boolean;
-  checkError?: Error;
-  retry: () => void;
-  openIssue: (issue: CourseIssue) => void;
-  publish: () => void;
-  pending: boolean;
-  blocked?: string;
   setupSelling: () => void;
 }) {
-  const { data, change, error, files } = fields;
-  const issues = (checklist?.issues || []).filter(issue => !confirmations.has(issue.path));
-  // A paid course passes the Ready to Sell checklist; the server enforces it again on publish.
+  const { data, change, error } = fields;
+  // A paid course passes this checklist; the server enforces it again on publish.
   const paid = data.pricing.mode === "paid";
   const readiness = useSellingReadiness("learning", paid);
-  const sellItems = [
-    { id: "rights", label: "Rights to All Included Material Confirmed", complete: data.rightsAttested }
-  ];
-  const sellReady = !paid || readyToSell(readiness, sellItems);
   return (
     <div className="course-publish">
-      <header className="course-surface-heading">
-        <h1>Publish</h1>
-        <p>
-          Your working draft stays private until you publish it. Publishing releases the saved
-          course, lessons and materials together.
-        </p>
-      </header>
       <CoursePricingFields {...fields} course={course} />
       {paid && (
         <ReadyToSellChecklist
           scope="learning"
           readiness={readiness}
-          items={sellItems}
+          items={courseSellItems(data.rightsAttested)}
           onSetup={setupSelling}
         />
       )}
-      <section className="course-publish-readiness" aria-labelledby="publication-readiness">
-        <div className="course-section-heading">
-          <h2 id="publication-readiness">Publication readiness</h2>
-          <span className="small muted">
-            {data.lessons.length} {data.lessons.length === 1 ? "lesson" : "lessons"} ·{" "}
-            {data.assessments.length} {data.assessments.length === 1 ? "assessment" : "assessments"}{" "}
-            · {data.downloadIds.length} {data.downloadIds.length === 1 ? "download" : "downloads"}
-          </span>
-        </div>
-        {checking ? (
-          <p className="muted" role="status">
-            Checking your latest changes…
-          </p>
-        ) : checkError ? (
-          <>
-            <ErrorBox error={checkError} hideFields />
-            <button className="text-link" type="button" onClick={retry}>
-              Retry Checking Requirements
-            </button>
-          </>
-        ) : !checklist ? (
-          <p className="muted">Checking publication requirements…</p>
-        ) : issues.length ? (
-          <ul className="course-readiness-list">
-            {issues.map((issue, index) => (
-              <li key={`${issue.path}:${index}`}>
-                <button type="button" onClick={() => openIssue(issue)}>
-                  <span>{courseIssueText(issue, data, files)}</span>
-                  <ArrowRight size={17} aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="course-readiness-ready">
-            <CheckCircle size={19} aria-hidden="true" />
-            The course content is ready. Review the confirmations below.
-          </p>
-        )}
-      </section>
       <section className="course-publish-confirmations" aria-labelledby="publication-confirmations">
-        <h2 id="publication-confirmations">Final confirmations</h2>
+        <h2 id="publication-confirmations">Final Confirmations</h2>
         <CheckField
           path="rightsAttested"
           label="I have the rights to publish all included material."
@@ -145,31 +74,6 @@ export function CoursePublish({
           />
         )}
       </section>
-      <div className="course-publish-action">
-        <button
-          type="button"
-          className="button primary"
-          disabled={pending || !!blocked || !sellReady}
-          onClick={publish}
-        >
-          {pending ? "Publishing…" : course.publishedVersion ? (
-            "Publish Changes"
-          ) : (
-            "Publish Course"
-          )}
-          <ArrowRight size={17} aria-hidden="true" />
-        </button>
-        {blocked && (
-          <p className="small muted" role="status">
-            {blocked}
-          </p>
-        )}
-        {!blocked && !sellReady && (
-          <p className="small muted" role="status">
-            Complete the Ready to Sell checklist to publish this paid course.
-          </p>
-        )}
-      </div>
     </div>
   );
 }

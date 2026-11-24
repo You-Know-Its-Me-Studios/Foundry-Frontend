@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import {
-  BookOpen,
-  Browser,
-  RocketLaunch,
-  PencilSimple,
-  Eye,
-  Plus,
-  SidebarSimple
-} from "@phosphor-icons/react";
+import { BookOpen, Eye, Plus, SidebarSimple } from "@phosphor-icons/react";
 import { useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
@@ -35,7 +27,9 @@ import { CoursePageFields, CourseEditorPendingContext } from "./CourseEditorFiel
 import { CourseLessonsFields } from "./CourseLessonEditor";
 import { CourseOutlineEditor } from "./CourseOutlineEditor";
 import { CourseAssessmentFields } from "./CourseAssessmentFields";
-import { CoursePublish } from "./CoursePublish";
+import { CoursePublish, courseSellItems } from "./CoursePublish";
+import { CourseListingCard } from "./CourseListingCard";
+import { readyToSell, useSellingReadiness } from "../components/ReadyToSell";
 import { CourseWorkspaceMenu } from "./CourseWorkspaceMenu";
 import { CourseDeleteDialog } from "./CourseDeleteDialog";
 import { courseAuthoringTitle } from "./courseAuthoring";
@@ -49,10 +43,11 @@ import { SellingRequirements, sellingRequirementsOf } from "../components/Sellin
 import { trackWorkflow } from "../app/siteActivity";
 import { PageLoader } from "../components/loading/Loaders";
 
+/** Two editor tabs. The course page and publishing share the first; older "publish" links
+ * open it too. */
 const areas = [
-  { id: "lessons", label: "Lessons", icon: BookOpen },
-  { id: "course-page", label: "Course Page", icon: Browser },
-  { id: "publish", label: "Publish", icon: RocketLaunch }
+  { id: "course-page", label: "1. Course Details & Pricing" },
+  { id: "lessons", label: "2. Lessons" }
 ] as const;
 const areaFor = (path: string): CourseArea =>
   /^(lessons|sections|exercises|assessments|outlineOrder|materialIds|downloadIds|downloadNames)\b/.test(
@@ -62,7 +57,7 @@ const areaFor = (path: string): CourseArea =>
     : /^(pricing|reuse|attribution|rightsAttested|testedAttested|outcomeCompleteAttested|updateMessage)\b/.test(
           path
         )
-      ? "publish"
+      ? "course-page"
       : "course-page";
 export function CourseEditor() {
   const { courseId = "" } = useParams();
@@ -81,13 +76,18 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     location = useLocation(),
     [query, setQuery] = useSearchParams();
   const options = useExpansion("course-options", () => courseServices.options());
+  const sellReadiness = useSellingReadiness(
+    "learning",
+    editor.form?.pricing.mode === "paid"
+  );
   const requestedArea = query.get("area");
   const oldArea: Record<string, CourseArea> = {
     details: "course-page",
-    pricing: "publish",
-    review: "publish"
+    pricing: "course-page",
+    review: "course-page",
+    publish: "course-page"
   };
-  const oldStage: CourseArea[] = ["course-page", "lessons", "lessons", "publish", "publish"];
+  const oldStage: CourseArea[] = ["course-page", "lessons", "lessons", "course-page", "course-page"];
   const area: CourseArea = areas.some(item => item.id === requestedArea)
     ? (requestedArea as CourseArea)
     : oldArea[requestedArea || ""] ||
@@ -363,7 +363,8 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     change(current => addLesson(current, undefined, undefined, lessonId).data);
     select("lesson", lessonId);
   }
-  async function preview(kind: "course" | "listing" | "lesson" | "assessment", contentId?: string) {
+  /** Opens the learner preview of the whole course; the catalog card previews beside the form. */
+  async function preview() {
     await editor.flush();
     if (editor.hasUnsaved()) throw new Error("Save your latest changes before previewing.");
     const returnTo = location.pathname + location.search;
@@ -372,13 +373,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     } catch {
       /* Position recovery does not affect the saved draft. */
     }
-    const url = coursePath(id, {
-      preview: true,
-      lessonId: kind === "lesson" ? contentId : undefined,
-      testId: kind === "assessment" ? contentId : undefined,
-      returnTo
-    });
-    navigate(kind === "listing" ? `${url}${url.includes("?") ? "&" : "?"}listing=true` : url);
+    navigate(coursePath(id, { preview: true, returnTo }));
   }
   // A paid course opens Selling Requirements instead of a generic error; the draft stays saved.
   // "publish" retries the publish after setup; "setup" only completes the requirements.
@@ -474,24 +469,39 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
       : course.publishedVersion
         ? "Unpublished"
         : "Draft";
-  const previewKind =
-    area === "lessons"
-      ? selectedAssessment
-        ? "assessment"
-        : selectedLesson
-          ? "lesson"
-          : "course"
-      : "course";
-  const previewLabel =
-    area === "lessons"
-      ? selectedAssessment
-        ? "Preview Assessment"
-        : selectedLesson
-          ? "Preview Lesson"
-          : "Preview Course"
-      : area === "course-page"
-        ? "Preview Course Page"
-        : "Preview Course";
+  const canDiscard = !!course.publishedVersion && (editor.hasDraft || editor.dirty);
+  const readinessIssues = [
+    ...new Map(
+      (checklist?.issues || []).map(issue => {
+        const text = courseIssueText(issue, data, files);
+        return [text, { issue, text }] as const;
+      })
+    ).values()
+  ];
+  const sellBlocked = data.pricing.mode === "paid" && !readyToSell(sellReadiness, courseSellItems(data.rightsAttested));
+  const blockers = [
+    ...readinessIssues.map(item => item.text),
+    ...(sellBlocked ? ["The Paid Course Checklist"] : [])
+  ];
+  const blockedReason = uploading
+    ? "Wait for files to finish uploading and attaching."
+    : editor.conflict
+      ? "Resolve the draft conflict before publishing."
+      : undefined;
+  const retryChecklist = () =>
+    void run(async () => {
+      const input = latest.current!;
+      setChecking(true);
+      try {
+        const result = await validateForm(input);
+        if (input === latest.current) {
+          setChecklist(result);
+          setCheckError(undefined);
+        }
+      } finally {
+        setChecking(false);
+      }
+    });
   return (
     <div
       ref={form}
@@ -500,28 +510,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     >
       <header className="course-workspace-header">
         <div className="course-workspace-identity">
-          <label className="course-workspace-title">
-            <span className="sr-only">Course title, required to publish</span>
-            <input
-              aria-required="true"
-              aria-invalid={!!fields.title || undefined}
-              aria-describedby={fields.title ? "workspace-title-error" : undefined}
-              maxLength={200}
-              placeholder="New course"
-              value={data.title}
-              disabled={editingLocked}
-              onChange={event => change(current => ({ ...current, title: event.target.value }))}
-            />
-            <PencilSimple size={16} aria-hidden="true" />
-            <span className="required" aria-hidden="true">
-              *
-            </span>
-          </label>
-          {fields.title && (
-            <span id="workspace-title-error" className="sr-only">
-              {fields.title}
-            </span>
-          )}
+          <h1 className="course-workspace-title">{courseAuthoringTitle(data.title)}</h1>
           <div className="course-workspace-status">
             <Badge>{publication}</Badge>
             <span
@@ -541,82 +530,97 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                 Retry
               </button>
             )}
-            {editor.dirty && data.title !== editor.draft?.data.title && (
-              <span>Title awaiting save</span>
-            )}
           </div>
         </div>
         <div className="course-workspace-header-actions">
-          <span className="course-required-note">* Required to publish</span>
-          <button
-            type="button"
-            className="icon-button course-sidebar-toggle"
-            aria-controls="course-workspace-sidebar"
-            aria-expanded={!sidebarHidden}
-            aria-label={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
-            title={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
-            onClick={() => setSidebarHidden(!sidebarHidden)}
-          >
-            <SidebarSimple size={18} aria-hidden="true" />
-          </button>
-          <div className="course-preview-control">
+          {area === "lessons" && (
             <button
               type="button"
-              className="button subtle"
-              disabled={pending || uploading || !!editor.conflict}
-              onClick={() =>
-                void run(() => preview(previewKind, selectedAssessment || selectedLesson))
-              }
+              className="icon-button course-sidebar-toggle"
+              aria-controls="course-workspace-sidebar"
+              aria-expanded={!sidebarHidden}
+              aria-label={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
+              title={sidebarHidden ? "Show Course Sidebar" : "Hide Course Sidebar"}
+              onClick={() => setSidebarHidden(!sidebarHidden)}
             >
-              <Eye size={17} aria-hidden="true" />
-              {previewLabel}
+              <SidebarSimple size={18} aria-hidden="true" />
             </button>
-            <CourseWorkspaceMenu label="Other preview options" compact>
-              <button
-                type="button"
-                disabled={pending || uploading || !!editor.conflict}
-                onClick={() => void run(() => preview("course"))}
-              >
-                Preview Full Course
-              </button>
-              <button
-                type="button"
-                disabled={pending || uploading || !!editor.conflict}
-                onClick={() => void run(() => preview("listing"))}
-              >
-                Preview Listing Card
-              </button>
-            </CourseWorkspaceMenu>
-          </div>
+          )}
           <button
             type="button"
-            className="button primary"
-            disabled={pending || editor.saving || !!editor.conflict}
-            onClick={() => void run(saveDraft)}
+            className="button subtle"
+            disabled={pending || uploading || !!editor.conflict}
+            onClick={() => void run(preview)}
           >
-            {"Save Draft"}
+            <Eye size={17} aria-hidden="true" />
+            Preview Course
           </button>
+          {/* One action is a button; two share a menu. */}
+          {canDiscard ? (
+            <CourseWorkspaceMenu label="Course Actions">
+              <button
+                type="button"
+                disabled={pending || editor.saving || uploading}
+                onClick={() => setDiscard(true)}
+              >
+                Discard Unpublished Changes
+              </button>
+              <button
+                type="button"
+                className="danger-text"
+                disabled={pending || editor.saving || uploading}
+                onClick={() => setDeleteOpen(true)}
+              >
+                Delete Course
+              </button>
+            </CourseWorkspaceMenu>
+          ) : (
+            <button
+              type="button"
+              className="button subtle course-delete-draft"
+              disabled={pending || editor.saving || uploading}
+              onClick={() => setDeleteOpen(true)}
+            >
+              {course.publishedVersion ? "Delete Course" : "Delete Draft"}
+            </button>
+          )}
+          {area === "lessons" && (
+            <button
+              type="button"
+              className="button primary"
+              disabled={pending || editor.saving || !!editor.conflict}
+              onClick={() => void run(saveDraft)}
+            >
+              Save Draft
+            </button>
+          )}
         </div>
       </header>
-      <div className="course-workspace-layout" data-sidebar={sidebarHidden ? "hidden" : undefined}>
+      <nav className="tab-bar course-editor-tabs" aria-label="Course Editor">
+        {areas.map(({ id: areaId, label }) => (
+          <button
+            key={areaId}
+            type="button"
+            className={area === areaId ? "active" : undefined}
+            aria-current={area === areaId ? "page" : undefined}
+            onClick={() => setArea(areaId)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div
+        className="course-workspace-layout"
+        data-area={area}
+        data-sidebar={sidebarHidden || area !== "lessons" ? "hidden" : undefined}
+      >
+        {/* The sidebar is the Lessons tab's; it stays mounted so a file upload carries on. */}
         <aside
           id="course-workspace-sidebar"
           className="course-workspace-sidebar"
           inert={editingLocked}
+          hidden={area !== "lessons"}
         >
-          <nav className="course-workspace-areas" aria-label="Course authoring areas">
-            {areas.map(({ id: areaId, label, icon: Icon }) => (
-              <button
-                key={areaId}
-                type="button"
-                aria-current={area === areaId ? "page" : undefined}
-                onClick={() => setArea(areaId)}
-              >
-                <Icon size={19} aria-hidden="true" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </nav>
           {area === "lessons" && (
             <div
               className="tab-bar course-sidebar-tabs"
@@ -691,27 +695,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               onSelectLesson={lesson => select("lesson", lesson)}
             />
           </div>
-          <div className="course-workspace-course-actions">
-            <CourseWorkspaceMenu label="Course Actions">
-              {!!course.publishedVersion && (editor.hasDraft || editor.dirty) && (
-                <button
-                  type="button"
-                  disabled={pending || editor.saving || uploading}
-                  onClick={() => setDiscard(true)}
-                >
-                  Discard Unpublished Changes
-                </button>
-              )}
-              <button
-                type="button"
-                className="danger-text"
-                disabled={pending || editor.saving || uploading}
-                onClick={() => setDeleteOpen(true)}
-              >
-                Delete Course
-              </button>
-            </CourseWorkspaceMenu>
-          </div>
         </aside>
         <div className="course-workspace-main">
           <div className="course-workspace-feedback">
@@ -763,13 +746,38 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           <CourseEditorPendingContext.Provider value={editingLocked}>
             <fieldset disabled={editingLocked} className="course-workspace-fields">
               {area === "course-page" && (
-                <CoursePageFields
-                  {...props}
-                  courseId={id}
-                  refresh={refresh}
-                  setBusy={setBusy}
-                  persist={editor.persist}
-                />
+                <div className="course-details-layout">
+                  <div className="course-details-main">
+                    <CoursePageFields
+                      {...props}
+                      courseId={id}
+                      refresh={refresh}
+                      setBusy={setBusy}
+                      persist={editor.persist}
+                    />
+                    <CoursePublish
+                      {...props}
+                      course={course}
+                      setupSelling={() => setSellingOpen("setup")}
+                    />
+                  </div>
+                  <aside className="course-details-aside" aria-label="Live Catalog Card Preview">
+                    <p className="small muted">Live Catalog Card Preview</p>
+                    <CourseListingCard
+                      preview
+                      lessonCount={data.lessons.length}
+                      course={{
+                        ...course,
+                        title: data.title,
+                        summary: data.summary,
+                        thumbnailId: data.imageIds?.[0] ?? data.thumbnailId,
+                        difficulty: data.difficulty,
+                        pricingMode: data.pricing.mode,
+                        price: { amount: data.pricing.amount, currency: "usd" }
+                      }}
+                    />
+                  </aside>
+                </div>
               )}
               {area === "lessons" &&
                 (selectedAssessment ? (
@@ -806,48 +814,72 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                     )}
                   </section>
                 ))}
-              {area === "publish" && (
-                <CoursePublish
-                  {...props}
-                  course={course}
-                  checklist={checklist}
-                  setupSelling={() => setSellingOpen("setup")}
-                  checking={checking}
-                  checkError={checkError ? courseFormError(checkError) : undefined}
-                  pending={publishing}
-                  blocked={
-                    uploading
-                      ? "Wait for files to finish uploading and attaching."
-                      : editor.conflict
-                        ? "Resolve the draft conflict before publishing."
-                        : undefined
-                  }
-                  retry={() =>
-                    void run(async () => {
-                      const input = latest.current!;
-                      setChecking(true);
-                      try {
-                        const result = await validateForm(input);
-                        if (input === latest.current) {
-                          setChecklist(result);
-                          setCheckError(undefined);
-                        }
-                      } finally {
-                        setChecking(false);
-                      }
-                    })
-                  }
-                  openIssue={issue => {
-                    setIssues(checklist?.issues || [issue]);
-                    jump(issue.path);
-                  }}
-                  publish={() => void run(publishCourse)}
-                />
-              )}
             </fieldset>
           </CourseEditorPendingContext.Provider>
         </div>
       </div>
+      {area === "course-page" && (
+        <div className="course-editor-footer">
+          {checking && !checklist ? (
+            <span className="course-footer-status">Checking requirements…</span>
+          ) : checkError ? (
+            <span className="course-footer-status">
+              Requirements could not be checked.{" "}
+              <button type="button" className="text-link" onClick={retryChecklist}>
+                Retry
+              </button>
+            </span>
+          ) : (
+            <span className="course-footer-status" data-ready={!blockers.length}>
+              {blockers.length
+                ? `○ ${blockers.length} required ${blockers.length === 1 ? "item" : "items"} left`
+                : "✓ Ready to publish"}
+            </span>
+          )}
+          {readinessIssues.length > 0 && (
+            <ul className="course-readiness-pills" aria-label="Publication Readiness">
+              {readinessIssues.map(({ issue, text }) => (
+                <li key={text}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIssues(checklist?.issues || [issue]);
+                      jump(issue.path);
+                    }}
+                  >
+                    ○ {text}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {blockedReason && <span className="small muted">{blockedReason}</span>}
+          <div className="actions">
+            <button
+              type="button"
+              className="button subtle"
+              disabled={pending || editor.saving || !!editor.conflict}
+              onClick={() => void run(saveDraft)}
+            >
+              Save Draft
+            </button>
+            <button
+              type="button"
+              className="button primary"
+              disabled={publishing || pending || !!blockedReason || blockers.length > 0}
+              onClick={() => void run(publishCourse)}
+            >
+              {publishing
+                ? "Publishing…"
+                : course.publishedVersion
+                  ? "Publish Changes"
+                  : data.pricing.mode === "paid"
+                    ? "Publish Paid Course"
+                    : "Publish Free Course"}
+            </button>
+          </div>
+        </div>
+      )}
       {deleteOpen && (
         <CourseDeleteDialog
           courseId={id}

@@ -133,9 +133,6 @@ export function CourseLessonsFields({
                 if (event.key === "Enter") event.preventDefault();
               }}
             />
-            <span className="required" aria-hidden="true">
-              *
-            </span>
           </div>
           {error(`${path}.title`) && (
             <p id={`lesson-title-error-${selected.id}`} className="field-error" role="alert">
