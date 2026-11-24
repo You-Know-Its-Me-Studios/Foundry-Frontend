@@ -1,11 +1,5 @@
 import { useRef, useState } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  DotsSixVertical,
-  PencilSimple,
-  Trash
-} from "@phosphor-icons/react";
+import { DotsSixVertical, PencilSimple, Trash } from "@phosphor-icons/react";
 import type { MarketProductInput } from "../domain/marketplace";
 import { Field } from "./ui";
 import { UploadField } from "./ui/upload-field";
@@ -141,7 +135,7 @@ export function MarketplacePreviewEditor({
                     media={item.media}
                     src={item.url}
                     alt={item.alt || `Image ${imagePos + 1}`}
-                    imageWidth={isMain ? 1024 : 512}
+                    imageWidth={isMain ? 768 : 512}
                   />
                   {isMain && <span className="preview-gallery-badge">Main Cover</span>}
                   {imageEntries.length > 1 && (
@@ -155,28 +149,6 @@ export function MarketplacePreviewEditor({
                     {item.alt || `Image ${imagePos + 1}`}
                   </span>
                   <div className="preview-gallery-buttons">
-                    {imageEntries.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          className="icon-button"
-                          aria-label={`Move Image ${imagePos + 1} Earlier`}
-                          disabled={imagePos === 0}
-                          onClick={() => reorderImages(imagePos, imagePos - 1)}
-                        >
-                          <ArrowLeft size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-button"
-                          aria-label={`Move Image ${imagePos + 1} Later`}
-                          disabled={imagePos === imageEntries.length - 1}
-                          onClick={() => reorderImages(imagePos, imagePos + 1)}
-                        >
-                          <ArrowRight size={14} />
-                        </button>
-                      </>
-                    )}
                     <button
                       type="button"
                       className="icon-button"

@@ -195,7 +195,7 @@ export function ListingImageManager({
                         ? "Resource thumbnail preview"
                         : `Listing image ${index + 1}`
                     }
-                    imageWidth={isMain ? 1024 : 512}
+                    imageWidth={isMain ? 768 : 512}
                     sizes={isMain ? "360px" : "180px"}
                   />
                   {isMain && (
@@ -214,28 +214,6 @@ export function ListingImageManager({
                     {thumbnail && isMain ? "Thumbnail" : `Image ${index + 1}`}
                   </span>
                   <div className="preview-gallery-buttons">
-                    {ids.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          className="icon-button"
-                          aria-label={`Move Image ${index + 1} Earlier`}
-                          disabled={index === 0}
-                          onClick={() => reorder(index, index - 1)}
-                        >
-                          <ArrowLeft size={14} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-button"
-                          aria-label={`Move Image ${index + 1} Later`}
-                          disabled={index === ids.length - 1}
-                          onClick={() => reorder(index, index + 1)}
-                        >
-                          <ArrowRight size={14} />
-                        </button>
-                      </>
-                    )}
                     <button
                       type="button"
                       className="icon-button"
