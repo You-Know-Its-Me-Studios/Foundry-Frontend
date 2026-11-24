@@ -44,6 +44,7 @@ import { TermsEditor } from "../components/TermsEditor";
 import { Freshness } from "../components/CollaborationUtilities";
 import { profilePath } from "../domain/profile-path";
 import { endOfLocalDay } from "../domain/working-time";
+import { ProjectHubLink } from "../components/ProjectHubLink";
 export function Manage() {
   return (
     <RequireSession>
@@ -103,6 +104,7 @@ function ProjectManagement() {
                     ? "Archived"
                     : enumLabel(p.recruitment)}
               </Badge>
+              <ProjectHubLink projectId={p.id} />
               {owner && p.status === "published" && (
                 <Link
                   className="text-link"

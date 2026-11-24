@@ -28,6 +28,7 @@ import { Avatar, Badge, DateLabel, Empty, MediaLink, ProjectMedia, ReportButton,
 import { profilePath } from "../domain/profile-path";
 import { BuiltWithSection, useBuiltWith } from "../components/MarketTrust";
 import { RecruitmentHistory } from "./RecruitmentHistory";
+import { ProjectHubLink } from "../components/ProjectHubLink";
 
 export function ProjectDetail() {
   const { projectId } = useParams();
@@ -134,11 +135,14 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                   By {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
                 </p>
               </div>
-              {person?.id === p.ownerId && (
+              {(person?.id === p.ownerId || team.some(member => member.profileId === person?.id)) && (
                 <div className="actions">
-                  <Link className="button" to={`/manage/${p.id}`}>
-                    Manage Project <ArrowRight size={17} />
-                  </Link>
+                  {person?.id === p.ownerId && (
+                    <Link className="button" to={`/manage/${p.id}`}>
+                      Manage Project <ArrowRight size={17} />
+                    </Link>
+                  )}
+                  <ProjectHubLink projectId={p.id} />
                 </div>
               )}
             </div>

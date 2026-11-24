@@ -335,6 +335,8 @@ function CommunityWorkspace() {
   ) : (
     <HubBriefingActions
       communityId={communityId}
+      projectId={community.projectId}
+      projectOwner={person.id === community.ownerId}
       canManage={
         person.id === community.ownerId ||
         !!community.permissions?.owner ||
@@ -775,18 +777,34 @@ function HubBriefingActions({
   canManage,
   leaveLabel,
   pending,
-  leave
+  leave,
+  projectId,
+  projectOwner = false
 }: {
   communityId: string;
   canManage: boolean;
   leaveLabel?: string;
   pending: boolean;
   leave: () => void;
+  /** The Foundry project this Hub belongs to, when the member can see it. */
+  projectId?: string;
+  projectOwner?: boolean;
 }) {
   const [packOpen, setPackOpen] = useState(false),
     [more, setMore] = useState<HTMLButtonElement | null>(null);
   return (
     <div className="alloy-actions alloy-briefing-actions">
+      {projectId && (
+        <Link
+          className="alloy-secondary"
+          to={projectOwner ? `/manage/${encodeURIComponent(projectId)}` : `/projects/${encodeURIComponent(projectId)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Foundry Project (Opens in a New Tab)"
+        >
+          Foundry Project <ArrowUpRight size={15} aria-hidden="true" />
+        </Link>
+      )}
       <button type="button" className="alloy-secondary" onClick={() => setPackOpen(true)}>
         Team Context Pack
       </button>

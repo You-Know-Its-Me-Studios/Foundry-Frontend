@@ -8,6 +8,7 @@ import { shouldDismissOnEscape } from "./keyboardShortcuts";
 export function HeaderNavigation({
   pathname,
   open = false,
+  signedIn = false,
   alloy,
   unread = 0,
   unreadError,
@@ -15,12 +16,15 @@ export function HeaderNavigation({
 }: {
   pathname: string;
   open?: boolean;
+  /** Signed-in members also reach their Workspace from the main navigation. */
+  signedIn?: boolean;
   /** Supplied only once the signed-in account is confirmed to have Alloy access. */
   alloy?: string;
   unread?: number;
   unreadError?: string;
   children?: ReactNode;
 }) {
+  const current = publicDestination(pathname, signedIn);
   return (
     <div id="app-navigation" className="site-navigation" data-open={open}>
       <nav className="primary-navigation" aria-label="Main Navigation">
@@ -28,14 +32,16 @@ export function HeaderNavigation({
           ["/", "Home"],
           ["/projects", "Projects"],
           ["/people", "People"],
-          ["/learning", "Learning"]
+          ["/marketplace", "Marketplace"],
+          ["/learning", "Learning"],
+          ...(signedIn ? [["/workspace", "Workspace"]] : [])
         ].map(([path, title]) => (
           <Link
             key={path}
             to={path}
             prefetch="intent"
-            className={publicDestination(pathname) === path ? "active" : undefined}
-            aria-current={publicDestination(pathname) === path ? "page" : undefined}
+            className={current === path ? "active" : undefined}
+            aria-current={current === path ? "page" : undefined}
           >
             {title}
           </Link>
@@ -100,7 +106,6 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
         <summary>More</summary>
         <div>
           <NavLink to="/how-it-works" prefetch="intent">How It Works</NavLink>
-          <NavLink to="/marketplace" prefetch="intent">Marketplace</NavLink>
           <NavLink to="/news" prefetch="intent">News</NavLink>
           <NavLink to="/pricing" prefetch="intent">Pricing</NavLink>
           <NavLink to="/roadmap" prefetch="intent">Roadmap</NavLink>

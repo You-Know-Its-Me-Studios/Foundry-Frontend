@@ -18,6 +18,7 @@ export function MessagesDialog({ initial }: { initial: MessageTarget }) {
   const [view, setView] = useState<MessageTarget>(initial);
   useEffect(() => setView(initial), [initial]);
   const titleId = useId();
+  const alloy = hasAlloyWorkspace(useAlloyAccess().data);
   const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {
     opener.current = document.activeElement as HTMLElement | null;
@@ -39,6 +40,17 @@ export function MessagesDialog({ initial }: { initial: MessageTarget }) {
     >
       <header className="messages-dock-head">
         <h2 id={titleId}>Messages</h2>
+        {/* These are the member's Alloy direct messages, so they continue in Alloy. */}
+        {alloy && (
+          <Link
+            className="text-link small messages-in-alloy"
+            to="/alloy/messages"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open in Alloy <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+        )}
         <button type="button" className="icon-button" aria-label="Close messages" onClick={closeMessages}>
           <X size={20} />
         </button>

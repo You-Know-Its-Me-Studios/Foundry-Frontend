@@ -42,7 +42,11 @@ export function workspaceContext(path: string): string | undefined {
     return "/workspace/projects";
   return undefined;
 }
-export function publicDestination(path: string) {
+/** A signed-in member's own work, highlighted as Workspace in the main navigation. */
+const workspacePath = (path: string) =>
+  /^\/(?:workspace|manage|account)(?:\/|$)/.test(path) || ["/my-files", "/bookmarks", "/notifications"].includes(path);
+export function publicDestination(path: string, signedIn = false) {
+  if (signedIn && workspacePath(path)) return "/workspace";
   if (path === "/" || path.startsWith("/workspace")) return "/";
   if (/^\/(projects|manage)(\/|$)/.test(path)) return "/projects";
   if (/^\/(people|portfolio|crews)(\/|$)/.test(path)) return "/people";

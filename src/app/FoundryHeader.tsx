@@ -14,6 +14,7 @@ export const FoundryHeader = forwardRef<
     pathname: string;
     open?: boolean;
     collapsed?: boolean;
+    signedIn?: boolean;
     alloy?: string;
     unread?: number;
     unreadError?: string;
@@ -28,6 +29,7 @@ export const FoundryHeader = forwardRef<
     pathname,
     open = false,
     collapsed,
+    signedIn,
     alloy,
     unread,
     unreadError,
@@ -68,6 +70,7 @@ export const FoundryHeader = forwardRef<
         <HeaderNavigation
           pathname={pathname}
           open={open}
+          signedIn={signedIn}
           alloy={alloy}
           unread={unread}
           unreadError={unreadError}

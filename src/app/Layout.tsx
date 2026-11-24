@@ -322,6 +322,7 @@ function FoundryLayout() {
           pathname={location.pathname}
           collapsed={collapsedNavigation}
           open={menu}
+          signedIn={!!person}
           alloy={alloyEntry}
           unread={alloyUnread}
           unreadError={alloyUnreadError}

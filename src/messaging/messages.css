@@ -30,6 +30,10 @@
   margin: 0;
   font-size: 18px;
 }
+/* Open in Alloy sits beside the close button. */
+.messages-dock-head .messages-in-alloy {
+  margin-left: auto;
+}
 .messages-dock .messages-empty {
   padding: 24px 0;
 }
