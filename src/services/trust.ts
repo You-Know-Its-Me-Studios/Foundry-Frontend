@@ -14,6 +14,8 @@ export type PackagePreview = {
   extensions: { extension: string; files: number; size: number }[];
   otherExtensions: number;
   readme: { path: string; truncated: boolean; text?: string } | null;
+  /** Setup excerpt from the package's QUICKSTART, INSTALL, README or SKILL file (coding assistant tools only). */
+  quickStart?: { path: string; text: string };
   entries?: PackageEntry[];
 };
 export type Graduate = {

@@ -34,9 +34,9 @@ import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { marketplaceServices as market } from "../services/marketplace";
 import { authenticationPath } from "../domain/application";
-import type { MarketQuote } from "../domain/marketplace";
+import { CODING_ASSISTANT_CATEGORY, type MarketQuote } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
-import { UsedInProjects, usePackagePreviews, useProductProjects, WhatsInside } from "../components/MarketTrust";
+import { QuickStart, UsedInProjects, usePackagePreviews, useProductProjects, WhatsInside } from "../components/MarketTrust";
 import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { marketProductResource } from "../app/pageResources";
 
@@ -679,6 +679,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         </div>
                       </dl>
                     </div>
+                    {p.category === CODING_ASSISTANT_CATEGORY && <QuickStart product={p} packages={!preview} />}
                     {!preview && <WhatsInside productId={p.id} />}
                     {p.bundleProductIds.length > 0 && (
                       <section className="commerce-included-products" aria-labelledby="included-products-heading">

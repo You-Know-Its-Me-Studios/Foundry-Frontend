@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { CaretDown, CaretUp, FileArchive } from "@phosphor-icons/react";
+import { CaretDown, CaretUp, Check, Copy, FileArchive, Terminal } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import type { ResourceOptions } from "../app/resources";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "./ApplicationNavigation";
 import { marketFileSize } from "./MarketplaceUI";
 import { ErrorBox } from "./ui";
+import type { MarketProduct } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
 import { marketplaceServices } from "../services/marketplace";
 import { trustApi, type PackagePreview as Preview } from "../services/trust";
@@ -329,6 +330,61 @@ export function CourseGraduates({ courseId }: { courseId: string }) {
         </label>
       )}
       <ErrorBox error={task.error} />
+    </section>
+  );
+}
+
+/** Where each declared agent reads add-ons from, for packages without their own setup file. */
+const AGENT_SETUP: Record<string, string> = {
+  "claude-code":
+    "Claude Code: unzip into your project's .claude/ folder (or ~/.claude/ for every project). Skills go in .claude/skills/<name>/, commands in .claude/commands/ and subagents in .claude/agents/.",
+  codex:
+    "Codex: put AGENTS.md instructions in your project root, and skills or prompts in ~/.codex/ (skills in ~/.codex/skills/<name>/)."
+};
+
+/** Coding assistant tools: the package's own setup steps, or where the declared agents read them. */
+export function QuickStart({ product, packages = true }: { product: MarketProduct; packages?: boolean }) {
+  const state = usePackagePreviews(product.id, { enabled: packages });
+  const [copied, setCopied] = useState<"copied" | "failed">();
+  const found = state.data?.packages.find(item => item.quickStart)?.quickStart;
+  const agents = (product.codingCompatibility?.agents || []).filter(agent => AGENT_SETUP[agent]);
+  const text =
+    found?.text ||
+    [
+      "Unzip the download after purchase.",
+      ...agents.map(agent => AGENT_SETUP[agent]),
+      ...(agents.length ? [] : ["Follow the README included in the package to install it in your coding agent."])
+    ].join("\n\n");
+  if (packages && state.loading && !state.data) return null;
+  const copy = async () => {
+    try {
+      if (!navigator.clipboard) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(text);
+      setCopied("copied");
+    } catch {
+      setCopied("failed");
+    }
+  };
+  return (
+    <section className={styles.quickStart} aria-labelledby="quick-start-heading">
+      <div className={styles.quickStartHeader}>
+        <h3 id="quick-start-heading">
+          <Terminal size={17} aria-hidden="true" /> Quick Start
+        </h3>
+        <button type="button" className="button subtle small" onClick={() => void copy()}>
+          {copied === "copied" ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+          {copied === "copied" ? "Copied" : "Copy"}
+        </button>
+      </div>
+      <p className="small muted">
+        {found ? `From ${found.path} in this package.` : "This package has no setup file yet. Where your coding agent reads it:"}
+      </p>
+      <pre className={styles.readme}>
+        <code>{text}</code>
+      </pre>
+      <p className="small muted" role="status">
+        {copied === "failed" ? "Copying is unavailable in this browser. Select the text to copy it." : ""}
+      </p>
     </section>
   );
 }

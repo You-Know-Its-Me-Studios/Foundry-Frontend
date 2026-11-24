@@ -235,3 +235,24 @@
     align-self: flex-start;
   }
 }
+
+.quickStart {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+.quickStartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.quickStartHeader h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.quickStart p {
+  margin: 0;
+}
