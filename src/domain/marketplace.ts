@@ -201,6 +201,8 @@ export interface MarketRelease {
   state: "draft" | "scheduled" | "published" | "removed";
   availableAt: string | null;
   publishedAt?: string;
+  replacedByReleaseId?: string;
+  replacedAt?: string;
   createdAt: string;
   files: string[];
   demoFiles: string[];

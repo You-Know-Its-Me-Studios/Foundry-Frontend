@@ -324,12 +324,13 @@ export function MarketplaceEditor() {
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
   }, [dirty]);
-  // A saved product has Product, Releases and (once published) Listing views. Older stage
-  // links open the Product view at the matching section.
+  // A published product has Product, Releases and Listing views. Unpublished drafts handle
+  // their initial v1.0.0 deliverable directly on the Product form.
+  const published = state.data?.product.state === "published";
   const editorStage =
-    id !== "new" && params.get("stage") === "releases"
+    published && params.get("stage") === "releases"
       ? "releases"
-      : id !== "new" && params.get("stage") === "listing" && state.data?.product.state === "published"
+      : published && params.get("stage") === "listing"
         ? "listing"
         : "product";
   const observedEditorStage = useRef<string | undefined>(undefined);
@@ -435,7 +436,6 @@ export function MarketplaceEditor() {
         ? { licenses: form.licenses.map(l => ({ ...l, price: 0, minimum: 0 })) }
         : {})
     });
-  const published = state.data?.product.state === "published";
   const licenseEditor = (l: MarketProductInput["licenses"][number], i: number) => (
     <section className="market-license-editor" key={l.id}>
       <div className="form-grid">
@@ -603,13 +603,13 @@ export function MarketplaceEditor() {
           />
         ) : (
           <>
-            {id !== "new" && (
+            {published && (
               <nav className="tab-bar" aria-label="Product Editor">
                 {(
                   [
                     ["product", "Product"],
                     ["releases", "Releases"],
-                    ...(published ? ([["listing", "Listing"]] as const) : [])
+                    ["listing", "Listing"]
                   ] as const
                 ).map(([key, label]) => (
                   <button
@@ -1628,14 +1628,6 @@ function FirstPackage({
               )}
             </div>
           ))}
-          {detail?.product && (
-            <p className="small muted">
-              Need demos, browser builds, or changelog details?{" "}
-              <button className="text-link" type="button" onClick={openReleases}>
-                Manage in Releases
-              </button>
-            </p>
-          )}
           <ErrorBox error={task.error} />
         </>
       )}

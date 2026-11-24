@@ -141,7 +141,8 @@ export interface MarketplaceServices {
   publishRelease(
     id: string,
     scheduled: boolean,
-    expectedRevision: number
+    expectedRevision: number,
+    replacePrevious?: boolean
   ): Promise<MarketProductDetail>;
   sign(
     agreement: MarketConfiguration["agreement"],
@@ -318,10 +319,16 @@ export class HttpMarketplace implements MarketplaceServices {
       id ? "PATCH" : "POST",
       input
     );
-  publishRelease = (id: string, scheduled: boolean, expectedRevision: number) =>
+  publishRelease = (
+    id: string,
+    scheduled: boolean,
+    expectedRevision: number,
+    replacePrevious?: boolean
+  ) =>
     request<MarketProductDetail>(`/marketplace/manage/releases/${id}/publish`, "POST", {
       scheduled,
-      expectedRevision
+      expectedRevision,
+      ...(replacePrevious !== undefined ? { replacePrevious } : {})
     });
   sign = (agreement: MarketConfiguration["agreement"], consentText: string) =>
     request<{ id: string; signedAt: string }>("/marketplace/agreement/sign", "POST", {

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useExpansion } from "../app/expansion";
-import { useTask } from "../app/state";
+import { useApp, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { MarketAccess, marketFileSize, marketLabel } from "../components/MarketplaceUI";
 import { isZipPackage, PackageExplorer } from "../components/PackageExplorer";
@@ -45,9 +45,12 @@ export function ReleaseManager({
   onPendingChange: (pending: boolean) => void;
 }) {
   const openPicker = useUploadPicker();
+  const { toast } = useApp();
+  const formRef = useRef<HTMLFormElement>(null);
   const [releasePage, setReleasePage] = useState(1),
     [filePage, setFilePage] = useState(1),
-    [list, setList] = useState<"releases" | "files">("releases");
+    [list, setList] = useState<"releases" | "files">("releases"),
+    [replacePrevious, setReplacePrevious] = useState(true);
   const [publicationConflict, setPublicationConflict] = useState(false);
   const task = useTask(),
     [release, setRelease] = useState<MarketRelease>(),
@@ -98,6 +101,10 @@ export function ReleaseManager({
       ? release
       : loadedRelease || release;
   const files = detail.files?.filter(file => file.releaseId === selected?.id) || [];
+  const hasLiveRelease = detail.releases.some(
+    item => item.state === "published" && !item.replacedByReleaseId
+  );
+  const editableDraft = !selected || selected.state === "draft";
   const [discardRelease, setDiscardRelease] = useState<{
     next?: MarketRelease;
   }>();
@@ -109,6 +116,31 @@ export function ReleaseManager({
     targetState !==
       (release?.productState ||
         (product.releaseState === "early-access" ? "early-access" : "finished"));
+  const saveCurrentDraft = async () => {
+    if (!formRef.current?.reportValidity())
+      throw new Error("Enter a Version and Changelog (at least 10 characters) first.");
+    const r = await market.saveRelease(
+      product.id,
+      {
+        version,
+        revision: selected?.revision ?? 0,
+        productState: targetState,
+        majorVersion: major,
+        changelog: notes,
+        availableAt: when ? new Date(when).toISOString() : null,
+        files: selected?.files || [],
+        demoFiles: selected?.demoFiles || []
+      },
+      selected?.state === "draft" ? selected.id : undefined
+    );
+    setRelease(r);
+    await onSaved();
+    return r;
+  };
+  const ensureDraftRelease = async () => {
+    if (selected?.state === "draft" && !releaseDirty) return selected;
+    return saveCurrentDraft();
+  };
   const chooseRelease = (next?: MarketRelease) => {
     setFilePage(1);
     setList("files");
@@ -152,7 +184,7 @@ export function ReleaseManager({
           >
             <strong>v{item.version}</strong>
             <span>
-              {marketLabel(item.state)}
+              {item.replacedByReleaseId ? "Replaced" : marketLabel(item.state)}
               {item.publishedAt && (
                 <>
                   {" "}
@@ -221,28 +253,14 @@ export function ReleaseManager({
           </select>
         </Field>
         <form
+          ref={formRef}
           id="market-release-form"
           className="form-stack"
           onSubmit={e => {
             e.preventDefault();
             if (task.pending || (selected && selected.state !== "draft")) return;
             void task.run(async () => {
-              const r = await market.saveRelease(
-                product.id,
-                {
-                  version,
-                  revision: selected?.revision ?? 0,
-                  productState: targetState,
-                  majorVersion: major,
-                  changelog: notes,
-                  availableAt: when ? new Date(when).toISOString() : null,
-                  files: selected?.files || [],
-                  demoFiles: selected?.demoFiles || []
-                },
-                selected?.state === "draft" ? selected.id : undefined
-              );
-              setRelease(r);
-              await onSaved();
+              await saveCurrentDraft();
             }, "Release Saved!");
           }}
         >
@@ -297,7 +315,7 @@ export function ReleaseManager({
             </Field>
           </fieldset>
         </form>
-        {selected?.state === "draft" && (
+        {editableDraft && (
           <>
             <h3>Upload Release Files</h3>
             <p className="small muted">
@@ -375,12 +393,13 @@ export function ReleaseManager({
                         ? ".zip"
                         : RELEASE_FILE_TYPES,
                     hint: "Files are added to this release for the selected platform and purpose.",
-                    choose: files =>
+                    choose: uploadedFiles =>
                       selectUploadFiles(task.run, async () => {
-                        await uploadFiles(files, file =>
+                        const target = await ensureDraftRelease();
+                        await uploadFiles(uploadedFiles, file =>
                           market.upload(
                             product.id,
-                            selected.id,
+                            target.id,
                             file,
                             platform,
                             purpose,
@@ -402,12 +421,13 @@ export function ReleaseManager({
                         : RELEASE_FILE_TYPES,
                     hint: "Files are added to this release for the selected platform and purpose.",
                     initialFiles: droppedFiles,
-                    choose: files =>
+                    choose: uploadedFiles =>
                       selectUploadFiles(task.run, async () => {
-                        await uploadFiles(files, file =>
+                        const target = await ensureDraftRelease();
+                        await uploadFiles(uploadedFiles, file =>
                           market.upload(
                             product.id,
-                            selected.id,
+                            target.id,
                             file,
                             platform,
                             purpose,
@@ -424,6 +444,12 @@ export function ReleaseManager({
             </div>
             {coding && purpose === "full" && !agent && (
               <p className="small muted">Choose a coding agent above before uploading files.</p>
+            )}
+            {!selected && (
+              <p className="small muted">
+                Enter a Version and Changelog above, then drag and drop or upload your files. Your
+                draft release saves automatically on upload.
+              </p>
             )}
             {detail.inspectionAvailable === false && (
               <p className="info-box">
@@ -480,68 +506,105 @@ export function ReleaseManager({
                       Explore Contents
                     </button>
                   )}
-                  <button
-                    className="text-link"
-                    disabled={task.pending}
-                    onClick={() =>
-                      void task.run(async () => {
-                        const r = await market.saveRelease(
-                          product.id,
-                          {
-                            version: selected.version,
-                            revision: selected.revision ?? 0,
-                            majorVersion: selected.majorVersion,
-                            changelog: selected.changelog,
-                            availableAt: selected.availableAt,
-                            files: selected.files.filter(id => id !== file.id),
-                            demoFiles: selected.demoFiles.filter(id => id !== file.id)
-                          },
-                          selected.id
-                        );
-                        await market.removeFile(file.id);
-                        setRelease(r);
-                        await onSaved();
-                      })
-                    }
-                  >
-                    Remove from Draft
-                  </button>
+                  {selected && (
+                    <button
+                      className="text-link"
+                      disabled={task.pending}
+                      onClick={() =>
+                        void task.run(async () => {
+                          const r = await market.saveRelease(
+                            product.id,
+                            {
+                              version: selected.version,
+                              revision: selected.revision ?? 0,
+                              majorVersion: selected.majorVersion,
+                              changelog: selected.changelog,
+                              availableAt: selected.availableAt,
+                              files: selected.files.filter(id => id !== file.id),
+                              demoFiles: selected.demoFiles.filter(id => id !== file.id)
+                            },
+                            selected.id
+                          );
+                          await market.removeFile(file.id);
+                          setRelease(r);
+                          await onSaved();
+                        })
+                      }
+                    >
+                      Remove from Draft
+                    </button>
+                  )}
                 </div>
                 {(file.validationError || file.scan?.reason) && (
                   <p className="error-box">{file.validationError || file.scan?.reason}</p>
                 )}
               </article>
             ))}
-            <div className="actions">
-              <button
-                className="button subtle"
-                disabled={task.pending}
-                onClick={() =>
-                  void task.run(async () => {
-                    await details.refresh();
-                    await onSaved();
-                  })
-                }
-              >
-                Refresh Validation
-              </button>
-              <button
-                className="button"
-                disabled={task.pending || publicationConflict || !selected.files.length}
-                onClick={() =>
-                  setConfirm({
-                    id: selected.id,
-                    expectedRevision: selected.revision ?? 0,
-                    scheduled:
-                      !!selected.availableAt && Date.parse(selected.availableAt) > Date.now()
-                  })
-                }
-              >
-                {selected.availableAt && Date.parse(selected.availableAt) > Date.now()
-                  ? "Schedule Release"
-                  : "Publish Full Release"}
-              </button>
-            </div>
+            {hasLiveRelease && (
+              <fieldset className="form-stack">
+                <legend>Previous Releases</legend>
+                <div className="market-pricing-cards" role="radiogroup" aria-label="Previous Releases">
+                  <label className="market-pricing-card" data-selected={replacePrevious}>
+                    <input
+                      type="radio"
+                      name="replace-previous"
+                      checked={replacePrevious}
+                      onChange={() => setReplacePrevious(true)}
+                    />
+                    <strong>Replace Previous Release</strong>
+                    <span>
+                      Frees old release files from your storage limit. Existing buyers keep any
+                      contractually required downloads.
+                    </span>
+                  </label>
+                  <label className="market-pricing-card" data-selected={!replacePrevious}>
+                    <input
+                      type="radio"
+                      name="replace-previous"
+                      checked={!replacePrevious}
+                      onChange={() => setReplacePrevious(false)}
+                    />
+                    <strong>Keep Both Available</strong>
+                    <span>
+                      Keep earlier releases downloadable on your product page alongside this version.
+                      Public files count toward your storage limit.
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+            )}
+            {selected && (
+              <div className="actions">
+                <button
+                  className="button subtle"
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(async () => {
+                      await details.refresh();
+                      await onSaved();
+                    })
+                  }
+                >
+                  Refresh Validation
+                </button>
+                <button
+                  className="button"
+                  disabled={task.pending || publicationConflict || !selected.files.length}
+                  onClick={() =>
+                    setConfirm({
+                      id: selected.id,
+                      expectedRevision: selected.revision ?? 0,
+                      scheduled:
+                        !!selected.availableAt && Date.parse(selected.availableAt) > Date.now()
+                    })
+                  }
+                >
+                  {selected.availableAt && Date.parse(selected.availableAt) > Date.now()
+                    ? "Schedule Release"
+                    : "Publish Full Release"}
+                </button>
+              </div>
+            )}
           </>
         )}
         {selected && selected.state !== "draft" && (
@@ -643,11 +706,20 @@ export function ReleaseManager({
             onClose={() => setConfirm(undefined)}
             onConfirm={async () => {
               try {
+                let releaseId = confirm.id;
+                let expectedRevision = confirm.expectedRevision;
+                if (releaseDirty && selected?.state === "draft") {
+                  const saved = await saveCurrentDraft();
+                  releaseId = saved.id;
+                  expectedRevision = saved.revision ?? 0;
+                }
                 await market.publishRelease(
-                  confirm.id,
+                  releaseId,
                   confirm.scheduled,
-                  confirm.expectedRevision
+                  expectedRevision,
+                  hasLiveRelease ? replacePrevious : false
                 );
+                toast?.(confirm.scheduled ? "Release Scheduled!" : "Release Published!");
               } catch (error) {
                 if ((error as { code?: string }).code === "CONFLICT") setPublicationConflict(true);
                 throw error;
