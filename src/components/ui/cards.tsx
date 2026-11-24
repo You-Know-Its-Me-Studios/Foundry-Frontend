@@ -370,7 +370,7 @@ export function PersonCard({
       : person.availability === "limited"
         ? "Limited Availability"
         : person.availability === "unset"
-          ? "Availability Not Set"
+          ? ""
           : "Unavailable";
   const nameStyle = shared.text(SHARED_ELEMENTS.personName);
   return (
@@ -399,10 +399,14 @@ export function PersonCard({
         </ul>
       )}
       <div className="browse-person-signals">
-        <span className="browse-person-availability" data-availability={person.availability}>
-          {availability}
-          {person.hours > 0 && ` · ${person.hours} hrs/wk`}
-        </span>
+        {/* An unset availability is left off the card. */}
+        {(availability || person.hours > 0) && (
+          <span className="browse-person-availability" data-availability={person.availability}>
+            {[availability, person.hours > 0 ? `${person.hours} hrs/wk` : ""]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        )}
         {person.demo && <span className="browse-person-demo">Sample</span>}
       </div>
       <div className="browse-card-actions">

@@ -1874,3 +1874,15 @@ body:has(.foundry-public-portfolio) {
     margin-left: 0;
   }
 }
+/* The preview pitch keeps two whole lines; nothing caps its height below that. */
+.project-card-preview .browse-card-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding-bottom: 1px;
+  line-height: 1.45;
+  overflow: hidden;
+}

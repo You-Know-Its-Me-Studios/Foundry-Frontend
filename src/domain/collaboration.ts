@@ -101,7 +101,8 @@ export function weeklyOf(value: {
 }): WeeklyCommitment {
   return value.weeklyCommitment || { min: 0, max: value.hours, flexible: false };
 }
-export function weeklyLabel(
+/** The weekly commitment as text, or "" when none is set. */
+export function weeklySummary(
   value: { weeklyCommitment?: WeeklyCommitment; hours: number } | WeeklyCommitment
 ) {
   const c = "hours" in value ? weeklyOf(value) : value;
@@ -113,10 +114,12 @@ export function weeklyLabel(
         : c.min === 0
           ? `Up to ${c.max} Hours / Week`
           : `${c.min}–${c.max} Hours / Week`;
-  return (
-    [hours, c.flexible ? "Flexible / Negotiable" : ""].filter(Boolean).join(" · ") ||
-    "Weekly Hours Not Specified"
-  );
+  return [hours, c.flexible ? "Flexible / Negotiable" : ""].filter(Boolean).join(" · ");
+}
+export function weeklyLabel(
+  value: { weeklyCommitment?: WeeklyCommitment; hours: number } | WeeklyCommitment
+) {
+  return weeklySummary(value) || "Weekly Hours Not Specified";
 }
 export function validateWeekly(c: WeeklyCommitment, allowZero = false) {
   const hasMin = c.min !== undefined,

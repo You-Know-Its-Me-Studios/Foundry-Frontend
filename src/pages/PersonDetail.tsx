@@ -16,7 +16,7 @@ import { openMessages } from "../messaging/Messages";
 import { SharePortfolioButton } from "../components/share-card/ShareCard";
 import { ProfileExtras } from "../components/CollaborationExtras";
 import { Freshness, useEngagementTracking } from "../components/CollaborationUtilities";
-import { weeklyLabel, roleDisciplines as displayedRoleDisciplines, recruitmentPolicy } from "../domain/collaboration";
+import { weeklyLabel, weeklySummary, roleDisciplines as displayedRoleDisciplines, recruitmentPolicy } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { ProfessionalSections } from "../components/ProfileFeatures";
@@ -237,17 +237,23 @@ export function PersonDetail() {
           <span className="inline-badges">
             <span className="muted">@{profile.handle}</span>
             {profile.demo && <Badge>Sample</Badge>}
-            <Badge tone={profile.availability === "open" ? "active" : "neutral"}>
-              {profile.availability === "open"
-                ? "Open to projects"
-                : profile.availability === "limited"
-                  ? "Limited availability"
-                  : profile.availability === "unset"
-                    ? "Availability Not Set"
-                    : "Unavailable"}
-              {" · "}
-              {weeklyLabel(profile)}
-            </Badge>
+            {/* Unset availability and hours are left out rather than shown as "Not Set". */}
+            {(profile.availability !== "unset" || !!weeklySummary(profile)) && (
+              <Badge tone={profile.availability === "open" ? "active" : "neutral"}>
+                {[
+                  profile.availability === "open"
+                    ? "Open to projects"
+                    : profile.availability === "limited"
+                      ? "Limited availability"
+                      : profile.availability === "unset"
+                        ? ""
+                        : "Unavailable",
+                  weeklySummary(profile)
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </Badge>
+            )}
           </span>
         </div>
         <div
@@ -354,8 +360,12 @@ export function PersonDetail() {
         <aside className="project-sidebar">
           <section className="sidebar-box profile-availability" aria-label="Availability">
             <dl>
-              <dt>Weekly Commitment</dt>
-              <dd>{weeklyLabel(profile)}</dd>
+              {!!weeklySummary(profile) && (
+                <>
+                  <dt>Weekly Commitment</dt>
+                  <dd>{weeklySummary(profile)}</dd>
+                </>
+              )}
               {profile.workingWindow && (
                 <>
                   <dt>Working Window</dt>

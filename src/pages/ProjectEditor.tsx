@@ -1137,7 +1137,7 @@ function Editor() {
               {[
                 stageLabel,
                 categoryLabel,
-                recruiting
+                recruiting && openRoles.length
                   ? `${openRoles.length} Open ${openRoles.length === 1 ? "Role" : "Roles"}`
                   : "Not Recruiting"
               ]

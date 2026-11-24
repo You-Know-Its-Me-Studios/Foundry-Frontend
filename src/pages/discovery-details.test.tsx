@@ -160,7 +160,7 @@ describe("bounded truthful discovery evidence", () => {
     );
     expect(host.querySelector(".browse-person-work")).toBeNull();
     expect(host.querySelector(".browse-person-skills")).toBeNull();
-    expect(host.textContent).toContain("Availability Not Set");
+    expect(host.textContent).not.toContain("Availability Not Set");
     expect(host.textContent).toContain("Sample");
     expect(host.querySelector('a[href*="/alloy/messages"]')).toBeNull();
   });

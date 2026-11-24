@@ -92,7 +92,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     ? (requestedArea as CourseArea)
     : oldArea[requestedArea || ""] ||
       (query.has("stage") ? oldStage[Number(query.get("stage"))] : undefined) ||
-      "lessons";
+      "course-page";
   const observedArea = useRef<CourseArea | undefined>(undefined);
   useEffect(() => {
     if (observedArea.current === area) return;
