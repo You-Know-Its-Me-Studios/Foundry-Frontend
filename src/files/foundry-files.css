@@ -265,7 +265,7 @@
   white-space: nowrap;
 }
 .my-files[data-application="foundry"] .my-files-table:not(.my-files-grid-table) th:last-child {
-  min-width: 84px;
+  width: 96px;
   padding-right: 14px;
 }
 /* A non-image file in the grid gets a short frame around its icon. */
