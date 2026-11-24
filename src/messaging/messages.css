@@ -140,3 +140,6 @@
     height: min(560px, calc(100dvh - var(--site-header-height, 68px) - 16px));
   }
 }
+.messages-dock .messages-empty-actions {
+  margin-top: 12px;
+}

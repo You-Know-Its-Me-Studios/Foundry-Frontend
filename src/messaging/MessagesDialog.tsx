@@ -66,7 +66,6 @@ export function MessagesDialog({ initial }: { initial: MessageTarget }) {
 }
 
 function InboxView({ onOpen }: { onOpen: (id: string) => void }) {
-  const alloy = hasAlloyWorkspace(useAlloyAccess().data);
   const [inbox, setInbox] = useState<Inbox>();
   const [error, setError] = useState<unknown>();
   const refresh = useCallback(
@@ -98,15 +97,11 @@ function InboxView({ onOpen }: { onOpen: (id: string) => void }) {
     return (
       <div className="messages-empty">
         <p className="muted">No messages yet. Open someone’s profile and choose Message.</p>
-        <div className="actions">
+        {/* Open in Alloy is already in the popover header. */}
+        <div className="actions messages-empty-actions">
           <Link className="button subtle" to="/people">
             Browse People
           </Link>
-          {alloy && (
-            <Link className="text-link" to="/alloy" target="_blank">
-              Open Alloy ↗
-            </Link>
-          )}
         </div>
       </div>
     );
