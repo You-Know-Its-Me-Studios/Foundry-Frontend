@@ -570,6 +570,8 @@ export interface MarketProductDetail extends MarketConfiguration {
   reviews: MarketReview[];
   files?: Omit<MarketFile, "objectKey" | "uploadId" | "archive">[];
   wishlisted: boolean;
+  /** Whether the signed-in visitor follows this product's storefront. */
+  following?: boolean;
   acquired: boolean;
 }
 export interface MarketReview {

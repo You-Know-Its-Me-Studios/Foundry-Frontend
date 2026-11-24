@@ -250,6 +250,23 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
               <Link className="text-link" to={`/stores/${d.store.id}`}>
                 View Storefront
               </Link>
+              {/* Signed-out visitors go to sign-in and return here; a creator cannot follow their own store. */}
+              {person?.id !== d.store.ownerId && (
+                <button
+                  type="button"
+                  className="button subtle small"
+                  aria-pressed={!!d.following}
+                  disabled={task.pending}
+                  onClick={() =>
+                    signedAction(async () => {
+                      await market.follow(d.store.id, !d.following);
+                      await state.refresh();
+                    })
+                  }
+                >
+                  {d.following ? "Unfollow Creator" : "Follow Creator"}
+                </button>
+              )}
             </div>
             {preview && (
               <p className="info-box">
