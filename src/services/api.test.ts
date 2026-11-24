@@ -29,17 +29,6 @@ describe("HTTP Service Boundary", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            application: "foundry",
-            providers: [],
-            csrfToken: "isolated",
-            profileId: "member",
-            account: { emailVerified: true }
-          })
-        )
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
             error: { code: "ONBOARDING_REQUIRED", message: "Complete account setup." }
           }),
           { status: 403 }
@@ -50,7 +39,8 @@ describe("HTTP Service Boundary", () => {
     await expect(request("/restricted")).rejects.toMatchObject({ code: "ONBOARDING_REQUIRED" });
     expect(dispatch).toHaveBeenCalledOnce();
     expect(dispatch.mock.calls[0][0].type).toBe("foundry-onboarding-required");
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    // A GET carries no CSRF token, so it does not wait for the session request.
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
   it.each([
     {},
@@ -182,17 +172,6 @@ describe("HTTP Service Boundary", () => {
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify({
-            application: "foundry",
-            providers: [],
-            csrfToken: "isolated",
-            profileId: null,
-            account: null
-          })
-        )
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
             error: { code: "PERMISSION", message: "Sign in again." }
           }),
           { status: 401 }
@@ -205,7 +184,8 @@ describe("HTTP Service Boundary", () => {
       message: "Sign in again."
     });
     expect(dispatch).toHaveBeenCalledOnce();
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    // A GET carries no CSRF token, so it does not wait for the session request.
+    expect(fetcher).toHaveBeenCalledTimes(1);
   });
   it("does not replay an uncertain mutation gateway response", async () => {
     const fetcher = vi

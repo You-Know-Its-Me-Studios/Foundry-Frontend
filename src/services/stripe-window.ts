@@ -16,7 +16,7 @@ export async function openStripeWindow(
   const brand = doc.createElement("img");
   brand.src = new URL("/media/foundry-f.png", window.location.origin).href;
   brand.alt = "Foundry";
-  // The F is 457 x 472, so its width follows from this height.
+  // The F is 139 x 144, so its width follows from this height.
   brand.height = 44;
   brand.style.width = "auto";
   const heading = doc.createElement("h1");

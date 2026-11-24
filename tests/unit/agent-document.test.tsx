@@ -4,9 +4,12 @@ import { describe, expect, it } from "vitest";
 import { projectContent, renderAgentDocument } from "../../worker/agent-document";
 import { PublicPageDocument } from "../../worker/PublicDocument";
 import { emptyPublicView } from "../../src/app/publicSnapshot";
+import { loadAllPublicPages } from "../../src/app/publicPages";
 
 describe("agent content projection", () => {
-  it("keeps a real public page's content and drops the application shell", () => {
+  it("keeps a real public page's content and drops the application shell", async () => {
+    // The edge loads every public page before rendering (worker/discovery.ts).
+    await loadAllPublicPages();
     const html = renderToString(
       createElement(PublicPageDocument, { snapshot: { version: 1, location: "/how-it-works", data: emptyPublicView(), resources: [] }, apiBase: "https://api.example.test" })
     );

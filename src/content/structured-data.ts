@@ -11,7 +11,7 @@ const publisher = {
   "@id": `${origin}/#organization`,
   name: "You Know Its Me Studios, Inc.",
   url: origin + "/",
-  logo: { "@type": "ImageObject", url: `${origin}/media/foundry-f.png`, width: 457, height: 472 },
+  logo: { "@type": "ImageObject", url: `${origin}/media/foundry-f.png`, width: 139, height: 144 },
   brand: { "@type": "Brand", name: "Foundry", url: origin + "/" }
 };
 

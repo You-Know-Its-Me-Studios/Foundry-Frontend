@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preload" href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- API calls carry cookies, so they use the connection opened without a crossorigin attribute. -->
+    <link rel="preconnect" href="https://api.joinfoundry.xyz" />
     <style>
       html, html[data-alloy-startup] body {
         background: var(--foundry-bg, #f5f2eb);
@@ -24,7 +27,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <title>Foundry</title>
     <script src="/application-branding.js?v=theme-clock"></script>
-    <script src="/clarity.js"></script>
+    <script defer src="/clarity.js"></script>
   </head>
   <body>
     <!-- Workshop line boil: ink outlines are background layers filtered through these.

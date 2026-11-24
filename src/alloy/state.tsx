@@ -2,8 +2,7 @@ import { legacyAlloyPath } from "../domain/origins";
 import { alloyPath } from "../domain/origins";
 import { reconcilePageResources } from "./pageResources";
 import { applyNavigationConversation, isDirectConversation } from "./conversations";
-import { accessFailure, type ResourceOptions } from "../app/resources";
-import { usePageResource } from "../app/usePageResource";
+import { accessFailure } from "../app/resources";
 import {
   createContext,
   useCallback,
@@ -24,11 +23,11 @@ import { connectAlloyLive, type LiveBatch } from "./live";
 import {
   ALLOY_ACCESS_KEY,
   hasAlloyLive,
-  hasAlloyWorkspace,
   useAlloyAccess,
   type AlloyAccess
 } from "./access";
 import { MessagingSession } from "./delivery";
+import { publishAlloyUnread, publishAlloyUnreadError } from "./unread";
 import {
   redactConversationPreview,
   type RetainedData,
@@ -102,19 +101,7 @@ export function useTaskScope(identity = "") {
   }, []);
   return () => scope.current.mounted && scope.current.generation === generation;
 }
-export function useResource<T>(
-  load: (signal: AbortSignal) => Promise<T>,
-  key: string,
-  options: ResourceOptions = {}
-) {
-  const state = usePageResource(key, load, options);
-  const refreshResource = state.refresh;
-  const refresh = useCallback(
-    () => refreshResource({ background: true, reportError: true }),
-    [refreshResource]
-  );
-  return { ...state, error: state.error?.message || "", refresh };
-}
+export { useResource } from "../app/useResource";
 export function useAction(after?: () => void | Promise<void>) {
   const [pending, setPending] = useState(false),
     [error, setError] = useState("");
@@ -139,35 +126,6 @@ export function useAction(after?: () => void | Promise<void>) {
   return { run, pending, error, clearError: () => setError("") };
 }
 
-let unread = 0;
-let unreadError = "";
-const listeners = new Set<() => void>();
-export function publishAlloyUnread(value: number) {
-  if (unread !== value) {
-    unread = value;
-    listeners.forEach(listener => listener());
-  }
-}
-export function useAlloyUnread() {
-  return useSyncExternalStore(
-    listener => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => unread,
-    () => 0
-  );
-}
-export function useAlloyUnreadError() {
-  return useSyncExternalStore(
-    listener => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => unreadError,
-    () => ""
-  );
-}
 export const notificationPreferenceKey = (profileId: string) =>
   `foundry:alloy:notifications:${profileId}`;
 export type DevicePreferences = {
@@ -224,33 +182,24 @@ export function playNotificationSound() {
   };
   return true;
 }
-export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
+/** Alloy's messaging session, live delivery and navigation, mounted while Alloy is open. */
+export function AlloyProvider({ children }: { children: ReactNode }) {
   const { data, appLoading, account, resources } = useApp(),
     location = useLocation();
-  const application = currentApplication(),
-    alloySession = application === "alloy";
+  const application = currentApplication();
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
   const active =
-    alloySession &&
-    (location.pathname === alloyPath("/alloy") ||
-      location.pathname.startsWith(alloyPath("/alloy/")));
-  // Nothing below contacts Alloy until the server confirms this account's grant.
-  // Alloy itself needs live delivery; Foundry only reads an unread count for its link.
+    location.pathname === alloyPath("/alloy") ||
+    location.pathname.startsWith(alloyPath("/alloy/"));
+  // Nothing below contacts Alloy until the server confirms this account's live grant.
   const access = useAlloyAccess(),
     accessRefresh = useRef(access.refresh);
   accessRefresh.current = access.refresh;
-  const granted = access.data
-    ? alloySession
-      ? hasAlloyLive(access.data)
-      : hasAlloyWorkspace(access.data)
-    : undefined;
+  const granted = access.data ? hasAlloyLive(access.data) : undefined;
   const accessSettled = !access.enabled || !!access.data || !!access.error;
   // The public session identifies the account by profileId; logout/session
   // changes clear that identity and dispose its scoped messaging state.
-  const messaging = useMemo(
-    () => new MessagingSession(alloySession ? profileId || "" : ""),
-    [profileId, alloySession]
-  );
+  const messaging = useMemo(() => new MessagingSession(profileId || ""), [profileId]);
   const [state, setState] = useState<{
     profileId?: string;
     home?: Home;
@@ -391,17 +340,17 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     setBootstrapState(undefined);
     setRouteContext(undefined);
     if (!profileId || appLoading) {
-      unreadError = "";
+      publishAlloyUnreadError("");
       publishAlloyUnread(0);
       return;
     }
     if (!granted) {
-      unreadError = "";
+      publishAlloyUnreadError("");
       publishAlloyUnread(0);
       setState({ profileId, loading: !accessSettled, error: "" });
       return;
     }
-    if (alloySession) messaging.resume();
+    messaging.resume();
     let cancelled = false,
       disconnect: (() => void) | undefined,
       pending: Promise<void> | undefined,
@@ -412,8 +361,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     const allowed = () =>
       navigator.onLine !== false &&
       (document.visibilityState === "visible" ||
-        (alloySession &&
-          !!navigator.locks &&
+        (!!navigator.locks &&
           (readDevicePreferences(profileId).browserNotifications ||
             readDevicePreferences(profileId).sounds)));
     async function notices(summary: import("./api").AlloySummary, run: number) {
@@ -840,15 +788,6 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       pending = (async () => {
         const run = generation.current;
         try {
-          if (!alloySession) {
-            const summary = await alloyApi.countSummary(controller.signal);
-            if (cancelled || run !== generation.current) return;
-            publishAlloyUnread(summary.unread);
-            unreadError = "";
-            listeners.forEach(listener => listener());
-            setState({ profileId: profileId || undefined, loading: false, error: "" });
-            return;
-          }
           const summary = await alloyApi.summary(controller.signal);
           if (cancelled) return;
           if (run !== generation.current) {
@@ -857,8 +796,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
           }
           directUnread.current = summary.directUnread;
           publishAlloyUnread(summary.unread);
-          unreadError = "";
-          listeners.forEach(listener => listener());
+          publishAlloyUnreadError("");
           setState(previous => ({
             ...previous,
             error: "",
@@ -924,13 +862,12 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
               setBootstrapState({ profileId: profileId!, error: errorText(error) });
               setRouteContext(undefined);
             }
-            unreadError = errorText(error);
-            listeners.forEach(listener => listener());
+            publishAlloyUnreadError(errorText(error));
             setState(previous => ({
               ...previous,
               home: denied ? undefined : previous.home,
               loading: false,
-              error: unreadError
+              error: errorText(error)
             }));
           }
         } finally {
@@ -945,7 +882,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     }
     summaryReload.current = load;
     const focus = () => {
-      if (!pending && (!alloySession || !disconnect)) void load();
+      if (!pending && !disconnect) void load();
     };
     focus();
     window.addEventListener("focus", focus);
@@ -964,7 +901,7 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
       window.removeEventListener("online", focus);
       document.removeEventListener("visibilitychange", focus);
       publishAlloyUnread(0);
-      unreadError = "";
+      publishAlloyUnreadError("");
     };
   }, [
     profileId,
@@ -972,7 +909,6 @@ export function AlloyUnreadBridge({ children }: { children: ReactNode }) {
     messaging,
     abortPages,
     application,
-    alloySession,
     resources,
     granted,
     accessSettled
@@ -1369,7 +1305,7 @@ const Context = createContext<{
 } | null>(null);
 export function useAlloy() {
   const state = useContext(Context);
-  if (!state) throw new Error("AlloyUnreadBridge is missing");
+  if (!state) throw new Error("AlloyProvider is missing");
   return state;
 }
 

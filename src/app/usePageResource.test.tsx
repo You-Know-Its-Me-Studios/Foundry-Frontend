@@ -53,7 +53,7 @@ it("distinguishes a real initialization failure from empty or pending data", () 
   expect(render()).not.toContain("No results");
   expect(render(false)).toContain("disabled");
 });
-it("retains only allowlisted public orientation and requires its current-session revalidation", async () => {
+it("retains only allowlisted public orientation, fresh until a signed-in session revalidates it", async () => {
   const cache: PageResourceCache = app.current.resources;
   cache.seedPublic([
     { key, data: ["Public Afterlight"] },
@@ -62,6 +62,9 @@ it("retains only allowlisted public orientation and requires its current-session
   expect(render()).toContain("Public Afterlight");
   expect(cache.get("security:proof").snapshot().loaded).toBe(false);
   app.current.appLoading = false;
+  // An anonymous visitor keeps the server's answer; a signed-in session (AppProvider) re-reads it.
+  expect(cache.get(key).stale()).toBe(false);
+  await cache.invalidate(seeded => cache.hasPublicSeed(seeded), false, false);
   expect(cache.get(key).stale()).toBe(true);
   await cache.get(key).refresh(async () => ["Current authorized result"]);
   expect(render()).toContain("Current authorized result");

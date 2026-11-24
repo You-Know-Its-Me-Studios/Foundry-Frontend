@@ -7,7 +7,10 @@ import { UploadManagerHost, UploadSessionGuard } from "./uploads/UploadManager";
 import React from "react";
 import { brandedTitle, foundryPageLabel } from "./domain/page-title";
 import { publicIndexCandidate } from "./domain/public-routes";
-import { AlloyUnreadBridge } from "./alloy/state";
+import { FoundryAlloyUnread } from "./alloy/unread";
+// These keep the cascade position they had when Alloy's provider was imported here.
+import "./components/ConsentText.module.css";
+import "./components/membership-tools.css";
 import { ShellPending } from "./alloy/ShellPending";
 
 import { isFoundryHost } from "./domain/site-hosts";
@@ -28,13 +31,13 @@ import "./styles.css";
 import "./account-refinements.css";
 import "./expansion.css";
 import "./live.css";
+import "./app/publicPageStyles";
 import { AppProvider, useApp } from "./app/state";
 import { PartnerToolsGate } from "./platform/PartnerToolsGate";
 import { readPublicSnapshot } from "./app/publicSnapshot";
 import type { PublicSnapshot } from "./app/publicSnapshot";
-import { PublicPageDocument } from "../worker/PublicDocument";
 import { API_ROOT } from "./services/connection";
-import { editorialGuides } from "./content/editorial-guides";
+import { EDITORIAL_PATHS } from "./domain/editorial-paths";
 import { installInputModality } from "./app/inputModality";
 import { installLineBoil } from "./app/lineBoil";
 import { startTheme } from "./app/theme";
@@ -42,7 +45,6 @@ import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
 import { setSharedDestinationPreload } from "./app/sharedElements";
 import { registerPrefetchRoutes } from "./app/routePrefetch";
-import { Home } from "./pages/Home";
 import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
 
 import { OnboardingGate } from "./onboarding/Gate";
@@ -195,14 +197,17 @@ function preloadable<P extends object>(load: () => Promise<React.ComponentType<P
   };
   return { Component: Object.assign(Component, { preload }), preload };
 }
+// The server-rendered home page hands over to this one; it is loaded before that handover.
+const home = preloadable(() => import("./pages/Home").then(module => module.Home));
+const Home = home.Component;
 // Result cards load the detail pages ahead of a click so their shared-element transition has a
 // rendered page to morph into (src/app/sharedElements.ts).
-const projectDetail = preloadable(() => import("./pages/Details").then(module => module.ProjectDetail));
-const personDetail = preloadable(() => import("./pages/Details").then(module => module.PersonDetail));
+const projectDetail = preloadable(() => import("./pages/ProjectDetail").then(module => module.ProjectDetail));
+const personDetail = preloadable(() => import("./pages/PersonDetail").then(module => module.PersonDetail));
 setSharedDestinationPreload(() => Promise.all([projectDetail.preload(), personDetail.preload()]));
 const ProjectDetail = projectDetail.Component;
 const RoleDetail = lazyPage(() =>
-  import("./pages/Details").then(module => ({ default: module.RoleDetail }))
+  import("./pages/RoleDetail").then(module => ({ default: module.RoleDetail }))
 );
 const PersonDetail = personDetail.Component;
 const Roadmap = lazyPage(() =>
@@ -376,13 +381,13 @@ const Marketplace = lazyPage(() =>
   import("./pages/Marketplace").then(module => ({ default: module.Marketplace }))
 );
 const MarketplaceProduct = lazyPage(() =>
-  import("./pages/Marketplace").then(module => ({ default: module.MarketplaceProduct }))
+  import("./pages/MarketplaceProduct").then(module => ({ default: module.MarketplaceProduct }))
 );
 const MarketplaceStore = lazyPage(() =>
-  import("./pages/Marketplace").then(module => ({ default: module.MarketplaceStore }))
+  import("./pages/MarketplaceStoreCart").then(module => ({ default: module.MarketplaceStore }))
 );
 const MarketplaceCart = lazyPage(() =>
-  import("./pages/Marketplace").then(module => ({ default: module.MarketplaceCart }))
+  import("./pages/MarketplaceStoreCart").then(module => ({ default: module.MarketplaceCart }))
 );
 function RouteError() {
   useRouteError();
@@ -435,17 +440,17 @@ function ApplicationRoot() {
   }, []);
   return (
     <AppProvider key={application} application={application} publicSnapshot={presentation.current}>
-      <AlloyUnreadBridge>
-        <NavigationTelemetry />
-        <UploadSessionGuard />
-        <Outlet />
-        {!alloyWorkspace && (
-          <>
-            <UsageLimitNotice />
-            <UploadManagerHost />
-          </>
-        )}
-      </AlloyUnreadBridge>
+      {/* Alloy publishes its own count while it is open (AlloyApp's provider). */}
+      {application === "foundry" && <FoundryAlloyUnread />}
+      <NavigationTelemetry />
+      <UploadSessionGuard />
+      <Outlet />
+      {!alloyWorkspace && (
+        <>
+          <UsageLimitNotice />
+          <UploadManagerHost />
+        </>
+      )}
     </AppProvider>
   );
 }
@@ -542,7 +547,7 @@ const routes: RouteObject[] = [
             )
           },
           { path: "learning/start/:path", element: <LearningStart /> },
-          ...Object.keys(editorialGuides).map(path => ({ path: path.slice(1), element: <EditorialGuide /> })),
+          ...EDITORIAL_PATHS.map(path => ({ path: path.slice(1), element: <EditorialGuide /> })),
           { path: "learning/:id", element: <CommunityDetail kind="resources" /> },
           { path: "products/:id", element: <LegacyProduct /> },
           { path: "crews", element: <Learning kind="crews" /> },
@@ -769,17 +774,25 @@ const applicationTree = (
   </React.StrictMode>
 );
 
-function InitialPublicPresentation({ snapshot }: { snapshot: PublicSnapshot }) {
+function InitialPublicPresentation({ snapshot, Document }: { snapshot: PublicSnapshot; Document: (props: { snapshot: PublicSnapshot; apiBase: string }) => React.ReactNode }) {
   const [interactive, setInteractive] = React.useState(false);
   React.useEffect(() => {
     installAutocompletePolicy();
     setInteractive(true);
   }, []);
-  return interactive ? applicationTree : <PublicPageDocument snapshot={snapshot} apiBase={snapshot.apiBase || API_ROOT} />;
+  return interactive ? applicationTree : <Document snapshot={snapshot} apiBase={snapshot.apiBase || API_ROOT} />;
 }
-if (initialPublicSnapshot && isFoundryHost(window.location.hostname))
-  ReactDOM.hydrateRoot(root, <InitialPublicPresentation snapshot={initialPublicSnapshot} />);
-else {
+if (initialPublicSnapshot && isFoundryHost(window.location.hostname)) {
+  const snapshot = initialPublicSnapshot;
+  // The server HTML stays on screen while only the matched page's code loads for hydration.
+  void Promise.all([
+    import("../worker/PublicDocument"),
+    import("./app/publicPages").then(pages => pages.loadPublicPage(snapshot.location)),
+    snapshot.location.split("?")[0] === "/" ? home.preload() : undefined
+  ]).then(([{ PublicPageDocument }]) =>
+    ReactDOM.hydrateRoot(root, <InitialPublicPresentation snapshot={snapshot} Document={PublicPageDocument} />)
+  );
+} else {
   installAutocompletePolicy();
   ReactDOM.createRoot(root).render(applicationTree);
 }

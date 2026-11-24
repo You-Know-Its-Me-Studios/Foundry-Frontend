@@ -281,8 +281,8 @@ export class PageResourceCache {
     for (const { key, data } of entries) {
       if (!publicResourceKey(key)) continue;
       const entry = this.get(key);
+      // Fresh for an anonymous visitor; AppProvider revalidates seeds when a session is signed in.
       entry.set(() => data);
-      entry.invalidate(); // Public orientation is revalidated under the restored session.
       this.publicSeeds.add(key);
     }
   }

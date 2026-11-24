@@ -151,6 +151,9 @@ export function AppProvider({
           next.session.account?.identityRevision
       )
         void resources.invalidate(() => true, false, true, undefined, true);
+      // The server rendered public data for an anonymous visitor; a signed-in member re-reads it.
+      if (initialPresentation.current && next?.data.session.profileId)
+        void resources.invalidate(key => resources.hasPublicSeed(key));
       installed.current = next;
       initialPresentation.current = false;
       setBootstrap(next);
@@ -181,7 +184,11 @@ export function AppProvider({
           run.again = false;
           try {
             await withReadScope(run.controller.signal, async () => {
-              const nextSession = await authClient.session(run.controller.signal, application);
+              // Both answer for the same cookie; the checks below run on them in the same order.
+              const [nextSession, loaded] = await Promise.all([
+                authClient.session(run.controller.signal, application),
+                services.view(run.controller.signal)
+              ]);
               if (!valid()) return;
               if (nextSession?.mfaChallenge && (nextSession.profileId || nextSession.account)) {
                 install(undefined);
@@ -197,9 +204,7 @@ export function AppProvider({
                 setNotificationSummary(undefined);
                 install(undefined);
               }
-              const loaded = await services.view(run.controller.signal);
               const next = loaded;
-              if (!valid()) return;
               if (nextSession && nextSession.profileId !== next.session.profileId) {
                 accountGeneration.current++;
                 notificationGeneration.current++;

@@ -21,16 +21,15 @@ vi.mock("../../src/alloy/api", () => ({ alloyApi: {
   summary: mocked.summary,
 } }));
 import {
-  AlloyUnreadBridge,
+  AlloyProvider,
   useAlloy,
-  useAlloyUnread,
-  useAlloyUnreadError,
   notificationPreferenceKey,
   readDevicePreferences,
   writeDevicePreferences,
   enableNotificationSound,
   playNotificationSound,
 } from "../../src/alloy/state";
+import { useAlloyUnread, useAlloyUnreadError } from "../../src/alloy/unread";
 
 let root: Root, container: HTMLDivElement;
 let current: ReturnType<typeof useAlloy>, unread: number, error: string;
@@ -42,7 +41,7 @@ function Consumer() {
 }
 function render() {
   root.render(
-    createElement(MemoryRouter, { initialEntries: ["/alloy/home"], children: createElement(AlloyUnreadBridge, {
+    createElement(MemoryRouter, { initialEntries: ["/alloy/home"], children: createElement(AlloyProvider, {
       children: [createElement(Consumer, { key: "one" }), createElement(Consumer, { key: "two" })],
     }) }),
   );

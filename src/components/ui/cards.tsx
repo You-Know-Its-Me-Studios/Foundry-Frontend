@@ -141,6 +141,7 @@ export function ProjectMedia({
         alt={project.coverAlt || `${project.name} cover`}
         className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`}
         retryable={retryable}
+        priority={large}
       />
     );
   if (
@@ -154,6 +155,7 @@ export function ProjectMedia({
         src={project.cover}
         alt={project.coverAlt || `${project.name} environment reference`}
         loading={large ? "eager" : "lazy"}
+        fetchPriority={large ? "high" : undefined}
         onError={() => setFailedCover(project.cover)}
       />
     );
@@ -168,10 +170,13 @@ export function ProjectCard({
   project,
   compact = false,
   variant,
-  loading = "eager"
+  loading = "lazy",
+  priority = false
 }: {
   project: Project;
   loading?: "eager" | "lazy";
+  /** One of the first cards on screen: loads at once, ahead of other images. */
+  priority?: boolean;
   compact?: boolean;
   browse?: boolean;
   /** "spotlight" is the larger homepage presentation with recruitment details. */
@@ -185,6 +190,7 @@ export function ProjectCard({
       compact={compact || variant === "compact"}
       gallery={variant === "gallery"}
       loading={loading}
+      priority={priority}
     />
   );
 }
@@ -192,12 +198,14 @@ function ProjectBrowseCard({
   project,
   compact,
   gallery,
-  loading
+  loading,
+  priority
 }: {
   project: Project;
   compact: boolean;
   gallery: boolean;
   loading: "eager" | "lazy";
+  priority: boolean;
 }) {
   const { data } = useApp();
   const roles = data.roles.filter(r => r.projectId === project.id && r.status === "open");
@@ -220,6 +228,7 @@ function ProjectBrowseCard({
         link={shared.link}
         mediaId={projectCoverMediaId(project)}
         loading={loading}
+        priority={priority}
         src={
           project.preview === "image" || project.preview === "product" ? project.cover : undefined
         }

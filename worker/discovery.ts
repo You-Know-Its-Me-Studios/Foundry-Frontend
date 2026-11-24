@@ -12,6 +12,7 @@ import { ROADMAP_INTRO, roadmapMarkdown } from "../src/content/roadmap";
 import { PublicHeader } from "./HomeDocument";
 import { FoundryFooter } from "../src/components/FoundryFooter";
 import { PublicPageDocument } from "./PublicDocument";
+import { loadAllPublicPages } from "../src/app/publicPages";
 import { legalContactEmail, supportContactEmail, policyContactText } from "../src/content/legal-contact";
 import { emptyPublicView, publicResourceKey, PUBLIC_SNAPSHOT_ID, type PublicSnapshot } from "../src/app/publicSnapshot";
 import { newsQuery } from "../src/domain/news";
@@ -146,6 +147,8 @@ export function readPublicPage(value: unknown, path: string): PageContent {
   return { path: String(value.path), title: value.title, description: value.description, image: image || undefined, redirect, html: "", demo: value.demo === true, facts, breadcrumbs };
 }
 async function content(env: Env, path: string, version?: string | null, query = ""): Promise<PageContent | undefined> {
+  // Every render below is synchronous; the page components are loaded once per isolate.
+  await loadAllPublicPages();
   const local = staticContent(path, query, env.API_BASE_URL);
   if (local) {
     if (path === "/how-it-works" && local.snapshot) {

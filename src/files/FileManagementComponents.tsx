@@ -12,7 +12,7 @@ import {
   X
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useResource } from "../alloy/state";
+import { useResource } from "../app/useResource";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useApp, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";

@@ -273,7 +273,9 @@ export async function request<T = void>(
   const appScope = applicationRequestScope(application, options.signal);
   try {
     const captured = { ...options, signal: appScope.signal };
-    await ready(captured);
+    // Only requests that carry the CSRF token wait for the session; a GET sends the same cookie
+    // either way, so reads start alongside the session request instead of after it.
+    if (method.toUpperCase() !== "GET") await ready(captured);
     const epoch = sessions[application].epoch,
       profileId = sessions[application].profileId;
     const { response, data } = await fetchJsonWithRecovery<unknown>(

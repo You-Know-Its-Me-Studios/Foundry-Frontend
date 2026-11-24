@@ -1,7 +1,7 @@
 import "./storage-retention.css";
 import { useEffect, useRef } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { useResource } from "../alloy/state";
+import { useResource } from "../app/useResource";
 import { request } from "../services/api";
 import { ErrorBox } from "../components/ui";
 import { SectionLoader } from "../components/loading/Loaders";

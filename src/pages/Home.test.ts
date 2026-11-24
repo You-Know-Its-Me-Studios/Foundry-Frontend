@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { HomeDocument } from "../../worker/HomeDocument";
+import { loadAllPublicPages } from "../app/publicPages";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { homeCopy } from "../home/content";
@@ -272,6 +273,8 @@ it("does not confuse spotlight owner data with the homepage people request", asy
 });
 
 it("keeps the actual server people markup identical to the initial client state", async () => {
+  // The edge loads every public page before rendering (worker/discovery.ts).
+  await loadAllPublicPages();
   const server = document.createElement("div");
   server.innerHTML = renderToString(createElement(MemoryRouter, {}, createElement(HomeDocument, {
     snapshot: { version: 1, location: "/", data: mocks.app.data, resources: [] },

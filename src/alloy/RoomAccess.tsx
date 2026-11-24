@@ -1,5 +1,6 @@
 import { assignableRole, type Role } from "./api";
 import { Field, Select } from "./ui";
+import "./hubs.css";
 
 export type RoomAccess = { read?: string[]; send?: string[]; call?: string[] };
 export function validateRoomAccess(value: RoomAccess) {

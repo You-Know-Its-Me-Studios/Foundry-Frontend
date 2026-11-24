@@ -6,6 +6,18 @@ import { API_BASE } from "../services/api";
 import { currentApplication } from "../services/application";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 
+/** Each media list is indexed once by id; a page with many images reads it in constant time. */
+const mediaIndexes = new WeakMap<MediaAttachment[], Map<string, MediaAttachment>>();
+function mediaById(list: MediaAttachment[], id: string) {
+  let index = mediaIndexes.get(list);
+  if (!index) {
+    index = new Map();
+    // The first entry for an id wins, as Array.prototype.find did.
+    for (const item of list) if (!index.has(item.id)) index.set(item.id, item);
+    mediaIndexes.set(list, index);
+  }
+  return index.get(id);
+}
 /** Sources are delivery endpoints, never evidence that a viewer is authorized. */
 export function useMediaSource(
   mediaId?: string,
@@ -16,7 +28,7 @@ export function useMediaSource(
 ) {
   const app = useContext(AppContext);
   const apiBase = usePublicApiBase() || API_BASE;
-  const media = supplied || app?.data.media.find(item => item.id === mediaId);
+  const media = supplied || (mediaId && app ? mediaById(app.data.media, mediaId) : undefined);
   const application = app?.application || currentApplication();
   const image = media?.image;
   const publicImage = media?.publicPresentation && image;
@@ -117,7 +129,8 @@ function ResolvedImage({
       width={props.width || source.width}
       height={props.height || source.height}
       decoding={props.decoding || "async"}
-      loading={props.loading || "eager"}
+      // Off-screen images wait until they are near view; callers mark the page's main image eager.
+      loading={props.loading || "lazy"}
       data-media-state={loaded ? "loaded" : "loading"}
       aria-busy={!loaded}
       onLoad={event => {

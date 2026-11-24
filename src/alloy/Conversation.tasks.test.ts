@@ -128,6 +128,14 @@ async function render(search: string) {
       )
     )
   );
+  await lazyScreens();
+}
+/** The Worktable and its composer load on first open; wait for them as a browser would. */
+async function lazyScreens() {
+  await vi.waitFor(async () => {
+    await act(async () => {});
+    expect(container.textContent).not.toContain("Opening…");
+  });
 }
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -153,6 +161,7 @@ async function openWorkComposer() {
   );
   expect(action).toBeTruthy();
   await act(async () => action!.click());
+  await lazyScreens();
   await act(async () =>
     container
       .querySelector<HTMLButtonElement>('.alloy-contribution-editor [role="combobox"]')!

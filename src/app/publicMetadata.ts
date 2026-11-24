@@ -85,18 +85,9 @@ export function updatePublicMetadata(pathname: string, search: string) {
   meta("name", "twitter:description", summary);
   meta("name", "robots", staticRobots);
   if (!publicDynamicPath(pathname)) return () => undefined;
-  const controller = new AbortController(),
-    timeout = setTimeout(() => controller.abort(), 10000);
-  void fetch(`${API_ROOT}/discovery/page?path=${encodeURIComponent(pathname)}`, {
-    credentials: "omit",
-    cache: "no-store",
-    signal: controller.signal,
-    headers: { Accept: "application/json" }
-  })
-    .then(async response => {
-      if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
-        return;
-      const page: unknown = await response.json();
+  const controller = new AbortController();
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  const apply = (page: unknown) => {
       if (controller.signal.aborted || !page || typeof page !== "object") return;
       const value = page as Record<string, unknown>;
       if (
@@ -137,13 +128,48 @@ export function updatePublicMetadata(pathname: string, search: string) {
       meta("name", "twitter:description", value.description);
       meta("name", "robots", robots);
       replaceStructuredData(pathname, structured, indexes(robots));
+  };
+  const cached = pageDetails.get(pathname);
+  if (cached && cached.expires > Date.now()) {
+    apply(cached.page);
+    return () => controller.abort();
+  }
+  // Page details never compete with the page's own data: they are read once the browser is idle.
+  const cancelIdle = whenIdle(() => {
+    timeout = setTimeout(() => controller.abort(), 10000);
+    void fetch(`${API_ROOT}/discovery/page?path=${encodeURIComponent(pathname)}`, {
+      credentials: "omit",
+      cache: "no-store",
+      signal: controller.signal,
+      headers: { Accept: "application/json" }
     })
-    .catch(() => {
-      /* Metadata stays non-indexable when its anonymous authorization cannot be established. Application recovery is separate. */
-    })
-    .finally(() => clearTimeout(timeout));
+      .then(async response => {
+        if (!response.ok || !response.headers.get("content-type")?.includes("application/json"))
+          return;
+        const page: unknown = await response.json();
+        if (controller.signal.aborted) return;
+        pageDetails.set(pathname, { page, expires: Date.now() + PAGE_DETAILS_MS });
+        apply(page);
+      })
+      .catch(() => {
+        /* Metadata stays non-indexable when its anonymous authorization cannot be established. Application recovery is separate. */
+      })
+      .finally(() => clearTimeout(timeout));
+  });
   return () => {
+    cancelIdle();
     controller.abort();
     clearTimeout(timeout);
   };
+}
+/** Public page details already read in this tab, kept briefly for returning to a page. */
+const PAGE_DETAILS_MS = 60_000;
+const pageDetails = new Map<string, { page: unknown; expires: number }>();
+function whenIdle(run: () => void) {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(run, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(run, 1);
+  return () => window.clearTimeout(id);
 }

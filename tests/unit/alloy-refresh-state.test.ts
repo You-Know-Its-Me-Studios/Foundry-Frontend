@@ -17,7 +17,6 @@ const mocked = vi.hoisted(() => ({
     enabled: true,
     refresh: vi.fn(async () => {})
   },
-  countSummary: vi.fn(),
   connections: 0,
   accountEvent: vi.fn(),
   liveExpired: undefined as undefined | (() => void),
@@ -92,7 +91,7 @@ vi.mock("../../src/alloy/delivery", () => ({
     }
   }
 }));
-import { AlloyUnreadBridge, useAlloy } from "../../src/alloy/state";
+import { AlloyProvider, useAlloy } from "../../src/alloy/state";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "../../src/alloy/preferences";
 import { AlloySettings } from "../../src/alloy/Settings";
 import { directConversations } from "../../src/alloy/conversations";
@@ -134,7 +133,7 @@ function render(path = "/alloy/settings") {
     createElement(
       MemoryRouter,
       { initialEntries: [path] },
-      createElement(AlloyUnreadBridge, {
+      createElement(AlloyProvider, {
         children: createElement(AlloyPreferencesProvider, { children: createElement(Consumer) })
       })
     )
@@ -169,9 +168,6 @@ beforeEach(() => {
   mocked.access.enabled = true;
   mocked.access.refresh.mockReset().mockResolvedValue(undefined);
   mocked.accountEvent.mockReset();
-  mocked.countSummary
-    .mockReset()
-    .mockResolvedValue({ profileId: "first", unread: 0, directUnread: 0 });
   container = document.createElement("div");
   document.body.append(container);
   root = createRoot(container);

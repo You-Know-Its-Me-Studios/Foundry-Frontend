@@ -3,15 +3,17 @@ import { supportContactEmail } from "../content/legal-contact";
 import { useAlloyPreferences } from "./preferences";
 import { useAlloyAccess } from "./access";
 import { ShellPending } from "./ShellPending";
+import { PagePending } from "./ui";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
 import { tool, UpgradeLink } from "../components/MembershipTools";
 import { ConversationScreen } from "./Conversation";
-import { HubBoard } from "./Board";
+// A scoped member's Board loads when they open their project's Hub.
+const HubBoard = lazy(() => import("./Board").then(module => ({ default: module.HubBoard })));
 import { AmityUsageScreen } from "./Amity";
 import { useParams } from "react-router-dom";
 export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
@@ -84,7 +86,11 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
 }
 function ScopedBoard() {
   const { communityId } = useParams();
-  return <HubBoard communityId={communityId!} />;
+  return (
+    <Suspense fallback={<PagePending label="Opening…" />}>
+      <HubBoard communityId={communityId!} />
+    </Suspense>
+  );
 }
 function ScopedList({ active }: { active: boolean }) {
   const [after, setAfter] = useState<string>(),

@@ -12,7 +12,7 @@ import "./alloy-shell.css";
 import "./home.css";
 import { usePageScroll } from "../app/usePageScroll";
 import { shouldDismissOnEscape, usePrimaryShortcut } from "../app/keyboardShortcuts";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Route, Routes, useLocation, useMatch } from "react-router-dom";
 import { Link, NavLink, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import {
@@ -34,7 +34,7 @@ import {
   SidebarSimple
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
-import { useAction, useAlloy } from "./state";
+import { AlloyProvider, useAction, useAlloy } from "./state";
 import {
   AMITY_AVATAR,
   AMITY_PROFILE,
@@ -47,14 +47,8 @@ import {
 } from "./ui";
 import { ShellPending } from "./ShellPending";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
-import { Communities } from "./Communities";
-import { CommunitySetup } from "./CommunitySetup";
-import { CommunityScreen, CommunitySettings, InviteScreen } from "./CommunityManagement";
-import { SearchScreen } from "./Search";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { AmityScreen, AmityUsageScreen } from "./Amity";
-import { AlloySettings } from "./Settings";
-import { PeopleDirectory } from "./People";
 import { directConversations, isDirectConversation } from "./conversations";
 import { type Community } from "./api";
 import { AlloyTooltips } from "./Tooltips";
@@ -66,15 +60,23 @@ import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { AppearanceMenu } from "../components/AppearanceMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";
-import { HolidayGarland } from "../platform/HolidayGarland";
+import { HolidayGarland } from "../platform/HolidayDecor";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
-import { HolidaySidebarScene } from "../platform/HolidayGutters";
+import { HolidaySidebarScene } from "../platform/HolidayDecor";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
 import { PageLoadingScope } from "../components/loading/Loaders";
 
-export { useAlloyUnread, AlloyUnreadBridge } from "./state";
+// Screens outside messaging and Home Base load when first opened.
+const Communities = lazy(() => import("./Communities").then(module => ({ default: module.Communities })));
+const CommunitySetup = lazy(() => import("./CommunitySetup").then(module => ({ default: module.CommunitySetup })));
+const CommunityScreen = lazy(() => import("./CommunityManagement").then(module => ({ default: module.CommunityScreen })));
+const CommunitySettings = lazy(() => import("./CommunityManagement").then(module => ({ default: module.CommunitySettings })));
+const InviteScreen = lazy(() => import("./CommunityManagement").then(module => ({ default: module.InviteScreen })));
+const SearchScreen = lazy(() => import("./Search").then(module => ({ default: module.SearchScreen })));
+const AlloySettings = lazy(() => import("./Settings").then(module => ({ default: module.AlloySettings })));
+const PeopleDirectory = lazy(() => import("./People").then(module => ({ default: module.PeopleDirectory })));
 /** Foundry owns files, templates, analytics and account management. Older Alloy
  * links to those screens continue to the Foundry destination instead. */
 const FOUNDRY_DESTINATIONS: Record<string, string> = {
@@ -94,11 +96,12 @@ export function AlloyApp() {
       console.warn("Alloy could not remove obsolete message drafts from browser storage.", error);
     }
   }, []);
+  // Alloy's messaging session, live delivery and navigation exist only while Alloy is open.
   return (
-    <>
+    <AlloyProvider>
       <AlloyTooltips />
       <AlloyContent />
-    </>
+    </AlloyProvider>
   );
 }
 function AlloyContent() {
@@ -1005,6 +1008,7 @@ function Shell() {
           >
             <PageLoadingScope resetKey={location.pathname}>
               {content || (
+                <Suspense fallback={<PagePending label="Opening…" />}>
                 <Routes>
                   <Route index element={<HomeScreen />} />
                   {import.meta.env.DEV && !isAlloyHostname(browserHostname()) && (
@@ -1047,6 +1051,7 @@ function Shell() {
                     }
                   />
                 </Routes>
+                </Suspense>
               )}
             </PageLoadingScope>
           </main>
