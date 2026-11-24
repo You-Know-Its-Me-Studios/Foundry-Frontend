@@ -189,7 +189,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
             {state.data &&
               (state.data.items.length ? (
                 <div className="browse-grid learning-catalog-grid">
-                  {state.data.items.map(course => {
+                  {state.data.items.map((course, index) => {
                     const creator = creators.data?.profiles.find(
                       profile => profile.id === course.ownerId
                     );
@@ -197,6 +197,7 @@ export function CourseCatalog({ mine = false }: { mine?: boolean }) {
                       <CourseListingCard
                         key={course.id}
                         course={course}
+                        priority={index < 2}
                         creator={creator}
                         action={
                           <CourseBookmarkButton

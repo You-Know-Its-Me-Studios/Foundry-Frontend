@@ -397,13 +397,6 @@ export const alloyApi = {
   ) => request<Reconciliation>("/alloy/reconcile", "POST", input, { signal, safeRead: true }),
   summary: (signal?: AbortSignal) =>
     request<AlloySummary>("/alloy/summary", "GET", undefined, { signal }),
-  countSummary: (signal?: AbortSignal) =>
-    request<Pick<AlloySummary, "profileId" | "unread" | "directUnread">>(
-      "/alloy/summary",
-      "GET",
-      undefined,
-      { signal }
-    ),
   navigation: (
     scope: "direct" | "hubs" | "rooms" | "discover" | "invitations",
     options: {

@@ -13,7 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { useResource } from "../alloy/state";
+import { useResource } from "../app/useResource";
 import { useApp } from "../app/state";
 import { useSessionSelection } from "../app/useSessionSelection";
 import { SectionLoader } from "../components/loading/Loaders";

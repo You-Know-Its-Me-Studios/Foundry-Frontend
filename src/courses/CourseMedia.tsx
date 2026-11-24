@@ -28,7 +28,8 @@ export function CourseThumbnail({
   difficulty,
   version,
   preview = false,
-  browse = false
+  browse = false,
+  priority = false
 }: {
   courseId: string;
   fileId?: string;
@@ -36,13 +37,21 @@ export function CourseThumbnail({
   version?: number;
   preview?: boolean;
   browse?: boolean;
+  /** One of the first cards on screen: loads at once, ahead of other images. */
+  priority?: boolean;
 }) {
   const fileSource = useCourseFileSource();
   const source = fileId ? fileSource(courseId, fileId, version, preview) : undefined;
   return (
     <div className={browse ? "browse-course-thumbnail" : "course-thumbnail"}>
       {source ? (
-        <ResponsiveMedia src={source} alt="" loading="lazy" retryable={!browse} />
+        <ResponsiveMedia
+          src={source}
+          alt=""
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          retryable={!browse}
+        />
       ) : (
         <span
           className={`${browse ? "browse-media-fallback " : ""}course-thumbnail-empty`}

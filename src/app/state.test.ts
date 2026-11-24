@@ -214,7 +214,8 @@ it("renders children immediately but keeps an unresolved account distinct from s
   expect(container.querySelector("[data-status]")?.textContent).toBe("unknown");
   expect(container.querySelector("input")).not.toBeNull();
   expect(container.textContent).not.toContain("Sign In to Continue");
-  expect(mocks.view).not.toHaveBeenCalled();
+  // The view is read alongside the session, not after it.
+  expect(mocks.view).toHaveBeenCalledOnce();
   await act(async () => pending.resolve(session(null)));
   expect(container.querySelector("[data-status]")?.textContent).toBe("anonymous");
   expect(container.textContent).toContain("Sign In to Continue");

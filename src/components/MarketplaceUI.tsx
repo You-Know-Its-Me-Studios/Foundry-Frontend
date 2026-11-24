@@ -149,12 +149,15 @@ export function MarketCard({
   product,
   variant = "gallery",
   creator,
-  action
+  action,
+  priority = false
 }: {
   product: MarketProduct;
   variant?: "gallery" | "compact";
   creator?: { id: string; name: string };
   action?: ReactNode;
+  /** One of the first cards on screen: loads at once, ahead of other images. */
+  priority?: boolean;
 }) {
   const preview = product.previews.find(p => p.kind === "image");
   return (
@@ -170,6 +173,7 @@ export function MarketCard({
         alt={preview?.alt}
         kind="product"
         badge={product.demo ? "Demo" : undefined}
+        priority={priority}
       />
       <BrowseCardTitle
         to={`/marketplace/products/${product.id}`}

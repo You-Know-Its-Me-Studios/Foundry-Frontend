@@ -6,6 +6,9 @@ let cleanup: (() => void)[] = [];
 beforeEach(() => {
   document.head.innerHTML = '<title>Foundry</title><link rel="icon" href="/approved-icon.svg">';
   vi.stubGlobal("fetch", vi.fn());
+  // Page details are read at idle time; here the browser is idle at once.
+  vi.stubGlobal("requestIdleCallback", (run: () => void) => window.setTimeout(run, 0));
+  vi.stubGlobal("cancelIdleCallback", (id: number) => window.clearTimeout(id));
 });
 afterEach(() => {
   cleanup.forEach(fn => fn());
@@ -39,9 +42,11 @@ it("does not let late public metadata overwrite a subsequent private destination
       })
   );
   const cancel = updatePublicMetadata("/people/public", "");
-  expect(fetch).toHaveBeenCalledWith(
-    "https://api.example.test/api/discovery/page?path=%2Fpeople%2Fpublic",
-    expect.objectContaining({ credentials: "omit", cache: "no-store" })
+  await vi.waitFor(() =>
+    expect(fetch).toHaveBeenCalledWith(
+      "https://api.example.test/api/discovery/page?path=%2Fpeople%2Fpublic",
+      expect.objectContaining({ credentials: "omit", cache: "no-store" })
+    )
   );
   cancel();
   cleanup.push(updatePublicMetadata("/workspace/account", ""));
@@ -101,6 +106,7 @@ it("canonicalizes an authorized store handle without accepting arbitrary redirec
     )
   );
   cleanup.push(updatePublicMetadata("/stores/another_handle", ""));
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
   await Promise.resolve();
   await Promise.resolve();
   expect(document.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe(

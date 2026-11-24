@@ -284,11 +284,12 @@ export function Marketplace() {
               />
             ) : (
               <div className="browse-grid">
-                {state.data?.items.map(p => (
+                {state.data?.items.map((p, index) => (
                   <MarketCard
                     variant="gallery"
                     key={p.id}
                     product={p}
+                    priority={index < 2}
                     action={
                       <MarketWishlistButton
                         product={p}
@@ -327,5 +328,3 @@ export function Marketplace() {
     </PageFrame>
   );
 }
-export { MarketplaceProduct } from "./MarketplaceProduct";
-export { MarketplaceStore, MarketplaceCart } from "./MarketplaceStoreCart";

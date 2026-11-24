@@ -4,7 +4,7 @@ import { List, X } from "@phosphor-icons/react";
 import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { AppearanceMenu } from "../components/AppearanceMenu";
-import { HolidayGarland } from "../platform/HolidayGarland";
+import { HolidayGarland } from "../platform/HolidayDecor";
 
 /** Shared public and interactive presentation. Account identity and browser
  * behavior are supplied by the persistent application layout after startup. */
@@ -63,7 +63,7 @@ export const FoundryHeader = forwardRef<
           {open ? <X size={23} /> : <List size={23} />}
         </button>
         <Link className="brand" to="/" prefetch="intent" aria-label="Foundry Home">
-          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="2169" height="725" />
+          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="431" height="144" decoding="async" />
         </Link>
         <HeaderNavigation
           pathname={pathname}

@@ -3,7 +3,7 @@ import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
 import { isAuthenticationPath, setupReturnDestination } from "../domain/application";
 import { isPublicPortfolioPath } from "../domain/site-hosts";
-import { HolidayGutters } from "../platform/HolidayGutters";
+import { HolidayGutters } from "../platform/HolidayDecor";
 import { FoundryHeader } from "./FoundryHeader";
 import { followPageFragment } from "./fragmentScroll";
 import { HeaderAccount } from "./HeaderAccount";
@@ -54,7 +54,7 @@ import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { useApp, usePerson } from "./state";
 
 import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
-import { useAlloyUnread, useAlloyUnreadError } from "../alloy/state";
+import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
 import { PageLoadingScope } from "../components/loading/Loaders";
 import { alloyPath } from "../domain/origins";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";

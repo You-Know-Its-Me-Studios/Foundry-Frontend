@@ -25,7 +25,6 @@ export default defineConfig(({ mode }) => {
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],
-          icons: ["@phosphor-icons/react"],
           services: ["./src/services/index.ts"],
         },
       },

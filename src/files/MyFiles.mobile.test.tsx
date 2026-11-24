@@ -15,7 +15,7 @@ vi.mock("../app/state", async () => ({
   useTask: () => ({ pending: false, run: async (task: () => Promise<unknown>) => task() }),
   AppContext: (await import("react")).createContext(null)
 }));
-vi.mock("../alloy/state", () => ({
+vi.mock("../app/useResource", () => ({
   useResource: () => ({
     data: mocks.page,
     loading: false,

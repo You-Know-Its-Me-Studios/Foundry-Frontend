@@ -42,6 +42,8 @@ export function ListingImageCarousel({ images, title }: { images: ListingImage[]
           alt={image.alt || `${title} · Image ${current + 1}`}
           imageWidth={1280}
           sizes="(max-width: 760px) calc(100vw - 48px), 900px"
+          loading="eager"
+          fetchPriority="high"
         />
         {images.length > 1 && (
           <div className="listing-carousel-controls">

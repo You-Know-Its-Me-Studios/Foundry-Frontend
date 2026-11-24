@@ -18,7 +18,8 @@ export function BrowseMedia({
   fallback,
   badge,
   kind = "image",
-  loading = "eager",
+  loading = "lazy",
+  priority = false,
   style,
   link
 }: {
@@ -32,6 +33,8 @@ export function BrowseMedia({
   badge?: ReactNode;
   kind?: string;
   loading?: "eager" | "lazy";
+  /** One of the first cards on screen: loads at once, ahead of other images. */
+  priority?: boolean;
   /** Shared-element styling and link options from `useSharedElements`. */
   style?: CSSProperties;
   link?: Partial<LinkProps>;
@@ -52,7 +55,8 @@ export function BrowseMedia({
             media={media}
             src={src}
             alt={alt}
-            loading={loading}
+            loading={priority ? "eager" : loading}
+            fetchPriority={priority ? "high" : undefined}
             imageWidth={768}
             sizes="(max-width: 600px) calc(100vw - 64px), (max-width: 1100px) 42vw, 360px"
             retryable={false}

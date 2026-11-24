@@ -1,4 +1,4 @@
-import { EDITORIAL_PATHS } from "../content/editorial-guides.ts";
+import { EDITORIAL_PATHS } from "./editorial-paths.ts";
 
 export const CANONICAL_ORIGIN = "https://joinfoundry.xyz";
 export const DIRECTORY_PATHS = [

@@ -1,3 +1,5 @@
+import type { EditorialPath } from "../domain/editorial-paths.ts";
+
 export interface EditorialGuideDocument {
   title: string;
   description: string;
@@ -10,7 +12,7 @@ export interface EditorialGuideDocument {
 
 /** Authored public guidance, separate from creator resources and paid courses.
  * Dates are omitted until an actual publication record supplies them. */
-export const editorialGuides: Record<string, EditorialGuideDocument> = {
+export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
   "/learning/screening-game": {
     title: "How to Screen Game Development Collaborators",
     description: "Evaluate an indie game collaborator's playable work, contribution, availability, review habits, and expectations before committing to a shared project.",
@@ -249,7 +251,6 @@ export const editorialGuides: Record<string, EditorialGuideDocument> = {
   }
 };
 
-export const EDITORIAL_PATHS = Object.keys(editorialGuides);
 export function editorialGuide(path: string): EditorialGuideDocument | undefined {
-  return Object.prototype.hasOwnProperty.call(editorialGuides, path) ? editorialGuides[path] : undefined;
+  return Object.prototype.hasOwnProperty.call(editorialGuides, path) ? editorialGuides[path as EditorialPath] : undefined;
 }

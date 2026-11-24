@@ -24,7 +24,6 @@ vi.mock("../app/state", () => ({
 vi.mock("../app/usePageScroll", () => ({ usePageScroll: () => {} }));
 vi.mock("./state", () => ({
   useAlloy: () => mocks.alloy,
-  useAlloyUnread: () => 0,
   useResource: () => ({
     data: undefined,
     loading: false,
@@ -38,7 +37,7 @@ vi.mock("./state", () => ({
     error: "",
     clearError: () => {}
   }),
-  AlloyUnreadBridge: ({ children }: { children: unknown }) => children,
+  AlloyProvider: ({ children }: { children: unknown }) => children,
   humanDate: () => ""
 }));
 vi.mock("./preferences", () => ({

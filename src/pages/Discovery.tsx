@@ -545,6 +545,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         key={item.id}
                         project={item as Project}
                         loading={index < 4 ? "eager" : "lazy"}
+                        priority={index < 2}
                       />
                     )
                   )}

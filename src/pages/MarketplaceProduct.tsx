@@ -36,7 +36,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { authenticationPath } from "../domain/application";
 import type { MarketQuote } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
-import { UsedInProjects, WhatsInside } from "../components/MarketTrust";
+import { UsedInProjects, usePackagePreviews, useProductProjects, WhatsInside } from "../components/MarketTrust";
 import { TeamPurchaseChoice } from "../components/TeamLicense";
 
 const informationTabs = [
@@ -53,6 +53,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     location = useLocation(),
     task = useTask(),
     { account } = useApp();
+  useProductProjects(id, { enabled: !!id && !preview });
+  usePackagePreviews(id, { enabled: !!id && !preview });
   const [params, setParams] = useSearchParams(),
     page = Math.max(1, Number(params.get("page")) || 1),
     collection = params.get("collection") || undefined;
@@ -452,6 +454,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                           sizes="(max-width: 760px) calc(100vw - 48px), 900px"
                           src={media.url}
                           alt={media.alt || p.title}
+                          loading="eager"
+                          fetchPriority="high"
                           onError={() => setFailedPreview(true)}
                         />
                       )

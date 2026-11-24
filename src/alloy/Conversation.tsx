@@ -13,6 +13,8 @@ import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import {
   Fragment,
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -52,7 +54,7 @@ import {
   useConversationHistory,
   useTaskScope
 } from "./state";
-import { ConversationAvatar, Empty, ErrorNotice, Loading } from "./ui";
+import { ConversationAvatar, Empty, ErrorNotice, Loading, PagePending } from "./ui";
 import {
   mergeMessages,
   messageIdentity,
@@ -62,7 +64,9 @@ import {
 import { useTimelineScroll } from "./useTimelineScroll";
 import { useComposer } from "./useComposer";
 import { submitMessageOnEnter } from "./messageKeyboard";
-import { ArtifactCreator, Worktable } from "./Worktable";
+// The Worktable opens from a contribution or the share action; its code loads then.
+const Worktable = lazy(() => import("./Worktable").then(module => ({ default: module.Worktable })));
+const ArtifactCreator = lazy(() => import("./Worktable").then(module => ({ default: module.ArtifactCreator })));
 import { AmityRequestActivity, AmityMembershipNotice } from "./Amity";
 import {
   isIncompleteSlashCommand,
@@ -922,48 +926,52 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   const support = conversation.kind === "support";
   if (selectedArtifact)
     return (
-      <Worktable
-        id={selectedArtifact}
-        conversation={conversation}
-        members={detail.members}
-        related={detail.artifacts}
-        close={closeContribution}
-      />
+      <Suspense fallback={<PagePending label="Opening…" />}>
+        <Worktable
+          id={selectedArtifact}
+          conversation={conversation}
+          members={detail.members}
+          related={detail.artifacts}
+          close={closeContribution}
+        />
+      </Suspense>
     );
   if ((composePopover?.kind === "share" || uploadWork) && canSend && !support)
     return (
-      <ArtifactCreator
-        conversationId={id}
-        backLabel={
-          returnTo.includes("?view=work")
-            ? "Back to Workbench"
-            : conversation.kind === "room"
-              ? "Back to Room"
-              : "Back to Conversation"
-        }
-        open
-        roomName={conversation.kind === "room" ? conversation.subject : undefined}
-        initialKind={uploadWork as Artifact["kind"] | undefined}
-        anchor={composePopover?.anchor || null}
-        close={() => {
-          setComposePopover(null);
-          if (returnTo.includes("?view=work")) {
-            navigate(returnTo);
-            return;
+      <Suspense fallback={<PagePending label="Opening…" />}>
+        <ArtifactCreator
+          conversationId={id}
+          backLabel={
+            returnTo.includes("?view=work")
+              ? "Back to Workbench"
+              : conversation.kind === "room"
+                ? "Back to Room"
+                : "Back to Conversation"
           }
-          const next = new URLSearchParams(params);
-          next.delete("uploadWork");
-          setParams(next, { replace: true });
-        }}
-        done={artifact => {
-          setComposePopover(null);
-          const next = new URLSearchParams(params);
-          next.delete("uploadWork");
-          next.set("artifact", artifact.id);
-          setParams(next);
-          void global.refresh();
-        }}
-      />
+          open
+          roomName={conversation.kind === "room" ? conversation.subject : undefined}
+          initialKind={uploadWork as Artifact["kind"] | undefined}
+          anchor={composePopover?.anchor || null}
+          close={() => {
+            setComposePopover(null);
+            if (returnTo.includes("?view=work")) {
+              navigate(returnTo);
+              return;
+            }
+            const next = new URLSearchParams(params);
+            next.delete("uploadWork");
+            setParams(next, { replace: true });
+          }}
+          done={artifact => {
+            setComposePopover(null);
+            const next = new URLSearchParams(params);
+            next.delete("uploadWork");
+            next.set("artifact", artifact.id);
+            setParams(next);
+            void global.refresh();
+          }}
+        />
+      </Suspense>
     );
   if (panel === "request")
     return (

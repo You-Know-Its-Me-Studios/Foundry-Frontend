@@ -43,11 +43,11 @@ import "./course-authoring.css";
 
 import "./foundry-learning.css";
 import { profilePath } from "../domain/profile-path";
-import { CourseGraduates } from "../components/MarketTrust";
+import { CourseGraduates, useCourseGraduates } from "../components/MarketTrust";
 
 export function CourseOverview({ preview = false }: { preview?: boolean }) {
   const { courseId = "" } = useParams();
-
+  useCourseGraduates(courseId, { enabled: !!courseId && !preview });
   return (
     <CourseOverviewContent key={`${courseId}:${preview}`} courseId={courseId} preview={preview} />
   );

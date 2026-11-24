@@ -12,13 +12,16 @@ export function CourseListingCard({
   creator,
   action,
   preview = false,
-  returnTo
+  returnTo,
+  priority = false
 }: {
   course: Course;
   creator?: { id: string; name: string };
   action?: ReactNode;
   preview?: boolean;
   returnTo?: string | null;
+  /** One of the first cards on screen: loads at once, ahead of other images. */
+  priority?: boolean;
 }) {
   const href = coursePath(course.id, { preview, returnTo });
   return (
@@ -29,6 +32,7 @@ export function CourseListingCard({
           courseId={course.id}
           fileId={course.thumbnailId}
           preview={preview}
+          priority={priority}
         />
       </BrowseMedia>
       <BrowseCardTitle

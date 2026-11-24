@@ -1,6 +1,6 @@
 import { Link } from "./ApplicationNavigation";
 import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
-import { HolidayGarland } from "../platform/HolidayGarland";
+import { HolidayGarland } from "../platform/HolidayDecor";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
 
 export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
@@ -10,7 +10,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
       <AnalyticsConsent />
       <div className="foundry-footer-intro">
         <Link to="/" className="foundry-footer-wordmark" aria-label="Foundry Home">
-          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="2169" height="725" />
+          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="431" height="144" decoding="async" />
         </Link>
         <p>From Idea to Finished Work.</p>
       </div>

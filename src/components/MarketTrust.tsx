@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CaretDown, CaretUp, FileArchive } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
+import type { ResourceOptions } from "../app/resources";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "./ApplicationNavigation";
 import { marketFileSize } from "./MarketplaceUI";
@@ -14,9 +15,20 @@ const LIMIT = 12;
 const productPath = (id: string) => `/marketplace/products/${encodeURIComponent(id)}`;
 const projectPath = (id: string) => `/projects/${encodeURIComponent(id)}`;
 
+// Detail pages call these with the id from the URL as they open, so each read runs alongside
+// the page's own read; the section below shares the same request.
+export const useBuiltWith = (projectId: string, options?: ResourceOptions) =>
+  useExpansion(`built-with:${projectId}`, () => trustApi.projectProducts(projectId), options);
+export const useProductProjects = (productId: string, options?: ResourceOptions) =>
+  useExpansion(`product-projects:${productId}`, () => trustApi.productProjects(productId), options);
+export const usePackagePreviews = (productId: string, options?: ResourceOptions) =>
+  useExpansion(`package-preview:${productId}`, () => trustApi.packagePreviews(productId), options);
+export const useCourseGraduates = (courseId: string, options?: ResourceOptions) =>
+  useExpansion(`course-graduates:${courseId}`, () => trustApi.graduates(courseId), options);
+
 /** Project page: the Marketplace products the project lists as Built With. */
 export function BuiltWithSection({ projectId }: { projectId: string }) {
-  const state = useExpansion(`built-with:${projectId}`, () => trustApi.projectProducts(projectId));
+  const state = useBuiltWith(projectId);
   if (!state.data?.items.length) return null;
   return (
     <section className="detail-section" aria-labelledby="built-with-heading">
@@ -97,9 +109,7 @@ export function BuiltWithEditor({
 
 /** Product page: published Foundry projects that list this product. */
 export function UsedInProjects({ productId }: { productId: string }) {
-  const state = useExpansion(`product-projects:${productId}`, () =>
-    trustApi.productProjects(productId)
-  );
+  const state = useProductProjects(productId);
   if (!state.data?.total) return null;
   const { total, items } = state.data;
   return (
@@ -211,9 +221,7 @@ function PackageContents({ productId, preview }: { productId: string; preview: P
 
 /** Product page: packages whose seller shows the file list and README before purchase. */
 export function WhatsInside({ productId }: { productId: string }) {
-  const state = useExpansion(`package-preview:${productId}`, () =>
-    trustApi.packagePreviews(productId)
-  );
+  const state = usePackagePreviews(productId);
   if (!state.data?.packages.length) return null;
   return (
     <section className={styles.whatsInside} aria-labelledby="whats-inside-heading">
@@ -272,7 +280,7 @@ export function PackagePreviewToggle({
 /** Course page: graduates who chose to be listed and are building in a published project. */
 export function CourseGraduates({ courseId }: { courseId: string }) {
   const person = usePerson();
-  const state = useExpansion(`course-graduates:${courseId}`, () => trustApi.graduates(courseId));
+  const state = useCourseGraduates(courseId);
   const mine = useExpansion(`course-graduate:${courseId}`, () => trustApi.graduate(courseId), {
     enabled: !!person
   });
