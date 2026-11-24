@@ -83,7 +83,7 @@ describe("bounded truthful discovery evidence", () => {
     ["interest", "Interest only · bids not open"],
     ["reviewing", "Reviewing existing bids"],
     ["paused", "Recruitment paused"],
-    ["closed", "Recruitment closed"],
+    ["closed", "Not Recruiting"],
     ["filled", "Recruitment filled"]
   ] as const)("does not advertise seeking roles while %s", async (recruitment, label) => {
     await render(

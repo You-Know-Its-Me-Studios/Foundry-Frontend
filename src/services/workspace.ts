@@ -34,6 +34,8 @@ export interface WorkspaceSummary {
     sponsorships?: number;
     bundles?: number;
     orders: number;
+    /** 1 when the member has made any Marketplace product, otherwise 0. */
+    products?: number;
   };
 }
 export interface NotificationSettings {

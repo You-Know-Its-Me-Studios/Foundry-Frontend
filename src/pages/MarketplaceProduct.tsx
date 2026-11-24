@@ -361,13 +361,16 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   {option?.attribution && <p>Required Attribution: {option.attribution}</p>}
                   <p>{marketLabel(p.updatePolicy.kind)}</p>
                 </details>
-                <details>
-                  <summary>
-                    {d.refunds.find(policy => policy.id === p.refundPolicyId)?.title ||
-                      "Refund Policy"}
-                  </summary>
-                  <p>{d.refunds.find(policy => policy.id === p.refundPolicyId)?.text}</p>
-                </details>
+                {/* A free download has nothing to refund; the stored policy stays for its record. */}
+                {p.pricing !== "free" && (
+                  <details>
+                    <summary>
+                      {d.refunds.find(policy => policy.id === p.refundPolicyId)?.title ||
+                        "Refund Policy"}
+                    </summary>
+                    <p>{d.refunds.find(policy => policy.id === p.refundPolicyId)?.text}</p>
+                  </details>
+                )}
                 {p.releaseState === "preorder" && (
                   <p className="info-box">
                     Not Charged Yet · Announced <DateLabel value={p.releaseDate!} />

@@ -11,6 +11,12 @@
   margin: 0;
   font-size: 20px;
 }
+.start-here-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
 .start-here-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));

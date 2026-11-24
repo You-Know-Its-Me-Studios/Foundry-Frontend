@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight, Check } from "@phosphor-icons/react";
@@ -13,21 +14,51 @@ import "./foundry-notifications.css";
 
 import { SectionLoader } from "../components/loading/Loaders";
 
-/** The Workspace landing for a new account (no projects and no storefront): three first
- * steps, plus connecting a coding agent when the account can use Alloy. */
+const startHereKey = (profileId: string) => `foundry:start-here-dismissed:${profileId}`;
+function startHereDismissed(profileId: string) {
+  try {
+    return localStorage.getItem(startHereKey(profileId)) === "1";
+  } catch {
+    return false;
+  }
+}
+/** The Workspace landing for a new member (no projects and no products): three first
+ * steps, plus connecting a coding agent when the account can use Alloy. It shows whatever
+ * notifications exist, until the member dismisses it on this device. */
 function StartHere() {
   const { workspace } = useWorkspaceSummary();
   const alloy = hasAlloyWorkspace(useAlloyAccess().data);
+  const [dismissed, setDismissed] = useState(() =>
+    workspace ? startHereDismissed(workspace.profileId) : false
+  );
   if (
     !workspace ||
+    dismissed ||
+    startHereDismissed(workspace.profileId) ||
     workspace.counts.projects > 0 ||
     workspace.ownedProjectIds.length > 0 ||
-    (workspace.storeCount ?? 0) > 0
+    (workspace.counts.products ?? 0) > 0
   )
     return null;
   return (
     <section className="start-here" aria-labelledby="start-here-title">
-      <h2 id="start-here-title">Start Here</h2>
+      <div className="start-here-heading">
+        <h2 id="start-here-title">Start Here</h2>
+        <button
+          type="button"
+          className="text-link"
+          onClick={() => {
+            try {
+              localStorage.setItem(startHereKey(workspace.profileId), "1");
+            } catch {
+              // Without storage the launchpad still hides for this visit.
+            }
+            setDismissed(true);
+          }}
+        >
+          Dismiss
+        </button>
+      </div>
       <div className="start-here-cards">
         <Link className="start-here-card" to="/projects/new">
           <strong>Start a Free Project</strong>

@@ -211,7 +211,7 @@ export function recruitmentPolicy(p: Project, r?: Role, members = 0) {
       ],
       paused: ["Recruitment paused", "Recruitment is paused; new bids are not open."],
       filled: ["Recruitment filled", "The advertised positions are filled."],
-      closed: ["Recruitment closed", "Recruitment is closed."]
+      closed: ["Not Recruiting", "This project is not recruiting right now."]
     }[p.recruitment];
     [label, reason] = state;
   }
