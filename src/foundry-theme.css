@@ -463,9 +463,9 @@ hr,
 .toast {
   background: var(--outline);
   color: var(--bg);
-  border: 2px solid var(--outline);
+  border: 1px solid var(--outline);
   border-radius: 999px;
-  box-shadow: var(--shadow);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-shadow, #000000) 45%, transparent);
 }
 
 /* ---------- Tags, chips, avatars ---------- */
