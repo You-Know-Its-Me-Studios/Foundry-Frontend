@@ -8,6 +8,7 @@ import { safeAuthenticationDestination } from "../domain/authentication";
 import { authenticationPath, onboardingPath, setupReturnDestination } from "../domain/application";
 import { currentApplication } from "../services/application";
 import { alloyPath } from "../domain/origins";
+import { RootFlag } from "../app/rootFlags";
 
 const permitted = new Set([
   "/onboarding",
@@ -80,6 +81,7 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
   };
   return (
     <div className="setup-shell alloy-setup-shell">
+      <RootFlag name="alloySurface" />
       <a className="skip-link" href="#main">
         Skip to Content
       </a>

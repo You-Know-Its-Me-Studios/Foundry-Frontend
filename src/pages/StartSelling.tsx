@@ -1,6 +1,6 @@
 import { PageFrame } from "../components/PageFrame";
 import { Link } from "../components/ApplicationNavigation";
-import { useApp, usePerson } from "../app/state";
+import { usePerson, useWorkspaceSummary } from "../app/state";
 import { PageHead } from "../components/ui";
 import { useEffect, useState } from "react";
 import { request } from "../services/api";
@@ -16,7 +16,7 @@ type ProgramStatus = {
 
 export function StartSelling() {
   const person = usePerson(),
-    { workspace } = useApp();
+    { workspace } = useWorkspaceSummary();
   const personId = person?.id;
   const owned = !!workspace?.ownedStoreCount,
     managed = !!workspace?.managedStoreCount;

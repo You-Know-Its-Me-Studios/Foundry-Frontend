@@ -3,7 +3,8 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { AppContext, type AppState } from "./state";
+import { AppContext, NotificationSummaryContext, WorkspaceSummaryContext, type AppState } from "./state";
+import type { WorkspaceSummary } from "../services/workspace";
 import { PageResourceCache } from "./resources";
 import type { ViewData } from "../domain/models";
 
@@ -18,7 +19,7 @@ vi.mock("../alloy/access", async importOriginal => ({
 }));
 import { Layout } from "./Layout";
 
-let root: Root, container: HTMLDivElement, app: AppState;
+let root: Root, container: HTMLDivElement, app: AppState, workspace: WorkspaceSummary;
 beforeEach(() => {
   (
     globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -66,7 +67,7 @@ beforeEach(() => {
     session: { profileId: person.id }
   } as unknown as ViewData;
   const resources = new PageResourceCache();
-  const workspace = {
+  workspace = {
     profileId: person.id,
     areas: [],
     stores: [],
@@ -84,13 +85,11 @@ beforeEach(() => {
     providers: [],
     data,
     appLoading: false,
-    workspace,
     account: null,
     services: {} as AppState["services"],
     refresh: async () => {},
     refreshAccount: async () => {},
     refreshNotifications: async () => {},
-    refreshNotificationSummary: async () => {},
     act: async task => task(),
     toast: () => {}
   };
@@ -116,7 +115,7 @@ async function mount(path = "/workspace/editor/resources/new") {
           {},
           createElement(
             Route,
-            { element: createElement(AppContext.Provider, { value: app }, createElement(Layout)) },
+            { element: createElement(AppContext.Provider, { value: app }, createElement(NotificationSummaryContext.Provider, { value: { refreshNotificationSummary: async () => {} } }, createElement(WorkspaceSummaryContext.Provider, { value: { workspace, workspaceLoading: false } }, createElement(Layout)))) },
             createElement(Route, {
               path: "*",
               element: createElement("button", { id: "page-action" }, "Page action")

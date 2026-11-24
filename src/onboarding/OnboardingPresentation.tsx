@@ -24,6 +24,7 @@ import { SellerSetup } from "./OnboardingSteps";
 import { TimeZoneOptions } from "./TimeZoneOptions";
 import type { SetupDraft, SetupInput, SetupState, SetupStep } from "./state";
 import { supportContactEmail } from "../content/legal-contact";
+import { RootFlag } from "../app/rootFlags";
 
 const goalIcons: Record<string, Icon> = {
   collaborate: UsersThree,
@@ -56,6 +57,7 @@ export function FoundrySetupFrame({
         </span>
       }
     >
+      <RootFlag name="onboardingOpen" />
       {children}
     </Modal>
   );

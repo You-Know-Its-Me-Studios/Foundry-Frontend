@@ -5,7 +5,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { ShoppingCart } from "@phosphor-icons/react";
 import { useRelatedData } from "../app/data";
 import { useExpansion } from "../app/expansion";
-import { useApp, usePerson } from "../app/state";
+import { usePerson, useWorkspaceSummary } from "../app/state";
 import { PageFrame } from "../components/PageFrame";
 import {
   BrowseChoices as MultiSelect,
@@ -25,12 +25,11 @@ import { marketplaceServices as market } from "../services/marketplace";
 import {
   CODING_AGENTS,
   MARKET_CATEGORIES,
-  WINDOWS_VERSIONS,
-  type MarketCategory,
-  type MarketSearch
+  WINDOWS_VERSIONS
 } from "../domain/marketplace";
+import { marketSearchFilters, marketSearchResource } from "../app/pageResources";
 export function Marketplace() {
-  const { workspace } = useApp(),
+  const { workspace } = useWorkspaceSummary(),
     person = usePerson();
   const cart = useExpansion(`market-cart-summary:${person?.id}`, () => market.cart(), {
     enabled: !!person
@@ -48,26 +47,9 @@ export function Marketplace() {
   };
   // Active filters, as on Projects and People: search, sort and paging are not filters.
   const filterCount = [...params.keys()].filter(key => !["q", "sort", "page"].includes(key) && params.get(key)).length;
-  const filters: MarketSearch = {
-    q: params.get("q") || undefined,
-    categories: get("categories") as MarketCategory[],
-    pricing: get("pricing") as MarketSearch["pricing"],
-    minimumPrice: params.get("min") ? Math.round(Number(params.get("min")) * 100) : undefined,
-    maximumPrice: params.get("max") ? Math.round(Number(params.get("max")) * 100) : undefined,
-    platforms: get("platforms"),
-    releases: get("releases") as MarketSearch["releases"],
-    minimumRating: [1, 2, 3, 4, 5].find(stars => String(stars) === params.get("rating")),
-    agents: get("agents") as MarketSearch["agents"],
-    windows: get("windows") as MarketSearch["windows"],
-    sort: (params.get("sort") || "recent") as MarketSearch["sort"],
-    page: Number(params.get("page") || 1),
-    pageSize: 12
-  };
-  const state = useExpansion(
-    `market-search:${person ? person.id + ":" : ""}${params}`,
-    () => market.search(filters),
-    { searchOnly: true }
-  );
+  const filters = marketSearchFilters(params);
+  const search = marketSearchResource(params, person?.id);
+  const state = useExpansion(search.key, search.load, search.options);
   const observedSearch = useRef("");
   useEffect(() => {
     if (!params.size) return;

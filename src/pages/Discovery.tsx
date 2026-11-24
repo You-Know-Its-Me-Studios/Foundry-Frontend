@@ -25,7 +25,6 @@ import {
 } from "../domain/collaboration";
 import { categoryOptions } from "../components/ProfileFeatures";
 import { uiLabel, enumLabel, OPENNESS_OPTIONS, PROFICIENCIES } from "../domain/labels";
-import type { ProjectCategory, OpennessKind, Proficiency } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
 
 import {
@@ -43,6 +42,7 @@ import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
 import { COMPENSATION_KINDS } from "../domain/validation";
 import { Empty, ErrorBox, Field, Loading, PersonCard, ProjectCard } from "../components/ui";
+import { catalogResource } from "../app/pageResources";
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
   const publicPresentation = !!usePublicApiBase();
@@ -105,6 +105,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
     previousQuery.current = key;
   }
   const [typingSearch, setTypingSearch] = useState(false);
+  const catalog = catalogResource(people, key, services);
   const {
     data: result,
     loading: pending,
@@ -112,27 +113,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
     error,
     refresh: retrySearch
   } = useExpansion<Page<Project | Profile>>(
-    `catalog:${people}:${key}`,
-    async () => {
-      const filters = Object.fromEntries(new URLSearchParams(key));
-      const query = {
-        ...filters,
-        disciplines: (filters.disciplines || filters.discipline)?.split(",").filter(Boolean),
-        commitments: filters.commitments?.split(",").filter(Boolean),
-        recruitments: filters.recruitments?.split(",").filter(Boolean),
-        stages: filters.stages?.split(",").filter(Boolean),
-        categories: filters.categories?.split(",").filter(Boolean) as ProjectCategory[] | undefined,
-        openness: filters.openness?.split(",").filter(Boolean) as OpennessKind[] | undefined,
-        proficiency: filters.proficiency as Proficiency | undefined,
-        page: Math.max(1, Number(filters.page) || 1)
-      };
-      const page: Page<Project | Profile> = people
-        ? await services.catalog.people(query)
-        : await services.catalog.projects(query);
-
-      return page;
-    },
-    { searchOnly: true }
+    catalog.key,
+    catalog.load,
+    catalog.options
   );
   const set = (name: string, value: string) => {
     setParams(

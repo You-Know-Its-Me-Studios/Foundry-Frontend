@@ -19,13 +19,13 @@
 }
 /* On browse pages the header spans the same 1680px body plus the same gutter, so the logo
  * lines up with the page's left edge. */
-body:has(.app-content[data-layout="discovery"]) .site-header-inner {
+html[data-discovery-layout] .site-header-inner {
   max-width: calc(1680px + 2 * clamp(16px, 3.125vw, 40px));
   padding-inline: clamp(16px, 3.125vw, 40px);
 }
 /* With the workspace rail open, the brand lines up above the rail instead of centering. */
 @media (min-width: 901px) {
-  body:has(.workspace-navigation) .site-header-inner {
+  html[data-workspace-rail] .site-header-inner {
     max-width: none;
     margin-inline: 0;
   }
@@ -428,7 +428,7 @@ body:has(.app-content[data-layout="discovery"]) .site-header-inner {
     margin-left: var(--workspace-rail-width);
   }
   /* Collapsed: an icon rail. Every link keeps its accessible name through aria-label. */
-  body:has(.workspace-navigation[data-collapsed]) {
+  html[data-workspace-rail-collapsed] body {
     --workspace-rail-width: 56px;
   }
   .workspace-navigation[data-collapsed] {

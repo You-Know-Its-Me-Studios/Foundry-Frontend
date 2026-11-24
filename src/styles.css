@@ -6,7 +6,7 @@ html {
     overflow-y: scroll;
   }
 }
-html:has(.alloy-layout) {
+html[data-alloy-layout] {
   scrollbar-gutter: auto;
 }
 .workspace-navigation[data-pending] nav > * {
@@ -173,7 +173,8 @@ html {
   scroll-padding-top: calc(var(--site-header-height) + 24px);
 }
 /* Header switches are already visible above the page's padded scroll area. */
-html:has(:is(.site-header, .alloy-context-toolbar) input[role="switch"]:is(:active, :focus)) {
+/* `data-header-switch`: a header switch is pressed or focused (src/app/inputModality.ts). */
+html[data-header-switch] {
   scroll-padding-top: 0;
 }
 body {

@@ -1,6 +1,5 @@
 import { useSearchParams } from "react-router-dom";
 import { useNews } from "../app/useNews";
-import { newsService } from "../services/news";
 import { NEWS_TOPICS, newsQuery, type NewsTopic } from "../domain/news";
 import { NewsStory } from "../components/News";
 import { ErrorBox } from "../components/ui";
@@ -8,14 +7,12 @@ import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import { PageLoader } from "../components/loading/Loaders";
 import "../news.css";
+import { newsResource } from "../app/pageResources";
 export function News() {
   const [params, setParams] = useSearchParams(),
     { topics, page, invalidTopic } = newsQuery(params);
-  const state = useNews(`news:${topics.join(",")}:${page}:${invalidTopic}`, () =>
-    invalidTopic
-      ? Promise.reject(new Error("Choose a supported news category."))
-      : newsService.list(topics, page)
-  );
+  const resource = newsResource(params);
+  const state = useNews(resource.key, resource.load);
   const select = (topic?: NewsTopic) => {
     const next = new URLSearchParams(params);
     const selected = invalidTopic ? [] : topics;

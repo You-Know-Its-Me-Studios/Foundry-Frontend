@@ -15,7 +15,8 @@ vi.mock("../alloy/access", async importOriginal => ({
   ...(await importOriginal<typeof import("../alloy/access")>()),
   useAlloyAccess: () => ({ data: undefined, enabled: true, refresh: async () => {} })
 }));
-import { AppContext, useApp, type AppState } from "./state";
+import { AppContext, useApp, NotificationSummaryContext, WorkspaceSummaryContext, type AppState } from "./state";
+import type { WorkspaceSummary } from "../services/workspace";
 import { PageResourceCache } from "./resources";
 import { Layout, WorkspaceLayout } from "./Layout";
 import { OnboardingGate } from "../onboarding/Gate";
@@ -30,7 +31,7 @@ function deferred<T>() {
   return { promise, resolve, reject };
 }
 const project = (name: string) => ({ id: "orbit", name, ownerId: "member" });
-let root: Root, container: HTMLDivElement, app: AppState;
+let root: Root, container: HTMLDivElement, app: AppState, workspace: WorkspaceSummary;
 
 function Projects() {
   const { data } = useApp();
@@ -51,9 +52,13 @@ function routes(editor?: ComponentType): RouteObject[] {
     {
       element: (
         <AppContext.Provider value={app}>
-          <OnboardingGate>
-            <Layout />
-          </OnboardingGate>
+          <NotificationSummaryContext.Provider value={{ refreshNotificationSummary: async () => {} }}>
+            <WorkspaceSummaryContext.Provider value={{ workspace, workspaceLoading: false }}>
+              <OnboardingGate>
+                <Layout />
+              </OnboardingGate>
+            </WorkspaceSummaryContext.Provider>
+          </NotificationSummaryContext.Provider>
         </AppContext.Provider>
       ),
       children: [
@@ -138,7 +143,7 @@ beforeEach(() => {
     session: { profileId: person.id }
   } as unknown as ViewData;
   const resources = new PageResourceCache();
-  const workspace = {
+  workspace = {
     profileId: person.id,
     areas: ["projects"],
     stores: [],
@@ -153,13 +158,11 @@ beforeEach(() => {
     providers: [],
     data,
     appLoading: false,
-    workspace,
     account: null,
     services: {} as AppState["services"],
     refresh: async () => {},
     refreshAccount: async () => {},
     refreshNotifications: async () => {},
-    refreshNotificationSummary: async () => {},
     act: async task => task(),
     toast: () => {}
   } as AppState;

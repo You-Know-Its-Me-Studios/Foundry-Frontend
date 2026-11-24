@@ -44,6 +44,7 @@ import "./course-authoring.css";
 import "./foundry-learning.css";
 import { profilePath } from "../domain/profile-path";
 import { CourseGraduates, useCourseGraduates } from "../components/MarketTrust";
+import { courseOverviewResource } from "../app/pageResources";
 
 export function CourseOverview({ preview = false }: { preview?: boolean }) {
   const { courseId = "" } = useParams();
@@ -60,9 +61,8 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
     returnTo = params.get("returnTo"),
     listing = preview && params.get("listing") === "true";
 
-  const state = useExpansion(`course-overview:${courseId}:${version}:${preview}`, () =>
-    courseServices.overview(courseId, version, preview)
-  );
+  const overviewResource = courseOverviewResource(courseId, version, preview);
+  const state = useExpansion(overviewResource.key, overviewResource.load);
 
   const data = state.data;
 

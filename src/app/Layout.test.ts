@@ -24,12 +24,13 @@ vi.mock("./state", async () => ({
     appLoading: state.appLoading,
     loadError: state.loadError,
     mfaChallenge: state.mfaChallenge,
-    workspace: state.workspace,
     services: {},
     resources: { epoch: 0 },
     account: null,
     application: "foundry"
   }),
+  useWorkspaceSummary: () => ({ workspace: state.workspace, workspaceLoading: false }),
+  useNotificationSummary: () => ({ refreshNotificationSummary: async () => {} }),
   useTask: () => ({
     pending: false,
     error: undefined,

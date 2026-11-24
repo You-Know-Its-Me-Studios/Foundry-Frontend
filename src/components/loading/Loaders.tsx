@@ -12,6 +12,7 @@ import { useLineBoil } from "../../app/lineBoil";
 import FoundryLoadingHorizontal from "./FoundryLoadingHorizontal";
 import FoundryLoadingIcon from "./FoundryLoadingIcon";
 import "./loaders.css";
+import { useRootFlag } from "../../app/rootFlags";
 
 /* ------------------------------------------------------------------ */
 /* One loader per page                                                 */
@@ -96,16 +97,7 @@ export function PageLoadingScope({
   const covering = phase !== "ready";
   // While a page is covered, the footer is hidden (see loaders.css) so it is not
   // drawn under the loader and then pushed down when the page appears.
-  useLayoutEffect(() => {
-    if (!covering) return;
-    const root = document.documentElement;
-    root.dataset.pageLoading = String(Number(root.dataset.pageLoading || 0) + 1);
-    return () => {
-      const remaining = Number(root.dataset.pageLoading || 1) - 1;
-      if (remaining > 0) root.dataset.pageLoading = String(remaining);
-      else delete root.dataset.pageLoading;
-    };
-  }, [covering]);
+  useRootFlag("pageLoading", covering);
   return (
     <LoadingScopeContext.Provider value={scope}>
       {covering && (
@@ -183,7 +175,9 @@ export function PageLoader({
   narrowSize = 96,
   className = ""
 }: WideProps) {
-  if (useCoveredByPageScope(label, true)) return null;
+  const covered = useCoveredByPageScope(label, true);
+  useRootFlag("pageLoading", !covered);
+  if (covered) return null;
   return (
     <Wide
       label={label}

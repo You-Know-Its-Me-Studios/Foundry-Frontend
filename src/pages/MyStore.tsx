@@ -1,9 +1,9 @@
-import { useApp } from "../app/state";
+import { useWorkspaceSummary } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageHead } from "../components/ui";
 
 export function MyStore() {
-  const { workspace } = useApp();
+  const { workspace } = useWorkspaceSummary();
   const owned = workspace?.stores.find(store => store.owner);
   const managed = owned || workspace?.stores.find(store => !store.invitation);
   const canManageProducts = !!workspace?.managedStoreCount || !!managed;

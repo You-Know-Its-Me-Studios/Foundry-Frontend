@@ -29,7 +29,7 @@ export function PublicDocument({ snapshot, apiBase }: { snapshot: PublicSnapshot
   const resources = new PageResourceCache();
   for (const entry of snapshot.resources) resources.get(entry.key).set(() => entry.data);
   const value: AppState = { application: "foundry", data: snapshot.data, resources, providers: [], account: null, appLoading: false, publicPresentation: true,
-    services, refresh: noAction, refreshAccount: noAction, refreshNotifications: noAction, refreshNotificationSummary: noAction,
+    services, refresh: noAction, refreshAccount: noAction, refreshNotifications: noAction,
     act: noAction, toast: () => {} };
   const route = snapshot.data as typeof snapshot.data & { pages?: Record<string, { page: number; pageSize: number; total: number }>; counts?: Record<string, number> };
   return <PublicApiBase.Provider value={apiBase}><AppContext.Provider value={value}><RouteDataContext.Provider value={{ loading: false, refresh: noAction, pages: route.pages || {}, counts: route.counts }}><Routes>

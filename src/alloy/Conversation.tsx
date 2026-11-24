@@ -12,17 +12,19 @@ import { uploadManager } from "../uploads/manager";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import {
-  Fragment,
   lazy,
+  memo,
   Suspense,
   useCallback,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
-  type FormEvent
+  type FormEvent,
+  type RefObject
 } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
@@ -96,6 +98,72 @@ import {
 import "./conversations.css";
 
 export { Conversations, NewConversationScreen } from "./ConversationDirectory";
+
+type RowActions = {
+  retry(message: TimelineMessage): void;
+  toggle(messageId: string): void;
+  reply(message: Message): void;
+  thread(message: Message): void;
+  refresh(): Promise<void>;
+};
+type ConversationDetail = Parameters<typeof MessageRow>[0]["detail"];
+/** One message and, on a new day, its day marker. Row callbacks reach the conversation's
+ * latest state through `actions`, so a row re-renders only when its own props change, and
+ * typing in the composer re-renders none of them. */
+const TimelineEntry = memo(function TimelineEntry({
+  message,
+  previous,
+  searching,
+  threadOnly,
+  detail,
+  actionsOpen,
+  selected,
+  actions
+}: {
+  message: TimelineMessage;
+  previous?: TimelineMessage;
+  searching: boolean;
+  threadOnly: boolean;
+  detail: ConversationDetail;
+  actionsOpen: boolean;
+  selected: boolean;
+  actions: RefObject<RowActions>;
+}) {
+  const day = messageDay(message.createdAt);
+  const gap = previous ? Date.parse(message.createdAt) - Date.parse(previous.createdAt) : -1;
+  const continuation =
+    !!previous &&
+    previous.senderId === message.senderId &&
+    messageDay(previous.createdAt) === day &&
+    !message.replyToId &&
+    !message.deletedAt &&
+    !previous.deletedAt &&
+    gap >= 0 &&
+    gap < 5 * 60 * 1000;
+  return (
+    <>
+      {!threadOnly && day !== messageDay(previous?.createdAt) && (
+        <MessageDay date={message.createdAt} />
+      )}
+      <MessageRow
+        previous={searching ? undefined : previous}
+        message={message}
+        retry={() => actions.current.retry(message)}
+        continuation={continuation}
+        detail={detail}
+        actionsOpen={actionsOpen}
+        toggleActions={() => actions.current.toggle(message.id)}
+        reply={() => actions.current.reply(message)}
+        inThread={threadOnly}
+        selected={selected}
+        idPrefix={threadOnly ? "alloy-thread-message-" : "alloy-message-"}
+        thread={() => actions.current.thread(message)}
+        refresh={() => actions.current.refresh()}
+      />
+    </>
+  );
+});
+
 export function ConversationScreen() {
   const { conversationId = "" } = useParams(),
     { home, routeContext } = useAlloy();
@@ -560,21 +628,26 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     await state.refresh();
     await Promise.all([work.refresh(), extras.refresh()]);
   };
-  const detail = state.data
-      ? {
-          ...state.data,
-          ...work.data,
-          ...extras.data,
-          artifacts: work.data?.artifacts || state.data.artifacts,
-          requests: work.data?.requests || state.data.requests,
-          pins: extras.data?.pins || state.data.pins,
-          members: [
-            ...new Map(
-              [...state.data.members, ...(extras.data?.members || [])].map(p => [p.id, p])
-            ).values()
-          ]
-        }
-      : undefined,
+  // Built once per data change, so message rows keep the same `detail` while someone types.
+  const detail = useMemo(
+      () =>
+        state.data
+          ? {
+              ...state.data,
+              ...work.data,
+              ...extras.data,
+              artifacts: work.data?.artifacts || state.data.artifacts,
+              requests: work.data?.requests || state.data.requests,
+              pins: extras.data?.pins || state.data.pins,
+              members: [
+                ...new Map(
+                  [...state.data.members, ...(extras.data?.members || [])].map(p => [p.id, p])
+                ).values()
+              ]
+            }
+          : undefined,
+      [state.data, work.data, extras.data]
+    ),
     conversation = detail?.conversation,
     messages = detail?.messages || [],
     selectedArtifact = params.get("artifact");
@@ -645,6 +718,27 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           : !message.threadId)
   );
   const visible = mergeMessages<TimelineMessage>(baseVisible, liveVisible);
+  const selectedThread = params.get("thread");
+  // Message rows call through this, so their callbacks stay the same between renders.
+  const rowActions = useRef<RowActions>(null!);
+  useLayoutEffect(() => {
+    rowActions.current = {
+      retry: message => void global.messaging.retry(messageIdentity(message)),
+      toggle: messageId => setActionMessage(current => (current === messageId ? undefined : messageId)),
+      reply: message => setReply(message),
+      thread: message => {
+        setThread(message.threadId || message.id);
+        // The thread may already be in the URL while the rail shows another tab.
+        sidebar?.show("thread");
+        setMatches(null);
+      },
+      refresh: async () => {
+        await state.refresh();
+        if (thread) await threadHistory.refresh();
+        if (targetMessage) await contextHistory.refresh();
+      }
+    };
+  });
   const scroll = useTimelineScroll(
     `${id}:${thread || ""}:${targetMessage || ""}:${matches ? search : ""}`,
     visible
@@ -1385,51 +1479,17 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
               )}
               {visible.length ? (
                 visible.map((message, index) => (
-                  <Fragment key={messageIdentity(message)}>
-                    {!threadOnly &&
-                      messageDay(message.createdAt) !==
-                        messageDay(visible[index - 1]?.createdAt) && (
-                        <MessageDay date={message.createdAt} />
-                      )}
-                    <MessageRow
-                      previous={matches ? undefined : visible[index - 1]}
-                      message={message}
-                      retry={() => void global.messaging.retry(messageIdentity(message))}
-                      continuation={
-                        index > 0 &&
-                        visible[index - 1].senderId === message.senderId &&
-                        messageDay(visible[index - 1].createdAt) ===
-                          messageDay(message.createdAt) &&
-                        !message.replyToId &&
-                        !message.deletedAt &&
-                        !visible[index - 1].deletedAt &&
-                        Date.parse(message.createdAt) - Date.parse(visible[index - 1].createdAt) >=
-                          0 &&
-                        Date.parse(message.createdAt) - Date.parse(visible[index - 1].createdAt) <
-                          5 * 60 * 1000
-                      }
-                      detail={detail}
-                      actionsOpen={actionMessage === message.id}
-                      toggleActions={() =>
-                        setActionMessage(current => (current === message.id ? undefined : message.id))
-                      }
-                      reply={() => setReply(message)}
-                      inThread={threadOnly}
-                      selected={!threadOnly && message.id === params.get("thread")}
-                      idPrefix={threadOnly ? "alloy-thread-message-" : "alloy-message-"}
-                      thread={() => {
-                        setThread(message.threadId || message.id);
-                        // The thread may already be in the URL while the rail shows another tab.
-                        sidebar?.show("thread");
-                        setMatches(null);
-                      }}
-                      refresh={async () => {
-                        await state.refresh();
-                        if (thread) await threadHistory.refresh();
-                        if (targetMessage) await contextHistory.refresh();
-                      }}
-                    />
-                  </Fragment>
+                  <TimelineEntry
+                    key={messageIdentity(message)}
+                    message={message}
+                    previous={visible[index - 1]}
+                    searching={!!matches}
+                    threadOnly={threadOnly}
+                    detail={detail}
+                    actionsOpen={actionMessage === message.id}
+                    selected={!threadOnly && message.id === selectedThread}
+                    actions={rowActions}
+                  />
                 ))
               ) : history.data && !history.loading ? (
                 <Empty

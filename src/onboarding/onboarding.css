@@ -684,11 +684,12 @@
   white-space: normal;
 }
 
-:root:has(.foundry-onboarding-modal[open]) {
+/* `data-onboarding-open` is set while the onboarding modal is shown (src/app/rootFlags.tsx). */
+:root[data-onboarding-open] {
   overflow: hidden;
   scrollbar-gutter: stable;
 }
-body:has(.foundry-onboarding-modal[open]) {
+:root[data-onboarding-open] body {
   overflow: hidden;
 }
 

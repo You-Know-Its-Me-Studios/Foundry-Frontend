@@ -12,6 +12,7 @@ import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
 import { tool, UpgradeLink } from "../components/MembershipTools";
 import { ConversationScreen } from "./Conversation";
+import { RootFlag } from "../app/rootFlags";
 // A scoped member's Board loads when they open their project's Hub.
 const HubBoard = lazy(() => import("./Board").then(module => ({ default: module.HubBoard })));
 import { AmityUsageScreen } from "./Amity";
@@ -30,6 +31,7 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
       data-font-scale={appearance.textSize}
       data-density={appearance.density}
     >
+      <RootFlag name="alloySurface" />
       <MaintenanceNotice />
       <main className="alloy-page content-stack">
         <div className="actions">

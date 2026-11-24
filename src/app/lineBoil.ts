@@ -72,24 +72,49 @@ export function installLineBoil(target: Document = document) {
   const view = target.defaultView;
   if (!view) return () => {};
   const reduce = view.matchMedia("(prefers-reduced-motion: reduce)");
-  let timer: number | undefined,
-    drawing = 0;
+  let frame: number | undefined,
+    drawing = 0,
+    drawnAt = 0,
+    // Seed swaps repaint every outline, so they wait while the page scrolls, drags or takes input.
+    busyUntil = 0;
+  // The filters are static markup in index.html; they are found once, then reused.
+  let filters: Element[] = [];
   const draw = (seed: string) => {
-    for (const turbulence of target.querySelectorAll("feTurbulence[data-boil]"))
-      turbulence.setAttribute("seed", seed);
+    if (!filters.length) filters = [...target.querySelectorAll("feTurbulence[data-boil]")];
+    for (const turbulence of filters) turbulence.setAttribute("seed", seed);
+  };
+  const busy = () => {
+    busyUntil = view.performance.now() + 150;
+  };
+  const dragging = (event: PointerEvent) => {
+    if (event.buttons) busy();
+  };
+  const tick = (now: number) => {
+    frame = view.requestAnimationFrame(tick);
+    if (now < busyUntil || now - drawnAt < 1000 / BOIL_RATE) return;
+    drawnAt = now;
+    drawing = (drawing + 1) % BOIL_SEEDS.length;
+    draw(BOIL_SEEDS[drawing]);
+  };
+  const activity = ["scroll", "wheel", "touchmove", "keydown", "input"] as const;
+  const listen = (on: boolean) => {
+    const method = on ? "addEventListener" : "removeEventListener";
+    for (const name of activity) target[method](name, busy, { capture: true, passive: true });
+    target[method]("pointermove", dragging as EventListener, { capture: true, passive: true });
+  };
+  const stop = () => {
+    if (frame === undefined) return;
+    view.cancelAnimationFrame(frame);
+    frame = undefined;
+    listen(false);
   };
   const sync = () => {
     const still = !snapshot.enabled || snapshot.reducedMotion;
     const animate = !still && target.visibilityState !== "hidden";
-    if (animate && timer === undefined)
-      timer = view.setInterval(() => {
-        drawing = (drawing + 1) % BOIL_SEEDS.length;
-        draw(BOIL_SEEDS[drawing]);
-      }, 1000 / BOIL_RATE);
-    else if (!animate && timer !== undefined) {
-      view.clearInterval(timer);
-      timer = undefined;
-    }
+    if (animate && frame === undefined) {
+      listen(true);
+      frame = view.requestAnimationFrame(tick);
+    } else if (!animate) stop();
     if (still) {
       drawing = 0;
       draw(BOIL_SEEDS[0]);
@@ -118,8 +143,7 @@ export function installLineBoil(target: Document = document) {
     view.removeEventListener("focus", restore);
     view.removeEventListener("pageshow", restore);
     view.removeEventListener("storage", storageChanged);
-    if (timer !== undefined) view.clearInterval(timer);
-    timer = undefined;
+    stop();
     draw(BOIL_SEEDS[0]);
   };
 }

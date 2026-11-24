@@ -119,8 +119,9 @@
 
 /* Alloy tokens. Loaded on every page (main.tsx), not with alloy.css, so Alloy surfaces outside
    the Alloy app bundle (account setup, sign-in, dialogs) get them. Kept last in this file so it
-   keeps the precedence it had at the top of alloy.css. */
-body:has(:is(.alloy-app:not(.alloy-modal-content), .authentication-alloy, .alloy-setup-shell)),
+   keeps the precedence it had at the top of alloy.css. `data-alloy-surface` is set while one
+   of those surfaces is shown (src/app/rootFlags.tsx). */
+html[data-alloy-surface] body,
 .alloy-app:not(.alloy-modal-content),
 .alloy-modal,
 .authentication-alloy,

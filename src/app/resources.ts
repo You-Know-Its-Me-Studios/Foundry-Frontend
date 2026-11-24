@@ -53,7 +53,16 @@ export class PageResource {
   savedAt = 0;
   freshFor = 30_000;
   usedAt = Date.now();
-  bytes = 0;
+  private size = 0;
+  private unmeasured: { data: unknown } | undefined;
+  /** Approximate memory, measured when the cache trims (in idle time), not on every write. */
+  get bytes() {
+    if (this.unmeasured) {
+      this.size = (JSON.stringify(this.unmeasured.data)?.length || 0) * 2;
+      this.unmeasured = undefined;
+    }
+    return this.size;
+  }
   dirty = true;
   readonly scopes = new Set<string>();
   readonly paths = new Set<string>();
@@ -120,7 +129,7 @@ export class PageResource {
   }
   private install(data: unknown, fetching = false, loaded = data !== undefined) {
     this.savedAt = Date.now();
-    this.bytes = (JSON.stringify(data)?.length || 0) * 2;
+    this.unmeasured = { data };
     this.publish({ data, loaded, fetching });
     this.changed();
   }
@@ -257,7 +266,8 @@ export class PageResource {
     this.dirty = true;
     if (remove) {
       this.pages = [];
-      this.bytes = 0;
+      this.size = 0;
+      this.unmeasured = undefined;
       this.publish({ ...empty(), error });
     } else this.publish({ ...this.value, fetching: false });
   }
@@ -294,13 +304,12 @@ export class PageResourceCache {
     if (!entry) {
       entry = new PageResource(
         key,
-        () => this.trim(),
+        () => this.trimSoon(),
         (resource, error) => this.onDenied?.(resource, error)
       );
       this.entries.set(key, entry);
     }
     entry.usedAt = Date.now();
-    this.trim(entry);
     return entry;
   }
   invalidate(
@@ -371,10 +380,22 @@ export class PageResourceCache {
       if (oldest !== undefined) this.selections.delete(oldest);
     }
   }
-  private trim(except?: PageResource) {
+  private trimPending = false;
+  /** Trims once the page is idle, so a burst of writes measures and trims once. */
+  private trimSoon() {
+    if (this.trimPending) return;
+    this.trimPending = true;
+    const run = () => {
+      this.trimPending = false;
+      this.trim();
+    };
+    if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 2000 });
+    else setTimeout(run, 0);
+  }
+  private trim() {
     let bytes = [...this.entries.values()].reduce((sum, entry) => sum + entry.bytes, 0);
     const inactive = [...this.entries.values()]
-      .filter(entry => entry !== except && !entry.active)
+      .filter(entry => !entry.active)
       .sort((a, b) => a.usedAt - b.usedAt);
     for (const entry of inactive) {
       if (

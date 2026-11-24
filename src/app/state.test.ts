@@ -43,7 +43,7 @@ vi.mock("../services/data", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/data")>()),
   notificationServices: { list: mocks.notifications, summary: mocks.notificationSummary }
 }));
-import { AppProvider, useApp } from "./state";
+import { AppProvider, useApp, useNotificationSummary } from "./state";
 import { RequireSession } from "../components/ui";
 
 function deferred<T>() {
@@ -131,11 +131,12 @@ function view(profileId: string | null, revision = 1): ViewData {
   };
 }
 let root: Root, container: HTMLDivElement;
-let latest: ReturnType<typeof useApp>;
+let latest: ReturnType<typeof useApp>, latestSummary: ReturnType<typeof useNotificationSummary>;
 let observed: string[];
 function Probe() {
   const state = useApp();
   latest = state;
+  latestSummary = useNotificationSummary();
   useEffect(() => {
     observed.push(`${state.data.session.profileId || "none"}/${state.account?.email || "none"}`);
   }, [state.data, state.account]);
@@ -322,7 +323,6 @@ it("keeps workspace summaries outside account bootstrap", async () => {
   expect(latest.account?.email).toBe("member-a@example.test");
   expect(container.textContent).toContain("Protected Content");
   expect(mocks.summary).not.toHaveBeenCalled();
-  expect(latest.workspace).toBeUndefined();
   expect(latest.loadError).toBeUndefined();
 });
 it("clears old private state on account changes and ignores a late old-account response", async () => {
@@ -463,7 +463,7 @@ it("does not start optional notification reads during required setup and resumes
   });
   await mount();
   await act(async () => {
-    await latest.refreshNotificationSummary();
+    await latestSummary.refreshNotificationSummary();
     await latest.refreshNotifications();
   });
   expect(mocks.notificationSummary).not.toHaveBeenCalled();
@@ -472,10 +472,10 @@ it("does not start optional notification reads during required setup and resumes
   mocks.session.mockImplementation(async () => session(mocks.user));
   await act(async () => {
     await latest.refresh();
-    await latest.refreshNotificationSummary();
+    await latestSummary.refreshNotificationSummary();
   });
   expect(mocks.notificationSummary).toHaveBeenCalledOnce();
-  expect(latest.notificationSummary?.profileId).toBe("member-a");
+  expect(latestSummary.notificationSummary?.profileId).toBe("member-a");
 });
 
 it("rechecks newly required onboarding in place without clearing the authenticated interface", async () => {

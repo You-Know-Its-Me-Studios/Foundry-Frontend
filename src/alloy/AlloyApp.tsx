@@ -67,6 +67,7 @@ import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
 import { PageLoadingScope } from "../components/loading/Loaders";
+import { RootFlag } from "../app/rootFlags";
 
 // Screens outside messaging and Home Base load when first opened.
 const Communities = lazy(() => import("./Communities").then(module => ({ default: module.Communities })));
@@ -126,6 +127,7 @@ function AlloyContent() {
   if (!person || mfaChallenge)
     return (
       <div className="alloy-app alloy-gate">
+        <RootFlag name="alloySurface" />
         <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
           Alloy<span>by Foundry</span>
@@ -615,6 +617,8 @@ function Shell() {
           }
         }}
       >
+        <RootFlag name="alloySurface" />
+        <RootFlag name="alloyLayout" />
         <a className="alloy-skip" href="#alloy-main">
           Skip to content
         </a>

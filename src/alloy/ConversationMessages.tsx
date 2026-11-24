@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import {
   ArrowBendUpLeft,
   ArrowRight,
@@ -37,23 +37,24 @@ export function messageDay(value?: string) {
   const date = new Date(value);
   return `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 }
-export function MessageDay({ date }: { date: string }) {
+// Formatters are built once; constructing one on every render is the costly part.
+const fullDate = new Intl.DateTimeFormat(undefined, { dateStyle: "full" }),
+  dayThisYear = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }),
+  dayOtherYear = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }),
+  fullTime = new Intl.DateTimeFormat(undefined, { dateStyle: "full", timeStyle: "long" }),
+  clockTime = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+export const MessageDay = memo(function MessageDay({ date }: { date: string }) {
   const value = new Date(date),
     today = new Date(),
     yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
-  const full = value.toLocaleDateString(undefined, { dateStyle: "full" });
+  const full = fullDate.format(value);
   const label =
     messageDay(date) === messageDay(today.toISOString())
       ? "Today"
       : messageDay(date) === messageDay(yesterday.toISOString())
         ? "Yesterday"
-        : value.toLocaleDateString(undefined, {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-            ...(value.getFullYear() !== today.getFullYear() ? { year: "numeric" as const } : {})
-          });
+        : (value.getFullYear() !== today.getFullYear() ? dayOtherYear : dayThisYear).format(value);
   return (
     <div className="alloy-message-day" role="separator" aria-label={full}>
       <time dateTime={date} title={full}>
@@ -61,19 +62,15 @@ export function MessageDay({ date }: { date: string }) {
       </time>
     </div>
   );
-}
+});
 function MessageTime({ date }: { date: string }) {
   const descriptionId = useId();
   const value = new Date(date),
-    full = value.toLocaleString(undefined, { dateStyle: "full", timeStyle: "long" });
+    full = fullTime.format(value);
   return (
     <>
       <time dateTime={date} tabIndex={0} data-tooltip={full} aria-describedby={descriptionId}>
-        {value.toLocaleTimeString(undefined, {
-          hour: "2-digit",
-          minute: "2-digit",
-          hourCycle: "h23"
-        })}
+        {clockTime.format(value)}
       </time>
       <span id={descriptionId} className="sr-only">
         {full}
@@ -134,7 +131,7 @@ function CopyMessageAction({ body }: { body: string }) {
     </>
   );
 }
-export function MessageRow({
+export const MessageRow = memo(function MessageRow({
   message,
   selected = false,
   inThread = false,
@@ -646,7 +643,7 @@ export function MessageRow({
       )}
     </article>
   );
-}
+});
 function attachmentSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
   const unit = bytes < 1024 * 1024 ? "KB" : "MB",

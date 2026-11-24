@@ -69,7 +69,10 @@ function InboxView({ onOpen }: { onOpen: (id: string) => void }) {
   );
   useEffect(() => {
     void refresh();
-    const timer = window.setInterval(() => void refresh(), 15000);
+    // A hidden tab does not poll; the next tick after it is shown again refreshes.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refresh();
+    }, 15000);
     return () => window.clearInterval(timer);
   }, [refresh]);
   if (!inbox)
