@@ -390,42 +390,46 @@ html[data-theme="dark"] .my-files-drop {
 .my-files-in-use-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
   white-space: nowrap;
   max-width: 220px;
   overflow: hidden;
   text-overflow: ellipsis;
-  border: 1px solid color-mix(in srgb, var(--accent, #d97a54) 45%, transparent);
-  background: color-mix(in srgb, var(--accent, #d97a54) 14%, transparent);
-  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--accent, #d97a54) 48%, var(--line, #d9dcd2));
+  background: color-mix(in srgb, var(--accent, #d97a54) 16%, var(--panel, #ffffff));
+  color: var(--text, #1f2623);
   flex: 0 0 auto;
 }
 .my-files-usage-filter {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--line, #d9dcd2);
+  flex: 0 0 auto;
+  border: 1.5px solid var(--control-boundary, var(--line, #d9dcd2));
   border-radius: 8px;
+  background: var(--panel, #ffffff);
   overflow: hidden;
 }
 .my-files-usage-filter button {
   border: 0;
   background: transparent;
-  color: var(--muted);
-  padding: 6px 10px;
+  color: var(--muted, #60665f);
+  padding: 7px 11px;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   cursor: pointer;
 }
 .my-files-usage-filter button + button {
   border-left: 1px solid var(--line, #d9dcd2);
 }
 .my-files-usage-filter button.active {
-  background: var(--surface-alt, rgba(255, 255, 255, 0.08));
-  color: var(--ink);
+  background: color-mix(in srgb, var(--accent, #d97a54) 18%, var(--panel, #ffffff));
+  color: var(--text, #1f2623);
 }
 .file-folder-chooser,
 .file-existing-picker {
