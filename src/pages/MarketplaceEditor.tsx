@@ -987,6 +987,7 @@ export function MarketplaceEditor() {
                 </div>
                 <details className="market-more-details">
                   <summary>More Details (Optional)</summary>
+                  <div className="market-more-details-body">
                   <div className="form-grid">
                     <Field label="Documentation URL">
                       <input
@@ -1152,6 +1153,7 @@ export function MarketplaceEditor() {
                       />
                     )}
                   </fieldset>
+                  </div>
                 </details>
                 <Field label="AI Involvement" required>
                   <div className="market-ai-presets" role="group" aria-label="AI Involvement Presets">

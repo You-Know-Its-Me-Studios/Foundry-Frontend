@@ -2644,15 +2644,24 @@
   font-size: 14px;
 }
 .market-more-details {
-  display: grid;
-  gap: 12px;
+  display: block;
 }
 .market-more-details > summary {
   cursor: pointer;
   font-weight: 600;
 }
 .market-more-details[open] > summary {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+}
+.market-more-details-body {
+  display: grid;
+  gap: 16px;
+}
+.market-more-details-body > .button {
+  justify-self: start;
+}
+.market-more-details-body > h3 {
+  margin: 4px 0 0;
 }
 .market-publish-bar {
   position: sticky;
