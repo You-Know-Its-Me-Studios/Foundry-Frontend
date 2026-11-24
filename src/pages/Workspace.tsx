@@ -15,7 +15,6 @@ import { ProfilePreview, ProfileVisibility } from "../components/JourneyControls
 
 import { WorkingWindowFields } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
-import { Freshness } from "../components/CollaborationUtilities";
 import { WeeklyEditor } from "../components/CollaborationFields";
 import { weeklyOf } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
@@ -205,6 +204,39 @@ export function Settings() {
     if (Object.keys(errors).length)
       setIssues(profileIssues(updated, needsPublicationRequirements(person, updated)));
   };
+  const workingWindow = draft.workingWindow || {
+    start: "",
+    end: "",
+    timeZone: draft.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  };
+  /** A working window also sets the profile's time zone and its UTC overlap hours. */
+  const setWorkingWindow = (next: NonNullable<Profile["workingWindow"]>) => {
+    const patch: Partial<Profile> = { workingWindow: next, timezone: next.timeZone };
+    try {
+      [patch.overlapStart, patch.overlapEnd] = utcWindow(next);
+    } catch {
+      /* Preserve input for validation. */
+    }
+    set(patch);
+  };
+  // The one Time Zone control: beside the working times, or alone without them.
+  const timeZoneField = (value: string, onChange: (zone: string) => void) => (
+    <Field label="Time Zone" name="timezone" error={errors.timezone}>
+      <select value={value} onChange={event => onChange(event.target.value)}>
+        <option value="">Choose a time zone</option>
+        {value && !profileTimeZones.includes(value) && (
+          <option value={value} disabled>
+            {value} · Select a time zone
+          </option>
+        )}
+        {profileTimeZones.map(zone => (
+          <option key={zone} value={zone}>
+            {profileTimeZoneLabel(zone)}
+          </option>
+        ))}
+      </select>
+    </Field>
+  );
   const [focusTarget, setFocusTarget] = useState<{
     key: string;
     tab: string;
@@ -435,22 +467,21 @@ export function Settings() {
                 value={draft.tools}
                 onChange={tools => set({ tools })}
               />
+              <MultiSelect
+                label="AI Working Preferences"
+                searchable
+                allowCustom
+                options={aiWorkingOptions}
+                value={draft.aiWorkflow}
+                onChange={aiWorkflow => set({ aiWorkflow })}
+              />
             </div>
           </>
         ) : tab === "portfolio" || tab === "experience" ? (
           <ProfessionalEditor value={draft} onChange={set} section={tab} />
         ) : tab === "availability" ? (
           <>
-            <MultiSelect
-              label="AI Working Preferences"
-              searchable
-              allowCustom
-              options={aiWorkingOptions}
-              value={draft.aiWorkflow}
-              onChange={aiWorkflow => set({ aiWorkflow })}
-            />
-            <Freshness personId={person.id} />
-            <div className="form-row">
+            <div className="form-row profile-availability-row">
               <Field label="Availability">
                 <select
                   value={draft.availability}
@@ -467,6 +498,7 @@ export function Settings() {
                 </select>
               </Field>
               <WeeklyEditor
+                bare
                 value={weeklyOf(draft)}
                 onChange={weeklyCommitment =>
                   set({ weeklyCommitment, hours: weeklyCommitment.max ?? 0 })
@@ -476,57 +508,27 @@ export function Settings() {
             <Field label={"Working Days & Calls"}>
               <textarea
                 value={draft.workingHours}
+                placeholder="e.g., Async-first on Alloy; available for quick calls Tue/Thu mornings"
                 onChange={e => set({ workingHours: e.target.value })}
                 rows={3}
               />
             </Field>
-            {(
-              showWindow ? (
-                <WorkingWindowFields
-                  value={
-                    draft.workingWindow || {
-                      start: "",
-                      end: "",
-                      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone
-                    }
-                  }
-                  onChange={workingWindow => {
-                    const patch: Partial<Profile> = {
-                      workingWindow,
-                      timezone: workingWindow.timeZone
-                    };
-                    try {
-                      [patch.overlapStart, patch.overlapEnd] = utcWindow(workingWindow);
-                    } catch {
-                      /* Preserve input for validation. */
-                    }
-                    set(patch);
-                  }}
-                />
-              ) : (
+            {showWindow ? (
+              <WorkingWindowFields
+                value={workingWindow}
+                onChange={setWorkingWindow}
+                timeZoneField={timeZoneField(workingWindow.timeZone, timeZone =>
+                  setWorkingWindow({ ...workingWindow, timeZone })
+                )}
+              />
+            ) : (
+              <>
+                {timeZoneField(draft.timezone, timezone => set({ timezone }))}
                 <button type="button" className="text-link" onClick={() => setShowWindow(true)}>
                   Add Working Hours
                 </button>
-              )
+              </>
             )}
-            <Field label="Time Zone" name="timezone" error={errors.timezone}>
-              <select
-                value={draft.timezone}
-                onChange={event => set({ timezone: event.target.value })}
-              >
-                <option value="">Choose a time zone</option>
-                {draft.timezone && !profileTimeZones.includes(draft.timezone) && (
-                  <option value={draft.timezone} disabled>
-                    {draft.timezone} · Select a time zone
-                  </option>
-                )}
-                {profileTimeZones.map(zone => (
-                  <option key={zone} value={zone}>
-                    {profileTimeZoneLabel(zone)}
-                  </option>
-                ))}
-              </select>
-            </Field>
             <MultiSelect
               label="Project Interests"
               options={categoryOptions}
@@ -537,7 +539,7 @@ export function Settings() {
           </>
         ) : (
           <>
-            <section className="operational-section">
+            <section className="operational-section profile-quiet-panel">
               <h2>Profile Visibility</h2>
               <ProfileVisibility
                 value={draft.visibility}
@@ -549,19 +551,21 @@ export function Settings() {
                   review your profile before it appears in People.
                 </p>
               )}
-              <label className="check-row">
-                <input
-                  type="checkbox"
-                  checked={draft.showTimezone}
-                  onChange={e => set({ showTimezone: e.target.checked })}
-                />
-                <span>Show Time Zone</span>
-              </label>
-              <Link className="text-link" to="/workspace/notifications/preferences">
-                Notification Preferences
-              </Link>
+              <div className="profile-privacy-row">
+                <label className="check-row">
+                  <input
+                    type="checkbox"
+                    checked={draft.showTimezone}
+                    onChange={e => set({ showTimezone: e.target.checked })}
+                  />
+                  <span>Show Time Zone</span>
+                </label>
+                <Link className="text-link" to="/workspace/notifications/preferences">
+                  Notification Preferences
+                </Link>
+              </div>
             </section>
-            <section className="operational-section">
+            <section className="operational-section profile-quiet-panel">
               <h2>Blocked People</h2>
               {person.blockedIds.length ? (
                 data.blockedPeople.map(({ id }) => (

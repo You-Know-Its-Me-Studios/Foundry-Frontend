@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
 import { useSearchParams } from "react-router-dom";
 import { Field } from "./ui";
@@ -87,10 +87,13 @@ export function ActiveFilters({
 }
 export function WorkingWindowFields({
   value,
-  onChange
+  onChange,
+  timeZoneField
 }: {
   value: WorkingWindow;
   onChange: (next: WorkingWindow) => void;
+  /** A time zone control to show in the row beside the times, instead of the free-text field. */
+  timeZoneField?: ReactNode;
 }) {
   const error = (() => {
     try {
@@ -103,6 +106,8 @@ export function WorkingWindowFields({
   return (
     <fieldset className="working-window">
       <legend>Working Window</legend>
+      {!timeZoneField && (
+        <>
       <Field label="Timezone" hint="Use a timezone such as America/New_York or UTC+01:00.">
         <input
           list="foundry-timezones"
@@ -126,7 +131,9 @@ export function WorkingWindowFields({
           <option key={z} value={z} />
         ))}
       </datalist>
-      <div className="form-row">
+        </>
+      )}
+      <div className={timeZoneField ? "form-row working-window-row" : "form-row"}>
         <Field label="Start Time">
           <input
             type="time"
@@ -141,6 +148,7 @@ export function WorkingWindowFields({
             onChange={e => onChange({ ...value, end: e.target.value })}
           />
         </Field>
+        {timeZoneField}
       </div>
       {error && (
         <p className="small" role="alert">

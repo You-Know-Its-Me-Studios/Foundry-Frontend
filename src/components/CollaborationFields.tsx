@@ -55,8 +55,11 @@ export function DisciplineSelect({
 }
 export function WeeklyEditor({
   value,
-  onChange
+  onChange,
+  bare = false
 }: {
+  /** Without its own box: the format field is labeled Weekly Commitment and sits in a row. */
+  bare?: boolean;
   value: WeeklyCommitment;
   onChange: (value: WeeklyCommitment) => void;
 }) {
@@ -70,9 +73,9 @@ export function WeeklyEditor({
         : "range"
   );
   return (
-    <fieldset className="weekly-editor">
-      <legend>Weekly Commitment</legend>
-      <Field label="Commitment Format">
+    <fieldset className={bare ? "weekly-editor is-bare" : "weekly-editor"}>
+      {bare ? <legend className="sr-only">Weekly Commitment</legend> : <legend>Weekly Commitment</legend>}
+      <Field label={bare ? "Weekly Commitment" : "Commitment Format"}>
         <select
           value={mode}
           onChange={e => {

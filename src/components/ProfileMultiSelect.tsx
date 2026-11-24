@@ -14,7 +14,8 @@ export function MultiSelect({
   name,
   error,
   hint,
-  required
+  required,
+  collapsible = true
 }: {
   label: string;
   searchable?: boolean;
@@ -24,11 +25,14 @@ export function MultiSelect({
   error?: string;
   hint?: string;
   required?: boolean;
+  /** Show only the chosen values until "Edit / Search" opens the options. */
+  collapsible?: boolean;
   options: readonly { value: string; label: string; group?: string }[];
   value: readonly string[];
   onChange: (value: string[]) => void;
 }) {
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(!collapsible);
   const searchId = useId();
   useEffect(() => setQuery(""), [resetKey]);
   const visible = options.filter(
@@ -169,6 +173,23 @@ export function MultiSelect({
           {error}
         </p>
       )}
+      {collapsible && (
+        <div className="multi-select-summary">
+          {!selected.length && <span className="small muted">None selected</span>}
+          <button
+            type="button"
+            className="button subtle small multi-select-toggle"
+            aria-expanded={open}
+            aria-controls={searchId}
+            onClick={() => {
+              setOpen(current => !current);
+              setQuery("");
+            }}
+          >
+            {open ? "Done" : "+ Edit / Search"}
+          </button>
+        </div>
+      )}
       {selected.length > 0 && (
         <div className="selected-values">
           {selected.map(v => (
@@ -187,7 +208,7 @@ export function MultiSelect({
           ))}
         </div>
       )}
-      {choices}
+      {open && choices}
     </fieldset>
   );
 }

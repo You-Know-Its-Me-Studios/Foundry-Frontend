@@ -238,6 +238,7 @@ function CourseChoices({
         <Modal title={label} onClose={() => setOpen(false)}>
           <MultiSelect
             label={label}
+            collapsible={false}
             required={required}
             searchable={options.length > 12}
             options={options}

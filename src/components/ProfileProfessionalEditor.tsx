@@ -21,9 +21,14 @@ function OrderedRecords<T extends { id: string }>({
   metadata,
   onChange,
   create,
-  render
+  render,
+  optional = false,
+  hint
 }: {
   title: string;
+  /** Empty optional sections collapse to one row with an Add button. */
+  optional?: boolean;
+  hint?: string;
   items: T[];
   label: (item: T) => string;
   metadata?: (item: T) => string;
@@ -51,6 +56,25 @@ function OrderedRecords<T extends { id: string }>({
             : title === "Work Samples"
               ? "Work Sample"
               : "Case Study";
+  const add = () => {
+    const next = create();
+    onChange([...items, next]);
+    setOpenId(next.id);
+  };
+  if (optional && !items.length)
+    return (
+      <section className="profile-record-section profile-record-compact">
+        <div>
+          <strong>
+            {title} <span className="record-count">(0)</span>
+          </strong>
+          {hint && <span className="muted small">{hint}</span>}
+        </div>
+        <button type="button" className="button subtle small" onClick={add}>
+          + Add
+        </button>
+      </section>
+    );
   return (
     <section className="profile-record-section">
       <h2>
@@ -136,11 +160,7 @@ function OrderedRecords<T extends { id: string }>({
       <button
         type="button"
         className="button subtle"
-        onClick={() => {
-          const next = create();
-          onChange([...items, next]);
-          setOpenId(next.id);
-        }}
+        onClick={add}
       >
         <Plus size={16} />
         Add {singular}
@@ -166,6 +186,8 @@ export function ProfessionalEditor({
       </p>
       <OrderedRecords<TechnologyExperience>
         title="Technology Experience"
+        optional
+        hint="Optional detailed notes on the tools you use, with linked examples."
         items={p.technologyExperience}
         label={x => x.name}
         metadata={x =>
@@ -283,6 +305,8 @@ export function ProfessionalEditor({
       <section>
         <OrderedRecords<ProfessionalExperience>
           title="Professional Experience"
+          optional
+          hint="Optional. Employment, freelance or other professional work."
           items={p.professionalExperience}
           label={x => x.role}
           onChange={professionalExperience => onChange({ professionalExperience })}
@@ -356,6 +380,8 @@ export function ProfessionalEditor({
       <section>
         <OrderedRecords<EducationRecord>
           title="Education & Training"
+          optional
+          hint="Optional. Education, courses or training you want to share."
           items={p.education}
           label={x => x.title}
           onChange={education => onChange({ education })}
@@ -412,11 +438,14 @@ export function ProfessionalEditor({
     </>
   ) : (
     <>
-      <section className="record-group operational-section">
-        <h2>Portfolio</h2>
+      <section className="record-group operational-section profile-quiet-panel">
+        <h2>Public Portfolio Page</h2>
+        <p className="muted small">
+          Customize your standalone portfolio link, layout theme, and featured work.
+        </p>
         <div className="actions">
           <Link className="button subtle" to="/workspace/publishing">
-            Manage Your Portfolio Destination
+            Configure Portfolio
           </Link>
         </div>
       </section>
@@ -424,6 +453,12 @@ export function ProfessionalEditor({
         <OrderedRecords<PortfolioItem>
           key={presentation}
           title={presentation === "sample" ? "Work Samples" : "Case Studies"}
+          optional={presentation === "case-study"}
+          hint={
+            presentation === "case-study"
+              ? "Optional. A longer write-up of one project."
+              : undefined
+          }
           items={p.portfolio.filter(x => (x.presentation || "case-study") === presentation)}
           label={x => x.title}
           onChange={items => {
@@ -452,6 +487,8 @@ export function ProfessionalEditor({
       ))}
       <OrderedRecords<ShippedWork>
         title="Shipped Work"
+        optional
+        hint="Optional. Released apps, games and other shipped work."
         items={p.shippedWork}
         label={x => x.title}
         onChange={shippedWork => onChange({ shippedWork })}

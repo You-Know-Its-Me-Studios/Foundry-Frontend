@@ -70,9 +70,37 @@
   font-size: 13px;
   color: var(--muted);
 }
+/* Upload Photo and Remove sit side by side beside the avatar. */
+.foundry-profile .profile-photo-field {
+  display: grid;
+  grid-template-columns: 80px auto auto minmax(0, 1fr);
+  grid-template-areas:
+    "avatar label label ."
+    "avatar upload remove .";
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: center;
+}
+.foundry-profile .profile-photo-field > .avatar {
+  grid-area: avatar;
+}
+.foundry-profile .profile-photo-copy {
+  display: contents;
+}
+.foundry-profile .profile-photo-label {
+  grid-area: label;
+}
+.foundry-profile .profile-photo-copy > .button {
+  grid-area: upload;
+}
 .foundry-profile .profile-photo-field > .text-link {
-  margin-left: -5px;
-  align-self: center;
+  grid-area: remove;
+  margin: 0;
+  justify-self: start;
+}
+.foundry-profile .profile-photo-field > :is(p, small) {
+  grid-column: 2 / -1;
+  margin: 0;
 }
 .foundry-profile .profile-record-section {
   background: none;
@@ -1885,4 +1913,69 @@ body:has(.foundry-public-portfolio) {
   padding-bottom: 1px;
   line-height: 1.45;
   overflow: hidden;
+}
+/* Profile editor: collapsed pickers, compact optional sections, quiet panels. */
+.multi-select-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.multi-select-summary .multi-select-toggle {
+  margin-left: auto;
+}
+.foundry-profile .profile-record-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 12px;
+}
+.foundry-profile .profile-record-compact > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.foundry-profile .profile-quiet-panel {
+  --ink-filter: none;
+  --ink-shadow: none;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 10px);
+  background: var(--panel);
+  box-shadow: none;
+  filter: none;
+}
+.foundry-profile .profile-quiet-panel::before,
+.foundry-profile .profile-quiet-panel::after {
+  content: none;
+}
+.foundry-profile .profile-privacy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.foundry-profile .profile-availability-row {
+  align-items: start;
+}
+.foundry-profile .weekly-editor.is-bare {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.foundry-profile .working-window-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 700px) {
+  .foundry-profile .working-window-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
