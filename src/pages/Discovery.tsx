@@ -160,6 +160,13 @@ export function Discovery({ people = false }: { people?: boolean }) {
           body={
             people ? "Find a collaborator for your next project." : "Find your next contribution."
           }
+          actions={
+            !people && (
+              <Link className="button" to="/projects/new">
+                + Start a Project
+              </Link>
+            )
+          }
         />
         <SponsoredSlot
           placement={people ? "people" : "project-discovery"}
@@ -375,11 +382,6 @@ export function Discovery({ people = false }: { people?: boolean }) {
                   </BrowseFilterSection>
                 </>
               )}
-              {!people && (
-                <div className="browse-sidebar-links">
-                  <Link to="/learning/start/join">Prepare to Join a Project</Link>
-                </div>
-              )}
             </>
           }
         >
@@ -450,7 +452,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 </div>
                 <div className="browse-actions">
                   <SavedSearchAccess kind={people ? "people" : "projects"} />
-                  <SaveSearchButton kind={people ? "people" : "projects"} query={key} />
+                  {(filterCount > 0 || !!params.get("search")) && (
+                    <SaveSearchButton kind={people ? "people" : "projects"} query={key} />
+                  )}
                 </div>
               </>
             )}
@@ -501,13 +505,13 @@ export function Discovery({ people = false }: { people?: boolean }) {
                       ? ""
                       : "Try another skill or a wider weekly commitment."
                     : !filterCount && !params.get("search")
-                      ? "Browse practical guides while new project openings are added."
+                      ? "Share what you're building in 30 seconds, or open roles when you're ready for collaborators."
                       : "Try fewer filters or a broader search."
                 }
                 action={
                   !filterCount && !params.get("search") ? (
-                    <Link className="button" to={people ? "/projects" : "/learning/start/join"}>
-                      {people ? "Explore Projects" : "Prepare to Join a Project"}
+                    <Link className="button" to={people ? "/projects" : "/projects/new"}>
+                      {people ? "Explore Projects" : "+ Start a Project"}
                     </Link>
                   ) : (
                     <button className="button" onClick={resetFilters}>

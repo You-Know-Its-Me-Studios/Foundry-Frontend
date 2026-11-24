@@ -262,7 +262,14 @@ function alertPath(
 export function SavedSearchAccess({ kind }: { kind: "projects" | "people" }) {
   const [open, setOpen] = useState(false);
   const person = usePerson();
-  if (!person) return null;
+  // The same read as the list's first page, so the two share one cached result.
+  const query = { collection: "searches", page: 1, pageSize: 20, searchKind: kind };
+  const saved = useExpansion(`data:library:${JSON.stringify(query)}`, () => readData("library", query), {
+    enabled: !!person
+  });
+  // The button appears once the member has a saved search to open.
+  const count = (saved.data?.savedSearches || []).filter(search => search.kind === kind).length;
+  if (!person || !count) return null;
   return (
     <>
       <button className="button subtle small" onClick={() => setOpen(true)}>

@@ -701,14 +701,6 @@
   padding-block: 7px;
   font-size: 13px;
 }
-.browse-sidebar-links {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 16px 10px;
-  border-top: 1px solid var(--foundry-panel-raised, #d9dcd2);
-  font-size: 14px;
-}
 .browse-page .sponsored-slot {
   margin-bottom: 16px;
 }
