@@ -772,6 +772,7 @@ export class HttpFoundry implements FoundryServices {
     publish: id => request(`/projects/${id}/publish`, "POST"),
     setRecruitment: (id, state) => request(`/projects/${id}/recruitment`, "PATCH", { state }),
     archive: id => request(`/projects/${id}/archive`, "POST"),
+    deleteDraft: id => request(`/projects/${id}`, "DELETE"),
     setRoleStatus: (id, state) => request(`/roles/${id}`, "PATCH", { state }),
     updateTerms: (id, b) => request(`/projects/${id}/terms`, "POST", b)
   };

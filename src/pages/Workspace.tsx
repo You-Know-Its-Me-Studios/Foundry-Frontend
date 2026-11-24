@@ -10,6 +10,7 @@ import { ProfileBasics, focusProfileField } from "../components/ProfileBasics";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import { profileIssues, needsPublicationRequirements } from "../domain/profile-publication";
 import { safeReturnPath } from "../domain/live-ux";
+import { DeleteProjectDraft } from "../components/DeleteProjectDraft";
 import { ProfilePreview, ProfileVisibility } from "../components/JourneyControls";
 
 import { WorkingWindowFields } from "../components/LiveControls";
@@ -135,6 +136,7 @@ export function WorkspaceProjects() {
                 <Link className="text-link small" to={`/projects/${p.id}`}>
                   {p.status === "draft" ? "Preview" : "View Project"}
                 </Link>
+                {p.ownerId === person.id && <DeleteProjectDraft project={p} />}
               </div>
             </article>
           ))}

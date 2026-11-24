@@ -22,6 +22,8 @@ export interface FoundryServices {
     publish(id: Id): Promise<Project>;
     setRecruitment(id: Id, state: Project["recruitment"]): Promise<void>;
     archive(id: Id): Promise<void>;
+    /** Deletes an unpublished private draft with no other members or recruitment activity. */
+    deleteDraft(id: Id): Promise<void>;
     setRoleStatus(id: Id, state: Role["status"]): Promise<void>;
     updateTerms(id: Id, terms: CollaborationTerms): Promise<void>;
   };

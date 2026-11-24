@@ -1831,3 +1831,7 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
 body:has(.foundry-public-portfolio) {
   background: var(--paper-alt);
 }
+/* Deleting a draft is permanent, so the control reads as a quiet warning. */
+.button.subtle.project-delete-draft {
+  color: var(--error);
+}
