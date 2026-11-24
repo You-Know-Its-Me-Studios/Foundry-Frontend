@@ -145,7 +145,7 @@ export function MarketplacePreviewEditor({
       </fieldset>
       <button
         type="button"
-        className="button subtle"
+        className="button subtle market-add-video"
         disabled={value.length >= 12}
         onClick={() => commit([...latest.current, { kind: "video", url: "", alt: "" }])}
       >

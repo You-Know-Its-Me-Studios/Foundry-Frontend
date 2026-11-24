@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CaretDown, CaretUp } from "@phosphor-icons/react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { trackWorkflow } from "../app/siteActivity";
@@ -359,6 +360,9 @@ export function MarketplaceEditor() {
     setForm(current => ({ ...current, ...value }));
     setDirty(true);
   };
+  const [readinessOpen, setReadinessOpen] = useState(false);
+  // A release published by an earlier attempt is not published again when the seller retries.
+  const releasedFirst = useRef<string | undefined>(undefined);
   const latestState = useRef(state);
   latestState.current = state;
   /** Saves the draft and returns its id; a new product gets its address here. */
@@ -1182,16 +1186,28 @@ export function MarketplaceEditor() {
               <ErrorBox error={task.error} />
               <div className="market-publish-bar">
                 {missing.length ? (
-                  <details className="market-readiness">
-                    <summary>
-                      {missing.length} Required {missing.length === 1 ? "Item" : "Items"} Left
-                    </summary>
-                    <ul>
-                      {missing.map(item => (
-                        <li key={item}>{item}</li>
-                      ))}
-                    </ul>
-                  </details>
+                  <div className="market-readiness-group">
+                    <details
+                      className="market-readiness"
+                      open={readinessOpen}
+                      onToggle={e => setReadinessOpen(e.currentTarget.open)}
+                    >
+                      <summary>
+                        {missing.length} Required {missing.length === 1 ? "Item" : "Items"} Left
+                        {readinessOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
+                      </summary>
+                      <ul>
+                        {missing.map(item => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </details>
+                    {/* The missing items are named beside the disabled Publish button. */}
+                    <p className="market-missing">
+                      Missing: {missing.slice(0, 3).join(", ")}
+                      {missing.length > 3 && `, and ${missing.length - 3} more`}
+                    </p>
+                  </div>
                 ) : (
                   <span className="market-readiness" data-ready="true">
                     Ready to Publish
@@ -1366,11 +1382,16 @@ export function MarketplaceEditor() {
               if (
                 confirm === "publish" &&
                 !liveRelease &&
-                draftRelease &&
+                draftRelease?.state === "draft" &&
+                releasedFirst.current !== draftRelease.id &&
                 form.releaseState !== "preorder" &&
                 draftFiles.some(file => fileReady(file))
-              )
+              ) {
                 await market.publishRelease(draftRelease.id, false, draftRelease.revision ?? 0);
+                releasedFirst.current = draftRelease.id;
+                // The release is live now, even if the product publish below fails.
+                await state.refresh();
+              }
               await market.productAction(id, confirm);
             } catch (cause) {
               // Paid products open Selling Requirements; the product stays as saved.
