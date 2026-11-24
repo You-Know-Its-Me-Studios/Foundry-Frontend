@@ -233,29 +233,66 @@ function FilesContent() {
         </header>
         <div className="my-files-layout">
           <section className="my-files-workspace" aria-label="Files">
-            {/* Views sit in one strip above the toolbar, so no second sidebar sits beside the workspace rail. */}
-            {!narrow && (
-              <nav className="tab-bar my-files-views" aria-label="File Views">
-                {fileViews.map(item => (
-                  <button
-                    type="button"
-                    className={view === item.id ? "active" : undefined}
-                    aria-pressed={view === item.id}
-                    key={item.id}
-                    onClick={() =>
-                      change({
-                        view: item.id === "files" ? null : item.id,
-                        folder: null,
-                        search: null
-                      })
-                    }
-                  >
-                    <item.icon size={17} aria-hidden="true" />
-                    {item.label}
-                  </button>
-                ))}
-              </nav>
-            )}
+            {/* Views, search and the list or grid choice share one row. */}
+            <div className="my-files-topbar">
+              {!narrow && (
+                <nav className="tab-bar my-files-views" aria-label="File Views">
+                  {fileViews.map(item => (
+                    <button
+                      type="button"
+                      className={view === item.id ? "active" : undefined}
+                      aria-pressed={view === item.id}
+                      key={item.id}
+                      onClick={() =>
+                        change({
+                          view: item.id === "files" ? null : item.id,
+                          folder: null,
+                          search: null
+                        })
+                      }
+                    >
+                      <item.icon size={17} aria-hidden="true" />
+                      {item.label}
+                    </button>
+                  ))}
+                </nav>
+              )}
+              {chosen.length === 0 && (
+                <div className="my-files-topbar-controls">
+                  <label className="my-files-search">
+                    <span className="sr-only">Search Files</span>
+                    <input
+                      ref={browseSearch}
+                      type="search"
+                      placeholder="Search Files"
+                      value={search}
+                      onChange={event => change({ search: event.target.value || null })}
+                      maxLength={120}
+                    />
+                  </label>
+                  {!narrow && (
+                    <div className="my-files-view">
+                      <button
+                        type="button"
+                        aria-label="List View"
+                        aria-pressed={!grid}
+                        onClick={() => setGrid(false)}
+                      >
+                        <List size={19} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Grid View"
+                        aria-pressed={grid}
+                        onClick={() => setGrid(true)}
+                      >
+                        <SquaresFour size={19} />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             {narrow && (
               <div className="my-files-mobile-locations">
                 <label>
@@ -307,7 +344,8 @@ function FilesContent() {
                 )}
               </div>
             )}
-            {chosen.length === 0 && (
+            {/* The path shows only inside a subfolder. */}
+            {chosen.length === 0 && !!state.data?.breadcrumbs.length && (
               <div className="my-files-toolbar">
                 <nav aria-label="Folder Breadcrumbs">
                   <button type="button" onClick={() => change({ folder: null, search: null })}>
@@ -331,37 +369,6 @@ function FilesContent() {
                     </span>
                   ))}
                 </nav>
-                <label className="my-files-search">
-                  <span className="sr-only">Search Files</span>
-                  <input
-                    ref={browseSearch}
-                    type="search"
-                    placeholder="Search Files"
-                    value={search}
-                    onChange={event => change({ search: event.target.value || null })}
-                    maxLength={120}
-                  />
-                </label>
-                {!narrow && (
-                  <div className="my-files-view">
-                    <button
-                      type="button"
-                      aria-label="List View"
-                      aria-pressed={!grid}
-                      onClick={() => setGrid(false)}
-                    >
-                      <List size={19} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Grid View"
-                      aria-pressed={grid}
-                      onClick={() => setGrid(true)}
-                    >
-                      <SquaresFour size={19} />
-                    </button>
-                  </div>
-                )}
               </div>
             )}
             <ErrorBox

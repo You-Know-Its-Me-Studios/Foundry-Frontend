@@ -65,7 +65,7 @@
   font-size: 15px;
 }
 .my-files[data-application="foundry"] .my-files-table tbody td {
-  height: 44px;
+  height: 38px;
 }
 .my-files[data-application="foundry"] .my-files-table th:nth-child(2) {
   width: auto;
@@ -237,4 +237,39 @@
 .my-files[data-application="foundry"] .my-files-name > button > svg {
   width: 18px;
   height: 18px;
+}
+
+/* File views, search and the list or grid switch share one toolbar row. */
+.my-files-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+.my-files-topbar > .tab-bar {
+  margin: 0;
+}
+.my-files-topbar-controls {
+  display: flex;
+  flex: 0 1 420px;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.my-files-topbar-controls > .my-files-search {
+  flex: 1;
+}
+.my-files[data-application="foundry"] .my-files-table:not(.my-files-grid-table) :is(th, td):nth-child(4) {
+  white-space: nowrap;
+}
+.my-files[data-application="foundry"] .my-files-table:not(.my-files-grid-table) th:last-child {
+  min-width: 84px;
+  padding-right: 14px;
+}
+/* A non-image file in the grid gets a short frame around its icon. */
+.my-files .my-files-grid-table .file-thumbnail-action:not(:has(img)) {
+  height: 72px;
+  margin-bottom: 4px;
 }

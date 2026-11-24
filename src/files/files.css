@@ -801,7 +801,7 @@ html[data-theme="dark"] .my-files-drop {
 }
 .my-files .my-files-table:not(.my-files-grid-table) tbody td {
   height: auto;
-  padding-block: 12px;
+  padding-block: 6px;
 }
 
 .file-preview-loading {

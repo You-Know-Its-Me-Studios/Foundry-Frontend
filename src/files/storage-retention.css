@@ -1,6 +1,10 @@
+/* The global details rule would draw a hairline under the Storage pill. */
 .storage-meter {
   position: relative;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 .storage-meter > summary {
   display: inline-flex;
