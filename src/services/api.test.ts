@@ -113,6 +113,42 @@ describe("HTTP Service Boundary", () => {
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
+  it("lets a read alongside the session after a session ends complete instead of cancelling it", async () => {
+    browserWindow();
+    let signedIn = true;
+    const order: string[] = [];
+    const fetcher = vi.fn(async (url: string) => {
+      const path = new URL(url).pathname.replace(/^\/api/, "");
+      order.push(path);
+      if (path === "/auth/session")
+        return new Response(
+          JSON.stringify({
+            application: "foundry",
+            providers: [],
+            csrfToken: signedIn ? "member-token" : "anonymous-token",
+            profileId: signedIn ? "member" : null,
+            account: signedIn ? { emailVerified: true } : null
+          })
+        );
+      if (path === "/expired") {
+        signedIn = false;
+        return new Response(JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "Sign in." } }), { status: 401 });
+      }
+      // The view answers after the session request, as it usually does.
+      await new Promise(resolve => setTimeout(resolve, 5));
+      return new Response(JSON.stringify({ ok: true }));
+    });
+    vi.stubGlobal("fetch", fetcher);
+    const { authClient, request } = await import("./api");
+    await authClient.session();
+    await expect(request("/expired")).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+    order.length = 0;
+    const [session, view] = await Promise.all([authClient.session(), request<{ ok: boolean }>("/view")]);
+    expect(session.profileId).toBeNull();
+    expect(view).toEqual({ ok: true });
+    // The read waited for the replacement session, so the account change could not cancel it.
+    expect(order).toEqual(["/auth/session", "/view"]);
+  });
   it("does not let a pre-login session replace the new account's CSRF token", async () => {
     browserWindow();
     let reads = 0,

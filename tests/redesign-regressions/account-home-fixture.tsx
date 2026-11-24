@@ -7,7 +7,7 @@ import { RouteDataContext } from "../../src/app/data";
 import { PageResourceCache } from "../../src/app/resources";
 import { emptyPublicView } from "../../src/app/publicSnapshot";
 import { HttpFoundry, request } from "../../src/services/api";
-import { AlloyUnreadBridge } from "../../src/alloy/AlloyApp";
+import { AlloyProvider } from "../../src/alloy/state";
 import { AlloyAppearanceContext } from "../../src/alloy/appearance";
 import { Home } from "../../src/pages/Home";
 import { Billing } from "../../src/pages/Billing";
@@ -97,9 +97,9 @@ function Fixture() {
               {home ? (
                 <Home />
               ) : amity ? (
-                <AlloyUnreadBridge>
+                <AlloyProvider>
                   <AmityUsageScreen />
-                </AlloyUnreadBridge>
+                </AlloyProvider>
               ) : (
                 <Billing />
               )}

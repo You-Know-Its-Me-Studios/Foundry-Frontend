@@ -302,6 +302,8 @@ function ProjectSpotlightCard({ project }: { project: Project }) {
         to={`/projects/${project.id}`}
         style={shared.element(SHARED_ELEMENTS.projectArtwork)}
         link={shared.link}
+        // The spotlight is the Home page's lead project: its image is the page's main image.
+        priority
         mediaId={projectCoverMediaId(project)}
         src={
           project.preview === "image" || project.preview === "product" ? project.cover : undefined

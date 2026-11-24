@@ -40,8 +40,8 @@ The owner supplied both images; they are used unedited.
 
 | File | Size | Use |
 | --- | --- | --- |
-| `public/media/foundry-wordmark.png` | 2169 × 725 | Coral and cream wordmark in the site header, footer, Foundry sign-in, onboarding and identity verification. It is sized by height so it keeps its aspect ratio. |
-| `public/media/foundry-f.png` | 457 × 472 | Stylized F for the browser tab icon, the Stripe setup tab and the structured-data logo. |
+| `public/media/foundry-wordmark.png` | 431 × 144 | Coral and cream wordmark in the site header, footer, Foundry sign-in, onboarding and identity verification. It is sized by height so it keeps its aspect ratio. |
+| `public/media/foundry-f.png` | 139 × 144 | Stylized F for the browser tab icon, the Stripe setup tab and the structured-data logo. |
 | `public/favicon.ico` | 16, 32 and 48 px | Converted from a copy of `foundry-f.png`, centered on a transparent square so it is not stretched. |
 
 Alloy keeps its own `alloy-mark.svg`. The previous Foundry mark files (`foundry-mark.svg`, `foundry-mark.webp`, `foundry-favicon.png` and the old `favicon.ico`) were removed.
