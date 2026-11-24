@@ -242,7 +242,7 @@ export function ReleaseManager({
               );
               setRelease(r);
               await onSaved();
-            });
+            }, "Release Saved!");
           }}
         >
           {selected && selected.state !== "draft" && (

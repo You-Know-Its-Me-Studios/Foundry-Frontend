@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, EnvelopeSimple } from "@phosphor-icons/react";
-import { usePerson } from "../app/state";
+import { useApp, usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { workspaceServices, type NotificationSettings } from "../services/workspace";
 import { DataState } from "../components/ExpansionUI";
@@ -45,11 +45,21 @@ const same = (a: NotificationSettings, b: NotificationSettings) =>
 
 export function NotificationPreferences() {
   const person = usePerson()!;
+  const { toast } = useApp();
   const state = useExpansion(`notification-preferences:${person.id}`, () =>
     workspaceServices.preferences()
   );
   if (state.data)
-    return <PreferencesForm key={person.id} initial={state.data} onSaved={state.update} />;
+    return (
+      <PreferencesForm
+        key={person.id}
+        initial={state.data}
+        onSaved={next => {
+          state.update(next);
+          toast?.("Notification Preferences Saved!");
+        }}
+      />
+    );
   return (
     <AccountPage
       title="Notification Preferences"

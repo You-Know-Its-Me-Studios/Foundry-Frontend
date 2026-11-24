@@ -754,12 +754,13 @@ hr {
   bottom: 50px;
   left: 50%;
   transform: translate(-50%, 15px);
-  padding: 13px 22px;
+  padding: 11px 22px;
   background: var(--text);
   color: var(--ink);
   border: 1px solid var(--muted);
-  border-radius: var(--foundry-radius, 3px);
+  border-radius: 999px;
   font-size: 13px;
+  font-weight: 600;
   box-shadow: 0 5px 30px color-mix(in srgb, var(--theme-shadow) 68%, transparent);
   z-index: 100;
   opacity: 0;

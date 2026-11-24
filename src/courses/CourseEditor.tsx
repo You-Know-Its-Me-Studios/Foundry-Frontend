@@ -61,7 +61,7 @@ const areaFor = (path: string): CourseArea =>
       : "course-page";
 export function CourseEditor() {
   const { courseId = "" } = useParams();
-  const { data } = useApp();
+  const { data, toast } = useApp();
   return (
     <CourseEditorBody
       key={`${data.session.profileId}:${courseId}`}
@@ -357,6 +357,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
   }
   async function saveDraft() {
     await editor.flush();
+    toast?.("Course Draft Saved!");
   }
   function createFirstLesson() {
     const lessonId = crypto.randomUUID();

@@ -464,7 +464,7 @@ hr,
   background: var(--outline);
   color: var(--bg);
   border: 2px solid var(--outline);
-  border-radius: var(--radius-small);
+  border-radius: 999px;
   box-shadow: var(--shadow);
 }
 

@@ -626,7 +626,7 @@ export function MarketplaceEditor() {
               hidden={editorStage !== "product"}
               onSubmit={e => {
                 e.preventDefault();
-                void task.run(saveDraft);
+                void task.run(saveDraft, "Product Saved!");
               }}
             >
               <section className="market-product-section" id="market-section-product">

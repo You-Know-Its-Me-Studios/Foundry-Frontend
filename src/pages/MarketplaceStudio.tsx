@@ -120,7 +120,7 @@ export function MarketplaceStudio() {
       await settingsForm.current?.saveIfDirty();
       await market.publishStore(selected.id);
       await state.refresh();
-    });
+    }, "Storefront Published!");
   if (
     state.data &&
     !state.data.stores.length &&
