@@ -8,6 +8,7 @@ import {
 } from "../uploads/hooks";
 import { MY_FILES_DESTINATION } from "../domain/uploads";
 import { ExistingFilePicker } from "../files/MyFiles";
+import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import type { MediaAttachment } from "../domain/models";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
@@ -507,11 +508,12 @@ export function ArtifactCreator({
             </Field>
           ) : (
             <Field label="File" hint={fileHint}>
-              <button
-                type="button"
-                className="alloy-secondary"
+              <UploadDropZone
+                buttonClassName="alloy-secondary"
                 disabled={upload.pending}
-                onClick={() =>
+                label="Upload File(s)"
+                dropLabel="Drag & drop files here, or"
+                onBrowse={() =>
                   openPicker({
                     destination: "New Workbench Contribution",
                     accept: rules?.accept,
@@ -536,9 +538,33 @@ export function ArtifactCreator({
                       )
                   })
                 }
-              >
-                Upload File(s)
-              </button>
+                onDropFiles={droppedFiles =>
+                  openPicker({
+                    destination: "New Workbench Contribution",
+                    accept: rules?.accept,
+                    hint: fileHint,
+                    initialFiles: droppedFiles,
+                    choose: files =>
+                      selectUploadFiles(upload.run, () =>
+                        uploadFiles(files, (file, index) =>
+                          services.media.upload(file, {
+                            destination:
+                              index === 0
+                                ? {
+                                    key: uploadDestination,
+                                    label: "New Workbench Contribution",
+                                    href: alloyPath(
+                                      `/alloy/messages/${conversationId}?uploadWork=${kind}`
+                                    ),
+                                    replace: true
+                                  }
+                                : MY_FILES_DESTINATION
+                          })
+                        )
+                      )
+                  })
+                }
+              />
             </Field>
           )}
           {media && <p className="alloy-muted">{media.name} uploaded</p>}

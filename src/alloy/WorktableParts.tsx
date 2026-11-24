@@ -6,6 +6,7 @@ import {
   selectUploadFiles,
   uploadFiles
 } from "../uploads/hooks";
+import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import { MY_FILES_DESTINATION } from "../domain/uploads";
 import type { MediaAttachment } from "../domain/models";
 import { ArrowLeft, Anchor as AnchorIcon, CaretDown } from "@phosphor-icons/react";
@@ -348,11 +349,12 @@ export function VersionCreator({
               label="Updated File"
               hint={`The first file attaches to this iteration; additional files are saved in My Files. ${rules?.hint || ""}`}
             >
-              <button
-                type="button"
-                className="alloy-secondary"
+              <UploadDropZone
+                buttonClassName="alloy-secondary"
                 disabled={upload.pending}
-                onClick={() =>
+                label="Upload File(s)"
+                dropLabel="Drag & drop files here, or"
+                onBrowse={() =>
                   openPicker({
                     destination: "Workbench Iteration",
                     accept: rules?.accept,
@@ -377,9 +379,33 @@ export function VersionCreator({
                       )
                   })
                 }
-              >
-                Upload File(s)
-              </button>
+                onDropFiles={droppedFiles =>
+                  openPicker({
+                    destination: "Workbench Iteration",
+                    accept: rules?.accept,
+                    hint: `The first file attaches to this iteration; additional files are saved in My Files. ${rules?.hint || ""}`,
+                    initialFiles: droppedFiles,
+                    choose: files =>
+                      selectUploadFiles(upload.run, () =>
+                        uploadFiles(files, (file, index) =>
+                          services.media.upload(file, {
+                            destination:
+                              index === 0
+                                ? {
+                                    key: uploadDestination,
+                                    label: "Workbench Iteration",
+                                    href: alloyPath(
+                                      `/alloy/messages/${artifact.conversationId}?artifact=${encodeURIComponent(artifact.id)}&version=new`
+                                    ),
+                                    replace: true
+                                  }
+                                : MY_FILES_DESTINATION
+                          })
+                        )
+                      )
+                  })
+                }
+              />
             </Field>
           )}
           {name && <p>{name} uploaded</p>}

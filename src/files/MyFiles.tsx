@@ -898,19 +898,21 @@ export function ExistingFilePicker({
             }}
           />
         </label>
-        <button
-          type="button"
-          className="text-link"
-          disabled={busy}
-          onClick={() => {
-            const previous = state.data?.breadcrumbs.at(-2);
-            setFolder(previous?.id);
-            setPage(1);
-          }}
-        >
-          <ArrowLeft size={15} />
-          {state.data?.folder?.name || "My Files"}
-        </button>
+        {folder && (
+          <button
+            type="button"
+            className="text-link"
+            disabled={busy}
+            onClick={() => {
+              const previous = state.data?.breadcrumbs.at(-2);
+              setFolder(previous?.id);
+              setPage(1);
+            }}
+          >
+            <ArrowLeft size={15} />
+            Back to {state.data?.breadcrumbs.at(-2)?.name || "My Files"}
+          </button>
+        )}
         <ErrorBox error={state.error} />
         {feedback}
         {state.loading && <SectionLoader label="Loading Files…" />}

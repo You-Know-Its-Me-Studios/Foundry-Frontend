@@ -11,6 +11,7 @@ import { useApp } from "../app/state";
 import { useEffect, useRef, useState } from "react";
 import { courseFileUrl } from "../services/courses";
 import { ErrorBox, Field } from "../components/ui";
+import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import type { CourseFile } from "../domain/courses";
 import { useUploadPicker, uploadFiles } from "../uploads/hooks";
 import { useCourseUpload } from "./useCourseUpload";
@@ -175,11 +176,15 @@ export function CourseMediaPicker({
   return (
     <div className="course-media-picker" data-course-path={path}>
       <Field label={label} error={error} hint={hint}>
-        <button
-          type="button"
-          className="button subtle"
+        <UploadDropZone
           disabled={busy}
-          onClick={() =>
+          label="Upload File(s)"
+          dropLabel={
+            kind === "video"
+              ? "Drag & drop a video here, or"
+              : "Drag & drop an image here, or"
+          }
+          onBrowse={() =>
             openPicker({
               destination: label,
               accept: kind === "image" ? ".png,.jpg,.jpeg,.webp,.gif" : ".mp4,.webm",
@@ -187,9 +192,16 @@ export function CourseMediaPicker({
               choose
             })
           }
-        >
-          Upload File(s)
-        </button>
+          onDropFiles={droppedFiles =>
+            openPicker({
+              destination: label,
+              accept: kind === "image" ? ".png,.jpg,.jpeg,.webp,.gif" : ".mp4,.webm",
+              hint,
+              initialFiles: droppedFiles,
+              choose
+            })
+          }
+        />
       </Field>
       {source && (
         <div className="course-media-preview">

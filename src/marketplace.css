@@ -35,8 +35,8 @@
 .workspace-main details {
   overflow-wrap: anywhere;
 }
-.market-page details > summary,
-.market-form details > summary {
+.market-page details:not(.market-readiness) > summary,
+.market-form details:not(.market-readiness) > summary {
   cursor: pointer;
   padding: 0.8rem 0;
   font-weight: 600;

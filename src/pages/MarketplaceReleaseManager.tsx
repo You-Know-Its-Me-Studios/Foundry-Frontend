@@ -7,6 +7,7 @@ import { isZipPackage, PackageExplorer } from "../components/PackageExplorer";
 import { PageNavigation } from "../components/PageNavigation";
 import { SectionLoader } from "../components/loading/Loaders";
 import { Badge, Confirm, DateLabel, ErrorBox, Field } from "../components/ui";
+import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import {
   fileInspectionLabel,
   fileReady,
@@ -358,15 +359,15 @@ export function ReleaseManager({
                   </fieldset>
                 </>
               )}
-              <button
-                type="button"
-                className="button subtle"
+              <UploadDropZone
+                label="Upload File(s)"
+                dropLabel="Drag & drop release files here, or"
                 disabled={
                   task.pending ||
                   !detail.uploadAvailable ||
                   (coding && purpose === "full" && !agent)
                 }
-                onClick={() =>
+                onBrowse={() =>
                   openPicker({
                     destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : purpose === "browser" ? "Browser Build" : "Release Files"}`,
                     accept:
@@ -392,10 +393,38 @@ export function ReleaseManager({
                       })
                   })
                 }
-              >
-                Upload File(s)
-              </button>
+                onDropFiles={droppedFiles =>
+                  openPicker({
+                    destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : purpose === "browser" ? "Browser Build" : "Release Files"}`,
+                    accept:
+                      purpose === "browser"
+                        ? ".zip"
+                        : RELEASE_FILE_TYPES,
+                    hint: "Files are added to this release for the selected platform and purpose.",
+                    initialFiles: droppedFiles,
+                    choose: files =>
+                      selectUploadFiles(task.run, async () => {
+                        await uploadFiles(files, file =>
+                          market.upload(
+                            product.id,
+                            selected.id,
+                            file,
+                            platform,
+                            purpose,
+                            undefined,
+                            coding ? { ...(agent ? { agent } : {}), windows } : undefined
+                          )
+                        );
+                        await details.refresh();
+                        await onSaved();
+                      })
+                  })
+                }
+              />
             </div>
+            {coding && purpose === "full" && !agent && (
+              <p className="small muted">Choose a coding agent above before uploading files.</p>
+            )}
             {detail.inspectionAvailable === false && (
               <p className="info-box">
                 File inspection is currently unavailable. Uploads remain private until inspection
@@ -437,7 +466,7 @@ export function ReleaseManager({
                     </button>
                   )}
                   {inspectionNeedsReview(file) && (
-                    <Link className="text-link" to="/help">
+                    <Link className="text-link" to="/help" target="_blank" rel="noopener noreferrer">
                       Help &amp; Support
                     </Link>
                   )}

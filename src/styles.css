@@ -1635,8 +1635,9 @@ dialog > .actions {
 }
 .upload-field {
   margin: 25px 0;
-  border: 1px dashed var(--line);
-  padding: 19px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+  padding: 16px;
 }
 .upload-field .field {
   margin: 0;
@@ -5218,4 +5219,32 @@ dialog > .actions {
 }
 .inline-badges > h1 {
   margin: 0;
+}
+.selling-requirements-steps {
+  list-style: none;
+  counter-reset: selling-step;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.selling-requirements-steps li {
+  counter-increment: selling-step;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.4;
+}
+.selling-requirements-steps li::before {
+  content: counter(selling-step) ".";
+  min-width: 1.4em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.selling-requirements-steps li svg {
+  flex: none;
+  display: block;
+}
+.selling-requirements-steps li[data-complete="true"] svg {
+  color: var(--success, var(--accent));
 }

@@ -818,7 +818,6 @@ export function SellerIdentity({
         }}
       >
         {!onboarding && <h2>Marketplace Seller Agreement</h2>}
-        <h3>{account.agreement.title}</h3>
         <a className="text-link" href={market.agreementUrl()} download>
           Download Seller Agreement
         </a>

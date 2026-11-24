@@ -230,7 +230,12 @@ export function UploadManagerHost() {
                     </p>
                   )}
                   {job.status === "Review Required" && (
-                    <Link to="/help" onClick={uploadManager.close}>
+                    <Link
+                      to="/help"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={uploadManager.close}
+                    >
                       Help &amp; Support
                     </Link>
                   )}

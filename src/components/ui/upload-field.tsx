@@ -25,21 +25,31 @@ import { uploadStatusLabel, uploadManager } from "../../uploads/manager";
 import { ExistingFilePicker } from "../../files/MyFiles";
 import { Field, useFieldControl } from "./field";
 import { ErrorBox } from "./errors";
+import { UploadDropZone } from "./upload-drop-zone";
 
 function UploadAction({
   pending,
   open,
-  label = "Upload File(s)"
+  onDropFiles,
+  label = "Upload File(s)",
+  dropLabel
 }: {
   pending: boolean;
   open: () => void;
+  onDropFiles: (files: File[]) => void;
   label?: string;
+  dropLabel?: string;
 }) {
   const { "aria-required": _required, ...control } = useFieldControl() || {};
   return (
-    <button type="button" {...control} className="button subtle" disabled={pending} onClick={open}>
-      {label}
-    </button>
+    <UploadDropZone
+      disabled={pending}
+      label={label}
+      dropLabel={dropLabel}
+      controlProps={control}
+      onBrowse={open}
+      onDropFiles={onDropFiles}
+    />
   );
 }
 /** The pixel size of a chosen image, read in the browser before it uploads. */
@@ -254,58 +264,69 @@ export function UploadField({
   const failed = !!media && inspectionFailed(media),
     blocked = !!media && inspectionBlocked(media),
     review = !!media && inspectionNeedsReview(media);
+  const pickerConfig = () => ({
+    destination: label,
+    accept: (imageOnly || videoOnly
+      ? types
+      : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]
+    ).join(","),
+    hint,
+    choose: async (files: File[]) => {
+      if (single && files.length > 1) throw new Error("Choose one file.");
+      if (checkImage)
+        for (const file of files) {
+          const size = await imageSize(file).catch(() => undefined);
+          const problem = size
+            ? checkImage(size.width, size.height)
+            : "This image could not be read. Choose a PNG, JPEG or WebP image.";
+          if (problem) throw new Error(problem);
+        }
+      const remaining = remainingFiles();
+      if (multiple && files.length > remaining)
+        throw new Error(
+          `You can add ${remaining} more file${remaining === 1 ? "" : "s"} here. Select fewer files or remove an existing attachment.`
+        );
+      selectionRevision.current++;
+      const batchId = crypto.randomUUID();
+      selectionStart.current?.(batchId);
+      return selectUploadFiles(task.run, () =>
+        uploadFiles(files, async (file, index) => {
+          const attach = multiple || index === 0;
+          await services.media.upload(file, {
+            destination: attach
+              ? {
+                  key: destinationKey,
+                  label,
+                  href: location.pathname + location.search,
+                  replace: !multiple,
+                  batchId,
+                  selectionIndex: index
+                }
+              : MY_FILES_DESTINATION
+          });
+        })
+      );
+    }
+  });
   return (
     <div className="upload-field">
       <Field required={required} label={label} hint={hint} name={fieldName} error={error}>
         <UploadAction
           pending={task.pending}
           label={actionLabel}
-          open={() =>
-            openPicker({
-              destination: label,
-              accept: (imageOnly || videoOnly
-                ? types
-                : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]
-              ).join(","),
-              hint,
-              choose: async files => {
-                if (single && files.length > 1) throw new Error("Choose one file.");
-                if (checkImage)
-                  for (const file of files) {
-                    const size = await imageSize(file).catch(() => undefined);
-                    const problem = size
-                      ? checkImage(size.width, size.height)
-                      : "This image could not be read. Choose a PNG, JPEG or WebP image.";
-                    if (problem) throw new Error(problem);
-                  }
-                const remaining = remainingFiles();
-                if (multiple && files.length > remaining)
-                  throw new Error(
-                    `You can add ${remaining} more file${remaining === 1 ? "" : "s"} here. Select fewer files or remove an existing attachment.`
-                  );
-                selectionRevision.current++;
-                const batchId = crypto.randomUUID();
-                selectionStart.current?.(batchId);
-                return selectUploadFiles(task.run, () =>
-                  uploadFiles(files, async (file, index) => {
-                    const attach = multiple || index === 0;
-                    await services.media.upload(file, {
-                      destination: attach
-                        ? {
-                            key: destinationKey,
-                            label,
-                            href: location.pathname + location.search,
-                            replace: !multiple,
-                            batchId,
-                            selectionIndex: index
-                          }
-                        : MY_FILES_DESTINATION
-                    });
-                  })
-                );
-              }
-            })
+          dropLabel={
+            imageOnly
+              ? single
+                ? "Drag & drop an image here, or"
+                : "Drag & drop images here, or"
+              : videoOnly
+                ? "Drag & drop a video here, or"
+                : single
+                  ? "Drag & drop a file here, or"
+                  : "Drag & drop files here, or"
           }
+          open={() => openPicker(pickerConfig())}
+          onDropFiles={files => openPicker({ ...pickerConfig(), initialFiles: files })}
         />
       </Field>
       {media && (!multiple || initialMediaId || !fileReady(media)) && (
@@ -333,7 +354,7 @@ export function UploadField({
         </p>
       )}
       {review && (
-        <Link className="text-link" to="/help">
+        <Link className="text-link" to="/help" target="_blank" rel="noopener noreferrer">
           Help &amp; Support
         </Link>
       )}

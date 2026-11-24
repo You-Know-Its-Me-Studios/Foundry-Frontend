@@ -2,6 +2,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices } from "../services/marketplace";
 import { PageHead, DateLabel } from "../components/ui";
+import { renderLinkedText } from "../components/ui/linked-text";
 import { DataState } from "../components/ExpansionUI";
 export function SellerAgreement() {
   const state = useExpansion("policy:marketplace-seller:current", () =>
@@ -28,7 +29,12 @@ export function SellerAgreement() {
                 Download Agreement
               </a>
               {" · "}
-              <Link className="text-link" to="/terms">
+              <Link
+                className="text-link"
+                to="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Terms of Service
               </Link>
             </p>
@@ -37,7 +43,7 @@ export function SellerAgreement() {
                 <section key={s.title}>
                   <div>
                     <h2>{s.title}</h2>
-                    <p>{s.text}</p>
+                    <p>{renderLinkedText(s.text)}</p>
                   </div>
                 </section>
               ))}

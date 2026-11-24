@@ -165,3 +165,51 @@ dialog:has(.upload-manager) {
 .upload-field .button {
   justify-self: start;
 }
+.inline-upload-dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 18px 16px;
+  border: 1px dashed var(--strong-line, var(--line, #d9dcd2));
+  border-radius: var(--foundry-radius, 8px);
+  background: var(--panel2, var(--bg, #ffffff));
+  text-align: center;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.inline-upload-dropzone.is-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 12px 14px;
+}
+.inline-upload-dropzone > svg {
+  color: var(--muted);
+  flex: none;
+}
+.inline-upload-dropzone-text {
+  font-size: 13px;
+  color: var(--muted);
+}
+.inline-upload-dropzone .button,
+.inline-upload-dropzone .alloy-secondary {
+  justify-self: center;
+}
+.inline-upload-dropzone.is-dragging {
+  border-style: solid;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel2, var(--bg, #ffffff)));
+}
+.inline-upload-dropzone.is-dragging > svg,
+.inline-upload-dropzone.is-dragging .inline-upload-dropzone-text {
+  color: var(--text);
+}
+.inline-upload-dropzone.is-disabled {
+  opacity: 0.65;
+}
+.course-page-thumbnail-empty.is-dragging,
+.course-files.is-dragging {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel2, transparent));
+}

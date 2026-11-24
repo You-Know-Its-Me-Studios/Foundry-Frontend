@@ -88,8 +88,32 @@ export function AttachmentControls({
         </button>
       </div>
     );
+  const imagePicker = (initialFiles?: File[]) => ({
+    destination: "Observation Image",
+    accept: "image/png,image/jpeg,image/webp,image/gif",
+    hint: "One PNG, JPEG, WebP, or GIF, up to 10 MB.",
+    ...(initialFiles?.length ? { initialFiles } : {}),
+    choose: (files: File[]) =>
+      choosing
+        .run(async () => {
+          if (files.length !== 1) throw new Error("Choose one image.");
+          await attachment.upload(files[0]);
+        })
+        .then(() => undefined)
+  });
   return (
-    <div className={styles.attachControls}>
+    <div
+      className={styles.attachControls}
+      onDragOver={event => {
+        if (!disabled && !choosing.pending && event.dataTransfer.types.includes("Files"))
+          event.preventDefault();
+      }}
+      onDrop={event => {
+        if (disabled || choosing.pending || !event.dataTransfer.files.length) return;
+        event.preventDefault();
+        openPicker(imagePicker(Array.from(event.dataTransfer.files)));
+      }}
+    >
       <ErrorNotice error={attachment.failure || choosing.error} />
       {attachment.processing ? (
         <p className="alloy-muted" role="status">
@@ -129,20 +153,7 @@ export function AttachmentControls({
             type="button"
             className="alloy-secondary"
             disabled={disabled || choosing.pending}
-            onClick={() =>
-              openPicker({
-                destination: "Observation Image",
-                accept: "image/png,image/jpeg,image/webp,image/gif",
-                hint: "One PNG, JPEG, WebP, or GIF, up to 10 MB.",
-                choose: files =>
-                  choosing
-                    .run(async () => {
-                      if (files.length !== 1) throw new Error("Choose one image.");
-                      await attachment.upload(files[0]);
-                    })
-                    .then(() => undefined)
-              })
-            }
+            onClick={() => openPicker(imagePicker())}
           >
             <ImageIcon size={17} />
             {imageLabel}

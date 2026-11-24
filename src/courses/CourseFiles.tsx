@@ -139,7 +139,8 @@ export function CourseFiles({
     [remove, setRemove] = useState<{ id: string; lessonId?: string }>(),
     [failure, setFailure] = useState<Error>(),
     [pending, setPending] = useState(false),
-    [notice, setNotice] = useState("");
+    [notice, setNotice] = useState(""),
+    [dragging, setDragging] = useState(false);
   const errorId = useId(),
     locked = useRef(false),
     records = new Map(
@@ -223,11 +224,27 @@ export function CourseFiles({
     return () => onBusy(false);
   }, [upload.pending, pending, pickerBusy, retrying, onBusy]);
   const uses = (id: string) => data.lessons.filter(lesson => bodyUsesFile(lesson.body, id));
+  const dropDisabled = pending || upload.pending || pickerBusy || !!retrying;
   return (
     <section
-      className="course-files course-material-library"
+      className={`course-files course-material-library${dragging ? " is-dragging" : ""}`}
       aria-label="Course Files"
       data-course-path="materialIds"
+      onDragOver={event => {
+        if (!dropDisabled && event.dataTransfer.types.includes("Files")) {
+          event.preventDefault();
+          setDragging(true);
+        }
+      }}
+      onDragLeave={event => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={event => {
+        event.preventDefault();
+        setDragging(false);
+        if (!dropDisabled && event.dataTransfer.files.length)
+          upload.open("download", Array.from(event.dataTransfer.files));
+      }}
     >
       <div className="course-files-heading">
         <h2>Course Files</h2>

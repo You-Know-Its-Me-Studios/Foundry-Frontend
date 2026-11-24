@@ -7,6 +7,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { DataState } from "../components/ExpansionUI";
 import { PageFrame } from "../components/PageFrame";
 import { DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
+import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import { profilePath } from "../domain/profile-path";
 import { openResult } from "../services/open-result";
 import {
@@ -154,11 +155,12 @@ export function ChallengeSolutionPanel({
           </ul>
         )}
         {files.length < 5 && (
-          <button
-            type="button"
-            className="button subtle"
+          <UploadDropZone
+            compact
             disabled={task.pending}
-            onClick={() =>
+            label="Add Files"
+            dropLabel="Drag & drop files here, or"
+            onBrowse={() =>
               openPicker({
                 destination: "Challenge Solution",
                 hint: "Up to five files, 10 MB each.",
@@ -178,9 +180,28 @@ export function ChallengeSolutionPanel({
                   )
               })
             }
-          >
-            Add Files
-          </button>
+            onDropFiles={droppedFiles =>
+              openPicker({
+                destination: "Challenge Solution",
+                hint: "Up to five files, 10 MB each.",
+                initialFiles: droppedFiles,
+                choose: picked =>
+                  task.run(() =>
+                    uploadFiles(picked.slice(0, 5 - files.length), async file => {
+                      const media = await services.media.upload(file, {
+                        destination: {
+                          key: `challenge-solution:${challengeId}:${crypto.randomUUID()}`,
+                          label: "Challenge Solution",
+                          href: window.location.pathname,
+                          silent: true
+                        }
+                      });
+                      setFiles(current => [...current, { id: media.id, name: media.name }]);
+                    })
+                  )
+              })
+            }
+          />
         )}
       </div>
       <label className="check-label">

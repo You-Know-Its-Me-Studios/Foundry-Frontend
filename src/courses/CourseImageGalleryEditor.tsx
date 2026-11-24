@@ -47,7 +47,8 @@ export function CourseImageGalleryEditor({
     [message, setMessage] = useState(""),
     [states, setStates] = useState<Record<string, { pending?: boolean; error?: string }>>({}),
     [selecting, setSelecting] = useState(false);
-  const [showExisting, setShowExisting] = useState(false);
+  const [showExisting, setShowExisting] = useState(false),
+    [dragging, setDragging] = useState(false);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -151,11 +152,12 @@ export function CourseImageGalleryEditor({
     }
   };
   const cover = ids[0];
-  const openImages = () =>
+  const openImages = (initialFiles?: File[]) =>
     openPicker({
       destination: "Course Cover",
       accept: ".png,.jpg,.jpeg,.webp",
       hint: "One image. Recommended: 1280 × 800 px (16:10). PNG, JPEG, or WebP up to 10 MB.",
+      ...(initialFiles?.length ? { initialFiles } : {}),
       choose
     });
   return (
@@ -163,6 +165,21 @@ export function CourseImageGalleryEditor({
       data-course-path="imageIds"
       className={`course-page-artwork${error ? " is-invalid" : ""}`}
       aria-label="Course cover"
+      onDragOver={event => {
+        if (!busy && event.dataTransfer.types.includes("Files")) {
+          event.preventDefault();
+          setDragging(true);
+        }
+      }}
+      onDragLeave={event => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+      }}
+      onDrop={event => {
+        event.preventDefault();
+        setDragging(false);
+        if (!busy && event.dataTransfer.files.length)
+          openImages(Array.from(event.dataTransfer.files));
+      }}
     >
       <div data-course-path="thumbnailId" className="course-page-thumbnail">
         <div className="course-page-artwork-label">
@@ -182,15 +199,15 @@ export function CourseImageGalleryEditor({
         ) : (
           <button
             type="button"
-            className="course-page-thumbnail-empty"
+            className={`course-page-thumbnail-empty${dragging ? " is-dragging" : ""}`}
             disabled={busy}
-            onClick={openImages}
+            onClick={() => openImages()}
           >
-            Upload Cover
+            {dragging ? "Drop Cover Image to Upload" : "Drag & Drop Cover or Click to Upload"}
           </button>
         )}
         <div className="course-page-image-actions">
-          <button type="button" className="button subtle" disabled={busy} onClick={openImages}>
+          <button type="button" className="button subtle" disabled={busy} onClick={() => openImages()}>
             Upload Cover
           </button>
           <button

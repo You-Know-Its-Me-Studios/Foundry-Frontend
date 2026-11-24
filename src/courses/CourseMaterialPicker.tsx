@@ -10,6 +10,7 @@ import { useApp } from "../app/state";
 import { useEffect, useRef, useState } from "react";
 import { courseServices } from "../services/courses";
 import { ErrorBox, Modal } from "../components/ui";
+import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import type { CourseData, CourseFile } from "../domain/courses";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { FileRow } from "../files/api";
@@ -118,15 +119,15 @@ export function CourseMaterialPicker({
         Select a previously uploaded file, or upload a new one. Files are added to the course only
         after inspection and a confirmed save.
       </p>
+      <UploadDropZone
+        compact
+        disabled={busy}
+        label="Upload File(s)"
+        dropLabel="Drag & drop files here, or"
+        onBrowse={() => upload.open(kind)}
+        onDropFiles={droppedFiles => upload.open(kind, droppedFiles)}
+      />
       <div className="actions">
-        <button
-          type="button"
-          className="button subtle"
-          disabled={busy}
-          onClick={() => upload.open(kind)}
-        >
-          Upload File(s)
-        </button>
         <button
           type="button"
           className="text-link"

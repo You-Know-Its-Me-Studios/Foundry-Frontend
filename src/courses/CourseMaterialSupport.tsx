@@ -168,7 +168,7 @@ export function useMaterialUploads({
     (!!batch && !batch.submitted) ||
     upload.pending ||
     Object.values(attachments).some(item => item.pending);
-  const open = (kind: MaterialKind = "download") =>
+  const open = (kind: MaterialKind = "download", initialFiles?: File[]) =>
     picker({
       destination: "Course Materials",
       accept:
@@ -180,6 +180,7 @@ export function useMaterialUploads({
               ? ".mp3,.wav,.ogg,.flac"
               : ".png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.js,.ts,.py,.json,.csv,.yaml,.yml,.toml,.html,.css,.mp4,.webm,.mp3,.wav,.ogg,.flac",
       hint: "Each selected file is uploaded, inspected and then attached to this course. Existing uploads are retained if attachment fails.",
+      ...(initialFiles?.length ? { initialFiles } : {}),
       choose: async files => {
         const id = crypto.randomUUID(),
           selectedScope = scope;
@@ -249,7 +250,11 @@ export function useMaterialUploads({
                     Retry {job.result ? "Inspection" : "Upload"}
                   </button>
                 )}
-                {job.status === "Review Required" && <Link to="/help">Help &amp; Support</Link>}
+                {job.status === "Review Required" && (
+                  <Link to="/help" target="_blank" rel="noopener noreferrer">
+                    Help &amp; Support
+                  </Link>
+                )}
               </li>
             );
           })}

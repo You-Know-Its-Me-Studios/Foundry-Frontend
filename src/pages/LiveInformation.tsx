@@ -18,12 +18,11 @@ import {
 } from "../domain/policies";
 import { contact, pages, faq, type Section } from "../content/information-copy";
 import { legalContactEmail, supportContactEmail, policyContactText } from "../content/legal-contact";
+import { renderLinkedText } from "../components/ui/linked-text";
 function policyContactLinks(text: string, recordedContact: string) {
-  const contacts = [legalContactEmail, supportContactEmail].map(value => value.toLowerCase());
+  const contacts = [legalContactEmail, supportContactEmail];
   const currentText = policyContactText(text, recordedContact);
-  return currentText.split(/([A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i).map((part, index) =>
-    contacts.includes(part.toLowerCase()) ? <a key={index} href={`mailto:${part}`}>{part}</a> : part
-  );
+  return renderLinkedText(currentText, { allowedEmails: contacts });
 }
 function SectionList({ sections }: { sections: Section[] }) {
   return (
@@ -101,26 +100,51 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
               }))}
             />
             <div className="actions">
-              <Link className="text-link" to={kind === "terms" ? "/privacy" : "/terms"}>
+              <Link
+                className="text-link"
+                to={kind === "terms" ? "/privacy" : "/terms"}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {kind === "terms" ? "Privacy Policy" : "Terms of Service"}
               </Link>
-              <Link className="text-link" to="/guidelines">
+              <Link
+                className="text-link"
+                to="/guidelines"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Community Guidelines
               </Link>
-              <Link className="text-link" to="/marketplace/seller-agreement">
+              <Link
+                className="text-link"
+                to="/marketplace/seller-agreement"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 Marketplace Seller Agreement
               </Link>
               {kind !== "commercial-access" && (
-                <Link className="text-link" to="/commercial-access-agreement">
+                <Link
+                  className="text-link"
+                  to="/commercial-access-agreement"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {COMMERCIAL_ACCESS_TITLE}
                 </Link>
               )}
               {kind === "commercial-access" && (
-                <Link className="text-link" to="/privacy">
+                <Link
+                  className="text-link"
+                  to="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   Privacy Policy
                 </Link>
               )}
-              <Link className="text-link" to="/help">
+              <Link className="text-link" to="/help" target="_blank" rel="noopener noreferrer">
                 Help & FAQ
               </Link>
             </div>
@@ -203,9 +227,15 @@ function HelpPage() {
         </div>
       </div>
       <nav className="help-policy-links" aria-label="Policies">
-        <Link to="/terms">Terms</Link>
-        <Link to="/privacy">Privacy Policy</Link>
-        <Link to="/guidelines">Community Guidelines</Link>
+        <Link to="/terms" target="_blank" rel="noopener noreferrer">
+          Terms
+        </Link>
+        <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+          Privacy Policy
+        </Link>
+        <Link to="/guidelines" target="_blank" rel="noopener noreferrer">
+          Community Guidelines
+        </Link>
         <a href={`mailto:${supportContactEmail}?subject=Accessibility%20Support`}>
           Accessibility Support
         </a>

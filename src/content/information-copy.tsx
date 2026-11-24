@@ -155,7 +155,7 @@ export const pages: Record<string, PageCopy> = {
             <p>
               Some Foundry features require a verified identity, such as signing the Commercial
               Access Agreement and selling paid products. To verify you, our provider Didit takes a
-              photo of your government ID, a selfie and a short liveness video, and compares the
+              photo of your government ID and a quick live selfie (liveness check), and compares the
               geometry of your face in the selfie with the photo on your ID. That face data is
               biometric information.
             </p>
@@ -184,7 +184,7 @@ export const pages: Record<string, PageCopy> = {
         title: "Who Holds It",
         body: (
           <p>
-            Didit collects, processes and stores the ID images, selfie, liveness video and face
+            Didit collects, processes and stores the ID images, selfie, liveness check data and face
             data for Foundry. Foundry receives the verification result and check references, and
             keeps an encrypted record of them. Foundry never receives or stores your images or
             face data. They are disclosed to no one else unless the law requires it.
@@ -198,7 +198,7 @@ export const pages: Record<string, PageCopy> = {
           <>
             <p>
               Foundry has Didit permanently delete each verification, including the ID images,
-              selfie, liveness video, document details and face data, within 30 days after the
+              selfie, liveness check data, document details and face data, within 30 days after the
               verification decision. If you start a verification and do not finish it, what was
               captured is deleted within 30 days after you started. A verification still under
               review is deleted within 30 days after it is decided.
@@ -210,7 +210,10 @@ export const pages: Record<string, PageCopy> = {
             <p>
               After deletion, Foundry keeps only the record that you were verified, the date, and
               the check references, as described in the{" "}
-              <Link to="/privacy">Privacy Policy</Link>. That record contains no images and no face
+              <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+                Privacy Policy
+              </Link>
+              . That record contains no images and no face
               data.
             </p>
           </>

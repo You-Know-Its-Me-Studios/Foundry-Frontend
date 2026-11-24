@@ -15,7 +15,7 @@ import styles from "./AccountIdentity.module.css";
 const NEEDS = [
   "A valid government-issued photo ID",
   "A device camera that is uncovered and working",
-  "To take a selfie, a short video and photos of your ID"
+  "To take photos of your ID and a quick live selfie check"
 ];
 interface Verification {
   available: boolean;
