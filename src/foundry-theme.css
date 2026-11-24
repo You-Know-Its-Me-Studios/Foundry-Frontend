@@ -284,6 +284,17 @@ body {
   cursor: not-allowed;
   --ink-shadow: none;
 }
+/* Dark mode: popovers, menus, the Messages panel, dialogs and the featured plan card draw
+ * their ink lines and shadows about 18% softer, toward warm stone, so the bright cream outline
+ * does not glare on dark charcoal. The softened ink still contrasts strongly with the surface;
+ * light mode is unchanged. */
+:root[data-theme="dark"] {
+  --outline-soft: color-mix(in srgb, var(--outline) 82%, var(--muted));
+}
+:root[data-theme="dark"]
+  :is(.appearance-panel, .header-account-menu, .notification-popover, .messages-dock, .app-dialog, .commerce-plan.featured) {
+  --outline: var(--outline-soft);
+}
 /* Dark mode: a faded terracotta primary leaves its dark label unreadable. A disabled primary
  * instead takes a quiet panel fill with a legible muted label. */
 :root[data-theme="dark"]

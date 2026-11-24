@@ -4,8 +4,8 @@ import { ArrowRight, ArrowUpRight, BookmarkSimple } from "@phosphor-icons/react"
 import { useRecruitment } from "../useRecruitment";
 import { projectCoverMediaId } from "../../domain/project-media";
 import { BrowseLink } from "../BrowseReturn";
-import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../browse/BrowseCard";
-import { weeklyLabel, recruitmentPolicy } from "../../domain/collaboration";
+import { BrowseMedia, BrowseCardTitle } from "../browse/BrowseCard";
+import { weeklyLabel } from "../../domain/collaboration";
 import { enumLabel, uiLabel } from "../../domain/labels";
 import { Link, useNavigate } from "../ApplicationNavigation";
 import type { Id, Profile, Project } from "../../domain/models";
@@ -207,16 +207,16 @@ function ProjectBrowseCard({
   loading: "eager" | "lazy";
   priority: boolean;
 }) {
-  const { data } = useApp();
-  const roles = data.roles.filter(r => r.projectId === project.id && r.status === "open");
   const recruitment = useRecruitment(project);
-  const policy = recruitmentPolicy(project);
   const openRoleCount = recruitment.roleCount;
-  const roleTitles = project.openRoleTitles ?? recruitment.openRoles.map(role => role.title);
-  const displayedRoles = roleTitles.slice(0, 2);
-  const compensationKinds = project.compensationKinds ?? [
-    ...new Set(roles.flatMap(role => role.compensation.kinds))
-  ];
+  const topRole = (project.openRoleTitles ?? recruitment.openRoles.map(role => role.title))[0];
+  // One scannable line: stage, then what the project is recruiting. Full terms stay on the project page.
+  const recruiting =
+    project.recruitment === "active" && openRoleCount > 0
+      ? openRoleCount === 1 && topRole
+        ? `Seeking ${topRole}`
+        : `${openRoleCount} Open Roles`
+      : undefined;
   const shared = useSharedElements(`/projects/${project.id}`);
   return (
     <article
@@ -244,35 +244,11 @@ function ProjectBrowseCard({
         action={<SaveButton kind="project" targetId={project.id} compact />}
       />
       <p className="browse-card-description">{project.tagline}</p>
-      {project.recruitment === "active" && openRoleCount > 0 && displayedRoles.length > 0 && (
-        <div className="browse-card-seeking">
-          <p className="browse-card-contributions">
-            <strong>Seeking:</strong> {displayedRoles.join(" · ")}
-            {openRoleCount > displayedRoles.length &&
-              ` · +${openRoleCount - displayedRoles.length} more`}
-          </p>
-          <span className="browse-card-role-count">
-            {openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}
-          </span>
-        </div>
-      )}
-      <p className="browse-card-secondary">
-        {enumLabel(project.stage)}
-        {project.earlyAccess && " · Early Access"}
+      <p className="browse-card-footer">
+        {[enumLabel(project.stage), project.earlyAccess ? "Early Access" : "", recruiting || ""]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
-      <BrowseMetadata>
-        {(policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label) && (
-          <span>{policy.apply && openRoleCount === 0 ? "No roles accepting bids" : policy.label}</span>
-        )}
-        {project.recruitment === "active" && openRoleCount > 0 && displayedRoles.length === 0 && (
-          <span>
-            {openRoleCount} Recruiting {openRoleCount === 1 ? "Role" : "Roles"}
-          </span>
-        )}
-        {compensationKinds.map(kind => (
-          <span key={kind}>{enumLabel(kind)}</span>
-        ))}
-      </BrowseMetadata>
     </article>
   );
 }
@@ -387,8 +363,15 @@ export function PersonCard({
   compact = compact || variant === "compact";
   const actor = usePerson();
   const blocked = actor?.blockedIds.includes(person.id);
-  const work = person.workSummary ?? person.portfolio ?? [];
   const shared = useSharedElements(profilePath(person));
+  const availability =
+    person.availability === "open"
+      ? "Open to Projects"
+      : person.availability === "limited"
+        ? "Limited Availability"
+        : person.availability === "unset"
+          ? "Availability Not Set"
+          : "Unavailable";
   const nameStyle = shared.text(SHARED_ELEMENTS.personName);
   return (
     <article
@@ -405,37 +388,20 @@ export function PersonCard({
         </h2>
         <SaveButton kind="person" targetId={person.id} compact />
       </header>
-      {person.headline && <p className="browse-card-description">{person.headline}</p>}
+      {(person.headline || person.bio) && (
+        <p className="browse-card-description">{person.headline || person.bio}</p>
+      )}
       {!!person.disciplines.length && (
-        <p className="browse-person-disciplines">
-          {person.disciplines.slice(0, 3).map(enumLabel).join(", ")}
-        </p>
-      )}
-      {person.skills?.length > 0 && (
-        <p className="browse-person-skills">
-          {person.skills.slice(0, 4).join(", ")}
-          {person.skills.length > 4 && `, +${person.skills.length - 4}`}
-        </p>
-      )}
-      {work.length > 0 && (
-        <div className="browse-person-work">
-          <span className="small muted">Selected Work</span>
-          {work.slice(0, 2).map(work => (
-            <Link key={work.id} to={`${profilePath(person)}#work-${encodeURIComponent(work.id)}`}>
-              {work.title}
-            </Link>
+        <ul className="browse-person-tags" aria-label="Disciplines">
+          {person.disciplines.slice(0, 3).map(discipline => (
+            <li key={discipline}>{enumLabel(discipline)}</li>
           ))}
-        </div>
+        </ul>
       )}
       <div className="browse-person-signals">
         <span className="browse-person-availability" data-availability={person.availability}>
-          {person.availability === "open"
-            ? "Open to Projects"
-            : person.availability === "limited"
-              ? "Limited Availability"
-              : person.availability === "unset"
-                ? "Availability Not Set"
-                : "Unavailable"}
+          {availability}
+          {person.hours > 0 && ` · ${person.hours} hrs/wk`}
         </span>
         {person.demo && <span className="browse-person-demo">Sample</span>}
       </div>

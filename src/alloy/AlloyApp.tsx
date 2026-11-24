@@ -814,36 +814,6 @@ function Shell() {
               {community && (
                 <nav className="alloy-sidebar-space" aria-label={`${community.name} navigation`}>
                   <Link
-                    to={alloyPath(`/alloy/communities/${community.id}`)}
-                    data-tooltip={tip("Briefing")}
-                    className={
-                      !current && !params.get("view") && !location.pathname.includes("/settings")
-                        ? "active"
-                        : undefined
-                    }
-                    aria-current={
-                      !current && !params.get("view") && !location.pathname.includes("/settings")
-                        ? "page"
-                        : undefined
-                    }
-                  >
-                    <FileText size={20} />
-                    <span>Briefing</span>
-                  </Link>
-                  <Link
-                    to={alloyPath(`/alloy/communities/${community.id}?view=work`)}
-                    data-tooltip={tip("Workbench")}
-                    className={
-                      params.get("view") === "work" || params.has("artifact") ? "active" : undefined
-                    }
-                    aria-current={
-                      params.get("view") === "work" || params.has("artifact") ? "page" : undefined
-                    }
-                  >
-                    <Cube size={20} />
-                    <span>Workbench</span>
-                  </Link>
-                  <Link
                     to={alloyPath(`/alloy/communities/${community.id}?view=board`)}
                     data-tooltip={tip("Kanban Board")}
                     className={params.get("view") === "board" ? "active" : undefined}
@@ -928,6 +898,38 @@ function Shell() {
                       )}
                     </div>
                   )}
+                  <Link
+                    to={alloyPath(`/alloy/communities/${community.id}?view=work`)}
+                    data-tooltip={tip("Workbench")}
+                    className={
+                      params.get("view") === "work" || params.has("artifact") ? "active" : undefined
+                    }
+                    aria-current={
+                      params.get("view") === "work" || params.has("artifact") ? "page" : undefined
+                    }
+                  >
+                    <Cube size={20} />
+                    <span>Workbench</span>
+                  </Link>
+                  {/* The daily work loop leads; the Briefing and settings follow. */}
+                  <span className="alloy-sidebar-divider" aria-hidden="true" />
+                  <Link
+                    to={alloyPath(`/alloy/communities/${community.id}`)}
+                    data-tooltip={tip("Briefing")}
+                    className={
+                      !current && !params.get("view") && !location.pathname.includes("/settings")
+                        ? "active"
+                        : undefined
+                    }
+                    aria-current={
+                      !current && !params.get("view") && !location.pathname.includes("/settings")
+                        ? "page"
+                        : undefined
+                    }
+                  >
+                    <FileText size={20} />
+                    <span>Briefing</span>
+                  </Link>
                   {community.joined !== false &&
                     (() => {
                       // Owners and managers open Hub Settings; other members open its Members page.

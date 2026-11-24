@@ -1,47 +1,35 @@
 import { Link } from "../components/ApplicationNavigation";
 import { PARTNER_TOOLS_FEATURE, useFeature } from "../platform/state";
-export function LearningNavigation({
-  active
-}: {
-  active: "courses" | "sessions" | "challenges" | "sprints" | "resources" | "tools";
-}) {
+
+type LearningView = "courses" | "sessions" | "challenges" | "sprints" | "resources" | "tools";
+
+export function LearningNavigation({ active }: { active: LearningView }) {
   const tools = useFeature(PARTNER_TOOLS_FEATURE);
+  const item = (key: LearningView, to: string, label: string) => (
+    <Link
+      key={key}
+      to={to}
+      className={active === key ? "active" : ""}
+      aria-current={active === key ? "page" : undefined}
+    >
+      {label}
+    </Link>
+  );
   return (
     <nav className="tab-bar course-learning-navigation" aria-label="Learning">
-      {(
-        [
-          ["courses", "/learning", "Courses"],
-          ["sessions", "/learning/sessions", "Sessions"],
-          ["challenges", "/learning/challenges", "Challenges"],
-          ["sprints", "/learning/sprints", "Sprints"]
-        ] as const
-      ).map(([key, to, label]) => (
-        <Link
-          key={key}
-          to={to}
-          className={active === key ? "active" : ""}
-          aria-current={active === key ? "page" : undefined}
-        >
-          {label}
-        </Link>
-      ))}
-      <Link
-        to="/learning/resources"
-        className={active === "resources" ? "active" : ""}
-        aria-current={active === "resources" ? "page" : undefined}
-      >
-        Resources
-      </Link>
+      {item("courses", "/learning", "Courses")}
+      {item("resources", "/learning/resources", "Resources")}
+      {/* Smaller formats sit together below the two main views. */}
+      <div className="course-learning-group" role="group" aria-labelledby="learning-community-formats">
+        <span id="learning-community-formats" className="course-learning-group-label">
+          Community Formats
+        </span>
+        {item("sessions", "/learning/sessions", "Sessions")}
+        {item("challenges", "/learning/challenges", "Challenges")}
+        {item("sprints", "/learning/sprints", "Sprints")}
+      </div>
       <Link to="/learning/hive-coding">What Is Hive-Coding?</Link>
-      {tools && (
-        <Link
-          to="/learning/tools"
-          className={active === "tools" ? "active" : ""}
-          aria-current={active === "tools" ? "page" : undefined}
-        >
-          Tools
-        </Link>
-      )}
+      {tools && item("tools", "/learning/tools", "Tools")}
     </nav>
   );
 }

@@ -97,6 +97,12 @@
   gap: 2px;
   margin: 0;
 }
+/* Board, Rooms and Workbench lead a Hub's navigation; the Briefing and settings follow. */
+.alloy-app .alloy-sidebar-space > .alloy-sidebar-divider {
+  height: 1px;
+  margin: 6px 10px;
+  background: var(--alloy-border);
+}
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) > :is(a, button),
 .alloy-app .alloy-sidebar-row > a,
 .alloy-app .alloy-context-rooms > :is(a, button) {
