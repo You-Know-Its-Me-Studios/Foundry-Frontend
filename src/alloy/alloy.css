@@ -809,7 +809,7 @@
   align-items: center;
   flex-wrap: wrap;
   max-width: 100%;
-  gap: 4px;
+  gap: 8px;
   margin: 0;
   padding: 2px;
   border: 1px solid var(--alloy-border);
@@ -1856,7 +1856,7 @@ html[data-theme="dark"] .alloy-modal {
 .alloy-app .alloy-composer-controls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex: 0 0 auto;
 }
 .alloy-app .alloy-composer-controls > .alloy-icon {

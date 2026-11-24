@@ -202,7 +202,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 8px 12px;
 }
 .course-file-actions :is(a, .text-link) {
   min-height: 28px;

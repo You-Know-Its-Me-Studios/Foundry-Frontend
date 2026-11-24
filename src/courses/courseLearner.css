@@ -273,7 +273,10 @@
  * always-on-top window, which shares the site's stylesheets and theme. */
 .lesson-pop-out-bar {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 10px;
   margin-bottom: 12px;
 }
 .lesson-pop-out-bar .button,

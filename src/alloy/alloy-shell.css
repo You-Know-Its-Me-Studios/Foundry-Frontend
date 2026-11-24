@@ -377,7 +377,7 @@
 }
 .alloy-hub-menu-actions {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   border-top: 1px solid var(--alloy-border);
   padding-top: 8px;
   margin-top: 8px;

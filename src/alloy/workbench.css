@@ -1409,7 +1409,8 @@
   position: absolute;
   top: 6px;
   right: 6px;
-  gap: 2px;
+  gap: 6px;
+  padding: 4px;
   opacity: 0;
   background: var(--alloy-raised);
   border-radius: var(--alloy-control-radius, 5px);

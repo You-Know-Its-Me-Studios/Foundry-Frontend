@@ -82,7 +82,7 @@ dialog:has(.upload-manager) {
 }
 .upload-queue-controls {
   display: flex;
-  gap: 3px;
+  gap: 8px;
 }
 .upload-queue-controls button {
   width: 34px;

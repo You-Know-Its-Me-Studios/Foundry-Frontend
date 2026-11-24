@@ -256,7 +256,7 @@ export function CourseCatalog({
         </p>
       )}
       {embedded ? (
-        <div className="commerce-filter-row" style={{ justifyContent: "space-between", marginBottom: 16 }}>
+        <div className="actions" style={{ justifyContent: "space-between", marginBottom: 16 }}>
           <Link className="button subtle" to="/learning">
             Explore Courses
           </Link>
