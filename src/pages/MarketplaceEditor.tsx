@@ -1382,6 +1382,7 @@ export function MarketplaceEditor() {
           }
           onClose={() => setConfirm(undefined)}
           onConfirm={async () => {
+            let navigated = false;
             try {
               let targetId = id;
               if (confirm === "publish" && (id === "new" || dirty)) {
@@ -1402,15 +1403,14 @@ export function MarketplaceEditor() {
                 await latestState.current.refresh();
               }
               await market.productAction(targetId, confirm);
-              toast?.(
-                confirm === "publish"
-                  ? published
-                    ? "Product Changes Published!"
-                    : "Product Published!"
-                  : confirm === "abandon"
-                    ? "Preorder Abandoned."
-                    : "Product Delisted."
-              );
+              if (confirm === "publish") {
+                toast?.(published ? "Product Changes Published!" : "Product Published!");
+                setConfirm(undefined);
+                navigated = true;
+                navigate(`/marketplace/products/${targetId}`);
+                return;
+              }
+              toast?.(confirm === "abandon" ? "Preorder Abandoned." : "Product Delisted.");
             } catch (cause) {
               // Paid products open Selling Requirements; the product stays as saved.
               if (confirm === "publish" && sellingRequirementsOf(cause)) {
@@ -1420,7 +1420,7 @@ export function MarketplaceEditor() {
               }
               throw cause;
             } finally {
-              await latestState.current.refresh();
+              if (!navigated) await latestState.current.refresh();
             }
           }}
         />
@@ -1434,8 +1434,10 @@ export function MarketplaceEditor() {
               await readiness.refresh();
               return;
             }
-            await market.productAction(id, "publish");
-            await state.refresh();
+            const targetId = id === "new" || dirty ? await ensureSaved() : id;
+            await market.productAction(targetId, "publish");
+            toast?.(published ? "Product Changes Published!" : "Product Published!");
+            navigate(`/marketplace/products/${targetId}`);
           }}
         />
       )}
