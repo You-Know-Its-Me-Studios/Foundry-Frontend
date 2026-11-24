@@ -76,7 +76,7 @@
 }
 
 .foundry-home-shell {
-  max-width: 1280px;
+  max-width: 1360px;
   margin: 0 auto;
   padding: 0 var(--home-gutter);
 }
@@ -678,4 +678,8 @@
   .foundry-loader.foundry-home-loading {
     min-height: 280px;
   }
+}
+/* Dark mode: the Station cards take the same softer shadow as the rest of the site. */
+:root[data-theme="dark"] .foundry-station {
+  --ink-shadow: var(--shadow-sm);
 }

@@ -358,7 +358,6 @@ function FoundryLayout() {
         data-layout={layoutFamily(location.pathname, location.search)}
         data-workspace={workspaceRoute || undefined}
       >
-        {layoutFamily(location.pathname, location.search) === "discovery" && <RootFlag name="discoveryLayout" />}
         <main id="main" ref={main}>
           {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
           {account?.onboardingRequired &&

@@ -7,21 +7,16 @@
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
+/* One width on every public page, so the header never shifts between Home and browse pages. */
 .site-header-inner {
   display: flex;
   align-items: center;
   gap: 32px;
   height: 100%;
-  max-width: 1440px;
+  max-width: 1680px;
   margin-inline: auto;
-  padding-inline: clamp(16px, 3vw, 40px);
+  padding-inline: clamp(20px, 2.5vw, 36px);
   min-width: 0;
-}
-/* On browse pages the header spans the same 1680px body plus the same gutter, so the logo
- * lines up with the page's left edge. */
-html[data-discovery-layout] .site-header-inner {
-  max-width: calc(1680px + 2 * clamp(16px, 3.125vw, 40px));
-  padding-inline: clamp(16px, 3.125vw, 40px);
 }
 /* With the workspace rail open, the brand lines up above the rail instead of centering. */
 @media (min-width: 901px) {
