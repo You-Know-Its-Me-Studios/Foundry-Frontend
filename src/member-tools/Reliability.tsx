@@ -34,14 +34,14 @@ export function OwnerReliability({ ownerId }: { ownerId: string }) {
     <dl className={styles.record} aria-label="Owner Record">
       {decisions.counted > 0 && (
         <>
-          <dt>Bid Decisions</dt>
+          <dt>Application Decisions</dt>
           <dd>
             {decisions.enough
-              ? `A clear decision on ${decisions.decided} of ${decisions.counted} bids`
-              : "Not enough bids yet to show a decision record"}
+              ? `A clear decision on ${decisions.decided} of ${decisions.counted} applications`
+              : "Not enough applications yet to show a decision record"}
             <small>
-              Bids from the last {decisions.windowDays} days. A bid still without a decision after{" "}
-              {decisions.dueDays} days counts as undecided.
+              Applications from the last {decisions.windowDays} days. An application still without a
+              decision after {decisions.dueDays} days counts as undecided.
             </small>
           </dd>
         </>

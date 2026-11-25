@@ -245,7 +245,7 @@ function ProjectManagement() {
       ) : tab === "recruitment" ? (
         <>
           <div className="section-heading">
-            <h2>Roles & Project Bids</h2>
+            <h2>Roles & Project Applications</h2>
             {owner && (
               <Link className="button subtle" to={`/projects/${p.id}/edit`}>
                 <Plus size={17} />

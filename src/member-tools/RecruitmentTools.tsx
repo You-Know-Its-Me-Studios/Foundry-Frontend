@@ -23,7 +23,7 @@ export function OwnerResponsiveness({ ownerId }: { ownerId: string }) {
   const tone = value.rate >= 80 ? "green" : value.rate >= 50 ? "yellow" : "red";
   return (
     <span className={`responsiveness-badge responsiveness-${tone}`}>
-      {value.rate}% Bid Response Rate
+      {value.rate}% Application Response Rate
     </span>
   );
 }

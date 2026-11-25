@@ -48,7 +48,7 @@ export function Billing() {
     { value: "plan", label: "Your Plan" },
     { value: "orders", label: "Purchase History" },
     { value: "refunds", label: "Refund Requests" },
-    { value: "credits", label: "Project Bid Ledger" },
+    { value: "credits", label: "Project Application Ledger" },
     { value: "creator", label: "Creator Payments" }
   ] as const;
   type BillingTab = (typeof tabs)[number]["value"];
@@ -135,7 +135,7 @@ export function Billing() {
     <AccountPage
       className="commerce-billing-page"
       title="Billing & Usage"
-      body="Your access, project bids, Amity AI credits and purchase history."
+      body="Your access, project applications, Amity AI credits and purchase history."
       actions={
         <Link className="button subtle" to="/pricing">
           Plans & Pricing
@@ -188,7 +188,7 @@ export function Billing() {
                   <p>{renewalExplanation}</p>
                   {sub.fundedTerms && (
                     <p>
-                      {sub.fundedTerms.introductionsPerMonth} included project bids per subscription
+                      {sub.fundedTerms.introductionsPerMonth} included project applications per subscription
                       month{" "}
                       {fundedPeriodCurrent
                         ? "during this funded period"
@@ -212,7 +212,7 @@ export function Billing() {
                             ? "Next-Renewal Settings Prepared"
                             : "Upcoming Renewal Proposal"}
                         </strong>
-                        : {sub.pendingTerms.introductionsPerMonth} included project bids per
+                        : {sub.pendingTerms.introductionsPerMonth} included project applications per
                         subscription month
                         {sub.pendingTerms.renewalPrice !== undefined && (
                           <>, {dollars(sub.pendingTerms.renewalPrice)} before tax</>
@@ -266,7 +266,7 @@ export function Billing() {
               ) : null}
             </PricingCard>
             <PricingCard
-              titleBadge="Project Bids"
+              titleBadge="Project Applications"
               valueKind={a.entitlements.introductionsUnlimited ? "text" : "amount"}
               priceLabel={
                 a.entitlements.introductionsUnlimited
@@ -276,13 +276,13 @@ export function Billing() {
               priceSuffix={a.entitlements.introductionsUnlimited ? undefined : "available"}
             >
               {a.entitlements.introductionsUnlimited && (
-                <p>Your existing full access includes project bids.</p>
+                <p>Your existing full access includes project applications.</p>
               )}
               <dl className="compact-definition">
                 <div>
                   <dt>
                     {a.entitlements.introductionsUnlimited
-                      ? "Stored Included Project Bids"
+                      ? "Stored Included Project Applications"
                       : "Included"}
                   </dt>
                   <dd>{a.entitlements.included}</dd>
@@ -552,9 +552,9 @@ export function Billing() {
               keepMounted
               className="billing-section"
             >
-              <h2>Project Bid Ledger</h2>
+              <h2>Project Application Ledger</h2>
               {!a.credits.length ? (
-                <p>No project bid activity yet.</p>
+                <p>No project application activity yet.</p>
               ) : (
                 <div className="ledger-list">
                   {a.credits.map(c => (

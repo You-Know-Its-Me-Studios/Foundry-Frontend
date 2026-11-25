@@ -68,7 +68,7 @@ export function OpportunityForm({
         }}
       >
         <p>
-          Private notes and dates for your own search. These never change bid, invitation or offer
+          Private notes and dates for your own search. These never change application, invitation or offer
           status.
         </p>
         <Field label="Folder">
@@ -188,7 +188,7 @@ export function OpportunityOrganizer() {
       <h2>Personal Opportunity Organizer</h2>
       <p>
         Keep your own folders, notes and follow-up dates. Recruitment status comes from your actual
-        bids, invitations, offers and membership.
+        applications, invitations, offers and membership.
       </p>
       <div className="member-tool-controls">
         <Field label="Folder">
@@ -337,8 +337,8 @@ export function OpportunityOrganizer() {
                   {row.member
                     ? "Project Member"
                     : row.application
-                      ? `Bid: ${row.application.status}`
-                      : "No bid submitted"}
+                      ? `Application: ${row.application.status}`
+                      : "No application submitted"}
                   {row.invitation ? ` · Invitation: ${row.invitation.status}` : ""}
                   {row.offer ? ` · Offer: ${row.offer.status}` : ""}
                 </p>
@@ -354,7 +354,7 @@ export function OpportunityOrganizer() {
                       className="button subtle"
                       to={`/workspace/applications/${row.application.id}`}
                     >
-                      View Your Bid
+                      View Your Application
                     </Link>
                   )}
                   {row.available && (

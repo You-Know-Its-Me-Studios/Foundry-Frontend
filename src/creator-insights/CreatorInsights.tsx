@@ -1123,13 +1123,13 @@ function RecruitmentSection({ visual }: { visual: Visual }) {
           <ChartCard>
             <AnalyticsChart
               title="Recruitment outcomes by project"
-              description="Views, bids, offers, and acceptances. Select a project bar to manage it."
+              description="Views, applications, offers, and acceptances. Select a project bar to manage it."
               height={Math.max(290, projects.length * 44)}
               option={barOption(
                 projects.map(row => row.title),
                 [
                   { name: "Views", values: projects.map(row => row.views) },
-                  { name: "Bids", values: projects.map(row => row.bids) },
+                  { name: "Applications", values: projects.map(row => row.bids) },
                   { name: "Offers", values: projects.map(row => row.offers) },
                   { name: "Acceptances", values: projects.map(row => row.acceptances) }
                 ],
@@ -1152,7 +1152,7 @@ function RecruitmentSection({ visual }: { visual: Visual }) {
                 </h4>
                 <div className="creator-analytics-flow">
                   <span>{number(row.views)} views</span>
-                  <span>{number(row.bids)} bids</span>
+                  <span>{number(row.bids)} applications</span>
                   <span>{number(row.offers)} offers</span>
                   <span>{number(row.acceptances)} accepted</span>
                 </div>

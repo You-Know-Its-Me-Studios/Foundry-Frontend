@@ -139,7 +139,9 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
             <SaveOpportunity key={`${p.id}:${r.id}`} projectId={p.id} roleId={r.id} />
             <OwnerResponsiveness ownerId={p.ownerId} />
             <OwnerReliability ownerId={p.ownerId} />
-            <h2>{recruitment.state === "bid" ? "Submit a Project Bid" : recruitment.action}</h2>
+            <h2>
+              {recruitment.state === "bid" ? "Submit a Project Application" : recruitment.action}
+            </h2>
             {p.demo && (
               <p className="small muted">
                 {
@@ -256,7 +258,7 @@ function ApplicationFields({ role }: { role: Role }) {
             });
             submitted.current = true;
             navigate(`/workspace/applications/${a.id}`);
-          }, "Project bid submitted.");
+          }, "Project application submitted.");
         }}
       >
         <Field

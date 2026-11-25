@@ -173,7 +173,7 @@ export function Pricing() {
                   >
                     <div className="commerce-plan-title">
                       <h2>{plan.name}</h2>
-                      {plan.id === "plus" && <span className="commerce-plan-badge">Most Popular</span>}
+                      {plan.id === "plus" && <span className="commerce-plan-badge">Recommended</span>}
                     </div>
                     {first !== undefined ? (
                       <>

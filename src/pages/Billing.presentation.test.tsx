@@ -187,7 +187,7 @@ it("opens Your Plan first and keeps the whole plan summary in that one tab", asy
     "Your Plan",
     "Purchase History",
     "Refund Requests",
-    "Project Bid Ledger",
+    "Project Application Ledger",
     "Creator Payments"
   ]);
   expect(selected()).toBe("Your Plan");
@@ -201,7 +201,7 @@ it("opens Your Plan first and keeps the whole plan summary in that one tab", asy
     "Manage Payment Method & Invoices",
     "Cancel Membership",
     "Compare Memberships",
-    "Project Bids",
+    "Project Applications",
     "Included",
     "Next Allowance Within This Paid Period"
   ])

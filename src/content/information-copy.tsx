@@ -419,9 +419,9 @@ export const pages: Record<string, PageCopy> = {
             <p>
               Track applications in Recruitment. Owners can shortlist, decline, discuss or offer
               terms; invitations start a discussion, not membership. Screening questions help
-              compare relevant evidence. A successfully submitted proposal uses one project bid.
-              Interest messages, invitations, replies, edits, negotiation and existing conversations
-              use no bids.
+              compare relevant evidence. A successfully submitted proposal uses one project
+              application. Interest messages, invitations, replies, edits, negotiation and existing
+              conversations use none.
             </p>
             <div className="how-it-works-links">
               <Link className="button small" to="/people">
@@ -583,8 +583,8 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         <p>
           Check the role and recruitment status. Invite Only projects do not accept unsolicited
           applications. Reviewing Applications, Paused, Filled, and Closed recruitment stop new
-          ordinary applications. Open to Interest accepts free interest messages before role bids
-          open. Existing membership, an active duplicate application, a block, or an unverified
+          ordinary applications. Open to Interest accepts free interest messages before role
+          applications open. Existing membership, an active duplicate application, a block, or an unverified
           email can also prevent submission.
         </p>
       ],
@@ -671,8 +671,8 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         <p>
           Register without a card, browse projects and people, publish a prepared project, apply to
           openings, receive invitations, reply, and communicate within existing collaborations. Use
-          free guides and work samples to prepare. Free includes 10 project bids per month; only
-          successful new proposals use bids. Interest messages, invitations, replies and edits are
+          free guides and work samples to prepare. Free includes 10 project applications per month;
+          only successful new proposals use them. Interest messages, invitations, replies and edits are
           free.
         </p>
       ],

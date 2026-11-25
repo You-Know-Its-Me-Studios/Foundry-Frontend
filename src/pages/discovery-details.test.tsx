@@ -80,8 +80,8 @@ describe("bounded truthful discovery evidence", () => {
     expect(host.textContent).not.toContain("Build engineer");
   });
   it.each([
-    ["interest", "Interest only · bids not open"],
-    ["reviewing", "Reviewing existing bids"],
+    ["interest", "Interest only · applications not open"],
+    ["reviewing", "Reviewing existing applications"],
     ["paused", "Recruitment paused"],
     ["closed", "Not Recruiting"],
     ["filled", "Recruitment filled"]
@@ -96,12 +96,12 @@ describe("bounded truthful discovery evidence", () => {
   });
   it("distinguishes no open roles from invitation-only recruitment", async () => {
     await render(<ProjectCard project={project({ openRoleCount: 0 })} />);
-    expect(host.textContent).toContain("No roles accepting bids");
+    expect(host.textContent).toContain("No roles accepting applications");
     await render(
       <ProjectCard project={project({ applicationAccess: "invite-only", openRoleCount: 0 })} />
     );
     expect(host.textContent).toContain("Invite only");
-    expect(host.textContent).not.toContain("No roles accepting bids");
+    expect(host.textContent).not.toContain("No roles accepting applications");
   });
   it("uses capacity-aware local roles without inventing evidence for sparse summaries", async () => {
     const full = project();

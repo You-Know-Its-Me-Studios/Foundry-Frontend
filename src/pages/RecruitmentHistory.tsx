@@ -29,7 +29,7 @@ export function RecruitmentHistory({ projectId, roleId }: { projectId?: string; 
       ["pending", "conversation"].includes(record.status)
   );
   const action = application
-    ? { label: "View Your Bid", href: `/workspace/applications/${application.id}` }
+    ? { label: "View Your Application", href: `/workspace/applications/${application.id}` }
     : offer
       ? { label: "View Your Offer", href: `/workspace/offers/${offer.id}` }
       : invitation

@@ -27,7 +27,7 @@ export function ProjectBidCost() {
   if (!state.data)
     return (
       <p>
-        <InlineLoader status label="Loading project bid balance…" />
+        <InlineLoader status label="Loading project application balance…" />
       </p>
     );
   return (
@@ -35,16 +35,16 @@ export function ProjectBidCost() {
       <UsageWarnings metric="project-bids" />
       <strong>
         {state.data.unlimited
-          ? "Project bids included with your existing full access"
-          : "1 project bid on successful submission"}
+          ? "Project applications included with your existing full access"
+          : "1 project application on successful submission"}
       </strong>
-      {!state.data.unlimited && <span>{state.data.remaining} project bids available</span>}
+      {!state.data.unlimited && <span>{state.data.remaining} project applications available</span>}
       <p>
         Failed submissions and retries are not charged. Editing, replies, negotiation and messages
-        use no additional project bids.
+        use no additional project applications.
       </p>
       {!state.data.unlimited && state.data.remaining < 1 && (
-        <Link to="/workspace/billing">Review project bids and memberships</Link>
+        <Link to="/workspace/billing">Review project applications and memberships</Link>
       )}
     </div>
   );

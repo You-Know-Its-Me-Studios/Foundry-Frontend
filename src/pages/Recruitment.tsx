@@ -77,7 +77,7 @@ export function Recruitment() {
       <PageHead
         variant="operational"
         title="Recruitment"
-        body="Submit a project bid or send interest, discuss the work, then review and accept an offer to join."
+        body="Submit a project application or send interest, discuss the work, then review and accept an offer to join."
       />
       <div className="actions recruitment-actions">
         {membership?.features["recruiting-shortlists"] && (

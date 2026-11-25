@@ -74,7 +74,7 @@ export const RECRUITMENT_OPTIONS = [
 ] as const;
 export type Recruitment = (typeof RECRUITMENT_OPTIONS)[number][0];
 export const APPLICATION_ACCESS = [
-  ["open-applications", "Open Project Bids"],
+  ["open-applications", "Open Project Applications"],
   ["invite-only", "Invite Only"]
 ] as const;
 export const RECRUITMENT_TYPES = [
@@ -198,21 +198,21 @@ export function recruitmentPolicy(p: Project, r?: Role, members = 0) {
   } else {
     const state = {
       interest: [
-        "Interest only · bids not open",
-        "Project bids are not open yet. You can send a free interest message to the owner."
+        "Interest only · applications not open",
+        "Project applications are not open yet. You can send a free interest message to the owner."
       ],
       active:
         p.applicationAccess === "invite-only"
           ? [
               "Invite only",
-              "The owner is recruiting by invitation. You cannot submit an unsolicited bid."
+              "The owner is recruiting by invitation. You cannot submit an unsolicited application."
             ]
-          : ["Accepting project bids", "Submit a project bid for an available role."],
+          : ["Accepting applications", "Submit a project application for an available role."],
       reviewing: [
-        "Reviewing existing bids",
-        "The owner is reviewing existing bids; new bids are not open."
+        "Reviewing existing applications",
+        "The owner is reviewing existing applications; new applications are not open."
       ],
-      paused: ["Recruitment paused", "Recruitment is paused; new bids are not open."],
+      paused: ["Recruitment paused", "Recruitment is paused; new applications are not open."],
       filled: ["Recruitment filled", "The advertised positions are filled."],
       closed: ["Not Recruiting", "This project is not recruiting right now."]
     }[p.recruitment];
@@ -257,7 +257,7 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
     return result(
       "owner",
       r ? "Manage Role" : "Manage Recruitment",
-      "You own this project. Manage recruitment and review incoming bids.",
+      "You own this project. Manage recruitment and review incoming applications.",
       `/manage/${p.id}/recruitment${r ? `#role-${r.id}` : ""}`
     );
   if (viewer.member)
@@ -270,8 +270,8 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
   if (viewer.application && !["withdrawn", "declined"].includes(viewer.application.status))
     return result(
       "application",
-      "View Your Bid",
-      "Your existing bid is available in Recruitment.",
+      "View Your Application",
+      "Your existing application is available in Recruitment.",
       `/workspace/applications/${viewer.application.id}`
     );
   if (viewer.offer && ["pending", "changes requested", "accepted"].includes(viewer.offer.status))
@@ -292,7 +292,7 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
     return result(
       "unavailable",
       "Recruitment unavailable",
-      "This project is unavailable for new bids or interest messages."
+      "This project is unavailable for new applications or interest messages."
     );
   if (viewer.participationRestriction)
     return result("restricted", "Participation unavailable", viewer.participationRestriction);
@@ -301,7 +301,7 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
       return result(
         "interest-sent",
         "View Your Interest",
-        "Your free interest message has been sent. Project bids are not open yet.",
+        "Your free interest message has been sent. Project applications are not open yet.",
         `/workspace/recruitment?tab=interest&project=${encodeURIComponent(p.id)}`
       );
     if (viewer.viewerId && viewer.verified === false)
@@ -317,18 +317,18 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
   if (!viewer.viewerId)
     return result(
       "sign-in",
-      "Sign In to Submit a Bid",
-      "Sign in to submit a project bid for this role.",
+      "Sign In to Submit an Application",
+      "Sign in to submit a project application for this role.",
       `/sign-in?next=${encodeURIComponent(rolePath)}`
     );
   if (viewer.verified === false)
     return result(
       "verify",
-      "Verify Email to Submit a Bid",
-      "Verify your email before submitting a project bid.",
+      "Verify Email to Submit an Application",
+      "Verify your email before submitting a project application.",
       `/verify-email?next=${encodeURIComponent(rolePath)}`
     );
-  return result("bid", "Submit Project Bid", policy.reason, rolePath);
+  return result("bid", "Submit Project Application", policy.reason, rolePath);
 }
 export function syncRecruitmentSummary(p: Project, roles: Role[]) {
   if (

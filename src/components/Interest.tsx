@@ -88,7 +88,7 @@ export function InterestAction({
             </Field>
             <ErrorBox error={task.error} />
             <p className="small muted">
-              Interest messages are free. Project bids are not open in this recruitment state.
+              Interest messages are free. Project applications are not open in this recruitment state.
             </p>
             <button className="button" disabled={task.pending}>
               {"Express Interest"}
