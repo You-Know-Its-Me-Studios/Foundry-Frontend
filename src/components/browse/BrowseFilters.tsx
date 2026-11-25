@@ -37,7 +37,11 @@ export function BrowseQuickFilters({
             to={{ search: search ? `?${search}` : "" }}
             preventScrollReset
             aria-current={active ? "page" : undefined}
-            onClick={() => onSelect?.(option)}
+            onClick={event => {
+              // A modified or middle click opens a new tab and leaves this page as it is.
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              onSelect?.(option);
+            }}
           >
             {option.label}
           </Link>

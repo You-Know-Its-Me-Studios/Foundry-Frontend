@@ -176,7 +176,17 @@ export function CourseCatalog({
           filterTitle="Explore Learning"
           filters={<LearningNavigation active="courses" />}
         >
-          <BrowseQuickFilters label="Course Topics" keys={["q"]} options={COURSE_TOPICS} />
+          <BrowseQuickFilters
+            label="Course Topics"
+            keys={["q"]}
+            options={COURSE_TOPICS}
+            onSelect={option => {
+              // The chosen topic replaces unsettled typing, so its pending write never overwrites the topic.
+              const topic = option.params.q || "";
+              writtenSearch.current = topic;
+              setSearch(topic);
+            }}
+          />
           <BrowseToolbar>
             <form
               className="browse-search"
