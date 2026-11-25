@@ -7,6 +7,13 @@ import {
 } from "../domain/origins";
 import { AlloyMembershipBoundary } from "./MembershipAccess";
 import { HomeScreen, LiveScreen } from "./AlloyHome";
+import {
+  AlloyPublicHome,
+  HomeFeedPage,
+  HomeProfilePage,
+  HomeThreadPage,
+  isHomePath
+} from "./AlloyHomeFeed";
 import "./alloy.css";
 import "./alloy-shell.css";
 import "./home.css";
@@ -19,6 +26,7 @@ import {
   ArrowUpRight,
   ChatCircle,
   House,
+  SquaresFour,
   MagnifyingGlass,
   Plus,
   UsersThree,
@@ -124,6 +132,9 @@ function AlloyContent() {
         )}
       </ShellPending>
     );
+  // Home, threads and profiles are public, so signed-out visitors read them in Alloy's look.
+  if (!person && !mfaChallenge && isHomePath(location.pathname))
+    return <AlloyPublicHome signedIn={false} />;
   if (!person || mfaChallenge)
     return (
       <div className="alloy-app alloy-gate">
@@ -422,7 +433,9 @@ function Shell() {
         : location.pathname === alloyPath("/alloy") ||
             /^\/alloy\/?$/.test(legacyAlloyPath(location.pathname))
           ? "home"
-          : undefined;
+          : /^\/alloy\/dashboard\/?$/.test(legacyAlloyPath(location.pathname))
+            ? "dashboard"
+            : undefined;
   usePageScroll("#alloy-main");
   // Personal conversations, newest first; Amity has its own entry under Tools.
   const recentDms = directConversations(home?.conversations || [])
@@ -485,7 +498,9 @@ function Shell() {
                   : "Direct Messages"
                 : location.pathname.startsWith(alloyPath("/alloy/communities"))
                   ? "Hubs"
-                  : "Home Base";
+                  : primaryDestination === "dashboard"
+                    ? "Dashboard"
+                    : "Home";
   const navigationWasOpen = useRef(navigationOpen);
   navigationWasOpen.current = navigationOpen;
   useEffect(() => {
@@ -632,7 +647,7 @@ function Shell() {
         <a className="alloy-skip" href="#alloy-main">
           Skip to content
         </a>
-        <Link className="alloy-shell-brand" to={alloyPath("/alloy")} aria-label="Alloy Home Base">
+        <Link className="alloy-shell-brand" to={alloyPath("/alloy")} aria-label="Alloy Home">
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
           <span>alloy</span>
         </Link>
@@ -736,12 +751,21 @@ function Shell() {
             <nav className="alloy-workspace-nav" aria-label="Workspace">
               <Link
                 to={alloyPath("/alloy")}
-                data-tooltip={tip("Home Base")}
+                data-tooltip={tip("Home")}
                 className={primaryDestination === "home" ? "active" : undefined}
                 aria-current={primaryDestination === "home" ? "page" : undefined}
               >
                 <House size={20} />
-                <span>Home Base</span>
+                <span>Home</span>
+              </Link>
+              <Link
+                to={alloyPath("/alloy/dashboard")}
+                data-tooltip={tip("Dashboard")}
+                className={primaryDestination === "dashboard" ? "active" : undefined}
+                aria-current={primaryDestination === "dashboard" ? "page" : undefined}
+              >
+                <SquaresFour size={20} />
+                <span>Dashboard</span>
               </Link>
               <div className="alloy-sidebar-row">
                 <Link
@@ -1020,10 +1044,13 @@ function Shell() {
               {content || (
                 <Suspense fallback={<PagePending label="Opening…" />}>
                 <Routes>
-                  <Route index element={<HomeScreen />} />
+                  <Route index element={<HomeFeedPage />} />
                   {import.meta.env.DEV && !isAlloyHostname(browserHostname()) && (
-                    <Route path="home" element={<HomeScreen />} />
+                    <Route path="home" element={<HomeFeedPage />} />
                   )}
+                  <Route path="dashboard" element={<HomeScreen />} />
+                  <Route path="posts/:postId" element={<HomeThreadPage />} />
+                  <Route path="people/:personId" element={<HomeProfilePage />} />
                   <Route path="amity" element={<AmityScreen />} />
                   <Route path="amity/usage" element={<AmityUsageScreen />} />
                   <Route path="messages" element={<Conversations />} />
@@ -1056,7 +1083,7 @@ function Shell() {
                     path="*"
                     element={
                       <Empty icon={LinkBreak} title="This Page Is Unavailable">
-                        <Link to={alloyPath("/alloy")}>Back to Home Base</Link>
+                        <Link to={alloyPath("/alloy")}>Back to Home</Link>
                       </Empty>
                     }
                   />

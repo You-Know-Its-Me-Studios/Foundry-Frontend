@@ -46,6 +46,9 @@ export interface NotificationSettings {
   messagesEmail: boolean;
   creatorInApp: boolean;
   creatorEmail: boolean;
+  /** Alloy Home Activity: in the bell unless turned off; by email only when turned on. */
+  home: boolean;
+  homeEmail: boolean;
 }
 
 export const workspaceServices = {

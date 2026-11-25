@@ -33,7 +33,9 @@ const initial: NotificationSettings = {
   recruitmentEmail: true,
   messagesEmail: true,
   creatorInApp: true,
-  creatorEmail: false
+  creatorEmail: false,
+  home: true,
+  homeEmail: false
 };
 let stored: NotificationSettings;
 const toggle = (label: string) =>

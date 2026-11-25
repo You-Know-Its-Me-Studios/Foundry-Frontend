@@ -238,7 +238,7 @@ export function HomeScreen() {
       <div className="alloy-home-layout">
         <div className="alloy-home-primary">
           <header className="alloy-home-header">
-            <h1>Home Base</h1>
+            <h1>Dashboard</h1>
             <Link className="alloy-primary" to={alloyPath("/alloy/messages/new")}>
               <Plus size={18} />
               New Conversation

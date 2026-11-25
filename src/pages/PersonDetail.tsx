@@ -25,6 +25,7 @@ import { categoryLabels } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { alloyPath } from "../domain/origins";
 import { ArrowRight } from "@phosphor-icons/react";
 import { useApp, usePerson, useTask } from "../app/state";
 import { SHARED_ELEMENTS, sharedText } from "../app/sharedElements";
@@ -308,6 +309,12 @@ export function PersonDetail() {
                   Message
                 </button>
               )}
+              <Link
+                className="button subtle"
+                to={alloyPath(`/alloy/people/${encodeURIComponent(profile.id)}`)}
+              >
+                Alloy Posts
+              </Link>
               <SharePortfolioButton profile={profile} />
               <SaveButton kind="person" targetId={profile.id} compact />
               <ProfessionalProfile key={profile.id} profile={profile} />

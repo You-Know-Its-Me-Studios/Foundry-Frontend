@@ -16,15 +16,18 @@ import { RootFlag } from "../app/rootFlags";
 // A scoped member's Board loads when they open their project's Hub.
 const HubBoard = lazy(() => import("./Board").then(module => ({ default: module.HubBoard })));
 import { AmityUsageScreen } from "./Amity";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
+import { AlloyPublicHome, isHomePath } from "./AlloyHomeFeed";
 export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
   const {
     preferences: { appearance }
   } = useAlloyPreferences();
-  const state = useAlloyAccess();
+  const state = useAlloyAccess(),
+    location = useLocation();
   if (state.data?.full) return <>{children}</>;
   // Neither the full shell nor the limited layout is shown until the server decides.
   if (state.loading && !state.data) return <ShellPending label="Opening Alloy…" />;
+  if (isHomePath(location.pathname)) return <AlloyPublicHome signedIn />;
   return (
     <div
       className="alloy-app"
@@ -35,7 +38,8 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
       <MaintenanceNotice />
       <main className="alloy-page content-stack">
         <div className="actions">
-          <Link to={alloyPath("/alloy")}>Alloy · Project collaborations</Link>
+          <Link to={alloyPath("/alloy")}>Alloy Home</Link>
+          <Link to={alloyPath("/alloy/dashboard")}>Alloy · Project collaborations</Link>
           <Link to="/workspace/recruitment">Foundry recruitment</Link>
           <Link to="/workspace/marketplace-support">Buyer / seller support</Link>
           <a href={`mailto:${supportContactEmail}?subject=Alloy%20Access%20Support`}>
