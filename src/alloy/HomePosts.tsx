@@ -36,10 +36,12 @@ import { homeApi, type HomePost, type LinkPreview } from "./homeApi";
 import {
   CODE_LANGUAGE_LABELS,
   MAX_BLOCKS,
+  MAX_POST_UNITS,
   POST_LIMIT,
   firstLink,
   normalizeText,
   postLength,
+  postUnits,
   publishBlocks,
   textLinks,
   type CodeLanguage,
@@ -51,7 +53,9 @@ const HomeCodeView = lazy(() => import("./HomeCodeView"));
 const HomeCodeEditor = lazy(() => import("./HomeCodeEditor"));
 
 export const postPath = (id: string) => alloyPath(`/alloy/posts/${encodeURIComponent(id)}`);
-export const personPath = (id: string) => alloyPath(`/alloy/people/${encodeURIComponent(id)}`);
+/** Always the full /alloy form. On the Alloy host a bare /people/ path is a Foundry profile, so
+ * the shared link helper would send it to Foundry; the /alloy form stays in Alloy everywhere. */
+export const personPath = (id: string) => `/alloy/people/${encodeURIComponent(id)}`;
 
 export function timeAgo(value: string) {
   const elapsed = Math.max(0, Date.now() - Date.parse(value));
@@ -507,9 +511,14 @@ function TextSection({
       onChange={event => {
         const raw = event.target.value,
           next = normalizeText(raw);
-        // The caret stays after what was typed even when spaces or blank lines were removed.
-        if (next !== raw)
-          caret.current = normalizeText(raw.slice(0, event.target.selectionStart)).length;
+        // The caret stays after what was typed even when spaces or blank lines were removed: it
+        // goes where the normalized text before it and the whole normalized text still agree.
+        if (next !== raw) {
+          const before = normalizeText(raw.slice(0, event.target.selectionStart));
+          let at = 0;
+          while (at < before.length && at < next.length && before[at] === next[at]) at++;
+          caret.current = at;
+        }
         onChange(next);
       }}
     />
@@ -530,6 +539,7 @@ export function Composer({
     profileId = data.session.profileId;
   const [blocks, setBlocks] = useState<DraftBlock[]>(() => [textBlock()]);
   const [clientId, setClientId] = useState(() => crypto.randomUUID());
+  const draftKey = useRef("");
   const [image, setImage] = useState<MediaAttachment>(),
     [imageAlt, setImageAlt] = useState("");
   const [preview, setPreview] = useState<LinkPreview | null>(null),
@@ -553,7 +563,17 @@ export function Composer({
       : undefined;
 
   const count = postLength(blocks),
-    over = count > POST_LIMIT;
+    over = count > POST_LIMIT || postUnits(blocks) > MAX_POST_UNITS;
+  // A retry of unchanged content keeps its id, so a post that already arrived is not repeated.
+  const draft = JSON.stringify([
+    blocks.map(({ key: _key, ...block }) => block),
+    image?.id,
+    imageAlt
+  ]);
+  useEffect(() => {
+    if (draftKey.current && draftKey.current !== draft) setClientId(crypto.randomUUID());
+    draftKey.current = draft;
+  }, [draft]);
   const link = firstLink(blocks);
   useEffect(() => {
     if (!link) {
@@ -613,6 +633,8 @@ export function Composer({
       const sent = publishBlocks(ready);
       if (!sent.length && !image) throw new Error("Write something or add an image.");
       if (postLength(sent) > POST_LIMIT) throw new Error(`Keep posts to ${POST_LIMIT} characters.`);
+      if (postUnits(sent) > MAX_POST_UNITS)
+        throw new Error("This post is too long to save. Shorten it and try again.");
       const post = await homeApi.create({
         clientId,
         blocks: sent,

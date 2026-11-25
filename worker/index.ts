@@ -161,6 +161,19 @@ export default {
       );
     }
 
+    // Alloy lives at alloy.joinfoundry.xyz; the main site never serves it under /alloy, so old
+    // links, bookmarks and typed addresses open the same page there. Local development and the dev
+    // preview keep /alloy because they have no separate Alloy host.
+    if (url.hostname === "joinfoundry.xyz" && /^\/alloy(?:\/|$)/.test(url.pathname) && ["GET", "HEAD"].includes(request.method)) {
+      const path = url.pathname.replace(/^\/alloy(?:\/home)?(?=\/|$)/, "") || "/";
+      return withSecurityHeaders(
+        new Response(null, {
+          status: 301,
+          headers: { Location: `https://alloy.joinfoundry.xyz${path}${url.search}` },
+        }),
+      );
+    }
+
     if (url.hostname === DEV_PREVIEW_HOST && url.pathname.startsWith("/api/")) {
       const api = new URL(env.API_BASE_URL);
       const forwarded = new Request(`${api.origin}${url.pathname}${url.search}`, request);

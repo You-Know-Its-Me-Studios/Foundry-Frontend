@@ -42,6 +42,8 @@ export function codeLanguage(language: CodeLanguage) {
       StreamLanguageClass = module.StreamLanguage;
       return loaders[language]();
     });
+    // A failed load (a stale chunk after a release, say) is forgotten so the next use retries.
+    pending.catch(() => cache.delete(language));
     cache.set(language, pending);
   }
   return pending;
@@ -117,6 +119,9 @@ function hljs() {
     );
     return core.default;
   });
+  detector.catch(() => {
+    detector = undefined;
+  });
   return detector;
 }
 /** C#, Java and JavaScript look alike in a few lines, so a language is named only once there is
@@ -178,6 +183,9 @@ export async function formatCode(code: string, language: CodeLanguage) {
       clang ??= import("@wasm-fmt/clang-format/vite").then(async module => {
         await module.default();
         return module;
+      });
+      clang.catch(() => {
+        clang = undefined;
       });
       formatted = (await clang).format(code, target[0], target[1]);
     }

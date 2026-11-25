@@ -42,6 +42,14 @@ export const CODE_LANGUAGE_LABELS: Record<CodeLanguage, string> = {
 export const POST_LIMIT = 280;
 export const LINK_LENGTH = 23;
 export const MAX_BLOCKS = 10;
+/** Stored characters a post may hold, whatever they count as; stacked combining marks add no
+ * visible character, so the visible limit alone does not bound a post. */
+export const MAX_POST_UNITS = 4000;
+export const postUnits = (blocks: PostBlock[]) =>
+  blocks.reduce(
+    (total, block) => total + (block.kind === "text" ? block.text.length : block.code.length),
+    0
+  );
 
 export type PostBlock =
   { kind: "text"; text: string } | { kind: "code"; language: CodeLanguage; code: string };

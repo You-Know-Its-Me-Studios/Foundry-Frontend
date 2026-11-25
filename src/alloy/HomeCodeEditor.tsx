@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
 import { EditorView, keymap, placeholder } from "@codemirror/view";
-import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import {
   bracketMatching,
   indentOnInput,
@@ -95,7 +95,9 @@ export default function HomeCodeEditor({
         doc: value,
         extensions: [
           history(),
-          keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+          // No Tab binding, so keyboard users can leave the editor. Enter keeps indentation, and
+          // Ctrl+] or Cmd+] indents a line further.
+          keymap.of([...defaultKeymap, ...historyKeymap]),
           indentOnInput(),
           bracketMatching(),
           indentUnit.of("    "),
@@ -136,10 +138,12 @@ export default function HomeCodeEditor({
   }, [disabled]);
   useEffect(() => {
     let alive = true;
-    void codeLanguage(language).then(loaded => {
-      if (alive)
-        view.current?.dispatch({ effects: languageSlot.current.reconfigure(loaded || []) });
-    });
+    codeLanguage(language)
+      .then(loaded => {
+        if (alive)
+          view.current?.dispatch({ effects: languageSlot.current.reconfigure(loaded || []) });
+      })
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
@@ -148,12 +152,14 @@ export default function HomeCodeEditor({
   useEffect(() => {
     if (manual || language !== "plaintext") return;
     const timer = setTimeout(() => {
-      void detectLanguage(value).then(found => {
-        if (found && !manualRef.current && latest.current.language === "plaintext") {
-          setManual(true);
-          latest.current.onLanguage(found);
-        }
-      });
+      detectLanguage(value)
+        .then(found => {
+          if (found && !manualRef.current && latest.current.language === "plaintext") {
+            setManual(true);
+            latest.current.onLanguage(found);
+          }
+        })
+        .catch(() => undefined);
     }, 600);
     return () => clearTimeout(timer);
   }, [value, language, manual]);

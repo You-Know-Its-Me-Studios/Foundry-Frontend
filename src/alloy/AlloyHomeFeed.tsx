@@ -77,7 +77,14 @@ function usePaged<T>(
       void more.run(async () => {
         if (!next) return;
         const page = await latest.current(next);
-        setItems(current => [...current, ...page.items]);
+        const id = (item: T) => {
+          const row = item as { entryId?: string; id?: string };
+          return row.entryId || row.id;
+        };
+        setItems(current => {
+          const shown = new Set(current.map(id));
+          return [...current, ...page.items.filter(item => !shown.has(id(item)))];
+        });
         setNext(page.next);
       }),
     loadingMore: more.pending
@@ -149,9 +156,12 @@ const ActivityIcon = ({ kind }: { kind: HomeActivity["kind"] }) =>
 
 function ActivityList({ onSeen }: { onSeen: () => void }) {
   const list = usePaged((after, signal) => homeApi.activity(after, signal), "activity");
+  const marked = useRef(false);
   useEffect(() => {
+    if (list.loading || list.error || marked.current) return;
+    marked.current = true;
     void homeApi.seen().then(onSeen, () => undefined);
-  }, [onSeen]);
+  }, [list.loading, list.error, onSeen]);
   return (
     <>
       <ErrorNotice error={list.error} retry={() => void list.refresh()} />
@@ -282,6 +292,9 @@ export function HomeFeedPage() {
 /** A post and its flat thread. Every reply shows in time order under the first post. */
 export function HomeThreadPage() {
   const { postId = "" } = useParams();
+  return <HomeThread key={postId} postId={postId} />;
+}
+function HomeThread({ postId }: { postId: string }) {
   const [thread, setThread] = useState<Awaited<ReturnType<typeof homeApi.thread>>>();
   const [error, setError] = useState(""),
     [replyTo, setReplyTo] = useState<HomePost>();
@@ -307,10 +320,16 @@ export function HomeThreadPage() {
       window.removeEventListener("focus", focus);
     };
   }, [load]);
+  const focusId = thread?.focusId,
+    rootId = thread?.post.id;
   useEffect(() => {
-    if (thread && thread.focusId !== thread.post.id)
-      document.getElementById(`post-${thread.focusId}`)?.scrollIntoView({ block: "center" });
-  }, [thread]);
+    if (focusId && focusId !== rootId)
+      document.getElementById(`post-${focusId}`)?.scrollIntoView({ block: "center" });
+  }, [focusId, rootId]);
+  useEffect(() => {
+    if (replyTo)
+      document.querySelector<HTMLTextAreaElement>(".alloy-home-reply-composer textarea")?.focus();
+  }, [replyTo]);
   const root = thread && !("deleted" in thread.post) ? thread.post : undefined;
   const update = (post: HomePost) =>
     setThread(
@@ -353,24 +372,24 @@ export function HomeThreadPage() {
           ) : (
             <p className="alloy-home-deleted">This post was deleted.</p>
           )}
-          {root && (
+          {(root || replyTo) && (
             <div className="alloy-home-reply-composer">
-              {replyTo && replyTo.id !== root.id && (
+              {replyTo && replyTo.id !== root?.id && (
                 <p className="alloy-home-context">
                   Replying to @{replyTo.author.handle || replyTo.author.name}
-                  <button
-                    type="button"
-                    className="alloy-text-action"
-                    onClick={() => setReplyTo(undefined)}
-                  >
-                    Reply to the post instead
-                  </button>
+                  {root && (
+                    <button
+                      type="button"
+                      className="alloy-text-action"
+                      onClick={() => setReplyTo(undefined)}
+                    >
+                      Reply to the post instead
+                    </button>
+                  )}
                 </p>
               )}
               <Composer
-                key={replyTo?.id || root.id}
-                replyTo={replyTo || root}
-                autoFocus={!!replyTo}
+                replyTo={(replyTo || root)!}
                 onPosted={post => {
                   setReplyTo(undefined);
                   setThread(
