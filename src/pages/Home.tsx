@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@phosphor-icons/react";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
@@ -56,7 +56,7 @@ export function Home() {
   const featured = homeProjects(data.projects, data.roles, excludedProjectOwners, route.counts).map(
     ({ project }) => project
   );
-  // The first recruiting project sits beside the hero; the next three fill the discovery row.
+  // The first recruiting project sits beside the hero; up to three more fill the discovery row.
   const [lead, ...more] = featured;
   return (
     <HomeView
@@ -70,7 +70,7 @@ export function Home() {
         ) : undefined
       }
       peopleState={peopleState}
-      nextSteps={<NextSteps key={data.session.profileId || "public"} />}
+      nextSteps={<NextSteps key={data.session.profileId || "public"} dismissible />}
       query={query}
       onQueryChange={event => setQuery(event.target.value)}
       onSearch={event => {
@@ -92,32 +92,14 @@ export function Home() {
         ) : route.loading && !featured.length ? (
           <SectionLoader className="foundry-home-loading" label="Loading Projects…" />
         ) : more.length ? (
-          <div className="foundry-project-row">
-            <ul aria-label="More Projects Recruiting Now">
-              {more.slice(0, 3).map(project => (
-                <li key={project.id}>
-                  <ProjectCard project={project} variant="gallery" />
-                </li>
-              ))}
-            </ul>
-            <Link className="foundry-home-link" to="/projects">
-              Explore All Projects <ArrowRight size={18} />
-            </Link>
-          </div>
-        ) : lead ? (
-          <div className="foundry-project-row">
-            <Link className="foundry-home-link" to="/projects">
-              Explore All Projects <ArrowRight size={18} />
-            </Link>
-          </div>
-        ) : (
-          <div className="foundry-home-load-state">
-            <p>Explore projects, or give your own idea a place to begin.</p>
-            <Link className="foundry-home-link" to="/projects">
-              Browse Projects <ArrowRight size={18} />
-            </Link>
-          </div>
-        )
+          <ul className="foundry-project-row" data-count={Math.min(more.length, 3)} aria-label="More Projects Recruiting Now">
+            {more.slice(0, 3).map(project => (
+              <li key={project.id}>
+                <ProjectCard project={project} variant="gallery" />
+              </li>
+            ))}
+          </ul>
+        ) : undefined
       }
     />
   );

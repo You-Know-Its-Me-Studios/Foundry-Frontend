@@ -132,11 +132,12 @@ export function Discovery({ people = false }: { people?: boolean }) {
   const select = (
     name: string,
     label: string,
-    options: string[] | { value: string; label: string }[]
+    options: string[] | { value: string; label: string }[],
+    anyLabel = `Any ${enumLabel(uiLabel(label))}`
   ) => (
     <Field label={label}>
       <select value={params.get(name) || ""} onChange={e => set(name, e.target.value)}>
-        <option value="">Any {enumLabel(uiLabel(label))}</option>
+        <option value="">{anyLabel}</option>
         {options.map(x =>
           typeof x === "string" ? (
             <option key={x} value={x}>
@@ -180,9 +181,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
             <>
               <div className="browse-filter-heading">
                 <h2>Filters {filterCount > 0 && <span>{filterCount}</span>}</h2>
-                <button className="text-link small" onClick={resetFilters}>
-                  Reset All
-                </button>
+                {filterCount > 0 && (
+                  <button className="text-link small" onClick={resetFilters}>
+                    Reset All
+                  </button>
+                )}
               </div>
               {people ? (
                 <>
@@ -232,7 +235,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     </Field>
                     {select(
                       "proficiency",
-                      "Stated Proficiency for This Technology",
+                      "Proficiency",
                       PROFICIENCIES.map(([value, label]) => ({ value, label }))
                     )}
                     <MultiSelect
@@ -252,9 +255,12 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         placeholder="e.g. Figma, Godot"
                       />
                     </Field>
-                    {select("compensation", "Preferred Payment Arrangements", [
-                      ...COMPENSATION_KINDS
-                    ])}
+                    {select(
+                      "compensation",
+                      "Preferred Payment Arrangements",
+                      [...COMPENSATION_KINDS],
+                      "Any Arrangement"
+                    )}
                     {(
                       <>
                         <Field label="Minimum Working Overlap">
@@ -333,9 +339,14 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         set("stages", values.join(","));
                       }}
                     />
-                    {select("earlyAccess", "Release Label", [
-                      { value: "true", label: "Early Access" }
-                    ])}
+                    <label className="checkbox-label">
+                      <input
+                        type="checkbox"
+                        checked={params.get("earlyAccess") === "true"}
+                        onChange={event => set("earlyAccess", event.target.checked ? "true" : "")}
+                      />
+                      <span>Early Access Only</span>
+                    </label>
                     {select("compensation", "Compensation", [...COMPENSATION_KINDS])}
                     <MultiSelect
                       label="Weekly Commitment"
@@ -378,7 +389,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         label
                       }))
                     )}
-                    <p className="small muted">Discipline and hours must match the same opening.</p>
+                    <p className="small muted">
+                      Discipline and weekly commitment must match the same role.
+                    </p>
                   </BrowseFilterSection>
                 </>
               )}
@@ -502,7 +515,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 body={
                   people
                     ? !filterCount && !params.get("search")
-                      ? ""
+                      ? "Public profiles appear here once members share them. Explore projects in the meantime."
                       : "Try another skill or a wider weekly commitment."
                     : !filterCount && !params.get("search")
                       ? "Share what you're building in 30 seconds, or open roles when you're ready for collaborators."

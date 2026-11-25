@@ -164,42 +164,51 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                 </div>
               </section>
             )}
-            {["overview", "evidence"].includes(selectedSection) && (
+            {/* The overview leaves out an empty evidence section; its own tab explains it. */}
+            {(selectedSection === "evidence" ||
+              (selectedSection === "overview" && p.evidence.length > 0)) && (
               <section id="evidence" className="detail-section">
                 <h2>Work You Can Inspect</h2>
-                <div className="project-evidence-layout">
-                  <div className="evidence-list">
-                    {p.evidence.map(e => (
-                      <article className="evidence-card" key={e.id}>
-                        <FileText size={25} />
-                        <div>
-                          <div className="tags">
-                            <Badge>{enumLabel(e.kind)}</Badge>
-                            {e.visibility === "private" && (
-                              <Badge>Private supporting material</Badge>
+                {p.evidence.length ? (
+                  <div className="project-evidence-layout">
+                    <div className="evidence-list">
+                      {p.evidence.map(e => (
+                        <article className="evidence-card" key={e.id}>
+                          <FileText size={25} />
+                          <div>
+                            <div className="tags">
+                              <Badge>{enumLabel(e.kind)}</Badge>
+                              {e.visibility === "private" && (
+                                <Badge>Private supporting material</Badge>
+                              )}
+                            </div>
+                            <h3>{e.title}</h3>
+                            {e.description && <p>{e.description}</p>}
+                            {e.mediaId ? (
+                              <MediaLink mediaId={e.mediaId} label="Open Stored Artifact" />
+                            ) : (
+                              e.url && (
+                                <a
+                                  href={e.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-link"
+                                >
+                                  Read artifact <ArrowUpRight size={16} />
+                                </a>
+                              )
                             )}
                           </div>
-                          <h3>{e.title}</h3>
-                          {e.description && <p>{e.description}</p>}
-                          {e.mediaId ? (
-                            <MediaLink mediaId={e.mediaId} label="Open Stored Artifact" />
-                          ) : (
-                            e.url && (
-                              <a
-                                href={e.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-link"
-                              >
-                                Read artifact <ArrowUpRight size={16} />
-                              </a>
-                            )
-                          )}
-                        </div>
-                      </article>
-                    ))}
+                        </article>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <Empty
+                    title="No Work Shared Yet"
+                    body="The owner has not shared any work from this project yet."
+                  />
+                )}
               </section>
             )}
             {["overview", "evidence"].includes(selectedSection) && (
@@ -212,7 +221,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                   <Badge>
                     {p.recruitment === "interest"
                       ? `${recruitment.roleCount} planned`
-                      : `${recruitment.openRoles.length} accepting bids`}
+                      : `${recruitment.openRoles.length} open for applications`}
                   </Badge>
                 </div>
                 <p className="info-box">{recruitment.reason}</p>
@@ -371,7 +380,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
               <SaveOpportunity key={p.id} projectId={p.id} />
             </div>
           </section>
-          <details className="sidebar-box project-metadata">
+          <details className="sidebar-box project-metadata" open>
             <summary>Project Details</summary>
             <dl>
               <dt>Categories</dt>

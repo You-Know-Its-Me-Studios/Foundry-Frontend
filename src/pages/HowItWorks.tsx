@@ -19,16 +19,6 @@ const sectionAnchors: Record<string, string[]> = {
   agreement: ["define", "collaboration"]
 };
 
-const stepSummaries: Record<string, string> = {
-  prepare:
-    "Add work samples that show what you can do, describe the contribution you’re offering, and disclose any use of AI in the work.",
-  find: "Browse projects and people, review their work and goals, and find collaborators who bring the skills, perspective and availability you need.",
-  agreement:
-    "Align on scope, availability, ownership and compensation so everyone has a clear understanding of the work and the outcome.",
-  progress:
-    "Use your workspace to organize the work, keep everyone aligned and maintain a clear record of contributions and results."
-};
-
 export function HowItWorks() {
   const { mfaChallenge, services } = useApp();
   const projects = useExpansion<Page<Project>>("catalog:false:pageSize=2", () =>
@@ -69,7 +59,7 @@ export function HowItWorks() {
                   to={`/projects/${project.id}`}
                   src={project.cover}
                   mediaId={projectCoverMediaId(project)}
-                  badge={project.demo ? "Demo" : undefined}
+                  badge={project.demo ? "Sample" : undefined}
                 />
                 <BrowseCardTitle to={`/projects/${project.id}`} title={project.name} />
                 <p>{project.tagline}</p>
@@ -107,7 +97,6 @@ export function HowItWorks() {
                     ))}
                     <h2>{section.title}</h2>
                     {lead}
-                    <p>{stepSummaries[section.id]}</p>
                     {links}
                     <details className="how-it-works-details">
                       <summary>Details</summary>

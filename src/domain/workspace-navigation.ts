@@ -49,7 +49,8 @@ const workspacePath = (path: string) =>
   /^\/(?:workspace|manage|account)(?:\/|$)/.test(path) || ["/my-files", "/bookmarks", "/notifications"].includes(path);
 export function publicDestination(path: string, signedIn = false) {
   if (signedIn && workspacePath(path)) return "/workspace";
-  if (path === "/" || path.startsWith("/workspace")) return "/";
+  if (path === "/pricing") return "/pricing";
+  if (path === "/how-it-works") return "/how-it-works";
   if (/^\/(projects|manage)(\/|$)/.test(path)) return "/projects";
   if (/^\/(people|portfolio|crews)(\/|$)/.test(path)) return "/people";
   if (/^\/(marketplace|products|stores)(\/|$)/.test(path)) return "/marketplace";

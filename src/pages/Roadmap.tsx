@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
+import { BrowseHeader } from "../components/browse/BrowseLayout";
 import { ErrorBox, calendarLabel } from "../components/ui";
 import { ROADMAP_INTRO, ROADMAP_TITLE, roadmapItems, type RoadmapItem } from "../content/roadmap";
 import { request } from "../services/api";
@@ -30,8 +31,11 @@ function UpdateList({ items }: { items: RoadmapItem[] }) {
     <ul className="roadmap-updates">
       {items.map(item => (
         <li key={item.id}>
-          <h3>{item.title}</h3>
-          <span>{item.area}</span>
+          <div className="roadmap-update-heading">
+            <h3>{item.title}</h3>
+            <span>{item.area}</span>
+          </div>
+          <p>{item.summary}</p>
         </li>
       ))}
     </ul>
@@ -175,11 +179,7 @@ function SuggestIdea() {
 export function Roadmap() {
   return (
     <PageFrame className="roadmap-page">
-      <header className="roadmap-hero">
-        <p className="roadmap-eyebrow">Foundry</p>
-        <h1>{ROADMAP_TITLE}</h1>
-        <p>{ROADMAP_INTRO}</p>
-      </header>
+      <BrowseHeader title={ROADMAP_TITLE} body={ROADMAP_INTRO} />
       <div className="roadmap-layout">
         <Timeline />
         <SuggestIdea />

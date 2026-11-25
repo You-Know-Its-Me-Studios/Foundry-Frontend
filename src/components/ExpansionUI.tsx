@@ -406,11 +406,12 @@ export function PurchaseButton({
     requestId.current = crypto.randomUUID();
     setOpen(true);
   };
+  // A visitor choosing a membership has no account yet, so they start at sign-up.
   if (!person)
     return (
       <Link
         className={className}
-        to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`}
+        to={`${kind === "plus-monthly" || kind === "plus-annual" ? "/register" : "/sign-in"}?next=${encodeURIComponent(location.pathname + location.search)}`}
       >
         {title}
         <ArrowRight size={17} />

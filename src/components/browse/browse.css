@@ -567,6 +567,7 @@
   padding-top: 5px;
 }
 .browse-card-actions .text-link {
+  padding: 0;
   color: var(--text);
   font-size: 13px;
 }
@@ -760,9 +761,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-/* One or two course cards keep a readable width instead of a quarter of the row. */
+/* One or two cards in a directory (projects, people, marketplace or courses) keep a readable
+   width instead of stretching to fill a fraction of the row. */
 @media (min-width: 1040px) {
-  .browse-grid.learning-catalog-grid:not(:has(> :nth-child(3))) {
+  :is(.browse-page .browse-grid, .browse-grid.learning-catalog-grid):not(:has(> :nth-child(3))) {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 380px));
   }
 }

@@ -3,7 +3,7 @@ import { editorialGuides } from "./editorial-guides";
 import { paths as startingGuides } from "./learning-start";
 import { listingMetadata } from "./listing-metadata";
 
-export const HOME_TITLE = "Foundry — AI-First Collaboration & Workspace for Builders";
+export const HOME_TITLE = "Foundry | Build, Collaborate & Sell Digital Products";
 
 export const informationMetadata: Record<string, { title: string; description: string }> = {
   "/": {
@@ -32,7 +32,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/about": {
     title: "About Foundry",
     description:
-      "An AI-first community welcoming AI-assisted and conventional development. Present your work, learn, find collaborators, and distribute products."
+      "A community for people making software, games, and digital work. Present your work, learn, find collaborators, and distribute products."
   },
   "/security": {
     title: "Security & Trust",
@@ -57,7 +57,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/terms": {
     title: "Terms of Service",
     description:
-      "Terms for Foundry accounts, user content, collaboration, community access, reporting, and moderation. Operated by You Know Its Me Studios, Inc.."
+      "Terms for Foundry accounts, user content, collaboration, community access, reporting, and moderation. Operated by You Know Its Me Studios, Inc."
   },
   "/privacy": {
     title: "Privacy Policy",

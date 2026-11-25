@@ -46,17 +46,18 @@
   max-width: 72ch;
   overflow-wrap: anywhere;
 }
-.news-license {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 7px;
-  color: var(--muted);
+.news-credits {
+  display: block;
   margin-top: 12px;
-  font-size: 13px;
-  line-height: 1.6;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
-.news-license > span {
-  flex-basis: 100%;
+.news-credits a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .news-image {
   margin: 0 0 16px;
@@ -65,11 +66,6 @@
   display: block;
   width: 100%;
   height: auto;
-}
-.news-image figcaption {
-  font-size: 13px;
-  color: var(--muted);
-  margin-top: 7px;
 }
 .news-directory .news-story h3 {
   font-family: var(--display);
@@ -128,12 +124,6 @@
   margin-top: 14px;
   font-size: 14px;
   line-height: 1.7;
-}
-.news-empty {
-  padding: 16px 0;
-}
-.news-empty h2 {
-  margin-bottom: 16px;
 }
 @media (max-width: 1080px) {
   .news-list {
@@ -230,6 +220,14 @@
 .news-story-card .news-story-copy {
   display: flex;
   flex-direction: column;
+}
+/* Grid thumbnails share one shape so the cards in a row line up. */
+.news-story-card .news-image {
+  margin: 0 0 12px;
+}
+.news-story-card .news-image img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 .news-directory .news-story-card h3 {
   order: -1;

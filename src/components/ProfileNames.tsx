@@ -60,12 +60,12 @@ export function ProfileNames({
       </Field>
       <Field
         name="handle"
-        label="Handle"
+        label="Username"
         required
         hint="3–30 lowercase letters, numbers or underscores."
         error={
           errors.handle ||
-          (current?.handle === false ? "That handle is already in use." : undefined)
+          (current?.handle === false ? "That username is already in use." : undefined)
         }
       >
         <input

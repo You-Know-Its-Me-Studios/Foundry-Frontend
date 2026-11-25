@@ -44,151 +44,44 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "More Room for Your Work in Foundry",
     summary:
-      "A slimmer header, a workspace sidebar that folds to icons, wider editors and browse pages, and calmer cards so projects and products stand out.",
+      "A slimmer header, a workspace sidebar that folds to icons, wider editors and browse pages, calmer cards so projects and products stand out, and clearer agreement and ID verification screens.",
     area: "Foundry",
     date: "2026-11-22"
   },
   {
-    id: "coding-assistant-tools",
+    id: "marketplace-tools-and-trust",
     stage: "shipped",
-    title: "Coding Assistant Tools in the Marketplace",
+    title: "Coding Assistant Tools, Ratings and Package Previews",
     summary:
-      "A new category for hooks, skills, agents and MCP configs, with Claude Code, Codex, Windows 10 and Windows 11 badges and filters.",
+      "A Coding Assistant Tools category for hooks, skills, agents and MCP configs, free to download without an account. Every product shows its star rating, What’s Inside previews a package’s files before you buy, Built With shows the projects using a product, and sellers can offer one license for a whole project team.",
     area: "Marketplace",
     date: "2026-11-22"
   },
   {
-    id: "marketplace-ratings",
+    id: "alloy-workbench",
     stage: "shipped",
-    title: "Star Ratings on Every Product",
-    summary: "Every product shows its average rating and review count, and you can filter and sort by rating.",
-    area: "Marketplace",
-    date: "2026-11-22"
-  },
-  {
-    id: "free-tools-without-account",
-    stage: "shipped",
-    title: "Free Coding Tools Without an Account",
+    title: "A Calmer Alloy With a Stronger Workbench",
     summary:
-      "Download free Coding Assistant Tools without signing in, then save them to your library when you create an account.",
-    area: "Marketplace",
-    date: "2026-11-22"
-  },
-  {
-    id: "alloy-layout",
-    stage: "shipped",
-    title: "A Calmer Alloy Layout",
-    summary:
-      "Quieter headers, a collapsible sidebar, one context rail in Rooms, recent DMs in the sidebar and a tighter Kanban board.",
+      "Quieter headers, a collapsible sidebar and a tighter Kanban board. The Workbench compares text, images, audio, spritesheets and 3D models, GitHub activity posts into Rooms, and coding agents can read a Hub’s context with personal read-only tokens.",
     area: "Alloy",
     date: "2026-11-22"
   },
   {
-    id: "workbench-compare",
+    id: "project-track-records",
     stage: "shipped",
-    title: "Compare Every Kind of Work",
+    title: "Trials, Track Records and Contribution Receipts",
     summary:
-      "The Workbench compares text, images, audio, spritesheets and 3D models, plays builds and attaches recordings to observations.",
-    area: "Alloy",
-    date: "2026-11-22"
-  },
-  {
-    id: "team-context-packs",
-    stage: "shipped",
-    title: "Team Context Packs and AI Agent Access",
-    summary:
-      "Give coding agents a Hub’s context, connect them with personal read-only tokens and copy ready prompts from cards.",
-    area: "Alloy",
-    date: "2026-11-22"
-  },
-  {
-    id: "github-rooms",
-    stage: "shipped",
-    title: "GitHub Updates in Rooms",
-    summary:
-      "Connect a repository so its activity posts into a Room, and numbered cards link when they are mentioned.",
-    area: "Alloy",
-    date: "2026-11-22"
-  },
-  {
-    id: "contribution-receipts",
-    stage: "shipped",
-    title: "Accepted Contribution Receipts",
-    summary:
-      "When an owner accepts your work, you get a signed receipt to show on your profile, portfolio and resume.",
-    area: "Profiles",
+      "Owners can offer a scoped first milestone as a trial. Role and person pages show working-hours overlap and track records, accepted work earns a signed receipt for your profile, and completed milestones get devlog cards and a README progress badge.",
+    area: "Projects",
     date: "2026-11-22"
   },
   {
     id: "sprints-jams",
     stage: "shipped",
-    title: "Sprints and Game Jams",
+    title: "Sprints, Game Jams and Challenge Solutions",
     summary:
-      "Host or join a sprint or jam with a theme, countdown, Team Finder, one-click team Hubs and playable submissions.",
+      "Host or join a sprint or jam with a theme, countdown, Team Finder, one-click team Hubs and playable submissions. Share one solution per Challenge on your profile, and roles can suggest Challenges to prepare with.",
     area: "Community",
-    date: "2026-11-22"
-  },
-  {
-    id: "scoped-trials",
-    stage: "shipped",
-    title: "First-Milestone Trials",
-    summary:
-      "Owners can offer a scoped first milestone as a trial before a full offer.",
-    area: "Projects",
-    date: "2026-11-22"
-  },
-  {
-    id: "challenge-solutions",
-    stage: "shipped",
-    title: "Challenge Solutions and Suggested Prep",
-    summary:
-      "Share one solution per Challenge on your profile, and roles can suggest Challenges to prepare with.",
-    area: "Challenges",
-    date: "2026-11-22"
-  },
-  {
-    id: "track-records",
-    stage: "shipped",
-    title: "Overlap and Track Records",
-    summary:
-      "Role and person pages show working-hours overlap and a track record for owners and contributors.",
-    area: "Projects",
-    date: "2026-11-22"
-  },
-  {
-    id: "devlog-badges",
-    stage: "shipped",
-    title: "Devlog Cards and Progress Badges",
-    summary:
-      "Completed milestones get ready-to-post devlog cards, and owners can add a live progress badge to a README.",
-    area: "Projects",
-    date: "2026-11-22"
-  },
-  {
-    id: "marketplace-trust",
-    stage: "shipped",
-    title: "What’s Inside and Built With",
-    summary:
-      "Preview a package’s files before you buy, and see which projects are built with a product.",
-    area: "Marketplace",
-    date: "2026-11-22"
-  },
-  {
-    id: "project-team-license",
-    stage: "shipped",
-    title: "Project Team Licenses",
-    summary:
-      "Sellers can offer one license for a whole project team, with seats that follow the current team.",
-    area: "Marketplace",
-    date: "2026-11-22"
-  },
-  {
-    id: "agreement-screens",
-    stage: "shipped",
-    title: "Clearer Agreement and ID Screens",
-    summary:
-      "The consent line sits beside the button, and ID verification has a checklist with its consent checkbox.",
-    area: "Account",
     date: "2026-11-22"
   },
   {

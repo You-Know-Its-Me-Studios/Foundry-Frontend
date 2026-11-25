@@ -22,7 +22,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         >
           <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="431" height="144" decoding="async" />
         </Link>
-        <p>From Idea to Finished Work.</p>
+        <p>Build, collaborate, and ship digital products.</p>
       </div>
       <nav aria-label="Explore Foundry">
         <strong>Explore</strong>
@@ -46,7 +46,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <a href={`mailto:${supportContactEmail}`}>Contact Support</a>
       </nav>
       <nav aria-label="Foundry Policies">
-        <strong>The Details</strong>
+        <strong>Legal</strong>
         <Link to="/guidelines">Community Guidelines</Link>
         <Link to="/terms">Terms of Service</Link>
         <Link to="/privacy">Privacy Policy</Link>
@@ -55,7 +55,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/marketplace/seller-agreement">Marketplace Seller Agreement</Link>
         <a href={`mailto:${legalContactEmail}`}>Legal Contact</a>
         <button type="button" className="foundry-footer-link" onClick={openAnalyticsSettings}>
-          Cookie & analytics settings
+          Cookie & Analytics Settings
         </button>
       </nav>
       <div className="foundry-footer-bottom">

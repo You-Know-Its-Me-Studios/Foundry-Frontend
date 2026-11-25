@@ -1,7 +1,7 @@
 import { BookmarkSimple, GithubLogo, GoogleLogo } from "@phosphor-icons/react";
 import { currentApplication } from "../services/application";
 import { ProfileNames } from "../components/ProfileNames";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
@@ -53,8 +53,15 @@ export function Authentication({ register = false }: { register?: boolean }) {
     [pendingSignUp, setPendingSignUp] = useState<PendingRegistration>();
   const humanCheck = register && !providerRegistration && !!turnstileSiteKey;
   // Sign-up stays closed, for email and every provider, until the person confirms their age.
+  // The controls stay usable so an attempt explains what is missing instead of doing nothing.
   const [adult, setAdult] = useState(false),
+    [adultRequired, setAdultRequired] = useState(false),
+    adultInput = useRef<HTMLInputElement>(null),
     signUpBlocked = register && !adult;
+  const requireAdult = () => {
+    setAdultRequired(true);
+    adultInput.current?.focus();
+  };
   const [terms, setTerms] = useState<RegistrationTerms>(),
     [termsError, setTermsError] = useState<Error>(),
     [termsRevision, setTermsRevision] = useState(0);
@@ -148,12 +155,21 @@ export function Authentication({ register = false }: { register?: boolean }) {
   );
   // A provider link waits for the session bootstrap so both requests share this browser's cookies.
   const providerLink = (provider: (typeof providers)[number], destination: string, label: ReactNode) =>
-    signUpBlocked || appLoading ? (
+    appLoading ? (
       <button key={provider} type="button" className="button subtle" disabled>
         {label}
       </button>
     ) : (
-      <a key={provider} className="button subtle" href={authClient.providerURL(provider, destination)}>
+      <a
+        key={provider}
+        className="button subtle"
+        href={authClient.providerURL(provider, destination)}
+        onClick={event => {
+          if (!signUpBlocked) return;
+          event.preventDefault();
+          requireAdult();
+        }}
+      >
         {label}
       </a>
     );
@@ -191,16 +207,26 @@ export function Authentication({ register = false }: { register?: boolean }) {
       )
     ) : null;
   const adultConfirmation = register && (
-    <label className="checkbox-label authentication-adult">
-      <input
-        name="adult"
-        type="checkbox"
-        required
-        checked={adult}
-        onChange={event => setAdult(event.target.checked)}
-      />
-      <span>I am 18 or older</span>
-    </label>
+    <div className="authentication-adult">
+      <label className="checkbox-label">
+        <input
+          ref={adultInput}
+          name="adult"
+          type="checkbox"
+          required
+          checked={adult}
+          aria-invalid={adultRequired && !adult ? true : undefined}
+          aria-describedby={adultRequired && !adult ? "authentication-adult-error" : undefined}
+          onChange={event => setAdult(event.target.checked)}
+        />
+        <span>I am 18 or older</span>
+      </label>
+      {adultRequired && !adult && (
+        <small className="field-error" id="authentication-adult-error" role="alert">
+          Confirm that you are 18 or older to create an account.
+        </small>
+      )}
+    </div>
   );
   if (mfaChallenge)
     return <Navigate replace to={authenticationPath("/sign-in/mfa", application, next)} />;
@@ -250,7 +276,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
       </h1>
       <p className="authentication-intro">
         {register
-          ? "Use one account for Foundry and Alloy. Each app keeps its own sign-in session."
+          ? "Use one account for Foundry and Alloy."
           : application === "foundry"
             ? "Sign in to continue to Foundry."
             : "Welcome back. Continue with your account."}
@@ -268,7 +294,11 @@ export function Authentication({ register = false }: { register?: boolean }) {
         className="form-stack"
         onSubmit={event => {
           event.preventDefault();
-          if (register && (!terms || !adult)) return;
+          if (signUpBlocked) {
+            requireAdult();
+            return;
+          }
+          if (register && !terms) return;
           void task.run(async () => {
             try {
               const acceptedTerms = terms && {
@@ -355,7 +385,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
             {!register && (
               <div className="authentication-recovery">
                 <Link to={authenticationPath("/forgot-password", application, next)}>
-                  Set or Reset Password
+                  Forgot password?
                 </Link>
               </div>
             )}
@@ -373,7 +403,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
         <button
           className="button full"
           disabled={
-            task.pending || appLoading || (register && !terms) || signUpBlocked || (humanCheck && !humanToken)
+            task.pending || appLoading || (register && !terms) || (humanCheck && !humanToken)
           }
         >
           {register ? "Create Account" : "Sign In"}

@@ -25,7 +25,7 @@ type Suggestions = {
   }[];
 };
 /** Mounted by the two home pages only. Completion comes from saved records. A dismissible list
- * (Alloy Home Base) can be hidden per profile and hides itself once every step is complete. */
+ * can be hidden per profile and hides itself once every step is complete. */
 export function NextSteps({ dismissible = false }: { dismissible?: boolean } = {}) {
   const person = usePerson(),
     { account } = useApp(),

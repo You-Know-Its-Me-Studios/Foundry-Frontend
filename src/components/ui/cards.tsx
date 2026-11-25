@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, BookmarkSimple } from "@phosphor-icons/react";
+import { ArrowRight, BookmarkSimple } from "@phosphor-icons/react";
 import { useRecruitment } from "../useRecruitment";
 import { projectCoverMediaId } from "../../domain/project-media";
 import { BrowseLink } from "../BrowseReturn";
@@ -14,9 +14,9 @@ import { ResponsiveMedia } from "../ResponsiveMedia";
 import { MediaImage } from "./media";
 import { SHARED_ELEMENTS, useSharedElements } from "../../app/sharedElements";
 import { profilePath } from "../../domain/profile-path";
+import { openMessages } from "../../messaging/Messages";
 
-export const Arrow = ({ up = false }: { up?: boolean }) =>
-  up ? <ArrowUpRight size={18} /> : <ArrowRight size={18} />;
+export const Arrow = () => <ArrowRight size={18} />;
 
 export function Avatar({
   person,
@@ -234,7 +234,7 @@ function ProjectBrowseCard({
         }
         alt={project.coverAlt || ""}
         kind={project.preview === "product" ? "product" : "image"}
-        badge={project.demo ? "Demo" : undefined}
+        badge={project.demo ? "Sample" : undefined}
       />
       <BrowseCardTitle
         to={`/projects/${project.id}`}
@@ -286,7 +286,7 @@ function ProjectSpotlightCard({ project }: { project: Project }) {
         }
         alt={project.coverAlt || ""}
         kind={project.preview === "product" ? "product" : "image"}
-        badge={project.demo ? "Demo" : undefined}
+        badge={project.demo ? "Sample" : undefined}
         fallback={
           <span className="project-spotlight-initials">
             {project.name.slice(0, 2).toUpperCase()}
@@ -362,6 +362,8 @@ export function PersonCard({
 }) {
   compact = compact || variant === "compact";
   const actor = usePerson();
+  const navigate = useNavigate();
+  const location = useLocation();
   const blocked = actor?.blockedIds.includes(person.id);
   const shared = useSharedElements(profilePath(person));
   const availability =
@@ -414,15 +416,27 @@ export function PersonCard({
           View Profile <Arrow />
         </Link>
         {actor?.id !== person.id && !blocked && (
-          <Link
+          <button
+            type="button"
             className="text-link"
-            to={`/alloy/messages/new?to=${encodeURIComponent(person.id)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Message ${person.name} in Alloy (opens in a new tab)`}
+            aria-label={`Message ${person.name}`}
+            onClick={() => {
+              if (!actor) {
+                navigate(`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`);
+                return;
+              }
+              openMessages({
+                person: {
+                  id: person.id,
+                  name: person.name,
+                  avatar: person.avatar,
+                  avatarMediaId: person.avatarMediaId
+                }
+              });
+            }}
           >
-            Message <Arrow up />
-          </Link>
+            Message
+          </button>
         )}
       </div>
     </article>

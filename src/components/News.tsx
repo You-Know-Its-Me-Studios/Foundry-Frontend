@@ -40,8 +40,7 @@ export function NewsStory({
   const [failedImage, setFailedImage] = useState<string>();
   const image = article.sourceId !== "techrepublic" && article.image;
   const expanded = featured || directory;
-  const showImage =
-    expanded && image && failedImage !== image.url && (!variant || variant === "lead");
+  const showImage = expanded && image && failedImage !== image.url && variant !== "compact";
   const knownDimensions =
     image &&
     Number.isSafeInteger(image.width) &&
@@ -73,12 +72,6 @@ export function NewsStory({
               onError={() => setFailedImage(image.url)}
             />
           </a>
-          <figcaption>
-            {image.credit} ·{" "}
-            <a href={image.licenseUrl} target="_blank" rel="noopener noreferrer">
-              Image License
-            </a>
-          </figcaption>
         </figure>
       )}
       <div className="news-story-copy">
@@ -95,17 +88,33 @@ export function NewsStory({
           </a>
         </h3>
         {showExcerpt && <p className="news-excerpt">{excerpt}</p>}
-        {article.license && (
-          <small className="news-license">
-            <a href={article.license.attributionUrl} target="_blank" rel="noopener noreferrer">
-              {article.license.attribution}
-            </a>
-            {" · "}
-            <a href={article.license.url} target="_blank" rel="noopener noreferrer">
-              {article.license.label}
-            </a>
-            {showExcerpt && article.license.modified && " · Excerpt Adapted"}
-            {article.license.notice && <span>{article.license.notice}</span>}
+        {/* Licensed text and images keep their required credit, license link and notice on one
+            quiet line under the story. */}
+        {(article.license || showImage) && (
+          <small className="news-credits">
+            {article.license && (
+              <>
+                <a href={article.license.attributionUrl} target="_blank" rel="noopener noreferrer">
+                  {article.license.attribution}
+                </a>
+                {", "}
+                <a href={article.license.url} target="_blank" rel="noopener noreferrer">
+                  {article.license.label}
+                </a>
+                {showExcerpt && article.license.modified && ", excerpt adapted"}
+                {article.license.notice && ` · ${article.license.notice}`}
+              </>
+            )}
+            {showImage && (
+              <>
+                {article.license && " · "}
+                Image: {image.credit} (
+                <a href={image.licenseUrl} target="_blank" rel="noopener noreferrer">
+                  license
+                </a>
+                )
+              </>
+            )}
           </small>
         )}
       </div>

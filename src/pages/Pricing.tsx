@@ -11,7 +11,6 @@ import {
   safeTaskReturn
 } from "../components/MembershipTools";
 import { PageFrame } from "../components/PageFrame";
-import { calendarLabel } from "../components/ui";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import type { MembershipBenefits } from "../domain/expansion";
 import { partnershipApi } from "../partnerships/api";
@@ -46,18 +45,13 @@ export function Pricing() {
   // Complimentary full-access accounts see what visitors see.
   const sale =
     fullAccess || !(current && current.tier !== "free") ? state.data?.membershipSale : undefined;
-  const amityStarts = state.data?.amityAvailableOn;
   const allowance = (plan: MembershipBenefits) => [
-    `${plan.introductions} project bids per month`,
+    `${plan.introductions} project applications per month`,
     ...(plan.amityCredits > 0
       ? [
           plan.id === "free"
-            ? `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast mode, verified email)${
-                amityStarts ? `, starting ${calendarLabel(amityStarts)}` : ""
-              }`
-            : `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast & Deep modes)${
-                amityStarts ? `, starting ${calendarLabel(amityStarts)}` : ""
-              }`
+            ? `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast mode, verified email)`
+            : `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast & Deep modes)`
         ]
       : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
@@ -66,6 +60,22 @@ export function Pricing() {
       : `${plan.paidProducts} active paid marketplace products`,
     `${plan.productCommissionBps / 100}% Foundry platform fee`
   ];
+  // Included partner learning is listed only once its catalog has courses to offer.
+  const comparison =
+    p?.featureMatrix?.filter(
+      feature => feature.id !== "premium-learning" || partnerLearning.data?.available === true
+    ) || [];
+  // Rounded down from the published prices, so the badge never overstates the discount.
+  const savings = tiers
+    ? [tiers.plus, tiers.pro]
+        .filter(plan => plan.monthly > 0)
+        .map(plan => Math.floor((1 - plan.annual / (plan.monthly * 12)) * 100))
+    : [];
+  const bestSavings = Math.max(0, ...savings);
+  const annualSavings =
+    bestSavings > 0
+      ? `${savings.every(value => value === bestSavings) ? "Save" : "Save up to"} ${bestSavings}%`
+      : undefined;
   return (
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
@@ -113,7 +123,7 @@ export function Pricing() {
                 {sale.firstMonthOnly ? (
                   <>
                     <strong>Early-bird launch offer:</strong> {sale.percent}% off the first month of{" "}
-                    {saleScope(sale)} ahead of Amity AI’s rollout. On an annual plan, that is{" "}
+                    {saleScope(sale)}. On an annual plan, that is{" "}
                     {sale.percent}% off one month’s share of the yearly price. Renewals are at the
                     regular price.
                   </>
@@ -140,11 +150,12 @@ export function Pricing() {
                   onClick={() => setAnnual(true)}
                 >
                   Annual
+                  {annualSavings && <span className="commerce-pricing-save">{annualSavings}</span>}
                 </button>
               </div>
               <p className="muted">
                 {annual
-                  ? "Pay once per year. Project Bids and Amity AI credits are issued monthly."
+                  ? "Pay once per year. Project applications and Amity AI credits are issued monthly."
                   : "Pay monthly. Cancel before your next renewal."}
               </p>
             </div>
@@ -162,6 +173,7 @@ export function Pricing() {
                   >
                     <div className="commerce-plan-title">
                       <h2>{plan.name}</h2>
+                      {plan.id === "plus" && <span className="commerce-plan-badge">Most Popular</span>}
                     </div>
                     {first !== undefined ? (
                       <>
@@ -185,7 +197,7 @@ export function Pricing() {
                         </small>
                       </div>
                     )}
-                    <h3>{plan.purpose}</h3>
+                    <p className="commerce-plan-purpose">{plan.purpose}</p>
                     <ul>
                       {allowance(plan).map(feature => (
                         <li key={feature}>
@@ -196,7 +208,7 @@ export function Pricing() {
                     </ul>
                     {plan.id === "free" ? (
                       <Link className="button subtle" to={person ? "/workspace" : "/register"}>
-                        {person ? "Your workspace" : "Create a free account"}
+                        {person ? "Your Workspace" : "Create a Free Account"}
                         <ArrowRight size={17} />
                       </Link>
                     ) : !fullAccess &&
@@ -216,7 +228,7 @@ export function Pricing() {
                       <PurchaseButton
                         kind={annual ? "plus-annual" : "plus-monthly"}
                         targetId={plan.id}
-                        title={`Review ${plan.name}`}
+                        title={`Choose ${plan.name}`}
                         className={plan.id === "plus" ? "button" : "button subtle"}
                       />
                     )}
@@ -230,7 +242,7 @@ export function Pricing() {
               <span>Free products are always free to list</span>
               <span>Cancel anytime</span>
             </p>
-            {p.featureMatrix?.length ? (
+            {comparison.length ? (
               <section className="commerce-comparison">
                 <h2>Compare Memberships</h2>
                 <div
@@ -251,18 +263,13 @@ export function Pricing() {
                       </tr>
                     </thead>
                     <tbody>
-                      {p.featureMatrix.map(feature => (
+                      {comparison.map(feature => (
                         <tr key={feature.id}>
                           <th scope="row">{feature.title}</th>
                           {[tiers.free, tiers.plus, tiers.pro].map(plan => (
                             <td key={plan.id}>
-                              {feature.id === "premium-learning" &&
-                              plan.id !== "free" &&
-                              partnerLearning.data &&
-                              !partnerLearning.data.available ? (
-                                <span>Not yet available</span>
-                              ) : ["free", "plus", "pro"].indexOf(plan.id) >=
-                                ["free", "plus", "pro"].indexOf(feature.minimum) ? (
+                              {["free", "plus", "pro"].indexOf(plan.id) >=
+                              ["free", "plus", "pro"].indexOf(feature.minimum) ? (
                                 <>
                                   <Check size={18} aria-hidden="true" />
                                   <span className="sr-only">Included</span>
@@ -318,11 +325,11 @@ export function Pricing() {
                   </p>
                 </details>
                 <details>
-                  <summary>How do Project Bids and Amity AI credits work?</summary>
+                  <summary>How do project applications and Amity AI credits work?</summary>
                   <p>
-                    A project bid is only used when a new project or role proposal is submitted.
-                    Monthly bids and Amity AI credits refresh each billing period and do not roll
-                    over. One-time Amity AI credit packs (250 credits for $5 or 600 for $10) never
+                    A project application is only used when you submit a new project or role
+                    proposal. Monthly applications and Amity AI credits refresh each billing period
+                    and do not roll over. One-time Amity AI credit packs (250 credits for $5 or 600 for $10) never
                     expire.
                   </p>
                 </details>

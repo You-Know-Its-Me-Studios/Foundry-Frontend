@@ -13,7 +13,7 @@ export const pages: Record<string, PageCopy> = {
   about: {
     title: "About Foundry",
     intro:
-      "Foundry is an AI-first community for people making software, games, and other digital work. AI-assisted and conventional development are both welcome.",
+      "Foundry is a community for people making software, games, and other digital work. Show what you build, find collaborators, learn from other builders, and sell what you make.",
     sections: [
       {
         id: "purpose",
@@ -61,20 +61,14 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              AI can assist with code, assets, research, testing, and production. It also introduces
-              questions about provenance, reliability, cost, and review. Foundry asks people to
-              explain how they use it and what they personally contribute.
+              AI can help with code, assets, research, testing, and production. Foundry asks people
+              to explain how they use it and what they contributed themselves, so others can judge
+              the work by its results.
             </p>
             <p>
-              Critique the work and its evidence, not people solely for their methods. AI use does
-              not excuse poor or unverified work, and experience does not create an obligation to
-              teach.
-            </p>
-            <p>
-              <Link to="/learning/hive-coding">Hive-Coding</Link> is building with AI as a team,
-              taken seriously, with real effort put into what gets built. The useful part is the
-              collaboration: deciding what to make, dividing responsibility, checking the results,
-              and correcting what does not work.
+              <Link to="/learning/hive-coding">Hive-Coding</Link> means building with AI as a team:
+              deciding what to make, dividing responsibility, checking the results, and fixing what
+              does not work.
             </p>
           </>
         )
@@ -458,8 +452,7 @@ export const pages: Record<string, PageCopy> = {
               Separate current compensation and its conditions from possible future funding or
               employment. Check every part of hybrid compensation, including conditional shares,
               equity or deferred cash. Accepting the current offer revision records that revision
-              and team membership; a changed offer needs fresh review. Advertised cash does not mean
-              Foundry has collected or guaranteed payment.
+              and team membership; a changed offer needs fresh review.
             </p>
           </>
         )
@@ -523,7 +516,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Do I Recover Access?",
         <p>
-          Use <Link to="/forgot-password">Set or Reset Password</Link> to enable email sign-in or
+          Choose <Link to="/forgot-password">Forgot password?</Link> to enable email sign-in or
           replace a password. Google, GitHub, and enabled email sign-in access the same account. You
           can also sign in with a connected provider and choose Enable Email Sign-In in Account
           Settings. Link an additional provider from Account Settings while signed in. If a provider
@@ -550,8 +543,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         <p>
           Compare actual evidence, responsibilities, declared skills, available hours, working
           windows, and compensation conditions. A listed timezone does not promise call
-          availability. Foundry does not certify a member’s abilities or guarantee a project
-          outcome.
+          availability.
         </p>
       ],
       [
@@ -638,11 +630,10 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           >
             Direct Messages
           </Link>{" "}
-          holds direct conversation chains between users and private conversations with system
-          assistants, including chains with multiple participants. Hub and Room conversations are
-          under Hubs. Open project, recruitment, and support conversations from their existing
-          authorized contexts. Owners publish project updates and manage milestones from project
-          management.
+          in Alloy holds your one-on-one and group conversations, including private conversations
+          with built-in assistants. Hub and Room conversations are under Hubs. Project, recruitment
+          and support conversations open from the project, application or support request they
+          belong to. Project owners publish updates and manage milestones from project management.
         </p>
       ],
       [
@@ -650,8 +641,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         <p>
           Confirm deliverables, hours, review, required tools and usage costs, access, compensation
           conditions, ownership, credit, portfolio use, and departure arrangements. Mentoring should
-          name the support actually offered. Foundry records collaboration details; it does not
-          replace independent advice or an agreement required for your work.
+          name the support actually offered.
         </p>
       ],
       [
@@ -689,24 +679,22 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "What Happens to Uploads and Listings After a Downgrade?",
         <p>
-          A lower plan starts when your current paid access ends. Additional uploads are blocked
-          while over quota. <Link to="/workspace/files?retention=1">My Files</Link> shows your
-          usage, new limit, exact 30-day deadline and scheduled uploads. Choose eligible files to
-          keep within the allowance, download or delete files, or restore capacity. After the
-          deadline, unselected eligible files are removed oldest first until usage fits: by creation
-          date, then by file key when two files were created at the same moment. Required
-          completed-sale deliveries and contract records remain protected separately. Excess paid
-          listings become inactive; select which to retain. If you do not choose, listings you
-          selected earlier are kept first, then the most recently published, with the listing ID
-          breaking ties. Existing orders and buyer access remain available.
+          A lower plan starts when your current paid access ends. While you are over your storage
+          limit, new uploads are blocked. <Link to="/workspace/files?retention=1">My Files</Link>{" "}
+          shows your usage, your new limit and your 30-day deadline. Choose which files to keep,
+          download or delete files, or choose a plan with more storage. After the deadline, the
+          oldest files you did not choose to keep are removed until you are within your limit.
+          Files buyers need for completed sales and signed records are always kept. Paid listings
+          over your new limit become inactive, and you can choose which ones stay active. If you
+          do not choose, the listings you picked before stay active first, then your most recently
+          published ones. Existing orders and buyer access stay available.
         </p>
       ],
       [
         "What Should I Check Before Paying?",
         <p>
           Review the total, renewal terms, deliverables and cancellation or refund conditions before
-          confirming. <Link to="/pricing">Compare Plans and Fees</Link>. An accepted collaboration
-          offer does not itself collect money or provide payment protection.
+          confirming. <Link to="/pricing">Compare Plans and Fees</Link>.
         </p>
       ],
       [
@@ -815,8 +803,8 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         "How Do I Report or Block Someone?",
         <p>
           Use Report on the relevant project or profile. Describe the concern and include its
-          context. Block is available on a person’s profile and can be undone in Settings. Reports
-          receive moderator review; they do not guarantee a particular enforcement outcome. See the{" "}
+          context. Block is available on a person’s profile and can be undone in Settings. A
+          moderator reviews every report. See the{" "}
           <Link to="/guidelines">Community Guidelines</Link>.
         </p>
       ],

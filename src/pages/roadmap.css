@@ -2,32 +2,8 @@
   --roadmap-planned: var(--accent);
   --roadmap-shipped: color-mix(in srgb, var(--success) 62%, var(--bg));
 }
-.roadmap-hero {
-  display: grid;
-  gap: 6px;
-  margin-bottom: clamp(28px, 4vw, 44px);
-}
-.roadmap-eyebrow {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-.roadmap-hero h1 {
-  margin: 0;
-  font-size: clamp(2.6rem, 6vw, 4.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
-.roadmap-hero > p:last-child {
-  margin: 4px 0 0;
-  max-width: 60ch;
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
-  color: var(--muted);
+.roadmap-page > .browse-header {
+  margin-bottom: clamp(24px, 3vw, 36px);
 }
 
 .roadmap-layout {
@@ -135,10 +111,10 @@
   display: grid;
   gap: 4px;
   padding: 16px 22px 18px;
-  border: 1.5px solid var(--outline);
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--card-warm);
-  box-shadow: 4px 4px 0 var(--accent);
+  box-shadow: var(--shadow);
 }
 .roadmap-building h2 {
   margin: 0;
@@ -187,21 +163,32 @@
   list-style: none;
 }
 .roadmap-updates li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.roadmap-update-heading {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding: 10px 2px;
-  border-bottom: 1.5px solid var(--roadmap-shipped);
 }
 .roadmap-updates h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 650;
 }
-.roadmap-updates span {
+.roadmap-update-heading span {
   flex: none;
   color: var(--muted);
+}
+.roadmap-updates p {
+  margin: 0;
+  max-width: 70ch;
+  color: var(--graphite);
+  font-size: 15px;
+  line-height: 1.5;
 }
 .roadmap-more {
   padding: 0;
@@ -314,11 +301,8 @@
     left: -14px;
     width: 14px;
   }
-  .roadmap-updates li {
+  .roadmap-update-heading {
     flex-wrap: wrap;
     gap: 2px 12px;
-  }
-  .roadmap-suggest {
-    box-shadow: 5px 5px 0 var(--accent);
   }
 }

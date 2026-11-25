@@ -2,7 +2,7 @@ import { useSearchParams } from "react-router-dom";
 import { useNews } from "../app/useNews";
 import { NEWS_TOPICS, newsQuery, type NewsTopic } from "../domain/news";
 import { NewsStory } from "../components/News";
-import { ErrorBox } from "../components/ui";
+import { Empty, ErrorBox } from "../components/ui";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseHeader } from "../components/browse/BrowseLayout";
 import { PageLoader } from "../components/loading/Loaders";
@@ -32,7 +32,10 @@ export function News() {
   const result = state.data;
   return (
     <PageFrame className="news-directory">
-      <BrowseHeader title="Latest News" body="Latest news from around the web." />
+      <BrowseHeader
+        title="Latest News"
+        body="Curated industry news for game and software developers."
+      />
       <div className="news-topics" role="group" aria-label="News Topics">
         <button
           className="chip"
@@ -65,26 +68,29 @@ export function News() {
       {!invalidTopic && result && (
         <>
           {!result.items.length ? (
-            <div className="news-empty">
-              <h2>
-                {page > 1
+            <Empty
+              title={
+                page > 1
                   ? "No Stories on This Page"
                   : topics.length
                     ? "No Stories for These Topics"
-                    : "No News Yet"}
-              </h2>
-              {(topics.length > 0 || page > 1) && (
-                <button
-                  className="text-link"
-                  onClick={() => {
-                    const next = new URLSearchParams();
-                    setParams(next);
-                  }}
-                >
-                  View All News
-                </button>
-              )}
-            </div>
+                    : "No News Yet"
+              }
+              body={
+                page > 1
+                  ? "This page is past the last story."
+                  : topics.length
+                    ? "Try other topics, or view all news."
+                    : "New stories appear here as they are published."
+              }
+              action={
+                (topics.length > 0 || page > 1) && (
+                  <button className="button subtle" onClick={() => setParams(new URLSearchParams())}>
+                    View All News
+                  </button>
+                )
+              }
+            />
           ) : (
             <>
               <p className="news-count">

@@ -125,6 +125,19 @@ export function FoundrySetupView({
     stepHeading.current?.focus({ preventScroll: true });
   }, [step]);
   const profile = input.profile;
+  // Sign-up already asks for the display name and username, so setup asks again only for a
+  // missing one or one the last save rejected, and keeps showing it once shown.
+  const [askNames, setAskNames] = useState(() => ({
+    name: !state.input.profile.name?.trim(),
+    handle: !state.input.profile.handle?.trim()
+  }));
+  useEffect(() => {
+    if (errors.name || errors.handle)
+      setAskNames(previous => ({
+        name: previous.name || !!errors.name,
+        handle: previous.handle || !!errors.handle
+      }));
+  }, [errors.name, errors.handle]);
   const changeProfile = (patch: Partial<SetupDraft>) =>
     setInput(previous => ({
       ...previous,
@@ -174,7 +187,10 @@ export function FoundrySetupView({
                       key={goal.id}
                     >
                       <Icon size={24} aria-hidden="true" />
-                      <span>{goal.label}</span>
+                      <span className="setup-modal-goal-copy">
+                        <span>{goal.label}</span>
+                        <small>{goal.description}</small>
+                      </span>
                       <input
                         type="checkbox"
                         checked={input.goals.includes(goal.id)}
@@ -212,29 +228,33 @@ export function FoundrySetupView({
               }}
             >
               <div className="setup-modal-profile">
-                <Field label="Display Name" name="name" error={errors.name} required>
-                  <input
-                    autoComplete="off"
-                    value={profile.name}
-                    minLength={2}
-                    maxLength={80}
-                    disabled={saving}
-                    onChange={event => changeProfile({ name: event.target.value })}
-                  />
-                </Field>
-                <Field label="Username" name="handle" error={errors.handle} required>
-                  <input
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    value={profile.handle}
-                    minLength={3}
-                    maxLength={30}
-                    pattern="[a-z0-9_]{3,30}"
-                    disabled={saving}
-                    onChange={event => changeProfile({ handle: event.target.value })}
-                  />
-                </Field>
+                {askNames.name && (
+                  <Field label="Display Name" name="name" error={errors.name} required>
+                    <input
+                      autoComplete="off"
+                      value={profile.name}
+                      minLength={2}
+                      maxLength={80}
+                      disabled={saving}
+                      onChange={event => changeProfile({ name: event.target.value })}
+                    />
+                  </Field>
+                )}
+                {askNames.handle && (
+                  <Field label="Username" name="handle" error={errors.handle} required>
+                    <input
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      value={profile.handle}
+                      minLength={3}
+                      maxLength={30}
+                      pattern="[a-z0-9_]{3,30}"
+                      disabled={saving}
+                      onChange={event => changeProfile({ handle: event.target.value })}
+                    />
+                  </Field>
+                )}
                 <Field label="Time Zone" name="timezone" error={errors.timezone}>
                   <select
                     className="onboarding-timezone-select"

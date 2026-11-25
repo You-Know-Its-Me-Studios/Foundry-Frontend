@@ -22,7 +22,7 @@ import {
 } from "@phosphor-icons/react";
 import { SectionLoader } from "../components/loading/Loaders";
 
-/** Owned example audio and illustrative feedback, never a live member workspace. */
+/** Owned sample audio and sample feedback, never a live member workspace. */
 function CollaborationExample() {
   const audio = useRef<HTMLAudioElement>(null);
   const [ready, setReady] = useState(false),
@@ -48,113 +48,133 @@ function CollaborationExample() {
     try {
       await player.play();
     } catch {
-      setError("The example audio could not play. Try again.");
+      setError("The sample audio could not play. Try again.");
     } finally {
       setPending(false);
     }
   };
   return (
-    <figure
-      className="foundry-collaboration-example ink"
-      aria-label="Illustrative Workbench for the Example Project Night Signal"
-    >
-      <div className="foundry-example-toolbar">
-        <span className="foundry-example-brand">
-          <img src="/media/alloy-mark.svg?v=copper" alt="" width="24" height="24" />
-          Alloy
-        </span>
-        <span className="foundry-example-project">Night Signal / Workbench</span>
-        <span className="foundry-example-label">Illustrative workspace</span>
-      </div>
-      <div className="foundry-example-workspace">
-        <div className="foundry-example-sidebar" aria-label="Illustrated workspace sections">
-          <span>
-            <ChatCircle size={18} />
-            Discussion
+    <figure className="foundry-collaboration-example">
+      <div className="foundry-example-frame">
+        <div className="foundry-example-toolbar">
+          <span className="foundry-example-brand">
+            <img src="/media/alloy-mark.svg?v=copper" alt="" width="24" height="24" />
+            Alloy
           </span>
-          <span className="is-current">
-            <Stack size={18} />
-            Workbench
-          </span>
-          <span>
-            <CheckCircle size={18} />
-            Tasks
-          </span>
+          <span className="foundry-example-project">Night Signal / Workbench</span>
         </div>
-        <div className="foundry-example-main">
-          <div className="foundry-example-heading">
-            <span>Audio contribution</span>
-            <span>Iteration 2</span>
+        <div className="foundry-example-workspace">
+          <div className="foundry-example-sidebar">
+            <span>
+              <ChatCircle size={18} />
+              Discussion
+            </span>
+            <span className="is-current">
+              <Stack size={18} />
+              Workbench
+            </span>
+            <span>
+              <CheckCircle size={18} />
+              Tasks
+            </span>
           </div>
-          <div className="foundry-contribution">
-            <h3>Radio Room Ambience</h3>
-            <p>Dial layer + room tone</p>
-            <audio
-              ref={audio}
-              src="/media/foundry-example-ambience.wav"
-              preload="none"
-              onPlay={() => setPlaying(true)}
-              onPause={() => setPlaying(false)}
-              onEnded={() => setPlaying(false)}
-              onError={() => {
-                setPlaying(false);
-                setError("The example audio could not load. Try again.");
-              }}
-            />
-            <div className="foundry-example-player">
-              <button
-                type="button"
-                disabled={!ready || pending}
-                aria-label={playing ? "Pause Example Audio" : "Play Example Audio"}
-                aria-pressed={playing}
-                onClick={() => void toggle()}
-              >
-                {playing ? <Pause size={20} weight="fill" /> : <Play size={20} weight="fill" />}
-              </button>
-              <svg
-                viewBox="0 0 640 150"
-                preserveAspectRatio="none"
-                role="img"
-                aria-label="Illustrative Audio Waveform"
-              >
-                <line x1="0" x2="640" y1="75" y2="75" stroke="currentColor" opacity=".15" />
-                {exampleWaveform.map((peak, index) => {
-                  const height = 8 + peak * 108;
-                  return (
-                    <rect
-                      key={index}
-                      x={index * 8 + 1}
-                      y={(150 - height) / 2}
-                      width="3"
-                      height={height}
-                      rx="1.5"
-                    />
-                  );
-                })}
-              </svg>
+          <div className="foundry-example-main">
+            <div className="foundry-example-heading">
+              <span>Audio contribution</span>
+              <span>Iteration 2</span>
             </div>
-            {error && (
-              <p className="foundry-example-audio-error" role="status">
-                {error}
-              </p>
-            )}
-          </div>
-          <div className="foundry-contribution-feedback">
-            <ChatCircle size={20} />
-            <div>
-              <small>Example feedback</small>
-              <p>“Keep the dial clicks clear.”</p>
-              <span>The next iteration separates the dial layer from the room tone.</span>
+            <div className="foundry-contribution">
+              <h3>Radio Room Ambience</h3>
+              <p>Dial layer + room tone</p>
+              <audio
+                ref={audio}
+                src="/media/foundry-example-ambience.wav"
+                preload="none"
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onEnded={() => setPlaying(false)}
+                onError={() => {
+                  setPlaying(false);
+                  setError("The sample audio could not load. Try again.");
+                }}
+              />
+              <div className="foundry-example-player">
+                <button
+                  type="button"
+                  disabled={!ready || pending}
+                  aria-label={playing ? "Pause Sample Audio" : "Play Sample Audio"}
+                  aria-pressed={playing}
+                  onClick={() => void toggle()}
+                >
+                  {playing ? <Pause size={20} weight="fill" /> : <Play size={20} weight="fill" />}
+                </button>
+                <svg
+                  viewBox="0 0 640 150"
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="Audio waveform"
+                >
+                  <line x1="0" x2="640" y1="75" y2="75" stroke="currentColor" opacity=".15" />
+                  {exampleWaveform.map((peak, index) => {
+                    const height = 8 + peak * 108;
+                    return (
+                      <rect
+                        key={index}
+                        x={index * 8 + 1}
+                        y={(150 - height) / 2}
+                        width="3"
+                        height={height}
+                        rx="1.5"
+                      />
+                    );
+                  })}
+                </svg>
+              </div>
+              {error && (
+                <p className="foundry-example-audio-error" role="status">
+                  {error}
+                </p>
+              )}
+            </div>
+            <div className="foundry-contribution-feedback">
+              <ChatCircle size={20} />
+              <div>
+                <small>Feedback</small>
+                <p>“Keep the dial clicks clear.”</p>
+                <span>The next iteration separates the dial layer from the room tone.</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
-      <figcaption>
-        Illustrative Workbench · Authored Example Audio · Example Project: Night Signal
-      </figcaption>
+      <figcaption>Sample workspace preview</figcaption>
     </figure>
   );
 }
+
+const pillars = [
+  {
+    title: "Marketplace",
+    summary:
+      "Download and sell developer tools, games, and assets. Every upload is malware-scanned, and paid sales pay out directly through Stripe.",
+    links: [{ to: "/marketplace", label: "Browse Marketplace" }]
+  },
+  {
+    title: "Learning",
+    summary:
+      "Practical courses, build breakdowns, and engineering workflows shared by working builders.",
+    links: [
+      { to: "/learning/resources", label: "Browse Resources" },
+      { to: "/learning/courses", label: "Explore Courses" }
+    ]
+  },
+  {
+    title: "Alloy Workspaces",
+    summary:
+      "Private project rooms, versioned file reviews, and task boards built for small shipping teams.",
+    links: [{ to: "/how-it-works", label: "See How Foundry and Alloy Work" }]
+  }
+];
 
 export type HomePeopleState =
   | { status: "loading" }
@@ -199,7 +219,8 @@ export function HomeView({
   spotlight?: ReactNode;
   peopleState?: HomePeopleState;
   nextSteps?: ReactNode;
-  showcase: ReactNode;
+  /** Recruiting projects beyond the spotlight; the project window is left out when there are none. */
+  showcase?: ReactNode;
   query?: string;
   onQueryChange?: ChangeEventHandler<HTMLInputElement>;
   onSearch?: FormEventHandler<HTMLFormElement>;
@@ -214,63 +235,23 @@ export function HomeView({
       </div>
       <div className="foundry-home-shell">
         <section className="foundry-home-resources" aria-label="Marketplace, Learning and Alloy">
-          <article className="foundry-home-resource foundry-station ink">
-            <p className="foundry-station-label" data-station="1">
-              Station 01
-            </p>
-            <h2>Marketplace</h2>
-            <p>
-              Download and sell developer tools, games, and assets. Every upload is malware-scanned,
-              and paid sales pay out directly through Stripe.
-            </p>
-            <Link className="foundry-home-link" to="/marketplace">
-              Browse Marketplace <ArrowRight size={18} />
-            </Link>
-          </article>
-          <div className="foundry-resource-block foundry-station ink">
-            <p className="foundry-station-label" data-station="2">
-              Station 02
-            </p>
-            <div className="foundry-resource-heading">
-              <div>
-                <h2>Learning</h2>
-                <p>
-                  Practical courses, build breakdowns, and engineering workflows shared by working
-                  builders.
-                </p>
+          {pillars.map(pillar => (
+            <article className="foundry-home-pillar" key={pillar.title}>
+              <h2>{pillar.title}</h2>
+              <p>{pillar.summary}</p>
+              <div className="foundry-home-pillar-links">
+                {pillar.links.map(link => (
+                  <Link className="foundry-home-link" to={link.to} key={link.to}>
+                    {link.label} <ArrowRight size={18} />
+                  </Link>
+                ))}
               </div>
-            </div>
-            <Link to="/learning/resources">
-              <span>Browse practical resources</span>
-              <ArrowRight size={18} />
-            </Link>
-            <Link to="/learning/courses">
-              <span>Explore courses</span>
-              <ArrowRight size={18} />
-            </Link>
-          </div>
-          <div className="foundry-resource-block foundry-station ink">
-            <p className="foundry-station-label" data-station="3">
-              Station 03
-            </p>
-            <div className="foundry-resource-heading">
-              <div>
-                <h2>Alloy Workspaces</h2>
-                <p>
-                  Private project rooms, versioned file reviews, and task boards built for small
-                  shipping teams.
-                </p>
-              </div>
-            </div>
-            <Link to="/how-it-works">
-              <span>See how Foundry + Alloy work</span>
-              <ArrowRight size={18} />
-            </Link>
-          </div>
+            </article>
+          ))}
         </section>
         <section className="foundry-home-discovery" aria-labelledby="foundry-discovery-title">
           <div className="foundry-section-copy">
-            <p className="foundry-home-kicker">Built around shipping</p>
+            <p className="foundry-home-kicker">Built Around Shipping</p>
             <h2 id="foundry-discovery-title">
               Clear roles, real work, <br />
               direct collaboration.
@@ -309,25 +290,27 @@ export function HomeView({
               <Link to="/projects?search=Design">Design</Link>
               <Link to="/projects?search=Games">Games</Link>
               <Link to="/projects">
-                All projects <ArrowRight size={14} />
+                All Projects <ArrowRight size={14} />
               </Link>
             </nav>
             <Link className="foundry-home-link" to="/people">
-              Discover people <ArrowRight size={18} />
+              Discover People <ArrowRight size={18} />
             </Link>
           </div>
-          <div className="foundry-discovery-window">
-            <div className="foundry-window-heading">
-              <h3>
-                <Folder size={20} />
-                Explore projects
-              </h3>
-              <Link to="/projects">
-                View all <ArrowUpRight size={16} />
-              </Link>
+          {showcase && (
+            <div className="foundry-discovery-window">
+              <div className="foundry-window-heading">
+                <h3>
+                  <Folder size={20} />
+                  Explore Projects
+                </h3>
+                <Link to="/projects">
+                  View All <ArrowUpRight size={16} />
+                </Link>
+              </div>
+              <div className="foundry-home-featured">{showcase}</div>
             </div>
-            <div className="foundry-home-featured">{showcase}</div>
-          </div>
+          )}
         </section>
         {peopleState.status !== "empty" && (
           <section className="foundry-home-people" aria-labelledby="home-people">
@@ -360,9 +343,9 @@ export function HomeView({
           <CollaborationExample />
         </section>
         <div className="foundry-home-next-steps">{nextSteps}</div>
-        <section className="foundry-home-closing ink" aria-labelledby="foundry-closing-heading">
+        <section className="foundry-home-closing" aria-labelledby="foundry-closing-heading">
           <div className="foundry-home-closing-copy">
-            <p className="foundry-home-kicker">Start for free</p>
+            <p className="foundry-home-kicker">Start for Free</p>
             <h2 id="foundry-closing-heading">Ready to build and ship?</h2>
             <p>
               Start a project, open a free storefront, or browse developer tools and assets on
@@ -370,10 +353,10 @@ export function HomeView({
             </p>
           </div>
           <div className="foundry-home-actions">
-            <Link className="button large foundry-home-primary" to={start}>
-              Post a project <ArrowRight size={18} />
+            <Link className="button large" to={start}>
+              Start a Project <ArrowRight size={18} />
             </Link>
-            <Link className="button large foundry-home-secondary" to="/marketplace">
+            <Link className="button large subtle" to="/marketplace">
               Browse Marketplace <ArrowRight size={18} />
             </Link>
           </div>

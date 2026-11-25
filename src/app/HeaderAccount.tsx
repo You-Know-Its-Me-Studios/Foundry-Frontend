@@ -14,7 +14,7 @@ import {
   SignOut,
   SquaresFour
 } from "@phosphor-icons/react";
-import { HeaderAccountPending } from "../components/HeaderAccountSlot";
+import { HeaderSignedOut } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { MessagesButton } from "../messaging/Messages";
@@ -42,20 +42,18 @@ export function HeaderAccount() {
   const person = usePerson();
   const { appLoading, mfaChallenge, application } = useApp();
   const location = useLocation();
-  if (appLoading) return <HeaderAccountPending application={application} />;
-  if (!person || mfaChallenge)
+  if (appLoading) return <HeaderSignedOut application={application} />;
+  if (mfaChallenge)
     return (
       <Link
         className="button subtle header-sign-in"
-        to={authenticationPath(
-          mfaChallenge ? "/sign-in/mfa" : "/sign-in",
-          application,
-          location.pathname + location.search
-        )}
+        to={authenticationPath("/sign-in/mfa", application, location.pathname + location.search)}
       >
-        {mfaChallenge ? "Complete Sign-In" : "Log In"}
+        Complete Sign-In
       </Link>
     );
+  if (!person)
+    return <HeaderSignedOut application={application} next={location.pathname + location.search} />;
   // Discard open-menu, avatar and task state when the authorized account changes.
   return <AccountMenu key={`${application}:${person.id}`} person={person} />;
 }

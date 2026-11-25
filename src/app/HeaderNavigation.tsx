@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, NavLink } from "../components/ApplicationNavigation";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretDown } from "@phosphor-icons/react";
 import { publicDestination } from "../domain/workspace-navigation";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
 
@@ -29,11 +29,12 @@ export function HeaderNavigation({
     <div id="app-navigation" className="site-navigation" data-open={open}>
       <nav className="primary-navigation" aria-label="Main Navigation">
         {[
-          ["/", "Home"],
           ["/projects", "Projects"],
           ["/people", "People"],
           ["/marketplace", "Marketplace"],
           ["/learning", "Learning"],
+          ["/how-it-works", "How It Works"],
+          ["/pricing", "Pricing"],
           ...(signedIn ? [["/workspace", "Workspace"]] : [])
         ].map(([path, title]) => (
           <Link
@@ -103,11 +104,12 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
           event.currentTarget.querySelector("summary")?.focus({ preventScroll: true });
         }}
       >
-        <summary>More</summary>
+        <summary>
+          More
+          <CaretDown size={14} weight="bold" aria-hidden="true" />
+        </summary>
         <div>
-          <NavLink to="/how-it-works" prefetch="intent">How It Works</NavLink>
           <NavLink to="/news" prefetch="intent">News</NavLink>
-          <NavLink to="/pricing" prefetch="intent">Pricing</NavLink>
           <NavLink to="/roadmap" prefetch="intent">Roadmap</NavLink>
         </div>
       </details>

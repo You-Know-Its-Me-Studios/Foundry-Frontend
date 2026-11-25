@@ -41,29 +41,49 @@
   margin: auto;
   padding: 32px 0;
 }
-.authentication-form-content h1 {
+/* Foundry draws its own card; foundry-theme.css would otherwise give it the heavy ink outline
+   layer meant for featured surfaces. */
+.foundry-authentication .foundry-authentication-content {
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.foundry-authentication .foundry-authentication-content::before {
+  content: none;
+}
+.foundry-authentication .foundry-authentication-content h1 {
+  font-size: clamp(32px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* One form treatment for the Foundry page and the Alloy card. */
+:is(.authentication-form-content, .foundry-authentication-content) h1 {
   font: 700 clamp(30px, 4vw, 44px)/1.15 var(--body);
   letter-spacing: -0.03em;
   margin: 0 0 12px;
   color: var(--text);
 }
-.authentication-form-content > p {
+:is(.authentication-form-content, .foundry-authentication-content) > p {
   color: var(--muted);
   font-size: 16px;
   line-height: 1.65;
   margin: 0 0 26px;
 }
-.authentication-form-content .form-stack {
+:is(.authentication-form-content, .foundry-authentication-content) .form-stack {
   gap: 18px;
 }
-.authentication-form-content .field {
+:is(.authentication-form-content, .foundry-authentication-content) .field {
   margin: 0;
 }
-.authentication-form-content .field > label {
+:is(.authentication-form-content, .foundry-authentication-content) .field > label {
   font-size: 13px;
   color: var(--text);
 }
-.authentication-form-content input {
+:is(.authentication-form-content, .foundry-authentication-content)
+  input:not([type="checkbox"], [type="radio"]) {
   background: var(--paper-alt);
   border: 2px solid var(--control-boundary, #82897e);
   border-radius: var(--foundry-radius, 5px);
@@ -71,21 +91,63 @@
   color: var(--text);
   font-size: 16px;
 }
-.authentication-form-content .button {
+:is(.authentication-form-content, .foundry-authentication-content) .button {
   border-radius: var(--foundry-radius, 5px);
   min-height: 45px;
   font-size: 13px;
   font-weight: 600;
 }
-.authentication-form-content .button:not(.subtle):not(.danger) {
-  --ink-fill: var(--auth-accent);
+:is(.authentication-form-content, .foundry-authentication-content) .button:not(.subtle):not(.danger) {
+  --ink-fill: var(--auth-accent, var(--accent));
 }
-.authentication-form-content .button.subtle {
+:is(.authentication-form-content, .foundry-authentication-content)
+  .button:not(.subtle, .danger):hover:not(:disabled) {
+  --ink-fill: var(--accent-hover);
+}
+:is(.authentication-form-content, .foundry-authentication-content) .button.subtle {
   --ink-fill: var(--panel);
 }
-.authentication-form-content a:not(.button) {
+:is(.authentication-form-content, .foundry-authentication-content) a:not(.button) {
   color: var(--text);
   text-underline-offset: 3px;
+}
+:is(.authentication-form-content, .foundry-authentication-content) > .authentication-intro {
+  margin: 0 0 24px;
+  max-width: 48ch;
+}
+:is(.authentication-form-content, .foundry-authentication-content) > .authentication-return-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--paper-alt);
+  color: var(--graphite);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.authentication-return-context svg {
+  flex: none;
+  color: var(--accent);
+}
+.authentication-adult {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 20px;
+}
+.authentication-adult .checkbox-label {
+  align-items: center;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+}
+.authentication-adult .checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-basis: 18px;
+  margin: 0;
 }
 .authentication-password {
   position: relative;
@@ -150,6 +212,21 @@
   margin: 8px 0 0;
   line-height: 1.5;
 }
+.authentication-sso-disclosure {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.authentication-sso-disclosure > summary {
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.authentication-sso-disclosure .authentication-sso {
+  margin-bottom: 0;
+}
 .authentication-footer {
   display: flex;
   gap: 20px;
@@ -178,17 +255,4 @@
   .authentication-form-content {
     padding: 48px 0;
   }
-}
-
-.foundry-authentication .foundry-authentication-content {
-  padding: clamp(22px, 4vw, 36px);
-}
-.foundry-authentication .foundry-authentication-content h1 {
-  font-size: clamp(32px, 4vw, 44px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.authentication-form-content .button:not(.subtle, .danger):hover:not(:disabled) {
-  --ink-fill: var(--accent-hover);
 }
