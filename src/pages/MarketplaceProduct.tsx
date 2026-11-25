@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowSquareOut,
   BookmarkSimple,
+  CaretRight,
   FileText,
   Cube,
   LockSimple,
@@ -48,6 +48,7 @@ import { QuickStart, RelatedCourses, UsedInProjects, usePackagePreviews, useProd
 import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { PackageXRay, useProductXRay } from "../components/PackageXRay";
 import { LightboxImage } from "../components/ImageLightbox";
+import { PackageXRayMark } from "../components/BrandMarks";
 import { marketProductResource } from "../app/pageResources";
 
 const informationTabs = [
@@ -73,7 +74,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     { account } = useApp();
   useProductRelated(id, { enabled: !!id && !preview });
   usePackagePreviews(id, { enabled: !!id && !preview });
-  useProductXRay(id, { enabled: !!id && !preview });
+  const xray = useProductXRay(id, { enabled: !!id && !preview });
   const [params, setParams] = useSearchParams(),
     page = Math.max(1, Number(params.get("page")) || 1),
     collection = params.get("collection") || undefined;
@@ -200,6 +201,29 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     next.delete("page");
     setParams(next, { state: location.state, preventScrollReset: true });
   };
+  // The purchase card's Package X-Ray badge opens Deliverables, then scrolls to the summary once
+  // that tab has rendered it. Each click counts, so a second click scrolls again.
+  const [xrayJump, setXRayJump] = useState(0);
+  const openPackageXRay = () => {
+    chooseTab("deliverables");
+    setXRayJump(value => value + 1);
+  };
+  useEffect(() => {
+    if (!xrayJump || tab !== "deliverables") return;
+    let frame = 0,
+      tries = 0;
+    const reach = () => {
+      const heading = document.getElementById("package-xray-heading");
+      if (heading) {
+        const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        heading.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+        return;
+      }
+      if (++tries < 30) frame = requestAnimationFrame(reach);
+    };
+    frame = requestAnimationFrame(reach);
+    return () => cancelAnimationFrame(frame);
+  }, [xrayJump, tab]);
   const selectPage = (key: string, value: number) => {
     const next = new URLSearchParams(params);
     next.set("tab", key);
@@ -501,6 +525,17 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     <ShieldCheck size={16} aria-hidden="true" />
                     <span>Malware-scanned downloads</span>
                   </li>
+                  {!preview && !!xray.data?.files.length && (
+                    <li>
+                      <button type="button" className="market-xray-badge" onClick={openPackageXRay}>
+                        <PackageXRayMark size={18} />
+                        <span>Package X-Ray</span>
+                        <span className="market-xray-badge-cue">
+                          Inspect summary <CaretRight size={13} aria-hidden="true" />
+                        </span>
+                      </button>
+                    </li>
+                  )}
                   {!free && (
                     <li>
                       <LockSimple size={16} aria-hidden="true" />
@@ -586,32 +621,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       >
                         Watch Product Preview <ArrowSquareOut size={20} />
                       </a>
-                    )}
-                    {p.previews.length > 1 && (
-                      <>
-                        <button
-                          className="icon-button commerce-preview-previous"
-                          aria-label="Previous Product Preview"
-                          onClick={() =>
-                            choosePreview(
-                              (selectedPreview - 1 + p.previews.length) % p.previews.length
-                            )
-                          }
-                        >
-                          <ArrowLeft size={22} />
-                        </button>
-                        <button
-                          className="icon-button commerce-preview-next"
-                          aria-label="Next Product Preview"
-                          onClick={() => choosePreview((selectedPreview + 1) % p.previews.length)}
-                        >
-                          <ArrowRight size={22} />
-                        </button>
-                        {/* Shown between the arrows when they move under the image on phones. */}
-                        <span className="commerce-preview-position">
-                          {Math.min(selectedPreview, p.previews.length - 1) + 1} / {p.previews.length}
-                        </span>
-                      </>
                     )}
                   </div>
                   {p.previews.length > 1 && (

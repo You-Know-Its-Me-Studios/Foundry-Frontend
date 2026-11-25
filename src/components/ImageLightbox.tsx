@@ -1,6 +1,6 @@
 import { useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, ArrowSquareOut, X } from "@phosphor-icons/react";
+import { ArrowSquareOut, X } from "@phosphor-icons/react";
 import { AppContext } from "../app/state";
 import type { MediaAttachment } from "../domain/models";
 import { ResponsiveMedia } from "./ResponsiveMedia";
@@ -86,6 +86,11 @@ export function ImageLightbox({
         <h2 id={titleId} className="image-lightbox-title">
           {item.caption || item.alt}
         </h2>
+        {count > 1 && (
+          <span className="image-lightbox-counter" aria-live="polite">
+            {index + 1} / {count}
+          </span>
+        )}
         {item.href && (
           <a className="image-lightbox-link" href={item.href} target="_blank" rel="noopener noreferrer">
             {item.hrefLabel || "Open full size"} <ArrowSquareOut size={16} aria-hidden="true" />
@@ -124,18 +129,29 @@ export function ImageLightbox({
           style={imageStyle}
         />
       </div>
-      {/* Under the image, never over it. */}
+      {/* Thumbnails under the image jump to any one; swiping and the arrow keys also step. */}
       {count > 1 && (
-        <div className="image-lightbox-controls">
-          <button type="button" className="image-lightbox-step" aria-label="Previous image" onClick={() => step(-1)}>
-            <ArrowLeft size={22} aria-hidden="true" />
-          </button>
-          <span className="image-lightbox-counter" aria-live="polite">
-            {index + 1} / {count}
-          </span>
-          <button type="button" className="image-lightbox-step" aria-label="Next image" onClick={() => step(1)}>
-            <ArrowRight size={22} aria-hidden="true" />
-          </button>
+        <div className="image-lightbox-thumbnails" role="group" aria-label="Images">
+          {items.map((thumbnail, position) => (
+            <button
+              key={`${thumbnail.mediaId || thumbnail.src}:${position}`}
+              type="button"
+              className="image-lightbox-thumbnail"
+              aria-label={`Show image ${position + 1}`}
+              aria-pressed={position === index}
+              onClick={() => setIndex(position)}
+            >
+              <ResponsiveMedia
+                mediaId={thumbnail.mediaId}
+                media={thumbnail.media}
+                src={thumbnail.src}
+                alt=""
+                imageWidth={256}
+                sizes="56px"
+                retryable={false}
+              />
+            </button>
+          ))}
         </div>
       )}
       {item.caption && item.caption !== item.alt && <p className="image-lightbox-caption">{item.alt}</p>}

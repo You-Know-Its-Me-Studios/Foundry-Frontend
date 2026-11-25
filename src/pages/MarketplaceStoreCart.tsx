@@ -26,6 +26,8 @@ import {
 } from "../domain/marketplace";
 import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
+import { PROOFLINE_APPROVED_LABEL, ProoflineMark } from "../components/BrandMarks";
+import { useProfileProof } from "../components/MarketTrust";
 
 export function MarketplaceStore() {
   const { id = "" } = useParams(),
@@ -55,6 +57,7 @@ export function MarketplaceStore() {
   );
   const s = state.data,
     about = params.get("tab") === "about";
+  const ownerProof = useProfileProof(s?.ownerId || "", { enabled: !!s?.ownerId });
   const change = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     value ? next.set(key, value) : next.delete(key);
@@ -98,6 +101,9 @@ export function MarketplaceStore() {
               <div>
                 <div className="inline-badges">
                   <h1>{s.name}</h1>
+                  {ownerProof.data?.proofline?.earned && (
+                    <ProoflineMark earned size={22} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
+                  )}
                   {s.demo && <Badge>Sample</Badge>}
                 </div>
                 <p>{s.description}</p>

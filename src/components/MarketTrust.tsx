@@ -7,7 +7,6 @@ import {
   Copy,
   FileArchive,
   Package,
-  SealCheck,
   Terminal
 } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
@@ -31,6 +30,7 @@ import {
   type RelatedProduct
 } from "../services/trust";
 import styles from "./MarketTrust.module.css";
+import { PackageXRayMark, PROOFLINE_APPROVED_LABEL, ProoflineMark } from "./BrandMarks";
 
 const LIMIT = 12;
 const productPath = (id: string) => `/marketplace/products/${encodeURIComponent(id)}`;
@@ -250,7 +250,9 @@ export function WhatsInside({ productId }: { productId: string }) {
   return (
     <section className={styles.whatsInside} aria-labelledby="whats-inside-heading">
       <div className={styles.whatsInsideHeader}>
-        <h3 id="whats-inside-heading">What&apos;s Inside</h3>
+        <h3 id="whats-inside-heading" className={styles.whatsInsideTitle}>
+          <PackageXRayMark size={18} /> Package X-Ray: Files &amp; README
+        </h3>
         <p>Preview each package&apos;s file list and README before downloading.</p>
       </div>
       <div className={styles.packageList}>
@@ -267,7 +269,7 @@ export function PackagePreviewToggle({
   fileId,
   enabled,
   onChanged,
-  label = "Show Contents Before Purchase"
+  label = "Show files & README in Package X-Ray before download"
 }: {
   fileId: string;
   enabled: boolean;
@@ -474,8 +476,9 @@ export function CompanionProducts({ courseId }: { courseId: string }) {
   );
 }
 
-/** Profile header: milestones Foundry counted from its own records. Only milestones a member
- * has reached are listed, so a new profile shows nothing rather than zeros. */
+/** Profile header: the Proofline strip, milestones Foundry counted from its own records. Only
+ * milestones a member has reached are listed, so a new profile shows nothing rather than zeros.
+ * An earned Proofline adds the green approval mark. */
 export function ProofStrip({ profileId }: { profileId: string }) {
   const proof = useProfileProof(profileId).data;
   if (!proof) return null;
@@ -502,8 +505,14 @@ export function ProofStrip({ profileId }: { profileId: string }) {
   return (
     <section className={styles.proof} aria-labelledby="proof-heading">
       <h2 id="proof-heading" className={styles.proofTitle}>
-        <SealCheck size={16} weight="fill" aria-hidden="true" />
-        Verified on Foundry
+        {proof.proofline?.earned ? (
+          <>
+            <ProoflineMark earned size={18} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
+            Proofline Approved
+          </>
+        ) : (
+          "Proofline"
+        )}
       </h2>
       <ul className={styles.proofFacts}>
         {facts.map(fact => (

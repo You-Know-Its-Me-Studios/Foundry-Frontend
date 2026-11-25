@@ -30,6 +30,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
 import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
 import { profilePath } from "../domain/profile-path";
+import { ProoflineProgress } from "../components/ProoflineProgress";
 export function WorkspaceProjects() {
   const { data } = useApp();
   const person = usePerson()!;
@@ -420,6 +421,12 @@ export function Settings() {
             setPreviewProfile(false);
             focusField(field);
           }}
+        />
+      )}
+      {tab === "profile" && (
+        <ProoflineProgress
+          profileId={person.id}
+          version={`${person.avatarMediaId || person.avatar || ""}:${person.bio?.trim() ? 1 : 0}`}
         />
       )}
       <SectionNavigation

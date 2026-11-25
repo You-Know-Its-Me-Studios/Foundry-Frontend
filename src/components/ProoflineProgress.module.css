@@ -1,0 +1,67 @@
+.card {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 20px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.header p {
+  margin: 2px 0 0;
+}
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.milestone {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.done {
+  color: var(--proofline-approved);
+}
+.open {
+  color: var(--muted);
+}
+.copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.copy :global(.text-link) {
+  justify-self: start;
+  margin-top: 2px;
+  font-size: 13px;
+}
+@media (max-width: 768px) {
+  .card {
+    padding: 14px;
+  }
+  .copy :global(.text-link) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

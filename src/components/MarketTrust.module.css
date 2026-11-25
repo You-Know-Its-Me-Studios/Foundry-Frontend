@@ -369,3 +369,9 @@
 .quickStart p {
   margin: 0;
 }
+/* Package X-Ray: Files & README, with the Package X-Ray mark. */
+.whatsInsideTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}

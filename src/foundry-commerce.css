@@ -150,58 +150,6 @@
   min-width: 0;
   max-width: 100%;
 }
-.commerce-product-preview .icon-button {
-  position: absolute;
-  top: calc(50% - 20px);
-  background: var(--foundry-floating, #ffffffde);
-  border: 1px solid var(--line);
-}
-.commerce-preview-previous {
-  left: 10px;
-}
-.commerce-preview-next {
-  right: 10px;
-}
-.commerce-preview-position {
-  display: none;
-}
-/* On phones the arrows sit in a bar under the image, with the position between them, so the
- * image is never covered. */
-@media (max-width: 768px) {
-  .commerce-product-preview:has(.commerce-preview-previous) {
-    overflow: visible;
-    margin-bottom: 56px;
-  }
-  .commerce-product-preview:has(.commerce-preview-previous) > img,
-  .commerce-product-preview:has(.commerce-preview-previous) > .image-lightbox-trigger > img {
-    border-radius: var(--foundry-radius, 8px);
-  }
-  .commerce-product-preview .icon-button.commerce-preview-previous,
-  .commerce-product-preview .icon-button.commerce-preview-next {
-    top: calc(100% + 8px);
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-  }
-  .commerce-preview-previous {
-    left: 0;
-  }
-  .commerce-preview-next {
-    right: 0;
-  }
-  .commerce-preview-position {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 50%;
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    font-size: 13px;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    transform: translateX(-50%);
-  }
-}
 .commerce-preview-thumbnails {
   display: flex;
   gap: 10px;
@@ -463,6 +411,64 @@
 .market-trust-list svg {
   flex: none;
   color: var(--success, var(--accent));
+}
+/* Package X-Ray: a pill that opens the summary, with the same sheen as its mark. */
+.market-xray-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px 6px 10px;
+  overflow: hidden;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.market-xray-badge:hover {
+  border-color: var(--strong-line, var(--line));
+}
+.market-xray-badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.market-xray-badge-cue {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.market-trust-list .market-xray-badge-cue svg {
+  color: var(--muted);
+}
+.market-xray-badge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.32) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: package-xray-sheen 4.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+.market-xray-badge:hover::after {
+  animation: package-xray-sheen-once 1.1s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-xray-badge::after,
+  .market-xray-badge:hover::after {
+    animation: none;
+    opacity: 0;
+  }
+}
+@media (max-width: 768px) {
+  .market-xray-badge {
+    min-height: 44px;
+  }
 }
 .commerce-store-identity {
   display: flex;
@@ -1561,6 +1567,11 @@
 }
 .commerce-billing-help a {
   font-size: 15px;
+}
+/* In the wide discovery frame the plans, comparison and notes stop at a balanced width, still
+ * starting at the shared left edge. */
+.commerce-pricing-page :is(.info-box, .commerce-membership-sale, .commerce-pricing-period, .commerce-pricing-grid, .commerce-pricing-trust, .commerce-comparison) {
+  max-width: 1320px;
 }
 .commerce-pricing-page .billing-toggle {
   border: 2px solid var(--outline);

@@ -25,7 +25,7 @@ dialog.image-lightbox {
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
 }
-/* Header, image, then the gallery bar and caption when present. */
+/* Header, image, then the thumbnail strip and caption when present. */
 dialog.image-lightbox[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -62,8 +62,7 @@ dialog.image-lightbox[open] {
   font-size: 13px;
   color: var(--accent);
 }
-.image-lightbox-close,
-.image-lightbox-step {
+.image-lightbox-close {
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -76,8 +75,7 @@ dialog.image-lightbox[open] {
   border: 1px solid var(--line);
   border-radius: var(--radius-button, 8px);
 }
-.image-lightbox-close:hover,
-.image-lightbox-step:hover {
+.image-lightbox-close:hover {
   border-color: var(--strong-line, var(--line));
 }
 .image-lightbox-stage {
@@ -87,7 +85,7 @@ dialog.image-lightbox[open] {
   min-height: 0;
   touch-action: pan-y pinch-zoom;
 }
-/* The image leaves room for the header and the gallery bar, so neither is pushed out. */
+/* The image leaves room for the header and the thumbnail strip, so neither is pushed out. */
 .image-lightbox-stage > .image-lightbox-image {
   display: block;
   width: auto;
@@ -103,12 +101,49 @@ dialog.image-lightbox[open] {
   min-height: 200px;
   color: var(--muted);
 }
-/* Previous, the position and Next in a bar under the image. */
-.image-lightbox-controls {
+/* A strip of thumbnails under the image; it scrolls sideways when there are many. */
+.image-lightbox-thumbnails {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.image-lightbox-thumbnail {
+  flex: 0 0 56px;
+  width: 56px;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small, 6px);
+  opacity: 0.72;
+}
+.image-lightbox-thumbnail:hover,
+.image-lightbox-thumbnail[aria-pressed="true"] {
+  opacity: 1;
+}
+.image-lightbox-thumbnail[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.image-lightbox-thumbnail:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.image-lightbox-thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A centred strip that overflows would hide its first thumbnails, so a long one starts left. */
+.image-lightbox-thumbnails:has(> :nth-child(7)) {
+  justify-content: flex-start;
 }
 .image-lightbox-caption {
   margin: 0;

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, DotsSixVertical, Trash } from "@phosphor-icons/react";
+import { DotsSixVertical, Trash } from "@phosphor-icons/react";
 import type { MediaAttachment } from "../domain/models";
 import { LightboxImage } from "./ImageLightbox";
 import { ResponsiveMedia } from "./ResponsiveMedia";
@@ -54,31 +54,6 @@ export function ListingImageCarousel({ images, title }: { images: ListingImage[]
             />
           )}
         </LightboxImage>
-        {images.length > 1 && (
-          <div className="listing-carousel-controls">
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Previous Image"
-              aria-controls={region}
-              onClick={() => setSelected((current - 1 + images.length) % images.length)}
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <span aria-live="polite">
-              {current + 1} / {images.length}
-            </span>
-            <button
-              type="button"
-              className="icon-button"
-              aria-label="Next Image"
-              aria-controls={region}
-              onClick={() => setSelected((current + 1) % images.length)}
-            >
-              <ArrowRight size={18} />
-            </button>
-          </div>
-        )}
       </div>
       {images.length > 1 && (
         <div className="listing-carousel-thumbnails">

@@ -359,70 +359,81 @@ export const pages: Record<string, PageCopy> = {
   "how-it-works": {
     title: "How It Works",
     intro:
-      "Show what you can do. Find the people or project you need. Agree on the contribution, then move the work forward together.",
+      "Ship and sell inspected packages, build with your team and coding agents in Alloy, and earn proof of work nobody can type in.",
     sections: [
       {
-        id: "choose",
-        title: "Choose Where to Start",
-        body: (
-          <p>
-            Use the same account to collaborate, recruit, learn, buy or sell. Explore{" "}
-            <Link to="/learning">Learning</Link> for guides and work samples, or{" "}
-            <Link to="/marketplace">Marketplace</Link> for products with clear delivery and license
-            terms. Your workspace adds management areas as you use them.
-          </p>
-        )
-      },
-      {
-        id: "prepare",
-        title: "Show Credible Work",
+        id: "sell",
+        title: "Ship & Sell With Package X-Ray",
         body: (
           <>
-            <p className="how-it-works-step-lead">Give people evidence they can inspect.</p>
-            <p>
-              On your profile, show your disciplines, tools, experience, selected work and actual
-              contribution to team projects. Explain what you and AI handled and how you checked the
-              result. Set your hours, working preferences and What I’m Open To; these can be
-              acceptable alternatives.
+            <p className="how-it-works-step-lead">
+              Sell tools, agent hooks, MCPs, templates, games and assets, and get paid directly.
             </p>
-            <p>
-              Recruiting? Save a draft with a clear purpose, stage, next milestone and meaningful
-              evidence: a prototype, walkthrough, completed assets or substantive design or
-              technical work. A title and cover alone are not enough. Explain what is complete, how
-              AI is used and who reviews it. Return to unfinished drafts before publishing.
-            </p>
+            <ul className="how-it-works-points">
+              <li>
+                Payouts go straight to your own Stripe account. Foundry&apos;s platform fee is 1% to 5%
+                of each paid sale, depending on your membership; payment processing and taxes are
+                separate.
+              </li>
+              <li>
+                Every upload is inspected before anyone can download it. Nothing in a package is
+                executed, and files that need review stay private.
+              </li>
+              <li>
+                Package X-Ray gives buyers a static summary of each file: readable source or
+                binaries, the public hosts it names and the system areas it touches.
+              </li>
+              <li>
+                When the seller turns it on, buyers preview a package&apos;s file list and README, and
+                every release file shows its SHA-256 so a download can be checked.
+              </li>
+            </ul>
             <div className="how-it-works-links">
-              <Link className="button small" to="/workspace/settings">
-                Edit Your Profile
+              <Link className="button small" to="/marketplace">
+                Visit Marketplace
               </Link>
-              <Link className="button subtle small" to="/projects/new">
-                Start a Project
+              <Link className="button subtle small" to="/marketplace/sell">
+                Start Selling
               </Link>
             </div>
           </>
         )
       },
       {
-        id: "find",
-        title: "Find Your Collaboration",
+        id: "build",
+        title: "Build Together in Alloy (Humans + Coding Agents)",
         body: (
           <>
             <p className="how-it-works-step-lead">
-              Find a person or role that fits the work and commitment.
+              Find the right people, agree the work, then build it with your team and your coding
+              agents.
             </p>
-            <p>
-              Search people by skills, tools, availability, interests and arrangements. Check work
-              examples, working windows and commitment before inviting. For projects, inspect the
-              evidence, progress, role responsibilities and terms. Apply with relevant work, an
-              explanation and your availability. Applying requires sign-in and verified email.
-            </p>
-            <p>
-              Track applications in Recruitment. Owners can shortlist, decline, discuss or offer
-              terms; invitations start a discussion, not membership. Screening questions help
-              compare relevant evidence. A successfully submitted proposal uses one project
-              application. Interest messages, invitations, replies, edits, negotiation and existing
-              conversations use none.
-            </p>
+            <ul className="how-it-works-points">
+              <li>
+                Find collaborators on People and Projects. Apply with relevant work; owners shortlist,
+                discuss and offer terms. Applying requires sign-in and verified email.
+              </li>
+              <li>
+                Agree scope, responsibilities and compensation before work starts. Accepting an offer
+                records that exact revision and your team membership.
+              </li>
+              <li>
+                Alloy Hubs and Rooms hold the conversation. The Kanban Board tracks the work, and file
+                Scope Locks show who is changing which files.
+              </li>
+              <li>
+                The Workbench gathers builds and iterations for review, with observations pinned to
+                the exact spot or moment.
+              </li>
+              <li>
+                Session Capsules hand work from one session to the next. The Alloy MCP server lets
+                Claude Code and Codex read team context, claim file scope and post capsules.
+              </li>
+              <li>
+                Amity AI helps inside Alloy. People stay responsible for decisions, review and
+                permissions.
+              </li>
+            </ul>
             <div className="how-it-works-links">
               <Link className="button small" to="/people">
                 Find Collaborators
@@ -435,48 +446,69 @@ export const pages: Record<string, PageCopy> = {
         )
       },
       {
-        id: "agreement",
-        title: "Agree on the Contribution",
+        id: "proofline",
+        title: "Earn Your Proofline",
         body: (
           <>
             <p className="how-it-works-step-lead">
-              Set the scope, responsibilities and terms before work starts.
+              Your profile shows proof of work Foundry counts from its own records, so nobody can
+              type it in.
             </p>
-            <p>
-              Define disciplines, deliverables, hours or flexibility, duration, working setup, the
-              first milestone and any mentoring support. In the project conversation, agree access,
-              review, ownership, portfolio use, credit and departure arrangements. Keep application
-              or invitation choices and recruitment status current.
-            </p>
-            <p>
-              Separate current compensation and its conditions from possible future funding or
-              employment. Check every part of hybrid compensation, including conditional shares,
-              equity or deferred cash. Accepting the current offer revision records that revision
-              and team membership; a changed offer needs fresh review.
-            </p>
+            <ul className="how-it-works-points">
+              <li>
+                Shipped products and courses, acquisitions, enrollments, team roles and Alloy activity
+                appear on your profile automatically.
+              </li>
+              <li>
+                Public projects show a Project Pulse: how recently the team closed tasks, shipped
+                builds or posted updates.
+              </li>
+              <li>
+                Proofline Approved takes four milestones: a verified identity, shipped work, real
+                traction (5 unique members across your work, or an accepted team role) and a complete
+                profile in good standing.
+              </li>
+              <li>
+                The badge shows on your Profile, Storefront and Package X-Ray cards, and leaves on its
+                own if a milestone stops holding. Track your progress on your Workspace profile.
+              </li>
+            </ul>
+            <div className="how-it-works-links">
+              <Link className="button small" to="/workspace/settings">
+                Edit Your Profile
+              </Link>
+              <Link className="button subtle small" to="/projects/new">
+                Start a Project
+              </Link>
+              <Link className="button subtle small" to="/workspace">
+                Open Your Workspace
+              </Link>
+            </div>
           </>
         )
       },
       {
-        id: "progress",
-        title: "Keep the Work Moving",
+        id: "learn",
+        title: "Teach & Learn Practical Workflows",
         body: (
           <>
             <p className="how-it-works-step-lead">
-              Share progress, confirm contributions and preserve the outcome.
+              Learn from people shipping the work, and teach what you ship.
             </p>
-            <p>
-              Owners publish updates and manage milestones. Members record contributions and request
-              collaborator confirmation. When work ships, pauses or ends, keep outcomes, lessons and
-              credit in a wrap-up.
-            </p>
-            <p>
-              Hive-Coding means building with AI as a team. People remain responsible for decisions,
-              review, permissions and commitments.
-            </p>
+            <ul className="how-it-works-points">
+              <li>Self-paced Courses with lessons, tests and downloadable files.</li>
+              <li>
+                Challenges, and Sprints: weekend game jams and short build sprints where a team builds
+                in its own Alloy Hub and submits something people can play.
+              </li>
+              <li>
+                Courses link to their companion Marketplace products and show graduates building in
+                public projects.
+              </li>
+            </ul>
             <div className="how-it-works-links">
-              <Link className="button small" to="/workspace">
-                Open Your Workspace
+              <Link className="button small" to="/learning">
+                Explore Learning
               </Link>
             </div>
           </>

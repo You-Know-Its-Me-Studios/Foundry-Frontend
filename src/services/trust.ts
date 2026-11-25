@@ -49,7 +49,19 @@ export type CourseRelated = {
   products: RelatedProduct[];
   graduates: { total: number; items: Graduate[] };
 };
-/** Verified on Foundry: counts Foundry computes from its own records for a public profile. */
+/** Proofline: Foundry's approval mark, earned only while all four milestones hold. */
+export type ProoflineStatus = {
+  earned: boolean;
+  completedCount: number;
+  totalCount: 4;
+  milestones: {
+    identityVerified: { met: boolean };
+    shippedWork: { met: boolean; count: number; target: 1 };
+    communityTraction: { met: boolean; uniqueUsers: number; target: 5; teamRoles: number };
+    standingAndPresence: { met: boolean; hasAvatar: boolean; hasBio: boolean; cleanStanding: boolean };
+  };
+};
+/** Proofline proof of work: counts Foundry computes from its own records for a public profile. */
 export type ProfileProof = {
   identityVerified: boolean;
   publishedProducts: number;
@@ -65,6 +77,7 @@ export type ProfileProof = {
     href: string;
     publishedAt: string;
   }[];
+  proofline: ProoflineStatus;
 };
 
 /** Package X-Ray: an automated static summary of a package file. Counts, flags, public hostnames
@@ -105,7 +118,7 @@ export type ProductXRay = {
   productId: string;
   releaseVersion: string | null;
   files: PublicFileXRay[];
-  publisher: { verified: boolean; shippedCount: number };
+  publisher: { verified: boolean; shippedCount: number; prooflineEarned: boolean };
 };
 
 const segment = encodeURIComponent;
@@ -118,6 +131,8 @@ export const trustApi = {
     request<CourseRelated>(`/trust/courses/${segment(courseId)}/related`),
   profileProof: (profileId: string) =>
     request<ProfileProof>(`/trust/people/${segment(profileId)}/proof`),
+  /** The signed-in member's own Proofline progress, whatever their profile's visibility. */
+  ownProofline: () => request<ProoflineStatus>("/trust/me/proofline"),
   graduate: (courseId: string) =>
     request<{ completed: boolean; showAsGraduate: boolean }>(
       `/trust/courses/${segment(courseId)}/graduate`

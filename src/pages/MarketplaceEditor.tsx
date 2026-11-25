@@ -1628,7 +1628,7 @@ function FirstPackage({
                 <PackagePreviewToggle
                   fileId={file.id}
                   enabled={file.packagePreview === true}
-                  label="Show files & README in What's Inside before download"
+                  label="Show files & README in Package X-Ray before download"
                   onChanged={() => void onChanged()}
                 />
               )}

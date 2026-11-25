@@ -18,14 +18,6 @@
   aspect-ratio: 16/9;
   object-fit: contain;
 }
-.listing-carousel-controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 12px;
-  border-top: 1px solid var(--line);
-}
 .listing-carousel-thumbnails {
   display: flex;
   gap: 8px;

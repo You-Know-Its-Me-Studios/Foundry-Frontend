@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowClockwise, Check, Code, Copy, Fingerprint, Gear, Globe, SealCheck, ShieldCheck, Warning } from "@phosphor-icons/react";
+import { ArrowClockwise, Check, Code, Copy, Fingerprint, Gear, Globe, SealCheck, Warning } from "@phosphor-icons/react";
+import { PackageXRayMark, PROOFLINE_APPROVED_LABEL, ProoflineMark } from "./BrandMarks";
 import { useExpansion } from "../app/expansion";
 import type { ResourceOptions } from "../app/resources";
 import { ServiceError } from "../domain/models";
@@ -90,7 +91,7 @@ function FileXRay({
   refreshing
 }: {
   file: PublicFileXRay;
-  publisher: { verified: boolean; shippedCount: number };
+  publisher: { verified: boolean; shippedCount: number; prooflineEarned: boolean };
   creator: { name: string; href: string };
   refresh: () => void;
   refreshing: boolean;
@@ -168,6 +169,11 @@ function FileXRay({
         </Pillar>
         <Pillar icon={<SealCheck size={17} aria-hidden="true" />} label="Publisher Trust">
           <span className={styles.publisher}>
+            {publisher.prooflineEarned && (
+              <span className={styles.proofline}>
+                <ProoflineMark earned size={16} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} /> Proofline Approved
+              </span>
+            )}
             {publisher.verified && (
               <span className={styles.verified}>
                 <SealCheck size={15} weight="fill" aria-hidden="true" /> Verified Creator
@@ -200,7 +206,7 @@ export function PackageXRay({ productId, creator }: { productId: string; creator
     <section className={styles.xray} aria-labelledby="package-xray-heading">
       <div className={styles.header}>
         <h3 id="package-xray-heading">
-          <ShieldCheck size={17} aria-hidden="true" /> Package X-Ray
+          <PackageXRayMark size={20} /> Package X-Ray
         </h3>
         {state.data.releaseVersion && <p className="small muted">Version {state.data.releaseVersion}</p>}
       </div>

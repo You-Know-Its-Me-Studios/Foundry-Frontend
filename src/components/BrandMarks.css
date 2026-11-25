@@ -1,0 +1,92 @@
+/* Brand marks (components/BrandMarks.tsx). Each mark is its PNG used as a mask, so its colour
+ * and finish come from CSS and it never shows a background box in either theme. */
+:root {
+  --proofline-approved: #15803d;
+  --package-xray-metal: linear-gradient(135deg, #3f4652 0%, #8b93a1 32%, #4b5260 52%, #a3abb8 74%, #3a414c 100%);
+}
+:root[data-theme="dark"] {
+  --proofline-approved: #22c55e;
+  --package-xray-metal: linear-gradient(135deg, #9aa3b0 0%, #e6e9ee 30%, #a8b0bc 52%, #f3f5f8 72%, #8d96a3 100%);
+}
+.brand-mark {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--brand-mark-size, 20px);
+  height: var(--brand-mark-size, 20px);
+  overflow: hidden;
+  vertical-align: middle;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+/* Package X-Ray: brushed metal with a diagonal specular sweep. */
+.package-xray-mark {
+  background: var(--package-xray-metal);
+  -webkit-mask-image: url("../assets/icons/package-xray.png");
+  mask-image: url("../assets/icons/package-xray.png");
+}
+.package-xray-mark::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.15) 44%,
+    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.15) 56%,
+    transparent 62%
+  );
+  transform: translateX(-100%);
+  animation: package-xray-sheen 4.5s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+/* Hovering the mark, or a control that holds it, runs the sweep at once. */
+.package-xray-mark:hover::after,
+:hover > .package-xray-mark::after {
+  animation: package-xray-sheen-once 1.1s ease-out;
+}
+/* The sweep takes 1.1s of each 4.5s cycle. */
+@keyframes package-xray-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  24% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes package-xray-sheen-once {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Proofline: approved green when earned, muted while in progress. */
+.proofline-mark {
+  background: var(--muted);
+  -webkit-mask-image: url("../assets/icons/proofline.png");
+  mask-image: url("../assets/icons/proofline.png");
+}
+.proofline-mark[data-earned="true"] {
+  background: var(--proofline-approved);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .package-xray-mark::after,
+  .package-xray-mark:hover::after,
+  :hover > .package-xray-mark::after {
+    animation: none;
+    opacity: 0;
+  }
+}
