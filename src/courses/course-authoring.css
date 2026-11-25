@@ -214,7 +214,7 @@
 .course-first-lesson > svg {
   color: var(--accent);
 }
-.course-first-lesson h1 {
+.course-first-lesson h2 {
   margin: 0;
   font: 600 28px/1.3 var(--body);
   letter-spacing: normal;
@@ -528,7 +528,7 @@
   .course-first-lesson {
     min-height: 300px;
   }
-  .course-first-lesson h1 {
+  .course-first-lesson h2 {
     font-size: 24px;
   }
   .course-access-fields,

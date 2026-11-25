@@ -205,13 +205,6 @@ export function Marketplace() {
                   />
                 </Field>
               </div>
-              <Field label="Platform / Compatibility">
-                <input
-                  value={params.get("platforms") || ""}
-                  placeholder="Windows, macOS, Browser"
-                  onChange={e => set("platforms", e.target.value)}
-                />
-              </Field>
             </BrowseFilterSection>
           </>
         }

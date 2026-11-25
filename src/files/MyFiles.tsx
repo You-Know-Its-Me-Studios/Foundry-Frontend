@@ -118,7 +118,7 @@ function FilesContent() {
         ? allRows
         : usageFilter === "in-use"
           ? allRows.filter(row => row.kind === "file" && !!row.inUse)
-          : allRows.filter(row => row.kind === "folder" || !row.inUse),
+          : allRows.filter(row => row.kind === "file" && !row.inUse),
     chosen = rows.filter(row => selected.has(row.key));
   const detail = allRows.find(row => row.key === detailKey);
   useEffect(() => {

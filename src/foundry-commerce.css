@@ -1027,53 +1027,6 @@
 .commerce-release-main > .form-grid {
   margin: 16px 0 12px;
 }
-/* Existing releases: a folded strip above the release form instead of a third column. */
-.commerce-existing-releases {
-  min-width: 0;
-  margin: 12px 0 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 8px);
-  padding: 8px 14px;
-}
-.commerce-existing-releases > summary {
-  cursor: pointer;
-  font-weight: 600;
-  padding-block: 4px;
-}
-.commerce-release-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-top: 10px;
-}
-.commerce-release-choices > .commerce-release-choice {
-  width: min(250px, 100%);
-}
-.commerce-release-choice {
-  display: grid;
-  gap: 6px;
-  text-align: left;
-  padding: 14px;
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 9px);
-  background: var(--panel);
-  margin-bottom: 12px;
-}
-.commerce-release-choice[aria-pressed="true"] {
-  border-color: var(--accent);
-}
-.commerce-release-choice strong {
-  font-size: 16px;
-}
-.commerce-release-choice span {
-  font-size: 14px;
-  color: var(--muted);
-}
-.commerce-existing-releases > p {
-  font-style: italic;
-  line-height: 1.6;
-}
 
 .commerce-release-main .commerce-editor-footer {
   margin-inline: 0;
@@ -2667,6 +2620,11 @@
   position: absolute;
   opacity: 0;
   pointer-events: none;
+}
+/* The radio is hidden, so the card carries the keyboard-only focus ring (see styles.css). */
+html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 .market-pricing-card span {
   color: var(--muted);

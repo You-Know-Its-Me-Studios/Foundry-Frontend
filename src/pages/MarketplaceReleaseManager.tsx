@@ -6,7 +6,7 @@ import { MarketAccess, marketFileSize, marketLabel } from "../components/Marketp
 import { isZipPackage, PackageExplorer } from "../components/PackageExplorer";
 import { PageNavigation } from "../components/PageNavigation";
 import { SectionLoader } from "../components/loading/Loaders";
-import { Badge, Confirm, DateLabel, ErrorBox, Field } from "../components/ui";
+import { Badge, Confirm, ErrorBox, Field } from "../components/ui";
 import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import {
   fileInspectionLabel,
@@ -170,45 +170,6 @@ export function ReleaseManager({
       <div className="commerce-release-main">
         <h2>Releases & Files</h2>
         <p className="muted">Manage the next release, upload its files, and keep a changelog.</p>
-      <details className="commerce-existing-releases">
-        <summary>
-          Existing Releases ({detail.pages?.releases?.total ?? detail.releases.length})
-        </summary>
-        <div className="commerce-release-choices">
-        {detail.releases.map(item => (
-          <button
-            className="commerce-release-choice"
-            key={item.id}
-            onClick={() => requestRelease(item)}
-            aria-pressed={release?.id === item.id}
-          >
-            <strong>v{item.version}</strong>
-            <span>
-              {item.replacedByReleaseId ? "Replaced" : marketLabel(item.state)}
-              {item.publishedAt && (
-                <>
-                  {" "}
-                  · <DateLabel value={item.publishedAt} />
-                </>
-              )}
-            </span>
-          </button>
-        ))}
-        </div>
-        {!detail.releases.length && <p>No saved releases yet.</p>}
-        <p className="small muted">Published releases retain their recorded files and version.</p>
-        {detail.pages?.releases && (
-          <PageNavigation
-            {...detail.pages.releases}
-            pending={details.loading}
-            onPage={value => {
-              setList("releases");
-              setReleasePage(value);
-            }}
-            label="Release Pages"
-          />
-        )}
-      </details>
         <ErrorBox error={details.error} />
         {publicationConflict && (
           <div className="notice" role="status">
@@ -247,11 +208,23 @@ export function ReleaseManager({
             <option value="">New Draft Release</option>
             {detail.releases.map(item => (
               <option key={item.id} value={item.id}>
-                {marketLabel(item.state)} v{item.version}
+                {item.replacedByReleaseId ? "Replaced" : marketLabel(item.state)} v{item.version}
               </option>
             ))}
           </select>
         </Field>
+        <p className="small muted">Published releases retain their recorded files and version.</p>
+        {detail.pages?.releases && (
+          <PageNavigation
+            {...detail.pages.releases}
+            pending={details.loading}
+            onPage={value => {
+              setList("releases");
+              setReleasePage(value);
+            }}
+            label="Release Pages"
+          />
+        )}
         <form
           ref={formRef}
           id="market-release-form"
