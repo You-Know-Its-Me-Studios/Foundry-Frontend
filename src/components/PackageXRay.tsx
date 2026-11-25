@@ -28,7 +28,9 @@ const EXTENSIONS_SHOWN = 6;
 
 function extensionBreakdown(extensions: XRay["extensions"]) {
   const ranked = Object.entries(extensions).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
-  const shown = ranked.slice(0, EXTENSIONS_SHOWN).map(([extension, count]) => `${count} ${extension}`);
+  // Keys are stored without their dot ("ps1"); a summary saved before that keeps its dot (".ps1").
+  const label = (extension: string) => (extension === "other" || extension.startsWith(".") ? extension : `.${extension}`);
+  const shown = ranked.slice(0, EXTENSIONS_SHOWN).map(([extension, count]) => `${count} ${label(extension)}`);
   const more = ranked.length - EXTENSIONS_SHOWN;
   return more > 0 ? `${shown.join(", ")}, ${more} more ${more === 1 ? "type" : "types"}` : shown.join(", ");
 }

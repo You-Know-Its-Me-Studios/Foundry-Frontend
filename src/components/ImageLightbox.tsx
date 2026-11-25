@@ -86,11 +86,6 @@ export function ImageLightbox({
         <h2 id={titleId} className="image-lightbox-title">
           {item.caption || item.alt}
         </h2>
-        {count > 1 && (
-          <span className="image-lightbox-counter" aria-live="polite">
-            {index + 1} / {count}
-          </span>
-        )}
         {item.href && (
           <a className="image-lightbox-link" href={item.href} target="_blank" rel="noopener noreferrer">
             {item.hrefLabel || "Open full size"} <ArrowSquareOut size={16} aria-hidden="true" />
@@ -116,11 +111,6 @@ export function ImageLightbox({
           if (Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
         }}
       >
-        {count > 1 && (
-          <button type="button" className="image-lightbox-step image-lightbox-previous" aria-label="Previous image" onClick={() => step(-1)}>
-            <ArrowLeft size={22} aria-hidden="true" />
-          </button>
-        )}
         <ResponsiveMedia
           key={`${item.mediaId || item.src}:${index}`}
           mediaId={item.mediaId}
@@ -133,12 +123,21 @@ export function ImageLightbox({
           className="image-lightbox-image"
           style={imageStyle}
         />
-        {count > 1 && (
-          <button type="button" className="image-lightbox-step image-lightbox-next" aria-label="Next image" onClick={() => step(1)}>
+      </div>
+      {/* Under the image, never over it. */}
+      {count > 1 && (
+        <div className="image-lightbox-controls">
+          <button type="button" className="image-lightbox-step" aria-label="Previous image" onClick={() => step(-1)}>
+            <ArrowLeft size={22} aria-hidden="true" />
+          </button>
+          <span className="image-lightbox-counter" aria-live="polite">
+            {index + 1} / {count}
+          </span>
+          <button type="button" className="image-lightbox-step" aria-label="Next image" onClick={() => step(1)}>
             <ArrowRight size={22} aria-hidden="true" />
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {item.caption && item.caption !== item.alt && <p className="image-lightbox-caption">{item.alt}</p>}
     </dialog>,
     document.body

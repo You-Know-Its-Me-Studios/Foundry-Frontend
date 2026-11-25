@@ -330,6 +330,21 @@ body {
   background: var(--highlight-fill, var(--amber-light));
   border-radius: 4px;
 }
+/* Phones: the phrase may wrap (unwrapped it ran past the screen edge), and the swash is drawn
+ * on each wrapped line instead of as one box behind the whole phrase. */
+@media (max-width: 768px) {
+  .highlight {
+    white-space: normal;
+    padding-inline: 4px;
+    border-radius: 4px;
+    background: linear-gradient(transparent 56%, var(--highlight-fill, var(--amber-light)) 56% 96%, transparent 96%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .highlight::before {
+    content: none;
+  }
+}
 
 /* ---------- Surfaces ---------- */
 .panel {

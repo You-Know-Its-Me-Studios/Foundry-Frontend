@@ -622,3 +622,30 @@
     min-height: 280px;
   }
 }
+/* Phones: nothing on the homepage may be wider than the screen. The hero clips any overflow and
+ * its text wraps; sections, pillars, the example window and the closing panel stay in bounds. */
+@media (max-width: 768px) {
+  .foundry-home-opening,
+  .foundry-home-opening-row,
+  .foundry-home-hero {
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .foundry-home-hero h1,
+  .foundry-home-kicker {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  .foundry-hero-intro {
+    max-width: min(540px, 100%);
+    overflow-wrap: break-word;
+  }
+  .foundry-home-shell,
+  .foundry-home-shell > section,
+  .foundry-home-pillar,
+  .foundry-example-frame,
+  .foundry-home-closing {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

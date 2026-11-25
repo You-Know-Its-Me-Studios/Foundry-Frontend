@@ -25,9 +25,10 @@ dialog.image-lightbox {
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
 }
+/* Header, image, then the gallery bar and caption when present. */
 dialog.image-lightbox[open] {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 10px;
 }
 .image-lightbox-head {
@@ -86,12 +87,13 @@ dialog.image-lightbox[open] {
   min-height: 0;
   touch-action: pan-y pinch-zoom;
 }
+/* The image leaves room for the header and the gallery bar, so neither is pushed out. */
 .image-lightbox-stage > .image-lightbox-image {
   display: block;
   width: auto;
   max-width: min(94vw, 1400px);
   height: auto;
-  max-height: 82dvh;
+  max-height: min(82dvh, calc(96dvh - 150px));
   object-fit: contain;
 }
 .image-lightbox-stage > span.image-lightbox-image {
@@ -101,17 +103,12 @@ dialog.image-lightbox[open] {
   min-height: 200px;
   color: var(--muted);
 }
-.image-lightbox-step {
-  position: absolute;
-  top: calc(50% - 22px);
-  z-index: 1;
-  background: var(--foundry-floating, var(--panel));
-}
-.image-lightbox-previous {
-  left: 8px;
-}
-.image-lightbox-next {
-  right: 8px;
+/* Previous, the position and Next in a bar under the image. */
+.image-lightbox-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 .image-lightbox-caption {
   margin: 0;
@@ -126,12 +123,6 @@ dialog.image-lightbox[open] {
   }
   .image-lightbox-stage > .image-lightbox-image {
     max-width: 94vw;
-    max-height: 78dvh;
-  }
-  .image-lightbox-previous {
-    left: 4px;
-  }
-  .image-lightbox-next {
-    right: 4px;
+    max-height: min(78dvh, calc(96dvh - 140px));
   }
 }
