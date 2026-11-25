@@ -886,6 +886,16 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             </button>
             <button
               type="button"
+              className={blockers.length > 0 && !data.lessons.length ? "button" : "button subtle"}
+              onClick={() => {
+                setArea("lessons");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+            >
+              Next: Lessons →
+            </button>
+            <button
+              type="button"
               className="button primary"
               disabled={publishing || pending || !!blockedReason || blockers.length > 0}
               onClick={() => void run(publishCourse)}
