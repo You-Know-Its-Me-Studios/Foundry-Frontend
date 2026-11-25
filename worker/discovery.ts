@@ -17,6 +17,7 @@ import { legalContactEmail, supportContactEmail, policyContactText } from "../sr
 import { emptyPublicView, publicResourceKey, PUBLIC_SNAPSHOT_ID, type PublicSnapshot } from "../src/app/publicSnapshot";
 import { newsQuery } from "../src/domain/news";
 import { brandedTitle } from "../src/domain/page-title";
+import { SPRINTS_INTRO, SPRINTS_TITLE } from "../src/content/sprints-copy";
 import { publicRedirect, publicRedirectResponse } from "./public-redirect";
 import { publicReadHeaders } from "./edge-identity";
 import { PUBLIC_CRAWLER_GROUP, PRIVATE_CRAWL_PATHS } from "./crawler-policy";
@@ -218,6 +219,8 @@ async function content(env: Env, path: string, version?: string | null, query = 
     return page;
   }
   // Sprint pages are not rendered at the edge, so only their title, summary and share image are read.
+  if (path === "/learning/sprints" || path === "/learning/sprints/new")
+    return { path, title: path === "/learning/sprints" ? SPRINTS_TITLE : "Host a Sprint", description: SPRINTS_INTRO, html: "" };
   if (/^\/learning\/sprints\/(?!new$)[a-zA-Z0-9_-]+$/.test(path))
     return readPublicPage(await api(env, `/discovery/page?${new URLSearchParams({ path })}`), path);
   if (path === "/" || publicDynamicPath(path)) {

@@ -7,6 +7,7 @@ import { BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
 import { DataState } from "../components/ExpansionUI";
 import { PageFrame } from "../components/PageFrame";
 import { Badge, DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
+import { SPRINTS_INTRO, SPRINTS_TITLE } from "../content/sprints-copy";
 import { LearningNavigation } from "../courses/LearningNavigation";
 import { alloyPath } from "../domain/origins";
 import { profilePath } from "../domain/profile-path";
@@ -78,8 +79,8 @@ export function SprintsPage() {
   return (
     <PageFrame className="browse-page">
       <BrowseHeader
-        title="Sprints and Jams"
-        body="Weekend game jams and short build sprints. Join, find a team, build together in your team's Alloy Hub, and submit something people can play."
+        title={SPRINTS_TITLE}
+        body={SPRINTS_INTRO}
         actions={
           person ? (
             <Link className="button" to="/learning/sprints/new">
