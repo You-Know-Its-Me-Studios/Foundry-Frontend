@@ -6,7 +6,6 @@ import {
   ArrowRight,
   ArrowSquareOut,
   BookmarkSimple,
-  CaretRight,
   FileText,
   Cube,
   LockSimple,
@@ -527,12 +526,14 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </li>
                   {!preview && !!xray.data?.files.length && (
                     <li>
-                      <button type="button" className="market-xray-badge" onClick={openPackageXRay}>
-                        <PackageXRayMark size={18} />
-                        <span>Package X-Ray</span>
-                        <span className="market-xray-badge-cue">
-                          Inspect summary <CaretRight size={13} aria-hidden="true" />
-                        </span>
+                      <button
+                        type="button"
+                        className="market-xray-trigger"
+                        aria-label="View Package X-Ray summary"
+                        title="Package X-Ray: View inspection summary"
+                        onClick={openPackageXRay}
+                      >
+                        <PackageXRayMark size={26} />
                       </button>
                     </li>
                   )}

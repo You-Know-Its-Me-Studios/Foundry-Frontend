@@ -77,7 +77,8 @@ export type ProfileProof = {
     href: string;
     publishedAt: string;
   }[];
-  proofline: ProoflineStatus;
+  /** Public proofs say only whether Proofline is earned; the milestones are the member's own. */
+  proofline: { earned: boolean };
 };
 
 /** Package X-Ray: an automated static summary of a package file. Counts, flags, public hostnames

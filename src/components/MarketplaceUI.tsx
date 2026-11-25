@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "./ApplicationNavigation";
-import { ArrowRight, ShoppingCart, DownloadSimple, BookmarkSimple } from "@phosphor-icons/react";
+import { ArrowRight, ShoppingCart, DownloadSimple, BookmarkSimple, ShieldCheck } from "@phosphor-icons/react";
+import { PackageXRayMark } from "./BrandMarks";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { usePerson, useTask } from "../app/state";
@@ -197,12 +198,25 @@ export function MarketCard({
       {!!product.rating?.count && <MarketRatingSummary rating={product.rating} />}
       <CodingBadges product={product} />
       <p className="browse-card-description">{product.summary}</p>
-      <BrowseMetadata>
-        <span>{marketLabel(product.releaseState)}</span>
-        {product.platforms.slice(0, 3).map(platform => (
-          <span key={platform}>{platform}</span>
-        ))}
-      </BrowseMetadata>
+      <div className="market-card-footer">
+        <BrowseMetadata>
+          <span>{marketLabel(product.releaseState)}</span>
+          {product.platforms.slice(0, 3).map(platform => (
+            <span key={platform}>{platform}</span>
+          ))}
+        </BrowseMetadata>
+        {/* A preorder has no files yet; anything else downloads through inspection. */}
+        {product.releaseState !== "preorder" && (
+          <span className="market-card-trust">
+            <span className="market-card-scanned" title="Malware-scanned downloads" aria-label="Malware-scanned downloads" role="img">
+              <ShieldCheck size={18} aria-hidden="true" />
+            </span>
+            <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
+              <PackageXRayMark size={18} />
+            </span>
+          </span>
+        )}
+      </div>
     </article>
   );
 }
