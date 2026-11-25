@@ -1151,6 +1151,7 @@
 }
 /* The store banner: a wide 3:1 header, shown only when the store has a banner image. */
 .storefront-page .commerce-store-banner {
+  position: relative;
   width: 100%;
   aspect-ratio: 3 / 1;
   max-height: 320px;
@@ -1165,6 +1166,15 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* A faint matte grain over the banner image. */
+.storefront-page .commerce-store-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--foundry-grain);
+  background-size: 160px 160px;
+  pointer-events: none;
 }
 .storefront-page .commerce-store-mark {
   align-self: start;
@@ -1326,7 +1336,17 @@
 .commerce-plan.featured {
   --ink-width: 2px;
   --ink-line: var(--accent);
-  --ink-shadow: var(--shadow-lg);
+  --ink-shadow: var(--shadow-lg), inset 0 1px 0 var(--foundry-light-catch-warm);
+}
+.commerce-plan.featured::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--ink-radius, var(--radius-card));
+  background: var(--foundry-grain);
+  background-size: 160px 160px;
+  pointer-events: none;
 }
 .commerce-plan h2 {
   font-size: 20px;

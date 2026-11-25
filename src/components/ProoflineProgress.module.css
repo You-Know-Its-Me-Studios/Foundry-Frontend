@@ -6,6 +6,11 @@
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
+  box-shadow: inset 0 1px 0 var(--foundry-light-catch-neutral);
+}
+/* Earned: the top edge catches the approval green. */
+.card[data-earned="true"] {
+  box-shadow: inset 0 1px 0 var(--foundry-light-catch-approved);
 }
 .header {
   display: flex;

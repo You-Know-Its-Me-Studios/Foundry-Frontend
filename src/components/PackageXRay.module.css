@@ -57,8 +57,15 @@
   gap: 4px;
   padding: 16px 18px;
   background: var(--panel);
+  /* Hairline registration marks in two corners and a cool top-edge light catch. */
+  background-image: var(--foundry-registration), var(--foundry-registration);
+  background-repeat: no-repeat;
+  background-position:
+    left 8px top 8px,
+    right 8px bottom 8px;
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
+  box-shadow: inset 0 1px 0 var(--foundry-light-catch-cool);
 }
 .fileLine {
   display: flex;
@@ -190,6 +197,28 @@
 }
 .copy {
   white-space: nowrap;
+}
+/* Stamped spec plates: the release version, the checksum and outbound hosts. */
+.version,
+.hash,
+.host {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--foundry-plate-highlight);
+}
+.version {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  background: var(--panel2);
+  border-radius: var(--radius-small, 6px);
+}
+.hash {
+  padding: 4px 8px;
+  background: var(--panel2);
+  border-radius: var(--radius-small, 6px);
 }
 .publisher {
   display: flex;

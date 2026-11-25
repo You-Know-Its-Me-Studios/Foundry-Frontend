@@ -6,9 +6,13 @@
 .foundry-home-opening {
   background-color: var(--bg);
   background-image:
+    var(--foundry-grain),
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 32px 32px;
+  background-size:
+    160px 160px,
+    32px 32px,
+    32px 32px;
   border-bottom: 1px solid var(--line);
 }
 /* Hero on the left, a live recruiting project on the right on wide screens. */
@@ -31,6 +35,17 @@
   aspect-ratio: 16 / 10;
 }
 @media (min-width: 960px) {
+  .foundry-home-opening-row {
+    background-image:
+      var(--foundry-registration), var(--foundry-registration), var(--foundry-registration),
+      var(--foundry-registration);
+    background-repeat: no-repeat;
+    background-position:
+      left 8px top 8px,
+      right 8px top 8px,
+      left 8px bottom 8px,
+      right 8px bottom 8px;
+  }
   .foundry-home-opening-row:has(> .foundry-home-spotlight) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
@@ -304,6 +319,19 @@
   box-shadow: var(--shadow);
   pointer-events: none;
 }
+.project-spotlight-card::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: var(--foundry-tack);
+  box-shadow: var(--foundry-tack-shadow);
+  pointer-events: none;
+}
 .project-spotlight-card .browse-media {
   aspect-ratio: 4 / 3;
   border: 0;
@@ -500,6 +528,15 @@
   width: 100%;
   height: 40px;
   fill: var(--outline);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.foundry-example-player .foundry-waveform-played {
+  fill: var(--foundry-waveform-progress);
+}
+.foundry-example-player .foundry-waveform-playhead {
+  stroke: var(--foundry-waveform-progress);
+  stroke-width: 2;
 }
 .foundry-contribution-feedback {
   display: flex;
@@ -554,6 +591,10 @@
   background: var(--card-warm);
   box-shadow: var(--shadow);
   color: var(--text);
+}
+.foundry-home-shell > .foundry-home-closing {
+  background-image: var(--foundry-grain);
+  background-size: 160px 160px;
 }
 .foundry-home-closing-copy {
   display: grid;

@@ -2,6 +2,7 @@ import exampleWaveform from "./example-waveform.json";
 import { FoundryFooter } from "../components/FoundryFooter";
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type ChangeEventHandler,
@@ -22,6 +23,13 @@ import {
 } from "@phosphor-icons/react";
 import { SectionLoader } from "../components/loading/Loaders";
 
+const waveformBars = exampleWaveform.map((peak, index) => {
+  const height = 8 + peak * 108;
+  return (
+    <rect key={index} x={index * 8 + 1} y={(150 - height) / 2} width="3" height={height} rx="1.5" />
+  );
+});
+
 /** Owned sample audio and sample feedback, never a live member workspace. */
 function CollaborationExample() {
   const audio = useRef<HTMLAudioElement>(null);
@@ -29,6 +37,23 @@ function CollaborationExample() {
     [playing, setPlaying] = useState(false),
     [pending, setPending] = useState(false),
     [error, setError] = useState("");
+  // The played part of the waveform follows the audio each frame. It is drawn through refs, so
+  // the bars are not re-rendered sixty times a second.
+  const played = useRef<SVGRectElement>(null),
+    playhead = useRef<SVGLineElement>(null),
+    seekTo = useRef<number | undefined>(undefined);
+  const clipId = `foundry-waveform-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const show = (progress: number) => {
+    const x = Math.min(1, Math.max(0, progress)) * 640;
+    played.current?.setAttribute("width", String(x));
+    playhead.current?.setAttribute("x1", String(x));
+    playhead.current?.setAttribute("x2", String(x));
+    playhead.current?.setAttribute("visibility", progress > 0 ? "visible" : "hidden");
+  };
+  const sync = () => {
+    const player = audio.current;
+    if (player && player.duration > 0) show(player.currentTime / player.duration);
+  };
   useEffect(() => {
     setReady(true);
     const player = audio.current;
@@ -36,14 +61,18 @@ function CollaborationExample() {
       if (player && !player.paused) player.pause();
     };
   }, []);
-  const toggle = async () => {
+  useEffect(() => {
+    if (!playing) return;
+    let frame = requestAnimationFrame(function tick() {
+      sync();
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
+  const start = async () => {
     const player = audio.current;
     if (!player || pending) return;
     setError("");
-    if (!player.paused) {
-      player.pause();
-      return;
-    }
     setPending(true);
     try {
       await player.play();
@@ -52,6 +81,31 @@ function CollaborationExample() {
     } finally {
       setPending(false);
     }
+  };
+  const toggle = async () => {
+    const player = audio.current;
+    if (!player || pending) return;
+    if (!player.paused) {
+      player.pause();
+      return;
+    }
+    await start();
+  };
+  /** Clicking or tapping the waveform moves playback there. Before the audio has loaded, it
+   * starts playing from that point. */
+  const seek = (clientX: number, target: SVGSVGElement) => {
+    const player = audio.current;
+    if (!player || !ready) return;
+    const box = target.getBoundingClientRect();
+    if (!box.width) return;
+    const ratio = Math.min(1, Math.max(0, (clientX - box.left) / box.width));
+    if (player.duration > 0) {
+      player.currentTime = ratio * player.duration;
+      show(ratio);
+      return;
+    }
+    seekTo.current = ratio;
+    void start();
   };
   return (
     <figure className="foundry-collaboration-example">
@@ -92,9 +146,22 @@ function CollaborationExample() {
                 preload="none"
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
-                onEnded={() => setPlaying(false)}
+                onTimeUpdate={sync}
+                onLoadedMetadata={event => {
+                  const ratio = seekTo.current;
+                  seekTo.current = undefined;
+                  if (ratio !== undefined && event.currentTarget.duration > 0) {
+                    event.currentTarget.currentTime = ratio * event.currentTarget.duration;
+                    show(ratio);
+                  }
+                }}
+                onEnded={() => {
+                  setPlaying(false);
+                  show(0);
+                }}
                 onError={() => {
                   setPlaying(false);
+                  seekTo.current = undefined;
                   setError("The sample audio could not load. Try again.");
                 }}
               />
@@ -113,21 +180,28 @@ function CollaborationExample() {
                   preserveAspectRatio="none"
                   role="img"
                   aria-label="Audio waveform"
+                  onClick={event => seek(event.clientX, event.currentTarget)}
                 >
+                  <defs>
+                    <clipPath id={clipId}>
+                      <rect ref={played} x="0" y="0" width="0" height="150" />
+                    </clipPath>
+                  </defs>
                   <line x1="0" x2="640" y1="75" y2="75" stroke="currentColor" opacity=".15" />
-                  {exampleWaveform.map((peak, index) => {
-                    const height = 8 + peak * 108;
-                    return (
-                      <rect
-                        key={index}
-                        x={index * 8 + 1}
-                        y={(150 - height) / 2}
-                        width="3"
-                        height={height}
-                        rx="1.5"
-                      />
-                    );
-                  })}
+                  {waveformBars}
+                  <g className="foundry-waveform-played" clipPath={`url(#${clipId})`}>
+                    {waveformBars}
+                  </g>
+                  <line
+                    ref={playhead}
+                    className="foundry-waveform-playhead"
+                    x1="0"
+                    x2="0"
+                    y1="0"
+                    y2="150"
+                    vectorEffect="non-scaling-stroke"
+                    visibility="hidden"
+                  />
                 </svg>
               </div>
               {error && (

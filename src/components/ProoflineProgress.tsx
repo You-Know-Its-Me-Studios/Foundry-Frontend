@@ -91,7 +91,11 @@ export function ProoflineProgress({ profileId, version }: { profileId: string; v
   const status = state.data;
   if (!status) return null;
   return (
-    <section className={styles.card} aria-labelledby="proofline-progress-heading">
+    <section
+      className={styles.card}
+      data-earned={status.earned ? "true" : "false"}
+      aria-labelledby="proofline-progress-heading"
+    >
       <header className={styles.header}>
         <ProoflineMark earned={status.earned} size={32} />
         <div>

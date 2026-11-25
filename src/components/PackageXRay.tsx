@@ -208,7 +208,9 @@ export function PackageXRay({ productId, creator }: { productId: string; creator
         <h3 id="package-xray-heading">
           <PackageXRayMark size={24} /> Package X-Ray
         </h3>
-        {state.data.releaseVersion && <p className="small muted">Version {state.data.releaseVersion}</p>}
+        {state.data.releaseVersion && (
+          <p className={`small muted ${styles.version}`}>Version {state.data.releaseVersion}</p>
+        )}
       </div>
       {files.length > 1 && (
         <div className={styles.files} role="group" aria-label="Release file">
