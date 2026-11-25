@@ -67,6 +67,47 @@ export type ProfileProof = {
   }[];
 };
 
+/** Package X-Ray: an automated static summary of a package file. Counts, flags, public hostnames
+ * and extensions only; it never describes or exposes the package's code. */
+export type PackageXRay = {
+  version: "1.0.0";
+  totalFiles: number;
+  readableSourceFiles: number;
+  binaryFiles: number;
+  otherFiles: number;
+  extensions: Record<string, number>;
+  sourceReadability: "all_readable" | "mixed" | "binaries_only" | "non_code";
+  obfuscationSuspected: boolean;
+  obfuscationSignals: number;
+  outboundHosts: string[];
+  outboundHostCount: number;
+  outboundHostsTruncated: boolean;
+  /** Some text went unscanned, so hosts, touchpoints and obfuscation cover only what was read. */
+  textTruncated: boolean;
+  touchpoints: {
+    shellExec: boolean;
+    filesystemWrite: boolean;
+    registryOrSystemConfig: boolean;
+    credentialOrEnvPaths: boolean;
+  };
+  analyzedAt: string;
+};
+export type PublicFileXRay = {
+  fileId: string;
+  filename: string;
+  size: number;
+  sha256?: string;
+  inspectionState: "passed" | "pending";
+  /** Missing while the summary of a file inspected before X-Ray existed is generated. */
+  xray?: PackageXRay;
+};
+export type ProductXRay = {
+  productId: string;
+  releaseVersion: string | null;
+  files: PublicFileXRay[];
+  publisher: { verified: boolean; shippedCount: number };
+};
+
 const segment = encodeURIComponent;
 export const trustApi = {
   projectProducts: (projectId: string) =>
@@ -89,6 +130,8 @@ export const trustApi = {
     request<{ packages: PackagePreview[] }>(
       `/marketplace/products/${segment(productId)}/package-preview`
     ),
+  getProductXRay: (productId: string, signal?: AbortSignal) =>
+    request<ProductXRay>(`/marketplace/products/${segment(productId)}/xray`, "GET", undefined, { signal }),
   packageContents: (productId: string, fileId: string) =>
     request<PackagePreview>(
       `/marketplace/products/${segment(productId)}/package-preview/${segment(fileId)}`

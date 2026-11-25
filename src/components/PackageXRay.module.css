@@ -1,0 +1,229 @@
+.xray {
+  display: grid;
+  gap: 12px;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.header h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.header p {
+  margin: 0;
+}
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fileButton {
+  max-width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  overflow: hidden;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small, 6px);
+}
+.fileButton:hover {
+  border-color: var(--strong-line, var(--line));
+}
+.fileButton[aria-pressed="true"] {
+  color: var(--foundry-selected-text, var(--text));
+  background: var(--foundry-selected, var(--panel2));
+  border-color: var(--accent);
+}
+.card {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+}
+.fileLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 6px;
+}
+.fileName {
+  min-width: 0;
+  font-weight: 600;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small, 6px);
+}
+.pending p {
+  margin: 0;
+}
+.partial {
+  margin: 4px 0 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.pillars {
+  display: grid;
+  margin: 0;
+}
+.pillar {
+  display: grid;
+  grid-template-columns: minmax(170px, 210px) minmax(0, 1fr);
+  gap: 6px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.pillar:first-child {
+  border-top: 0;
+}
+.pillarLabel {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.pillarValue {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.lead {
+  font-size: 14px;
+  color: var(--text);
+}
+.notice {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--warning);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  border-radius: 999px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.host,
+.pill,
+.more {
+  max-width: 100%;
+  padding: 3px 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small, 6px);
+}
+.host {
+  font-family: var(--font-mono);
+}
+.more {
+  color: var(--muted);
+  background: transparent;
+}
+.checksum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+.checksum p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.hash {
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.copy {
+  white-space: nowrap;
+}
+.publisher {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--success);
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 14px;
+  }
+  .pillar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .checksum {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .copy {
+    justify-self: start;
+    min-height: 44px;
+  }
+  .refresh {
+    min-height: 44px;
+  }
+  .fileButton {
+    min-height: 44px;
+  }
+}

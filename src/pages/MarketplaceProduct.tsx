@@ -46,6 +46,7 @@ import {
 import { profilePath } from "../domain/profile-path";
 import { QuickStart, RelatedCourses, UsedInProjects, usePackagePreviews, useProductRelated, WhatsInside } from "../components/MarketTrust";
 import { TeamPurchaseChoice } from "../components/TeamLicense";
+import { PackageXRay, useProductXRay } from "../components/PackageXRay";
 import { marketProductResource } from "../app/pageResources";
 
 const informationTabs = [
@@ -71,6 +72,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     { account } = useApp();
   useProductRelated(id, { enabled: !!id && !preview });
   usePackagePreviews(id, { enabled: !!id && !preview });
+  useProductXRay(id, { enabled: !!id && !preview });
   const [params, setParams] = useSearchParams(),
     page = Math.max(1, Number(params.get("page")) || 1),
     collection = params.get("collection") || undefined;
@@ -769,6 +771,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </div>
                     {p.category === CODING_ASSISTANT_CATEGORY && <QuickStart product={p} packages={!preview} />}
                     {!preview && <WhatsInside productId={p.id} />}
+                    {!preview && (
+                      <PackageXRay
+                        productId={p.id}
+                        creator={{ name: d.owner?.name || d.store.name, href: profilePath(d.owner || { id: p.ownerId }) }}
+                      />
+                    )}
                     {p.bundleProductIds.length > 0 && (
                       <section className="commerce-included-products" aria-labelledby="included-products-heading">
                         <h3 id="included-products-heading">Included Products</h3>
