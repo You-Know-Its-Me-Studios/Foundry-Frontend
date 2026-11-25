@@ -1,16 +1,17 @@
 /* Alloy Home: one centered feed column. Colors come from Alloy's theme tokens, so light and dark
  * follow the member's theme. */
 .alloy-home-feed {
-  width: 100%;
-  max-width: 640px;
-  margin-inline: auto;
-  padding: 0 16px 64px;
   display: grid;
   gap: 12px;
   align-content: start;
 }
+/* The shell's `.alloy-app .alloy-page` sets margin 0, full width and its own padding, so the
+ * column's centering and padding live at this weight. The feed, post and profile pages share it. */
 .alloy-app .alloy-page.alloy-home-feed {
+  width: 100%;
   max-width: 640px;
+  margin-inline: auto;
+  padding: 0 16px 64px;
 }
 /* The header and tabs stay at the top of the column while the feed scrolls. */
 .alloy-home-top {
@@ -676,7 +677,7 @@
 }
 
 @media (max-width: 600px) {
-  .alloy-home-feed {
+  .alloy-app .alloy-page.alloy-home-feed {
     padding: 0 12px 64px;
   }
   .alloy-home-post {
