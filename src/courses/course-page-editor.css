@@ -4,7 +4,7 @@
   max-width: 1200px;
   min-width: 0;
 }
-.course-page-editor :is(h3, p) {
+.course-page-editor :is(h3, p):not(.foundry-rich-text *) {
   margin: 0;
 }
 .course-authoring-workspace .course-page-intro {

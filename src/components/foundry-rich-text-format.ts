@@ -221,6 +221,8 @@ function blocks(tokens: Token[] = [], depth = 0): JSONContent[] {
         ];
       case "paragraph":
       case "text":
+        // The editor saves the second of two adjacent empty paragraphs as &nbsp;.
+        if (/^(?:&nbsp;|\xa0)$/.test(token.text)) return [{ type: "paragraph", content: [] }];
         return [
           {
             type: "paragraph",
@@ -269,10 +271,55 @@ function blocks(tokens: Token[] = [], depth = 0): JSONContent[] {
   });
 }
 
-/** Shared, DOM-independent conversion for visual authoring, previews and SSR. */
-export function readFoundryText(value: string): { document: JSONContent; notice?: string } {
+const trailingBlankLines = /\n[^\S\n]*(?:\n[^\S\n]*)+$/;
+
+/**
+ * The editor saves each empty paragraph as one extra blank line between blocks, so blank lines
+ * beyond the single separator become empty paragraphs again, as Tiptap's own parser reads them.
+ */
+function documentBlocks(tokens: Token[]): JSONContent[] {
+  // Some blocks, such as headings, absorb the blank lines that follow them.
+  const split = tokens.flatMap((token, index): Token[] => {
+    const blank =
+      token.type !== "space" && tokens[index + 1]?.type !== "space"
+        ? trailingBlankLines.exec(token.raw)
+        : null;
+    return blank
+      ? [
+          { ...token, raw: token.raw.slice(0, -blank[0].length) } as Token,
+          { type: "space", raw: blank[0] }
+        ]
+      : [token];
+  });
+  let first = -1,
+    last = -1;
+  split.forEach((token, index) => {
+    if (token.type === "space") return;
+    if (first < 0) first = index;
+    last = index;
+  });
+  return split.flatMap((token, index): JSONContent[] => {
+    if (token.type !== "space") return blocks([token]);
+    const separators = token.raw.match(/\n\n/g)?.length ?? 0,
+      between = index > first && index < last;
+    return Array.from({ length: Math.max(separators - (between ? 1 : 0), 0) }, () => ({
+      type: "paragraph",
+      content: []
+    }));
+  });
+}
+
+/**
+ * Shared, DOM-independent conversion for visual authoring, previews and SSR. Markdown files from
+ * outside the editor pass `keepBlankLines: false` to collapse extra blank lines like standard Markdown.
+ */
+export function readFoundryText(
+  value: string,
+  { keepBlankLines = true }: { keepBlankLines?: boolean } = {}
+): { document: JSONContent; notice?: string } {
   try {
-    const content = blocks(Lexer.lex(value.replace(/\r\n?/g, "\n"), { gfm: true, breaks: true }));
+    const tokens = Lexer.lex(value.replace(/\r\n?/g, "\n"), { gfm: true, breaks: true });
+    const content = keepBlankLines ? documentBlocks(tokens) : blocks(tokens);
     return {
       document: {
         type: "doc",

@@ -109,7 +109,7 @@ function Preview({ fileId, session, entry }: { fileId: string; session: string; 
       if (url) URL.revokeObjectURL(url);
     };
   }, [fileId, session, entry, attempt]);
-  const markdown = useMemo(() => (text && /\.(md|markdown)$/i.test(entry.path) ? readFoundryText(text.text).document : undefined), [text, entry.path]);
+  const markdown = useMemo(() => (text && /\.(md|markdown)$/i.test(entry.path) ? readFoundryText(text.text, { keepBlankLines: false }).document : undefined), [text, entry.path]);
   return (
     <section className={styles.preview} aria-label={entry.path}>
       <header className={styles.previewHead}>

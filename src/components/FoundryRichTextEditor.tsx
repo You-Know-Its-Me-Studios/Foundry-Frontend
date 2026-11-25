@@ -177,7 +177,9 @@ export function FoundryDocumentEditor({
         // A single word pasted over selected text is left to the Link extension, which links
         // addresses such as example.com.
         if (!selection.empty && !/\s/.test(text.trim())) return false;
-        const parsed = readFoundryText(text);
+        // Blank lines now load as empty paragraphs, so the clipboard's leading and trailing
+        // newlines are dropped to keep a paste from adding empty lines around it.
+        const parsed = readFoundryText(text.replace(/^(?:[^\S\n]*\n)+|(?:\n[^\S\n]*)+$/g, ""));
         if (parsed.notice) return false;
         event.preventDefault();
         let content = Fragment.fromJSON(schema, parsed.document.content);
