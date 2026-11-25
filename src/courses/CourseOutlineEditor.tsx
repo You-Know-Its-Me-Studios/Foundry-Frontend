@@ -115,6 +115,30 @@ function OutlineMenu({
     </details>
   );
 }
+/** A list inside an outline menu. Opening it can make the menu taller, so the menu is moved back
+ * inside the window when it would now run past the bottom edge. */
+function OutlineSubmenu({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <details
+      className="lesson-outline-submenu"
+      onToggle={event => {
+        const menu = event.currentTarget.closest<HTMLElement>(".lesson-outline-menu > div");
+        if (!menu || !event.currentTarget.open) return;
+        const box = menu.getBoundingClientRect();
+        if (box.bottom > window.innerHeight - 12)
+          menu.style.top = `${Math.max(12, window.innerHeight - box.height - 12)}px`;
+      }}
+    >
+      <summary>
+        {label}
+        <CaretDown size={13} aria-hidden="true" />
+      </summary>
+      <div role="group" aria-label={label}>
+        {children}
+      </div>
+    </details>
+  );
+}
 function InlineName({
   item,
   done,
@@ -168,7 +192,9 @@ function EntryActions({
   rename,
   created,
   labelled = false,
-  addAfter
+  addAfter,
+  addInside,
+  moved
 }: {
   data: CourseData;
   item: OutlineEntry;
@@ -179,13 +205,19 @@ function EntryActions({
   created?: (item: OutlineEntry, id: string) => void;
   labelled?: boolean;
   addAfter?: () => void;
+  /** Sections only: add a new item inside this section. */
+  addInside?: () => void;
+  moved?: (sectionId?: string) => void;
 }) {
-  const [moving, setMoving] = useState(false),
-    [destination, setDestination] = useState(item.sectionId || ""),
-    [removing, setRemoving] = useState(false),
-    [deleteContents, setDeleteContents] = useState(false);
-  const siblings = outlineEntries(data).filter(value => value.sectionId === item.sectionId),
-    index = siblings.findIndex(value => value.id === item.id);
+  const [removing, setRemoving] = useState(false);
+  const entries = outlineEntries(data),
+    siblings = entries.filter(value => value.sectionId === item.sectionId),
+    index = siblings.findIndex(value => value.id === item.id),
+    contents = item.kind === "section" ? entries.filter(value => value.sectionId === item.id) : [];
+  const move = (sectionId?: string) => {
+    change(current => moveToSection(current, item.id, sectionId));
+    moved?.(sectionId);
+  };
   function duplicate() {
     const id = crypto.randomUUID();
     change(current => duplicateOutlineEntry(current, item, id).data);
@@ -204,6 +236,11 @@ function EntryActions({
         {addAfter && (
           <button type="button" disabled={disabled} onClick={addAfter}>
             Add Lesson After
+          </button>
+        )}
+        {addInside && (
+          <button type="button" disabled={disabled} onClick={addInside}>
+            Add Item to Section
           </button>
         )}
         <button type="button" disabled={disabled} onClick={duplicate}>
@@ -225,93 +262,62 @@ function EntryActions({
           Move Down
         </button>
         {item.kind !== "section" && (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => {
-              setDestination(item.sectionId || "");
-              setMoving(true);
-            }}
-          >
-            Move to Section
-          </button>
+          <OutlineSubmenu label="Move to Section">
+            <button
+              type="button"
+              disabled={disabled || !item.sectionId}
+              aria-current={!item.sectionId || undefined}
+              onClick={() => move(undefined)}
+            >
+              No Section (Ungrouped)
+            </button>
+            {data.sections.map(section => (
+              <button
+                key={section.id}
+                type="button"
+                disabled={disabled || item.sectionId === section.id}
+                aria-current={item.sectionId === section.id || undefined}
+                onClick={() => move(section.id)}
+              >
+                {section.title || "Untitled section"}
+              </button>
+            ))}
+          </OutlineSubmenu>
         )}
         <button
           type="button"
           className="danger-text"
           disabled={disabled}
-          onClick={() => {
-            setDeleteContents(false);
-            setRemoving(true);
-          }}
+          onClick={() => setRemoving(true)}
         >
-          Delete{" "}
-          {item.kind === "section" ? "Section" : item.kind === "lesson" ? "Lesson" : "Assessment"}
+          {item.kind === "section"
+            ? "Remove Section"
+            : `Delete ${item.kind === "lesson" ? "Lesson" : "Assessment"}`}
         </button>
       </OutlineMenu>
-      {moving && (
-        <Modal title="Move Content" onClose={() => setMoving(false)}>
-          <Field label="Section">
-            <select
-              value={destination}
-              disabled={disabled}
-              onChange={event => setDestination(event.target.value)}
-            >
-              <option value="">Outside Sections</option>
-              {data.sections.map(section => (
-                <option key={section.id} value={section.id}>
-                  {section.title || "Untitled section"}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <div className="actions">
-            <button
-              type="button"
-              className="button"
-              disabled={disabled}
-              onClick={() => {
-                change(current => moveToSection(current, item.id, destination || undefined));
-                setMoving(false);
-              }}
-            >
-              Move
-            </button>
-            <button type="button" className="button subtle" onClick={() => setMoving(false)}>
-              Cancel
-            </button>
-          </div>
-        </Modal>
-      )}
       {removing && (
         <Modal
-          title={`Delete ${item.kind === "section" ? "Section" : item.kind === "lesson" ? "Lesson" : "Assessment"}`}
+          title={
+            item.kind === "section"
+              ? "Remove Section"
+              : `Delete ${item.kind === "lesson" ? "Lesson" : "Assessment"}`
+          }
           onClose={() => setRemoving(false)}
         >
-          <p>
-            Delete “{entryLabel(item)}” from this draft? Published versions and shared files remain
-            unchanged.
-          </p>
-          {item.kind === "section" && (
-            <fieldset className="form-stack">
-              <legend>Section contents</legend>
-              <label className="checkbox-row">
-                <input
-                  type="radio"
-                  checked={!deleteContents}
-                  onChange={() => setDeleteContents(false)}
-                />
-                Keep its lessons and assessments outside the section
-              </label>
-              <label className="checkbox-row">
-                <input
-                  type="radio"
-                  checked={deleteContents}
-                  onChange={() => setDeleteContents(true)}
-                />
-                Delete its lessons and assessments from the draft
-              </label>
-            </fieldset>
+          {item.kind === "section" ? (
+            <p>
+              Remove the section “{entryLabel(item)}”?{" "}
+              {contents.length === 1
+                ? "Its item stays in the course, outside any section."
+                : contents.length
+                  ? `Its ${contents.length} items stay in the course, outside any section.`
+                  : "It has no items."}
+            </p>
+          ) : (
+            <p>
+              Delete “{entryLabel(item)}” from this draft? Published versions and shared files
+              remain unchanged.
+            </p>
           )}
           <div className="actions">
             <button
@@ -327,11 +333,12 @@ function EntryActions({
               className="button danger"
               disabled={disabled}
               onClick={() => {
-                change(current => removeOutlineEntry(current, item, deleteContents));
+                // A section is removed on its own; its items move outside sections.
+                change(current => removeOutlineEntry(current, item));
                 setRemoving(false);
               }}
             >
-              Delete
+              {item.kind === "section" ? "Remove Section" : "Delete"}
             </button>
           </div>
         </Modal>
@@ -502,6 +509,10 @@ export function CourseOutlineEditor({
         if (source.kind === "section") setExpanded(current => [...current, id]);
       }}
       addAfter={item.kind === "lesson" ? () => createLesson(item.sectionId, item.id) : undefined}
+      addInside={item.kind === "section" ? () => createLesson(item.id) : undefined}
+      moved={sectionId => {
+        if (sectionId) setExpanded(current => [...new Set([...current, sectionId])]);
+      }}
     />
   );
   const selection = (item: OutlineEntry) =>
@@ -742,20 +753,31 @@ export function CourseOutlineEditor({
       {!roots.length && (
         <p className="lesson-outline-no-matches">No matching lessons or sections.</p>
       )}
-      <button
-        type="button"
-        className="lesson-outline-add"
-        disabled={disabled}
-        onClick={() => createLesson()}
-      >
-        <Plus size={16} />
-        Add Lesson
-      </button>
+      <div className="lesson-outline-add-row">
+        <button
+          type="button"
+          className="lesson-outline-add"
+          disabled={disabled}
+          onClick={() => createLesson()}
+        >
+          <Plus size={16} />
+          Add Lesson
+        </button>
+        <button
+          type="button"
+          className="lesson-outline-add"
+          disabled={disabled}
+          onClick={createSection}
+        >
+          <Plus size={16} />
+          Add Section
+        </button>
+      </div>
       {bulk === "move" && (
         <Modal title="Move Selected Content" onClose={() => setBulk(undefined)}>
           <Field label="Section">
             <select value={destination} onChange={event => setDestination(event.target.value)}>
-              <option value="">Outside Sections</option>
+              <option value="">No Section (Ungrouped)</option>
               {data.sections.map(item => (
                 <option key={item.id} value={item.id}>
                   {item.title || "Untitled section"}

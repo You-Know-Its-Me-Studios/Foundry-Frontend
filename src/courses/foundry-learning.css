@@ -392,6 +392,11 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* Items inside a section sit indented under its heading; a course without sections stays flat. */
+.learning-course-outline li[data-section] a,
+.learning-reader-outline li[data-section] a {
+  padding-left: 32px;
+}
 .learning-reader-page {
   padding: 0 !important;
   overflow: clip;
