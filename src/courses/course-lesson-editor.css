@@ -74,7 +74,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  padding: 0 0 14px;
+  padding: 8px 0;
+  background: var(--bg);
 }
 .lesson-insert-bar > span {
   color: var(--muted);
@@ -104,9 +105,6 @@
   cursor: default;
 }
 .course-lesson-canvas .foundry-rich-text-toolbar {
-  position: sticky;
-  top: var(--course-editor-toolbar-top, 100px);
-  z-index: 5;
   gap: 3px;
   padding: 7px 0;
   border: 0;
@@ -545,11 +543,23 @@
   .lesson-outline-list {
     max-height: 46dvh;
   }
+  /* One strip that scrolls sideways, like the formatting toolbar below it. */
   .lesson-insert-bar {
+    flex-wrap: nowrap;
     gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .lesson-insert-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .lesson-insert-bar > * {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
   .lesson-insert-bar > span {
-    flex-basis: 100%;
+    margin-right: 2px;
   }
   .lesson-current-block {
     margin-left: 0;

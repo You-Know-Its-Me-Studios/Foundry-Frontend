@@ -195,10 +195,13 @@
   min-height: 420px;
   max-height: none;
 }
-.course-content-editor .foundry-rich-text-toolbar {
+/* A header row and the formatting toolbar stick as one block, so the two rows can never overlap
+ * or leave a gap for scrolled text to show through. */
+.foundry-rich-text-sticky-head {
   position: sticky;
-  top: var(--course-editor-toolbar-top, 0px);
-  z-index: 3;
+  top: var(--course-editor-toolbar-top, 100px);
+  z-index: 5;
+  background: var(--bg);
 }
 .course-insert-options {
   display: grid;

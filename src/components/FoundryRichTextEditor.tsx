@@ -80,6 +80,9 @@ export type FoundryRichTextEditorProps = {
   error?: string;
   disabled?: boolean;
   id?: string;
+  /** A row shown above the formatting toolbar that sticks with it as one block while the text
+   * scrolls, such as the lesson Insert bar. */
+  header?: ReactNode;
 };
 
 export type FoundryDocumentEditorProps = Omit<FoundryRichTextEditorProps, "value" | "onChange"> & {
@@ -133,7 +136,8 @@ export function FoundryDocumentEditor({
   extensions: extraExtensions = noExtensions,
   toolbar,
   onEditor,
-  compact = false
+  compact = false,
+  header
 }: FoundryDocumentEditorProps) {
   const field = useFieldControl(),
     latest = useRef({ onChange }),
@@ -326,146 +330,156 @@ export function FoundryDocumentEditor({
     setLinkOpen(false);
     requestAnimationFrame(() => editor.commands.focus());
   }
-  return (
-    <div className={`foundry-rich-text-editor${error ? " is-invalid" : ""}`}>
-      <div className="foundry-rich-text-toolbar" role="toolbar" aria-label={`${label} Formatting`}>
-        <select
-          aria-label="Text Style"
-          disabled={!editor || disabled}
-          value={heading ? `h${heading}` : "paragraph"}
-          onChange={event => {
-            if (event.target.value === "paragraph") editor?.chain().focus().setParagraph().run();
-            else
-              editor
-                ?.chain()
-                .focus()
-                .setHeading({ level: Number(event.target.value.slice(1)) as 2 | 3 | 4 | 5 | 6 })
-                .run();
-          }}
-        >
-          <option value="paragraph">Paragraph</option>
-          {[2, 3, 4, 5, 6].map(level => (
-            <option key={level} value={`h${level}`}>
-              Heading {level}
-            </option>
-          ))}
-        </select>
-        {controls
-          .filter(
-            control =>
-              !compact ||
-              ["Bold", "Italic", "Bulleted List", "Numbered List"].includes(control.label)
-          )
-          .map(({ label, icon: Icon, active, run }) => (
-            <button
-              key={label}
-              type="button"
-              title={label}
-              aria-label={label}
-              aria-pressed={!!active}
-              disabled={!editor || disabled}
-              onMouseDown={event => event.preventDefault()}
-              onClick={run}
-            >
-              <Icon size={17} />
-            </button>
-          ))}
-        <button
-          type="button"
-          title="Insert or Edit Link"
-          aria-label="Insert or Edit Link"
-          aria-pressed={!!editor?.isActive("link")}
-          disabled={!editor || disabled}
-          onMouseDown={event => event.preventDefault()}
-          onClick={openLink}
-        >
-          <LinkSimple size={17} />
-        </button>
-        {!compact && (
+  const formatting = (
+    <div className="foundry-rich-text-toolbar" role="toolbar" aria-label={`${label} Formatting`}>
+      <select
+        aria-label="Text Style"
+        disabled={!editor || disabled}
+        value={heading ? `h${heading}` : "paragraph"}
+        onChange={event => {
+          if (event.target.value === "paragraph") editor?.chain().focus().setParagraph().run();
+          else
+            editor
+              ?.chain()
+              .focus()
+              .setHeading({ level: Number(event.target.value.slice(1)) as 2 | 3 | 4 | 5 | 6 })
+              .run();
+        }}
+      >
+        <option value="paragraph">Paragraph</option>
+        {[2, 3, 4, 5, 6].map(level => (
+          <option key={level} value={`h${level}`}>
+            Heading {level}
+          </option>
+        ))}
+      </select>
+      {controls
+        .filter(
+          control =>
+            !compact ||
+            ["Bold", "Italic", "Bulleted List", "Numbered List"].includes(control.label)
+        )
+        .map(({ label, icon: Icon, active, run }) => (
           <button
+            key={label}
             type="button"
-            title="Horizontal Rule"
-            aria-label="Horizontal Rule"
+            title={label}
+            aria-label={label}
+            aria-pressed={!!active}
             disabled={!editor || disabled}
             onMouseDown={event => event.preventDefault()}
-            onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+            onClick={run}
           >
-            <Minus size={17} />
+            <Icon size={17} />
           </button>
-        )}
-        {compact && (
-          <details
-            className="lesson-formatting-more"
-            onBlur={event => {
-              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
-                event.currentTarget.open = false;
-            }}
-            onKeyDown={event => {
-              if (event.key === "Escape") {
-                event.currentTarget.open = false;
-                event.currentTarget.querySelector("summary")?.focus();
-              }
+        ))}
+      <button
+        type="button"
+        title="Insert or Edit Link"
+        aria-label="Insert or Edit Link"
+        aria-pressed={!!editor?.isActive("link")}
+        disabled={!editor || disabled}
+        onMouseDown={event => event.preventDefault()}
+        onClick={openLink}
+      >
+        <LinkSimple size={17} />
+      </button>
+      {!compact && (
+        <button
+          type="button"
+          title="Horizontal Rule"
+          aria-label="Horizontal Rule"
+          disabled={!editor || disabled}
+          onMouseDown={event => event.preventDefault()}
+          onClick={() => editor?.chain().focus().setHorizontalRule().run()}
+        >
+          <Minus size={17} />
+        </button>
+      )}
+      {compact && (
+        <details
+          className="lesson-formatting-more"
+          onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
+              event.currentTarget.open = false;
+          }}
+          onKeyDown={event => {
+            if (event.key === "Escape") {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary>More Formatting</summary>
+          <div
+            onClick={event => {
+              if ((event.target as HTMLElement).closest("button"))
+                event.currentTarget.parentElement?.removeAttribute("open");
             }}
           >
-            <summary>More Formatting</summary>
-            <div
-              onClick={event => {
-                if ((event.target as HTMLElement).closest("button"))
-                  event.currentTarget.parentElement?.removeAttribute("open");
-              }}
+            {controls
+              .filter(
+                control =>
+                  !["Bold", "Italic", "Bulleted List", "Numbered List"].includes(control.label)
+              )
+              .map(({ label, icon: Icon, active, run }) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={!!active}
+                  disabled={!editor || disabled}
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={run}
+                >
+                  <Icon size={16} />
+                  {label}
+                </button>
+              ))}
+            <button
+              type="button"
+              disabled={!editor || disabled}
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => editor?.chain().focus().setHorizontalRule().run()}
             >
-              {controls
-                .filter(
-                  control =>
-                    !["Bold", "Italic", "Bulleted List", "Numbered List"].includes(control.label)
-                )
-                .map(({ label, icon: Icon, active, run }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-pressed={!!active}
-                    disabled={!editor || disabled}
-                    onMouseDown={event => event.preventDefault()}
-                    onClick={run}
-                  >
-                    <Icon size={16} />
-                    {label}
-                  </button>
-                ))}
-              <button
-                type="button"
-                disabled={!editor || disabled}
-                onMouseDown={event => event.preventDefault()}
-                onClick={() => editor?.chain().focus().setHorizontalRule().run()}
-              >
-                <Minus size={16} />
-                Divider
-              </button>
-            </div>
-          </details>
-        )}
-        <button
-          type="button"
-          title="Undo"
-          aria-label="Undo"
-          disabled={!editor || disabled || !editor.can().undo()}
-          onMouseDown={event => event.preventDefault()}
-          onClick={() => editor?.chain().focus().undo().run()}
-        >
-          <ArrowCounterClockwise size={17} />
-        </button>
-        <button
-          type="button"
-          title="Redo"
-          aria-label="Redo"
-          disabled={!editor || disabled || !editor.can().redo()}
-          onMouseDown={event => event.preventDefault()}
-          onClick={() => editor?.chain().focus().redo().run()}
-        >
-          <ArrowClockwise size={17} />
-        </button>
-        {editor && toolbar?.(editor)}
-      </div>
+              <Minus size={16} />
+              Divider
+            </button>
+          </div>
+        </details>
+      )}
+      <button
+        type="button"
+        title="Undo"
+        aria-label="Undo"
+        disabled={!editor || disabled || !editor.can().undo()}
+        onMouseDown={event => event.preventDefault()}
+        onClick={() => editor?.chain().focus().undo().run()}
+      >
+        <ArrowCounterClockwise size={17} />
+      </button>
+      <button
+        type="button"
+        title="Redo"
+        aria-label="Redo"
+        disabled={!editor || disabled || !editor.can().redo()}
+        onMouseDown={event => event.preventDefault()}
+        onClick={() => editor?.chain().focus().redo().run()}
+      >
+        <ArrowClockwise size={17} />
+      </button>
+      {editor && toolbar?.(editor)}
+    </div>
+  );
+  return (
+    <div className={`foundry-rich-text-editor${error ? " is-invalid" : ""}`}>
+      {header ? (
+        <div className="foundry-rich-text-sticky-head">
+          {header}
+          {formatting}
+        </div>
+      ) : (
+        formatting
+      )}
       {editor?.isActive("codeBlock") && (
         <div className="foundry-code-options">
           <label>

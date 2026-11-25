@@ -657,39 +657,6 @@ export function CourseContentEditor(props: CourseContentEditorProps) {
           undefined
         }
       >
-        <div className="lesson-insert-bar" role="group" aria-label="Insert lesson content">
-          <span>Insert</span>
-          {[
-            ["image", "Image"],
-            ["video", "Video"],
-            ["audio", "Audio"],
-            ["codeBlock", "Code Block"],
-            ["download", "Download"],
-            ["quiz", "Quiz"],
-            ["exercise", "Practical Exercise"]
-          ].map(([type, label]) => (
-            <button
-              key={type}
-              type="button"
-              disabled={!readyEditor || props.disabled || pending}
-              onMouseDown={event => event.preventDefault()}
-              onClick={() => insertNamed(type)}
-            >
-              {label}
-            </button>
-          ))}
-          <button
-            type="button"
-            disabled={!readyEditor || props.disabled || pending}
-            onMouseDown={event => event.preventDefault()}
-            onClick={() => readyEditor && openInsert(readyEditor)}
-            aria-haspopup="dialog"
-            aria-expanded={insertOpen}
-          >
-            More
-            <Plus size={14} />
-          </button>
-        </div>
         <FoundryDocumentEditor
           compact
           value={props.value}
@@ -701,6 +668,41 @@ export function CourseContentEditor(props: CourseContentEditorProps) {
           id={props.id}
           extensions={extensions}
           onEditor={editorReady}
+          header={
+            <div className="lesson-insert-bar" role="group" aria-label="Insert lesson content">
+              <span>Insert</span>
+              {[
+                ["image", "Image"],
+                ["video", "Video"],
+                ["audio", "Audio"],
+                ["codeBlock", "Code Block"],
+                ["download", "Download"],
+                ["quiz", "Quiz"],
+                ["exercise", "Practical Exercise"]
+              ].map(([type, label]) => (
+                <button
+                  key={type}
+                  type="button"
+                  disabled={!readyEditor || props.disabled || pending}
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => insertNamed(type)}
+                >
+                  {label}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={!readyEditor || props.disabled || pending}
+                onMouseDown={event => event.preventDefault()}
+                onClick={() => readyEditor && openInsert(readyEditor)}
+                aria-haspopup="dialog"
+                aria-expanded={insertOpen}
+              >
+                More
+                <Plus size={14} />
+              </button>
+            </div>
+          }
           toolbar={current => {
             const selection = current.state.selection,
               position = selection.$from.depth ? selection.$from.before(1) : selection.from;
