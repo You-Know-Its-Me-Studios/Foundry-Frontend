@@ -1,13 +1,14 @@
-/* Brand marks (components/BrandMarks.tsx). Each mark is its PNG used as a mask, so its colour
- * and finish come from CSS and it never shows a background box in either theme. */
+/* Brand marks (components/BrandMarks.tsx). Each mark is a bold 24x24 vector drawing used as a
+ * mask, so it stays crisp at any size, its colour and finish come from CSS, and it never shows
+ * a background box in either theme. */
 :root {
   --proofline-approved: #15803d;
   --package-xray-metal: linear-gradient(135deg, #3f4652 0%, #8b93a1 32%, #4b5260 52%, #a3abb8 74%, #3a414c 100%);
 }
-/* Dark mode keeps the metal a step below white, so the white highlight still reads against it. */
+/* Dark mode: bright metal, so the mark reads clearly between sweeps. */
 :root[data-theme="dark"] {
   --proofline-approved: #22c55e;
-  --package-xray-metal: linear-gradient(135deg, #7b8491 0%, #bcc3cd 30%, #848d9a 52%, #c9cfd8 72%, #6f7885 100%);
+  --package-xray-metal: linear-gradient(135deg, #b8c2d0 0%, #ffffff 30%, #c3ccd8 52%, #ffffff 72%, #aab4c2 100%);
 }
 .brand-mark {
   position: relative;
@@ -28,8 +29,8 @@
 /* Package X-Ray: brushed metal with a diagonal specular sweep. */
 .package-xray-mark {
   background: var(--package-xray-metal);
-  -webkit-mask-image: url("../assets/icons/package-xray.png");
-  mask-image: url("../assets/icons/package-xray.png");
+  -webkit-mask-image: url("../assets/icons/package-xray.svg");
+  mask-image: url("../assets/icons/package-xray.svg");
 }
 .package-xray-mark::after {
   content: "";
@@ -78,8 +79,8 @@
 /* Proofline: approved green when earned, muted while in progress. */
 .proofline-mark {
   background: var(--muted);
-  -webkit-mask-image: url("../assets/icons/proofline.png");
-  mask-image: url("../assets/icons/proofline.png");
+  -webkit-mask-image: url("../assets/icons/proofline.svg");
+  mask-image: url("../assets/icons/proofline.svg");
 }
 .proofline-mark[data-earned="true"] {
   background: var(--proofline-approved);

@@ -93,7 +93,7 @@ export function ProoflineProgress({ profileId, version }: { profileId: string; v
   return (
     <section className={styles.card} aria-labelledby="proofline-progress-heading">
       <header className={styles.header}>
-        <ProoflineMark earned={status.earned} size={28} />
+        <ProoflineMark earned={status.earned} size={32} />
         <div>
           <h2 id="proofline-progress-heading">{status.earned ? "Proofline Approved" : "Proofline Progress"}</h2>
           <p className="small muted">

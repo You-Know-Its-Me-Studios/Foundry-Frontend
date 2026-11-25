@@ -171,7 +171,7 @@ function FileXRay({
           <span className={styles.publisher}>
             {publisher.prooflineEarned && (
               <span className={styles.proofline}>
-                <ProoflineMark earned size={16} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} /> Proofline Approved
+                <ProoflineMark earned size={22} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} /> Proofline Approved
               </span>
             )}
             {publisher.verified && (
@@ -206,7 +206,7 @@ export function PackageXRay({ productId, creator }: { productId: string; creator
     <section className={styles.xray} aria-labelledby="package-xray-heading">
       <div className={styles.header}>
         <h3 id="package-xray-heading">
-          <PackageXRayMark size={20} /> Package X-Ray
+          <PackageXRayMark size={24} /> Package X-Ray
         </h3>
         {state.data.releaseVersion && <p className="small muted">Version {state.data.releaseVersion}</p>}
       </div>

@@ -209,10 +209,10 @@ export function MarketCard({
         {product.releaseState !== "preorder" && (
           <span className="market-card-trust">
             <span className="market-card-scanned" title="Malware-scanned downloads" aria-label="Malware-scanned downloads" role="img">
-              <ShieldCheck size={18} aria-hidden="true" />
+              <ShieldCheck size={22} weight="bold" aria-hidden="true" />
             </span>
             <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
-              <PackageXRayMark size={18} />
+              <PackageXRayMark size={22} />
             </span>
           </span>
         )}

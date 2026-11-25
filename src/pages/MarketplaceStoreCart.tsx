@@ -102,7 +102,7 @@ export function MarketplaceStore() {
                 <div className="inline-badges">
                   <h1>{s.name}</h1>
                   {ownerProof.data?.proofline?.earned && (
-                    <ProoflineMark earned size={22} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
+                    <ProoflineMark earned size={24} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
                   )}
                   {s.demo && <Badge>Sample</Badge>}
                 </div>

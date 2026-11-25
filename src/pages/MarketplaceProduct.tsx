@@ -521,7 +521,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 <ErrorBox error={task.error} />
                 <ul className="market-trust-list" aria-label="Safety and Delivery">
                   <li>
-                    <ShieldCheck size={16} aria-hidden="true" />
+                    <ShieldCheck size={20} weight="bold" aria-hidden="true" />
                     <span>Malware-scanned downloads</span>
                   </li>
                   {!preview && !!xray.data?.files.length && (
@@ -533,7 +533,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         title="Package X-Ray: View inspection summary"
                         onClick={openPackageXRay}
                       >
-                        <PackageXRayMark size={26} />
+                        <PackageXRayMark size={30} />
                       </button>
                     </li>
                   )}
