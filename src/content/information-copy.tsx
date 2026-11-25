@@ -88,6 +88,11 @@ export const pages: Record<string, PageCopy> = {
               self-reported, and a confirmed contribution identifies particular work rather than
               certifying an entire skill set.
             </p>
+            <p>
+              <Link to="/security#proofline">Proofline</Link>, Foundry&apos;s green approval mark,
+              is earned from what the platform records: a verified identity, shipped work, real
+              traction and a profile in good standing. It cannot be bought.
+            </p>
           </>
         )
       },
@@ -110,8 +115,10 @@ export const pages: Record<string, PageCopy> = {
           <p>
             <Link to="/marketplace">Marketplace</Link> connects games, tools, assets and other
             digital products with their creators. Review the deliverables, compatibility, license
-            and update terms, then keep acquired products in your Library. Creators start with a
-            private storefront draft and complete seller setup before publishing.
+            and update terms, then keep acquired products in your Library. Every release file is
+            inspected by <Link to="/security#package-xray">Package X-Ray</Link> before anyone can
+            download it. Creators start with a private storefront draft and complete seller setup
+            before publishing.
           </p>
         )
       },
@@ -151,7 +158,7 @@ export const pages: Record<string, PageCopy> = {
   security: {
     title: "Security & Trust",
     intro:
-      "How Foundry inspects uploaded files, isolates downloads, processes payments, and protects member accounts and identity verification data.",
+      "How Package X-Ray inspects uploaded files, how Proofline is earned, and how Foundry isolates downloads, processes payments, and protects member accounts and identity verification data.",
     sections: [
       {
         id: "files",
@@ -160,15 +167,80 @@ export const pages: Record<string, PageCopy> = {
           <>
             <p>
               Every file uploaded to Foundry, Alloy, Courses, or the Marketplace passes automated
-              file inspection and a known-threat check before it becomes downloadable. Files that
-              fail inspection or trigger a threat detection are quarantined and blocked from
-              distribution.
+              file inspection and a known-threat check before it becomes downloadable, and each
+              Marketplace release file gets a <a href="#package-xray">Package X-Ray</a> summary.
+              Files that fail inspection or trigger a threat detection are quarantined and blocked
+              from distribution.
             </p>
             <p>
               Approved downloads are served from isolated Cloudflare R2 delivery origins using
               short-lived, signed access links. For ZIP packages where the creator enables preview,
               buyers can inspect the file tree and README directly in the browser via{" "}
               <strong>What’s Inside</strong> before downloading anything to their machine.
+            </p>
+          </>
+        )
+      },
+      {
+        id: "package-xray",
+        title: "Package X-Ray",
+        body: (
+          <>
+            <p>
+              Package X-Ray inspects every Marketplace release file before anyone can download it.
+              It reads files without running them: archives are opened within fixed size and
+              file-count limits, and binaries and PDFs are examined as data. Nothing in a package is
+              executed.
+            </p>
+            <p>Each file&apos;s Package X-Ray card shows buyers:</p>
+            <ul>
+              <li>Whether it holds readable source or compiled binaries, broken down by file extension.</li>
+              <li>The public hostnames the package names, so you can see where it may connect.</li>
+              <li>The kinds of system access its code refers to, such as files, processes or the network.</li>
+              <li>Its SHA-256 checksum, so a download can be checked against it.</li>
+              <li>A Files &amp; README preview of the package, when the seller turns it on.</li>
+            </ul>
+            <p>
+              Package X-Ray never shows a seller&apos;s source code, file contents, names or secrets;
+              it reports counts, categories and hostnames only. It is an automated static summary,
+              not a guarantee that a file is safe. Review a package before you run it, and report
+              anything suspicious from its listing.
+            </p>
+          </>
+        )
+      },
+      {
+        id: "proofline",
+        title: "Proofline",
+        body: (
+          <>
+            <p>
+              The green Proofline mark appears on a member&apos;s Profile, Storefront and Package
+              X-Ray cards when Foundry&apos;s records show all four milestones:
+            </p>
+            <ol>
+              <li>
+                <strong>Verified identity.</strong> Government-ID verification through Didit.
+              </li>
+              <li>
+                <strong>Shipped work.</strong> At least one listed Marketplace product, with its
+                files cleared by Package X-Ray, or a published course.
+              </li>
+              <li>
+                <strong>Real traction.</strong> 5 unique members across your work through
+                purchases, free claims, downloads or course enrollments, or 1 accepted team role on a
+                public project.
+              </li>
+              <li>
+                <strong>Complete profile in good standing.</strong> A profile photo and bio, and no
+                active restriction on the account.
+              </li>
+            </ol>
+            <p>
+              Proofline is computed automatically from platform activity each time it is shown. It
+              cannot be bought, requested or edited by hand, and it is removed on its own if a
+              milestone stops holding, such as when an account&apos;s standing changes. Track your
+              progress in <Link to="/workspace/settings?tab=profile">Profile Settings</Link>.
             </p>
           </>
         )
@@ -219,7 +291,8 @@ export const pages: Record<string, PageCopy> = {
             <Link to="/biometric-data-policy" target="_blank" rel="noopener noreferrer">
               Biometric Data Policy
             </Link>{" "}
-            for full details.
+            for full details. A verified identity is also the first{" "}
+            <a href="#proofline">Proofline</a> milestone.
           </p>
         )
       },
@@ -546,6 +619,17 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         </p>
       ],
       [
+        "How Do I Earn the Proofline Badge?",
+        <p>
+          Proofline is earned automatically while four milestones hold: a verified identity, shipped
+          work, real traction (5 unique members across your work, or an accepted team role on a
+          public project) and a complete profile in good standing. It cannot be bought, and it leaves
+          on its own if a milestone stops holding. Track your progress in{" "}
+          <Link to="/workspace/settings?tab=profile">Profile Settings</Link>.{" "}
+          <Link to="/security#proofline">About Proofline</Link>
+        </p>
+      ],
+      [
         "How Do I Recover Access?",
         <p>
           Choose <Link to="/forgot-password">Forgot password?</Link> to enable email sign-in or
@@ -761,6 +845,16 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           Files stay private until file inspection passes. Inspection checks structure and available
           threat data; it does not guarantee safety. Preorders need an announced date within 180
           days and clearly describe the future deliverable.
+        </p>
+      ],
+      [
+        "What Is Package X-Ray?",
+        <p>
+          Package X-Ray is Foundry&apos;s automated inspection of every Marketplace release file.
+          Nothing is executed. Each file&apos;s card shows readable source or binaries, the public
+          hosts it names, the system access it refers to and its SHA-256 checksum, without showing
+          the seller&apos;s source code. It is a static summary, not a safety guarantee.{" "}
+          <Link to="/security#package-xray">How Package X-Ray works</Link>
         </p>
       ],
       [

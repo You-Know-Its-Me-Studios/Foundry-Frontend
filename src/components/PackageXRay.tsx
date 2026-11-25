@@ -235,6 +235,9 @@ export function PackageXRay({ productId, creator }: { productId: string; creator
         refresh={() => void state.refresh()}
         refreshing={state.refreshing}
       />
+      <Link className={`small text-link ${styles.explain}`} to="/security#package-xray">
+        How Package X-Ray works
+      </Link>
     </section>
   );
 }

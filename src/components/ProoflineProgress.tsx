@@ -103,7 +103,10 @@ export function ProoflineProgress({ profileId, version }: { profileId: string; v
           <p className="small muted">
             {status.earned
               ? "Your Proofline badge is live on your Profile, Storefront and Package X-Ray cards."
-              : `${status.completedCount} of ${status.totalCount} milestones complete`}
+              : `${status.completedCount} of ${status.totalCount} milestones complete`}{" "}
+            <Link className="text-link" to="/security#proofline">
+              About Proofline
+            </Link>
           </p>
         </div>
       </header>

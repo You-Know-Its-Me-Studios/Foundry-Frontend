@@ -32,12 +32,12 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/about": {
     title: "About Foundry",
     description:
-      "A community for indie builders shipping software, dev tools, and games, often with AI. Show your work, learn, find collaborators, and sell what you make."
+      "A community for indie builders shipping software, dev tools, and games, often with AI. Show your work, earn Proofline, find collaborators, and sell downloads inspected by Package X-Ray."
   },
   "/security": {
     title: "Security & Trust",
     description:
-      "How Foundry scans uploaded files, isolates downloads, processes direct Stripe payments, and protects account and identity data."
+      "How Package X-Ray inspects uploaded files, how Proofline is earned, and how Foundry isolates downloads, processes direct Stripe payments, and protects account and identity data."
   },
   "/how-it-works": {
     title: "How It Works",
@@ -47,7 +47,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/help": {
     title: "Help & Support",
     description:
-      "Help with Foundry accounts, profiles, project publication, applications, offers, privacy controls, and community access."
+      "Help with Foundry accounts, profiles, Proofline, Package X-Ray, project publication, applications, offers, privacy controls, and community access."
   },
   "/guidelines": {
     title: "Community Guidelines",

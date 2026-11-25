@@ -198,6 +198,9 @@
 .copy {
   white-space: nowrap;
 }
+.explain {
+  justify-self: start;
+}
 /* Stamped spec plates: the release version, the checksum and outbound hosts. */
 .version,
 .hash,

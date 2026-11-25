@@ -519,6 +519,9 @@ export function ProofStrip({ profileId }: { profileId: string }) {
           <li key={fact}>{fact}</li>
         ))}
       </ul>
+      <Link className="small text-link" to="/security#proofline">
+        About Proofline
+      </Link>
     </section>
   );
 }
