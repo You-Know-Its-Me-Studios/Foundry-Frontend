@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BookOpen, CaretDown, CaretUp, Eye, Plus, SidebarSimple } from "@phosphor-icons/react";
 import { useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Badge, ErrorBox, Modal } from "../components/ui";
@@ -110,8 +110,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     [pending, setPending] = useState(false),
     [publishing, setPublishing] = useState(false),
     [replacing, setReplacing] = useState(false),
-    [readinessOpen, setReadinessOpen] = useState(false),
-    [notice, setNotice] = useState("");
+    [readinessOpen, setReadinessOpen] = useState(false);
   const [focus, setFocus] = useState<{ path: string; request: number }>(),
     [removeAssessment, setRemoveAssessment] = useState<string>(),
     [discard, setDiscard] = useState(false),
@@ -247,7 +246,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
   const change = (fn: (data: CourseData) => CourseData) => {
     setError(undefined);
     setIssues([]);
-    setNotice("");
     editor.update(fn);
   };
   const select = (kind: "lesson" | "assessment", selected: string) => {
@@ -394,6 +392,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         jump(result.issues[0].path);
         return;
       }
+      const republishing = !!editor.course?.publishedVersion;
       try {
         await courseServices.publish(id, saved.revision, saved.data.updateMessage);
       } catch (cause) {
@@ -403,8 +402,11 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         }
         throw cause;
       }
-      await editor.reload(true);
-      setNotice("Course published. Learners now see this version.");
+      // Like the Marketplace editor, a successful publish opens the live page.
+      allowLeave.current = true;
+      editor.forgetRecovery();
+      toast(republishing ? "Course changes published." : "Course published.");
+      navigate(coursePath(id));
     } finally {
       setPublishing(false);
     }
@@ -490,6 +492,8 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
   // Step 1 ownership uses the same mapping as jump(), so the redirect lands on the tab that owns the field.
   const firstDetailsIssue = readinessIssues.find(({ issue }) => areaFor(issue.path) === "course-page")?.issue;
   const detailsBlocked = !!firstDetailsIssue || sellBlocked;
+  // A published course with nothing unpublished has nothing to publish, so What Changed is not asked for.
+  const upToDate = course.state === "published" && !editor.hasDraft && !editor.dirty;
   const blockedReason = uploading
     ? "Wait for files to finish uploading and attaching."
     : editor.conflict
@@ -695,17 +699,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         </aside>
         <div className="course-workspace-main">
           <div className="course-workspace-feedback">
-            {notice && (
-              <p className="notice" role="status">
-                {notice}
-                {notice.startsWith("Course published") && (
-                  <>
-                    {" "}
-                    <Link to={`/learning/courses/${encodeURIComponent(id)}`}>View Course</Link>
-                  </>
-                )}
-              </p>
-            )}
             {editor.recoveryNotice && (
               <p className="notice" role="status">
                 {editor.recoveryNotice}
@@ -816,7 +809,11 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         </div>
       </div>
       <div className="course-editor-footer">
-          {checking && !checklist ? (
+          {upToDate ? (
+            <span className="course-footer-status" data-ready="true">
+              ✓ Published
+            </span>
+          ) : checking && !checklist ? (
             <span className="course-footer-status">Checking requirements…</span>
           ) : checkError ? (
             <span className="course-footer-status">
@@ -888,7 +885,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                 Next: Lessons →
               </button>
             )}
-            {area === "lessons" && detailsBlocked ? (
+            {area === "lessons" && detailsBlocked && !upToDate ? (
               <button
                 type="button"
                 className="button primary"
@@ -909,10 +906,12 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               <button
                 type="button"
                 className="button primary"
-                disabled={publishing || pending || !!blockedReason || blockers.length > 0}
+                disabled={upToDate || publishing || pending || !!blockedReason || blockers.length > 0}
                 onClick={() => void run(publishCourse)}
               >
-                {publishing
+                {upToDate
+                  ? "Published"
+                  : publishing
                   ? "Publishing…"
                   : course.publishedVersion
                     ? "Publish Changes"
