@@ -18,7 +18,7 @@ import { Link } from "./ApplicationNavigation";
 import { InlineLoader } from "./loading/Loaders";
 import { marketFileSize, money } from "./MarketplaceUI";
 import { ResponsiveMedia } from "./ResponsiveMedia";
-import { DateLabel, ErrorBox, Field } from "./ui";
+import { DateLabel, ErrorBox } from "./ui";
 import type { MarketProduct } from "../domain/marketplace";
 import { ServiceError } from "../domain/models";
 import { profilePath } from "../domain/profile-path";
@@ -583,38 +583,28 @@ function LinkChoices({
     </div>
   );
 }
-/** Editor picker for cross-links: links already chosen and the creator's own items first, then
- * any public item found by search. Up to five. */
+/** Editor picker for cross-links: links already chosen, then the creator's own items. Creators
+ * link only their own items (the server enforces it). Up to five. */
 function CrossLinkPicker({
   resource,
   legend,
   hint,
-  searchLabel,
   noun,
   value,
   onChange,
   own,
-  search,
   resolve
 }: {
   resource: string;
   legend: string;
   hint: string;
-  searchLabel: string;
   noun: string;
   value: string[];
   onChange: (ids: string[]) => void;
   own: { data?: LinkChoice[]; loading: boolean; error?: Error };
-  search: (query: string) => Promise<LinkChoice[]>;
   resolve: (id: string) => Promise<LinkChoice>;
 }) {
-  const [query, setQuery] = useState("");
-  const text = query.trim(),
-    searching = text.length >= 2;
-  const found = useExpansion(`${resource}:search:${text}`, () => search(text), {
-    enabled: searching
-  });
-  const known = [...(own.data || []), ...(searching ? found.data || [] : [])];
+  const known = own.data || [];
   const unknown = value.filter(id => !known.some(choice => choice.id === id));
   const named = useExpansion(
     `${resource}:chosen:${unknown.join(",")}`,
@@ -624,16 +614,13 @@ function CrossLinkPicker({
   const titled = [...known, ...(named.data || [])];
   const primary = [
     ...value.map(id => titled.find(choice => choice.id === id && choice.title) || { id }),
-    ...(own.data || []).filter(choice => !value.includes(choice.id))
+    ...known.filter(choice => !value.includes(choice.id))
   ];
-  const results = searching
-    ? (found.data || []).filter(choice => !primary.some(item => item.id === choice.id))
-    : [];
   return (
     <fieldset className={styles.editor}>
       <legend className="field-label">{legend}</legend>
       <p className="small muted">{hint}</p>
-      <ErrorBox error={own.error || found.error || named.error} />
+      <ErrorBox error={own.error || named.error} />
       {own.loading && !own.data && <InlineLoader label={`Loading Your ${noun}s…`} />}
       <LinkChoices
         choices={primary}
@@ -643,13 +630,8 @@ function CrossLinkPicker({
           named.loading ? "Loading…" : `A ${noun.toLowerCase()} that is no longer available`
         }
       />
-      <Field label={searchLabel}>
-        <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
-      </Field>
-      {searching && found.loading && !found.data && <InlineLoader label="Searching…" />}
-      <LinkChoices choices={results} value={value} onChange={onChange} unavailable="" />
-      {searching && found.data && !found.data.length && (
-        <p className="small muted">No published {noun.toLowerCase()}s match this search.</p>
+      {own.data && !primary.length && (
+        <p className="small muted">You have no published {noun.toLowerCase()}s to link yet.</p>
       )}
     </fieldset>
   );
@@ -676,21 +658,11 @@ export function RelatedCoursesEditor({
     <CrossLinkPicker
       resource="related-courses"
       legend="Related Courses (Optional)"
-      hint={`Link up to ${LINK_LIMIT} published Foundry courses that teach this product or how to use it. Your product page links to each one.`}
-      searchLabel="Find a Published Course"
+      hint={`Link up to ${LINK_LIMIT} of your published Foundry courses that teach this product or how to use it. Your product page links to each one.`}
       noun="Course"
       value={value}
       onChange={onChange}
       own={own}
-      search={query =>
-        courseServices
-          .list(1, false, { q: query })
-          .then(page =>
-            page.items
-              .filter(course => !course.demo)
-              .map(course => ({ id: course.id, title: course.title }))
-          )
-      }
       resolve={id =>
         linkedTitle(id, () => courseServices.overview(id).then(read => read.course.title))
       }
@@ -722,21 +694,11 @@ export function CompanionProductsEditor({
     <CrossLinkPicker
       resource="companion-products"
       legend="Companion Products (Optional)"
-      hint={`Link up to ${LINK_LIMIT} Marketplace products this course uses or pairs with. Your course page and its last lesson link to each one.`}
-      searchLabel="Find a Marketplace Product"
+      hint={`Link up to ${LINK_LIMIT} of your Marketplace products this course uses or pairs with. Your course page and its last lesson link to each one.`}
       noun="Product"
       value={value}
       onChange={onChange}
       own={own}
-      search={query =>
-        marketplaceServices
-          .search({ q: query, pageSize: 8 })
-          .then(page =>
-            page.items
-              .filter(product => !product.demo)
-              .map(product => ({ id: product.id, title: product.title }))
-          )
-      }
       resolve={id =>
         linkedTitle(id, () => marketplaceServices.product(id).then(read => read.product.title))
       }
