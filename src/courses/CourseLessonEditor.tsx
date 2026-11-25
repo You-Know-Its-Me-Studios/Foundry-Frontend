@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Field, Modal } from "../components/ui";
 import type { CourseData, CourseExercise, CourseLesson } from "../domain/courses";
 import { CourseContentEditor } from "./CourseContentEditor";
@@ -196,17 +196,20 @@ export function CourseLessonsFields({
         <Modal
           title={exercise.title || "Practical Exercise (Optional)"}
           onClose={() => setExerciseId(undefined)}
+          className="course-exercise-modal"
         >
-          <CourseExerciseFields data={data} change={change} exercise={exercise} error={error} />
-          <div className="actions">
-            <button
-              type="button"
-              className="button"
-              disabled={disabled}
-              onClick={() => setExerciseId(undefined)}
-            >
-              Done
-            </button>
+          <div className="course-exercise-body">
+            <CourseExerciseFields
+              key={exercise.id}
+              data={data}
+              change={change}
+              exercise={exercise}
+              error={error}
+              issuePath={issuePath}
+              issueRequest={issueRequest}
+            />
+          </div>
+          <footer className="course-exercise-footer">
             <button
               type="button"
               className="button subtle danger"
@@ -215,7 +218,15 @@ export function CourseLessonsFields({
             >
               Remove Exercise
             </button>
-          </div>
+            <button
+              type="button"
+              className="button"
+              disabled={disabled}
+              onClick={() => setExerciseId(undefined)}
+            >
+              Done
+            </button>
+          </footer>
         </Modal>
       )}
       {removeExercise && (
@@ -262,18 +273,42 @@ export function CourseLessonsFields({
     </section>
   );
 }
+type GuidanceField = "expectedResult" | "hints" | "checkingCriteria" | "solution";
+const guidanceFields: { key: GuidanceField; tab: string; label: string }[] = [
+  { key: "expectedResult", tab: "Expected Result", label: "Expected Result (Optional)" },
+  { key: "hints", tab: "Hints", label: "Hints (Optional)" },
+  { key: "checkingCriteria", tab: "Criteria", label: "Result-Checking Criteria (Optional)" },
+  { key: "solution", tab: "Solution", label: "Explained Solution (Optional)" }
+];
 export function CourseExerciseFields({
   data,
   change,
   exercise,
-  error
+  error,
+  issuePath,
+  issueRequest
 }: {
   data: CourseData;
   change: (update: (data: CourseData) => CourseData) => void;
   exercise: CourseExercise;
   error: (path: string) => string | undefined;
+  issuePath?: string;
+  issueRequest?: number;
 }) {
   const path = `exercises.${data.exercises.findIndex(item => item.id === exercise.id)}`;
+  const ids = useId();
+  const tabId = (key: GuidanceField) => `${ids}-${key}-tab`,
+    panelId = (key: GuidanceField) => `${ids}-${key}-panel`;
+  const [tab, setTab] = useState<GuidanceField>(
+    () => guidanceFields.find(item => error(`${path}.${item.key}`))?.key || "expectedResult"
+  );
+  // A validation link to a guidance field opens its tab before the editor focuses the field.
+  useEffect(() => {
+    const target = guidanceFields.find(
+      item => issuePath === `${path}.${item.key}` || issuePath?.startsWith(`${path}.${item.key}.`)
+    );
+    if (target) setTab(target.key);
+  }, [issuePath, issueRequest, path]);
   const update = (patch: Partial<CourseExercise>) =>
     change(current => ({
       ...current,
@@ -281,107 +316,167 @@ export function CourseExerciseFields({
         item.id === exercise.id ? { ...item, ...patch } : item
       )
     }));
+  const moveTab = (key: string) => {
+    const index = guidanceFields.findIndex(item => item.key === tab);
+    const next =
+      key === "ArrowRight"
+        ? index + 1
+        : key === "ArrowLeft"
+          ? index - 1
+          : key === "Home"
+            ? 0
+            : key === "End"
+              ? guidanceFields.length - 1
+              : undefined;
+    if (next === undefined) return false;
+    const item = guidanceFields[(next + guidanceFields.length) % guidanceFields.length];
+    setTab(item.key);
+    document.getElementById(tabId(item.key))?.focus();
+    return true;
+  };
   return (
-    <div className="form-stack" data-course-path={path}>
-      <p className="small muted">
+    <div className="course-exercise-editor" data-course-path={path}>
+      <p className="small muted course-exercise-intro">
         Exercises are optional. When you add one, give it a title and clear instructions. Add only
         the supporting guidance learners need.
       </p>
-      <TextField
-        label="Exercise Title"
-        required
-        path={`${path}.title`}
-        value={exercise.title}
-        change={title => update({ title })}
-        error={error(`${path}.title`)}
-      />
-      <TextField
-        label="Instructions"
-        area
-        required
-        path={`${path}.instructions`}
-        value={exercise.instructions}
-        change={instructions => update({ instructions })}
-        error={error(`${path}.instructions`)}
-      />
-      <TextField
-        label="Expected Result (Optional)"
-        area
-        path={`${path}.expectedResult`}
-        value={exercise.expectedResult || ""}
-        change={expectedResult => update({ expectedResult })}
-        error={error(`${path}.expectedResult`)}
-      />
-      <TextField
-        label="Hints (Optional)"
-        area
-        path={`${path}.hints`}
-        value={exercise.hints || ""}
-        change={hints => update({ hints })}
-      />
-      <TextField
-        label="Result-Checking Criteria (Optional)"
-        area
-        path={`${path}.checkingCriteria`}
-        value={exercise.checkingCriteria}
-        change={checkingCriteria => update({ checkingCriteria })}
-      />
-      <TextField
-        label="Explained Solution (Optional)"
-        area
-        path={`${path}.solution`}
-        value={exercise.solution}
-        change={solution => update({ solution })}
-      />
-      <CheckField
-        label="Offer private exercise feedback"
-        path={`${path}.feedback`}
-        checked={!!exercise.feedback}
-        change={enabled => update({ feedback: enabled ? { responseHours: 24 } : undefined })}
-      />
-      {exercise.feedback && (
-        <div className="form-grid">
-          <div data-course-path={`${path}.feedback.responseHours`}>
-            <Field
-              label="Promised Response Time (Hours)"
-              required
-              error={error(`${path}.feedback.responseHours`)}
-            >
-              <input
-                type="number"
-                min={1}
-                step="any"
-                value={exercise.feedback.responseHours}
-                onChange={event =>
-                  update({
-                    feedback: { ...exercise.feedback!, responseHours: Number(event.target.value) }
-                  })
-                }
-              />
-            </Field>
-          </div>
-          <div data-course-path={`${path}.feedback.maxRounds`}>
-            <Field
-              label="Maximum Feedback Rounds (Optional)"
-              error={error(`${path}.feedback.maxRounds`)}
-            >
-              <input
-                type="number"
-                min={1}
-                value={exercise.feedback.maxRounds || ""}
-                onChange={event =>
-                  update({
-                    feedback: {
-                      ...exercise.feedback!,
-                      maxRounds: event.target.value ? Number(event.target.value) : undefined
-                    }
-                  })
-                }
-              />
-            </Field>
-          </div>
+      <div className="course-exercise-columns">
+        <div className="course-exercise-primary">
+          <TextField
+            label="Exercise Title"
+            required
+            path={`${path}.title`}
+            value={exercise.title}
+            change={title => update({ title })}
+            error={error(`${path}.title`)}
+          />
+          <TextField
+            label="Instructions"
+            area
+            required
+            path={`${path}.instructions`}
+            value={exercise.instructions}
+            change={instructions => update({ instructions })}
+            error={error(`${path}.instructions`)}
+          />
         </div>
-      )}
+        <div className="course-exercise-support">
+          <section className="course-exercise-guidance" aria-labelledby={`${ids}-guidance`}>
+            <h3 id={`${ids}-guidance`} className="sr-only">
+              Supporting Guidance
+            </h3>
+            <div
+              className="course-exercise-tabs"
+              role="tablist"
+              aria-labelledby={`${ids}-guidance`}
+              onKeyDown={event => {
+                if (moveTab(event.key)) event.preventDefault();
+              }}
+            >
+              {guidanceFields.map(item => {
+                const filled = !!exercise[item.key]?.trim(),
+                  invalid = !!error(`${path}.${item.key}`);
+                return (
+                  <button
+                    key={item.key}
+                    id={tabId(item.key)}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === item.key}
+                    aria-controls={panelId(item.key)}
+                    tabIndex={tab === item.key ? 0 : -1}
+                    onClick={() => setTab(item.key)}
+                  >
+                    {item.tab}
+                    {(invalid || filled) && (
+                      <span
+                        className="course-exercise-tab-dot"
+                        data-error={invalid || undefined}
+                        aria-hidden="true"
+                      />
+                    )}
+                    {(invalid || filled) && (
+                      <span className="sr-only">{invalid ? ", needs attention" : ", has content"}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {guidanceFields.map(item => (
+              // Every panel stays mounted, so switching tabs keeps each editor's undo history.
+              <div
+                key={item.key}
+                id={panelId(item.key)}
+                className="course-exercise-tabpanel"
+                role="tabpanel"
+                aria-labelledby={tabId(item.key)}
+                hidden={tab !== item.key}
+              >
+                <TextField
+                  label={item.label}
+                  area
+                  path={`${path}.${item.key}`}
+                  value={exercise[item.key] || ""}
+                  change={value => update({ [item.key]: value })}
+                  error={error(`${path}.${item.key}`)}
+                />
+              </div>
+            ))}
+          </section>
+          <section className="course-exercise-feedback" aria-labelledby={`${ids}-feedback`}>
+            <h3 id={`${ids}-feedback`}>Private Feedback</h3>
+            <CheckField
+              label="Offer private exercise feedback"
+              path={`${path}.feedback`}
+              checked={!!exercise.feedback}
+              change={enabled => update({ feedback: enabled ? { responseHours: 24 } : undefined })}
+            />
+            {exercise.feedback && (
+              <div className="course-exercise-feedback-grid">
+                <div data-course-path={`${path}.feedback.responseHours`}>
+                  <Field
+                    label="Response Time (Hours)"
+                    required
+                    error={error(`${path}.feedback.responseHours`)}
+                  >
+                    <input
+                      type="number"
+                      min={1}
+                      step="any"
+                      value={exercise.feedback.responseHours}
+                      onChange={event =>
+                        update({
+                          feedback: {
+                            ...exercise.feedback!,
+                            responseHours: Number(event.target.value)
+                          }
+                        })
+                      }
+                    />
+                  </Field>
+                </div>
+                <div data-course-path={`${path}.feedback.maxRounds`}>
+                  <Field label="Max Rounds (Optional)" error={error(`${path}.feedback.maxRounds`)}>
+                    <input
+                      type="number"
+                      min={1}
+                      value={exercise.feedback.maxRounds || ""}
+                      onChange={event =>
+                        update({
+                          feedback: {
+                            ...exercise.feedback!,
+                            maxRounds: event.target.value ? Number(event.target.value) : undefined
+                          }
+                        })
+                      }
+                    />
+                  </Field>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -604,3 +604,260 @@
     min-height: 44px;
   }
 }
+/* Practical Exercise editor: a wide workspace whose header and footer stay in place while the
+ * fields scroll. Its selectors carry [open] to outrank the shared Foundry dialog rules, and its
+ * editors replace the borderless lesson-canvas styling they would otherwise inherit. */
+.app-dialog.course-exercise-modal[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(92vw, 980px);
+  max-width: 980px;
+  max-height: 90dvh;
+  padding: 0;
+  overflow: hidden;
+}
+.app-dialog.course-exercise-modal[open] > .dialog-head {
+  flex: none;
+  margin: 0;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.course-exercise-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px;
+}
+.course-exercise-footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.course-exercise-editor {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.course-exercise-intro {
+  margin: 0;
+}
+.course-exercise-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.course-exercise-primary,
+.course-exercise-support {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.app-dialog.course-exercise-modal[open] .field {
+  margin: 0;
+}
+/* Every formatting control, Redo included, stays on one row. */
+.app-dialog.course-exercise-modal[open] .foundry-rich-text-toolbar {
+  flex-wrap: nowrap;
+  gap: 0;
+  padding: 4px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: var(--foundry-radius, 7px) var(--foundry-radius, 7px) 0 0;
+  background: var(--panel2);
+}
+.app-dialog.course-exercise-modal[open] .foundry-rich-text-toolbar::-webkit-scrollbar {
+  display: none;
+}
+.app-dialog.course-exercise-modal[open] .foundry-rich-text-toolbar > * {
+  flex-shrink: 0;
+}
+.app-dialog.course-exercise-modal[open] .foundry-rich-text-toolbar select {
+  width: auto;
+  min-width: 0;
+  height: 26px;
+  min-height: 26px;
+  padding: 2px 22px 2px 6px;
+  border-color: transparent;
+  background-color: transparent;
+  font-size: 13px;
+}
+.app-dialog.course-exercise-modal[open] .foundry-rich-text-toolbar > button {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 26px;
+  padding: 0;
+}
+.app-dialog.course-exercise-modal[open] .foundry-rich-text-input {
+  min-height: 132px;
+  max-height: none;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--control-boundary, #82897e);
+  border-radius: 0 0 var(--foundry-radius, 7px) var(--foundry-radius, 7px);
+  background: var(--panel);
+  font: 14px/1.6 var(--body);
+}
+.app-dialog.course-exercise-modal[open] .foundry-rich-text-input:focus-visible {
+  margin: 0;
+  padding-left: 12px;
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.app-dialog.course-exercise-modal[open]
+  :is(.foundry-rich-text-editor.is-invalid, .field-invalid)
+  .foundry-rich-text-input {
+  border-color: var(--error-border, var(--error));
+}
+.app-dialog.course-exercise-modal[open] .course-exercise-primary .foundry-rich-text-input {
+  min-height: 240px;
+}
+.app-dialog.course-exercise-modal[open] .foundry-code-options {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-block: 0;
+  background: var(--panel2);
+}
+/* Optional guidance: one tab per field, each editor running edge to edge inside the card. */
+.course-exercise-guidance {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 6px);
+  background: var(--panel);
+}
+.course-exercise-tabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+}
+.course-exercise-tabs::-webkit-scrollbar {
+  display: none;
+}
+.course-exercise-tabs > button {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--body);
+  white-space: nowrap;
+}
+.course-exercise-tabs > button:hover {
+  color: var(--text);
+}
+.course-exercise-tabs > button[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  background: var(--panel);
+  color: var(--text);
+}
+.course-exercise-tabs > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.course-exercise-tab-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.course-exercise-tab-dot[data-error] {
+  background: var(--error);
+}
+.course-exercise-tabpanel {
+  padding-top: 12px;
+}
+.course-exercise-tabpanel .field > :not(.foundry-rich-text-editor) {
+  margin-inline: 12px;
+}
+.course-exercise-tabpanel .field > :last-child:not(.foundry-rich-text-editor) {
+  margin-bottom: 12px;
+}
+.app-dialog.course-exercise-modal[open] .course-exercise-tabpanel .foundry-rich-text-toolbar {
+  border-inline: 0;
+  border-radius: 0;
+}
+.app-dialog.course-exercise-modal[open] .course-exercise-tabpanel .foundry-rich-text-input {
+  border-inline: 0;
+  border-bottom: 0;
+  border-radius: 0;
+}
+.course-exercise-feedback {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 6px);
+}
+.course-exercise-feedback > h3 {
+  margin: 0;
+  font: 600 13px/1.4 var(--body);
+}
+.course-exercise-feedback .course-checkbox label {
+  padding-block: 4px;
+}
+.course-exercise-feedback-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 859px) {
+  .course-exercise-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 768px) {
+  .app-dialog.course-exercise-modal[open] {
+    width: calc(100% - 20px);
+    max-width: calc(100% - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+  .app-dialog.course-exercise-modal[open] > .dialog-head {
+    padding: 12px 16px;
+  }
+  .course-exercise-body {
+    padding: 16px;
+  }
+  .course-exercise-footer {
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 768px), (pointer: coarse) {
+  .app-dialog.course-exercise-modal[open] .foundry-rich-text-toolbar > button {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .app-dialog.course-exercise-modal[open] .foundry-rich-text-toolbar select {
+    height: 44px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .course-exercise-tabs > button,
+  .course-exercise-footer > .button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .course-exercise-feedback-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
