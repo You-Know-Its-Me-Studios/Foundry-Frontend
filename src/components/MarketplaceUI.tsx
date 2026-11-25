@@ -208,7 +208,7 @@ export function MarketCard({
         {/* A preorder has no files yet; anything else downloads through inspection. */}
         {product.releaseState !== "preorder" && (
           <span className="market-card-trust">
-            <span className="market-card-scanned" title="Malware-scanned downloads" aria-label="Malware-scanned downloads" role="img">
+            <span className="market-card-scanned" title="Automated file inspection" aria-label="Automated file inspection" role="img">
               <ShieldCheck size={22} weight="bold" aria-hidden="true" />
             </span>
             <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">

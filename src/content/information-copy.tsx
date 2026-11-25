@@ -160,7 +160,7 @@ export const pages: Record<string, PageCopy> = {
           <>
             <p>
               Every file uploaded to Foundry, Alloy, Courses, or the Marketplace passes automated
-              file inspection and ClamAV malware scanning before it becomes downloadable. Files that
+              file inspection and a known-threat check before it becomes downloadable. Files that
               fail inspection or trigger a threat detection are quarantined and blocked from
               distribution.
             </p>

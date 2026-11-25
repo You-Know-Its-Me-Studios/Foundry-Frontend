@@ -522,7 +522,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 <ul className="market-trust-list" aria-label="Safety and Delivery">
                   <li>
                     <ShieldCheck size={20} weight="bold" aria-hidden="true" />
-                    <span>Malware-scanned downloads</span>
+                    <span>Automated file inspection</span>
                   </li>
                   {!preview && !!xray.data?.files.length && (
                     <li>
