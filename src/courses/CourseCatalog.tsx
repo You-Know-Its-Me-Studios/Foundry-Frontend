@@ -5,11 +5,14 @@ import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight, X } from "@phos
 import { useRelatedData } from "../app/data";
 import { PageFrame } from "../components/PageFrame";
 import {
+  BrowseCreatorPrompt,
   BrowseHeader,
   BrowseLayout,
   BrowseToolbar,
-  BrowseFilterToggle
+  BrowseFilterToggle,
+  FEW_RESULTS
 } from "../components/browse/BrowseLayout";
+import { BrowseQuickFilters, type QuickFilter } from "../components/browse/BrowseFilters";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../components/browse/BrowseCard";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
@@ -28,6 +31,17 @@ import "./courses.css";
 import "./courseLearner.css";
 import "./foundry-learning.css";
 import { courseListQuery, courseListResource } from "../app/pageResources";
+
+/** The course catalog filters by title and summary text and by level, not by category, so these
+ * topics are searches. */
+const COURSE_TOPICS: QuickFilter[] = [
+  { label: "All", params: {} },
+  { label: "Agents", params: { q: "agent" } },
+  { label: "MCP", params: { q: "MCP" } },
+  { label: "Tools", params: { q: "tool" } },
+  { label: "Automation", params: { q: "automation" } },
+  { label: "Games", params: { q: "game" } }
+];
 
 /** /learning has no page of its own: Resource type links open Resources, everything else opens Courses. */
 export function LearningHome() {
@@ -162,6 +176,7 @@ export function CourseCatalog({
           filterTitle="Explore Learning"
           filters={<LearningNavigation active="courses" />}
         >
+          <BrowseQuickFilters label="Course Topics" keys={["q"]} options={COURSE_TOPICS} />
           <BrowseToolbar>
             <form
               className="browse-search"
@@ -282,6 +297,25 @@ export function CourseCatalog({
                   }
                 />
               ))}
+            {/* An empty, unfiltered catalog already offers Create Course in its empty state. */}
+            {state.data &&
+              !state.error &&
+              state.data.total < FEW_RESULTS &&
+              (state.data.total > 0 || !!(q || difficulty)) && (
+                <BrowseCreatorPrompt
+                  title="Built something worth teaching?"
+                  body="Turn what you shipped into a hands-on course for other builders."
+                  action={
+                    <button
+                      className="button subtle"
+                      disabled={pending}
+                      onClick={() => void create()}
+                    >
+                      {pending ? "Creating…" : "+ Create Course"}
+                    </button>
+                  }
+                />
+              )}
             <CoursePagination
               page={page}
               next={state.data?.next}

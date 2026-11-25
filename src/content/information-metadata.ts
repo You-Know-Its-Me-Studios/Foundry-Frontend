@@ -3,7 +3,7 @@ import { editorialGuides } from "./editorial-guides";
 import { paths as startingGuides } from "./learning-start";
 import { listingMetadata } from "./listing-metadata";
 
-export const HOME_TITLE = "Foundry | Build, Collaborate & Sell Digital Products";
+export const HOME_TITLE = "Foundry | Build & Sell Indie Software, Dev Tools & Games";
 
 export const informationMetadata: Record<string, { title: string; description: string }> = {
   "/": {
@@ -32,7 +32,7 @@ export const informationMetadata: Record<string, { title: string; description: s
   "/about": {
     title: "About Foundry",
     description:
-      "A community for people making software, games, and digital work. Present your work, learn, find collaborators, and distribute products."
+      "A community for indie builders shipping software, dev tools, and games, often with AI. Show your work, learn, find collaborators, and sell what you make."
   },
   "/security": {
     title: "Security & Trust",

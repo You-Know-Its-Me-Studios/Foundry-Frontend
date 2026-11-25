@@ -1,6 +1,51 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import { CaretDown } from "@phosphor-icons/react";
 import { DISCIPLINE_OPTIONS } from "../../domain/collaboration";
+import { Link } from "../ApplicationNavigation";
+
+export type QuickFilter = { label: string; params: Readonly<Record<string, string>> };
+/** One row of shortcuts into filters the page already reads from its address. A shortcut sets
+ * every parameter in `keys` (removing the ones it leaves out) and keeps the rest, so each one is
+ * a shareable link and Back returns to the previous selection. */
+export function BrowseQuickFilters({
+  label,
+  keys,
+  options,
+  onSelect
+}: {
+  label: string;
+  keys: readonly string[];
+  options: readonly QuickFilter[];
+  /** Lets a page discard unsettled input that would otherwise overwrite the chosen shortcut. */
+  onSelect?: (option: QuickFilter) => void;
+}) {
+  const [params] = useSearchParams();
+  const current = (key: string) => (params.get(key) || "").trim().toLowerCase();
+  return (
+    <nav className="browse-quick-filters" aria-label={label}>
+      {options.map(option => {
+        const next = new URLSearchParams(params);
+        keys.forEach(key => next.delete(key));
+        next.delete("page");
+        Object.entries(option.params).forEach(([key, value]) => next.set(key, value));
+        const search = next.toString();
+        const active = keys.every(key => current(key) === (option.params[key] || "").toLowerCase());
+        return (
+          <Link
+            key={option.label}
+            to={{ search: search ? `?${search}` : "" }}
+            preventScrollReset
+            aria-current={active ? "page" : undefined}
+            onClick={() => onSelect?.(option)}
+          >
+            {option.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function BrowseFilterSection({
   label,

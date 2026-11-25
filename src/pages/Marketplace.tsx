@@ -9,13 +9,17 @@ import { usePerson, useWorkspaceSummary } from "../app/state";
 import { PageFrame } from "../components/PageFrame";
 import {
   BrowseChoices as MultiSelect,
-  BrowseFilterSection
+  BrowseFilterSection,
+  BrowseQuickFilters,
+  type QuickFilter
 } from "../components/browse/BrowseFilters";
 import {
+  BrowseCreatorPrompt,
   BrowseHeader,
   BrowseLayout,
   BrowseToolbar,
-  BrowseFilterToggle
+  BrowseFilterToggle,
+  FEW_RESULTS
 } from "../components/browse/BrowseLayout";
 import { ActiveFilters } from "../components/LiveControls";
 import { Field, Empty } from "../components/ui";
@@ -26,9 +30,81 @@ import {
   CODING_AGENTS,
   CODING_ASSISTANT_CATEGORY,
   MARKET_CATEGORIES,
-  WINDOWS_VERSIONS
+  WINDOWS_VERSIONS,
+  type MarketCategory
 } from "../domain/marketplace";
 import { marketSearchFilters, marketSearchResource } from "../app/pageResources";
+import { request } from "../services/api";
+import type { CreatorProgram } from "./FoundingCreators";
+
+const category = (value: MarketCategory, label: string): QuickFilter => ({
+  label,
+  params: { categories: value }
+});
+/** Entry points into the categories builders here ship most; every category stays in Filters. */
+const QUICK_FILTERS: QuickFilter[] = [
+  { label: "All", params: {} },
+  category("tools-utilities", "Tools & Utilities"),
+  category(CODING_ASSISTANT_CATEGORY, "Agent Hooks & MCPs"),
+  category("small-games", "Small Games"),
+  category("game-assets", "Game Assets"),
+  category("templates-starters", "Templates & Starters"),
+  { label: "Free", params: { pricing: "free" } }
+];
+
+/** During a controlled creator rollout only active Founding Creators can publish, so anyone else
+ * is pointed there instead of being offered a free listing. A member's own publishing permission
+ * comes from `/creator-program/me`; a visitor's from the public rollout status. Nothing shows
+ * until that answer and, for a member, their storefront count are known. */
+function MarketplaceCreatorPrompt() {
+  const person = usePerson(),
+    { workspace, workspaceLoading } = useWorkspaceSummary();
+  const status = useExpansion(
+    "creator-program:status",
+    () => request<CreatorProgram>("/creator-program/status"),
+    { enabled: !person }
+  );
+  const mine = useExpansion(
+    `creator-program:me:${person?.id}`,
+    () => request<{ canPublish: boolean }>("/creator-program/me"),
+    { enabled: !!person }
+  );
+  const canPublish = person
+    ? mine.data?.canPublish
+    : status.data && !status.data.rolloutControlled;
+  if (canPublish === undefined || (person && (workspaceLoading || !workspace))) return null;
+  const ownsStore = !!workspace?.ownedStoreCount;
+  const title = "Have a dev tool, agent hook, or game kit ready?";
+  const trust =
+    "Package X-Ray inspects every download, and paid sales pay out directly through Stripe.";
+  if (!canPublish)
+    return (
+      <BrowseCreatorPrompt
+        title={title}
+        body={`During the rollout, publishing is open to Founding Creators. ${trust}`}
+        action={
+          <Link className="button subtle" to="/founding-creators">
+            Founding Creators
+          </Link>
+        }
+      />
+    );
+  return (
+    <BrowseCreatorPrompt
+      title={title}
+      body={`List it free. ${trust}`}
+      action={
+        <Link
+          className="button subtle"
+          to={ownsStore ? "/workspace/marketplace/products/new" : "/marketplace/sell"}
+        >
+          {ownsStore ? "List a Product" : "Start Selling"}
+        </Link>
+      }
+    />
+  );
+}
+
 export function Marketplace() {
   const { workspace } = useWorkspaceSummary(),
     person = usePerson();
@@ -209,6 +285,11 @@ export function Marketplace() {
           </>
         }
       >
+        <BrowseQuickFilters
+          label="Quick Categories"
+          keys={["categories", "pricing"]}
+          options={QUICK_FILTERS}
+        />
         <BrowseToolbar>
           <label className="browse-search">
             <MagnifyingGlass size={21} aria-hidden="true" />
@@ -314,6 +395,9 @@ export function Marketplace() {
               </div>
             ))}
         </DataState>
+        {state.data && !state.error && state.data.total < FEW_RESULTS && (
+          <MarketplaceCreatorPrompt />
+        )}
         {state.data && state.data.total > 12 && (
           <nav className="pagination" aria-label="Marketplace Pages">
             <button

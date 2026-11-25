@@ -84,7 +84,7 @@
   padding-top: 104px;
 }
 
-/* Marketplace, Learning and Alloy share one card layout; links sit at the bottom of each. */
+/* Marketplace, Alloy and Learning & Projects share one card layout; links sit at the bottom. */
 .foundry-home-resources {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

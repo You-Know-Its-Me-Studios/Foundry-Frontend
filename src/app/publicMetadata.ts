@@ -1,4 +1,5 @@
 import { informationMetadata } from "../content/information-metadata";
+import { homeCopy } from "../home/content";
 import { pageStructuredData, serializeStructuredData, type StructuredPage } from "../content/structured-data";
 import { readBreadcrumbs, readPublicFacts } from "../domain/public-facts";
 import { canonicalPathFor, indexes, robotsFor } from "../domain/seo";
@@ -82,9 +83,7 @@ export function updatePublicMetadata(pathname: string, search: string) {
   document.head.querySelector('meta[name="twitter:image"]')?.remove();
   document.head.querySelector('link[rel="alternate"][type="text/markdown"]')?.remove();
   const info = informationMetadata[pathname];
-  const summary =
-    info?.description ||
-    "Collaborate on indie software, games, and developer tools, build together in Alloy workspaces, and sell directly through Foundry Marketplace.";
+  const summary = info?.description || homeCopy.description;
   const summaryNode = meta("name", "description", summary);
   summaryNode.removeAttribute("data-foundry-path");
   summaryNode.removeAttribute("data-foundry-public");

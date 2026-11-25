@@ -156,23 +156,23 @@ const pillars = [
   {
     title: "Marketplace",
     summary:
-      "Download and sell developer tools, games, and assets. Every upload is malware-scanned, and paid sales pay out directly through Stripe.",
+      "Sell and download dev tools, agent hooks and MCPs, game kits, and apps. Every download is inspected by Package X-Ray, and paid sales pay out directly through Stripe.",
     links: [{ to: "/marketplace", label: "Browse Marketplace" }]
-  },
-  {
-    title: "Learning",
-    summary:
-      "Practical courses, build breakdowns, and engineering workflows shared by working builders.",
-    links: [
-      { to: "/learning/resources", label: "Browse Resources" },
-      { to: "/learning/courses", label: "Explore Courses" }
-    ]
   },
   {
     title: "Alloy Workspaces",
     summary:
-      "Private project rooms, versioned file reviews, and task boards built for small shipping teams.",
+      "Team chat, Kanban with file scope locks, Workbench reviews, and session handoffs for coding agents over MCP.",
     links: [{ to: "/how-it-works", label: "See How Foundry and Alloy Work" }]
+  },
+  {
+    title: "Learning & Projects",
+    summary:
+      "Practical, hands-on courses, build teams with open roles, and profiles that show a verifiable record of shipped work.",
+    links: [
+      { to: "/learning/courses", label: "Explore Courses" },
+      { to: "/projects", label: "Browse Projects" }
+    ]
   }
 ];
 
@@ -234,7 +234,10 @@ export function HomeView({
         </div>
       </div>
       <div className="foundry-home-shell">
-        <section className="foundry-home-resources" aria-label="Marketplace, Learning and Alloy">
+        <section
+          className="foundry-home-resources"
+          aria-label="Marketplace, Alloy, Learning and Projects"
+        >
           {pillars.map(pillar => (
             <article className="foundry-home-pillar" key={pillar.title}>
               <h2>{pillar.title}</h2>

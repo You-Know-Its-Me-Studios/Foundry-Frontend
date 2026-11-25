@@ -4,7 +4,7 @@ import { homeCopy } from "./content";
 export function HomeHeroView({ start }: { start: string }) {
   return (
     <section className="foundry-home-hero" aria-labelledby="foundry-hero-title">
-      <p className="foundry-home-kicker">Foundry · Indie Software & Games</p>
+      <p className="foundry-home-kicker">Foundry · Built for Indie Software, Dev Tools & Games</p>
       <h1 id="foundry-hero-title">
         {homeCopy.headlineLead} <span className="highlight">{homeCopy.headlineHighlight}</span>
       </h1>

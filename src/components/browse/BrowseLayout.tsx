@@ -27,6 +27,30 @@ export function BrowseToolbar({ children }: { children: ReactNode }) {
   return <div className="browse-toolbar">{children}</div>;
 }
 
+/** Fewer results than one row of the browse grid, so the page invites builders to add theirs. */
+export const FEW_RESULTS = 3;
+
+/** A builder's next step beside a sparse or empty result set. */
+export function BrowseCreatorPrompt({
+  title,
+  body,
+  action
+}: {
+  title: string;
+  body: string;
+  action: ReactNode;
+}) {
+  return (
+    <aside className="browse-creator-prompt" aria-label={title}>
+      <div>
+        <h2>{title}</h2>
+        <p>{body}</p>
+      </div>
+      {action}
+    </aside>
+  );
+}
+
 export function BrowseFilterToggle({
   open,
   onClick,

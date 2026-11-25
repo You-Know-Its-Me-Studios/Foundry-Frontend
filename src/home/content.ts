@@ -1,11 +1,11 @@
-const headlineLead = "Ship software,",
-  headlineHighlight = "games & tools.";
+const headlineLead = "Ship dev tools,",
+  headlineHighlight = "agent hooks & games.";
 export const homeCopy = {
   headlineLead,
   headlineHighlight,
   headline: `${headlineLead} ${headlineHighlight}`,
   introduction:
-    "Find collaborators, build together in shared team workspaces, and sell digital products directly through Stripe with zero payout holds.",
+    "Sell with every download inspected by Package X-Ray, direct Stripe payouts and low platform fees. Build in Alloy workspaces made for people and coding agents, with shared context, scope locks and session handoffs. Show what you've shipped on a proof-of-work profile.",
   description:
-    "Collaborate on indie software, games, and developer tools, build together in Alloy workspaces, and sell directly through Foundry Marketplace."
+    "Sell indie software, dev tools and games with every download inspected by Package X-Ray and direct Stripe payouts. Build with people and coding agents in Alloy."
 };

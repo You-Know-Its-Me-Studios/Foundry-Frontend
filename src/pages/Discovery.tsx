@@ -11,10 +11,12 @@ import {
   BrowseFilterSection
 } from "../components/browse/BrowseFilters";
 import {
+  BrowseCreatorPrompt,
   BrowseHeader,
   BrowseLayout,
   BrowseToolbar,
-  BrowseFilterToggle
+  BrowseFilterToggle,
+  FEW_RESULTS
 } from "../components/browse/BrowseLayout";
 import {
   COMMITMENT_OPTIONS,
@@ -558,6 +560,22 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 />
               </>
             )}
+            {/* An empty, unfiltered directory already offers Start a Project in its empty state. */}
+            {!people &&
+              result &&
+              !error &&
+              result.total < FEW_RESULTS &&
+              (result.total > 0 || filterCount > 0 || !!params.get("search")) && (
+                <BrowseCreatorPrompt
+                  title="Building a dev tool, agent hook, or game?"
+                  body="Start a project to show what exists, then open roles when you're ready for collaborators."
+                  action={
+                    <Link className="button subtle" to="/projects/new">
+                      + Start a Project
+                    </Link>
+                  }
+                />
+              )}
           </div>
         </BrowseLayout>
       </PageFrame>

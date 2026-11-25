@@ -72,6 +72,67 @@
   min-height: 18px;
   margin-bottom: 16px;
 }
+/* Quick filters stay on one row and scroll sideways when they do not fit. The padding keeps the
+   keyboard focus ring inside the scroll area; the negative margin keeps the pills aligned. */
+.browse-quick-filters {
+  display: flex;
+  gap: 8px;
+  margin: -4px -4px 12px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.browse-quick-filters a {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 4px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.browse-quick-filters a:hover {
+  border-color: var(--strong-line, var(--line));
+}
+.browse-quick-filters a[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--foundry-selected);
+  color: var(--foundry-selected-text);
+  font-weight: 600;
+}
+.browse-creator-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 10px);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+.browse-creator-prompt > div {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+.browse-creator-prompt h2 {
+  margin: 0;
+  font: 600 16px/1.4 var(--body);
+}
+.browse-creator-prompt p {
+  margin: 4px 0 0;
+  color: var(--graphite);
+  font-size: 14px;
+  line-height: 1.5;
+}
 .browse-search {
   display: flex;
   align-items: center;
