@@ -31,12 +31,6 @@
   transform: rotate(-45deg);
   margin-top: -2px;
 }
-html[data-input-mode="keyboard"]
-  .app-content[data-application="foundry"]
-  input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--focus-ring, var(--accent));
-  outline-offset: 3px;
-}
 .app-content[data-application="foundry"] input[type="checkbox"]:disabled {
   opacity: 0.55;
   cursor: default;

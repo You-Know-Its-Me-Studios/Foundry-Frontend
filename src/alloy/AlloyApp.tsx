@@ -352,7 +352,6 @@ function Shell() {
     }
   };
   const [pageContext, setPageContext] = useState<AlloyPageContext>();
-  const [inputMode, setInputMode] = useState("none");
   const searchFocus = useRef<number | undefined>(undefined);
   const searchShortcut = usePrimaryShortcut({
     key: "k",
@@ -605,11 +604,6 @@ function Shell() {
         data-density={appearance.density}
         data-sidebar={sidebarCollapsed ? "collapsed" : "expanded"}
         data-navigation={navigationOpen ? "navigation" : "content"}
-        data-input-mode={inputMode}
-        onPointerDownCapture={() => setInputMode("pointer")}
-        onKeyDownCapture={event => {
-          if (event.key === "Tab") setInputMode("keyboard");
-        }}
         onKeyDown={event => {
           if (navigationOpen && shouldDismissOnEscape(event.nativeEvent, shell.current)) {
             event.preventDefault();

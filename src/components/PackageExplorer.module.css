@@ -83,11 +83,6 @@ button.file[aria-current="true"] {
   color: var(--on-amber, inherit);
   font-weight: 600;
 }
-button.file:focus-visible,
-.folder:focus-visible {
-  outline: 3px solid var(--pin-blue);
-  outline-offset: -1px;
-}
 .inert {
   color: var(--muted);
 }

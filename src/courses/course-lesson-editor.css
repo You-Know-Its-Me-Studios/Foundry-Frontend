@@ -53,7 +53,6 @@
 }
 .lesson-title-editor textarea:is(:hover, :focus) {
   border-bottom-color: var(--line);
-  outline: 0;
 }
 .lesson-title-editor textarea:focus-visible {
   border-bottom-color: var(--accent);
@@ -142,7 +141,6 @@
   outline: 0;
 }
 .course-lesson-canvas .foundry-rich-text-input:focus-visible {
-  box-shadow: inset 2px 0 color-mix(in srgb, var(--accent) 35%, transparent);
   padding-left: 12px;
   margin-left: -12px;
 }

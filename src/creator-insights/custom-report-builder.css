@@ -90,12 +90,6 @@
 .custom-report-controls textarea {
   resize: vertical;
 }
-.custom-report-controls :is(input, select, textarea, button):focus-visible,
-.custom-report-visuals button:focus-visible,
-.custom-report-chart button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
 .custom-report-range {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

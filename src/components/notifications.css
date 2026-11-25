@@ -175,11 +175,6 @@
   padding: 4px 0;
   font-size: 13px;
 }
-.notification-menu :is(button, a, [tabindex]):focus-visible,
-.notification-preferences :is(button, a):focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring, var(--accent));
-  outline-offset: 3px;
-}
 @media (max-width: 680px) {
   .notification-popover {
     position: fixed;

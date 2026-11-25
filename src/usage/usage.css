@@ -126,11 +126,6 @@ dialog:has(.usage-limit-notice) {
   white-space: normal;
   text-align: center;
 }
-.usage-limit-notice :focus-visible {
-  outline: 2px solid var(--line);
-  outline-offset: 3px;
-  box-shadow: none;
-}
 @media (max-width: 600px) {
   .usage-limit-notice {
     width: 100%;

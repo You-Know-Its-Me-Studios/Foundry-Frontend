@@ -524,13 +524,6 @@ html[data-theme="dark"] .my-files-drop {
   width: 34px;
   height: 34px;
 }
-.my-files :focus-visible,
-.file-existing-picker :focus-visible,
-.file-folder-chooser :focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 3px;
-  box-shadow: none;
-}
 
 /* Narrow Foundry uses location controls and file cards, retaining the desktop view preference. */
 .my-files-mobile-locations,

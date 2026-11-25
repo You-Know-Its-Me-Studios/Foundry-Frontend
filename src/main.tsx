@@ -38,7 +38,7 @@ import { readPublicSnapshot } from "./app/publicSnapshot";
 import type { PublicSnapshot } from "./app/publicSnapshot";
 import { API_ROOT } from "./services/connection";
 import { EDITORIAL_PATHS } from "./domain/editorial-paths";
-import { installInputModality } from "./app/inputModality";
+import { installHeaderSwitchState } from "./app/headerSwitch";
 import { installLineBoil } from "./app/lineBoil";
 import { startTheme } from "./app/theme";
 import { Layout, WorkspaceLayout } from "./app/Layout";
@@ -785,7 +785,7 @@ router.subscribe(state => {
   reportAnalyticsPage(state.location.pathname);
 });
 
-installInputModality();
+installHeaderSwitchState();
 installLineBoil();
 startTheme();
 try {

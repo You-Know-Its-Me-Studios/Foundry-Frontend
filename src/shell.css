@@ -249,10 +249,6 @@
 .header-account-menu :is(a, button):is(:hover, :focus-visible) {
   background: var(--card-warm);
 }
-.header-account-menu :is(a, button):focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: -2px;
-}
 .header-account-menu svg {
   flex-shrink: 0;
   width: 1.285714em;
@@ -908,10 +904,6 @@
   border: 0;
   background: none;
   cursor: zoom-in;
-}
-.work-sample-open:focus-visible {
-  outline: 3px solid var(--pin-blue);
-  outline-offset: 2px;
 }
 .work-sample-viewer .work-sample-viewer-image {
   display: block;

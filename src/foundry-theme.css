@@ -28,10 +28,6 @@ body {
 :where(button, input, select, textarea) {
   font: inherit;
 }
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
-}
 
 /* ---------- Ink surfaces ----------
  * The boil filter never touches text or images. Each boiling shape is a ::before
@@ -604,9 +600,6 @@ progress::-moz-progress-bar {
   }
   & > :is(button, a):hover {
     color: var(--text);
-  }
-  & > :is(button, a):focus-visible {
-    outline-offset: -4px;
   }
   &
     > :is(button, a):is(

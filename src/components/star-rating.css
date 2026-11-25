@@ -47,10 +47,6 @@
 .rating-field:enabled .rating-choice:hover .rating-choice-icon {
   background: var(--panel2);
 }
-.rating-choice input:focus-visible + .rating-choice-icon {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
-}
 .rating-field:disabled .rating-choice {
   cursor: default;
   opacity: 0.6;

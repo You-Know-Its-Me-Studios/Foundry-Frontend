@@ -60,11 +60,6 @@
 .action:hover {
   border-color: var(--outline);
 }
-.action:focus-visible,
-.links a:focus-visible {
-  outline: 3px solid var(--focus, var(--pin-blue));
-  outline-offset: 2px;
-}
 .action > span {
   display: grid;
   min-width: 0;

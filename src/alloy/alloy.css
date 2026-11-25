@@ -106,15 +106,6 @@
   opacity: 0.48;
   cursor: not-allowed;
 }
-.alloy-app button:focus-visible,
-.alloy-app a:focus-visible,
-.alloy-app time[tabindex]:focus-visible,
-.alloy-app[data-input-mode="keyboard"] input:focus-visible,
-.alloy-app[data-input-mode="keyboard"] select:focus-visible,
-.alloy-app[data-input-mode="keyboard"] textarea:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
-  outline-offset: 2px;
-}
 .alloy-app input,
 .alloy-app textarea,
 .alloy-app select {
@@ -960,9 +951,6 @@
   opacity: 0;
   cursor: pointer;
 }
-.alloy-app[data-input-mode="keyboard"] .alloy-upload:has(input:focus-visible) {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
-}
 .alloy-app .alloy-reply-to,
 .alloy-app .alloy-thread-banner {
   display: flex;
@@ -1098,8 +1086,6 @@ html[data-theme="dark"] .alloy-modal {
 .alloy-app input:focus,
 .alloy-app textarea:focus,
 .alloy-app select:focus {
-  outline: none;
-  box-shadow: none;
   border-color: var(--alloy-border-hover);
 }
 .alloy-app .alloy-room-label {
@@ -1140,19 +1126,6 @@ html[data-theme="dark"] .alloy-modal {
   margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--alloy-border);
-}
-.alloy-app[data-input-mode="keyboard"] .alloy-toolbar-search:has(input:focus-visible),
-.alloy-app[data-input-mode="keyboard"] .alloy-search-form:has(input:focus-visible),
-.alloy-app[data-input-mode="keyboard"] .alloy-composer:has(textarea:focus-visible) {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
-  outline-offset: 2px;
-}
-.alloy-app .alloy-search-form input:focus,
-.alloy-app .alloy-search-form input:focus-visible,
-.alloy-app .alloy-composer-input textarea:focus,
-.alloy-app .alloy-composer-input textarea:focus-visible {
-  outline: none;
-  box-shadow: none;
 }
 .alloy-app .alloy-shell-status {
   flex: 0 0 auto;
@@ -1303,15 +1276,6 @@ html[data-theme="dark"] .alloy-modal {
   font-size: var(--alloy-input-size);
   line-height: 32px;
   min-height: 0;
-}
-.alloy-app .alloy-channel-search input:focus,
-.alloy-app .alloy-channel-search input:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-.alloy-app[data-input-mode="keyboard"] .alloy-channel-search:has(input:focus-visible) {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
-  outline-offset: 2px;
 }
 .alloy-app .alloy-channel-search button {
   display: inline-flex;

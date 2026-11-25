@@ -46,11 +46,6 @@ dialog.profile-photo-dialog {
 .profile-photo-stage.is-saving {
   cursor: progress;
 }
-.profile-photo-stage:focus-visible {
-  box-shadow:
-    0 0 0 2px var(--panel),
-    0 0 0 4px var(--focus-ring, var(--accent));
-}
 .profile-photo-source {
   position: absolute;
   top: 0;

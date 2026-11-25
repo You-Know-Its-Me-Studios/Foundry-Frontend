@@ -339,10 +339,6 @@
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-input);
 }
-.alloy-app :is(.alloy-toolbar-search, .alloy-search-field):has(input:focus-visible) {
-  outline: 2px solid var(--alloy-accent);
-  outline-offset: 2px;
-}
 /* A raised surface distinct from the sidebar it opens from; it may extend past the sidebar edge. */
 .alloy-app .alloy-hub-menu {
   border: 1px solid var(--alloy-border-hover);
@@ -626,10 +622,6 @@
   left: 19px;
   background: var(--alloy-accent-ink);
 }
-.alloy-app .alloy-toggle input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--alloy-accent);
-  outline-offset: 3px;
-}
 .alloy-app .alloy-toggle input[type="checkbox"]:disabled {
   opacity: 0.45;
   cursor: default;
@@ -667,13 +659,6 @@
   opacity: 0.45;
   cursor: default;
 }
-
-.alloy-app[data-input-mode="keyboard"]
-  :is(.alloy-toolbar-search, .alloy-search-field, .alloy-directory-search-field)
-  input:focus-visible {
-  outline: 0;
-  box-shadow: none;
-}
 @media (max-width: 899px) {
   .alloy-breadcrumb {
     flex: 0 0 auto;
@@ -693,10 +678,6 @@
   border-radius: 4px;
   color: var(--alloy-secondary);
   font: 500 12px/1.4 var(--font-mono);
-}
-.alloy-sidebar-search:focus-within {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 /* Phones keep one header row; Feedback, Foundry and Appearance move into the navigation drawer. */

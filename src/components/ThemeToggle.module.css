@@ -194,13 +194,6 @@
   stroke-width: 3.5px;
 }
 
-.auto input:focus-visible + .switchShape,
-.slider:has(.range:focus-visible),
-.dial .marker:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
 @media (forced-colors: active) {
   .moon,
   .sun,

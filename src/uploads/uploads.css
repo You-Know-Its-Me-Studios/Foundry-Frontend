@@ -130,11 +130,6 @@ dialog:has(.upload-manager) {
 .uploads-open span {
   white-space: nowrap;
 }
-.upload-manager :focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 3px;
-  box-shadow: none;
-}
 .upload-drop-zone {
   display: grid;
   justify-items: center;

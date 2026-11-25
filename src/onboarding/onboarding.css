@@ -73,10 +73,6 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
-.setup-step:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: 3px;
-}
 .setup-stage {
   min-width: 0;
   width: 100%;
@@ -532,10 +528,6 @@
   gap: 12px;
   margin-top: 20px;
   padding: 10px 0;
-}
-.setup-modal-body :focus-visible {
-  outline: 2px solid var(--focus-ring, var(--accent));
-  outline-offset: 2px;
 }
 @media (max-width: 639px) {
   .app-dialog[data-application="foundry"].foundry-onboarding-modal {

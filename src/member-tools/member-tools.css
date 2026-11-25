@@ -152,10 +152,6 @@
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
-.resume-sheet:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring, #b5472e);
-  outline-offset: 2px;
-}
 .resume-sheet p {
   margin: 0 0 4px;
 }

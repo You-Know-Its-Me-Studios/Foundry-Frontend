@@ -115,9 +115,6 @@ html[data-alloy-layout] body {
   scrollbar-width: thin;
   scrollbar-color: var(--alloy-border-hover, #ffffff) transparent;
 }
-.alloy-app .alloy-main:focus {
-  outline: 0;
-}
 @media (max-width: 899px) {
   .alloy-app.alloy-layout {
     grid-template-columns: minmax(0, 1fr);

@@ -389,10 +389,6 @@
   background: var(--alloy-hover);
   border-color: var(--alloy-accent);
 }
-.alloy-app .alloy-task-page.alloy-room-settings-page > .alloy-back-link:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
-  outline-offset: 2px;
-}
 .alloy-app .alloy-task-page.alloy-room-settings-page > .alloy-back-link > svg {
   flex-shrink: 0;
 }
@@ -929,13 +925,6 @@ html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
 .alloy-app .alloy-room-sidebar-tabs > button[aria-selected="true"] {
   background: var(--alloy-selected);
   color: var(--alloy-text);
-}
-.alloy-app .alloy-room-sidebar > header h2:focus {
-  outline: none;
-}
-.alloy-app .alloy-room-sidebar > header h2:focus-visible {
-  outline: 2px solid var(--alloy-accent);
-  outline-offset: 2px;
 }
 .alloy-app .alloy-room-sidebar-scroll {
   flex: 1;

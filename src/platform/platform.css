@@ -46,7 +46,3 @@
 .maintenance-notice-dismiss:hover {
   background: var(--accent-soft);
 }
-.maintenance-notice-dismiss:focus-visible {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
-  outline-offset: 2px;
-}

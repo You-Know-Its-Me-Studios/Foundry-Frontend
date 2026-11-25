@@ -281,10 +281,6 @@
   outline: none;
   font-size: var(--alloy-input-size);
 }
-.alloy-app .alloy-compound-search:focus-within {
-  outline: 2px solid var(--alloy-focus, var(--alloy-danger));
-  outline-offset: 2px;
-}
 .alloy-app .alloy-workbench-room-filter {
   display: flex;
   align-items: center;
@@ -299,10 +295,6 @@
   border-radius: var(--alloy-control-radius);
   box-shadow: none;
   filter: none;
-}
-.alloy-app .alloy-workbench-room-filter:focus-within {
-  outline: var(--focus-ring-width, 2px) solid var(--focus-ring);
-  outline-offset: 2px;
 }
 .alloy-app .alloy-workbench-room-filter .alloy-select {
   flex: 1;

@@ -129,8 +129,6 @@ html[data-alloy-layout] {
   --type-count-size: 13px;
   --type-support-line: 1.5;
   --focus-ring: var(--accent);
-  --focus-ring-width: 2px;
-  --focus-ring-offset: 3px;
   --popover-radius: 8px;
   --popover-gap: 8px;
   --popover-padding: 6px;
@@ -173,7 +171,7 @@ html {
   scroll-padding-top: calc(var(--site-header-height) + 24px);
 }
 /* Header switches are already visible above the page's padded scroll area. */
-/* `data-header-switch`: a header switch is pressed or focused (src/app/inputModality.ts). */
+/* `data-header-switch`: a header switch is pressed or focused (src/app/headerSwitch.ts). */
 html[data-header-switch] {
   scroll-padding-top: 0;
 }
@@ -283,10 +281,6 @@ select {
   select:where(:focus-visible, :open) {
   border-color: var(--focus-ring);
 }
-:where(.app-content, .site-header, [data-application="foundry"]) select:where(:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
 :where(.app-content, .site-header, [data-application="foundry"]) select:disabled {
   color: var(--muted);
   cursor: not-allowed;
@@ -353,10 +347,6 @@ select {
     background: var(--panel2);
     color: var(--text);
   }
-  :where(.app-content, .site-header, [data-application="foundry"]) select option:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: -2px;
-  }
   :where(.app-content, .site-header, [data-application="foundry"]) select option::checkmark {
     color: var(--accent);
   }
@@ -376,11 +366,8 @@ input[type="radio"] {
   margin: 0;
   accent-color: var(--accent);
 }
-:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
-html[data-input-mode="pointer"] :is(input, select, textarea, button, a, [tabindex]):focus-visible {
+/* Foundry draws no focus rings. This turns off the browser's built-in one. */
+:focus {
   outline: none;
 }
 ::selection {
@@ -923,10 +910,6 @@ hr {
   border-radius: 9999px;
   padding-inline: 14px;
 }
-html[data-input-mode="keyboard"] .search-input:has(input:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
-}
 .search-input > svg {
   width: 18px;
   height: 18px;
@@ -1316,7 +1299,22 @@ label:has(> input[type="radio"]) {
 summary:hover {
   color: var(--accent);
 }
-details[open] > summary {
+/* An open disclosure spaces its summary from the content below. Menus whose list floats over the page
+ * are left out, so their trigger never moves when they open. :where() keeps the original specificity. */
+details[open]:where(
+    :not(
+        .site-more,
+        .lesson-formatting-more,
+        .lesson-outline-menu,
+        .course-workspace-menu,
+        .course-readiness,
+        .charts-card-menu,
+        .my-files-row-menu,
+        .market-readiness,
+        .commerce-studio-product details
+      )
+  )
+  > summary {
   margin-bottom: 20px;
 }
 .two-column {
@@ -1493,10 +1491,6 @@ details[open] > summary {
 .input-prefix > input {
   border: 0;
   background: none;
-}
-html[data-input-mode="keyboard"] .input-prefix:has(input:focus-visible) {
-  outline: var(--focus-ring-width) solid var(--focus-ring);
-  outline-offset: var(--focus-ring-offset);
 }
 fieldset {
   border: 0;

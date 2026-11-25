@@ -60,11 +60,6 @@
   border-color: var(--line);
   background: var(--panel2);
 }
-.charts-text-button:focus-visible,
-.charts-icon-button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
 .charts-text-button:disabled,
 .charts-icon-button:disabled {
   opacity: 0.45;

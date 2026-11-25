@@ -80,10 +80,6 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
-.creator-analytics-tabs button:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
 .creator-analytics-body {
   display: grid;
   gap: 20px;

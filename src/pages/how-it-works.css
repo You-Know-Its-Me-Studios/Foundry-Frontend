@@ -154,10 +154,6 @@
 .how-it-works-details summary:hover {
   color: var(--text);
 }
-.how-it-works-details summary:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
-}
 .how-it-works-details summary::-webkit-details-marker {
   display: none;
 }

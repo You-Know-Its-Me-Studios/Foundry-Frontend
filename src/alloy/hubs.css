@@ -65,14 +65,6 @@
   box-shadow: none;
   font-size: var(--alloy-input-size);
 }
-.alloy-app .alloy-hub-search:focus-within {
-  outline: 2px solid var(--alloy-focus, var(--alloy-danger));
-  outline-offset: 3px;
-}
-.alloy-app .alloy-hub-search input:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
 .alloy-app .alloy-hub-directory-toolbar > form {
   flex: 1;
 }
