@@ -6,6 +6,7 @@ import Heading from "@tiptap/extension-heading";
 import CodeBlockExtension from "@tiptap/extension-code-block";
 import LinkExtension from "@tiptap/extension-link";
 import { Markdown } from "@tiptap/markdown";
+import { Fragment, Slice, type Node as ProseMirrorNode } from "@tiptap/pm/model";
 import {
   ArrowCounterClockwise,
   ArrowClockwise,
@@ -21,7 +22,12 @@ import {
   Minus
 } from "@phosphor-icons/react";
 import { ErrorBox, Field, Modal, useFieldControl } from "./ui";
-import { foundryTextLink, readFoundryText, sanitizeFoundryPaste } from "./foundry-rich-text-format";
+import {
+  foundryTextLink,
+  pastesAsFoundryText,
+  readFoundryText,
+  sanitizeFoundryPaste
+} from "./foundry-rich-text-format";
 import "./foundry-rich-text.css";
 import "../courses/course-lesson-editor.css";
 
@@ -163,6 +169,39 @@ export function FoundryDocumentEditor({
     editable: !disabled,
     editorProps: {
       transformPastedHTML: sanitizeFoundryPaste,
+      handlePaste: (view, event) => {
+        const text = event.clipboardData?.getData("text/plain") || "",
+          html = event.clipboardData?.getData("text/html") || "",
+          { selection, schema } = view.state;
+        if (selection.$from.parent.type.spec.code || !pastesAsFoundryText(text, html)) return false;
+        // A single word pasted over selected text is left to the Link extension, which links
+        // addresses such as example.com.
+        if (!selection.empty && !/\s/.test(text.trim())) return false;
+        const parsed = readFoundryText(text);
+        if (parsed.notice) return false;
+        event.preventDefault();
+        let content = Fragment.fromJSON(schema, parsed.document.content);
+        const marks = selection.$from.marks(),
+          only = content.childCount === 1 ? content.firstChild : null;
+        if (marks.length && only?.type.name === "paragraph") {
+          // One pasted line takes on the formatting at the cursor, as ProseMirror's text paste does.
+          const inline: ProseMirrorNode[] = [];
+          only.forEach(child =>
+            inline.push(child.mark(marks.reduce((set, mark) => mark.addToSet(set), child.marks)))
+          );
+          content = Fragment.from(only.copy(Fragment.from(inline)));
+        }
+        // Same open slice as ProseMirror's own paste, so edge paragraphs join the surrounding text.
+        // No "uiEvent: paste" meta: the text is already parsed, and Tiptap's paste rules would
+        // turn escaped Markdown such as \*\*literal\*\* into formatting.
+        view.dispatch(
+          view.state.tr
+            .replaceSelection(Slice.maxOpen(content))
+            .scrollIntoView()
+            .setMeta("paste", true)
+        );
+        return true;
+      },
       attributes: {
         class: "foundry-rich-text foundry-rich-text-input",
         role: "textbox",

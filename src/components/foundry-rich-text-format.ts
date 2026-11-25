@@ -131,6 +131,35 @@ export function sanitizeFoundryPaste(html: string): string {
   return serialize(clean);
 }
 
+/** Code viewers and plain editors wrap copied characters in markup that carries no formatting. */
+function wrapsPlainText(html: string): boolean {
+  const wrappers = new Set(["meta", "style", "pre", "code", "div", "span", "br", "font"]);
+  const pending = parseFragment(html).childNodes.map(node => ({ node, inPre: false }));
+  for (let next = pending.pop(); next; next = pending.pop()) {
+    const { node, inPre } = next;
+    if (!defaultTreeAdapter.isElementNode(node)) continue;
+    // Editor copies and <pre><code> blocks are code, not Markdown source.
+    if (
+      !wrappers.has(node.tagName) ||
+      (inPre && node.tagName === "code") ||
+      node.attrs.some(attr => attr.name === "data-pm-slice")
+    )
+      return false;
+    for (const child of node.childNodes)
+      pending.push({ node: child, inPre: inPre || node.tagName === "pre" });
+  }
+  return true;
+}
+
+const markdownStructure = /\n\s*\n|^ {0,3}(?:`{3,}|~{3,}|#{1,6}[ \t]|[-*+][ \t]|\d{1,9}[.)][ \t])/m;
+
+/** Plain clipboard text, or Markdown behind a plain wrapper, is read as Foundry text instead of HTML. */
+export function pastesAsFoundryText(text: string, html: string): boolean {
+  return (
+    !!text.trim() && (!html.trim() || (markdownStructure.test(text) && wrapsPlainText(html)))
+  );
+}
+
 const textNodes = (text: string): JSONContent[] => (text ? [{ type: "text", text }] : []);
 
 function inline(tokens: Token[] = [], depth = 0): JSONContent[] {
