@@ -25,6 +25,26 @@
   margin-top: 8px;
   font-size: 14px;
 }
+.lesson-kind-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font: 500 13px/1.4 var(--body);
+}
+.lesson-kind-control > svg {
+  flex: none;
+}
+.course-authoring-workspace .lesson-kind-control select {
+  width: auto;
+  min-height: 30px;
+  padding: 3px 28px 3px 8px;
+  border-color: var(--line);
+  background-color: transparent;
+  color: var(--text);
+  font-size: 13px;
+}
 .lesson-content-label {
   color: var(--muted);
   font: 500 13px/1.4 var(--body);
@@ -322,6 +342,16 @@
 .lesson-outline-section-name:hover {
   background: var(--panel);
 }
+.lesson-outline-kind {
+  flex: none;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 4px);
+  color: var(--muted);
+  font: 500 11px/18px var(--body);
+  white-space: nowrap;
+}
 .lesson-outline-link[aria-current="page"] {
   color: var(--foundry-selected-text);
   background: color-mix(in srgb, var(--accent) 8%, var(--bg));
@@ -519,6 +549,11 @@
   opacity: 0.45;
   cursor: default;
 }
+.lesson-outline-submenu > div > button.lesson-outline-kind-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 .lesson-outline-submenu > div > button[aria-current="true"] {
   opacity: 1;
   color: var(--muted);
@@ -655,6 +690,7 @@
     flex-basis: 44px;
   }
   .course-lesson-canvas .foundry-rich-text-toolbar select,
+  .course-authoring-workspace .lesson-kind-control select,
   .course-authoring-workspace .lesson-outline-name,
   .course-authoring-workspace .lesson-outline-search input {
     min-height: 44px;

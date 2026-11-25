@@ -6,7 +6,13 @@ import { PageFrame } from "../components/PageFrame";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
-import type { CourseOverview as Overview, CourseProgress } from "../domain/courses";
+import {
+  LESSON_KIND_LABELS,
+  lessonKind,
+  type CourseOverview as Overview,
+  type CourseProgress
+} from "../domain/courses";
+import { LessonKindIcon } from "./LessonKindIcon";
 import { courseServices } from "../services/courses";
 import { CourseEnrollment, CoursePreviewBar } from "./CourseOverview";
 import { CourseContent } from "./CourseContent";
@@ -438,6 +444,7 @@ function Lesson({
       </>
     );
   const lesson = content.data?.lesson,
+    unit = lessonKind(data.lessons[index] || {}),
     sequence = learnerOutline(data).filter(item => item.kind !== "section"),
     position = sequence.findIndex(item => item.id === lessonId),
     next = sequence[position + 1],
@@ -461,7 +468,14 @@ function Lesson({
       {lesson && (
         <LessonPopOut title={lesson.title || "Untitled Lesson"}>
           <p className="learning-lesson-kicker">
-            Lesson {index + 1}
+            {unit === "lesson" ? (
+              `Lesson ${index + 1}`
+            ) : (
+              <>
+                <LessonKindIcon kind={unit} size={15} />
+                {LESSON_KIND_LABELS[unit]}
+              </>
+            )}
             {lesson.sectionId &&
               data.details.sections.find(section => section.id === lesson.sectionId) &&
               ` · ${data.details.sections.find(section => section.id === lesson.sectionId)!.title}`}

@@ -1,9 +1,11 @@
 import type { JSONContent } from "@tiptap/core";
 import {
+  lessonKind,
   newCourseLesson,
   type CourseData,
   type CourseAssessment,
-  type CourseDocument
+  type CourseDocument,
+  type LessonKind
 } from "../domain/courses";
 
 export type OutlineEntry = {
@@ -11,6 +13,8 @@ export type OutlineEntry = {
   kind: "section" | "lesson" | "assessment";
   sectionId?: string;
   title: string;
+  /** Lessons only: the unit type. */
+  lessonKind?: LessonKind;
 };
 const copyTitle = (value: string) => (value ? `${value.slice(0, 193)} (copy)` : "");
 export function documentReferences(body: JSONContent, type: string, attribute: string): string[] {
@@ -39,7 +43,8 @@ export function outlineEntries(data: CourseData): OutlineEntry[] {
       id: item.id,
       title: item.title,
       sectionId: item.sectionId,
-      kind: "lesson" as const
+      kind: "lesson" as const,
+      lessonKind: lessonKind(item)
     })),
     ...data.assessments
       .filter(item => !embedded.has(item.id))
@@ -401,6 +406,18 @@ export function addLesson(
       sectionId,
       afterId
     )
+  };
+}
+
+/** A standard lesson stores no kind, so switching back leaves the lesson as it was saved before. */
+export function setLessonKind(data: CourseData, id: string, kind: LessonKind): CourseData {
+  return {
+    ...data,
+    lessons: data.lessons.map(item => {
+      if (item.id !== id) return item;
+      const { kind: _previous, ...lesson } = item;
+      return kind === "lesson" ? lesson : { ...lesson, kind };
+    })
   };
 }
 

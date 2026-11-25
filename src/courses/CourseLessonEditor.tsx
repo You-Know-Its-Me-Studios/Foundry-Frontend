@@ -1,8 +1,17 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Field, Modal } from "../components/ui";
-import type { CourseData, CourseExercise, CourseLesson } from "../domain/courses";
+import {
+  LESSON_KINDS,
+  LESSON_KIND_LABELS,
+  lessonKind,
+  type CourseData,
+  type CourseExercise,
+  type CourseLesson,
+  type LessonKind
+} from "../domain/courses";
 import { CourseContentEditor } from "./CourseContentEditor";
-import { removeDocumentNode } from "./courseOutline";
+import { removeDocumentNode, setLessonKind } from "./courseOutline";
+import { LessonKindIcon } from "./LessonKindIcon";
 import { CourseLessonActions } from "./CourseOutlineEditor";
 import type { CourseMediaKind } from "./course-content";
 import { CheckField, TextField, type EditorFields } from "./CourseEditorFields";
@@ -114,6 +123,33 @@ export function CourseLessonsFields({
     <section className="course-lesson-canvas" key={selected.id} data-course-path={path}>
       <header className="lesson-canvas-heading">
         <div data-course-path={`${path}.title`} className="lesson-title-editor">
+          <div data-course-path={`${path}.kind`}>
+            <label className="lesson-kind-control">
+              <LessonKindIcon kind={lessonKind(selected)} size={15} />
+              <span>Unit Type</span>
+              <select
+                value={lessonKind(selected)}
+                disabled={disabled}
+                aria-invalid={!!error(`${path}.kind`) || undefined}
+                onChange={event =>
+                  change(current =>
+                    setLessonKind(current, selected.id, event.target.value as LessonKind)
+                  )
+                }
+              >
+                {LESSON_KINDS.map(kind => (
+                  <option key={kind} value={kind}>
+                    {LESSON_KIND_LABELS[kind]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {error(`${path}.kind`) && (
+              <p className="field-error" role="alert">
+                {error(`${path}.kind`)}
+              </p>
+            )}
+          </div>
           <div className="lesson-title-line">
             <textarea
               ref={titleControl}

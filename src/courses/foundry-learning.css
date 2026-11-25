@@ -502,6 +502,10 @@
   letter-spacing: 0.025em;
   margin: 0 0 7px;
 }
+.learning-lesson-kicker > svg {
+  margin-right: 6px;
+  vertical-align: -2px;
+}
 .learning-reader-page .course-reader-layout {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);

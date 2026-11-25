@@ -1,7 +1,13 @@
 import { Link } from "../components/ApplicationNavigation";
-import { CheckCircle, Circle, LockSimple, Exam, BookOpen } from "@phosphor-icons/react";
-import type { CourseOverview, CourseProgress } from "../domain/courses";
+import { CheckCircle, Circle, LockSimple, Exam } from "@phosphor-icons/react";
+import {
+  LESSON_KIND_LABELS,
+  lessonKind,
+  type CourseOverview,
+  type CourseProgress
+} from "../domain/courses";
 import { coursePath } from "./coursePaths";
+import { LessonKindIcon } from "./LessonKindIcon";
 
 type OutlineItem = {
   id: string;
@@ -63,7 +69,8 @@ export function CourseStructure({
               </li>
             );
           const lesson = item.kind === "lesson",
-            assessment = !lesson ? data.assessments.find(value => value.id === item.id) : undefined;
+            assessment = !lesson ? data.assessments.find(value => value.id === item.id) : undefined,
+            unit = lessonKind(data.lessons.find(value => value.id === item.id) || {});
           const locked = !data.entitled && (!lesson || data.lessons[0]?.id !== item.id);
           const complete = lesson
             ? progress?.lessonIds.includes(item.id)
@@ -84,8 +91,8 @@ export function CourseStructure({
                   <LockSimple size={16} aria-label="Enrollment required" />
                 ) : !lesson ? (
                   <Exam size={17} aria-hidden="true" />
-                ) : overview ? (
-                  <BookOpen size={20} aria-hidden="true" />
+                ) : overview || unit !== "lesson" ? (
+                  <LessonKindIcon kind={unit} size={overview ? 20 : 16} />
                 ) : (
                   <Circle size={15} aria-hidden="true" />
                 )}
@@ -97,6 +104,7 @@ export function CourseStructure({
                       : assessment?.kind === "quiz"
                         ? "Untitled Quiz"
                         : "Untitled Test")}
+                  {lesson && unit !== "lesson" && <small>{LESSON_KIND_LABELS[unit]}</small>}
                   {!lesson && (
                     <small>
                       {assessment?.kind === "quiz"

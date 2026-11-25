@@ -30,7 +30,25 @@ export type CourseExercise = {
   hints?: string;
   feedback?: { responseHours: number; maxRounds?: number };
 };
-export type CourseLesson = { id: string; sectionId?: string; title: string; body: CourseDocument };
+export const LESSON_KINDS = ["lesson", "lab", "exercise", "exam", "capstone", "reference"] as const;
+export type LessonKind = (typeof LESSON_KINDS)[number];
+export const LESSON_KIND_LABELS: Record<LessonKind, string> = {
+  lesson: "Lesson",
+  lab: "Lab",
+  exercise: "Exercise",
+  exam: "Practical Exam",
+  capstone: "Capstone",
+  reference: "Reference"
+};
+/** A lesson saved before unit types existed has no kind and is a standard lesson. */
+export const lessonKind = (lesson: { kind?: LessonKind }): LessonKind => lesson.kind || "lesson";
+export type CourseLesson = {
+  id: string;
+  sectionId?: string;
+  kind?: LessonKind;
+  title: string;
+  body: CourseDocument;
+};
 export type CourseData = {
   schemaVersion: 2;
   title: string;
@@ -193,7 +211,7 @@ export type CourseOverview = {
     | "materialIds"
     | "downloadNames"
   >;
-  lessons: Pick<CourseLesson, "id" | "title" | "sectionId">[];
+  lessons: Pick<CourseLesson, "id" | "title" | "sectionId" | "kind">[];
   assessments: (Pick<
     CourseAssessment,
     | "id"

@@ -11,7 +11,6 @@ import {
 import {
   Plus,
   DotsThree,
-  FileText,
   FolderSimple,
   Exam,
   CaretDown,
@@ -20,7 +19,13 @@ import {
   ArrowDown
 } from "@phosphor-icons/react";
 import { Field, Modal } from "../components/ui";
-import type { CourseData } from "../domain/courses";
+import {
+  LESSON_KINDS,
+  LESSON_KIND_LABELS,
+  lessonKind,
+  type CourseData,
+  type LessonKind
+} from "../domain/courses";
 import { AppContext } from "../app/state";
 import { courseViewStorage } from "./courseEditorPosition";
 import {
@@ -34,12 +39,33 @@ import {
   renameOutlineEntry,
   removeOutlineEntry,
   selectedOutlineEntries,
+  setLessonKind,
   type OutlineEntry
 } from "./courseOutline";
+import { LessonKindIcon } from "./LessonKindIcon";
 import "./course-lesson-editor.css";
 
 type Change = (update: (data: CourseData) => CourseData) => void;
 type Select = (kind: "lesson" | "assessment", id: string) => void;
+const kindNouns: Record<LessonKind, [string, string]> = {
+  lesson: ["lesson", "lessons"],
+  lab: ["lab", "labs"],
+  exercise: ["exercise", "exercises"],
+  exam: ["exam", "exams"],
+  capstone: ["capstone", "capstones"],
+  reference: ["reference", "references"]
+};
+/** "4 lessons", "3 lessons · 1 exam", or "6 items" once three or more types are mixed. */
+function outlineCount(data: CourseData) {
+  const counts = LESSON_KINDS.map(
+    kind => [kind, data.lessons.filter(item => lessonKind(item) === kind).length] as const
+  ).filter(([, count]) => count > 0);
+  if (counts.length > 2) return `${data.lessons.length} items`;
+  return (
+    counts.map(([kind, count]) => `${count} ${kindNouns[kind][count === 1 ? 0 : 1]}`).join(" · ") ||
+    "0 lessons"
+  );
+}
 const entryLabel = (item: OutlineEntry) =>
   item.title ||
   (item.kind === "section"
@@ -261,6 +287,23 @@ function EntryActions({
         >
           Move Down
         </button>
+        {item.kind === "lesson" && (
+          <OutlineSubmenu label="Change Type">
+            {LESSON_KINDS.map(kind => (
+              <button
+                key={kind}
+                type="button"
+                className="lesson-outline-kind-option"
+                disabled={disabled || item.lessonKind === kind}
+                aria-current={item.lessonKind === kind || undefined}
+                onClick={() => change(current => setLessonKind(current, item.id, kind))}
+              >
+                <LessonKindIcon kind={kind} size={15} />
+                {LESSON_KIND_LABELS[kind]}
+              </button>
+            ))}
+          </OutlineSubmenu>
+        )}
         {item.kind !== "section" && (
           <OutlineSubmenu label="Move to Section">
             <button
@@ -365,7 +408,7 @@ export function CourseLessonActions({
   return lesson ? (
     <EntryActions
       data={data}
-      item={{ ...lesson, kind: "lesson" }}
+      item={{ ...lesson, kind: "lesson", lessonKind: lessonKind(lesson) }}
       change={change}
       select={(_, id) => selectLesson?.(id)}
       disabled={disabled}
@@ -546,11 +589,14 @@ export function CourseOutlineEditor({
           onDoubleClick={() => setRenaming(item.id)}
         >
           {item.kind === "lesson" ? (
-            <FileText size={16} aria-hidden="true" />
+            <LessonKindIcon kind={item.lessonKind || "lesson"} />
           ) : (
             <Exam size={16} aria-hidden="true" />
           )}
           <span>{entryLabel(item)}</span>
+          {item.lessonKind && item.lessonKind !== "lesson" && (
+            <small className="lesson-outline-kind">{LESSON_KIND_LABELS[item.lessonKind]}</small>
+          )}
         </button>
       )}
       {actions(item)}
@@ -561,9 +607,7 @@ export function CourseOutlineEditor({
     <section className="lesson-outline" aria-label="Course outline">
       <header className="lesson-outline-heading">
         <h2>Outline</h2>
-        <span>
-          {data.lessons.length} {data.lessons.length === 1 ? "lesson" : "lessons"}
-        </span>
+        <span>{outlineCount(data)}</span>
         <OutlineMenu label="Add to course outline">
           <button type="button" disabled={disabled} onClick={() => createLesson()}>
             Add Lesson
