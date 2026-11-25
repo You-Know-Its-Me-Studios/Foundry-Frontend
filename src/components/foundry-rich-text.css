@@ -367,4 +367,11 @@
     max-height: 60dvh;
     overflow-y: auto;
   }
+  .foundry-rich-text-toolbar .lesson-current-block > .course-block-actions {
+    position: fixed;
+    inset: auto 16px max(16px, env(safe-area-inset-bottom)) 16px;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
 }

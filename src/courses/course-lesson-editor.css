@@ -958,6 +958,9 @@
     min-height: 44px;
     font-size: 16px;
   }
+  .app-dialog.course-exercise-modal[open] .foundry-rich-text-input {
+    font-size: 16px;
+  }
   .course-exercise-tabs > button,
   .course-exercise-footer > .button {
     min-height: 44px;

@@ -442,11 +442,8 @@ export function duplicateOutlineEntry(
       : duplicateAssessment(data, item.id, item.sectionId, undefined, id);
 }
 
-export function removeOutlineEntry(
-  data: CourseData,
-  item: OutlineEntry,
-  deleteContents = false
-): CourseData {
+/** Removing a section keeps its lessons and assessments, which move outside any section. */
+export function removeOutlineEntry(data: CourseData, item: OutlineEntry): CourseData {
   if (item.kind === "lesson") return removeLesson(data, item.id);
   if (item.kind === "assessment")
     return {
@@ -458,23 +455,16 @@ export function removeOutlineEntry(
       })),
       outlineOrder: outlineOrder(data).filter(id => id !== item.id)
     };
-  let next = data;
-  if (deleteContents) {
-    for (const lesson of data.lessons.filter(value => value.sectionId === item.id))
-      next = removeLesson(next, lesson.id);
-    for (const assessment of next.assessments.filter(value => value.sectionId === item.id))
-      next = removeOutlineEntry(next, { ...assessment, kind: "assessment" });
-  }
   return {
-    ...next,
-    sections: next.sections.filter(value => value.id !== item.id),
-    lessons: next.lessons.map(value =>
+    ...data,
+    sections: data.sections.filter(value => value.id !== item.id),
+    lessons: data.lessons.map(value =>
       value.sectionId === item.id ? { ...value, sectionId: undefined } : value
     ),
-    assessments: next.assessments.map(value =>
+    assessments: data.assessments.map(value =>
       value.sectionId === item.id ? { ...value, sectionId: undefined } : value
     ),
-    outlineOrder: outlineOrder(next).filter(id => id !== item.id)
+    outlineOrder: outlineOrder(data).filter(id => id !== item.id)
   };
 }
 

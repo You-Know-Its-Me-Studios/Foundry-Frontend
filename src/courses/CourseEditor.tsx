@@ -313,10 +313,15 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         details.open = true;
         details = details.parentElement?.closest("details") || null;
       }
+      const first = target.querySelector<HTMLElement>(
+        '[contenteditable="true"],input,select,textarea,button'
+      );
+      // A rich text field's toolbar comes before its text, so its first control is Text Style.
       const control =
-        target.querySelector<HTMLElement>(
-          '[contenteditable="true"],input,select,textarea,button'
-        ) || target;
+        (first?.closest(".foundry-rich-text-toolbar") &&
+          target.querySelector<HTMLElement>('[contenteditable="true"]')) ||
+        first ||
+        target;
       if (control === target) control.tabIndex = -1;
       control.focus({ preventScroll: true });
       control.scrollIntoView({ block: "center", behavior: "smooth" });

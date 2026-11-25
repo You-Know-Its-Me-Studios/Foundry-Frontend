@@ -44,7 +44,14 @@ export function CourseLessonsFields({
   const selectedId = selected?.id,
     selectedTitle = selected?.title;
   const [exerciseId, setExerciseId] = useState<string>(),
+    [exerciseIssue, setExerciseIssue] = useState<{ path: string; request?: number }>(),
     [removeExercise, setRemoveExercise] = useState<string>();
+  // The validation jump that opened the exercise, if any. Opening it any other way clears it.
+  const openExercise = (id?: string, issue?: { path: string; request?: number }) => {
+    setExerciseId(id);
+    setExerciseIssue(issue);
+  };
+  const handledIssue = useRef<number | undefined>(undefined);
   const titleControl = useRef<HTMLTextAreaElement>(null),
     lastLesson = useRef<string | undefined>(undefined);
   useLayoutEffect(() => {
@@ -57,16 +64,18 @@ export function CourseLessonsFields({
   useEffect(() => {
     if (selectedId === lastLesson.current) return;
     lastLesson.current = selectedId;
-    setExerciseId(undefined);
+    openExercise(undefined);
     if (selectedId && !selectedTitle && !disabled)
       titleControl.current?.focus({ preventScroll: true });
   }, [selectedId, selectedTitle, disabled]);
+  // A jump is handled once, so later edits to the exercises never reopen a stale one.
   useEffect(() => {
     const match = /^exercises\.(\d+)/.exec(issuePath || "");
-    if (match) {
-      const item = data.exercises[Number(match[1])];
-      if (item?.lessonId === selected?.id) setExerciseId(item.id);
-    }
+    if (!match || !issuePath || issueRequest === handledIssue.current) return;
+    const item = data.exercises[Number(match[1])];
+    if (item?.lessonId !== selected?.id) return;
+    handledIssue.current = issueRequest;
+    openExercise(item.id, { path: issuePath, request: issueRequest });
   }, [issuePath, issueRequest, selected?.id, data.exercises]);
   if (!selected) return null;
   const index = data.lessons.findIndex(item => item.id === selected.id),
@@ -94,7 +103,7 @@ export function CourseLessonsFields({
         }
       ]
     }));
-    setExerciseId(id);
+    openExercise(id);
     return id;
   }
   function createAssessment(kind: "quiz" | "test") {
@@ -122,7 +131,7 @@ export function CourseLessonsFields({
   return (
     <section className="course-lesson-canvas" key={selected.id} data-course-path={path}>
       <header className="lesson-canvas-heading">
-        <div data-course-path={`${path}.title`} className="lesson-title-editor">
+        <div className="lesson-title-editor">
           <div data-course-path={`${path}.kind`}>
             <label className="lesson-kind-control">
               <LessonKindIcon kind={lessonKind(selected)} size={15} />
@@ -150,31 +159,33 @@ export function CourseLessonsFields({
               </p>
             )}
           </div>
-          <div className="lesson-title-line">
-            <textarea
-              ref={titleControl}
-              aria-label="Lesson title (required)"
-              aria-required="true"
-              aria-invalid={!!error(`${path}.title`)}
-              aria-describedby={
-                error(`${path}.title`) ? `lesson-title-error-${selected.id}` : undefined
-              }
-              rows={1}
-              placeholder="Untitled lesson"
-              value={selected.title}
-              disabled={disabled}
-              maxLength={200}
-              onChange={event => lesson({ title: event.target.value.replace(/[\r\n]+/g, " ") })}
-              onKeyDown={event => {
-                if (event.key === "Enter") event.preventDefault();
-              }}
-            />
+          <div data-course-path={`${path}.title`}>
+            <div className="lesson-title-line">
+              <textarea
+                ref={titleControl}
+                aria-label="Lesson title (required)"
+                aria-required="true"
+                aria-invalid={!!error(`${path}.title`)}
+                aria-describedby={
+                  error(`${path}.title`) ? `lesson-title-error-${selected.id}` : undefined
+                }
+                rows={1}
+                placeholder="Untitled lesson"
+                value={selected.title}
+                disabled={disabled}
+                maxLength={200}
+                onChange={event => lesson({ title: event.target.value.replace(/[\r\n]+/g, " ") })}
+                onKeyDown={event => {
+                  if (event.key === "Enter") event.preventDefault();
+                }}
+              />
+            </div>
+            {error(`${path}.title`) && (
+              <p id={`lesson-title-error-${selected.id}`} className="field-error" role="alert">
+                {error(`${path}.title`)}
+              </p>
+            )}
           </div>
-          {error(`${path}.title`) && (
-            <p id={`lesson-title-error-${selected.id}`} className="field-error" role="alert">
-              {error(`${path}.title`)}
-            </p>
-          )}
         </div>
         <CourseLessonActions
           data={data}
@@ -207,7 +218,7 @@ export function CourseLessonsFields({
           downloadNames={data.downloadNames}
           requestMedia={requestMedia}
           onCreateExercise={createExercise}
-          onEditExercise={setExerciseId}
+          onEditExercise={id => openExercise(id)}
           onCreateAssessment={createAssessment}
           onEditAssessment={selectAssessment}
           label="Lesson Content (required)"
@@ -231,7 +242,7 @@ export function CourseLessonsFields({
       {exercise && (
         <Modal
           title={exercise.title || "Practical Exercise (Optional)"}
-          onClose={() => setExerciseId(undefined)}
+          onClose={() => openExercise(undefined)}
           className="course-exercise-modal"
         >
           <div className="course-exercise-body">
@@ -241,8 +252,8 @@ export function CourseLessonsFields({
               change={change}
               exercise={exercise}
               error={error}
-              issuePath={issuePath}
-              issueRequest={issueRequest}
+              issuePath={exerciseIssue?.path}
+              issueRequest={exerciseIssue?.request}
             />
           </div>
           <footer className="course-exercise-footer">
@@ -254,12 +265,7 @@ export function CourseLessonsFields({
             >
               Remove Exercise
             </button>
-            <button
-              type="button"
-              className="button"
-              disabled={disabled}
-              onClick={() => setExerciseId(undefined)}
-            >
+            <button type="button" className="button" onClick={() => openExercise(undefined)}>
               Done
             </button>
           </footer>
@@ -298,7 +304,7 @@ export function CourseLessonsFields({
                   }))
                 }));
                 setRemoveExercise(undefined);
-                setExerciseId(undefined);
+                openExercise(undefined);
               }}
             >
               Remove Exercise
@@ -432,7 +438,9 @@ export function CourseExerciseFields({
                       />
                     )}
                     {(invalid || filled) && (
-                      <span className="sr-only">{invalid ? ", needs attention" : ", has content"}</span>
+                      <span className="sr-only">
+                        {invalid ? ", needs attention" : ", has content"}
+                      </span>
                     )}
                   </button>
                 );

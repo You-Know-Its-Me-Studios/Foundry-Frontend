@@ -105,7 +105,14 @@ function OutlineMenu({
       ref={ref}
       className={`lesson-outline-menu${text ? " lesson-outline-menu-labelled" : ""}`}
       onToggle={event => {
-        if (!event.currentTarget.open) return;
+        if (!event.currentTarget.open) {
+          // Its submenus start collapsed the next time it opens.
+          for (const submenu of event.currentTarget.querySelectorAll<HTMLDetailsElement>(
+            "details[open]"
+          ))
+            submenu.open = false;
+          return;
+        }
         const menu = event.currentTarget.querySelector<HTMLDivElement>(":scope > div"),
           trigger = event.currentTarget.querySelector("summary");
         if (!menu || !trigger) return;
@@ -455,8 +462,7 @@ export function CourseOutlineEditor({
     [chosen, setChosen] = useState<string[]>([]);
   const list = useRef<HTMLUListElement>(null);
   const [bulk, setBulk] = useState<"move" | "delete">(),
-    [destination, setDestination] = useState(""),
-    [deleteContents, setDeleteContents] = useState(false);
+    [destination, setDestination] = useState("");
   const searchId = useId(),
     query = search.trim().toLocaleLowerCase(),
     selectedItems = selectedOutlineEntries(data, chosen),
@@ -707,10 +713,7 @@ export function CourseOutlineEditor({
                     type="button"
                     className="danger-text"
                     disabled={disabled}
-                    onClick={() => {
-                      setDeleteContents(false);
-                      setBulk("delete");
-                    }}
+                    onClick={() => setBulk("delete")}
                   >
                     Delete Selected
                   </button>
@@ -860,14 +863,10 @@ export function CourseOutlineEditor({
             from this draft? Published versions and shared files remain unchanged.
           </p>
           {selectedItems.some(item => item.kind === "section") && (
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={deleteContents}
-                onChange={event => setDeleteContents(event.target.checked)}
-              />
-              Also delete the lessons and assessments inside selected sections
-            </label>
+            <p>
+              Selected sections are removed on their own. Their lessons and assessments stay in the
+              course, outside any section.
+            </p>
           )}
           <div className="actions">
             <button
@@ -885,7 +884,7 @@ export function CourseOutlineEditor({
               onClick={() => {
                 change(current =>
                   selectedOutlineEntries(current, chosen).reduce(
-                    (next, item) => removeOutlineEntry(next, item, deleteContents),
+                    (next, item) => removeOutlineEntry(next, item),
                     current
                   )
                 );
