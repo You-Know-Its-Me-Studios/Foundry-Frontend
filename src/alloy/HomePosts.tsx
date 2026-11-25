@@ -23,6 +23,7 @@ import {
 } from "@phosphor-icons/react";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { LoadingIcon } from "../components/loading/Loaders";
 import { ImageLightbox } from "../components/ImageLightbox";
 import { useApp, usePerson } from "../app/state";
 import { alloyPath } from "../domain/origins";
@@ -254,12 +255,50 @@ export function PostCard({
       {linkCopied && <span>Copied</span>}
     </button>
   );
-  const like = () =>
-    void action.run(async () => {
-      const on = !post.liked;
-      await homeApi.like(post.id, on);
-      onChange({ ...post, liked: on, likeCount: Math.max(0, post.likeCount + (on ? 1 : -1)) });
-    });
+  // Like, Repost and Bookmark change on the tap. Requests for each run one at a time until the
+  // server matches the member's last tap; only a failure puts the last saved state back.
+  const latest = useRef(post);
+  latest.current = post;
+  const saved = useRef({ liked: post.liked, reposted: post.reposted, bookmarked: post.bookmarked });
+  const sending = useRef({ liked: false, reposted: false, bookmarked: false });
+  const [toggleError, setToggleError] = useState("");
+  useEffect(() => {
+    for (const key of ["liked", "reposted", "bookmarked"] as const)
+      if (!sending.current[key]) saved.current[key] = post[key];
+  }, [post]);
+  const show = (key: Toggle, on: boolean) => {
+    const current = latest.current,
+      count = toggleCounts[key];
+    if (current[key] === on) return;
+    const next = {
+      ...current,
+      [key]: on,
+      ...(count ? { [count]: Math.max(0, current[count] + (on ? 1 : -1)) } : {})
+    };
+    latest.current = next;
+    onChange(next);
+  };
+  const send = async (key: Toggle) => {
+    if (sending.current[key]) return;
+    sending.current[key] = true;
+    try {
+      while (latest.current[key] !== saved.current[key]) {
+        const on = latest.current[key];
+        await toggleRequests[key](post.id, on);
+        saved.current[key] = on;
+      }
+      setToggleError("");
+    } catch (cause) {
+      show(key, saved.current[key]);
+      setToggleError(errorText(cause));
+    } finally {
+      sending.current[key] = false;
+    }
+  };
+  const toggle = (key: Toggle) => {
+    show(key, !latest.current[key]);
+    void send(key);
+  };
   const thread = postPath(post.rootId || post.id);
   return (
     <article
@@ -342,7 +381,7 @@ export function PostCard({
                 src={post.image.src}
                 className="alloy-home-image"
                 alt={post.image.alt}
-                imageWidth={1200}
+                imageWidth={1280}
                 sizes="(max-width: 700px) 100vw, 600px"
               />
             </button>
@@ -365,20 +404,10 @@ export function PostCard({
                 {!post.replyToId && (
                   <button
                     type="button"
+                    className="alloy-home-repost"
                     aria-pressed={post.reposted}
                     aria-label={post.reposted ? "Undo Repost" : "Repost"}
-                    disabled={action.pending}
-                    onClick={() =>
-                      void action.run(async () => {
-                        const on = !post.reposted;
-                        await homeApi.repost(post.id, on);
-                        onChange({
-                          ...post,
-                          reposted: on,
-                          repostCount: post.repostCount + (on ? 1 : -1)
-                        });
-                      })
-                    }
+                    onClick={() => toggle("reposted")}
                   >
                     <ArrowsClockwise size={18} />
                     {post.repostCount > 0 && <span>{post.repostCount}</span>}
@@ -386,28 +415,22 @@ export function PostCard({
                 )}
                 <button
                   type="button"
+                  className="alloy-home-like"
                   aria-pressed={post.liked}
                   aria-label={
                     post.liked ? `Unlike, ${post.likeCount} likes` : `Like, ${post.likeCount} likes`
                   }
-                  disabled={action.pending}
-                  onClick={like}
+                  onClick={() => toggle("liked")}
                 >
                   <Heart size={18} weight={post.liked ? "fill" : "regular"} />
                   {post.likeCount > 0 && <span>{post.likeCount}</span>}
                 </button>
                 <button
                   type="button"
+                  className="alloy-home-bookmark"
                   aria-pressed={post.bookmarked}
                   aria-label={post.bookmarked ? "Remove Bookmark" : "Bookmark"}
-                  disabled={action.pending}
-                  onClick={() =>
-                    void action.run(async () => {
-                      const on = !post.bookmarked;
-                      await homeApi.bookmark(post.id, on);
-                      onChange({ ...post, bookmarked: on });
-                    })
-                  }
+                  onClick={() => toggle("bookmarked")}
                 >
                   <BookmarkSimple size={18} weight={post.bookmarked ? "fill" : "regular"} />
                 </button>
@@ -433,7 +456,7 @@ export function PostCard({
               </>
             )}
           </footer>
-          <ErrorNotice error={action.error} />
+          <ErrorNotice error={toggleError || action.error} />
         </div>
       </div>
       {viewing && post.image && (
@@ -480,6 +503,17 @@ export function SignInPrompt({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+type Toggle = "liked" | "reposted" | "bookmarked";
+const toggleCounts: Partial<Record<Toggle, "likeCount" | "repostCount">> = {
+  liked: "likeCount",
+  reposted: "repostCount"
+};
+const toggleRequests: Record<Toggle, (id: string, on: boolean) => Promise<unknown>> = {
+  liked: homeApi.like,
+  reposted: homeApi.repost,
+  bookmarked: homeApi.bookmark
+};
 
 type DraftBlock = PostBlock & { key: string };
 const textBlock = (): DraftBlock => ({ key: crypto.randomUUID(), kind: "text", text: "" });
@@ -554,7 +588,14 @@ export function Composer({
   const [clientId, setClientId] = useState(() => crypto.randomUUID());
   const draftKey = useRef("");
   const [image, setImage] = useState<MediaAttachment>(),
-    [imageAlt, setImageAlt] = useState("");
+    [picked, setPicked] = useState<string>();
+  // The picked file shows at once from a local URL, released when it is no longer shown.
+  useEffect(
+    () => () => {
+      if (picked) URL.revokeObjectURL(picked);
+    },
+    [picked]
+  );
   const [preview, setPreview] = useState<LinkPreview | null>(null),
     [startError, setStartError] = useState("");
   const action = useAction();
@@ -563,7 +604,12 @@ export function Composer({
     destination = `alloy-home:${composerId}`;
   const location = useLocation();
   useUploads();
-  useUploadDestination<MediaAttachment>(destination, media => setImage(media));
+  const dropUpload = useUploadDestination<MediaAttachment>(destination, media => setImage(media));
+  const removeImage = () => {
+    dropUpload();
+    setImage(undefined);
+    setPicked(undefined);
+  };
   const upload = profileId
     ? uploadManager.forDestination(application, profileId, destination).at(-1)
     : undefined;
@@ -578,11 +624,7 @@ export function Composer({
   const count = postLength(blocks),
     over = count > POST_LIMIT || postUnits(blocks) > MAX_POST_UNITS;
   // A retry of unchanged content keeps its id, so a post that already arrived is not repeated.
-  const draft = JSON.stringify([
-    blocks.map(({ key: _key, ...block }) => block),
-    image?.id,
-    imageAlt
-  ]);
+  const draft = JSON.stringify([blocks.map(({ key: _key, ...block }) => block), image?.id]);
   useEffect(() => {
     if (draftKey.current && draftKey.current !== draft) setClientId(crypto.randomUUID());
     draftKey.current = draft;
@@ -651,14 +693,12 @@ export function Composer({
       const post = await homeApi.create({
         clientId,
         blocks: sent,
-        ...(image
-          ? { imageMediaId: image.id, ...(imageAlt.trim() ? { imageAlt: imageAlt.trim() } : {}) }
-          : {}),
+        ...(image ? { imageMediaId: image.id } : {}),
         ...(replyTo ? { replyToId: replyTo.id } : {})
       });
       setBlocks([textBlock()]);
       setImage(undefined);
-      setImageAlt("");
+      setPicked(undefined);
       setPreview(null);
       setClientId(crypto.randomUUID());
       onPosted(post);
@@ -724,39 +764,25 @@ export function Composer({
             </div>
           )
         )}
-        {image && (
+        {picked && (
           <div className="alloy-home-image-draft">
-            <ResponsiveMedia
-              mediaId={image.id}
-              className="alloy-home-image"
-              alt=""
-              imageWidth={600}
-              sizes="300px"
-            />
-            <label className="alloy-field">
-              <span>Image Description (Optional)</span>
-              <input
-                value={imageAlt}
-                maxLength={1000}
-                onChange={event => setImageAlt(event.target.value)}
-              />
-            </label>
+            <img className="alloy-home-image" src={picked} alt="" />
+            {uploading && (
+              <span className="alloy-home-image-busy" role="status" aria-label="Uploading image">
+                <LoadingIcon size={16} />
+              </span>
+            )}
             <button
               type="button"
-              className="alloy-icon"
+              className="alloy-home-image-remove"
               aria-label="Remove Image"
-              onClick={() => setImage(undefined)}
+              onClick={removeImage}
             >
-              <X size={16} />
+              <X size={16} weight="bold" />
             </button>
           </div>
         )}
         {preview && <LinkCard link={preview} />}
-        {uploading && (
-          <p className="alloy-muted" role="status">
-            Checking your image…
-          </p>
-        )}
         <ErrorNotice error={uploadError || startError || action.error} />
         <div className="alloy-home-composer-bar">
           <input
@@ -769,6 +795,8 @@ export function Composer({
               event.target.value = "";
               if (!file) return;
               setStartError("");
+              setImage(undefined);
+              setPicked(URL.createObjectURL(file));
               void services.media
                 .upload(file, {
                   destination: {
@@ -779,14 +807,17 @@ export function Composer({
                     silent: true
                   }
                 })
-                .catch(error => setStartError(errorText(error)));
+                .catch(error => {
+                  setPicked(undefined);
+                  setStartError(errorText(error));
+                });
             }}
           />
           <button
             type="button"
             className="alloy-icon"
             aria-label="Add Image"
-            disabled={!!image || uploading || action.pending}
+            disabled={!!(image || picked) || action.pending}
             onClick={() => fileInput.current?.click()}
           >
             <ImageSquare size={20} />
@@ -806,7 +837,10 @@ export function Composer({
           >
             {count} / {POST_LIMIT}
           </span>
-          <button className="alloy-primary" disabled={action.pending || over || empty || uploading}>
+          <button
+            className="alloy-primary"
+            disabled={action.pending || over || empty || uploading || (!!picked && !image)}
+          >
             {replyTo ? "Reply" : "Post"}
           </button>
         </div>

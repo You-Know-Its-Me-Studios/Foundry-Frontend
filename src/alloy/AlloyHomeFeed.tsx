@@ -251,9 +251,7 @@ export function HomeFeedPage() {
   return (
     <div className="alloy-page alloy-home-feed">
       <div className="alloy-home-top">
-        <header className="alloy-home-feed-head">
-          <h1>Home</h1>
-        </header>
+        <h1 className="sr-only">Home</h1>
         {signedIn && (
           <div className="alloy-home-tabs" role="tablist" aria-label="Home">
             {tabs.map(item => (
