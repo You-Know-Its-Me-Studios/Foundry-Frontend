@@ -59,6 +59,8 @@ export type CourseData = {
   attribution: string;
   buildOriented: boolean;
   finishedResult: string;
+  /** Listed Marketplace products shown as Tools Used & Companion Products. */
+  relatedProductIds?: string[];
   outlineOrder: string[];
   sections: { id: string; title: string }[];
   lessons: CourseLesson[];

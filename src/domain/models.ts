@@ -237,6 +237,15 @@ export interface Project extends DemoMetadata {
   updatedAt: ISODate;
   categories: ProjectCategory[];
   legacyCategory?: Category;
+  /** Live activity from the project's Hub, present on public projects that have one. */
+  pulse?: ProjectPulse | null;
+}
+/** Aggregate Hub activity the server computes for a public project. Counts and times only. */
+export interface ProjectPulse {
+  lastActiveAt: ISODate | null;
+  tasksClosedLast7d: number;
+  latestBuildAt: ISODate | null;
+  activityTier: "active_today" | "active_this_week" | "active_this_month" | "quiet";
 }
 export interface TermsRevision {
   revision: number;

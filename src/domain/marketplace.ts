@@ -125,6 +125,8 @@ export interface MarketProduct {
   latestVersion?: string;
   releaseDateHistory: { date: string; changedAt: string; reason: string }[];
   bundleProductIds: string[];
+  /** Published Foundry courses shown on the product page as Related Courses. */
+  relatedCourseIds?: string[];
   freePlay: "anonymous" | "members";
   demoPlay: "anonymous" | "members";
   portfolioId?: string;

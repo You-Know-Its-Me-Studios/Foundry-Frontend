@@ -1,6 +1,7 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { CaretDown, X } from "@phosphor-icons/react";
 import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
+import { CompanionProductsEditor } from "../components/MarketTrust";
 import { Field, Modal } from "../components/ui";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import type { CourseData, CourseFile } from "../domain/courses";
@@ -338,7 +339,8 @@ export function CoursePageFields({
   const prerequisites = !!data.prerequisites.trim() || supporting.includes("prerequisites"),
     tools = !!data.tools.length || supporting.includes("tools"),
     intro = !!data.introVideoId || supporting.includes("intro"),
-    disciplines = !!data.disciplines.length || supporting.includes("disciplines");
+    disciplines = !!data.disciplines.length || supporting.includes("disciplines"),
+    companions = !!data.relatedProductIds?.length || supporting.includes("companions");
   const workflow = data.teachesAiWorkflow || !!data.validationInstruction.trim();
   return (
     <div className="course-page-editor">
@@ -645,6 +647,29 @@ export function CoursePageFields({
             </button>
           </section>
         )}
+        {companions && (
+          <section className="course-page-support" data-course-path="relatedProductIds">
+            <CompanionProductsEditor
+              value={data.relatedProductIds || []}
+              onChange={relatedProductIds => change(current => ({ ...current, relatedProductIds }))}
+            />
+            {error("relatedProductIds") && (
+              <p className="field-error" role="alert">
+                {error("relatedProductIds")}
+              </p>
+            )}
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => {
+                change(current => ({ ...current, relatedProductIds: [] }));
+                hide("companions");
+              }}
+            >
+              Remove Companion Products
+            </button>
+          </section>
+        )}
       </div>
       <div className="course-page-add-actions">
         {!prerequisites && (
@@ -681,6 +706,11 @@ export function CoursePageFields({
             onClick={() => change(current => ({ ...current, buildOriented: true }))}
           >
             Add Finished Result
+          </button>
+        )}
+        {!companions && (
+          <button type="button" className="text-link" onClick={() => show("companions")}>
+            Add Companion Products
           </button>
         )}
       </div>

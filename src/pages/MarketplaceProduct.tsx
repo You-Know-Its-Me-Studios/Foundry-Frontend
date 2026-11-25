@@ -44,7 +44,7 @@ import {
   type MarketQuote
 } from "../domain/marketplace";
 import { profilePath } from "../domain/profile-path";
-import { QuickStart, UsedInProjects, usePackagePreviews, useProductProjects, WhatsInside } from "../components/MarketTrust";
+import { QuickStart, RelatedCourses, UsedInProjects, usePackagePreviews, useProductRelated, WhatsInside } from "../components/MarketTrust";
 import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { marketProductResource } from "../app/pageResources";
 
@@ -69,7 +69,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     location = useLocation(),
     task = useTask(),
     { account } = useApp();
-  useProductProjects(id, { enabled: !!id && !preview });
+  useProductRelated(id, { enabled: !!id && !preview });
   usePackagePreviews(id, { enabled: !!id && !preview });
   const [params, setParams] = useSearchParams(),
     page = Math.max(1, Number(params.get("page")) || 1),
@@ -714,6 +714,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     )}
                   </>
                 )}
+                {tab === "overview" && !preview && <RelatedCourses productId={p.id} />}
                 {tab === "overview" && !preview && <UsedInProjects productId={p.id} />}
                 {tab === "deliverables" && (
                   <section className="commerce-product-section commerce-product-deliverables">

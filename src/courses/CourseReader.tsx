@@ -17,6 +17,7 @@ import { CourseExerciseFeedback, CourseLessonProblem, CourseLinkedRecords } from
 import CourseTest from "./CourseTest";
 import { coursePath, courseVersion } from "./coursePaths";
 import { InlineLoader } from "../components/loading/Loaders";
+import { CompanionProducts } from "../components/MarketTrust";
 import { LessonPopOut, LessonPopOutElsewhere, useLessonPopOutLifetime } from "./LessonPopOut";
 import "./courses.css";
 import "./courseLearner.css";
@@ -556,6 +557,7 @@ function Lesson({
             </>
           )}
           {!data.enrolled && !preview && <CourseEnrollment overview={data} refresh={refresh} />}
+          {!next && !preview && <CompanionProducts courseId={courseId} />}
           <nav className="course-lesson-footer" aria-label="Lesson Navigation">
             <Link className="button subtle" to={destination(previous)}>
               <ArrowLeft size={15} />

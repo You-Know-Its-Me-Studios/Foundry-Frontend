@@ -39,7 +39,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { RELEASE_FILE_TYPES, ReleaseManager } from "./MarketplaceReleaseManager";
 import { fileInspectionLabel, fileReady } from "../domain/file-inspection";
 import { isZipPackage } from "../components/PackageExplorer";
-import { PackagePreviewToggle } from "../components/MarketTrust";
+import { PackagePreviewToggle, RelatedCoursesEditor } from "../components/MarketTrust";
 import { marketFileSize } from "../components/MarketplaceUI";
 import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hooks";
 import { TeamTierEditor } from "../components/TeamLicense";
@@ -301,6 +301,7 @@ export function MarketplaceEditor() {
         demoPlay: p.demoPlay,
         releaseDate: p.releaseDate,
         bundleProductIds: p.bundleProductIds,
+        relatedCourseIds: p.relatedCourseIds,
         portfolioId: p.portfolioId
       });
     }
@@ -1047,6 +1048,10 @@ export function MarketplaceEditor() {
                       </select>
                     </Field>
                   </div>
+                  <RelatedCoursesEditor
+                    value={form.relatedCourseIds || []}
+                    onChange={relatedCourseIds => change({ relatedCourseIds })}
+                  />
                   <h3>Dependencies & Notices</h3>
                   {form.dependencies.map((dep, i) => (
                     <div className="market-editor-row" key={dependencyKey(dep)}>

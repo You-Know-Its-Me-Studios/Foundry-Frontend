@@ -1,3 +1,5 @@
+import type { MediaAttachment } from "../domain/models";
+import type { PricingMode } from "../domain/marketplace";
 import { request } from "./api";
 
 export type BuiltWithProduct = { id: string; title: string; summary: string; storefrontId: string };
@@ -22,17 +24,59 @@ export type Graduate = {
   person: { id: string; name: string; slug?: string; headline?: string; avatarMediaId?: string };
   projects: { id: string; name: string }[];
 };
+export type RelatedCourse = {
+  id: string;
+  title: string;
+  summary: string;
+  pricing: { mode: "free" | "paid"; amount: number };
+  href: string;
+  thumbnailId?: string;
+};
+export type RelatedProduct = {
+  id: string;
+  title: string;
+  summary: string;
+  /** The lowest price on offer: a fixed price, or the minimum of a pay-what-you-want product. */
+  pricing: { mode: PricingMode; amount: number };
+  href: string;
+  cover?: { mediaId?: string; url?: string; alt: string; media?: MediaAttachment };
+};
+export type ProductRelated = {
+  courses: RelatedCourse[];
+  projects: { total: number; items: { id: string; name: string; tagline: string }[] };
+};
+export type CourseRelated = {
+  products: RelatedProduct[];
+  graduates: { total: number; items: Graduate[] };
+};
+/** Verified on Foundry: counts Foundry computes from its own records for a public profile. */
+export type ProfileProof = {
+  identityVerified: boolean;
+  publishedProducts: number;
+  totalProductDownloads: number;
+  publishedCourses: number;
+  courseEnrollments: number;
+  completedTeamRoles: number;
+  activeAlloyDaysLast30: number;
+  recentShipped: {
+    kind: "product" | "course";
+    id: string;
+    title: string;
+    href: string;
+    publishedAt: string;
+  }[];
+};
 
 const segment = encodeURIComponent;
 export const trustApi = {
   projectProducts: (projectId: string) =>
     request<{ items: BuiltWithProduct[] }>(`/trust/projects/${segment(projectId)}/built-with`),
-  productProjects: (productId: string) =>
-    request<{ total: number; items: { id: string; name: string; tagline: string }[] }>(
-      `/trust/products/${segment(productId)}/projects`
-    ),
-  graduates: (courseId: string) =>
-    request<{ total: number; items: Graduate[] }>(`/trust/courses/${segment(courseId)}/graduates`),
+  productRelated: (productId: string) =>
+    request<ProductRelated>(`/trust/products/${segment(productId)}/related`),
+  courseRelated: (courseId: string) =>
+    request<CourseRelated>(`/trust/courses/${segment(courseId)}/related`),
+  profileProof: (profileId: string) =>
+    request<ProfileProof>(`/trust/people/${segment(profileId)}/proof`),
   graduate: (courseId: string) =>
     request<{ completed: boolean; showAsGraduate: boolean }>(
       `/trust/courses/${segment(courseId)}/graduate`

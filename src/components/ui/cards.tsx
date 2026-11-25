@@ -8,7 +8,7 @@ import { BrowseMedia, BrowseCardTitle } from "../browse/BrowseCard";
 import { weeklyLabel } from "../../domain/collaboration";
 import { enumLabel, uiLabel } from "../../domain/labels";
 import { Link, useNavigate } from "../ApplicationNavigation";
-import type { Id, Profile, Project } from "../../domain/models";
+import type { Id, Profile, Project, ProjectPulse } from "../../domain/models";
 import { useApp, usePerson, useTask } from "../../app/state";
 import { ResponsiveMedia } from "../ResponsiveMedia";
 import { MediaImage } from "./media";
@@ -244,12 +244,36 @@ function ProjectBrowseCard({
         action={<SaveButton kind="project" targetId={project.id} compact />}
       />
       <p className="browse-card-description">{project.tagline}</p>
+      <ProjectPulsePill pulse={project.pulse} />
       <p className="browse-card-footer">
         {[enumLabel(project.stage), project.earlyAccess ? "Early Access" : "", recruiting || ""]
           .filter(Boolean)
           .join(" · ")}
       </p>
     </article>
+  );
+}
+
+const DAY = 86400000;
+/** What a project's Hub activity says, or nothing for a quiet project: no zero counts. */
+function pulseLabel(pulse?: ProjectPulse | null, at = Date.now()) {
+  if (!pulse?.lastActiveAt || pulse.activityTier === "quiet") return undefined;
+  const closed = pulse.tasksClosedLast7d;
+  const week = closed ? ` · ${closed} ${closed === 1 ? "task" : "tasks"} closed this week` : "";
+  if (pulse.activityTier === "active_today") return `Active today${week}`;
+  if (pulse.activityTier === "active_this_week") return `Active this week${week}`;
+  return `Updated ${Math.max(1, Math.floor((at - Date.parse(pulse.lastActiveAt)) / DAY))}d ago`;
+}
+/** A calm live-activity pill for public projects with recent Hub activity. */
+export function ProjectPulsePill({ pulse }: { pulse?: ProjectPulse | null }) {
+  const label = pulseLabel(pulse);
+  if (!label) return null;
+  const live = pulse?.activityTier === "active_today" || pulse?.activityTier === "active_this_week";
+  return (
+    <span className={`project-pulse${live ? " live" : ""}`}>
+      {live && <span className="status-dot" aria-hidden="true" />}
+      {label}
+    </span>
   );
 }
 

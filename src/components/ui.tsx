@@ -41,6 +41,7 @@ export {
   SaveButton,
   ProjectMedia,
   ProjectCard,
+  ProjectPulsePill,
   PersonCard,
   controlLabel
 } from "./ui/cards";

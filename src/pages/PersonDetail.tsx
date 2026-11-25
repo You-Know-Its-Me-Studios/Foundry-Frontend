@@ -11,6 +11,7 @@ import { BrowseReturn } from "../components/BrowseReturn";
 import { ScopedData, useRouteData } from "../app/data";
 import { CourseCompletions } from "../courses/CourseCompletions";
 import { ConfirmedContributions } from "../components/ConfirmedContributions";
+import { ProofStrip, ShippedOnFoundry } from "../components/MarketTrust";
 import { localClock, utcWindow, type WorkingWindow } from "../domain/working-time";
 import { openMessages } from "../messaging/Messages";
 import { SharePortfolioButton } from "../components/share-card/ShareCard";
@@ -234,6 +235,7 @@ export function PersonDetail() {
             <span style={sharedText(SHARED_ELEMENTS.personName)}>{profile.name}</span>
           </h1>
           <p className="lede">{profile.headline}</p>
+          <ProofStrip profileId={profile.id} />
           <span className="inline-badges">
             <span className="muted">@{profile.handle}</span>
             {profile.demo && <Badge>Sample</Badge>}
@@ -402,6 +404,7 @@ export function PersonDetail() {
             </dl>
             <ContributorTrackRecord profileId={profile.id} />
           </section>
+          <ShippedOnFoundry profileId={profile.id} />
           <CourseCompletions profileId={profile.id} />
           {memberProjects.length > 0 && (
             <section className="detail-section">

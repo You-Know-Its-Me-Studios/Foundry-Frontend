@@ -28,6 +28,9 @@
   font-size: 16px;
   margin: 0 0 8px;
 }
+.project-detail-page .detail-heading .project-pulse {
+  margin-bottom: 8px;
+}
 .project-detail-page .detail-heading .actions {
   margin-top: 12px;
 }

@@ -312,6 +312,30 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+/* Project Pulse: recent Hub activity, on cards and the project page heading. */
+.project-pulse {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 3px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.project-pulse.live {
+  color: var(--foundry-selected-text);
+  background: var(--foundry-selected);
+  border-color: var(--accent);
+}
+.browse-card > .project-pulse {
+  margin-top: auto;
+}
+.browse-card > .project-pulse + .browse-card-footer {
+  margin-top: 0;
+}
 .browse-media {
   display: flex;
   position: relative;

@@ -1,15 +1,35 @@
-import { useState } from "react";
-import { CaretDown, CaretUp, Check, Copy, FileArchive, Terminal } from "@phosphor-icons/react";
+import { useState, type ReactNode } from "react";
+import {
+  BookOpen,
+  CaretDown,
+  CaretUp,
+  Check,
+  Copy,
+  FileArchive,
+  Package,
+  SealCheck,
+  Terminal
+} from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import type { ResourceOptions } from "../app/resources";
 import { usePerson, useTask } from "../app/state";
+import { useCourseFileSource } from "../courses/CourseMedia";
 import { Link } from "./ApplicationNavigation";
-import { marketFileSize } from "./MarketplaceUI";
-import { ErrorBox } from "./ui";
+import { InlineLoader } from "./loading/Loaders";
+import { marketFileSize, money } from "./MarketplaceUI";
+import { ResponsiveMedia } from "./ResponsiveMedia";
+import { DateLabel, ErrorBox, Field } from "./ui";
 import type { MarketProduct } from "../domain/marketplace";
+import { ServiceError } from "../domain/models";
 import { profilePath } from "../domain/profile-path";
+import { courseServices } from "../services/courses";
 import { marketplaceServices } from "../services/marketplace";
-import { trustApi, type PackagePreview as Preview } from "../services/trust";
+import {
+  trustApi,
+  type PackagePreview as Preview,
+  type RelatedCourse,
+  type RelatedProduct
+} from "../services/trust";
 import styles from "./MarketTrust.module.css";
 
 const LIMIT = 12;
@@ -20,12 +40,16 @@ const projectPath = (id: string) => `/projects/${encodeURIComponent(id)}`;
 // the page's own read; the section below shares the same request.
 export const useBuiltWith = (projectId: string, options?: ResourceOptions) =>
   useExpansion(`built-with:${projectId}`, () => trustApi.projectProducts(projectId), options);
-export const useProductProjects = (productId: string, options?: ResourceOptions) =>
-  useExpansion(`product-projects:${productId}`, () => trustApi.productProjects(productId), options);
+/** Product page: the related courses and the projects using the product, in one read. */
+export const useProductRelated = (productId: string, options?: ResourceOptions) =>
+  useExpansion(`product-related:${productId}`, () => trustApi.productRelated(productId), options);
 export const usePackagePreviews = (productId: string, options?: ResourceOptions) =>
   useExpansion(`package-preview:${productId}`, () => trustApi.packagePreviews(productId), options);
-export const useCourseGraduates = (courseId: string, options?: ResourceOptions) =>
-  useExpansion(`course-graduates:${courseId}`, () => trustApi.graduates(courseId), options);
+/** Course page: the companion products and the graduates building on Foundry, in one read. */
+export const useCourseRelated = (courseId: string, options?: ResourceOptions) =>
+  useExpansion(`course-related:${courseId}`, () => trustApi.courseRelated(courseId), options);
+export const useProfileProof = (profileId: string, options?: ResourceOptions) =>
+  useExpansion(`profile-proof:${profileId}`, () => trustApi.profileProof(profileId), options);
 
 /** Project page: the Marketplace products the project lists as Built With. */
 export function BuiltWithSection({ projectId }: { projectId: string }) {
@@ -109,9 +133,9 @@ export function BuiltWithEditor({
 
 /** Product page: published Foundry projects that list this product. */
 export function UsedInProjects({ productId }: { productId: string }) {
-  const state = useProductProjects(productId);
-  if (!state.data?.total) return null;
-  const { total, items } = state.data;
+  const state = useProductRelated(productId);
+  if (!state.data?.projects.total) return null;
+  const { total, items } = state.data.projects;
   return (
     <section className="commerce-product-section" aria-labelledby="used-in-heading">
       <h2 id="used-in-heading">
@@ -282,12 +306,12 @@ export function PackagePreviewToggle({
 /** Course page: graduates who chose to be listed and are building in a published project. */
 export function CourseGraduates({ courseId }: { courseId: string }) {
   const person = usePerson();
-  const state = useCourseGraduates(courseId);
+  const state = useCourseRelated(courseId);
   const mine = useExpansion(`course-graduate:${courseId}`, () => trustApi.graduate(courseId), {
     enabled: !!person
   });
   const task = useTask();
-  const listed = state.data?.items || [];
+  const listed = state.data?.graduates.items || [];
   if (!listed.length && !mine.data?.completed) return null;
   return (
     <section aria-labelledby="graduates-heading">
@@ -331,6 +355,392 @@ export function CourseGraduates({ courseId }: { courseId: string }) {
       )}
       <ErrorBox error={task.error} />
     </section>
+  );
+}
+
+const LINK_LIMIT = 5;
+const counted = (count: number, one: string, many: string) =>
+  `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
+const productPriceLabel = ({ mode, amount }: RelatedProduct["pricing"]) =>
+  mode === "free"
+    ? "Free"
+    : mode === "pay-what-you-want"
+      ? amount
+        ? `${money(amount)} Minimum`
+        : "Pay What You Want"
+      : money(amount);
+
+function CrossLinkCard({
+  href,
+  title,
+  summary,
+  meta,
+  cover
+}: {
+  href: string;
+  title: string;
+  summary: string;
+  meta: string;
+  cover: ReactNode;
+}) {
+  return (
+    <li>
+      <Link className={styles.crossLink} to={href}>
+        <span className={styles.crossLinkCover} aria-hidden="true">
+          {cover}
+        </span>
+        <span className={styles.crossLinkText}>
+          <strong>{title}</strong>
+          {summary && <span className={styles.crossLinkSummary}>{summary}</span>}
+          <span className={styles.crossLinkMeta}>{meta}</span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+function CourseCover({ course }: { course: RelatedCourse }) {
+  const source = useCourseFileSource();
+  const fallback = <BookOpen size={22} />;
+  return course.thumbnailId ? (
+    <ResponsiveMedia
+      src={source(course.id, course.thumbnailId)}
+      alt=""
+      imageWidth={160}
+      retryable={false}
+      fallback={fallback}
+    />
+  ) : (
+    fallback
+  );
+}
+function ProductCover({ product }: { product: RelatedProduct }) {
+  const fallback = <Package size={22} />;
+  return product.cover ? (
+    <ResponsiveMedia
+      mediaId={product.cover.mediaId}
+      media={product.cover.media}
+      src={product.cover.url}
+      alt=""
+      imageWidth={160}
+      retryable={false}
+      fallback={fallback}
+    />
+  ) : (
+    fallback
+  );
+}
+
+/** Product page: published Foundry courses the seller links to. Absent when there are none. */
+export function RelatedCourses({ productId }: { productId: string }) {
+  const courses = useProductRelated(productId).data?.courses || [];
+  if (!courses.length) return null;
+  return (
+    <section className="commerce-product-section" aria-labelledby="related-courses-heading">
+      <h2 id="related-courses-heading">Learn How It Works</h2>
+      <ul className={styles.crossLinks}>
+        {courses.map(course => (
+          <CrossLinkCard
+            key={course.id}
+            href={course.href}
+            title={course.title}
+            summary={course.summary}
+            meta={`Course · ${course.pricing.mode === "paid" ? money(course.pricing.amount) : "Free"}`}
+            cover={<CourseCover course={course} />}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Course page and the course's last lesson: listed products the author links to. Absent when
+ * there are none. */
+export function CompanionProducts({ courseId }: { courseId: string }) {
+  const products = useCourseRelated(courseId).data?.products || [];
+  if (!products.length) return null;
+  return (
+    <section className={styles.companions} aria-labelledby="companion-products-heading">
+      <h2 id="companion-products-heading">Tools Used &amp; Companion Products</h2>
+      <ul className={styles.crossLinks}>
+        {products.map(product => (
+          <CrossLinkCard
+            key={product.id}
+            href={product.href}
+            title={product.title}
+            summary={product.summary}
+            meta={`Marketplace Product · ${productPriceLabel(product.pricing)}`}
+            cover={<ProductCover product={product} />}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Profile header: milestones Foundry counted from its own records. Only milestones a member
+ * has reached are listed, so a new profile shows nothing rather than zeros. */
+export function ProofStrip({ profileId }: { profileId: string }) {
+  const proof = useProfileProof(profileId).data;
+  if (!proof) return null;
+  const facts = [
+    proof.identityVerified ? "ID-Verified" : "",
+    proof.publishedProducts
+      ? counted(proof.publishedProducts, "Shipped Product", "Shipped Products")
+      : "",
+    proof.totalProductDownloads
+      ? counted(proof.totalProductDownloads, "Download", "Downloads")
+      : "",
+    proof.publishedCourses
+      ? counted(proof.publishedCourses, "Published Course", "Published Courses")
+      : "",
+    proof.courseEnrollments
+      ? counted(proof.courseEnrollments, "Learner Enrolled", "Learners Enrolled")
+      : "",
+    proof.completedTeamRoles
+      ? counted(proof.completedTeamRoles, "Project Team Role", "Project Team Roles")
+      : "",
+    proof.activeAlloyDaysLast30 ? "Active in Alloy" : ""
+  ].filter(Boolean);
+  if (!facts.length) return null;
+  return (
+    <section className={styles.proof} aria-labelledby="proof-heading">
+      <h2 id="proof-heading" className={styles.proofTitle}>
+        <SealCheck size={16} weight="fill" aria-hidden="true" />
+        Verified on Foundry
+      </h2>
+      <ul className={styles.proofFacts}>
+        {facts.map(fact => (
+          <li key={fact}>{fact}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Profile page: the member's most recent live products and courses. */
+export function ShippedOnFoundry({ profileId }: { profileId: string }) {
+  const items = useProfileProof(profileId).data?.recentShipped || [];
+  if (!items.length) return null;
+  return (
+    <section className="detail-section" aria-labelledby="shipped-on-foundry-heading">
+      <h2 id="shipped-on-foundry-heading">Shipped on Foundry</h2>
+      <ul className={styles.list}>
+        {items.map(item => (
+          <li key={`${item.kind}:${item.id}`}>
+            <Link to={item.href}>{item.title}</Link>
+            <span className="small muted">
+              {item.kind === "product" ? "Marketplace Product" : "Course"} ·{" "}
+              <DateLabel value={item.publishedAt} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+type LinkChoice = { id: string; title?: string };
+/** The title of a linked item, or none when it is no longer available. */
+async function linkedTitle(id: string, read: () => Promise<string>): Promise<LinkChoice> {
+  try {
+    return { id, title: await read() };
+  } catch (error) {
+    if (error instanceof ServiceError && error.code === "NOT_FOUND") return { id };
+    throw error;
+  }
+}
+function LinkChoices({
+  choices,
+  value,
+  onChange,
+  unavailable
+}: {
+  choices: LinkChoice[];
+  value: string[];
+  onChange: (ids: string[]) => void;
+  unavailable: string;
+}) {
+  if (!choices.length) return null;
+  return (
+    <div className={styles.choices}>
+      {choices.map(choice => (
+        <label className="check-label" key={choice.id}>
+          <input
+            type="checkbox"
+            checked={value.includes(choice.id)}
+            disabled={!value.includes(choice.id) && value.length >= LINK_LIMIT}
+            onChange={event =>
+              onChange(
+                event.target.checked
+                  ? [...value, choice.id]
+                  : value.filter(id => id !== choice.id)
+              )
+            }
+          />
+          {choice.title ?? unavailable}
+        </label>
+      ))}
+    </div>
+  );
+}
+/** Editor picker for cross-links: links already chosen and the creator's own items first, then
+ * any public item found by search. Up to five. */
+function CrossLinkPicker({
+  resource,
+  legend,
+  hint,
+  searchLabel,
+  noun,
+  value,
+  onChange,
+  own,
+  search,
+  resolve
+}: {
+  resource: string;
+  legend: string;
+  hint: string;
+  searchLabel: string;
+  noun: string;
+  value: string[];
+  onChange: (ids: string[]) => void;
+  own: { data?: LinkChoice[]; loading: boolean; error?: Error };
+  search: (query: string) => Promise<LinkChoice[]>;
+  resolve: (id: string) => Promise<LinkChoice>;
+}) {
+  const [query, setQuery] = useState("");
+  const text = query.trim(),
+    searching = text.length >= 2;
+  const found = useExpansion(`${resource}:search:${text}`, () => search(text), {
+    enabled: searching
+  });
+  const known = [...(own.data || []), ...(searching ? found.data || [] : [])];
+  const unknown = value.filter(id => !known.some(choice => choice.id === id));
+  const named = useExpansion(
+    `${resource}:chosen:${unknown.join(",")}`,
+    () => Promise.all(unknown.map(resolve)),
+    { enabled: unknown.length > 0 }
+  );
+  const titled = [...known, ...(named.data || [])];
+  const primary = [
+    ...value.map(id => titled.find(choice => choice.id === id && choice.title) || { id }),
+    ...(own.data || []).filter(choice => !value.includes(choice.id))
+  ];
+  const results = searching
+    ? (found.data || []).filter(choice => !primary.some(item => item.id === choice.id))
+    : [];
+  return (
+    <fieldset className={styles.editor}>
+      <legend className="field-label">{legend}</legend>
+      <p className="small muted">{hint}</p>
+      <ErrorBox error={own.error || found.error || named.error} />
+      {own.loading && !own.data && <InlineLoader label={`Loading Your ${noun}s…`} />}
+      <LinkChoices
+        choices={primary}
+        value={value}
+        onChange={onChange}
+        unavailable={
+          named.loading ? "Loading…" : `A ${noun.toLowerCase()} that is no longer available`
+        }
+      />
+      <Field label={searchLabel}>
+        <input type="search" value={query} onChange={event => setQuery(event.target.value)} />
+      </Field>
+      {searching && found.loading && !found.data && <InlineLoader label="Searching…" />}
+      <LinkChoices choices={results} value={value} onChange={onChange} unavailable="" />
+      {searching && found.data && !found.data.length && (
+        <p className="small muted">No published {noun.toLowerCase()}s match this search.</p>
+      )}
+    </fieldset>
+  );
+}
+
+/** Product editor: published Foundry courses the product page links to. */
+export function RelatedCoursesEditor({
+  value,
+  onChange
+}: {
+  value: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const own = useExpansion("related-course-choices", () =>
+    courseServices
+      .list(1, true)
+      .then(page =>
+        page.items
+          .filter(course => course.state === "published" && !course.demo)
+          .map(course => ({ id: course.id, title: course.title }))
+      )
+  );
+  return (
+    <CrossLinkPicker
+      resource="related-courses"
+      legend="Related Courses (Optional)"
+      hint={`Link up to ${LINK_LIMIT} published Foundry courses that teach this product or how to use it. Your product page links to each one.`}
+      searchLabel="Find a Published Course"
+      noun="Course"
+      value={value}
+      onChange={onChange}
+      own={own}
+      search={query =>
+        courseServices
+          .list(1, false, { q: query })
+          .then(page =>
+            page.items
+              .filter(course => !course.demo)
+              .map(course => ({ id: course.id, title: course.title }))
+          )
+      }
+      resolve={id =>
+        linkedTitle(id, () => courseServices.overview(id).then(read => read.course.title))
+      }
+    />
+  );
+}
+
+/** Course editor: listed Marketplace products the course page links to. */
+export function CompanionProductsEditor({
+  value,
+  onChange
+}: {
+  value: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const own = useExpansion("companion-product-choices", async () => {
+    const account = await marketplaceServices.account();
+    const pages = await Promise.all(
+      account.stores
+        .filter(store => store.permission === "owner")
+        .map(store => marketplaceServices.search({ storefrontId: store.id, pageSize: 24 }))
+    );
+    return pages
+      .flatMap(page => page.items)
+      .filter(product => !product.demo)
+      .map(product => ({ id: product.id, title: product.title }));
+  });
+  return (
+    <CrossLinkPicker
+      resource="companion-products"
+      legend="Companion Products (Optional)"
+      hint={`Link up to ${LINK_LIMIT} Marketplace products this course uses or pairs with. Your course page and its last lesson link to each one.`}
+      searchLabel="Find a Marketplace Product"
+      noun="Product"
+      value={value}
+      onChange={onChange}
+      own={own}
+      search={query =>
+        marketplaceServices
+          .search({ q: query, pageSize: 8 })
+          .then(page =>
+            page.items
+              .filter(product => !product.demo)
+              .map(product => ({ id: product.id, title: product.title }))
+          )
+      }
+      resolve={id =>
+        linkedTitle(id, () => marketplaceServices.product(id).then(read => read.product.title))
+      }
+    />
   );
 }
 

@@ -450,6 +450,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                 ) : (
                   <>
                     <option value="">Recently Updated</option>
+                    <option value="active">Most Active</option>
                     <option value="name">Project Name</option>
                     <option value="roles">Open Roles</option>
                   </>

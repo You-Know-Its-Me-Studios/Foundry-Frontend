@@ -41,12 +41,12 @@ import "./course-authoring.css";
 import "./foundry-learning.css";
 import { profilePath } from "../domain/profile-path";
 import { enumLabel } from "../domain/labels";
-import { CourseGraduates, useCourseGraduates } from "../components/MarketTrust";
+import { CompanionProducts, CourseGraduates, useCourseRelated } from "../components/MarketTrust";
 import { courseOverviewResource } from "../app/pageResources";
 
 export function CourseOverview({ preview = false }: { preview?: boolean }) {
   const { courseId = "" } = useParams();
-  useCourseGraduates(courseId, { enabled: !!courseId && !preview });
+  useCourseRelated(courseId, { enabled: !!courseId && !preview });
   return (
     <CourseOverviewContent key={`${courseId}:${preview}`} courseId={courseId} preview={preview} />
   );
@@ -226,6 +226,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                         <CourseInstruction text={data.details.finishedResult} />
                       </section>
                     )}
+                    {!preview && <CompanionProducts courseId={courseId} />}
                     {!preview && <CourseGraduates courseId={courseId} />}
                     {data.materials?.validationInstruction && (
                       <section>

@@ -24,7 +24,7 @@ import { useApp, usePerson } from "../app/state";
 import { SHARED_ELEMENTS, sharedText } from "../app/sharedElements";
 import type { Project, Role } from "../domain/models";
 import { compensationLabel } from "../domain/validation";
-import { Avatar, Badge, DateLabel, Empty, MediaLink, ProjectMedia, ReportButton, SaveButton, Tags } from "../components/ui";
+import { Avatar, Badge, DateLabel, Empty, MediaLink, ProjectMedia, ProjectPulsePill, ReportButton, SaveButton, Tags } from "../components/ui";
 import { profilePath } from "../domain/profile-path";
 import { BuiltWithSection, useBuiltWith } from "../components/MarketTrust";
 import { RecruitmentHistory } from "./RecruitmentHistory";
@@ -131,6 +131,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                   <span style={sharedText(SHARED_ELEMENTS.projectTitle)}>{p.name}</span>
                 </h1>
                 <p className="lede">{p.tagline}</p>
+                <ProjectPulsePill pulse={p.pulse} />
                 <p className="small muted">
                   By {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
                 </p>
