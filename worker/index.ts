@@ -48,7 +48,7 @@ const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
-  "Strict-Transport-Security": "max-age=31536000",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Permissions-Policy": 'camera=(self "https://verify.didit.me"), microphone=(self "https://verify.didit.me"), geolocation=(self "https://verify.didit.me")',
   "Content-Security-Policy": contentSecurityPolicy,
 };
