@@ -39,7 +39,7 @@ import type { PublicSnapshot } from "./app/publicSnapshot";
 import { API_ROOT } from "./services/connection";
 import { EDITORIAL_PATHS } from "./domain/editorial-paths";
 import { installHeaderSwitchState } from "./app/headerSwitch";
-import { installLineBoil } from "./app/lineBoil";
+import { installKeyboardFocus } from "./app/keyboardFocus";
 import { startTheme } from "./app/theme";
 import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
@@ -786,7 +786,7 @@ router.subscribe(state => {
 });
 
 installHeaderSwitchState();
-installLineBoil();
+installKeyboardFocus();
 startTheme();
 try {
   sessionStorage.removeItem("email-sign-in-offer:foundry");

@@ -225,7 +225,7 @@
   gap: 14px;
   padding: clamp(20px, 2.6vw, 28px);
   border: 1.5px solid var(--strong-line);
-  border-radius: var(--radius-card-alt);
+  border-radius: var(--radius-card);
   background: var(--paper-alt);
   box-shadow: var(--shadow-sm);
 }

@@ -307,18 +307,6 @@
   --ink-radius: 6px;
   padding: 8px;
 }
-.person-detail .profile-portrait::after {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: calc(50% - 24px);
-  width: 48px;
-  height: 16px;
-  transform: rotate(-5deg);
-  background: var(--tape);
-  filter: url(#boil-sm);
-  pointer-events: none;
-}
 .person-detail .profile-portrait > .avatar {
   display: grid;
   place-items: center;

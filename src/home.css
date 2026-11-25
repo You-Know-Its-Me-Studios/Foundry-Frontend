@@ -101,12 +101,6 @@
   gap: 12px;
   padding: 24px;
 }
-.foundry-station:nth-child(2) {
-  --ink-radius: var(--radius-card-alt);
-}
-.foundry-station:nth-child(3) {
-  --ink-radius: 15px 11px 14px 12px;
-}
 .foundry-station-label {
   display: flex;
   align-items: center;
@@ -328,19 +322,7 @@
   border: 2.5px solid var(--outline);
   border-radius: 6px;
   box-shadow: var(--shadow);
-  filter: url(#boil);
   pointer-events: none;
-}
-.project-spotlight-card::after {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: calc(50% - 8px);
-  width: 16px;
-  height: 16px;
-  border: 2.5px solid var(--outline);
-  border-radius: 50%;
-  background: var(--accent);
 }
 .project-spotlight-card .browse-media {
   aspect-ratio: 4 / 3;
@@ -589,7 +571,6 @@
   height: 3px;
   border-radius: 2px;
   background: var(--wood-dark);
-  filter: url(#boil-sm);
 }
 .foundry-home-closing-copy {
   display: grid;

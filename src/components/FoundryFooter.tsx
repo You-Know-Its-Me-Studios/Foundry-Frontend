@@ -1,12 +1,10 @@
 import { Link } from "./ApplicationNavigation";
 import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
-import { HolidayGarland } from "../platform/HolidayDecor";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
 
 export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
   return (
     <footer className={`foundry-footer${marketing ? " foundry-footer-marketing" : ""}`}>
-      <HolidayGarland placement="footer" />
       <AnalyticsConsent />
       <div className="foundry-footer-intro">
         <Link to="/" className="foundry-footer-wordmark" aria-label="Foundry Home">

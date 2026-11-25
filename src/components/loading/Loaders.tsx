@@ -6,9 +6,9 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode
 } from "react";
-import { useLineBoil } from "../../app/lineBoil";
 import FoundryLoadingHorizontal from "./FoundryLoadingHorizontal";
 import FoundryLoadingIcon from "./FoundryLoadingIcon";
 import "./loaders.css";
@@ -142,21 +142,15 @@ function Wide({
   narrowSize,
   className
 }: Required<Omit<WideProps, "className">> & { className: string }) {
-  const { enabled } = useLineBoil();
   // Both variants are rendered; a container query shows exactly one, so the
   // horizontal loader is never squeezed below its readable width.
   return (
     <div className={className} role="status" aria-busy="true">
       <span className="foundry-loader-wide" aria-hidden="true">
-        <FoundryLoadingHorizontal
-          width={width}
-          style={{ width }}
-          label={label}
-          boilEnabled={enabled}
-        />
+        <FoundryLoadingHorizontal width={width} style={{ width }} label={label} />
       </span>
       <span className="foundry-loader-narrow" aria-hidden="true">
-        <FoundryLoadingIcon size={narrowSize} label={label} boilEnabled={enabled} />
+        <FoundryLoadingIcon size={narrowSize} label={label} />
       </span>
       <span className="foundry-loader-label">{label}</span>
     </div>
@@ -164,8 +158,7 @@ function Wide({
 }
 
 function PickaxeArtwork({ size, label }: { size: number; label: string }) {
-  const { enabled } = useLineBoil();
-  return <FoundryLoadingIcon size={size} label={label} boilEnabled={enabled} />;
+  return <FoundryLoadingIcon size={size} label={label} />;
 }
 
 /** A whole page or route is loading. */
@@ -229,13 +222,15 @@ export function BlockLoader({
   );
 }
 
-/** The icon on its own, for spots that already provide their own text or status
- * region (for example an image placeholder). Hidden from assistive technology. */
+/** A minimal spinner for buttons, inline text and other small spots that already provide
+ * their own text or status region. Hidden from assistive technology. */
 export function LoadingIcon({ size = 20, className = "" }: { size?: number; className?: string }) {
   return (
-    <span className={`foundry-loader-glyph ${className}`.trim()} aria-hidden="true">
-      <PickaxeArtwork size={size} label="" />
-    </span>
+    <span
+      className={`foundry-spinner ${className}`.trim()}
+      style={{ "--spinner-size": `${size}px` } as CSSProperties}
+      aria-hidden="true"
+    />
   );
 }
 

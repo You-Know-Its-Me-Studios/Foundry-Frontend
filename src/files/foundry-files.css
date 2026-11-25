@@ -30,8 +30,8 @@
   position: relative;
   border-radius: var(--radius-card);
   overflow: visible;
-  border: 2.5px solid var(--outline);
-  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
   background: var(--panel);
 }
 .my-files[data-application="foundry"] .my-files-table {

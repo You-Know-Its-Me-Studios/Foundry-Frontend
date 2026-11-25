@@ -38,7 +38,7 @@
   gap: 16px;
   margin-top: 16px;
   padding-top: 20px;
-  border-top: 2px dashed var(--pencil);
+  border-top: 1px solid var(--line);
 }
 /* With unsaved changes on a long form, Save stays in view at the bottom of the window. */
 .account-page-footer:has(> .account-save-footer[data-dirty]) {
@@ -107,8 +107,9 @@
     font-size: 15px;
   }
   .account-section-chooser a[aria-current="page"] {
-    background: var(--amber-light);
-    color: var(--on-amber);
+    background: var(--foundry-selected);
+    color: var(--foundry-selected-text);
+    box-shadow: inset 3px 0 0 var(--accent);
     font-weight: 600;
   }
   .account-page-footer {

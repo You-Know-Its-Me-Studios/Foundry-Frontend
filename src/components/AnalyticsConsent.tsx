@@ -51,7 +51,7 @@ export function AnalyticsConsent() {
         <button type="button" className="button" onClick={() => decide("granted")}>
           Accept analytics
         </button>
-        <button type="button" className="button" onClick={() => decide("denied")}>
+        <button type="button" className="button subtle" onClick={() => decide("denied")}>
           Decline
         </button>
       </div>

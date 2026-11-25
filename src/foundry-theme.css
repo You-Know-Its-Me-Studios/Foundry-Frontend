@@ -1,5 +1,4 @@
-/* Foundry workshop theme: hand-inked outlines that gently boil, warm paper,
- * wood/amber/copper accents and sticker cards with hard offset shadows.
+/* Foundry workshop theme: warm paper, terracotta accents, crisp inked surfaces and soft elevation.
  * Loaded after styles.css. The shared appearance store supplies semantic colors. */
 
 body {
@@ -30,9 +29,8 @@ body {
 }
 
 /* ---------- Ink surfaces ----------
- * The boil filter never touches text or images. Each boiling shape is a ::before
- * layer behind the host's content; hosts tune it with custom properties:
- * --ink-fill, --ink-radius, --ink-shadow, --ink-width, --ink-line, --ink-filter.
+ * Each inked shape is a ::before layer behind the host's content; hosts tune it with custom
+ * properties: --ink-fill, --ink-radius, --ink-shadow, --ink-width, --ink-line.
  * `.ink` (cards, panels) and `.ink-sm` (buttons, chips, notes) mark new markup. */
 :is(
   .ink,
@@ -82,7 +80,6 @@ body {
     --ink-shadow: initial;
     --ink-width: initial;
     --ink-line: initial;
-    --ink-filter: initial;
   }
 
   &::before {
@@ -95,7 +92,6 @@ body {
     border: var(--ink-width, 2.5px) solid var(--ink-line, var(--outline));
     border-radius: var(--ink-radius, var(--radius-card));
     box-shadow: var(--ink-shadow, var(--shadow));
-    filter: var(--ink-filter, url(#boil));
     transition: box-shadow 120ms ease-out;
   }
 }
@@ -107,7 +103,6 @@ body {
   .alloy-send,
   .alloy-composer
 ) {
-  --ink-filter: url(#boil-sm);
   --ink-radius: var(--radius-button);
 }
 /* Linked cards lift toward the pointer. */
@@ -118,15 +113,14 @@ body {
 @media (hover: hover) {
   :is(a.ink, a.summary-card, a.role-card, a.evidence-card, a.portfolio-item):hover {
     transform: translate(-1px, -1px);
-    --ink-shadow: 4px 4px 0 var(--outline);
+    --ink-shadow: var(--shadow-lg);
   }
 }
 
 /* ---------- Visual weight tiers ----------
- * Tier 1 keeps the boiling ink and hard shadow: primary buttons, featured cards, the active
- * navigation swash, notes, dialogs and toasts. Tier 2 catalog and content cards and Tier 3
- * utility chrome keep their ink layer and fill but stop boiling, so the work on the page leads.
- * Alloy keeps its own approved treatment. */
+ * Tier 1 keeps the ink outline and elevation: primary buttons, featured cards, dialogs and
+ * toasts. Tier 2 catalog and content cards and Tier 3 utility chrome keep their fill with a
+ * hairline and no shadow, so the work on the page leads. Alloy keeps its own approved treatment. */
 :is(
   .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
   .role-card,
@@ -141,7 +135,6 @@ body {
   .commerce-plan:where(:not(.featured)),
   .panel
 ):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
-  filter: none;
   border: var(--ink-width, 1.5px) solid var(--ink-line, var(--strong-line));
   border-radius: var(--ink-radius, var(--radius-card));
   box-shadow: none;
@@ -194,7 +187,6 @@ body {
   .help-contact,
   .news-headlines
 ):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
-  filter: none;
   border: var(--ink-width, 1px) solid var(--ink-line, var(--line));
   border-radius: var(--ink-radius, var(--foundry-radius, 8px));
   box-shadow: none;
@@ -226,9 +218,9 @@ body {
   color: var(--ink);
 }
 .button:active:not(:disabled) {
-  --ink-shadow: 1px 1px 0 var(--outline);
+  --ink-shadow: var(--shadow-sm);
   background: transparent;
-  transform: translate(2px, 2px);
+  transform: translateY(1px);
 }
 .button.subtle,
 .button.secondary,
@@ -243,8 +235,8 @@ body {
   color: var(--text);
 }
 .button.selected {
-  --ink-fill: var(--amber-light);
-  color: var(--on-amber);
+  --ink-fill: var(--foundry-selected);
+  color: var(--foundry-selected-text);
 }
 .button.danger {
   color: var(--error);
@@ -254,9 +246,8 @@ body {
   --ink-fill: var(--error-bg);
   color: var(--error);
 }
-/* Secondary actions are quiet hairline controls; only the primary action boils. */
+/* Secondary actions are quiet hairline controls; only the primary action is filled. */
 .button:is(.subtle, .secondary, .danger):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
-  filter: none;
   border: var(--ink-width, 1px) solid var(--ink-line, var(--control-boundary));
   box-shadow: none;
 }
@@ -267,7 +258,6 @@ body {
   min-height: 52px;
   padding: 14px 24px;
   font-size: 17px;
-  --ink-shadow: 3px 4px 0 var(--outline);
 }
 .button.small {
   min-height: 34px;
@@ -335,29 +325,6 @@ body {
 .lede {
   color: var(--graphite);
 }
-/* One handwritten taped note per page at most. */
-.taped-note {
-  --ink-fill: var(--note-paper);
-  --ink-width: 2px;
-  --ink-radius: 4px 12px 6px 12px;
-  --ink-shadow: none;
-  --ink-filter: url(#boil-sm);
-  padding: 16px 20px;
-  font: 400 22px/1.2 var(--font-hand);
-  color: var(--graphite);
-}
-.taped-note::after {
-  content: "";
-  position: absolute;
-  top: -11px;
-  left: 38%;
-  width: 66px;
-  height: 20px;
-  background: var(--tape);
-  transform: rotate(-4deg);
-  filter: url(#boil-sm);
-  pointer-events: none;
-}
 /* Highlighter swash behind one key phrase per page. */
 .highlight {
   position: relative;
@@ -373,8 +340,7 @@ body {
   bottom: 4%;
   z-index: -1;
   background: var(--highlight-fill, var(--amber-light));
-  border-radius: 8px 18px 8px 16px;
-  filter: url(#boil);
+  border-radius: 4px;
 }
 
 /* ---------- Surfaces ---------- */
@@ -393,12 +359,6 @@ body {
 .dashboard-project {
   border-radius: var(--radius-card);
 }
-.summary-card:nth-child(even),
-.role-card:nth-child(even),
-.evidence-card:nth-child(even),
-.portfolio-item:nth-child(even) {
-  --ink-radius: var(--radius-card-alt);
-}
 .sidebar-box,
 .application-panel {
   --ink-fill: var(--card-warm);
@@ -411,10 +371,10 @@ body {
   font-weight: 700;
   color: var(--outline);
 }
-/* Empty and upcoming states: dashed pencil, no shadow, no boil. */
+/* Empty and upcoming states: a quiet hairline panel with no shadow. */
 .empty {
   background: var(--paper-alt);
-  border: 2.5px dashed var(--pencil);
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
 .empty-icon {
@@ -445,8 +405,8 @@ body {
 :where(dialog, [role="dialog"]) {
   color: var(--text);
   background: var(--panel);
-  border: 2.5px solid var(--outline);
-  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
   box-shadow: var(--shadow-xl);
 }
 :where(dialog)::backdrop {
@@ -454,7 +414,7 @@ body {
 }
 hr,
 .panel hr {
-  border-top: 2px dashed var(--pencil);
+  border-top: 1px solid var(--line);
 }
 .toast {
   background: var(--outline);
@@ -476,9 +436,9 @@ hr,
   padding: 2px 8px;
 }
 .badge.active {
-  color: var(--on-amber);
-  background: var(--amber-light);
-  border: 1.5px solid var(--outline);
+  color: var(--foundry-selected-text);
+  background: var(--foundry-selected);
+  border: 1px solid var(--accent);
 }
 .tags > span:not(.badge),
 .choice-chip {
@@ -492,9 +452,9 @@ hr,
 }
 .choice-chip.selected,
 .choice-chip:has(input:checked) {
-  background: var(--amber-light);
-  color: var(--on-amber);
-  border: 1.5px solid var(--outline);
+  background: var(--foundry-selected);
+  color: var(--foundry-selected-text);
+  border: 1px solid var(--accent);
   font-weight: 600;
 }
 .avatar {
@@ -505,8 +465,8 @@ hr,
   border-width: 3px;
 }
 .avatar.initials {
-  color: var(--on-amber);
-  background: var(--amber-light);
+  color: var(--foundry-selected-text);
+  background: var(--foundry-selected);
   font-weight: 700;
 }
 
@@ -523,13 +483,13 @@ hr,
   select,
   textarea
 ) {
-  border: 1.5px solid var(--control-boundary);
-  border-radius: 8px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-small);
   background-color: var(--paper-alt);
 }
 :where(.app-content, .site-header, [data-application="foundry"]) select {
-  border: 1.5px solid var(--control-boundary);
-  border-radius: 8px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-small);
   background-color: var(--paper-alt);
 }
 .field > label,
@@ -546,29 +506,35 @@ fieldset > legend {
 }
 progress {
   appearance: none;
-  height: 12px;
-  border: 2px solid var(--outline);
-  border-radius: 6px;
-  background: var(--note-paper);
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--panel2);
   overflow: hidden;
-  accent-color: var(--amber-fill);
+  accent-color: var(--accent);
 }
 progress::-webkit-progress-bar {
-  background: var(--note-paper);
+  background: var(--panel2);
+  border-radius: 999px;
 }
 progress::-webkit-progress-value {
-  background: var(--amber-fill);
-  border-right: 2px solid var(--outline);
+  background: var(--accent);
+  border-radius: 999px;
 }
 progress::-moz-progress-bar {
-  background: var(--amber-fill);
+  background: var(--accent);
+  border-radius: 999px;
 }
 
 /* ---------- Tabs ---------- */
-/* Each tab and the trailing space draw the same baseline, so the borders join
- * at the same height at any zoom and while the strip is scrolled. */
-:is(.tab-bar, .section-navigation-strip:where(:not(.foundry-profile *)), .folder-anchor-nav) {
-  --folder-tab-stroke: 2px;
+/* Public pages and workspace tools share one flat underline strip with an accent indicator.
+ * Each tab and the trailing space draw the same baseline at any zoom and while scrolled. */
+:is(
+    .tab-bar,
+    .section-navigation-strip:where(:not(.foundry-profile *)),
+    .folder-anchor-nav,
+    :is(.workspace-frame, [data-layout="operational"], [data-layout="editor"]) .creator-analytics-tabs
+  ) {
   align-items: stretch;
   flex-wrap: nowrap;
   overflow-x: auto;
@@ -581,7 +547,7 @@ progress::-moz-progress-bar {
   &::after {
     content: "";
     flex: 1 0 0;
-    border-block-end: var(--folder-tab-stroke) solid var(--outline);
+    border-block-end: 1px solid var(--line);
   }
   & > :is(button, a) {
     display: inline-flex;
@@ -589,10 +555,11 @@ progress::-moz-progress-bar {
     align-items: center;
     max-width: none;
     padding-inline: 16px;
-    border: var(--folder-tab-stroke) solid transparent;
-    border-block-end-color: var(--outline);
-    border-radius: 10px 12px 0 0;
-    box-shadow: none;
+    border: 0;
+    border-block-end: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 0 -2px 0 transparent;
     color: var(--muted);
     font-size: 15px;
     font-weight: 500;
@@ -609,36 +576,8 @@ progress::-moz-progress-bar {
       [aria-current="page"],
       [aria-current="location"]
     ) {
-    color: var(--outline);
-    background: var(--panel);
-    border-color: var(--outline);
-    border-block-end-color: transparent;
-  }
-}
-/* Inside workspace tools, tabs are a flat underline strip with one accent indicator. */
-:is(.workspace-frame, [data-layout="operational"], [data-layout="editor"])
-  :is(.tab-bar, .section-navigation-strip:where(:not(.foundry-profile *)), .creator-analytics-tabs) {
-  &::after {
-    border-block-end: 1px solid var(--line);
-  }
-  & > :is(button, a) {
-    border: 0;
-    border-block-end: 1px solid var(--line);
-    border-radius: 0;
-    background: none;
-    box-shadow: inset 0 -2px 0 transparent;
-  }
-  &
-    > :is(button, a):is(
-      .active,
-      [aria-selected="true"],
-      [aria-pressed="true"],
-      [aria-current="page"],
-      [aria-current="location"]
-    ) {
     color: var(--text);
     background: none;
-    border-block-end-color: var(--line);
     box-shadow: inset 0 -2px 0 var(--accent);
   }
 }

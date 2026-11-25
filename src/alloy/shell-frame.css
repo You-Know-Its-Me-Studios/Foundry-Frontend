@@ -34,9 +34,6 @@ html[data-alloy-layout] body {
   }
 }
 .alloy-app .alloy-shell-brand {
-  /* Contains the holiday garland, painted behind the brand mark. */
-  position: relative;
-  z-index: 0;
   grid-area: brand;
   display: flex;
   align-items: center;

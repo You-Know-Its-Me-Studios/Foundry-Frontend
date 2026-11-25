@@ -47,27 +47,26 @@ html[data-alloy-layout] {
   --paper-alt: #f8f4ea;
   --card-warm: #f8f1e1;
   --note-paper: #efe3c6;
-  --amber-light: #f4c76a;
+  /* application-branding.js sets the light and dark values of the highlighter fills. */
+  --amber-light: var(--highlight-fill, #f4c76a);
   --amber-fill: #e59f37;
   --wood: #b8693a;
   --wood-dark: #97542c;
   --swatch-gray: #908e92;
   --pin-blue: var(--info);
-  --on-amber: #231c17;
+  /* Text on a highlighter fill; application-branding.js keeps it legible in both themes. */
+  --on-amber: var(--outline);
   --grid-line: rgba(49, 95, 118, 0.06);
   --rail-dots: #d6cfbf;
-  --tape: rgba(244, 199, 106, 0.85);
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --font-hand: "Gochi Hand", "Comic Sans MS", cursive;
-  /* Hand-cut shapes: corners are deliberately uneven. Vary the order between siblings. */
-  --radius-card: 14px 11px 15px 12px;
-  --radius-card-alt: 12px 15px 11px 14px;
-  --radius-button: 11px 9px 12px 10px;
-  --radius-small: 10px 8px 11px 9px;
-  --shadow-sm: 2px 2px 0 var(--outline);
-  --shadow: 3px 3px 0 var(--outline);
-  --shadow-lg: 4px 4px 0 var(--outline);
-  --shadow-xl: 5px 5px 0 var(--outline);
+  --radius-card: 10px;
+  --radius-button: 8px;
+  --radius-small: 6px;
+  /* Soft elevation; --theme-shadow is darker and stronger in dark mode. */
+  --shadow-sm: 0 1px 2px var(--theme-shadow, rgba(31, 38, 35, 0.12));
+  --shadow: 0 2px 8px var(--theme-shadow, rgba(31, 38, 35, 0.12));
+  --shadow-lg: 0 10px 28px var(--theme-shadow, rgba(31, 38, 35, 0.12));
+  --shadow-xl: 0 18px 44px var(--theme-shadow, rgba(31, 38, 35, 0.12));
 
   font-family: "IBM Plex Sans", Arial, sans-serif;
   /* Plex Sans has a 516-unit x-height in a 1000-unit em. Match fallback text. */
@@ -366,9 +365,14 @@ input[type="radio"] {
   margin: 0;
   accent-color: var(--accent);
 }
-/* Foundry draws no focus rings. This turns off the browser's built-in one. */
+/* A focus ring shows only while moving with the keyboard (src/app/keyboardFocus.ts); clicks and
+ * taps never show one, and the browser's built-in ring is off. */
 :focus {
   outline: none;
+}
+html[data-input-mode="keyboard"] :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 ::selection {
   background: var(--accent);

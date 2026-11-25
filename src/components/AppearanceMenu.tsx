@@ -2,12 +2,11 @@ import { Sun } from "@phosphor-icons/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
-import { LineBoilToggle } from "./LineBoilToggle";
 import { ThemeToggle } from "./ThemeToggle";
 import "./appearance-menu.css";
 
 /** The navbar's Appearance button and panel in Foundry and Alloy. The panel holds the only
- * Line Boil switch, Theme by Time switch and time-of-day slider in the navbar. */
+ * theme choice (System, Light or Dark) in the navbar. */
 export function AppearanceMenu({
   buttonClassName,
   iconSize = 20,
@@ -104,7 +103,6 @@ export function AppearanceMenu({
           data-shortcut-boundary
         >
           <h2 id={headingId}>Appearance</h2>
-          <LineBoilToggle disabled={disabled} />
           <ThemeToggle disabled={disabled} />
         </div>
       )}

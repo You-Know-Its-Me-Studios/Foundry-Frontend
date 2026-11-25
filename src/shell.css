@@ -73,23 +73,22 @@
   line-height: 1.4;
   white-space: nowrap;
 }
-/* The active destination gets a boiling amber highlighter swash. */
+/* The active destination gets a terracotta underline. */
 .primary-navigation a.active::before,
 .secondary-navigation a.active::before {
   content: "";
   position: absolute;
   left: 9px;
   right: 9px;
-  bottom: 5px;
-  height: 6px;
+  bottom: 4px;
+  height: 2px;
   z-index: -1;
-  background: var(--amber-light);
-  border-radius: 4px;
-  filter: url(#boil-sm);
+  background: var(--accent);
+  border-radius: 1px;
 }
 .primary-navigation a.active,
 .secondary-navigation a.active {
-  color: var(--outline);
+  color: var(--text);
 }
 .primary-navigation a:hover,
 .secondary-navigation a:hover {
@@ -128,10 +127,10 @@
   display: grid;
   min-width: 190px;
   padding: 8px;
-  border: 2.5px solid var(--outline);
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--panel);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lg);
 }
 .site-more a {
   min-height: 44px;
@@ -223,9 +222,9 @@
   overscroll-behavior: contain;
   padding: 0;
   background: var(--popover-bg);
-  border: 2.5px solid var(--outline);
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-lg);
   font: 400 14px/1.25 var(--body);
 }
 .header-account-menu :is(a, button) {
@@ -287,7 +286,7 @@
 }
 .header-account-group {
   padding: 6px;
-  border-top: 2px dashed var(--pencil);
+  border-top: 1px solid var(--line);
 }
 .header-account-sign-out :is(button, svg) {
   color: var(--error);
@@ -368,21 +367,19 @@
   top: -11px;
   left: 8px;
   right: 8px;
-  border-top: 2px dashed var(--pencil);
+  border-top: 1px solid var(--line);
 }
 .workspace-navigation nav a.active::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--amber-light);
-  border: 2.5px solid var(--outline);
-  border-radius: 9px 8px 10px 8px;
-  box-shadow: var(--shadow-sm);
-  filter: url(#boil-sm);
+  background: var(--foundry-selected);
+  border-radius: var(--radius-button);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 .workspace-navigation nav a.active {
-  color: var(--on-amber);
+  color: var(--foundry-selected-text);
   font-weight: 600;
 }
 .workspace-navigation nav a:hover:not(.active) {
@@ -506,7 +503,7 @@
   gap: 8px 24px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 2px dashed var(--pencil);
+  border-top: 1px solid var(--line);
 }
 .site-header[data-navigation="collapsed"] #app-navigation .secondary-navigation a {
   min-height: var(--foundry-control-height);

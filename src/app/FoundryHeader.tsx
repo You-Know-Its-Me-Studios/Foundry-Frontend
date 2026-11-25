@@ -4,7 +4,6 @@ import { List, X } from "@phosphor-icons/react";
 import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { AppearanceMenu } from "../components/AppearanceMenu";
-import { HolidayGarland } from "../platform/HolidayDecor";
 
 /** Shared public and interactive presentation. Account identity and browser
  * behavior are supplied by the persistent application layout after startup. */
@@ -49,7 +48,6 @@ export const FoundryHeader = forwardRef<
       data-navigation={collapsed === undefined ? undefined : collapsed ? "collapsed" : "inline"}
       onBlur={onBlur}
     >
-      <HolidayGarland placement="header" />
       <div className="site-header-inner">
         <button
           ref={toggleRef}

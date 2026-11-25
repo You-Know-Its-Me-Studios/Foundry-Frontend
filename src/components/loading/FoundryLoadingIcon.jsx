@@ -28,7 +28,7 @@ const BOIL_VERSIONS = 3; // 18 / 2 = 9 changes per loop, 9 % 3 = 0 → seamless
 /* Palette (flat cartoon colours from the reference)                   */
 /* ------------------------------------------------------------------ */
 
-const INK = "#231c17";
+const INK = "currentColor"; // Outlines follow the text colour, so the loader reads in light and dark mode.
 const ROCK_MID = "#908e92";
 const ROCK_LIGHT = "#adabae";
 const ROCK_DARK = "#6f6c6e";

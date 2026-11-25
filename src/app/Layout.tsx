@@ -3,7 +3,6 @@ import { FoundryFooter } from "../components/FoundryFooter";
 import { PageFrame } from "../components/PageFrame";
 import { isAuthenticationPath, setupReturnDestination } from "../domain/application";
 import { isPublicPortfolioPath } from "../domain/site-hosts";
-import { HolidayGutters } from "../platform/HolidayDecor";
 import { FoundryHeader } from "./FoundryHeader";
 import { followPageFragment } from "./fragmentScroll";
 import { HeaderAccount } from "./HeaderAccount";
@@ -338,7 +337,6 @@ function FoundryLayout() {
           }}
         />
       )}
-      {!standalonePage && <HolidayGutters />}
       {((initializing &&
         (location.pathname.startsWith("/workspace") ||
           location.pathname.startsWith("/manage/") ||

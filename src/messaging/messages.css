@@ -13,8 +13,6 @@
   color: var(--text);
   --ink-fill: var(--panel);
   --ink-shadow: var(--shadow-xl);
-  /* The standard boil breaks this tall panel's outline into fragments; the lighter one keeps it whole. */
-  --ink-filter: url(#boil-sm);
 }
 /* An empty inbox sizes to its message instead of a tall empty panel. */
 .messages-dock.ink:has(> .messages-empty) {

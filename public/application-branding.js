@@ -1,11 +1,10 @@
 (function () {
   // Theme state lives here so startup and React use the same palette and preference.
+  // The preference is "system" (follow the device), "light" or "dark".
   const cookieName = "foundry_theme";
   const preferenceKey = "foundry-theme";
-  const timezoneKey = "foundry-theme-timezone";
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
-  const normalize = value => Math.round(Math.max(0, Math.min(1, value)) * 1000) / 1000;
-  const lastMinute = 24 * 60 - 1;
+  const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
 
   const toLinear = value =>
     value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
@@ -29,8 +28,7 @@
       : mix(color, white, (target - current) / (1 - current));
   }
 
-  // At L=.18, black and white both meet 4.5:1. Surfaces meet there without a
-  // brightness jump, while ink changes polarity. Keep each surface's own hue.
+  // Each token is [light, dark].
   const surfaces = Object.entries({
     "foundry-bg": ["f5f2eb", "161a18"],
     "foundry-nav": ["ece8df", "1c201e"],
@@ -43,17 +41,14 @@
     "card-warm": ["f8f1e1", "2a2721"],
     "note-paper": ["efe3c6", "3a3224"],
     "highlight-fill": ["f4c76a", "6d4d20"],
+    "amber-fill": ["e59f37", "8a5a1c"],
     "success-bg": ["e8f1e8", "1b2e22"],
     "warning-bg": ["fff3d6", "33290f"],
     "error-bg": ["fdeae7", "3a1d19"],
     "info-bg": ["eaf1f5", "1a2a33"],
     "alloy-hover": ["f0ede5", "2a302c"],
     "alloy-input": ["ffffff", "1a1e1c"]
-  }).map(([token, pair]) => {
-    const [day, night] = pair.map(rgb);
-    const middle = withLuminance(mix(day, night, 0.5), 0.18);
-    return { token, day, middle, night };
-  });
+  }).map(([token, pair]) => [token, ...pair.map(rgb)]);
 
   const textColors = Object.entries({
     "foundry-text": ["1f2623", "ece8df"],
@@ -64,6 +59,7 @@
     "foundry-selected-text": ["6d2d1d", "f4bba8"],
     outline: ["231c17", "d9d1c2"],
     graphite: ["4b423b", "c9c2b6"],
+    wood: ["b8693a", "d9915f"],
     "wood-dark": ["97542c", "e0a378"],
     success: ["2f6b45", "7cc496"],
     error: ["b42318", "f28b7d"],
@@ -86,30 +82,29 @@
     return withLuminance(color, Math.max(0, Math.min(1, target)));
   }
 
-  function applyPalette(value) {
+  function applyPalette(dark) {
     const root = document.documentElement;
-    const dark = value >= 0.5;
-    const half = dark ? (value - 0.5) * 2 : value * 2;
+    const side = dark ? 1 : 0;
     const palette = new Map();
     let leastContrast = dark ? 0 : 1;
-    for (const { token, day, middle, night } of surfaces) {
-      const color = dark ? mix(middle, night, half) : mix(day, middle, half);
+    for (const [token, ...pair] of surfaces) {
+      const color = pair[side];
       palette.set(token, color);
-      // The swash only carries outline-colored heading text.
-      if (token !== "highlight-fill") {
+      // Highlighter fills only carry outline-colored text.
+      if (token !== "highlight-fill" && token !== "amber-fill") {
         leastContrast = dark
           ? Math.max(leastContrast, luminance(color))
           : Math.min(leastContrast, luminance(color));
       }
     }
-    for (const [token, day, night] of textColors) {
+    for (const [token, ...pair] of textColors) {
       const backgroundY = token === "outline"
         ? (dark ? Math.max : Math.min)(leastContrast, luminance(palette.get("highlight-fill")))
         : leastContrast;
-      palette.set(token, contrasting(mix(day, night, value), backgroundY, dark, 4.51));
+      palette.set(token, contrasting(pair[side], backgroundY, dark, 4.51));
     }
-    for (const [token, day, night] of boundaryColors)
-      palette.set(token, contrasting(mix(day, night, value), leastContrast, dark, 3.01));
+    for (const [token, ...pair] of boundaryColors)
+      palette.set(token, contrasting(pair[side], leastContrast, dark, 3.01));
 
     const accentNames = ["foundry-accent", "foundry-accent-hover", "foundry-accent-pressed", "error"];
     const accentY = (dark ? Math.min : Math.max)(...accentNames.map(token => luminance(palette.get(token))));
@@ -121,8 +116,8 @@
     root.style.setProperty("--foundry-line", cssColor(mix(bg, line, 0.15)));
     root.style.setProperty("--grid-line", cssColor(line, 0.06));
     root.style.setProperty("--rail-dots", cssColor(mix(palette.get("foundry-nav"), line, 0.13)));
-    root.style.setProperty("--theme-shadow", cssColor(mix(dayShadow, nightShadow, value), 0.15 + value * 0.25));
-    root.style.setProperty("--theme-backdrop", cssColor(mix(dayShadow, nightBackdrop, value), 0.4 + value * 0.3));
+    root.style.setProperty("--theme-shadow", cssColor(dark ? nightShadow : dayShadow, dark ? 0.4 : 0.12));
+    root.style.setProperty("--theme-backdrop", cssColor(dark ? nightBackdrop : dayShadow, dark ? 0.7 : 0.4));
     root.dataset.theme = dark ? "dark" : "light";
     root.style.colorScheme = root.dataset.theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", cssColor(bg));
@@ -133,19 +128,22 @@
   }
   function toStorage(key, value) {
     try {
-      if (value == null) localStorage.removeItem(key);
-      else localStorage.setItem(key, value);
+      localStorage.setItem(key, value);
     } catch {
       // The current document can still use the preference when storage is blocked.
     }
   }
+  // Earlier versions stored "auto", a time of day ("time-<minute>") or a darkness from 0 to 1.
+  // They are read as the closest mode until the next change rewrites them.
   function parse(value) {
-    if (value === "auto") return value;
+    if (value === "system" || value === "light" || value === "dark") return value;
+    if (value === "auto") return "system";
     const time = /^time-(\d{1,4})$/.exec(value ?? "");
-    if (time && Number(time[1]) <= lastMinute) return `time-${Number(time[1])}`;
-    if (value === "light") return 0;
-    if (value === "dark") return 1;
-    if (/^(?:0(?:\.\d{1,3})?|1)$/.test(value || "")) return Number(value);
+    if (time) {
+      const hour = Number(time[1]) / 60;
+      return hour >= 7 && hour < 19 ? "light" : "dark";
+    }
+    if (/^(?:0(?:\.\d{1,3})?|1)$/.test(value || "")) return Number(value) >= 0.5 ? "dark" : "light";
     return undefined;
   }
   function readPreference() {
@@ -168,79 +166,26 @@
     }
     toStorage(preferenceKey, preference);
     persisted = readPreference();
-    previewing = false;
-  }
-
-  let formatter;
-  let timezone;
-  function useTimezone(zone) {
-    timezone = undefined;
-    formatter = undefined;
-    if (!zone) return;
-    try {
-      formatter = new Intl.DateTimeFormat("en", {
-        timeZone: zone, hour: "numeric", minute: "numeric", hourCycle: "h23"
-      });
-      timezone = formatter.resolvedOptions().timeZone;
-    } catch {
-      // Invalid or unavailable profile zones fall back to the browser clock.
-    }
-  }
-  function currentMinute() {
-    const now = new Date();
-    if (formatter) {
-      const parts = Object.fromEntries(formatter.formatToParts(now).map(part => [part.type, part.value]));
-      return Number(parts.hour) * 60 + Number(parts.minute);
-    }
-    return now.getHours() * 60 + now.getMinutes();
-  }
-  function smooth(progress) {
-    const t = Math.max(0, Math.min(1, progress));
-    return t * t * (3 - 2 * t);
-  }
-  function darknessAt(minute) {
-    const hour = minute / 60;
-    // Smooth local dawn and dusk ramps with light and dark plateaus.
-    return normalize(hour < 12 ? 1 - smooth((hour - 5) / 6) : smooth((hour - 13) / 8));
-  }
-  function minuteForLegacyDarkness(value) {
-    if (value === 0) return 12 * 60;
-    if (value === 1) return lastMinute;
-    // Old preferences stored only darkness. Show the equivalent time on the dusk ramp.
-    let first = 13 * 60;
-    let last = 21 * 60;
-    while (first < last) {
-      const middle = Math.floor((first + last) / 2);
-      if (darknessAt(middle) < value) first = middle + 1;
-      else last = middle;
-    }
-    return first;
   }
 
   const subscribers = new Set();
   let persisted = readPreference();
-  let preference = persisted ?? "auto";
+  let preference = persisted ?? "system";
   let snapshot;
-  let previewing = false;
   let timer;
   let started = false;
-  useTimezone(fromStorage(timezoneKey));
   function applyPreference() {
-    const auto = preference === "auto";
-    const minute = auto
-      ? currentMinute()
-      : typeof preference === "number"
-        ? minuteForLegacyDarkness(preference)
-        : Number(preference.slice("time-".length));
-    const value = typeof preference === "number" ? preference : darknessAt(minute);
-    if (snapshot?.auto === auto && snapshot.value === value && snapshot.minute === minute) return;
-    if (snapshot?.value !== value) applyPalette(value);
-    snapshot = { auto, value, minute };
+    const dark = preference === "system" ? !!darkQuery?.matches : preference === "dark";
+    const value = dark ? 1 : 0;
+    if (snapshot?.preference === preference && snapshot.value === value) return;
+    if (snapshot?.value !== value) applyPalette(dark);
+    snapshot = { preference, value };
     subscribers.forEach(listener => listener());
   }
+  // Foundry and Alloy share the cookie across subdomains; a change in the other app has no storage event.
   function schedule() {
     if (!started) return;
-    const needed = document.visibilityState !== "hidden" && (preference === "auto" || shareDomain);
+    const needed = document.visibilityState !== "hidden" && shareDomain;
     if (needed && timer === undefined) timer = window.setInterval(refresh, 20000);
     else if (!needed && timer !== undefined) {
       window.clearInterval(timer);
@@ -248,10 +193,10 @@
     }
   }
   function refresh() {
-    if (document.visibilityState !== "hidden" && !previewing) {
+    if (document.visibilityState !== "hidden") {
       const next = readPreference();
       if (next !== persisted) {
-        preference = next ?? "auto";
+        preference = next ?? "system";
         persisted = next;
       }
       applyPreference();
@@ -274,29 +219,17 @@
         if (event.key === preferenceKey || event.key === null) refresh();
       });
       document.addEventListener("visibilitychange", refresh);
+      darkQuery?.addEventListener("change", applyPreference);
       window.cookieStore?.addEventListener("change", event => {
         if ([...event.changed, ...event.deleted].some(cookie => cookie.name === cookieName)) refresh();
       });
       refresh();
     },
-    setAuto(auto) {
-      preference = auto ? "auto" : `time-${snapshot.minute}`;
+    setPreference(next) {
+      if (parse(next) !== next) return;
+      preference = next;
       persistPreference();
       applyPreference();
-      schedule();
-    },
-    setManualTime(minute, persist = true) {
-      if (!Number.isFinite(minute)) return;
-      preference = `time-${Math.max(0, Math.min(lastMinute, Math.round(minute)))}`;
-      previewing = !persist;
-      if (persist) persistPreference();
-      applyPreference();
-      schedule();
-    },
-    setProfileTimezone(zone) {
-      useTimezone(zone);
-      if (fromStorage(timezoneKey) !== (timezone ?? null)) toStorage(timezoneKey, timezone);
-      if (preference === "auto") applyPreference();
     }
   };
   applyPreference();

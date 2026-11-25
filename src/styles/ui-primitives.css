@@ -26,7 +26,8 @@
 }
 .ui-button-destructive {
   background: var(--error-border);
-  color: var(--text);
+  /* --foundry-ink is the label color application-branding.js keeps legible on accent and error fills. */
+  color: var(--foundry-ink);
 }
 .ui-button-destructive:hover {
   filter: brightness(0.9);

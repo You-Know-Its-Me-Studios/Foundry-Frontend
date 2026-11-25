@@ -38,7 +38,7 @@ const BOIL_VERSIONS = 3;
 /* ================================================================== */
 
 const C = {
-  ink: "#231c17",
+  ink: "currentColor", // follows the text colour in light and dark mode
   graphite: "#4b423b",
   pencil: "#9a8c7d",
   grayLight: "#b2b0b3",

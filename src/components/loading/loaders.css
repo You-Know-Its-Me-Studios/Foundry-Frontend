@@ -1,5 +1,5 @@
 /* Foundry loading states. No background or shadow: page loaders stand alone, section
- * loaders sit in a dashed pencil frame (workshop empty/upcoming treatment). */
+ * loaders sit in a hairline frame, and small spots use a minimal spinner. */
 .foundry-loader {
   container-type: inline-size;
   display: block;
@@ -57,7 +57,7 @@ html[data-page-loading] .foundry-footer {
 }
 .foundry-loader-section {
   padding: 24px 16px;
-  border: 2.5px dashed var(--pencil);
+  border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
 .foundry-loader-label {
@@ -93,9 +93,27 @@ html[data-page-loading] .foundry-footer {
   gap: 0.5em;
   vertical-align: middle;
 }
-.foundry-loader-glyph {
-  display: inline-flex;
+.foundry-spinner {
+  display: inline-block;
   flex: none;
+  box-sizing: border-box;
+  width: var(--spinner-size, 20px);
+  height: var(--spinner-size, 20px);
+  border: max(2px, calc(var(--spinner-size, 20px) / 12)) solid
+    color-mix(in srgb, currentColor 22%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: foundry-spin 0.8s linear infinite;
+}
+@keyframes foundry-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foundry-spinner {
+    animation-duration: 2.4s;
+  }
 }
 .foundry-loader-icon {
   display: flex;

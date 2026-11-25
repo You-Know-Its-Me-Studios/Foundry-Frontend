@@ -678,9 +678,7 @@
 .alloy-app .alloy-profile-settings .profile-photo-copy > .button {
   grid-area: upload;
   --ink-shadow: none;
-  --ink-filter: none;
   box-shadow: none;
-  filter: none;
   border: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-profile-settings .profile-photo-field > .text-link {

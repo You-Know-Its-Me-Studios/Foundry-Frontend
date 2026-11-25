@@ -191,7 +191,6 @@
   border-radius: var(--radius-button);
   background: var(--amber-light);
   box-shadow: var(--shadow-sm);
-  filter: url(#boil-sm);
 }
 .alloy-app .alloy-sidebar-unread {
   margin-left: auto;

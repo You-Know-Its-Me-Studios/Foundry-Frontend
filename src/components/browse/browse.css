@@ -77,7 +77,6 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  --ink-filter: url(#boil-sm);
   --ink-radius: var(--radius-button);
   --ink-shadow: none;
   padding: 0 14px;
@@ -122,7 +121,7 @@
   min-height: 40px;
   border-radius: var(--foundry-radius, 8px);
   background-color: var(--paper-alt);
-  border: 2px solid var(--control-boundary);
+  border: 1px solid var(--control-boundary);
 }
 .browse-page .browse-layout .browse-search input {
   padding: 7px 0;
@@ -147,7 +146,7 @@
 }
 .browse-filter-section {
   padding: 16px 0;
-  border-bottom: 1px dashed var(--pencil);
+  border-bottom: 1px solid var(--line);
 }
 .browse-filter-section:first-child {
   padding-top: 0;
@@ -285,36 +284,11 @@
   padding: 14px;
   transition: transform 120ms ease-out;
 }
-.browse-card:where(:not(.browse-card-compact, .project-spotlight-card)):nth-child(even) {
-  --ink-radius: var(--radius-card-alt);
-}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)):hover {
     --ink-shadow: var(--shadow-lg);
     transform: translate(-1px, -1px);
   }
-}
-.browse-project-card:where(:not(.browse-card-compact)) {
-  --ink-radius: 6px;
-  --pin-color: var(--accent);
-}
-.browse-project-card:where(:not(.browse-card-compact)):nth-child(3n + 2) {
-  --pin-color: var(--amber-fill);
-}
-.browse-project-card:where(:not(.browse-card-compact)):nth-child(3n) {
-  --pin-color: var(--pin-blue);
-}
-.browse-project-card:where(:not(.browse-card-compact))::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 8px);
-  top: -8px;
-  width: 16px;
-  height: 16px;
-  border: 2.5px solid var(--outline);
-  border-radius: 50%;
-  background: var(--pin-color);
-  pointer-events: none;
 }
 .browse-project-card:where(:not(.browse-card-compact)) > .browse-media {
   border-radius: 3px;
@@ -605,18 +579,18 @@
   border: none;
 }
 .browse-page .live-active-filters button {
-  padding: 5px 8px;
-  border: 2px solid var(--outline);
-  background: var(--amber-light);
+  padding: 5px 10px;
+  border: 1px solid var(--accent);
+  background: var(--foundry-selected);
   border-radius: 999px;
-  color: var(--on-amber);
+  color: var(--foundry-selected-text);
   font-weight: 600;
   font-size: 13px;
 }
 .browse-page .pagination {
   margin-top: 20px;
   padding-top: 20px;
-  border-top: 2px dashed var(--pencil);
+  border-top: 1px solid var(--line);
   font-size: 14px;
 }
 .browse-page .course-learning-navigation {
@@ -639,10 +613,11 @@
 }
 .browse-sidebar .tab-bar.course-learning-navigation a.active,
 .browse-filter-content .tab-bar.course-learning-navigation a.active {
-  background: var(--amber-light);
-  color: var(--on-amber);
+  background: var(--foundry-selected);
+  color: var(--foundry-selected-text);
   border-bottom: 0;
-  box-shadow: inset 0 0 0 2px var(--outline);
+  box-shadow: inset 3px 0 0 var(--accent);
+  font-weight: 600;
 }
 /* Community Formats: a quieter group under Courses and Resources. */
 .course-learning-group {

@@ -82,7 +82,7 @@
   font-style: normal;
   font-display: swap;
 }
-/* Handwritten notes only (one per page at most). */
+/* Only the sketchbook business card uses the handwritten face; app chrome never does. */
 @font-face {
   font-family: "Gochi Hand";
   src: url("../node_modules/@fontsource/gochi-hand/files/gochi-hand-latin-400-normal.woff2")

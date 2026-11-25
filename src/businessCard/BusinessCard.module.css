@@ -9,7 +9,7 @@
   overflow: hidden;
   border-radius: 6px;
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.08), 0 10px 24px -14px rgb(0 0 0 / 0.55);
-  font-family: var(--font-hand);
+  font-family: "Gochi Hand", cursive;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }

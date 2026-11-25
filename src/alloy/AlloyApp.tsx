@@ -60,9 +60,7 @@ import { UploadManagerHost } from "../uploads/UploadManager";
 import { UsageLimitNotice } from "../usage/UsageLimitNotice";
 import { AppearanceMenu } from "../components/AppearanceMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";
-import { HolidayGarland } from "../platform/HolidayDecor";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
-import { HolidaySidebarScene } from "../platform/HolidayDecor";
 import { ActionPopover } from "./ActionPopover";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -617,7 +615,6 @@ function Shell() {
           Skip to content
         </a>
         <Link className="alloy-shell-brand" to={alloyPath("/alloy")} aria-label="Alloy Home Base">
-          <HolidayGarland placement="brand" />
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
           <span>alloy</span>
         </Link>
@@ -952,7 +949,6 @@ function Shell() {
               )}
               <ErrorNotice error={paging.error} />
             </section>
-            {!sidebarCollapsed && <HolidaySidebarScene />}
             <nav className="alloy-workspace-nav alloy-sidebar-tools" aria-label="Tools">
               <Link
                 to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}

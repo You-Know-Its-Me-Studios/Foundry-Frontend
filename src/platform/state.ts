@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
 import { request } from "../services/api";
-import { isHolidayTheme, type HolidayTheme } from "./holiday";
 
 export type MaintenanceLevel = "info" | "warning" | "critical";
 export type PlatformState = {
   maintenance: { active: boolean; message: string; level: MaintenanceLevel };
   registrationOpen: boolean;
   creatorApplicationsOpen: boolean;
-  /** The holiday whose decorations are on; absent from older backends. */
-  holiday?: { theme: HolidayTheme } | null;
   /** Feature keys enabled for the current viewer. */
   features: string[];
 };
@@ -85,12 +82,6 @@ export function usePlatformState(): PlatformState | null {
     };
   }, []);
   return state;
-}
-
-/** The holiday whose decorations are on, if any. */
-export function useHoliday(): HolidayTheme | null {
-  const theme = usePlatformState()?.holiday?.theme;
-  return isHolidayTheme(theme) ? theme : null;
 }
 
 /** Partner tools (Learning › Tools) stay off until this flag is turned on in the local Admin app. */

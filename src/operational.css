@@ -21,7 +21,12 @@
 .operational-page > .panel {
   padding: 16px;
   margin-block: 0 16px;
-  border-radius: var(--foundry-radius, 12px);
+  border-radius: var(--radius-card);
+}
+.operational-section {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
 }
 .operational-section-heading {
   display: flex;

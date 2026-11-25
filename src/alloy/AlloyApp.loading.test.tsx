@@ -50,8 +50,7 @@ vi.mock("./MembershipAccess", () => ({
 vi.mock("./Tooltips", () => ({ AlloyTooltips: () => null }));
 vi.mock("./access", () => ({ useAlloyAccess: () => ({ data: undefined, enabled: true }) }));
 vi.mock("../platform/state", () => ({
-  usePlatformState: () => mocks.platform,
-  useHoliday: () => null
+  usePlatformState: () => mocks.platform
 }));
 vi.mock("./api", () => ({ alloyApi: {} }));
 vi.mock("./Conversation", () => ({
@@ -262,7 +261,6 @@ it("shows the operator's maintenance notice above the page content and removes i
     maintenance,
     registrationOpen: true,
     creatorApplicationsOpen: true,
-    holiday: null,
     features: []
   });
   mocks.platform = state({ active: true, message: "Scheduled maintenance tonight.", level: "warning" });

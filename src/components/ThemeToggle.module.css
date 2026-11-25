@@ -1,226 +1,55 @@
-/* Both switches and the slider sit in the navbar Appearance panel (AppearanceMenu). */
-.controls {
-  --auto-target: 44px;
+/* The System / Light / Dark choice in the navbar Appearance panel (AppearanceMenu). */
+.segments {
   display: grid;
-  gap: 10px;
-  min-inline-size: 0;
-  color: var(--outline);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: var(--panel2);
+  font: 500 14px/1.2 var(--body);
 }
 
-.auto {
-  --auto-target: 44px;
+.segment {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-block-size: var(--auto-target);
-  color: var(--outline);
-  font: 1.3rem/1 var(--font-hand);
+  display: grid;
+  place-items: center;
+  min-block-size: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-small);
+  color: var(--muted);
   cursor: pointer;
 }
 
-.switchLabel {
-  position: relative;
-  inset-block-start: 2px;
-}
-
-.auto input,
-.range {
+.segment input {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 0;
   margin: 0;
   opacity: 0;
-}
-
-.auto input {
   cursor: pointer;
 }
 
-.lineBoil:has(input:disabled),
-.lineBoil input:disabled {
-  cursor: default;
+.segment:hover {
+  color: var(--text);
 }
 
-.switchShape {
-  display: block;
-  position: relative;
-  box-sizing: border-box;
-  flex: none;
-  width: 46px;
-  height: 26px;
-  pointer-events: none;
-  background: var(--paper-alt);
-  border: 2px solid var(--outline);
-  border-radius: 16px 14px 16px 13px;
-  filter: url(#boil-sm);
-}
-
-.switchShape::after {
-  position: absolute;
-  content: "";
-  inset: 2px auto auto 2px;
-  box-sizing: border-box;
-  width: 16px;
-  height: 16px;
-  border: 2px solid var(--outline);
-  border-radius: 50%;
+.segment:has(input:checked) {
   background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
 }
 
-.auto input:checked + .switchShape {
-  background: var(--amber-light);
-  border-color: var(--on-amber);
-}
-
-.auto input:checked + .switchShape::after {
-  left: auto;
-  right: 2px;
-  border-color: var(--on-amber);
-  background: #fff8e9;
-}
-
-.dial {
-  display: grid;
-  gap: 6px;
-  min-inline-size: 0;
-  padding: 14px 6px 0;
-  border-block-start: 1.5px solid var(--pencil);
-}
-
-.markers {
-  position: relative;
-  block-size: 36px;
-}
-
-.dial .marker {
-  position: absolute;
-  inset-block: 0;
-  display: grid;
-  place-items: center;
-  inline-size: min(40px, 20%);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-small);
-  background: transparent;
-  color: var(--outline);
-  transform: translateX(-50%);
-}
-
-.dial .marker:hover {
-  background: var(--panel);
-}
-
-.marker svg {
-  display: block;
-  width: min(28px, 100%);
-  height: 28px;
-  overflow: visible;
-}
-
-.slider {
-  position: relative;
-  display: grid;
-  align-items: center;
-  min-inline-size: 0;
-  min-block-size: 32px;
-  border-radius: var(--radius-small);
-  cursor: grab;
-  touch-action: none;
-}
-
-.range {
-  pointer-events: none;
-}
-
-.track {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.slider:has(.range:disabled) {
+.segment:has(input:disabled) {
   cursor: default;
-}
-
-.slider:has(.range:enabled):active {
-  cursor: grabbing;
-}
-
-.boiled {
-  filter: url(#boil-sm);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.trackLine {
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.moon,
-.sun,
-.rays,
-.trackOutline,
-.thumb {
-  stroke: var(--outline);
-  stroke-width: 2.7;
-}
-
-.moon,
-.thumb {
-  fill: var(--panel);
-}
-
-.sun {
-  fill: var(--amber-light);
-}
-
-.rays,
-.trackOutline,
-.trackFill {
-  fill: none;
-}
-
-.trackOutline {
-  stroke-width: 7.5px;
-}
-
-.trackFill {
-  stroke: var(--paper-alt);
-  stroke-width: 3.5px;
+  opacity: 0.6;
 }
 
 @media (forced-colors: active) {
-  .moon,
-  .sun,
-  .rays,
-  .trackOutline,
-  .thumb {
-    stroke: CanvasText;
-  }
-
-  .moon,
-  .sun,
-  .thumb {
-    fill: Canvas;
-  }
-
-  .trackFill {
-    stroke: Canvas;
-  }
-
-  .auto input:checked + .switchShape {
+  .segment:has(input:checked) {
     forced-color-adjust: none;
     background: Highlight;
-    border-color: HighlightText;
-  }
-
-  .auto input:checked + .switchShape::after {
-    background: Canvas;
-    border-color: CanvasText;
+    color: HighlightText;
   }
 }

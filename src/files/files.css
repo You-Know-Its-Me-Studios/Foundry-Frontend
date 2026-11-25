@@ -408,7 +408,7 @@ html[data-theme="dark"] .my-files-drop {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
-  border: 1.5px solid var(--control-boundary, var(--line, #d9dcd2));
+  border: 1px solid var(--control-boundary, var(--line, #d9dcd2));
   border-radius: 8px;
   background: var(--panel, #ffffff);
   overflow: hidden;
