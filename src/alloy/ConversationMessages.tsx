@@ -38,6 +38,7 @@ import { messageIdentity, type TimelineMessage } from "./delivery";
 import { revealMessage } from "./useTimelineScroll";
 import { submitMessageOnEnter } from "./messageKeyboard";
 import { AmityAnswer } from "./Amity";
+import { CapsuleMessage } from "./Hive";
 import { EmojiPicker } from "./EmojiPicker";
 import { ActionPopover } from "./ActionPopover";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -188,7 +189,8 @@ export const MessageRow = memo(function MessageRow({
   const support = detail.conversation.kind === "support";
   // A private Amity AI conversation has no threads, reactions or people to report.
   const assistantDm = detail.conversation.service === "amity";
-  const canEdit = !support && message.senderId === person.id;
+  // A Session Capsule is never edited; its message points to it.
+  const canEdit = !support && message.senderId === person.id && !message.capsule;
   const canDelete = !support && canManage;
   const canMark =
     detail.conversation.kind === "room" && detail.conversation.permissions.send !== false;
@@ -339,6 +341,8 @@ export const MessageRow = memo(function MessageRow({
           </form>
         ) : message.senderId === "amity-ai" ? (
           <AmityAnswer body={message.body} />
+        ) : message.capsule ? (
+          <CapsuleMessage hubId={detail.conversation.communityId} message={message} />
         ) : (
           <p className="alloy-message-text">{message.body}</p>
         )}

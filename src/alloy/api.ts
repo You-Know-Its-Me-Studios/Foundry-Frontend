@@ -101,6 +101,8 @@ export type Message = {
   work?: WorkMarker;
   submissionId?: string;
   automated?: boolean;
+  /** A Room message that shares a Session Capsule; its body is the capsule's plain-text summary. */
+  capsule?: { id: string; taskId?: string };
   id: string;
   conversationId: string;
   senderId: string;

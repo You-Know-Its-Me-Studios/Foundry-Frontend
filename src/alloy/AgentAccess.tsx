@@ -8,13 +8,24 @@ export const shortDateTime = (value: string) =>
   new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const when = shortDateTime;
 
-export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+export function CopyButton({
+  text,
+  label = "Copy",
+  primary = false,
+  disabled = false
+}: {
+  text: string;
+  label?: string;
+  primary?: boolean;
+  disabled?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   return (
     <button
       type="button"
-      className="alloy-secondary"
+      className={primary ? "alloy-primary" : "alloy-secondary"}
+      disabled={disabled}
       onClick={() =>
         void navigator.clipboard.writeText(text).then(
           () => {
@@ -31,19 +42,47 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   );
 }
 
-/** Alloy settings: personal tokens for the read-only MCP endpoint. */
+/** The MCP tools for working alongside teammates, as the setup instructions list them. */
+function MultiplayerTools({ coordination }: { coordination?: boolean }) {
+  return (
+    <ul className={styles.toolList}>
+      <li>
+        <code>check_scope_locks</code> tells the agent whether files it plans to edit overlap a
+        teammate&apos;s locked file scope. Every token can use it.
+      </li>
+      <li>
+        <code>claim_task_scope</code> gives a Kanban card the files it covers and starts the card,
+        so teammates see them locked.
+      </li>
+      <li>
+        <code>post_session_capsule</code> posts a Session Capsule: a summary, files touched,
+        decisions, verification and the context the next person needs.
+      </li>
+      {coordination === false && (
+        <li>
+          This token is read-only, so it cannot use <code>claim_task_scope</code> or{" "}
+          <code>post_session_capsule</code>.
+        </li>
+      )}
+    </ul>
+  );
+}
+
+/** Alloy settings: personal tokens for the MCP endpoint. */
 export function AgentAccessSettings() {
   const tokens = useResource(signal => hiveApi.tokens(signal), "hive-tokens");
   const action = useAction(tokens.refresh);
   const [name, setName] = useState("");
+  const [coordination, setCoordination] = useState(false);
   const [created, setCreated] = useState<{ token: string; item: AgentToken }>();
   const [revoking, setRevoking] = useState<AgentToken>();
   const endpoint = mcpEndpoint();
   const create = (event: FormEvent) => {
     event.preventDefault();
     void action.run(async () => {
-      setCreated(await hiveApi.createToken(name.trim()));
+      setCreated(await hiveApi.createToken(name.trim(), coordination));
       setName("");
+      setCoordination(false);
     });
   };
   const full = !!tokens.data && tokens.data.items.length >= tokens.data.limit;
@@ -54,9 +93,16 @@ export function AgentAccessSettings() {
       </h2>
       <p>
         Connect your coding agent or any other MCP client so it can read your Hubs&apos; Team Context
-        Packs, card briefs and threads. Access is read-only and limited to what you can read in
-        Alloy. Foundry runs no AI for this, so it uses no Amity AI credits.
+        Packs, card briefs and threads, and check which files teammates have locked before it
+        edits. Access is limited to what you can read in Alloy. Foundry runs no AI for this, so it
+        uses no Amity AI credits.
       </p>
+      <p>
+        A token is read-only unless you allow coordination when you create it. Then the agent can
+        also claim file scope on Kanban cards and post Session Capsules as you, within your Hub
+        permissions.
+      </p>
+      <MultiplayerTools />
       {/* A new token opens over the page so the list below never jumps. */}
       {created && (
         <Modal title="Your New Agent Token" close={() => setCreated(undefined)}>
@@ -82,6 +128,12 @@ export function AgentAccessSettings() {
             <CopyButton text={endpoint} label="Copy Endpoint" />
             <pre className={styles.command}>{`Authorization: Bearer ${created.token}`}</pre>
             <CopyButton text={`Authorization: Bearer ${created.token}`} label="Copy Header" />
+            <h3>Work Alongside Your Team</h3>
+            <p>
+              Ask your agent to check file scope locks before it edits and to post a Session
+              Capsule when it hands off.
+            </p>
+            <MultiplayerTools coordination={created.item.coordination} />
           </div>
         </Modal>
       )}
@@ -98,6 +150,15 @@ export function AgentAccessSettings() {
         <button className="alloy-primary" disabled={action.pending || full || !name.trim()}>
           Create Token
         </button>
+        <label className={`alloy-check ${styles.coordination}`}>
+          <input
+            type="checkbox"
+            checked={coordination}
+            disabled={full}
+            onChange={event => setCoordination(event.target.checked)}
+          />
+          Allow coordination: claim file scope on cards and post Session Capsules
+        </label>
       </form>
       {full && (
         <p className={styles.meta}>
@@ -112,7 +173,8 @@ export function AgentAccessSettings() {
               <div>
                 <strong>{item.name}</strong>
                 <span className={styles.meta}>
-                  {item.prefix}… · Created {when(item.createdAt)} ·{" "}
+                  {item.prefix}… · {item.coordination ? "Coordination allowed" : "Read-only"} ·
+                  Created {when(item.createdAt)} ·{" "}
                   {item.lastUsedAt ? `Last used ${when(item.lastUsedAt)}` : "Not used yet"}
                 </span>
               </div>

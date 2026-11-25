@@ -79,6 +79,20 @@
   flex: 1 1 220px;
   max-width: 420px;
 }
+/* The opt-in sits on its own row below the name and the button. */
+.coordination {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.toolList {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+.toolList code {
+  font-size: 12px;
+}
 .tokens {
   display: grid;
   gap: 8px;
@@ -111,4 +125,85 @@
 }
 .thread summary {
   cursor: pointer;
+}
+/* Session Capsules on a card and in a Room. Member text keeps its line breaks. */
+.capsule,
+.capsuleMessage {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius, 8px);
+  background: var(--alloy-raised);
+  box-shadow: var(--shadow-sm);
+}
+.capsuleMessage {
+  max-width: min(100%, 72ch);
+  margin-top: 4px;
+}
+.capsule > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--alloy-meta-size);
+  color: var(--alloy-secondary);
+}
+.capsule > header > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.capsule > header strong {
+  color: var(--alloy-text);
+}
+.capsuleTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.capsuleTitle > svg {
+  flex: 0 0 auto;
+}
+.capsuleText {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.capsuleGroup {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.capsuleLabel {
+  font-size: var(--alloy-meta-size);
+  font-weight: 600;
+  color: var(--alloy-secondary);
+}
+.capsuleFiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.capsuleFiles code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px solid var(--alloy-border);
+  border-radius: 999px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.capsuleDecisions {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 20px;
+  overflow-wrap: anywhere;
 }

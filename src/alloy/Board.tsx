@@ -12,15 +12,22 @@ import {
   FileText,
   Flag,
   PencilSimple,
-  X
+  X,
+  Cube,
+  LockSimple,
+  WarningCircle
 } from "@phosphor-icons/react";
+import { Link } from "../components/ApplicationNavigation";
 import { useAlloy, useResource, useTaskScope, errorText } from "./state";
 import { ErrorNotice, Loading, Select } from "./ui";
 import { ActionPopover } from "./ActionPopover";
 import {
   boardApi,
   boardColumns,
+  buildGateLabel,
   columnTitles,
+  conflictCard,
+  lockingColumns,
   type BoardColumn,
   type BoardColumnTitles,
   type BoardPage,
@@ -673,7 +680,9 @@ export function HubBoard({ communityId }: { communityId: string }) {
                           )}
                           <span className="alloy-task-title">{task.title}</span>
                         </button>
-                        {(task.labels.length > 0 || task.blocked) && (
+                        {(task.labels.length > 0 ||
+                          task.blocked ||
+                          (task.buildGateStatus !== "none" && task.buildGateHref)) && (
                           <div className="alloy-task-labels">
                             {task.labels.slice(0, 2).map(label => (
                               <span key={label}>{label}</span>
@@ -688,6 +697,16 @@ export function HubBoard({ communityId }: { communityId: string }) {
                               </span>
                             )}
                             {task.blocked && <span className="alloy-task-blocked">Blocked</span>}
+                            {task.buildGateStatus !== "none" && task.buildGateHref && (
+                              <Link
+                                className={`alloy-task-gate gate-${task.buildGateStatus}`}
+                                to={task.buildGateHref}
+                                draggable={false}
+                              >
+                                <Cube size={13} aria-hidden="true" />
+                                {buildGateLabel[task.buildGateStatus]}
+                              </Link>
+                            )}
                           </div>
                         )}
                         <footer>
@@ -701,6 +720,30 @@ export function HubBoard({ communityId }: { communityId: string }) {
                             </span>
                           )}
                           {task.number && <span>ALLOY-{task.number}</span>}
+                          {column !== "done" && task.scopePaths.length > 0 && (() => {
+                            const count = task.scopePaths.length,
+                              locked = lockingColumns.includes(column) && !task.archivedAt,
+                              label = `${count} ${count === 1 ? "Path" : "Paths"} ${locked ? "Locked" : "in Scope"}`,
+                              overlap = task.scopeConflicts.length
+                                ? `Overlaps ${task.scopeConflicts.map(conflictCard).join(", ")}`
+                                : "";
+                            return (
+                              <span
+                                className={`alloy-task-scope${overlap ? " has-conflict" : ""}`}
+                                data-tooltip={[task.scopePaths.join(", "), overlap]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                                aria-label={[label, overlap].filter(Boolean).join(". ")}
+                              >
+                                {overlap ? (
+                                  <WarningCircle size={14} weight="fill" />
+                                ) : (
+                                  <LockSimple size={14} />
+                                )}
+                                {label}
+                              </span>
+                            );
+                          })()}
                           {column !== "done" && task.checklist.total > 0 && (
                             <span>
                               <CheckSquare size={14} />

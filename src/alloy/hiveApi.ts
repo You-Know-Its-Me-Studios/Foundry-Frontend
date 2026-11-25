@@ -24,7 +24,40 @@ export type AgentToken = {
   name: string;
   prefix: string;
   createdAt: string;
+  /** The token may also claim card file scope and post Session Capsules. */
+  coordination: boolean;
   lastUsedAt?: string;
+};
+/** A structured handoff posted in a Hub, by a member or their coding agent. */
+export type SessionCapsule = {
+  id: string;
+  hubId: string;
+  taskId?: string;
+  conversationId?: string;
+  messageId?: string;
+  authorId: string;
+  authorName: string;
+  agentLabel?: string;
+  summary: string;
+  filesTouched: string[];
+  decisions: string[];
+  verification: string;
+  nextContext: string;
+  createdAt: string;
+  task?: { id: string; number?: number; title: string };
+  room?: { id: string; subject: string };
+  /** The Markdown block "Copy Context for Agent" copies, built by the server. */
+  handoff: string;
+};
+export type SessionCapsuleInput = {
+  taskId?: string;
+  conversationId?: string;
+  agentLabel?: string;
+  summary: string;
+  filesTouched: string[];
+  decisions: string[];
+  verification: string;
+  nextContext: string;
 };
 
 const segment = encodeURIComponent;
@@ -47,9 +80,28 @@ export const hiveApi = {
     ),
   tokens: (signal?: AbortSignal) =>
     request<{ items: AgentToken[]; limit: number }>("/hive/tokens", "GET", undefined, { signal }),
-  createToken: (name: string) =>
-    request<{ token: string; item: AgentToken }>("/hive/tokens", "POST", { name }),
-  revokeToken: (id: string) => request<void>(`/hive/tokens/${segment(id)}`, "DELETE")
+  createToken: (name: string, coordination: boolean) =>
+    request<{ token: string; item: AgentToken }>("/hive/tokens", "POST", { name, coordination }),
+  revokeToken: (id: string) => request<void>(`/hive/tokens/${segment(id)}`, "DELETE"),
+  capsules: (hubId: string, taskId?: string, signal?: AbortSignal) =>
+    request<{ items: SessionCapsule[]; omitted: boolean }>(
+      `/alloy/hubs/${segment(hubId)}/capsules${taskId ? `?${new URLSearchParams({ taskId })}` : ""}`,
+      "GET",
+      undefined,
+      { signal }
+    ),
+  capsule: (hubId: string, id: string, signal?: AbortSignal) =>
+    request<SessionCapsule>(
+      `/alloy/hubs/${segment(hubId)}/capsules/${segment(id)}`,
+      "GET",
+      undefined,
+      { signal }
+    ),
+  postCapsule: (hubId: string, clientId: string, input: SessionCapsuleInput) =>
+    request<SessionCapsule>(`/alloy/hubs/${segment(hubId)}/capsules`, "POST", {
+      clientId,
+      ...input
+    })
 };
 
 /** The MCP endpoint a coding agent connects to. */

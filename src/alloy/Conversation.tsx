@@ -39,6 +39,7 @@ import {
   Microphone,
   MonitorPlay,
   Smiley,
+  Package,
   Paperclip,
   Plus,
   Anchor,
@@ -77,7 +78,7 @@ import {
   validateSlashCommand
 } from "./SlashCommands";
 import { ActionPopover } from "./ActionPopover";
-import { ThreadDraftDialog } from "./Hive";
+import { SessionCapsuleDialog, ThreadDraftDialog } from "./Hive";
 import { Recorder, canRecord, type RecordingKind } from "./Recorder";
 import {
   RoomSidebar,
@@ -403,6 +404,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   const thread = threadOnly ? params.get("thread") || undefined : undefined;
   const [threadDrafts, setThreadDrafts] = useState<HTMLButtonElement | null>(null);
   const [threadDraft, setThreadDraft] = useState<"decision" | "tasks">();
+  const [capsuleOpen, setCapsuleOpen] = useState(false);
   function setThread(value?: string) {
     const next = new URLSearchParams(params);
     if (value) next.set("thread", value);
@@ -1162,6 +1164,17 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           close={() => setThreadDraft(undefined)}
         />
       )}
+      {capsuleOpen && conversation.communityId && (
+        <SessionCapsuleDialog
+          hubId={conversation.communityId}
+          conversationId={conversation.id}
+          close={() => setCapsuleOpen(false)}
+          posted={() => {
+            setCapsuleOpen(false);
+            void refreshDetail();
+          }}
+        />
+      )}
       <header className="alloy-conversation-heading">
         {threadOnly ? (
           <>
@@ -1722,6 +1735,21 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           >
             <Plus size={18} />
             Add to Workbench
+          </button>
+        )}
+        {conversation.kind === "room" && conversation.communityId && (
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            disabled={!canSend}
+            onClick={() => {
+              setHeaderMenu(null);
+              setCapsuleOpen(true);
+            }}
+          >
+            <Package size={18} />
+            Post Session Capsule
           </button>
         )}
         <div role="separator" />

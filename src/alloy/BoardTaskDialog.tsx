@@ -18,28 +18,71 @@ import {
   Tag,
   WarningCircle,
   TextAlignLeft,
-  TextT
+  TextT,
+  LockSimple,
+  Package
 } from "@phosphor-icons/react";
 import { ServiceError } from "../domain/models";
+import { usePerson } from "../app/state";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useAlloy, useResource, useTaskScope, errorText } from "./state";
 import { Avatar, ErrorNotice, Loading, Select } from "./ui";
 import { ActionPopover } from "./ActionPopover";
 import {
   boardApi,
+  buildGateLabel,
+  conflictCard,
   newTask,
   taskFields,
   type BoardColumn,
   type BoardColumnTitles,
+  type ScopeConflict,
   type TaskDetail,
   type TaskFields,
   type BoardPerson,
   type TaskSource
 } from "./boardApi";
+import { hiveApi } from "./hiveApi";
 import "./workbench.css";
 
 import { titleCase, Options, SourcePicker } from "./BoardControls";
-import { CardPromptDialog } from "./Hive";
+import { CardPromptDialog, SessionCapsuleCard, SessionCapsuleDialog } from "./Hive";
+
+/** A path as the server stores it, so the list shows what will be saved. */
+const scopeEntry = (value: string) =>
+  value
+    .trim()
+    .replace(/\\/g, "/")
+    .replace(/\/{2,}/g, "/")
+    .replace(/^(?:\.\/)+/, "")
+    .replace(/\/+$/, "");
+
+/** Teammates' active locks that overlap the paths, as one line each. */
+function ScopeWarnings({
+  conflicts,
+  selfId
+}: {
+  conflicts: ScopeConflict[];
+  selfId?: string;
+}) {
+  if (!conflicts.length) return null;
+  return (
+    <div className="alloy-task-scope-warning" role="status">
+      <WarningCircle size={18} aria-hidden="true" />
+      <ul>
+        {conflicts.map(conflict => (
+          <li key={conflict.taskId}>
+            Overlaps with {conflictCard(conflict)} owned by{" "}
+            {conflict.owners
+              .map(owner => (owner.id === selfId ? "you" : owner.name))
+              .join(", ")}
+            : {conflict.overlappingPaths.join(", ")}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 export function TaskDialog({
   hub,
   id,
@@ -88,7 +131,19 @@ export function TaskDialog({
     [picker, setPicker] = useState<"people" | "sources">(),
     [extraPeople, setExtraPeople] = useState<BoardPerson[]>([]),
     [sourceLabels, setSourceLabels] = useState<TaskSource[]>([]),
-    [promptOpen, setPromptOpen] = useState(false);
+    [promptOpen, setPromptOpen] = useState(false),
+    [capsuleOpen, setCapsuleOpen] = useState(false),
+    [scopeText, setScopeText] = useState(""),
+    [scopeCheck, setScopeCheck] = useState<{ conflicts: ScopeConflict[]; error: string }>({
+      conflicts: [],
+      error: ""
+    });
+  const self = usePerson();
+  const capsules = useResource(
+    signal => (creating ? Promise.resolve(undefined) : hiveApi.capsules(hub, id, signal)),
+    `hive-capsules:${hub}:${id}`,
+    { hubId: hub }
+  );
   const installed = useRef(false),
     form = useRef<HTMLFormElement>(null),
     locked = useRef(false),
@@ -154,7 +209,8 @@ export function TaskDialog({
   useUpgradeDraft(
     `alloy-task:${hub}:${id}:${revision}`,
     data,
-    value => setData(value),
+    // A draft saved before cards had a file scope has no scopePaths.
+    value => setData({ ...newTask(), ...value }),
     creating || !!resource.data
   );
   const dirty = JSON.stringify(data) !== JSON.stringify(baseline),
@@ -191,6 +247,53 @@ export function TaskDialog({
       return next;
     });
   };
+  // Overlaps are checked as paths are added, against teammates' locks saved on the server.
+  const scopeKey = JSON.stringify([data.scopePaths, data.assigneeIds]);
+  useEffect(() => {
+    const [paths, ownerIds] = JSON.parse(scopeKey) as [string[], string[]];
+    if (!paths.length) {
+      setScopeCheck({ conflicts: [], error: "" });
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      boardApi
+        .scopeCheck(
+          hub,
+          { paths, ...(creating ? {} : { taskId: id }), ownerIds },
+          controller.signal
+        )
+        .then(
+          result => setScopeCheck({ conflicts: result.conflicts, error: "" }),
+          cause => {
+            if (controller.signal.aborted) return;
+            // A path the server refuses comes back as a field error that says why.
+            const reason =
+              cause instanceof ServiceError ? Object.values(cause.fields)[0] : undefined;
+            setScopeCheck({ conflicts: [], error: reason || errorText(cause) });
+          }
+        );
+    }, 300);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [hub, id, creating, scopeKey]);
+  function changeScope(paths: string[]) {
+    update("scopePaths", paths);
+    setFieldErrors(previous =>
+      Object.fromEntries(Object.entries(previous).filter(([key]) => !key.startsWith("scopePaths.")))
+    );
+  }
+  function addScopePath() {
+    const path = scopeEntry(scopeText);
+    if (!path) return;
+    if (!data.scopePaths.includes(path)) changeScope([...data.scopePaths, path]);
+    setScopeText("");
+  }
+  const scopeError = Object.entries(fieldErrors).find(
+    ([key]) => key === "scopePaths" || key.startsWith("scopePaths.")
+  )?.[1];
   const taskPeople = [
     ...new Map(
       [...people, ...(resource.data?.people || []), ...extraPeople].map(person => [
@@ -214,16 +317,23 @@ export function TaskDialog({
     setError("");
     setFieldErrors({});
     try {
+      // A path typed but not yet added is saved with the card rather than dropped.
+      const typed = scopeEntry(scopeText);
+      const draft =
+        typed && !data.scopePaths.includes(typed)
+          ? { ...data, scopePaths: [...data.scopePaths, typed] }
+          : data;
       const patch = Object.fromEntries(
-        Object.entries(data).filter(
+        Object.entries(draft).filter(
           ([key, value]) =>
             JSON.stringify(value) !== JSON.stringify(baseline[key as keyof TaskFields])
         )
       ) as Partial<TaskFields>;
       const task = creating
-        ? await boardApi.create(hub, clientId, column, data)
+        ? await boardApi.create(hub, clientId, column, draft)
         : await boardApi.save(hub, id, revision, patch);
       if (!isCurrent()) return;
+      setScopeText("");
       install(task);
       await saved(task.id, () => {
         permitExit.current = true;
@@ -368,6 +478,20 @@ export function TaskDialog({
           >
             Draft Coding-Agent Prompt
           </button>
+          {resource.data.canWrite && !resource.data.archivedAt && (
+            <button
+              type="button"
+              role="menuitem"
+              tabIndex={-1}
+              disabled={pending}
+              onClick={() => {
+                setTaskMenu(null);
+                setCapsuleOpen(true);
+              }}
+            >
+              Post Session Capsule
+            </button>
+          )}
           {canManageTask && (
             <>
               <div role="separator" />
@@ -414,6 +538,7 @@ export function TaskDialog({
               void submit();
             }}
           >
+            <div className="alloy-task-scroll">
             <fieldset className="alloy-task-form-body" disabled={pending || !writable}>
               <div className="alloy-task-section">
                 <label className="alloy-task-field">
@@ -508,6 +633,24 @@ export function TaskDialog({
                       </span>
                     </div>
                   )
+                )}
+                {!creating && resource.data && resource.data.buildGateStatus !== "none" && (
+                  <div className="alloy-task-field">
+                    <span className="alloy-task-field-label">
+                      <Cube size={16} />
+                      Workbench Build
+                    </span>
+                    <span className="alloy-task-gate-row">
+                      <span className={`alloy-task-gate gate-${resource.data.buildGateStatus}`}>
+                        {buildGateLabel[resource.data.buildGateStatus]}
+                      </span>
+                      {resource.data.buildGateHref && (
+                        <Link className="alloy-text-action" to={resource.data.buildGateHref}>
+                          Open in Workbench
+                        </Link>
+                      )}
+                    </span>
+                  </div>
                 )}
                 <div className="alloy-task-field-row">
                   <label className="alloy-task-field">
@@ -672,6 +815,79 @@ export function TaskDialog({
                 )}
               </div>
               <div className="alloy-task-section">
+                <div
+                  className="alloy-task-field"
+                  role="group"
+                  aria-labelledby={`${fieldId}-scope`}
+                >
+                  <span className="alloy-task-field-label" id={`${fieldId}-scope`}>
+                    <LockSimple size={16} />
+                    Locked File Scope
+                    <span className="alloy-task-optional">{data.scopePaths.length}/20</span>
+                  </span>
+                  {data.scopePaths.length ? (
+                    <ul className="alloy-task-scope-list">
+                      {data.scopePaths.map(path => (
+                        <li key={path}>
+                          <code>{path}</code>
+                          <button
+                            type="button"
+                            className="alloy-icon"
+                            aria-label={`Remove ${path}`}
+                            onClick={() =>
+                              changeScope(data.scopePaths.filter(value => value !== path))
+                            }
+                          >
+                            <X size={14} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="alloy-task-empty">No Locked Paths</p>
+                  )}
+                  <div className="alloy-task-scope-add">
+                    <input
+                      type="text"
+                      data-task-field="scopePaths"
+                      aria-label="Path or Glob to Lock"
+                      aria-describedby={`${fieldId}-scope-hint`}
+                      aria-invalid={!!scopeError}
+                      placeholder="src/auth/*"
+                      value={scopeText}
+                      maxLength={160}
+                      disabled={data.scopePaths.length >= 20}
+                      onChange={event => setScopeText(event.target.value)}
+                      onKeyDown={event => {
+                        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                          event.preventDefault();
+                          addScopePath();
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="alloy-secondary alloy-task-add"
+                      disabled={!scopeEntry(scopeText) || data.scopePaths.length >= 20}
+                      onClick={addScopePath}
+                    >
+                      <Plus size={16} />
+                      Add Path
+                    </button>
+                  </div>
+                  <small className="alloy-task-hint" id={`${fieldId}-scope-hint`}>
+                    Paths are relative to the repository root and cover everything beneath them.
+                    While the card is {titles["in-progress"]} or {titles["in-review"]}, they are
+                    locked for its assignees, or its creator when it has none.
+                  </small>
+                  {scopeError && <small className="alloy-task-error">{scopeError}</small>}
+                  <ScopeWarnings conflicts={scopeCheck.conflicts} selfId={self?.id} />
+                  {scopeCheck.error && (
+                    <small className="alloy-task-error">{scopeCheck.error}</small>
+                  )}
+                </div>
+              </div>
+              <div className="alloy-task-section">
                 <details className="alloy-task-checklist" open={data.checklist.length > 0}>
                   <summary>
                     <CheckSquare size={18} />
@@ -828,6 +1044,48 @@ export function TaskDialog({
                 </details>
               </div>
             </fieldset>
+            {/* Outside the fieldset, so members who cannot edit the card can still copy a handoff. */}
+            {!creating && resource.data && (
+              <section
+                className="alloy-task-section alloy-task-capsules"
+                aria-labelledby={`${fieldId}-capsules`}
+              >
+                <span className="alloy-task-field-label" id={`${fieldId}-capsules`}>
+                  <Package size={16} />
+                  Session Capsules
+                  {!!capsules.data?.items.length && (
+                    <span className="alloy-count">{capsules.data.items.length}</span>
+                  )}
+                </span>
+                <ErrorNotice error={capsules.error} retry={() => void capsules.refresh()} />
+                {!capsules.data && !capsules.error && (
+                  <Loading label="Loading Session Capsules…" />
+                )}
+                {capsules.data &&
+                  (capsules.data.items.length ? (
+                    capsules.data.items.map(capsule => (
+                      <SessionCapsuleCard key={capsule.id} capsule={capsule} />
+                    ))
+                  ) : (
+                    <p className="alloy-task-empty">No Session Capsules Yet</p>
+                  ))}
+                {capsules.data?.omitted && (
+                  <p className="alloy-task-empty">Only the newest 20 are shown.</p>
+                )}
+                {resource.data.canWrite && !resource.data.archivedAt && (
+                  <button
+                    type="button"
+                    className="alloy-secondary alloy-task-add"
+                    disabled={pending}
+                    onClick={() => setCapsuleOpen(true)}
+                  >
+                    <Plus size={16} />
+                    Post Session Capsule
+                  </button>
+                )}
+              </section>
+            )}
+            </div>
             {!creating && resource.data && resource.data.revision !== revision && (
               <p className="alloy-task-conflict">
                 This task changed elsewhere. Your edits are still here.{" "}
@@ -859,6 +1117,17 @@ export function TaskDialog({
         )}
         {promptOpen && (
           <CardPromptDialog hubId={hub} taskId={id} close={() => setPromptOpen(false)} />
+        )}
+        {capsuleOpen && (
+          <SessionCapsuleDialog
+            hubId={hub}
+            taskId={id}
+            close={() => setCapsuleOpen(false)}
+            posted={() => {
+              setCapsuleOpen(false);
+              void capsules.refresh();
+            }}
+          />
         )}
         {confirm && (
           <div className="alloy-task-confirm" role="alert">

@@ -1505,17 +1505,30 @@
   flex: 1;
   min-height: 0;
 }
+/* The fields and the card's Session Capsules scroll together above the footer. The capsules sit
+ * outside the fieldset so that disabling the fields never disables copying a handoff. */
+.alloy-app .alloy-task-scroll {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 .alloy-app .alloy-task-form-body {
   margin: 0;
   padding: 0 24px 24px;
   border: 0;
   min-width: 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
-  overflow-x: hidden;
-  flex: 1;
+  flex: 0 0 auto;
+}
+.alloy-app .alloy-task-capsules {
+  margin: 0 24px;
+  padding: 12px 0 24px;
+  gap: 12px;
 }
 .alloy-app .alloy-task-section {
   display: grid;
@@ -1660,6 +1673,112 @@
   margin: 0;
   font-size: var(--alloy-meta-size);
   color: var(--alloy-secondary);
+}
+/* Locked File Scope: wrapping path pills, the add row and teammates' overlapping locks. */
+.alloy-app .alloy-task-scope-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.alloy-app .alloy-task-scope-list > li {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px 2px 2px 10px;
+  border: 1px solid var(--alloy-border);
+  border-radius: 999px;
+  background: var(--alloy-raised);
+}
+.alloy-app .alloy-task-scope-list code {
+  min-width: 0;
+  font-size: var(--alloy-meta-size);
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-task-scope-list button {
+  flex: 0 0 auto;
+  width: 24px;
+  min-height: 24px;
+  padding: 3px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-task-scope-add {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.alloy-app .alloy-task-detail .alloy-task-scope-add input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--alloy-input-height);
+  margin: 0;
+}
+.alloy-app .alloy-task-hint {
+  font-size: var(--alloy-meta-size);
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-task-scope-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--alloy-warning-border);
+  border-radius: var(--alloy-control-radius, 8px);
+  background: var(--alloy-warning-bg);
+  color: var(--alloy-text);
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-task-scope-warning > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--warning);
+}
+.alloy-app .alloy-task-scope-warning ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Workbench build gate: waiting is warning-toned, accepted is success-toned. */
+.alloy-app .alloy-task-gate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.alloy-app .alloy-task-gate {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border: 1px solid var(--alloy-warning-border);
+  border-radius: 999px;
+  background: var(--alloy-warning-bg);
+  color: var(--alloy-text);
+  font-size: var(--alloy-meta-size);
+  line-height: 1.4;
+  text-decoration: none;
+}
+.alloy-app .alloy-task-gate.gate-accepted {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+/* A card's lock badge; the warning dot shows that a teammate's lock overlaps it. */
+.alloy-app .alloy-task-card footer > .alloy-task-scope {
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-task-card footer > .alloy-task-scope.has-conflict {
+  color: var(--warning);
 }
 .alloy-app .alloy-task-add {
   justify-self: start;
@@ -1975,6 +2094,9 @@
   }
   .alloy-app .alloy-task-form-body {
     padding: 0 16px 20px;
+  }
+  .alloy-app .alloy-task-capsules {
+    margin: 0 16px;
   }
   .alloy-app .alloy-task-detail-actions {
     padding: 12px 16px;

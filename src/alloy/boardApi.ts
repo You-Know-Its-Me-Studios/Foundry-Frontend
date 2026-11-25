@@ -25,7 +25,28 @@ export type TaskFields = {
   sources: TaskSource[];
   blocked: boolean;
   blockedReason: string;
+  /** Repository paths or globs the card covers, locked while it is In Progress or In Review. */
+  scopePaths: string[];
 };
+/** Another card's active lock that overlaps this card's file scope, with the overlapping paths. */
+export type ScopeConflict = {
+  taskId: string;
+  cardNumber?: number;
+  title: string;
+  column: BoardColumn;
+  owners: { id: string; name: string }[];
+  overlappingPaths: string[];
+};
+/** Whether the latest Iteration of each Contribution linked to the card is accepted. */
+export type BuildGateStatus = "none" | "pending_review" | "accepted";
+export const lockingColumns: readonly BoardColumn[] = ["in-progress", "in-review"];
+export const buildGateLabel: Record<Exclude<BuildGateStatus, "none">, string> = {
+  pending_review: "Build Pending Review",
+  accepted: "Build Accepted"
+};
+/** How a card is named in a conflict: its number, or its title before numbering. */
+export const conflictCard = (conflict: Pick<ScopeConflict, "cardNumber" | "title">) =>
+  conflict.cardNumber ? `ALLOY-${conflict.cardNumber}` : conflict.title;
 export type TaskSummary = Omit<
   TaskFields,
   "description" | "blockedReason" | "sources" | "checklist"
@@ -42,6 +63,10 @@ export type TaskSummary = Omit<
   updatedAt: string;
   archivedAt?: string;
   checklist: { done: number; total: number };
+  scopeConflicts: ScopeConflict[];
+  buildGateStatus: BuildGateStatus;
+  /** Opens the linked Contribution still waiting for acceptance, or the first one. */
+  buildGateHref?: string;
 };
 export type BoardPerson = { id: string; name: string; handle?: string; avatarMediaId?: string };
 export type TaskDetail = Omit<TaskSummary, "checklist"> &
@@ -129,6 +154,17 @@ export const boardApi = {
       revision: task.revision,
       orderRevision: task.orderRevision
     }),
+  scopeCheck: (
+    hub: string,
+    input: { paths: string[]; taskId?: string; ownerIds?: string[] },
+    signal?: AbortSignal
+  ) =>
+    request<{ conflicts: ScopeConflict[]; omitted: boolean }>(
+      `${path(hub)}/scope-check`,
+      "POST",
+      input,
+      { signal, safeRead: true }
+    ),
   renameColumns: (hub: string, columns: { id: BoardColumn; title: string }[]) =>
     request<{ columnDefinitions: BoardColumnDefinition[] }>(`${path(hub)}/columns`, "PATCH", {
       columns
@@ -158,7 +194,8 @@ export const newTask = (): TaskFields => ({
   checklist: [],
   sources: [],
   blocked: false,
-  blockedReason: ""
+  blockedReason: "",
+  scopePaths: []
 });
 export const taskFields = (task: TaskFields): TaskFields => ({
   title: task.title,
@@ -170,5 +207,6 @@ export const taskFields = (task: TaskFields): TaskFields => ({
   checklist: task.checklist,
   sources: task.sources.map(({ kind, id }) => ({ kind, id })),
   blocked: task.blocked,
-  blockedReason: task.blockedReason
+  blockedReason: task.blockedReason,
+  scopePaths: task.scopePaths
 });

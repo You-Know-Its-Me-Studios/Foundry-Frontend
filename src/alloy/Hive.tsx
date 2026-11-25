@@ -1,12 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Package } from "@phosphor-icons/react";
 import { CopyButton, shortDateTime as when } from "./AgentAccess";
-import { alloyApi } from "./api";
+import { alloyApi, type Message } from "./api";
 import { amityApi, amityCredits, type AmityQuote, type AmityStatus } from "./Amity";
 import { boardApi } from "./boardApi";
-import { draftAnchor, draftTaskTitles, hiveApi, saveText } from "./hiveApi";
-import { useAction, useResource } from "./state";
+import {
+  draftAnchor,
+  draftTaskTitles,
+  hiveApi,
+  saveText,
+  type SessionCapsule
+} from "./hiveApi";
+import { errorText, useAction, useResource } from "./state";
 import { ErrorNotice, Field, Loading, Modal } from "./ui";
 import { alloyPath } from "../domain/origins";
+import { ServiceError } from "../domain/models";
 import { Link } from "../components/ApplicationNavigation";
 import styles from "./Hive.module.css";
 
@@ -247,7 +255,8 @@ const emptyTask = {
   labels: [],
   checklist: [],
   blocked: false,
-  blockedReason: ""
+  blockedReason: "",
+  scopePaths: []
 };
 
 /** "Draft Decision Anchor" and "Extract Tasks from Thread" on a Room thread. */
@@ -393,5 +402,258 @@ export function ThreadDraftDialog({
         )}
       </div>
     </Modal>
+  );
+}
+
+/** One entry per line, without list bullets or numbers. */
+const listLines = (text: string) =>
+  text
+    .split("\n")
+    .map(line => line.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").trim())
+    .filter(Boolean);
+
+/** "Post Session Capsule" from a Kanban card's Task Actions or a Room's Conversation Tools. */
+export function SessionCapsuleDialog({
+  hubId,
+  taskId,
+  conversationId,
+  close,
+  posted
+}: {
+  hubId: string;
+  taskId?: string;
+  conversationId?: string;
+  close: () => void;
+  posted: (capsule: SessionCapsule) => void;
+}) {
+  // One identifier per dialog, so a retried post returns the capsule it already created.
+  const [clientId] = useState(() => crypto.randomUUID());
+  const [agentLabel, setAgentLabel] = useState(""),
+    [summary, setSummary] = useState(""),
+    [files, setFiles] = useState(""),
+    [decisions, setDecisions] = useState(""),
+    [verification, setVerification] = useState(""),
+    [nextContext, setNextContext] = useState(""),
+    [pending, setPending] = useState(false),
+    [error, setError] = useState(""),
+    [fields, setFields] = useState<Record<string, string>>({});
+  const fieldError = (name: string) =>
+    Object.entries(fields).find(([key]) => key === name || key.startsWith(`${name}.`))?.[1];
+  const filesTouched = listLines(files),
+    decisionList = listLines(decisions);
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (pending) return;
+    setPending(true);
+    setError("");
+    setFields({});
+    try {
+      posted(
+        await hiveApi.postCapsule(hubId, clientId, {
+          ...(taskId ? { taskId } : {}),
+          ...(conversationId ? { conversationId } : {}),
+          ...(agentLabel.trim() ? { agentLabel: agentLabel.trim() } : {}),
+          summary,
+          filesTouched,
+          decisions: decisionList,
+          verification,
+          nextContext
+        })
+      );
+    } catch (cause) {
+      setError(errorText(cause));
+      if (cause instanceof ServiceError) setFields(cause.fields);
+    } finally {
+      setPending(false);
+    }
+  }
+  const problem = (name: string) => {
+    const text = fieldError(name);
+    return text ? <p className="alloy-error-text">{text}</p> : null;
+  };
+  return (
+    <Modal title="Post Session Capsule" close={close}>
+      <form className={`${styles.stack} ${styles.wide}`} onSubmit={event => void submit(event)}>
+        <p>
+          {taskId
+            ? "Hand this card off in a structured way. The capsule joins the card's Session Capsules, and a teammate can copy it into their coding agent in one click."
+            : "Share a structured handoff in this Room. A teammate can copy it into their coding agent in one click."}
+        </p>
+        <Field label="Summary" required hint="What this session did. Up to 1,000 characters.">
+          <textarea
+            rows={3}
+            maxLength={1000}
+            required
+            value={summary}
+            onChange={event => setSummary(event.target.value)}
+          />
+        </Field>
+        {problem("summary")}
+        <Field
+          label="Files Touched"
+          hint={`One repository path per line, such as src/auth/login.ts. ${filesTouched.length} of 50.`}
+        >
+          <textarea rows={4} value={files} onChange={event => setFiles(event.target.value)} />
+        </Field>
+        {problem("filesTouched")}
+        <Field
+          label="Decisions"
+          hint={`One short decision per line. ${decisionList.length} of 20.`}
+        >
+          <textarea
+            rows={3}
+            value={decisions}
+            onChange={event => setDecisions(event.target.value)}
+          />
+        </Field>
+        {problem("decisions")}
+        <Field
+          label="Verification"
+          required
+          hint="What you ran and what passed, or that nothing was run."
+        >
+          <textarea
+            rows={2}
+            maxLength={1000}
+            required
+            value={verification}
+            onChange={event => setVerification(event.target.value)}
+          />
+        </Field>
+        {problem("verification")}
+        <Field
+          label="Handoff Context"
+          required
+          hint="What the next teammate or coding agent needs to continue. Up to 4,000 characters."
+        >
+          <textarea
+            rows={6}
+            maxLength={4000}
+            required
+            value={nextContext}
+            onChange={event => setNextContext(event.target.value)}
+          />
+        </Field>
+        {problem("nextContext")}
+        <Field label="Agent or Tool" hint="Optional. The coding agent or tool you used, or Manual.">
+          <input
+            value={agentLabel}
+            maxLength={60}
+            onChange={event => setAgentLabel(event.target.value)}
+          />
+        </Field>
+        {problem("agentLabel")}
+        <ErrorNotice error={error} />
+        <div className="alloy-actions">
+          <button
+            className="alloy-primary"
+            disabled={pending || !summary.trim() || !verification.trim() || !nextContext.trim()}
+          >
+            Post Session Capsule
+          </button>
+          <button type="button" className="alloy-secondary" disabled={pending} onClick={close}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** A Session Capsule on its card: who handed off, what changed, how it was checked, and the
+ * handoff block to copy into a coding agent. All of it is shown as plain text. */
+export function SessionCapsuleCard({ capsule }: { capsule: SessionCapsule }) {
+  return (
+    <article className={styles.capsule}>
+      <header>
+        <Package size={18} aria-hidden="true" />
+        <span>
+          <strong>{capsule.authorName}</strong>
+          {capsule.agentLabel && <> with {capsule.agentLabel}</>}
+        </span>
+        <time dateTime={capsule.createdAt}>{when(capsule.createdAt)}</time>
+      </header>
+      <p className={styles.capsuleText}>{capsule.summary}</p>
+      {capsule.filesTouched.length > 0 && (
+        <div className={styles.capsuleGroup}>
+          <span className={styles.capsuleLabel}>
+            {capsule.filesTouched.length === 1
+              ? "1 File Touched"
+              : `${capsule.filesTouched.length} Files Touched`}
+          </span>
+          <ul className={styles.capsuleFiles}>
+            {capsule.filesTouched.map(path => (
+              <li key={path}>
+                <code>{path}</code>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {capsule.decisions.length > 0 && (
+        <div className={styles.capsuleGroup}>
+          <span className={styles.capsuleLabel}>Decisions</span>
+          <ul className={styles.capsuleDecisions}>
+            {capsule.decisions.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className={styles.capsuleGroup}>
+        <span className={styles.capsuleLabel}>Verification</span>
+        <p className={styles.capsuleText}>{capsule.verification}</p>
+      </div>
+      <div className="alloy-actions">
+        <CopyButton text={capsule.handoff} label="Copy Context for Agent" primary />
+        {capsule.room && capsule.messageId && (
+          <Link
+            className="alloy-text-action"
+            to={`/alloy/messages/${encodeURIComponent(capsule.room.id)}?${new URLSearchParams({ message: capsule.messageId })}`}
+          >
+            Open in #{capsule.room.subject}
+          </Link>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** The Room message that shares a Session Capsule: its plain-text summary, with the handoff block
+ * ready to copy and a link to its card. */
+export function CapsuleMessage({ hubId, message }: { hubId?: string; message: Message }) {
+  const capsuleId = message.capsule?.id || "";
+  const capsule = useResource(
+    signal => hiveApi.capsule(hubId!, capsuleId, signal),
+    `hive-capsule:${hubId}:${capsuleId}`,
+    { enabled: !!hubId && !!capsuleId, hubId }
+  );
+  const [title, ...rest] = message.body.split("\n");
+  const taskId = message.capsule?.taskId;
+  return (
+    <div className={styles.capsuleMessage}>
+      <strong className={styles.capsuleTitle}>
+        <Package size={18} aria-hidden="true" />
+        {title}
+      </strong>
+      {rest.length > 0 && <p className="alloy-message-text">{rest.join("\n")}</p>}
+      <ErrorNotice error={capsule.error} retry={() => void capsule.refresh()} />
+      <div className="alloy-actions">
+        <CopyButton
+          text={capsule.data?.handoff || ""}
+          label={capsule.data ? "Copy Context for Agent" : "Loading Context…"}
+          primary
+          disabled={!capsule.data}
+        />
+        {hubId && taskId && (
+          <Link
+            className="alloy-text-action"
+            to={`/alloy/communities/${encodeURIComponent(hubId)}?${new URLSearchParams({ view: "board", task: taskId })}`}
+          >
+            {capsule.data?.task?.number ? `Open ALLOY-${capsule.data.task.number}` : "Open Card"}
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }
