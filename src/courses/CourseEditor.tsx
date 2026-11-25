@@ -487,6 +487,9 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     ...(sellBlocked ? ["The Paid Course Checklist"] : [])
   ];
   const blockerLabels = blockers.map(item => item.split(":")[0].trim());
+  // Step 1 ownership uses the same mapping as jump(), so the redirect lands on the tab that owns the field.
+  const firstDetailsIssue = readinessIssues.find(({ issue }) => areaFor(issue.path) === "course-page")?.issue;
+  const detailsBlocked = !!firstDetailsIssue || sellBlocked;
   const blockedReason = uploading
     ? "Wait for files to finish uploading and attaching."
     : editor.conflict
@@ -586,16 +589,6 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               onClick={() => setDeleteOpen(true)}
             >
               {course.publishedVersion ? "Delete Course" : "Delete Draft"}
-            </button>
-          )}
-          {area === "lessons" && (
-            <button
-              type="button"
-              className="button primary"
-              disabled={pending || editor.saving || !!editor.conflict}
-              onClick={() => void run(saveDraft)}
-            >
-              Save Draft
             </button>
           )}
         </div>
@@ -822,8 +815,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           </CourseEditorPendingContext.Provider>
         </div>
       </div>
-      {area === "course-page" && (
-        <div className="course-editor-footer">
+      <div className="course-editor-footer">
           {checking && !checklist ? (
             <span className="course-footer-status">Checking requirements…</span>
           ) : checkError ? (
@@ -884,33 +876,53 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             >
               Save Draft
             </button>
-            <button
-              type="button"
-              className={blockers.length > 0 && !data.lessons.length ? "button" : "button subtle"}
-              onClick={() => {
-                setArea("lessons");
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-            >
-              Next: Lessons →
-            </button>
-            <button
-              type="button"
-              className="button primary"
-              disabled={publishing || pending || !!blockedReason || blockers.length > 0}
-              onClick={() => void run(publishCourse)}
-            >
-              {publishing
-                ? "Publishing…"
-                : course.publishedVersion
-                  ? "Publish Changes"
-                  : data.pricing.mode === "paid"
-                    ? "Publish Paid Course"
-                    : "Publish Free Course"}
-            </button>
+            {area === "course-page" && (
+              <button
+                type="button"
+                className={blockers.length > 0 && !data.lessons.length ? "button" : "button subtle"}
+                onClick={() => {
+                  setArea("lessons");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                Next: Lessons →
+              </button>
+            )}
+            {area === "lessons" && detailsBlocked ? (
+              <button
+                type="button"
+                className="button primary"
+                disabled={pending || publishing || !!blockedReason}
+                onClick={() => {
+                  toast("Complete the remaining required fields in Course Details before publishing.");
+                  setIssues(checklist?.issues || []);
+                  if (firstDetailsIssue) jump(firstDetailsIssue.path);
+                  else {
+                    setArea("course-page");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
+              >
+                Finish Course Details
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="button primary"
+                disabled={publishing || pending || !!blockedReason || blockers.length > 0}
+                onClick={() => void run(publishCourse)}
+              >
+                {publishing
+                  ? "Publishing…"
+                  : course.publishedVersion
+                    ? "Publish Changes"
+                    : data.pricing.mode === "paid"
+                      ? "Publish Paid Course"
+                      : "Publish Free Course"}
+              </button>
+            )}
           </div>
         </div>
-      )}
       {deleteOpen && (
         <CourseDeleteDialog
           courseId={id}
