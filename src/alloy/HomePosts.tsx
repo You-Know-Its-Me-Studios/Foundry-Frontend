@@ -16,7 +16,7 @@ import {
   Code,
   DotsThree,
   ImageSquare,
-  Smiley,
+  Heart,
   Trash,
   X
 } from "@phosphor-icons/react";
@@ -30,7 +30,6 @@ import { useUploadDestination, useUploads } from "../uploads/hooks";
 import { uploadManager } from "../uploads/manager";
 import type { MediaAttachment } from "../domain/models";
 import { Avatar, ConfirmDialog, ErrorNotice, Modal } from "./ui";
-import { EmojiPicker } from "./EmojiPicker";
 import { errorText, useAction } from "./state";
 import { homeApi, type HomePost, type LinkPreview } from "./homeApi";
 import {
@@ -228,17 +227,11 @@ export function PostCard({
   const [menu, setMenu] = useState(false),
     [reporting, setReporting] = useState(false),
     [removing, setRemoving] = useState(false);
-  const [picker, setPicker] = useState<HTMLButtonElement | null>(null);
-  const react = (emoji: string, on: boolean) =>
+  const like = () =>
     void action.run(async () => {
-      await homeApi.react(post.id, emoji, on);
-      const existing = post.reactions.find(item => item.emoji === emoji);
-      const reactions = existing
-        ? post.reactions.map(item =>
-            item.emoji === emoji ? { ...item, mine: on, count: item.count + (on ? 1 : -1) } : item
-          )
-        : [...post.reactions, { emoji, count: 1, mine: true }];
-      onChange({ ...post, reactions: reactions.filter(item => item.count > 0) });
+      const on = !post.liked;
+      await homeApi.like(post.id, on);
+      onChange({ ...post, liked: on, likeCount: Math.max(0, post.likeCount + (on ? 1 : -1)) });
     });
   const thread = postPath(post.rootId || post.id);
   return (
@@ -320,27 +313,6 @@ export function PostCard({
             />
           )}
           {post.link && <LinkCard link={post.link} />}
-          {post.reactions.length > 0 && (
-            <div className="alloy-home-reactions" aria-label="Reactions">
-              {post.reactions.map(item =>
-                signedIn ? (
-                  <button
-                    key={item.emoji}
-                    type="button"
-                    aria-pressed={item.mine}
-                    disabled={action.pending}
-                    onClick={() => react(item.emoji, !item.mine)}
-                  >
-                    {item.emoji} {item.count}
-                  </button>
-                ) : (
-                  <span key={item.emoji}>
-                    {item.emoji} {item.count}
-                  </span>
-                )
-              )}
-            </div>
-          )}
           <footer className="alloy-home-actions">
             {signedIn ? (
               <>
@@ -379,11 +351,15 @@ export function PostCard({
                 )}
                 <button
                   type="button"
-                  aria-label="Add Reaction"
-                  aria-expanded={!!picker}
-                  onClick={event => setPicker(picker ? null : event.currentTarget)}
+                  aria-pressed={post.liked}
+                  aria-label={
+                    post.liked ? `Unlike, ${post.likeCount} likes` : `Like, ${post.likeCount} likes`
+                  }
+                  disabled={action.pending}
+                  onClick={like}
                 >
-                  <Smiley size={18} />
+                  <Heart size={18} weight={post.liked ? "fill" : "regular"} />
+                  {post.likeCount > 0 && <span>{post.likeCount}</span>}
                 </button>
                 <button
                   type="button"
@@ -413,23 +389,16 @@ export function PostCard({
                     {post.repostCount > 0 && <span>{post.repostCount}</span>}
                   </span>
                 )}
+                <span aria-label={`${post.likeCount} likes`}>
+                  <Heart size={18} />
+                  {post.likeCount > 0 && <span>{post.likeCount}</span>}
+                </span>
               </>
             )}
           </footer>
           <ErrorNotice error={action.error} />
         </div>
       </div>
-      {picker && (
-        <EmojiPicker
-          anchor={picker}
-          title="Add Reaction"
-          close={() => setPicker(null)}
-          select={emoji => {
-            setPicker(null);
-            if (!post.reactions.find(item => item.emoji === emoji)?.mine) react(emoji, true);
-          }}
-        />
-      )}
       {reporting && <ReportDialog post={post} close={() => setReporting(false)} />}
       {removing && (
         <ConfirmDialog
@@ -593,7 +562,7 @@ export function Composer({
     };
   }, [link]);
 
-  if (!profileId) return <SignInPrompt>Sign in to post, reply and react.</SignInPrompt>;
+  if (!profileId) return <SignInPrompt>Sign in to post, reply and like.</SignInPrompt>;
   if (account && !account.emailVerified)
     return <p className="alloy-muted">Verify your email to post on Alloy Home.</p>;
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Route, Routes, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { ArrowsClockwise, ChatCircle, Smiley, UserPlus } from "@phosphor-icons/react";
+import { ArrowsClockwise, ChatCircle, Heart, UserPlus } from "@phosphor-icons/react";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
 import { RootFlag } from "../app/rootFlags";
@@ -142,7 +142,7 @@ const activityText = (item: HomeActivity) =>
       ? "replied to your post"
       : item.kind === "repost"
         ? "reposted your post"
-        : `reacted ${item.emoji || ""} to your post`;
+        : "liked your post";
 const ActivityIcon = ({ kind }: { kind: HomeActivity["kind"] }) =>
   kind === "follow" ? (
     <UserPlus size={18} />
@@ -151,7 +151,7 @@ const ActivityIcon = ({ kind }: { kind: HomeActivity["kind"] }) =>
   ) : kind === "repost" ? (
     <ArrowsClockwise size={18} />
   ) : (
-    <Smiley size={18} />
+    <Heart size={18} />
   );
 
 function ActivityList({ onSeen }: { onSeen: () => void }) {
@@ -168,7 +168,7 @@ function ActivityList({ onSeen }: { onSeen: () => void }) {
       {list.loading && !list.items.length && <Loading label="Loading Activity…" />}
       {!list.loading && !list.error && !list.items.length && (
         <p className="alloy-muted alloy-home-empty">
-          New followers, replies, reposts and reactions show here.
+          New followers, replies, reposts and likes show here.
         </p>
       )}
       <ul className="alloy-home-activity">

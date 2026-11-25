@@ -24,7 +24,8 @@ export type HomePost = {
   createdAt: string;
   replyCount: number;
   repostCount: number;
-  reactions: { emoji: string; count: number; mine: boolean }[];
+  likeCount: number;
+  liked: boolean;
   reposted: boolean;
   bookmarked: boolean;
   mine: boolean;
@@ -45,11 +46,10 @@ export type HomeProfile = {
 };
 export type HomeActivity = {
   id: string;
-  kind: "follow" | "reply" | "repost" | "reaction";
+  kind: "follow" | "reply" | "repost" | "like";
   actor: HomePerson;
   createdAt: string;
   unread: boolean;
-  emoji?: string;
   post?: { id: string; rootId: string; text: string };
 };
 export type NewPost = {
@@ -84,8 +84,8 @@ export const homeApi = {
   seen: () => request(`${base}/activity/seen`, "POST"),
   create: (post: NewPost) => request<HomePost>(`${base}/posts`, "POST", post),
   remove: (id: string) => request(`${base}/posts/${at(id)}`, "DELETE"),
-  react: (id: string, emoji: string, on: boolean) =>
-    request<{ on: boolean }>(`${base}/posts/${at(id)}/reactions`, "POST", { emoji, on }),
+  like: (id: string, on: boolean) =>
+    request<{ on: boolean }>(`${base}/posts/${at(id)}/like`, "POST", { on }),
   repost: (id: string, on: boolean) =>
     request<{ on: boolean }>(`${base}/posts/${at(id)}/repost`, "POST", { on }),
   bookmark: (id: string, on: boolean) =>

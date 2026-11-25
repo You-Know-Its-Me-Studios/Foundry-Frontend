@@ -26,7 +26,7 @@ const groups = [
       },
       {
         name: "Alloy Home Activity",
-        description: "New followers, and replies, reposts and reactions to your posts.",
+        description: "New followers, and replies, reposts and likes on your posts.",
         app: "home",
         email: "homeEmail"
       }

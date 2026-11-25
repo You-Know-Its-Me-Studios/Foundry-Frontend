@@ -321,30 +321,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.alloy-home-reactions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.alloy-home-reactions > * {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  padding: 2px 8px;
-  border: 1px solid var(--alloy-border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
-}
-.alloy-home-reactions > button {
-  cursor: pointer;
-}
-.alloy-home-reactions > button[aria-pressed="true"] {
-  border-color: var(--alloy-accent);
-  background: var(--alloy-accent-soft);
-}
 .alloy-home-actions {
   display: flex;
   gap: 18px;
@@ -578,7 +554,6 @@
 }
 @media (max-width: 760px), (pointer: coarse) {
   .alloy-home-actions > :is(a, button),
-  .alloy-home-reactions > button,
   .alloy-home-tabs > button,
   .alloy-home-menu-list > button {
     min-height: 44px;
