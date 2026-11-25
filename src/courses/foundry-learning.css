@@ -49,6 +49,12 @@
   font: 600 14px/1.4 var(--body);
   margin: -8px 0 12px;
 }
+.course-status-filter {
+  margin-bottom: 16px;
+}
+.course-catalog-item .course-card-meta + .actions {
+  margin-top: 12px;
+}
 .foundry-course-catalog .course-card-creator {
   font-size: 13px;
   color: var(--muted);
@@ -204,9 +210,6 @@
   justify-content: space-between;
   gap: 8px;
 }
-.course-buy-head:not(:has(h2)) {
-  justify-content: flex-end;
-}
 .course-buy-specs {
   display: grid;
   gap: 8px;
@@ -283,7 +286,7 @@
   aspect-ratio: auto;
   border-radius: 0;
 }
-.learning-course-overview .course-enrollment h2.learning-enrollment-price {
+.learning-course-overview h2.learning-enrollment-price {
   font: 600 28px/1.15 var(--body);
   font-variant-numeric: tabular-nums;
   margin: 0;
@@ -312,7 +315,7 @@
   display: grid;
   gap: 12px;
 }
-.learning-course-overview .course-enrollment .actions > .ui-button {
+.learning-course-overview .course-enrollment .actions > .button {
   justify-content: center;
   width: 100%;
   min-height: 44px;
@@ -430,16 +433,25 @@
 .learning-reader-progress {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 14px;
   font-size: 14px;
-  flex: 0 0 auto;
+  flex: 0 1 400px;
+  min-width: 0;
   margin-left: auto;
+}
+.learning-reader-progress > span {
+  white-space: nowrap;
 }
 .learning-reader-progress progress,
 .learning-test-progress progress {
   height: 10px;
-  width: 221px;
   accent-color: var(--accent);
+}
+.learning-reader-progress progress {
+  flex: 1 1 160px;
+  min-width: 80px;
+  max-width: 240px;
 }
 .learning-report-problem {
   flex: 0 0 auto;
@@ -538,7 +550,7 @@
   margin-top: 1px;
 }
 .learning-reader-outline li a > svg[aria-label="Complete"] {
-  color: var(--warning);
+  color: var(--success);
 }
 .learning-reader-outline a[aria-current="page"] {
   color: var(--text);
@@ -649,13 +661,14 @@
   color: var(--accent);
 }
 .learning-syntax-string {
-  color: var(--error);
+  color: var(--success);
 }
 .learning-syntax-comment {
-  color: var(--warning);
+  color: var(--muted);
+  font-style: italic;
 }
 .learning-syntax-number {
-  color: var(--warning);
+  color: var(--wood-dark);
 }
 .learning-check-result {
   padding: 10px 15px;
@@ -1828,6 +1841,7 @@
   }
   .learning-reader-progress progress {
     width: 100%;
+    max-width: none;
     height: 8px;
   }
   .learning-reader-page .course-reader-layout {

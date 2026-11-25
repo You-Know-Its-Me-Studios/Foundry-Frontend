@@ -519,8 +519,7 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
     ["content", "/workspace/creator", "Your Content", FolderOpen],
     ["storefront", "/workspace/store", "My Store", Storefront],
     ["library", "/workspace/library", "Library", BookmarkSimple],
-    ["teams", "/workspace/teams", "Hubs", Users],
-    ["publishing", "/workspace/publishing", "Portfolio Publishing", Notebook]
+    ["teams", "/workspace/teams", "Hubs", Users]
   ] as const;
   const context = workspaceContext(location.pathname);
   const activeActivity = activity.filter(

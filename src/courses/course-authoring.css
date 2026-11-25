@@ -34,6 +34,9 @@
   flex: 1;
   max-width: 760px;
 }
+.course-workspace-identity > .back-link {
+  margin-bottom: 2px;
+}
 
 .course-workspace-status {
   min-height: 20px;

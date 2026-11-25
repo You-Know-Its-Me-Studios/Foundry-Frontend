@@ -95,3 +95,9 @@
 .observation p {
   margin: 0;
 }
+/* The Explore Learning toggle only matters where the learning sidebar collapses. */
+@media (min-width: 801px) {
+  .navigationToggle {
+    display: none;
+  }
+}

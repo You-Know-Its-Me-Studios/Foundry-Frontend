@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft } from "@phosphor-icons/react";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
+import { BrowseFilterToggle, BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
 import { DataState } from "../components/ExpansionUI";
 import { PageFrame } from "../components/PageFrame";
 import { Badge, DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
@@ -95,6 +96,13 @@ export function SprintsPage() {
         filterTitle="Explore Learning"
         filters={<LearningNavigation active="sprints" />}
       >
+        <div className={`browse-toolbar ${styles.navigationToggle}`}>
+          <BrowseFilterToggle
+            label="Explore Learning"
+            open={navOpen}
+            onClick={() => setNavOpen(true)}
+          />
+        </div>
         {drafts.length > 0 && (
           <section className={styles.section} aria-labelledby="your-drafts">
             <h2 id="your-drafts">Your Drafts</h2>
@@ -190,7 +198,11 @@ export function SprintEditorPage() {
     );
   };
   return (
-    <div className="container section expansion-page learning-page">
+    <PageFrame className="expansion-page learning-page">
+      <Link className="back-link" to={sprint ? sprintPath(sprint.slug) : "/learning/sprints"}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        {sprint ? sprint.title : "Sprints"}
+      </Link>
       <PageHead eyebrow="Sprints and Jams" title={sprint ? "Edit Sprint" : "Host a Sprint"} />
       <form className={`form-stack ${styles.editor}`} onSubmit={save(false)}>
         <Field label="Title" required>
@@ -280,7 +292,7 @@ export function SprintEditorPage() {
           )}
         </div>
       </form>
-    </div>
+    </PageFrame>
   );
 }
 
@@ -720,7 +732,11 @@ export function SprintPage() {
   const detail = state.data;
   const sprint = detail?.sprint;
   return (
-    <div className="container section expansion-page learning-page">
+    <PageFrame className="expansion-page learning-page">
+      <Link className="back-link" to="/learning/sprints">
+        <ArrowLeft size={16} aria-hidden="true" />
+        Sprints
+      </Link>
       <DataState
         loading={state.loading}
         hasData={!!detail}
@@ -882,6 +898,6 @@ export function SprintPage() {
           </>
         )}
       </DataState>
-    </div>
+    </PageFrame>
   );
 }

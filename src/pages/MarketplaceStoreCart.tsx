@@ -79,11 +79,11 @@ export function MarketplaceStore() {
         {s && (
           <>
             {/* A store from before separate images shows its branding image in both slots. */}
-            <div className="commerce-store-banner">
-              {(s.bannerMediaId || s.brandingMediaId) && (
+            {(s.bannerMediaId || s.brandingMediaId) && (
+              <div className="commerce-store-banner">
                 <MediaImage mediaId={(s.bannerMediaId || s.brandingMediaId)!} alt="" />
-              )}
-            </div>
+              </div>
+            )}
             <header className="commerce-store-identity">
               <div className="commerce-store-mark">
                 {s.logoMediaId || s.brandingMediaId ? (
@@ -113,27 +113,29 @@ export function MarketplaceStore() {
                   {s.supportEmail && <a href={`mailto:${s.supportEmail}`} data-clarity-mask="true">Contact Seller</a>}
                 </div>
               </div>
-              <button
-                className="button subtle"
-                aria-pressed={s.following}
-                disabled={task.pending}
-                onClick={() =>
-                  person
-                    ? void task.run(async () => {
-                        await market.follow(s.id, !s.following);
-                        await state.refresh();
-                      })
-                    : navigate(
-                        authenticationPath(
-                          "/sign-in",
-                          "foundry",
-                          location.pathname + location.search + location.hash
+              {person?.id !== s.ownerId && (
+                <button
+                  className="button subtle"
+                  aria-pressed={s.following}
+                  disabled={task.pending}
+                  onClick={() =>
+                    person
+                      ? void task.run(async () => {
+                          await market.follow(s.id, !s.following);
+                          await state.refresh();
+                        })
+                      : navigate(
+                          authenticationPath(
+                            "/sign-in",
+                            "foundry",
+                            location.pathname + location.search + location.hash
+                          )
                         )
-                      )
-                }
-              >
-                {s.following ? "Unfollow Creator" : "Follow Creator"}
-              </button>
+                  }
+                >
+                  {s.following ? "Unfollow Creator" : "Follow Creator"}
+                </button>
+              )}
             </header>
             {s.visibility === "private" && (
               <p className="info-box">

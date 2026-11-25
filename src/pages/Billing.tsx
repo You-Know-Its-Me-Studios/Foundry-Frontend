@@ -1,5 +1,4 @@
 import { PricingCard } from "@/components/ui/bento-pricing";
-import { buttonVariants } from "@/components/ui/button";
 import {
   ArrowUpRight,
   CalendarBlank,
@@ -238,7 +237,7 @@ export function Billing() {
                   )}
                   <div className="actions">
                     <button
-                      className={buttonVariants({ variant: "outline" })}
+                      className="button subtle"
                       disabled={task.pending}
                       onClick={() =>
                         void task.run(async () => {

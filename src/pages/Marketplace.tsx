@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "../app/siteActivity";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ShoppingCart } from "@phosphor-icons/react";
+import { MagnifyingGlass, ShoppingCart, X } from "@phosphor-icons/react";
 import { useRelatedData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useWorkspaceSummary } from "../app/state";
@@ -24,6 +24,7 @@ import { MarketCard, MarketWishlistButton, marketLabel } from "../components/Mar
 import { marketplaceServices as market } from "../services/marketplace";
 import {
   CODING_AGENTS,
+  CODING_ASSISTANT_CATEGORY,
   MARKET_CATEGORIES,
   WINDOWS_VERSIONS
 } from "../domain/marketplace";
@@ -67,6 +68,12 @@ export function Marketplace() {
   const activeCount = [...params]
     .filter(([key]) => !["q", "sort", "page"].includes(key))
     .reduce((count, [, value]) => count + value.split(",").filter(Boolean).length, 0);
+  // Agent and Windows filters only apply to Coding Assistant Tools; they stay visible while set.
+  const codingFilters =
+    get("categories").includes(CODING_ASSISTANT_CATEGORY) ||
+    !!get("agents").length ||
+    !!get("windows").length;
+  const cartCount = cart.data?.items.length || 0;
   const page = (n: number) => {
     const next = new URLSearchParams(params);
     if (n > 1) next.set("page", String(n));
@@ -93,7 +100,7 @@ export function Marketplace() {
             <Link className="button" to="/marketplace/cart">
               <ShoppingCart size={18} />
               Cart
-              {cart.data && <span className="badge">{cart.data.items.length}</span>}
+              {cartCount > 0 && <span className="badge">{cartCount}</span>}
             </Link>
           </>
         }
@@ -128,6 +135,22 @@ export function Marketplace() {
               value={get("pricing")}
               onChange={v => set("pricing", v)}
             />
+            <MultiSelect
+              label="Release State"
+              options={["finished", "early-access", "preorder"].map(value => ({
+                value,
+                label: marketLabel(value)
+              }))}
+              value={get("releases")}
+              onChange={v => set("releases", v)}
+            />
+            <Field label="Platform / Compatibility">
+              <input
+                value={params.get("platforms") || ""}
+                placeholder="Windows, macOS, Browser"
+                onChange={e => set("platforms", e.target.value)}
+              />
+            </Field>
             <Field label="Minimum Rating">
               <select value={params.get("rating") || ""} onChange={e => set("rating", e.target.value)}>
                 <option value="">Any Rating</option>
@@ -138,28 +161,30 @@ export function Marketplace() {
                 ))}
               </select>
             </Field>
-            <MultiSelect
-              label="Coding Agent"
-              options={CODING_AGENTS.map(agent => ({ ...agent }))}
-              value={get("agents")}
-              onChange={v => set("agents", v)}
-            />
-            <MultiSelect
-              label="Windows"
-              options={WINDOWS_VERSIONS.map(version => ({ ...version }))}
-              value={get("windows")}
-              onChange={v => set("windows", v)}
-            />
-            <BrowseFilterSection label="Price & Compatibility" open={false}>
-              <MultiSelect
-                label="Release State"
-                options={["finished", "early-access", "preorder"].map(value => ({
-                  value,
-                  label: marketLabel(value)
-                }))}
-                value={get("releases")}
-                onChange={v => set("releases", v)}
-              />
+            {codingFilters && (
+              <BrowseFilterSection
+                label="Coding Assistant Tools"
+                count={get("agents").length + get("windows").length}
+              >
+                <MultiSelect
+                  label="Coding Agent"
+                  options={CODING_AGENTS.map(agent => ({ ...agent }))}
+                  value={get("agents")}
+                  onChange={v => set("agents", v)}
+                />
+                <MultiSelect
+                  label="Windows"
+                  options={WINDOWS_VERSIONS.map(version => ({ ...version }))}
+                  value={get("windows")}
+                  onChange={v => set("windows", v)}
+                />
+              </BrowseFilterSection>
+            )}
+            <BrowseFilterSection
+              label="Price Range"
+              count={[params.get("min"), params.get("max")].filter(Boolean).length}
+              open={false}
+            >
               <div className="form-grid">
                 <Field label="Minimum Price (USD)">
                   <input
@@ -193,12 +218,23 @@ export function Marketplace() {
       >
         <BrowseToolbar>
           <label className="browse-search">
-            <span className="sr-only">Search Marketplace</span>{" "}
+            <MagnifyingGlass size={21} aria-hidden="true" />
+            <span className="sr-only">Search Marketplace</span>
             <input
               value={params.get("q") || ""}
               placeholder="Products, Platforms or Compatibility"
               onChange={e => set("q", e.target.value)}
             />
+            {params.get("q") && (
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Clear Search"
+                onClick={() => set("q", "")}
+              >
+                <X size={17} />
+              </button>
+            )}
           </label>
           <BrowseFilterToggle
             open={filtersOpen}

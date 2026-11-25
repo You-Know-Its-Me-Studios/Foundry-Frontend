@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BookOpen, CaretDown, CaretUp, Eye, Plus, SidebarSimple } from "@phosphor-icons/react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CaretDown,
+  CaretUp,
+  Eye,
+  Plus,
+  SidebarSimple
+} from "@phosphor-icons/react";
 import { useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
-import { useNavigate } from "../components/ApplicationNavigation";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Badge, ErrorBox, Modal } from "../components/ui";
@@ -521,6 +529,10 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     >
       <header className="course-workspace-header">
         <div className="course-workspace-identity">
+          <Link className="back-link" to="/workspace/store?tab=courses">
+            <ArrowLeft size={16} aria-hidden="true" />
+            Back to Courses
+          </Link>
           <h1 className="course-workspace-title">{courseAuthoringTitle(data.title)}</h1>
           <div className="course-workspace-status">
             <Badge>{publication}</Badge>
@@ -792,7 +804,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                 ) : (
                   <section className="course-first-lesson" data-course-path="lessons">
                     <BookOpen size={34} weight="light" aria-hidden="true" />
-                    <h1>Start with your first lesson.</h1>
+                    <h2>Start with your first lesson.</h2>
                     <button type="button" className="button primary" onClick={createFirstLesson}>
                       <Plus size={17} aria-hidden="true" />
                       Add Lesson

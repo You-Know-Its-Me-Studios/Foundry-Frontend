@@ -119,6 +119,43 @@ export function CourseDashboard() {
                 <p>{data.course.takedown.reason}</p>
               </section>
             )}
+            <dl className="course-dashboard-stats">
+              <div>
+                <dt>Enrollments · All Versions</dt>
+                <dd>{data.enrollments}</dd>
+              </div>
+              <div>
+                <dt>Completions · All Versions</dt>
+                <dd>{data.completions}</dd>
+              </div>
+              <div>
+                <dt>Rating</dt>
+                <dd>
+                  {data.ratings.count && data.ratings.average !== null ? (
+                    <span className="rating-summary">
+                      <RatingStars value={data.ratings.average} />
+                      <span aria-hidden="true">
+                        {new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(data.ratings.average)} / 5
+                      </span>
+                    </span>
+                  ) : (
+                    "No Ratings"
+                  )}
+                </dd>
+              </div>
+              <div>
+                <dt>Purchases</dt>
+                <dd>{data.sales.purchases}</dd>
+              </div>
+              <div>
+                <dt>Gross Sales</dt>
+                <dd>{dollars(data.sales.gross)}</dd>
+              </div>
+              <div>
+                <dt>Refunded</dt>
+                <dd>{dollars(data.sales.refunded)}</dd>
+              </div>
+            </dl>
             <nav className="learning-dashboard-tabs" aria-label="Course Dashboard">
               <button
                 type="button"
@@ -205,57 +242,22 @@ export function CourseDashboard() {
                 </p>
               </aside>
             </div>
-            <details className="learning-course-commercial">
-              <summary>Course Overview &amp; Sales</summary>
-              {data.version > 0 && (
-                <CourseVersions
-                  courseId={courseId}
-                  selected={data.version}
-                  entitled
-                  latest={data.course.publishedVersion}
-                />
-              )}
-              <dl className="course-dashboard-stats">
-                <div>
-                  <dt>Enrollments · All Versions</dt>
-                  <dd>{data.enrollments}</dd>
-                </div>
-                <div>
-                  <dt>Completions · All Versions</dt>
-                  <dd>{data.completions}</dd>
-                </div>
-                <div>
-                  <dt>Rating</dt>
-                  <dd>
-                    {data.ratings.count && data.ratings.average !== null ? (
-                      <span className="rating-summary">
-                        <RatingStars value={data.ratings.average} />
-                        <span aria-hidden="true">
-                          {new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(data.ratings.average)} / 5
-                        </span>
-                      </span>
-                    ) : (
-                      "No Ratings"
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt>Purchases</dt>
-                  <dd>{data.sales.purchases}</dd>
-                </div>
-                <div>
-                  <dt>Gross Sales</dt>
-                  <dd>{dollars(data.sales.gross)}</dd>
-                </div>
-                <div>
-                  <dt>Refunded</dt>
-                  <dd>{dollars(data.sales.refunded)}</dd>
-                </div>
-              </dl>
-              {data.course.publishedVersion > 0 && !data.course.takedown && (
-                <CourseReviews courseId={courseId} ownerId={data.course.ownerId} />
-              )}
-            </details>
+            {(data.version > 0 || (data.course.publishedVersion > 0 && !data.course.takedown)) && (
+              <details className="learning-course-commercial">
+                <summary>Versions &amp; Reviews</summary>
+                {data.version > 0 && (
+                  <CourseVersions
+                    courseId={courseId}
+                    selected={data.version}
+                    entitled
+                    latest={data.course.publishedVersion}
+                  />
+                )}
+                {data.course.publishedVersion > 0 && !data.course.takedown && (
+                  <CourseReviews courseId={courseId} ownerId={data.course.ownerId} />
+                )}
+              </details>
+            )}
           </>
         )}
       </DataState>

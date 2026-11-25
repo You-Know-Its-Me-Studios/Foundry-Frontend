@@ -106,16 +106,19 @@ export function marketFileSize(bytes: number) {
   return `${(bytes / divisor).toLocaleString("en-US", { maximumFractionDigits: unit === "B" ? 0 : 2 })} ${unit}`;
 }
 export function productPrice(product: MarketProduct) {
-  const min = Math.min(
-    ...product.licenses.map(l => (product.pricing === "pay-what-you-want" ? l.minimum : l.price))
-  );
+  const amounts = product.licenses.map(l =>
+      product.pricing === "pay-what-you-want" ? l.minimum : l.price
+    ),
+    min = Math.min(...amounts);
   return product.pricing === "free"
     ? "Free"
     : product.pricing === "pay-what-you-want"
       ? min
         ? `${money(min)} Minimum`
         : "Pay What You Want"
-      : `From ${money(min)}`;
+      : new Set(amounts).size > 1
+        ? `From ${money(min)}`
+        : money(min);
 }
 /** A product's average star rating and review count, on cards and product pages. */
 export function MarketRatingSummary({ rating }: { rating?: MarketProduct["rating"] }) {
@@ -190,7 +193,8 @@ export function MarketCard({
         {marketLabel(product.category)}
       </p>
       <strong className="browse-card-price">{productPrice(product)}</strong>
-      <MarketRatingSummary rating={product.rating} />
+      {/* Cards leave out the empty rating; the product page still says No Reviews Yet. */}
+      {!!product.rating?.count && <MarketRatingSummary rating={product.rating} />}
       <CodingBadges product={product} />
       <p className="browse-card-description">{product.summary}</p>
       <BrowseMetadata>

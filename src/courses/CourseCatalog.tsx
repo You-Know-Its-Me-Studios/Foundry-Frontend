@@ -1,7 +1,7 @@
 import { CourseListingCard } from "./CourseListingCard";
 import { LearningEmpty } from "./LearningEmpty";
 import { useEffect, useRef, useState } from "react";
-import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
+import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
 import { useRelatedData } from "../app/data";
 import { PageFrame } from "../components/PageFrame";
 import {
@@ -16,6 +16,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { DataState, dollars } from "../components/ExpansionUI";
+import { ActiveFilters } from "../components/LiveControls";
 import { Badge, ErrorBox, PageHead } from "../components/ui";
 import { courseServices, type CourseCatalogueItem } from "../services/courses";
 import { CourseThumbnail, difficultyLabel } from "./CourseMedia";
@@ -61,7 +62,33 @@ export function CourseCatalog({
     listQuery = courseListQuery(params),
     { page, q, difficulty } = listQuery;
   const [search, setSearch] = useState(q);
-  useEffect(() => setSearch(q), [q]);
+  // The search this field last wrote to the address, so its own echo never overwrites newer typing.
+  const writtenSearch = useRef(q);
+  useEffect(() => {
+    if (q === writtenSearch.current) return;
+    writtenSearch.current = q;
+    setSearch(q);
+  }, [q]);
+  // Typing settles briefly before the course list reloads.
+  useEffect(() => {
+    if (mine || search.trim() === q) return;
+    const timer = window.setTimeout(() => {
+      const next = new URLSearchParams(params);
+      search.trim() ? next.set("q", search.trim()) : next.delete("q");
+      next.delete("page");
+      writtenSearch.current = search.trim();
+      setParams(next, { replace: true, preventScrollReset: true });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [mine, search, q, params, setParams]);
+  const clearSearch = () => {
+    writtenSearch.current = "";
+    setSearch("");
+    const next = new URLSearchParams(params);
+    next.delete("q");
+    next.delete("page");
+    setParams(next, { replace: true, preventScrollReset: true });
+  };
   const listResource = courseListResource(mine, listQuery);
   const state = useExpansion(listResource.key, listResource.load);
   const creators = useRelatedData(
@@ -71,6 +98,12 @@ export function CourseCatalog({
     !mine
   );
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [status, setStatus] = useState<"all" | CourseCatalogueItem["state"]>("all");
+  // The status filter runs on the loaded list, so it is offered only when every course fits on one page.
+  const wholeList = mine && !!state.data?.items.length && page === 1 && !state.data.next;
+  const ownCourses =
+    state.data?.items.filter(course => !wholeList || status === "all" || course.state === status) ||
+    [];
   const [pending, setPending] = useState(false),
     [error, setError] = useState<Error>(),
     creating = useRef(false);
@@ -138,6 +171,7 @@ export function CourseCatalog({
                 const next = new URLSearchParams(params);
                 search.trim() ? next.set("q", search.trim()) : next.delete("q");
                 next.delete("page");
+                writtenSearch.current = search.trim();
                 setParams(next, { preventScrollReset: true });
               }}
             >
@@ -148,6 +182,16 @@ export function CourseCatalog({
                 value={search}
                 onChange={event => setSearch(event.target.value)}
               />
+              {search && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Clear Search"
+                  onClick={clearSearch}
+                >
+                  <X size={17} />
+                </button>
+              )}
               <button type="submit" className="sr-only">
                 Search Courses
               </button>
@@ -176,7 +220,13 @@ export function CourseCatalog({
               open={navigationOpen}
               onClick={() => setNavigationOpen(true)}
             />
+            {state.data && (
+              <p className="browse-result-count" role="status">
+                {state.data.total} {state.data.total === 1 ? "Course" : "Courses"}
+              </p>
+            )}
           </BrowseToolbar>
+          <ActiveFilters parameterLabels={{ q: "Search", difficulty: "Level" }} />
           <DataState
             variant="page"
             loading={state.loading}
@@ -281,6 +331,28 @@ export function CourseCatalog({
         />
       )}
       <ErrorBox error={error} />
+      {wholeList && (
+        <div className="commerce-filter-pills course-status-filter" role="group" aria-label="Course Status">
+          {(
+            [
+              ["all", "All"],
+              ["published", "Published"],
+              ["draft", "Drafts"],
+              ["unpublished", "Unpublished"]
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={status === value ? "active" : ""}
+              aria-pressed={status === value}
+              onClick={() => setStatus(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <DataState
         variant="page"
         loading={state.loading}
@@ -289,9 +361,9 @@ export function CourseCatalog({
         retry={() => void state.refresh()}
       >
         {state.data &&
-          (state.data.items.length ? (
+          (ownCourses.length ? (
             <div className="course-catalog-grid">
-              {state.data.items.map(course => (
+              {ownCourses.map(course => (
                 <article className="course-catalog-item" key={course.id}>
                   <Link
                     to={`/workspace/courses/${encodeURIComponent(course.id)}`}
@@ -342,12 +414,25 @@ export function CourseCatalog({
                         )}
                       </strong>
                     </div>
+                    <div className="actions">
+                      <Link
+                        className="button subtle"
+                        to={`/workspace/courses/${encodeURIComponent(course.id)}/edit`}
+                      >
+                        Edit
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}
             </div>
           ) : (
-            <LearningEmpty title="No courses created yet." pageEmpty={!!state.data.total} />
+            <LearningEmpty
+              title="No courses created yet."
+              matching="No courses with this status"
+              filtered={wholeList}
+              pageEmpty={!wholeList && !!state.data.total}
+            />
           ))}
       </DataState>
       <CoursePagination

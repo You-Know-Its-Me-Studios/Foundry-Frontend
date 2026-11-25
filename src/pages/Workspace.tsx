@@ -359,11 +359,50 @@ export function Settings() {
       footer={saveFooter}
     >
       {profileBlocker.state === "blocked" && (
-        <Modal title="Leave Unsaved Profile Changes?" onClose={() => profileBlocker.reset()}>
+        <Modal
+          title="Leave Unsaved Profile Changes?"
+          onClose={() => profileBlocker.reset()}
+          dismissible={!task.pending}
+        >
           <p>Your changes have not been saved.</p>
-          <button className="button" onClick={() => profileBlocker.proceed()}>
-            Leave Without Saving
-          </button>
+          <ErrorBox error={task.error} />
+          <div className="actions end">
+            <button
+              type="button"
+              className="button subtle"
+              disabled={task.pending}
+              onClick={() => profileBlocker.reset()}
+            >
+              Stay
+            </button>
+            <button
+              type="button"
+              className="button subtle"
+              disabled={task.pending}
+              onClick={() => profileBlocker.proceed()}
+            >
+              Leave Without Saving
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={task.pending || photoUploading}
+              onClick={async () => {
+                // Invalid fields, or a profile becoming public, return to the form and its preview.
+                if (
+                  Object.keys(profileIssues(draft, publication)).length ||
+                  (draft.visibility !== "private" && person.visibility === "private")
+                ) {
+                  profileBlocker.reset();
+                  if (validate()) setPreviewProfile(true);
+                  return;
+                }
+                if (await save()) profileBlocker.proceed();
+              }}
+            >
+              Save &amp; Leave
+            </button>
+          </div>
         </Modal>
       )}
       {previewProfile && (

@@ -184,10 +184,7 @@ function FilesContent() {
         )
         .catch(cause => setError(cause));
       if (imagePreview) setPreview(row);
-      else {
-        setDetailKey(row.key);
-        setSelected(new Set([row.key]));
-      }
+      else setDetailKey(row.key);
     }
   };
   return (
@@ -479,19 +476,20 @@ function FilesContent() {
                 <h2>
                   {search
                     ? "No Matching Files"
-                    : view === "bin"
-                      ? "Bin Is Empty"
-                      : view === "kept"
-                        ? "No Kept Files"
-                        : view === "recent"
-                          ? "No Recently Opened Files"
-                          : "No Files Here"}
+                    : usageFilter !== "all" && allRows.length
+                      ? usageFilter === "in-use"
+                        ? "No Files in Use on This Page"
+                        : "No Unused Files on This Page"
+                      : view === "bin"
+                        ? "Bin Is Empty"
+                        : view === "kept"
+                          ? "No Kept Files"
+                          : view === "recent"
+                            ? "No Recently Opened Files"
+                            : "No Files Here"}
                 </h2>
-                {view === "files" && (
-                  <p>
-                    Upload files here or from the place you want to use them. Existing Course and
-                    Marketplace files keep their original upload requirements.
-                  </p>
+                {view === "files" && !allRows.length && (
+                  <p>Upload files here or drag them onto this page.</p>
                 )}
               </div>
             )}
@@ -751,7 +749,10 @@ function FilesContent() {
                   Previous
                 </button>
                 <span>
-                  Page {page} · {state.data.total} Items
+                  Page {page} ·{" "}
+                  {usageFilter === "all"
+                    ? `${state.data.total} Items`
+                    : `${rows.length} of ${allRows.length} Items Shown on This Page`}
                 </span>
                 <button
                   type="button"

@@ -11,8 +11,8 @@ import { startPendingSave } from "../domain/pending-library-save";
 import type { MarketProductDetail } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 
-/** Free Coding Assistant Tools downloads for visitors without an account. The license shown
- * above in the purchase panel applies, as it does for members. */
+/** Free Coding Assistant Tools downloads for visitors without an account. The license in the
+ * purchase panel applies, as it does for members. */
 export function MarketFreeDownload({ detail, licenseId }: { detail: MarketProductDetail; licenseId: string }) {
   const offer = detail.freeDownload!,
     location = useLocation(),
@@ -56,7 +56,8 @@ export function MarketFreeDownload({ detail, licenseId }: { detail: MarketProduc
   };
   return (
     <section className="market-free-download" aria-labelledby="market-free-download-title">
-      <h3 id="market-free-download-title">Download Without an Account</h3>
+      <h3 id="market-free-download-title">Get Free Download</h3>
+      <p className="small muted">No account needed.</p>
       <Turnstile siteKey={offer.siteKey} action="free-download" resetKey={resetKey} onToken={setToken} />
       <ul className="market-free-files">
         {offer.files.map(file => (

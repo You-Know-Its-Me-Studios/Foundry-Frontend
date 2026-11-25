@@ -1006,9 +1006,7 @@ export function MarketplaceEditor() {
                         <option value="standalone">Standalone Product</option>
                         <option value="independent">Independent Ecosystem</option>
                         <option value="open-source">Open-Source Ecosystem</option>
-                        <option value="corporate">
-                          Major Corporate Plugin Ecosystem · Outside Launch Scope
-                        </option>
+                        <option value="corporate">Major Corporate Plugin Ecosystem</option>
                       </select>
                     </Field>
                     <Field label="Related Portfolio Work">
@@ -1284,6 +1282,9 @@ export function MarketplaceEditor() {
             {editorStage === "listing" && state.data?.product.state === "published" && (
               <section className="panel">
                 <h2>Listing</h2>
+                <Link className="text-link" to={`/marketplace/products/${id}`}>
+                  View Live Product
+                </Link>
                 <Link
                   className="text-link"
                   to={`/workspace/editor/campaigns/new?targetKind=product&targetId=${id}&returnTo=${encodeURIComponent(`/workspace/marketplace/products/${id}`)}`}
@@ -1291,7 +1292,7 @@ export function MarketplaceEditor() {
                   Promote Product
                 </Link>
                 <div className="actions">
-                  <button className="button subtle" onClick={() => setConfirm("delist")}>
+                  <button className="button danger" onClick={() => setConfirm("delist")}>
                     Delist Product
                   </button>
                   {state.data.product.releaseState === "preorder" && (

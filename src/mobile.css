@@ -381,8 +381,7 @@
 }
 
 @media (max-width: 760px) {
-  .notification-preferences
-    :is(.notification-switch, .notification-group-action, .notification-preferences-footer button) {
+  .notification-preferences :is(.notification-switch, .notification-group-action) {
     min-height: 44px;
   }
   .notification-preferences .notification-switch {

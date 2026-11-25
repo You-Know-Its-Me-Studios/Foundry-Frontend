@@ -561,7 +561,21 @@ function Lesson({
               <ArrowLeft size={15} />
               {previous ? "Previous" : "Back to Course"}
             </Link>
-            {data.enrolled && !preview ? (
+            {data.enrolled && !preview && progress.data?.lessonIds.includes(lessonId) ? (
+              next ? (
+                <Link className="button" to={destination(next)}>
+                  {next.kind === "lesson" ? "Next Lesson" : "Continue"}
+                  <ArrowRight size={15} />
+                </Link>
+              ) : (
+                <Link
+                  className="button"
+                  to={coursePath(courseId, { version: data.version, preview, returnTo })}
+                >
+                  {progress.data.completedAt ? "Course Complete" : "Back to Course"}
+                </Link>
+              )
+            ) : data.enrolled && !preview ? (
               <button
                 type="button"
                 className="button"
@@ -570,11 +584,7 @@ function Lesson({
                   void saveProgress({ complete: true }, next ? destination(next) : undefined)
                 }
               >
-                {next ? (
-                  "Mark Complete & Continue"
-                ) : (
-                  "Mark Lesson Complete"
-                )}
+                {next ? "Mark Complete & Continue" : "Mark Lesson Complete"}
                 <ArrowRight size={15} />
               </button>
             ) : (

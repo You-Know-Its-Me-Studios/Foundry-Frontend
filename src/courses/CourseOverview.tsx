@@ -1,6 +1,4 @@
-import { buttonVariants } from "@/components/ui/button";
-
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
@@ -157,18 +155,23 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                       <h2>About This Course</h2>
                       <CourseInstruction text={data.details.description} />
                     </section>
-                    <section>
-                      <h2>What You'll Learn</h2>
-                      {data.details.outcomes.length ? (
+                    {data.details.outcomes.length ? (
+                      <section>
+                        <h2>What You'll Learn</h2>
                         <ul>
                           {data.details.outcomes.map((outcome, index) => (
                             <li key={index}>{outcome}</li>
                           ))}
                         </ul>
-                      ) : (
-                        <p className="muted">No outcomes added yet.</p>
-                      )}
-                    </section>
+                      </section>
+                    ) : (
+                      preview && (
+                        <section>
+                          <h2>What You'll Learn</h2>
+                          <p className="muted">No outcomes added yet.</p>
+                        </section>
+                      )
+                    )}
                     <section>
                       <h2>Lesson Outline</h2>
                       {data.lessons.length ? (
@@ -217,20 +220,6 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                         </dl>
                       </section>
                     )}
-                    <section className="course-overview-license">
-                      <h2>Code & Asset Reuse</h2>
-                      <p>{data.license.title}</p>
-                      <details>
-                        <summary>View License Terms</summary>
-                        <p className="preserve-lines">{data.license.text}</p>
-                        {data.details.attribution && (
-                          <>
-                            <h3>Attribution</h3>
-                            <CourseInstruction text={data.details.attribution} />
-                          </>
-                        )}
-                      </details>
-                    </section>
                     {data.details.buildOriented && (
                       <section>
                         <h2>Finished Result</h2>
@@ -271,6 +260,20 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                         </ul>
                       </section>
                     )}
+                    <section className="course-overview-license">
+                      <h2>Code & Asset Reuse</h2>
+                      <p>{data.license.title}</p>
+                      <details>
+                        <summary>View License Terms</summary>
+                        <p className="preserve-lines">{data.license.text}</p>
+                        {data.details.attribution && (
+                          <>
+                            <h3>Attribution</h3>
+                            <CourseInstruction text={data.details.attribution} />
+                          </>
+                        )}
+                      </details>
+                    </section>
                     {!preview && (
                       <details className="learning-course-version-tools">
                         <summary>Version {data.version} &amp; Update History</summary>
@@ -284,37 +287,29 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                     )}
                   </div>
                   <aside className="course-overview-aside" aria-label="Course Access">
-                    <div className="course-buy-head">
-                      {preview && (
-                        <h2 className="learning-enrollment-price">
-                          {data.details.pricing.mode === "paid"
-                            ? dollars(data.details.pricing.amount)
-                            : "Free"}
-                        </h2>
-                      )}
-                      <Badge>Self-Paced</Badge>
-                    </div>
                     {preview && (
-                      <button type="button" className="button" disabled>
-                        Draft Preview
-                      </button>
+                      <>
+                        <div className="course-buy-head">
+                          <h2 className="learning-enrollment-price">
+                            {data.details.pricing.mode === "paid"
+                              ? dollars(data.details.pricing.amount)
+                              : "Free"}
+                          </h2>
+                          <Badge>Self-Paced</Badge>
+                        </div>
+                        <CourseFacts overview={data} />
+                        <button type="button" className="button" disabled>
+                          Draft Preview
+                        </button>
+                      </>
                     )}
                     <CourseEnrollment
                       overview={data}
                       refresh={() => void state.refresh()}
                       returnTo={returnTo}
+                      badge={<Badge>Self-Paced</Badge>}
                     />
                     <dl className="course-buy-specs">
-                      <div>
-                        <dt>Lessons</dt>
-                        <dd>{data.lessons.length}</dd>
-                      </div>
-                      <div>
-                        <dt>Difficulty</dt>
-                        <dd>
-                          {data.details.difficulty ? enumLabel(data.details.difficulty) : "Not Set"}
-                        </dd>
-                      </div>
                       <div>
                         <dt>AI Disclosure</dt>
                         <dd>
@@ -332,14 +327,6 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                           ].join(" · ") || "No AI Used"}
                         </dd>
                       </div>
-                      {data.creator && (
-                        <div>
-                          <dt>Instructor</dt>
-                          <dd>
-                            <Link to={profilePath(data.creator)}>{data.creator.name}</Link>
-                          </dd>
-                        </div>
-                      )}
                     </dl>
                     {!preview && (
                       <footer className="course-overview-links">
@@ -401,14 +388,33 @@ export function CoursePreviewBar({
   );
 }
 
+/** Lesson and test counts, shown under the price. */
+function CourseFacts({ overview: data }: { overview: Overview }) {
+  const tests = data.assessments.filter(item => item.kind === "test").length;
+  return (
+    <p className="learning-enrollment-facts">
+      {data.lessons.length} {data.lessons.length === 1 ? "lesson" : "lessons"}
+      {tests > 0 && (
+        <>
+          {" "}
+          · {tests} {tests === 1 ? "test" : "tests"}
+        </>
+      )}
+    </p>
+  );
+}
+
 export function CourseEnrollment({
   overview: data,
   refresh,
-  returnTo
+  returnTo,
+  badge
 }: {
   overview: Overview;
   refresh: () => void;
   returnTo?: string | null;
+  /** Shown beside the price. */
+  badge?: ReactNode;
 }) {
   const person = usePerson(),
     location = useLocation(),
@@ -446,7 +452,7 @@ export function CourseEnrollment({
   if (data.preview)
     return first ? (
       <Link
-        className={buttonVariants()}
+        className="button"
         to={coursePath(data.course.id, { lessonId: first.id, preview: true, returnTo })}
       >
         Preview First Lesson
@@ -458,38 +464,32 @@ export function CourseEnrollment({
 
   return (
     <section className="course-enrollment" aria-label="Course Access">
-      <h2 className="learning-enrollment-price">
-        {paid ? dollars(price) : "Free"}
-        {paid && data.course.price && price < data.course.price.amount && (
-          <>
-            {" "}
-            <s className="muted small">{dollars(data.course.price.amount)}</s>
-          </>
-        )}
-      </h2>
+      <div className="course-buy-head">
+        <h2 className="learning-enrollment-price">
+          {paid ? dollars(price) : "Free"}
+          {paid && data.course.price && price < data.course.price.amount && (
+            <>
+              {" "}
+              <s className="muted small">{dollars(data.course.price.amount)}</s>
+            </>
+          )}
+        </h2>
+        {badge}
+      </div>
 
-      <p className="learning-enrollment-facts">
-        {data.lessons.length} {data.lessons.length === 1 ? "lesson" : "lessons"}
-        {data.assessments.some(item => item.kind === "test") && (
-          <>
-            {" "}
-            · {data.assessments.filter(item => item.kind === "test").length}{" "}
-            {data.assessments.filter(item => item.kind === "test").length === 1 ? "test" : "tests"}
-          </>
-        )}
-      </p>
+      <CourseFacts overview={data} />
 
       <div className="actions">
         {data.enrolled ? (
           <Link
-            className={buttonVariants()}
+            className="button"
             to={coursePath(data.course.id, { lessonId: resume, version: data.version })}
           >
             {progress.data?.lastLessonId ? "Continue Learning" : "Start Learning"}
           </Link>
         ) : data.entitled && person?.id === data.course.ownerId ? (
           <Link
-            className={buttonVariants({ variant: "outline" })}
+            className="button subtle"
             to={coursePath(data.course.id, { lessonId: first?.id, version: data.version })}
           >
             View Lessons
@@ -497,23 +497,18 @@ export function CourseEnrollment({
         ) : data.course.enrollmentsPaused || data.course.state !== "published" ? (
           <p>New enrollments are paused.</p>
         ) : paid && data.subscriptionIncluded && person ? (
-          <button className={buttonVariants()} disabled={pending} onClick={() => void enroll()}>
+          <button className="button" disabled={pending} onClick={() => void enroll()}>
             {pending ? "Enrolling…" : "Enroll with Your Membership"}
           </button>
         ) : paid ? (
-          <PurchaseButton
-            kind="course"
-            targetId={data.course.id}
-            title="Buy Course"
-            className={buttonVariants()}
-          />
+          <PurchaseButton kind="course" targetId={data.course.id} title="Buy Course" className="button" />
         ) : person ? (
-          <button className={buttonVariants()} disabled={pending} onClick={() => void enroll()}>
+          <button className="button" disabled={pending} onClick={() => void enroll()}>
             {pending ? "Enrolling…" : "Start Free Course"}
           </button>
         ) : (
           <Link
-            className={buttonVariants()}
+            className="button"
             to={`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`}
           >
             Sign In to Enroll

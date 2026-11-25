@@ -153,8 +153,8 @@ export function PreferencesForm({
     setConfirmed(false);
   };
   const footer = (
-    <footer className="notification-preferences-footer">
-      <p role="status" aria-live="polite">
+    <div className="account-save-footer" data-dirty={dirty || undefined}>
+      <span className="muted small notification-save-status" role="status" aria-live="polite">
         {pending ? (
           "Saving preferences…"
         ) : dirty ? (
@@ -166,11 +166,11 @@ export function PreferencesForm({
         ) : (
           "No unsaved changes"
         )}
-      </p>
-      <div>
+      </span>
+      <div className="actions">
         <button
           type="button"
-          className="notification-action"
+          className="button subtle"
           disabled={pending || !dirty}
           onClick={() => {
             setValue(saved);
@@ -180,16 +180,11 @@ export function PreferencesForm({
         >
           Reset
         </button>
-        <button
-          type="submit"
-          form={formId}
-          className="notification-save-button"
-          disabled={pending || !dirty}
-        >
-          {"Save preferences"}
+        <button type="submit" form={formId} className="button" disabled={pending || !dirty}>
+          Save preferences
         </button>
       </div>
-    </footer>
+    </div>
   );
   return (
     <AccountPage

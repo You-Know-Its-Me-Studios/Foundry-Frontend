@@ -617,28 +617,32 @@ export function ReleaseManager({
               (files.length ? (
                 files.map(file => (
                   <article className="market-file" key={file.id}>
-                    <strong>{file.name}</strong>
-                    <p>
-                      {file.platform} · {marketFileSize(file.size)}
-                    </p>
+                    <div className="market-file-info">
+                      <h4>{file.name}</h4>
+                      <p>
+                        {file.platform} · {marketFileSize(file.size)}
+                      </p>
+                    </div>
                     <Badge>{fileInspectionLabel(file)}</Badge>
-                    {fileReady(file) && (
-                      <button className="text-link" onClick={() => setPreview(file)}>
-                        {file.purpose === "browser" ? "Preview Build" : "Download"}
-                      </button>
-                    )}
-                    {fileReady(file) && isZipPackage(file) && (
-                      <button className="text-link" onClick={() => setExplore(file)}>
-                        Explore Contents
-                      </button>
-                    )}
-                    {fileReady(file) && isZipPackage(file) && file.purpose === "full" && (
-                      <PackagePreviewToggle
-                        fileId={file.id}
-                        enabled={file.packagePreview === true}
-                        onChanged={() => void details.refresh()}
-                      />
-                    )}
+                    <div className="actions">
+                      {fileReady(file) && (
+                        <button className="text-link" onClick={() => setPreview(file)}>
+                          {file.purpose === "browser" ? "Preview Build" : "Download"}
+                        </button>
+                      )}
+                      {fileReady(file) && isZipPackage(file) && (
+                        <button className="text-link" onClick={() => setExplore(file)}>
+                          Explore Contents
+                        </button>
+                      )}
+                      {fileReady(file) && isZipPackage(file) && file.purpose === "full" && (
+                        <PackagePreviewToggle
+                          fileId={file.id}
+                          enabled={file.packagePreview === true}
+                          onChanged={() => void details.refresh()}
+                        />
+                      )}
+                    </div>
                   </article>
                 ))
               ) : (
@@ -679,7 +683,7 @@ export function ReleaseManager({
             form="market-release-form"
             disabled={task.pending || (!!selected && selected.state !== "draft")}
           >
-            {"Save Draft Release"}
+            Save Draft Release
           </button>
         </footer>
         {discardRelease && (

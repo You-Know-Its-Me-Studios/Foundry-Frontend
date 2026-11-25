@@ -1,4 +1,5 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from "react";
+import { CaretDown, X } from "@phosphor-icons/react";
 import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
 import { Field, Modal } from "../components/ui";
 import { MultiSelect } from "../components/ProfileMultiSelect";
@@ -227,7 +228,7 @@ function CourseChoices({
         onClick={() => setOpen(true)}
       >
         {selected.length ? selected.join(", ") : `Choose ${label.toLowerCase()}`}
-        <span aria-hidden="true">⌄</span>
+        <CaretDown size={16} aria-hidden="true" />
       </button>
       {error && (
         <small id={`${id}-error`} className="field-error">
@@ -338,9 +339,7 @@ export function CoursePageFields({
     tools = !!data.tools.length || supporting.includes("tools"),
     intro = !!data.introVideoId || supporting.includes("intro"),
     disciplines = !!data.disciplines.length || supporting.includes("disciplines");
-  const finished =
-      data.buildOriented || !!data.finishedResult.trim() || supporting.includes("finished"),
-    workflow = data.teachesAiWorkflow || !!data.validationInstruction.trim();
+  const workflow = data.teachesAiWorkflow || !!data.validationInstruction.trim();
   return (
     <div className="course-page-editor">
       <div className="course-page-intro">
@@ -464,7 +463,7 @@ export function CoursePageFields({
                   }));
                 }}
               >
-                ×
+                <X size={18} aria-hidden="true" />
               </button>
             </li>
           ))}
@@ -563,7 +562,7 @@ export function CoursePageFields({
                     }));
                   }}
                 >
-                  ×
+                  <X size={18} aria-hidden="true" />
                 </button>
               </div>
             ))}
@@ -585,19 +584,13 @@ export function CoursePageFields({
             )}
           </section>
         )}
-        {finished && (
+        {data.buildOriented && (
           <section className="course-page-support">
-            <CheckField
-              label="Learners build a finished result"
-              path="buildOriented"
-              checked={data.buildOriented}
-              change={buildOriented => change(current => ({ ...current, buildOriented }))}
-            />
             <TextField
               path="finishedResult"
               label="Finished Result"
               area
-              required={data.buildOriented}
+              required
               value={data.finishedResult}
               error={error("finishedResult")}
               change={finishedResult => change(current => ({ ...current, finishedResult }))}
@@ -605,10 +598,9 @@ export function CoursePageFields({
             <button
               type="button"
               className="text-link"
-              onClick={() => {
-                change(current => ({ ...current, buildOriented: false, finishedResult: "" }));
-                hide("finished");
-              }}
+              onClick={() =>
+                change(current => ({ ...current, buildOriented: false, finishedResult: "" }))
+              }
             >
               Remove Finished Result
             </button>
@@ -682,14 +674,11 @@ export function CoursePageFields({
             Add Disciplines
           </button>
         )}
-        {!finished && (
+        {!data.buildOriented && (
           <button
             type="button"
             className="text-link"
-            onClick={() => {
-              show("finished");
-              change(current => ({ ...current, buildOriented: true }));
-            }}
+            onClick={() => change(current => ({ ...current, buildOriented: true }))}
           >
             Add Finished Result
           </button>
