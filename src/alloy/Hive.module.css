@@ -80,7 +80,8 @@
   max-width: 420px;
 }
 /* The opt-in sits on its own row below the name and the button. */
-.coordination {
+.coordination,
+.signIn {
   flex: 1 1 100%;
   margin: 0;
 }

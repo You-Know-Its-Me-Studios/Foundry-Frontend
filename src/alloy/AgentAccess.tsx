@@ -1,4 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useApp } from "../app/state";
+import { authClient } from "../services/api";
 import { hiveApi, mcpEndpoint, type AgentToken } from "./hiveApi";
 import { useAction, useResource } from "./state";
 import { ConfirmDialog, ErrorNotice, Field, Modal } from "./ui";
@@ -70,8 +73,33 @@ function MultiplayerTools({ coordination }: { coordination?: boolean }) {
 
 /** Alloy settings: personal tokens for the MCP endpoint. */
 export function AgentAccessSettings() {
+  const { account } = useApp(),
+    [params] = useSearchParams();
   const tokens = useResource(signal => hiveApi.tokens(signal), "hive-tokens");
+  // A token outlives this browser session, so creating one needs a sign-in confirmed in the last few minutes.
+  const security = useResource(() => authClient.mfa.status(), "hive-sign-in");
   const action = useAction(tokens.refresh);
+  const confirming = useAction(security.refresh);
+  const [password, setPassword] = useState(""),
+    [code, setCode] = useState("");
+  const needsSignIn = !!security.data && !security.data.recentPrimaryAuthentication;
+  const emailConfirmation = security.data?.emailConfirmation;
+  const providers = (account?.providers || []).filter(
+    (provider): provider is "google" | "github" => provider === "google" || provider === "github"
+  );
+  const confirmSignIn = (event: FormEvent) => {
+    event.preventDefault();
+    void confirming.run(async () => {
+      try {
+        if (account?.hasPassword) await authClient.reauthenticate(password);
+        else if (emailConfirmation)
+          await authClient.mfa.confirmEmail(emailConfirmation.confirmationId, code);
+      } finally {
+        setPassword("");
+        setCode("");
+      }
+    });
+  };
   const [name, setName] = useState("");
   const [coordination, setCoordination] = useState(false);
   const [created, setCreated] = useState<{ token: string; item: AgentToken }>();
@@ -80,7 +108,13 @@ export function AgentAccessSettings() {
   const create = (event: FormEvent) => {
     event.preventDefault();
     void action.run(async () => {
-      setCreated(await hiveApi.createToken(name.trim(), coordination));
+      try {
+        setCreated(await hiveApi.createToken(name.trim(), coordination));
+      } catch (error) {
+        // The confirmation may have lapsed while this page stayed open.
+        void security.refresh();
+        throw error;
+      }
       setName("");
       setCoordination(false);
     });
@@ -137,6 +171,54 @@ export function AgentAccessSettings() {
           </div>
         </Modal>
       )}
+      {needsSignIn ? (
+        <form className={styles.tokenForm} onSubmit={confirmSignIn}>
+          <p className={styles.signIn}>
+            Confirm your sign-in to create a token. A token keeps working after you close this
+            browser.
+          </p>
+          {account?.hasPassword ? (
+            <Field label="Current Password" required>
+              <input
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                disabled={confirming.pending}
+                onChange={event => setPassword(event.target.value)}
+              />
+            </Field>
+          ) : emailConfirmation ? (
+            <Field label="Code Sent to Your Email" required>
+              <input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
+                maxLength={6}
+                required
+                value={code}
+                disabled={confirming.pending}
+                onChange={event => setCode(event.target.value.replace(/\D/g, ""))}
+              />
+            </Field>
+          ) : (
+            providers.map(provider => (
+              <a
+                className="alloy-secondary"
+                key={provider}
+                href={authClient.reauthenticationURL(provider)}
+              >
+                Confirm with {provider === "google" ? "Google" : "GitHub"}
+              </a>
+            ))
+          )}
+          {(account?.hasPassword || emailConfirmation) && (
+            <button className="alloy-primary" disabled={confirming.pending}>
+              Confirm Sign-In
+            </button>
+          )}
+        </form>
+      ) : (
       <form className={styles.tokenForm} onSubmit={create}>
         <Field label="Token Name" hint="Name the device or agent, such as Work Laptop.">
           <input
@@ -160,12 +242,27 @@ export function AgentAccessSettings() {
           Allow coordination: claim file scope on cards and post Session Capsules
         </label>
       </form>
+      )}
       {full && (
         <p className={styles.meta}>
           You have {tokens.data!.limit} active tokens. Revoke one you no longer use first.
         </p>
       )}
-      <ErrorNotice error={tokens.error || action.error} retry={() => void tokens.refresh()} />
+      <ErrorNotice
+        error={
+          tokens.error ||
+          security.error ||
+          action.error ||
+          confirming.error ||
+          (needsSignIn && params.get("reauth") === "failed"
+            ? "Sign-in confirmation did not complete. Try again."
+            : "")
+        }
+        retry={() => {
+          void tokens.refresh();
+          void security.refresh();
+        }}
+      />
       {tokens.data && tokens.data.items.length > 0 && (
         <ul className={styles.tokens}>
           {tokens.data.items.map(item => (
