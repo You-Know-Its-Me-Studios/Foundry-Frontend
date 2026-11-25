@@ -3,7 +3,9 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
+import { BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
 import { DataState } from "../components/ExpansionUI";
+import { PageFrame } from "../components/PageFrame";
 import { Badge, DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
 import { LearningNavigation } from "../courses/LearningNavigation";
 import { alloyPath } from "../domain/origins";
@@ -67,54 +69,60 @@ function SprintCard({ sprint }: { sprint: Sprint }) {
 
 export function SprintsPage() {
   const person = usePerson();
+  const [navOpen, setNavOpen] = useState(false);
   const list = useExpansion("sprints", () => sprintsApi.list());
   const hosting = useExpansion("sprints-hosting", () => sprintsApi.hosting(), {
     enabled: !!person
   });
   const drafts = (hosting.data?.items || []).filter(item => item.state === "draft");
   return (
-    <div className="container section expansion-page learning-page">
-      <PageHead
-        eyebrow="Community"
+    <PageFrame className="browse-page">
+      <BrowseHeader
         title="Sprints and Jams"
         body="Weekend game jams and short build sprints. Join, find a team, build together in your team's Alloy Hub, and submit something people can play."
         actions={
           person ? (
-            <Link className="button subtle" to="/learning/sprints/new">
-              Host a Sprint
+            <Link className="button" to="/learning/sprints/new">
+              + Host a Sprint
             </Link>
           ) : undefined
         }
       />
-      <LearningNavigation active="sprints" />
-      {drafts.length > 0 && (
-        <section className={styles.section} aria-labelledby="your-drafts">
-          <h2 id="your-drafts">Your Drafts</h2>
-          <div className={styles.grid}>
-            {drafts.map(item => (
-              <SprintCard key={item.id} sprint={item} />
-            ))}
-          </div>
-        </section>
-      )}
-      <DataState
-        loading={list.loading}
-        hasData={!!list.data}
-        error={list.error}
-        retry={() => void list.refresh()}
+      <BrowseLayout
+        open={navOpen}
+        onClose={() => setNavOpen(false)}
+        filterTitle="Explore Learning"
+        filters={<LearningNavigation active="sprints" />}
       >
-        {list.data &&
-          (list.data.items.length ? (
+        {drafts.length > 0 && (
+          <section className={styles.section} aria-labelledby="your-drafts">
+            <h2 id="your-drafts">Your Drafts</h2>
             <div className={styles.grid}>
-              {list.data.items.map(item => (
+              {drafts.map(item => (
                 <SprintCard key={item.id} sprint={item} />
               ))}
             </div>
-          ) : (
-            <p>No Sprints are scheduled yet.</p>
-          ))}
-      </DataState>
-    </div>
+          </section>
+        )}
+        <DataState
+          loading={list.loading}
+          hasData={!!list.data}
+          error={list.error}
+          retry={() => void list.refresh()}
+        >
+          {list.data &&
+            (list.data.items.length ? (
+              <div className={styles.grid}>
+                {list.data.items.map(item => (
+                  <SprintCard key={item.id} sprint={item} />
+                ))}
+              </div>
+            ) : (
+              <p>No Sprints are scheduled yet.</p>
+            ))}
+        </DataState>
+      </BrowseLayout>
+    </PageFrame>
   );
 }
 

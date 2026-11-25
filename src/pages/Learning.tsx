@@ -410,33 +410,23 @@ export function Learning({
         )}
         {!publicBrowse && <LearningNavigation active={kind === "partners" ? "tools" : "resources"} />}
 
-        {publicBrowse && kind === "sessions" ? (
-          // Sessions and Challenges have one filter, so it sits in the toolbar and the list spans the page.
-          <div className="learning-inline-browse">
-            <LearningNavigation active={challenges ? "challenges" : "sessions"} />
-            <BrowseToolbar>
-              <label className="browse-search">
-                <MagnifyingGlass size={17} />
-                <span className="sr-only">Search {heading}</span>{" "}
-                <input
-                  value={params.get("q") || ""}
-                  onChange={e => set("q", e.target.value)}
-                  placeholder={challenges ? "Search Challenges" : "Search Sessions"}
-                />
-              </label>
-              <div className="learning-inline-filters">{filters}</div>
-              {sorting}
-              {resultCount}
-            </BrowseToolbar>
-            {results}
-          </div>
-        ) : publicBrowse ? (
+        {publicBrowse ? (
           <BrowseLayout
             open={browseFiltersOpen}
             onClose={() => setBrowseFiltersOpen(false)}
             filters={
               <>
-                {kind !== "crews" && <LearningNavigation active="resources" />}
+                {kind !== "crews" && (
+                  <LearningNavigation
+                    active={
+                      kind === "sessions"
+                        ? challenges
+                          ? "challenges"
+                          : "sessions"
+                        : "resources"
+                    }
+                  />
+                )}
                 {filters}
               </>
             }
@@ -448,7 +438,13 @@ export function Learning({
                 <input
                   value={params.get("q") || ""}
                   onChange={e => set("q", e.target.value)}
-                  placeholder={directory?.search || "Search Hubs"}
+                  placeholder={
+                    kind === "sessions"
+                      ? challenges
+                        ? "Search Challenges"
+                        : "Search Sessions"
+                      : directory?.search || "Search Hubs"
+                  }
                 />
               </label>
               <BrowseFilterToggle

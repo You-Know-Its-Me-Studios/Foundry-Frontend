@@ -344,19 +344,6 @@
   align-items: stretch;
   gap: 8px;
 }
-/* Sessions and Challenges: section tabs, then one toolbar with the single filter inline. */
-.learning-inline-browse > .course-learning-navigation {
-  margin-bottom: 16px;
-}
-.learning-inline-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
-}
-.learning-inline-filters > :is(.field, .multi-select) {
-  margin: 0;
-}
 /* A project card's one metadata line: stage, then what it is recruiting. */
 .browse-card-footer {
   margin-top: auto;

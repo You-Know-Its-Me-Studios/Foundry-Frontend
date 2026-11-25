@@ -90,6 +90,7 @@
   margin-bottom: 24px;
 }
 .tab-bar > :is(a, button),
+.tab-bar .course-learning-group > a,
 .section-navigation-strip > :is(a, button) {
   background: transparent;
   color: var(--muted);
@@ -100,6 +101,7 @@
   padding: 8px 4px;
 }
 .tab-bar > .active,
+.tab-bar .course-learning-group > .active,
 .tab-bar > [aria-pressed="true"],
 .section-navigation-strip > [aria-current="page"] {
   color: var(--foundry-selected-text);

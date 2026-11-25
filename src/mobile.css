@@ -82,14 +82,6 @@
     width: 100%;
     max-width: none;
   }
-  .app-content .browse-toolbar .learning-inline-filters {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-  .app-content .learning-inline-browse .browse-toolbar .browse-sort {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
   .app-content .browse-toolbar:has(.browse-result-count):not(:has(.browse-search)) {
     display: flex;
     align-items: center;
@@ -121,10 +113,6 @@
     grid-column: 2;
     grid-row: 3;
     justify-self: end;
-  }
-  .app-content .learning-inline-browse .browse-toolbar:has(.browse-search) .browse-result-count {
-    grid-column: 1 / -1;
-    grid-row: 4;
   }
 }
 

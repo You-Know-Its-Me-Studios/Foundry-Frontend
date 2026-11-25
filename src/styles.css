@@ -1930,7 +1930,8 @@ dialog > .actions {
   overflow-x: visible;
 }
 .tab-bar > button,
-.tab-bar > a {
+.tab-bar > a,
+.tab-bar .course-learning-group > a {
   font-size: var(--foundry-control-font-size, 13px);
   color: var(--muted);
   min-height: var(--foundry-control-height);
@@ -1946,6 +1947,7 @@ dialog > .actions {
 }
 .tab-bar > button.active,
 .tab-bar > a.active,
+.tab-bar .course-learning-group > a.active,
 .tab-bar > button[aria-selected="true"],
 .tab-bar > button[aria-pressed="true"] {
   color: var(--foundry-selected-text);
