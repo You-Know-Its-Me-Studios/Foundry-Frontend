@@ -22,6 +22,15 @@ function meta(attribute: "name" | "property", key: string, value: string) {
   node.content = value;
   return node;
 }
+/** A page's own share image, only as an https address. */
+function shareImage(value: unknown) {
+  if (typeof value !== "string") return undefined;
+  try {
+    return new URL(value).protocol === "https:" ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
 const aliasKinds = /^\/(stores|people|portfolio)\/[a-zA-Z0-9_-]+$/;
 /** A store handle or a profile's old id or slug resolves to the record's current path. */
 const recordAlias = (from: string, to: unknown): to is string =>
@@ -70,6 +79,7 @@ export function updatePublicMetadata(pathname: string, search: string) {
   });
   replaceStructuredData(pathname, undefined, indexes(staticRobots));
   document.head.querySelector('meta[property="og:image"]')?.remove();
+  document.head.querySelector('meta[name="twitter:image"]')?.remove();
   document.head.querySelector('link[rel="alternate"][type="text/markdown"]')?.remove();
   const info = informationMetadata[pathname];
   const summary =
@@ -127,6 +137,11 @@ export function updatePublicMetadata(pathname: string, search: string) {
       meta("property", "og:description", value.description);
       meta("name", "twitter:title", value.title);
       meta("name", "twitter:description", value.description);
+      const image = shareImage(value.image);
+      if (image) {
+        meta("property", "og:image", image);
+        meta("name", "twitter:image", image);
+      }
       meta("name", "robots", robots);
       replaceStructuredData(pathname, structured, indexes(robots));
   };

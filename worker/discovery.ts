@@ -217,6 +217,9 @@ async function content(env: Env, path: string, version?: string | null, query = 
     page.html = renderPublic(page.snapshot, env.API_BASE_URL);
     return page;
   }
+  // Sprint pages are not rendered at the edge, so only their title, summary and share image are read.
+  if (/^\/learning\/sprints\/(?!new$)[a-zA-Z0-9_-]+$/.test(path))
+    return readPublicPage(await api(env, `/discovery/page?${new URLSearchParams({ path })}`), path);
   if (path === "/" || publicDynamicPath(path)) {
     const value = await api(env, `/discovery/representation?${new URLSearchParams({ path, query })}`);
     if (!isObject(value)) throw new DiscoveryFailure(503);
@@ -321,7 +324,9 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const canonical = publicCanonical(url, page);
   const structured = publicStructuredData(url, page, robotsDirective);
   const schema = structured ? `<script id="foundry-structured-data" type="application/ld+json">${serializeStructuredData(structured)}</script>` : "";
-  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${escape(page.title)}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${escape(page.title)}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
+  // Share cards carry the same branded title as the browser tab; image alt text stays the plain title.
+  const shareTitle = page ? escape(publicTitle(url, page, status)) : "";
+  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${shareTitle}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("title", { element: element => { if (page) { element.setInnerContent(publicTitle(url, page, status)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || url.pathname === "/how-it-works" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
