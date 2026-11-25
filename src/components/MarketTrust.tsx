@@ -488,7 +488,7 @@ export function ProofStrip({ profileId }: { profileId: string }) {
       ? counted(proof.publishedProducts, "Shipped Product", "Shipped Products")
       : "",
     proof.totalProductDownloads
-      ? counted(proof.totalProductDownloads, "Download", "Downloads")
+      ? counted(proof.totalProductDownloads, "Product Acquisition", "Product Acquisitions")
       : "",
     proof.publishedCourses
       ? counted(proof.publishedCourses, "Published Course", "Published Courses")
