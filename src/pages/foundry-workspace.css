@@ -557,6 +557,20 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   border-radius: 0;
   padding: 0;
 }
+/* ID Verification follows Multi-Factor Authentication under a divider. A link to #identity
+ * lands it below the sticky header. */
+.foundry-security .security-primary > #identity {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--site-header-height, 68px) + 16px);
+}
+@media (max-width: 600px) {
+  .foundry-security .security-primary > #identity {
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+}
 .security-status {
   display: flex;
   align-items: center;

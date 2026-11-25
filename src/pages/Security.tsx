@@ -18,6 +18,7 @@ import { SectionLoader } from "../components/loading/Loaders";
 import { supportContactEmail } from "../content/legal-contact";
 import { FactorField } from "../components/ui/code-input";
 import { VerificationCode, VerificationDialog } from "../components/ui/verification";
+import { AccountIdentity } from "../components/AccountIdentity";
 import "./security.css";
 
 const actionTitle = {
@@ -499,7 +500,7 @@ function SecuritySettings() {
   return (
     <AccountPage
       title="Security"
-      body="Manage two-step verification and account recovery."
+      body="Manage two-step verification, identity verification, and account recovery."
       className="foundry-security"
     >
       <div className="security-settings security-columns">
@@ -887,6 +888,7 @@ function SecuritySettings() {
                   }
                 />
               )}
+              <AccountIdentity />
               <p className="small">
                 <Link to="/help">Account Help</Link> ·{" "}
                 <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>

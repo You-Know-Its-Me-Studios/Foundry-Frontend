@@ -34,8 +34,9 @@ interface Verification {
     providerPrivacyUrl: string;
   };
 }
-/** Government-ID verification, shown only inside the task that requires it (paid selling,
- * an agreement signature or a creator partnership). `onVerified` lets that task continue. */
+/** Government-ID verification: on the Security page (`#identity`, where Proofline links), and
+ * inside the tasks that require it (paid selling, an agreement signature or a creator
+ * partnership). `onVerified` lets that task continue. */
 type IdentityProps = { onVerified?: () => void };
 export function AccountIdentity(props: IdentityProps = {}) {
   const { data } = useApp();

@@ -36,7 +36,7 @@ function Checklist({ status }: { status: ProoflineStatus }) {
         met={identityVerified.met}
         title="Identity verified"
         action={
-          <Link className="text-link" to="/workspace/security">
+          <Link className="text-link" to="/workspace/security#identity">
             Verify Identity
           </Link>
         }
