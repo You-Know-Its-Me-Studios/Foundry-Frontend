@@ -637,3 +637,37 @@
   background: var(--alloy-primary);
   color: var(--alloy-primary-ink);
 }
+/* Phones: Amity's Fast and Deep buttons are 44px touch targets. */
+@media (max-width: 600px) {
+  .alloy-amity-mode button {
+    min-height: 44px;
+  }
+}
+/* Phones: a Hub's notification choice sits under its name, and the profile photo's actions
+ * stack beside the photo instead of overflowing. */
+@media (max-width: 600px) {
+  .alloy-app .alloy-hub-notification-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .alloy-app .alloy-hub-notification-row > .alloy-select {
+    width: 100%;
+    flex-basis: auto;
+  }
+  .alloy-app .alloy-profile-settings .profile-photo-field {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "avatar label"
+      "avatar upload"
+      "avatar remove";
+    gap: 10px 12px;
+  }
+}
+/* Phones and tablets: the long webhook address wraps instead of widening the page. */
+@media (max-width: 768px) {
+  .alloy-app .alloy-github-steps code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}

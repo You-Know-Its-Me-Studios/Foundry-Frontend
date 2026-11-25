@@ -164,7 +164,8 @@ function HubSelector({
   next,
   loading,
   loadMore,
-  collapsed
+  collapsed,
+  onCurrent
 }: {
   hubs: Community[];
   selected?: Community;
@@ -172,6 +173,8 @@ function HubSelector({
   loading: boolean;
   loadMore: () => Promise<unknown>;
   collapsed: boolean;
+  /** Choosing the Hub already open changes no address, so the caller closes its drawer. */
+  onCurrent: () => void;
 }) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null),
     action = useAction();
@@ -221,7 +224,7 @@ function HubSelector({
         title="Your Hubs"
         close={() => setAnchor(null)}
         menu
-        placement="bottom"
+        placement="auto"
         width={310}
         className="alloy-hub-menu"
         topLayer
@@ -235,6 +238,11 @@ function HubSelector({
               tabIndex={-1}
               to={alloyPath(`/alloy/communities/${hub.id}`)}
               aria-current={hub.id === selected?.id ? "page" : undefined}
+              onClick={() => {
+                if (hub.id !== selected?.id) return;
+                setAnchor(null);
+                onCurrent();
+              }}
             >
               <span>
                 <strong>{hub.name}</strong>
@@ -803,6 +811,10 @@ function Shell() {
                 loading={loading}
                 loadMore={() => loadPage("hubs", undefined, home?.pages?.hubs)}
                 collapsed={sidebarCollapsed}
+                onCurrent={() => {
+                  setNavigationOpen(false);
+                  requestAnimationFrame(() => main.current?.focus());
+                }}
               />
               {community && (
                 <nav className="alloy-sidebar-space" aria-label={`${community.name} navigation`}>

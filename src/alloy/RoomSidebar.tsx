@@ -51,7 +51,7 @@ type RoomSidebarState = {
 const RoomSidebarContext = createContext<RoomSidebarState | null>(null);
 export const useRoomSidebar = () => useContext(RoomSidebarContext);
 
-function useMedia(query: string) {
+export function useMedia(query: string) {
   const [matches, setMatches] = useState(
     () =>
       typeof window !== "undefined" &&

@@ -9,6 +9,7 @@ import { uploadManager } from "../uploads/manager";
 import { Recorder, canRecord, type RecordingKind } from "./Recorder";
 import { useAction, useResource } from "./state";
 import { ErrorNotice } from "./ui";
+import { ImageLightbox } from "../components/ImageLightbox";
 import styles from "./WorkbenchMedia.module.css";
 
 const PENDING = ["Queued", "Uploading", "Processing"],
@@ -176,7 +177,8 @@ export function ObservationAttachment({
   const source = useResource(() => services.media.url(mediaId), `media-url:${mediaId}`, {
     maxAge: 60_000
   });
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(false),
+    [viewing, setViewing] = useState(false);
   if (!media) return null;
   if (source.error || failed)
     return (
@@ -218,19 +220,28 @@ export function ObservationAttachment({
       />
     );
   return (
-    <a
-      className={styles.observationImage}
-      href={source.data}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <img
-        src={source.data}
-        crossOrigin={mediaCrossOrigin(source.data)}
-        alt={`Image attached to this observation: ${media.name}`}
-        loading="lazy"
-        onError={() => setFailed(true)}
-      />
-    </a>
+    <>
+      <button
+        type="button"
+        className={styles.observationImage}
+        aria-label={`View ${media.name} larger`}
+        aria-haspopup="dialog"
+        onClick={() => setViewing(true)}
+      >
+        <img
+          src={source.data}
+          crossOrigin={mediaCrossOrigin(source.data)}
+          alt={`Image attached to this observation: ${media.name}`}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      </button>
+      {viewing && (
+        <ImageLightbox
+          items={[{ src: source.data, alt: media.name, href: source.data, hrefLabel: "Open Original" }]}
+          onClose={() => setViewing(false)}
+        />
+      )}
+    </>
   );
 }

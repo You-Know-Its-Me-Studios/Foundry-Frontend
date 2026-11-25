@@ -2138,3 +2138,152 @@
 .alloy-app .alloy-board-column[data-column="in-review"] .alloy-task-card:not(.is-selected) {
   background: var(--card-warm);
 }
+/* Where the viewer cannot go fullscreen itself (iOS Safari), it fills the window instead. */
+.alloy-app .alloy-viewer[data-fullscreen="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100dvw;
+  height: 100dvh;
+  padding: 16px;
+  overflow: auto;
+  background: var(--bg-canvas, var(--alloy-bg));
+  --alloy-image-fit-height: calc(100dvh - 96px);
+}
+.alloy-app .alloy-viewer[data-fullscreen="true"] .alloy-image-canvas {
+  --alloy-image-fit-height: calc(100dvh - 96px);
+}
+/* Exit Fullscreen inside the viewer, where it stays reachable in either fullscreen mode. */
+.alloy-app .alloy-viewer-exit {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  align-self: flex-end;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius, 8px);
+  background: var(--alloy-raised);
+}
+/* The inspector's own Close button exists for phones only. */
+.alloy-app .alloy-inspector-close {
+  display: none;
+}
+/* Phones and tablets. */
+@media (max-width: 768px) {
+  /* Briefing: the header stacks and its actions wrap. */
+  .alloy-app .alloy-briefing-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .alloy-app .alloy-briefing-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .alloy-app .alloy-briefing-heading .alloy-briefing-lead {
+    white-space: normal;
+  }
+  /* Worktable bar: the title wraps and the actions take their own full row. */
+  .alloy-app .alloy-worktable-bar {
+    margin: 0 -12px;
+    padding: 12px;
+  }
+  .alloy-app .alloy-worktable-heading {
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-worktable-bar-actions {
+    flex: 1 1 100%;
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .alloy-app .alloy-image-canvas {
+    --alloy-image-fit-height: min(65dvh, 520px);
+  }
+  /* Inspector: its full height under the stage, no nested scroll area, with a Close button. */
+  .alloy-app .alloy-observation-list {
+    max-height: none;
+  }
+  .alloy-app .alloy-inspector {
+    scroll-margin-top: 12px;
+  }
+  .alloy-app .alloy-inspector-close {
+    display: inline-grid;
+    place-items: center;
+    align-self: flex-end;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin: 8px 8px 0 auto;
+  }
+  /* A task opens full width. */
+  .alloy-app .alloy-task-drawer {
+    width: 100%;
+    border-left: 0;
+  }
+  /* Kanban: columns snap one at a time as the board scrolls sideways. */
+  .alloy-app .alloy-board-columns {
+    display: flex;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+  .alloy-app .alloy-board-column {
+    flex: 0 0 78vw;
+    scroll-snap-align: start;
+  }
+}
+/* Touch: the drag grip is hidden (drag needs a mouse), the card's Move menu is always shown in
+ * the card's reserved corner, the column's Create button is a 44px target, and a tap anywhere
+ * on the card opens it. */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .alloy-app .alloy-task-grip {
+    display: none;
+  }
+  .alloy-app .alloy-task-controls {
+    z-index: 2;
+    padding: 0;
+    opacity: 1;
+    pointer-events: auto;
+    background: transparent;
+  }
+  .alloy-app .alloy-task-controls button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .alloy-app .alloy-task-open {
+    padding-right: 52px;
+  }
+  .alloy-app .alloy-task-open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .alloy-app .alloy-task-card :is(a, button):not(.alloy-task-open) {
+    position: relative;
+    z-index: 2;
+  }
+  .alloy-app .alloy-board-column > header .alloy-icon {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .alloy-app .alloy-board-column {
+    flex-basis: 86vw;
+  }
+  .alloy-app .alloy-workbench-room-filter {
+    width: 100%;
+  }
+}

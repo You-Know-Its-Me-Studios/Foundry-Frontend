@@ -604,6 +604,17 @@ video.attachmentPlayer {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* A button that opens the image viewer, drawn as the bare image. */
+.observationImage {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: zoom-in;
+}
 .observationImage img {
   display: block;
   max-width: 100%;
@@ -685,4 +696,35 @@ video.attachmentPlayer {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+/* Where the build cannot go fullscreen itself (iOS Safari), it fills the window instead. */
+.buildStage[data-fullscreen="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100dvw;
+  height: 100dvh;
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+/* Phones: the build controls are a bar under the build (BuildPlayer moves them out of the
+ * stage), with 44px targets. */
+@media (max-width: 768px) {
+  .buildPlayer > .buildControls {
+    position: static;
+    justify-content: flex-start;
+  }
+  .buildControls button {
+    min-height: 44px;
+  }
+}
+/* Phones: the sprite zoom buttons take their own row instead of the narrow first column. */
+@media (max-width: 600px) {
+  .spriteTransport .spriteZoom {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }

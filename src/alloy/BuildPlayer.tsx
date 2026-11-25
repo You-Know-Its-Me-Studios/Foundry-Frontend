@@ -3,6 +3,8 @@ import { ArrowClockwise, ArrowsOut, MapPin, Play } from "@phosphor-icons/react";
 import { alloyApi, type Anchor, type Annotation, type ArtifactVersion } from "./api";
 import { errorText, formatBytes, useAction } from "./state";
 import { ErrorNotice } from "./ui";
+import { useFullscreen } from "./fullscreen";
+import { useMedia } from "./RoomSidebar";
 import styles from "./WorkbenchMedia.module.css";
 import "./workbench.css";
 
@@ -28,16 +30,13 @@ export function BuildPlayer({
 }) {
   const [link, setLink] = useState<PlayLink>(),
     [pinning, setPinning] = useState(false),
-    [frameError, setFrameError] = useState(""),
-    [fullscreen, setFullscreen] = useState(false);
-  useEffect(() => {
-    const change = () =>
-      setFullscreen(!!stage.current && document.fullscreenElement === stage.current);
-    document.addEventListener("fullscreenchange", change);
-    return () => document.removeEventListener("fullscreenchange", change);
-  }, []);
+    [frameError, setFrameError] = useState("");
   const stage = useRef<HTMLDivElement>(null),
     opening = useAction();
+  const fullscreen = useFullscreen(stage, error => setFrameError(errorText(error)));
+  // On phones the controls sit under the build, not over it; in fullscreen they stay inside.
+  const compact = useMedia("(max-width: 768px)"),
+    controlsInside = !compact || fullscreen.active;
   useEffect(() => {
     setLink(undefined);
     setPinning(false);
@@ -54,10 +53,42 @@ export function BuildPlayer({
       : []
   );
   const build = version.metadata?.build;
+  const controls = link && (
+    <div className={styles.buildControls}>
+      {canObserve && (
+        <button
+          type="button"
+          className="alloy-secondary"
+          aria-pressed={pinning}
+          onClick={() => setPinning(!pinning)}
+        >
+          <MapPin size={17} />
+          {pinning ? "Cancel Pin" : "Pin an Observation"}
+        </button>
+      )}
+      <button
+        type="button"
+        className="alloy-secondary"
+        disabled={opening.pending}
+        onClick={open}
+      >
+        <ArrowClockwise size={17} />
+        Reload Build
+      </button>
+      <button type="button" className="alloy-secondary" onClick={fullscreen.toggle}>
+        <ArrowsOut size={17} />
+        {fullscreen.active ? "Exit Fullscreen" : "Fullscreen"}
+      </button>
+    </div>
+  );
   return (
     <div className={styles.buildPlayer}>
       <ErrorNotice error={opening.error || frameError} retry={open} />
-      <div ref={stage} className={styles.buildStage}>
+      <div
+        ref={stage}
+        className={styles.buildStage}
+        data-fullscreen={fullscreen.fallback ? "true" : undefined}
+      >
         {link ? (
           <iframe
             key={link.url}
@@ -141,43 +172,9 @@ export function BuildPlayer({
           </span>
         )}
         {/* Inside the stage so a playtester can pin an observation without leaving fullscreen. */}
-        {link && (
-          <div className={styles.buildControls}>
-            {canObserve && (
-              <button
-                type="button"
-                className="alloy-secondary"
-                aria-pressed={pinning}
-                onClick={() => setPinning(!pinning)}
-              >
-                <MapPin size={17} />
-                {pinning ? "Cancel Pin" : "Pin an Observation"}
-              </button>
-            )}
-            <button
-              type="button"
-              className="alloy-secondary"
-              disabled={opening.pending}
-              onClick={open}
-            >
-              <ArrowClockwise size={17} />
-              Reload Build
-            </button>
-            <button
-              type="button"
-              className="alloy-secondary"
-              onClick={() =>
-                void (
-                  fullscreen ? document.exitFullscreen() : stage.current?.requestFullscreen?.()
-                )?.catch(error => setFrameError(errorText(error)))
-              }
-            >
-              <ArrowsOut size={17} />
-              {fullscreen ? "Exit Fullscreen" : "Fullscreen"}
-            </button>
-          </div>
-        )}
+        {controlsInside && controls}
       </div>
+      {!controlsInside && controls}
       {link && canObserve && (
         <p className="alloy-muted">
           Pin an Observation pauses your clicks from reaching the build until you choose a spot.

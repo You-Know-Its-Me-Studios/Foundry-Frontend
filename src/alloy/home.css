@@ -177,3 +177,9 @@
 .alloy-app .alloy-home-recent {
   margin-bottom: 28px;
 }
+/* Phones and tablets: Home's supporting panels stack. */
+@media (max-width: 768px) {
+  .alloy-home-supporting {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

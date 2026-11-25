@@ -1256,36 +1256,6 @@ html[data-theme="dark"]
   .alloy-app .alloy-hub-member-role-editor {
     grid-column: 1 / -1;
   }
-  .alloy-app .alloy-hub-room-row {
-    grid-template-columns: 24px minmax(0, 1fr) 32px;
-    gap: 10px;
-  }
-  .alloy-app .alloy-hub-room-row > span {
-    grid-column: 2;
-  }
-  .alloy-app .alloy-hub-room-row > a {
-    grid-column: 2;
-  }
-  .alloy-app .alloy-hub-room-row > .alloy-icon {
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .alloy-app .alloy-hub-invitation-table > div {
-    grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) 32px;
-    gap: 8px;
-    padding-inline: 6px;
-  }
-  .alloy-app .alloy-hub-invitation-table > div > :nth-child(3),
-  .alloy-app .alloy-hub-invitation-table > div > :nth-child(4) {
-    grid-row: 2;
-  }
-  .alloy-app .alloy-hub-invitation-table > div > :nth-child(5) {
-    grid-column: 3;
-    grid-row: 1 / 3;
-  }
-  .alloy-app .alloy-hub-invitation-table .alloy-hub-invitation-heading {
-    display: none;
-  }
   .alloy-app .alloy-hub-drawer {
     padding: 24px 20px 20px;
   }
@@ -1320,5 +1290,61 @@ html[data-theme="dark"]
   .alloy-app .alloy-hub-directory-scope button,
   .alloy-app .alloy-creation-step-label {
     min-height: 44px;
+  }
+}
+/* Rooms and invitations stack from tablet width down, with a 44px column for their icon
+ * buttons so the buttons never spill out of their track. */
+@media (max-width: 768px) {
+  .alloy-app .alloy-hub-room-row {
+    grid-template-columns: 24px minmax(0, 1fr) 44px;
+    gap: 10px;
+  }
+  .alloy-app .alloy-hub-room-row > span {
+    grid-column: 2;
+  }
+  .alloy-app .alloy-hub-room-row > a {
+    grid-column: 2;
+  }
+  .alloy-app .alloy-hub-room-row > .alloy-icon {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .alloy-app .alloy-hub-invitation-table > div {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr) 44px;
+    gap: 8px;
+    padding-inline: 6px;
+  }
+  .alloy-app .alloy-hub-invitation-table > div > :nth-child(3),
+  .alloy-app .alloy-hub-invitation-table > div > :nth-child(4) {
+    grid-row: 2;
+  }
+  .alloy-app .alloy-hub-invitation-table > div > :nth-child(5) {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+  .alloy-app .alloy-hub-invitation-table .alloy-hub-invitation-heading {
+    display: none;
+  }
+}
+/* Phones: the Hub drawer is full width under the header; hub cards and save actions wrap. */
+@media (max-width: 600px) {
+  .alloy-app .alloy-hub-drawer {
+    top: calc(var(--alloy-header-height) + var(--alloy-viewport-top, 0px));
+    width: 100%;
+    max-width: 100%;
+    border-left: 0;
+  }
+  .alloy-app .alloy-hub-card footer {
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-hub-card-main {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .alloy-app .alloy-hub-card-artwork {
+    width: 64px;
+    height: 64px;
+  }
+  .alloy-app .alloy-hub-save-actions {
+    flex-wrap: wrap;
   }
 }

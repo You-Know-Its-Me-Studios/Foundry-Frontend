@@ -42,6 +42,7 @@ import { CapsuleMessage } from "./Hive";
 import { EmojiPicker } from "./EmojiPicker";
 import { ActionPopover } from "./ActionPopover";
 import { InlineLoader } from "../components/loading/Loaders";
+import { ImageLightbox } from "../components/ImageLightbox";
 import styles from "./WorkbenchMedia.module.css";
 export function messageDay(value?: string) {
   if (!value) return "";
@@ -708,6 +709,7 @@ function MessageAttachment({
       : undefined;
   const original = `${API_BASE}/alloy/media/${encodeURIComponent(mediaId)}/content?app=alloy`;
   const name = attachment?.name || `Attachment ${index + 1}`;
+  const [viewing, setViewing] = useState(false);
   const canPreview =
     !previewFailed &&
     (!attachment ||
@@ -756,13 +758,19 @@ function MessageAttachment({
       />
       {original && (
         <>
+          {viewing && (
+            <ImageLightbox
+              items={[{ src: original, alt: name, href: original, hrefLabel: "Open Original" }]}
+              onClose={() => setViewing(false)}
+            />
+          )}
           {canPreview && imageSource.src && (
-            <a
+            <button
+              type="button"
               className="alloy-attachment-preview"
-              href={original}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open ${name} in a new tab`}
+              aria-label={`View ${name} larger`}
+              aria-haspopup="dialog"
+              onClick={() => setViewing(true)}
             >
               <img
                 src={imageSource.src}
@@ -782,7 +790,7 @@ function MessageAttachment({
                 }
                 onError={() => setPreviewFailed(true)}
               />
-            </a>
+            </button>
           )}
           {recording === "audio" && !playFailed && (
             <audio

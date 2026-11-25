@@ -848,7 +848,7 @@
     padding: 6px 12px;
   }
   .alloy-app .alloy-history {
-    padding: 18px;
+    padding: 12px;
   }
   .alloy-app .alloy-composer {
     margin: 0 12px 12px;
@@ -1129,4 +1129,53 @@ html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
   display: grid;
   gap: 8px;
   margin: 8px 0 0;
+}
+/* History padding matches the shell from tablet width down. */
+@media (max-width: 768px) {
+  .alloy-app .alloy-history {
+    padding: 12px;
+  }
+}
+/* Phones: a Room, DM or Amity header lets its tools wrap under the title instead of crushing it;
+ * the message field takes a full row with its controls under it, clear of the home indicator. */
+@media (max-width: 600px) {
+  .alloy-app .alloy-conversation-heading {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .alloy-app .alloy-conversation-heading .alloy-channel-title {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .alloy-app .alloy-conversation-tools {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .alloy-app .alloy-history {
+    padding: 10px;
+  }
+  .alloy-app .alloy-composer {
+    margin-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .alloy-app .alloy-composer-input {
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-composer-input > textarea {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+  .alloy-app .alloy-composer-controls {
+    margin-left: auto;
+  }
+  .alloy-app .alloy-reply-to > button,
+  .alloy-app .alloy-attachments button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .alloy-app .alloy-room-sidebar[data-presentation="drawer"] {
+    width: 100%;
+    max-width: 100%;
+    border-left: 0;
+  }
 }

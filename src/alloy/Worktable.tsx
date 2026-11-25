@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
+  ArrowsIn,
   ArrowsOut,
   DownloadSimple,
   File,
@@ -55,6 +56,8 @@ import { carryThrough, lineMaps } from "./textDiff";
 import { comparableKinds } from "./workbenchFormats";
 import type { ModelView } from "./ModelTurntable";
 import styles from "./WorkbenchMedia.module.css";
+import { useFullscreen } from "./fullscreen";
+import { useMedia } from "./RoomSidebar";
 export { HubWorkbenchCollection, ArtifactCreator } from "./WorkbenchCollection";
 
 // The frame stepper and the 3D viewer load only when a Contribution needs them.
@@ -114,7 +117,8 @@ export function Worktable({
     [inspectorTab, setInspectorTab] = useState<"observations" | "iterations" | "acceptance" | "details">("observations"),
     [composerOpen, setComposerOpen] = useState(false),
     observationInput = useRef<HTMLTextAreaElement>(null),
-    viewerRef = useRef<HTMLElement>(null);
+    viewerRef = useRef<HTMLElement>(null),
+    inspectorRef = useRef<HTMLElement>(null);
   const attachment = useAttachmentUpload(`observation:${id}`, "Observation Attachment");
   const paging = useAction();
   async function moreIterations() {
@@ -426,15 +430,8 @@ export function Worktable({
     requestAnimationFrame(() => observationInput.current?.focus({ preventScroll: true }));
   };
   const select = canPin ? chooseAnchor : undefined;
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) {
-      void document.exitFullscreen().catch(error => setMediaError(errorText(error)));
-      return;
-    }
-    const viewer = viewerRef.current;
-    if (viewer?.requestFullscreen)
-      void viewer.requestFullscreen().catch(error => setMediaError(errorText(error)));
-  };
+  const fullscreen = useFullscreen(viewerRef, error => setMediaError(errorText(error)));
+  const compact = useMedia("(max-width: 768px)");
   return (
     <section
       className={`alloy-worktable${comparison ? " is-comparing" : ""}`}
@@ -504,7 +501,7 @@ export function Worktable({
               className="alloy-icon"
               aria-label="Focus on the Contribution (Fullscreen)"
               data-tooltip="Focus"
-              onClick={toggleFullscreen}
+              onClick={fullscreen.toggle}
             >
               <ArrowsOut size={20} />
             </button>
@@ -513,7 +510,11 @@ export function Worktable({
               className="alloy-secondary alloy-inspector-toggle"
               aria-pressed={inspectorOpen}
               aria-controls={`alloy-inspector-${id}`}
-              onClick={() => setInspectorOpen(!inspectorOpen)}
+              onClick={() => {
+                setInspectorOpen(!inspectorOpen);
+                // On phones the inspector sits below the stage, so opening it brings it into view.
+                if (!inspectorOpen && compact) requestAnimationFrame(() => inspectorRef.current?.scrollIntoView({ block: "start" }));
+              }}
             >
               <SidebarSimple size={18} />
               Inspector ({comments.length})
@@ -533,9 +534,22 @@ export function Worktable({
         <figure
           ref={viewerRef}
           className="alloy-viewer"
+          data-fullscreen={fullscreen.fallback ? "true" : undefined}
           aria-label={`Iteration ${version.version} of ${artifact.title}`}
           aria-describedby={`contribution-guidance-${id}`}
         >
+          {/* Inside the viewer: in fullscreen the page's own controls are out of reach. */}
+          {fullscreen.active && (
+            <button
+              type="button"
+              className="alloy-icon alloy-viewer-exit"
+              aria-label="Exit Fullscreen"
+              data-tooltip="Exit Fullscreen"
+              onClick={fullscreen.toggle}
+            >
+              <ArrowsIn size={20} />
+            </button>
+          )}
           {!comparison && (
             <div className="alloy-viewer-toolbar">
               <div className="alloy-actions">
@@ -936,11 +950,21 @@ export function Worktable({
       </div>
       {/* Hidden rather than removed when collapsed, so a draft observation survives. */}
       <aside
+        ref={inspectorRef}
         id={`alloy-inspector-${id}`}
         className="alloy-inspector"
         aria-label="Inspector"
         hidden={!inspectorOpen}
       >
+        {/* Shown on phones only (workbench.css), where the bar's Inspector toggle can be far above. */}
+        <button
+          type="button"
+          className="alloy-icon alloy-inspector-close"
+          aria-label="Close Inspector"
+          onClick={() => setInspectorOpen(false)}
+        >
+          <X size={20} />
+        </button>
         <div className="alloy-inspector-tabs" role="tablist" aria-label="Inspector">
           {(
             [

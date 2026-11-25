@@ -735,3 +735,40 @@
     padding: 4px 16px 0;
   }
 }
+/* Phones and tablets: Back and the drawer's Feedback, Foundry and Appearance share one top row;
+ * keyboard shortcut hints are hidden; the expand and breadcrumb targets are 44px; the account
+ * footer clears the home indicator. */
+@media (max-width: 768px) {
+  .alloy-app .alloy-sidebar {
+    position: relative;
+  }
+  .alloy-app .alloy-drawer-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-height: 44px;
+    padding: 0 12px;
+  }
+  .alloy-app .alloy-sidebar-expand {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .alloy-breadcrumb > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .alloy-app .alloy-sidebar-account {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .alloy-app[data-navigation="navigation"] {
+    grid-template-rows: auto minmax(0, 1fr) calc(64px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .alloy-app .alloy-sidebar kbd,
+  .alloy-sidebar-search kbd {
+    display: none;
+  }
+}

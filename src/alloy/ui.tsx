@@ -156,12 +156,16 @@ export function Select({
     function positionPopup() {
       const box = trigger.current?.getBoundingClientRect();
       if (!box) return;
-      const below = innerHeight - box.bottom - 12,
-        above = box.top - 12;
+      // An on-screen keyboard shrinks the visual viewport; the list stays in the part still visible.
+      const view = window.visualViewport,
+        viewTop = view?.offsetTop ?? 0,
+        viewBottom = viewTop + (view?.height ?? innerHeight);
+      const below = viewBottom - box.bottom - 12,
+        above = box.top - viewTop - 12;
       const height = Math.min(240, Math.max(below, above), options.length * 44 + 12);
       setPosition({
         left: Math.max(8, Math.min(box.left, innerWidth - box.width - 8)),
-        top: below >= height ? box.bottom + 6 : Math.max(8, box.top - height - 6),
+        top: below >= height ? box.bottom + 6 : Math.max(viewTop + 8, box.top - height - 6),
         width: Math.min(box.width, innerWidth - 16),
         maxHeight: height
       });
@@ -177,10 +181,14 @@ export function Select({
     document.addEventListener("pointerdown", outside);
     window.addEventListener("resize", positionPopup);
     window.addEventListener("scroll", positionPopup, true);
+    window.visualViewport?.addEventListener("resize", positionPopup);
+    window.visualViewport?.addEventListener("scroll", positionPopup);
     return () => {
       document.removeEventListener("pointerdown", outside);
       window.removeEventListener("resize", positionPopup);
       window.removeEventListener("scroll", positionPopup, true);
+      window.visualViewport?.removeEventListener("resize", positionPopup);
+      window.visualViewport?.removeEventListener("scroll", positionPopup);
     };
   }, [open, options.length]);
   useEffect(() => {
