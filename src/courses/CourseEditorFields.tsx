@@ -408,16 +408,6 @@ export function CoursePageFields({
             </select>
           </Field>
         </div>
-        {disciplines && (
-          <CourseChoices
-            label="Disciplines (Optional)"
-            path="disciplines"
-            values={data.disciplines}
-            options={options.disciplines}
-            change={disciplines => change(current => ({ ...current, disciplines }))}
-            error={error("disciplines")}
-          />
-        )}
       </div>
       <div className="course-page-overview">
         <TextField
@@ -639,6 +629,28 @@ export function CoursePageFields({
                 if (!introVideoId) hide("intro");
               }}
             />
+          </section>
+        )}
+        {disciplines && (
+          <section className="course-page-support">
+            <CourseChoices
+              label="Disciplines (Optional)"
+              path="disciplines"
+              values={data.disciplines}
+              options={options.disciplines}
+              change={disciplines => change(current => ({ ...current, disciplines }))}
+              error={error("disciplines")}
+            />
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => {
+                change(current => ({ ...current, disciplines: [] }));
+                hide("disciplines");
+              }}
+            >
+              Remove Disciplines
+            </button>
           </section>
         )}
       </div>
