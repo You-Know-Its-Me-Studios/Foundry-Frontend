@@ -123,7 +123,7 @@ export const displayLabels: Record<string, string> = {
   expired: "Expired",
   "refund-pending": "Refund Pending",
   "partially-refunded": "Partially Refunded",
-  included: "Included Project Applications",
+  included: "Monthly Application Allowance",
   spend: "Project Application",
   active: "Active",
   past_due: "Past Due",

@@ -27,7 +27,7 @@ export function ProjectBidCost() {
   if (!state.data)
     return (
       <p>
-        <InlineLoader status label="Loading project application balance…" />
+        <InlineLoader status label="Loading application allowance…" />
       </p>
     );
   return (
@@ -38,13 +38,13 @@ export function ProjectBidCost() {
           ? "Project applications included with your existing full access"
           : "1 project application on successful submission"}
       </strong>
-      {!state.data.unlimited && <span>{state.data.remaining} project applications available</span>}
+      {!state.data.unlimited && <span>{state.data.remaining} applications remaining</span>}
       <p>
         Failed submissions and retries are not charged. Editing, replies, negotiation and messages
         use no additional project applications.
       </p>
       {!state.data.unlimited && state.data.remaining < 1 && (
-        <Link to="/workspace/billing">Review project applications and memberships</Link>
+        <Link to="/workspace/billing">Review application allowance and memberships</Link>
       )}
     </div>
   );

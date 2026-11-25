@@ -48,7 +48,7 @@ export function Billing() {
     { value: "plan", label: "Your Plan" },
     { value: "orders", label: "Purchase History" },
     { value: "refunds", label: "Refund Requests" },
-    { value: "credits", label: "Project Application Ledger" },
+    { value: "credits", label: "Application Allowance Ledger" },
     { value: "creator", label: "Creator Payments" }
   ] as const;
   type BillingTab = (typeof tabs)[number]["value"];
@@ -266,7 +266,7 @@ export function Billing() {
               ) : null}
             </PricingCard>
             <PricingCard
-              titleBadge="Project Applications"
+              titleBadge="Application Allowance"
               valueKind={a.entitlements.introductionsUnlimited ? "text" : "amount"}
               priceLabel={
                 a.entitlements.introductionsUnlimited
@@ -282,7 +282,7 @@ export function Billing() {
                 <div>
                   <dt>
                     {a.entitlements.introductionsUnlimited
-                      ? "Stored Included Project Applications"
+                      ? "Stored Application Allowance"
                       : "Included"}
                   </dt>
                   <dd>{a.entitlements.included}</dd>
@@ -552,7 +552,7 @@ export function Billing() {
               keepMounted
               className="billing-section"
             >
-              <h2>Project Application Ledger</h2>
+              <h2>Application Allowance Ledger</h2>
               {!a.credits.length ? (
                 <p>No project application activity yet.</p>
               ) : (
