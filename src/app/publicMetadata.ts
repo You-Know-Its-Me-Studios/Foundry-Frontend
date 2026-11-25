@@ -73,7 +73,8 @@ export function updatePublicMetadata(pathname: string, search: string) {
   document.head.querySelector('link[rel="alternate"][type="text/markdown"]')?.remove();
   const info = informationMetadata[pathname];
   const summary =
-    info?.description || "A place to make games, build software, and find your people.";
+    info?.description ||
+    "Collaborate on indie software, games, and developer tools, build together in Alloy workspaces, and sell directly through Foundry Marketplace.";
   const summaryNode = meta("name", "description", summary);
   summaryNode.removeAttribute("data-foundry-path");
   summaryNode.removeAttribute("data-foundry-public");
