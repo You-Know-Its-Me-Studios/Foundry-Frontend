@@ -426,8 +426,10 @@ export function SessionCapsuleDialog({
   close: () => void;
   posted: (capsule: SessionCapsule) => void;
 }) {
-  // One identifier per dialog, so a retried post returns the capsule it already created.
-  const [clientId] = useState(() => crypto.randomUUID());
+  // The last content sent and its identifier. Sending the same content again reuses the
+  // identifier, so a post whose response was lost returns the capsule it already created; any
+  // different content gets a new identifier and never collides with an earlier attempt.
+  const attempt = useRef<{ clientId: string; payload: string }>(undefined);
   const [agentLabel, setAgentLabel] = useState(""),
     [summary, setSummary] = useState(""),
     [files, setFiles] = useState(""),
@@ -447,19 +449,20 @@ export function SessionCapsuleDialog({
     setPending(true);
     setError("");
     setFields({});
+    const input = {
+      ...(taskId ? { taskId } : {}),
+      ...(conversationId ? { conversationId } : {}),
+      ...(agentLabel.trim() ? { agentLabel: agentLabel.trim() } : {}),
+      summary,
+      filesTouched,
+      decisions: decisionList,
+      verification,
+      nextContext
+    };
+    const payload = JSON.stringify(input);
+    if (attempt.current?.payload !== payload) attempt.current = { clientId: crypto.randomUUID(), payload };
     try {
-      posted(
-        await hiveApi.postCapsule(hubId, clientId, {
-          ...(taskId ? { taskId } : {}),
-          ...(conversationId ? { conversationId } : {}),
-          ...(agentLabel.trim() ? { agentLabel: agentLabel.trim() } : {}),
-          summary,
-          filesTouched,
-          decisions: decisionList,
-          verification,
-          nextContext
-        })
-      );
+      posted(await hiveApi.postCapsule(hubId, attempt.current.clientId, input));
     } catch (cause) {
       setError(errorText(cause));
       if (cause instanceof ServiceError) setFields(cause.fields);
