@@ -132,7 +132,7 @@ function AccountMenu({ person }: { person: Profile }) {
     });
   return (
     <div className="header-account">
-      <span className="notification-menu">
+      <span className="notification-menu header-mobile-overflow-item">
         <FeedbackButton />
       </span>
       {account?.onboardingRequired ? (

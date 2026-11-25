@@ -9,7 +9,8 @@
   border-radius: var(--foundry-radius, 12px);
   background: var(--panel);
 }
-.listing-carousel-stage > img {
+.listing-carousel-stage > img,
+.listing-carousel-stage > .image-lightbox-trigger > img {
   display: block;
   width: 100%;
   height: auto;

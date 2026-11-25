@@ -16,6 +16,7 @@ import { PageFrame } from "../components/PageFrame";
 import type { CourseOverview as Overview } from "../domain/courses";
 
 import { ListingImageCarousel } from "../components/ListingImages";
+import { LightboxImage } from "../components/ImageLightbox";
 
 import { courseFileUrl, courseServices } from "../services/courses";
 
@@ -129,10 +130,24 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                             src: courseFileUrl(courseId, id, data.version, preview)
                           }))}
                         />
+                      ) : data.details.thumbnailId ? (
+                        <LightboxImage
+                          items={[{ src: courseFileUrl(courseId, data.details.thumbnailId, data.version, preview), alt: `${data.details.title} cover` }]}
+                        >
+                          {failed => (
+                            <CourseThumbnail
+                              courseId={courseId}
+                              fileId={data.details.thumbnailId}
+                              difficulty={data.details.difficulty}
+                              version={data.version}
+                              preview={preview}
+                              onError={failed}
+                            />
+                          )}
+                        </LightboxImage>
                       ) : (
                         <CourseThumbnail
                           courseId={courseId}
-                          fileId={data.details.thumbnailId}
                           difficulty={data.details.difficulty}
                           version={data.version}
                           preview={preview}

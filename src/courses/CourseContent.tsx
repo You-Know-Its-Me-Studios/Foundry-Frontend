@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { FoundryDocument } from "../components/FoundryRichText";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { LightboxImage } from "../components/ImageLightbox";
 import { ErrorBox } from "../components/ui";
 import { useExpansion } from "../app/expansion";
 import { courseServices } from "../services/courses";
@@ -61,7 +62,9 @@ export function CourseMediaContent({
       style={{ width: `${attrs.width}%` }}
     >
       {attrs.kind === "image" ? (
-        <ResponsiveMedia src={source} alt={attrs.decorative ? "" : attrs.alt} loading="lazy" />
+        <LightboxImage items={[{ src: source, alt: attrs.alt || "Lesson image" }]} label={attrs.alt ? `View ${attrs.alt} larger` : "View lesson image larger"}>
+          {failed => <ResponsiveMedia src={source} alt={attrs.decorative ? "" : attrs.alt} loading="lazy" onError={failed} />}
+        </LightboxImage>
       ) : attrs.kind === "download" && !downloadsAvailable ? (
         <p className="course-inline-download">Enroll to access this download.</p>
       ) : attrs.kind === "download" ? (

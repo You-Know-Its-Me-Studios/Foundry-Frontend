@@ -310,6 +310,18 @@
   color: var(--muted);
   white-space: nowrap;
 }
+/* A lesson figure's author-set width (an inline style) would shrink diagrams to thumbnails on a
+ * phone, so media fills the column there; a tap still opens it larger. */
+@media (max-width: 600px) {
+  .course-content-media {
+    width: 100% !important;
+    max-width: 100%;
+  }
+  .course-content-media img {
+    width: 100%;
+    max-width: 100%;
+  }
+}
 @media (max-width: 760px), (pointer: coarse) {
   .course-block-actions button {
     width: 44px;

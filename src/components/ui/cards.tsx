@@ -126,11 +126,13 @@ export function SaveButton({
 export function ProjectMedia({
   project,
   large = false,
-  retryable = true
+  retryable = true,
+  onError
 }: {
   project: Project;
   large?: boolean;
   retryable?: boolean;
+  onError?: () => void;
 }) {
   const mediaId = projectCoverMediaId(project);
   const [failedCover, setFailedCover] = useState<string>();
@@ -142,6 +144,7 @@ export function ProjectMedia({
         className={`project-art ${project.preview === "product" ? "product-art" : ""} ${large ? "large" : ""}`}
         retryable={retryable}
         priority={large}
+        onError={onError}
       />
     );
   if (
@@ -156,7 +159,10 @@ export function ProjectMedia({
         alt={project.coverAlt || `${project.name} environment reference`}
         loading={large ? "eager" : "lazy"}
         fetchPriority={large ? "high" : undefined}
-        onError={() => setFailedCover(project.cover)}
+        onError={() => {
+          setFailedCover(project.cover);
+          onError?.();
+        }}
       />
     );
   return (

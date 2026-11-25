@@ -241,14 +241,18 @@
 }
 /* A 16:10 cover frame; a draft without a cover shows the frame, not a tall empty box. */
 .learning-course-overview .course-overview-cover {
-  aspect-ratio: 16 / 10;
   margin: 0 0 20px;
-  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
   background: var(--panel2);
 }
-.learning-course-overview .course-overview-cover > * {
+/* A single cover keeps its 16:10 crop; a carousel needs room for its controls and thumbnails. */
+.learning-course-overview .course-overview-cover:not(:has(.listing-carousel)) {
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+.learning-course-overview .course-overview-cover:not(:has(.listing-carousel)) > *,
+.learning-course-overview .course-overview-cover:not(:has(.listing-carousel)) > .image-lightbox-trigger > * {
   width: 100%;
   height: 100%;
   max-height: none;

@@ -4,6 +4,7 @@ import { List, X } from "@phosphor-icons/react";
 import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { AppearanceMenu } from "../components/AppearanceMenu";
+import { FeedbackButton } from "../platform/FeedbackButton";
 
 /** Shared public and interactive presentation. Account identity and browser
  * behavior are supplied by the persistent application layout after startup. */
@@ -74,11 +75,16 @@ export const FoundryHeader = forwardRef<
           unreadError={unreadError}
         >
           {collapsed && aboutNavigation}
+          {/* On the narrowest phones these leave the top bar and live in this menu instead. */}
+          <div className="mobile-nav-utilities">
+            <AppearanceMenu buttonClassName="button subtle mobile-nav-utility" disabled={!onToggle} label="Appearance" />
+            {signedIn && <FeedbackButton className="button subtle mobile-nav-utility" label="Send Feedback" />}
+          </div>
         </HeaderNavigation>
         <div className="header-actions" onFocusCapture={onAccountFocus}>
           {!collapsed && aboutNavigation}
           {!collapsed && <span className="navbar-divider" aria-hidden="true" />}
-          <span className="notification-menu">
+          <span className="notification-menu header-mobile-overflow-item">
             <AppearanceMenu buttonClassName="icon-button notification-link" disabled={!onToggle} />
           </span>
           <HeaderAccountSlot>{account}</HeaderAccountSlot>

@@ -137,7 +137,9 @@
   border-radius: 14px 11px 0 0;
 }
 .project-detail-page .project-cover > :is(img, .project-media),
-.project-detail-page .project-cover .listing-carousel-stage > img {
+.project-detail-page .project-cover > .image-lightbox-trigger > img,
+.project-detail-page .project-cover .listing-carousel-stage > img,
+.project-detail-page .project-cover .listing-carousel-stage > .image-lightbox-trigger > img {
   width: 100%;
   height: clamp(160px, 18vw, 240px);
   object-fit: cover;

@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { LightboxImage } from "./ImageLightbox";
+
 export function PublicWorkMedia({ mediaId, title }: { mediaId: string; title: string }) {
   const [error, setError] = useState(false),
     [retry, setRetry] = useState(0);
+  const src = "/portfolio-media/" + encodeURIComponent(mediaId);
   return error ? (
     <div role="status">
       Preview unavailable.{" "}
@@ -22,13 +25,16 @@ export function PublicWorkMedia({ mediaId, title }: { mediaId: string; title: st
       </button>
     </div>
   ) : (
-    <img
-      key={retry}
-      className="work-sample-image"
-      src={"/portfolio-media/" + encodeURIComponent(mediaId)}
-      alt={title}
-      loading="lazy"
-      onError={() => setError(true)}
-    />
+    <LightboxImage key={retry} items={[{ src, alt: title }]}>
+      {() => (
+        <img
+          className="work-sample-image"
+          src={src}
+          alt={title}
+          loading="lazy"
+          onError={() => setError(true)}
+        />
+      )}
+    </LightboxImage>
   );
 }

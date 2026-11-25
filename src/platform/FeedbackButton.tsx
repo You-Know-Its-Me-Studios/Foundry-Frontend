@@ -12,10 +12,13 @@ import "./feedback.css";
  * Only the message and the page's route pattern are sent, never query strings or page content. */
 export function FeedbackButton({
   className = "icon-button notification-link",
-  size = 20
+  size = 20,
+  label
 }: {
   className?: string;
   size?: number;
+  /** Visible text beside the icon, as in the phone navigation menu. */
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -23,11 +26,12 @@ export function FeedbackButton({
       <button
         type="button"
         className={className}
-        aria-label="Send Feedback"
+        aria-label={label ? undefined : "Send Feedback"}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
       >
-        <MegaphoneSimple size={size} />
+        <MegaphoneSimple size={size} aria-hidden={label ? true : undefined} />
+        {label}
       </button>
       {open && <FeedbackDialog onClose={() => setOpen(false)} />}
     </>

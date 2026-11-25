@@ -135,7 +135,8 @@
   border-radius: var(--foundry-radius, 8px);
   background: var(--bg);
 }
-.commerce-product-preview > img {
+.commerce-product-preview > img,
+.commerce-product-preview > .image-lightbox-trigger > img {
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -160,6 +161,46 @@
 }
 .commerce-preview-next {
   right: 10px;
+}
+.commerce-preview-position {
+  display: none;
+}
+/* On phones the arrows sit in a bar under the image, with the position between them, so the
+ * image is never covered. */
+@media (max-width: 768px) {
+  .commerce-product-preview:has(.commerce-preview-previous) {
+    overflow: visible;
+    margin-bottom: 56px;
+  }
+  .commerce-product-preview:has(.commerce-preview-previous) > img,
+  .commerce-product-preview:has(.commerce-preview-previous) > .image-lightbox-trigger > img {
+    border-radius: var(--foundry-radius, 8px);
+  }
+  .commerce-product-preview .icon-button.commerce-preview-previous,
+  .commerce-product-preview .icon-button.commerce-preview-next {
+    top: calc(100% + 8px);
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+  .commerce-preview-previous {
+    left: 0;
+  }
+  .commerce-preview-next {
+    right: 0;
+  }
+  .commerce-preview-position {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    transform: translateX(-50%);
+  }
 }
 .commerce-preview-thumbnails {
   display: flex;
@@ -2775,4 +2816,36 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
 .commerce-billing-page .billing-amity-packs p,
 .commerce-billing-page .billing-amity-packs .actions {
   margin: 0;
+}
+/* Phones: the storefront mark and its text share one row, and Follow Creator gets its own
+ * full-width row below, so neither the title nor the button is squeezed. */
+@media (max-width: 768px) {
+  .storefront-page .commerce-store-identity {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 12px 14px;
+    align-items: start;
+  }
+  .storefront-page .commerce-store-mark {
+    width: 64px;
+    height: 64px;
+  }
+  .storefront-page .commerce-store-banner + .commerce-store-identity .commerce-store-mark {
+    margin: -32px 0 0;
+  }
+  .storefront-page .commerce-store-identity > div:nth-child(2) {
+    min-width: 0;
+    padding-left: 0;
+  }
+  .storefront-page .commerce-store-identity > .button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: 100%;
+    min-height: 44px;
+    white-space: nowrap;
+  }
+  .storefront-page .commerce-store-links {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
 }

@@ -10,11 +10,14 @@ import "./appearance-menu.css";
 export function AppearanceMenu({
   buttonClassName,
   iconSize = 20,
-  disabled = false
+  disabled = false,
+  label
 }: {
   buttonClassName: string;
   iconSize?: number;
   disabled?: boolean;
+  /** Visible text beside the icon, as in the phone navigation menu. */
+  label?: string;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null),
@@ -85,13 +88,14 @@ export function AppearanceMenu({
         type="button"
         ref={trigger}
         className={buttonClassName}
-        aria-label="Appearance"
+        aria-label={label ? undefined : "Appearance"}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         disabled={disabled}
         onClick={() => setOpen(value => !value)}
       >
-        <Sun size={iconSize} />
+        <Sun size={iconSize} aria-hidden={label ? true : undefined} />
+        {label}
       </button>
       {open && (
         <div

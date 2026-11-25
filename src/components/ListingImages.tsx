@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, DotsSixVertical, Trash } from "@phosphor-icons/react";
 import type { MediaAttachment } from "../domain/models";
+import { LightboxImage } from "./ImageLightbox";
 import { ResponsiveMedia } from "./ResponsiveMedia";
 import { UploadField } from "./ui/upload-field";
 import "./listing-images.css";
@@ -34,17 +35,25 @@ export function ListingImageCarousel({ images, title }: { images: ListingImage[]
       aria-roledescription="carousel"
     >
       <div className="listing-carousel-stage" id={region}>
-        <ResponsiveMedia
+        <LightboxImage
           key={image.id}
-          mediaId={image.mediaId}
-          media={image.media}
-          src={image.src}
-          alt={image.alt || `${title} · Image ${current + 1}`}
-          imageWidth={1280}
-          sizes="(max-width: 760px) calc(100vw - 48px), 900px"
-          loading="eager"
-          fetchPriority="high"
-        />
+          items={images.map((item, index) => ({ mediaId: item.mediaId, media: item.media, src: item.src, alt: item.alt || `${title} · Image ${index + 1}` }))}
+          index={current}
+        >
+          {failed => (
+            <ResponsiveMedia
+              mediaId={image.mediaId}
+              media={image.media}
+              src={image.src}
+              alt={image.alt || `${title} · Image ${current + 1}`}
+              imageWidth={1280}
+              sizes="(max-width: 760px) calc(100vw - 48px), 900px"
+              loading="eager"
+              fetchPriority="high"
+              onError={failed}
+            />
+          )}
+        </LightboxImage>
         {images.length > 1 && (
           <div className="listing-carousel-controls">
             <button

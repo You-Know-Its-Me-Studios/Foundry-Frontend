@@ -413,6 +413,16 @@
   }
 }
 
+/* The top bar fits phone widths: tighter edges and gaps. */
+@media (max-width: 600px) {
+  .site-header .site-header-inner {
+    padding-inline: 10px;
+    gap: 6px;
+  }
+  .site-header .header-actions {
+    gap: 4px;
+  }
+}
 @media (max-width: 360px) {
   .site-header .site-header-inner {
     padding-inline: 8px;
@@ -457,5 +467,50 @@
   }
   .role-detail .application-panel > :is(.button, a.button) + * {
     margin-top: 16px;
+  }
+}
+/* A button keeps its width in a crowded row and breaks between words, never into
+ * two-letter columns. */
+@media (max-width: 768px) {
+  .app-content .button {
+    flex-shrink: 0;
+    overflow-wrap: break-word;
+  }
+}
+/* Appearance and Feedback live in the navigation menu on the narrowest phones, so the top bar
+ * holds only the menu, the wordmark and the account actions. */
+.mobile-nav-utilities {
+  display: none;
+}
+@media (max-width: 480px) {
+  .site-header .brand .foundry-wordmark {
+    width: auto;
+    height: 28px;
+  }
+  .site-header .header-mobile-overflow-item {
+    display: none;
+  }
+  .site-header .mobile-nav-utilities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .site-header .mobile-nav-utility {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .site-header .header-account-slot {
+    min-inline-size: 0;
+  }
+  .site-header .header-sign-in {
+    min-height: 40px;
+    padding-inline: 10px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 }

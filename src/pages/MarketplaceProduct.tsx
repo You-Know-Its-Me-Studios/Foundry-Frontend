@@ -47,6 +47,7 @@ import { profilePath } from "../domain/profile-path";
 import { QuickStart, RelatedCourses, UsedInProjects, usePackagePreviews, useProductRelated, WhatsInside } from "../components/MarketTrust";
 import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { PackageXRay, useProductXRay } from "../components/PackageXRay";
+import { LightboxImage } from "../components/ImageLightbox";
 import { marketProductResource } from "../app/pageResources";
 
 const informationTabs = [
@@ -156,7 +157,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   // A product with several license options lets the buyer choose; otherwise its one license applies.
   const option = p?.licenses.find(item => item.id === licenseChoice) || p?.licenses[0],
     licenseId = option?.id || "",
-    media = p?.previews[Math.min(selectedPreview, Math.max(0, p.previews.length - 1))];
+    media = p?.previews[Math.min(selectedPreview, Math.max(0, p.previews.length - 1))],
+    imagePreviews = p?.previews.filter(item => item.kind === "image") || [];
   const terms = (item?: MarketLicense) =>
     item?.kind === "upstream"
       ? { title: item.upstreamName, text: item.upstreamText }
@@ -554,18 +556,26 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                           </button>
                         </div>
                       ) : (
-                        <ResponsiveMedia
-                          key={`${media.mediaId || media.url}:${previewAttempt}`}
-                          mediaId={media.mediaId}
-                          media={media.media}
-                          imageWidth={1280}
-                          sizes="(max-width: 760px) calc(100vw - 48px), 900px"
-                          src={media.url}
-                          alt={media.alt || p.title}
-                          loading="eager"
-                          fetchPriority="high"
-                          onError={() => setFailedPreview(true)}
-                        />
+                        // The viewer pages through the image previews only; videos keep their own links.
+                        <LightboxImage
+                          items={imagePreviews.map(item => ({ mediaId: item.mediaId, media: item.media, src: item.url, alt: item.alt || p.title }))}
+                          index={Math.max(0, imagePreviews.indexOf(media))}
+                        >
+                          {() => (
+                            <ResponsiveMedia
+                              key={`${media.mediaId || media.url}:${previewAttempt}`}
+                              mediaId={media.mediaId}
+                              media={media.media}
+                              imageWidth={1280}
+                              sizes="(max-width: 760px) calc(100vw - 48px), 900px"
+                              src={media.url}
+                              alt={media.alt || p.title}
+                              loading="eager"
+                              fetchPriority="high"
+                              onError={() => setFailedPreview(true)}
+                            />
+                          )}
+                        </LightboxImage>
                       )
                     ) : (
                       <a
@@ -597,6 +607,10 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         >
                           <ArrowRight size={22} />
                         </button>
+                        {/* Shown between the arrows when they move under the image on phones. */}
+                        <span className="commerce-preview-position">
+                          {Math.min(selectedPreview, p.previews.length - 1) + 1} / {p.previews.length}
+                        </span>
                       </>
                     )}
                   </div>

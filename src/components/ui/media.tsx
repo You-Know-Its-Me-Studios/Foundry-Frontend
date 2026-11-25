@@ -91,7 +91,8 @@ export function MediaImage({
   media,
   loading = "lazy",
   priority = false,
-  sizes = "(max-width: 768px) calc(100vw - 48px), 768px"
+  sizes = "(max-width: 768px) calc(100vw - 48px), 768px",
+  onError
 }: {
   mediaId: string;
   alt: string;
@@ -102,6 +103,7 @@ export function MediaImage({
   /** The page's main image: loads at once, ahead of other images. */
   priority?: boolean;
   sizes?: string;
+  onError?: () => void;
 }) {
   return (
     <ResponsiveMedia
@@ -113,6 +115,7 @@ export function MediaImage({
       loading={priority ? "eager" : loading}
       fetchPriority={priority ? "high" : undefined}
       sizes={sizes}
+      onError={onError}
     />
   );
 }

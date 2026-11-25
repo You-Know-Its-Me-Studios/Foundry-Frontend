@@ -2,12 +2,13 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import type { MediaAttachment, PortfolioItem } from "../domain/models";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
-import { ResponsiveMedia, useMediaSource } from "./ResponsiveMedia";
-import { Modal } from "./ui";
+import { ImageLightbox } from "./ImageLightbox";
+import { useMediaSource } from "./ResponsiveMedia";
 import { MediaImage } from "./ui/media";
 
 const NAME = "work-sample";
-const SIZES = "(max-width: 1240px) calc(100vw - 48px), 1200px";
+/** Matches the viewer's large image, so the preloaded file is the one it shows. */
+const SIZES = "(max-width: 1500px) 94vw, 1400px";
 /** The longest opening waits for the large image, so the morph lands on a picture, not a blank. */
 const DECODE_WAIT_MS = 600;
 
@@ -26,8 +27,9 @@ function morph(update: () => void, finished?: () => void) {
   void transition.finished.finally(() => finished?.());
 }
 
-/** An image work sample that opens large in place: its thumbnail expands into the viewer and
- * shrinks back on close. Only this thumbnail carries the shared name, and only while morphing. */
+/** An image work sample that opens large in the shared image viewer: its thumbnail expands into
+ * the viewer and shrinks back on close. Only this thumbnail carries the shared name, and only
+ * while morphing. */
 export function WorkSampleImage({ item, media }: { item: PortfolioItem & { mediaId: string }; media?: MediaAttachment }) {
   const [open, setOpen] = useState(false);
   const closing = useRef(false);
@@ -68,19 +70,7 @@ export function WorkSampleImage({ item, media }: { item: PortfolioItem & { media
       <button ref={thumbnail} type="button" className="work-sample-open" aria-label={`View ${item.title} larger`} onClick={() => void show()}>
         <MediaImage mediaId={item.mediaId} media={media} alt={item.title} className="work-sample-image" />
       </button>
-      {open && (
-        <Modal title={item.title} onClose={hide} wide className="work-sample-viewer" ownsClose>
-          <ResponsiveMedia
-            mediaId={item.mediaId}
-            media={media}
-            alt={item.title}
-            imageWidth={1920}
-            sizes={SIZES}
-            className="work-sample-viewer-image"
-            style={{ viewTransitionName: NAME }}
-          />
-        </Modal>
-      )}
+      {open && <ImageLightbox items={[{ mediaId: item.mediaId, media, alt: item.title }]} onClose={hide} imageStyle={{ viewTransitionName: NAME }} />}
     </>
   );
 }

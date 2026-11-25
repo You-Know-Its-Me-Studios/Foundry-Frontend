@@ -251,10 +251,7 @@ export function WhatsInside({ productId }: { productId: string }) {
     <section className={styles.whatsInside} aria-labelledby="whats-inside-heading">
       <div className={styles.whatsInsideHeader}>
         <h3 id="whats-inside-heading">What&apos;s Inside</h3>
-        <p>
-          The seller shows each package&apos;s files and README before purchase. Files download
-          after purchase.
-        </p>
+        <p>Preview each package&apos;s file list and README before downloading.</p>
       </div>
       <div className={styles.packageList}>
         {state.data.packages.map(preview => (
@@ -723,7 +720,7 @@ export function QuickStart({ product, packages = true }: { product: MarketProduc
   const text =
     found?.text ||
     [
-      "Unzip the download after purchase.",
+      product.pricing === "free" ? "Download and unzip the package." : "Unzip the downloaded package.",
       ...agents.map(agent => AGENT_SETUP[agent]),
       ...(agents.length ? [] : ["Follow the README included in the package to install it in your coding agent."])
     ].join("\n\n");
@@ -749,7 +746,11 @@ export function QuickStart({ product, packages = true }: { product: MarketProduc
         </button>
       </div>
       <p className="small muted">
-        {found ? `From ${found.path} in this package.` : "This package has no setup file yet. Where your coding agent reads it:"}
+        {found
+          ? `From ${found.path} in this package.`
+          : state.data?.packages.length
+            ? "Default install paths for compatible coding agents:"
+            : "Default install paths for compatible coding agents (see the included README after downloading):"}
       </p>
       <pre className={styles.readme}>
         <code>{text}</code>

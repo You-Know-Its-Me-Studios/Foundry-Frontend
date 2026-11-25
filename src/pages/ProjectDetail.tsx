@@ -3,6 +3,8 @@ import { SaveOpportunity } from "../member-tools/Organizer";
 import { useRecruitment } from "../components/useRecruitment";
 import { projectListingImageIds } from "../domain/project-media";
 import { ListingImageCarousel } from "../components/ListingImages";
+import { LightboxImage } from "../components/ImageLightbox";
+import { projectCoverMediaId } from "../domain/project-media";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-details.css";
 import { BrowseLink, BrowseReturn } from "../components/BrowseReturn";
@@ -84,7 +86,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             images={projectListingImageIds(p).map(mediaId => ({ id: mediaId, mediaId }))}
           />
         ) : (
-          <ProjectMedia project={p} large />
+          <ProjectCoverImage project={p} />
         )}
       </figure>
       <div className="project-section-navigation">
@@ -442,6 +444,18 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
       </div>
     </PageFrame>
   );
+}
+
+/** A project's one cover image opens in the image viewer; a text-only preview does not. */
+function ProjectCoverImage({ project }: { project: Project }) {
+  const mediaId = projectCoverMediaId(project);
+  const item = mediaId
+    ? { mediaId, alt: project.coverAlt || `${project.name} cover` }
+    : project.cover && (project.preview === "image" || project.preview === "product")
+      ? { src: project.cover, alt: project.coverAlt || `${project.name} environment reference` }
+      : undefined;
+  if (!item) return <ProjectMedia project={project} large />;
+  return <LightboxImage items={[item]}>{failed => <ProjectMedia project={project} large onError={failed} />}</LightboxImage>;
 }
 
 function RoleRecruitmentAction({ project, role }: { project: Project; role: Role }) {

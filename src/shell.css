@@ -910,15 +910,6 @@
   background: none;
   cursor: zoom-in;
 }
-.work-sample-viewer .work-sample-viewer-image {
-  display: block;
-  width: auto;
-  max-width: 100%;
-  height: auto;
-  max-height: min(78vh, 1200px);
-  margin: 0 auto;
-  object-fit: contain;
-}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),

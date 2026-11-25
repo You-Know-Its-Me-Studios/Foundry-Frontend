@@ -29,7 +29,8 @@ export function CourseThumbnail({
   version,
   preview = false,
   browse = false,
-  priority = false
+  priority = false,
+  onError
 }: {
   courseId: string;
   fileId?: string;
@@ -39,6 +40,7 @@ export function CourseThumbnail({
   browse?: boolean;
   /** One of the first cards on screen: loads at once, ahead of other images. */
   priority?: boolean;
+  onError?: () => void;
 }) {
   const fileSource = useCourseFileSource();
   const source = fileId ? fileSource(courseId, fileId, version, preview) : undefined;
@@ -51,6 +53,7 @@ export function CourseThumbnail({
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : undefined}
           retryable={!browse}
+          onError={onError}
         />
       ) : (
         <span
