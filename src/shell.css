@@ -573,6 +573,10 @@
 .foundry-footer-wordmark .foundry-wordmark {
   height: 48px;
 }
+/* Still at rest; the ink boils only while hovered (FoundryFooter, src/app/fleetingBoil.ts). */
+.foundry-footer-wordmark[data-boiling] .foundry-wordmark {
+  filter: url(#fleeting-boil);
+}
 .foundry-footer-intro p {
   margin-top: 24px;
 }

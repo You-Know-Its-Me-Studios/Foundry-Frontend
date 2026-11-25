@@ -10,6 +10,10 @@
   display: flex;
   justify-content: center;
 }
+/* The full-page loader's hand-inked artwork boils while it is shown (src/app/fleetingBoil.ts). */
+.foundry-loader-wide > svg {
+  filter: url(#fleeting-boil-lg);
+}
 .foundry-loader-narrow {
   display: none;
   justify-content: center;

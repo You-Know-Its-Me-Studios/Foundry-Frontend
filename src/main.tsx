@@ -46,6 +46,7 @@ import { AccountLayout } from "./app/AccountLayout";
 import { setSharedDestinationPreload } from "./app/sharedElements";
 import { registerPrefetchRoutes } from "./app/routePrefetch";
 import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
+import { PageNotFound } from "./components/PageNotFound";
 
 import { OnboardingGate } from "./onboarding/Gate";
 
@@ -703,7 +704,7 @@ const routes: RouteObject[] = [
             ]
           },
           { path: "manage/:projectId/:tab?", element: <Manage /> },
-          { path: "*", element: <Unavailable /> }
+          { path: "*", element: <PageNotFound /> }
         ]
       }
     ]

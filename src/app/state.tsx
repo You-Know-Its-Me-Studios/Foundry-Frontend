@@ -2,6 +2,7 @@ import { PageResourceCache, resourceEntity, resourceReferences } from "./resourc
 import { clearSetupReturn } from "../services/setupReturn";
 import { clearAccountRefundIntents } from "../services/refundIntent";
 import type { PublicSnapshot } from "./publicSnapshot";
+import { useFleetingBoil } from "./fleetingBoil";
 import {
   cancelApplicationRequests,
   currentApplication,
@@ -361,6 +362,8 @@ export function AppProvider({
     [application]
   );
   const [notice, setNotice] = useState("");
+  // A visible toast is one of the brief brand moments whose ink boils.
+  useFleetingBoil(!!notice);
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined);
   const refreshNotifications = useCallback(
     async (signal?: AbortSignal) => {

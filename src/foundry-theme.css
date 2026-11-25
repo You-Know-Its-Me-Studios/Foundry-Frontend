@@ -416,12 +416,23 @@ hr,
 .panel hr {
   border-top: 1px solid var(--line);
 }
+/* The pill is its own layer so the toast's fleeting boil (src/app/fleetingBoil.ts) never touches the text. */
 .toast {
-  background: var(--outline);
+  isolation: isolate;
+  background: transparent;
   color: var(--bg);
-  border: 1px solid var(--outline);
+  border: 0;
   border-radius: 999px;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-shadow, #000000) 45%, transparent);
+}
+.toast::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--outline);
+  border-radius: inherit;
+  filter: url(#fleeting-boil);
 }
 
 /* ---------- Tags, chips, avatars ---------- */

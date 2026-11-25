@@ -9,6 +9,7 @@ import {
   type CSSProperties,
   type ReactNode
 } from "react";
+import { useFleetingBoil } from "../../app/fleetingBoil";
 import FoundryLoadingHorizontal from "./FoundryLoadingHorizontal";
 import FoundryLoadingIcon from "./FoundryLoadingIcon";
 import "./loaders.css";
@@ -142,6 +143,8 @@ function Wide({
   narrowSize,
   className
 }: Required<Omit<WideProps, "className">> & { className: string }) {
+  // The full-page loader is one of the few brand moments whose ink boils (loaders.css).
+  useFleetingBoil(true);
   // Both variants are rendered; a container query shows exactly one, so the
   // horizontal loader is never squeezed below its readable width.
   return (
