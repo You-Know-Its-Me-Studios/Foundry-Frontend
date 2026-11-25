@@ -409,14 +409,64 @@
   width: 100%;
 }
 
+/* Narrow Width keeps a desktop viewport, so the max-width: 800px rules in foundry-learning.css never apply.
+ * These repeat that phone layout for the preview. Each selector outranks the desktop rule it replaces. */
+.course-learner-preview.course-preview-narrow {
+  flex-wrap: wrap;
+}
+.course-learner-preview.course-preview-narrow .actions .button {
+  white-space: nowrap;
+}
+.learning-reader-page:has(.course-preview-narrow) .learning-reader-heading {
+  flex-wrap: wrap;
+  padding: 16px;
+}
+.learning-reader-page:has(.course-preview-narrow) .learning-outline-toggle {
+  display: none;
+}
+.learning-reader-page:has(.course-preview-narrow) .course-reader-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* With its toggle hidden, an outline folded at desktop width must not stay hidden. */
+.learning-reader-page:has(.course-preview-narrow) .course-reader-layout[data-outline="collapsed"] > .course-lesson-nav {
+  display: block;
+}
+.learning-reader-page:has(.course-preview-narrow) .course-lesson-nav {
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+}
+.learning-reader-page:has(.course-preview-narrow) .course-outline-desktop {
+  display: none;
+}
+.learning-reader-page:has(.course-preview-narrow) .course-outline-mobile {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 7px);
+  padding: 0;
+  margin-top: 16px;
+  background: var(--panel);
+}
+.learning-reader-page:has(.course-preview-narrow) .course-outline-mobile > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  padding: 8px 12px;
+  font: 600 14px/1.2 var(--body);
+  list-style: none;
+}
 .course-page:has(.course-preview-narrow) .course-reader-content {
   min-width: 0;
   padding: 16px;
 }
-.course-page:has(.course-preview-narrow) .course-lesson-nav {
+.learning-course-overview:has(.course-preview-narrow) .course-overview-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.learning-course-overview:has(.course-preview-narrow) .course-overview-aside {
   position: static;
-  border-right: 0;
-  border-bottom: 1px solid var(--line);
+  grid-row: auto;
+  max-width: none;
 }
 
 @media (min-width: 1800px) {
