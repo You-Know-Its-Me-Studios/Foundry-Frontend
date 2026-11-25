@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BookOpen, Eye, Plus, SidebarSimple } from "@phosphor-icons/react";
+import { BookOpen, CaretDown, CaretUp, Eye, Plus, SidebarSimple } from "@phosphor-icons/react";
 import { useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";
@@ -110,6 +110,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     [pending, setPending] = useState(false),
     [publishing, setPublishing] = useState(false),
     [replacing, setReplacing] = useState(false),
+    [readinessOpen, setReadinessOpen] = useState(false),
     [notice, setNotice] = useState("");
   const [focus, setFocus] = useState<{ path: string; request: number }>(),
     [removeAssessment, setRemoveAssessment] = useState<string>(),
@@ -476,7 +477,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     ...new Map(
       (checklist?.issues || []).map(issue => {
         const text = courseIssueText(issue, data, files);
-        return [text, { issue, text }] as const;
+        return [issue.path || text, { issue, text }] as const;
       })
     ).values()
   ];
@@ -485,6 +486,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     ...readinessIssues.map(item => item.text),
     ...(sellBlocked ? ["The Paid Course Checklist"] : [])
   ];
+  const blockerLabels = blockers.map(item => item.split(":")[0].trim());
   const blockedReason = uploading
     ? "Wait for files to finish uploading and attaching."
     : editor.conflict
@@ -831,29 +833,46 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                 Retry
               </button>
             </span>
+          ) : blockers.length ? (
+            <div className="course-readiness-group">
+              <details
+                className="course-readiness"
+                open={readinessOpen}
+                onToggle={e => setReadinessOpen(e.currentTarget.open)}
+              >
+                <summary>
+                  {blockers.length} Required {blockers.length === 1 ? "Item" : "Items"} Left
+                  {readinessOpen ? <CaretUp size={14} /> : <CaretDown size={14} />}
+                </summary>
+                <ul className="course-readiness-popover" aria-label="Publication Readiness">
+                  {readinessIssues.map(({ issue, text }) => (
+                    <li key={issue.path || text}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReadinessOpen(false);
+                          setIssues(checklist?.issues || [issue]);
+                          jump(issue.path);
+                        }}
+                      >
+                        {text}
+                      </button>
+                    </li>
+                  ))}
+                  {sellBlocked && (
+                    <li className="course-readiness-static">Complete the Paid Course Checklist</li>
+                  )}
+                </ul>
+              </details>
+              <p className="course-missing">
+                Missing: {blockerLabels.slice(0, 3).join(", ")}
+                {blockerLabels.length > 3 && `, and ${blockerLabels.length - 3} more`}
+              </p>
+            </div>
           ) : (
-            <span className="course-footer-status" data-ready={!blockers.length}>
-              {blockers.length
-                ? `○ ${blockers.length} required ${blockers.length === 1 ? "item" : "items"} left`
-                : "✓ Ready to publish"}
+            <span className="course-footer-status" data-ready="true">
+              ✓ Ready to Publish
             </span>
-          )}
-          {readinessIssues.length > 0 && (
-            <ul className="course-readiness-pills" aria-label="Publication Readiness">
-              {readinessIssues.map(({ issue, text }) => (
-                <li key={text}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIssues(checklist?.issues || [issue]);
-                      jump(issue.path);
-                    }}
-                  >
-                    ○ {text}
-                  </button>
-                </li>
-              ))}
-            </ul>
           )}
           {blockedReason && <span className="small muted">{blockedReason}</span>}
           <div className="actions">

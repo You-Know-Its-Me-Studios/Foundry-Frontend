@@ -646,25 +646,94 @@
 .course-footer-status[data-ready="true"] {
   color: var(--success);
 }
-.course-readiness-pills {
+.course-readiness-group {
   display: flex;
-  flex: 1 1 300px;
   flex-wrap: wrap;
-  gap: 6px;
+  align-items: center;
+  gap: 6px 12px;
   min-width: 0;
-  margin: 0;
+  flex: 1 1 260px;
+}
+.course-readiness {
+  position: relative;
   padding: 0;
+  border-bottom: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.course-readiness > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel2);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.3;
+  white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
+}
+.course-readiness > summary::-webkit-details-marker {
+  display: none;
+}
+.course-readiness[open] > summary {
+  margin-bottom: 0;
+  border-color: var(--strong-line, var(--line));
+}
+.course-readiness-popover {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 0;
+  z-index: 10;
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  min-width: 280px;
+  max-width: min(400px, calc(100vw - 32px));
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 10px);
+  background: var(--panel);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
   list-style: none;
 }
-.course-readiness-pills button {
-  padding: 4px 12px;
-  border: 1px solid var(--strong-line, var(--line));
-  border-radius: 999px;
-  background: var(--panel);
+.course-readiness-popover button {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
   color: var(--text);
   font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
   text-align: left;
   cursor: pointer;
+}
+.course-readiness-popover button:hover,
+.course-readiness-popover button:focus-visible {
+  background: var(--panel2);
+}
+.course-readiness-static {
+  padding: 7px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.course-missing {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
 }
 .course-editor-footer > .actions {
   margin-left: auto;
