@@ -707,3 +707,10 @@
   border: 0;
   border-block-start: 1px solid var(--line);
 }
+/* Phones: setup actions wrap instead of squeezing. */
+@media (max-width: 600px) {
+  .setup-modal-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

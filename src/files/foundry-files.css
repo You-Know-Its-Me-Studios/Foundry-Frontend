@@ -273,3 +273,22 @@
   height: 72px;
   margin-bottom: 4px;
 }
+/* Phones: search takes its own full row above the view switches. */
+@media (max-width: 760px) {
+  .my-files-topbar-controls {
+    flex-wrap: wrap;
+  }
+  .my-files-topbar-controls > .my-files-search {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .my-files[data-application="foundry"] .my-files-detail-close {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}

@@ -514,3 +514,9 @@
     white-space: nowrap;
   }
 }
+/* Phones and tablets: browse toolbar buttons keep a 44px touch target. */
+@media (max-width: 768px) {
+  .app-content .browse-toolbar:has(.browse-result-count) .browse-actions .button {
+    min-height: 44px;
+  }
+}

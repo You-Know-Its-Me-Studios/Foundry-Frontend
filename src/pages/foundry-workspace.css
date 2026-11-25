@@ -1378,18 +1378,22 @@ html[data-theme="dark"] .notification-preferences .notification-switch > span {
   .profile-basics-fields > .form-row {
     grid-template-columns: 1fr;
   }
+  /* The photo beside its label, with Upload and Remove stacked under the label. */
   .foundry-profile .profile-photo-field {
-    gap: 14px;
-    flex-wrap: wrap;
+    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-areas:
+      "avatar label"
+      "avatar upload"
+      "avatar remove";
+    gap: 12px;
   }
   .foundry-profile .profile-photo-field > .avatar {
-    width: 84px;
-    height: 84px;
-    flex-basis: 84px;
+    width: 80px;
+    height: 80px;
   }
-  .foundry-profile .profile-photo-copy {
-    flex: 1;
-    min-width: 170px;
+  .foundry-profile .profile-photo-copy > .button {
+    justify-self: start;
+    max-width: 100%;
   }
   .profile-record-identity {
     align-items: flex-start;
@@ -1927,5 +1931,46 @@ body:has(.foundry-public-portfolio) {
 @media (max-width: 700px) {
   .foundry-profile .working-window-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phones: two stats per row, portfolio rows and sign-in provider rows wrap instead of squeezing. */
+@media (max-width: 600px) {
+  .foundry-management .management-overview .management-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .portfolio-order-row {
+    flex-wrap: wrap;
+  }
+  .portfolio-order-row > .actions {
+    flex: 1 1 100%;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .account-provider-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+/* Phones: the sticky project footer stays compact; its readiness pill replaces the sentence. */
+@media (max-width: 600px) {
+  .project-editor-footer {
+    gap: 8px;
+    padding: 8px 12px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .project-footer-missing {
+    display: none;
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .notification-preferences .notification-group-action,
+  .project-chip,
+  .project-mode-toggle button {
+    min-height: 44px;
+  }
+  .notification-preferences .notification-switch {
+    width: 44px;
+    min-width: 44px;
   }
 }

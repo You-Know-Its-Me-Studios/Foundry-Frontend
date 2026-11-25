@@ -257,3 +257,18 @@
   }
 
 }
+/* The course page introduction stacks from tablet width down. */
+@media (max-width: 768px) {
+  .course-authoring-workspace .course-page-intro {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .course-page-editor .course-page-remove {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

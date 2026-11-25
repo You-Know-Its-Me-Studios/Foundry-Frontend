@@ -67,3 +67,16 @@
   max-width: 400px;
   width: 100%;
 }
+/* Phones: single-column cards fill the width evenly instead of stopping at 400px. */
+@media (max-width: 600px) {
+  :is(
+      .project-grid:not(.two),
+      .course-catalog-grid,
+      .learning-grid,
+      .storefront-gallery,
+      .market-library-grid
+    )
+    > * {
+    max-width: none;
+  }
+}

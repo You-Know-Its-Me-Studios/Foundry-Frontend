@@ -173,3 +173,10 @@ button.file[aria-current="true"] {
   margin: 0;
   border: 0;
 }
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .folder,
+  .file {
+    min-height: 44px;
+  }
+}

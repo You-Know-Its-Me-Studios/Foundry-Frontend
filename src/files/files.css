@@ -924,3 +924,27 @@ html[data-theme="dark"] .my-files-drop {
 .my-files .my-files-keep svg {
   flex: none;
 }
+/* Phones: the bulk action bar is one tighter row that scrolls sideways, never past the edge. */
+@media (max-width: 600px) {
+  .my-files .my-files-bulk {
+    flex-wrap: nowrap;
+    gap: 6px 8px;
+    max-width: 100%;
+    padding: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .my-files .my-files-bulk > * {
+    flex-shrink: 0;
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .my-files-view button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .my-files-usage-filter button {
+    min-height: 44px;
+  }
+}

@@ -374,3 +374,15 @@
   padding: 6px 10px;
   font-size: 12px;
 }
+/* Phones: a metric row puts the metric on its own line, then its aggregation and Remove. */
+@media (max-width: 600px) {
+  .custom-report-metric-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .custom-report-metric-row select:first-child {
+    grid-column: 1 / -1;
+  }
+  .custom-report-metric-row select:nth-child(2) {
+    grid-column: 1;
+  }
+}

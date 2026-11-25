@@ -2849,3 +2849,59 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
     gap: 10px 16px;
   }
 }
+/* Phones: plan columns and header checkmarks stay narrow so the comparison fits 360px (the table
+ * still scrolls sideways if it must), and the billing toggle fills the width. */
+@media (max-width: 640px) {
+  .app-content .commerce-comparison .table-scroll :is(th:not(:first-child), td) {
+    min-width: 56px;
+    width: 56px;
+    padding-inline: 6px;
+  }
+  .app-content .commerce-comparison .table-scroll th:first-child {
+    min-width: 120px;
+  }
+  .commerce-pricing-page .billing-toggle {
+    width: 100%;
+    max-width: 100%;
+  }
+  .commerce-pricing-page .billing-toggle > button {
+    flex: 1;
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+}
+/* Phones: the sticky product, release and store bars stay compact above the home indicator; the
+ * missing-items sentence gives way to the readiness pill, whose list opens as a sheet. */
+@media (max-width: 600px) {
+  .commerce-editor-footer,
+  .store-settings-bar,
+  .market-publish-bar {
+    gap: 8px;
+    padding: 8px 12px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .market-missing {
+    display: none;
+  }
+  .market-readiness ul {
+    position: fixed;
+    inset-inline: 16px;
+    top: auto;
+    right: 16px;
+    bottom: 80px;
+    left: 16px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .store-readiness-pills button,
+  .commerce-filter-pills > button,
+  .store-header-logo .button {
+    min-height: 44px;
+  }
+}

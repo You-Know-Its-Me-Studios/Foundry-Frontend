@@ -1960,12 +1960,15 @@
     position: relative;
     padding: 10px 15px;
     gap: 8px 10px;
-    grid-template-columns: minmax(0, 1fr) 28px;
+    grid-template-columns: minmax(0, 1fr) 44px;
   }
+  /* Report a Problem stays in its own column instead of floating over the heading. */
   .learning-reader-heading .learning-report-problem {
-    position: absolute;
-    top: 0;
-    right: 5px;
+    position: static;
+  }
+  .learning-reader-heading .learning-report-problem > .text-link {
+    min-width: 44px;
+    min-height: 44px;
   }
   .learning-reader-progress {
     font-size: 13px;
@@ -2225,5 +2228,35 @@
   }
   .learning-course-overview .course-overview-aside {
     position: static;
+  }
+}
+/* Phones: course rows wrap instead of overflowing. */
+@media (max-width: 600px) {
+  .learning-course-breadcrumb,
+  .learning-assessment-heading,
+  .learning-question-actions,
+  .learning-resource-files li,
+  .learning-resource-access,
+  .learning-saved-sessions li {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .foundry-page .course-downloads li > a.icon-button,
+  .learning-report-problem > .text-link {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .learning-resource-files .button,
+  .learning-reader-page .course-outline-mobile > summary {
+    min-height: 44px;
+  }
+  .foundry-page .course-pagination .button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
 }

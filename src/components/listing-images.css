@@ -199,3 +199,12 @@
     min-height: 180px;
   }
 }
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .preview-gallery-buttons .icon-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}

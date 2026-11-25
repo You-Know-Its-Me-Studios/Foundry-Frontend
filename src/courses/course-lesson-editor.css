@@ -587,3 +587,10 @@
     height: 20px;
   }
 }
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .lesson-outline-menu > summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

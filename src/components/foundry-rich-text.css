@@ -343,3 +343,25 @@
     font-size: 16px;
   }
 }
+/* Phones: the formatting toolbar is one row that scrolls sideways instead of three sticky rows
+ * over the text. Its More menu opens as a sheet, since the scrolling row would clip it. */
+@media (max-width: 760px) {
+  .foundry-rich-text-toolbar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .foundry-rich-text-toolbar::-webkit-scrollbar {
+    display: none;
+  }
+  .foundry-rich-text-toolbar > * {
+    flex-shrink: 0;
+  }
+  .foundry-rich-text-toolbar .lesson-formatting-more > div {
+    position: fixed;
+    inset: auto 16px max(16px, env(safe-area-inset-bottom)) 16px;
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+}

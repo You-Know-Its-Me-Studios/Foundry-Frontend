@@ -795,3 +795,34 @@
     margin-left: 0;
   }
 }
+/* Phones: the sticky footer stays one compact row above the home indicator; the missing-items
+ * sentence gives way to the readiness pill, whose list opens as a sheet inside the screen. */
+@media (max-width: 600px) {
+  .course-editor-footer {
+    gap: 8px;
+    padding: 8px 12px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .course-missing {
+    display: none;
+  }
+  .course-readiness-popover {
+    position: fixed;
+    inset-inline: 16px;
+    top: auto;
+    right: 16px;
+    bottom: 80px;
+    left: 16px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: 60dvh;
+    overflow-y: auto;
+  }
+}
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .course-chip {
+    min-height: 44px;
+  }
+}

@@ -187,3 +187,12 @@
     transition: none;
   }
 }
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .notification-tabs button,
+  .notification-action,
+  .notification-center-link,
+  .notification-feedback .text-link {
+    min-height: 44px;
+  }
+}

@@ -119,3 +119,11 @@
     margin-left: auto;
   }
 }
+/* Phones: the sticky Save bar stays compact above the home indicator. */
+@media (max-width: 600px) {
+  .account-page-footer:has(> .account-save-footer[data-dirty]) {
+    gap: 8px;
+    padding: 8px 12px;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}

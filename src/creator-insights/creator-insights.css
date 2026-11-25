@@ -557,3 +557,19 @@
   background: none;
   font-size: 0.9rem;
 }
+/* Chart cards never ask for more than the screen's width. */
+@media (max-width: 768px) {
+  .creator-analytics-detail-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  }
+}
+/* Phones and tablets: 44px touch targets for the chart menu and its options. */
+@media (max-width: 768px) {
+  .creator-metric-more {
+    width: 44px;
+    height: 44px;
+  }
+  .creator-metric-options button {
+    min-height: 44px;
+  }
+}

@@ -154,3 +154,10 @@
     font-size: 14px;
   }
 }
+/* Phones and tablets: 44px touch targets. */
+@media (max-width: 768px) {
+  .notification-center-read {
+    width: 44px;
+    height: 44px;
+  }
+}
