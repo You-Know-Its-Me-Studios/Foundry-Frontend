@@ -230,6 +230,20 @@ export const pages: Record<string, PageCopy> = {
         )
       },
       {
+        id: "status",
+        title: "Live Uptime & Service Status",
+        body: (
+          <p>
+            Check live availability and incident history for Foundry Web, Foundry API, and Alloy
+            Workspaces anytime at{" "}
+            <a href="https://status.joinfoundry.xyz" target="_blank" rel="noopener noreferrer">
+              status.joinfoundry.xyz
+            </a>
+            .
+          </p>
+        )
+      },
+      {
         id: "reporting",
         title: "Reporting Vulnerabilities or Malicious Files",
         body: (

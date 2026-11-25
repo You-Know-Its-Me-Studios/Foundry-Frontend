@@ -29,6 +29,9 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/news">News</Link>
         <Link to="/roadmap">Roadmap</Link>
         <Link to="/security">Security & Trust</Link>
+        <a href="https://status.joinfoundry.xyz" target="_blank" rel="noopener noreferrer">
+          System Status
+        </a>
         <Link to="/help">Help & FAQ</Link>
         <a href={`mailto:${supportContactEmail}`}>Contact Support</a>
       </nav>
