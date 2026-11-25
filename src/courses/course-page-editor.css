@@ -18,15 +18,6 @@
   gap: 20px;
   min-width: 0;
 }
-.course-authoring-workspace .course-page-title input {
-  height: auto;
-  min-height: 44px;
-  padding: 8px 10px;
-  font-size: 25px;
-  line-height: 1.3;
-  font-weight: 600;
-  letter-spacing: normal;
-}
 .course-authoring-workspace textarea.course-page-autogrow {
   min-height: 66px;
   max-height: none;
@@ -237,9 +228,6 @@
   .course-authoring-workspace .course-page-taxonomy {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
-  }
-  .course-authoring-workspace .course-page-title input {
-    font-size: 24px;
   }
   .course-page-artwork {
     max-width: 460px;
