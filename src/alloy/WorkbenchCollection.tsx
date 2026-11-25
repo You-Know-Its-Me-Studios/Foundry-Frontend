@@ -283,6 +283,7 @@ export function HubWorkbenchCollection({
         </div>
       ) : (
         <Empty
+          icon={joined && (params.has("q") || roomId) ? MagnifyingGlass : Cube}
           title={
             joined
               ? params.has("q") || roomId
@@ -316,7 +317,7 @@ export function HubWorkbenchCollection({
               <Link
                 key={room.id}
                 to={alloyPath(
-                  `/alloy/messages/${encodeURIComponent(room.id)}?uploadWork=text&returnTo=${encodeURIComponent(returnTo)}`
+                  `/alloy/messages/${encodeURIComponent(room.id)}?uploadWork=new&returnTo=${encodeURIComponent(returnTo)}`
                 )}
               >
                 #{room.subject}

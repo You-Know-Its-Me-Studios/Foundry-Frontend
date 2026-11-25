@@ -17,7 +17,10 @@ import {
   ArrowUpRight,
   CaretDown,
   DotsThree,
+  FileText,
   Hash,
+  LinkBreak,
+  LockSimple,
   Plus,
   SlidersHorizontal,
   UsersThree,
@@ -111,7 +114,7 @@ function CommunityAppearanceForm({
   return (
     <div className="alloy-hub-edit">
       <div>
-        <form className="alloy-stack" onSubmit={submit} aria-label="Hub Appearance">
+        <form className="alloy-stack" onSubmit={submit} aria-label="General Hub Settings">
           <ErrorNotice error={action.error || draft.error} />
           {saved && (
             <p role="status" className="alloy-form-feedback">
@@ -122,7 +125,7 @@ function CommunityAppearanceForm({
             <DetailsFields
               name={name}
               description={description}
-              descriptionLabel="What Brings You Together?"
+              descriptionLabel="Hub Description"
               rows={3}
               update={update}
               errors={errors}
@@ -307,7 +310,7 @@ function CommunityWorkspace() {
   if (!isOverview && view !== "work")
     return (
       <div className="alloy-page">
-        <Empty title="This Page Is Unavailable">
+        <Empty icon={LinkBreak} title="This Page Is Unavailable">
           <Link to={alloyPath(`/alloy/communities/${communityId}`)}>Back to Briefing</Link>
         </Empty>
       </div>
@@ -508,7 +511,7 @@ export function CommunitySettings() {
     );
   const { community, members, profiles, permissions, invites, rooms, joined } = state.data;
   const sections = [
-    { id: "appearance", label: "Appearance", allowed: permissions.owner },
+    { id: "appearance", label: "General", allowed: permissions.owner },
     { id: "members", label: "Members", allowed: joined },
     { id: "roles", label: "Roles", allowed: permissions.owner },
     {
@@ -574,16 +577,16 @@ export function CommunitySettings() {
           )}
           <div className="alloy-settings-content" key={`${person.id}:${communityId}:${section}`}>
             {!active ? (
-              <Empty title="This Settings Page Is Unavailable" />
+              <Empty icon={LinkBreak} title="This Settings Page Is Unavailable" />
             ) : !active.allowed ? (
-              <Empty title="You Don’t Have Permission to Open These Settings">
+              <Empty icon={LockSimple} title="You Don’t Have Permission to Open These Settings">
                 <p>Your hub role controls which settings you can manage.</p>
               </Empty>
             ) : (
               <>
                 {section === "appearance" && (
                   <>
-                    <h2>Appearance</h2>
+                    <h2>General</h2>
                     <CommunityAppearanceForm community={community} done={done} />
                   </>
                 )}
@@ -771,7 +774,8 @@ function HubDrawer({
   );
 }
 
-/** Briefing header actions: what members reach for, with Leave tucked behind More. */
+/** Briefing header actions: what members reach for, with the Team Context Pack and Leave tucked
+ * behind More. */
 function HubBriefingActions({
   communityId,
   canManage,
@@ -805,9 +809,6 @@ function HubBriefingActions({
           Foundry Project <ArrowUpRight size={15} aria-hidden="true" />
         </Link>
       )}
-      <button type="button" className="alloy-secondary" onClick={() => setPackOpen(true)}>
-        Team Context Pack
-      </button>
       <Link
         className="alloy-secondary"
         to={alloyPath(`/alloy/communities/${communityId}?view=board&task=new&column=backlog`)}
@@ -822,40 +823,50 @@ function HubBriefingActions({
           Hub Settings
         </Link>
       )}
-      {leaveLabel && (
-        <>
+      <button
+        type="button"
+        className="alloy-icon"
+        aria-label="More Hub Actions"
+        aria-haspopup="menu"
+        aria-expanded={!!more}
+        onClick={event => setMore(more ? null : event.currentTarget)}
+      >
+        <DotsThree size={20} weight="bold" />
+      </button>
+      <ActionPopover
+        anchor={more}
+        title="More Hub Actions"
+        menu
+        align="end"
+        close={() => setMore(null)}
+      >
+        <button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={() => {
+            setMore(null);
+            setPackOpen(true);
+          }}
+        >
+          <FileText size={18} />
+          Team Context Pack
+        </button>
+        {leaveLabel && (
           <button
             type="button"
-            className="alloy-icon"
-            aria-label="More Hub Actions"
-            aria-haspopup="menu"
-            aria-expanded={!!more}
-            onClick={event => setMore(more ? null : event.currentTarget)}
+            role="menuitem"
+            tabIndex={-1}
+            disabled={pending}
+            onClick={() => {
+              setMore(null);
+              leave();
+            }}
           >
-            <DotsThree size={20} weight="bold" />
+            {leaveLabel}
           </button>
-          <ActionPopover
-            anchor={more}
-            title="More Hub Actions"
-            menu
-            align="end"
-            close={() => setMore(null)}
-          >
-            <button
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              disabled={pending}
-              onClick={() => {
-                setMore(null);
-                leave();
-              }}
-            >
-              {leaveLabel}
-            </button>
-          </ActionPopover>
-        </>
-      )}
+        )}
+      </ActionPopover>
       {packOpen && <ContextPackDialog hubId={communityId} close={() => setPackOpen(false)} />}
     </div>
   );

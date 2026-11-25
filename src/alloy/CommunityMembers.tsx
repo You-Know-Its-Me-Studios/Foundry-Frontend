@@ -6,6 +6,7 @@ import {
   DotsThree,
   LockSimple,
   MagnifyingGlass,
+  UsersThree,
   X
 } from "@phosphor-icons/react";
 import { alloyPath } from "../domain/origins";
@@ -20,7 +21,7 @@ import {
   type Role
 } from "./api";
 import { useAction } from "./state";
-import { Avatar, Empty, ErrorNotice, Field, Select } from "./ui";
+import { Avatar, ConfirmDialog, Empty, ErrorNotice, Field, Select } from "./ui";
 import { useActivePage } from "./communityShared";
 import { ActionPopover } from "./ActionPopover";
 
@@ -195,7 +196,8 @@ export function MembersPanel({
   const [input, setInput] = useState(query);
   useEffect(() => setInput(query), [query]);
   const [editing, setEditing] = useState<string | null>(null),
-    [roles, setRoles] = useState<string[]>([]);
+    [roles, setRoles] = useState<string[]>([]),
+    [removing, setRemoving] = useState<{ profileId: string; name: string }>();
   const matching = members.filter(member => member.state !== "removed");
   const requests = matching.filter(member => member.state === "requested"),
     current = matching.filter(member => member.state === "active");
@@ -395,11 +397,10 @@ export function MembersPanel({
                       remove={
                         canManage && !isOwner && person.id !== member.profileId
                           ? () =>
-                              void action.run(() =>
-                                alloyApi.communityAction(community.id, "remove-member", {
-                                  profileId: member.profileId
-                                })
-                              )
+                              setRemoving({
+                                profileId: member.profileId,
+                                name: profile?.name || "this member"
+                              })
                           : undefined
                       }
                     />
@@ -411,7 +412,29 @@ export function MembersPanel({
         })}
       </div>
       {!matching.length && (
-        <Empty title={query ? "No Members Match This Search" : "No Members to Display"} />
+        <Empty
+          icon={query ? MagnifyingGlass : UsersThree}
+          title={query ? "No Members Match This Search" : "No Members to Display"}
+        />
+      )}
+      {removing && (
+        <ConfirmDialog
+          title="Remove Member"
+          confirmLabel="Remove Member"
+          pending={action.pending}
+          error={action.error}
+          close={() => setRemoving(undefined)}
+          confirm={() =>
+            void action.run(async () => {
+              await alloyApi.communityAction(community.id, "remove-member", {
+                profileId: removing.profileId
+              });
+              setRemoving(undefined);
+            })
+          }
+        >
+          <p>Remove {removing.name} from {community.name}? They will no longer have access to it.</p>
+        </ConfirmDialog>
       )}
     </section>
   );

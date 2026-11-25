@@ -10,14 +10,15 @@ import { alloyPath } from "../domain/origins";
 import { Link } from "../components/ApplicationNavigation";
 import styles from "./Hive.module.css";
 
-/** HIVE_CONTEXT.md for one Hub: what the viewer can read there, ready to give a coding agent. */
+const CONTEXT_FILE = "HUB_CONTEXT.md";
+/** The Team Context Pack for one Hub: what the viewer can read there, ready to give a coding agent. */
 export function ContextPackDialog({ hubId, close }: { hubId: string; close: () => void }) {
   const pack = useResource(signal => hiveApi.pack(hubId, signal), `hive-pack:${hubId}`);
   return (
     <Modal title="Team Context Pack" close={close}>
       <div className={`${styles.stack} ${styles.wide}`}>
         <p>
-          HIVE_CONTEXT.md lists this Hub&apos;s anchored decisions, references and handoffs, open
+          {CONTEXT_FILE} lists this Hub&apos;s anchored decisions, references and handoffs, open
           Kanban cards, accepted Iterations and Workbench feedback, limited to what you can read.
           Give it to a coding agent, or connect the agent to Alloy so it reads the latest version
           itself.
@@ -33,16 +34,16 @@ export function ContextPackDialog({ hubId, close }: { hubId: string; close: () =
               <button
                 type="button"
                 className="alloy-primary"
-                onClick={() => saveText("HIVE_CONTEXT.md", pack.data!.markdown)}
+                onClick={() => saveText(CONTEXT_FILE, pack.data!.markdown)}
               >
-                Download HIVE_CONTEXT.md
+                Download {CONTEXT_FILE}
               </button>
               <CopyButton text={pack.data.markdown} />
               <button type="button" className="alloy-secondary" onClick={() => void pack.refresh()}>
                 Rebuild
               </button>
             </div>
-            <pre className={styles.preview} tabIndex={0} aria-label="HIVE_CONTEXT.md Preview">
+            <pre className={styles.preview} tabIndex={0} aria-label={`${CONTEXT_FILE} Preview`}>
               {pack.data.markdown}
             </pre>
             <Link className="alloy-text-action" to={alloyPath("/alloy/settings/agents")}>
@@ -139,7 +140,7 @@ function AmityDraftPanel({
           <p className={styles.meta}>
             {quote.chargingMode === "complimentary"
               ? "Included with your account."
-              : `Up to ${amityCredits(quote.maximumUnits)} Amity AI credits. Unused credits return to your wallet.`}{" "}
+              : `Up to ${amityCredits(quote.maximumUnits)} Amity AI credits. Unused credits go back to your Available Credits.`}{" "}
             Amity reads only what you can read and replies in your private Amity conversation.
           </p>
           <div className="alloy-actions">
@@ -202,9 +203,8 @@ export function CardPromptDialog({
     <Modal title="Draft Coding-Agent Prompt" close={close}>
       <div className={`${styles.stack} ${styles.wide}`}>
         <p>
-          A brief for Claude Code, Codex or another coding agent, built from this card&apos;s
-          checklist, linked Anchors, Contributions and threads, and the Hub&apos;s decisions. Review
-          it before you paste it.
+          A brief for your coding agent, built from this card&apos;s checklist, linked Anchors,
+          Contributions and threads, and the Hub&apos;s decisions. Review it before you paste it.
         </p>
         <ErrorNotice error={brief.error} retry={() => void brief.refresh()} />
         {!brief.data && !brief.error && <Loading label="Building the brief…" />}
@@ -229,7 +229,7 @@ export function CardPromptDialog({
               </button>
             </div>
             <AmityDraft
-              prompt={`Draft a coding-agent prompt for the Kanban card "${brief.data.task.title}" in the Hub "${brief.data.hub.name}". Use alloy_memory to read the card's checklist, linked Anchors, linked Contributions and Room context. Reply with one Markdown brief a developer can paste into Claude Code or Codex: the goal, the acceptance checklist, constraints from the team's decisions, the relevant Iterations, and what to report back. Do not add requirements the records do not support.`}
+              prompt={`Draft a coding-agent prompt for the Kanban card "${brief.data.task.title}" in the Hub "${brief.data.hub.name}". Use alloy_memory to read the card's checklist, linked Anchors, linked Contributions and Room context. Reply with one Markdown brief a developer can paste into a coding agent: the goal, the acceptance checklist, constraints from the team's decisions, the relevant Iterations, and what to report back. Do not add requirements the records do not support.`}
               onDraft={setDraft}
             />
           </>

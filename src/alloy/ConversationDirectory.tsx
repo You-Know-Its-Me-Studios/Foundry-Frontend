@@ -2,7 +2,7 @@ import { alloyPath } from "../domain/origins";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, MagnifyingGlass, Plus, UsersThree, X } from "@phosphor-icons/react";
+import { ArrowLeft, ChatCircle, MagnifyingGlass, Plus, Tray, UsersThree, X } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { alloyApi, type Person } from "./api";
 import { useAction, useAlloy, useResource, useTaskScope } from "./state";
@@ -129,7 +129,7 @@ export function Conversations() {
             </article>
           ))}
           {!requestCount && (
-            <Empty title="No Message Requests">
+            <Empty icon={Tray} title="No Message Requests">
               <p>New conversation requests will appear here.</p>
             </Empty>
           )}
@@ -188,7 +188,7 @@ export function Conversations() {
               )}
             </div>
           ) : (
-            <Empty title="No Direct Messages Yet">
+            <Empty icon={ChatCircle} title="No Direct Messages Yet">
               <p>Start a conversation with people or an assistant.</p>
               <Link className="alloy-secondary" to={alloyPath("/alloy/messages/new")}>
                 Start a Conversation

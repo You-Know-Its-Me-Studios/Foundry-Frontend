@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { hiveApi, mcpEndpoint, type AgentToken } from "./hiveApi";
 import { useAction, useResource } from "./state";
-import { ErrorNotice, Field, Modal } from "./ui";
+import { ConfirmDialog, ErrorNotice, Field, Modal } from "./ui";
 import styles from "./Hive.module.css";
 
 export const shortDateTime = (value: string) =>
@@ -37,6 +37,7 @@ export function AgentAccessSettings() {
   const action = useAction(tokens.refresh);
   const [name, setName] = useState("");
   const [created, setCreated] = useState<{ token: string; item: AgentToken }>();
+  const [revoking, setRevoking] = useState<AgentToken>();
   const endpoint = mcpEndpoint();
   const create = (event: FormEvent) => {
     event.preventDefault();
@@ -52,9 +53,9 @@ export function AgentAccessSettings() {
         AI Agent Access
       </h2>
       <p>
-        Connect Claude Code, Codex, Cursor or another MCP client so it can read your Hubs&apos; Team
-        Context Packs, card briefs and threads. Access is read-only and limited to what you can read
-        in Alloy. Foundry runs no AI for this, so it uses no Amity AI credits.
+        Connect your coding agent or any other MCP client so it can read your Hubs&apos; Team Context
+        Packs, card briefs and threads. Access is read-only and limited to what you can read in
+        Alloy. Foundry runs no AI for this, so it uses no Amity AI credits.
       </p>
       {/* A new token opens over the page so the list below never jumps. */}
       {created && (
@@ -72,19 +73,15 @@ export function AgentAccessSettings() {
                 Done
               </button>
             </div>
-            <h3>Claude Code</h3>
-            <pre className={styles.command}>
-              {`claude mcp add --transport http foundry-alloy ${endpoint} --header "Authorization: Bearer ${created.token}"`}
-            </pre>
-            <CopyButton
-              text={`claude mcp add --transport http foundry-alloy ${endpoint} --header "Authorization: Bearer ${created.token}"`}
-              label="Copy Command"
-            />
-            <h3>Other MCP Clients</h3>
+            <h3>Connect Your MCP Client</h3>
             <p>
-              Add a Streamable HTTP server with the endpoint <code>{endpoint}</code> and the header{" "}
-              <code>Authorization: Bearer</code> followed by the token.
+              In your coding agent or MCP client, add a Streamable HTTP server with this endpoint
+              and header.
             </p>
+            <pre className={styles.command}>{endpoint}</pre>
+            <CopyButton text={endpoint} label="Copy Endpoint" />
+            <pre className={styles.command}>{`Authorization: Bearer ${created.token}`}</pre>
+            <CopyButton text={`Authorization: Bearer ${created.token}`} label="Copy Header" />
           </div>
         </Modal>
       )}
@@ -123,13 +120,30 @@ export function AgentAccessSettings() {
                 type="button"
                 className="alloy-secondary"
                 disabled={action.pending}
-                onClick={() => void action.run(() => hiveApi.revokeToken(item.id))}
+                onClick={() => setRevoking(item)}
               >
                 Revoke
               </button>
             </li>
           ))}
         </ul>
+      )}
+      {revoking && (
+        <ConfirmDialog
+          title="Revoke Token"
+          confirmLabel="Revoke Token"
+          pending={action.pending}
+          error={action.error}
+          close={() => setRevoking(undefined)}
+          confirm={() =>
+            void action.run(async () => {
+              await hiveApi.revokeToken(revoking.id);
+              setRevoking(undefined);
+            })
+          }
+        >
+          <p>Revoke {revoking.name}? Agents using this token will no longer be able to read Alloy.</p>
+        </ConfirmDialog>
       )}
     </section>
   );

@@ -142,7 +142,7 @@ export function HomeScreen() {
         <ChatCircle size={32} />
         <span className="alloy-radar-copy">
           <strong>{item.title}</strong>
-          <small>{item.kind === "review" ? "Closer Look Request" : "Help Wanted"}</small>
+          <small>{item.kind === "review" ? "Review Request" : "Help Wanted"}</small>
           <span>{item.body}</span>
         </span>
         <Status value={item.state} />
@@ -384,7 +384,7 @@ export function LiveScreen() {
           ))}
         </div>
       ) : (
-        <Empty title="Your Conversations Will Appear Here">
+        <Empty icon={ChatCircle} title="Your Conversations Will Appear Here">
           <Link to={alloyPath("/alloy/messages")}>Start a Conversation</Link>
         </Empty>
       )}

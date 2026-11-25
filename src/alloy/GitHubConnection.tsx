@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { request } from "../services/api";
 import { CopyButton } from "./AgentAccess";
 import { useAction, useResource } from "./state";
-import { ErrorNotice, Loading } from "./ui";
+import { ConfirmDialog, ErrorNotice, Loading } from "./ui";
 
 type Status =
   | { connected: false }
@@ -33,6 +34,7 @@ export function RoomGitHubSetting({ conversationId }: { conversationId: string }
     `github-room:${conversationId}`
   );
   const action = useAction(status.refresh);
+  const [disconnecting, setDisconnecting] = useState(false);
   const data = status.data;
   return (
     <section className="alloy-settings-group" aria-labelledby={`github-${conversationId}`}>
@@ -93,7 +95,7 @@ export function RoomGitHubSetting({ conversationId }: { conversationId: string }
               type="button"
               className="alloy-secondary"
               disabled={action.pending}
-              onClick={() => void action.run(() => githubApi.disconnect(conversationId))}
+              onClick={() => setDisconnecting(true)}
             >
               Disconnect GitHub
             </button>
@@ -103,6 +105,26 @@ export function RoomGitHubSetting({ conversationId }: { conversationId: string }
             refused.
           </p>
         </>
+      )}
+      {disconnecting && (
+        <ConfirmDialog
+          title="Disconnect GitHub"
+          confirmLabel="Disconnect GitHub"
+          pending={action.pending}
+          error={action.error}
+          close={() => setDisconnecting(false)}
+          confirm={() =>
+            void action.run(async () => {
+              await githubApi.disconnect(conversationId);
+              setDisconnecting(false);
+            })
+          }
+        >
+          <p>
+            Stop posting repository activity in this Room? Connecting again creates a new webhook
+            URL and secret to set up in GitHub.
+          </p>
+        </ConfirmDialog>
       )}
     </section>
   );

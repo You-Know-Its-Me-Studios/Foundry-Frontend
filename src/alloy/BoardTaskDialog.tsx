@@ -23,7 +23,7 @@ import {
 import { ServiceError } from "../domain/models";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
 import { useAlloy, useResource, useTaskScope, errorText } from "./state";
-import { Avatar, ErrorNotice, Loading } from "./ui";
+import { Avatar, ErrorNotice, Loading, Select } from "./ui";
 import { ActionPopover } from "./ActionPopover";
 import {
   boardApi,
@@ -273,11 +273,13 @@ export function TaskDialog({
     }
   }
   // Status moves the card through the board's ordered move, never through the field save.
+  // Unsaved edits stay in the form; only the saved copy they are compared against moves on.
   const [moveStatus, setMoveStatus] = useState("");
-  const statusSelect = useRef<HTMLSelectElement>(null);
+  const statusId = `${fieldId}-status`;
   async function moveTo(next: BoardColumn) {
     const task = resource.data;
     if (!task || locked.current || next === task.column) return;
+    const keepEdits = dirty;
     locked.current = true;
     setPending(true);
     setError("");
@@ -286,7 +288,10 @@ export function TaskDialog({
       const moved = await boardApi.move(hub, task, next);
       if (!isCurrent()) return;
       resource.setData(moved);
-      install(moved);
+      if (keepEdits) {
+        setBaseline(taskFields(moved));
+        setRevision(moved.revision);
+      } else install(moved);
       setMoveStatus(`Moved to ${titles[next]}.`);
       await saved(moved.id);
     } catch (cause) {
@@ -295,8 +300,8 @@ export function TaskDialog({
       locked.current = false;
       if (mounted.current) {
         setPending(false);
-        // The select is disabled while the move runs; give it focus back afterwards.
-        requestAnimationFrame(() => statusSelect.current?.focus());
+        // The status control is disabled while the move runs; give it focus back afterwards.
+        requestAnimationFrame(() => document.getElementById(statusId)?.focus());
       }
     }
   }
@@ -330,16 +335,6 @@ export function TaskDialog({
         {!creating && resource.data && (
           <button
             type="button"
-            className="alloy-secondary alloy-task-prompt"
-            disabled={pending}
-            onClick={() => setPromptOpen(true)}
-          >
-            Draft Coding-Agent Prompt
-          </button>
-        )}
-        {canManageTask && (
-          <button
-            type="button"
             className="alloy-icon"
             aria-label="Task Actions"
             aria-haspopup="menu"
@@ -359,33 +354,50 @@ export function TaskDialog({
           <X size={20} />
         </button>
       </header>
-      {canManageTask && resource.data && (
+      {!creating && resource.data && (
         <ActionPopover anchor={taskMenu} title="Task Actions" menu close={() => setTaskMenu(null)}>
           <button
             type="button"
             role="menuitem"
             tabIndex={-1}
-            disabled={pending || dirty}
+            disabled={pending}
             onClick={() => {
               setTaskMenu(null);
-              void lifecycle(resource.data?.archivedAt ? "restore" : "archive");
+              setPromptOpen(true);
             }}
           >
-            {resource.data.archivedAt ? "Restore Task" : "Archive Task"}
+            Draft Coding-Agent Prompt
           </button>
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            className="alloy-danger"
-            disabled={pending || dirty}
-            onClick={() => {
-              setTaskMenu(null);
-              setConfirm("delete");
-            }}
-          >
-            Delete Task
-          </button>
+          {canManageTask && (
+            <>
+              <div role="separator" />
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                disabled={pending || dirty}
+                onClick={() => {
+                  setTaskMenu(null);
+                  void lifecycle(resource.data?.archivedAt ? "restore" : "archive");
+                }}
+              >
+                {resource.data.archivedAt ? "Restore Task" : "Archive Task"}
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                className="alloy-danger"
+                disabled={pending || dirty}
+                onClick={() => {
+                  setTaskMenu(null);
+                  setConfirm("delete");
+                }}
+              >
+                Delete Task
+              </button>
+            </>
+          )}
         </ActionPopover>
       )}
       <div className="alloy-task-detail">
@@ -449,7 +461,7 @@ export function TaskDialog({
                       <Circle size={16} />
                       Status
                     </span>
-                    <select
+                    <Select
                       data-task-field="column"
                       value={column}
                       onChange={event => setColumn(event.target.value as BoardColumn)}
@@ -459,7 +471,7 @@ export function TaskDialog({
                           {titles[value]}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                 ) : resource.data && writable && !resource.data.archivedAt ? (
                   <label className="alloy-task-field">
@@ -467,12 +479,11 @@ export function TaskDialog({
                       <Circle size={16} />
                       Status
                     </span>
-                    <select
-                      ref={statusSelect}
+                    <Select
+                      id={statusId}
                       data-task-field="column"
                       value={resource.data.column}
-                      disabled={dirty || pending}
-                      title={dirty ? "Save or discard your edits to change the status." : undefined}
+                      disabled={pending}
                       onChange={event => void moveTo(event.target.value as BoardColumn)}
                     >
                       {columns.map(value => (
@@ -480,7 +491,7 @@ export function TaskDialog({
                           {titles[value]}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                     <small className="sr-only" role="status">
                       {moveStatus}
                     </small>
@@ -504,7 +515,7 @@ export function TaskDialog({
                       <Flag size={16} />
                       Priority
                     </span>
-                    <select
+                    <Select
                       data-task-field="priority"
                       value={data.priority}
                       onChange={event =>
@@ -516,7 +527,7 @@ export function TaskDialog({
                           {titleCase(value)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                   <label className="alloy-task-field">
                     <span className="alloy-task-field-label">
@@ -853,8 +864,8 @@ export function TaskDialog({
           <div className="alloy-task-confirm" role="alert">
             <p>
               {confirm === "delete"
-                ? "Delete This Task? It Will Be Removed From the Kanban Board and Briefing."
-                : "Your Unsaved Edits Will Be Discarded."}
+                ? "Delete this task? It will be removed from the Kanban Board and the Briefing."
+                : "Your unsaved edits will be discarded."}
             </p>
             <button type="button" className="alloy-secondary" onClick={() => setConfirm(undefined)}>
               Keep Editing

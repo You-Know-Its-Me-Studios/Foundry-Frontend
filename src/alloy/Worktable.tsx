@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import {
+  ArrowLeft,
   ArrowsOut,
   DownloadSimple,
   File,
@@ -44,7 +45,11 @@ import {
   type CompareMode
 } from "./IterationCompare";
 import { BuildPlayer } from "./BuildPlayer";
-import { IterationAcceptance } from "./IterationAcceptance";
+import {
+  IterationAcceptance,
+  hasIterationAcceptance,
+  useIterationAcceptance
+} from "./IterationAcceptance";
 import { AttachmentControls, ObservationAttachment, useAttachmentUpload } from "./ObservationMedia";
 import { carryThrough, lineMaps } from "./textDiff";
 import { comparableKinds } from "./workbenchFormats";
@@ -61,13 +66,16 @@ export function Worktable({
   conversation,
   members,
   related = [],
-  close
+  close,
+  closeLabel = "Close Contribution"
 }: {
   id: string;
   conversation: Conversation;
   members: Person[];
   related?: Artifact[];
   close: () => void;
+  /** Names where `close` returns to, such as Back to Workbench. */
+  closeLabel?: string;
 }) {
   const isCurrentTask = useTaskScope(id);
   const global = useAlloy();
@@ -183,6 +191,7 @@ export function Worktable({
       artifact && comparableKinds.includes(artifact.kind)
         ? versions.find(v => v.id === (params.get("compare") || compareId))
         : undefined;
+  const acceptance = useIterationAcceptance(id, version?.id, conversation);
   const written = artifact?.kind === "text" || artifact?.kind === "code";
   // Observations on the three iterations before this one are checked against the text as it is now.
   const earlierIds =
@@ -354,7 +363,9 @@ export function Worktable({
           error={state.error || "This contribution has no available iteration."}
           retry={() => void state.refresh()}
         />
-        <button onClick={close}>Close Contribution</button>
+        <button className="alloy-secondary" onClick={close}>
+          {closeLabel}
+        </button>
       </section>
     );
   const canRevise = conversation.permissions.send && artifact.ownerId === person.id;
@@ -400,6 +411,10 @@ export function Worktable({
   const overlayCompare = artifact.kind === "image" && !!comparison && compareMode !== "side";
   const selectedLabel = `Iteration ${version.version}`;
   const observationLabel = `Observations (${comments.length})`;
+  // Acceptance shows only when it has something for this viewer and Iteration.
+  const showAcceptance = hasIterationAcceptance(acceptance);
+  const shownTab =
+    inspectorTab === "acceptance" && !showAcceptance ? "observations" : inspectorTab;
   const otherWork = related.filter(item => item.id !== artifact.id);
   // Choosing a spot, line or moment opens the inspector straight to the observation form.
   const chooseAnchor = (next: Anchor | undefined) => {
@@ -428,6 +443,15 @@ export function Worktable({
     >
       <div className="alloy-contribution-main">
         <header className="alloy-worktable-bar">
+          <button
+            type="button"
+            className="alloy-icon alloy-worktable-back"
+            aria-label={closeLabel}
+            data-tooltip={closeLabel}
+            onClick={close}
+          >
+            <ArrowLeft size={20} />
+          </button>
           <div className="alloy-worktable-heading">
             <h1 title={artifact.title}>{artifact.title}</h1>
             <span className="alloy-artifact-byline">
@@ -880,7 +904,7 @@ export function Worktable({
           ) : ["image", "audio", "video", "model"].includes(artifact.kind) && !url ? (
             !mediaError && !mediaSource.error && <Loading label="Loading File…" />
           ) : (
-            <Empty title="Original File">
+            <Empty icon={File} title="Original File">
               <p>
                 {artifact.kind === "model"
                   ? "Download the original model to open it in your own tools."
@@ -922,7 +946,7 @@ export function Worktable({
             [
               ["observations", observationLabel],
               ["iterations", `Iterations (${versions.length})`],
-              ["acceptance", "Acceptance"],
+              ...(showAcceptance ? ([["acceptance", "Acceptance"]] as const) : []),
               ["details", "Details"]
             ] as const
           ).map(([value, label]) => (
@@ -931,7 +955,7 @@ export function Worktable({
               type="button"
               role="tab"
               id={`alloy-inspector-tab-${value}-${id}`}
-              aria-selected={inspectorTab === value}
+              aria-selected={shownTab === value}
               aria-controls={`alloy-inspector-panel-${value}-${id}`}
               onClick={() => setInspectorTab(value)}
             >
@@ -944,7 +968,7 @@ export function Worktable({
           role="tabpanel"
           id={`alloy-inspector-panel-observations-${id}`}
           aria-labelledby={`observations-${id}`}
-          hidden={inspectorTab !== "observations"}
+          hidden={shownTab !== "observations"}
         >
           <h2 id={`observations-${id}`} className="sr-only">
             Observations · Iteration {version.version} · {comments.length} Loaded
@@ -1135,7 +1159,7 @@ export function Worktable({
           role="tabpanel"
           id={`alloy-inspector-panel-iterations-${id}`}
           aria-labelledby={`alloy-inspector-tab-iterations-${id}`}
-          hidden={inspectorTab !== "iterations"}
+          hidden={shownTab !== "iterations"}
         >
           {iterations.loading && <Loading label="Loading Iterations..." />}
           <ErrorNotice
@@ -1143,7 +1167,11 @@ export function Worktable({
             retry={() => void iterations.refresh()}
           />
           {iterations.data?.nextVersion && (
-            <button disabled={paging.pending} onClick={() => void paging.run(moreIterations)}>
+            <button
+              className="alloy-secondary"
+              disabled={paging.pending}
+              onClick={() => void paging.run(moreIterations)}
+            >
               Earlier Iterations
             </button>
           )}
@@ -1160,7 +1188,7 @@ export function Worktable({
               >
                 <span>Iteration {v.version}</span>
                 <small>{humanDate(v.createdAt)}</small>
-                {v.notes && <span className="alloy-version-notes">{v.notes}</span>}
+                {v.notes && <span className="alloy-iteration-notes">{v.notes}</span>}
               </button>
               {comparableKinds.includes(artifact.kind) && v.id !== version.id && (
                 <button
@@ -1175,26 +1203,28 @@ export function Worktable({
             </div>
           ))}
         </section>
-        <section
-          className="alloy-inspector-panel"
-          role="tabpanel"
-          id={`alloy-inspector-panel-acceptance-${id}`}
-          aria-labelledby={`alloy-inspector-tab-acceptance-${id}`}
-          hidden={inspectorTab !== "acceptance"}
-        >
-          <IterationAcceptance
-            artifactId={artifact.id}
-            versionId={version.id}
-            version={version.version}
-            conversation={conversation}
-          />
-        </section>
+        {showAcceptance && (
+          <section
+            className="alloy-inspector-panel"
+            role="tabpanel"
+            id={`alloy-inspector-panel-acceptance-${id}`}
+            aria-labelledby={`alloy-inspector-tab-acceptance-${id}`}
+            hidden={shownTab !== "acceptance"}
+          >
+            <IterationAcceptance
+              state={acceptance}
+              artifactId={artifact.id}
+              versionId={version.id}
+              version={version.version}
+            />
+          </section>
+        )}
         <section
           className="alloy-inspector-panel alloy-inspector-details"
           role="tabpanel"
           id={`alloy-inspector-panel-details-${id}`}
           aria-labelledby={`alloy-inspector-tab-details-${id}`}
-          hidden={inspectorTab !== "details"}
+          hidden={shownTab !== "details"}
         >
           <dl>
             <dt>File</dt>

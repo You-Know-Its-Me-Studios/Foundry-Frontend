@@ -241,6 +241,8 @@ function SettingsView({ section }: { section: SettingsSection }) {
     blockedPaging = privacy.data?.pages?.blockedPeople;
   const action = useAction(),
     [status, setStatus] = useState("");
+  // The screen stays mounted between sections, so one section's confirmation never shows in another.
+  useEffect(() => setStatus(""), [section]);
   const disabled = !settings.ready || settings.saving || action.pending,
     error = settings.error || action.error || privacy.error;
   const saveState = (
@@ -681,8 +683,8 @@ function SettingsView({ section }: { section: SettingsSection }) {
                   Block or report someone from their conversation.
                 </p>
               </div>
-              {/* Nothing here is edited in place, so the saved status shows only for an error. */}
-              {!!error && saveState}
+              {/* Nothing here is edited in place, so the status shows only after an unblock or an error. */}
+              {(!!error || !!status) && saveState}
             </section>
           )}
           {section === "profile" && <ProfileSettings />}

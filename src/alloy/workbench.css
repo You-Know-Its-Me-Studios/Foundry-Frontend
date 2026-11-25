@@ -644,6 +644,14 @@
 .alloy-app .alloy-viewer-toolbar .alloy-select {
   width: 154px;
 }
+.alloy-app .alloy-anchor-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.alloy-app .alloy-anchor-saved > svg {
+  color: var(--success);
+}
 .alloy-app .alloy-viewer-toolbar .alloy-icon {
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-control-radius, 8px);
@@ -732,23 +740,7 @@
   font-size: var(--alloy-meta-size);
   margin: 0;
 }
-.alloy-app .alloy-version-notes {
-  margin-top: 16px;
-  padding: 12px;
-  border-block: 1px solid var(--alloy-border);
-  color: var(--alloy-secondary);
-}
-.alloy-app .alloy-version-notes summary {
-  cursor: pointer;
-  color: var(--alloy-text);
-  font-weight: 600;
-}
-.alloy-app .alloy-version-notes summary span {
-  margin-left: 20px;
-  color: var(--alloy-secondary);
-  font-weight: 400;
-}
-.alloy-app .alloy-version-notes {
+.alloy-app .alloy-iteration-notes {
   color: var(--alloy-secondary);
   font-size: var(--alloy-meta-size);
   white-space: pre-wrap;
@@ -767,29 +759,8 @@
   display: none;
 }
 .alloy-app .alloy-inspector-tabs {
-  display: flex;
   flex-shrink: 0;
-  gap: 2px;
-  min-height: 52px;
-  padding: 8px;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--alloy-border);
-  scrollbar-width: none;
-}
-.alloy-app .alloy-inspector-tabs > button {
-  flex-shrink: 0;
-  min-height: 32px;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: var(--alloy-control-radius);
-  background: transparent;
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-  font-weight: 600;
-}
-.alloy-app .alloy-inspector-tabs > button[aria-selected="true"] {
-  background: var(--alloy-selected);
-  color: var(--alloy-text);
+  padding: 4px 8px 0;
 }
 .alloy-app .alloy-inspector > section {
   flex: 1;
@@ -1150,9 +1121,6 @@
   gap: 6px;
   margin: 0;
 }
-.alloy-app .alloy-board-filters select {
-  width: 100%;
-}
 .alloy-app .alloy-board-columns {
   display: grid;
   grid-template-columns: repeat(4, minmax(260px, 1fr));
@@ -1246,22 +1214,23 @@
   color: var(--alloy-error-text);
   overflow-wrap: anywhere;
 }
+/* Status dots: Backlog muted, In Progress accent, In Review warning, Done success. */
 .alloy-app .alloy-column-dot {
   display: block;
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: var(--alloy-bg);
+  background: var(--alloy-muted);
   flex: 0 0 11px;
 }
 .alloy-app [data-column="in-progress"] .alloy-column-dot {
-  background: var(--error-bg);
+  background: var(--alloy-accent);
 }
 .alloy-app [data-column="in-review"] .alloy-column-dot {
-  background: var(--alloy-selected);
+  background: var(--warning);
 }
 .alloy-app [data-column="done"] .alloy-column-dot {
-  background: var(--success-bg);
+  background: var(--success);
 }
 .alloy-app .alloy-board-cards {
   display: grid;
@@ -1283,18 +1252,18 @@
   min-width: 0;
   padding: 12px;
   overflow-wrap: anywhere;
-  --ink-width: 1.5px;
-  --ink-line: var(--alloy-border);
-  --ink-radius: var(--radius-small);
-  --ink-shadow: none;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius);
+  background: var(--alloy-surface);
 }
-.alloy-app .alloy-task-card:is(:hover, .is-selected) {
-  --ink-width: 2px;
-  --ink-line: var(--outline);
-  --ink-shadow: var(--shadow-sm);
+.alloy-app .alloy-task-card:hover {
+  border-color: var(--alloy-border-hover);
+  box-shadow: var(--shadow-sm);
 }
 .alloy-app .alloy-task-card.is-selected {
-  --ink-fill: var(--card-warm);
+  border-color: var(--alloy-accent);
+  background: var(--alloy-selected);
+  box-shadow: var(--shadow-sm);
 }
 .alloy-app .alloy-task-card.is-grabbed {
   outline: 2px dashed var(--alloy-focus, var(--alloy-danger));
@@ -1303,7 +1272,7 @@
 .alloy-app .alloy-task-open {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 8px;
   border: 0;
   padding: 0 48px 0 0;
   min-height: 0;
@@ -1315,6 +1284,10 @@
   font-weight: 600;
   text-align: left;
   white-space: normal;
+}
+/* The title clamps to two lines inside the flex row, beside the Done check. */
+.alloy-app .alloy-task-title {
+  min-width: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1326,7 +1299,7 @@
   flex: 0 0 18px;
   border-radius: 50%;
   background: var(--success-bg);
-  color: var(--alloy-secondary);
+  color: var(--success);
   display: grid;
   place-items: center;
   font-size: var(--alloy-meta-size);
@@ -1342,28 +1315,34 @@
   display: none;
 }
 .alloy-app .alloy-task-labels > span {
-  padding: 3px 8px;
+  padding: 2px 8px;
+  border: 1px solid var(--alloy-border);
   border-radius: 999px;
   font-size: var(--alloy-meta-size);
   line-height: 1.4;
-  background: var(--alloy-surface);
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
 }
 .alloy-app .alloy-task-labels > .alloy-task-blocked {
-  color: var(--alloy-danger);
-  background: var(--alloy-surface);
+  border-color: var(--error);
+  color: var(--error);
+  background: var(--error-bg);
 }
+/* Priority dots: Low muted, Medium info, High warning, Urgent error. */
 .alloy-app .alloy-task-priority > span {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--alloy-bg);
+  background: var(--info);
 }
 .alloy-app .alloy-task-priority.priority-low > span {
-  background: var(--success-bg);
+  background: var(--alloy-muted);
 }
-.alloy-app .alloy-task-priority.priority-high > span,
+.alloy-app .alloy-task-priority.priority-high > span {
+  background: var(--warning);
+}
 .alloy-app .alloy-task-priority.priority-urgent > span {
-  background: var(--error-bg);
+  background: var(--error);
 }
 .alloy-app .alloy-task-card footer {
   display: flex;
@@ -1501,12 +1480,6 @@
   border-bottom: 1px solid var(--alloy-border);
   flex-shrink: 0;
 }
-.alloy-app .alloy-task-drawer-header .alloy-task-prompt {
-  min-height: 30px;
-  padding: 3px 10px;
-  font-size: var(--alloy-meta-size);
-  white-space: nowrap;
-}
 .alloy-app .alloy-task-drawer-header h2 {
   flex: 1;
   min-width: 0;
@@ -1588,10 +1561,7 @@
   gap: 16px;
   min-width: 0;
 }
-.alloy-app
-  .alloy-task-detail
-  .alloy-task-field
-  :is(input:not([type="checkbox"]), textarea, select) {
+.alloy-app .alloy-task-detail .alloy-task-field :is(input:not([type="checkbox"]), textarea) {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -1601,7 +1571,7 @@
   font-size: var(--alloy-body-size);
   color: var(--alloy-text);
 }
-.alloy-app .alloy-task-detail .alloy-task-field :is(input:not([type="checkbox"]), select) {
+.alloy-app .alloy-task-detail .alloy-task-field input:not([type="checkbox"]) {
   min-height: var(--alloy-input-height);
 }
 .alloy-app .alloy-task-detail .alloy-task-title-input {
@@ -1633,16 +1603,16 @@
   height: 9px;
   flex: 0 0 9px;
   border-radius: 50%;
-  background: var(--alloy-bg);
+  background: var(--alloy-muted);
 }
 .alloy-app .column-in-progress::before {
-  background: var(--error-bg);
+  background: var(--alloy-accent);
 }
 .alloy-app .column-in-review::before {
-  background: var(--alloy-selected);
+  background: var(--warning);
 }
 .alloy-app .column-done::before {
-  background: var(--success-bg);
+  background: var(--success);
 }
 .alloy-app .alloy-task-property-label {
   display: flex;
@@ -1807,10 +1777,6 @@
   font-weight: 600;
   color: var(--alloy-secondary);
 }
-.alloy-app .alloy-task-source-picker select {
-  width: 100%;
-  margin: 0;
-}
 .alloy-app .alloy-task-source-picker > .alloy-secondary {
   justify-self: start;
   white-space: normal;
@@ -1846,8 +1812,8 @@
 .alloy-app .alloy-task-conflict,
 .alloy-app .alloy-task-confirm {
   padding: 14px;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-card);
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius);
   background: var(--card-warm);
   margin: 12px 24px;
   flex-shrink: 0;
@@ -2037,7 +2003,7 @@
 }
 
 .alloy-app .alloy-contribution-columns {
-  border-bottom: 2px solid var(--outline);
+  border-bottom: 1px solid var(--alloy-border);
   font: 500 12px/1.5 var(--font-mono);
   letter-spacing: 0.05em;
 }
@@ -2047,6 +2013,6 @@
 .alloy-app .alloy-worktable .alloy-contribution-main {
   background: var(--paper-alt);
 }
-.alloy-app .alloy-board-column[data-column="in-review"] .alloy-task-card {
-  --ink-fill: var(--card-warm);
+.alloy-app .alloy-board-column[data-column="in-review"] .alloy-task-card:not(.is-selected) {
+  background: var(--card-warm);
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Check, Copy, DotsThree, Plus } from "@phosphor-icons/react";
 import { alloyApi, assignableRole, type Community } from "./api";
 import { useAction, humanDate } from "./state";
-import { ErrorNotice, Field, Select } from "./ui";
+import { ConfirmDialog, ErrorNotice, Field, Select } from "./ui";
 import { useActivePage, useCommunityDraft, invitationDate } from "./communityShared";
 import { permissionLabels } from "./CommunityRoles";
 import { ActionPopover } from "./ActionPopover";
@@ -19,6 +19,7 @@ export function Invitations({
   create: () => void;
 }) {
   const action = useAction(done);
+  const [revoking, setRevoking] = useState<string>();
   return (
     <div className="alloy-hub-invitations">
       <section>
@@ -70,9 +71,7 @@ export function Invitations({
                   <span role="cell">
                     {status === "Active" && (
                       <InvitationMenu
-                        revoke={() =>
-                          void action.run(() => alloyApi.revokeInvite(community.id, invite.id))
-                        }
+                        revoke={() => setRevoking(invite.id)}
                         pending={action.pending}
                       />
                     )}
@@ -85,6 +84,23 @@ export function Invitations({
           <p className="alloy-muted">No invitations have been created.</p>
         )}
       </section>
+      {revoking && (
+        <ConfirmDialog
+          title="Revoke Invitation"
+          confirmLabel="Revoke Invitation"
+          pending={action.pending}
+          error={action.error}
+          close={() => setRevoking(undefined)}
+          confirm={() =>
+            void action.run(async () => {
+              await alloyApi.revokeInvite(community.id, revoking);
+              setRevoking(undefined);
+            })
+          }
+        >
+          <p>Revoke this invitation? Anyone who has the link will no longer be able to join with it.</p>
+        </ConfirmDialog>
+      )}
     </div>
   );
 }
@@ -192,6 +208,7 @@ export function InviteCreator({
             </button>
             <button
               type="button"
+              className="alloy-secondary"
               onClick={() => {
                 setUrl("");
                 setCopied(false);

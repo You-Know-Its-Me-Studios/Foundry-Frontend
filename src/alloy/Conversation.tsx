@@ -538,16 +538,17 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       }
     });
   };
+  // `?uploadWork=` names the kind of contribution to start, or "new" to let the member choose.
   const requestedUploadWork = params.get("uploadWork"),
-    uploadWork =
+    uploadKind =
       requestedUploadWork && ["image", "code", "text", "file"].includes(requestedUploadWork)
         ? (requestedUploadWork as Artifact["kind"])
-        : undefined;
+        : undefined,
+    uploadWork = uploadKind || (requestedUploadWork === "new" ? "new" : undefined);
   useEffect(() => {
     const anchor = headerActions.current || composerAdd.current;
     if (
       uploadWork &&
-      ["image", "code", "text", "file"].includes(uploadWork) &&
       anchor &&
       state.data?.conversation.kind !== "support" &&
       state.data?.conversation.permissions?.send !== false
@@ -1002,19 +1003,20 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         : conversation.kind === "room" && conversation.communityId
           ? alloyPath(`/alloy/communities/${encodeURIComponent(conversation.communityId)}`)
           : alloyPath("/alloy/messages");
+  const closeContributionLabel = returnTo.includes("panel=request")
+    ? "Back to Work Request"
+    : returnTo.includes("?view=work")
+      ? "Back to Workbench"
+      : returnTo.startsWith(alloyPath("/alloy/communities/"))
+        ? "Back to Briefing"
+        : conversation.kind === "room"
+          ? "Back to Room"
+          : "Back to Conversation";
   const backLabel =
     selectedArtifact && params.has("version")
       ? "Back to Contribution"
       : selectedArtifact
-        ? returnTo.includes("panel=request")
-          ? "Back to Work Request"
-          : returnTo.includes("?view=work")
-            ? "Back to Workbench"
-            : returnTo.startsWith(alloyPath("/alloy/communities/"))
-              ? "Back to Briefing"
-              : conversation.kind === "room"
-                ? "Back to Room"
-                : "Back to Conversation"
+        ? closeContributionLabel
         : conversation.kind === "room"
           ? "Back to Briefing"
           : "All Direct Messages";
@@ -1029,6 +1031,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           members={detail.members}
           related={detail.artifacts}
           close={closeContribution}
+          closeLabel={closeContributionLabel}
         />
       </Suspense>
     );
@@ -1046,7 +1049,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           }
           open
           roomName={conversation.kind === "room" ? conversation.subject : undefined}
-          initialKind={uploadWork as Artifact["kind"] | undefined}
+          initialKind={uploadKind}
           anchor={composePopover?.anchor || null}
           close={() => {
             setComposePopover(null);
@@ -1219,8 +1222,8 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             </div>
             <div className="alloy-actions alloy-conversation-tools">
               {amity && (
-                <Link className="alloy-text-action" to={alloyPath("/alloy/amity/usage")}>
-                  About &amp; Usage
+                <Link className="alloy-secondary" to={alloyPath("/alloy/amity/usage")}>
+                  Credits &amp; Usage
                 </Link>
               )}
               {sidebar && railHas("anchors") && (
@@ -1262,16 +1265,17 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   <span className="alloy-room-tool-label">Members</span>
                 </button>
               )}
-              {!amity && (
-                <button
-                  type="button"
-                  className="alloy-icon"
-                  aria-label="Search This Conversation"
-                  onClick={toggleSearch}
-                >
-                  <MagnifyingGlass size={20} />
-                </button>
-              )}
+              <button
+                type="button"
+                className="alloy-icon"
+                aria-label="Search This Conversation"
+                aria-expanded={searchOpen}
+                aria-controls={searchOpen ? "alloy-conversation-search" : undefined}
+                data-tooltip="Search"
+                onClick={toggleSearch}
+              >
+                <MagnifyingGlass size={20} />
+              </button>
               {!railHas("members") && !amity && (
                 <button
                   type="button"
@@ -1495,6 +1499,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 ))
               ) : history.data && !history.loading ? (
                 <Empty
+                  icon={matches ? MagnifyingGlass : ChatCircle}
                   title={
                     matches
                       ? "No Matching Messages"
@@ -1512,6 +1517,9 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   </p>
                 </Empty>
               ) : null}
+              {(conversation.service === "amity" || conversation.kind === "room") &&
+                !matches &&
+                !targetMessage && <AmityRequestActivity conversationId={id} threadId={thread} />}
             </div>
           </div>
           {scroll.newMessages && (
@@ -1520,9 +1528,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             </button>
           )}
           {(conversation.service === "amity" || amityInvocation) && <AmityMembershipNotice />}
-          {(conversation.service === "amity" || conversation.kind === "room") && (
-            <AmityRequestActivity conversationId={id} />
-          )}
           {canSend ? (
             <form
               className="alloy-composer"
@@ -1616,7 +1621,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   }}
                 />
                 <div className="alloy-composer-controls">
-                  {amityInvocation && <AmityModeSelect value={amityMode} onChange={setAmityMode} />}
                   {!support && !amity && (
                     <button
                       ref={composerAdd}
@@ -1636,22 +1640,24 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                       <Paperclip size={18} />
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className="alloy-icon"
-                    aria-label="Add Emoji"
-                    data-tooltip="Emoji"
-                    aria-haspopup="dialog"
-                    aria-expanded={!!emojiAnchor}
-                    onClick={event => {
-                      const anchor = event.currentTarget;
-                      setComposerMenu(null);
-                      setComposePopover(null);
-                      setEmojiAnchor(current => (current ? null : anchor));
-                    }}
-                  >
-                    <Smiley size={20} />
-                  </button>
+                  {!amity && (
+                    <button
+                      type="button"
+                      className="alloy-icon"
+                      aria-label="Add Emoji"
+                      data-tooltip="Emoji"
+                      aria-haspopup="dialog"
+                      aria-expanded={!!emojiAnchor}
+                      onClick={event => {
+                        const anchor = event.currentTarget;
+                        setComposerMenu(null);
+                        setComposePopover(null);
+                        setEmojiAnchor(current => (current ? null : anchor));
+                      }}
+                    >
+                      <Smiley size={20} />
+                    </button>
+                  )}
                   <button
                     type="submit"
                     className="alloy-send"
@@ -1667,6 +1673,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   </button>
                 </div>
               </div>
+              {amityInvocation && <AmityModeSelect value={amityMode} onChange={setAmityMode} />}
               {upload.pending && (
                 <small className="alloy-composer-status" role="status">
                   Uploading…

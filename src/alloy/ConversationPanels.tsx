@@ -16,7 +16,7 @@ import {
   type WorkRequest
 } from "./api";
 import { useAction, useAlloy, useResource, useTaskScope } from "./state";
-import { Avatar, ErrorNotice, Field, Loading, Select, TaskPage } from "./ui";
+import { Avatar, ConfirmDialog, ErrorNotice, Field, Loading, Select, TaskPage } from "./ui";
 import { RoomAccessFields, validateRoomAccess } from "./RoomAccess";
 import { ActionPopover } from "./ActionPopover";
 import { AnchorList } from "./RoomSidebar";
@@ -179,6 +179,7 @@ export function ConversationMenu({
           </button>
           {conversation.kind === "group" && !conversation.permissions.owner && (
             <button
+              className="alloy-secondary"
               disabled={action.pending}
               onClick={() =>
                 void action.run(async () => {
@@ -205,21 +206,26 @@ export function ConversationMenu({
                   ? "Delete this Room and remove access for its members?"
                   : "Delete this conversation and remove access for its participants?"}
               </p>
-              <button
-                className="alloy-danger"
-                disabled={action.pending}
-                onClick={() =>
-                  void action.run(async () => {
-                    await alloyApi.conversationAction(conversation.id, "delete");
-                    await global.refresh();
-                    if (!isCurrentTask()) return;
-                    close();
-                    navigate(alloyPath("/alloy/messages"));
-                  })
-                }
-              >
-                {room ? "Delete Room" : "Delete Conversation"}
-              </button>
+              <div className="alloy-actions">
+                <button className="alloy-secondary" onClick={() => setRemove(false)}>
+                  Cancel
+                </button>
+                <button
+                  className="alloy-danger"
+                  disabled={action.pending}
+                  onClick={() =>
+                    void action.run(async () => {
+                      await alloyApi.conversationAction(conversation.id, "delete");
+                      await global.refresh();
+                      if (!isCurrentTask()) return;
+                      close();
+                      navigate(alloyPath("/alloy/messages"));
+                    })
+                  }
+                >
+                  {room ? "Delete Room" : "Delete Conversation"}
+                </button>
+              </div>
             </div>
           )}
         </section>
@@ -350,7 +356,8 @@ export function ConversationMembers({
     action = useAction(done),
     [query, setQuery] = useState(""),
     [submittedQuery, setSubmittedQuery] = useState<string>(),
-    [transfer, setTransfer] = useState("");
+    [transfer, setTransfer] = useState(""),
+    [confirming, setConfirming] = useState<{ action: "block" | "remove"; member: Person }>();
   const search = useResource(
     () => alloyApi.people(submittedQuery!),
     `alloy-people:${submittedQuery || ""}`,
@@ -374,14 +381,9 @@ export function ConversationMembers({
                 </div>
                 {member.id !== person.id && (
                   <button
+                    className="alloy-secondary"
                     disabled={action.pending}
-                    onClick={() =>
-                      void action.run(() =>
-                        request(`/alloy/people/${encodeURIComponent(member.id)}/block`, "POST", {
-                          blocked: true
-                        })
-                      )
-                    }
+                    onClick={() => setConfirming({ action: "block", member })}
                   >
                     Block
                   </button>
@@ -392,43 +394,75 @@ export function ConversationMembers({
                 member.id !== person.id && (
                   <div className="alloy-actions">
                     <button
+                      className="alloy-secondary"
                       disabled={action.pending}
-                      onClick={() =>
-                        void action.run(() =>
-                          alloyApi.conversationAction(detail.conversation.id, "remove-member", {
-                            profileId: member.id
-                          })
-                        )
-                      }
+                      onClick={() => setConfirming({ action: "remove", member })}
                     >
                       Remove
                     </button>
-                    <button onClick={() => setTransfer(member.id)}>Transfer Ownership</button>
+                    <button className="alloy-secondary" onClick={() => setTransfer(member.id)}>
+                      Transfer Ownership
+                    </button>
                   </div>
                 )}
             </div>
           ))}
         </div>
+        {confirming && (
+          <ConfirmDialog
+            title={confirming.action === "block" ? "Block Person" : "Remove Person"}
+            confirmLabel={confirming.action === "block" ? "Block" : "Remove"}
+            pending={action.pending}
+            error={action.error}
+            close={() => setConfirming(undefined)}
+            confirm={() =>
+              void action.run(async () => {
+                if (confirming.action === "block")
+                  await request(
+                    `/alloy/people/${encodeURIComponent(confirming.member.id)}/block`,
+                    "POST",
+                    { blocked: true }
+                  );
+                else
+                  await alloyApi.conversationAction(detail.conversation.id, "remove-member", {
+                    profileId: confirming.member.id
+                  });
+                setConfirming(undefined);
+              })
+            }
+          >
+            <p>
+              {confirming.action === "block"
+                ? `Block ${confirming.member.name}? They won’t be able to start new direct conversations with you. You can unblock them in Settings.`
+                : `Remove ${confirming.member.name} from this conversation?`}
+            </p>
+          </ConfirmDialog>
+        )}
         {transfer && (
           <div className="alloy-confirm">
             <p>
               Give {detail.members.find(p => p.id === transfer)?.name} ownership of this
               conversation?
             </p>
-            <button
-              className="alloy-primary"
-              disabled={action.pending}
-              onClick={() =>
-                void action.run(async () => {
-                  await alloyApi.conversationAction(detail.conversation.id, "transfer", {
-                    profileId: transfer
-                  });
-                  setTransfer("");
-                })
-              }
-            >
-              Transfer Ownership
-            </button>
+            <div className="alloy-actions">
+              <button className="alloy-secondary" onClick={() => setTransfer("")}>
+                Cancel
+              </button>
+              <button
+                className="alloy-primary"
+                disabled={action.pending}
+                onClick={() =>
+                  void action.run(async () => {
+                    await alloyApi.conversationAction(detail.conversation.id, "transfer", {
+                      profileId: transfer
+                    });
+                    setTransfer("");
+                  })
+                }
+              >
+                Transfer Ownership
+              </button>
+            </div>
           </div>
         )}
         {detail.conversation.permissions.owner && detail.conversation.kind === "group" && (
@@ -457,6 +491,7 @@ export function ConversationMembers({
                   <span>{p.name}</span>
                   <button
                     type="button"
+                    className="alloy-secondary"
                     disabled={action.pending}
                     onClick={() =>
                       void action.run(() =>
@@ -543,7 +578,7 @@ export function RequestCard({
     <div className={standalone ? "alloy-work-request-detail" : "alloy-panel"}>
       <div className="alloy-work-request-status">
         <span className="alloy-status">
-          {item.kind === "review" ? "Closer Look Request" : "Help Wanted"}
+          {item.kind === "review" ? "Review Request" : "Help Wanted"}
         </span>
         <span className="alloy-status" data-status={item.state}>
           {item.state === "open" ? "Open" : "Closed"}
@@ -675,7 +710,7 @@ export function RequestCard({
               )
             }
           >
-            {volunteered ? "Step Back" : "Count Me In"}
+            {volunteered ? "Stop Helping" : "Offer to Help"}
           </button>
         )}
         {canManage && (
@@ -740,7 +775,7 @@ export function RequestCreator({
           <Field label="What Do You Need?">
             <Select value={kind} onChange={e => setKind(e.target.value)}>
               <option value="help">Ask for Help</option>
-              <option value="review">Request a Closer Look</option>
+              <option value="review">Ask for a Review</option>
             </Select>
           </Field>
           <Field label="Title">

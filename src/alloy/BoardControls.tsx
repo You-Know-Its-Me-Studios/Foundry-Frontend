@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { DotsThree, ArrowUp, ArrowDown } from "@phosphor-icons/react";
 import { useAlloy, useResource } from "./state";
-import { ErrorNotice } from "./ui";
+import { ErrorNotice, Select } from "./ui";
 import { ActionPopover } from "./ActionPopover";
 import {
   boardApi,
@@ -33,6 +33,13 @@ export const initials = (value: string) =>
     .map(part => Array.from(part)[0] || "")
     .join("");
 
+const optionsLoadingLabels = {
+  people: "Loading People…",
+  rooms: "Loading Rooms…",
+  message: "Loading Messages…",
+  anchor: "Loading Anchors…",
+  artifact: "Loading Contributions…"
+};
 export function Options({
   hub,
   kind,
@@ -40,7 +47,7 @@ export function Options({
   select
 }: {
   hub: string;
-  kind: "people" | "rooms" | "message" | "anchor" | "artifact";
+  kind: keyof typeof optionsLoadingLabels;
   roomId?: string;
   select: (item: BoardOption) => void;
 }) {
@@ -68,7 +75,7 @@ export function Options({
       />
       <ErrorNotice error={state.error} retry={() => void state.refresh()} />
       {state.loading && !state.data ? (
-        <BlockLoader label="Loading Tasks…" />
+        <BlockLoader label={optionsLoadingLabels[kind]} />
       ) : state.data?.items.length ? (
         <ul>
           {state.data.items.map(item => (
@@ -203,8 +210,8 @@ export function TaskMoveMenu({
           close={() => setOpen(false)}
         >
           <label>
-            Move to Column
-            <select
+            <span>Move to Column</span>
+            <Select
               value={column}
               disabled={moving}
               onChange={event => void perform(event.target.value as BoardColumn)}
@@ -214,7 +221,7 @@ export function TaskMoveMenu({
                   {titles[value]}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <button
             type="button"
@@ -314,12 +321,12 @@ export function SourcePicker({ hub, add }: { hub: string; add: (source: TaskSour
   return (
     <div className="alloy-task-source-picker">
       <label>
-        Source Type
-        <select value={kind} onChange={event => setKind(event.target.value as TaskSource["kind"])}>
+        <span>Source Type</span>
+        <Select value={kind} onChange={event => setKind(event.target.value as TaskSource["kind"])}>
           <option value="message">Room Message</option>
           <option value="anchor">Anchor</option>
           <option value="artifact">Workbench Contribution</option>
-        </select>
+        </Select>
       </label>
       {room ? (
         <>

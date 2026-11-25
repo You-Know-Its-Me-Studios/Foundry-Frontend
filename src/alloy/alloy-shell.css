@@ -123,10 +123,11 @@
   font-weight: 400;
   line-height: 1.5;
 }
-.alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) :is(a, button) > svg {
+.alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) :is(a, button) > :is(svg, img) {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
+  object-fit: contain;
 }
 .alloy-app
   :is(.alloy-workspace-nav, .alloy-sidebar-space)
@@ -175,22 +176,12 @@
 .alloy-app .alloy-rooms-trigger:hover {
   background: var(--alloy-hover);
 }
+/* One current-page treatment for destinations, Rooms and recent conversations alike. */
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) a[aria-current="page"] {
-  color: var(--on-amber);
+  background: var(--alloy-selected);
+  color: var(--foundry-selected-text);
   font-weight: 600;
-  isolation: isolate;
-  background: transparent;
-}
-.alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) a[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  inset: 1px 2px;
-  z-index: -1;
-  pointer-events: none;
-  border: 2.5px solid var(--outline);
-  border-radius: var(--radius-button);
-  background: var(--amber-light);
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 3px 0 0 var(--alloy-accent);
 }
 .alloy-app .alloy-sidebar-unread {
   margin-left: auto;
@@ -208,7 +199,7 @@
 .alloy-app .alloy-sidebar-hubs {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px dashed var(--pencil);
+  border-top: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-sidebar-section-label {
   padding: 0 10px 9px;
@@ -261,11 +252,6 @@
 .alloy-app .alloy-context-rooms > :is(a, button) {
   padding-left: 28px;
   font-size: var(--alloy-nav-size);
-}
-.alloy-app .alloy-context-rooms > a.active {
-  color: var(--on-amber);
-  background: var(--amber-light);
-  box-shadow: inset 0 0 0 2px var(--outline);
 }
 .alloy-app .alloy-sidebar-tools {
   margin-top: auto;
@@ -384,42 +370,107 @@
   min-height: var(--alloy-row-height);
   padding: 6px 10px;
 }
-.alloy-app .alloy-tabs {
+/* Every Alloy tab strip (page tabs, Settings, Hub Settings and the context and Inspector rails)
+   is one hairline strip with an accent underline under the current tab. */
+.alloy-app
+  :is(
+    .alloy-tabs,
+    .alloy-settings-nav,
+    .alloy-hub-settings-nav,
+    .alloy-room-sidebar-tabs,
+    .alloy-inspector-tabs
+  ) {
   display: flex;
   align-items: stretch;
-  gap: 12px;
-  min-height: 40px;
+  gap: 4px;
+  min-width: 0;
   border-bottom: 1px solid var(--alloy-border);
-  margin-bottom: 20px;
-  overflow-x: auto;
-  scrollbar-width: thin;
 }
-.alloy-tabs > :is(a, button) {
-  position: relative;
-  display: flex;
+.alloy-app
+  :is(
+    .alloy-tabs,
+    .alloy-settings-nav,
+    .alloy-hub-settings-nav,
+    .alloy-room-sidebar-tabs,
+    .alloy-inspector-tabs
+  )
+  > :is(a, button) {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  flex-shrink: 0;
+  flex: none;
+  min-height: 40px;
   padding: 8px 12px;
-  white-space: nowrap;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 -2px 0 transparent;
   color: var(--alloy-secondary);
   font-size: var(--alloy-nav-size);
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.alloy-tabs > [aria-current="page"],
-.alloy-tabs > [aria-pressed="true"] {
+.alloy-app
+  :is(
+    .alloy-tabs,
+    .alloy-settings-nav,
+    .alloy-hub-settings-nav,
+    .alloy-room-sidebar-tabs,
+    .alloy-inspector-tabs
+  )
+  > :is(a, button):hover {
+  color: var(--alloy-text);
+}
+.alloy-app
+  :is(
+    .alloy-tabs,
+    .alloy-settings-nav,
+    .alloy-hub-settings-nav,
+    .alloy-room-sidebar-tabs,
+    .alloy-inspector-tabs
+  )
+  > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
   color: var(--alloy-text);
   font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--alloy-accent);
 }
-.alloy-tabs > [aria-current="page"]::after,
-.alloy-tabs > [aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: var(--alloy-accent);
+.alloy-app :is(.alloy-tabs, .alloy-settings-nav, .alloy-hub-settings-nav) {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.alloy-app .alloy-tabs {
+  margin-bottom: 20px;
+}
+/* The rails are narrow, so their tabs are compact and wrap onto a second line rather than
+   scrolling out of sight. */
+.alloy-app :is(.alloy-room-sidebar-tabs, .alloy-inspector-tabs) {
+  flex-wrap: wrap;
+  gap: 0 2px;
+}
+.alloy-app :is(.alloy-room-sidebar-tabs, .alloy-inspector-tabs) > button {
+  padding-inline: 8px;
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app .alloy-room-sidebar-tabs {
+  flex: 1;
+  border-bottom: 0;
+}
+@media (max-width: 899px), (pointer: coarse) {
+  .alloy-app
+    :is(
+      .alloy-tabs,
+      .alloy-settings-nav,
+      .alloy-hub-settings-nav,
+      .alloy-room-sidebar-tabs,
+      .alloy-inspector-tabs
+    )
+    > :is(a, button) {
+    min-height: 44px;
+  }
 }
 .alloy-app .alloy-navigation-toggle,
 .alloy-app .alloy-navigation-back,
@@ -580,13 +631,6 @@
     flex-wrap: wrap;
     gap: 12px;
   }
-  .alloy-app .alloy-tabs {
-    gap: 8px;
-    min-height: 44px;
-  }
-  .alloy-tabs > :is(a, button) {
-    min-height: 44px;
-  }
 }
 
 .alloy-app .alloy-toggle input[type="checkbox"] {
@@ -603,13 +647,14 @@
   background: var(--alloy-sidebar);
   cursor: pointer;
 }
+/* The knob sits inside the 1px border: 2px of track on every side of the 18px knob. */
 .alloy-app .alloy-toggle input[type="checkbox"]::after {
   content: "";
   position: absolute;
   width: 18px;
   height: 18px;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   border-radius: 50%;
   background: var(--alloy-text);
 }
@@ -618,7 +663,7 @@
   border-color: var(--alloy-accent);
 }
 .alloy-app .alloy-toggle input[type="checkbox"]:checked::after {
-  left: 19px;
+  left: 20px;
   background: var(--alloy-accent-ink);
 }
 .alloy-app .alloy-toggle input[type="checkbox"]:disabled {
@@ -668,12 +713,10 @@
     white-space: nowrap;
   }
 }
-/* Content-area placeholders: page-sized, static (no motion), inside the persistent shell. */
-
 .alloy-sidebar-search kbd {
   flex: 0 0 auto;
   padding-inline: 5px;
-  border: 1px solid var(--pencil);
+  border: 1px solid var(--alloy-border-hover);
   border-radius: 4px;
   color: var(--alloy-secondary);
   font: 500 12px/1.4 var(--font-mono);

@@ -10,29 +10,7 @@
   margin: 0 0 20px;
 }
 .alloy-app .alloy-settings-nav {
-  display: flex;
-  align-items: stretch;
-  gap: 12px;
-  min-height: 40px;
   margin-bottom: 24px;
-  border-bottom: 1px solid var(--alloy-border);
-  overflow-x: auto;
-}
-.alloy-app .alloy-settings-nav a {
-  display: flex;
-  align-items: center;
-  flex: none;
-  padding: 8px 12px;
-  border-bottom: 3px solid transparent;
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-nav-size);
-  text-decoration: none;
-  white-space: nowrap;
-}
-.alloy-app .alloy-settings-nav a[aria-current="page"] {
-  color: var(--alloy-text);
-  border-bottom-color: var(--alloy-accent);
-  font-weight: 600;
 }
 .alloy-app .alloy-settings-section {
   min-width: 0;
@@ -356,47 +334,6 @@
   margin-top: 20px;
 }
 
-.alloy-app .alloy-account-edit-row {
-  display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
-  gap: 16px;
-  align-items: baseline;
-}
-.alloy-app .alloy-account-edit-row label {
-  color: var(--alloy-text);
-  font-size: var(--alloy-body-size);
-  font-weight: 600;
-}
-.alloy-app .alloy-account-edit-row > div {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-.alloy-app .alloy-account-edit-row input {
-  width: 100%;
-  min-height: var(--alloy-input-height);
-  font-size: var(--alloy-input-size);
-}
-.alloy-app .alloy-account-edit-row small {
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-meta-size);
-}
-.alloy-app .alloy-account-edit-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 8px 0 0 144px;
-}
-.alloy-app .alloy-account-edit-actions > .alloy-primary {
-  min-width: 150px;
-  min-height: var(--alloy-button-height);
-}
-.alloy-app .alloy-account-email-steps {
-  display: grid;
-  gap: 16px;
-  margin-left: 144px;
-}
-
 .alloy-app .alloy-amity-page {
   display: flex;
   flex-direction: column;
@@ -520,14 +457,6 @@
   .alloy-app .alloy-settings {
     padding: 22px 16px;
   }
-  .alloy-app .alloy-settings-nav {
-    gap: 2px;
-    margin-bottom: 28px;
-  }
-  .alloy-app .alloy-settings-nav a {
-    padding-inline: 11px;
-    font-size: var(--alloy-body-size);
-  }
   .alloy-app .alloy-settings-section-heading {
     flex-wrap: wrap;
     gap: 8px;
@@ -576,11 +505,6 @@
     flex: 1;
   }
 
-  .alloy-app .alloy-account-edit-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
   .alloy-app .alloy-amity-page {
     padding: 24px 16px;
   }
@@ -595,8 +519,7 @@
 }
 
 @media (max-width: 899px), (pointer: coarse) {
-  .alloy-app .alloy-preference-choices button,
-  .alloy-app .alloy-settings-nav a {
+  .alloy-app .alloy-preference-choices button {
     min-height: 44px;
   }
 }
@@ -677,9 +600,6 @@
 }
 .alloy-app .alloy-profile-settings .profile-photo-copy > .button {
   grid-area: upload;
-  --ink-shadow: none;
-  box-shadow: none;
-  border: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-profile-settings .profile-photo-field > .text-link {
   grid-area: remove;
@@ -691,11 +611,13 @@
   margin: 0;
 }
 
+/* A footer row under the message field, so the Send controls keep their room. */
 .alloy-amity-mode {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 2px;
-  margin-right: auto;
+  width: fit-content;
+  margin: 6px 0 0 4px;
   padding: 2px;
   border: 1px solid var(--alloy-border);
   border-radius: 999px;
@@ -714,9 +636,4 @@
 .alloy-amity-mode button.is-selected {
   background: var(--alloy-primary);
   color: var(--alloy-primary-ink);
-}
-.alloy-amity-mode-upgrade {
-  padding: 3px 10px;
-  color: var(--alloy-muted);
-  font-weight: 600;
 }

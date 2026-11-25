@@ -31,7 +31,9 @@ import {
   Stack,
   Kanban,
   CaretDown,
-  SidebarSimple
+  LinkBreak,
+  SidebarSimple,
+  SignIn
 } from "@phosphor-icons/react";
 import { useApp, usePerson } from "../app/state";
 import { AlloyProvider, useAction, useAlloy } from "./state";
@@ -130,7 +132,10 @@ function AlloyContent() {
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
           Alloy<span>by Foundry</span>
         </Link>
-        <Empty title={mfaChallenge ? "Complete Your Sign-in" : "A Place to Make Things Together"}>
+        <Empty
+          icon={SignIn}
+          title={mfaChallenge ? "Complete Your Sign-in" : "A Place to Make Things Together"}
+        >
           <p>Use your Foundry account to open Alloy.</p>
           <Link
             className="alloy-primary"
@@ -423,6 +428,11 @@ function Shell() {
   useEffect(() => {
     if (inPersonalDm) setDmsOpen(true);
   }, [inPersonalDm, current?.id]);
+  // The open conversation's own row carries the highlight when it is listed under Direct Messages.
+  const dmRowCurrent =
+    dmsOpen && !sidebarCollapsed && recentDms.some(dm => dm.id === conversationId);
+  const directMessagesCurrent =
+    primaryDestination === "messages" && current?.service !== "amity" && !dmRowCurrent;
   const community = home?.communities.find(c => c.id === communityId) || routeContext?.community;
   // A Hub keeps its Rooms listed so unread Rooms are visible everywhere in it, unless the
   // member folds the list for that Hub.
@@ -729,16 +739,8 @@ function Shell() {
                 <Link
                   to={alloyPath("/alloy/messages")}
                   data-tooltip={tip("Direct Messages")}
-                  className={
-                    primaryDestination === "messages" && current?.service !== "amity"
-                      ? "active"
-                      : undefined
-                  }
-                  aria-current={
-                    primaryDestination === "messages" && current?.service !== "amity"
-                      ? "page"
-                      : undefined
-                  }
+                  className={directMessagesCurrent ? "active" : undefined}
+                  aria-current={directMessagesCurrent ? "page" : undefined}
                 >
                   <ChatCircle size={20} />
                   <span>Direct Messages</span>
@@ -962,7 +964,7 @@ function Shell() {
                   primaryDestination === "amity" || current?.service === "amity" ? "page" : undefined
                 }
               >
-                <img src={AMITY_AVATAR} alt="" width={24} height={24} />
+                <img src={AMITY_AVATAR} alt="" width={18} height={18} />
                 <span>{AMITY_PROFILE.name}</span>
               </Link>
             </nav>
@@ -1041,7 +1043,7 @@ function Shell() {
                   <Route
                     path="*"
                     element={
-                      <Empty title="This Page Is Unavailable">
+                      <Empty icon={LinkBreak} title="This Page Is Unavailable">
                         <Link to={alloyPath("/alloy")}>Back to Home Base</Link>
                       </Empty>
                     }

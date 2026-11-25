@@ -2,7 +2,7 @@ import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowUpRight, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { alloyApi, type SearchResult } from "./api";
 import { humanDate, useResource, useAction } from "./state";
 import { Avatar, ConversationRow, Empty, ErrorNotice, Loading, PageTitle } from "./ui";
@@ -158,7 +158,7 @@ export function SearchScreen() {
       </nav>
       <ErrorNotice error={state.error || paging.error} retry={() => void state.refresh()} />
       {q.trim().length < 2 ? (
-        <Empty title="Enter a Search">
+        <Empty icon={MagnifyingGlass} title="Enter a Search">
           <p>Search with at least two characters.</p>
         </Empty>
       ) : state.loading && !result ? (
@@ -201,7 +201,7 @@ export function SearchScreen() {
                           `/alloy/messages/${encodeURIComponent(message.conversationId)}?message=${encodeURIComponent(message.id)}${message.threadId ? `&thread=${encodeURIComponent(message.threadId)}` : ""}`
                         )}
                       >
-                        Go to Message <ArrowUpRight size={17} />
+                        Go to Message <ArrowRight size={17} />
                       </Link>
                     </article>
                   ))}
@@ -234,7 +234,7 @@ export function SearchScreen() {
                         {artifact.latestVersion}
                       </small>
                     </span>
-                    <ArrowUpRight size={20} />
+                    <ArrowRight size={20} />
                   </Link>
                 ))}
               </section>
@@ -252,7 +252,7 @@ export function SearchScreen() {
                       <strong>{hub.name}</strong>
                       <small>{hub.description}</small>
                     </span>
-                    <ArrowUpRight size={20} />
+                    <ArrowRight size={20} />
                   </Link>
                 ))}
               </section>
@@ -277,13 +277,13 @@ export function SearchScreen() {
                             : ""}
                       </small>
                     </span>
-                    <ArrowUpRight size={20} />
+                    <ArrowRight size={20} />
                   </Link>
                 ))}
               </section>
             )}
             {!total && !state.error && (
-              <Empty title="No Matches">
+              <Empty icon={MagnifyingGlass} title="No Matches">
                 <p>Try a different name or phrase.</p>
               </Empty>
             )}

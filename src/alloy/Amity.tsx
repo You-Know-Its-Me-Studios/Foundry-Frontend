@@ -12,6 +12,7 @@ import { useAlloyAccess } from "./access";
 import { alloyApi } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
+import { InlineLoader } from "../components/loading/Loaders";
 
 export type AmityMode = "fast" | "deep";
 export type AmityQuote = {
@@ -65,8 +66,13 @@ export const amityApi = {
   cancel: (id: string) =>
     request<AmityStatus>(`/alloy/amity/requests/${encodeURIComponent(id)}`, "DELETE")
 };
-export const amityCredits = (units: number) =>
-  (units / 10000).toLocaleString(undefined, { maximumFractionDigits: 4 });
+/** Credits to two decimal places; an amount too small to show that way reads as under 0.01. */
+const creditAmount = (credits: number) =>
+  credits !== 0 && Math.abs(credits) < 0.01
+    ? `<${(0.01).toLocaleString(undefined, { minimumFractionDigits: 2 })}`
+    : credits.toLocaleString(undefined, { maximumFractionDigits: 2 });
+/** Amity AI accounts in units of 1/10,000 of a credit. */
+export const amityCredits = (units: number) => creditAmount(units / 10000);
 
 export function AmityMembershipNotice() {
   const person = usePerson();
@@ -93,7 +99,15 @@ export function AmityMembershipNotice() {
   );
 }
 
-export function AmityRequestActivity({ conversationId }: { conversationId: string }) {
+/** Amity AI replies still being written in this timeline (the main one, or one thread), shown
+ * where the finished reply will appear. */
+export function AmityRequestActivity({
+  conversationId,
+  threadId
+}: {
+  conversationId: string;
+  threadId?: string;
+}) {
   const state = useResource(
     signal => amityApi.requests(conversationId, signal),
     `amity-requests:${conversationId}`,
@@ -101,41 +115,50 @@ export function AmityRequestActivity({ conversationId }: { conversationId: strin
   );
   const action = useAction(state.refresh);
   const requests = (state.data?.requests || []).filter(
-    item => !item.responseMessageId && item.state !== "completed" && item.state !== "cancelled"
+    item =>
+      !item.responseMessageId &&
+      item.state !== "completed" &&
+      item.state !== "cancelled" &&
+      (item.message?.threadId || undefined) === threadId
   );
   if (!requests.length && !state.error) return null;
   return (
-    <details className="alloy-amity-activity">
-      <summary>
-        Amity AI Requests
-        {requests.length
-          ? ` · ${requests.length} ${requests.some(item => item.state === "failed") ? "Need Attention" : "Active"}`
-          : " · Unavailable"}
-      </summary>
+    <>
       <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
       {requests.slice(0, 3).map(item => (
-        <div className="alloy-amity-request" key={item.id}>
-          <div className="alloy-actions">
-            <strong>Amity AI</strong>
-            <span>{item.state === "failed" ? "Could not reply" : "Working…"}</span>
-            {!item.responseMessageId &&
-              !["completed", "failed", "cancelled"].includes(item.state) && (
+        <article className="alloy-message alloy-amity-pending-reply" key={item.id}>
+          <Avatar person={AMITY_PROFILE} />
+          <div className="alloy-message-content">
+            <div className="alloy-message-meta">
+              <strong>{AMITY_PROFILE.name}</strong>
+              {item.state === "failed" ? (
+                <small>Could not reply</small>
+              ) : (
+                <InlineLoader size={16} label="Writing a reply…" />
+              )}
+            </div>
+            {item.partialText && <AmityAnswer body={item.partialText} />}
+            {item.error && (
+              <p className="alloy-error-text" role="status">
+                {item.error}
+              </p>
+            )}
+            {item.state !== "failed" && (
+              <div className="alloy-actions">
                 <button
                   type="button"
+                  className="alloy-secondary"
                   disabled={action.pending}
                   onClick={() => void action.run(() => amityApi.cancel(item.id))}
                 >
                   Cancel Request
                 </button>
-              )}
+              </div>
+            )}
           </div>
-          {item.partialText && !item.responseMessageId && (
-            <p className="alloy-amity-partial">{item.partialText}</p>
-          )}
-          {item.error && <p role="status">{item.error}</p>}
-        </div>
+        </article>
       ))}
-    </details>
+    </>
   );
 }
 
@@ -194,13 +217,11 @@ type UsageView = {
     createdAt: string;
   }[];
 };
-const creditAmount = (credits: number) =>
-  credits.toLocaleString(undefined, { maximumFractionDigits: 4 });
 const creditActivityLabels = {
   grant: "Credits Added",
-  reserve: "Credits Reserved",
-  spend: "Request Usage",
-  release: "Reservation Released",
+  reserve: "Set Aside for a Reply",
+  spend: "Amity AI Reply",
+  release: "Unused Credits Returned",
   "payment-adjustment": "Payment Adjustment"
 };
 /** What Amity AI does today. Each entry maps to a capability the service actually has. */
@@ -351,12 +372,12 @@ export function AmityUsageScreen() {
                     </div>
                   )}
                   <div>
-                    <dt>Reserved for Requests</dt>
+                    <dt>Set Aside for Replies in Progress</dt>
                     <dd>{creditAmount(usage.reservedCredits)}</dd>
                   </div>
                   {usage.reversalDebtCredits > 0 && (
                     <div>
-                      <dt>Reversal Adjustment Due</dt>
+                      <dt>Owed After a Refund</dt>
                       <dd>{creditAmount(usage.reversalDebtCredits)}</dd>
                     </div>
                   )}
@@ -364,8 +385,8 @@ export function AmityUsageScreen() {
                 {usage.balanceCredits === 0 && <p>No credits are currently available.</p>}
                 {usage.reservedCredits > 0 && (
                   <p>
-                    Reserved credits are set aside for requests. Unused reserved credits return to
-                    your balance.
+                    Credits are set aside while Amity AI writes a reply. Whatever the reply does not
+                    use comes back to your balance.
                   </p>
                 )}
               </>
@@ -439,7 +460,8 @@ export function AmityUsageScreen() {
             ) : (
               <>
                 <p>
-                  The latest {usage.ledger.length} recorded events. Reservations are not charges.
+                  Your latest {usage.ledger.length} credit changes. Credits set aside for a reply
+                  are not spent until the reply uses them.
                 </p>
                 <ol className="amity-credit-activity">
                   {usage.ledger.map(entry => (
@@ -454,7 +476,7 @@ export function AmityUsageScreen() {
                         {amityCredits(entry.amountMicroUsd)} credits
                         {entry.kind === "spend" && !!entry.releasedMicroUsd && (
                           <small>
-                            {amityCredits(entry.releasedMicroUsd)} unused credits released
+                            {amityCredits(entry.releasedMicroUsd)} unused credits returned
                           </small>
                         )}
                       </span>
@@ -491,7 +513,8 @@ export function AmityUsageScreen() {
   );
 }
 
-/** Fast or Deep for the next Amity AI request. Free accounts see Deep as a Plus or Pro option. */
+/** Fast or Deep for the next Amity AI request. With only Fast available there is nothing to
+ * choose, so the control stays out of the composer. */
 export function AmityModeSelect({ value, onChange }: { value: AmityMode; onChange: (mode: AmityMode) => void }) {
   const usage = useResource(
     signal => request<UsageView>("/alloy/amity/usage", "GET", undefined, { signal }),
@@ -502,34 +525,26 @@ export function AmityModeSelect({ value, onChange }: { value: AmityMode; onChang
   useEffect(() => {
     if (value === "deep" && usage.data && !deep) onChange("fast");
   }, [value, deep, usage.data, onChange]);
+  if (!deep) return null;
   return (
     <div className="alloy-amity-mode" role="radiogroup" aria-label="Amity AI Mode">
-      <button
-        type="button"
-        role="radio"
-        aria-checked={value === "fast"}
-        className={value === "fast" ? "is-selected" : undefined}
-        onClick={() => onChange("fast")}
-      >
-        Fast
-      </button>
-      {deep ? (
+      {(
+        [
+          ["fast", "Fast"],
+          ["deep", "Deep"]
+        ] as const
+      ).map(([mode, label]) => (
         <button
+          key={mode}
           type="button"
           role="radio"
-          aria-checked={value === "deep"}
-          className={value === "deep" ? "is-selected" : undefined}
-          onClick={() => onChange("deep")}
+          aria-checked={value === mode}
+          className={value === mode ? "is-selected" : undefined}
+          onClick={() => onChange(mode)}
         >
-          Deep
+          {label}
         </button>
-      ) : (
-        usage.data && (
-          <Link className="alloy-amity-mode-upgrade" to={usage.data.upgradeHref || "/pricing"} target="_blank">
-            Deep (Plus/Pro)
-          </Link>
-        )
-      )}
+      ))}
     </div>
   );
 }

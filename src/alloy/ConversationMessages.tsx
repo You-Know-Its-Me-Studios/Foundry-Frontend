@@ -23,7 +23,17 @@ import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { ServiceError } from "../domain/models";
 import { alloyApi, type AttachmentSummary, type Detail, type Message } from "./api";
 import { useAction, useResource } from "./state";
-import { AMITY_PROFILE, GITHUB_PROFILE, Avatar, ErrorNotice, Field, Modal, Select } from "./ui";
+import {
+  AMITY_PROFILE,
+  GITHUB_PROFILE,
+  Avatar,
+  ConfirmDialog,
+  ErrorNotice,
+  Field,
+  messageClock,
+  Modal,
+  Select
+} from "./ui";
 import { messageIdentity, type TimelineMessage } from "./delivery";
 import { revealMessage } from "./useTimelineScroll";
 import { submitMessageOnEnter } from "./messageKeyboard";
@@ -41,8 +51,7 @@ export function messageDay(value?: string) {
 const fullDate = new Intl.DateTimeFormat(undefined, { dateStyle: "full" }),
   dayThisYear = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }),
   dayOtherYear = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }),
-  fullTime = new Intl.DateTimeFormat(undefined, { dateStyle: "full", timeStyle: "long" }),
-  clockTime = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  fullTime = new Intl.DateTimeFormat(undefined, { dateStyle: "full", timeStyle: "long" });
 export const MessageDay = memo(function MessageDay({ date }: { date: string }) {
   const value = new Date(date),
     today = new Date(),
@@ -69,8 +78,8 @@ function MessageTime({ date }: { date: string }) {
     full = fullTime.format(value);
   return (
     <>
-      <time dateTime={date} tabIndex={0} data-tooltip={full} aria-describedby={descriptionId}>
-        {clockTime.format(value)}
+      <time dateTime={date} data-tooltip={full} aria-describedby={descriptionId}>
+        {messageClock.format(value)}
       </time>
       <span id={descriptionId} className="sr-only">
         {full}
@@ -177,6 +186,8 @@ export const MessageRow = memo(function MessageRow({
           : detail.members.find(p => p.id === message.senderId),
     canManage = message.senderId === person.id || detail.conversation.permissions?.manageMessages;
   const support = detail.conversation.kind === "support";
+  // A private Amity AI conversation has no threads, reactions or people to report.
+  const assistantDm = detail.conversation.service === "amity";
   const canEdit = !support && message.senderId === person.id;
   const canDelete = !support && canManage;
   const canMark =
@@ -229,7 +240,6 @@ export const MessageRow = memo(function MessageRow({
       tabIndex={-1}
       data-message-key={messageIdentity(message)}
       data-delivery={message.delivery}
-      data-own={message.senderId === person.id || undefined}
       // A continuation hides its repeated name and time unless something in that line matters.
       data-meta={
         continuation &&
@@ -250,11 +260,7 @@ export const MessageRow = memo(function MessageRow({
       <Avatar person={sender} initials />
       {continuation && (
         <span className="alloy-message-gutter-time" aria-hidden="true">
-          {new Date(message.createdAt).toLocaleTimeString(undefined, {
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23"
-          })}
+          {messageClock.format(new Date(message.createdAt))}
         </span>
       )}
       <div className="alloy-message-content">
@@ -326,7 +332,7 @@ export const MessageRow = memo(function MessageRow({
               <button className="alloy-secondary" disabled={action.pending}>
                 Save
               </button>
-              <button type="button" onClick={() => setEditing(false)}>
+              <button type="button" className="alloy-text-action" onClick={() => setEditing(false)}>
                 Cancel
               </button>
             </div>
@@ -352,7 +358,9 @@ export const MessageRow = memo(function MessageRow({
             )}
             {message.deliveryError && <p className="alloy-error-text">{message.deliveryError}</p>}
             {message.delivery && message.delivery !== "pending" && (
-              <button onClick={retry}>Retry</button>
+              <button className="alloy-text-action" onClick={retry}>
+                Retry
+              </button>
             )}
             {!message.delivery && (
               <div
@@ -362,34 +370,40 @@ export const MessageRow = memo(function MessageRow({
                 <button aria-label="Reply" data-tooltip="Reply" onClick={reply}>
                   <ArrowBendUpLeft size={20} weight="bold" />
                 </button>
-                <button aria-label="Thread" data-tooltip="Thread" onClick={thread}>
-                  <ChatCircle size={20} weight="bold" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="React"
-                  data-tooltip="React"
-                  aria-haspopup="dialog"
-                  aria-expanded={!!reactionPicker}
-                  onClick={event => setReactionPicker(reactionPicker ? null : event.currentTarget)}
-                >
-                  <Smiley size={20} weight="bold" />
-                </button>
-                <button
-                  aria-label={liked ? "Unlike" : "Like"}
-                  data-tooltip={liked ? "Unlike" : "Like"}
-                  aria-pressed={liked}
-                  disabled={action.pending}
-                  onClick={() =>
-                    void action.run(() =>
-                      alloyApi.messageAction(message.id, "react", {
-                        emoji: "👍"
-                      })
-                    )
-                  }
-                >
-                  <ThumbsUp size={20} weight="bold" />
-                </button>
+                {!assistantDm && (
+                  <>
+                    <button aria-label="Thread" data-tooltip="Thread" onClick={thread}>
+                      <ChatCircle size={20} weight="bold" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="React"
+                      data-tooltip="React"
+                      aria-haspopup="dialog"
+                      aria-expanded={!!reactionPicker}
+                      onClick={event =>
+                        setReactionPicker(reactionPicker ? null : event.currentTarget)
+                      }
+                    >
+                      <Smiley size={20} weight="bold" />
+                    </button>
+                    <button
+                      aria-label={liked ? "Unlike" : "Like"}
+                      data-tooltip={liked ? "Unlike" : "Like"}
+                      aria-pressed={liked}
+                      disabled={action.pending}
+                      onClick={() =>
+                        void action.run(() =>
+                          alloyApi.messageAction(message.id, "react", {
+                            emoji: "👍"
+                          })
+                        )
+                      }
+                    >
+                      <ThumbsUp size={20} weight="bold" />
+                    </button>
+                  </>
+                )}
                 {detail.conversation.permissions.pinMessages && (
                   <button
                     aria-label={pinned ? "Unanchor Message" : "Anchor Message"}
@@ -528,23 +542,31 @@ export const MessageRow = memo(function MessageRow({
                           <Trash size={20} weight="bold" /> Delete
                         </button>
                       )}
-                      <button
-                        type="button"
-                        role="menuitem"
-                        tabIndex={-1}
-                        onClick={() => {
-                          setMore(null);
-                          setReport(true);
-                        }}
-                      >
-                        <Flag size={20} weight="bold" /> Report
-                      </button>
+                      {!assistantDm && (
+                        <button
+                          type="button"
+                          role="menuitem"
+                          tabIndex={-1}
+                          onClick={() => {
+                            setMore(null);
+                            setReport(true);
+                          }}
+                        >
+                          <Flag size={20} weight="bold" /> Report
+                        </button>
+                      )}
                     </ActionPopover>
                   </>
                 ) : (
-                  <button aria-label="Report" data-tooltip="Report" onClick={() => setReport(true)}>
-                    <Flag size={20} weight="bold" />
-                  </button>
+                  !assistantDm && (
+                    <button
+                      aria-label="Report"
+                      data-tooltip="Report"
+                      onClick={() => setReport(true)}
+                    >
+                      <Flag size={20} weight="bold" />
+                    </button>
+                  )
                 )}
               </div>
             )}
@@ -580,7 +602,7 @@ export const MessageRow = memo(function MessageRow({
                       {emoji} <span>{ids.length}</span>
                     </button>
                   ))}
-                {!message.delivery && (
+                {!message.delivery && !assistantDm && (
                   <button
                     type="button"
                     className="alloy-add-reaction"
@@ -615,24 +637,21 @@ export const MessageRow = memo(function MessageRow({
         <ErrorNotice error={action.error} />
       </div>
       {deleting && (
-        <Modal title="Delete Message" close={() => setDeleting(false)}>
-          <div className="alloy-stack">
-            <p>Remove this message from the conversation?</p>
-            <ErrorNotice error={action.error} />
-            <button
-              className="alloy-danger"
-              disabled={action.pending}
-              onClick={() =>
-                void action.run(async () => {
-                  await alloyApi.deleteMessage(message.id);
-                  setDeleting(false);
-                })
-              }
-            >
-              Delete Message
-            </button>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title="Delete Message"
+          confirmLabel="Delete Message"
+          pending={action.pending}
+          error={action.error}
+          close={() => setDeleting(false)}
+          confirm={() =>
+            void action.run(async () => {
+              await alloyApi.deleteMessage(message.id);
+              setDeleting(false);
+            })
+          }
+        >
+          <p>Remove this message from the conversation?</p>
+        </ConfirmDialog>
       )}
       {report && (
         <ReportPanel
@@ -883,7 +902,7 @@ export function ReportPanel({
           <ErrorNotice error={action.error} />
           <ErrorNotice error={reasons.error} />
           {reasons.error && (
-            <button type="button" onClick={() => void reasons.refresh()}>
+            <button type="button" className="alloy-secondary" onClick={() => void reasons.refresh()}>
               Retry
             </button>
           )}

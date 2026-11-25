@@ -9,12 +9,13 @@ import {
   Archive,
   MagnifyingGlass,
   SlidersHorizontal,
+  FileText,
   Flag,
   PencilSimple,
   X
 } from "@phosphor-icons/react";
 import { useAlloy, useResource, useTaskScope, errorText } from "./state";
-import { ErrorNotice, Loading } from "./ui";
+import { ErrorNotice, Loading, Select } from "./ui";
 import { ActionPopover } from "./ActionPopover";
 import {
   boardApi,
@@ -458,9 +459,6 @@ export function HubBoard({ communityId }: { communityId: string }) {
             </div>
           )}
           <span className="alloy-board-bar-actions">
-            <button type="button" className="alloy-secondary" onClick={() => setPackOpen(true)}>
-              Team Context Pack
-            </button>
             {state.data?.canWrite && (
               <button type="button" className="alloy-primary" onClick={() => open("new", "backlog")}>
                 <Plus size={18} />
@@ -489,7 +487,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
                 <Flag size={18} />
                 Priority
               </span>
-              <select
+              <Select
                 value={query.priority || ""}
                 onChange={event => change("priority", event.target.value)}
               >
@@ -499,18 +497,18 @@ export function HubBoard({ communityId }: { communityId: string }) {
                     {titleCase(value)}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
             <label>
-              Blocked Status
-              <select
+              <span>Blocked Status</span>
+              <Select
                 value={query.blocked || ""}
                 onChange={event => change("blocked", event.target.value)}
               >
                 <option value="">All Tasks</option>
                 <option value="yes">Blocked</option>
                 <option value="no">Not Blocked</option>
-              </select>
+              </Select>
             </label>
           </div>
         </ActionPopover>
@@ -531,6 +529,18 @@ export function HubBoard({ communityId }: { communityId: string }) {
           >
             <Archive size={18} />
             {query.archived === "true" ? "Show Current Tasks" : "Show Archived Tasks"}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => {
+              setBoardMenu(null);
+              setPackOpen(true);
+            }}
+          >
+            <FileText size={18} />
+            Team Context Pack
           </button>
         </ActionPopover>
         <ErrorNotice error={error || state.error} retry={() => void state.refresh()} />
@@ -661,7 +671,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
                               ✓
                             </span>
                           )}
-                          {task.title}
+                          <span className="alloy-task-title">{task.title}</span>
                         </button>
                         {(task.labels.length > 0 || task.blocked) && (
                           <div className="alloy-task-labels">

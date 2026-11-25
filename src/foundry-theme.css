@@ -58,11 +58,6 @@ body {
   .portfolio-work,
   .foundry-hub-card,
   .creator-analytics-card,
-  .alloy-composer,
-  .alloy-primary,
-  .alloy-send,
-  .alloy-amity-answer,
-  .alloy-task-card,
   .learning-course-outline,
   .learning-reader-outline,
   .help-contact,
@@ -95,14 +90,7 @@ body {
     transition: box-shadow 120ms ease-out;
   }
 }
-:is(
-  .ink-sm,
-  .button,
-  .search-input,
-  .alloy-primary,
-  .alloy-send,
-  .alloy-composer
-) {
+:is(.ink-sm, .button, .search-input) {
   --ink-radius: var(--radius-button);
 }
 /* Linked cards lift toward the pointer. */
@@ -120,7 +108,7 @@ body {
 /* ---------- Visual weight tiers ----------
  * Tier 1 keeps the ink outline and elevation: primary buttons, featured cards, dialogs and
  * toasts. Tier 2 catalog and content cards and Tier 3 utility chrome keep their fill with a
- * hairline and no shadow, so the work on the page leads. Alloy keeps its own approved treatment. */
+ * hairline and no shadow, so the work on the page leads. */
 :is(
   .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
   .role-card,
@@ -134,7 +122,7 @@ body {
   .news-story-directory:where(:not(.news-story-compact)),
   .commerce-plan:where(:not(.featured)),
   .panel
-):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+)::before {
   border: var(--ink-width, 1.5px) solid var(--ink-line, var(--strong-line));
   border-radius: var(--ink-radius, var(--radius-card));
   box-shadow: none;
@@ -147,7 +135,7 @@ body {
     .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
     .foundry-hub-card,
     .commerce-library-card
-  ):where(:not(:is(.alloy-app, [data-application="alloy"]) *)):hover {
+  ):hover {
     transform: translate(-1px, -1px);
   }
   :is(
@@ -157,19 +145,19 @@ body {
     .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
     .foundry-hub-card,
     .commerce-library-card
-  ):where(:not(:is(.alloy-app, [data-application="alloy"]) *)):hover::before {
+  ):hover::before {
     border-color: var(--outline);
     box-shadow: var(--shadow-sm);
   }
 }
 /* The purchase panel can scroll inside itself, so it paints its own surface instead of an ink layer. */
-.commerce-purchase-panel:where(:not(:is(.alloy-app, [data-application="alloy"]) *)) {
+.commerce-purchase-panel {
   background: var(--card-warm);
   border: 1.5px solid var(--outline);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
 }
-.commerce-purchase-panel:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+.commerce-purchase-panel::before {
   content: none;
 }
 :is(
@@ -186,16 +174,16 @@ body {
   .learning-reader-outline,
   .help-contact,
   .news-headlines
-):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+)::before {
   border: var(--ink-width, 1px) solid var(--ink-line, var(--line));
   border-radius: var(--ink-radius, var(--foundry-radius, 8px));
   box-shadow: none;
 }
-:is(.browse-search, .search-input):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+:is(.browse-search, .search-input)::before {
   background: var(--panel);
   border-color: var(--control-boundary);
 }
-.browse-sidebar:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+.browse-sidebar::before {
   background: var(--paper-alt);
 }
 
@@ -247,11 +235,11 @@ body {
   color: var(--error);
 }
 /* Secondary actions are quiet hairline controls; only the primary action is filled. */
-.button:is(.subtle, .secondary, .danger):where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+.button:is(.subtle, .secondary, .danger)::before {
   border: var(--ink-width, 1px) solid var(--ink-line, var(--control-boundary));
   box-shadow: none;
 }
-.button.danger:where(:not(:is(.alloy-app, [data-application="alloy"]) *))::before {
+.button.danger::before {
   border-color: var(--ink-line, var(--error));
 }
 .button.large {
@@ -284,7 +272,7 @@ body {
 /* Dark mode: a faded terracotta primary leaves its dark label unreadable. A disabled primary
  * instead takes a quiet panel fill with a legible muted label. */
 :root[data-theme="dark"]
-  .button:not(.subtle, .secondary, .danger):disabled:where(:not(:is(.alloy-app, [data-application="alloy"]) *)) {
+  .button:not(.subtle, .secondary, .danger):disabled {
   opacity: 1;
   --ink-fill: var(--panel2);
   --ink-line: var(--line);

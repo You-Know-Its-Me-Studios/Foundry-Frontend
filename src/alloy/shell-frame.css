@@ -17,7 +17,8 @@ html[data-alloy-layout] body {
   top: var(--alloy-viewport-top, 0px);
   display: grid;
   grid-template-columns: var(--alloy-sidebar-width) minmax(0, 1fr);
-  grid-template-rows: var(--alloy-header-height) minmax(0, 1fr) 54px;
+  /* The account row grows to its content, such as the stacked avatar and menu of the icon rail. */
+  grid-template-rows: var(--alloy-header-height) minmax(0, 1fr) minmax(54px, auto);
   grid-template-areas: "brand toolbar" "sidebar content" "account content";
   width: 100%;
   height: var(--alloy-viewport-height, 100dvh);
@@ -89,7 +90,7 @@ html[data-alloy-layout] body {
   left: 16px;
   right: 16px;
   top: 0;
-  border-top: 1px dashed var(--pencil);
+  border-top: 1px solid var(--alloy-border);
 }
 .alloy-app .alloy-content {
   grid-area: content;

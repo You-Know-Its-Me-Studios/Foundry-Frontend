@@ -19,7 +19,8 @@ import {
   UserCircle,
   UsersThree,
   ChatCircle,
-  CaretDown
+  CaretDown,
+  type Icon as PhosphorIcon
 } from "@phosphor-icons/react";
 import { Link } from "../components/ApplicationNavigation";
 import { useState } from "react";
@@ -193,6 +194,10 @@ export function Select({
     props["aria-label"] ||
     trigger.current?.closest("label")?.querySelector("span")?.textContent ||
     "Choose an option";
+  // data-* attributes, such as a form's field marker, belong on the control people focus.
+  const dataAttributes = Object.fromEntries(
+    Object.entries(props).filter(([name]) => name.startsWith("data-"))
+  );
   const popup = (
     <div
       ref={list}
@@ -224,6 +229,7 @@ export function Select({
     <div className={`alloy-select${className ? ` ${className}` : ""}`}>
       {name && <input type="hidden" name={name} value={value} />}
       <button
+        {...dataAttributes}
         ref={trigger}
         id={id}
         type="button"
@@ -485,13 +491,57 @@ export function PagePending({ label }: { label: string }) {
     </div>
   );
 }
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({
+  title,
+  icon: Icon,
+  children
+}: {
+  title: string;
+  /** What the empty space is for, such as conversations, Hubs or search results. */
+  icon: PhosphorIcon;
+  children?: ReactNode;
+}) {
   return (
     <div className="alloy-empty">
-      <ChatCircle size={36} weight="light" />
+      <Icon size={36} weight="light" aria-hidden="true" />
       <h2>{title}</h2>
       {children && <div>{children}</div>}
     </div>
+  );
+}
+/** Asks before a destructive action. Cancel, Escape and the close button leave everything as it was. */
+export function ConfirmDialog({
+  title,
+  confirmLabel,
+  pending,
+  error,
+  confirm,
+  close,
+  children
+}: {
+  title: string;
+  confirmLabel: string;
+  pending: boolean;
+  error?: string;
+  confirm: () => void;
+  close: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Modal title={title} close={close}>
+      <div className="alloy-stack">
+        {children}
+        <ErrorNotice error={error} />
+        <div className="alloy-actions">
+          <button type="button" className="alloy-secondary" onClick={close}>
+            Cancel
+          </button>
+          <button type="button" className="alloy-danger" disabled={pending} onClick={confirm}>
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
+    </Modal>
   );
 }
 export function Modal({
@@ -620,6 +670,16 @@ export function PageTitle({
     </header>
   );
 }
+/** Time of day in the reader's own 12- or 24-hour convention, for every message time in Alloy. */
+export const messageClock = new Intl.DateTimeFormat(undefined, {
+  hour: "numeric",
+  minute: "2-digit"
+});
+const messageDate = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric"
+});
 export function ConversationRow({
   conversation,
   selected = false,
@@ -632,12 +692,9 @@ export function ConversationRow({
   const date = conversation.lastMessageAt ? new Date(conversation.lastMessageAt) : undefined;
   const timestamp =
     date && Number.isFinite(date.getTime())
-      ? new Intl.DateTimeFormat(
-          undefined,
-          date.toDateString() === new Date().toDateString()
-            ? { hour: "numeric", minute: "2-digit" }
-            : { month: "short", day: "numeric", year: "numeric" }
-        ).format(date)
+      ? (date.toDateString() === new Date().toDateString() ? messageClock : messageDate).format(
+          date
+        )
       : "";
   return (
     <Link

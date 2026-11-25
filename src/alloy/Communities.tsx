@@ -8,6 +8,7 @@ import {
   MagnifyingGlass,
   Plus,
   SlidersHorizontal,
+  Stack,
   UsersThree,
   X
 } from "@phosphor-icons/react";
@@ -339,15 +340,29 @@ export function Communities() {
           ))}
         </div>
       ) : (
-        !results.error && (
+        !results.error &&
+        (query || params.has("type") || joining ? (
+          <Empty icon={MagnifyingGlass} title="No Hubs Match These Filters">
+            <p>Try different words or clear the filters to see more Hubs.</p>
+            <button
+              type="button"
+              className="alloy-secondary"
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                next.delete("q");
+                next.delete("type");
+                next.delete("joining");
+                setInput("");
+                setParams(next, { preventScrollReset: true });
+              }}
+            >
+              Clear Search and Filters
+            </button>
+          </Empty>
+        ) : (
           <Empty
-            title={
-              query || params.has("type") || joining
-                ? "No Hubs Match These Filters"
-                : scope === "joined"
-                  ? "You Haven’t Joined a Hub Yet"
-                  : "Your Next Hub Starts Here"
-            }
+            icon={Stack}
+            title={scope === "joined" ? "You Haven’t Joined a Hub Yet" : "Your Next Hub Starts Here"}
           >
             <p>
               Create a team, community, or study group. You can shape its rooms and roles as you go.
@@ -356,7 +371,7 @@ export function Communities() {
               Create Your First Hub
             </Link>
           </Empty>
-        )
+        ))
       )}
       {results.data?.next && (
         <button

@@ -2,7 +2,7 @@ import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { MagnifyingGlass, ArrowUpRight, X } from "@phosphor-icons/react";
+import { MagnifyingGlass, ArrowUpRight, UsersThree, X } from "@phosphor-icons/react";
 import { usePerson } from "../app/state";
 import { alloyApi, type Person } from "./api";
 import { personMessageDestination } from "./conversations";
@@ -71,7 +71,7 @@ export function PeopleDirectory() {
           <span className="sr-only"> of {person.name}</span>
         </Link>
         <Link
-          className="alloy-primary"
+          className="alloy-secondary"
           to={personMessageDestination(person.id, actor.id, home?.conversations || [])}
         >
           Message<span className="sr-only"> {person.name}</span>
@@ -127,7 +127,10 @@ export function PeopleDirectory() {
       {results.loading ? (
         <Loading label={query ? "Searching people…" : "Loading people…"} />
       ) : results.loaded && !available && !results.error ? (
-        <Empty title={query ? "No Matching People" : "No People Available"}>
+        <Empty
+          icon={query ? MagnifyingGlass : UsersThree}
+          title={query ? "No Matching People" : "No People Available"}
+        >
           <p>
             {query
               ? "Try another name or handle, or clear the search to browse."
@@ -141,36 +144,6 @@ export function PeopleDirectory() {
             {query ? `Results for “${query}”` : "Browse your directory"}
             {results.refreshing ? " · Updating…" : ""}
           </p>
-          {bots.length > 0 && (
-            <section className="alloy-directory-section" aria-labelledby="alloy-directory-bots">
-              <h2 id="alloy-directory-bots">System Assistants</h2>
-              <ul className="alloy-directory-list">
-                {bots.map(bot => (
-                  <li className="alloy-directory-row alloy-directory-bot" key={bot.id}>
-                    <div className="alloy-directory-identity">
-                      <Avatar person={bot} />
-                      <div>
-                        <span className="alloy-directory-name-line">
-                          <strong className="alloy-directory-name">{bot.name}</strong>
-                          <span className="alloy-status">AI assistant</span>
-                        </span>
-                        <span className="alloy-directory-meta">Private text conversation</span>
-                      </div>
-                    </div>
-                    <button
-                      className="alloy-primary"
-                      type="button"
-                      disabled={opening.pending || bot.service !== "amity"}
-                      onClick={() => openBot(bot)}
-                    >
-                      {opening.pending ? "Opening…" : "Open Chat"}
-                      <span className="sr-only"> with {bot.name}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
           <section className="alloy-directory-section" aria-labelledby="alloy-directory-users">
             <h2 id="alloy-directory-users">People</h2>
             {people.length ? (
@@ -213,6 +186,36 @@ export function PeopleDirectory() {
                 {paging.pending ? "Loading More…" : "Load More"}
               </button>
             </div>
+          )}
+          {bots.length > 0 && (
+            <section className="alloy-directory-section" aria-labelledby="alloy-directory-bots">
+              <h2 id="alloy-directory-bots">System Assistants</h2>
+              <ul className="alloy-directory-list">
+                {bots.map(bot => (
+                  <li className="alloy-directory-row alloy-directory-bot" key={bot.id}>
+                    <div className="alloy-directory-identity">
+                      <Avatar person={bot} />
+                      <div>
+                        <span className="alloy-directory-name-line">
+                          <strong className="alloy-directory-name">{bot.name}</strong>
+                          <span className="alloy-status">AI assistant</span>
+                        </span>
+                        <span className="alloy-directory-meta">Private text conversation</span>
+                      </div>
+                    </div>
+                    <button
+                      className="alloy-secondary"
+                      type="button"
+                      disabled={opening.pending || bot.service !== "amity"}
+                      onClick={() => openBot(bot)}
+                    >
+                      {opening.pending ? "Opening…" : "Open Chat"}
+                      <span className="sr-only"> with {bot.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </>
       )}

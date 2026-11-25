@@ -99,7 +99,7 @@
   gap: 12px;
   flex-shrink: 0;
 }
-.alloy-directory-actions .alloy-primary {
+.alloy-directory-actions .alloy-secondary {
   min-width: 88px;
 }
 .alloy-app .alloy-directory-bot {
@@ -121,7 +121,7 @@
   min-width: 36px;
   height: 36px;
   object-fit: contain;
-  border-radius: 0;
+  border: 0;
   background: transparent;
 }
 .alloy-app .alloy-directory-more {

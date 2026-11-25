@@ -11,23 +11,40 @@ import styles from "./WorkbenchMedia.module.css";
 const receiptHref = (id: string) =>
   isAlloyHostname(browserHostname()) ? `${FOUNDRY_ORIGIN}${receiptPath(id)}` : receiptPath(id);
 
+/** Whether the displayed Iteration is accepted and what this viewer may do about it. */
+export function useIterationAcceptance(
+  artifactId: string,
+  versionId: string | undefined,
+  conversation: Conversation
+) {
+  return useResource(
+    signal => alloyApi.receiptStatus(artifactId, versionId!, signal),
+    `receipt:${artifactId}:${versionId || ""}`,
+    { enabled: !!versionId, roomId: conversation.id, hubId: conversation.communityId }
+  );
+}
+type AcceptanceState = ReturnType<typeof useIterationAcceptance>;
+/** False when the panel would be empty for this viewer, so its tab can stay out of the way. */
+export function hasIterationAcceptance(state: AcceptanceState) {
+  const status = state.data;
+  if (state.error) return true;
+  if (!status?.available) return false;
+  if (status.receipt) return true;
+  return status.viewer === "owner" && (status.canAccept || !!status.reason);
+}
+
 /** Acceptance of the displayed Iteration: the owner accepts or withdraws, the contributor chooses where it is shown. */
 export function IterationAcceptance({
+  state,
   artifactId,
   versionId,
-  version,
-  conversation
+  version
 }: {
+  state: AcceptanceState;
   artifactId: string;
   versionId: string;
   version: number;
-  conversation: Conversation;
 }) {
-  const state = useResource(
-    signal => alloyApi.receiptStatus(artifactId, versionId, signal),
-    `receipt:${artifactId}:${versionId}`,
-    { roomId: conversation.id, hubId: conversation.communityId }
-  );
   const action = useAction(state.refresh);
   const [accepting, setAccepting] = useState(false),
     [sharing, setSharing] = useState<"" | "yes" | "no">(""),

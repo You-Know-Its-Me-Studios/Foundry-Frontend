@@ -461,7 +461,6 @@
   min-height: calc(var(--alloy-composer-height) + 12px);
   padding: 6px 8px;
   margin: 0 20px 16px;
-  --ink-fill: var(--alloy-input);
 }
 .alloy-app .alloy-composer-input {
   display: flex;
@@ -550,9 +549,18 @@
   margin-top: 12px;
 }
 .alloy-app .alloy-amity-answer :is(h2, h3, h4) {
-  font-size: var(--alloy-section-size);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.35;
+}
+.alloy-app .alloy-amity-answer h2 {
+  font-size: var(--alloy-section-size);
+}
+.alloy-app .alloy-amity-answer h3 {
+  font-size: calc(16px * var(--alloy-font-scale));
+}
+.alloy-app .alloy-amity-answer h4 {
+  font-size: var(--alloy-body-size);
+  color: var(--alloy-secondary);
 }
 .alloy-app .alloy-amity-answer :is(ul, ol) {
   padding-left: 24px;
@@ -560,13 +568,25 @@
 .alloy-amity-answer li + li {
   margin-top: 8px;
 }
+/* Below the block spacing's specificity, so a code block keeps the gap above it. */
 .alloy-amity-answer pre {
-  white-space: pre;
-  overflow: auto;
   max-width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-control-radius);
+  background: var(--alloy-raised);
+  white-space: pre;
+  line-height: 1.5;
 }
-.alloy-amity-answer code {
-  font-size: var(--alloy-body-size);
+.alloy-app .alloy-amity-answer code {
+  font-size: calc(var(--alloy-body-size) - 1px);
+}
+.alloy-app .alloy-amity-answer :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--alloy-raised);
 }
 .alloy-amity-copy {
   display: flex;
@@ -891,40 +911,18 @@
 html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
   background: var(--theme-backdrop);
 }
+/* The tabs sit on the header's own hairline; in a narrow rail they wrap instead of hiding. */
 .alloy-app .alloy-room-sidebar > header {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: space-between;
   gap: 8px;
   min-height: 52px;
-  padding: 6px 8px 6px 12px;
+  padding: 0 8px 0 4px;
   border-bottom: 1px solid var(--alloy-border);
 }
-.alloy-app .alloy-room-sidebar-tabs {
-  display: flex;
-  gap: 2px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.alloy-app .alloy-room-sidebar-tabs > button {
-  flex-shrink: 0;
-  min-height: 32px;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: var(--alloy-control-radius);
-  background: transparent;
-  color: var(--alloy-secondary);
-  font-size: var(--alloy-nav-size);
-  font-weight: 600;
-}
-.alloy-app .alloy-room-sidebar-tabs > button:hover {
-  background: var(--alloy-hover);
-  color: var(--alloy-text);
-}
-.alloy-app .alloy-room-sidebar-tabs > button[aria-selected="true"] {
-  background: var(--alloy-selected);
-  color: var(--alloy-text);
+.alloy-app .alloy-room-sidebar > header > .alloy-icon {
+  align-self: center;
 }
 .alloy-app .alloy-room-sidebar-scroll {
   flex: 1;

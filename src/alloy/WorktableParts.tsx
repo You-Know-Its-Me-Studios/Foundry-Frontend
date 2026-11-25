@@ -9,7 +9,7 @@ import {
 import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import { MY_FILES_DESTINATION } from "../domain/uploads";
 import type { MediaAttachment } from "../domain/models";
-import { ArrowLeft, Anchor as AnchorIcon, CaretDown } from "@phosphor-icons/react";
+import { ArrowLeft, Anchor as AnchorIcon, CaretDown, Check } from "@phosphor-icons/react";
 import { ActionPopover } from "./ActionPopover";
 import { useApp } from "../app/state";
 import { alloyApi, type Anchor, type Artifact, type ArtifactVersion } from "./api";
@@ -516,7 +516,8 @@ export function AnchorContribution({
         </button>
       </ActionPopover>
       {saved && (
-        <span className="sr-only" role="status">
+        <span className="alloy-form-feedback alloy-anchor-saved" role="status">
+          <Check size={16} aria-hidden="true" />
           {saved}
         </span>
       )}

@@ -5,7 +5,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
 import { humanDate, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading, Status } from "./ui";
-import { ArrowSquareOut, BookmarkSimple, ChatCircle, Cube } from "@phosphor-icons/react";
+import { ArrowRight, BookmarkSimple, ChatCircle, Cube } from "@phosphor-icons/react";
 import "./workbench.css";
 
 const sections = [
@@ -99,11 +99,11 @@ export function HubBriefing({
             <span>{item.kind}</span>
             {item.iteration !== undefined && <span>Iteration {item.iteration}</span>}
             {owner && <span>{owner.name}</span>}
-            <time dateTime={item.at} tabIndex={0} data-tooltip={new Date(item.at).toLocaleString()}>
+            <time dateTime={item.at} data-tooltip={new Date(item.at).toLocaleString()}>
               {humanDate(item.at)}
             </time>
           </div>
-          <ArrowSquareOut className="alloy-briefing-open" size={20} aria-label="Open Source" />
+          <ArrowRight className="alloy-briefing-open" size={20} aria-label="Open Source" />
         </Link>
       </li>
     );
@@ -231,11 +231,16 @@ export function HubBriefing({
             </footer>
             {(page > 0 || nextCursor) && (
               <nav className="alloy-actions" aria-label="Briefing Pages">
-                <button disabled={!page} onClick={() => changePage({ cursors, page: page - 1 })}>
+                <button
+                  className="alloy-secondary"
+                  disabled={!page}
+                  onClick={() => changePage({ cursors, page: page - 1 })}
+                >
                   Previous Rooms
                 </button>
                 {nextCursor && (
                   <button
+                    className="alloy-secondary"
                     onClick={() => {
                       changePage({
                         cursors: [...cursors.slice(0, page + 1), nextCursor],
