@@ -720,12 +720,14 @@ export function HubBoard({ communityId }: { communityId: string }) {
                             </span>
                           )}
                           {task.number && <span>ALLOY-{task.number}</span>}
-                          {column !== "done" && task.scopePaths.length > 0 && (() => {
+                          {/* Read with defaults: during a deploy the board can briefly come from a server without file scopes. */}
+                          {column !== "done" && (task.scopePaths?.length ?? 0) > 0 && (() => {
                             const count = task.scopePaths.length,
+                              conflicts = task.scopeConflicts ?? [],
                               locked = lockingColumns.includes(column) && !task.archivedAt,
                               label = `${count} ${count === 1 ? "Path" : "Paths"} ${locked ? "Locked" : "in Scope"}`,
-                              overlap = task.scopeConflicts.length
-                                ? `Overlaps ${task.scopeConflicts.map(conflictCard).join(", ")}`
+                              overlap = conflicts.length
+                                ? `Overlaps ${conflicts.map(conflictCard).join(", ")}`
                                 : "";
                             return (
                               <span
