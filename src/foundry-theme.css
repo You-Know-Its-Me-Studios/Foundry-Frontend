@@ -663,8 +663,10 @@ progress::-moz-progress-bar {
 :root {
   --foundry-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.03'/%3E%3C/svg%3E");
   --foundry-registration: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%233a332c' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E");
-  --foundry-tape: rgba(235, 224, 198, 0.78);
-  --foundry-tape-edge: rgba(120, 100, 70, 0.22);
+  /* Classic warm yellow masking tape. */
+  --foundry-tape: rgba(238, 212, 132, 0.88);
+  --foundry-tape-edge: rgba(150, 118, 40, 0.24);
+  --foundry-tape-shadow: 0 1px 2px rgba(60, 45, 10, 0.16);
   --foundry-tack: radial-gradient(circle at 32% 30%, #f6d2a8 0%, #d08a55 36%, #9a5530 70%, #6a3519 100%);
   --foundry-tack-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   --foundry-plate-highlight: rgba(255, 255, 255, 0.6);
@@ -677,8 +679,9 @@ progress::-moz-progress-bar {
 :root[data-theme="dark"] {
   --foundry-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.025'/%3E%3C/svg%3E");
   --foundry-registration: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%23f3efe6' stroke-opacity='.18' stroke-width='1'/%3E%3C/svg%3E");
-  --foundry-tape: rgba(215, 220, 228, 0.22);
-  --foundry-tape-edge: rgba(255, 255, 255, 0.16);
+  --foundry-tape: rgba(226, 196, 108, 0.82);
+  --foundry-tape-edge: rgba(255, 236, 170, 0.22);
+  --foundry-tape-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   --foundry-tack: radial-gradient(circle at 32% 30%, #ffdcb4 0%, #dc9662 36%, #a65d35 70%, #713a1c 100%);
   --foundry-tack-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   --foundry-plate-highlight: rgba(255, 255, 255, 0.08);

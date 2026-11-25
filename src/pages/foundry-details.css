@@ -314,24 +314,21 @@
   overflow: visible;
   padding: 8px;
 }
-/* A strip of frosted drafting tape holds the top of the portrait. */
+/* A strip of warm yellow masking tape holds the top of the portrait, in both themes. */
 .person-detail .profile-portrait::after {
   content: "";
   position: absolute;
   top: -8px;
   left: 50%;
   z-index: 2;
-  width: 52px;
+  width: 50px;
   height: 16px;
   transform: translateX(-50%) rotate(-4deg);
   background: var(--foundry-tape);
   border: 1px solid var(--foundry-tape-edge);
-  border-radius: 2px;
+  border-radius: 1px;
+  box-shadow: var(--foundry-tape-shadow);
   pointer-events: none;
-}
-:root[data-theme="dark"] .person-detail .profile-portrait::after {
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
 }
 .person-detail .profile-portrait > .avatar {
   display: grid;

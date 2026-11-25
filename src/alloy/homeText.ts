@@ -17,7 +17,8 @@ export const CODE_LANGUAGES = [
   "shell",
   "html",
   "css",
-  "sql"
+  "sql",
+  "powershell"
 ] as const;
 export type CodeLanguage = (typeof CODE_LANGUAGES)[number];
 export const CODE_LANGUAGE_LABELS: Record<CodeLanguage, string> = {
@@ -36,7 +37,8 @@ export const CODE_LANGUAGE_LABELS: Record<CodeLanguage, string> = {
   shell: "Shell",
   html: "HTML",
   css: "CSS",
-  sql: "SQL"
+  sql: "SQL",
+  powershell: "PowerShell"
 };
 
 export const POST_LIMIT = 280;

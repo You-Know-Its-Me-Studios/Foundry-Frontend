@@ -15,7 +15,8 @@ export type HomePost = {
   entryId?: string;
   author: HomePerson;
   blocks: PostBlock[];
-  image?: { mediaId: string; alt: string };
+  /** An uploaded image, or a bundled one on sample posts. */
+  image?: { mediaId?: string; src?: string; alt: string };
   link?: LinkPreview;
   replyToId?: string;
   rootId?: string;

@@ -1,16 +1,30 @@
-/* Alloy Home. Colors come from Alloy's theme tokens, so light and dark follow the member's theme. */
+/* Alloy Home: one centered feed column. Colors come from Alloy's theme tokens, so light and dark
+ * follow the member's theme. */
 .alloy-home-feed {
   width: 100%;
-  max-width: 680px;
-  margin: 0 auto;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: 0 16px 64px;
   display: grid;
-  gap: 14px;
+  gap: 12px;
   align-content: start;
+}
+.alloy-app .alloy-page.alloy-home-feed {
+  max-width: 640px;
+}
+/* The header and tabs stay at the top of the column while the feed scrolls. */
+.alloy-home-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding-top: 12px;
+  background: var(--alloy-bg);
 }
 .alloy-home-feed-head {
   display: flex;
   align-items: baseline;
   gap: 12px;
+  padding-bottom: 8px;
 }
 .alloy-home-feed-head h1 {
   margin: 0;
@@ -18,22 +32,27 @@
 }
 .alloy-home-tabs {
   display: flex;
-  gap: 4px;
   border-bottom: 1px solid var(--alloy-border);
 }
 .alloy-home-tabs > button {
+  flex: 1 1 0;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 42px;
   padding: 8px 12px;
   border: 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
   background: transparent;
   color: var(--alloy-secondary);
-  font: 500 var(--alloy-nav-size) / 1.3 var(--body);
+  font: 600 var(--alloy-nav-size) / 1.3 var(--body);
   cursor: pointer;
+}
+.alloy-home-tabs > button:hover {
+  color: var(--alloy-text);
+  background: color-mix(in srgb, var(--alloy-text) 4%, transparent);
 }
 .alloy-home-tabs > button[aria-selected="true"] {
   border-bottom-color: var(--alloy-accent);
@@ -44,46 +63,77 @@
   outline-offset: -2px;
 }
 
+/* Avatars: 40px circles beside posts and the composer. */
+:is(.alloy-home-composer-avatar, .alloy-home-avatar) .alloy-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
 /* Composer */
 .alloy-home-composer {
   display: grid;
-  gap: 10px;
-  padding: 12px;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px 16px 12px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: 12px;
   background: var(--alloy-surface);
+}
+.alloy-home-composer-body {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
 }
 .alloy-app .alloy-home-input {
   width: 100%;
   min-height: 44px;
-  padding: 6px 2px;
+  padding: 8px 0;
   border: 0;
   background: transparent;
   color: var(--alloy-text);
-  font: var(--alloy-body-size) / 1.5 var(--body);
+  font: 16px / 1.5 var(--body);
   resize: none;
   field-sizing: content;
 }
+.alloy-app .alloy-home-input::placeholder {
+  color: var(--alloy-muted);
+}
 .alloy-app .alloy-home-input:focus-visible {
-  outline: 2px solid var(--alloy-accent);
-  outline-offset: 2px;
+  outline: 0;
+}
+.alloy-home-composer:focus-within {
+  border-color: var(--alloy-border-hover);
 }
 .alloy-home-composer-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-top: 8px;
+  gap: 4px;
+  padding-top: 10px;
   border-top: 1px solid var(--alloy-border);
+}
+.alloy-home-composer-bar > .alloy-icon {
+  color: var(--alloy-accent);
 }
 .alloy-home-count {
   margin-left: auto;
+  margin-right: 8px;
   color: var(--alloy-muted);
-  font: var(--alloy-meta-size) / 1.4 var(--body);
+  font: 500 var(--alloy-meta-size) / 1.4 var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+.alloy-home-count.is-near {
+  color: var(--alloy-warning-border);
 }
 .alloy-home-count.is-over {
   color: var(--alloy-danger);
-  font-weight: 600;
+  font-weight: 700;
+}
+.alloy-home-composer-bar > .alloy-primary {
+  min-height: 34px;
+  padding-inline: 18px;
+  border-radius: 999px;
 }
 .alloy-home-code-draft,
 .alloy-home-image-draft {
@@ -102,7 +152,7 @@
 .alloy-home-code-editor {
   min-width: 0;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--foundry-radius, 6px);
+  border-radius: 10px;
   background: var(--alloy-canvas);
   overflow: hidden;
 }
@@ -122,10 +172,7 @@
 .alloy-home-code-host .cm-editor {
   min-height: 72px;
   max-height: 360px;
-  font:
-    13px / 1.55 "IBM Plex Mono",
-    ui-monospace,
-    monospace;
+  font: 13px / 1.55 "IBM Plex Mono", ui-monospace, monospace;
   color: var(--alloy-text);
   background: transparent;
 }
@@ -148,27 +195,39 @@
   background: var(--alloy-accent-soft) !important;
 }
 
-/* Posts */
+/* Posts: hairline-separated timeline rows. */
 .alloy-home-list {
   display: grid;
+  border: 1px solid var(--alloy-border);
+  border-radius: 12px;
+  background: var(--alloy-surface);
+  overflow: hidden;
+}
+.alloy-home-list:empty {
+  display: none;
+}
+.alloy-home-list > * + * {
   border-top: 1px solid var(--alloy-border);
 }
 .alloy-home-post {
-  padding: 12px 4px;
-  border-bottom: 1px solid var(--alloy-border);
+  padding: 16px 20px;
+  transition: background-color 120ms ease-out;
+}
+.alloy-home-post:hover {
+  background: color-mix(in srgb, var(--alloy-text) 2%, transparent);
 }
 .alloy-home-post.is-focused {
   background: var(--alloy-selected);
-  box-shadow: inset 2px 0 var(--alloy-accent);
+  box-shadow: inset 3px 0 var(--alloy-accent);
 }
 .alloy-home-post-grid {
   display: grid;
   grid-template-columns: 40px minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
 .alloy-home-post-main {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 .alloy-home-post-head {
@@ -176,6 +235,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
+  min-height: 24px;
 }
 .alloy-home-name {
   display: flex;
@@ -189,6 +249,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-weight: 700;
+}
+.alloy-home-name:hover strong {
+  text-decoration: underline;
 }
 .alloy-home-name span,
 .alloy-home-time {
@@ -196,12 +260,26 @@
   font-size: var(--alloy-meta-size);
   white-space: nowrap;
 }
+.alloy-home-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .alloy-home-time {
   text-decoration: none;
+}
+.alloy-home-time::before {
+  content: "·";
+  margin-right: 6px;
+}
+.alloy-home-time:hover {
+  text-decoration: underline;
 }
 .alloy-home-menu {
   position: relative;
   margin-left: auto;
+}
+.alloy-home-menu .alloy-icon {
+  color: var(--alloy-muted);
 }
 .alloy-home-menu-list {
   position: absolute;
@@ -212,7 +290,7 @@
   min-width: 150px;
   padding: 4px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--foundry-radius, 6px);
+  border-radius: 10px;
   background: var(--alloy-raised);
   box-shadow: var(--alloy-shadow);
 }
@@ -223,7 +301,7 @@
   min-height: 36px;
   padding: 6px 10px;
   border: 0;
-  border-radius: var(--foundry-radius, 4px);
+  border-radius: 6px;
   background: transparent;
   color: var(--alloy-text);
   text-align: left;
@@ -244,86 +322,137 @@
   color: var(--alloy-muted);
   font-size: var(--alloy-meta-size);
 }
+.alloy-home-post > .alloy-home-context {
+  margin: 0 0 6px 28px;
+  font-weight: 600;
+}
 .alloy-home-context a {
-  color: inherit;
-  font-weight: 500;
+  color: var(--alloy-accent);
+  text-decoration: none;
+}
+.alloy-home-context a:hover {
+  text-decoration: underline;
 }
 .alloy-home-body {
   display: grid;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 .alloy-home-text {
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  font: var(--alloy-body-size) / 1.5 var(--body);
+  font: 15px / 1.55 var(--body);
   color: var(--alloy-text);
 }
 .alloy-home-text a {
   color: var(--alloy-accent);
+  text-decoration: none;
+}
+.alloy-home-text a:hover {
+  text-decoration: underline;
 }
 .alloy-home-code {
   margin: 0;
   min-width: 0;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--foundry-radius, 6px);
+  border-radius: 10px;
   background: var(--alloy-canvas);
   overflow: hidden;
 }
 .alloy-home-code figcaption {
-  padding: 3px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
   border-bottom: 1px solid var(--alloy-border);
   color: var(--alloy-muted);
-  font-size: 12px;
+  font: 500 12px / 1.4 var(--font-mono);
+}
+.alloy-home-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--alloy-secondary);
+  font: 500 12px / 1.2 var(--body);
+  cursor: pointer;
+}
+.alloy-home-code-copy:hover {
+  border-color: var(--alloy-border);
+  color: var(--alloy-text);
 }
 .alloy-home-code pre {
   margin: 0;
-  padding: 10px;
+  padding: 12px;
   max-height: 420px;
   overflow: auto;
-  font:
-    13px / 1.55 "IBM Plex Mono",
-    ui-monospace,
-    monospace;
+  font: 13px / 1.55 "IBM Plex Mono", ui-monospace, monospace;
   color: var(--alloy-text);
   white-space: pre;
+}
+.alloy-home-image-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: zoom-in;
+}
+.alloy-home-image-open:focus-visible {
+  outline: 2px solid var(--alloy-accent);
+  outline-offset: 2px;
 }
 .alloy-home-image {
   display: block;
   width: 100%;
-  max-height: 520px;
-  object-fit: contain;
+  max-height: 460px;
+  object-fit: cover;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: 12px;
   background: var(--alloy-canvas);
 }
 .alloy-home-link {
   display: grid;
-  gap: 2px;
-  padding: 10px 12px;
+  gap: 3px;
+  padding: 12px 14px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: 10px;
+  background: var(--panel2);
   color: var(--alloy-text);
   text-decoration: none;
 }
 .alloy-home-link:hover {
-  background: var(--alloy-selected);
+  border-color: var(--alloy-border-hover);
 }
-.alloy-home-link small,
-.alloy-home-link span {
+.alloy-home-link small {
   color: var(--alloy-muted);
-  font-size: var(--alloy-meta-size);
+  font: 500 12px / 1.4 var(--font-mono);
+}
+.alloy-home-link strong {
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 .alloy-home-link span {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  color: var(--alloy-muted);
+  font-size: var(--alloy-meta-size);
 }
+/* Reply, Repost, Like, Bookmark and Copy Link, evenly spaced. */
 .alloy-home-actions {
   display: flex;
-  gap: 18px;
+  justify-content: space-between;
+  max-width: 460px;
+  margin-left: -8px;
   color: var(--alloy-muted);
 }
 .alloy-home-actions > a,
@@ -331,22 +460,34 @@
 .alloy-home-actions > span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 32px;
-  padding: 0 4px;
+  gap: 6px;
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0 8px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   color: inherit;
-  font-size: var(--alloy-meta-size);
+  font: 500 var(--alloy-meta-size) / 1 var(--body);
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
 }
 .alloy-home-actions > a,
 .alloy-home-actions > button {
   cursor: pointer;
+  transition:
+    color 120ms ease-out,
+    background-color 120ms ease-out;
 }
-.alloy-home-actions > :is(a, button):hover,
+.alloy-home-actions > :is(a, button):hover {
+  color: var(--alloy-accent);
+  background: color-mix(in srgb, var(--alloy-accent) 10%, transparent);
+}
 .alloy-home-actions > button[aria-pressed="true"] {
   color: var(--alloy-accent);
+}
+.alloy-home-actions > button[aria-label^="Undo Repost"] {
+  color: var(--success, var(--alloy-accent));
 }
 .alloy-home-more {
   justify-self: center;
@@ -356,13 +497,13 @@
   margin: 8px 0;
 }
 .alloy-home-deleted {
-  padding: 12px;
+  padding: 14px 16px;
   border: 1px dashed var(--alloy-border);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: 12px;
   color: var(--alloy-muted);
 }
 .alloy-home-replies-title {
-  margin: 8px 0 0;
+  margin: 12px 0 0;
   font-size: var(--alloy-section-size);
 }
 .alloy-home-reply-composer {
@@ -375,9 +516,9 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 12px;
+  padding: 14px 16px;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--foundry-radius, 8px);
+  border-radius: 12px;
   background: var(--alloy-surface);
 }
 .alloy-home-signin p {
@@ -535,6 +676,15 @@
 }
 
 @media (max-width: 600px) {
+  .alloy-home-feed {
+    padding: 0 12px 64px;
+  }
+  .alloy-home-post {
+    padding: 14px 12px;
+  }
+  .alloy-home-composer {
+    padding: 12px;
+  }
   .alloy-home-profile {
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -545,17 +695,15 @@
   .alloy-home-image-draft {
     grid-template-columns: 80px minmax(0, 1fr) auto;
   }
-  .alloy-home-actions {
-    gap: 10px;
-  }
   .alloy-public-main {
-    padding: 12px;
+    padding: 12px 0;
   }
 }
 @media (max-width: 760px), (pointer: coarse) {
   .alloy-home-actions > :is(a, button),
   .alloy-home-tabs > button,
-  .alloy-home-menu-list > button {
+  .alloy-home-menu-list > button,
+  .alloy-home-code-copy {
     min-height: 44px;
   }
   .alloy-home-actions > :is(a, button) {

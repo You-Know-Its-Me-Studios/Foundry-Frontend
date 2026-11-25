@@ -363,9 +363,20 @@ function Shell() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  const sidebarCollapsed = collapsedPreference && wideViewport;
+  // Home, threads and profiles open with the rail collapsed so the feed leads. Expanding it there
+  // lasts while the member stays on Home; everywhere else the saved preference applies.
+  const onHome = isHomePath(location.pathname);
+  const [homeExpanded, setHomeExpanded] = useState(false);
+  useEffect(() => {
+    if (!onHome) setHomeExpanded(false);
+  }, [onHome]);
+  const sidebarCollapsed = (onHome ? !homeExpanded : collapsedPreference) && wideViewport;
   const tip = (label: string) => (sidebarCollapsed ? label : undefined);
   const collapseSidebar = (collapsed: boolean) => {
+    if (onHome) {
+      setHomeExpanded(!collapsed);
+      return;
+    }
     setSidebarCollapsed(collapsed);
     try {
       localStorage.setItem(sidebarKey, String(collapsed));

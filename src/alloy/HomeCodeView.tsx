@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { CODE_LANGUAGE_LABELS, type CodeLanguage } from "./homeText";
+import type { CodeLanguage } from "./homeText";
+import { HomeCodeCaption } from "./HomeCodeCaption";
 import { highlightPieces } from "./homeCode";
 
 /** A posted code block. It shows as plain text until its language support loads. */
@@ -18,7 +19,7 @@ export default function HomeCodeView({ code, language }: { code: string; languag
   }, [code, language]);
   return (
     <figure className="alloy-home-code">
-      <figcaption>{CODE_LANGUAGE_LABELS[language]}</figcaption>
+      <HomeCodeCaption code={code} language={language} />
       <pre>
         <code>
           {pieces

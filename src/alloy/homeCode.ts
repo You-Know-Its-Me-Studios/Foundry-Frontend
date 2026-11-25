@@ -27,7 +27,9 @@ const loaders: Record<Exclude<CodeLanguage, "plaintext">, () => Promise<Loaded>>
   shell: async () => stream((await import("@codemirror/legacy-modes/mode/shell")).shell),
   html: async () => (await import("@codemirror/lang-html")).html(),
   css: async () => (await import("@codemirror/lang-css")).css(),
-  sql: async () => (await import("@codemirror/lang-sql")).sql()
+  sql: async () => (await import("@codemirror/lang-sql")).sql(),
+  powershell: async () =>
+    stream((await import("@codemirror/legacy-modes/mode/powershell")).powerShell)
 };
 let StreamLanguageClass: typeof StreamLanguage | undefined;
 const stream = (mode: Parameters<typeof StreamLanguage.define>[0]) =>
@@ -79,7 +81,8 @@ const detectable: Partial<Record<CodeLanguage, string>> = {
   shell: "bash",
   html: "xml",
   css: "css",
-  sql: "sql"
+  sql: "sql",
+  powershell: "powershell"
 };
 let detector: Promise<typeof import("highlight.js/lib/core").default> | undefined;
 function hljs() {
@@ -97,7 +100,8 @@ function hljs() {
     import("highlight.js/lib/languages/bash"),
     import("highlight.js/lib/languages/xml"),
     import("highlight.js/lib/languages/css"),
-    import("highlight.js/lib/languages/sql")
+    import("highlight.js/lib/languages/sql"),
+    import("highlight.js/lib/languages/powershell")
   ]).then(([core, ...languages]) => {
     const names = [
       "csharp",
@@ -112,7 +116,8 @@ function hljs() {
       "bash",
       "xml",
       "css",
-      "sql"
+      "sql",
+      "powershell"
     ];
     languages.forEach((module, index) =>
       core.default.registerLanguage(names[index], module.default)

@@ -1589,10 +1589,11 @@
 .commerce-billing-help a {
   font-size: 15px;
 }
-/* In the wide discovery frame the plans, comparison and notes stop at a balanced width, still
- * starting at the shared left edge. */
-.commerce-pricing-page :is(.info-box, .commerce-membership-sale, .commerce-pricing-period, .commerce-pricing-grid, .commerce-pricing-trust, .commerce-comparison) {
+/* In the wide discovery frame the header, notes, plans, comparison and Marketplace plans stop at
+ * a balanced width, centered so wide screens show no empty band on the right. */
+.commerce-pricing-page :is(.browse-header, .info-box, .commerce-membership-sale, .commerce-pricing-period, .commerce-pricing-grid, .commerce-pricing-trust, .commerce-comparison, .commerce-commercial-copy) {
   max-width: 1320px;
+  margin-inline: auto;
 }
 .commerce-pricing-page .billing-toggle {
   border: 2px solid var(--outline);

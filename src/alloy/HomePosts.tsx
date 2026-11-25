@@ -17,12 +17,14 @@ import {
   DotsThree,
   ImageSquare,
   Heart,
+  LinkSimple,
   Trash,
   X
 } from "@phosphor-icons/react";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { useApp } from "../app/state";
+import { ImageLightbox } from "../components/ImageLightbox";
+import { useApp, usePerson } from "../app/state";
 import { alloyPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { services } from "../services";
@@ -32,8 +34,8 @@ import type { MediaAttachment } from "../domain/models";
 import { Avatar, ConfirmDialog, ErrorNotice, Modal } from "./ui";
 import { errorText, useAction } from "./state";
 import { homeApi, type HomePost, type LinkPreview } from "./homeApi";
+import { HomeCodeCaption } from "./HomeCodeCaption";
 import {
-  CODE_LANGUAGE_LABELS,
   MAX_BLOCKS,
   MAX_POST_UNITS,
   POST_LIMIT,
@@ -85,7 +87,7 @@ function PostText({ text }: { text: string }) {
 function CodePlain({ code, language }: { code: string; language: CodeLanguage }) {
   return (
     <figure className="alloy-home-code">
-      <figcaption>{CODE_LANGUAGE_LABELS[language]}</figcaption>
+      <HomeCodeCaption code={code} language={language} />
       <pre>
         <code>{code}</code>
       </pre>
@@ -227,6 +229,31 @@ export function PostCard({
   const [menu, setMenu] = useState(false),
     [reporting, setReporting] = useState(false),
     [removing, setRemoving] = useState(false);
+  const [viewing, setViewing] = useState(false),
+    [linkCopied, setLinkCopied] = useState(false);
+  useEffect(() => {
+    if (!linkCopied) return;
+    const timer = setTimeout(() => setLinkCopied(false), 1600);
+    return () => clearTimeout(timer);
+  }, [linkCopied]);
+  const copyLink = () =>
+    void navigator.clipboard
+      ?.writeText(new URL(postPath(post.id), window.location.origin).href)
+      .then(
+        () => setLinkCopied(true),
+        () => undefined
+      );
+  const shareButton = (
+    <button
+      type="button"
+      className="alloy-home-share"
+      aria-label={linkCopied ? "Link copied" : "Copy Link"}
+      onClick={copyLink}
+    >
+      <LinkSimple size={18} />
+      {linkCopied && <span>Copied</span>}
+    </button>
+  );
   const like = () =>
     void action.run(async () => {
       const on = !post.liked;
@@ -251,7 +278,7 @@ export function PostCard({
           className="alloy-home-avatar"
           aria-label={post.author.name}
         >
-          <Avatar person={post.author} />
+          <Avatar person={post.author} initials />
         </Link>
         <div className="alloy-home-post-main">
           <header className="alloy-home-post-head">
@@ -304,13 +331,21 @@ export function PostCard({
           )}
           <PostBlocks blocks={post.blocks} />
           {post.image && (
-            <ResponsiveMedia
-              mediaId={post.image.mediaId}
-              className="alloy-home-image"
-              alt={post.image.alt}
-              imageWidth={1200}
-              sizes="(max-width: 700px) 100vw, 600px"
-            />
+            <button
+              type="button"
+              className="alloy-home-image-open"
+              aria-label={post.image.alt ? `View image: ${post.image.alt}` : "View image"}
+              onClick={() => setViewing(true)}
+            >
+              <ResponsiveMedia
+                mediaId={post.image.mediaId}
+                src={post.image.src}
+                className="alloy-home-image"
+                alt={post.image.alt}
+                imageWidth={1200}
+                sizes="(max-width: 700px) 100vw, 600px"
+              />
+            </button>
           )}
           {post.link && <LinkCard link={post.link} />}
           <footer className="alloy-home-actions">
@@ -376,6 +411,7 @@ export function PostCard({
                 >
                   <BookmarkSimple size={18} weight={post.bookmarked ? "fill" : "regular"} />
                 </button>
+                {shareButton}
               </>
             ) : (
               <>
@@ -393,12 +429,19 @@ export function PostCard({
                   <Heart size={18} />
                   {post.likeCount > 0 && <span>{post.likeCount}</span>}
                 </span>
+                {shareButton}
               </>
             )}
           </footer>
           <ErrorNotice error={action.error} />
         </div>
       </div>
+      {viewing && post.image && (
+        <ImageLightbox
+          items={[{ mediaId: post.image.mediaId, src: post.image.src, alt: post.image.alt }]}
+          onClose={() => setViewing(false)}
+        />
+      )}
       {reporting && <ReportDialog post={post} close={() => setReporting(false)} />}
       {removing && (
         <ConfirmDialog
@@ -505,7 +548,8 @@ export function Composer({
   autoFocus?: boolean;
 }) {
   const { application, data, account } = useApp(),
-    profileId = data.session.profileId;
+    profileId = data.session.profileId,
+    me = usePerson();
   const [blocks, setBlocks] = useState<DraftBlock[]>(() => [textBlock()]);
   const [clientId, setClientId] = useState(() => crypto.randomUUID());
   const draftKey = useRef("");
@@ -630,134 +674,142 @@ export function Composer({
         publish();
       }}
     >
-      {blocks.map((block, index) =>
-        block.kind === "text" ? (
-          <TextSection
-            key={block.key}
-            label={replyTo ? "Reply" : "Post"}
-            placeholder={
-              index === 0 ? (replyTo ? "Write a reply" : "What are you making?") : "Add more text"
-            }
-            value={block.text}
-            disabled={action.pending}
-            autoFocus={autoFocus && index === 0}
-            onChange={text => change(block.key, { text })}
-          />
-        ) : (
-          <div key={block.key} className="alloy-home-code-draft">
-            <Suspense
-              fallback={
-                <textarea
-                  className="alloy-home-input"
-                  aria-label="Code"
-                  disabled
-                  value={block.code}
-                  readOnly
-                />
+      <div className="alloy-home-composer-avatar" aria-hidden="true">
+        <Avatar person={me} initials />
+      </div>
+      <div className="alloy-home-composer-body">
+        {blocks.map((block, index) =>
+          block.kind === "text" ? (
+            <TextSection
+              key={block.key}
+              label={replyTo ? "Reply" : "Post"}
+              placeholder={
+                index === 0 ? (replyTo ? "Write a reply" : "What are you making?") : "Add more text"
               }
-            >
-              <HomeCodeEditor
-                label="Code"
-                value={block.code}
-                language={block.language}
-                disabled={action.pending}
-                onChange={code => change(block.key, { code })}
-                onLanguage={language => change(block.key, { language })}
+              value={block.text}
+              disabled={action.pending}
+              autoFocus={autoFocus && index === 0}
+              onChange={text => change(block.key, { text })}
+            />
+          ) : (
+            <div key={block.key} className="alloy-home-code-draft">
+              <Suspense
+                fallback={
+                  <textarea
+                    className="alloy-home-input"
+                    aria-label="Code"
+                    disabled
+                    value={block.code}
+                    readOnly
+                  />
+                }
+              >
+                <HomeCodeEditor
+                  label="Code"
+                  value={block.code}
+                  language={block.language}
+                  disabled={action.pending}
+                  onChange={code => change(block.key, { code })}
+                  onLanguage={language => change(block.key, { language })}
+                />
+              </Suspense>
+              <button
+                type="button"
+                className="alloy-icon"
+                aria-label="Remove Code Block"
+                onClick={() => removeBlock(block.key)}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          )
+        )}
+        {image && (
+          <div className="alloy-home-image-draft">
+            <ResponsiveMedia
+              mediaId={image.id}
+              className="alloy-home-image"
+              alt=""
+              imageWidth={600}
+              sizes="300px"
+            />
+            <label className="alloy-field">
+              <span>Image Description (Optional)</span>
+              <input
+                value={imageAlt}
+                maxLength={1000}
+                onChange={event => setImageAlt(event.target.value)}
               />
-            </Suspense>
+            </label>
             <button
               type="button"
               className="alloy-icon"
-              aria-label="Remove Code Block"
-              onClick={() => removeBlock(block.key)}
+              aria-label="Remove Image"
+              onClick={() => setImage(undefined)}
             >
               <X size={16} />
             </button>
           </div>
-        )
-      )}
-      {image && (
-        <div className="alloy-home-image-draft">
-          <ResponsiveMedia
-            mediaId={image.id}
-            className="alloy-home-image"
-            alt=""
-            imageWidth={600}
-            sizes="300px"
+        )}
+        {preview && <LinkCard link={preview} />}
+        {uploading && (
+          <p className="alloy-muted" role="status">
+            Checking your image…
+          </p>
+        )}
+        <ErrorNotice error={uploadError || startError || action.error} />
+        <div className="alloy-home-composer-bar">
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            hidden
+            onChange={event => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              setStartError("");
+              void services.media
+                .upload(file, {
+                  destination: {
+                    key: destination,
+                    label: replyTo ? "Alloy Home Reply" : "Alloy Home Post",
+                    href: location.pathname + location.search,
+                    replace: true,
+                    silent: true
+                  }
+                })
+                .catch(error => setStartError(errorText(error)));
+            }}
           />
-          <label className="alloy-field">
-            <span>Image Description (Optional)</span>
-            <input
-              value={imageAlt}
-              maxLength={1000}
-              onChange={event => setImageAlt(event.target.value)}
-            />
-          </label>
           <button
             type="button"
             className="alloy-icon"
-            aria-label="Remove Image"
-            onClick={() => setImage(undefined)}
+            aria-label="Add Image"
+            disabled={!!image || uploading || action.pending}
+            onClick={() => fileInput.current?.click()}
           >
-            <X size={16} />
+            <ImageSquare size={20} />
+          </button>
+          <button
+            type="button"
+            className="alloy-icon"
+            aria-label="Add Code Block"
+            disabled={blocks.length + 2 > MAX_BLOCKS || action.pending}
+            onClick={addCode}
+          >
+            <Code size={20} />
+          </button>
+          <span
+            className={`alloy-home-count${over ? " is-over" : count >= POST_LIMIT - 20 ? " is-near" : ""}`}
+            aria-live="polite"
+          >
+            {count} / {POST_LIMIT}
+          </span>
+          <button className="alloy-primary" disabled={action.pending || over || empty || uploading}>
+            {replyTo ? "Reply" : "Post"}
           </button>
         </div>
-      )}
-      {preview && <LinkCard link={preview} />}
-      {uploading && (
-        <p className="alloy-muted" role="status">
-          Checking your image…
-        </p>
-      )}
-      <ErrorNotice error={uploadError || startError || action.error} />
-      <div className="alloy-home-composer-bar">
-        <input
-          ref={fileInput}
-          type="file"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          hidden
-          onChange={event => {
-            const file = event.target.files?.[0];
-            event.target.value = "";
-            if (!file) return;
-            setStartError("");
-            void services.media
-              .upload(file, {
-                destination: {
-                  key: destination,
-                  label: replyTo ? "Alloy Home Reply" : "Alloy Home Post",
-                  href: location.pathname + location.search,
-                  replace: true,
-                  silent: true
-                }
-              })
-              .catch(error => setStartError(errorText(error)));
-          }}
-        />
-        <button
-          type="button"
-          className="alloy-icon"
-          aria-label="Add Image"
-          disabled={!!image || uploading || action.pending}
-          onClick={() => fileInput.current?.click()}
-        >
-          <ImageSquare size={20} />
-        </button>
-        <button
-          type="button"
-          className="alloy-icon"
-          aria-label="Add Code Block"
-          disabled={blocks.length + 2 > MAX_BLOCKS || action.pending}
-          onClick={addCode}
-        >
-          <Code size={20} />
-        </button>
-        <span className={`alloy-home-count${over ? " is-over" : ""}`} aria-live="polite">
-          {count} / {POST_LIMIT}
-        </span>
-        <button className="alloy-primary" disabled={action.pending || over || empty || uploading}>
-          {replyTo ? "Reply" : "Post"}
-        </button>
       </div>
     </form>
   );

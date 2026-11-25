@@ -250,31 +250,33 @@ export function HomeFeedPage() {
   ];
   return (
     <div className="alloy-page alloy-home-feed">
-      <header className="alloy-home-feed-head">
-        <h1>Home</h1>
-      </header>
-      {signedIn && (
-        <div className="alloy-home-tabs" role="tablist" aria-label="Home">
-          {tabs.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              onClick={() =>
-                setParams(item.id === "feed" ? {} : { tab: item.id }, { replace: true })
-              }
-            >
-              {item.label}
-              {item.id === "activity" && unread > 0 && (
-                <span className="alloy-count" aria-label={`${unread} new`}>
-                  {unread > 99 ? "99+" : unread}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-      )}
+      <div className="alloy-home-top">
+        <header className="alloy-home-feed-head">
+          <h1>Home</h1>
+        </header>
+        {signedIn && (
+          <div className="alloy-home-tabs" role="tablist" aria-label="Home">
+            {tabs.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                onClick={() =>
+                  setParams(item.id === "feed" ? {} : { tab: item.id }, { replace: true })
+                }
+              >
+                {item.label}
+                {item.id === "activity" && unread > 0 && (
+                  <span className="alloy-count" aria-label={`${unread} new`}>
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
       {tab === "feed" && (
         <>
           <Composer onPosted={post => feed.setItems(current => [post, ...current])} />
@@ -359,7 +361,7 @@ function HomeThread({ postId }: { postId: string }) {
       {thread && (
         <>
           {root ? (
-            <div id={`post-${root.id}`}>
+            <div id={`post-${root.id}`} className="alloy-home-list">
               <PostCard
                 post={root}
                 focused={thread.focusId === root.id}
