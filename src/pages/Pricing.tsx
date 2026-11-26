@@ -329,15 +329,12 @@ export function Pricing() {
                           </li>
                         ))}
                       </ul>
-                      {/* Complimentary full access has no use for credits, as on Billing. */}
-                      {!fullAccess && (
-                        <PurchaseButton
-                          kind={pack.kind}
-                          title="Buy"
-                          className={pack.kind === selectedPack ? "button" : "button subtle"}
-                          next={packReturn(pack.kind)}
-                        />
-                      )}
+                      <PurchaseButton
+                        kind={pack.kind}
+                        title="Buy"
+                        className={pack.kind === selectedPack ? "button" : "button subtle"}
+                        next={packReturn(pack.kind)}
+                      />
                     </section>
                   ))}
                 </div>
