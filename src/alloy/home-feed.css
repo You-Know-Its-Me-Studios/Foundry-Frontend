@@ -410,6 +410,10 @@
   overflow-wrap: break-word;
   pointer-events: none;
 }
+/* A trailing link that will give way to its card once posted. */
+.alloy-home-input-mirror .alloy-home-input-faded {
+  opacity: 0.45;
+}
 .alloy-home-input-mirror mark,
 .alloy-app :is(.alloy-home-code-host) :is(.alloy-home-code-over, .alloy-home-code-over *) {
   border-radius: 2px;
@@ -418,7 +422,7 @@
 }
 .alloy-app
   .alloy-home-composer
-  .alloy-home-input-wrap[data-over]
+  .alloy-home-input-wrap[data-mirror]
   > textarea.alloy-home-input:is(*, :hover, :focus, :focus-visible) {
   position: relative;
   color: transparent;

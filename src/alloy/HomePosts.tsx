@@ -1,4 +1,5 @@
 import {
+  Fragment,
   lazy,
   Suspense,
   useEffect,
@@ -71,6 +72,7 @@ import {
   postUnits,
   publishBlocks,
   textLinks,
+  trailingLink,
   type CodeLanguage,
   type PostBlock
 } from "./homeText";
@@ -104,20 +106,23 @@ export function timeAgo(value: string) {
   return new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-/** Text with its links made clickable. Line breaks show as typed. */
-function PostText({ text }: { text: string }) {
+/** Text with its links made clickable. Line breaks show as typed. From `hideFrom`, a trailing link
+ * and what follows it give way to that link's card. */
+function PostText({ text, hideFrom }: { text: string; hideFrom?: number }) {
+  const shown = hideFrom === undefined ? text : text.slice(0, hideFrom).trimEnd();
+  if (!shown) return null;
   const parts: ReactNode[] = [];
   let last = 0;
-  for (const link of textLinks(text)) {
-    if (link.index > last) parts.push(text.slice(last, link.index));
+  for (const link of textLinks(shown)) {
+    if (link.index > last) parts.push(shown.slice(last, link.index));
     parts.push(
-      <a key={link.index} href={link.url} target="_blank" rel="noopener noreferrer nofollow ugc">
-        {link.url.replace(/^https?:\/\//, "")}
+      <a key={link.index} href={link.href} target="_blank" rel="noopener noreferrer nofollow ugc">
+        {link.url.replace(/^https?:\/\//i, "")}
       </a>
     );
     last = link.index + link.url.length;
   }
-  parts.push(text.slice(last));
+  parts.push(shown.slice(last));
   return <p className="alloy-home-text">{parts}</p>;
 }
 function CodePlain({ code, language }: { code: string; language: CodeLanguage }) {
@@ -130,12 +135,23 @@ function CodePlain({ code, language }: { code: string; language: CodeLanguage })
     </figure>
   );
 }
-export function PostBlocks({ blocks }: { blocks: PostBlock[] }) {
+export function PostBlocks({
+  blocks,
+  hide
+}: {
+  blocks: PostBlock[];
+  /** A trailing link its card stands in for (trailingLink). */
+  hide?: { block: number; from: number };
+}) {
   return (
     <div className="alloy-home-body">
       {blocks.map((block, index) =>
         block.kind === "text" ? (
-          <PostText key={index} text={block.text} />
+          <PostText
+            key={index}
+            text={block.text}
+            hideFrom={hide?.block === index ? hide.from : undefined}
+          />
         ) : (
           <Suspense
             key={index}
@@ -480,7 +496,11 @@ export function PostCard({
               </Link>
             </p>
           )}
-          <PostBlocks blocks={post.blocks} />
+          {/* A first link that ends the post gives way to its card; with no card it stays. */}
+          <PostBlocks
+            blocks={post.blocks}
+            hide={post.cardFromLink ? trailingLink(post.blocks) : undefined}
+          />
           {post.image && (
             <button
               type="button"
@@ -822,7 +842,8 @@ function TextSection({
   placeholder,
   disabled,
   autoFocus,
-  overFrom
+  overFrom,
+  fadeFrom
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -832,6 +853,9 @@ function TextSection({
   autoFocus?: boolean;
   /** Where the text passes the post limit; from there it shows in red. Display only. */
   overFrom?: number;
+  /** Where a trailing link starts whose card will stand in for it once posted; from there the
+   * text shows faded. Display only. */
+  fadeFrom?: number;
 }) {
   const field = useRef<HTMLTextAreaElement>(null),
     caret = useRef<number | undefined>(undefined);
@@ -841,15 +865,28 @@ function TextSection({
       caret.current = undefined;
     }
   });
-  const over = overFrom !== undefined;
-  // Over the limit, a copy of the text under the field shows what to cut in red while the field's
-  // own text turns transparent; the member's text itself is never changed.
+  const mirrored = overFrom !== undefined || fadeFrom !== undefined;
+  // A copy of the text under the field shows what is over the limit in red and a link that will
+  // become its card faded, while the field's own text turns transparent; the member's text itself
+  // is never changed.
+  const cuts = [...new Set([0, overFrom ?? value.length, fadeFrom ?? value.length, value.length])].sort(
+    (a, b) => a - b
+  );
   return (
-    <div className="alloy-home-input-wrap" data-over={over || undefined}>
-      {over && (
+    <div className="alloy-home-input-wrap" data-mirror={mirrored || undefined}>
+      {mirrored && (
         <div className="alloy-home-input alloy-home-input-mirror" aria-hidden="true">
-          {value.slice(0, overFrom)}
-          <mark>{value.slice(overFrom)}</mark>
+          {cuts.slice(0, -1).map((from, index) => {
+            const part = value.slice(from, cuts[index + 1]);
+            const marked = overFrom !== undefined && from >= overFrom ? <mark>{part}</mark> : part;
+            return fadeFrom !== undefined && from >= fadeFrom ? (
+              <span key={from} className="alloy-home-input-faded">
+                {marked}
+              </span>
+            ) : (
+              <Fragment key={from}>{marked}</Fragment>
+            );
+          })}
         </div>
       )}
       <textarea
@@ -919,6 +956,7 @@ export function Composer({
     [startError, setStartError] = useState("");
   // A Foundry link in the text shows its card; work attached from Foundry takes its place.
   const [linkEmbed, setLinkEmbed] = useState<FoundryEmbed | null>(null),
+    [cardFor, setCardFor] = useState<string>(),
     [attached, setAttached] = useState<FoundryEmbed>(),
     [tag, setTag] = useState<HomeTag>();
   const action = useAction();
@@ -989,6 +1027,7 @@ export function Composer({
     if (!link) {
       setPreview(null);
       setLinkEmbed(null);
+      setCardFor(undefined);
       return;
     }
     const controller = new AbortController();
@@ -998,10 +1037,12 @@ export function Composer({
         .then(result => {
           setPreview(result.preview);
           setLinkEmbed(result.embed);
+          setCardFor(link);
         })
         .catch(() => {
           setPreview(null);
           setLinkEmbed(null);
+          setCardFor(undefined);
         });
     }, 500);
     return () => {
@@ -1079,11 +1120,20 @@ export function Composer({
       setPicked(undefined);
       setPreview(null);
       setLinkEmbed(null);
+      setCardFor(undefined);
       setAttached(undefined);
       setTag(undefined);
       setClientId(crypto.randomUUID());
       onPosted(post);
     });
+  // As on the posted card: a trailing first link fades once its card shows here. Attached work in
+  // place of the link's own Foundry card means the link has no card.
+  const linkCard =
+    cardFor === link &&
+    (!!preview ||
+      (!!linkEmbed &&
+        (!attached || (attached.kind === linkEmbed.kind && attached.id === linkEmbed.id))));
+  const fade = linkCard ? trailingLink(blocks) : undefined;
   const empty =
     !blocks.some(block => (block.kind === "text" ? block.text.trim() : block.code.trim())) &&
     !image &&
@@ -1110,6 +1160,7 @@ export function Composer({
               disabled={action.pending}
               autoFocus={autoFocus && index === 0}
               overFrom={overFrom[index]}
+              fadeFrom={fade?.block === index ? fade.from : undefined}
               onChange={text => change(block.key, { text })}
             />
           ) : (

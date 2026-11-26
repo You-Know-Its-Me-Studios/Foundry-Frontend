@@ -79,6 +79,9 @@ export type HomePost = {
   image?: { mediaId?: string; src?: string; alt: string };
   link?: LinkPreview;
   resolvedEmbed?: FoundryEmbed;
+  /** The card shown is the post's first link's card, so a first link that ends the post gives way
+   * to it. */
+  cardFromLink?: boolean;
   replyToId?: string;
   rootId?: string;
   replyingTo?: HomePerson;
