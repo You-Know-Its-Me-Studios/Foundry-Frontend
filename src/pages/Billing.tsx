@@ -41,6 +41,8 @@ import {
 import { openStripeWindow } from "../services/stripe-window";
 import { supportContactEmail } from "../content/legal-contact";
 import "../courses/courseLearner.css";
+const isPack = (order: Order) => order.kind.startsWith("amity-pack-");
+
 export function Billing() {
   const { application, toast } = useApp();
   const [params, setParams] = useSearchParams();
@@ -71,6 +73,8 @@ export function Billing() {
   const state = useExpansion(`billing:${page}`, () =>
       expansionServices.commerce.account(page, true)
     ),
+    // The credit pack refund rule, shown with a pack's refund request.
+    pricing = useExpansion("pricing", () => expansionServices.commerce.pricing()),
     task = useTask(),
     person = usePerson(),
     [cancel, setCancel] = useState(false),
@@ -468,7 +472,7 @@ export function Billing() {
                                 openRefund(o);
                               }}
                             >
-                              Request or Approve Refund
+                              {isPack(o) ? "Request Refund" : "Request or Approve Refund"}
                             </button>
                           )}
                       </div>
@@ -687,9 +691,15 @@ export function Billing() {
                 rows={5}
               />
             </Field>
-            <p className="small muted">
-              Buyers submit a request. Sellers can approve eligible refunds.
-            </p>
+            {isPack(refund) ? (
+              pricing.data?.amityPackRefunds && (
+                <p className="small muted">{pricing.data.amityPackRefunds}</p>
+              )
+            ) : (
+              <p className="small muted">
+                Buyers submit a request. Sellers can approve eligible refunds.
+              </p>
+            )}
             {!decline && refundIntent && (
               <p role="status">
                 This request's identity and reason are preserved. Continuing resumes the same

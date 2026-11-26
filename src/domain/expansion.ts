@@ -823,6 +823,8 @@ export interface ExpansionServices {
       amityAvailableOn?: string;
       /** The one-time Amity AI credit packs: amount in cents and the credits each adds. */
       amityPacks: { kind: Extract<OrderKind, `amity-pack-${string}`>; amount: number; credits: number }[];
+      /** The credit pack refund rule, as a pack's purchase terms state it. */
+      amityPackRefunds: string;
     }>;
     account(page?: number, history?: boolean): Promise<CommerceAccount>;
     quote(input: {

@@ -2,11 +2,11 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-11-23-launch-1",
-    "publicVersion": "3.13",
-    "effectiveAt": "2026-11-23T05:00:00.000Z",
+    "version": "2026-12-27-credit-packs-1",
+    "publicVersion": "3.14",
+    "effectiveAt": "2026-12-27T05:00:00.000Z",
     "revision": {
-      "kind": "routine",
+      "kind": "express",
       "previousId": "$latest"
     },
     "operator": {
@@ -98,6 +98,7 @@
           "Paid-service offers and requests shared in Foundry’s community must link to the relevant Foundry listing, and members must use available application, invitation, offer, scope, and delivery controls for that opportunity. Discussions may use Alloy or other communication tools. No requirement applies to an unavailable checkout and no fee is created solely by a direct payment made while the relevant Foundry payment workflow was unavailable. Processing requirements and fees apply only when available, clearly disclosed, and agreed before becoming payable; they cannot be imposed retroactively on earlier free activity.",
           "The Foundry Commercial Access Agreement is required to start or join a paid project: you must sign it before you publish a project with paid roles, take one over or join one. It requires separate explicit acceptance; accepting these Terms does not sign it. The anti-circumvention rule and moderation standards in these Terms and the Community Guidelines apply whether or not you have signed it.",
           "Foundry’s current membership prices and platform fees are listed on the Pricing page. We give at least 30 days’ notice before a price or fee increase applies to you. An increase never applies to a period you have already paid for or to a sale already made.",
+          "Amity AI credit packs are one-time purchases of credits that never expire. Credit packs are non-refundable, except where the law requires it, or if you were charged twice or your credits never arrived.",
           "Payment processing services for sellers on Foundry are provided by Stripe and are subject to the Stripe Connected Account Agreement (stripe.com/legal/connect-account), which includes the Stripe Services Agreement (stripe.com/legal/ssa). By agreeing to these Terms or continuing to operate as a seller on Foundry, you agree to be bound by those agreements, as Stripe may modify them from time to time. As a condition of Foundry enabling payment processing through Stripe, you agree to give Foundry accurate and complete information about you and your business, and you authorize Foundry to share it, and transaction information related to your use of Stripe’s payment processing services, with Stripe. Stripe’s Privacy Policy (stripe.com/privacy) explains how Stripe handles personal information."
         ]
       },
