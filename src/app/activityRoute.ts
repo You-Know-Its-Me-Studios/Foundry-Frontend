@@ -15,6 +15,7 @@ export function routePattern(path: string): string {
     "/projects",
     "/people",
     "/pricing",
+    "/developers/mcp",
     "/help",
     "/workspace",
     "/workspace/storefront",

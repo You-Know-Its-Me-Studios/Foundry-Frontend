@@ -9,6 +9,7 @@ import { pageStructuredData, serializeStructuredData, SOCIAL_IMAGE } from "../sr
 import { readBreadcrumbs, readPublicFacts, type Breadcrumb, type PublicFacts } from "../src/domain/public-facts";
 import { canonicalPathFor, indexes, paginationSuffix, robotsFor, type RobotsDirective } from "../src/domain/seo";
 import { ROADMAP_INTRO, roadmapMarkdown } from "../src/content/roadmap";
+import { DEVELOPERS_MCP_INTRO, developersMcpMarkdown } from "../src/content/developers-mcp";
 import { PublicHeader } from "./HomeDocument";
 import { FoundryFooter } from "../src/components/FoundryFooter";
 import { PublicPageDocument } from "./PublicDocument";
@@ -121,6 +122,10 @@ function staticContent(path: string, query = "", apiBase = ""): PageContent | un
   if (path === "/roadmap") {
     const snapshot = publicSnapshot(path, query);
     return { path, title: informationMetadata[path].title, description: ROADMAP_INTRO, snapshot, html: renderPublic(snapshot, apiBase), markdown: roadmapMarkdown() };
+  }
+  if (path === "/developers/mcp") {
+    const snapshot = publicSnapshot(path, query);
+    return { path, title: informationMetadata[path].title, description: DEVELOPERS_MCP_INTRO, snapshot, html: renderPublic(snapshot, apiBase), markdown: developersMcpMarkdown() };
   }
   if (!informative.includes(path)) return;
   const sections = path === "/help" ? faq.flatMap(group => group.items.map(([title, body], index) => ({ id: `${group.id}-${index}`, title, body }))) : pages[path.slice(1)].sections;

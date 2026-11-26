@@ -238,7 +238,7 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
             </Field>
           ) : security.data.emailConfirmation ? (
             <Field label="Code Sent to Your Email" required>
-              <CodeInput length={6} value={code} onChange={setCode} disabled={task.pending} />
+              <CodeInput length={6} value={code} onChange={setCode} disabled={task.pending} required />
             </Field>
           ) : (
             <div className="actions">
@@ -346,7 +346,9 @@ function ActivityLog() {
   const first = useResource(signal => agentsApi.activity(1, signal), "agent-activity");
   const [more, setMore] = useState<{ items: AgentActivityEntry[]; next?: number }>();
   const task = useTask();
-  const items = [...(first.data?.items ?? []), ...(more?.items ?? [])];
+  // Pages are counted from the newest entry, so a change made between pages can repeat one; each shows once.
+  const shown = new Set<string>();
+  const items = [...(first.data?.items ?? []), ...(more?.items ?? [])].filter(entry => !shown.has(entry.id) && !!shown.add(entry.id));
   const next = more ? more.next : first.data?.next;
   return (
     <section className="panel form-stack" aria-labelledby="agents-activity">
