@@ -31,6 +31,42 @@ export const roadmap: RoadmapItem[] = [
     date: "2026-11-27"
   },
   {
+    id: "alloy-home",
+    stage: "shipped",
+    title: "Alloy Home: Share What You’re Building",
+    summary:
+      "Alloy now opens on Home, a public feed where builders post updates, code with highlighting and one-click copy, images, and live cards for Marketplace products, courses and projects. Reply, like, repost, bookmark and follow; switch between For You and Following, filter by Shipped, Build Log, Feedback, Code or Recruiting, or search. Activity keeps your new followers, replies, reposts and likes, and Home Base is now Dashboard.",
+    area: "Alloy",
+    date: "2026-11-25"
+  },
+  {
+    id: "site-overhaul",
+    stage: "shipped",
+    title: "A Calmer Foundry and Alloy That Fit Your Phone",
+    summary:
+      "A calmer look with distinct light and dark themes, Foundry’s own icon set everywhere, and Google and GitHub sign-in buttons that follow their brand guidelines. Every page fits a phone with larger touch targets, images open full screen with a tap, and cards open from anywhere you click.",
+    area: "Foundry",
+    date: "2026-11-25"
+  },
+  {
+    id: "package-xray-proofline",
+    stage: "shipped",
+    title: "Package X-Ray and Proofline",
+    summary:
+      "Package X-Ray shows what a Marketplace product’s files contain and how they were inspected before you download. Proofline is Foundry’s earned approval mark for creators with a verified identity, shipped work, real users and good standing, and your Workspace tracks your progress toward it.",
+    area: "Marketplace",
+    date: "2026-11-25"
+  },
+  {
+    id: "course-sections",
+    stage: "shipped",
+    title: "Course Sections and Unit Types",
+    summary:
+      "Course authors can add sections, move lessons into them and remove them without losing lessons, label each item with a unit type learners can see, write Practical Exercises in a two-column editor with guidance tabs, and keep the Insert bar in view while writing.",
+    area: "Learning",
+    date: "2026-11-25"
+  },
+  {
     id: "amity-usage",
     stage: "shipped",
     title: "Simpler Amity AI and Project Applications",
