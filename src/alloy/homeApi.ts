@@ -191,8 +191,13 @@ export const homeApi = {
     request<{ on: boolean }>(`${base}/posts/${at(id)}/bookmark`, "POST", { on }),
   follow: (id: string, on: boolean) =>
     request<{ on: boolean }>(`${base}/people/${at(id)}/follow`, "POST", { on }),
-  attachables: (signal?: AbortSignal) =>
-    request<{ items: FoundryEmbed[] }>(`${base}/my-attachables`, "GET", undefined, { signal }),
+  attachables: (q: string, signal?: AbortSignal) =>
+    request<{ items: FoundryEmbed[] }>(
+      `${base}/my-attachables${q ? `?${new URLSearchParams({ q })}` : ""}`,
+      "GET",
+      undefined,
+      { signal }
+    ),
   reportReasons: (signal?: AbortSignal) =>
     request<{ reasons: { code: string; label: string }[] }>(
       `${base}/report-reasons`,

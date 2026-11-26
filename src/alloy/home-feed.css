@@ -392,6 +392,38 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
+.alloy-home-popover-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 2px 4px;
+  padding: 0 12px;
+  border: 1px solid var(--alloy-border);
+  border-radius: 999px;
+  background: var(--alloy-bg);
+  color: var(--alloy-muted);
+}
+.alloy-home-popover-search:focus-within {
+  border-color: var(--alloy-accent);
+  color: var(--alloy-accent);
+}
+.alloy-app .alloy-home-popover-search input,
+.alloy-app .alloy-home-popover-search input:is(:hover, :focus, :focus-visible) {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: var(--alloy-text);
+  font: 14px / 1.4 var(--body);
+}
+.alloy-home-popover-search input::-webkit-search-cancel-button {
+  display: none;
+}
 .alloy-home-popover-note {
   display: flex;
   justify-content: center;

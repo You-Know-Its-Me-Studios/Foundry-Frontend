@@ -34,8 +34,12 @@ export function useOptimisticToggle(
         }
         setError("");
       } catch (cause) {
-        latest.current = saved.current;
-        show(saved.current);
+        // Only a state the server does not hold is put back; after an even number of quick taps
+        // the screen already shows the saved state, and showing it again would move the count.
+        if (latest.current !== saved.current) {
+          latest.current = saved.current;
+          show(saved.current);
+        }
         setError(errorText(cause));
       } finally {
         sending.current = false;

@@ -53,10 +53,10 @@ export function isHomePath(pathname: string) {
 }
 
 /** Lists already shown in this tab, so Back returns to a list exactly as it was. */
-const shownLists = new Map<string, { items: unknown[]; next?: string }>();
-function remember(key: string, items: unknown[], next?: string) {
+const shownLists = new Map<string, { items: unknown[]; next?: string; pages: number }>();
+function remember(key: string, items: unknown[], next: string | undefined, pages: number) {
   shownLists.delete(key);
-  shownLists.set(key, { items, next });
+  shownLists.set(key, { items, next, pages });
   if (shownLists.size > 12) shownLists.delete(shownLists.keys().next().value as string);
 }
 /** A post changed or deleted in its thread changes in the lists Back returns to. */
@@ -83,8 +83,9 @@ const entryKey = (item: { id: string; entryId?: string }) => item.entryId || ite
 
 /**
  * A cursor-paged list. Coming back to it (Back or Forward) shows it as it was, every page
- * loaded, with the page's scroll position restored by the shell; it refreshes the next time the
- * window regains focus. Anything else loads it fresh.
+ * loaded, with the page's scroll position restored by the shell. A list showing only its first
+ * page refreshes when the window regains focus; a longer one stays put so the reader keeps their
+ * place. Anything else loads it fresh.
  */
 function usePaged<T extends { id: string; entryId?: string }>(
   load: (after?: string, signal?: AbortSignal) => Promise<HomePage<T>>,
@@ -92,23 +93,32 @@ function usePaged<T extends { id: string; entryId?: string }>(
   enabled = true
 ) {
   const returning = useNavigationType() === "POP";
-  const [list, setList] = useState<{ key: string; items: T[]; next?: string }>(() => {
-    const kept = returning ? shownLists.get(key) : undefined;
-    return kept ? { key, items: kept.items as T[], next: kept.next } : { key: "", items: [] };
-  });
+  const [list, setList] = useState<{ key: string; items: T[]; next?: string; pages: number }>(
+    () => {
+      // Only a list on screen comes back; a hidden tab loads fresh when it is opened.
+      const kept = returning && enabled ? shownLists.get(key) : undefined;
+      return kept
+        ? { key, items: kept.items as T[], next: kept.next, pages: kept.pages }
+        : { key: "", items: [], pages: 0 };
+    }
+  );
   const restored = useRef(list.key),
     current = useRef(key),
     latest = useRef(load),
-    loadingMore = useRef(false);
+    loadingMore = useRef(false),
+    pages = useRef(0);
   current.current = key;
   latest.current = load;
+  const loaded = list.key === key;
+  pages.current = loaded ? list.pages : 0;
   const [error, setError] = useState("");
   const refresh = useCallback(async (signal?: AbortSignal) => {
     const forKey = current.current;
     setError("");
     try {
       const page = await latest.current(undefined, signal);
-      if (forKey === current.current) setList({ key: forKey, items: page.items, next: page.next });
+      if (forKey === current.current)
+        setList({ key: forKey, items: page.items, next: page.next, pages: 1 });
     } catch (cause) {
       if (!signal?.aborted && forKey === current.current) setError(errorText(cause));
     }
@@ -120,16 +130,17 @@ function usePaged<T extends { id: string; entryId?: string }>(
       restored.current = "";
       void refresh(controller.signal);
     }
-    const focus = () => void refresh();
+    const focus = () => {
+      if (pages.current <= 1) void refresh();
+    };
     window.addEventListener("focus", focus);
     return () => {
       controller.abort();
       window.removeEventListener("focus", focus);
     };
   }, [key, enabled, refresh]);
-  const loaded = list.key === key;
   useEffect(() => {
-    if (enabled && loaded) remember(key, list.items, list.next);
+    if (enabled && loaded) remember(key, list.items, list.next, list.pages);
   }, [enabled, loaded, key, list]);
   const more = useAction();
   return {
@@ -154,7 +165,8 @@ function usePaged<T extends { id: string; entryId?: string }>(
             return {
               ...state,
               items: [...state.items, ...page.items.filter(item => !shown.has(entryKey(item)))],
-              next: page.next
+              next: page.next,
+              pages: state.pages + 1
             };
           });
         } finally {
@@ -253,7 +265,11 @@ const ActivityIcon = ({ kind }: { kind: HomeActivity["kind"] }) =>
   );
 
 function ActivityList({ onSeen }: { onSeen: () => void }) {
-  const list = usePaged((after, signal) => homeApi.activity(after, signal), "activity");
+  const { data } = useApp();
+  const list = usePaged(
+    (after, signal) => homeApi.activity(after, signal),
+    `activity:${data.session.profileId || ""}`
+  );
   const marked = useRef(false);
   useEffect(() => {
     if (list.loading || list.error || marked.current) return;

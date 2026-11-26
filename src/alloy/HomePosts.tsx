@@ -20,6 +20,7 @@ import {
   ImageSquare,
   Heart,
   LinkSimple,
+  MagnifyingGlass,
   Package,
   Plus,
   Trash,
@@ -571,25 +572,39 @@ const attachableLine = (item: FoundryEmbed) =>
       ? `${item.priceLabel} · ${item.lessonCount} ${item.lessonCount === 1 ? "Lesson" : "Lessons"}`
       : item.tagline || `${item.openRoles} ${item.openRoles === 1 ? "Open Role" : "Open Roles"}`;
 
-/** Attach from Foundry: the member's own published products and courses and public projects. */
+/** Attach from Foundry: the member's own published products and courses and public projects, up
+ * to ten of each, with a search of their titles to reach the rest. */
 function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
   const [open, setOpen] = useState(false),
+    [query, setQuery] = useState(""),
     [items, setItems] = useState<FoundryEmbed[]>(),
     [error, setError] = useState(""),
     [attempt, setAttempt] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   useDismiss(box, open, () => setOpen(false));
+  const q = query.trim();
   useEffect(() => {
-    if (!open || items) return;
+    if (!open) return;
     const controller = new AbortController();
-    homeApi.attachables(controller.signal).then(
-      result => setItems(result.items),
-      cause => {
-        if (!controller.signal.aborted) setError(errorText(cause));
-      }
+    // A search waits for a pause in typing, so each keystroke is not a request.
+    const timer = setTimeout(
+      () =>
+        homeApi.attachables(q, controller.signal).then(
+          result => {
+            setError("");
+            setItems(result.items);
+          },
+          cause => {
+            if (!controller.signal.aborted) setError(errorText(cause));
+          }
+        ),
+      q ? 250 : 0
     );
-    return () => controller.abort();
-  }, [open, items, attempt]);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [open, q, attempt]);
   return (
     <div className="alloy-home-menu-anchor" ref={box}>
       <button
@@ -597,15 +612,31 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
         className="alloy-icon"
         aria-label="Attach from Foundry"
         title="Attach a Product, Course, or Project"
-        aria-haspopup="menu"
+        aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(value => !value)}
       >
         <Package size={20} />
       </button>
       {open && (
-        <div className="alloy-home-popover" role="menu" aria-label="Attach from Foundry">
+        <div className="alloy-home-popover" role="dialog" aria-label="Attach from Foundry">
           <p className="alloy-home-popover-title">Attach from Foundry</p>
+          <label className="alloy-home-popover-search">
+            <MagnifyingGlass size={16} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search your products, courses and projects"
+              placeholder="Search your work"
+              maxLength={100}
+              autoFocus
+              value={query}
+              onChange={event => setQuery(event.target.value)}
+              // Enter searches here; it never sends the post this menu sits in.
+              onKeyDown={event => {
+                if (event.key === "Enter") event.preventDefault();
+              }}
+            />
+          </label>
           {!items && !error && (
             <span className="alloy-home-popover-note" role="status" aria-label="Loading your work">
               <LoadingIcon size={18} />
@@ -620,14 +651,15 @@ function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
           />
           {items && !items.length && (
             <p className="alloy-home-popover-note">
-              Publish a product or course, or a public project, on Foundry to attach it here.
+              {q
+                ? `Nothing of yours matches "${q}".`
+                : "Publish a product or course, or a public project, on Foundry to attach it here."}
             </p>
           )}
           {items?.map(item => (
             <button
               key={`${item.kind}:${item.id}`}
               type="button"
-              role="menuitem"
               className="alloy-home-attachable"
               onClick={() => {
                 onPick(item);
