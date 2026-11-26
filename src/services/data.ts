@@ -89,7 +89,7 @@ export function resourceAffected(key: string, path: string) {
   if (/^alloy-account:/.test(key)) return /^\/(?:auth|alloy\/account|profiles)(?:\/|$)/.test(path);
   if (/^alloy-shared-notifications:/.test(key)) return /^\/workspace\/preferences/.test(path);
   if (
-    /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|amity-requests:|amity-usage|alloy-search:|alloy-activity:|alloy-invite:)/.test(
+    /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-task-comments:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|amity-requests:|amity-usage|alloy-search:|alloy-activity:|alloy-invite:)/.test(
       key
     )
   ) {
@@ -98,7 +98,7 @@ export function resourceAffected(key: string, path: string) {
     const hub = path.match(/^\/alloy\/communities\/([^/?]+)/)?.[1];
     if (
       hub &&
-      /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:)/.test(key)
+      /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-task-comments:|board-options:)/.test(key)
     )
       return key.split(":")[1] === decodeURIComponent(hub);
     return /^\/alloy\//.test(path);

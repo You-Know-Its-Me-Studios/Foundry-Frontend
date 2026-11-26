@@ -5,6 +5,8 @@ import { errorText, useAlloy, useResource } from "./state";
 import { Avatar, Loading, messageClock } from "./ui";
 
 const COMMENT_LIMIT = 4000;
+/** After posting, later pages are loaded up to this many so the new comment shows. */
+const MAX_PAGES = 20;
 const commentDate = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
 const when = (value: string) => {
   const date = new Date(value);
@@ -29,17 +31,17 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
     [error, setError] = useState(""),
     [status, setStatus] = useState("");
   const refresh = first.refresh;
+  // Events name only the Hub, so a comment on any of its cards refreshes the first page here;
+  // loaded later pages stay, and the list shows each comment once.
   useEffect(
     () =>
       messaging.onEvent(event => {
-        if (event.type === "task.commented" && event.communityId === hub) {
-          setMore(undefined);
-          void refresh();
-        }
+        if (event.type === "task.commented" && event.communityId === hub) void refresh();
       }),
     [messaging, hub, refresh]
   );
-  const items = [...(first.data?.items ?? []), ...(more?.items ?? [])];
+  const shown = new Set<string>();
+  const items = [...(first.data?.items ?? []), ...(more?.items ?? [])].filter(comment => !shown.has(comment.id) && !!shown.add(comment.id));
   const people = new Map([...(first.data?.people ?? []), ...(more?.people ?? [])].map(person => [person.id, person]));
   const next = more ? more.next : first.data?.next;
 
@@ -60,6 +62,20 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
       setPending(false);
     }
   };
+  /** Reloads the thread through its last page, where a new comment appears. */
+  const loadThrough = async () => {
+    const head = await boardApi.comments(hub, taskId);
+    const rest: { items: TaskComment[]; people: BoardPerson[] } = { items: [], people: [] };
+    let cursor = head.next;
+    for (let loaded = 1; cursor && loaded < MAX_PAGES; loaded++) {
+      const page = await boardApi.comments(hub, taskId, cursor);
+      rest.items.push(...page.items);
+      rest.people.push(...page.people);
+      cursor = page.next;
+    }
+    setMore(rest.items.length || cursor ? { ...rest, next: cursor } : undefined);
+    await refresh();
+  };
   const post = async () => {
     const text = body.trim();
     if (!text) return setError("Write a comment.");
@@ -70,8 +86,7 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
       setBody("");
       setClientId(crypto.randomUUID());
       setStatus("Comment posted.");
-      setMore(undefined);
-      await refresh();
+      await loadThrough();
     } catch (failure) {
       // The same request id is kept, so posting again stores the comment once.
       setError(errorText(failure));
@@ -85,7 +100,7 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
     try {
       await boardApi.removeComment(hub, taskId, comment.id);
       setStatus("Comment removed.");
-      setMore(undefined);
+      setMore(previous => previous && { ...previous, items: previous.items.filter(item => item.id !== comment.id) });
       await refresh();
     } catch (failure) {
       setError(errorText(failure));

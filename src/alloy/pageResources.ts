@@ -2,7 +2,7 @@ import { resourceReferences, type PageResourceCache } from "../app/resources";
 import type { LiveEvent } from "./live";
 
 const protectedPage =
-  /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|amity-requests:|alloy-search:|alloy-activity:|alloy-directory:|alloy-people:|alloy-person:|alloy-invite:|media-url:)/;
+  /^(?:community:|briefing:|briefing-catchup:|board:|board-task:|board-task-comments:|board-options:|room-section:|room-search:|artifact:|artifact-history:|work-request:|amity-requests:|alloy-search:|alloy-activity:|alloy-directory:|alloy-people:|alloy-person:|alloy-invite:|media-url:)/;
 export function reconcilePageResources(cache: PageResourceCache, event: LiveEvent) {
   if (event.type === "amity.changed") void cache.invalidate(key => key === "amity-usage");
   if (event.type === "connection.reconcile") {
