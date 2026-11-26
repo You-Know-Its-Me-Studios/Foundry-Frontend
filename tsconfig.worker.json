@@ -12,6 +12,7 @@
     "strict": true,
     "skipLibCheck": true,
     "isolatedModules": true,
+    "resolveJsonModule": true,
     "noEmit": true
   },
   "include": ["worker/**/*.ts", "delivery-worker/**/*.ts", "src/domain/site-hosts.ts"]

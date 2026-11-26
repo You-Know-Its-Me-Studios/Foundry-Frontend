@@ -1,15 +1,15 @@
 import { createElement, useId, type ComponentType, type ReactNode, type SVGProps } from "react";
+import iconDrawings from "../assets/icons/ui.json";
 
 /**
  * Foundry's UI icons: 24px line drawings kept as one SVG file each in src/assets/icons/ui. They
  * draw in the current text colour, so they follow the theme and every state's colour. Call sites
  * use them like components: `<Check size={16} weight="bold" />`.
+ *
+ * `npm run icons` collects the files into ui.json. The Worker renders these icons too, and its
+ * bundler (wrangler) has no import.meta.glob, so this module imports the JSON instead.
  */
-const drawings = import.meta.glob<string>(["../assets/icons/ui/*.svg"], {
-  query: "?raw",
-  import: "default",
-  eager: true
-});
+const drawings: Record<string, string> = iconDrawings;
 
 /** Thin, light and bold change the line weight; fill fills the drawing's shape. */
 export type IconWeight = "thin" | "light" | "regular" | "bold" | "fill";
@@ -96,9 +96,8 @@ const cutOut = (shape: Shape) => ({
 });
 
 function createIcon(name: string): Icon {
-  const source =
-    drawings[`../assets/icons/ui/${name}.svg`] || drawings[`../assets/icons/brand/${name}.svg`];
-  if (!source) throw new Error(`The ${name} icon has no drawing in src/assets/icons.`);
+  const source = drawings[name];
+  if (!source) throw new Error(`The ${name} icon has no drawing in src/assets/icons/ui.json.`);
   let shape: Shape | undefined;
   function IconDrawing({
     size = "1em",

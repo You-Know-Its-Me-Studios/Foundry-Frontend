@@ -10,6 +10,7 @@
     "dev": "vite --host localhost --port 5173 --strictPort",
     "predev": "node scripts/generate-static-sitemap.mjs",
     "sitemaps:pages": "node scripts/generate-static-sitemap.mjs",
+    "icons": "node scripts/generate-icon-drawings.mjs",
     "build": "node scripts/generate-static-sitemap.mjs && tsc -b && tsc -p tsconfig.worker.json && vite build",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
     "lint": "eslint src && node scripts/check-css-imports.mjs",

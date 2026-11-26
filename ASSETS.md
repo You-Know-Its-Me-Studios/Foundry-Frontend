@@ -57,6 +57,9 @@ colour in both themes. `src/components/icons.tsx` renders them as components (`<
 `thin`, `light` and `bold` change the line weight, and `fill` gives the icons that have an active
 state (liked, bookmarked, rated, pinned, verified, playing) a solid shape with any check or mark cut
 through it. `ChatsCircle` keeps its two bubbles as separate paths so only the front one fills.
+The SVG files are the source: `npm run icons` collects them into `src/assets/icons/ui.json`, which
+`icons.tsx` imports so the Worker, bundled by wrangler without Vite, renders the same icons. Run it
+after adding or changing an icon and commit both.
 
 ## Sign-in provider marks
 
