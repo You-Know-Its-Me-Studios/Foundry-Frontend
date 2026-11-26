@@ -300,29 +300,108 @@
 .alloy-app .alloy-home-composer-bar .alloy-icon:hover:not(:disabled) {
   background: color-mix(in srgb, var(--alloy-accent) 12%, transparent);
 }
-/* Cancel, on a draft opened from a share link, keeps its distance from Post. */
+/* Cancel, on a draft opened from a share link, keeps its distance from Post. Cancel or Post,
+ * whichever comes first, sits at the right of the bar. */
 .alloy-app .alloy-home-composer-bar .alloy-secondary {
+  margin-left: auto;
   margin-right: 8px;
 }
-.alloy-home-count {
-  margin-left: auto;
-  margin-right: 10px;
-  color: var(--alloy-muted);
-  font: 500 var(--alloy-meta-size) / 1.4 var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-.alloy-home-count.is-near {
-  color: var(--alloy-warning-border);
-}
-.alloy-home-count.is-over {
-  color: var(--alloy-danger);
-  font-weight: 700;
-}
-.alloy-app .alloy-home-composer-bar > .alloy-primary {
+/* Post is the meter. Its fill grows from the left with the characters used: a soft accent tint,
+ * then the accent, then a hotter orange-red near the limit; over the limit the whole button is
+ * red. The label is drawn twice, once on the button and once on the fill in a color that reads
+ * there, so it stays readable at every fill. The width is fixed so the label never moves it. */
+.alloy-app .alloy-home-composer-bar > .alloy-home-post-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 7.5em;
   min-height: 36px;
-  padding-inline: 20px;
+  margin-left: auto;
+  padding: 0 18px;
+  border: 1px solid var(--alloy-border);
   border-radius: 999px;
+  background: var(--alloy-raised);
+  color: var(--alloy-text);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  isolation: isolate;
+}
+.alloy-app .alloy-home-composer-bar > .alloy-secondary + .alloy-home-post-button {
+  margin-left: 0;
+}
+.alloy-home-post-button[data-heat="soft"] {
+  --meter-fill: color-mix(in srgb, var(--alloy-accent) 30%, var(--alloy-accent-soft));
+  --meter-ink: var(--alloy-text);
+}
+.alloy-home-post-button[data-heat="warm"] {
+  --meter-fill: var(--alloy-accent);
+  --meter-ink: var(--alloy-accent-ink);
+}
+.alloy-home-post-button[data-heat="hot"] {
+  --meter-fill: color-mix(in srgb, var(--alloy-danger) 45%, var(--alloy-accent));
+  --meter-ink: var(--alloy-accent-ink);
+}
+.alloy-home-post-meter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--meter-fill);
+  color: var(--meter-ink);
+  clip-path: inset(0 calc((1 - var(--meter, 0)) * 100%) 0 0);
+  transition:
+    clip-path 150ms ease-out,
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.alloy-app .alloy-home-composer-bar > .alloy-home-post-button[data-over] {
+  border-color: var(--alloy-danger);
+  background: var(--alloy-danger);
+  color: var(--alloy-accent-ink);
+  opacity: 1;
+  cursor: not-allowed;
+}
+.alloy-home-post-button[data-over] .alloy-home-post-meter {
+  display: none;
+}
+.alloy-app .alloy-home-composer-bar > .alloy-home-post-button:disabled:not([data-over]) {
+  color: var(--alloy-muted);
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .alloy-home-post-meter {
+    transition: none;
+  }
+}
+/* Text past the limit shows in red on a light red tint: in a text section through a copy of the
+ * text under the field, whose own text turns transparent, and in code through an editor mark. */
+.alloy-home-input-wrap {
+  position: relative;
+  display: grid;
+}
+.alloy-app .alloy-home-composer .alloy-home-input.alloy-home-input-mirror {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+.alloy-home-input-mirror mark,
+.alloy-app :is(.alloy-home-code-host) :is(.alloy-home-code-over, .alloy-home-code-over *) {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--alloy-danger) 16%, transparent);
+  color: var(--alloy-danger);
+}
+.alloy-app
+  .alloy-home-composer
+  .alloy-home-input-wrap[data-over]
+  > textarea.alloy-home-input:is(*, :hover, :focus, :focus-visible) {
+  position: relative;
+  color: transparent;
+  caret-color: var(--alloy-text);
 }
 .alloy-app .alloy-home-tag-add {
   display: inline-flex;

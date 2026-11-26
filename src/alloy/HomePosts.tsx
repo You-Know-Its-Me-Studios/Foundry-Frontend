@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
   type RefObject
@@ -63,6 +64,7 @@ import {
   POST_LIMIT,
   firstLink,
   normalizeText,
+  overLimitFrom,
   postLength,
   postUnits,
   publishBlocks,
@@ -768,7 +770,8 @@ function TextSection({
   label,
   placeholder,
   disabled,
-  autoFocus
+  autoFocus,
+  overFrom
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -776,6 +779,8 @@ function TextSection({
   placeholder: string;
   disabled: boolean;
   autoFocus?: boolean;
+  /** Where the text passes the post limit; from there it shows in red. Display only. */
+  overFrom?: number;
 }) {
   const field = useRef<HTMLTextAreaElement>(null),
     caret = useRef<number | undefined>(undefined);
@@ -785,32 +790,46 @@ function TextSection({
       caret.current = undefined;
     }
   });
+  const over = overFrom !== undefined;
+  // Over the limit, a copy of the text under the field shows what to cut in red while the field's
+  // own text turns transparent; the member's text itself is never changed.
   return (
-    <textarea
-      ref={field}
-      className="alloy-home-input"
-      aria-label={label}
-      placeholder={placeholder}
-      rows={2}
-      disabled={disabled}
-      autoFocus={autoFocus}
-      value={value}
-      onChange={event => {
-        const raw = event.target.value,
-          next = normalizeText(raw);
-        // The caret stays after what was typed even when spaces or blank lines were removed: it
-        // goes where the normalized text before it and the whole normalized text still agree.
-        if (next !== raw) {
-          const before = normalizeText(raw.slice(0, event.target.selectionStart));
-          let at = 0;
-          while (at < before.length && at < next.length && before[at] === next[at]) at++;
-          caret.current = at;
-        }
-        onChange(next);
-      }}
-    />
+    <div className="alloy-home-input-wrap" data-over={over || undefined}>
+      {over && (
+        <div className="alloy-home-input alloy-home-input-mirror" aria-hidden="true">
+          {value.slice(0, overFrom)}
+          <mark>{value.slice(overFrom)}</mark>
+        </div>
+      )}
+      <textarea
+        ref={field}
+        className="alloy-home-input"
+        aria-label={label}
+        placeholder={placeholder}
+        rows={2}
+        disabled={disabled}
+        autoFocus={autoFocus}
+        value={value}
+        onChange={event => {
+          const raw = event.target.value,
+            next = normalizeText(raw);
+          // The caret stays after what was typed even when spaces or blank lines were removed: it
+          // goes where the normalized text before it and the whole normalized text still agree.
+          if (next !== raw) {
+            const before = normalizeText(raw.slice(0, event.target.selectionStart));
+            let at = 0;
+            while (at < before.length && at < next.length && before[at] === next[at]) at++;
+            caret.current = at;
+          }
+          onChange(next);
+        }}
+      />
+    </div>
   );
 }
+
+const MINUS = String.fromCharCode(0x2212);
+const characters = (n: number) => `${n} ${n === 1 ? "character" : "characters"}`;
 
 /** The post and reply composer: text, code blocks, one image and the first link's preview. */
 export function Composer({
@@ -876,6 +895,32 @@ export function Composer({
 
   const count = postLength(blocks),
     over = count > POST_LIMIT || postUnits(blocks) > MAX_POST_UNITS;
+  // The Post button is the meter: it fills with the characters used and names what is left near
+  // and over the limit, where the text past the limit also shows in red.
+  const overFrom = overLimitFrom(blocks),
+    verb = replyTo ? "Reply" : "Post",
+    left = POST_LIMIT - count,
+    fill = Math.min(count, POST_LIMIT) / POST_LIMIT,
+    heat = fill < 0.4 ? "soft" : fill < 0.85 ? "warm" : "hot";
+  const buttonLabel = left < 0 ? `${MINUS}${-left}` : left <= 20 ? `${verb} · ${left}` : verb;
+  const buttonName =
+    left < 0
+      ? `${verb}, ${characters(-left)} over the limit`
+      : left <= 20
+        ? `${verb}, ${characters(left)} left`
+        : verb;
+  // Only three moments are announced: 20 or fewer left, none left, and going over the limit.
+  const zone = left < 0 ? "over" : left === 0 ? "none" : left <= 20 ? "near" : "room";
+  const [announcement, setAnnouncement] = useState("");
+  const lastZone = useRef(zone);
+  useEffect(() => {
+    const previous = lastZone.current;
+    lastZone.current = zone;
+    if (zone === previous) return;
+    if (zone === "near" && previous === "room") setAnnouncement(`${characters(left)} left`);
+    else if (zone === "none") setAnnouncement("0 characters left");
+    else if (zone === "over") setAnnouncement(`${characters(-left)} over the limit`);
+  }, [zone, left]);
   // A retry of unchanged content keeps its id, so a post that already arrived is not repeated.
   const draft = JSON.stringify([
     blocks.map(({ key: _key, ...block }) => block),
@@ -995,6 +1040,7 @@ export function Composer({
               value={block.text}
               disabled={action.pending}
               autoFocus={autoFocus && index === 0}
+              overFrom={overFrom[index]}
               onChange={text => change(block.key, { text })}
             />
           ) : (
@@ -1015,6 +1061,7 @@ export function Composer({
                   value={block.code}
                   language={block.language}
                   disabled={action.pending}
+                  overFrom={overFrom[index]}
                   onChange={code => change(block.key, { code })}
                   onLanguage={language => change(block.key, { language })}
                 />
@@ -1104,11 +1151,8 @@ export function Composer({
           </button>
           <AttachMenu onPick={setAttached} />
           {!replyTo && <TagMenu tag={tag} onPick={setTag} />}
-          <span
-            className={`alloy-home-count${over ? " is-over" : count >= POST_LIMIT - 20 ? " is-near" : ""}`}
-            aria-live="polite"
-          >
-            {count} / {POST_LIMIT}
+          <span className="sr-only" aria-live="polite">
+            {announcement}
           </span>
           {onCancel && (
             <button
@@ -1121,10 +1165,18 @@ export function Composer({
             </button>
           )}
           <button
-            className="alloy-primary"
+            className="alloy-home-post-button"
+            data-heat={heat}
+            data-over={left < 0 || undefined}
+            style={{ "--meter": fill } as CSSProperties}
+            aria-label={buttonName}
             disabled={action.pending || over || empty || uploading || (!!picked && !image)}
           >
-            {replyTo ? "Reply" : "Post"}
+            <span aria-hidden="true">{buttonLabel}</span>
+            {/* The fill, with the label again on top of it in a color that reads on the fill. */}
+            <span className="alloy-home-post-meter" aria-hidden="true">
+              <span>{buttonLabel}</span>
+            </span>
           </button>
         </div>
       </div>

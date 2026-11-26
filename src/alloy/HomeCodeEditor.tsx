@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Compartment, EditorSelection, EditorState } from "@codemirror/state";
-import { EditorView, keymap, placeholder } from "@codemirror/view";
+import { Compartment, EditorSelection, EditorState, StateEffect, StateField } from "@codemirror/state";
+import { Decoration, EditorView, keymap, placeholder, type DecorationSet } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import {
   bracketMatching,
@@ -41,6 +41,22 @@ const whitespaceRules = EditorState.transactionFilter.of(tr => {
   return tr;
 });
 
+/** Code past the post limit shows in red, from where the composer says it starts. Display only. */
+const setOverFrom = StateEffect.define<number | undefined>();
+const overMark = Decoration.mark({ class: "alloy-home-code-over" });
+const overLimit = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(marks, tr) {
+    for (const effect of tr.effects)
+      if (effect.is(setOverFrom))
+        return effect.value === undefined || effect.value >= tr.state.doc.length
+          ? Decoration.none
+          : Decoration.set([overMark.range(effect.value, tr.state.doc.length)]);
+    return marks.map(tr.changes);
+  },
+  provide: field => EditorView.decorations.from(field)
+});
+
 /** One code block in the composer. Once a language is known, Enter keeps the right indentation
  * and a closing bracket returns to its level. The block is formatted when it loses focus, when
  * its language changes and on publish. */
@@ -50,7 +66,8 @@ export default function HomeCodeEditor({
   onChange,
   onLanguage,
   disabled = false,
-  label
+  label,
+  overFrom
 }: {
   value: string;
   language: CodeLanguage;
@@ -58,6 +75,8 @@ export default function HomeCodeEditor({
   onLanguage: (language: CodeLanguage) => void;
   disabled?: boolean;
   label: string;
+  /** Where this code passes the post limit. */
+  overFrom?: number;
 }) {
   const host = useRef<HTMLDivElement>(null),
     view = useRef<EditorView | null>(null);
@@ -103,6 +122,7 @@ export default function HomeCodeEditor({
           indentUnit.of("    "),
           syntaxHighlighting(classHighlighter),
           whitespaceRules,
+          overLimit,
           placeholder("Paste or type code"),
           languageSlot.current.of([]),
           editableSlot.current.of(EditorView.editable.of(!disabled)),
@@ -131,6 +151,10 @@ export default function HomeCodeEditor({
   useEffect(() => {
     replace(value);
   }, [value]);
+  // Applied after the text, so the mark covers what was just typed.
+  useEffect(() => {
+    view.current?.dispatch({ effects: setOverFrom.of(overFrom) });
+  }, [overFrom, value]);
   useEffect(() => {
     view.current?.dispatch({
       effects: editableSlot.current.reconfigure(EditorView.editable.of(!disabled))

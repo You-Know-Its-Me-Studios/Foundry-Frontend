@@ -98,11 +98,26 @@ export function publishBlocks(blocks: PostBlock[]): PostBlock[] {
 const LINK = /https?:\/\/[^\s<>"'`]+/gi;
 const trimLink = (value: string) => value.replace(/[.,;:!?)\]}]+$/, "");
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-function visible(value: string) {
-  let count = 0;
-  for (const { segment } of graphemes.segment(value)) if (/\S/u.test(segment)) count++;
-  return count;
+/** What counts in a text, in order, with where each piece starts: every visible character
+ * (grapheme) counts one and, in post text, every link counts LINK_LENGTH. Whitespace never counts,
+ * so leading indentation in code does not either. The one counting rule for posts. */
+function countedPieces(text: string, links: boolean) {
+  const pieces: { index: number; count: number }[] = [];
+  const characters = (from: number, to: number) => {
+    for (const { segment, index } of graphemes.segment(text.slice(from, to)))
+      if (/\S/u.test(segment)) pieces.push({ index: from + index, count: 1 });
+  };
+  let last = 0;
+  for (const link of links ? textLinks(text) : []) {
+    characters(last, link.index);
+    pieces.push({ index: link.index, count: LINK_LENGTH });
+    last = link.index + link.url.length;
+  }
+  characters(last, text.length);
+  return pieces;
 }
+const total = (pieces: { count: number }[]) => pieces.reduce((sum, piece) => sum + piece.count, 0);
+const visible = (value: string) => total(countedPieces(value, false));
 /** Links in text, in order, with where each starts. */
 export function textLinks(text: string) {
   const links: { url: string; index: number }[] = [];
@@ -117,15 +132,7 @@ export function textLinks(text: string) {
   }
   return links;
 }
-export function textLength(text: string) {
-  let count = 0,
-    last = 0;
-  for (const link of textLinks(text)) {
-    count += visible(text.slice(last, link.index)) + LINK_LENGTH;
-    last = link.index + link.url.length;
-  }
-  return count + visible(text.slice(last));
-}
+export const textLength = (text: string) => total(countedPieces(text, true));
 /** Visible characters: text with each link at a fixed length, plus code. Whitespace never counts. */
 export function postLength(blocks: PostBlock[]) {
   return blocks.reduce(
@@ -133,6 +140,22 @@ export function postLength(blocks: PostBlock[]) {
       total + (block.kind === "text" ? textLength(block.text) : visible(block.code)),
     0
   );
+}
+/** For each section, where its first counted character past POST_LIMIT starts, counting the
+ * sections in order; undefined while the post is within the limit there. A link that crosses the
+ * limit is marked from its start. */
+export function overLimitFrom(blocks: PostBlock[]): (number | undefined)[] {
+  let count = 0;
+  return blocks.map(block => {
+    let from: number | undefined;
+    for (const piece of block.kind === "text"
+      ? countedPieces(block.text, true)
+      : countedPieces(block.code, false)) {
+      count += piece.count;
+      if (from === undefined && count > POST_LIMIT) from = piece.index;
+    }
+    return from;
+  });
 }
 export function firstLink(blocks: PostBlock[]) {
   for (const block of blocks)
