@@ -50,6 +50,7 @@ import { PackageXRay, useProductXRay } from "../components/PackageXRay";
 import { LightboxImage } from "../components/ImageLightbox";
 import { PackageXRayMark } from "../components/BrandMarks";
 import { marketProductResource } from "../app/pageResources";
+import { ShareToAlloyAfterPublish } from "../components/ShareToAlloyModal";
 
 const informationTabs = [
   ["overview", "Overview"],
@@ -263,6 +264,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   };
   return (
     <PageFrame className="market-page market-product-page">
+      {!preview && <ShareToAlloyAfterPublish />}
       <div className="commerce-breadcrumb">
         <BrowseReturn
           paths={["/marketplace"]}

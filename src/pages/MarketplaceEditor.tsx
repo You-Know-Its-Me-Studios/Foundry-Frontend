@@ -5,6 +5,7 @@ import { useExpansion } from "../app/expansion";
 import { trackWorkflow } from "../app/siteActivity";
 import { useApp, usePerson, useTask } from "../app/state";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { shareState } from "../components/ShareToAlloyModal";
 import { DataState } from "../components/ExpansionUI";
 import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
 import { marketLabel } from "../components/MarketplaceUI";
@@ -405,6 +406,11 @@ export function MarketplaceEditor() {
   };
   const releases = state.data?.releases || [];
   const liveRelease = releases.find(release => release.state === "published");
+  // A listing's first publish, in a store people can see, offers a post on Alloy Home from its page.
+  const shareOnLaunch = (productId: string) =>
+    !published && shop?.visibility !== "private"
+      ? { state: shareState({ kind: "product", id: productId, title: form.title.trim() }) }
+      : undefined;
   const draftRelease = releases.find(release => release.state === "draft");
   const draftFiles = (state.data?.files || []).filter(
     file => file.releaseId === draftRelease?.id && file.purpose === "full"
@@ -1419,7 +1425,7 @@ export function MarketplaceEditor() {
                 toast?.(published ? "Product Changes Published!" : "Product Published!");
                 setConfirm(undefined);
                 navigated = true;
-                navigate(`/marketplace/products/${targetId}`);
+                navigate(`/marketplace/products/${targetId}`, shareOnLaunch(targetId));
                 return;
               }
               toast?.(confirm === "abandon" ? "Preorder Abandoned." : "Product Delisted.");
@@ -1449,7 +1455,7 @@ export function MarketplaceEditor() {
             const targetId = id === "new" || dirty ? await ensureSaved() : id;
             await market.productAction(targetId, "publish");
             toast?.(published ? "Product Changes Published!" : "Product Published!");
-            navigate(`/marketplace/products/${targetId}`);
+            navigate(`/marketplace/products/${targetId}`, shareOnLaunch(targetId));
           }}
         />
       )}

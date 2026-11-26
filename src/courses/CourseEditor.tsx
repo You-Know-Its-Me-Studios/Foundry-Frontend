@@ -10,6 +10,7 @@ import {
 } from "@/components/icons";
 import { useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { shareState } from "../components/ShareToAlloyModal";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Badge, ErrorBox, Modal } from "../components/ui";
@@ -454,7 +455,15 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
       allowLeave.current = true;
       editor.forgetRecovery();
       toast(republishing ? "Course changes published." : "Course published.");
-      navigate(coursePath(id));
+      // The live course page offers a post on Alloy Home; an update names its new version.
+      navigate(coursePath(id), {
+        state: shareState({
+          kind: "course",
+          id,
+          title: saved.data.title.trim(),
+          ...(republishing ? { version: String((editor.course?.publishedVersion ?? 0) + 1) } : {})
+        })
+      });
     } finally {
       setPublishing(false);
     }

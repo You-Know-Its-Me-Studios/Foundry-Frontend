@@ -45,12 +45,16 @@ import { profilePath } from "../domain/profile-path";
 import { enumLabel } from "../domain/labels";
 import { CompanionProducts, CourseGraduates, useCourseRelated } from "../components/MarketTrust";
 import { courseOverviewResource } from "../app/pageResources";
+import { ShareToAlloyAfterPublish } from "../components/ShareToAlloyModal";
 
 export function CourseOverview({ preview = false }: { preview?: boolean }) {
   const { courseId = "" } = useParams();
   useCourseRelated(courseId, { enabled: !!courseId && !preview });
   return (
-    <CourseOverviewContent key={`${courseId}:${preview}`} courseId={courseId} preview={preview} />
+    <>
+      <CourseOverviewContent key={`${courseId}:${preview}`} courseId={courseId} preview={preview} />
+      {!preview && <ShareToAlloyAfterPublish />}
+    </>
   );
 }
 

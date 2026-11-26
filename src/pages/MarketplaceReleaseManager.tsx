@@ -28,6 +28,7 @@ import { marketplaceServices as market } from "../services/marketplace";
 import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hooks";
 import { localDateTime } from "./MarketplaceStoreManagement";
 import { PackagePreviewToggle } from "../components/MarketTrust";
+import { ShareToAlloyModal, type ShareItem } from "../components/ShareToAlloyModal";
 
 /** File types a downloadable release accepts. */
 export const RELEASE_FILE_TYPES =
@@ -52,6 +53,8 @@ export function ReleaseManager({
     [list, setList] = useState<"releases" | "files">("releases"),
     [replacePrevious, setReplacePrevious] = useState(true);
   const [publicationConflict, setPublicationConflict] = useState(false);
+  // A new version of a live listing, once published, is offered as a post on Alloy Home.
+  const [shared, setShared] = useState<ShareItem>();
   const task = useTask(),
     [release, setRelease] = useState<MarketRelease>(),
     [version, setVersion] = useState(""),
@@ -697,6 +700,8 @@ export function ReleaseManager({
                   hasLiveRelease ? replacePrevious : false
                 );
                 toast?.(confirm.scheduled ? "Release Scheduled!" : "Release Published!");
+                if (!confirm.scheduled && product.state === "published")
+                  setShared({ kind: "product", id: product.id, title: product.title, version: version || selected?.version });
               } catch (error) {
                 if ((error as { code?: string }).code === "CONFLICT") setPublicationConflict(true);
                 throw error;
@@ -705,6 +710,7 @@ export function ReleaseManager({
             }}
           />
         )}
+        {shared && <ShareToAlloyModal item={shared} onClose={() => setShared(undefined)} />}
         {preview && (
           <MarketAccess
             file={preview}
