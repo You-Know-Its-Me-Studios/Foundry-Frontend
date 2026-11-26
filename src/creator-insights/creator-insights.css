@@ -336,9 +336,17 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
 .creator-metric-visual .foundry-loader-overlay {
   display: none;
 }
+/* The donut (75px) keeps its legend in a 22px row under it (MetricCard.tsx), and its total stays
+ * centered on the donut. */
+.creator-metric--donut {
+  grid-template-rows: 31px 97px;
+}
 .creator-metric-visual--donut {
   display: grid;
-  place-items: center;
+  place-items: start center;
+}
+.creator-metric-visual--donut > strong {
+  margin-top: calc(37.5px - 0.5lh);
 }
 .creator-metric-visual--donut .creator-chart {
   position: absolute;

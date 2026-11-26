@@ -41,6 +41,8 @@ const styles: { id: MetricCardStyle; label: string; Icon: Icon }[] = [
   { id: "line", label: "Line Chart", Icon: ChartLine },
   { id: "bar", label: "Bar Chart", Icon: ChartBar }
 ];
+/** The donut is 75px with its legend in a row this tall under it (creator-insights.css matches). */
+const DONUT = 75, DONUT_LEGEND = 22;
 const colors = ["#b5472e", "#2b746a", "#ad812e", "#4779aa", "#7462a1", "#6b8a55"];
 const escapeHtml = (value: string) =>
   value.replace(
@@ -173,9 +175,12 @@ export function MetricCard({
                 }
               ]
             : undefined,
+          // The legend has its own row under the donut, so it never covers it.
+          legend: { bottom: 0, type: "scroll", itemWidth: 8, itemHeight: 8, textStyle: { fontSize: 10 } },
           series: [
             {
               type: "pie",
+              bottom: DONUT_LEGEND,
               radius: ["62%", "88%"],
               center: ["50%", "50%"],
               label: { show: false },
@@ -336,7 +341,7 @@ export function MetricCard({
                     : `${show(current)} total; no complete category breakdown recorded.`
                 }
                 option={chartOption}
-                height={75}
+                height={DONUT + DONUT_LEGEND}
               />
               <strong title={amount === null ? "No recorded total" : show(current)}>
                 {amount === null ? "No Data" : show(current)}
