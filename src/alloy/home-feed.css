@@ -1178,6 +1178,14 @@
   font: 500 var(--alloy-meta-size) / 1 var(--body);
   font-variant-numeric: tabular-nums;
 }
+/* A count's slot is always four characters wide (999, 1.2K, 12K, 1.2M), left-aligned beside its
+ * icon and empty at 0, so a count appearing or growing never moves another action. */
+.alloy-home-actions .alloy-home-count {
+  display: inline-block;
+  width: 4ch;
+  text-align: left;
+  white-space: nowrap;
+}
 .alloy-app .alloy-home-actions > :is(a, button) {
   cursor: pointer;
   transition:

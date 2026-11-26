@@ -269,14 +269,23 @@ const OWN_CLICKS =
   "a, button, input, textarea, select, label, summary, pre, code, dialog, [role='menu']";
 
 /** One post or reply with its actions. Signed-out visitors see counts only. */
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
-/** Unique people who saw a post, hidden at 0, in the action row with the other counts. */
+/** Counts beside action icons, compact (999, 1.2K, 12K, 1.2M), so none passes four characters. */
+const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
+/** An action's count in its fixed four-character slot, empty at 0, so a count appearing or growing
+ * never moves another action. The action's label gives screen readers the full count. */
+function Count({ value }: { value: number }) {
+  return (
+    <span className="alloy-home-count" aria-hidden="true">
+      {value > 0 ? compact.format(value) : ""}
+    </span>
+  );
+}
+/** Unique people who saw a post, in the action row with the other counts. */
 function Impressions({ count }: { count: number }) {
-  if (!count) return null;
   return (
     <span className="alloy-home-impressions" aria-label={`${count} ${count === 1 ? "impression" : "impressions"}`}>
       <ChartBar size={18} aria-hidden="true" />
-      <span aria-hidden="true">{compact.format(count)}</span>
+      <Count value={count} />
     </span>
   );
 }
@@ -530,14 +539,22 @@ export function PostCard({
             {signedIn ? (
               <>
                 {onReply ? (
-                  <button type="button" aria-label="Reply" onClick={() => onReply(post)}>
+                  <button
+                    type="button"
+                    aria-label={
+                      post.replyToId
+                        ? "Reply"
+                        : `Reply, ${post.replyCount} ${post.replyCount === 1 ? "reply" : "replies"}`
+                    }
+                    onClick={() => onReply(post)}
+                  >
                     <ChatCircle size={18} />
-                    {!post.replyToId && post.replyCount > 0 && <span>{post.replyCount}</span>}
+                    <Count value={post.replyToId ? 0 : post.replyCount} />
                   </button>
                 ) : (
                   <Link to={thread} aria-label={`Reply, ${post.replyCount} replies`}>
                     <ChatCircle size={18} />
-                    {!post.replyToId && post.replyCount > 0 && <span>{post.replyCount}</span>}
+                    <Count value={post.replyToId ? 0 : post.replyCount} />
                   </Link>
                 )}
                 <button
@@ -555,7 +572,7 @@ export function PostCard({
                   }}
                 >
                   <Sparkle size={18} weight={post.liked ? "fill" : "regular"} />
-                  {post.likeCount > 0 && <span>{post.likeCount}</span>}
+                  <Count value={post.likeCount} />
                   {burst > 0 && <SparkBurst key={burst} onDone={() => setBurst(0)} />}
                 </button>
                 {!post.replyToId && (
@@ -563,11 +580,11 @@ export function PostCard({
                     type="button"
                     className="alloy-home-repost"
                     aria-pressed={post.reposted}
-                    aria-label={post.reposted ? "Undo Repost" : "Repost"}
+                    aria-label={`${post.reposted ? "Undo Repost" : "Repost"}, ${post.repostCount} ${post.repostCount === 1 ? "repost" : "reposts"}`}
                     onClick={repost.toggle}
                   >
                     <ArrowsClockwise size={18} />
-                    {post.repostCount > 0 && <span>{post.repostCount}</span>}
+                    <Count value={post.repostCount} />
                   </button>
                 )}
                 <Impressions count={post.impressionCount} />
@@ -586,16 +603,16 @@ export function PostCard({
               <>
                 <Link to={thread} aria-label={`${post.replyCount} replies`}>
                   <ChatCircle size={18} />
-                  {!post.replyToId && post.replyCount > 0 && <span>{post.replyCount}</span>}
+                  <Count value={post.replyToId ? 0 : post.replyCount} />
                 </Link>
                 <span aria-label={`${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`}>
                   <Sparkle size={18} />
-                  {post.likeCount > 0 && <span>{post.likeCount}</span>}
+                  <Count value={post.likeCount} />
                 </span>
                 {!post.replyToId && (
                   <span aria-label={`${post.repostCount} reposts`}>
                     <ArrowsClockwise size={18} />
-                    {post.repostCount > 0 && <span>{post.repostCount}</span>}
+                    <Count value={post.repostCount} />
                   </span>
                 )}
                 <Impressions count={post.impressionCount} />
