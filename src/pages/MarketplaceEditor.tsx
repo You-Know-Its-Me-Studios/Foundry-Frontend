@@ -43,6 +43,7 @@ import { PackagePreviewToggle, RelatedCoursesEditor } from "../components/Market
 import { marketFileSize } from "../components/MarketplaceUI";
 import { selectUploadFiles, uploadFiles, useUploadPicker } from "../uploads/hooks";
 import { TeamTierEditor } from "../components/TeamLicense";
+import { DeliverablesEditor } from "../components/DeliverablesEditor";
 const dependencyKeys = new WeakMap<object, string>();
 function dependencyKey(dependency: object) {
   let key = dependencyKeys.get(dependency);
@@ -78,7 +79,7 @@ const blankProduct = (): MarketProductInput => ({
   ],
   updatePolicy: { kind: "purchased-release", majorVersion: "" },
   refundPolicyId: "before-access:1.0",
-  deliverables: "",
+  deliverables: { summary: "", items: [{ name: "", description: "" }] },
   compatibility: "",
   platforms: [],
   previews: [],
@@ -287,7 +288,14 @@ export function MarketplaceEditor() {
         licenses: p.licenses,
         updatePolicy: p.updatePolicy,
         refundPolicyId: p.refundPolicyId,
-        deliverables: p.deliverables,
+        // Free text left on an unconverted product cannot become items without guessing.
+        deliverables:
+          typeof p.deliverables === "string" || !p.deliverables.items.length
+            ? {
+                summary: typeof p.deliverables === "string" ? "" : p.deliverables.summary,
+                items: [{ name: "", description: "" }]
+              }
+            : p.deliverables,
         compatibility: p.compatibility,
         platforms: p.platforms,
         previews: p.previews.map(({ media: _media, ...preview }) => preview),
@@ -411,7 +419,8 @@ export function MarketplaceEditor() {
     !form.title.trim() && "Title",
     !form.summary.trim() && "Summary",
     form.description.trim().length < 120 && "Description of at least 120 characters",
-    form.deliverables.trim().length < 30 && "What buyers receive (at least 30 characters)",
+    !form.deliverables.items.some(item => item.name.trim() && item.description.trim()) &&
+      "An included item with a name and a description",
     (form.compatibility.trim().length < 10 || !form.platforms.length) &&
       "Compatibility and a platform",
     (!form.previews.length ||
@@ -956,13 +965,10 @@ export function MarketplaceEditor() {
                     onChange={e => change({ description: e.target.value })}
                   />
                 </Field>
-                <Field label="What Buyers Receive" required hint="The files or playable product included.">
-                  <textarea
-                    value={form.deliverables}
-                    maxLength={5000}
-                    onChange={e => change({ deliverables: e.target.value })}
-                  />
-                </Field>
+                <DeliverablesEditor
+                  value={form.deliverables}
+                  onChange={deliverables => change({ deliverables })}
+                />
                 <div className="form-grid">
                   <Field label="Compatibility & Requirements" required>
                     <textarea

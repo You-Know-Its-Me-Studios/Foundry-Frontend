@@ -15,6 +15,7 @@ import {
 } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { ShareButton } from "../components/ShareButton";
+import { Deliverables } from "../components/Deliverables";
 import { BrowseReturn } from "../components/BrowseReturn";
 import { DataState } from "../components/ExpansionUI";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -770,9 +771,11 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                           </a>
                         )}
                       </div>
-                      {p.deliverables?.trim() && (
-                        <p className="preserve-lines commerce-deliverables-note">{p.deliverables.trim()}</p>
-                      )}
+                      <Deliverables
+                        value={p.deliverables}
+                        className="commerce-deliverables-note"
+                        keepLines
+                      />
                       <dl className="commerce-deliverables-facts">
                         <div>
                           <dt>Delivery</dt>

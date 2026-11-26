@@ -9,6 +9,7 @@ import {
   ShieldCheck
 } from "@/components/icons";
 import { PackageXRayMark } from "./BrandMarks";
+import { Deliverables } from "./Deliverables";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { usePerson, useTask } from "../app/state";
@@ -349,7 +350,7 @@ export function MarketCheckout({
             <h3>{line.title}</h3>
             <strong>{money(line.productAmount)}</strong>
           </div>
-          <p>{line.deliverables}</p>
+          <Deliverables value={line.deliverables} />
           <p>
             {line.license.title} · {marketLabel(line.updatePolicy.kind)}
             {preorder && line.releaseDate && (

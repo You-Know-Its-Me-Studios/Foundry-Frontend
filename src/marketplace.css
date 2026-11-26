@@ -129,6 +129,46 @@
 .market-editor-row > button {
   grid-column: 1/-1;
 }
+/* What Buyers Receive: its legend and hint read like the form's other field labels and hints. */
+.market-deliverables-editor {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 var(--foundry-related-gap, 21px);
+}
+.market-deliverables-editor > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: var(--foundry-label-size);
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.market-deliverables-editor > small {
+  font-size: var(--foundry-help-size);
+  color: var(--muted);
+  line-height: 1.6;
+}
+.market-deliverables-editor .field {
+  margin-bottom: 0;
+}
+.market-deliverables-editor > h3 {
+  margin: 6px 0 0;
+}
+.market-deliverables-editor > .button {
+  justify-self: start;
+}
+.market-deliverable-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  grid-column: 1 / -1;
+}
+.market-field-count {
+  align-self: flex-end;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 .market-license-editor {
   border: 1px solid var(--line);
   padding: 1.1rem;

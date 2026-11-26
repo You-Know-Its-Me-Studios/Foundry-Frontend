@@ -12,6 +12,7 @@ import { DataState } from "../components/ExpansionUI";
 import { PackageExplorer } from "../components/PackageExplorer";
 import { supportContactEmail } from "../content/legal-contact";
 import { TeamLibraryInfo } from "../components/TeamLicense";
+import { Deliverables } from "../components/Deliverables";
 import {
   MarketAccess,
   MarketCapability,
@@ -309,7 +310,7 @@ export function MarketplaceLibrary() {
                       {order.lines.map(line => (
                         <section key={line.id}>
                           <h3>{line.title}</h3>
-                          <p>{line.deliverables}</p>
+                          <Deliverables value={line.deliverables} />
                           <p>
                             {line.license.title} · {marketLabel(line.updatePolicy.kind)}
                           </p>

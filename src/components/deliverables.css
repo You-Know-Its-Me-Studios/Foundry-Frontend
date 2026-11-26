@@ -1,0 +1,35 @@
+/* A product's deliverables: summary, then each item's name in the inline code style used in
+ * Foundry's rich text (foundry-rich-text.css) with its description under it. */
+.deliverables {
+  display: grid;
+  gap: 12px;
+}
+.deliverables p {
+  margin: 0;
+}
+.deliverables-items {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.deliverables-items li {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.deliverables-items code {
+  justify-self: start;
+  max-width: 100%;
+  padding: 1px 4px;
+  border-radius: var(--foundry-radius, 4px);
+  background: var(--panel2);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+.deliverables-items p {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

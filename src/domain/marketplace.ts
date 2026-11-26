@@ -1,3 +1,10 @@
+/** What a product's buyer receives (Backend src/marketplace/deliverables.ts holds the same limits). */
+export const DELIVERABLES_SUMMARY_LIMIT = 120;
+export const DELIVERABLE_NAME_LIMIT = 60;
+export const DELIVERABLE_DESCRIPTION_LIMIT = 300;
+export const DELIVERABLE_ITEM_LIMIT = 10;
+export type DeliverableItem = { name: string; description: string };
+export type ProductDeliverables = { summary: string; items: DeliverableItem[] };
 export const MARKET_CATEGORIES = [
   { value: "small-games", label: "Small Games" },
   { value: "tools-utilities", label: "Tools & Utilities" },
@@ -104,7 +111,8 @@ export interface MarketProduct {
   licenses: MarketLicense[];
   updatePolicy: UpdatePolicy;
   refundPolicyId: string;
-  deliverables: string;
+  /** Free text remains only on a product whose former text could not be converted. */
+  deliverables: ProductDeliverables | string;
   compatibility: string;
   platforms: string[];
   previews: {
@@ -156,7 +164,8 @@ export type MarketProductInput = Omit<
   | "removalReason"
   | "codingCompatibility"
   | "rating"
->;
+  | "deliverables"
+> & { deliverables: ProductDeliverables };
 export interface MarketStore {
   id: string;
   ownerId: string;
@@ -296,7 +305,8 @@ export interface MarketOrderLine {
   refundPolicy: { id: string; version: string; title: string; text: string };
   releaseState: ReleaseState;
   releaseDate: string | null;
-  deliverables: string;
+  /** As agreed: free text on orders from before deliverables were structured. */
+  deliverables: ProductDeliverables | string;
   committedReleaseId?: string;
   deliveredReleaseId?: string;
   deliveredAt?: string;
