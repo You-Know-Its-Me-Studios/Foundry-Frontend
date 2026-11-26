@@ -1188,11 +1188,10 @@
 }
 .alloy-app .alloy-home-actions > :is(a, button) {
   cursor: pointer;
-  transition:
-    color 120ms ease-out,
-    background-color 120ms ease-out;
+  transition: color 120ms ease-out;
 }
-/* Each action has its own color, shown on hover and while it is on. */
+/* Each action has its own color, shown on its icon and count on hover and while it is on, with
+ * nothing drawn behind them. */
 .alloy-home-actions > :is(a, button) {
   --action: var(--alloy-accent);
 }
@@ -1245,7 +1244,6 @@
 @media (hover: hover) and (pointer: fine) {
   .alloy-app .alloy-home-actions > :is(a, button):hover {
     color: var(--action);
-    background: color-mix(in srgb, var(--action) 12%, transparent);
   }
 }
 .alloy-app .alloy-home-actions > button[aria-pressed="true"] {
