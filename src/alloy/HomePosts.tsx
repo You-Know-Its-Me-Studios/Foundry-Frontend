@@ -792,16 +792,24 @@ function TextSection({
 export function Composer({
   replyTo,
   onPosted,
-  autoFocus = false
+  autoFocus = false,
+  initialText,
+  onCancel
 }: {
   replyTo?: HomePost;
   onPosted: (post: HomePost) => void;
   autoFocus?: boolean;
+  /** Text the composer opens with, as from a share link; the member edits it before posting. */
+  initialText?: string;
+  /** Shows Cancel, which discards the draft through the caller. */
+  onCancel?: () => void;
 }) {
   const { application, data, account } = useApp(),
     profileId = data.session.profileId,
     me = usePerson();
-  const [blocks, setBlocks] = useState<DraftBlock[]>(() => [textBlock()]);
+  const [blocks, setBlocks] = useState<DraftBlock[]>(() => [
+    { ...textBlock(), text: initialText || "" }
+  ]);
   const [clientId, setClientId] = useState(() => crypto.randomUUID());
   const draftKey = useRef("");
   const [image, setImage] = useState<MediaAttachment>(),
@@ -1078,6 +1086,16 @@ export function Composer({
           >
             {count} / {POST_LIMIT}
           </span>
+          {onCancel && (
+            <button
+              type="button"
+              className="alloy-secondary"
+              disabled={action.pending}
+              onClick={onCancel}
+            >
+              Cancel
+            </button>
+          )}
           <button
             className="alloy-primary"
             disabled={action.pending || over || empty || uploading || (!!picked && !image)}

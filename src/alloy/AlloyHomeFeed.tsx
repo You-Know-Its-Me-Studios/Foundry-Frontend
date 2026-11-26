@@ -40,14 +40,17 @@ import {
 } from "./homeApi";
 import { Composer, PostCard, feedPath, personPath, postPath, timeAgo } from "./HomePosts";
 import { FollowButton, HomeRightRail, HomeSearch } from "./HomeRightRail";
+import { shareDraft, shareValues } from "./homeShare";
 import "./home-feed.css";
 
-/** Home, a thread and an Alloy profile are public: they open without an account or Alloy access. */
+/** Home, a thread and an Alloy profile are public: they open without an account or Alloy access.
+ * The share screen is Home with a draft, so members without Alloy access can share too. */
 export function isHomePath(pathname: string) {
   const path = pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/";
   return (
     path === "/" ||
     path === "/home" ||
+    path === "/share" ||
     /^\/posts\/[^/]+$/.test(path) ||
     /^\/people\/[^/]+$/.test(path)
   );
@@ -358,10 +361,15 @@ const MEMBER_VIEWS: string[] = ["following", "activity", "bookmarks"];
 
 /** Alloy Home: For You and Following with tag filters and search, plus Activity and Bookmarks
  * for signed-in members. */
-export function HomeFeedPage() {
+/** Home's feed. As the share screen (`share`), its composer opens with the share link's text and
+ * url; Cancel or Post returns to Home. */
+export function HomeFeedPage({ share = false }: { share?: boolean }) {
   const { data } = useApp(),
     signedIn = !!data.session.profileId;
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const shared = share ? shareDraft(shareValues(params)) : undefined;
+  const leaveShare = () => navigate(feedPath(), { replace: true });
   const requested = params.get("tab") || "";
   const view = (signedIn && MEMBER_VIEWS.includes(requested) ? requested : "for-you") as View;
   const stream = view === "for-you" || view === "following";
@@ -491,8 +499,14 @@ export function HomeFeedPage() {
             </p>
           )}
           <Composer
+            // Leaving the share screen for Home starts a fresh, empty composer.
+            key={share ? "share" : "home"}
+            initialText={shared}
+            autoFocus={share}
+            onCancel={share ? leaveShare : undefined}
             onPosted={post => {
               if (fits(post)) feed.setItems(current => [post, ...current]);
+              if (share) leaveShare();
             }}
           />
           <PostList list={feed} empty={empty} />
@@ -804,6 +818,7 @@ export function HomeRoutes() {
     <Routes>
       <Route index element={<HomeFeedPage />} />
       <Route path="home" element={<HomeFeedPage />} />
+      <Route path="share" element={<HomeFeedPage share />} />
       <Route path="posts/:postId" element={<HomeThreadPage />} />
       <Route path="people/:personId" element={<HomeProfilePage />} />
     </Routes>

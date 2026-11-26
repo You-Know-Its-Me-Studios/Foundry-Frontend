@@ -296,6 +296,10 @@
 .alloy-app .alloy-home-composer-bar .alloy-icon:hover:not(:disabled) {
   background: color-mix(in srgb, var(--alloy-accent) 12%, transparent);
 }
+/* Cancel, on a draft opened from a share link, keeps its distance from Post. */
+.alloy-app .alloy-home-composer-bar .alloy-secondary {
+  margin-right: 8px;
+}
 .alloy-home-count {
   margin-left: auto;
   margin-right: 10px;

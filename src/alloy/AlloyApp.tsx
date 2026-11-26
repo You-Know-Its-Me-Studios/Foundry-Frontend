@@ -14,6 +14,7 @@ import {
   HomeThreadPage,
   isHomePath
 } from "./AlloyHomeFeed";
+import { isSharePath, shareReturnPath, shareValues } from "./homeShare";
 import "./alloy.css";
 import "./alloy-shell.css";
 import "./home.css";
@@ -131,6 +132,18 @@ function AlloyContent() {
           </div>
         )}
       </ShellPending>
+    );
+  // A share link takes a signed-out visitor through sign-in and back to the same draft.
+  if (!person && !mfaChallenge && isSharePath(location.pathname))
+    return (
+      <Navigate
+        replace
+        to={authenticationPath(
+          "/sign-in",
+          "alloy",
+          shareReturnPath(shareValues(new URLSearchParams(location.search)))
+        )}
+      />
     );
   // Home, threads and profiles are public, so signed-out visitors read them in Alloy's look.
   if (!person && !mfaChallenge && isHomePath(location.pathname))
@@ -1056,6 +1069,7 @@ function Shell() {
                 <Suspense fallback={<PagePending label="Opening…" />}>
                 <Routes>
                   <Route index element={<HomeFeedPage />} />
+                  <Route path="share" element={<HomeFeedPage share />} />
                   {import.meta.env.DEV && !isAlloyHostname(browserHostname()) && (
                     <Route path="home" element={<HomeFeedPage />} />
                   )}
