@@ -1352,9 +1352,13 @@
   background: var(--alloy-surface);
 }
 .alloy-home-rail-card h2 {
-  margin: 0 10px 6px;
   font: 800 18px / 1.25 var(--body);
   color: var(--alloy-text);
+}
+/* The title lines up with the content under it. Alloy's base rule zeroes heading margins at the
+ * same weight as the rule above, so the inset is set here. */
+.alloy-app .alloy-home-rail-card h2 {
+  margin-inline: 10px;
 }
 .alloy-home-rail-list {
   display: grid;
