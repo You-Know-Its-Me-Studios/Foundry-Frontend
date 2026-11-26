@@ -1,5 +1,6 @@
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { ArrowClockwise, ChatCircle, Trash } from "@/components/icons";
+import { ServiceError } from "../domain/models";
 import { boardApi, type BoardPerson, type TaskComment } from "./boardApi";
 import { errorText, useAlloy, useResource } from "./state";
 import { Avatar, Loading, messageClock } from "./ui";
@@ -31,15 +32,10 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
     [error, setError] = useState(""),
     [status, setStatus] = useState("");
   const refresh = first.refresh;
-  // Events name only the Hub, so a comment on any of its cards refreshes the first page here;
-  // loaded later pages stay, and the list shows each comment once.
-  useEffect(
-    () =>
-      messaging.onEvent(event => {
-        if (event.type === "task.commented" && event.communityId === hub) void refresh();
-      }),
-    [messaging, hub, refresh]
-  );
+  // Losing access drops the first page; the later pages go with it.
+  useEffect(() => {
+    if (!first.data) setMore(undefined);
+  }, [first.data]);
   const shown = new Set<string>();
   const items = [...(first.data?.items ?? []), ...(more?.items ?? [])].filter(comment => !shown.has(comment.id) && !!shown.add(comment.id));
   const people = new Map([...(first.data?.people ?? []), ...(more?.people ?? [])].map(person => [person.id, person]));
@@ -63,7 +59,7 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
     }
   };
   /** Reloads the thread through its last page, where a new comment appears. */
-  const loadThrough = async () => {
+  const loadThrough = useCallback(async () => {
     const head = await boardApi.comments(hub, taskId);
     const rest: { items: TaskComment[]; people: BoardPerson[] } = { items: [], people: [] };
     let cursor = head.next;
@@ -75,7 +71,19 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
     }
     setMore(rest.items.length || cursor ? { ...rest, next: cursor } : undefined);
     await refresh();
-  };
+  }, [hub, taskId, refresh]);
+  // Events name only the Hub, so a comment change on any of its cards reloads what is shown here:
+  // the first page, or every loaded page, so additions and removals on later pages appear too.
+  const loadedLater = !!more;
+  useEffect(
+    () =>
+      messaging.onEvent(event => {
+        if (event.type !== "task.commented" || event.communityId !== hub) return;
+        if (loadedLater) void loadThrough().catch(failure => setError(errorText(failure)));
+        else void refresh();
+      }),
+    [messaging, hub, refresh, loadedLater, loadThrough]
+  );
   const post = async () => {
     const text = body.trim();
     if (!text) return setError("Write a comment.");
@@ -83,13 +91,21 @@ export function TaskComments({ hub, taskId }: { hub: string; taskId: string }) {
     setError("");
     try {
       await boardApi.comment(hub, taskId, clientId, text);
-      setBody("");
-      setClientId(crypto.randomUUID());
-      setStatus("Comment posted.");
-      await loadThrough();
     } catch (failure) {
-      // The same request id is kept, so posting again stores the comment once.
+      // The same request id is kept, so posting again stores the comment once, unless that comment
+      // was stored and removed since: then this is a new comment.
+      if (failure instanceof ServiceError && failure.code === "CONFLICT") setClientId(crypto.randomUUID());
       setError(errorText(failure));
+      setPending(false);
+      return;
+    }
+    setBody("");
+    setClientId(crypto.randomUUID());
+    setStatus("Comment posted.");
+    try {
+      await loadThrough();
+    } catch {
+      setError("Your comment was posted, but the comments could not be reloaded. Close and reopen the card to see it.");
     } finally {
       setPending(false);
     }
