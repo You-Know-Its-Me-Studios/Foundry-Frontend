@@ -1,0 +1,94 @@
+.page {
+  display: grid;
+  justify-items: center;
+  padding-block: 32px;
+}
+.card {
+  display: grid;
+  gap: 16px;
+  width: min(640px, 100%);
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 8px);
+}
+.card h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.card p {
+  margin: 0;
+}
+.facts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.facts div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.facts dt {
+  font-weight: 600;
+}
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.warning {
+  padding: 10px 12px;
+  color: var(--warning);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-small, 6px);
+}
+.areas {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.areas legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.area {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small, 6px);
+}
+.area label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 32px;
+}
+.area input {
+  margin-top: 3px;
+}
+.area small {
+  display: block;
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .card {
+    padding: 16px;
+  }
+  .area label {
+    min-height: 44px;
+  }
+  .actions .button {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+}

@@ -162,6 +162,7 @@ const BusinessCardSettings = lazyPage(() =>
 const BusinessCardPage = lazyPage(() =>
   import("./businessCard/BusinessCardPage").then(module => ({ default: module.BusinessCardPage }))
 );
+const OAuthConsent = lazyPage(() => import("./pages/OAuthConsent").then(module => ({ default: module.OAuthConsent })));
 const SellerAgreement = lazyPage(() =>
   import("./pages/SellerAgreement").then(module => ({ default: module.SellerAgreement }))
 );
@@ -517,6 +518,7 @@ const routes: RouteObject[] = [
           { path: "projects", element: <Discovery /> },
           { path: "people", element: <Discovery people /> },
           { path: "marketplace/seller-agreement", element: <SellerAgreement /> },
+          { path: "oauth/consent/:uid", element: <OAuthConsent /> },
           { path: "projects/new", errorElement: <RouteError />, element: <ProjectEditor /> },
           {
             path: "projects/:projectId/edit",
