@@ -273,6 +273,9 @@ export function PostCard({
   const [menu, setMenu] = useState(false),
     [reporting, setReporting] = useState(false),
     [removing, setRemoving] = useState(false);
+  // The post's menu closes on a press anywhere outside it or on Escape.
+  const menuBox = useRef<HTMLDivElement>(null);
+  useDismiss(menuBox, menu, () => setMenu(false));
   const [viewing, setViewing] = useState(false),
     [linkCopied, setLinkCopied] = useState(false);
   useEffect(() => {
@@ -369,7 +372,7 @@ export function PostCard({
               </Link>
             )}
             {signedIn && (
-              <div className="alloy-home-menu">
+              <div className="alloy-home-menu" ref={menuBox}>
                 <button
                   type="button"
                   className="alloy-icon"
