@@ -60,6 +60,7 @@ import {
 } from "./homeApi";
 import { HomeCodeCaption } from "./HomeCodeCaption";
 import { FoundryEmbedCard } from "./HomeEmbedCard";
+import { textLinks } from "./link-rules";
 import { useOptimisticToggle } from "./homeToggle";
 import {
   MAX_BLOCKS,
@@ -71,8 +72,8 @@ import {
   postLength,
   postUnits,
   publishBlocks,
+  hiddenForCard,
   textBeforeCard,
-  textLinks,
   trailingLink,
   type CodeLanguage,
   type PostBlock
@@ -848,7 +849,7 @@ function TextSection({
   disabled,
   autoFocus,
   overFrom,
-  fadeFrom
+  fade
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -858,9 +859,9 @@ function TextSection({
   autoFocus?: boolean;
   /** Where the text passes the post limit; from there it shows in red. Display only. */
   overFrom?: number;
-  /** Where a trailing link starts whose card will stand in for it once posted; from there the
-   * text shows faded. Display only. */
-  fadeFrom?: number;
+  /** What gives way to a trailing link's card once posted (hiddenForCard, the rule posts hide
+   * by); it shows faded. Display only. */
+  fade?: [number, number][];
 }) {
   const field = useRef<HTMLTextAreaElement>(null),
     caret = useRef<number | undefined>(undefined);
@@ -870,13 +871,13 @@ function TextSection({
       caret.current = undefined;
     }
   });
-  const mirrored = overFrom !== undefined || fadeFrom !== undefined;
+  const mirrored = overFrom !== undefined || !!fade?.length;
   // A copy of the text under the field shows what is over the limit in red and a link that will
   // become its card faded, while the field's own text turns transparent; the member's text itself
   // is never changed.
-  const cuts = [...new Set([0, overFrom ?? value.length, fadeFrom ?? value.length, value.length])].sort(
-    (a, b) => a - b
-  );
+  const cuts = [
+    ...new Set([0, value.length, overFrom ?? value.length, ...(fade ?? []).flat()])
+  ].sort((a, b) => a - b);
   return (
     <div className="alloy-home-input-wrap" data-mirror={mirrored || undefined}>
       {mirrored && (
@@ -884,7 +885,7 @@ function TextSection({
           {cuts.slice(0, -1).map((from, index) => {
             const part = value.slice(from, cuts[index + 1]);
             const marked = overFrom !== undefined && from >= overFrom ? <mark>{part}</mark> : part;
-            return fadeFrom !== undefined && from >= fadeFrom ? (
+            return fade?.some(([start, end]) => from >= start && from < end) ? (
               <span key={from} className="alloy-home-input-faded">
                 {marked}
               </span>
@@ -1138,7 +1139,7 @@ export function Composer({
     (!!preview ||
       (!!linkEmbed &&
         (!attached || (attached.kind === linkEmbed.kind && attached.id === linkEmbed.id))));
-  const fade = linkCard ? trailingLink(blocks) : undefined;
+  const trailing = linkCard ? trailingLink(blocks) : undefined;
   const empty =
     !blocks.some(block => (block.kind === "text" ? block.text.trim() : block.code.trim())) &&
     !image &&
@@ -1165,7 +1166,9 @@ export function Composer({
               disabled={action.pending}
               autoFocus={autoFocus && index === 0}
               overFrom={overFrom[index]}
-              fadeFrom={fade?.block === index ? fade.from : undefined}
+              fade={
+                trailing?.block === index ? hiddenForCard(block.text, trailing.from) : undefined
+              }
               onChange={text => change(block.key, { text })}
             />
           ) : (

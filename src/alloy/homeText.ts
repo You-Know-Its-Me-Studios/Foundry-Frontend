@@ -1,6 +1,7 @@
 /* Alloy Home content rules. The server (Backend src/alloy/home-text.ts) applies the same rules and
- * is the authority; the composer mirrors them so the counter and the text match what is saved. */
-import tlds from "tlds";
+ * is the authority; the composer mirrors them so the counter and the text match what is saved.
+ * Link detection itself is link-rules.ts, the same generated file in both repos. */
+import { textLinks } from "./link-rules";
 
 export const CODE_LANGUAGES = [
   "plaintext",
@@ -96,38 +97,6 @@ export function publishBlocks(blocks: PostBlock[]): PostBlock[] {
   });
 }
 
-/** IANA's top-level domains, from the tlds package; the server reads the same pinned version. */
-const TOP_LEVEL = new Set(tlds);
-/** Endings that are also file types. Written bare, readme.md or build.sh is a file name, so these
- * link only with http(s)://, a leading www. or a path after the domain. */
-const FILE_ENDINGS = new Set(["md", "sh", "py", "ts", "rs", "pl", "cc", "ps", "zip", "mov", "so", "ml", "cr"]);
-/** A link written with http(s)://, or a bare domain such as joinfoundry.xyz, www.example.com or
- * github.com/user/repo. A bare domain never continues the letters, digits or address characters
- * around it, so an email address or a domain glued to a word is not a link. */
-const LINK =
-  /[Hh][Tt][Tt][Pp][Ss]?:\/\/[^\s<>"'`]+|(?<![\p{L}\p{N}_.@\/:-])(?:[A-Za-z\d](?:[A-Za-z\d-]{0,61}[A-Za-z\d])?\.)+[A-Za-z]{2,63}(?::\d{1,5})?(?:[\/?#][^\s<>"'`]*)?(?![\p{L}\p{N}_@-])/gu;
-/** A link ends before trailing sentence punctuation, as it would when read. */
-const trimLink = (value: string) => value.replace(/[.,;:!?)\]}]+$/, "");
-/** A bare domain links when it ends in a real top-level domain; one ending like a file type also
- * needs a leading www. or a path after the domain. */
-function bareDomain(url: string) {
-  const host = /^[^/?#:]+/.exec(url)![0],
-    ending = host.slice(host.lastIndexOf(".") + 1);
-  // A capitalized ending is a sentence run together (Hello.World), not an address.
-  if (ending !== ending.toLowerCase() || !TOP_LEVEL.has(ending)) return false;
-  return (
-    !FILE_ENDINGS.has(ending) ||
-    host.toLowerCase().startsWith("www.") ||
-    /^(?::\d+)?\/[^/]/.test(url.slice(host.length))
-  );
-}
-/** Where the email addresses are: whitespace-separated words with an @ before any path. No part
- * of one is a link. */
-const emailWords = (text: string) =>
-  [...text.matchAll(/\S+/g)]
-    .filter(word => /^[^/]*@/.test(word[0]))
-    .map(word => [word.index!, word.index! + word[0].length] as const);
-
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 /** What counts in a text, in order, with where each piece starts: every visible character
  * (grapheme) counts one, except that links in post text count none. Whitespace never counts, so
@@ -148,31 +117,6 @@ function countedPieces(text: string, links: boolean) {
 }
 const total = (pieces: { count: number }[]) => pieces.reduce((sum, piece) => sum + piece.count, 0);
 const visible = (value: string) => total(countedPieces(value, false));
-/** Links in text, in order: each as typed (`url`), the address it opens (`href`; a bare domain
- * opens over https://) and where it starts. */
-export function textLinks(text: string) {
-  const links: { url: string; href: string; index: number }[] = [];
-  const emails = text.includes("@") ? emailWords(text) : [];
-  for (const match of text.matchAll(LINK)) {
-    const url = trimLink(match[0]),
-      schemed = /^https?:\/\//i.test(url),
-      at = match.index!;
-    if (
-      schemed
-        ? url.length <= 8
-        : !bareDomain(url) || emails.some(([start, end]) => at >= start && at < end)
-    )
-      continue;
-    const href = schemed ? url : `https://${url}`;
-    try {
-      if (["http:", "https:"].includes(new URL(href).protocol))
-        links.push({ url, href, index: match.index! });
-    } catch {
-      /* Not a link; it counts as ordinary characters. */
-    }
-  }
-  return links;
-}
 export const textLength = (text: string) => total(countedPieces(text, true));
 /** Visible characters: text, where links count none, plus code. Whitespace never counts.
  * MAX_POST_UNITS still bounds what is stored. */
@@ -208,24 +152,58 @@ export function firstLink(blocks: PostBlock[]) {
     }
   return undefined;
 }
-const CLOSERS: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
-/** The text left when a trailing link, from `from`, and what follows it give way to the link's
- * card. A bracket the hidden part closes loses its opening half too, so "(see example.com)"
- * leaves "see". */
-export function textBeforeCard(text: string, from: number) {
-  let shown = text.slice(0, from);
-  for (const closer of text.slice(from)) {
-    const opener = CLOSERS[closer];
+const OPENERS: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+/** What in a text gives way to a trailing link's card, as ordered [start, end) ranges: the link,
+ * from `from`, and everything after it; the opening half of any bracket that part closes, so
+ * "(see example.com)" leaves "see"; and the spaces that leaves doubled, and any whitespace left at
+ * either end. The one rule for both: posts hide these ranges and the composer fades them. */
+export function hiddenForCard(text: string, from: number): [number, number][] {
+  const hidden = new Set<number>(),
+    open: string[] = [];
+  for (const char of text.slice(from)) {
+    if (Object.values(OPENERS).includes(char)) open.push(char);
+    const opener = OPENERS[char];
     if (!opener) continue;
-    for (let index = shown.length - 1, depth = 0; index >= 0; index--) {
-      if (shown[index] === closer) depth++;
-      else if (shown[index] === opener && depth-- === 0) {
-        shown = shown.slice(0, index) + shown.slice(index + 1);
+    // A bracket closed inside the hidden part, as in a link's own "(bar)", stays with it.
+    if (open[open.length - 1] === opener) {
+      open.pop();
+      continue;
+    }
+    for (let index = from - 1, depth = 0; index >= 0; index--) {
+      if (hidden.has(index)) continue;
+      if (text[index] === char) depth++;
+      else if (text[index] === opener && depth-- === 0) {
+        hidden.add(index);
         break;
       }
     }
   }
-  return shown.replace(/ {2,}/g, " ").trim();
+  let kept: number[] = [];
+  for (let index = 0; index < from; index++) if (!hidden.has(index)) kept.push(index);
+  kept = kept.filter((index, at) => !(text[index] === " " && at > 0 && text[kept[at - 1]] === " "));
+  let start = 0,
+    end = kept.length;
+  while (start < end && /\s/.test(text[kept[start]])) start++;
+  while (end > start && /\s/.test(text[kept[end - 1]])) end--;
+  const shown = new Set(kept.slice(start, end)),
+    ranges: [number, number][] = [];
+  for (let index = 0; index < text.length; index++) {
+    if (shown.has(index)) continue;
+    const last = ranges[ranges.length - 1];
+    if (last && last[1] === index) last[1]++;
+    else ranges.push([index, index + 1]);
+  }
+  return ranges;
+}
+/** The text a post shows when its trailing link, from `from`, gives way to the link's card. */
+export function textBeforeCard(text: string, from: number) {
+  let shown = "",
+    last = 0;
+  for (const [start, end] of hiddenForCard(text, from)) {
+    shown += text.slice(last, start);
+    last = end;
+  }
+  return shown + text.slice(last);
 }
 /** Where a post ends in its first link: the link is in the last section with anything in it, and
  * only whitespace or punctuation follows it. That link (and what follows) can give way to its

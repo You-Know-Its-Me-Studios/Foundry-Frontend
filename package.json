@@ -11,8 +11,8 @@
     "predev": "node scripts/generate-static-sitemap.mjs",
     "sitemaps:pages": "node scripts/generate-static-sitemap.mjs",
     "icons": "node scripts/generate-icon-drawings.mjs",
-    "build": "node scripts/generate-static-sitemap.mjs && tsc -b && tsc -p tsconfig.worker.json && vite build",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json",
+    "build": "node scripts/check-link-rules.mjs && node scripts/generate-static-sitemap.mjs && tsc -b && tsc -p tsconfig.worker.json && vite build",
+    "typecheck": "node scripts/check-link-rules.mjs && tsc --noEmit && tsc -p tsconfig.worker.json",
     "lint": "eslint src && node scripts/check-css-imports.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\"",
@@ -67,8 +67,7 @@
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.9.3",
-    "three": "^0.187.0",
-    "tlds": "1.261.0"
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261025.1",
@@ -83,6 +82,7 @@
     "eslint": "^9.39.5",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "30.1.3",
+    "tlds": "1.261.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.59.3",
     "vite": "^7.1.7",
