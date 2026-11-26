@@ -47,7 +47,8 @@
     gap: 8px;
     padding-inline: 6px;
   }
-  .alloy-home-list {
+  .alloy-home-list,
+  .alloy-home-activity {
     gap: 8px;
   }
 }
@@ -242,10 +243,13 @@
   font-size: 14px;
 }
 
-/* The composer and every post are cards on the page background. */
+/* The composer, every post, each Activity row and the profile header are cards on the page
+ * background. */
 .alloy-home-composer,
 .alloy-home-post,
-.alloy-home-signin {
+.alloy-home-signin,
+.alloy-home-activity > li,
+.alloy-home-profile {
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-panel-radius);
   background: var(--alloy-surface);
@@ -1182,7 +1186,7 @@
   margin: 0;
 }
 
-/* Activity */
+/* Activity: one card per row, spaced like posts. */
 .alloy-home-activity {
   display: grid;
   margin: 0;
