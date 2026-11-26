@@ -6,7 +6,7 @@
  * The build and typecheck fail when this body no longer matches its sha256, or when package.json
  * pins a different tlds version.
  * tlds: 1.261.0
- * sha256: 52975084c8e0a083c13c7db6ae4f5ae01574022774bc9772627fcc00287963fb
+ * sha256: cbcdf6ab958966d1d7bf188ab2a0c55b98fae7419276d0b6508175366b523b68
  */
 /** IANA's top-level domains with ASCII names, from the pinned tlds package. */
 const TLD_LIST: readonly string[] = `
@@ -108,7 +108,10 @@ const FILE_ENDINGS = new Set([
   "mov",
   "so",
   "ml",
-  "cr"
+  "cr",
+  "gd",
+  "pm",
+  "gs"
 ]);
 /** A link written with http(s)://, or a bare domain such as joinfoundry.xyz, www.example.com or
  * github.com/user/repo. A bare domain never continues the letters, digits or address characters
