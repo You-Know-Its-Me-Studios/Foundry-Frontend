@@ -1326,13 +1326,15 @@
   justify-self: start;
   border-radius: 999px;
 }
+/* Spaced, not separated: a wrapped line starts flush with the cards' text above it. */
 .alloy-home-rail-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 0;
-  padding: 0 12px;
+  gap: 6px 16px;
+  padding: 0 16px;
   color: var(--alloy-muted);
   font-size: 13px;
+  line-height: 1.4;
 }
 .alloy-app .alloy-home-rail-links a {
   color: var(--alloy-muted);
@@ -1340,12 +1342,6 @@
 .alloy-app .alloy-home-rail-links a:hover {
   color: var(--alloy-text);
   text-decoration: underline;
-}
-.alloy-home-rail-links a + a::before {
-  content: "·";
-  display: inline-block;
-  margin: 0 8px;
-  color: var(--alloy-muted);
 }
 
 /* The public frame for signed-out visitors and members without Alloy access. Its header stays at

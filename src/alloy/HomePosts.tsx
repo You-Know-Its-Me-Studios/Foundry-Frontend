@@ -886,15 +886,12 @@ export function Composer({
     setBlocks(current =>
       current.map(block => (block.key === key ? ({ ...block, ...patch } as DraftBlock) : block))
     );
+  // A code block is its own text, so it is added on its own under the post's one text box.
   const addCode = () =>
     setBlocks(current =>
-      current.length + 2 > MAX_BLOCKS
+      current.length + 1 > MAX_BLOCKS
         ? current
-        : [
-            ...current,
-            { key: crypto.randomUUID(), kind: "code", language: "plaintext", code: "" },
-            textBlock()
-          ]
+        : [...current, { key: crypto.randomUUID(), kind: "code", language: "plaintext", code: "" }]
     );
   const removeBlock = (key: string) =>
     setBlocks(current => {
@@ -959,9 +956,7 @@ export function Composer({
             <TextSection
               key={block.key}
               label={replyTo ? "Reply" : "Post"}
-              placeholder={
-                index === 0 ? (replyTo ? "Write a reply" : "What are you making?") : "Add more text"
-              }
+              placeholder={replyTo ? "Write a reply" : "What are you making?"}
               value={block.text}
               disabled={action.pending}
               autoFocus={autoFocus && index === 0}
@@ -1067,7 +1062,7 @@ export function Composer({
             type="button"
             className="alloy-icon"
             aria-label="Add Code Block"
-            disabled={blocks.length + 2 > MAX_BLOCKS || action.pending}
+            disabled={blocks.length + 1 > MAX_BLOCKS || action.pending}
             onClick={addCode}
           >
             <Code size={20} />
