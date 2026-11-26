@@ -19,8 +19,9 @@ function markAttributes({ size = 20, label, title, className }: MarkProps, base:
   };
 }
 
-/** Package X-Ray: the scanned-package mark in brushed metal, with a specular sheen that sweeps
- * across it every few seconds and on hover (still under reduced motion). */
+/** Package X-Ray: the scanned-package mark in brushed silver, with a white sheen that sweeps across
+ * it every few seconds and on hover; under reduced motion the sheen rests across it instead. Size
+ * it to the icons beside it. */
 export function PackageXRayMark(props: MarkProps) {
   return <span {...markAttributes(props, "package-xray-mark")} />;
 }

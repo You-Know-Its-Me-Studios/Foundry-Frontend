@@ -533,7 +533,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         title="Package X-Ray: View inspection summary"
                         onClick={openPackageXRay}
                       >
-                        <PackageXRayMark size={30} />
+                        <PackageXRayMark size={20} />
                       </button>
                     </li>
                   )}

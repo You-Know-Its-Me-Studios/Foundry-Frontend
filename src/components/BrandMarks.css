@@ -1,14 +1,19 @@
 /* Brand marks (components/BrandMarks.tsx). Each mark is a bold 24x24 vector drawing used as a
  * mask, so it stays crisp at any size, its colour and finish come from CSS, and it never shows
  * a background box in either theme. */
+/* Package X-Ray metal: brushed silver that never reaches white, so the sweep always shows on it.
+ * On a light page the sweep brightens the silver without washing the mark into the page. */
 :root {
   --proofline-approved: #15803d;
-  --package-xray-metal: linear-gradient(135deg, #3f4652 0%, #8b93a1 32%, #4b5260 52%, #a3abb8 74%, #3a414c 100%);
+  --package-xray-metal: linear-gradient(135deg, #5b6472 0%, #9aa3b0 30%, #6a7381 52%, #a6aebb 74%, #57606d 100%);
+  --package-xray-sheen: rgba(255, 255, 255, 0.8);
+  --package-xray-glow: rgba(255, 255, 255, 0.35);
 }
-/* Dark mode: bright metal, so the mark reads clearly between sweeps. */
 :root[data-theme="dark"] {
   --proofline-approved: #22c55e;
-  --package-xray-metal: linear-gradient(135deg, #b8c2d0 0%, #ffffff 30%, #c3ccd8 52%, #ffffff 72%, #aab4c2 100%);
+  --package-xray-metal: linear-gradient(135deg, #9aa3b1 0%, #d3d9e1 30%, #a7afbc 52%, #dbe0e7 74%, #969fad 100%);
+  --package-xray-sheen: #ffffff;
+  --package-xray-glow: rgba(255, 255, 255, 0.55);
 }
 .brand-mark {
   position: relative;
@@ -36,15 +41,15 @@
   content: "";
   position: absolute;
   inset: -50%;
-  /* A narrow, bright specular band with a soft glow either side. */
+  /* A bright specular band with a soft glow either side, wide enough to read on a 16px mark. */
   background: linear-gradient(
     115deg,
-    transparent 40%,
-    rgba(255, 255, 255, 0.35) 45%,
-    #ffffff 49%,
-    #ffffff 51%,
-    rgba(255, 255, 255, 0.35) 55%,
-    transparent 60%
+    transparent 34%,
+    var(--package-xray-glow) 42%,
+    var(--package-xray-sheen) 47%,
+    var(--package-xray-sheen) 53%,
+    var(--package-xray-glow) 58%,
+    transparent 66%
   );
   transform: translateX(-100%);
   animation: package-xray-sheen 4s ease-in-out 1s infinite;
@@ -86,11 +91,13 @@
   background: var(--proofline-approved);
 }
 
+/* Reduced motion: the shine rests across the middle of the mark instead of sweeping. */
 @media (prefers-reduced-motion: reduce) {
   .package-xray-mark::after,
   .package-xray-mark:hover::after,
   :hover > .package-xray-mark::after {
     animation: none;
-    opacity: 0;
+    transform: none;
+    opacity: 0.6;
   }
 }
