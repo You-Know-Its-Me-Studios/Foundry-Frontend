@@ -314,6 +314,38 @@ function SparkBurst({ onDone }: { onDone: () => void }) {
 }
 const reducedMotion = () =>
   typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+/** The Repost icon: ArrowsClockwise's two arrows drawn as separate groups, so they can split apart
+ * while the icon turns. At rest it is the same drawing. `turn` starts a new turn; 0 shows none. */
+function RepostIcon({ turn = 0, onTurned }: { turn?: number; onTurned?: () => void }) {
+  return (
+    <svg
+      className="alloy-home-repost-icon"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      width={18}
+      height={18}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable="false"
+      aria-hidden="true"
+      onAnimationEnd={event => {
+        if (event.animationName === "alloy-home-repost-turn") onTurned?.();
+      }}
+    >
+      <g key={turn} className={turn ? "alloy-home-repost-turn" : undefined}>
+        <g className="alloy-home-repost-top">
+          <path d="M4.1 10.2a8.3 8.3 0 0 1 14.6-3.6l1.8 2.1m0-5v5h-5" />
+        </g>
+        <g className="alloy-home-repost-bottom">
+          <path d="M19.9 13.8a8.3 8.3 0 0 1-14.6 3.6l-1.8-2.1m0 5v-5h5" />
+        </g>
+      </g>
+    </svg>
+  );
+}
 
 /** The icon on a tagged post's header strip. */
 const TAG_ICONS: Record<HomeTag, Icon> = {
@@ -399,6 +431,8 @@ export function PostCard({
   // Only the member's own tap that adds a Spark plays the burst; a new tap replaces a running one,
   // and loading, refreshes, other people's Sparks and a rolled-back Spark never play it.
   const [burst, setBurst] = useState(0);
+  // The same for a Repost's turn. Undoing, or a rolled-back Repost, ends a running turn at once.
+  const [turn, setTurn] = useState(0);
   const like = useOptimisticToggle(
     post.liked,
     on => homeApi.like(post.id, on),
@@ -407,8 +441,10 @@ export function PostCard({
   const repost = useOptimisticToggle(
     post.reposted,
     on => homeApi.repost(post.id, on),
-    on =>
-      apply({ reposted: on, repostCount: Math.max(0, current.current.repostCount + (on ? 1 : -1)) })
+    on => {
+      if (!on) setTurn(0);
+      apply({ reposted: on, repostCount: Math.max(0, current.current.repostCount + (on ? 1 : -1)) });
+    }
   );
   const bookmark = useOptimisticToggle(
     post.bookmarked,
@@ -581,9 +617,14 @@ export function PostCard({
                     className="alloy-home-repost"
                     aria-pressed={post.reposted}
                     aria-label={`${post.reposted ? "Undo Repost" : "Repost"}, ${post.repostCount} ${post.repostCount === 1 ? "repost" : "reposts"}`}
-                    onClick={repost.toggle}
+                    // The repost color waits for the turn to land; aria-pressed changes at once.
+                    data-turning={turn ? "" : undefined}
+                    onClick={() => {
+                      setTurn(!post.reposted && !reducedMotion() ? Date.now() : 0);
+                      repost.toggle();
+                    }}
                   >
-                    <ArrowsClockwise size={18} />
+                    <RepostIcon turn={turn} onTurned={() => setTurn(0)} />
                     <Count value={post.repostCount} />
                   </button>
                 )}
@@ -611,7 +652,7 @@ export function PostCard({
                 </span>
                 {!post.replyToId && (
                   <span aria-label={`${post.repostCount} reposts`}>
-                    <ArrowsClockwise size={18} />
+                    <RepostIcon />
                     <Count value={post.repostCount} />
                   </span>
                 )}

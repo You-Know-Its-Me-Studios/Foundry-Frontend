@@ -1241,6 +1241,55 @@
 .alloy-home-actions > .alloy-home-repost {
   --action: var(--success);
 }
+/* A new Repost: the icon turns once while its two arrows split apart and rejoin, and the icon and
+ * count take the repost color only as it lands. Only transforms move, so nothing around it shifts. */
+.alloy-home-repost-icon {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .alloy-app .alloy-home-actions > button.alloy-home-repost[data-turning] {
+    color: inherit;
+  }
+  .alloy-home-repost-turn {
+    transform-origin: 12px 12px;
+    animation: alloy-home-repost-turn 600ms ease-in-out;
+  }
+  .alloy-home-repost-turn > .alloy-home-repost-top {
+    animation: alloy-home-repost-up 600ms ease-in-out;
+  }
+  .alloy-home-repost-turn > .alloy-home-repost-bottom {
+    animation: alloy-home-repost-down 600ms ease-in-out;
+  }
+}
+@keyframes alloy-home-repost-turn {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* View-box units: the arrows part by 4 units each way, so the split scales with the icon. */
+@keyframes alloy-home-repost-up {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45%,
+  60% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes alloy-home-repost-down {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45%,
+  60% {
+    transform: translateY(4px);
+  }
+}
 @media (hover: hover) and (pointer: fine) {
   .alloy-app .alloy-home-actions > :is(a, button):hover {
     color: var(--action);
