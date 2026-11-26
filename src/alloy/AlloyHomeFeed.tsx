@@ -21,6 +21,7 @@ import { ProoflineMark } from "../components/BrandMarks";
 import { LoadingIcon } from "../components/loading/Loaders";
 import { useApp } from "../app/state";
 import { RootFlag } from "../app/rootFlags";
+import { usePageScroll } from "../app/usePageScroll";
 import { alloyPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { Avatar, ErrorNotice, Loading } from "./ui";
@@ -510,8 +511,24 @@ export function HomeThreadPage() {
   const { postId = "" } = useParams();
   return <HomeThread key={postId} postId={postId} />;
 }
+type ThreadPage = Awaited<ReturnType<typeof homeApi.thread>>;
+/** The thread's first page as it is now, followed by any replies the reader had already loaded
+ * past it, so a refresh never takes back "Load More Replies". Replies run oldest first. */
+function withLoadedReplies(current: ThreadPage | undefined, fresh: ThreadPage): ThreadPage {
+  if (!current || !fresh.next) return fresh;
+  const last = fresh.replies.at(-1);
+  const later = current.replies.filter(
+    reply =>
+      !last ||
+      reply.createdAt > last.createdAt ||
+      (reply.createdAt === last.createdAt && reply.id > last.id)
+  );
+  return later.length
+    ? { ...fresh, replies: [...fresh.replies, ...later], next: current.next }
+    : fresh;
+}
 function HomeThread({ postId }: { postId: string }) {
-  const [thread, setThread] = useState<Awaited<ReturnType<typeof homeApi.thread>>>();
+  const [thread, setThread] = useState<ThreadPage>();
   const [error, setError] = useState(""),
     [replyTo, setReplyTo] = useState<HomePost>();
   const more = useAction();
@@ -519,7 +536,8 @@ function HomeThread({ postId }: { postId: string }) {
     async (signal?: AbortSignal) => {
       setError("");
       try {
-        setThread(await homeApi.thread(postId, undefined, signal));
+        const fresh = await homeApi.thread(postId, undefined, signal);
+        setThread(current => withLoadedReplies(current, fresh));
       } catch (cause) {
         if (!signal?.aborted) setError(errorText(cause));
       }
@@ -795,6 +813,9 @@ export function HomeRoutes() {
 /** Home for signed-out visitors and for members without Alloy access, in Alloy's look. */
 export function AlloyPublicHome({ signedIn }: { signedIn: boolean }) {
   const location = useLocation();
+  // This frame stands in for the Alloy shell, whose scroll restore it would otherwise miss. The
+  // page itself scrolls here, so Back returns to the reader's place on the window.
+  usePageScroll();
   return (
     <div className="alloy-app alloy-public-home">
       <RootFlag name="alloySurface" />
