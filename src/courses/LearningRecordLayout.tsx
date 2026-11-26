@@ -2,7 +2,7 @@ import { type ReactNode, type ComponentProps } from "react";
 import { CalendarBlank } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { useExpansion } from "../app/expansion";
-import { DataState } from "../components/ExpansionUI";
+import { DataState, recordPath } from "../components/ExpansionUI";
 import { expansionServices } from "../app/expansion";
 import { Link } from "../components/ApplicationNavigation";
 import { PricingCard } from "../components/ui/bento-pricing";
@@ -97,7 +97,7 @@ export function SessionRelatedResource({ id }: { id: string }) {
         retry={() => void state.refresh()}
       >
         {state.data && (
-          <Link className="learning-related-resource" to={`/learning/${encodeURIComponent(id)}`}>
+          <Link className="learning-related-resource" to={recordPath("resources", encodeURIComponent(id))}>
             <strong>{state.data.title}</strong>
             <span>{state.data.summary}</span>
           </Link>

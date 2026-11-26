@@ -8,8 +8,7 @@ export const DIRECTORY_PATHS = [
   "/learning/resources",
   "/learning/sessions",
   "/learning/challenges",
-  "/marketplace",
-  "/crews"
+  "/marketplace"
 ];
 export const INFORMATION_PATHS = ["/about", "/security", "/how-it-works", "/help", "/biometric-data-policy"];
 export const POLICY_PATHS: Record<string, string> = {
@@ -34,13 +33,13 @@ export const ADDITIONAL_PUBLIC_PATHS = ["/news", "/pricing"];
 export function publicDynamicPath(path: string) {
   return (
     DIRECTORY_PATHS.includes(path) ||
-    (/^\/(people|projects|portfolio|stores|crews)\/[a-zA-Z0-9_-]+$/.test(path) &&
+    (/^\/(people|projects|portfolio|stores)\/[a-zA-Z0-9_-]+$/.test(path) &&
       path !== "/projects/new") ||
     (!EDITORIAL_PATHS.includes(path) &&
       /^\/learning\/(?!start\/|courses\/|sessions\/)[a-zA-Z0-9_-]+$/.test(path) &&
       path !== "/learning/tools" &&
       path !== "/learning/sprints") ||
-    /^\/learning\/(courses|sessions)\/[a-zA-Z0-9_-]+$/.test(path) ||
+    /^\/learning\/(courses|resources|sessions|challenges)\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/learning\/courses\/[a-zA-Z0-9_-]+\/lessons\/[a-zA-Z0-9_-]+$/.test(path) ||
     /^\/projects\/[a-zA-Z0-9_-]{1,100}\/roles\/[a-zA-Z0-9_-]{1,100}$/.test(path) ||
     /^\/marketplace\/products\/[a-zA-Z0-9_-]+$/.test(path)

@@ -5,7 +5,7 @@ import { usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 
 import { Badge, DateLabel, ErrorBox } from "./ui";
-import { DataState, dollars, label } from "./ExpansionUI";
+import { DataState, dollars, label, recordPath } from "./ExpansionUI";
 export function ResourceBundles() {
   const [page, setPage] = useState(1);
   const person = usePerson(),
@@ -23,7 +23,7 @@ export function ResourceBundles() {
       >
         {state.data?.items.map(b => (
           <article className="panel form-stack" key={b.id}>
-            <Link className="text-link" to={`/learning/${b.resourceId}`}>
+            <Link className="text-link" to={recordPath("resources", b.resourceId)}>
               {b.resourceTitle || "Creator Resource"}
             </Link>
             <Badge>{label(b.status)}</Badge>

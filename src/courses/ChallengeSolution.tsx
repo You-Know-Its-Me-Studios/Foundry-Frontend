@@ -4,7 +4,7 @@ import { CheckCircle, FileText, LinkSimple } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Link } from "../components/ApplicationNavigation";
-import { DataState } from "../components/ExpansionUI";
+import { DataState, recordPath } from "../components/ExpansionUI";
 import { PageFrame } from "../components/PageFrame";
 import { DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
 import { UploadDropZone } from "../components/ui/upload-drop-zone";
@@ -338,7 +338,7 @@ export function ChallengeSolutionPage() {
             {solution.challenge.available && (
               <Link
                 className="text-link"
-                to={`/learning/sessions/${encodeURIComponent(solution.challengeId)}`}
+                to={recordPath("sessions", encodeURIComponent(solution.challengeId), "challenge")}
               >
                 View the Challenge
               </Link>

@@ -134,18 +134,6 @@ export interface OwnerReference extends RecordBase {
   response: string;
   reported: boolean;
 }
-export interface Crew extends RecordBase {
-  kind: "crew" | "studio";
-  website: string;
-  projectIds: string[];
-  members: {
-    personId: string;
-    permission: "owner" | "manager" | "member";
-    status: "invited" | "active";
-    at: string;
-  }[];
-  viewerMembership?: Crew["members"][number] | null;
-}
 export interface MemberSession extends RecordBase {
   mediaIds?: string[];
   booking?: { state: "open" | "closed" | "full"; reason?: string; availablePlaces?: number };
@@ -385,7 +373,6 @@ export interface CommunityMap {
   contributions: Contribution;
   submissions: PracticeSubmission;
   references: OwnerReference;
-  crews: Crew;
   sessions: LearningSession;
   rolePlans: RolePlan;
   wrapUps: ProjectWrapUp;

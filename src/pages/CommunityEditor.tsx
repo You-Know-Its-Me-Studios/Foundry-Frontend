@@ -514,7 +514,7 @@ function CommunityEditorContent() {
       setNotice(changedDuringSave ? "Draft saved. New changes are ready to save." : "Saved.");
       if (publish && !changedDuringSave) {
         const next = await expansionServices.community.action(kind, saved.id, "publish");
-        if (editRevision.current === submittedRevision) navigate(recordPath(kind, next.id));
+        if (editRevision.current === submittedRevision) navigate(recordPath(kind, next.id, challenge ? "challenge" : undefined));
         else {
           dirty.current = true;
           setForm(current => ({
@@ -1360,7 +1360,7 @@ function CommunityEditorContent() {
                     {id === "new" ? "Save Draft" : "Save Changes"}
                   </button>
                   {id !== "new" && (
-                    <Link className="button subtle" to={recordPath(kind, id)}>
+                    <Link className="button subtle" to={recordPath(kind, id, challenge ? "challenge" : undefined)}>
                       Preview
                     </Link>
                   )}

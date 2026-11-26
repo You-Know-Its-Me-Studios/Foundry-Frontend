@@ -65,7 +65,6 @@ export function foundryPageLabel(path: string, search = ""): string {
   if (parts[0] === "stores") return "Storefront";
   if (parts[0] === "portfolio") return "Portfolio";
   if (parts[0] === "card") return "Business Card";
-  if (parts[0] === "crews") return "Hub";
   if (parts[0] === "learning") {
     if (parts[1] === "courses")
       return parts[4]

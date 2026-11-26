@@ -110,7 +110,7 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
         record?.sellerId,
         record?.mentorId,
         ...(
-          ["confirmations", "corrections", "feedback", "submissions", "members"] as const
+          ["confirmations", "corrections", "feedback", "submissions"] as const
         ).flatMap(key =>
           (Array.isArray(record?.[key]) ? record[key] : []).map((member: unknown) => {
             if (typeof member === "string") return member;
@@ -129,7 +129,7 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
       projectIds:
         kind === "products"
           ? ""
-          : [record?.projectId, ...(record?.projectIds || [])].filter(Boolean).join(",")
+          : [record?.projectId].filter(Boolean).join(",")
     },
     !!record && !record.related
   );
@@ -255,7 +255,7 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                               <span className="badge">Sample</span>
                             )}
                             {shareable && (
-                              <ShareButton path={recordPath(kind, r.id)} title={r.title} />
+                              <ShareButton path={recordPath(kind, r.id, r.kind)} title={r.title} />
                             )}
                           </>
                         ) : undefined
@@ -265,7 +265,7 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                         own ? (
                           <Link
                             className="button subtle"
-                            to={`/workspace/editor/${kind}/${r.id}${`?returnTo=${encodeURIComponent(recordPath(kind, r.id))}`}`}
+                            to={`/workspace/editor/${kind}/${r.id}${`?returnTo=${encodeURIComponent(recordPath(kind, r.id, r.kind))}`}`}
                           >
                             Edit
                           </Link>
@@ -279,7 +279,7 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           disabled={task.pending || (!!person && savedResources.loading)}
                           onClick={() => {
                             if (!person) {
-                              navigate(`/sign-in?next=${encodeURIComponent(`/learning/${id}`)}`);
+                              navigate(`/sign-in?next=${encodeURIComponent(recordPath("resources", id))}`);
                               return;
                             }
                             void task.run(async () => {

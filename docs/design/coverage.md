@@ -47,10 +47,8 @@ All entries below receive the family and shared-state treatment. “Implemented�
 | `/marketplace/cart`                                      | detail       | RequireSession › MarketplaceCart                          | Implemented    |
 | `/workspace/marketplace/products/:id/preview`            | detail       | RequireSession › MarketplaceProduct                       | Implemented    |
 | `/learning/start/:path`                                  | detail       | LearningStart                                             | Implemented    |
-| `/learning/:id`                                          | detail       | RecordDetail                                           | Implemented    |
+| `/learning/resources/:id` (`/learning/:id` redirects)  | detail       | RecordDetail                                           | Implemented    |
 | `/products/:id`                                          | public       | LegacyProduct                                             | Implemented    |
-| `/crews`                                                 | discovery    | Learning                                                  | Implemented    |
-| `/crews/:id`                                             | detail       | RecordDetail                                           | Implemented    |
 | `/community/:kind/:id`                                   | detail       | ExistingCommunityRoute                                    | Implemented    |
 | `/portfolio/:personId`                                   | reading      | PublicPortfolio                                           | Implemented    |
 | `/pricing`                                               | public       | Pricing                                                   | Implemented    |
@@ -95,7 +93,6 @@ All entries below receive the family and shared-state treatment. “Implemented�
 | `/workspace/courses/:courseId/preview/lessons/:lessonId` | reading      | CourseReader                                              | Implemented    |
 | `/workspace/courses/:courseId/preview/tests/:testId`     | operational  | CourseReader                                              | Implemented    |
 | `/workspace/creator`                                     | operational  | WorkHub                                                   | Implemented    |
-| `/workspace/teams`                                       | operational  | WorkHub                                                   | Implemented    |
 | `/workspace/storefront`                                  | operational  | DeferredView › MarketplaceStudio                          | Implemented    |
 | `/workspace/marketplace/products/:id`                    | editor       | DeferredView › MarketplaceEditor                          | Implemented    |
 | `/workspace/library`                                     | operational  | DeferredView › MarketplaceLibrary                         | Implemented    |

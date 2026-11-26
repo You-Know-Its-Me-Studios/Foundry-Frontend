@@ -13,7 +13,7 @@ import { expansionServices, useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { request } from "../services/api";
 import { Link } from "../components/ApplicationNavigation";
-import { DataState, PurchaseButton, dollars, label } from "../components/ExpansionUI";
+import { DataState, PurchaseButton, dollars, label, recordPath } from "../components/ExpansionUI";
 import { UsageWarnings, safeTaskReturn } from "../components/MembershipTools";
 import { PageNavigation } from "../components/PageNavigation";
 import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
@@ -425,8 +425,8 @@ export function Billing() {
                               className="text-link"
                               to={
                                 o.kind === "resource"
-                                  ? `/learning/${encodeURIComponent(o.targetId)}`
-                                  : `/learning/sessions/${encodeURIComponent(o.targetId)}`
+                                  ? recordPath("resources", encodeURIComponent(o.targetId))
+                                  : recordPath("sessions", encodeURIComponent(o.targetId), o.kind)
                               }
                             >
                               {o.kind === "resource"

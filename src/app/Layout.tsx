@@ -27,7 +27,6 @@ import {
   Signature,
   Storefront,
   UserCircle,
-  Users,
   Wallet,
   type Icon
 } from "@/components/icons";
@@ -518,8 +517,7 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
     ["learning", "/workspace/learning", "Learning Activity", GraduationCap],
     ["content", "/workspace/creator", "Your Content", FolderOpen],
     ["storefront", "/workspace/store", "My Store", Storefront],
-    ["library", "/workspace/library", "Library", BookmarkSimple],
-    ["teams", "/workspace/teams", "Hubs", Users]
+    ["library", "/workspace/library", "Library", BookmarkSimple]
   ] as const;
   const context = workspaceContext(location.pathname);
   const activeActivity = activity.filter(

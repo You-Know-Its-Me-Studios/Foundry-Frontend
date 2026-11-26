@@ -36,7 +36,6 @@ function representation(path, query) {
     if (path.includes("/lessons/")) add("course-lesson:public:1:first:false:true", { lesson: { ...first, body: { type: "doc", content:[{type:"paragraph",content:[{type:"text",text:publicBody}]}] }, transcript: "", referenceIds: [], takeaway: "" }, version: 1, exercises: [], quizzes: [], preview: false });
   }
   if (path.startsWith("/portfolio/")) add("portfolio:public:false", { profile, portfolio: { id: "site", title: "Portfolio", description: publicBody, summary: "Selected work", theme: "editorial", selectedWorkIds: [], contactUrl: "", publishingActive: true } });
-  if (path.startsWith("/crews/")) add("record:crews:public:undefined:1", { id: "public", ownerId: "public", title: profile.name, summary: publicBody, kind: "crew", state: "published", visibility: "public", members: [], projectIds: [], website: "", related: publicData() });
   if (path.startsWith("/stores/")) add(`market-store:${path.split("/").at(-1)}:undefined:1`, { id: "public", name: profile.name, ownerId: "public", owner: profile, description: publicBody, products: { items: [], total: 0, page: 1, pageSize: 12 }, brandingMediaId: "public-store-branding", supportEmail: "support@example.test", supportText: "Creator support", website: "", sellerDisclosure: "" });
   if (path.startsWith("/marketplace/products/")) add("market-product:public:undefined:false:undefined:1", { product: { id: "public", title: profile.name, summary: "Public product", description: publicBody, category: "tools-utilities", pricing: "free", licenses: [], previews: [{ kind: "image", url: "https://public-assets.example/preview.webp", alt: "Public product preview" }], dependencies: [], platforms: [], deliverables: "Example", compatibility: "Web", state: "published", releaseState: "finished", ownerId: "public", storefrontId: "public", bundleProductIds: [], aiDisclosure: "", documentationUrl: "", updatePolicy: { kind: "all-updates" } }, store: { id: "public", name: "Public Store" }, releases: [], reviews: [], playables: [], policies: { licenses: [], refunds: [] }, licenses: [], refunds: [], pricing: { plans: {} }, pages: {}, rating: { count: 0 }, configuration: {}, purchased: false });
   return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, ...(path === "/projects/demo-sample" ? { demo: true } : {}), title: path.includes("/roles/") ? role.title : profile.name, description: "Actual public work & evidence", ...(path === "/portfolio/external" ? { redirect: "https://portfolio.example/work#examples" } : path === "/portfolio/profile-fallback" ? { redirect: "/people/public" } : {}), sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
@@ -96,7 +95,7 @@ async function publishSnapshot(excludePeople = false) {
   };
   const pages = await store("pages.xml", await readFile("dist/sitemaps/pages.xml"));
   files.push({ ...pages, path: `/sitemaps/${generation}/pages.xml` });
-  for (const [kind, path] of [["people", "/people/public"], ["courses", "/learning/courses/public"], ["crews", "/crews/public"], ["roles", "/projects/afterlight/roles/sound-designer"]]) {
+  for (const [kind, path] of [["people", "/people/public"], ["courses", "/learning/courses/public"], ["roles", "/projects/afterlight/roles/sound-designer"]]) {
     if (excludePeople && kind === "people") continue;
     const file = await store(`${kind}-1.xml`, `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://joinfoundry.xyz${path}</loc><lastmod>2026-10-31T12:00:00.000Z</lastmod></url></urlset>`);
     files.push({ ...file, path: `/sitemaps/${generation}/${kind}-1.xml` });
@@ -292,7 +291,7 @@ try {
   assert.match(about.body, /^# About Foundry/); assert.match(about.body, /People Remain Responsible/); assert.doesNotMatch(about.body, /<!doctype/i);
   assert.match(about.headers.link, /rel="canonical"/); checks++;
   const terms = await get("/terms.md"); assert.match(terms.body, /Current public policy text/); checks++;
-  for (const path of ["/people/public", "/projects/afterlight", "/learning/courses/public", "/marketplace/products/public", "/stores/public", "/crews/public", "/portfolio/public"]) {
+  for (const path of ["/people/public", "/projects/afterlight", "/learning/courses/public", "/marketplace/products/public", "/stores/public", "/portfolio/public"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     const publicDocument = new JSDOM(response.body).window.document;

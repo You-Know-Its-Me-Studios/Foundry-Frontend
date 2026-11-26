@@ -2,7 +2,7 @@ import { openResult } from "../services/open-result";
 import { Link } from "../components/ApplicationNavigation";
 import { FileText, ArrowUpRight, ArrowRight, Sparkle, Stack, CaretDown } from "@/components/icons";
 import { PricingCard } from "../components/ui/bento-pricing";
-import { PurchaseButton, dollars } from "../components/ExpansionUI";
+import { PurchaseButton, dollars, recordPath } from "../components/ExpansionUI";
 import { expansionServices } from "../app/expansion";
 import type { FileVersion } from "../domain/expansion";
 import type { useTask } from "../app/state";
@@ -139,7 +139,7 @@ export function ResourceBody({
             {r.kind === "example" && !!r.objectives?.length && (
               <Link
                 className="button"
-                to={`/workspace/editor/submissions/new?resourceId=${encodeURIComponent(r.id)}&returnTo=${encodeURIComponent(`/learning/${r.id}`)}`}
+                to={`/workspace/editor/submissions/new?resourceId=${encodeURIComponent(r.id)}&returnTo=${encodeURIComponent(recordPath("resources", r.id))}`}
               >
                 Submit Practice Work
                 <ArrowRight size={17} />

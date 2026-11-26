@@ -23,7 +23,6 @@ export function workspaceContext(path: string): string | undefined {
     [
       "/workspace/learning",
       "/workspace/creator",
-      "/workspace/teams",
       "/workspace/library"
     ].includes(path)
   )
@@ -34,7 +33,6 @@ export function workspaceContext(path: string): string | undefined {
   if (!kind) return undefined;
   if (["sessions", "submissions"].includes(kind)) return "/workspace/learning";
   if (["resources", "campaigns", "sponsorships"].includes(kind)) return "/workspace/creator";
-  if (kind === "crews") return "/workspace/teams";
   if (kind === "portfolios") return "/workspace/settings";
   if (kind === "alerts") return "/workspace";
   if (
@@ -51,7 +49,7 @@ export function publicDestination(path: string, signedIn = false) {
   if (path === "/pricing") return "/pricing";
   if (path === "/how-it-works") return "/how-it-works";
   if (/^\/(projects|manage)(\/|$)/.test(path)) return "/projects";
-  if (/^\/(people|portfolio|crews)(\/|$)/.test(path)) return "/people";
+  if (/^\/(people|portfolio)(\/|$)/.test(path)) return "/people";
   if (/^\/(marketplace|products|stores)(\/|$)/.test(path)) return "/marketplace";
   if (
     /^\/learning(\/|$)/.test(path) ||

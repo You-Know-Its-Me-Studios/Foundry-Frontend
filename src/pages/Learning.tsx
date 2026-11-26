@@ -8,7 +8,6 @@ import {
   BrowseToolbar,
   BrowseFilterToggle
 } from "../components/browse/BrowseLayout";
-import { FoundryHubCard } from "../components/FoundryHubCard";
 import { ActiveFilters } from "../components/LiveControls";
 import { PageFrame } from "../components/PageFrame";
 import { RelatedData } from "../app/data";
@@ -33,7 +32,6 @@ import type {
   CommunityKind,
   CommunityFilters,
   LearningResource,
-  Crew,
   LearningSession,
   Money,
   RecordBase
@@ -59,7 +57,7 @@ export function Learning({
     person = usePerson(),
     location = useLocation();
   const app = useApp();
-  const publicBrowse = kind === "resources" || kind === "sessions" || kind === "crews";
+  const publicBrowse = kind === "resources" || kind === "sessions";
   const Header = publicBrowse ? BrowseHeader : PageHead;
   const [browseFiltersOpen, setBrowseFiltersOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(
@@ -111,14 +109,12 @@ export function Learning({
     !!person && !!app.account?.emailVerified && !app.account.onboardingRequired && !app.appLoading;
   const directory = LEARNING_TABS[kind as keyof typeof LEARNING_TABS];
   const heading =
-    kind === "sessions" ? (challenges ? "Challenges" : "Sessions") : directory?.title || "Hubs";
+    kind === "sessions" ? (challenges ? "Challenges" : "Sessions") : directory?.title || "Learning";
   const canCreate = kind !== "partners";
   const createLabel =
     kind === "resources"
       ? "Create Resource"
-      : kind === "crews"
-        ? "Create a Hub"
-        : kind === "partners"
+      : kind === "partners"
           ? "Add Tool"
           : challenges
             ? "Create a Challenge"
@@ -298,18 +294,10 @@ export function Learning({
           ) : (
             <>
               <div
-                className={
-                  kind === "crews"
-                    ? "hub-directory-list"
-                    : publicBrowse
-                      ? "browse-grid learning-catalog-grid"
-                      : "directory-list"
-                }
+                className={publicBrowse ? "browse-grid learning-catalog-grid" : "directory-list"}
               >
                 {state.data.items.map((r: DirectoryRecord) =>
-                  kind === "crews" ? (
-                    <FoundryHubCard key={r.id} hub={r as Crew} />
-                  ) : kind === "resources" ? (
+                  kind === "resources" ? (
                     <ResourceCard browse key={r.id} resource={r as LearningResource} />
                   ) : kind === "sessions" ? (
                     <SessionCard browse session={r as LearningSession} key={r.id} />
@@ -416,17 +404,9 @@ export function Learning({
             onClose={() => setBrowseFiltersOpen(false)}
             filters={
               <>
-                {kind !== "crews" && (
-                  <LearningNavigation
-                    active={
-                      kind === "sessions"
-                        ? challenges
-                          ? "challenges"
-                          : "sessions"
-                        : "resources"
-                    }
-                  />
-                )}
+                <LearningNavigation
+                  active={kind === "sessions" ? (challenges ? "challenges" : "sessions") : "resources"}
+                />
                 {filters}
               </>
             }

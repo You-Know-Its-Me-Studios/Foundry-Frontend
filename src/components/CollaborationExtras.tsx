@@ -137,7 +137,7 @@ export function RolePlanPanel({ projectId, roleId }: { projectId: string; roleId
           <h3>Onboarding Resources</h3>
           {plan.learningIds.map((id: string) => (
             <p key={id}>
-              <Link className="text-link" to={`/learning/${id}`}>
+              <Link className="text-link" to={recordPath("resources", id)}>
                 Open Resource
                 <ArrowUpRight size={14} />
               </Link>
@@ -279,7 +279,7 @@ export function ApplicationFeedback({
           <p className="preserve-lines">{state.data.text}</p>
           {state.data.resourceIds.map((id: string) => (
             <p key={id}>
-              <Link className="text-link" to={`/learning/${id}`}>
+              <Link className="text-link" to={recordPath("resources", id)}>
                 Suggested Resource
                 <ArrowRight size={14} />
               </Link>

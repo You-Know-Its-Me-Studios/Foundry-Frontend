@@ -103,11 +103,6 @@ export const communityFields: Partial<Record<CommunityKind, FieldDefinition[]>> 
     field("feedback", "Feedback", "area"),
     field("scope", "Scope Management", "area")
   ],
-  crews: [
-    field("kind", "Hub Type", "select", ["crew", "studio"]),
-    field("website", "Website", "url"),
-    field("projectIds", "Collective Projects", "work")
-  ],
   sessions: [
     field(
       "kind",

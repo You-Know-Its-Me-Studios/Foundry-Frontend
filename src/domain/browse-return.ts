@@ -6,8 +6,7 @@ export const BROWSE_PATHS = [
   "/marketplace",
   "/learning/resources",
   "/learning/sessions",
-  "/learning/challenges",
-  "/crews"
+  "/learning/challenges"
 ] as const;
 
 /** Only supported public directories can supply a contextual return destination. */

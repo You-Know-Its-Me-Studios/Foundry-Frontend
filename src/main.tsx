@@ -277,8 +277,16 @@ function LegacyProduct() {
   const { id } = useParams();
   return <Navigate replace to={`/marketplace/products/${id}`} />;
 }
+/** Learning records moved from /community/:kind/:id and /learning/:id to /learning/:kind/:id. */
+const LEARNING_KINDS: Record<string, string> = { resources: "resources", sessions: "sessions", submissions: "submissions" };
+function LegacyLearningRecord({ kind = "resources" }: { kind?: string }) {
+  const { id = "" } = useParams(),
+    location = useLocation();
+  return <Navigate replace to={`/learning/${kind}/${encodeURIComponent(id)}${location.search}${location.hash}`} />;
+}
 function ExistingCommunityRoute() {
   const { kind, id } = useParams();
+  if (kind && LEARNING_KINDS[kind]) return <LegacyLearningRecord kind={LEARNING_KINDS[kind]} />;
   return kind === "products" ? (
     <Navigate replace to={`/marketplace/products/${id}`} />
   ) : kind === "partners" ? (
@@ -547,10 +555,13 @@ const routes: RouteObject[] = [
           { path: "learning/sprints/new", element: <SprintEditorPage /> },
           { path: "learning/sprints/:slug", element: <SprintPage /> },
           { path: "learning/sprints/:slug/edit", element: <SprintEditorPage /> },
+          { path: "learning/resources/:id", element: <RecordDetail kind="resources" /> },
           {
             path: "learning/sessions/:id",
             element: <RecordDetail kind="sessions" />
           },
+          { path: "learning/challenges/:id", element: <RecordDetail kind="sessions" /> },
+          { path: "learning/submissions/:id", element: <RecordDetail kind="submissions" /> },
           {
             path: "learning/tools",
             element: (
@@ -587,10 +598,8 @@ const routes: RouteObject[] = [
           },
           { path: "learning/start/:path", element: <LearningStart /> },
           ...EDITORIAL_PATHS.map(path => ({ path: path.slice(1), element: <EditorialGuide /> })),
-          { path: "learning/:id", element: <RecordDetail kind="resources" /> },
+          { path: "learning/:id", element: <LegacyLearningRecord /> },
           { path: "products/:id", element: <LegacyProduct /> },
-          { path: "crews", element: <Learning kind="crews" /> },
-          { path: "crews/:id", element: <RecordDetail kind="crews" /> },
           { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
@@ -686,7 +695,6 @@ const routes: RouteObject[] = [
                 element: <CourseReader preview test />
               },
               { path: "creator", element: <WorkHub creator /> },
-              { path: "teams", element: <WorkHub section="teams" /> },
               { path: "store", errorElement: <RouteError />, element: <MarketplaceStudio /> },
               { path: "storefront", errorElement: <RouteError />, element: <MarketplaceStudio /> },
               {

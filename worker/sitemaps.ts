@@ -4,7 +4,7 @@ interface FileDescriptor { path?: string; key: string; sha256: string; bytes: nu
 interface SitemapManifest { version: 1; fence: number; generation: string; generatedAt: string; index: FileDescriptor; files: FileDescriptor[] }
 const PREFIX = "public-discovery/v1/";
 const GENERATION = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const FILE = /^(?:pages|(?:people|projects|roles|resources|sessions|courses|products|stores|crews)-[1-9]\d{0,5})\.xml$/;
+const FILE = /^(?:pages|(?:people|projects|roles|resources|sessions|courses|products|stores)-[1-9]\d{0,5})\.xml$/;
 const HASH = /^[0-9a-f]{64}$/;
 const LIMIT = 50 * 1024 * 1024;
 // Pages re-authorize on every request, so an older inventory exposes nothing; it only goes stale.

@@ -43,7 +43,6 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
       "/learning/sessions",
       "/learning/challenges",
       "/learning/sprints",
-      "/crews",
       "/news",
       "/communities",
       "/search",
@@ -54,7 +53,7 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
   )
     return "discovery";
   if (
-    /^\/(?:people|projects|marketplace\/products|learning|crews|community|communities)\/[^/]+/.test(
+    /^\/(?:people|projects|marketplace\/products|learning|community|communities)\/[^/]+/.test(
       route
     )
   )

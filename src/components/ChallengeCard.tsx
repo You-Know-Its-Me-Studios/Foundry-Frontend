@@ -19,7 +19,7 @@ export function ChallengeCard({
 }) {
   const { data } = useApp(),
     creator = data.profiles.find(person => person.id === challenge.ownerId);
-  const to = recordPath("sessions", challenge.id),
+  const to = recordPath("sessions", challenge.id, "challenge"),
     mediaId = listingImageIds(challenge)[0];
   const price =
     challenge.access === "free" ? "Free" : `${dollars(challenge.price.amount)} · One-Time Purchase`;

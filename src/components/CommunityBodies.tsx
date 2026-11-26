@@ -21,7 +21,6 @@ import type {
   CommunityKind,
   CommunityMap,
   Contribution,
-  Crew,
   Engagement,
   Feedback as SubmissionFeedback,
   FileVersion,
@@ -31,7 +30,7 @@ import type {
   ScreeningQuestion,
   WorkingRequirement
 } from "../domain/expansion";
-import type { Profile, Project } from "../domain/models";
+import type { Profile } from "../domain/models";
 import { Badge, DateLabel, useViewerTimeZone } from "./ui";
 import { supportContactEmail } from "../content/legal-contact";
 import { PurchaseButton, dollars, label, recordPath, ResourceCard } from "./ExpansionUI";
@@ -179,7 +178,7 @@ export function CommunityBody({
   if (kind === "submissions")
     return (
       <>
-        <Link className="text-link" to={`/learning/${r.resourceId}`}>
+        <Link className="text-link" to={recordPath("resources", r.resourceId)}>
           Practice Brief
           <ArrowRight size={16} />
         </Link>
@@ -238,7 +237,6 @@ export function CommunityBody({
         perform,
         memberName,
         person,
-        app,
         navigate,
         task,
         retry,
@@ -261,7 +259,7 @@ function Feedback({
       <strong>{memberName(f.personId)}</strong>
       <p className="preserve-lines">{f.text}</p>
       {f.resourceIds.map((id: string) => (
-        <Link className="text-link small" key={id} to={`/learning/${id}`}>
+        <Link className="text-link small" key={id} to={recordPath("resources", id)}>
           Suggested Resource
           <ArrowUpRight size={14} />
         </Link>
@@ -282,7 +280,6 @@ type ExtendedBodyProps = {
   perform: (action: string, input?: Record<string, unknown>) => void;
   memberName: (id?: string) => string;
   person?: Profile;
-  app: ReturnType<typeof useApp>["data"];
   navigate: ReturnType<typeof useNavigate>;
   task: ReturnType<typeof useTask>;
   retry?: () => void;
@@ -290,66 +287,7 @@ type ExtendedBodyProps = {
 } & { [K in ExtendedKind]: { kind: K; r: CommunityMap[K] } }[ExtendedKind];
 
 function ExtendedBody(props: ExtendedBodyProps) {
-  const { kind, r, own, pending, button, perform, memberName, person, app, navigate, task } = props;
-  if (kind === "crews")
-    return (
-      <>
-        <h2>Members</h2>
-        {r.members.map((m: Crew["members"][number]) => (
-          <div className="record-row" key={m.personId}>
-            <Link to={`/people/${m.personId}`}>{memberName(m.personId)}</Link>
-            <Badge>{label(m.permission)}</Badge>
-            <span>{label(m.status)}</span>
-            {own && m.personId !== r.ownerId && (
-              <select
-                aria-label={`Permission for ${memberName(m.personId)}`}
-                value={m.permission}
-                onChange={e =>
-                  perform("permission", {
-                    personId: m.personId,
-                    permission: e.target.value
-                  })
-                }
-              >
-                <option value="member">Member</option>
-                <option value="manager">Manager</option>
-              </select>
-            )}
-          </div>
-        ))}
-        <div className="actions">
-          {own && button("invite", "Invite a Member")}
-          {r.viewerMembership?.status === "invited" && (
-            <button className="button" onClick={() => perform("join")}>
-              Accept Hub Invitation
-            </button>
-          )}
-          {r.viewerMembership?.status === "active" &&
-            person?.id !== r.ownerId &&
-            button("leave", "Leave Hub")}
-          {own && button("transfer", "Transfer Ownership")}
-        </div>
-        <h2>Collective Work</h2>
-        {r.projectIds.length ? (
-          r.projectIds.map((id: string) => (
-            <p key={id}>
-              <Link to={`/projects/${id}`}>
-                {app.projects.find((p: Project) => p.id === id)?.name || "Project"}
-                <ArrowUpRight size={15} />
-              </Link>
-            </p>
-          ))
-        ) : (
-          <p>No linked projects.</p>
-        )}
-        {r.website && (
-          <a className="text-link" href={r.website} target="_blank" rel="noreferrer">
-            Hub Website
-            <ArrowUpRight size={16} />
-          </a>
-        )}
-      </>
-    );
+  const { kind, r, own, pending, button, perform, memberName, person, navigate, task } = props;
   if (kind === "sessions")
     return r.kind === "challenge" ? (
       <ChallengeBody challenge={r} task={task} />

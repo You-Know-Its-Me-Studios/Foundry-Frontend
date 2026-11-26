@@ -6,7 +6,6 @@ export type WorkspaceArea =
   | "content"
   | "storefront"
   | "library"
-  | "teams"
   | "publishing";
 export interface WorkspaceSummary {
   profileId: string;

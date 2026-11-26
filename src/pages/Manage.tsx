@@ -45,6 +45,7 @@ import { Freshness } from "../components/CollaborationUtilities";
 import { profilePath } from "../domain/profile-path";
 import { endOfLocalDay } from "../domain/working-time";
 import { ProjectHubLink } from "../components/ProjectHubLink";
+import { recordPath } from "../components/ExpansionUI";
 export function Manage() {
   return (
     <RequireSession>
@@ -395,7 +396,7 @@ function ProjectManagement() {
                     )}
                     {(m.onboardingResourceIds || []).map(id => (
                       <p key={id}>
-                        <Link className="text-link small" to={`/learning/${id}`}>
+                        <Link className="text-link small" to={recordPath("resources", id)}>
                           Onboarding Resource
                         </Link>
                       </p>

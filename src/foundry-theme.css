@@ -56,7 +56,6 @@ body {
   .authentication-card,
   .foundry-authentication-content,
   .portfolio-work,
-  .foundry-hub-card,
   .creator-analytics-card,
   .learning-course-outline,
   .learning-reader-outline,
@@ -117,7 +116,6 @@ body {
   .portfolio-item,
   .portfolio-work,
   .dashboard-project,
-  .foundry-hub-card,
   .commerce-library-card,
   .news-story-directory:where(:not(.news-story-compact)),
   .commerce-plan:where(:not(.featured)),
@@ -133,7 +131,6 @@ body {
     a.evidence-card,
     a.portfolio-item,
     .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
-    .foundry-hub-card,
     .commerce-library-card
   ):hover {
     transform: translate(-1px, -1px);
@@ -143,7 +140,6 @@ body {
     a.evidence-card,
     a.portfolio-item,
     .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
-    .foundry-hub-card,
     .commerce-library-card
   ):hover::before {
     border-color: var(--outline);

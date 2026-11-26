@@ -8,10 +8,6 @@ export const editorGuidance: Partial<Record<CommunityKind, { body: string; actio
     body: "Submit your response to the selected practice brief. The work follows your visibility choice; publishing it here does not automatically add it to your profile.",
     action: "Submit Work"
   },
-  crews: {
-    body: "Create a reusable team identity with a shared description and member permissions. Invitations are sent separately after you create the Hub.",
-    action: "Create Hub"
-  },
   sessions: {
     body: "Describe the session, who it is for and how to take part. Publishing makes it available for registration; keep private meeting details in the member fields.",
     action: "Publish Session"

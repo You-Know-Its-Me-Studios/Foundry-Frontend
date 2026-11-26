@@ -273,7 +273,7 @@ function ChallengeActivity({
             </div>
             <div className="learning-event-identity">
               <h3>
-                <Link to={recordPath("sessions", row.id)}>{row.title}</Link>
+                <Link to={recordPath("sessions", row.id, "challenge")}>{row.title}</Link>
               </h3>
               <p>{row.summary}</p>
             </div>
@@ -284,7 +284,7 @@ function ChallengeActivity({
                   ? "Free"
                   : "Purchased"}
             </span>
-            <Link className="button" to={recordPath("sessions", row.id)}>
+            <Link className="button" to={recordPath("sessions", row.id, "challenge")}>
               View Challenge
             </Link>
           </article>
@@ -333,7 +333,7 @@ function SavedSessions() {
                   <li key={item.id}>
                     <div>
                       {item.available ? (
-                        <Link to={recordPath("sessions", item.id)}>{item.title}</Link>
+                        <Link to={recordPath("sessions", item.id, item.kind)}>{item.title}</Link>
                       ) : (
                         <strong>{item.title}</strong>
                       )}

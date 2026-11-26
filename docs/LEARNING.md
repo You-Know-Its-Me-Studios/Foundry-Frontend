@@ -6,7 +6,7 @@ Courses (`/learning` and `/learning/courses`), Sessions (`/learning/sessions`) a
 
 The course catalog's topic row (Agents, MCP, Tools, Automation, Games) sets the `q` search, because the catalog API filters only by title and summary text and by level; it has no category filter. When fewer than three courses match, a Create Course prompt follows the results; an empty, unfiltered catalog keeps Create Course in its empty state instead.
 
-Historical resources remain at `/learning/resources` and `/learning/:id`. Old resource-filter URLs on `/learning` retain their original results. Existing Course-format resource records are not converted or deleted. New SDK Courses have stable IDs and immutable versions. The retired Tools route follows the existing redirect; this implementation does not restore that directory. No universal Hub or automatic Course Room is created.
+Historical resources remain at `/learning/resources` and `/learning/resources/:id`; `/learning/:id` and `/community/resources/:id` redirect there. Old resource-filter URLs on `/learning` retain their original results. Existing Course-format resource records are not converted or deleted. New SDK Courses have stable IDs and immutable versions. The retired Tools route follows the existing redirect; this implementation does not restore that directory. No universal Hub or automatic Course Room is created.
 
 ## Creator Journey
 

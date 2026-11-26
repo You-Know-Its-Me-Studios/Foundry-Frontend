@@ -28,7 +28,6 @@ import "../courses/courses.css";
 import "../courses/foundry-learning.css";
 import "../courses/course-authoring.css";
 import "../courses/course-tests.css";
-import "../components/foundry-hub.css";
 import "../components/TeamLicense.module.css";
 import "./account-layout.css";
 import "../pages/foundry-workspace.css";

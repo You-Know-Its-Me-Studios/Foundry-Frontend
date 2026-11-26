@@ -86,8 +86,7 @@ export function directoryCountLabel(kind: string, count: number): string {
   const labels: Record<string, [string, string]> = {
     resources: ["Resource", "Resources"],
     sessions: ["Session or Challenge", "Sessions & Challenges"],
-    partners: ["Tool", "Tools"],
-    crews: ["Hub", "Hubs"]
+    partners: ["Tool", "Tools"]
   };
   return (labels[kind] || ["Result", "Results"])[count === 1 ? 0 : 1];
 }

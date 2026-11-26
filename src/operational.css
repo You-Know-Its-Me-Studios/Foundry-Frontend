@@ -144,31 +144,6 @@
 .section-navigation-compact {
   display: none;
 }
-.hub-directory-list {
-  display: grid;
-  gap: 14px;
-}
-.hub-directory-list .hub-directory-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 20px;
-  align-items: start;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--foundry-radius, 12px);
-  background: var(--panel);
-}
-.hub-directory-card h2 {
-  font: 600 18px/1.4 var(--body);
-  margin: 12px 0 8px;
-}
-.hub-directory-card h2 a {
-  color: var(--text);
-}
-.hub-directory-card p {
-  font: 14px/1.6 var(--body);
-  color: var(--muted);
-}
 .seller-steps {
   list-style: none;
   display: grid;
@@ -246,9 +221,6 @@
   .detail-page :is(.detail-heading, .profile-header) {
     gap: 16px;
     margin-bottom: 16px;
-  }
-  .hub-directory-list .hub-directory-card {
-    padding: 16px;
   }
   .seller-steps > li {
     grid-template-columns: 36px minmax(0, 1fr);

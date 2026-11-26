@@ -41,11 +41,11 @@ export function Status({ value }: { value: string }) {
 
 export function spaceTypeLabel(template?: string) {
   const labels: Record<string, string> = {
-    project: "Team",
-    community: "Community",
-    "study-group": "Study Group",
-    studio: "Studio",
-    blank: "Custom"
+    project: "Project Hub",
+    community: "Community Hub",
+    "study-group": "Study Group Hub",
+    studio: "Studio Hub",
+    blank: "Custom Hub"
   };
   return labels[template || ""] || "Hub";
 }

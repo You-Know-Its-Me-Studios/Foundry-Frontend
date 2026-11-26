@@ -35,11 +35,6 @@ export const listingMetadata: Record<string, { title: string; description: strin
     title: "Coding & Game Dev Practice Challenges",
     description:
       "Self-paced practice challenges for game and software developers. Fix, harden and ship real code on your own schedule. No deadlines."
-  },
-  "/crews": {
-    title: "Hubs: Indie Game & Software Dev Teams",
-    description:
-      "Hubs are public groups run by project owners and small studios. See who they are, what they're building and how to get involved."
   }
 };
 export const LISTING_PATHS = Object.keys(listingMetadata);

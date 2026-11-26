@@ -180,7 +180,7 @@ const anchorLabels: Record<Pin["kind"], string> = {
 const referencePaths = {
   project: "/projects",
   person: "/people",
-  resource: "/community/resources"
+  resource: "/learning/resources"
 } as const;
 export function AnchorRow({
   pin,

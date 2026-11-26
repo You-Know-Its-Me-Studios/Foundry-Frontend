@@ -72,7 +72,7 @@ export function ChallengeAccess({ challenge }: { challenge: LearningChallenge })
       ) : !person ? (
         <Link
           className="button"
-          to={`/sign-in?next=${encodeURIComponent(recordPath("sessions", challenge.id))}`}
+          to={`/sign-in?next=${encodeURIComponent(recordPath("sessions", challenge.id, "challenge"))}`}
         >
           Sign In to Access
         </Link>

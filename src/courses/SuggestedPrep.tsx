@@ -7,7 +7,7 @@ import { SubmittedLabel } from "./ChallengeSolution";
 import styles from "./ChallengeSolution.module.css";
 
 const LIMIT = 3;
-const challengePath = (id: string) => `/learning/sessions/${encodeURIComponent(id)}`;
+const challengePath = (id: string) => `/learning/challenges/${encodeURIComponent(id)}`;
 
 /** Owner control on a role: up to three published Challenges to recommend before applying. */
 export function SuggestedPrepEditor({

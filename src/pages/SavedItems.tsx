@@ -3,7 +3,7 @@ import { useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { DataState } from "../components/ExpansionUI";
+import { DataState, recordPath } from "../components/ExpansionUI";
 import { MarketCard } from "../components/MarketplaceUI";
 import { PageNavigation } from "../components/PageNavigation";
 import { SavedSearchList } from "../components/SavedSearches";
@@ -168,7 +168,7 @@ export function SavedItems() {
             <div className="feed">
               {resources.data.items.map(r => (
                 <article className="panel" key={r.id}>
-                  <h2>{r.available ? <Link to={`/learning/${r.id}`}>{r.title}</Link> : r.title}</h2>
+                  <h2>{r.available ? <Link to={recordPath("resources", r.id)}>{r.title}</Link> : r.title}</h2>
                   <p>{r.summary}</p>
                   <button
                     className="text-link"

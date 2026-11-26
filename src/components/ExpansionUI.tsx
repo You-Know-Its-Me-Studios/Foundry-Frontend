@@ -27,7 +27,6 @@ export const displayLabels: Record<string, string> = {
   contributions: "Project Credits",
   submissions: "Practice Submissions",
   references: "Owner References",
-  crews: "Hubs",
   sessions: "Sessions & Challenges",
   rolePlans: "Recruitment Plans",
   wrapUps: "Project Wrap-Ups",
@@ -78,8 +77,6 @@ export const displayLabels: Record<string, string> = {
   submitted: "Submitted",
   completed: "Self-Reported Completion",
   "peer-reviewed": "Peer-Reviewed",
-  crew: "Hub",
-  studio: "Studio",
   demonstration: "Demonstration",
   troubleshooting: "Troubleshooting",
   challenge: "Challenge",
@@ -217,16 +214,18 @@ export function MoneyInput({
     />
   );
 }
-export const recordPath = (kind: CommunityKind, id: string) =>
+/** A record's page. Learning records live under /learning: resources, sessions, challenges (sessions
+ * of kind "challenge", so pass the session's kind) and practice submissions. */
+export const recordPath = (kind: CommunityKind, id: string, sessionKind?: string) =>
   kind === "resources"
-    ? `/learning/${id}`
+    ? `/learning/resources/${id}`
     : kind === "sessions"
-      ? `/learning/sessions/${id}`
+      ? `/learning/${sessionKind === "challenge" ? "challenges" : "sessions"}/${id}`
+      : kind === "submissions"
+        ? `/learning/submissions/${id}`
       : kind === "products"
         ? `/products/${id}`
-        : kind === "crews"
-          ? `/crews/${id}`
-          : `/community/${kind}/${id}`;
+        : `/community/${kind}/${id}`;
 export function DataState({
   loading,
   refreshing = false,

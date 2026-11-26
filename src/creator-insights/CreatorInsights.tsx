@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
-import { DataState } from "../components/ExpansionUI";
+import { DataState, recordPath } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
 import { tool, UpgradeLink, useMembership } from "../components/MembershipTools";
 import { MARKET_CATEGORIES } from "../domain/marketplace";
@@ -781,7 +781,7 @@ function AudienceComparison({ visual }: { visual: Visual }) {
 function contentPath(item: ContentItem) {
   if (item.kind === "project") return `/projects/${item.id}`;
   if (item.kind === "course") return `/learning/courses/${item.id}`;
-  if (item.kind === "resource") return `/learning/${item.id}`;
+  if (item.kind === "resource") return recordPath("resources", item.id);
   return `/marketplace/products/${item.id}`;
 }
 function ContentSection({ visual }: { visual: Visual }) {
