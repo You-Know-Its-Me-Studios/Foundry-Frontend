@@ -959,9 +959,26 @@ export function Composer({
     };
   }, [link]);
 
+  // Members the server would refuse never get a composer; the server still checks every post.
   if (!profileId) return <SignInPrompt>Sign in to post, reply and like.</SignInPrompt>;
   if (account && !account.emailVerified)
-    return <p className="alloy-muted">Verify your email to post on Alloy Home.</p>;
+    return (
+      <div className="alloy-home-signin">
+        <p>Verify your email to post on Alloy Home.</p>
+        <Link
+          className="alloy-primary"
+          to={authenticationPath("/verify-email", "alloy", location.pathname + location.search)}
+        >
+          Verify Email
+        </Link>
+      </div>
+    );
+  if (me?.moderationHidden)
+    return (
+      <div className="alloy-home-signin">
+        <p>Your account cannot access Alloy Home.</p>
+      </div>
+    );
 
   const change = (key: string, patch: Partial<PostBlock>) =>
     setBlocks(current =>
