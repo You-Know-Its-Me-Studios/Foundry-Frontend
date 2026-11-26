@@ -47,6 +47,7 @@ const FILLED: Record<string, { fill: number[]; cut?: number[] }> = {
   Play: { fill: [0] },
   Record: { fill: [0] },
   SealCheck: { fill: [0], cut: [1] },
+  Sparkle: { fill: [0] },
   ShieldCheck: { fill: [0], cut: [1] },
   Star: { fill: [0] },
   Stop: { fill: [0] },

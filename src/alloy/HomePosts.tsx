@@ -17,15 +17,20 @@ import {
   ChatCircle,
   Code,
   DotsThree,
+  Eye,
   ImageSquare,
-  Heart,
   LinkSimple,
   MagnifyingGlass,
+  Notebook,
   Package,
   Plus,
+  Sparkle,
   Trash,
-  X
+  Users,
+  X,
+  type Icon
 } from "@/components/icons";
+import { enumLabel } from "../domain/labels";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { LoadingIcon } from "../components/loading/Loaders";
@@ -238,6 +243,15 @@ const OWN_CLICKS =
   "a, button, input, textarea, select, label, summary, pre, code, dialog, [role='menu']";
 
 /** One post or reply with its actions. Signed-out visitors see counts only. */
+/** The icon on a tagged post's header strip. */
+const TAG_ICONS: Record<HomeTag, Icon> = {
+  shipped: Package,
+  "build-log": Notebook,
+  feedback: Eye,
+  code: Code,
+  recruiting: Users
+};
+
 export function PostCard({
   post,
   onChange,
@@ -328,6 +342,8 @@ export function PostCard({
   );
   const toggleError = like.error || repost.error || bookmark.error;
   const thread = postPath(post.rootId || post.id);
+  const TagIcon = post.tag && TAG_ICONS[post.tag];
+  const disciplines = (post.author.disciplines || []).slice(0, 2).map(enumLabel);
   return (
     <article
       className={`alloy-home-post${focused ? " is-focused" : ""}`}
@@ -335,6 +351,13 @@ export function PostCard({
       aria-label={`Post by ${post.author.name}`}
       onClick={open}
     >
+      {/* Only a tagged post has a header strip; it opens that tag's filter, as its chip did. */}
+      {post.tag && TagIcon && (
+        <Link className="alloy-home-post-strip" data-tag={post.tag} to={tagPath(post.tag)}>
+          <TagIcon size={14} aria-hidden="true" />
+          {tagLabel(post.tag)}
+        </Link>
+      )}
       {post.repostedBy && (
         <p className="alloy-home-context">
           <ArrowsClockwise size={14} aria-hidden="true" />
@@ -351,26 +374,25 @@ export function PostCard({
         </Link>
         <div className="alloy-home-post-main">
           <header className="alloy-home-post-head">
-            <Link to={personPath(post.author.id)} className="alloy-home-name">
-              <strong>{post.author.name}</strong>
-              {post.author.prooflineEarned && (
-                <ProoflineMark
-                  earned
-                  size={16}
-                  label="Proofline Approved"
-                  title="Proofline Approved"
-                />
-              )}
-              {post.author.handle && <span>@{post.author.handle}</span>}
-            </Link>
-            <Link to={showThreadLink ? postPath(post.id) : thread} className="alloy-home-time">
-              <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
-            </Link>
-            {post.tag && (
-              <Link className="alloy-home-tag" data-tag={post.tag} to={tagPath(post.tag)}>
-                {tagLabel(post.tag)}
+            <div className="alloy-home-byline">
+              <Link to={personPath(post.author.id)} className="alloy-home-name">
+                <strong>{post.author.name}</strong>
+                {post.author.prooflineEarned && (
+                  <ProoflineMark
+                    earned
+                    size={16}
+                    label="Proofline Approved"
+                    title="Proofline Approved"
+                  />
+                )}
               </Link>
-            )}
+              <p className="alloy-home-meta">
+                {disciplines.length > 0 && <span>{disciplines.join(" · ")} · </span>}
+                <Link to={showThreadLink ? postPath(post.id) : thread} className="alloy-home-time">
+                  <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
+                </Link>
+              </p>
+            </div>
             {signedIn && (
               <div className="alloy-home-menu" ref={menuBox}>
                 <button
@@ -445,6 +467,20 @@ export function PostCard({
                     {!post.replyToId && post.replyCount > 0 && <span>{post.replyCount}</span>}
                   </Link>
                 )}
+                <button
+                  type="button"
+                  className="alloy-home-like"
+                  aria-pressed={post.liked}
+                  aria-label={
+                    post.liked
+                      ? `Undo Spark, ${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`
+                      : `Spark, ${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`
+                  }
+                  onClick={like.toggle}
+                >
+                  <Sparkle size={18} weight={post.liked ? "fill" : "regular"} />
+                  {post.likeCount > 0 && <span>{post.likeCount}</span>}
+                </button>
                 {!post.replyToId && (
                   <button
                     type="button"
@@ -457,18 +493,6 @@ export function PostCard({
                     {post.repostCount > 0 && <span>{post.repostCount}</span>}
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="alloy-home-like"
-                  aria-pressed={post.liked}
-                  aria-label={
-                    post.liked ? `Unlike, ${post.likeCount} likes` : `Like, ${post.likeCount} likes`
-                  }
-                  onClick={like.toggle}
-                >
-                  <Heart size={18} weight={post.liked ? "fill" : "regular"} />
-                  {post.likeCount > 0 && <span>{post.likeCount}</span>}
-                </button>
                 <button
                   type="button"
                   className="alloy-home-bookmark"
@@ -486,16 +510,16 @@ export function PostCard({
                   <ChatCircle size={18} />
                   {!post.replyToId && post.replyCount > 0 && <span>{post.replyCount}</span>}
                 </Link>
+                <span aria-label={`${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`}>
+                  <Sparkle size={18} />
+                  {post.likeCount > 0 && <span>{post.likeCount}</span>}
+                </span>
                 {!post.replyToId && (
                   <span aria-label={`${post.repostCount} reposts`}>
                     <ArrowsClockwise size={18} />
                     {post.repostCount > 0 && <span>{post.repostCount}</span>}
                   </span>
                 )}
-                <span aria-label={`${post.likeCount} likes`}>
-                  <Heart size={18} />
-                  {post.likeCount > 0 && <span>{post.likeCount}</span>}
-                </span>
                 {shareButton}
               </>
             )}

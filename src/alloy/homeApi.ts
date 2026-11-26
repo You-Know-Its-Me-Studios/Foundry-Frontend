@@ -7,6 +7,8 @@ export type HomePerson = {
   name: string;
   handle: string;
   avatarMediaId?: string;
+  /** Up to two, from a post author's public profile. */
+  disciplines?: string[];
   prooflineEarned?: boolean;
 };
 export type LinkPreview = {
