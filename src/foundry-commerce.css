@@ -2181,8 +2181,14 @@
 .membership-pricing-grid .commerce-plan-price {
   font-size: clamp(30px, 3vw, 44px);
 }
+/* Amity AI credit packs use the plan cards, with one column per pack (--pack-columns, set by
+ * Pricing.tsx), so the row spans the same edges and gap as the plans above it. */
+.commerce-amity-packs .membership-pricing-grid {
+  grid-template-columns: repeat(var(--pack-columns, 2), minmax(0, 1fr));
+}
 @media (max-width: 960px) {
-  .membership-pricing-grid {
+  .membership-pricing-grid,
+  .commerce-amity-packs .membership-pricing-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -2190,7 +2196,6 @@
 .commerce-comparison {
   margin-block: 48px;
 }
-/* Amity AI credit packs use the plan cards and columns, so each pack lines up under a plan. */
 .commerce-amity-packs {
   margin-block: 48px;
 }

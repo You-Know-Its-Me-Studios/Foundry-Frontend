@@ -1,5 +1,5 @@
 import { ArrowRight, Check } from "@/components/icons";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { expansionServices, useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
@@ -301,7 +301,10 @@ export function Pricing() {
             {packs.length > 0 && (
               <section className="commerce-amity-packs" aria-labelledby="amity-packs-title">
                 <h2 id="amity-packs-title">Amity AI credit packs</h2>
-                <div className="commerce-pricing-grid membership-pricing-grid">
+                <div
+                  className="commerce-pricing-grid membership-pricing-grid"
+                  style={{ "--pack-columns": packs.length } as CSSProperties}
+                >
                   {packs.map(pack => (
                     <section
                       className={`commerce-plan${pack.kind === selectedPack ? " featured" : ""}`}
