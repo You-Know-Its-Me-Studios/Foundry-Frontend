@@ -81,7 +81,6 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
         : Promise.resolve(undefined),
     { enabled: !!person && kind === "sessions" }
   );
-  const [copied, setCopied] = useState(false);
   const state = useExpansion(`record:${kind}:${id}:${collection}:${page}`, () =>
     expansionServices.community.get(kind, id, { collection, page, pageSize: 20 })
   );
@@ -295,18 +294,6 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                           {savedResources.data?.items.some(s => s.id === id)
                             ? "Remove from Saved"
                             : "Save Resource"}
-                        </button>
-                        <button
-                          type="button"
-                          className="button subtle"
-                          onClick={() =>
-                            void task.run(async () => {
-                              await navigator.clipboard.writeText(window.location.href);
-                              setCopied(true);
-                            })
-                          }
-                        >
-                          {copied ? "Link Copied" : "Copy Link"}
                         </button>
                       </div>
                     )}
