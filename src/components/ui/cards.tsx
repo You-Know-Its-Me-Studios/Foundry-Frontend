@@ -405,7 +405,7 @@ export function PersonCard({
           <Avatar person={person} size="portrait" style={shared.element(SHARED_ELEMENTS.personAvatar)} />
         </BrowseLink>
         <h2>
-          <BrowseLink to={profilePath(person)} {...shared.link}>
+          <BrowseLink to={profilePath(person)} {...shared.link} className="card-link">
             {nameStyle ? <span style={nameStyle}>{person.name}</span> : person.name}
           </BrowseLink>
         </h2>

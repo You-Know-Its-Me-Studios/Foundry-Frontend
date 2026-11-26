@@ -5267,3 +5267,26 @@ dialog > .actions {
 .selling-requirements-steps li[data-complete="true"] svg {
   color: var(--success, var(--accent));
 }
+
+/* Cards open from anywhere inside them. The card's main link (`.card-link`, the title) stretches
+ * over the whole card, so a click, middle-click or "open in new tab" anywhere opens the item; the
+ * card's other links and controls (save, creator, actions) stay above it and keep working. */
+:is(.card-clickable, .browse-card) {
+  position: relative;
+  isolation: isolate;
+}
+:is(.card-clickable, .browse-card) .card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+:is(.card-clickable, .browse-card)
+  :is(a, button, input, select, textarea, label, summary, [role="button"]):not(.card-link) {
+  position: relative;
+  z-index: 2;
+}
+:is(.card-clickable, .browse-card):has(.card-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

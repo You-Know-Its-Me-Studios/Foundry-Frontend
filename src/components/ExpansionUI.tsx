@@ -331,7 +331,7 @@ export function ResourceCard({
       </article>
     );
   return (
-    <article className="learning-card">
+    <article className="learning-card card-clickable">
       {r.thumbnailMediaId && (
         <BrowseMedia
           to={recordPath("resources", r.id)}
@@ -345,7 +345,9 @@ export function ResourceCard({
         {r.demo && <span>Sample</span>}
       </div>
       <h2>
-        <BrowseLink to={recordPath("resources", r.id)}>{r.title}</BrowseLink>
+        <BrowseLink to={recordPath("resources", r.id)} className="card-link">
+          {r.title}
+        </BrowseLink>
       </h2>
       <p>{r.summary}</p>
       <div className="learning-card-foot">

@@ -23,7 +23,7 @@ export function FoundryHubCard({ hub, editable = false }: { hub: Crew; editable?
   );
   const href = recordPath("crews", hub.id);
   return (
-    <article className="foundry-hub-card">
+    <article className="foundry-hub-card card-clickable">
       <Link to={href} className="foundry-hub-media" tabIndex={-1} aria-hidden="true">
         {project ? (
           <ProjectMedia project={project} retryable={false} />
@@ -42,7 +42,9 @@ export function FoundryHubCard({ hub, editable = false }: { hub: Crew; editable?
         <div>
           <div className="foundry-hub-title">
             <h2>
-              <Link to={href}>{hub.title}</Link>
+              <Link to={href} className="card-link">
+                {hub.title}
+              </Link>
             </h2>
             {hub.demo && <Badge>Sample</Badge>}
             <Badge tone={hub.state === "published" ? "active" : "neutral"}>

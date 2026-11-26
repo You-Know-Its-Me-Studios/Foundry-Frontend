@@ -76,18 +76,22 @@ export function BrowseCardTitle({
   title,
   action,
   titleStyle,
-  link
+  link,
+  stretch = true
 }: {
   to: string;
   title: string;
   action?: ReactNode;
   titleStyle?: CSSProperties;
   link?: Partial<LinkProps>;
+  /** The title link covers the whole card, so the card opens from anywhere inside it (styles.css).
+   * Editor previews turn this off so a click there never leaves the editor. */
+  stretch?: boolean;
 }) {
   return (
     <div className="browse-card-title">
       <h2>
-        <BrowseLink to={to} {...link}>
+        <BrowseLink to={to} {...link} className={stretch ? "card-link" : undefined}>
           {titleStyle ? <span style={titleStyle}>{title}</span> : title}
         </BrowseLink>
       </h2>

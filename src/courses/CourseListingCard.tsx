@@ -42,6 +42,7 @@ export function CourseListingCard({
         to={href}
         title={preview ? courseAuthoringTitle(course.title) : course.title}
         action={action}
+        stretch={!preview}
       />
       <strong className="browse-card-price">
         {course.pricingMode === "paid" && course.price ? (

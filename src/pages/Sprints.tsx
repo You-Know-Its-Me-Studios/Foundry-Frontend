@@ -51,7 +51,7 @@ function Countdown({ to, label }: { to: string; label: string }) {
 
 function SprintCard({ sprint }: { sprint: Sprint }) {
   return (
-    <article className={styles.card}>
+    <article className={`${styles.card} card-clickable`}>
       <div className={styles.cardTop}>
         <Badge tone={sprint.phase === "running" ? "active" : "neutral"}>
           {sprint.state === "draft" ? "Draft" : phaseLabel[sprint.phase]}
@@ -59,7 +59,9 @@ function SprintCard({ sprint }: { sprint: Sprint }) {
         <span className="small muted">Teams of up to {sprint.teamSize}</span>
       </div>
       <h2>
-        <Link to={sprintPath(sprint.slug)}>{sprint.title}</Link>
+        <Link to={sprintPath(sprint.slug)} className="card-link">
+          {sprint.title}
+        </Link>
       </h2>
       <p>{sprint.summary}</p>
       <p className="small muted">
