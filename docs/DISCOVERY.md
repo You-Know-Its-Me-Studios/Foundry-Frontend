@@ -26,7 +26,7 @@ The backend's existing background process drains committed changes with a resuma
 
 ## Other Discovery Routes
 
-`/robots.txt`, `/llms.txt`, `/agents.txt` and selected public `.md` routes still return actual text/Markdown. Robots retains `Sitemap: https://joinfoundry.xyz/sitemap.xml` and `Content-Signal: search=yes, ai-input=yes, ai-train=yes`. Explicit crawler groups share the same private-route restrictions. `/agents.txt` follows the documented agents-txt v1.0 draft comment-only format and advertises no nonexistent action protocol.
+`/robots.txt`, `/llms.txt`, `/agents.txt` and selected public `.md` routes still return actual text/Markdown. Robots retains `Sitemap: https://joinfoundry.xyz/sitemap.xml` and has no `Content-Signal` line, which Bing Webmaster Tools reports as an error. Explicit crawler groups share the same private-route restrictions. `/agents.txt` follows the documented agents-txt v1.0 draft comment-only format and advertises no nonexistent action protocol.
 
 Public HTML rendering still uses shared application copy and the anonymous backend page projection. This separate content path is not a sitemap fallback. Important public pages have initial headings, links, canonical metadata and exact Foundry branding. Alloy app routes keep their exact Alloy title/favicon and private/noindex shell. Private/withdrawn detail pages retain truthful statuses and authenticated access is decided by client APIs. Google verification assets remain untouched.
 

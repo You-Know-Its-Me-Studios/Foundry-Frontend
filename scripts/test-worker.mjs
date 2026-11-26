@@ -436,7 +436,7 @@ try {
   assert.equal(retired.status, 301); assert.equal(retired.headers.location, "https://joinfoundry.xyz/sitemaps/people-1.xml");
   assert.equal(calls.length, sitemapCallBoundary, "Snapshot delivery called the application backend");
   assert.equal((await get("/people/public")).status, 404); withdrawn = false; checks++;
-  const robots = await get("/robots.txt"); assert.match(robots.headers["content-type"], /text\/plain/); assert.match(robots.body, /Content-Signal: search=yes, ai-input=yes, ai-train=yes/); assert.doesNotMatch(robots.body, /ai-train=no|ai-input=no|search=no/);
+  const robots = await get("/robots.txt"); assert.match(robots.headers["content-type"], /text\/plain/); assert.doesNotMatch(robots.body, /Content-Signal/); assert.doesNotMatch(robots.body, /ai-train=no|ai-input=no|search=no/);
   assert.match(robots.body, /Sitemap: https:\/\/joinfoundry.xyz\/sitemap.xml/);
   // IndexNow key file: served directly with its exact contents, and not excluded by robots.txt.
   const keyPath = "/fee4b80b6a7d4fbfac0459f20ff95ea3.txt", indexNowKey = await get(keyPath);
