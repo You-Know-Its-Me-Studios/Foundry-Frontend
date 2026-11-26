@@ -105,7 +105,14 @@ export const hiveApi = {
 };
 
 /** The MCP endpoint a coding agent connects to. */
-export const mcpEndpoint = () => new URL(`${API_ROOT}/mcp`, window.location.origin).href;
+/** Foundry's MCP server is /mcp on the API host; a same-origin API (local development) reaches it
+ * through the /api/mcp alias. */
+export const mcpEndpoint = () => {
+  const api = new URL(API_ROOT, window.location.origin);
+  return api.origin === window.location.origin
+    ? new URL(`${API_ROOT}/mcp`, window.location.origin).href
+    : new URL("/mcp", api.origin).href;
+};
 
 /** Saves text as a file in the browser. */
 export function saveText(name: string, text: string, type = "text/markdown") {

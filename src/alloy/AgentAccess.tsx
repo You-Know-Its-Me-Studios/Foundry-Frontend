@@ -50,21 +50,21 @@ function MultiplayerTools({ coordination }: { coordination?: boolean }) {
   return (
     <ul className={styles.toolList}>
       <li>
-        <code>check_scope_locks</code> tells the agent whether files it plans to edit overlap a
+        <code>foundry_check_scope_locks</code> tells the agent whether files it plans to edit overlap a
         teammate&apos;s locked file scope. Every token can use it.
       </li>
       <li>
-        <code>claim_task_scope</code> gives a Kanban card the files it covers and starts the card,
+        <code>foundry_claim_task_scope</code> gives a Kanban card the files it covers and starts the card,
         so teammates see them locked.
       </li>
       <li>
-        <code>post_session_capsule</code> posts a Session Capsule: a summary, files touched,
+        <code>foundry_post_session_capsule</code> posts a Session Capsule: a summary, files touched,
         decisions, verification and the context the next person needs.
       </li>
       {coordination === false && (
         <li>
-          This token is read-only, so it cannot use <code>claim_task_scope</code> or{" "}
-          <code>post_session_capsule</code>.
+          This token is read-only, so it cannot use <code>foundry_claim_task_scope</code> or{" "}
+          <code>foundry_post_session_capsule</code>.
         </li>
       )}
     </ul>
