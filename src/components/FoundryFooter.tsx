@@ -35,6 +35,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <strong>Foundry</strong>
         <Link to="/about">About</Link>
         <Link to="/how-it-works">How It Works</Link>
+        <Link to="/developers/mcp">AI Agents &amp; MCP</Link>
         <Link to="/pricing">Pricing</Link>
         <Link to="/news">News</Link>
         <Link to="/roadmap">Roadmap</Link>

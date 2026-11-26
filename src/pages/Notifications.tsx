@@ -73,8 +73,8 @@ function StartHere() {
           <span>List something you made for free. Free listings need no payout setup.</span>
         </Link>
         {alloy && (
-          <Link className="start-here-card" to="/alloy/settings/agents" target="_blank">
-            <strong>Connect Your Coding Agent ↗</strong>
+          <Link className="start-here-card" to="/workspace/agents">
+            <strong>Connect Your Coding Agent</strong>
             <span>Let your coding agent work with your Alloy Hubs.</span>
           </Link>
         )}

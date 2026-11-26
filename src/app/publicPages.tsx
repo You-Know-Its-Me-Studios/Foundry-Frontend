@@ -38,6 +38,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { path: "/portfolio/:personId", load: () => import("../pages/Portfolio").then(module => module.PublicPortfolio) },
   { path: "/news", load: () => import("../pages/News").then(module => module.News) },
   { path: "/pricing", load: () => import("../pages/Pricing").then(module => module.Pricing) },
+  { path: "/developers/mcp", load: () => import("../pages/DevelopersMcp").then(module => module.DevelopersMcp) },
   { path: "/roadmap", load: () => import("../pages/Roadmap").then(module => module.Roadmap) },
   ...INFORMATION_PAGES.map(page => ({ path: `/${page}`, load: () => import("../pages/LiveInformation").then(module => module.LiveInformation), props: { page } }))
 ];

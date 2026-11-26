@@ -15,6 +15,7 @@ export const accountDestinations = [
   ["/workspace/agreements", "Agreements"],
   ["/workspace/notifications/preferences", "Notification Preferences"],
   ["/workspace/billing", "Billing & Usage"],
+  ["/workspace/agents", "AI Agents"],
   ["/workspace/publishing", "Portfolio Publishing"]
 ] as const;
 

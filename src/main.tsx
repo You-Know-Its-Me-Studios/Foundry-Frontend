@@ -265,6 +265,9 @@ const ReceiptVerification = lazyPage(() =>
 const Pricing = lazyPage(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
 );
+const DevelopersMcp = lazyPage(() =>
+  import("./pages/DevelopersMcp").then(module => ({ default: module.DevelopersMcp }))
+);
 const OpportunityComparison = lazyPage(() =>
   import("./pages/OpportunityComparison").then(module => ({
     default: module.OpportunityComparison
@@ -332,6 +335,9 @@ const Manage = lazyPage(() =>
 );
 const Billing = lazyPage(() =>
   import("./pages/Billing").then(module => ({ default: module.Billing }))
+);
+const AgentSettings = lazyPage(() =>
+  import("./pages/AgentSettings").then(module => ({ default: module.AgentSettings }))
 );
 const WorkHub = lazyPage(() =>
   import("./pages/WorkHub").then(module => ({ default: module.WorkHub }))
@@ -589,6 +595,7 @@ const routes: RouteObject[] = [
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
           { path: "pricing", element: <Pricing /> },
+          { path: "developers/mcp", element: <DevelopersMcp /> },
           { path: "roadmap", element: <Roadmap /> },
           { path: "receipts/:receiptId", element: <ReceiptVerification /> },
           ...[
@@ -651,6 +658,7 @@ const routes: RouteObject[] = [
                     element: <NotificationPreferences />
                   },
                   { path: "billing", element: <Billing /> },
+                  { path: "agents", element: <AgentSettings /> },
                   { path: "publishing", element: <Publishing /> },
                   { path: "portfolio/:id", element: <PortfolioWizard /> }
                 ]

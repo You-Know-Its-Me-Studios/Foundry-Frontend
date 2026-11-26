@@ -13,7 +13,6 @@ import {
 } from "./hiveApi";
 import { errorText, useAction, useResource } from "./state";
 import { ErrorNotice, Field, Loading, Modal } from "./ui";
-import { alloyPath } from "../domain/origins";
 import { ServiceError } from "../domain/models";
 import { Link } from "../components/ApplicationNavigation";
 import styles from "./Hive.module.css";
@@ -54,7 +53,7 @@ export function ContextPackDialog({ hubId, close }: { hubId: string; close: () =
             <pre className={styles.preview} tabIndex={0} aria-label={`${CONTEXT_FILE} Preview`}>
               {pack.data.markdown}
             </pre>
-            <Link className="alloy-text-action" to={alloyPath("/alloy/settings/agents")}>
+            <Link className="alloy-text-action" to="/workspace/agents">
               Connect a Coding Agent
             </Link>
           </>

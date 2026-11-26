@@ -8,8 +8,6 @@ import { draftAnchor, draftTaskTitles } from "./hiveApi";
 const mocks = vi.hoisted(() => ({
   taskBrief: vi.fn(),
   thread: vi.fn(),
-  tokens: vi.fn(),
-  createToken: vi.fn(),
   amityConversation: vi.fn(),
   quote: vi.fn(),
   create: vi.fn(),
@@ -19,11 +17,8 @@ vi.mock("./hiveApi", async importOriginal => ({
   ...(await importOriginal<typeof import("./hiveApi")>()),
   hiveApi: {
     taskBrief: mocks.taskBrief,
-    thread: mocks.thread,
-    tokens: mocks.tokens,
-    createToken: mocks.createToken
-  },
-  mcpEndpoint: () => "https://api.example.test/api/mcp"
+    thread: mocks.thread
+  }
 }));
 vi.mock("./api", () => ({
   alloyApi: { amityConversation: mocks.amityConversation, pin: mocks.pin }
@@ -173,25 +168,9 @@ it("adds each drafted task to the Backlog linked to the thread", async () => {
   expect(host.textContent).toContain("2 tasks added to the Backlog");
 });
 
-it("shows a new token once with the Claude Code command", async () => {
-  mocks.tokens.mockResolvedValue({ items: [], limit: 10 });
-  mocks.createToken.mockResolvedValue({
-    token: "fdy_secret",
-    item: { id: "t1", name: "Laptop", prefix: "fdy_secret", createdAt: "2026-11-22T00:00:00.000Z" }
-  });
+it("sends AI agent setup to Foundry's AI Agents settings", async () => {
   await render(<AgentAccessSettings />);
-  const input = host.querySelector("input")!;
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
-  await act(async () => {
-    setter.call(input, "Laptop");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  });
-  await act(async () => button("Create Token")!.click());
-  expect(mocks.createToken).toHaveBeenCalledWith("Laptop");
-  expect(host.textContent).toContain("It will not be shown again.");
-  expect(host.textContent).toContain(
-    'claude mcp add --transport http foundry-alloy https://api.example.test/api/mcp --header "Authorization: Bearer fdy_secret"'
-  );
-  await act(async () => button("Done")!.click());
-  expect(host.textContent).not.toContain("fdy_secret");
+  const link = [...host.querySelectorAll("a")].find(item => item.textContent === "Open AI Agents Settings");
+  expect(link?.getAttribute("href")).toContain("/workspace/agents");
+  expect(host.querySelector("input")).toBeNull();
 });

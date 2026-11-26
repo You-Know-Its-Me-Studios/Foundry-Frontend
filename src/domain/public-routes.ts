@@ -29,7 +29,7 @@ export const STATIC_PATHS = [
   "/roadmap",
   ...EDITORIAL_PATHS
 ];
-export const ADDITIONAL_PUBLIC_PATHS = ["/news", "/pricing"];
+export const ADDITIONAL_PUBLIC_PATHS = ["/news", "/pricing", "/developers/mcp"];
 export function publicDynamicPath(path: string) {
   return (
     DIRECTORY_PATHS.includes(path) ||

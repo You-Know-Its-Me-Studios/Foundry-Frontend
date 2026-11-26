@@ -1,4 +1,4 @@
-import { API_ROOT, request } from "../services/api";
+import { request } from "../services/api";
 
 export type ContextPack = {
   hub: { id: string; name: string };
@@ -18,15 +18,6 @@ export type ThreadBrief = {
   communityId?: string;
   root: { id: string; excerpt: string };
   markdown: string;
-};
-export type AgentToken = {
-  id: string;
-  name: string;
-  prefix: string;
-  createdAt: string;
-  /** The token may also claim card file scope and post Session Capsules. */
-  coordination: boolean;
-  lastUsedAt?: string;
 };
 /** A structured handoff posted in a Hub, by a member or their coding agent. */
 export type SessionCapsule = {
@@ -78,11 +69,6 @@ export const hiveApi = {
       undefined,
       { signal }
     ),
-  tokens: (signal?: AbortSignal) =>
-    request<{ items: AgentToken[]; limit: number }>("/hive/tokens", "GET", undefined, { signal }),
-  createToken: (name: string, coordination: boolean) =>
-    request<{ token: string; item: AgentToken }>("/hive/tokens", "POST", { name, coordination }),
-  revokeToken: (id: string) => request<void>(`/hive/tokens/${segment(id)}`, "DELETE"),
   capsules: (hubId: string, taskId?: string, signal?: AbortSignal) =>
     request<{ items: SessionCapsule[]; omitted: boolean }>(
       `/alloy/hubs/${segment(hubId)}/capsules${taskId ? `?${new URLSearchParams({ taskId })}` : ""}`,
@@ -102,16 +88,6 @@ export const hiveApi = {
       clientId,
       ...input
     })
-};
-
-/** The MCP endpoint a coding agent connects to. */
-/** Foundry's MCP server is /mcp on the API host; a same-origin API (local development) reaches it
- * through the /api/mcp alias. */
-export const mcpEndpoint = () => {
-  const api = new URL(API_ROOT, window.location.origin);
-  return api.origin === window.location.origin
-    ? new URL(`${API_ROOT}/mcp`, window.location.origin).href
-    : new URL("/mcp", api.origin).href;
 };
 
 /** Saves text as a file in the browser. */

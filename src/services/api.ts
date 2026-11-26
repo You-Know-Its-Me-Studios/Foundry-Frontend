@@ -711,7 +711,7 @@ export const authClient = {
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) })}`,
   reauthenticationURL: (
     provider: "google" | "github",
-    next: "/workspace/security" | "/workspace/account" = "/workspace/security"
+    next: "/workspace/security" | "/workspace/account" | "/workspace/agents" = "/workspace/security"
   ) =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), reauth: "true", next: safeApplicationDestination(next, currentApplication()) })}`,
   mfa: {

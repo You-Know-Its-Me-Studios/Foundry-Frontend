@@ -44,6 +44,11 @@ export const informationMetadata: Record<string, { title: string; description: s
     description:
       "Prepare a meaningful project, present your skills, find collaborators, apply to openings, and agree on the work on Foundry."
   },
+  "/developers/mcp": {
+    title: "AI Agents & MCP",
+    description:
+      "Connect Claude, ChatGPT, Claude Code, Codex or Cursor to Foundry's MCP server: the tools, the per-area permissions, what agents can never do, and what Foundry keeps."
+  },
   "/help": {
     title: "Help & Support",
     description:

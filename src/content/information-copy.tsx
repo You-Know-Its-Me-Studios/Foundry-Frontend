@@ -499,8 +499,10 @@ export const pages: Record<string, PageCopy> = {
                 the exact spot or moment.
               </li>
               <li>
-                Session Capsules hand work from one session to the next. The Alloy MCP server lets
-                Claude Code and Codex read team context, claim file scope and post capsules.
+                Session Capsules hand work from one session to the next. Foundry&apos;s MCP server lets
+                Claude, ChatGPT, Claude Code, Codex and Cursor read team context, claim file scope and
+                post capsules, only in the areas you allow.{" "}
+                <Link to="/developers/mcp">Connect an AI agent</Link>.
               </li>
               <li>
                 Amity AI helps inside Alloy. People stay responsible for decisions, review and
