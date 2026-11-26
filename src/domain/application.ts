@@ -58,7 +58,7 @@ export function safeApplicationDestination(
     /^\/alloy\/.+/.test(path) ||
     (isAlloyHostname(browserHostname()) &&
       (path === "/" ||
-        /^\/(?:messages|people|posts|communities|settings|invites|live|search|analytics|amity|files|notifications|share)(?:\/|$)/.test(
+        /^\/(?:messages|people|posts|dashboard|communities|settings|invites|live|search|analytics|amity|files|notifications|share)(?:\/|$)/.test(
           path
         )));
   return (alloy ? "alloy" : "foundry") === application
