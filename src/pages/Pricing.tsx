@@ -1,6 +1,6 @@
 import { ArrowRight, Check } from "@/components/icons";
-import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import { expansionServices, useExpansion } from "../app/expansion";
 import { usePerson } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
@@ -36,11 +36,23 @@ export function Pricing() {
   const [annual, setAnnual] = useState(false);
   const person = usePerson();
   const [params] = useSearchParams();
+  const location = useLocation();
   const requestedFeature = params.get("feature") || "";
   const p = state.data?.pricing;
   const current = person ? state.data?.membership : null;
   const fullAccess = !!person && state.data?.fullAccess === true;
   const tiers = p?.memberships;
+  const packs = state.data?.amityPacks ?? [];
+  // A visitor who chose a pack before signing in returns here with that pack selected.
+  const selectedPack = packs.find(pack => pack.kind === params.get("pack"))?.kind;
+  const packReturn = (kind: string) => {
+    const next = new URLSearchParams(params);
+    next.set("pack", kind);
+    return `${location.pathname}?${next}`;
+  };
+  useEffect(() => {
+    if (selectedPack) document.getElementById(`amity-${selectedPack}`)?.scrollIntoView({ block: "center" });
+  }, [selectedPack]);
   // The sale applies to new memberships, so members who manage an existing one see regular prices.
   // Complimentary full-access accounts see what visitors see.
   const sale =
@@ -286,6 +298,51 @@ export function Pricing() {
                 </div>
               </section>
             ) : null}
+            {packs.length > 0 && (
+              <section className="commerce-amity-packs" aria-labelledby="amity-packs-title">
+                <h2 id="amity-packs-title">Amity AI credit packs</h2>
+                <div className="commerce-pricing-grid membership-pricing-grid">
+                  {packs.map(pack => (
+                    <section
+                      className={`commerce-plan${pack.kind === selectedPack ? " featured" : ""}`}
+                      id={`amity-${pack.kind}`}
+                      key={pack.kind}
+                    >
+                      <div className="commerce-plan-title">
+                        <h3>{pack.credits.toLocaleString("en-US")} Credits</h3>
+                        {pack.kind === selectedPack && <span className="commerce-plan-badge">Selected</span>}
+                      </div>
+                      <div className="commerce-plan-price">
+                        {dollars(pack.amount)}
+                        <small>one time</small>
+                      </div>
+                      <p className="commerce-plan-purpose">One-time purchase. Credits never expire.</p>
+                      <ul>
+                        {[
+                          `${pack.credits.toLocaleString("en-US")} Amity AI credits`,
+                          "Used after your monthly credits",
+                          "Fast mode on Free (verified email), Fast & Deep modes on Plus and Pro"
+                        ].map(line => (
+                          <li key={line}>
+                            <Check size={17} aria-hidden="true" />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      {/* Complimentary full access has no use for credits, as on Billing. */}
+                      {!fullAccess && (
+                        <PurchaseButton
+                          kind={pack.kind}
+                          title="Buy"
+                          className={pack.kind === selectedPack ? "button" : "button subtle"}
+                          next={packReturn(pack.kind)}
+                        />
+                      )}
+                    </section>
+                  ))}
+                </div>
+              </section>
+            )}
             {person && <SellerSavings annual={annual} />}
             <section className="commerce-commercial-copy" id="marketplace-plans">
               <h2>Pricing & Billing FAQ</h2>
@@ -329,8 +386,10 @@ export function Pricing() {
                   <p>
                     A project application is only used when you submit a new project or role
                     proposal. Monthly applications and Amity AI credits refresh each billing period
-                    and do not roll over. One-time Amity AI credit packs (250 credits for $5 or 600 for $10) never
-                    expire.
+                    and do not roll over. One-time Amity AI credit packs
+                    {packs.length > 0 &&
+                      ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}`).join(" or ")})`}{" "}
+                    never expire.
                   </p>
                 </details>
               </div>

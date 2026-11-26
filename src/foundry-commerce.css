@@ -660,7 +660,7 @@
   gap: 14px;
   min-width: 0;
 }
-.commerce-plan h2 {
+.commerce-plan :is(h2, h3) {
   font: 600 20px/1.25 var(--font-sans, "IBM Plex Sans", sans-serif);
   margin: 0;
 }
@@ -1344,7 +1344,7 @@
   background-size: 160px 160px;
   pointer-events: none;
 }
-.commerce-plan h2 {
+.commerce-plan :is(h2, h3) {
   font-size: 20px;
 }
 .commerce-plan-price {
@@ -1587,7 +1587,7 @@
 }
 /* In the wide discovery frame the header, notes, plans, comparison and Marketplace plans stop at
  * a balanced width, centered so wide screens show no empty band on the right. */
-.commerce-pricing-page :is(.browse-header, .info-box, .commerce-membership-sale, .commerce-pricing-period, .commerce-pricing-grid, .commerce-pricing-trust, .commerce-comparison, .commerce-commercial-copy) {
+.commerce-pricing-page :is(.browse-header, .info-box, .commerce-membership-sale, .commerce-pricing-period, .commerce-pricing-grid, .commerce-pricing-trust, .commerce-comparison, .commerce-amity-packs, .commerce-commercial-copy) {
   max-width: 1320px;
   margin-inline: auto;
 }
@@ -2188,6 +2188,10 @@
 }
 
 .commerce-comparison {
+  margin-block: 48px;
+}
+/* Amity AI credit packs use the plan cards and columns, so each pack lines up under a plan. */
+.commerce-amity-packs {
   margin-block: 48px;
 }
 .commerce-comparison .table-scroll {

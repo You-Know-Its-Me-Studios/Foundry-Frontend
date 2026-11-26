@@ -821,6 +821,8 @@ export interface ExpansionServices {
       } | null;
       /** The calendar day ("2026-11-27") Amity AI credits start, while Amity is not yet available. */
       amityAvailableOn?: string;
+      /** The one-time Amity AI credit packs: amount in cents and the credits each adds. */
+      amityPacks: { kind: Extract<OrderKind, `amity-pack-${string}`>; amount: number; credits: number }[];
     }>;
     account(page?: number, history?: boolean): Promise<CommerceAccount>;
     quote(input: {

@@ -370,6 +370,7 @@ export function PurchaseButton({
   amount,
   title = "Review Purchase",
   className = buttonVariants(),
+  next,
   onComplete
 }: {
   kind: OrderKind;
@@ -377,6 +378,8 @@ export function PurchaseButton({
   amount?: number;
   title?: string;
   className?: string;
+  /** Where a signed-out visitor returns after signing in; this page by default. */
+  next?: string;
   onComplete?: () => void;
 }) {
   const person = usePerson(),
@@ -413,7 +416,7 @@ export function PurchaseButton({
     return (
       <Link
         className={className}
-        to={`${kind === "plus-monthly" || kind === "plus-annual" ? "/register" : "/sign-in"}?next=${encodeURIComponent(location.pathname + location.search)}`}
+        to={`${kind === "plus-monthly" || kind === "plus-annual" ? "/register" : "/sign-in"}?next=${encodeURIComponent(next ?? location.pathname + location.search)}`}
       >
         {title}
         <ArrowRight size={17} />
