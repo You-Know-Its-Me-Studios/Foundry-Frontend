@@ -39,7 +39,7 @@ import {
   type HomeTag
 } from "./homeApi";
 import { Composer, PostCard, feedPath, personPath, postPath, timeAgo } from "./HomePosts";
-import { FollowButton, HomeRightRail, HomeSearch } from "./HomeRightRail";
+import { FollowButton, HomeRightRail } from "./HomeRightRail";
 import { shareDraft, shareValues } from "./homeShare";
 import "./home-feed.css";
 
@@ -483,7 +483,6 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
       </div>
       {stream && (
         <>
-          <HomeSearch className="alloy-home-search-inline" />
           {q && (
             <p className="alloy-home-searching">
               <span>

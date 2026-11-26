@@ -40,9 +40,6 @@
   .alloy-home-rail {
     display: grid;
   }
-  .alloy-home-search-inline {
-    display: none;
-  }
 }
 /* Narrow: cards run nearly edge to edge with smaller gaps, still separate. */
 @container alloy-home (max-width: 640px) {
@@ -162,7 +159,7 @@
   background: color-mix(in srgb, var(--alloy-text) 8%, transparent);
 }
 
-/* Search: a pill in the rail, and above the feed when the rail is hidden. */
+/* Search: a pill in the right column. */
 .alloy-home-search {
   display: flex;
   align-items: center;

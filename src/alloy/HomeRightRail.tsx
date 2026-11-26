@@ -14,7 +14,7 @@ import { useOptimisticToggle } from "./homeToggle";
 import { feedPath, isFeedPath, personPath } from "./HomePosts";
 
 /** Search for Home. It narrows the feed it is on, or opens the feed from a post or profile. */
-export function HomeSearch({ className = "" }: { className?: string }) {
+export function HomeSearch() {
   const [params] = useSearchParams();
   const location = useLocation(),
     navigate = useNavigate();
@@ -32,7 +32,7 @@ export function HomeSearch({ className = "" }: { className?: string }) {
   return (
     <form
       role="search"
-      className={`alloy-home-search${className ? ` ${className}` : ""}`}
+      className="alloy-home-search"
       onSubmit={event => {
         event.preventDefault();
         search(value.trim());
