@@ -12,6 +12,7 @@ import { DataState, dollars, PurchaseButton } from "../components/ExpansionUI";
 import { Badge, ErrorBox, Field } from "../components/ui";
 
 import { PageFrame } from "../components/PageFrame";
+import { ShareButton } from "../components/ShareButton";
 
 import type { CourseOverview as Overview } from "../domain/courses";
 
@@ -98,9 +99,17 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                           .join(" · ")}
                       </p>
                     )}
-                    <h1>
-                      {preview ? courseAuthoringTitle(data.details.title) : data.details.title}
-                    </h1>
+                    <div className="page-head-title">
+                      <h1>
+                        {preview ? courseAuthoringTitle(data.details.title) : data.details.title}
+                      </h1>
+                      {!preview && data.course.state === "published" && (
+                        <ShareButton
+                          path={`/learning/courses/${encodeURIComponent(courseId)}`}
+                          title={data.details.title}
+                        />
+                      )}
+                    </div>
                     {data.course.demo && <Badge>Sample</Badge>}
                     <p>{data.details.summary}</p>
                     {data.creator && (

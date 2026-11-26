@@ -1,0 +1,77 @@
+/* Share sits right after a published item's title, in the same place on every page that has it. */
+.share-control {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+}
+/* In a title row the title's bottom margin moves to the row, so Share centres on the title. */
+:is(.page-head-title, .commerce-product-title-row):has(> .share-control) > h1 {
+  margin-bottom: 0;
+}
+.page-head .page-head-title:has(> .share-control) {
+  margin-bottom: var(--foundry-small-gap, 15px);
+}
+.page-head .page-head-title:has(> .share-control):last-child {
+  margin-bottom: 0;
+}
+.course-page-heading .page-head-title:has(> .share-control) {
+  margin-bottom: 8px;
+}
+/* "Link copied" shows under the button after the menu closes, without moving the page. */
+.share-notice {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  transform: translateX(-50%);
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 6px);
+  background: var(--panel);
+  color: var(--text);
+  font: 500 13px/1.4 var(--body);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.share-notice:empty {
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+.app-dialog.share-menu-dialog {
+  width: min(360px, calc(100vw - 32px));
+}
+.share-menu {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.share-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--foundry-radius, 6px);
+  background: var(--panel);
+  color: var(--text);
+  font: 500 15px/1.3 var(--body);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.share-menu-option:hover {
+  border-color: color-mix(in srgb, var(--text) 28%, var(--line));
+  background: color-mix(in srgb, var(--text) 5%, var(--panel));
+}
+.share-menu-option svg {
+  flex: none;
+  color: var(--muted);
+}

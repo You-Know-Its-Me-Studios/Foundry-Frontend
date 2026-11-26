@@ -24,6 +24,7 @@ import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap, RecordBase } from "../domain/expansion";
 import { DateLabel, ErrorBox, Field, Modal, PageHead, Avatar } from "../components/ui";
+import { ShareButton } from "../components/ShareButton";
 import { DataState, PurchaseButton, dollars, label, recordPath } from "../components/ExpansionUI";
 import { MultiSelect } from "../components/ProfileMultiSelect";
 import { CommunityBody } from "../components/CommunityBodies";
@@ -43,11 +44,11 @@ type CommunityViewRecord = RecordBase & {
     K
   >;
 };
-type CommunityDetailRecord = {
+type RecordDetailEntry = {
   [K in CommunityKind]: { kind: K; record: CommunityMap[K] };
 }[CommunityKind];
 
-export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
+export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
   const [search, setSearch] = useSearchParams();
   const page = Math.max(1, Number(search.get("page")) || 1),
     collection = search.get("collection") || undefined;
@@ -98,7 +99,7 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     () => expansionServices.community.list("resources", { page: resourcePage, pageSize: 20 }),
     { enabled: dialog === "respond" && kind === "submissions" }
   );
-  const detail = state.data ? ({ kind, record: state.data } as CommunityDetailRecord) : undefined;
+  const detail = state.data ? ({ kind, record: state.data } as RecordDetailEntry) : undefined;
   const record = detail?.record as CommunityViewRecord | undefined;
   const joined = useRelatedData(
     {
@@ -139,7 +140,12 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
     own = !!person && r?.ownerId === person.id,
     author = app.profiles.find(p => p.id === r?.ownerId),
     project =
-      kind === "products" || challenge ? undefined : app.projects.find(p => p.id === r?.projectId);
+      kind === "products" || challenge ? undefined : app.projects.find(p => p.id === r?.projectId),
+    // Learning resources, sessions and challenges offer Share once published for everyone.
+    shareable =
+      (kind === "resources" || kind === "sessions") &&
+      r?.state === "published" &&
+      r.visibility === "public";
   const act = async (action: string, input: Record<string, unknown> = {}) => {
     const result = await expansionServices.community.action(kind, id, action, input);
     await state.refresh();
@@ -244,8 +250,15 @@ export function CommunityDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
                     <PageHead
                       title={r.title}
                       titleAccessory={
-                        kind === "resources" && r.demo ? (
-                          <span className="badge">Sample</span>
+                        (kind === "resources" && r.demo) || shareable ? (
+                          <>
+                            {kind === "resources" && r.demo && (
+                              <span className="badge">Sample</span>
+                            )}
+                            {shareable && (
+                              <ShareButton path={recordPath(kind, r.id)} title={r.title} />
+                            )}
+                          </>
                         ) : undefined
                       }
                       body={kind === "resources" ? undefined : r.summary}

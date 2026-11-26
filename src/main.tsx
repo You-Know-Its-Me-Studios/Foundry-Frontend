@@ -279,10 +279,10 @@ function ExistingCommunityRoute() {
     <Navigate replace to={`/marketplace/products/${id}`} />
   ) : kind === "partners" ? (
     <PartnerToolsGate>
-      <CommunityDetail />
+      <RecordDetail />
     </PartnerToolsGate>
   ) : (
-    <CommunityDetail />
+    <RecordDetail />
   );
 }
 function ExistingEditorRoute() {
@@ -398,8 +398,8 @@ const Learning = lazyPage(() =>
 const CommunityEditor = lazyPage(() =>
   import("./pages/CommunityEditor").then(module => ({ default: module.CommunityEditor }))
 );
-const CommunityDetail = lazyPage(() =>
-  import("./pages/CommunityDetail").then(module => ({ default: module.CommunityDetail }))
+const RecordDetail = lazyPage(() =>
+  import("./pages/RecordDetail").then(module => ({ default: module.RecordDetail }))
 );
 const PublicPortfolio = lazyPage(() =>
   import("./pages/Portfolio").then(module => ({ default: module.PublicPortfolio }))
@@ -544,7 +544,7 @@ const routes: RouteObject[] = [
           { path: "learning/sprints/:slug/edit", element: <SprintEditorPage /> },
           {
             path: "learning/sessions/:id",
-            element: <CommunityDetail kind="sessions" />
+            element: <RecordDetail kind="sessions" />
           },
           {
             path: "learning/tools",
@@ -582,10 +582,10 @@ const routes: RouteObject[] = [
           },
           { path: "learning/start/:path", element: <LearningStart /> },
           ...EDITORIAL_PATHS.map(path => ({ path: path.slice(1), element: <EditorialGuide /> })),
-          { path: "learning/:id", element: <CommunityDetail kind="resources" /> },
+          { path: "learning/:id", element: <RecordDetail kind="resources" /> },
           { path: "products/:id", element: <LegacyProduct /> },
           { path: "crews", element: <Learning kind="crews" /> },
-          { path: "crews/:id", element: <CommunityDetail kind="crews" /> },
+          { path: "crews/:id", element: <RecordDetail kind="crews" /> },
           { path: "community/:kind/:id", element: <ExistingCommunityRoute /> },
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },

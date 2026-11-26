@@ -38,7 +38,7 @@ All entries below receive the family and shared-state treatment. “Implemented�
 | `/learning/resources`                                    | discovery    | Learning                                                  | Implemented    |
 | `/learning/sessions`                                     | discovery    | Learning                                                  | Implemented    |
 | `/learning/challenges`                                   | discovery    | Learning                                                  | Implemented    |
-| `/learning/sessions/:id`                                 | detail       | CommunityDetail                                           | Implemented    |
+| `/learning/sessions/:id`                                 | detail       | RecordDetail                                           | Implemented    |
 | `/learning/tools`                                        | directory    | Learning (partner tools, flag-gated)                      | Implemented    |
 | `/marketplace`                                           | discovery    | Marketplace                                               | Implemented    |
 | `/marketplace/sell`                                      | detail       | StartSelling                                              | Implemented    |
@@ -47,10 +47,10 @@ All entries below receive the family and shared-state treatment. “Implemented�
 | `/marketplace/cart`                                      | detail       | RequireSession › MarketplaceCart                          | Implemented    |
 | `/workspace/marketplace/products/:id/preview`            | detail       | RequireSession › MarketplaceProduct                       | Implemented    |
 | `/learning/start/:path`                                  | detail       | LearningStart                                             | Implemented    |
-| `/learning/:id`                                          | detail       | CommunityDetail                                           | Implemented    |
+| `/learning/:id`                                          | detail       | RecordDetail                                           | Implemented    |
 | `/products/:id`                                          | public       | LegacyProduct                                             | Implemented    |
 | `/crews`                                                 | discovery    | Learning                                                  | Implemented    |
-| `/crews/:id`                                             | detail       | CommunityDetail                                           | Implemented    |
+| `/crews/:id`                                             | detail       | RecordDetail                                           | Implemented    |
 | `/community/:kind/:id`                                   | detail       | ExistingCommunityRoute                                    | Implemented    |
 | `/portfolio/:personId`                                   | reading      | PublicPortfolio                                           | Implemented    |
 | `/pricing`                                               | public       | Pricing                                                   | Implemented    |

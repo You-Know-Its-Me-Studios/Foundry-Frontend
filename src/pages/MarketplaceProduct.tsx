@@ -14,6 +14,7 @@ import {
   Package
 } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
+import { ShareButton } from "../components/ShareButton";
 import { BrowseReturn } from "../components/BrowseReturn";
 import { DataState } from "../components/ExpansionUI";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -288,6 +289,12 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 <div className="commerce-product-title-row">
                   {p.demo && <Badge>Sample</Badge>}
                   <h1>{p.title}</h1>
+                  {!preview && p.state === "published" && (
+                    <ShareButton
+                      path={`/marketplace/products/${encodeURIComponent(p.id)}`}
+                      title={p.title}
+                    />
+                  )}
                 </div>
                 <p>{p.summary}</p>
                 <MarketRatingSummary rating={p.rating} />

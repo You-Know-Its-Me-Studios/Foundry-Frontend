@@ -7,6 +7,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { BrowseFilterToggle, BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
 import { DataState } from "../components/ExpansionUI";
 import { PageFrame } from "../components/PageFrame";
+import { ShareButton } from "../components/ShareButton";
 import { Badge, DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
 import { SPRINTS_INTRO, SPRINTS_TITLE } from "../content/sprints-copy";
 import { LearningNavigation } from "../courses/LearningNavigation";
@@ -750,6 +751,11 @@ export function SprintPage() {
             <PageHead
               eyebrow={sprint.state === "draft" ? "Draft Sprint" : phaseLabel[sprint.phase]}
               title={sprint.title}
+              titleAccessory={
+                sprint.state === "published" ? (
+                  <ShareButton path={sprintPath(sprint.slug)} title={sprint.title} />
+                ) : undefined
+              }
               body={sprint.summary}
               actions={
                 sprint.host && sprint.phase === "upcoming" ? (
