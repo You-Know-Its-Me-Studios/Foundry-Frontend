@@ -18,7 +18,7 @@ function EmbedPicture({ embed }: { embed: FoundryEmbed }) {
   const src =
     embed.kind === "course"
       ? embed.thumbnailId &&
-        courseFileUrl(embed.id, embed.thumbnailId, undefined, false, apiBase || undefined)
+        courseFileUrl(embed.id, embed.thumbnailId, undefined, false, apiBase || undefined, "foundry")
       : embed.src;
   const mediaId = embed.kind === "course" ? undefined : embed.mediaId;
   const Icon = KIND_ICON[embed.kind];

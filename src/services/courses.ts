@@ -1,4 +1,5 @@
 import { applicationUrl } from "./application";
+import type { Application } from "../domain/application";
 import type { RequestOptions } from "./connection";
 import { request } from "./api";
 import { API_ROOT } from "./connection";
@@ -222,13 +223,17 @@ export const courseServices = {
   removeFile: (id: string, options?: RequestOptions) =>
     request(`${root}/files/${path(id)}`, "DELETE", undefined, options)
 };
+/** `application` names who asks; courses belong to Foundry, so a page elsewhere (an Alloy Home
+ * card) asks as Foundry, or the API refuses the request. */
 export const courseFileUrl = (
   courseId: string,
   fileId: string,
   version?: number,
   preview = false,
-  apiBase = API_ROOT
+  apiBase = API_ROOT,
+  application?: Application
 ) =>
   applicationUrl(
-    `${apiBase}${root}/${path(courseId)}/files/${path(fileId)}/content${query(version, preview)}`
+    `${apiBase}${root}/${path(courseId)}/files/${path(fileId)}/content${query(version, preview)}`,
+    application
   );
