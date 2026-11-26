@@ -103,9 +103,26 @@
   line-height: 1.45;
   color: var(--muted);
 }
+/* One icon slot for every icon in a pillar label or value: the same box and gap everywhere, so on
+ * phones the icons stack in one column and every label and value line starts its text on one line.
+ * --xray-text is where that text starts. */
 .pillars {
+  --xray-icon: 18px;
+  --xray-icon-gap: 8px;
+  --xray-text: calc(var(--xray-icon) + var(--xray-icon-gap));
   display: grid;
   margin: 0;
+}
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--xray-icon);
+  height: var(--xray-icon);
+}
+.icon > :is(svg, span) {
+  width: 100%;
+  height: 100%;
 }
 .pillar {
   display: grid;
@@ -121,7 +138,7 @@
   display: inline-flex;
   align-items: center;
   align-self: start;
-  gap: 8px;
+  gap: var(--xray-icon-gap);
   font-size: 13px;
   font-weight: 600;
   color: var(--muted);
@@ -137,10 +154,11 @@
   color: var(--text);
 }
 .notice {
+  --notice-inset: 9px; /* Its padding plus border: where its icon sits inside it. */
   display: inline-flex;
   align-items: center;
   justify-self: start;
-  gap: 6px;
+  gap: var(--xray-icon-gap);
   padding: 3px 8px;
   font-size: 12.5px;
   font-weight: 600;
@@ -232,7 +250,7 @@
 .verified {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--xray-icon-gap);
   font-size: 13px;
   font-weight: 600;
   color: var(--success);
@@ -244,6 +262,23 @@
   }
   .pillar {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* The value stacks under its label: its text starts where the label's does, and a value line
+   * with an icon reaches back so its icon sits under the label's. */
+  .pillarValue {
+    padding-inline-start: var(--xray-text);
+  }
+  .proofline,
+  .verified {
+    margin-inline-start: calc(-1 * var(--xray-text));
+  }
+  .notice {
+    margin-inline-start: calc(-1 * (var(--xray-text) + var(--notice-inset)));
+  }
+  .publisher {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
   }
   .checksum {
     grid-template-columns: minmax(0, 1fr);
@@ -262,7 +297,7 @@
 .proofline {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--xray-icon-gap);
   font-size: 13px;
   font-weight: 600;
   color: var(--proofline-approved);

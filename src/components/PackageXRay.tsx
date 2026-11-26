@@ -46,11 +46,17 @@ function extensionBreakdown(extensions: XRay["extensions"]) {
   return more > 0 ? `${shown.join(", ")}, ${more} more ${more === 1 ? "type" : "types"}` : shown.join(", ");
 }
 
+/** The one icon slot of the card: every icon in a pillar label or value sits in it, sized by the
+ * --xray-icon variable, so on phones icons stack in one column and text starts on one line. */
+function IconSlot({ children }: { children: ReactNode }) {
+  return <span className={styles.icon}>{children}</span>;
+}
+
 function Pillar({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
     <div className={styles.pillar}>
       <dt className={styles.pillarLabel}>
-        {icon}
+        <IconSlot>{icon}</IconSlot>
         {label}
       </dt>
       <dd className={styles.pillarValue}>{children}</dd>
@@ -135,16 +141,19 @@ function FileXRay({
       <dl className={styles.pillars}>
         {x && (
           <>
-            <Pillar icon={<Code size={17} aria-hidden="true" />} label="Source Readability">
+            <Pillar icon={<Code aria-hidden="true" />} label="Source Readability">
               <span className={styles.lead}>{READABILITY[x.sourceReadability]}</span>
               {x.totalFiles > 0 && <span className="small muted">{extensionBreakdown(x.extensions)}</span>}
               {x.obfuscationSuspected && (
                 <span className={styles.notice}>
-                  <Warning size={15} aria-hidden="true" /> Obfuscated or heavily minified code detected
+                  <IconSlot>
+                    <Warning aria-hidden="true" />
+                  </IconSlot>
+                  Obfuscated or heavily minified code detected
                 </span>
               )}
             </Pillar>
-            <Pillar icon={<Globe size={17} aria-hidden="true" />} label="Network Footprint">
+            <Pillar icon={<Globe aria-hidden="true" />} label="Network Footprint">
               {x.outboundHosts.length === 0 ? (
                 <span className={styles.lead}>No outbound URLs detected{scanned}</span>
               ) : (
@@ -158,7 +167,7 @@ function FileXRay({
                 </ul>
               )}
             </Pillar>
-            <Pillar icon={<Gear size={17} aria-hidden="true" />} label="System Touchpoints">
+            <Pillar icon={<Gear aria-hidden="true" />} label="System Touchpoints">
               {touched.length === 0 ? (
                 <span className={styles.lead}>No system touchpoints detected{scanned}</span>
               ) : (
@@ -174,19 +183,25 @@ function FileXRay({
             </Pillar>
           </>
         )}
-        <Pillar icon={<Fingerprint size={17} aria-hidden="true" />} label="Cryptographic Integrity">
+        <Pillar icon={<Fingerprint aria-hidden="true" />} label="Cryptographic Integrity">
           {file.sha256 ? <ChecksumCopy sha256={file.sha256} /> : <span className="small muted">No SHA-256 checksum is recorded for this file.</span>}
         </Pillar>
-        <Pillar icon={<SealCheck size={17} aria-hidden="true" />} label="Publisher Trust">
+        <Pillar icon={<SealCheck aria-hidden="true" />} label="Publisher Trust">
           <span className={styles.publisher}>
             {publisher.prooflineEarned && (
               <span className={styles.proofline}>
-                <ProoflineMark earned size={22} label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} /> Proofline Approved
+                <IconSlot>
+                  <ProoflineMark earned label={PROOFLINE_APPROVED_LABEL} title={PROOFLINE_APPROVED_LABEL} />
+                </IconSlot>
+                Proofline Approved
               </span>
             )}
             {publisher.verified && (
               <span className={styles.verified}>
-                <SealCheck size={15} weight="fill" aria-hidden="true" /> Verified Creator
+                <IconSlot>
+                  <SealCheck weight="fill" aria-hidden="true" />
+                </IconSlot>
+                Verified Creator
               </span>
             )}
             {publisher.shippedCount > 0 && <span className="small muted">{publisher.shippedCount} shipped on Foundry</span>}
