@@ -1,0 +1,149 @@
+import { BookOpen, Package, ShieldCheck, UsersThree, X } from "@phosphor-icons/react";
+import { Link } from "../components/ApplicationNavigation";
+import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { PackageXRayMark } from "../components/BrandMarks";
+import { usePublicApiBase } from "../app/publicPresentation";
+import { courseFileUrl } from "../services/courses";
+import { pulseIsLive, pulseLabel } from "../domain/project-pulse";
+import type { FoundryEmbed } from "./homeApi";
+
+const KIND_LABEL = { product: "Marketplace", course: "Course", project: "Project" } as const;
+const KIND_ICON = { product: Package, course: BookOpen, project: UsersThree } as const;
+const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+const plural = (count: number, one: string) => `${count} ${count === 1 ? one : `${one}s`}`;
+
+/** The item's picture: an upload, a listing image address or a course thumbnail, or its kind's icon. */
+function EmbedPicture({ embed }: { embed: FoundryEmbed }) {
+  const apiBase = usePublicApiBase();
+  const src =
+    embed.kind === "course"
+      ? embed.thumbnailId &&
+        courseFileUrl(embed.id, embed.thumbnailId, undefined, false, apiBase || undefined)
+      : embed.src;
+  const mediaId = embed.kind === "course" ? undefined : embed.mediaId;
+  const Icon = KIND_ICON[embed.kind];
+  const art = (
+    <span className="alloy-home-embed-art" aria-hidden="true">
+      <Icon size={28} />
+    </span>
+  );
+  if (!src && !mediaId) return art;
+  // A picture that cannot load shows the kind's icon instead of a retry box.
+  return (
+    <ResponsiveMedia
+      className="alloy-home-embed-image"
+      mediaId={mediaId}
+      src={src || undefined}
+      alt=""
+      imageWidth={256}
+      sizes="96px"
+      loading="lazy"
+      retryable={false}
+      fallback={art}
+    />
+  );
+}
+
+/** Price and inspection for a product, level and lessons for a course, activity and roles for a project. */
+function EmbedFacts({ embed }: { embed: FoundryEmbed }) {
+  if (embed.kind === "product")
+    return (
+      <span className="alloy-home-embed-meta">
+        <strong>{embed.priceLabel}</strong>
+        {embed.hasXRay && (
+          <span className="alloy-home-embed-trust">
+            <span
+              title="Automated file inspection"
+              aria-label="Automated file inspection"
+              role="img"
+            >
+              <ShieldCheck size={18} weight="bold" aria-hidden="true" />
+            </span>
+            <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
+              <PackageXRayMark size={18} />
+            </span>
+          </span>
+        )}
+      </span>
+    );
+  if (embed.kind === "course")
+    return (
+      <span className="alloy-home-embed-meta">
+        <strong>{embed.priceLabel}</strong>
+        <span>
+          {[embed.difficulty && capitalize(embed.difficulty), plural(embed.lessonCount, "Lesson")]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </span>
+    );
+  const pulse = pulseLabel(embed.pulse);
+  return (
+    <span className="alloy-home-embed-meta">
+      {pulse && (
+        <span className={`alloy-home-pulse${pulseIsLive(embed.pulse) ? " is-live" : ""}`}>
+          {pulse}
+        </span>
+      )}
+      <span>
+        {[embed.openRoles ? plural(embed.openRoles, "Open Role") : "", embed.stageLabel]
+          .filter(Boolean)
+          .join(" · ")}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * A Foundry product, course or project inside a post, read live from Foundry: it opens the item's
+ * page. In the composer it only shows what will be posted (`interactive={false}`), with a button
+ * to take attached work off.
+ */
+export function FoundryEmbedCard({
+  embed,
+  onRemove,
+  interactive = !onRemove
+}: {
+  embed: FoundryEmbed;
+  onRemove?: () => void;
+  interactive?: boolean;
+}) {
+  const eyebrow =
+    embed.kind === "product" && embed.categoryLabel
+      ? `${KIND_LABEL.product} · ${embed.categoryLabel}`
+      : KIND_LABEL[embed.kind];
+  const content = (
+    <>
+      <EmbedPicture embed={embed} />
+      <span className="alloy-home-embed-copy">
+        <small>{eyebrow}</small>
+        <strong className="alloy-home-embed-title">{embed.title}</strong>
+        {embed.kind === "project" && embed.tagline && (
+          <span className="alloy-home-embed-line">{embed.tagline}</span>
+        )}
+        <EmbedFacts embed={embed} />
+      </span>
+    </>
+  );
+  if (!interactive)
+    return (
+      <div className="alloy-home-embed" data-kind={embed.kind}>
+        {content}
+        {onRemove && (
+          <button
+            type="button"
+            className="alloy-home-embed-remove"
+            aria-label={`Remove ${embed.title}`}
+            onClick={onRemove}
+          >
+            <X size={16} weight="bold" />
+          </button>
+        )}
+      </div>
+    );
+  return (
+    <Link className="alloy-home-embed" data-kind={embed.kind} to={embed.href}>
+      {content}
+    </Link>
+  );
+}

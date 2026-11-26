@@ -9,6 +9,7 @@ import { weeklyLabel } from "../../domain/collaboration";
 import { enumLabel, uiLabel } from "../../domain/labels";
 import { Link, useNavigate } from "../ApplicationNavigation";
 import type { Id, Profile, Project, ProjectPulse } from "../../domain/models";
+import { pulseIsLive, pulseLabel } from "../../domain/project-pulse";
 import { useApp, usePerson, useTask } from "../../app/state";
 import { ResponsiveMedia } from "../ResponsiveMedia";
 import { MediaImage } from "./media";
@@ -260,21 +261,11 @@ function ProjectBrowseCard({
   );
 }
 
-const DAY = 86400000;
-/** What a project's Hub activity says, or nothing for a quiet project: no zero counts. */
-function pulseLabel(pulse?: ProjectPulse | null, at = Date.now()) {
-  if (!pulse?.lastActiveAt || pulse.activityTier === "quiet") return undefined;
-  const closed = pulse.tasksClosedLast7d;
-  const week = closed ? ` · ${closed} ${closed === 1 ? "task" : "tasks"} closed this week` : "";
-  if (pulse.activityTier === "active_today") return `Active today${week}`;
-  if (pulse.activityTier === "active_this_week") return `Active this week${week}`;
-  return `Updated ${Math.max(1, Math.floor((at - Date.parse(pulse.lastActiveAt)) / DAY))}d ago`;
-}
 /** A calm live-activity pill for public projects with recent Hub activity. */
 export function ProjectPulsePill({ pulse }: { pulse?: ProjectPulse | null }) {
   const label = pulseLabel(pulse);
   if (!label) return null;
-  const live = pulse?.activityTier === "active_today" || pulse?.activityTier === "active_this_week";
+  const live = pulseIsLive(pulse);
   return (
     <span className={`project-pulse${live ? " live" : ""}`}>
       {live && <span className="status-dot" aria-hidden="true" />}

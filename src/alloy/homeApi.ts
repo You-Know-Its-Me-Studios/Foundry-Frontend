@@ -1,7 +1,14 @@
 import { request } from "../services/api";
+import type { ProjectPulse } from "../domain/models";
 import type { PostBlock } from "./homeText";
 
-export type HomePerson = { id: string; name: string; handle: string; avatarMediaId?: string };
+export type HomePerson = {
+  id: string;
+  name: string;
+  handle: string;
+  avatarMediaId?: string;
+  prooflineEarned?: boolean;
+};
 export type LinkPreview = {
   url: string;
   host: string;
@@ -9,15 +16,67 @@ export type LinkPreview = {
   description?: string;
   siteName?: string;
 };
+/** What a post is about. The server keeps the same list (HOME_TAGS). */
+export const HOME_TAGS = [
+  { id: "shipped", label: "Shipped" },
+  { id: "build-log", label: "Build Log" },
+  { id: "feedback", label: "Feedback" },
+  { id: "code", label: "Code" },
+  { id: "recruiting", label: "Recruiting" }
+] as const;
+export type HomeTag = (typeof HOME_TAGS)[number]["id"];
+export const isHomeTag = (value: string | null | undefined): value is HomeTag =>
+  HOME_TAGS.some(item => item.id === value);
+export const tagLabel = (tag: HomeTag) => HOME_TAGS.find(item => item.id === tag)?.label || tag;
+
+/** An uploaded image (`mediaId`) or a listing's image address (`src`). */
+type Thumbnail = { mediaId?: string; src?: string };
+/** A Foundry product, course or project shown natively in a post, read live from Foundry. */
+export type FoundryEmbed =
+  | (Thumbnail & {
+      kind: "product";
+      id: string;
+      title: string;
+      href: string;
+      priceLabel: string;
+      categoryLabel?: string;
+      storeName?: string;
+      /** Files went through inspection and Package X-Ray; a preorder has none yet. */
+      hasXRay: boolean;
+    })
+  | {
+      kind: "course";
+      id: string;
+      title: string;
+      href: string;
+      thumbnailId?: string;
+      difficulty?: "beginner" | "intermediate" | "advanced";
+      lessonCount: number;
+      priceLabel: string;
+    }
+  | (Thumbnail & {
+      kind: "project";
+      id: string;
+      title: string;
+      href: string;
+      tagline?: string;
+      stageLabel?: string;
+      openRoles: number;
+      pulse: ProjectPulse | null;
+    });
+export type EmbedRef = { kind: FoundryEmbed["kind"]; id: string };
+
 export type HomePost = {
   id: string;
   /** Profile timelines key each entry, since a post and its repost can both appear. */
   entryId?: string;
   author: HomePerson;
   blocks: PostBlock[];
+  tag?: HomeTag;
   /** An uploaded image, or a bundled one on sample posts. */
   image?: { mediaId?: string; src?: string; alt: string };
   link?: LinkPreview;
+  resolvedEmbed?: FoundryEmbed;
   replyToId?: string;
   rootId?: string;
   replyingTo?: HomePerson;
@@ -57,17 +116,56 @@ export type NewPost = {
   clientId: string;
   blocks: PostBlock[];
   imageMediaId?: string;
-  imageAlt?: string;
   replyToId?: string;
+  tag?: HomeTag;
+  embed?: EmbedRef;
+};
+/** For You is ranked; Following is newest first. A tag or search narrows either. */
+export type FeedFilter = { tab: "for-you" | "following"; tag?: HomeTag; q?: string };
+export type RailBuilder = HomePerson & {
+  prooflineEarned: boolean;
+  shippedCount: number;
+  following: boolean;
+};
+export type HomeRail = {
+  marketplace: {
+    id: string;
+    title: string;
+    href: string;
+    ownerName: string;
+    priceLabel: string;
+    thumbnailMediaId?: string;
+    hasXRay: boolean;
+  }[];
+  projects: {
+    id: string;
+    name: string;
+    href: string;
+    openRoles: number;
+    pulse: ProjectPulse | null;
+  }[];
+  builders: RailBuilder[];
 };
 
 const base = "/alloy/home";
 const page = (after?: string) => (after ? `?${new URLSearchParams({ after })}` : "");
 const at = (id: string) => encodeURIComponent(id);
+function feedQuery(filter: FeedFilter, after?: string) {
+  const params = new URLSearchParams();
+  if (filter.tab !== "for-you") params.set("tab", filter.tab);
+  if (filter.tag) params.set("tag", filter.tag);
+  if (filter.q) params.set("q", filter.q);
+  if (after) params.set("after", after);
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
 
 export const homeApi = {
-  feed: (after?: string, signal?: AbortSignal) =>
-    request<HomePage<HomePost>>(`${base}/feed${page(after)}`, "GET", undefined, { signal }),
+  feed: (filter: FeedFilter, after?: string, signal?: AbortSignal) =>
+    request<HomePage<HomePost>>(`${base}/feed${feedQuery(filter, after)}`, "GET", undefined, {
+      signal
+    }),
+  rail: (signal?: AbortSignal) => request<HomeRail>(`${base}/rail`, "GET", undefined, { signal }),
   thread: (id: string, after?: string, signal?: AbortSignal) =>
     request<HomeThread>(`${base}/posts/${at(id)}${page(after)}`, "GET", undefined, { signal }),
   person: (id: string, signal?: AbortSignal) =>
@@ -93,6 +191,8 @@ export const homeApi = {
     request<{ on: boolean }>(`${base}/posts/${at(id)}/bookmark`, "POST", { on }),
   follow: (id: string, on: boolean) =>
     request<{ on: boolean }>(`${base}/people/${at(id)}/follow`, "POST", { on }),
+  attachables: (signal?: AbortSignal) =>
+    request<{ items: FoundryEmbed[] }>(`${base}/my-attachables`, "GET", undefined, { signal }),
   reportReasons: (signal?: AbortSignal) =>
     request<{ reasons: { code: string; label: string }[] }>(
       `${base}/report-reasons`,
@@ -102,8 +202,9 @@ export const homeApi = {
     ),
   report: (id: string, reasonCode: string, details: string) =>
     request(`${base}/posts/${at(id)}/report`, "POST", { reasonCode, details }),
+  /** A Foundry link comes back as its native card; any other link as a preview. */
   preview: (url: string, signal?: AbortSignal) =>
-    request<{ preview: LinkPreview | null }>(
+    request<{ preview: LinkPreview | null; embed: FoundryEmbed | null }>(
       `${base}/link-preview?${new URLSearchParams({ url })}`,
       "GET",
       undefined,

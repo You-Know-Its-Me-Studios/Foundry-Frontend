@@ -6,7 +6,9 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type ReactNode
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  type RefObject
 } from "react";
 import { useLocation } from "react-router-dom";
 import {
@@ -18,13 +20,16 @@ import {
   ImageSquare,
   Heart,
   LinkSimple,
+  Package,
+  Plus,
   Trash,
   X
 } from "@phosphor-icons/react";
-import { Link } from "../components/ApplicationNavigation";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { LoadingIcon } from "../components/loading/Loaders";
 import { ImageLightbox } from "../components/ImageLightbox";
+import { ProoflineMark } from "../components/BrandMarks";
 import { useApp, usePerson } from "../app/state";
 import { alloyPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
@@ -34,8 +39,18 @@ import { uploadManager } from "../uploads/manager";
 import type { MediaAttachment } from "../domain/models";
 import { Avatar, ConfirmDialog, ErrorNotice, Modal } from "./ui";
 import { errorText, useAction } from "./state";
-import { homeApi, type HomePost, type LinkPreview } from "./homeApi";
+import {
+  HOME_TAGS,
+  homeApi,
+  tagLabel,
+  type FoundryEmbed,
+  type HomePost,
+  type HomeTag,
+  type LinkPreview
+} from "./homeApi";
 import { HomeCodeCaption } from "./HomeCodeCaption";
+import { FoundryEmbedCard } from "./HomeEmbedCard";
+import { useOptimisticToggle } from "./homeToggle";
 import {
   MAX_BLOCKS,
   MAX_POST_UNITS,
@@ -58,6 +73,16 @@ export const postPath = (id: string) => alloyPath(`/alloy/posts/${encodeURICompo
 /** Always the full /alloy form. On the Alloy host a bare /people/ path is a Foundry profile, so
  * the shared link helper would send it to Foundry; the /alloy form stays in Alloy everywhere. */
 export const personPath = (id: string) => `/alloy/people/${encodeURIComponent(id)}`;
+/** Home's feed with these filters. Local development and the dev preview serve it at /alloy/home. */
+export function feedPath(query: URLSearchParams | Record<string, string> = {}) {
+  const search = new URLSearchParams(query).toString(),
+    path = alloyPath("/alloy");
+  return search ? `${path}?${search}` : path;
+}
+/** Whether a path is Home's feed rather than a post or a profile. */
+export const isFeedPath = (pathname: string) =>
+  ["/", "/home"].includes(pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/");
+export const tagPath = (tag: HomeTag) => feedPath({ tag });
 
 export function timeAgo(value: string) {
   const elapsed = Math.max(0, Date.now() - Date.parse(value));
@@ -207,6 +232,10 @@ function ReportDialog({ post, close }: { post: HomePost; close: () => void }) {
   );
 }
 
+/** Clicks on these open what they are, not the post. The post's own dialogs render inside it. */
+const OWN_CLICKS =
+  "a, button, input, textarea, select, label, summary, pre, code, dialog, [role='menu']";
+
 /** One post or reply with its actions. Signed-out visitors see counts only. */
 export function PostCard({
   post,
@@ -214,6 +243,7 @@ export function PostCard({
   onRemoved,
   focused = false,
   showThreadLink = true,
+  openOnClick = true,
   onReply
 }: {
   post: HomePost;
@@ -221,12 +251,24 @@ export function PostCard({
   onRemoved?: (id: string) => void;
   focused?: boolean;
   showThreadLink?: boolean;
+  /** A click anywhere on the post that is not a link, button or code opens its thread. */
+  openOnClick?: boolean;
   /** In a thread, Reply opens the composer for this post instead of opening the thread. */
   onReply?: (post: HomePost) => void;
 }) {
   const { data } = useApp(),
     signedIn = !!data.session.profileId;
+  const navigate = useNavigate();
   const action = useAction();
+  const open = (event: ReactMouseEvent<HTMLElement>) => {
+    const target = event.target as Element;
+    // The image viewer renders elsewhere in the page and never opens the post either.
+    if (!openOnClick || event.button !== 0 || !event.currentTarget.contains(target)) return;
+    if (target.closest(OWN_CLICKS) || window.getSelection()?.toString()) return;
+    const href = postPath(post.id);
+    if (event.metaKey || event.ctrlKey) window.open(href, "_blank", "noopener");
+    else navigate(href);
+  };
   const [menu, setMenu] = useState(false),
     [reporting, setReporting] = useState(false),
     [removing, setRemoving] = useState(false);
@@ -255,55 +297,39 @@ export function PostCard({
       {linkCopied && <span>Copied</span>}
     </button>
   );
-  // Like, Repost and Bookmark change on the tap. Requests for each run one at a time until the
-  // server matches the member's last tap; only a failure puts the last saved state back.
-  const latest = useRef(post);
-  latest.current = post;
-  const saved = useRef({ liked: post.liked, reposted: post.reposted, bookmarked: post.bookmarked });
-  const sending = useRef({ liked: false, reposted: false, bookmarked: false });
-  const [toggleError, setToggleError] = useState("");
-  useEffect(() => {
-    for (const key of ["liked", "reposted", "bookmarked"] as const)
-      if (!sending.current[key]) saved.current[key] = post[key];
-  }, [post]);
-  const show = (key: Toggle, on: boolean) => {
-    const current = latest.current,
-      count = toggleCounts[key];
-    if (current[key] === on) return;
-    const next = {
-      ...current,
-      [key]: on,
-      ...(count ? { [count]: Math.max(0, current[count] + (on ? 1 : -1)) } : {})
-    };
-    latest.current = next;
+  // Like, Repost and Bookmark change on the tap and save in the background (homeToggle.ts). Each
+  // change starts from the post as last shown, so quick taps on different actions all count.
+  const current = useRef(post);
+  current.current = post;
+  const apply = (patch: Partial<HomePost>) => {
+    const next = { ...current.current, ...patch };
+    current.current = next;
     onChange(next);
   };
-  const send = async (key: Toggle) => {
-    if (sending.current[key]) return;
-    sending.current[key] = true;
-    try {
-      while (latest.current[key] !== saved.current[key]) {
-        const on = latest.current[key];
-        await toggleRequests[key](post.id, on);
-        saved.current[key] = on;
-      }
-      setToggleError("");
-    } catch (cause) {
-      show(key, saved.current[key]);
-      setToggleError(errorText(cause));
-    } finally {
-      sending.current[key] = false;
-    }
-  };
-  const toggle = (key: Toggle) => {
-    show(key, !latest.current[key]);
-    void send(key);
-  };
+  const like = useOptimisticToggle(
+    post.liked,
+    on => homeApi.like(post.id, on),
+    on => apply({ liked: on, likeCount: Math.max(0, current.current.likeCount + (on ? 1 : -1)) })
+  );
+  const repost = useOptimisticToggle(
+    post.reposted,
+    on => homeApi.repost(post.id, on),
+    on =>
+      apply({ reposted: on, repostCount: Math.max(0, current.current.repostCount + (on ? 1 : -1)) })
+  );
+  const bookmark = useOptimisticToggle(
+    post.bookmarked,
+    on => homeApi.bookmark(post.id, on),
+    on => apply({ bookmarked: on })
+  );
+  const toggleError = like.error || repost.error || bookmark.error;
   const thread = postPath(post.rootId || post.id);
   return (
     <article
       className={`alloy-home-post${focused ? " is-focused" : ""}`}
+      data-openable={openOnClick || undefined}
       aria-label={`Post by ${post.author.name}`}
+      onClick={open}
     >
       {post.repostedBy && (
         <p className="alloy-home-context">
@@ -323,11 +349,24 @@ export function PostCard({
           <header className="alloy-home-post-head">
             <Link to={personPath(post.author.id)} className="alloy-home-name">
               <strong>{post.author.name}</strong>
+              {post.author.prooflineEarned && (
+                <ProoflineMark
+                  earned
+                  size={16}
+                  label="Proofline Approved"
+                  title="Proofline Approved"
+                />
+              )}
               {post.author.handle && <span>@{post.author.handle}</span>}
             </Link>
             <Link to={showThreadLink ? postPath(post.id) : thread} className="alloy-home-time">
               <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
             </Link>
+            {post.tag && (
+              <Link className="alloy-home-tag" data-tag={post.tag} to={tagPath(post.tag)}>
+                {tagLabel(post.tag)}
+              </Link>
+            )}
             {signedIn && (
               <div className="alloy-home-menu">
                 <button
@@ -387,6 +426,7 @@ export function PostCard({
             </button>
           )}
           {post.link && <LinkCard link={post.link} />}
+          {post.resolvedEmbed && <FoundryEmbedCard embed={post.resolvedEmbed} />}
           <footer className="alloy-home-actions">
             {signedIn ? (
               <>
@@ -407,7 +447,7 @@ export function PostCard({
                     className="alloy-home-repost"
                     aria-pressed={post.reposted}
                     aria-label={post.reposted ? "Undo Repost" : "Repost"}
-                    onClick={() => toggle("reposted")}
+                    onClick={repost.toggle}
                   >
                     <ArrowsClockwise size={18} />
                     {post.repostCount > 0 && <span>{post.repostCount}</span>}
@@ -420,7 +460,7 @@ export function PostCard({
                   aria-label={
                     post.liked ? `Unlike, ${post.likeCount} likes` : `Like, ${post.likeCount} likes`
                   }
-                  onClick={() => toggle("liked")}
+                  onClick={like.toggle}
                 >
                   <Heart size={18} weight={post.liked ? "fill" : "regular"} />
                   {post.likeCount > 0 && <span>{post.likeCount}</span>}
@@ -430,7 +470,7 @@ export function PostCard({
                   className="alloy-home-bookmark"
                   aria-pressed={post.bookmarked}
                   aria-label={post.bookmarked ? "Remove Bookmark" : "Bookmark"}
-                  onClick={() => toggle("bookmarked")}
+                  onClick={bookmark.toggle}
                 >
                   <BookmarkSimple size={18} weight={post.bookmarked ? "fill" : "regular"} />
                 </button>
@@ -504,16 +544,158 @@ export function SignInPrompt({ children }: { children: ReactNode }) {
   );
 }
 
-type Toggle = "liked" | "reposted" | "bookmarked";
-const toggleCounts: Partial<Record<Toggle, "likeCount" | "repostCount">> = {
-  liked: "likeCount",
-  reposted: "repostCount"
-};
-const toggleRequests: Record<Toggle, (id: string, on: boolean) => Promise<unknown>> = {
-  liked: homeApi.like,
-  reposted: homeApi.repost,
-  bookmarked: homeApi.bookmark
-};
+/** Closes a menu on a press outside it or on Escape. */
+function useDismiss(box: RefObject<HTMLElement | null>, open: boolean, close: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) close();
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [box, open, close]);
+}
+
+const KIND_NAME = { product: "Product", course: "Course", project: "Project" } as const;
+const attachableLine = (item: FoundryEmbed) =>
+  item.kind === "product"
+    ? [item.priceLabel, item.categoryLabel].filter(Boolean).join(" · ")
+    : item.kind === "course"
+      ? `${item.priceLabel} · ${item.lessonCount} ${item.lessonCount === 1 ? "Lesson" : "Lessons"}`
+      : item.tagline || `${item.openRoles} ${item.openRoles === 1 ? "Open Role" : "Open Roles"}`;
+
+/** Attach from Foundry: the member's own published products and courses and public projects. */
+function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
+  const [open, setOpen] = useState(false),
+    [items, setItems] = useState<FoundryEmbed[]>(),
+    [error, setError] = useState(""),
+    [attempt, setAttempt] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(box, open, () => setOpen(false));
+  useEffect(() => {
+    if (!open || items) return;
+    const controller = new AbortController();
+    homeApi.attachables(controller.signal).then(
+      result => setItems(result.items),
+      cause => {
+        if (!controller.signal.aborted) setError(errorText(cause));
+      }
+    );
+    return () => controller.abort();
+  }, [open, items, attempt]);
+  return (
+    <div className="alloy-home-menu-anchor" ref={box}>
+      <button
+        type="button"
+        className="alloy-icon"
+        aria-label="Attach from Foundry"
+        title="Attach a Product, Course, or Project"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(value => !value)}
+      >
+        <Package size={20} />
+      </button>
+      {open && (
+        <div className="alloy-home-popover" role="menu" aria-label="Attach from Foundry">
+          <p className="alloy-home-popover-title">Attach from Foundry</p>
+          {!items && !error && (
+            <span className="alloy-home-popover-note" role="status" aria-label="Loading your work">
+              <LoadingIcon size={18} />
+            </span>
+          )}
+          <ErrorNotice
+            error={error}
+            retry={() => {
+              setError("");
+              setAttempt(value => value + 1);
+            }}
+          />
+          {items && !items.length && (
+            <p className="alloy-home-popover-note">
+              Publish a product or course, or a public project, on Foundry to attach it here.
+            </p>
+          )}
+          {items?.map(item => (
+            <button
+              key={`${item.kind}:${item.id}`}
+              type="button"
+              role="menuitem"
+              className="alloy-home-attachable"
+              onClick={() => {
+                onPick(item);
+                setOpen(false);
+              }}
+            >
+              <small>{KIND_NAME[item.kind]}</small>
+              <strong>{item.title}</strong>
+              <span>{attachableLine(item)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** One optional tag for a post; the picked tag shows as a chip that can be taken off. */
+function TagMenu({ tag, onPick }: { tag?: HomeTag; onPick: (tag?: HomeTag) => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(box, open, () => setOpen(false));
+  if (tag)
+    return (
+      <span className="alloy-home-tag-chip" data-tag={tag}>
+        {tagLabel(tag)}
+        <button
+          type="button"
+          aria-label={`Remove ${tagLabel(tag)} Tag`}
+          onClick={() => onPick(undefined)}
+        >
+          <X size={12} weight="bold" />
+        </button>
+      </span>
+    );
+  return (
+    <div className="alloy-home-menu-anchor" ref={box}>
+      <button
+        type="button"
+        className="alloy-home-tag-add"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(value => !value)}
+      >
+        <Plus size={14} weight="bold" aria-hidden="true" /> Tag
+      </button>
+      {open && (
+        <div className="alloy-home-popover alloy-home-popover-tags" role="menu" aria-label="Tag">
+          {HOME_TAGS.map(item => (
+            <button
+              key={item.id}
+              type="button"
+              role="menuitem"
+              className="alloy-home-tag"
+              data-tag={item.id}
+              onClick={() => {
+                onPick(item.id);
+                setOpen(false);
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 type DraftBlock = PostBlock & { key: string };
 const textBlock = (): DraftBlock => ({ key: crypto.randomUUID(), kind: "text", text: "" });
@@ -598,6 +780,10 @@ export function Composer({
   );
   const [preview, setPreview] = useState<LinkPreview | null>(null),
     [startError, setStartError] = useState("");
+  // A Foundry link in the text shows its card; work attached from Foundry takes its place.
+  const [linkEmbed, setLinkEmbed] = useState<FoundryEmbed | null>(null),
+    [attached, setAttached] = useState<FoundryEmbed>(),
+    [tag, setTag] = useState<HomeTag>();
   const action = useAction();
   const fileInput = useRef<HTMLInputElement>(null);
   const composerId = useRef(crypto.randomUUID()).current,
@@ -624,7 +810,12 @@ export function Composer({
   const count = postLength(blocks),
     over = count > POST_LIMIT || postUnits(blocks) > MAX_POST_UNITS;
   // A retry of unchanged content keeps its id, so a post that already arrived is not repeated.
-  const draft = JSON.stringify([blocks.map(({ key: _key, ...block }) => block), image?.id]);
+  const draft = JSON.stringify([
+    blocks.map(({ key: _key, ...block }) => block),
+    image?.id,
+    tag,
+    attached && `${attached.kind}:${attached.id}`
+  ]);
   useEffect(() => {
     if (draftKey.current && draftKey.current !== draft) setClientId(crypto.randomUUID());
     draftKey.current = draft;
@@ -633,14 +824,21 @@ export function Composer({
   useEffect(() => {
     if (!link) {
       setPreview(null);
+      setLinkEmbed(null);
       return;
     }
     const controller = new AbortController();
     const timer = setTimeout(() => {
       homeApi
         .preview(link, controller.signal)
-        .then(result => setPreview(result.preview))
-        .catch(() => setPreview(null));
+        .then(result => {
+          setPreview(result.preview);
+          setLinkEmbed(result.embed);
+        })
+        .catch(() => {
+          setPreview(null);
+          setLinkEmbed(null);
+        });
     }, 500);
     return () => {
       clearTimeout(timer);
@@ -686,7 +884,8 @@ export function Composer({
         );
       }
       const sent = publishBlocks(ready);
-      if (!sent.length && !image) throw new Error("Write something or add an image.");
+      if (!sent.length && !image && !attached)
+        throw new Error("Write something, add an image or attach your work.");
       if (postLength(sent) > POST_LIMIT) throw new Error(`Keep posts to ${POST_LIMIT} characters.`);
       if (postUnits(sent) > MAX_POST_UNITS)
         throw new Error("This post is too long to save. Shorten it and try again.");
@@ -694,18 +893,23 @@ export function Composer({
         clientId,
         blocks: sent,
         ...(image ? { imageMediaId: image.id } : {}),
-        ...(replyTo ? { replyToId: replyTo.id } : {})
+        ...(replyTo ? { replyToId: replyTo.id } : tag ? { tag } : {}),
+        ...(attached ? { embed: { kind: attached.kind, id: attached.id } } : {})
       });
       setBlocks([textBlock()]);
       setImage(undefined);
       setPicked(undefined);
       setPreview(null);
+      setLinkEmbed(null);
+      setAttached(undefined);
+      setTag(undefined);
       setClientId(crypto.randomUUID());
       onPosted(post);
     });
   const empty =
     !blocks.some(block => (block.kind === "text" ? block.text.trim() : block.code.trim())) &&
-    !image;
+    !image &&
+    !attached;
   return (
     <form
       className="alloy-home-composer"
@@ -782,6 +986,11 @@ export function Composer({
             </button>
           </div>
         )}
+        {attached ? (
+          <FoundryEmbedCard embed={attached} onRemove={() => setAttached(undefined)} />
+        ) : (
+          linkEmbed && <FoundryEmbedCard embed={linkEmbed} interactive={false} />
+        )}
         {preview && <LinkCard link={preview} />}
         <ErrorNotice error={uploadError || startError || action.error} />
         <div className="alloy-home-composer-bar">
@@ -831,6 +1040,8 @@ export function Composer({
           >
             <Code size={20} />
           </button>
+          <AttachMenu onPick={setAttached} />
+          {!replyTo && <TagMenu tag={tag} onPick={setTag} />}
           <span
             className={`alloy-home-count${over ? " is-over" : count >= POST_LIMIT - 20 ? " is-near" : ""}`}
             aria-live="polite"
