@@ -81,7 +81,6 @@
   justify-content: center;
   margin-top: 24px;
 }
-.tab-bar,
 .section-navigation-strip {
   display: flex;
   flex-wrap: wrap;
@@ -89,8 +88,6 @@
   border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
 }
-.tab-bar > :is(a, button),
-.tab-bar .course-learning-group > a,
 .section-navigation-strip > :is(a, button) {
   background: transparent;
   color: var(--muted);
@@ -100,9 +97,6 @@
   min-height: 40px;
   padding: 8px 4px;
 }
-.tab-bar > .active,
-.tab-bar .course-learning-group > .active,
-.tab-bar > [aria-pressed="true"],
 .section-navigation-strip > [aria-current="page"] {
   color: var(--foundry-selected-text);
   border-bottom-color: var(--accent);
@@ -157,9 +151,6 @@
   }
   .page-frame :is(.panel, .sidebar-box) {
     padding: 16px;
-  }
-  .tab-bar > :is(a, button) {
-    min-height: 44px;
   }
 }
 .page-frame[data-layout="reading"] {

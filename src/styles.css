@@ -1923,14 +1923,11 @@ dialog > .actions {
 .compact-row > svg {
   color: var(--muted);
 }
+/* Tab bars. The strip itself (its baseline, the accent under the current tab, scrolling and the
+ * tab type) is the shared tab strip in foundry-theme.css; these rules set the rest. */
 .tab-bar {
   display: flex;
-  border-bottom: 1px solid var(--line);
   margin-bottom: var(--foundry-section-gap, 28px);
-  align-items: stretch;
-  gap: var(--space-1) var(--space-2);
-  flex-wrap: wrap;
-  overflow-x: visible;
 }
 .tab-bar > button,
 .tab-bar > a,
@@ -1948,11 +1945,8 @@ dialog > .actions {
   text-align: left;
   overflow-wrap: anywhere;
 }
-.tab-bar > button.active,
-.tab-bar > a.active,
-.tab-bar .course-learning-group > a.active,
-.tab-bar > button[aria-selected="true"],
-.tab-bar > button[aria-pressed="true"] {
+/* Learning's grouped links sit inside the strip, where the shared strip rule does not reach. */
+.tab-bar .course-learning-group > a.active {
   color: var(--foundry-selected-text);
   border-bottom-color: var(--accent);
 }
@@ -1963,6 +1957,12 @@ dialog > .actions {
   color: var(--muted);
   min-width: 17px;
   text-align: center;
+}
+.tab-bar .count {
+  font: 500 12px/1.4 var(--font-mono);
+  background: var(--note-paper);
+  color: var(--outline);
+  border-radius: 6px;
 }
 .workspace-project-grid {
   display: grid;
@@ -2980,8 +2980,7 @@ dialog > .actions {
   }
   .tab-bar > button,
   .tab-bar > a {
-    font-size: 13px;
-    padding: 13px 15px;
+    padding-block: 13px;
   }
   .workspace-project-grid {
     gap: 20px;
@@ -4868,7 +4867,6 @@ dialog > .actions {
 .metadata,
 .card-meta,
 .pagination span,
-.tab-bar .count,
 .badge,
 .demo-label,
 .date-label {
