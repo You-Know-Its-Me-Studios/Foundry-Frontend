@@ -47,6 +47,7 @@ import "./workbench.css";
 
 import { titleCase, Options, SourcePicker } from "./BoardControls";
 import { CardPromptDialog, SessionCapsuleCard, SessionCapsuleDialog } from "./Hive";
+import { TaskComments } from "./BoardTaskComments";
 
 /** A path as the server stores it, so the list shows what will be saved. */
 const scopeEntry = (value: string) =>
@@ -1085,6 +1086,7 @@ export function TaskDialog({
                 )}
               </section>
             )}
+            {!creating && resource.data && <TaskComments hub={hub} taskId={id} />}
             </div>
             {!creating && resource.data && resource.data.revision !== revision && (
               <p className="alloy-task-conflict">

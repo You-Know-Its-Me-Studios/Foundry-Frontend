@@ -1530,6 +1530,58 @@
   padding: 12px 0 24px;
   gap: 12px;
 }
+/* Card comments: the thread under Session Capsules, then the composer. */
+.alloy-app .alloy-task-comments {
+  margin: 0 24px;
+  padding: 12px 0 24px;
+  gap: 12px;
+}
+.alloy-app .alloy-task-comment-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.alloy-app .alloy-task-comment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+.alloy-app .alloy-task-comment-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.alloy-app .alloy-task-comment-meta {
+  margin: 0;
+  font-size: var(--alloy-meta-size);
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-task-comment-meta strong {
+  color: var(--alloy-text);
+}
+.alloy-app .alloy-task-comment-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.alloy-app .alloy-task-comment-compose {
+  display: grid;
+  gap: 8px;
+}
+.alloy-app .alloy-task-comment-compose textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+}
+.alloy-app .alloy-task-comment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
 .alloy-app .alloy-task-section {
   display: grid;
   gap: 14px;
@@ -2095,7 +2147,7 @@
   .alloy-app .alloy-task-form-body {
     padding: 0 16px 20px;
   }
-  .alloy-app .alloy-task-capsules {
+  .alloy-app :is(.alloy-task-capsules, .alloy-task-comments) {
     margin: 0 16px;
   }
   .alloy-app .alloy-task-detail-actions {

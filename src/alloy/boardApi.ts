@@ -100,6 +100,9 @@ export type BoardOption = {
   kind?: TaskSource["kind"];
   href?: string;
 };
+/** A comment on a card. Written by Hub members: shown as plain text. */
+export type TaskComment = { id: string; taskId: string; authorId: string; body: string; createdAt: string; canDelete: boolean };
+export type TaskCommentPage = { items: TaskComment[]; people: BoardPerson[]; canComment: boolean; next?: string };
 export type BoardQuery = {
   q?: string;
   assigneeId?: string;
@@ -148,6 +151,12 @@ export const boardApi = {
       beforeId,
       afterId
     }),
+  comments: (hub: string, id: string, after?: string, signal?: AbortSignal) =>
+    request<TaskCommentPage>(`${path(hub)}/tasks/${encodeURIComponent(id)}/comments?${params({ after })}`, "GET", undefined, { signal }),
+  comment: (hub: string, id: string, clientId: string, body: string) =>
+    request<TaskComment>(`${path(hub)}/tasks/${encodeURIComponent(id)}/comments`, "POST", { clientId, body }),
+  removeComment: (hub: string, id: string, commentId: string) =>
+    request(`${path(hub)}/tasks/${encodeURIComponent(id)}/comments/${encodeURIComponent(commentId)}`, "DELETE"),
   lifecycle: (hub: string, task: TaskDetail, action: "archive" | "restore" | "delete") =>
     request(`${path(hub)}/tasks/${encodeURIComponent(task.id)}/lifecycle`, "POST", {
       action,
