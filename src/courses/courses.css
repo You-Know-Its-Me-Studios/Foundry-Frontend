@@ -11,6 +11,11 @@
 .course-page-heading p {
   margin: 0;
 }
+/* The owner's Manage Course keeps the standard button size, on one line, beside a long title. */
+.course-page-heading > .button {
+  flex: none;
+  white-space: nowrap;
+}
 .course-question-editor {
   border: 1px solid var(--line);
   background: var(--panel);
