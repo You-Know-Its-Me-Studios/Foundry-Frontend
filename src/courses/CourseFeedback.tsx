@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Question } from "@phosphor-icons/react";
+import { Question } from "@/components/icons";
 import { useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";

@@ -19,7 +19,7 @@ import { editorReturn } from "../domain/live-ux";
 import { resourceTypeLabel, resourceFormatLabel } from "../domain/learning";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, CommunityMap, RecordBase } from "../domain/expansion";

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { DotsSixVertical, Trash } from "@phosphor-icons/react";
+import { DotsSixVertical, Trash } from "@/components/icons";
 import type { MediaAttachment } from "../domain/models";
 import { LightboxImage } from "./ImageLightbox";
 import { ResponsiveMedia } from "./ResponsiveMedia";

@@ -37,7 +37,7 @@ import {
 } from "../components/LiveControls";
 import { utcWindow } from "../domain/working-time";
 import { useSearchParams } from "react-router-dom";
-import { MagnifyingGlass, X } from "@phosphor-icons/react";
+import { MagnifyingGlass, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { usePublicApiBase } from "../app/publicPresentation";

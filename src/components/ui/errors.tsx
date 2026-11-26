@@ -1,4 +1,4 @@
-import { WarningCircle } from "@phosphor-icons/react";
+import { WarningCircle } from "@/components/icons";
 import { useLocation } from "react-router-dom";
 import { PROFILE_FIELD_LABELS } from "../../domain/profile-publication";
 import { uiLabel } from "../../domain/labels";

@@ -8,7 +8,7 @@ import { request } from "../services/api";
 import { identityLabels, type IdentityStatus } from "../domain/identity";
 import { ErrorBox } from "./ui";
 import { DiditVerification, type VerificationSession } from "./DiditVerification";
-import { CheckCircle } from "@phosphor-icons/react";
+import { CheckCircle } from "@/components/icons";
 import styles from "./AccountIdentity.module.css";
 
 /** What a member needs ready before the camera opens. */

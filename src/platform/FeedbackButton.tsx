@@ -1,4 +1,4 @@
-import { MegaphoneSimple } from "@phosphor-icons/react";
+import { MegaphoneSimple } from "@/components/icons";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { routePattern } from "../app/activityRoute";

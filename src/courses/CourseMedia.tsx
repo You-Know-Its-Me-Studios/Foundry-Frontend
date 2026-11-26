@@ -1,7 +1,7 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { useState } from "react";
-import { BookOpen, File, DownloadSimple } from "@phosphor-icons/react";
+import { BookOpen, File, DownloadSimple } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { ErrorBox } from "../components/ui";
 import { courseServices, courseFileUrl } from "../services/courses";

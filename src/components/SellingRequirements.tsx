@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CheckCircle, Circle } from "@phosphor-icons/react";
+import { CheckCircle, Circle } from "@/components/icons";
 import { useApp, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { ServiceError } from "../domain/models";

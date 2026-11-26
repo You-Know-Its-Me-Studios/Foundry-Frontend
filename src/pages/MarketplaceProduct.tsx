@@ -13,7 +13,7 @@ import {
   Cpu,
   Package,
   ShieldCheck
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseReturn } from "../components/BrowseReturn";
 import { DataState } from "../components/ExpansionUI";

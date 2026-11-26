@@ -1,0 +1,28 @@
+/* Sign-in provider marks (components/ProviderLogos.tsx). */
+.provider-logo {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  object-fit: contain;
+}
+/* GitHub's black and white files are both loaded; the theme shows the one GitHub allows. */
+.github-logo {
+  display: inline-grid;
+  width: var(--provider-logo-size, 20px);
+  height: var(--provider-logo-size, 20px);
+}
+.github-logo > img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.github-logo-on-dark {
+  visibility: hidden;
+}
+:root[data-theme="dark"] .github-logo-on-light {
+  visibility: hidden;
+}
+:root[data-theme="dark"] .github-logo-on-dark {
+  visibility: visible;
+}

@@ -1,5 +1,5 @@
 import { useRef, useState, type ButtonHTMLAttributes, type DragEvent } from "react";
-import { CloudArrowUp } from "@phosphor-icons/react";
+import { CloudArrowUp } from "@/components/icons";
 
 /** Inline drag-and-drop upload zone paired with a browse button. Dropping files uploads
  * immediately without an extra modal step; clicking the button opens the upload picker. */

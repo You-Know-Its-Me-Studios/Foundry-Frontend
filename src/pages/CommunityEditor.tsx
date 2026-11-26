@@ -21,7 +21,7 @@ import { RESOURCE_TYPES, resourceFormats, sessionTypeFromEntry } from "../domain
 import { searchSummary } from "../components/LiveControls";
 import { useParams, useSearchParams, useBlocker } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type {

@@ -14,7 +14,7 @@ import {
   Globe,
   Monitor,
   Tag
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { expansionServices } from "../app/expansion";
 import type {

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";

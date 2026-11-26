@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DownloadSimple } from "@phosphor-icons/react";
+import { DownloadSimple } from "@/components/icons";
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { ErrorBox } from "./ui";

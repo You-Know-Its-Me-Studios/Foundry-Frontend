@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown } from "@/components/icons";
 import { PageHead } from "../components/ui";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import "./account-layout.css";

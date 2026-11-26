@@ -15,7 +15,7 @@ import {
   Plus,
   SidebarSimple,
   X
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useMediaSource } from "../components/ResponsiveMedia";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { useApp, usePerson } from "../app/state";

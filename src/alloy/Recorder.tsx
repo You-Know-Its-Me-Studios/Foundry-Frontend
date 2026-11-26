@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Microphone, MonitorPlay, Record, Stop, X } from "@phosphor-icons/react";
+import { Microphone, MonitorPlay, Record, Stop, X } from "@/components/icons";
 import { useAction } from "./state";
 import { ErrorNotice } from "./ui";
 import { formatSeconds } from "./IterationCompare";

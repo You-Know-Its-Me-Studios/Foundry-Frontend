@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { DotsThree, ArrowUp, ArrowDown } from "@phosphor-icons/react";
+import { DotsThree, ArrowUp, ArrowDown } from "@/components/icons";
 import { useAlloy, useResource } from "./state";
 import { ErrorNotice, Select } from "./ui";
 import { ActionPopover } from "./ActionPopover";

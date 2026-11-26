@@ -15,7 +15,7 @@ import {
   Smiley,
   ThumbsUp,
   Trash
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { API_BASE, request } from "../services/api";
 import { useMediaSource } from "../components/ResponsiveMedia";

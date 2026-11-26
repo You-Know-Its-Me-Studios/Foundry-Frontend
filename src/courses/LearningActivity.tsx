@@ -2,7 +2,7 @@ import { LearningEmpty } from "./LearningEmpty";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { CalendarBlank, BookmarkSimple, BookOpen } from "@phosphor-icons/react";
+import { CalendarBlank, BookmarkSimple, BookOpen } from "@/components/icons";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
 import { Badge, ErrorBox, PageHead } from "../components/ui";

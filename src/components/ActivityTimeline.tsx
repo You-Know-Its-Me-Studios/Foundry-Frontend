@@ -1,5 +1,5 @@
 import { Link } from "./ApplicationNavigation";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@/components/icons";
 import { DateLabel } from "./ui";
 export interface ActivityEntry {
   id: string;

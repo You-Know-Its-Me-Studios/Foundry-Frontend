@@ -16,7 +16,7 @@ import {
   type Transaction
 } from "@tiptap/pm/state";
 import { Fragment } from "@tiptap/pm/model";
-import { ArrowUp, ArrowDown, Copy, Trash, PencilSimple, Plus } from "@phosphor-icons/react";
+import { ArrowUp, ArrowDown, Copy, Trash, PencilSimple, Plus } from "@/components/icons";
 import { AppContext } from "../app/state";
 import { courseViewStorage } from "./courseEditorPosition";
 import { FoundryDocumentEditor } from "../components/FoundryRichTextEditor";

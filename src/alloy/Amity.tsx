@@ -3,7 +3,7 @@ import { alloyPath } from "../domain/origins";
 import { UsageWarnings } from "../components/MembershipTools";
 import { CourseInstruction } from "../courses/CourseInstruction";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
 import { useAction, useResource } from "./state";

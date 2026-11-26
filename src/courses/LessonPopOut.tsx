@@ -1,4 +1,4 @@
-import { ArrowSquareIn, ArrowSquareOut } from "@phosphor-icons/react";
+import { ArrowSquareIn, ArrowSquareOut } from "@/components/icons";
 import { useEffect, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 

@@ -2,7 +2,7 @@ import { safeTaskReturn } from "./MembershipTools";
 import { mergeView, useRelatedData } from "../app/data";
 import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
 import { BrowseLink } from "./BrowseReturn";
-import { BookOpen } from "@phosphor-icons/react";
+import { BookOpen } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
 import { useEffect, useRef, useState, type ReactNode, type InputHTMLAttributes } from "react";
 
@@ -10,7 +10,7 @@ import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { ConsentBox, ConsentStatement } from "./ConsentText";
 import { resourceTypeLabel } from "../domain/learning";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 import type { CommunityKind, LearningResource, OrderKind, Quote } from "../domain/expansion";

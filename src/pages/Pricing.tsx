@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from "@phosphor-icons/react";
+import { ArrowRight, Check } from "@/components/icons";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { expansionServices, useExpansion } from "../app/expansion";

@@ -13,7 +13,7 @@ import {
   Question,
   SignOut,
   SquaresFour
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { HeaderSignedOut } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";

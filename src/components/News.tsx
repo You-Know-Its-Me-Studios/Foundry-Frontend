@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@/components/icons";
 import type { NewsArticle } from "../domain/news";
 export function NewsAttribution({
   article,

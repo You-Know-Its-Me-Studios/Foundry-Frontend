@@ -1,6 +1,6 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown } from "@/components/icons";
 import { DISCIPLINE_OPTIONS } from "../../domain/collaboration";
 import { Link } from "../ApplicationNavigation";
 

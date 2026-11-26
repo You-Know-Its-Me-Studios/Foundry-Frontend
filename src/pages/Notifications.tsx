@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, Check } from "@phosphor-icons/react";
+import { ArrowRight, Check } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { notificationServices } from "../services/data";
 import { alloyDestination } from "../alloy/navigation";

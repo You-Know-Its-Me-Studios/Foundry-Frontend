@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowUpRight, X } from "@/components/icons";
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";

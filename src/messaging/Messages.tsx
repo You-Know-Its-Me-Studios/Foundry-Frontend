@@ -1,4 +1,4 @@
-import { ChatCircle } from "@phosphor-icons/react";
+import { ChatCircle } from "@/components/icons";
 import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { Conversation, Message, Person } from "../alloy/api";

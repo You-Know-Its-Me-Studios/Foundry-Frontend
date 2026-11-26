@@ -2,7 +2,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import type { LinkProps } from "react-router-dom";
 import { ResponsiveMedia } from "../ResponsiveMedia";
 import { BrowseLink } from "../BrowseReturn";
-import { ImageSquare } from "@phosphor-icons/react";
+import { ImageSquare } from "@/components/icons";
 import type { MediaAttachment } from "../../domain/models";
 // Cards also appear outside browse pages (profile sidebars, home), so they bring their own styles.
 import "./browse.css";

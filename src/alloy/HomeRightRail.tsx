@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { ArrowRight, MagnifyingGlass, X } from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { PackageXRayMark, ProoflineMark } from "../components/BrandMarks";

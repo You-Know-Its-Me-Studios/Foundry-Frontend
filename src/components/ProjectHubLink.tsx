@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
 import { Link } from "./ApplicationNavigation";

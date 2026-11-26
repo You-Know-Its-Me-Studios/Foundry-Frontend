@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { DownloadSimple, File, FileImage, FileText, Folder, FolderOpen } from "@phosphor-icons/react";
+import { DownloadSimple, File, FileImage, FileText, Folder, FolderOpen } from "@/components/icons";
 import type { MarketPackageContents, MarketPackageEntry, MarketPackageText } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { readFoundryText } from "./foundry-rich-text-format";

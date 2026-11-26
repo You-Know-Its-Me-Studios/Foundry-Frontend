@@ -1,4 +1,4 @@
-import { SealCheck } from "@phosphor-icons/react";
+import { SealCheck } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { receiptPath, receiptsApi } from "../services/receipts";
 import { Link } from "./ApplicationNavigation";

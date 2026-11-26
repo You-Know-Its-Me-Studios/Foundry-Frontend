@@ -1,13 +1,6 @@
 import { openResult } from "../services/open-result";
 import { Link } from "../components/ApplicationNavigation";
-import {
-  FileText,
-  ArrowUpRight,
-  ArrowRight,
-  Sparkle,
-  Stack,
-  CaretDown
-} from "@phosphor-icons/react";
+import { FileText, ArrowUpRight, ArrowRight, Sparkle, Stack, CaretDown } from "@/components/icons";
 import { PricingCard } from "../components/ui/bento-pricing";
 import { PurchaseButton, dollars } from "../components/ExpansionUI";
 import { expansionServices } from "../app/expansion";

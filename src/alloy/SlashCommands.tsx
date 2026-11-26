@@ -8,7 +8,7 @@ import {
   type RefObject
 } from "react";
 import { createPortal } from "react-dom";
-import { Bell, BellSlash, MagnifyingGlass } from "@phosphor-icons/react";
+import { Bell, BellSlash, MagnifyingGlass } from "@/components/icons";
 import type { Conversation } from "./api";
 import { AMITY_PROFILE, Avatar } from "./ui";
 import { hasCommandModifier } from "../app/keyboardShortcuts";

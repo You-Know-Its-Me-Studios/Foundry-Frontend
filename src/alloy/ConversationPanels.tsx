@@ -3,7 +3,7 @@ import { ReportPanel } from "./ConversationMessages";
 import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowUpRight, BellSlash, File, Flag } from "@phosphor-icons/react";
+import { ArrowUpRight, BellSlash, File, Flag } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
 import {

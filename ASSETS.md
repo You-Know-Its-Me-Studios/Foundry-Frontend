@@ -46,7 +46,27 @@ The owner supplied both images; they are used unedited.
 
 Alloy keeps its own `alloy-mark.svg`. The previous Foundry mark files (`foundry-mark.svg`, `foundry-mark.webp`, `foundry-favicon.png` and the old `favicon.ico`) were removed.
 
-IBM Plex Sans and IBM Plex Mono are bundled locally from Fontsource under SIL Open Font License 1.1. Their license is included at `public/fonts/OFL.txt`. Inter (regular and bold) remains solely for the Convert Profile to Resume PDF, with its license at `public/licenses/inter-ofl.txt`. Phosphor Icons retain their MIT notice at `public/licenses/phosphor-mit.txt`. Gochi Hand 5.3.0 is self-hosted from Fontsource for handwritten workshop notes under SIL Open Font License 1.1. Its license is included at `public/licenses/gochi-hand-ofl.txt`. No remote font service is used. Existing news imagery retains its approved source and attribution.
+IBM Plex Sans and IBM Plex Mono are bundled locally from Fontsource under SIL Open Font License 1.1. Their license is included at `public/fonts/OFL.txt`. Inter (regular and bold) remains solely for the Convert Profile to Resume PDF, with its license at `public/licenses/inter-ofl.txt`. Gochi Hand 5.3.0 is self-hosted from Fontsource for handwritten workshop notes under SIL Open Font License 1.1. Its license is included at `public/licenses/gochi-hand-ofl.txt`. No remote font service is used. Existing news imagery retains its approved source and attribution.
+
+## UI icons
+
+Foundry and Alloy draw their interface icons from `src/assets/icons/ui`, one SVG per icon named by
+its identifier (153 in all). They were sliced from the owner's Foundry UI icon sheets: 24px line
+drawings at a 1.8 stroke with round caps and joins, drawn in `currentColor` so they follow the text
+colour in both themes. `src/components/icons.tsx` renders them as components (`<Check size={16} />`):
+`thin`, `light` and `bold` change the line weight, and `fill` gives the icons that have an active
+state (liked, bookmarked, rated, pinned, verified, playing) a solid shape with any check or mark cut
+through it. `ChatsCircle` keeps its two bubbles as separate paths so only the front one fills.
+
+## Sign-in provider marks
+
+`src/components/ProviderLogos.tsx` shows Google's and GitHub's own marks on Foundry's sign-in
+buttons and in Connected Accounts.
+
+| File | Source | Rules |
+| --- | --- | --- |
+| `src/assets/brand/google-g.svg` | The standard "G" from Google's Sign in with Google assets (`https://developers.google.com/static/identity/images/signin-assets.zip`, Light, no text, square). Only the button outline was removed and the view cropped to the G. | Never recoloured or monochrome. The sign-in buttons use Google's button colours: white with a `#747775` outline and `#1F1F1F` text, or `#131314` with `#8E918F` and `#E3E3E3` in dark mode. |
+| `src/assets/brand/github-invertocat-black.svg`, `github-invertocat-white.svg` | GitHub's Invertocat from `https://brand.github.com/GitHub_Logos.zip`, unchanged. | Black on light pages, white on dark ones; never recoloured or altered. |
 
 ## Amity AI mark
 

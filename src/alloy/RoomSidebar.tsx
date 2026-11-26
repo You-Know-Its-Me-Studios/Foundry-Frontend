@@ -10,7 +10,7 @@ import {
   type ReactNode
 } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Anchor, ArrowRight, ArrowUpRight, Check, DotsThree, X } from "@phosphor-icons/react";
+import { Anchor, ArrowRight, ArrowUpRight, Check, DotsThree, X } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { alloyPath } from "../domain/origins";
 import { usePerson } from "../app/state";

@@ -18,7 +18,7 @@ import { controlLabel } from "../components/ui";
 import { useRef, useState, type FormEvent } from "react";
 import { useBeforeUnload, useBlocker, useLocation, useParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, ArrowRight } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Project, Role } from "../domain/models";
 import { compensationLabel } from "../domain/validation";

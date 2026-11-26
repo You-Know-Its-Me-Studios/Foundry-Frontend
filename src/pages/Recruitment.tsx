@@ -11,7 +11,7 @@ import { OpportunityEditor, PreferenceSummary } from "../components/ProfileFeatu
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, ArrowRight, CheckCircle, FileText } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, CheckCircle, FileText } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Application, Invitation, Offer, OfferInput, Role } from "../domain/models";
 import {

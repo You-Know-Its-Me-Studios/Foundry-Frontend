@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { WarningCircle } from "@phosphor-icons/react";
+import { WarningCircle } from "@/components/icons";
 import { useLocation } from "react-router-dom";
 import { useApp } from "../app/state";
 import { Modal } from "../components/ui";

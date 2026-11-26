@@ -1,6 +1,6 @@
 import { FeatureGate } from "../components/MembershipTools";
 import { AccountPage } from "../app/AccountLayout";
-import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp } from "@/components/icons";
 import "./foundry-workspace.css";
 import {
   availableStep,

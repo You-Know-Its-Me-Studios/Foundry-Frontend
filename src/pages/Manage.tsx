@@ -24,7 +24,7 @@ import { controlLabel } from "../components/ui";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowLeft, ArrowRight, CheckCircle, Plus } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, CheckCircle, Plus } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { CollaborationTerms, Milestone, ProgressUpdate } from "../domain/models";
 import {

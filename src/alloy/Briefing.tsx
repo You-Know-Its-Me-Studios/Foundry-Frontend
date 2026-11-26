@@ -5,7 +5,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { alloyApi, type BriefingEntry, type Community } from "./api";
 import { humanDate, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading, Status } from "./ui";
-import { ArrowRight, BookmarkSimple, ChatCircle, Cube } from "@phosphor-icons/react";
+import { ArrowRight, BookmarkSimple, ChatCircle, Cube } from "@/components/icons";
 import "./workbench.css";
 
 const sections = [

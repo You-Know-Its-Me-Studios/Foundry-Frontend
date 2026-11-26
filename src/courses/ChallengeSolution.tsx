@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { CheckCircle, FileText, LinkSimple } from "@phosphor-icons/react";
+import { CheckCircle, FileText, LinkSimple } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { Link } from "../components/ApplicationNavigation";

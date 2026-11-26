@@ -2,7 +2,7 @@ import { LearningInstruction } from "./LearningInstruction";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { CheckCircle, Circle, ArrowLeft, ArrowRight } from "@phosphor-icons/react";
+import { CheckCircle, Circle, ArrowLeft, ArrowRight } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { ErrorBox } from "../components/ui";
 import type { CourseAttempt, LearnerAssessment } from "../domain/courses";

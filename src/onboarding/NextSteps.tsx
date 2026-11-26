@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check } from "@phosphor-icons/react";
+import { Check } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";

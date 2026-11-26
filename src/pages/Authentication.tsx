@@ -1,4 +1,5 @@
-import { BookmarkSimple, GithubLogo, GoogleLogo } from "@phosphor-icons/react";
+import { BookmarkSimple } from "@/components/icons";
+import { GitHubLogo, GoogleLogo } from "../components/ProviderLogos";
 import { currentApplication } from "../services/application";
 import { ProfileNames } from "../components/ProfileNames";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -154,15 +155,18 @@ export function Authentication({ register = false }: { register?: boolean }) {
     </div>
   );
   // A provider link waits for the session bootstrap so both requests share this browser's cookies.
+  // Foundry's provider buttons carry each provider's mark, so they take Google's required button
+  // colours (auth.css).
+  const providerClass = application === "foundry" ? "button subtle provider-button" : "button subtle";
   const providerLink = (provider: (typeof providers)[number], destination: string, label: ReactNode) =>
     appLoading ? (
-      <button key={provider} type="button" className="button subtle" disabled>
+      <button key={provider} type="button" className={providerClass} disabled>
         {label}
       </button>
     ) : (
       <a
         key={provider}
-        className="button subtle"
+        className={providerClass}
         href={authClient.providerURL(provider, destination)}
         onClick={event => {
           if (!signUpBlocked) return;
@@ -183,11 +187,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
                 provider,
                 requestedNext || "",
                 <>
-                  {provider === "google" ? (
-                    <GoogleLogo size={26} aria-hidden="true" />
-                  ) : (
-                    <GithubLogo size={26} aria-hidden="true" />
-                  )}
+                  {provider === "google" ? <GoogleLogo /> : <GitHubLogo />}
                   Continue with {provider === "google" ? "Google" : "GitHub"}
                 </>
               )

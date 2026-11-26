@@ -45,7 +45,7 @@ import {
   Anchor,
   UsersThree,
   X
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { alloyApi, type Conversation, type Message, type Artifact } from "./api";
 import {

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { ChartBar, ChartLine, ChartPie, Hash, type Icon } from "@phosphor-icons/react";
+import { ChartBar, ChartLine, ChartPie, Hash, type Icon } from "@/components/icons";
 import { dollars } from "../components/ExpansionUI";
 import { AnalyticsChart } from "./InsightsChart";
 import { useMetricCardPreferences, type MetricCardStyle } from "./MetricPreferences";

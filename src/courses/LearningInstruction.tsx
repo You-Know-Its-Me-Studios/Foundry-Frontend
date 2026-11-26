@@ -1,5 +1,5 @@
 import { Fragment, useState, type ReactNode } from "react";
-import { Copy, Check } from "@phosphor-icons/react";
+import { Copy, Check } from "@/components/icons";
 import { FoundryRichText } from "../components/FoundryRichText";
 
 export function LearningInstruction({ text }: { text: string }) {

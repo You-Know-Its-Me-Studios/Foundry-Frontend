@@ -16,7 +16,7 @@ import {
   PushPin as Pin,
   PushPinSlash as PinOff,
   DotsThree
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { tool, useMembership, UpgradeLink } from "../components/MembershipTools";
 import { Confirm, ErrorBox } from "../components/ui";
 import { CustomReportBuilder } from "./CustomReportBuilder";

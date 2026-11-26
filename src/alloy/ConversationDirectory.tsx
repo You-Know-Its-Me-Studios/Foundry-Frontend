@@ -2,7 +2,15 @@ import { alloyPath } from "../domain/origins";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, ChatCircle, MagnifyingGlass, Plus, Tray, UsersThree, X } from "@phosphor-icons/react";
+import {
+  ArrowLeft,
+  ChatCircle,
+  MagnifyingGlass,
+  Plus,
+  Tray,
+  UsersThree,
+  X
+} from "@/components/icons";
 import { usePerson } from "../app/state";
 import { alloyApi, type Person } from "./api";
 import { useAction, useAlloy, useResource, useTaskScope } from "./state";

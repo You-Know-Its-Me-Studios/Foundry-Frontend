@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent
 } from "react";
-import { Minus, Plus } from "@phosphor-icons/react";
+import { Minus, Plus } from "@/components/icons";
 import { renderFoundryPortrait } from "./foundryPortrait";
 import { Modal } from "./ui";
 import "./profile-photo.css";

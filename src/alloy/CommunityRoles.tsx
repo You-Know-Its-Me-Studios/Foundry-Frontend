@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { LockSimple, Plus, UsersThree } from "@phosphor-icons/react";
+import { LockSimple, Plus, UsersThree } from "@/components/icons";
 import { alloyPath } from "../domain/origins";
 import { Link } from "../components/ApplicationNavigation";
 import { alloyApi, assignableRole, type Community, type Role } from "./api";

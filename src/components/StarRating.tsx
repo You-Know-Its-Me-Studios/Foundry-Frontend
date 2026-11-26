@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Star, StarHalf } from "@phosphor-icons/react";
+import { Star, StarHalf } from "@/components/icons";
 import "./star-rating.css";
 
 const scores = [1, 2, 3, 4, 5];

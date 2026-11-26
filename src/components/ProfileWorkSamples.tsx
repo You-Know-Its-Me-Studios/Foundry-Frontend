@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileText } from "@phosphor-icons/react";
+import { ArrowUpRight, FileText } from "@/components/icons";
 import { mergeView, useRelatedData } from "../app/data";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";

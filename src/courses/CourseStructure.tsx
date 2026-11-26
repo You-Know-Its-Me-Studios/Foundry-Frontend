@@ -1,5 +1,5 @@
 import { Link } from "../components/ApplicationNavigation";
-import { CheckCircle, Circle, LockSimple, Exam } from "@phosphor-icons/react";
+import { CheckCircle, Circle, LockSimple, Exam } from "@/components/icons";
 import {
   LESSON_KIND_LABELS,
   lessonKind,

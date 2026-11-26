@@ -15,7 +15,7 @@ import {
   Heart,
   UserPlus,
   X
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ProoflineMark } from "../components/BrandMarks";
 import { LoadingIcon } from "../components/loading/Loaders";

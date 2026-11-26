@@ -1,6 +1,6 @@
 import { useContext, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowSquareOut, X } from "@phosphor-icons/react";
+import { ArrowSquareOut, X } from "@/components/icons";
 import { AppContext } from "../app/state";
 import type { MediaAttachment } from "../domain/models";
 import { ResponsiveMedia } from "./ResponsiveMedia";

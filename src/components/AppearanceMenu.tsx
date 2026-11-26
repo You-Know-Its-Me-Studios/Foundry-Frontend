@@ -1,4 +1,4 @@
-import { Sun } from "@phosphor-icons/react";
+import { Sun } from "@/components/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";

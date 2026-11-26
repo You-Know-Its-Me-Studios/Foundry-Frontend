@@ -1,5 +1,5 @@
 import { Link } from "./ApplicationNavigation";
-import { ArrowRight, BookOpen } from "@phosphor-icons/react";
+import { ArrowRight, BookOpen } from "@/components/icons";
 import { useApp } from "../app/state";
 import type { LearningChallenge } from "../domain/expansion";
 import { BrowseLink } from "./BrowseReturn";

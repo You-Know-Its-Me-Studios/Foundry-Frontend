@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CaretDown, CaretUp } from "@phosphor-icons/react";
+import { CaretDown, CaretUp } from "@/components/icons";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useExpansion } from "../app/expansion";
 import { trackWorkflow } from "../app/siteActivity";

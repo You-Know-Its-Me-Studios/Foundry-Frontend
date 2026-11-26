@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { DotsSixVertical, PencilSimple, Trash } from "@phosphor-icons/react";
+import { DotsSixVertical, PencilSimple, Trash } from "@/components/icons";
 import type { MarketProductInput } from "../domain/marketplace";
 import { Field } from "./ui";
 import { UploadField } from "./ui/upload-field";

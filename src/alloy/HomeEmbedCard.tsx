@@ -1,4 +1,4 @@
-import { BookOpen, Package, ShieldCheck, UsersThree, X } from "@phosphor-icons/react";
+import { BookOpen, Package, ShieldCheck, UsersThree, X } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { PackageXRayMark } from "../components/BrandMarks";

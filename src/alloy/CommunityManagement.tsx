@@ -25,7 +25,7 @@ import {
   SlidersHorizontal,
   UsersThree,
   X
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { alloyApi, ROOM_PURPOSE_MAX_LENGTH, type Community } from "./api";
 import { useAction, useAlloy, useResource, humanDate } from "./state";

@@ -4,7 +4,7 @@ import { FoundryRichText } from "./FoundryRichText";
 import { mergeView } from "../app/data";
 import { useEffect, useState } from "react";
 import { Link } from "./ApplicationNavigation";
-import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowLeft, ArrowRight, CaretDown, SidebarSimple } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, CaretDown, SidebarSimple } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";

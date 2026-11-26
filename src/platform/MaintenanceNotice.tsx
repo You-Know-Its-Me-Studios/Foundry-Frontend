@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X } from "@phosphor-icons/react";
+import { X } from "@/components/icons";
 import { usePlatformState } from "./state";
 import "./platform.css";
 

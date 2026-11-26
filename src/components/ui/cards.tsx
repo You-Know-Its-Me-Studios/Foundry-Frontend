@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, BookmarkSimple } from "@phosphor-icons/react";
+import { ArrowRight, BookmarkSimple } from "@/components/icons";
 import { useRecruitment } from "../useRecruitment";
 import { projectCoverMediaId } from "../../domain/project-media";
 import { BrowseLink } from "../BrowseReturn";

@@ -42,7 +42,7 @@ import {
   LinkBreak,
   SidebarSimple,
   SignIn
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { AlloyProvider, useAction, useAlloy } from "./state";
 import {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Image as ImageIcon, Microphone, MonitorPlay, X } from "@phosphor-icons/react";
+import { Image as ImageIcon, Microphone, MonitorPlay, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import type { MediaAttachment } from "../domain/models";
 import { mediaCrossOrigin } from "../services/mediaPresentation";

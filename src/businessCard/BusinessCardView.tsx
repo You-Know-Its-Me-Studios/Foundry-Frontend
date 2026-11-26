@@ -1,4 +1,11 @@
-import { AddressBook, ArrowUpRight, EnvelopeSimple, Globe, Phone, UserCircle } from "@phosphor-icons/react";
+import {
+  AddressBook,
+  ArrowUpRight,
+  EnvelopeSimple,
+  Globe,
+  Phone,
+  UserCircle
+} from "@/components/icons";
 import type { RecipientBusinessCard } from "../services/businessCard";
 import { BusinessCardFace, displayWebsite } from "./BusinessCardFace";
 import styles from "./BusinessCardView.module.css";

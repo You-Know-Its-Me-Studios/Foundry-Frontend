@@ -1,7 +1,7 @@
 import { listingImageIds } from "./ListingImages";
 import { Link } from "./ApplicationNavigation";
 import { BrowseLink } from "./BrowseReturn";
-import { ArrowRight, CalendarBlank } from "@phosphor-icons/react";
+import { ArrowRight, CalendarBlank } from "@/components/icons";
 import type { MemberSession, LearningSession } from "../domain/expansion";
 import { label, dollars, recordPath } from "./ExpansionUI";
 import { Badge, useViewerTimeZone } from "./ui";

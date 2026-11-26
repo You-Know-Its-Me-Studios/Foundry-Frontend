@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   SquaresFour,
   Trash
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useResource } from "../app/useResource";

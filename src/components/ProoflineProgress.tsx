@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { CheckCircle, Circle } from "@phosphor-icons/react";
+import { CheckCircle, Circle } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { trustApi, type ProoflineStatus } from "../services/trust";
 import { Link } from "./ApplicationNavigation";

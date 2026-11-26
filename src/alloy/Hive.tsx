@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Package } from "@phosphor-icons/react";
+import { Package } from "@/components/icons";
 import { CopyButton, shortDateTime as when } from "./AgentAccess";
 import { alloyApi, type Message } from "./api";
 import { amityApi, amityCredits, type AmityQuote, type AmityStatus } from "./Amity";

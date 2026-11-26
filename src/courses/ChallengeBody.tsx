@@ -1,5 +1,5 @@
 import { openResult } from "../services/open-result";
-import { FileText } from "@phosphor-icons/react";
+import { FileText } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { expansionServices } from "../app/expansion";
 import { usePerson, type useTask } from "../app/state";

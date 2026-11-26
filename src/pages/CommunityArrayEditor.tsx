@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, Plus, Trash } from "@/components/icons";
 import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
 import { uploadBatchPosition } from "../components/ListingImages";
 import { Field } from "../components/ui";

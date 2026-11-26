@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { trackEvent } from "../app/siteActivity";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { MagnifyingGlass, ShoppingCart, X } from "@phosphor-icons/react";
+import { MagnifyingGlass, ShoppingCart, X } from "@/components/icons";
 import { useRelatedData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useWorkspaceSummary } from "../app/state";

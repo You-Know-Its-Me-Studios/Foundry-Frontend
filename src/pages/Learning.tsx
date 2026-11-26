@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight, MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, MagnifyingGlass, Plus } from "@/components/icons";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
 import {

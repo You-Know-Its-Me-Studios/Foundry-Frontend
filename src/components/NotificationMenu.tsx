@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
-import { Bell, ChatCircle, Checks, Megaphone, Users } from "@phosphor-icons/react";
+import { Bell, ChatCircle, Checks, Megaphone, Users } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { useNotificationSummary } from "../app/state";
 import { notificationServices, subscribeMutations } from "../services/data";

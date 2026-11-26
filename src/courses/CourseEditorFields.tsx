@@ -1,5 +1,5 @@
 import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from "react";
-import { CaretDown, X } from "@phosphor-icons/react";
+import { CaretDown, X } from "@/components/icons";
 import { FoundryRichTextEditor } from "../components/FoundryRichTextEditor";
 import { CompanionProductsEditor } from "../components/MarketTrust";
 import { Field, Modal } from "../components/ui";

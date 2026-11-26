@@ -1,7 +1,7 @@
 import { CourseListingCard } from "./CourseListingCard";
 import { LearningEmpty } from "./LearningEmpty";
 import { useEffect, useRef, useState } from "react";
-import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
+import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight, X } from "@/components/icons";
 import { useRelatedData } from "../app/data";
 import { PageFrame } from "../components/PageFrame";
 import {

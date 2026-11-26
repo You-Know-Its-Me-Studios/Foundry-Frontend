@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Plus } from "@phosphor-icons/react";
+import { ArrowDown, ArrowUp, Plus } from "@/components/icons";
 import { toolOptions } from "../domain/profile-options";
 import type {
   EducationRecord,

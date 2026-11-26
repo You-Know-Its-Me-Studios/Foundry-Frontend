@@ -1,4 +1,4 @@
-import { Copy, DownloadSimple, ShareNetwork } from "@phosphor-icons/react";
+import { Copy, DownloadSimple, ShareNetwork } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { useApp } from "../../app/state";
 import type { Milestone, Profile, Project, Role } from "../../domain/models";

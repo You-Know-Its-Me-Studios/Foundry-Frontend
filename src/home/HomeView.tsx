@@ -20,7 +20,7 @@ import {
   Play,
   Pause,
   Stack
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { SectionLoader } from "../components/loading/Loaders";
 
 const waveformBars = exampleWaveform.map((peak, index) => {

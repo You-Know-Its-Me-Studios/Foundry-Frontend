@@ -8,7 +8,7 @@ import {
   FileArchive,
   Package,
   Terminal
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import type { ResourceOptions } from "../app/resources";
 import { usePerson, useTask } from "../app/state";

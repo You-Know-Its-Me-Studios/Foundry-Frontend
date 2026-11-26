@@ -2,7 +2,7 @@ import { alloyPath } from "../domain/origins";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useNavigate } from "../components/ApplicationNavigation";
-import { Check, ChatCircle } from "@phosphor-icons/react";
+import { Check, ChatCircle } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { alloyApi } from "./api";

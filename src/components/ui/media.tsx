@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@/components/icons";
 import { useApp } from "../../app/state";
 
 import type { MediaAttachment } from "../../domain/models";

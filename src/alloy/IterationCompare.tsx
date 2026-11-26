@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type RefObject
 } from "react";
-import { Pause, Play } from "@phosphor-icons/react";
+import { Pause, Play } from "@/components/icons";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import type { Anchor, Annotation } from "./api";
 import { diffLines, diffSummary, type DiffRow } from "./textDiff";

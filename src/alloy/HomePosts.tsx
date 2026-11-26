@@ -25,7 +25,7 @@ import {
   Plus,
   Trash,
   X
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { LoadingIcon } from "../components/loading/Loaders";

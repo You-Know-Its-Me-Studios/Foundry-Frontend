@@ -20,7 +20,7 @@ import {
   CodeBlock,
   Quotes,
   Minus
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { ErrorBox, Field, Modal, useFieldControl } from "./ui";
 import {
   foundryTextLink,

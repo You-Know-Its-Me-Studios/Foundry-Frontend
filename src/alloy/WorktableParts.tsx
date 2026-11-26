@@ -9,7 +9,7 @@ import {
 import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import { MY_FILES_DESTINATION } from "../domain/uploads";
 import type { MediaAttachment } from "../domain/models";
-import { ArrowLeft, Anchor as AnchorIcon, CaretDown, Check } from "@phosphor-icons/react";
+import { ArrowLeft, Anchor as AnchorIcon, CaretDown, Check } from "@/components/icons";
 import { ActionPopover } from "./ActionPopover";
 import { useApp } from "../app/state";
 import { alloyApi, type Anchor, type Artifact, type ArtifactVersion } from "./api";

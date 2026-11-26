@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { X } from "@phosphor-icons/react";
+import { X } from "@/components/icons";
 import { useSearchParams } from "react-router-dom";
 import { Field } from "./ui";
 import { enumLabel, PROJECT_CATEGORIES, OPENNESS_OPTIONS } from "../domain/labels";

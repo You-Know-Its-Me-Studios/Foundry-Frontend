@@ -1,4 +1,4 @@
-import { LinkSimple } from "@phosphor-icons/react";
+import { LinkSimple } from "@/components/icons";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import "./passage-links.css";

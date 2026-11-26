@@ -2,7 +2,7 @@ import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight, Storefront, Tag } from "@phosphor-icons/react";
+import { ArrowRight, Storefront, Tag } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { PageNavigation } from "../components/PageNavigation";
 import { BrowseHeader } from "../components/browse/BrowseLayout";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowSquareOut, SealCheck } from "@phosphor-icons/react";
+import { ArrowSquareOut, SealCheck } from "@/components/icons";
 import { browserHostname, FOUNDRY_ORIGIN, isAlloyHostname } from "../domain/origins";
 import { receiptPath, receiptsApi } from "../services/receipts";
 import { alloyApi, type Conversation } from "./api";

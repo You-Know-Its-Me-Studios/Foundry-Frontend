@@ -21,7 +21,7 @@ import {
   ChatCircle,
   CaretDown,
   type Icon as PhosphorIcon
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { useState } from "react";
 import type { Community, Conversation, Home, Person } from "./api";

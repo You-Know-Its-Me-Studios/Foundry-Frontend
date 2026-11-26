@@ -11,7 +11,7 @@ import {
   Stack,
   UsersThree,
   X
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { usePerson } from "../app/state";
 import { alloyApi } from "./api";
 import { useAction, useAlloy, useResource, errorText } from "./state";

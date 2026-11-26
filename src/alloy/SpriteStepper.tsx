@@ -6,7 +6,7 @@ import {
   MagnifyingGlassPlus,
   Pause,
   Play
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import type { SpriteSheet } from "./api";
 import styles from "./WorkbenchMedia.module.css";

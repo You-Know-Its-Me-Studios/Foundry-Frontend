@@ -9,7 +9,7 @@ import {
   Check,
   ArrowRight,
   ArrowUpRight
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useApp } from "../app/state";
 import { Modal, ErrorBox } from "../components/ui";
 import { safeApplicationDestination, type Application } from "../domain/application";

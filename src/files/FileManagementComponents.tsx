@@ -10,7 +10,7 @@ import {
   PencilSimple,
   ShieldCheck,
   X
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useResource } from "../app/useResource";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";

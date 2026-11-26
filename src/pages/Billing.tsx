@@ -5,7 +5,7 @@ import {
   FileText,
   GraduationCap,
   ShoppingBag
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AccountPage } from "../app/AccountLayout";

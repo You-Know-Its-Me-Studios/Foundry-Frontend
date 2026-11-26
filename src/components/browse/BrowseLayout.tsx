@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ReactNode } from "react";
-import { SlidersHorizontal } from "@phosphor-icons/react";
+import { SlidersHorizontal } from "@/components/icons";
 import { Modal } from "../ui";
 import "./browse.css";
 

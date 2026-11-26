@@ -1,5 +1,5 @@
 import { type ReactNode, type ComponentProps } from "react";
-import { CalendarBlank } from "@phosphor-icons/react";
+import { CalendarBlank } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { useExpansion } from "../app/expansion";
 import { DataState } from "../components/ExpansionUI";

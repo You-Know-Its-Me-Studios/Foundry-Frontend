@@ -26,7 +26,7 @@ import {
   MagnifyingGlass,
   BookOpen,
   Plus
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { InlineLoader, LoadingIcon, PageLoader, SectionLoader } from "./loading/Loaders";
 import { AppContext, useApp, usePerson, useTask } from "../app/state";
 import { Field } from "./ui/field";

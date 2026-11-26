@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { X } from "@phosphor-icons/react";
+import { X } from "@/components/icons";
 import { hasCommandModifier, shouldDismissOnEscape } from "../app/keyboardShortcuts";
 
 /** Trigger-anchored, non-modal surface. Form state stays in its mounted caller. */

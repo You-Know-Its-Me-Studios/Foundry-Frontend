@@ -21,7 +21,7 @@ import {
   TextT,
   LockSimple,
   Package
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { ServiceError } from "../domain/models";
 import { usePerson } from "../app/state";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";

@@ -1,5 +1,5 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { ShoppingBag } from "@phosphor-icons/react";
+import { ShoppingBag } from "@/components/icons";
 import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";

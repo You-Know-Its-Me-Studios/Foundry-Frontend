@@ -1,5 +1,5 @@
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@/components/icons";
 import { homeCopy } from "./content";
 export function HomeHeroView({ start }: { start: string }) {
   return (

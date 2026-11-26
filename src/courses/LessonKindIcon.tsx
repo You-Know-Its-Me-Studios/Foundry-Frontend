@@ -6,7 +6,7 @@ import {
   Flask,
   Trophy,
   type Icon
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import type { LessonKind } from "../domain/courses";
 
 const icons: Record<LessonKind, Icon> = {

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, EnvelopeSimple } from "@phosphor-icons/react";
+import { Check, EnvelopeSimple } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { workspaceServices, type NotificationSettings } from "../services/workspace";

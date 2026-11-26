@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, NavLink } from "../components/ApplicationNavigation";
-import { ArrowUpRight, CaretDown } from "@phosphor-icons/react";
+import { ArrowUpRight, CaretDown } from "@/components/icons";
 import { publicDestination } from "../domain/workspace-navigation";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
 

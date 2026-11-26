@@ -25,7 +25,7 @@ import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
-import { ArrowRight, Plus } from "@phosphor-icons/react";
+import { ArrowRight, Plus } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
 import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";

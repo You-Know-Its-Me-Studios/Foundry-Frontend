@@ -17,7 +17,7 @@ import {
   MagnifyingGlass,
   ArrowUp,
   ArrowDown
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { Field, Modal } from "../components/ui";
 import {
   LESSON_KINDS,

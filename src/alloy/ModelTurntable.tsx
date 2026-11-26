@@ -16,7 +16,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { ArrowCounterClockwise, Pause, Play } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Pause, Play } from "@/components/icons";
 import { mediaCrossOrigin } from "../services/mediaPresentation";
 import { Select } from "./ui";
 import styles from "./WorkbenchMedia.module.css";

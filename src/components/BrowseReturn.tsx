@@ -1,7 +1,7 @@
 import { useLocation, type LinkProps } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { browseLocation, browseReturn } from "../domain/browse-return";
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft } from "@/components/icons";
 
 /** Router state records this navigation's origin, without adding a browsing history store. */
 export function BrowseLink({ state, ...props }: LinkProps) {

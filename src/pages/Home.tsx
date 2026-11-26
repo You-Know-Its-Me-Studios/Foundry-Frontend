@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "../components/ApplicationNavigation";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@/components/icons";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";

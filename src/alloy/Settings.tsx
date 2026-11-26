@@ -9,7 +9,7 @@ import {
   type ReactNode
 } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, CheckCircle, Stack } from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, Stack } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";

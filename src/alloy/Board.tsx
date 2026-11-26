@@ -16,7 +16,7 @@ import {
   Cube,
   LockSimple,
   WarningCircle
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { useAlloy, useResource, useTaskScope, errorText } from "./state";
 import { ErrorNotice, Loading, Select } from "./ui";

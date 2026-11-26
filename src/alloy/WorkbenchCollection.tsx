@@ -26,7 +26,7 @@ import {
   File,
   Plus,
   Waveform
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useApp } from "../app/state";
 import { alloyApi, type Artifact, type Conversation, type Person } from "./api";

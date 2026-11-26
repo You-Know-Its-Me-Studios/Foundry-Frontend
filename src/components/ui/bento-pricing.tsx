@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { Check as CheckIcon } from "@phosphor-icons/react";
+import { Check as CheckIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge, badgeVariants } from "@/components/ui/badge";

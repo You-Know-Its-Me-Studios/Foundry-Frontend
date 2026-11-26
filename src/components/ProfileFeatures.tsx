@@ -1,7 +1,7 @@
 import { ProfilePortfolioLinks, WorkSampleLink, WorkSampleMedia } from "./ProfileWorkSamples";
 import type { ReactNode } from "react";
 import { Link } from "./ApplicationNavigation";
-import { ArrowUpRight, FileText, Plus } from "@phosphor-icons/react";
+import { ArrowUpRight, FileText, Plus } from "@/components/icons";
 import type { ProfileOpenness, Opportunity, Profile } from "../domain/models";
 import { enumLabel, OPENNESS_OPTIONS, PROJECT_CATEGORIES } from "../domain/labels";
 import { Badge, Field, Tags, calendarLabel } from "./ui";

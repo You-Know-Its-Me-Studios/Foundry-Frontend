@@ -4,12 +4,8 @@ import { DangerZone } from "../components/DangerZone";
 import { AccountEmailChange } from "../components/AccountEmailChange";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
-import {
-  CheckCircle,
-  WarningCircle,
-  GithubLogo,
-  GoogleLogo
-} from "@phosphor-icons/react";
+import { CheckCircle, WarningCircle } from "@/components/icons";
+import { GitHubLogo, GoogleLogo } from "../components/ProviderLogos";
 import { useApp, useTask } from "../app/state";
 import { AccountPage } from "../app/AccountLayout";
 import { AuthenticationPassword } from "../components/AuthenticationFrame";
@@ -75,7 +71,7 @@ export function AccountSettings() {
                   )
                   .map(provider => (
                     <div className="account-provider-row" key={provider}>
-                      {provider === "google" ? <GoogleLogo size={22} /> : <GithubLogo size={22} />}
+                      {provider === "google" ? <GoogleLogo size={22} /> : <GitHubLogo size={22} />}
                       <strong>{provider === "google" ? "Google" : "GitHub"}</strong>
                       {a.providers.includes(provider) ? (
                         <span className="account-provider-status">

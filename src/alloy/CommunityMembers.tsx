@@ -8,7 +8,7 @@ import {
   MagnifyingGlass,
   UsersThree,
   X
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { alloyPath } from "../domain/origins";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { usePerson } from "../app/state";

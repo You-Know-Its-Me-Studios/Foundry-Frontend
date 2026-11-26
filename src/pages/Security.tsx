@@ -1,5 +1,5 @@
 import { AccountPage } from "../app/AccountLayout";
-import { ShieldCheck } from "@phosphor-icons/react";
+import { ShieldCheck } from "@/components/icons";
 import "./foundry-workspace.css";
 import {
   authenticationPath,

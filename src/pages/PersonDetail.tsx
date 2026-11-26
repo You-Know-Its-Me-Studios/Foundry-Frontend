@@ -26,7 +26,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { alloyPath } from "../domain/origins";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { SHARED_ELEMENTS, sharedText } from "../app/sharedElements";
 import type { Profile } from "../domain/models";

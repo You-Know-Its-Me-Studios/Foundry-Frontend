@@ -2,7 +2,7 @@ import { alloyPath } from "../domain/origins";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { MagnifyingGlass, ArrowUpRight, UsersThree, X } from "@phosphor-icons/react";
+import { MagnifyingGlass, ArrowUpRight, UsersThree, X } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { alloyApi, type Person } from "./api";
 import { personMessageDestination } from "./conversations";

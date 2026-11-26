@@ -14,7 +14,7 @@ import {
   GridFour as Grid3x3,
   Stack as Layers,
   type Icon
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { tool, UpgradeLink } from "../components/MembershipTools";
 import { usePageResource } from "../app/usePageResource";
 import { ReportChart } from "./custom-report-chart";

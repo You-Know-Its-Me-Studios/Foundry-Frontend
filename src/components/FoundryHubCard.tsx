@@ -1,6 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
-import { Users } from "@phosphor-icons/react";
+import { Users } from "@/components/icons";
 import { mergeView, useRelatedData } from "../app/data";
 import { useApp } from "../app/state";
 import type { Crew } from "../domain/expansion";

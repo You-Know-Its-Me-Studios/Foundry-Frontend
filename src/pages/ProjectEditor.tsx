@@ -16,7 +16,7 @@ import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useRef, useState } from "react";
 import { useBeforeUnload, useBlocker, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { Plus, Trash } from "@phosphor-icons/react";
+import { Plus, Trash } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Evidence, Project, ProjectInput, RoleInput, Role as ProjectRole } from "../domain/models";
 import { defaultTerms, publicationChecklist } from "../domain/validation";

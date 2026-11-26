@@ -1,4 +1,4 @@
-import { ChatsCircle } from "@phosphor-icons/react";
+import { ChatsCircle } from "@/components/icons";
 import { useState, type FormEvent } from "react";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";

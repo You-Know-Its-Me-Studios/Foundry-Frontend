@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { SealCheck, WarningCircle } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { Link } from "../components/ApplicationNavigation";
 import { DataState } from "../components/ExpansionUI";

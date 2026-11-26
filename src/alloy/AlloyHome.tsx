@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, ChatCircle, Plus, UsersThree, Cube, Stack } from "@phosphor-icons/react";
+import { ArrowRight, ChatCircle, Plus, UsersThree, Cube, Stack } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { usePerson } from "../app/state";
 import { alloyPath } from "../domain/origins";

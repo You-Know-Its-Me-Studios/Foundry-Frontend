@@ -7,7 +7,7 @@ import {
   Eye,
   Plus,
   SidebarSimple
-} from "@phosphor-icons/react";
+} from "@/components/icons";
 import { useBlocker, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useApp } from "../app/state";

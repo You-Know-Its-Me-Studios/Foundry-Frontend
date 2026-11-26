@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, DotsThree, Plus } from "@phosphor-icons/react";
+import { Check, Copy, DotsThree, Plus } from "@/components/icons";
 import { alloyApi, assignableRole, type Community } from "./api";
 import { useAction, humanDate } from "./state";
 import { ConfirmDialog, ErrorNotice, Field, Select } from "./ui";

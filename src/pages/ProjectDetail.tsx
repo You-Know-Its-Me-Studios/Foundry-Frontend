@@ -21,7 +21,7 @@ import { enumLabel } from "../domain/labels";
 import { categoryLabels } from "../domain/labels";
 import { useLocation, useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight, CheckCircle, Clock, FileText } from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight, CheckCircle, Clock, FileText } from "@/components/icons";
 import { useApp, usePerson } from "../app/state";
 import { SHARED_ELEMENTS, sharedText } from "../app/sharedElements";
 import type { Project, Role } from "../domain/models";

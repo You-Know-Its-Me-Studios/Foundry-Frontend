@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Copy, ShareNetwork } from "@phosphor-icons/react";
+import { Copy, ShareNetwork } from "@/components/icons";
 import { Confirm, Modal } from "../components/ui";
 import { Field } from "../components/ui/field";
 import { ErrorBox } from "../components/ui/errors";

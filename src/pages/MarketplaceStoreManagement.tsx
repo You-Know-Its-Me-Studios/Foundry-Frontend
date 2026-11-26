@@ -1,4 +1,4 @@
-import { DotsThree, Package } from "@phosphor-icons/react";
+import { DotsThree, Package } from "@/components/icons";
 import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { mergeView } from "../app/data";
 import { useExpansion } from "../app/expansion";

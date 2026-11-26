@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "./ApplicationNavigation";
-import { ArrowRight, ShoppingCart, DownloadSimple, BookmarkSimple, ShieldCheck } from "@phosphor-icons/react";
+import {
+  ArrowRight,
+  ShoppingCart,
+  DownloadSimple,
+  BookmarkSimple,
+  ShieldCheck
+} from "@/components/icons";
 import { PackageXRayMark } from "./BrandMarks";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";

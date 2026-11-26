@@ -13,7 +13,7 @@ import { PortfolioDestination } from "../components/PortfolioDestination";
 import { PageNavigation } from "../components/PageNavigation";
 import { portfolioDestination } from "../services/portfolioDestination";
 import { publicRedirect } from "../domain/public-redirect";
-import { ArrowUpRight, ArrowRight } from "@phosphor-icons/react";
+import { ArrowUpRight, ArrowRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowClockwise, ArrowsOut, MapPin, Play } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowsOut, MapPin, Play } from "@/components/icons";
 import { alloyApi, type Anchor, type Annotation, type ArtifactVersion } from "./api";
 import { errorText, formatBytes, useAction } from "./state";
 import { ErrorNotice } from "./ui";

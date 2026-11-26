@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useBeforeUnload, useBlocker } from "react-router-dom";
-import { Plus, ShareNetwork, Trash } from "@phosphor-icons/react";
+import { Plus, ShareNetwork, Trash } from "@/components/icons";
 import { AccountPage } from "../app/AccountLayout";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";

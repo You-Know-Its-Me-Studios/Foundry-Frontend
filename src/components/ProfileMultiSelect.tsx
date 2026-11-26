@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { X } from "@phosphor-icons/react";
+import { X } from "@/components/icons";
 
 import { enumLabel, uiLabel } from "../domain/labels";
 import { Field } from "./ui";

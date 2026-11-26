@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowClockwise, Check, Code, Copy, Fingerprint, Gear, Globe, SealCheck, Warning } from "@phosphor-icons/react";
+import {
+  ArrowClockwise,
+  Check,
+  Code,
+  Copy,
+  Fingerprint,
+  Gear,
+  Globe,
+  SealCheck,
+  Warning
+} from "@/components/icons";
 import { PackageXRayMark, PROOFLINE_APPROVED_LABEL, ProoflineMark } from "./BrandMarks";
 import { useExpansion } from "../app/expansion";
 import type { ResourceOptions } from "../app/resources";
