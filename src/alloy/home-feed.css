@@ -306,10 +306,11 @@
   margin-left: auto;
   margin-right: 8px;
 }
-/* Post is the meter. Its fill grows from the left with the characters used: a soft accent tint,
- * then the accent, then a hotter orange-red near the limit; over the limit the whole button is
- * red. The label is drawn twice, once on the button and once on the fill in a color that reads
- * there, so it stays readable at every fill. The width is fixed so the label never moves it. */
+/* Post is the meter. Its fill grows from the left with the characters used: calm to 70% used,
+ * amber until 20 are left, orange from there, and the whole button red only over the limit (the
+ * --alloy-meter-* tokens, set for both themes in application-branding.js). The label is drawn
+ * twice, once on the button and once on the fill, so it reads at every fill. The width is fixed
+ * so the label never moves it. */
 .alloy-app .alloy-home-composer-bar > .alloy-home-post-button {
   position: relative;
   display: inline-grid;
@@ -331,17 +332,14 @@
 .alloy-app .alloy-home-composer-bar > .alloy-secondary + .alloy-home-post-button {
   margin-left: 0;
 }
-.alloy-home-post-button[data-heat="soft"] {
-  --meter-fill: color-mix(in srgb, var(--alloy-accent) 30%, var(--alloy-accent-soft));
-  --meter-ink: var(--alloy-text);
+.alloy-home-post-button[data-stage="calm"] {
+  --meter-fill: var(--alloy-meter-calm);
 }
-.alloy-home-post-button[data-heat="warm"] {
-  --meter-fill: var(--alloy-accent);
-  --meter-ink: var(--alloy-accent-ink);
+.alloy-home-post-button[data-stage="warn"] {
+  --meter-fill: var(--alloy-meter-warn);
 }
-.alloy-home-post-button[data-heat="hot"] {
-  --meter-fill: color-mix(in srgb, var(--alloy-danger) 45%, var(--alloy-accent));
-  --meter-ink: var(--alloy-accent-ink);
+.alloy-home-post-button[data-stage="hot"] {
+  --meter-fill: var(--alloy-meter-hot);
 }
 .alloy-home-post-meter {
   position: absolute;
@@ -349,24 +347,24 @@
   display: grid;
   place-items: center;
   background: var(--meter-fill);
-  color: var(--meter-ink);
+  color: var(--alloy-text);
   clip-path: inset(0 calc((1 - var(--meter, 0)) * 100%) 0 0);
   transition:
     clip-path 150ms ease-out,
     background-color 150ms ease-out,
     color 150ms ease-out;
 }
-.alloy-app .alloy-home-composer-bar > .alloy-home-post-button[data-over] {
-  border-color: var(--alloy-danger);
-  background: var(--alloy-danger);
+.alloy-app .alloy-home-composer-bar > .alloy-home-post-button[data-stage="over"] {
+  border-color: var(--alloy-meter-over);
+  background: var(--alloy-meter-over);
   color: var(--alloy-accent-ink);
   opacity: 1;
   cursor: not-allowed;
 }
-.alloy-home-post-button[data-over] .alloy-home-post-meter {
+.alloy-home-post-button[data-stage="over"] .alloy-home-post-meter {
   display: none;
 }
-.alloy-app .alloy-home-composer-bar > .alloy-home-post-button:disabled:not([data-over]) {
+.alloy-app .alloy-home-composer-bar > .alloy-home-post-button:disabled:not([data-stage="over"]) {
   color: var(--alloy-muted);
   cursor: not-allowed;
 }

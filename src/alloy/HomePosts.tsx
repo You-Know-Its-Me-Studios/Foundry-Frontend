@@ -901,7 +901,8 @@ export function Composer({
     verb = replyTo ? "Reply" : "Post",
     left = POST_LIMIT - count,
     fill = Math.min(count, POST_LIMIT) / POST_LIMIT,
-    heat = fill < 0.4 ? "soft" : fill < 0.85 ? "warm" : "hot";
+    // Calm to 70% used, amber until 20 are left, orange from there, red only over the limit.
+    stage = left < 0 ? "over" : left <= 20 ? "hot" : count > POST_LIMIT * 0.7 ? "warn" : "calm";
   const buttonLabel = left < 0 ? `${MINUS}${-left}` : left <= 20 ? `${verb} · ${left}` : verb;
   const buttonName =
     left < 0
@@ -1166,8 +1167,7 @@ export function Composer({
           )}
           <button
             className="alloy-home-post-button"
-            data-heat={heat}
-            data-over={left < 0 || undefined}
+            data-stage={stage}
             style={{ "--meter": fill } as CSSProperties}
             aria-label={buttonName}
             disabled={action.pending || over || empty || uploading || (!!picked && !image)}

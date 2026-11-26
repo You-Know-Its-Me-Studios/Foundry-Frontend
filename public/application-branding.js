@@ -67,6 +67,15 @@
     info: ["315f76", "8ec1db"]
   }).map(([token, pair]) => [token, ...pair.map(rgb)]);
 
+  // The Alloy Home Post button meter: calm, then amber, then orange near the limit; red is only
+  // ever over the limit (--alloy-meter-over is the danger color). Each fill is chosen so the theme's
+  // own text color reads on it, and they stay out of the palette's contrast calculation.
+  const meterFills = Object.entries({
+    "alloy-meter-calm": ["dcd6ca", "3a403c"],
+    "alloy-meter-warn": ["eeb048", "7d5c10"],
+    "alloy-meter-hot": ["ee7d33", "a8441a"]
+  }).map(([token, pair]) => [token, ...pair.map(rgb)]);
+
   const boundaryColors = Object.entries({
     "control-boundary": ["82897e", "7a827b"],
     "strong-line": ["aeb4a8", "525a54"],
@@ -105,6 +114,7 @@
     }
     for (const [token, ...pair] of boundaryColors)
       palette.set(token, contrasting(pair[side], leastContrast, dark, 3.01));
+    for (const [token, ...pair] of meterFills) palette.set(token, pair[side]);
 
     const accentNames = ["foundry-accent", "foundry-accent-hover", "foundry-accent-pressed", "error"];
     const accentY = (dark ? Math.min : Math.max)(...accentNames.map(token => luminance(palette.get(token))));

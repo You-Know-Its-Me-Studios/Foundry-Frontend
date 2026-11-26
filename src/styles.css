@@ -32,6 +32,11 @@ html[data-alloy-layout] {
   --foundry-radius: 8px;
   --alloy-hover: var(--foundry-panel-raised);
   --alloy-input: var(--foundry-panel);
+  /* Light values; application-branding.js sets both themes. */
+  --alloy-meter-calm: #dcd6ca;
+  --alloy-meter-warn: #eeb048;
+  --alloy-meter-hot: #ee7d33;
+  --alloy-meter-over: var(--error);
   --control-boundary: #82897e;
   --strong-line: #aeb4a8;
   --success-bg: #e8f1e8;
