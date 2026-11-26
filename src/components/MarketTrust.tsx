@@ -21,6 +21,7 @@ import { DateLabel, ErrorBox } from "./ui";
 import type { MarketProduct } from "../domain/marketplace";
 import { ServiceError } from "../domain/models";
 import { profilePath } from "../domain/profile-path";
+import { useProductImpression } from "../app/impressions";
 import { courseServices } from "../services/courses";
 import { marketplaceServices } from "../services/marketplace";
 import {
@@ -374,17 +375,21 @@ function CrossLinkCard({
   title,
   summary,
   meta,
-  cover
+  cover,
+  productId
 }: {
   href: string;
   title: string;
   summary: string;
   meta: string;
   cover: ReactNode;
+  /** A product's card is a discovery impression once seen. */
+  productId?: string;
 }) {
+  const seen = useProductImpression(productId);
   return (
     <li>
-      <Link className={styles.crossLink} to={href}>
+      <Link ref={seen} className={styles.crossLink} to={href}>
         <span className={styles.crossLinkCover} aria-hidden="true">
           {cover}
         </span>
@@ -469,6 +474,7 @@ export function CompanionProducts({ courseId }: { courseId: string }) {
             summary={product.summary}
             meta={`Marketplace Product · ${productPriceLabel(product.pricing)}`}
             cover={<ProductCover product={product} />}
+            productId={product.id}
           />
         ))}
       </ul>

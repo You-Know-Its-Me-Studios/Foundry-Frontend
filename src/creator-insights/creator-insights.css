@@ -13,6 +13,74 @@
 .creator-analytics-tabs[hidden] {
   display: none;
 }
+/* "Don't count my visits on this browser": the same switch as notification settings. */
+.creator-own-visits {
+  display: grid;
+  gap: 2px;
+}
+.creator-own-visits-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.creator-own-visits > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.creator-own-visits-switch {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  width: 42px;
+  min-width: 42px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.creator-own-visits-switch::before {
+  content: "";
+  position: absolute;
+  inset: 9px 0 auto;
+  width: 40px;
+  height: 22px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--panel2);
+}
+.creator-own-visits-switch > span {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  top: 12px;
+  left: 3px;
+  border-radius: 50%;
+  background: var(--bg);
+  transition: transform 120ms ease;
+}
+html[data-theme="dark"] .creator-own-visits-switch > span {
+  background: var(--text);
+}
+.creator-own-visits-switch[aria-checked="true"]::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.creator-own-visits-switch[aria-checked="true"] > span {
+  transform: translateX(18px);
+}
+.creator-own-visits-switch:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  .creator-own-visits-switch > span {
+    transition: none;
+  }
+}
 .creator-analytics-filters {
   display: flex;
   flex-wrap: wrap;

@@ -12,6 +12,7 @@ import { AnalyticsChart } from "./InsightsChart";
 import { MetricCard, MetricChartDataProvider } from "./MetricCard";
 import { MetricCardProvider } from "./MetricPreferences";
 import { SectionLoader } from "../components/loading/Loaders";
+import { OwnVisitsSwitch } from "./OwnVisitsSwitch";
 import "./creator-insights.css";
 
 type Interval = "day" | "week" | "month";
@@ -444,6 +445,7 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
             Apply dates
           </button>
         </form>
+        <OwnVisitsSwitch />
         {validation && (
           <p role="alert" className="creator-analytics-error">
             {validation}
@@ -904,16 +906,18 @@ function FunnelSection({ visual }: { visual: Visual }) {
         <AnalyticsChart
           title={funnel.label}
           description="Recorded step totals. Steps may represent different groups of people; this is not a matched-person conversion rate."
-          height={Math.max(270, steps.length * 72)}
+          // The legend sits below the funnel in its own space, so it never covers the last stage.
+          height={Math.max(270, steps.length * 72) + 36}
           option={{
             color: palette,
             tooltip: { trigger: "item", formatter: "{b}: {c}" },
+            legend: { bottom: 0, type: "scroll" },
             series: [
               {
                 type: "funnel",
                 left: "10%",
                 top: 20,
-                bottom: 20,
+                bottom: 56,
                 width: "80%",
                 minSize: "15%",
                 maxSize: "100%",

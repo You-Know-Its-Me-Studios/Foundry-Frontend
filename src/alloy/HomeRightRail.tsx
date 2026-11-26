@@ -11,6 +11,7 @@ import { Avatar, ErrorNotice } from "./ui";
 import { errorText } from "./state";
 import { homeApi, type HomeRail, type RailBuilder } from "./homeApi";
 import { useOptimisticToggle } from "./homeToggle";
+import { useProductImpression } from "../app/impressions";
 import { feedPath, isFeedPath, personPath } from "./HomePosts";
 
 /** Search for Home. It narrows the feed it is on, or opens the feed from a post or profile. */
@@ -158,6 +159,16 @@ function useRail(viewer: string) {
   return { rail, error, retry: () => void load(), followed };
 }
 
+/** A rail product row; seeing it is a discovery impression. */
+function RailProductLink({ to, productId, children }: { to: string; productId: string; children: ReactNode }) {
+  const seen = useProductImpression(productId);
+  return (
+    <Link ref={seen} className="alloy-home-rail-item" to={to}>
+      {children}
+    </Link>
+  );
+}
+
 function RailCard({
   title,
   children,
@@ -224,7 +235,7 @@ export function HomeRightRail() {
           <ul className="alloy-home-rail-list">
             {rail.marketplace.map(item => (
               <li key={item.id}>
-                <Link className="alloy-home-rail-item" to={item.href}>
+                <RailProductLink to={item.href} productId={item.id}>
                   {item.thumbnailMediaId ? (
                     <ResponsiveMedia
                       className="alloy-home-rail-thumb"
@@ -252,7 +263,7 @@ export function HomeRightRail() {
                       <PackageXRayMark size={16} />
                     </span>
                   )}
-                </Link>
+                </RailProductLink>
               </li>
             ))}
           </ul>

@@ -5,8 +5,11 @@ export const currentApplication = (): Application =>
   typeof window === "undefined"
     ? "foundry"
     : resolveApplication(window.location.pathname, window.location.search);
+/** A WebDriver-controlled browser says so, so its views and downloads are never counted. */
+const automated = () => typeof navigator !== "undefined" && navigator.webdriver === true;
 export const applicationHeaders = (application = currentApplication()) => ({
-  "X-Foundry-App": application
+  "X-Foundry-App": application,
+  ...(automated() ? { "X-Foundry-Automation": "1" } : {})
 });
 export function applicationUrl(value: string, application = currentApplication()) {
   const url = new URL(

@@ -14,7 +14,8 @@ export type EventName =
   | "api.failed"
   | "client.error"
   | "draft.saved"
-  | "marketplace.searched";
+  | "marketplace.searched"
+  | "content.impression";
 export type Event = {
   id: string;
   name: EventName;
@@ -42,11 +43,14 @@ let inMemorySession: string = crypto.randomUUID();
 let lastSeen = 0;
 let newlyCreated = false;
 
-const enabled = () =>
+/** Whether this browser sends analytics: never in development, under automation, or with Do Not
+ * Track or Global Privacy Control. */
+export const analyticsEnabled = () =>
   !import.meta.env.DEV &&
   !navigator.webdriver &&
   navigator.doNotTrack !== "1" &&
   !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+const enabled = analyticsEnabled;
 const token = (value: string | null) =>
   value && /^[a-z0-9._+-]{1,64}$/i.test(value) ? value : undefined;
 
@@ -83,6 +87,9 @@ function identity() {
   lastSeen = now;
   return { visitorId, sessionId };
 }
+
+/** This browser's analytics visitor id, the same one its events carry. */
+export const analyticsVisitorId = () => identity().visitorId;
 
 function device(): Event["device"] {
   const width = window.innerWidth;

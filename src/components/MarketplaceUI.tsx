@@ -10,6 +10,7 @@ import {
 } from "@/components/icons";
 import { PackageXRayMark } from "./BrandMarks";
 import { Deliverables } from "./Deliverables";
+import { useProductImpression } from "../app/impressions";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
 import { usePerson, useTask } from "../app/state";
@@ -172,8 +173,10 @@ export function MarketCard({
   priority?: boolean;
 }) {
   const preview = product.previews.find(p => p.kind === "image");
+  const seen = useProductImpression(product.id);
   return (
     <article
+      ref={seen}
       className={`browse-card browse-card-${variant} market-card`}
       data-category={product.category}
     >

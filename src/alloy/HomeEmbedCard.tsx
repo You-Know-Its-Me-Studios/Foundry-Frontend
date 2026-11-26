@@ -6,6 +6,7 @@ import { usePublicApiBase } from "../app/publicPresentation";
 import { courseFileUrl } from "../services/courses";
 import { pulseIsLive, pulseLabel } from "../domain/project-pulse";
 import type { FoundryEmbed } from "./homeApi";
+import { useProductImpression } from "../app/impressions";
 
 const KIND_LABEL = { product: "Marketplace", course: "Course", project: "Project" } as const;
 const KIND_ICON = { product: Package, course: BookOpen, project: UsersThree } as const;
@@ -108,6 +109,8 @@ export function FoundryEmbedCard({
   onRemove?: () => void;
   interactive?: boolean;
 }) {
+  // A posted product card is a discovery impression once seen; the composer's preview is not.
+  const seen = useProductImpression(interactive && embed.kind === "product" ? embed.id : undefined);
   const eyebrow =
     embed.kind === "product" && embed.categoryLabel
       ? `${KIND_LABEL.product} · ${embed.categoryLabel}`
@@ -142,7 +145,7 @@ export function FoundryEmbedCard({
       </div>
     );
   return (
-    <Link className="alloy-home-embed" data-kind={embed.kind} to={embed.href}>
+    <Link ref={seen} className="alloy-home-embed" data-kind={embed.kind} to={embed.href}>
       {content}
     </Link>
   );
