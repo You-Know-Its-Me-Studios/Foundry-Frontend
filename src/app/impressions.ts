@@ -3,7 +3,8 @@ import { analyticsEnabled, analyticsVisitorId, trackEvent } from "./activityClie
 import { request } from "../services/api";
 
 /**
- * Impressions: something counts as seen once at least half of it is visible for at least a second.
+ * Impressions: something counts as seen once at least half of it is visible for at least a second,
+ * or, when it is taller than that allows, once it fills at least half the screen for a second.
  * Product cards become discovery impressions in creator analytics; Alloy Home posts count the unique
  * people who saw them. The server applies the counting rules (automation, owners, staff, authors).
  */
@@ -24,7 +25,8 @@ function visibilityTracker(onSeen: (id: string) => void): Tracker {
           for (const entry of entries) {
             const seen = ids.get(entry.target);
             if (!seen) continue;
-            if (entry.intersectionRatio >= 0.5) {
+            const screen = entry.rootBounds?.height ?? window.innerHeight;
+            if (entry.intersectionRatio >= 0.5 || entry.intersectionRect.height >= screen / 2) {
               if (!timers.has(entry.target))
                 timers.set(entry.target, setTimeout(() => {
                   timers.delete(entry.target);
@@ -33,7 +35,8 @@ function visibilityTracker(onSeen: (id: string) => void): Tracker {
             } else stop(entry.target);
           }
         },
-        { threshold: [0, 0.5] }
+        // Finer steps report a tall element as more of it scrolls into view.
+        { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] }
       );
       ids.set(element, id);
       observer.observe(element);
