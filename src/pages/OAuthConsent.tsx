@@ -27,7 +27,8 @@ export function OAuthConsent() {
   const path = `/oauth/interaction/${encodeURIComponent(uid)}`;
   const details = useResource(signal => request<Details>(`${path}/details`, "GET", undefined, { signal }), `oauth-consent:${uid}:${person?.id ?? ""}`);
   const [chosen, setChosen] = useState<Set<string>>();
-  const scopes = chosen ?? new Set(details.data?.requested ?? []);
+  const requested = new Set(details.data?.requested ?? []);
+  const scopes = chosen ?? requested;
   const toggle = (scope: string) =>
     setChosen(() => {
       const next = new Set(scopes);
@@ -86,23 +87,28 @@ export function OAuthConsent() {
             </p>
             <fieldset className={styles.areas}>
               <legend>Areas</legend>
-              {details.data!.areas.map(area => (
-                <div key={area.id} className={styles.area}>
-                  <strong>{area.label}</strong>
-                  <label>
-                    <input type="checkbox" checked={scopes.has(`${area.id}:read`)} onChange={() => toggle(`${area.id}:read`)} />
-                    <span>
-                      Read <small>{area.read}</small>
-                    </span>
-                  </label>
-                  <label>
-                    <input type="checkbox" checked={scopes.has(`${area.id}:write`)} onChange={() => toggle(`${area.id}:write`)} />
-                    <span>
-                      Write <small>{area.write}</small>
-                    </span>
-                  </label>
-                </div>
-              ))}
+              {/* Only what the app asked for can be granted, so only that is offered. */}
+              {details.data!.areas
+                .filter(area => requested.has(`${area.id}:read`) || requested.has(`${area.id}:write`))
+                .map(area => (
+                  <div key={area.id} className={styles.area}>
+                    <strong>{area.label}</strong>
+                    {(["read", "write"] as const)
+                      .filter(access => requested.has(`${area.id}:${access}`))
+                      .map(access => (
+                        <label key={access}>
+                          <input
+                            type="checkbox"
+                            checked={scopes.has(`${area.id}:${access}`)}
+                            onChange={() => toggle(`${area.id}:${access}`)}
+                          />
+                          <span>
+                            {access === "read" ? "Read" : "Write"} <small>{area[access]}</small>
+                          </span>
+                        </label>
+                      ))}
+                  </div>
+                ))}
             </fieldset>
             {!scopes.size && <p className="small muted">Choose at least one area, or decline.</p>}
             <ErrorBox error={task.error} />
