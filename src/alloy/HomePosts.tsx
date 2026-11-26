@@ -15,6 +15,7 @@ import { useLocation } from "react-router-dom";
 import {
   ArrowsClockwise,
   BookmarkSimple,
+  ChartBar,
   ChatCircle,
   Code,
   DotsThree,
@@ -32,6 +33,7 @@ import {
   type Icon
 } from "@/components/icons";
 import { enumLabel } from "../domain/labels";
+import { usePostImpression } from "../app/impressions";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { LoadingIcon } from "../components/loading/Loaders";
@@ -245,6 +247,18 @@ const OWN_CLICKS =
   "a, button, input, textarea, select, label, summary, pre, code, dialog, [role='menu']";
 
 /** One post or reply with its actions. Signed-out visitors see counts only. */
+const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
+/** Unique people who saw a post, hidden at 0, in the action row with the other counts. */
+function Impressions({ count }: { count: number }) {
+  if (!count) return null;
+  return (
+    <span className="alloy-home-impressions" aria-label={`${count} ${count === 1 ? "impression" : "impressions"}`}>
+      <ChartBar size={18} aria-hidden="true" />
+      <span aria-hidden="true">{compact.format(count)}</span>
+    </span>
+  );
+}
+
 /** The icon on a tagged post's header strip. */
 const TAG_ICONS: Record<HomeTag, Icon> = {
   shipped: Package,
@@ -346,8 +360,11 @@ export function PostCard({
   const thread = postPath(post.rootId || post.id);
   const TagIcon = post.tag && TAG_ICONS[post.tag];
   const disciplines = (post.author.disciplines || []).slice(0, 2).map(enumLabel);
+  // Seeing the post counts its viewer once; a repost shows, and counts toward, the original.
+  const seen = usePostImpression(post.id);
   return (
     <article
+      ref={seen}
       className={`alloy-home-post${focused ? " is-focused" : ""}`}
       data-openable={openOnClick || undefined}
       aria-label={`Post by ${post.author.name}`}
@@ -495,6 +512,7 @@ export function PostCard({
                     {post.repostCount > 0 && <span>{post.repostCount}</span>}
                   </button>
                 )}
+                <Impressions count={post.impressionCount} />
                 <button
                   type="button"
                   className="alloy-home-bookmark"
@@ -522,6 +540,7 @@ export function PostCard({
                     {post.repostCount > 0 && <span>{post.repostCount}</span>}
                   </span>
                 )}
+                <Impressions count={post.impressionCount} />
                 {shareButton}
               </>
             )}

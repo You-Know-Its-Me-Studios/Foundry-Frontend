@@ -87,6 +87,8 @@ export type HomePost = {
   replyCount: number;
   repostCount: number;
   likeCount: number;
+  /** Unique people who have seen the post. */
+  impressionCount: number;
   liked: boolean;
   reposted: boolean;
   bookmarked: boolean;

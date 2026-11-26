@@ -41,6 +41,7 @@ import {
 import { Composer, PostCard, feedPath, personPath, postPath, timeAgo } from "./HomePosts";
 import { FollowButton, HomeRightRail, HomeSearch } from "./HomeRightRail";
 import { shareDraft, shareValues } from "./homeShare";
+import { countPostSeen } from "../app/impressions";
 import "./home-feed.css";
 
 /** Home, a thread and an Alloy profile are public: they open without an account or Alloy access.
@@ -571,6 +572,10 @@ function HomeThread({ postId }: { postId: string }) {
   }, [load]);
   const focusId = thread?.focusId,
     rootId = thread?.post.id;
+  // Opening a thread counts its post as seen.
+  useEffect(() => {
+    if (rootId) countPostSeen(rootId);
+  }, [rootId]);
   useEffect(() => {
     if (focusId && focusId !== rootId)
       document.getElementById(`post-${focusId}`)?.scrollIntoView({ block: "center" });
