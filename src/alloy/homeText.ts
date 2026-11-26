@@ -100,7 +100,7 @@ export function publishBlocks(blocks: PostBlock[]): PostBlock[] {
 const TOP_LEVEL = new Set(tlds);
 /** Endings that are also file types. Written bare, readme.md or build.sh is a file name, so these
  * link only with http(s)://, a leading www. or a path after the domain. */
-const FILE_ENDINGS = new Set(["md", "sh", "py", "ts", "rs", "pl", "cc", "ps", "zip", "mov"]);
+const FILE_ENDINGS = new Set(["md", "sh", "py", "ts", "rs", "pl", "cc", "ps", "zip", "mov", "so", "ml", "cr"]);
 /** A link written with http(s)://, or a bare domain such as joinfoundry.xyz, www.example.com or
  * github.com/user/repo. A bare domain never continues the letters, digits or address characters
  * around it, so an email address or a domain glued to a word is not a link. */
@@ -111,15 +111,23 @@ const trimLink = (value: string) => value.replace(/[.,;:!?)\]}]+$/, "");
 /** A bare domain links when it ends in a real top-level domain; one ending like a file type also
  * needs a leading www. or a path after the domain. */
 function bareDomain(url: string) {
-  const host = /^[^/?#:]+/.exec(url)![0].toLowerCase(),
+  const host = /^[^/?#:]+/.exec(url)![0],
     ending = host.slice(host.lastIndexOf(".") + 1);
-  if (!TOP_LEVEL.has(ending)) return false;
+  // A capitalized ending is a sentence run together (Hello.World), not an address.
+  if (ending !== ending.toLowerCase() || !TOP_LEVEL.has(ending)) return false;
   return (
     !FILE_ENDINGS.has(ending) ||
-    host.startsWith("www.") ||
+    host.toLowerCase().startsWith("www.") ||
     /^(?::\d+)?\/[^/]/.test(url.slice(host.length))
   );
 }
+/** Where the email addresses are: whitespace-separated words with an @ before any path. No part
+ * of one is a link. */
+const emailWords = (text: string) =>
+  [...text.matchAll(/\S+/g)]
+    .filter(word => /^[^/]*@/.test(word[0]))
+    .map(word => [word.index!, word.index! + word[0].length] as const);
+
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 /** What counts in a text, in order, with where each piece starts: every visible character
  * (grapheme) counts one, except that links in post text count none. Whitespace never counts, so
@@ -144,10 +152,17 @@ const visible = (value: string) => total(countedPieces(value, false));
  * opens over https://) and where it starts. */
 export function textLinks(text: string) {
   const links: { url: string; href: string; index: number }[] = [];
+  const emails = text.includes("@") ? emailWords(text) : [];
   for (const match of text.matchAll(LINK)) {
     const url = trimLink(match[0]),
-      schemed = /^https?:\/\//i.test(url);
-    if (schemed ? url.length <= 8 : !bareDomain(url)) continue;
+      schemed = /^https?:\/\//i.test(url),
+      at = match.index!;
+    if (
+      schemed
+        ? url.length <= 8
+        : !bareDomain(url) || emails.some(([start, end]) => at >= start && at < end)
+    )
+      continue;
     const href = schemed ? url : `https://${url}`;
     try {
       if (["http:", "https:"].includes(new URL(href).protocol))
@@ -192,6 +207,25 @@ export function firstLink(blocks: PostBlock[]) {
       if (link) return link.href;
     }
   return undefined;
+}
+const CLOSERS: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+/** The text left when a trailing link, from `from`, and what follows it give way to the link's
+ * card. A bracket the hidden part closes loses its opening half too, so "(see example.com)"
+ * leaves "see". */
+export function textBeforeCard(text: string, from: number) {
+  let shown = text.slice(0, from);
+  for (const closer of text.slice(from)) {
+    const opener = CLOSERS[closer];
+    if (!opener) continue;
+    for (let index = shown.length - 1, depth = 0; index >= 0; index--) {
+      if (shown[index] === closer) depth++;
+      else if (shown[index] === opener && depth-- === 0) {
+        shown = shown.slice(0, index) + shown.slice(index + 1);
+        break;
+      }
+    }
+  }
+  return shown.replace(/ {2,}/g, " ").trim();
 }
 /** Where a post ends in its first link: the link is in the last section with anything in it, and
  * only whitespace or punctuation follows it. That link (and what follows) can give way to its

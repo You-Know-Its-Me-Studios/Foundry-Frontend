@@ -71,6 +71,7 @@ import {
   postLength,
   postUnits,
   publishBlocks,
+  textBeforeCard,
   textLinks,
   trailingLink,
   type CodeLanguage,
@@ -109,7 +110,7 @@ export function timeAgo(value: string) {
 /** Text with its links made clickable. Line breaks show as typed. From `hideFrom`, a trailing link
  * and what follows it give way to that link's card. */
 function PostText({ text, hideFrom }: { text: string; hideFrom?: number }) {
-  const shown = hideFrom === undefined ? text : text.slice(0, hideFrom).trimEnd();
+  const shown = hideFrom === undefined ? text : textBeforeCard(text, hideFrom);
   if (!shown) return null;
   const parts: ReactNode[] = [];
   let last = 0;
@@ -143,6 +144,10 @@ export function PostBlocks({
   /** A trailing link its card stands in for (trailingLink). */
   hide?: { block: number; from: number };
 }) {
+  // A post that is only its link shows just the card, with no empty body above it.
+  const [only] = blocks;
+  if (hide && blocks.length === 1 && only.kind === "text" && !textBeforeCard(only.text, hide.from))
+    return null;
   return (
     <div className="alloy-home-body">
       {blocks.map((block, index) =>
