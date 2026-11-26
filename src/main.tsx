@@ -341,9 +341,6 @@ const ProjectEditor = lazyPage(() =>
 const CourseEditor = lazyPage(() =>
   import("./courses/CourseEditor").then(module => ({ default: module.CourseEditor }))
 );
-const CourseManage = lazyPage(() =>
-  import("./courses/CourseManage").then(module => ({ default: module.CourseManage }))
-);
 const CourseDashboard = lazyPage(() =>
   import("./courses/CourseDashboard").then(module => ({ default: module.CourseDashboard }))
 );
@@ -659,11 +656,6 @@ const routes: RouteObject[] = [
               { path: "learning", element: <WorkHub /> },
               { path: "learning/courses", element: <CourseLibrary /> },
               { path: "courses", element: <Navigate replace to="/workspace/store?tab=courses" /> },
-              {
-                path: "courses/:courseId",
-                errorElement: <RouteError />,
-                element: <CourseManage />
-              },
               {
                 path: "courses/:courseId/dashboard",
                 errorElement: <RouteError />,

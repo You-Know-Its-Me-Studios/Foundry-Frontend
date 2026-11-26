@@ -2,21 +2,26 @@ import type { Course } from "../domain/courses";
 import { CheckField, TextField, type EditorFields } from "./CourseEditorFields";
 import { CoursePricingFields } from "./CoursePricingFields";
 import { ReadyToSellChecklist, useSellingReadiness } from "../components/ReadyToSell";
+import { CourseSale } from "./CourseSale";
 
 /** Rights to the included material; a paid course lists it in its checklist. */
 export const courseSellItems = (rightsAttested: boolean) => [
   { id: "rights", label: "Rights to All Included Material Confirmed", complete: rightsAttested }
 ];
 
-/** Section B of Course Details & Pricing: price and license, the paid-course checklist and the
- * final confirmations. Readiness and the publish action are in the editor's footer. */
+/** Section B of Course Details & Pricing: price and license, a paid course's temporary sale, the
+ * paid-course checklist and the final confirmations. Readiness and the publish action are in the
+ * editor's footer. */
 export function CoursePublish({
   course,
   setupSelling,
+  onSaleSaved,
   ...fields
 }: EditorFields & {
   course: Course;
   setupSelling: () => void;
+  /** Reloads the course after its sale changes. */
+  onSaleSaved: () => void;
 }) {
   const { data, change, error } = fields;
   // A paid course passes this checklist; the server enforces it again on publish.
@@ -25,6 +30,7 @@ export function CoursePublish({
   return (
     <div className="course-publish">
       <CoursePricingFields {...fields} course={course} />
+      {course.pricingMode === "paid" && <CourseSale course={course} refresh={onSaleSaved} />}
       {paid && (
         <ReadyToSellChecklist
           scope="learning"

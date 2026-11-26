@@ -410,7 +410,7 @@ export function CourseCatalog({
               {ownCourses.map(course => (
                 <article className="course-catalog-item" key={course.id}>
                   <Link
-                    to={`/workspace/courses/${encodeURIComponent(course.id)}`}
+                    to={`/workspace/courses/${encodeURIComponent(course.id)}/edit`}
                     tabIndex={-1}
                     aria-hidden="true"
                   >
@@ -423,7 +423,7 @@ export function CourseCatalog({
                   </Link>
                   <div>
                     <h2>
-                      <Link to={`/workspace/courses/${encodeURIComponent(course.id)}`}>
+                      <Link to={`/workspace/courses/${encodeURIComponent(course.id)}/edit`}>
                         {courseAuthoringTitle(course.title)}
                       </Link>
                     </h2>

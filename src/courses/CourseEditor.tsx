@@ -124,12 +124,20 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     [discard, setDiscard] = useState(false),
     [recoveryOpen, setRecoveryOpen] = useState(false),
     [deleteOpen, setDeleteOpen] = useState(false),
+    [unpublishOpen, setUnpublishOpen] = useState(false),
+    [unpublishPending, setUnpublishPending] = useState(false),
+    [unpublishError, setUnpublishError] = useState<Error>(),
     [sidebarHidden, setSidebarHidden] = useState(false),
     [sidebarTab, setSidebarTab] = useState<"outline" | "files">("outline");
   const [picker, setPicker] = useState<{
     kind: CourseMediaKind;
     resolve: (id?: string | string[]) => void;
   }>();
+  const unpublishBusy = useRef(false),
+    cancelUnpublish = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (unpublishOpen) cancelUnpublish.current?.focus();
+  }, [unpublishOpen]);
   const allowLeave = useRef(false),
     alive = useRef(true),
     lock = useRef(false),
@@ -377,6 +385,33 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     change(current => addLesson(current, undefined, undefined, lessonId).data);
     select("lesson", lessonId);
   }
+  /** Reloads the course after an action outside the draft (unpublishing, a sale), saving the
+   * latest edits first so none are lost. */
+  async function reloadCourse() {
+    await editor.flush();
+    await editor.reload();
+  }
+  async function unpublish() {
+    if (!editor.course || unpublishBusy.current) return;
+    unpublishBusy.current = true;
+    setUnpublishPending(true);
+    setUnpublishError(undefined);
+    try {
+      await courseServices.action(id, editor.course.revision, "unpublish");
+      setUnpublishOpen(false);
+      await reloadCourse();
+    } catch (e) {
+      setUnpublishError(e instanceof Error ? e : new Error("The course could not be updated. Retry."));
+    } finally {
+      unpublishBusy.current = false;
+      setUnpublishPending(false);
+    }
+  }
+  const closeUnpublish = () => {
+    if (unpublishBusy.current) return;
+    setUnpublishOpen(false);
+    setUnpublishError(undefined);
+  };
   /** Opens the learner preview of the whole course; the catalog card previews beside the form. */
   async function preview() {
     await editor.flush();
@@ -479,15 +514,14 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         : editor.lastSavedAt
           ? "Saved"
           : "Draft ready";
+  const canDiscard = !!course.publishedVersion && (editor.hasDraft || editor.dirty);
   const publication =
-    course.state === "published"
-      ? editor.hasDraft || editor.dirty
-        ? "Published With Unpublished Changes"
-        : "Published"
+    (course.state === "published"
+      ? `Published · Version ${course.publishedVersion}`
       : course.publishedVersion
         ? "Unpublished"
-        : "Draft";
-  const canDiscard = !!course.publishedVersion && (editor.hasDraft || editor.dirty);
+        : "Draft") + (canDiscard ? " · Unpublished Changes" : "");
+  const published = course.state === "published";
   const readinessIssues = [
     ...new Map(
       (checklist?.issues || []).map(issue => {
@@ -540,6 +574,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
           </Link>
           <h1 className="course-workspace-title">{courseAuthoringTitle(data.title)}</h1>
           <div className="course-workspace-status">
+            {course.demo && <Badge>Sample</Badge>}
             <Badge>{publication}</Badge>
             <span
               role="status"
@@ -574,6 +609,20 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
               <SidebarSimple size={18} aria-hidden="true" />
             </button>
           )}
+          <Link
+            className="button subtle"
+            to={`/workspace/courses/${encodeURIComponent(id)}/dashboard`}
+          >
+            Dashboard
+          </Link>
+          {course.publishedVersion > 0 && (
+            <Link className="button subtle" to={coursePath(id)}>
+              View Published Course
+            </Link>
+          )}
+          <Link className="button subtle" to={coursePath(id, { preview: true })}>
+            Preview as Learner
+          </Link>
           <button
             type="button"
             className="button subtle"
@@ -583,16 +632,30 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             <Eye size={17} aria-hidden="true" />
             Preview Course
           </button>
-          {/* One action is a button; two share a menu. */}
-          {canDiscard ? (
+          {/* One action is a button; two or more share a menu. */}
+          {canDiscard || published ? (
             <CourseWorkspaceMenu label="Course Actions">
-              <button
-                type="button"
-                disabled={pending || editor.saving || uploading}
-                onClick={() => setDiscard(true)}
-              >
-                Discard Unpublished Changes
-              </button>
+              {published && (
+                <button
+                  type="button"
+                  disabled={unpublishPending}
+                  onClick={() => {
+                    setUnpublishError(undefined);
+                    setUnpublishOpen(true);
+                  }}
+                >
+                  Unpublish Course
+                </button>
+              )}
+              {canDiscard && (
+                <button
+                  type="button"
+                  disabled={pending || editor.saving || uploading}
+                  onClick={() => setDiscard(true)}
+                >
+                  Discard Unpublished Changes
+                </button>
+              )}
               <button
                 type="button"
                 className="danger-text"
@@ -766,6 +829,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                       {...props}
                       course={course}
                       setupSelling={() => setSellingOpen("setup")}
+                      onSaleSaved={() => void reloadCourse().catch(() => undefined)}
                     />
                   </div>
                   <aside className="course-details-aside" aria-label="Live Catalog Card Preview">
@@ -939,6 +1003,35 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             )}
           </div>
         </div>
+      {unpublishOpen && (
+        <Modal title="Unpublish Course" onClose={closeUnpublish} dismissible={!unpublishPending}>
+          <p>
+            Unpublish <strong>{courseAuthoringTitle(data.title)}</strong>? It will leave the public
+            catalogue. Existing learners retain access.
+          </p>
+          <ErrorBox error={unpublishError} />
+          <div className="actions end">
+            <button
+              ref={cancelUnpublish}
+              type="button"
+              className="button subtle"
+              autoFocus
+              disabled={unpublishPending}
+              onClick={closeUnpublish}
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              className="button danger"
+              disabled={unpublishPending}
+              onClick={() => void unpublish()}
+            >
+              {unpublishPending ? "Unpublishing…" : "Unpublish Course"}
+            </button>
+          </div>
+        </Modal>
+      )}
       {deleteOpen && (
         <CourseDeleteDialog
           courseId={id}

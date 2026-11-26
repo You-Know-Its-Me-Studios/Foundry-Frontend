@@ -121,7 +121,7 @@ function CourseOverviewContent({ courseId, preview }: { courseId: string; previe
                   {!preview && person?.id === data.course.ownerId && (
                     <Link
                       className="button subtle"
-                      to={`/workspace/courses/${encodeURIComponent(courseId)}`}
+                      to={`/workspace/courses/${encodeURIComponent(courseId)}/edit`}
                     >
                       Manage Course
                     </Link>

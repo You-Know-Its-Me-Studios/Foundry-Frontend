@@ -89,7 +89,6 @@ All entries below receive the family and shared-state treatment. “Implemented�
 | `/workspace/learning`                                    | operational  | WorkHub                                                   | Implemented    |
 | `/workspace/learning/courses`                            | operational  | CourseLibrary                                             | Implemented    |
 | `/workspace/courses`                                     | operational  | CourseCatalog                                             | Implemented    |
-| `/workspace/courses/:courseId`                           | operational  | DeferredView › CourseManage                               | Implemented    |
 | `/workspace/courses/:courseId/dashboard`                 | operational  | DeferredView › CourseDashboard                            | Implemented    |
 | `/workspace/courses/:courseId/edit`                      | editor       | DeferredView › CourseEditor                               | Implemented    |
 | `/workspace/courses/:courseId/preview`                   | detail       | CourseOverview                                            | Implemented    |
