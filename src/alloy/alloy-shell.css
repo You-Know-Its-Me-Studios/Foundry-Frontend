@@ -597,6 +597,10 @@
     font-size: var(--alloy-nav-size);
     line-height: 1.5;
   }
+  /* Outweighs the catch-all scrollbar rule in account-refinements.css. */
+  :is(.app-content[data-application="foundry"], .alloy-app) .alloy-context-path {
+    scrollbar-width: none;
+  }
   .alloy-context-path > :is(a, strong) {
     white-space: nowrap;
   }

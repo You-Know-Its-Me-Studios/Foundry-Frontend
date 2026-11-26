@@ -934,6 +934,10 @@ html[data-theme="dark"] .my-files-drop {
     overflow-x: auto;
     scrollbar-width: none;
   }
+  /* Outweighs the catch-all scrollbar rule in account-refinements.css. */
+  :is(.app-content[data-application="foundry"], .alloy-app) .my-files .my-files-bulk {
+    scrollbar-width: none;
+  }
   .my-files .my-files-bulk > * {
     flex-shrink: 0;
   }

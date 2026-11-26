@@ -96,9 +96,11 @@
 .alloy-app .alloy-home-tabs > button + button {
   border-left: 1px solid var(--alloy-border);
 }
-.alloy-app .alloy-home-tabs > button:hover {
-  color: var(--alloy-text);
-  background: color-mix(in srgb, var(--alloy-text) 5%, var(--alloy-surface));
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-tabs > button:hover {
+    color: var(--alloy-text);
+    background: color-mix(in srgb, var(--alloy-text) 5%, var(--alloy-surface));
+  }
 }
 .alloy-app .alloy-home-tabs > button[aria-selected="true"] {
   background: var(--alloy-accent);
@@ -126,6 +128,10 @@
 .alloy-home-pills::-webkit-scrollbar {
   display: none;
 }
+/* Outweighs the catch-all scrollbar rule in account-refinements.css. */
+:is(.app-content[data-application="foundry"], .alloy-app) .alloy-home-pills {
+  scrollbar-width: none;
+}
 .alloy-app .alloy-home-pills > button {
   flex: 0 0 auto;
   min-height: 32px;
@@ -136,9 +142,11 @@
   font: 600 13px / 1 var(--body);
   white-space: nowrap;
 }
-.alloy-app .alloy-home-pills > button:hover {
-  color: var(--alloy-text);
-  background: color-mix(in srgb, var(--alloy-text) 6%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-pills > button:hover {
+    color: var(--alloy-text);
+    background: color-mix(in srgb, var(--alloy-text) 6%, transparent);
+  }
 }
 .alloy-app .alloy-home-pills > button[aria-pressed="true"] {
   border-color: color-mix(in srgb, var(--alloy-accent) 55%, transparent);
@@ -161,8 +169,10 @@
   color: var(--alloy-text);
   font: 600 15px / 1 var(--body);
 }
-.alloy-app .alloy-home-back:hover {
-  background: color-mix(in srgb, var(--alloy-text) 8%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-back:hover {
+    background: color-mix(in srgb, var(--alloy-text) 8%, transparent);
+  }
 }
 
 /* Search: a pill in the right column, or above the feed below 1,000px where that column is hidden. */
@@ -236,8 +246,10 @@
   padding: 0;
   border-radius: 50%;
 }
-.alloy-app .alloy-home-searching > button:hover {
-  background: color-mix(in srgb, var(--alloy-text) 10%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-searching > button:hover {
+    background: color-mix(in srgb, var(--alloy-text) 10%, transparent);
+  }
 }
 
 /* Avatars: 40px circles beside posts and the composer. */
@@ -306,8 +318,10 @@
   background: transparent;
   color: var(--alloy-accent);
 }
-.alloy-app .alloy-home-composer-bar .alloy-icon:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--alloy-accent) 12%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-composer-bar .alloy-icon:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--alloy-accent) 12%, transparent);
+  }
 }
 /* Cancel, on a draft opened from a share link, keeps its distance from Post. Cancel or Post,
  * whichever comes first, sits at the right of the bar. */
@@ -422,9 +436,11 @@
   color: var(--alloy-secondary);
   font: 600 13px / 1 var(--body);
 }
-.alloy-app .alloy-home-tag-add:hover {
-  border-style: solid;
-  color: var(--alloy-text);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-tag-add:hover {
+    border-style: solid;
+    color: var(--alloy-text);
+  }
 }
 .alloy-app .alloy-home-tag-add > svg {
   width: 14px;
@@ -447,8 +463,10 @@
   padding: 0;
   border-radius: 50%;
 }
-.alloy-app .alloy-home-tag-chip > button:hover {
-  background: color-mix(in srgb, currentColor 16%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-tag-chip > button:hover {
+    background: color-mix(in srgb, currentColor 16%, transparent);
+  }
 }
 .alloy-app .alloy-home-tag-chip > button > svg {
   width: 12px;
@@ -534,8 +552,10 @@
   color: var(--alloy-text);
   text-align: left;
 }
-.alloy-app .alloy-home-attachable:hover {
-  background: var(--alloy-selected);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-attachable:hover {
+    background: var(--alloy-selected);
+  }
 }
 .alloy-home-attachable small {
   color: var(--alloy-muted);
@@ -592,9 +612,11 @@
   color: #fff;
   cursor: pointer;
 }
-.alloy-app :is(.alloy-home-image-remove, .alloy-home-embed-remove):hover {
-  background: rgba(15, 15, 15, 0.9);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app :is(.alloy-home-image-remove, .alloy-home-embed-remove):hover {
+    background: rgba(15, 15, 15, 0.9);
+    color: #fff;
+  }
 }
 .alloy-app :is(.alloy-home-image-remove, .alloy-home-embed-remove) > svg {
   width: 16px;
@@ -671,7 +693,7 @@
   padding: 14px 16px 6px;
   transition: background-color 120ms ease-out;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .alloy-home-post[data-openable] {
     cursor: pointer;
   }
@@ -710,9 +732,11 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.alloy-app .alloy-home-post-strip:hover {
-  background: color-mix(in srgb, var(--strip) 20%, var(--alloy-surface));
-  color: color-mix(in srgb, var(--strip) 62%, var(--alloy-text));
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-post-strip:hover {
+    background: color-mix(in srgb, var(--strip) 20%, var(--alloy-surface));
+    color: color-mix(in srgb, var(--strip) 62%, var(--alloy-text));
+  }
 }
 .alloy-home-post.is-focused {
   background: var(--alloy-selected);
@@ -762,8 +786,10 @@
   white-space: nowrap;
   font-weight: 700;
 }
-.alloy-home-name:hover strong {
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .alloy-home-name:hover strong {
+    text-decoration: underline;
+  }
 }
 .alloy-home-name .proofline-mark {
   flex: 0 0 auto;
@@ -773,9 +799,11 @@
   font-size: var(--alloy-meta-size);
   white-space: nowrap;
 }
-.alloy-app .alloy-home-time:hover {
-  color: var(--alloy-muted);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-time:hover {
+    color: var(--alloy-muted);
+    text-decoration: underline;
+  }
 }
 
 /* Tags: one color each, toned toward the text color so they read in light and dark. */
@@ -807,9 +835,11 @@
   font: 600 12px / 1 var(--body);
   white-space: nowrap;
 }
-.alloy-app .alloy-home-tag:hover {
-  background: color-mix(in srgb, var(--tag) 22%, transparent);
-  color: color-mix(in srgb, var(--tag) 70%, var(--alloy-text));
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-tag:hover {
+    background: color-mix(in srgb, var(--tag) 22%, transparent);
+    color: color-mix(in srgb, var(--tag) 70%, var(--alloy-text));
+  }
 }
 .alloy-app .alloy-home-tag-chip {
   min-height: 30px;
@@ -849,8 +879,10 @@
   text-align: left;
   cursor: pointer;
 }
-.alloy-home-menu-list > button:hover {
-  background: var(--alloy-selected);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-home-menu-list > button:hover {
+    background: var(--alloy-selected);
+  }
 }
 .alloy-home-menu-list > button.danger {
   color: var(--alloy-danger);
@@ -871,9 +903,11 @@
 .alloy-app .alloy-home-context a {
   color: var(--alloy-accent);
 }
-.alloy-app .alloy-home-context a:hover {
-  color: var(--alloy-accent);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-context a:hover {
+    color: var(--alloy-accent);
+    text-decoration: underline;
+  }
 }
 .alloy-home-body {
   display: grid;
@@ -890,9 +924,11 @@
 .alloy-app .alloy-home-text a {
   color: var(--alloy-accent);
 }
-.alloy-app .alloy-home-text a:hover {
-  color: var(--alloy-accent);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-text a:hover {
+    color: var(--alloy-accent);
+    text-decoration: underline;
+  }
 }
 .alloy-home-code {
   margin: 0;
@@ -930,9 +966,11 @@
   font: 500 12px / 1.2 var(--body);
   cursor: pointer;
 }
-.alloy-app .alloy-home-code-copy:hover {
-  border-color: var(--alloy-border);
-  color: var(--alloy-text);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-code-copy:hover {
+    border-color: var(--alloy-border);
+    color: var(--alloy-text);
+  }
 }
 .alloy-home-code pre {
   margin: 0;
@@ -977,9 +1015,11 @@
   background: var(--panel2);
   color: var(--alloy-text);
 }
-.alloy-app .alloy-home-link:hover {
-  border-color: var(--alloy-border-hover);
-  color: var(--alloy-text);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-link:hover {
+    border-color: var(--alloy-border-hover);
+    color: var(--alloy-text);
+  }
 }
 .alloy-home-link small {
   color: var(--alloy-muted);
@@ -1012,10 +1052,12 @@
   color: var(--alloy-text);
   overflow: hidden;
 }
-.alloy-app a.alloy-home-embed:hover {
-  border-color: var(--alloy-border-hover);
-  background: color-mix(in srgb, var(--alloy-raised) 92%, var(--alloy-text));
-  color: var(--alloy-text);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app a.alloy-home-embed:hover {
+    border-color: var(--alloy-border-hover);
+    background: color-mix(in srgb, var(--alloy-raised) 92%, var(--alloy-text));
+    color: var(--alloy-text);
+  }
 }
 .alloy-home-embed-image,
 .alloy-home-embed-art {
@@ -1148,9 +1190,11 @@
 .alloy-home-actions > .alloy-home-repost {
   --action: var(--success);
 }
-.alloy-app .alloy-home-actions > :is(a, button):hover {
-  color: var(--action);
-  background: color-mix(in srgb, var(--action) 12%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-actions > :is(a, button):hover {
+    color: var(--action);
+    background: color-mix(in srgb, var(--action) 12%, transparent);
+  }
 }
 .alloy-app .alloy-home-actions > button[aria-pressed="true"] {
   color: var(--action);
@@ -1316,9 +1360,11 @@
   white-space: nowrap;
   cursor: pointer;
 }
-.alloy-app .alloy-home-follow:hover {
-  background: color-mix(in srgb, var(--alloy-text) 85%, var(--alloy-bg));
-  color: var(--alloy-bg);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-follow:hover {
+    background: color-mix(in srgb, var(--alloy-text) 85%, var(--alloy-bg));
+    color: var(--alloy-bg);
+  }
 }
 .alloy-home-follow > span {
   grid-area: 1 / 1;
@@ -1331,7 +1377,7 @@
   background: transparent;
   color: var(--alloy-text);
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .alloy-app .alloy-home-follow.is-following:hover {
     border-color: color-mix(in srgb, var(--alloy-danger) 50%, transparent);
     background: color-mix(in srgb, var(--alloy-danger) 10%, transparent);
@@ -1392,10 +1438,12 @@
   border-radius: 10px;
   color: var(--alloy-text);
 }
-.alloy-app .alloy-home-rail-item:hover,
-.alloy-app .alloy-home-rail-person:hover {
-  background: color-mix(in srgb, var(--alloy-text) 6%, transparent);
-  color: var(--alloy-text);
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-rail-item:hover,
+  .alloy-app .alloy-home-rail-person:hover {
+    background: color-mix(in srgb, var(--alloy-text) 6%, transparent);
+    color: var(--alloy-text);
+  }
 }
 .alloy-home-rail-thumb {
   flex: 0 0 auto;
@@ -1462,9 +1510,11 @@
   color: var(--alloy-accent);
   font-weight: 600;
 }
-.alloy-app .alloy-home-rail-more:hover {
-  color: var(--alloy-accent);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-rail-more:hover {
+    color: var(--alloy-accent);
+    text-decoration: underline;
+  }
 }
 .alloy-home-rail-empty {
   display: grid;
@@ -1492,9 +1542,11 @@
 .alloy-app .alloy-home-rail-links a {
   color: var(--alloy-muted);
 }
-.alloy-app .alloy-home-rail-links a:hover {
-  color: var(--alloy-text);
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .alloy-app .alloy-home-rail-links a:hover {
+    color: var(--alloy-text);
+    text-decoration: underline;
+  }
 }
 
 /* The public frame for signed-out visitors and members without Alloy access. Its header stays at

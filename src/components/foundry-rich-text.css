@@ -358,6 +358,10 @@
   .foundry-rich-text-toolbar::-webkit-scrollbar {
     display: none;
   }
+  /* Outweighs the catch-all scrollbar rule in account-refinements.css. */
+  :is(.app-content[data-application="foundry"], .alloy-app) .foundry-rich-text-toolbar {
+    scrollbar-width: none;
+  }
   .foundry-rich-text-toolbar > * {
     flex-shrink: 0;
   }

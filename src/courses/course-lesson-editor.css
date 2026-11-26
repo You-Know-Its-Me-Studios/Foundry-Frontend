@@ -658,6 +658,10 @@
   .lesson-insert-bar::-webkit-scrollbar {
     display: none;
   }
+  /* Outweighs the catch-all scrollbar rule in account-refinements.css. */
+  :is(.app-content[data-application="foundry"], .alloy-app) .lesson-insert-bar {
+    scrollbar-width: none;
+  }
   .lesson-insert-bar > * {
     flex-shrink: 0;
     white-space: nowrap;
@@ -850,6 +854,10 @@
 }
 .course-exercise-tabs::-webkit-scrollbar {
   display: none;
+}
+/* Outweighs the catch-all scrollbar rule in account-refinements.css. */
+:is(.app-content[data-application="foundry"], .alloy-app) .course-exercise-tabs {
+  scrollbar-width: none;
 }
 .course-exercise-tabs > button {
   flex: 1 0 auto;
