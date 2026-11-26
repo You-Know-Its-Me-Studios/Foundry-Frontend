@@ -692,8 +692,10 @@ export function Billing() {
               />
             </Field>
             {isPack(refund) ? (
-              pricing.data?.amityPackRefunds && (
+              pricing.data?.amityPackRefunds ? (
                 <p className="small muted">{pricing.data.amityPackRefunds}</p>
+              ) : (
+                <ErrorBox error={pricing.error} retry={() => void pricing.refresh()} />
               )
             ) : (
               <p className="small muted">
@@ -718,6 +720,8 @@ export function Billing() {
                 "Decline Refund Request"
               ) : refundIntent ? (
                 "Continue This Refund Request"
+              ) : isPack(refund) ? (
+                "Request Refund"
               ) : (
                 "Submit Refund Review"
               )}
