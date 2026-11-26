@@ -437,37 +437,33 @@
   flex: none;
   color: var(--success, var(--accent));
 }
-/* Package X-Ray: the logo alone opens the summary; its sheen runs on the mark itself. */
+/* Package X-Ray: the mark and its line open the inspection summary, laid out like the other rows
+ * so the mark sits in the same column as their icons; hovering runs the mark's sheen. */
 .market-xray-trigger {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  padding: 4px;
+  gap: 8px;
+  padding: 0;
+  font: inherit;
+  line-height: inherit;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
   background: none;
   border: 0;
   border-radius: 6px;
-  transition: transform 140ms ease-out, filter 140ms ease-out;
 }
-.market-xray-trigger:hover {
-  filter: brightness(1.15);
-  transform: scale(1.06);
+.market-xray-trigger:hover > span {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .market-xray-trigger:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-@media (prefers-reduced-motion: reduce) {
-  .market-xray-trigger {
-    transition: none;
-  }
-  .market-xray-trigger:hover {
-    transform: none;
-  }
-}
 @media (max-width: 768px) {
   .market-xray-trigger {
-    min-width: 44px;
     min-height: 44px;
   }
 }

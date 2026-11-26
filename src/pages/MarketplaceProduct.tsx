@@ -11,8 +11,7 @@ import {
   LockSimple,
   Monitor,
   Cpu,
-  Package,
-  ShieldCheck
+  Package
 } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
 import { BrowseReturn } from "../components/BrowseReturn";
@@ -520,23 +519,26 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 ))}
                 <ErrorBox error={task.error} />
                 <ul className="market-trust-list" aria-label="Safety and Delivery">
+                  {/* File inspection is part of Package X-Ray; with a summary, the line opens it. */}
                   <li>
-                    <ShieldCheck size={20} weight="bold" aria-hidden="true" />
-                    <span>Automated file inspection</span>
-                  </li>
-                  {!preview && !!xray.data?.files.length && (
-                    <li>
+                    {!preview && !!xray.data?.files.length ? (
                       <button
                         type="button"
                         className="market-xray-trigger"
-                        aria-label="View Package X-Ray summary"
+                        aria-label="Automated file inspection: view the Package X-Ray summary"
                         title="Package X-Ray: View inspection summary"
                         onClick={openPackageXRay}
                       >
                         <PackageXRayMark size={20} />
+                        <span>Automated file inspection</span>
                       </button>
-                    </li>
-                  )}
+                    ) : (
+                      <>
+                        <PackageXRayMark size={20} />
+                        <span>Automated file inspection</span>
+                      </>
+                    )}
+                  </li>
                   {!free && (
                     <li>
                       <LockSimple size={16} aria-hidden="true" />
