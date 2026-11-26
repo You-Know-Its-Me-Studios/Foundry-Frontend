@@ -1186,6 +1186,46 @@
 }
 .alloy-home-actions > .alloy-home-like {
   --action: var(--alloy-warning-border);
+  position: relative;
+}
+/* A new Spark: three small filled sparks rise from the icon's center and fade, in the Spark color.
+ * They are positioned out of the flow, so the button keeps its size and nothing shifts. */
+.alloy-home-sparks {
+  position: absolute;
+  top: 50%;
+  left: 17px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.alloy-home-sparks > span {
+  position: absolute;
+  top: calc(var(--size) / -2);
+  left: calc(var(--size) / -2);
+  display: grid;
+  width: var(--size);
+  height: var(--size);
+  color: var(--action);
+  opacity: 0;
+  animation: alloy-home-spark 550ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+@keyframes alloy-home-spark {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scale(1);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .alloy-home-sparks {
+    display: none;
+  }
 }
 .alloy-home-actions > .alloy-home-repost {
   --action: var(--success);

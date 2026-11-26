@@ -259,6 +259,31 @@ function Impressions({ count }: { count: number }) {
   );
 }
 
+/** Where each spark of a new Spark ends, from the icon's center, and its size (px). */
+const SPARKS = [
+  { x: -5, y: -30, size: 8 },
+  { x: 4, y: -38, size: 10 },
+  { x: 10, y: -24, size: 7 }
+];
+/** Three small sparks rise from the Spark icon and fade; the burst removes itself when done. */
+function SparkBurst({ onDone }: { onDone: () => void }) {
+  return (
+    <span className="alloy-home-sparks" aria-hidden="true">
+      {SPARKS.map((spark, index) => (
+        <span
+          key={index}
+          style={{ "--x": `${spark.x}px`, "--y": `${spark.y}px`, "--size": `${spark.size}px`, animationDelay: `${index * 60}ms` } as CSSProperties}
+          onAnimationEnd={index === SPARKS.length - 1 ? onDone : undefined}
+        >
+          <Sparkle size={spark.size} weight="fill" />
+        </span>
+      ))}
+    </span>
+  );
+}
+const reducedMotion = () =>
+  typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
 /** The icon on a tagged post's header strip. */
 const TAG_ICONS: Record<HomeTag, Icon> = {
   shipped: Package,
@@ -340,6 +365,9 @@ export function PostCard({
     current.current = next;
     onChange(next);
   };
+  // Only the member's own tap that adds a Spark plays the burst; a new tap replaces a running one,
+  // and loading, refreshes, other people's Sparks and a rolled-back Spark never play it.
+  const [burst, setBurst] = useState(0);
   const like = useOptimisticToggle(
     post.liked,
     on => homeApi.like(post.id, on),
@@ -495,10 +523,14 @@ export function PostCard({
                       ? `Undo Spark, ${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`
                       : `Spark, ${post.likeCount} ${post.likeCount === 1 ? "spark" : "sparks"}`
                   }
-                  onClick={like.toggle}
+                  onClick={() => {
+                    if (!post.liked && !reducedMotion()) setBurst(Date.now());
+                    like.toggle();
+                  }}
                 >
                   <Sparkle size={18} weight={post.liked ? "fill" : "regular"} />
                   {post.likeCount > 0 && <span>{post.likeCount}</span>}
+                  {burst > 0 && <SparkBurst key={burst} onDone={() => setBurst(0)} />}
                 </button>
                 {!post.replyToId && (
                   <button
