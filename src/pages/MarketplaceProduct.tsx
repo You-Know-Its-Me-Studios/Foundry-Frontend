@@ -560,14 +560,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   </li>
                 </ul>
                 <div className="market-purchase-secondary">
+                  {/* One way in: the support page's Request Type covers rights reports too. */}
                   <Link className="text-link" to={`/workspace/marketplace-support?product=${id}`}>
-                    Product Support
-                  </Link>
-                  <Link
-                    className="text-link"
-                    to={`/workspace/marketplace-support?product=${id}&kind=rights`}
-                  >
-                    Report a Problem
+                    Product Support / Report a Problem
                   </Link>
                   {person?.id === p.ownerId && (
                     <Link className="text-link" to={`/workspace/marketplace/products/${id}`}>
