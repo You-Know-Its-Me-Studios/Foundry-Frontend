@@ -1,6 +1,8 @@
 import { alloyPath } from "../domain/origins";
 import { supportContactEmail } from "../content/legal-contact";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -27,6 +29,9 @@ import {
 import { Avatar, ErrorNotice, Loading, PageTitle, Select } from "./ui";
 import { alloyApi, type AlloyPreferences, type PreferencePatch } from "./api";
 import "./settings.css";
+
+/** Two-step verification is edited here too: the same account setting as on Foundry and Play. */
+const SecurityControls = lazy(() => import("../pages/Security").then(module => ({ default: module.SecurityControls })));
 import { AgentAccessSettings } from "./AgentAccess";
 
 export type SettingsSection = "appearance" | "notifications" | "communication" | "profile" | "agents";
@@ -152,7 +157,7 @@ function ProfileSettings() {
       </form>
       {!nameError && <ErrorNotice error={save.error} />}
       <p className="alloy-settings-footnote">
-        Your handle, email, sign-in, security and privacy are managed in Foundry.{" "}
+        Your handle, email, sign-in and privacy are managed in Foundry.{" "}
         <Link to="/workspace/settings">
           Profile &amp; Privacy <ArrowRight size={16} />
         </Link>{" "}
@@ -161,6 +166,11 @@ function ProfileSettings() {
         </Link>
         {" "}<a href={`mailto:${supportContactEmail}?subject=Alloy%20Account%20Assistance`}>Contact Support</a>
       </p>
+      <section className="alloy-settings-security" aria-label="Two-step verification">
+        <Suspense fallback={<Loading label="Loading security settings…" />}>
+          <SecurityControls />
+        </Suspense>
+      </section>
     </section>
   );
 }

@@ -345,8 +345,14 @@ export function Security() {
   const { data } = useApp();
   return <SecuritySettings key={data.session.profileId} />;
 }
+/** Two-step verification and recovery on its own, for the account pages of Foundry Play and
+ * Alloy: the same account settings, without Foundry's account layout. */
+export function SecurityControls() {
+  const { data } = useApp();
+  return <SecuritySettings key={data.session.profileId} embedded />;
+}
 
-function SecuritySettings() {
+function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
   const { account, refreshAccount, providers } = useApp();
   const [params] = useSearchParams();
   const [status, setStatus] = useState<MfaStatus>();
@@ -497,12 +503,7 @@ function SecuritySettings() {
     void run(startEnrollment);
   }, [status, enrollment, recoveryCodes, busy, error, run, startEnrollment]);
 
-  return (
-    <AccountPage
-      title="Security"
-      body="Manage two-step verification, identity verification, and account recovery."
-      className="foundry-security"
-    >
+  const controls = (
       <div className="security-settings security-columns">
         <div className="security-primary">
           {params.get("reauth") === "failed" && !status?.recentPrimaryAuthentication && (
@@ -888,7 +889,7 @@ function SecuritySettings() {
                   }
                 />
               )}
-              <AccountIdentity />
+              {!embedded && <AccountIdentity />}
               <p className="small">
                 <Link to="/help">Account Help</Link> ·{" "}
                 <a href={`mailto:${supportContactEmail}?subject=Account%20Assistance`}>
@@ -899,6 +900,15 @@ function SecuritySettings() {
           )}
         </div>
       </div>
+  );
+  if (embedded) return controls;
+  return (
+    <AccountPage
+      title="Security"
+      body="Manage two-step verification, identity verification, and account recovery."
+      className="foundry-security"
+    >
+      {controls}
     </AccountPage>
   );
 }
