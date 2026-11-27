@@ -5,7 +5,7 @@ import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
 import { foundryUrl, playPath } from "../domain/origins";
-import { clockLabel, dollars, durationLabel, playApi, priceLabel, type PlayCard, type PlayFreeMeter, type PlayGenre, type PlayLibraryItem, type PlayNotification } from "./api";
+import { clockLabel, dollars, durationLabel, playApi, priceLabel, type PlayActiveSale, type PlayCard, type PlayFreeMeter, type PlayGenre, type PlayLibraryItem, type PlayNotification, type PlaySort } from "./api";
 import { useSignIn, usePlayMe } from "./PlayApp";
 import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
 import { RatingBadge } from "../components/RatingBadge";
@@ -57,7 +57,45 @@ export function useGenres() {
 /** "Genre / Free", "Genre / $3.99", or the creator in place of the genre when a game has none. */
 export function gameMeta(game: PlayCard, genres?: PlayGenre[]) {
   const first = game.genres[0];
-  return `${first ? genreLabel(genres, first) : game.creator.name} / ${priceLabel(game.price)}`;
+  const price = game.sale ? dollars(game.sale.price) : priceLabel(game.price);
+  const parts = [first ? genreLabel(genres, first) : game.creator.name, price];
+  if (game.multiplayer) parts.push("Multiplayer");
+  return parts.join(" / ");
+}
+export function PresenceBadge({
+  playingNow = 0,
+  waitingPlayers = 0,
+  compact = false,
+}: {
+  playingNow?: number;
+  waitingPlayers?: number;
+  compact?: boolean;
+}) {
+  if (!playingNow && !waitingPlayers) return null;
+  const label =
+    waitingPlayers > 0
+      ? compact
+        ? `${waitingPlayers} waiting`
+        : `${waitingPlayers.toLocaleString("en-US")} looking for a match`
+      : compact
+        ? `${playingNow.toLocaleString("en-US")} playing`
+        : `${playingNow.toLocaleString("en-US")} playing now`;
+  return (
+    <span className={`play-live-badge${waitingPlayers > 0 ? " is-waiting" : ""}`}>
+      <span className="play-live-dot" aria-hidden="true" />
+      <span className="play-num">{label}</span>
+    </span>
+  );
+}
+export function SaleBadge({ sale }: { sale?: PlayActiveSale | null }) {
+  if (!sale) return null;
+  return <span className="play-sale-badge play-num">-{sale.percent}%</span>;
+}
+function autoTileTag(game: PlayCard, explicit?: ReactNode): { label: ReactNode; isSale?: boolean } | null {
+  if (explicit) return { label: explicit };
+  if (game.sale) return { label: `-${game.sale.percent}%`, isSale: true };
+  if (game.multiplayer) return { label: "Multiplayer" };
+  return null;
 }
 export const genreLabel = (genres: PlayGenre[] | undefined, value: string) => genres?.find(genre => genre.value === value)?.label || value;
 export function Rating({ rating }: { rating: PlayCard["rating"] }) {
@@ -82,28 +120,61 @@ export function Cover({ game, priority = false, sizes = "(max-width: 700px) 50vw
 }
 /** A cover with the title and meta underneath, for grids. Hover lifts it with a lime outline. */
 export function GameTile({ game, tag, genres }: { game: PlayCard; tag?: ReactNode; genres?: PlayGenre[] }) {
+  const badge = autoTileTag(game, tag);
   return (
     <Link className="play-tile" to={playPath(`/games/${game.slug}`)}>
       <span className="play-tile-cover">
         <Cover game={game} />
-        {tag && <span className="play-tile-tag">{tag}</span>}
+        {badge && <span className={`play-tile-tag${badge.isSale ? " is-sale" : ""}`}>{badge.label}</span>}
+        {((game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0) && (
+          <span className="play-tile-live">
+            <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} compact />
+          </span>
+        )}
       </span>
       <span className="play-tile-title">{game.title}</span>
-      <span className="play-tile-meta">{gameMeta(game, genres)}</span>
+      <span className="play-tile-meta">
+        {game.sale ? (
+          <>
+            {game.genres[0] ? genreLabel(genres, game.genres[0]) : game.creator.name} /{" "}
+            <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
+            <strong className="play-price-sale">{dollars(game.sale.price)}</strong>
+          </>
+        ) : (
+          gameMeta(game, genres)
+        )}
+      </span>
       <RatingBadge rating={game.contentRating?.rating} tags={game.contentRating?.tags} size="small" />
     </Link>
   );
 }
 /** The channel's row tile: cover on the left, title and meta on the right. */
 function RowTile({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
+  const badge = autoTileTag(game);
   return (
     <Link className="play-rowtile" to={playPath(`/games/${game.slug}`)}>
       <span className="play-tile-cover">
         <Cover game={game} sizes="(max-width: 700px) 45vw, 220px" />
+        {badge && <span className={`play-tile-tag${badge.isSale ? " is-sale" : ""}`}>{badge.label}</span>}
+        {((game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0) && (
+          <span className="play-tile-live">
+            <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} compact />
+          </span>
+        )}
       </span>
       <span className="play-rowtile-text">
         <span className="play-tile-title">{game.title}</span>
-        <span className="play-tile-meta">{gameMeta(game, genres)}</span>
+        <span className="play-tile-meta">
+          {game.sale ? (
+            <>
+              {game.genres[0] ? genreLabel(genres, game.genres[0]) : game.creator.name} /{" "}
+              <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
+              <strong className="play-price-sale">{dollars(game.sale.price)}</strong>
+            </>
+          ) : (
+            gameMeta(game, genres)
+          )}
+        </span>
         <RatingBadge rating={game.contentRating?.rating} tags={game.contentRating?.tags} size="small" />
       </span>
     </Link>
@@ -156,12 +227,17 @@ function NowPlaying({ game }: { game: PlayCard }) {
     <Link className="play-hero" to={playPath(`/games/${game.slug}`)}>
       <span className="play-hero-cover"><Cover game={game} priority sizes="(max-width: 900px) 100vw, 80vw" /></span>
       <span className="play-hero-text">
-        <span className="play-eyebrow">Now playing</span>
+        <span className="play-hero-kicker">
+          <span className="play-eyebrow">Now playing</span>
+          <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} />
+          <SaleBadge sale={game.sale} />
+        </span>
         <span className="play-hero-title">{game.title}</span>
         <span className="play-hero-by">by {game.creator.name}</span>
         {summary && <span className="play-hero-summary">{summary}</span>}
         <span className="play-button play-button-accent play-button-large">
-          <Play size={18} weight="fill" aria-hidden="true" /> {game.price ? "Play" : "Play free"}
+          <Play size={18} weight="fill" aria-hidden="true" />{" "}
+          {game.sale ? `Play · ${dollars(game.sale.price)}` : game.price ? "Play" : "Play free"}
         </span>
       </span>
     </Link>
@@ -172,7 +248,7 @@ export function PlayHome() {
   const home = usePlayResource(() => playApi.home(), []);
   if (home.loading && !home.value) return <PlayLoader label="Tuning in…" />;
   if (home.error || !home.value) return <PlayError message={home.error || "Games couldn't load."} retry={home.retry} />;
-  const { featured, continuing, trending, newest, genres, rows } = home.value;
+  const { featured, activeNow = [], continuing, multiplayer = [], onSale = [], trending, newest, genres, rows } = home.value;
   const nothing = !featured && !newest.length;
   return (
     <div className="play-page">
@@ -182,7 +258,10 @@ export function PlayHome() {
           <p>Nobody has published a game on Play yet. Check back soon.</p>
         </PlayEmpty>
       )}
+      <GameRow title="Live Right Now" items={activeNow} more={`${playPath("/search")}?sort=playing`} genres={genres} />
       <GameRow title="Continue Playing" items={continuing} more={playPath("/library")} genres={genres} />
+      <GameRow title="Multiplayer" items={multiplayer} more={`${playPath("/search")}?multiplayer=1`} genres={genres} />
+      <GameRow title="On Sale" items={onSale} more={`${playPath("/search")}?price=sale`} genres={genres} />
       <GameRow title="Trending This Week" items={trending} more={`${playPath("/search")}?sort=trending`} genres={genres} />
       <GameRow title="New on Play" items={newest} more={playPath("/search")} genres={genres} />
       <FoundingBand />
@@ -194,13 +273,27 @@ export function PlayHome() {
   );
 }
 
-/** Search results and genre pages. */
+/** Search results and genre pages with filters for price, multiplayer, controls, startup speed and sorting. */
 export function PlayBrowse() {
   const { genre } = useParams();
   const [params, setParams] = useSearchParams();
-  const q = params.get("q") || "", sort = (params.get("sort") as "new" | "trending" | "title") || "new", page = Math.max(1, Number(params.get("page")) || 1);
+  const q = params.get("q") || "";
+  const rawSort = params.get("sort");
+  const sort: PlaySort = rawSort === "trending" || rawSort === "playing" || rawSort === "rating" || rawSort === "title" ? rawSort : "new";
+  const rawPrice = params.get("price");
+  const price = rawPrice === "free" || rawPrice === "paid" || rawPrice === "demo" || rawPrice === "sale" ? rawPrice : undefined;
+  const rawMp = params.get("multiplayer");
+  const multiplayer = rawMp === "1" || rawMp === "online" || rawMp === "local" ? rawMp : undefined;
+  const rawControl = params.get("control");
+  const control = rawControl === "keyboard" || rawControl === "gamepad" || rawControl === "touch" ? rawControl : undefined;
+  const loadsFast = params.get("loadsFast") === "1" ? ("1" as const) : undefined;
+  const page = Math.max(1, Number(params.get("page")) || 1);
   const genres = useGenres();
-  const results = usePlayResource(() => playApi.list({ q, genre, sort, page }), [q, genre, sort, page]);
+  const results = usePlayResource(
+    () => playApi.list({ q, genre, price, multiplayer, control, loadsFast, sort, page }),
+    [q, genre, price, multiplayer, control, loadsFast, sort, page],
+  );
+  const hasFilters = !!(price || multiplayer || control || loadsFast);
   const label = genre ? genreLabel(genres, genre) : q ? `Results for "${q}"` : "All games";
   const pages = results.value ? Math.max(1, Math.ceil(results.value.total / results.value.pageSize)) : 1;
   const set = (key: string, value: string) => {
@@ -208,6 +301,11 @@ export function PlayBrowse() {
     if (value) next.set(key, value);
     else next.delete(key);
     if (key !== "page") next.delete("page");
+    setParams(next);
+  };
+  const clearFilters = () => {
+    const next = new URLSearchParams(params);
+    for (const key of ["price", "multiplayer", "control", "loadsFast", "page"]) next.delete(key);
     setParams(next);
   };
   return (
@@ -219,19 +317,70 @@ export function PlayBrowse() {
           <span>Sort</span>
           <select value={sort} onChange={event => set("sort", event.target.value)}>
             <option value="new">Newest</option>
-            {!q && !genre && <option value="trending">Trending this week</option>}
+            <option value="playing">Playing now</option>
+            <option value="trending">Trending this week</option>
+            <option value="rating">Top rated</option>
             <option value="title">Title</option>
           </select>
         </label>
       </div>
       {genres && <GenreChips genres={genres} active={genre} />}
+      <div className="play-filters" role="region" aria-label="Filter games">
+        <label className="play-select">
+          <span>Price</span>
+          <select value={price || ""} onChange={event => set("price", event.target.value)}>
+            <option value="">All prices</option>
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+            <option value="demo">Has demo</option>
+            <option value="sale">On sale</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          className={`play-chip${multiplayer ? " is-active" : ""}`}
+          aria-pressed={!!multiplayer}
+          onClick={() => set("multiplayer", multiplayer ? "" : "1")}
+        >
+          Multiplayer
+        </button>
+        <button
+          type="button"
+          className={`play-chip${loadsFast ? " is-active" : ""}`}
+          aria-pressed={!!loadsFast}
+          onClick={() => set("loadsFast", loadsFast ? "" : "1")}
+        >
+          Loads Fast
+        </button>
+        <button
+          type="button"
+          className={`play-chip${control === "touch" ? " is-active" : ""}`}
+          aria-pressed={control === "touch"}
+          onClick={() => set("control", control === "touch" ? "" : "touch")}
+        >
+          Touch-friendly
+        </button>
+        <button
+          type="button"
+          className={`play-chip${control === "gamepad" ? " is-active" : ""}`}
+          aria-pressed={control === "gamepad"}
+          onClick={() => set("control", control === "gamepad" ? "" : "gamepad")}
+        >
+          Controller
+        </button>
+        {hasFilters && (
+          <button type="button" className="play-link-button" onClick={clearFilters}>
+            Clear filters
+          </button>
+        )}
+      </div>
       {results.loading && !results.value ? (
         <PlayLoader label="Finding games…" />
       ) : results.error ? (
         <PlayError message={results.error} retry={results.retry} />
       ) : results.value && !results.value.items.length ? (
         <PlayEmpty title="Nothing on this channel">
-          <p>{q ? "Try another word, or browse a genre." : "No games here yet."}</p>
+          <p>{hasFilters ? "No games match those filters yet. Try clearing one." : q ? "Try another word, or browse a genre." : "No games here yet."}</p>
         </PlayEmpty>
       ) : (
         <div className="play-grid">{results.value?.items.map(game => <GameTile key={game.id} game={game} genres={genres} />)}</div>

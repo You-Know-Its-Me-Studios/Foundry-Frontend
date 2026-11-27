@@ -201,7 +201,7 @@ export default {
         }),
       );
     }
-    const shell = await applicationShell(request, env.ASSETS);
+    const shell = await applicationShell(request, env.ASSETS, env);
     if (shell) return withSecurityHeaders(shell);
     const platform = isFoundryHost(url.hostname);
     if (!platform) {

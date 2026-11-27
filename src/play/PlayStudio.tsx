@@ -7,7 +7,7 @@ import { MediaImage } from "../components/ui/media";
 import { PlayEmpty, PlayLoader } from "./brand";
 import { services } from "../services";
 import { putUploadPart } from "../uploads/transport";
-import { dollars, durationLabel, playApi, sizeLabel, studioApi, studioSdkApi, supportApi, type PlayAchievementDef, type PlayGame, type PlayLeaderboardDef, type StudioGame, type StudioGameInput, type StudioOrder, type StudioUpload } from "./api";
+import { dollars, durationLabel, playApi, sizeLabel, studioApi, studioSdkApi, supportApi, type PlayAchievementDef, type PlayActiveSale, type PlayGame, type PlayLeaderboardDef, type PlayLeaderboardEntry, type StudioGame, type StudioGameInput, type StudioOrder, type StudioUpload } from "./api";
 import { requestState, SupportThread } from "./support";
 import { PlayError, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
@@ -45,8 +45,8 @@ function Section({ title, children, id }: { title: string; children: ReactNode; 
 }
 
 /** Uploads a ZIP in parts straight to private storage, then hands it to inspection. */
-async function uploadZip(gameId: string, slot: "build" | "demo", file: File, progress: (fraction: number) => void, signal: AbortSignal, contentChanged?: boolean) {
-  const start = await studioApi.startUpload(gameId, slot, file, crypto.randomUUID(), contentChanged);
+async function uploadZip(gameId: string, slot: "build" | "demo", file: File, progress: (fraction: number) => void, signal: AbortSignal, contentChanged?: boolean, notes?: string) {
+  const start = await studioApi.startUpload(gameId, slot, file, crypto.randomUUID(), contentChanged, notes);
   const parts = [...start.parts.map(({ number, etag }) => ({ number, etag }))];
   for (let part = 1; part <= start.partCount; part++) {
     if (parts.some(value => value.number === part)) continue;
@@ -64,6 +64,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
   const live = slot === "build" ? studio.game.build : studio.game.demo, liveUpload = slot === "build" ? studio.uploads.build : studio.uploads.demo;
   const pending = slot === "build" ? studio.uploads.pendingBuild : studio.uploads.pendingDemo;
   const [progress, setProgress] = useState<number | null>(null);
+  const [notes, setNotes] = useState("");
   // Replacing a rated game's build or demo asks whether the content changed in a way that affects the rating.
   const asks = !!studio.game.contentRating?.answeredAt && !!live;
   const [changed, setChanged] = useState<"" | "yes" | "no">("");
@@ -74,9 +75,10 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
     abort.current = new AbortController();
     setProgress(0);
     try {
-      await uploadZip(studio.game.id, slot, file, setProgress, abort.current.signal, asks ? changed === "yes" : undefined);
+      await uploadZip(studio.game.id, slot, file, setProgress, abort.current.signal, asks ? changed === "yes" : undefined, slot === "build" ? notes : undefined);
       toast(asks && changed === "yes" ? "Uploaded. Answer the rating questions again to put it live." : "Uploaded. Inspection and Package X-Ray are running.");
       setChanged("");
+      setNotes("");
     } catch (error) {
       toast(error instanceof Error ? error.message : "The upload failed. Try again.");
     } finally {
@@ -146,6 +148,18 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
             <span>Yes. I'll answer the rating questions again before it goes live.</span>
           </label>
         </fieldset>
+      )}
+      {slot === "build" && (
+        <label className="play-field">
+          <span>What's new in this build (optional)</span>
+          <textarea
+            value={notes}
+            onChange={event => setNotes(event.target.value)}
+            rows={2}
+            maxLength={1500}
+            placeholder="Bug fixes, new levels, balance tweaks… Shown on your game page and included in buyer update notices."
+          />
+        </label>
       )}
       <div className="play-actions">
         <label className="play-button" aria-disabled={asks && !changed ? true : undefined}>
@@ -343,12 +357,75 @@ function StudioAchievements({ gameId }: { gameId: string }) {
   );
 }
 
+function StudioLeaderboardModeration({ gameId, boardKey }: { gameId: string; boardKey: string }) {
+  const { toast } = useApp();
+  const [scope, setScope] = useState<"all" | "weekly" | "daily">("all");
+  const [flaggedOnly, setFlaggedOnly] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const entries = usePlayResource(
+    () => studioSdkApi.listLeaderboardEntries(gameId, boardKey, scope, flaggedOnly),
+    [gameId, boardKey, scope, flaggedOnly],
+  );
+  const rows: (PlayLeaderboardEntry & { entryId: string; flagged: boolean })[] = entries.value?.entries || [];
+  const remove = async (entryId: string) => {
+    setBusyId(entryId);
+    try {
+      await studioSdkApi.deleteLeaderboardEntry(gameId, boardKey, entryId);
+      toast("Score removed.");
+      entries.retry();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Score couldn't be removed.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+  return (
+    <div className="play-mod-panel">
+      <div className="play-actions">
+        <label className="play-select">
+          <span>Period</span>
+          <select value={scope} onChange={e => setScope(e.target.value as "all" | "weekly" | "daily")}>
+            <option value="all">All-time</option>
+            <option value="weekly">Weekly</option>
+            <option value="daily">Daily</option>
+          </select>
+        </label>
+        <label className="play-check">
+          <input type="checkbox" checked={flaggedOnly} onChange={e => setFlaggedOnly(e.target.checked)} />
+          <span>Flagged outliers only</span>
+        </label>
+      </div>
+      {entries.loading && !entries.value ? (
+        <PlayLoader label="Loading scores…" />
+      ) : rows.length > 0 ? (
+        <ul className="play-sdk-list">
+          {rows.map(row => (
+            <li key={row.entryId} className="play-sdk-row">
+              <div>
+                <span className="play-num">#{row.rank}</span> <strong>{row.displayName}</strong> ·{" "}
+                <strong className="play-num">{row.score.toLocaleString("en-US")}</strong>
+                {row.flagged && <span className="play-flag-pill">Flagged</span>}
+              </div>
+              <button type="button" className="play-link-button play-danger-link" disabled={busyId === row.entryId} onClick={() => void remove(row.entryId)}>
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="play-muted">{flaggedOnly ? "No flagged scores in this period." : "No scores recorded yet."}</p>
+      )}
+    </div>
+  );
+}
+
 function StudioLeaderboards({ gameId }: { gameId: string }) {
   const { toast } = useApp();
   const list = usePlayResource(() => studioSdkApi.listLeaderboards(gameId), [gameId]);
   const [key, setKey] = useState(""), [name, setName] = useState(""), [sort, setSort] = useState<"desc" | "asc">("desc");
   const [minScore, setMinScore] = useState("0"), [maxScore, setMaxScore] = useState("1000000");
   const [maxPerMin, setMaxPerMin] = useState("10"), [minRunSeconds, setMinRunSeconds] = useState("0");
+  const [inspectBoard, setInspectBoard] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const save = async (event: FormEvent) => {
@@ -379,6 +456,7 @@ function StudioLeaderboards({ gameId }: { gameId: string }) {
     setBusy(true);
     try {
       list.set(await studioSdkApi.deleteLeaderboard(gameId, boardKey));
+      if (inspectBoard === boardKey) setInspectBoard(null);
       toast("Leaderboard removed.");
     } catch (error) {
       toast(error instanceof Error ? error.message : "Leaderboard couldn't be removed.");
@@ -394,15 +472,28 @@ function StudioLeaderboards({ gameId }: { gameId: string }) {
       {items.length > 0 ? (
         <ul className="play-sdk-list">
           {items.map(item => (
-            <li key={item.key} className="play-sdk-row">
-              <div>
-                <strong>{item.name}</strong> <code className="play-muted">{item.key}</code>
-                <p className="play-muted play-num">
-                  {item.sort === "desc" ? "Highest first" : "Lowest first"} · {item.minScore.toLocaleString("en-US")} to {item.maxScore.toLocaleString("en-US")}
-                  {item.minRunSeconds > 0 ? ` · min ${item.minRunSeconds}s` : ""}
-                </p>
+            <li key={item.key} className="play-sdk-row-wrap">
+              <div className="play-sdk-row">
+                <div>
+                  <strong>{item.name}</strong> <code className="play-muted">{item.key}</code>
+                  <p className="play-muted play-num">
+                    {item.sort === "desc" ? "Highest first" : "Lowest first"} · {item.minScore.toLocaleString("en-US")} to {item.maxScore.toLocaleString("en-US")}
+                    {item.minRunSeconds > 0 ? ` · min ${item.minRunSeconds}s` : ""}
+                  </p>
+                </div>
+                <div className="play-actions">
+                  <button
+                    type="button"
+                    className="play-link-button"
+                    aria-expanded={inspectBoard === item.key}
+                    onClick={() => setInspectBoard(current => (current === item.key ? null : item.key))}
+                  >
+                    {inspectBoard === item.key ? "Hide scores" : "Inspect scores"}
+                  </button>
+                  <button type="button" className="play-link-button" disabled={busy} onClick={() => void remove(item.key)}>Delete</button>
+                </div>
               </div>
-              <button type="button" className="play-link-button" disabled={busy} onClick={() => void remove(item.key)}>Delete</button>
+              {inspectBoard === item.key && <StudioLeaderboardModeration gameId={gameId} boardKey={item.key} />}
             </li>
           ))}
         </ul>
@@ -451,11 +542,107 @@ function StudioLeaderboards({ gameId }: { gameId: string }) {
   );
 }
 
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  if (!Number.isFinite(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function StudioSale({ studio, onChange }: { studio: StudioGame; onChange: () => void }) {
+  const { toast } = useApp();
+  const [sale, setSale] = useState<PlayActiveSale | null>(studio.sale ?? null);
+  const [percent, setPercent] = useState(String(studio.sale?.percent || 25));
+  const [startsAt, setStartsAt] = useState(() => toLocalInput(studio.sale?.startsAt || new Date().toISOString()));
+  const [endsAt, setEndsAt] = useState(() => toLocalInput(studio.sale?.endsAt || new Date(Date.now() + 7 * 86400000).toISOString()));
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setSale(studio.sale ?? null);
+  }, [studio.sale]);
+
+  const pct = Math.max(5, Math.min(90, Math.round(Number(percent) || 0)));
+  const previewPrice = Math.max(0, studio.game.price - Math.floor((studio.game.price * pct) / 100));
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    const startIso = new Date(startsAt).toISOString();
+    const endIso = new Date(endsAt).toISOString();
+    setBusy(true);
+    try {
+      const result = await studioApi.saveSale(studio.game.id, { percent: pct, startsAt: startIso, endsAt: endIso });
+      setSale(result.sale);
+      toast(result.sale.live ? "Sale is live. Wishlisters are being notified." : "Sale scheduled.");
+      onChange();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Sale couldn't be saved.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const end = async () => {
+    setBusy(true);
+    try {
+      await studioApi.endSale(studio.game.id);
+      setSale(null);
+      toast("Sale ended.");
+      onChange();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Sale couldn't be ended.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Section title="Sale">
+      {sale ? (
+        <div className="play-note">
+          <p>
+            <strong>{sale.live ? "Live sale" : "Scheduled sale"}</strong> · <span className="play-num">-{sale.percent}%</span> ({dollars(sale.price)}, was {dollars(sale.originalPrice)})
+          </p>
+          <p className="play-muted">
+            Ends {new Date(sale.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          </p>
+          <button type="button" className="play-link-button play-danger-link" disabled={busy} onClick={() => void end()}>
+            End sale now
+          </button>
+        </div>
+      ) : (
+        <p className="play-muted">Run a temporary discount on this game. Players who wishlisted it get a sale notification when it goes live.</p>
+      )}
+      <form className="play-sdk-form" onSubmit={save}>
+        <label className="play-field">
+          <span>Discount percent (5% to 90%)</span>
+          <input type="number" min={5} max={90} value={percent} onChange={e => setPercent(e.target.value)} required />
+        </label>
+        <p className="play-muted play-num">
+          Sale price: <strong>{dollars(previewPrice)}</strong> (regular {dollars(studio.game.price)}){previewPrice < 50 ? " · Must be at least $0.50" : ""}
+        </p>
+        <div className="play-sdk-inline">
+          <label className="play-field">
+            <span>Starts</span>
+            <input type="datetime-local" value={startsAt} onChange={e => setStartsAt(e.target.value)} required />
+          </label>
+          <label className="play-field">
+            <span>Ends</span>
+            <input type="datetime-local" value={endsAt} onChange={e => setEndsAt(e.target.value)} required />
+          </label>
+        </div>
+        <button type="submit" className="play-button" disabled={busy || previewPrice < 50}>
+          {sale ? "Update sale" : "Start sale"}
+        </button>
+      </form>
+    </Section>
+  );
+}
+
 function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: StudioGame) => void }) {
   const { toast } = useApp();
   const genres = usePlayResource(() => playApi.genres(), []);
   const game = studio.game;
-  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
+  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, buildNotes: game.buildNotes || "", genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft(current => ({ ...current, [key]: value }));
@@ -468,6 +655,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
     const input: StudioGameInput = {
       title: draft.title,
       description: draft.description,
+      buildNotes: draft.buildNotes,
       genres: draft.genres,
       controls: draft.controls,
       orientation: draft.orientation,
@@ -504,6 +692,10 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
         <label className="play-field">
           <span>About</span>
           <textarea value={draft.description} onChange={event => set("description", event.target.value)} rows={6} maxLength={8000} />
+        </label>
+        <label className="play-field">
+          <span>Latest update notes (optional)</span>
+          <textarea value={draft.buildNotes} onChange={event => set("buildNotes", event.target.value)} rows={3} maxLength={1500} placeholder="Shown under What's new on your game page." />
         </label>
       </Section>
       <Section title="Cover and screenshots">
@@ -878,6 +1070,7 @@ export function StudioGamePage() {
               <SellerDetails studio={value} onSaved={studio.set} />
             </Section>
           )}
+          {game.price > 0 && <StudioSale studio={value} onChange={studio.retry} />}
           <Analytics gameId={game.id} />
           <StudioAchievements gameId={game.id} />
           <StudioLeaderboards gameId={game.id} />

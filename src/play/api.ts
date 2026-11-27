@@ -13,6 +13,17 @@ export type PlayBuildSummary = {
   brotliFiles?: number;
   savedBytes?: number;
   performanceScore?: number;
+  notes?: string;
+};
+export type PlayChangelogEntry = { notes: string; at: string; version?: string };
+export type PlayActiveSale = {
+  id: string;
+  percent: number;
+  price: number;
+  originalPrice: number;
+  endsAt: string;
+  startsAt?: string;
+  live?: boolean;
 };
 /** A game as Play shows it: on tiles, pages and in Play Studio. */
 export type PlayGame = {
@@ -34,20 +45,34 @@ export type PlayGame = {
   controls: ("keyboard" | "gamepad" | "touch")[];
   orientation: "landscape" | "portrait" | "any";
   advanced: boolean;
+  multiplayer?: boolean;
+  onlineMultiplayer?: boolean;
   manifest?: Record<string, unknown>;
   cover?: MediaAttachment;
   screenshots: MediaAttachment[];
   build?: PlayBuildSummary;
   demo?: PlayBuildSummary;
+  buildNotes?: string;
+  changelog?: PlayChangelogEntry[];
   buildUpdatedAt?: string;
   refundPolicyId?: string;
   /** Foundry's content rating; null until the creator picks one. */
   contentRating: ContentRatingView | null;
 };
-export type PlayCard = PlayGame & { creator: PlayCreator; rating: { average: number | null; count: number } };
+export type PlayCard = PlayGame & {
+  creator: PlayCreator;
+  rating: { average: number | null; count: number };
+  playingNow?: number;
+  waitingPlayers?: number;
+  openRooms?: number;
+  sale?: PlayActiveSale | null;
+};
 export type PlayHome = {
   featured: PlayCard | null;
+  activeNow?: PlayCard[];
   continuing: PlayCard[];
+  multiplayer?: PlayCard[];
+  onSale?: PlayCard[];
   trending: PlayCard[];
   newest: PlayCard[];
   genres: PlayGenre[];
@@ -64,12 +89,29 @@ export type PlayXRay = {
   outboundHostCount: number;
   touchpoints: Record<string, boolean>;
 };
+export type PlayPublicLeaderboardDef = { key: string; name: string; sort: "desc" | "asc" };
+export type PlayPublicAchievement = {
+  key: string;
+  name: string;
+  description: string;
+  icon: string | null;
+  hidden: boolean;
+  unlocked: boolean;
+  unlockedAt: string | null;
+  unlockCount: number;
+  unlockRate: number | null;
+};
 export type PlayGamePage = {
   game: PlayCard;
   creator: PlayCreator & { followers: number; viewerFollows: boolean; self: boolean; proofline: { earned: boolean; identityVerified: boolean } };
   plays: number;
+  playingNow?: number;
+  waitingPlayers?: number;
+  openRooms?: number;
   updatedAt: string;
   xray: PlayXRay | null;
+  leaderboards?: PlayPublicLeaderboardDef[];
+  achievementCount?: number;
   more: PlayCard[];
   viewer: { signedIn: boolean; manager: boolean; owned: boolean; wishlisted: boolean; review: { rating: number; text: string; state: string } | null; canRate: boolean };
   meter: { demoRemaining: number | null };
@@ -87,7 +129,7 @@ export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: bool
 export type PlayNotification = { id: string; kind: string; title: string; body: string; path: string; read: boolean; createdAt: string };
 export type PlayMe = ({ signedIn: false } | { signedIn: true; profile: PlayCreator | null; unread: number }) & { meter?: PlayFreeMeter };
 /** A purchase quote: the total and the exact consent wording the buyer agrees to. */
-export type PlayQuote = { id: string; total: number; subtotal: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string; refundPolicy: { title: string; text: string } | null };
+export type PlayQuote = { id: string; total: number; subtotal: number; discount?: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string; refundPolicy: { title: string; text: string } | null };
 export type PlayPassOffer = { tier: "founding" | "regular"; returning: boolean; available: boolean; monthly: number; annual: number; regular: { monthly: number; annual: number } };
 export type PlayPassStatus = { active: false } | { active: boolean; status: string; tier: "founding" | "regular"; plan: "monthly" | "annual"; amount: number | null; periodEnd: string; cancelAtPeriodEnd: boolean };
 /** A support or refund request in the Marketplace's support system. */
@@ -95,20 +137,36 @@ export type PlayRequest = { id: string; orderId?: string; kind?: string; state: 
 export type PlayPurchase = { id: string; title: string; productId?: string; total: number; state: string; paidAt?: string; createdAt: string; receiptUrl?: string; path?: string; refundRequest: PlayRequest | null };
 export type PlayPreferences = { email: Record<string, boolean>; labels: Record<string, string> };
 
+export type PlaySort = "new" | "trending" | "playing" | "rating" | "title";
+export type PlayBrowseQuery = {
+  q?: string;
+  genre?: string;
+  price?: "free" | "paid" | "demo" | "sale";
+  multiplayer?: "1" | "online" | "local";
+  control?: "keyboard" | "gamepad" | "touch";
+  loadsFast?: "1";
+  sort?: PlaySort;
+  page?: number;
+};
+
 const id = (value: string) => encodeURIComponent(value);
 export const playApi = {
   genres: () => request<{ items: PlayGenre[] }>("/play/genres"),
   me: () => request<PlayMe>("/play/me"),
   home: () => request<PlayHome>("/play/home"),
-  list: (query: { q?: string; genre?: string; sort?: "new" | "trending" | "title"; page?: number }) => {
+  list: (query: PlayBrowseQuery) => {
     const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== "").map(([key, value]) => [key, String(value)]));
     return request<{ items: PlayCard[]; page: number; pageSize: number; total: number }>(`/play/games?${params}`);
   },
   game: (slug: string) => request<PlayGamePage>(`/play/games/${id(slug)}`),
+  achievements: (slug: string) => request<{ total: number; unlockedCount: number; items: PlayPublicAchievement[] }>(`/play/games/${id(slug)}/achievements`),
+  leaderboards: (slug: string) => request<{ items: PlayPublicLeaderboardDef[] }>(`/play/games/${id(slug)}/leaderboards`),
   launch: (slug: string, mode: "game" | "demo") => request<PlayLaunch>(`/play/games/${id(slug)}/launch`, "POST", { mode }),
   /** Reports up to a minute of active play; the reply says how much time is left. */
   heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string, keepalive = false) =>
     request<{ meter: PlayMeterState }>(`/play/games/${id(slug)}/heartbeat`, "POST", { mode, seconds, session }, keepalive ? { keepalive: true } : {}),
+  leave: (slug: string, keepalive = true) =>
+    request<{ left: boolean }>(`/play/games/${id(slug)}/leave`, "POST", {}, keepalive ? { keepalive: true } : {}),
   quote: (slug: string) => request<PlayQuote>(`/play/games/${id(slug)}/quote`, "POST", {}),
   checkout: (slug: string, input: { quoteId: string; requestId: string; immediateDelivery: boolean; withdrawalAcknowledged: boolean }) => request<{ id?: string; state?: string; checkoutUrl?: string }>(`/play/games/${id(slug)}/checkout`, "POST", input),
   purchases: () => request<{ items: PlayPurchase[] }>("/play/purchases"),
@@ -145,6 +203,7 @@ export const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 export type StudioUpload = { id: string; name: string; size: number; state: string; inspectionState?: string; validationError?: string; xray?: PlayXRay; updatedAt: string };
 export type StudioGame = {
   game: PlayGame;
+  sale?: PlayActiveSale | null;
   /** Slots whose new upload waits for the rating questions to be answered again. */
   ratingDue: ("build" | "demo")[];
   refundPolicies: { id: string; title: string; text: string }[];
@@ -163,6 +222,8 @@ export type StudioGameInput = Partial<{
   screenshotMediaIds: string[];
   slug: string;
   rightsConfirmed: boolean;
+  refundPolicyId: string;
+  buildNotes: string;
   revision: number;
 }>;
 export type StudioAnalytics = {
@@ -191,8 +252,18 @@ export const studioApi = {
   storage: () => request<{ usedBytes: number; limitBytes: number | null; designation: string }>(studio("/storage")),
   payouts: () => request<{ status: string; available: boolean; countries: string[] }>(studio("/payouts")),
   startPayouts: (country?: string) => request<{ url: string; status: string }>(studio("/payouts"), "POST", country ? { country } : {}),
-  startUpload: (gameId: string, slot: "build" | "demo", file: File, clientId: string, contentChanged?: boolean) =>
-    request<UploadStart>(studio(`/games/${id(gameId)}/uploads/${slot}`), "POST", { name: file.name, size: file.size, clientId, ...(contentChanged !== undefined ? { contentChanged } : {}) }),
+  startUpload: (gameId: string, slot: "build" | "demo", file: File, clientId: string, contentChanged?: boolean, notes?: string) =>
+    request<UploadStart>(studio(`/games/${id(gameId)}/uploads/${slot}`), "POST", {
+      name: file.name,
+      size: file.size,
+      clientId,
+      ...(contentChanged !== undefined ? { contentChanged } : {}),
+      ...(notes?.trim() ? { notes: notes.trim() } : {}),
+    }),
+  getSale: (gameId: string) => request<{ sale: PlayActiveSale | null }>(studio(`/games/${id(gameId)}/sale`)),
+  saveSale: (gameId: string, input: { percent: number; startsAt: string; endsAt: string }) =>
+    request<{ sale: PlayActiveSale }>(studio(`/games/${id(gameId)}/sale`), "PUT", input),
+  endSale: (gameId: string) => request<{ sale: null }>(studio(`/games/${id(gameId)}/sale`), "DELETE"),
   uploadPart: (uploadId: string, part: number) => request<{ url: string }>(studio(`/uploads/${id(uploadId)}/part`), "POST", { part }),
   completeUpload: (uploadId: string, parts: { number: number; etag: string }[]) => request<{ id: string; state: string }>(studio(`/uploads/${id(uploadId)}/complete`), "POST", { parts }),
   retryInspection: (uploadId: string) => request<{ id: string; state: string }>(studio(`/uploads/${id(uploadId)}/inspection/retry`), "POST", {}),
@@ -323,6 +394,10 @@ export const studioSdkApi = {
   ) => request<{ items: PlayLeaderboardDef[] }>(studio(`/games/${id(gameId)}/leaderboards`), "PUT", input),
   deleteLeaderboard: (gameId: string, key: string) =>
     request<{ items: PlayLeaderboardDef[] }>(studio(`/games/${id(gameId)}/leaderboards/${id(key)}`), "DELETE"),
+  listLeaderboardEntries: (gameId: string, boardKey: string, scope: "all" | "weekly" | "daily" = "all", flaggedOnly = false) =>
+    request<{ board: PlayPublicLeaderboardDef; scope: string; entries: (PlayLeaderboardEntry & { entryId: string; flagged: boolean })[] }>(
+      studio(`/games/${id(gameId)}/leaderboards/${id(boardKey)}/entries?scope=${encodeURIComponent(scope)}${flaggedOnly ? "&flaggedOnly=1" : ""}`),
+    ),
   deleteLeaderboardEntry: (gameId: string, boardKey: string, entryId: string) =>
     request<{ deleted: boolean }>(studio(`/games/${id(gameId)}/leaderboards/${id(boardKey)}/entries/${id(entryId)}`), "DELETE"),
 };

@@ -1,4 +1,24 @@
 import { ALLOY_ORIGIN, isAlloyHostname, isPlayHostname } from "../src/domain/origins";
+import { publicReadHeaders } from "./edge-identity";
+
+export interface ApplicationShellEnv {
+  API_BASE_URL?: string;
+  PAYMENT_JOB_SECRET?: string;
+}
+
+interface PlayPublicMeta {
+  kind?: "game" | "creator" | "genre" | "page";
+  gameTitle?: string;
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  imagePath?: string | null;
+  imageWidth?: number | null;
+  imageHeight?: number | null;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | null;
+}
+
 const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/;
 export function applicationHostRedirect(request: Request): Response | undefined {
   const url = new URL(request.url), foundry = ["joinfoundry.xyz", "www.joinfoundry.xyz"].includes(url.hostname);
@@ -13,32 +33,72 @@ export function applicationHostRedirect(request: Request): Response | undefined 
   }
 }
 const PLAY_DESCRIPTION = "Indie games you play right in your browser. Free games, paid games and Play Pass.";
-const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-/** Play's own head: name, icons, theme color, share card and the two fonts used above the fold. */
-function playHead(url: URL) {
-  const page = escapeAttribute(url.origin + url.pathname), card = escapeAttribute(`${url.origin}/play/share-card.png`);
-  return [
+const PLAY_META_PATH = /^\/(?:$|search$|play-pass$|help$|games\/[a-z0-9-]{3,48}(?:\/play)?$|creators\/[a-zA-Z0-9_.-]{1,60}$|genres\/[a-z0-9-]+$)/;
+const SAFE_IMAGE_PATH = /^\/presentation-images\/[a-zA-Z0-9_-]{1,160}\/[a-f0-9]{32}\/\d{1,4}\.webp$/;
+const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+async function fetchPlayMeta(request: Request, url: URL, env?: ApplicationShellEnv): Promise<PlayPublicMeta | null> {
+  if (!env?.API_BASE_URL || !PLAY_META_PATH.test(url.pathname)) return null;
+  try {
+    const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/play/public/meta`);
+    endpoint.searchParams.set("path", url.pathname);
+    const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
+    const res = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(2500) });
+    if (!res.ok) return null;
+    const data = (await res.json()) as PlayPublicMeta;
+    return data && typeof data === "object" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Play's own head: name, icons, theme color, per-game share card, JSON-LD, and above-the-fold fonts. */
+function playHead(
+  url: URL,
+  resolved: {
+    title: string;
+    description: string;
+    canonical: string;
+    image: string;
+    imageWidth: number;
+    imageHeight: number;
+    noindex: boolean;
+    jsonLd: Record<string, unknown> | null;
+  },
+) {
+  const title = escapeAttribute(resolved.title);
+  const description = escapeAttribute(resolved.description);
+  const page = escapeAttribute(resolved.canonical);
+  const card = escapeAttribute(resolved.image);
+  const parts = [
     `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg" />`,
     `<link rel="icon" type="image/png" sizes="32x32" href="/play/icon-32.png" />`,
     `<link rel="apple-touch-icon" href="/play/apple-touch-icon.png" />`,
     `<link rel="preload" href="/play/fonts/kanit-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin />`,
     `<link rel="preload" href="/play/fonts/nunito-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
     `<meta name="theme-color" content="#0b0a1a" />`,
-    `<meta name="description" content="${PLAY_DESCRIPTION}" />`,
+    `<meta name="description" content="${description}" />`,
+    ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
     `<meta property="og:site_name" content="Play" />`,
-    `<meta property="og:title" content="Play" />`,
-    `<meta property="og:description" content="${PLAY_DESCRIPTION}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:url" content="${page}" />`,
     `<meta property="og:image" content="${card}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:width" content="${resolved.imageWidth}" />`,
+    `<meta property="og:image:height" content="${resolved.imageHeight}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="Play" />`,
-    `<meta name="twitter:description" content="${PLAY_DESCRIPTION}" />`,
+    `<meta name="twitter:title" content="${title}" />`,
+    `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${card}" />`,
-  ].join("");
+  ];
+  if (resolved.jsonLd && !resolved.noindex) {
+    const serialized = JSON.stringify(resolved.jsonLd).replace(/</g, "\\u003c");
+    parts.push(`<script type="application/ld+json">${serialized}</script>`);
+  }
+  return parts.join("");
 }
+
 const PLAY_LLMS_TXT = `# Foundry Play SDK (llms.txt)
 
 Foundry Play (https://play.joinfoundry.xyz) hosts self-contained browser games on https://games.joinfoundry.xyz inside a strict zero-network sandbox.
@@ -66,40 +126,99 @@ Connect to Foundry's public MCP endpoint (no sign-in required) to pull exact rul
 - Upload to Play Studio: npx foundry-play upload --game <id-or-slug>
 `;
 
-/** Play's host serves only its own app, open to search engines, under Play's own name, icons and
- * share card. <html data-play> keeps Foundry's theme out from the first paint. The full-screen
- * player page is cross-origin isolated, for games that need advanced browser features. */
-async function playShell(request: Request, assets: Fetcher, url: URL): Promise<Response | undefined> {
-  if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : "User-agent: *\nAllow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+/** Play's host serves only its own app, open to search engines, under Play's own name, icons,
+ * sitemap, and per-game share cards. <html data-play> keeps Foundry's theme out from the first paint. */
+async function playShell(request: Request, assets: Fetcher, url: URL, env?: ApplicationShellEnv): Promise<Response | undefined> {
+  if (url.pathname === "/robots.txt") {
+    return new Response(
+      request.method === "HEAD" ? null : `User-agent: *\nAllow: /\nSitemap: ${url.origin}/sitemap.xml\n`,
+      { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } },
+    );
+  }
+  if (url.pathname === "/sitemap.xml") {
+    if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    if (!env?.API_BASE_URL) {
+      return new Response("Sitemap temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
+    }
+    try {
+      const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/play/public/sitemap.xml`);
+      const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
+      headers.set("Accept", "application/xml");
+      const upstream = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(5000) });
+      if (!upstream.ok) {
+        return new Response("Sitemap temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
+      }
+      const xml = request.method === "HEAD" ? null : await upstream.text();
+      return new Response(xml, {
+        status: 200,
+        headers: {
+          "Content-Type": "application/xml; charset=utf-8",
+          "Cache-Control": "public, max-age=300",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    } catch {
+      return new Response("Sitemap temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
+    }
+  }
   if (url.pathname === "/llms.txt") return new Response(request.method === "HEAD" ? null : PLAY_LLMS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
   if (/^\/(?:assets|media|presentation-images|play|schemas|sdk)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-  const asset = await assets.fetch(new Request(new URL("/index.html", url.origin), { headers: { Accept: "text/html" } }));
+  const [asset, meta] = await Promise.all([
+    assets.fetch(new Request(new URL("/index.html", url.origin), { headers: { Accept: "text/html" } })),
+    fetchPlayMeta(request, url, env),
+  ]);
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
   if (/^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname) && url.searchParams.get("isolated") !== "0") {
     response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
     response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
   }
+
+  const roomCode = (url.searchParams.get("room") || "").trim().toUpperCase();
+  const hasRoomInvite = /^[A-Z0-9]{4,8}$/.test(roomCode);
+  let title = meta?.title || "Play";
+  let description = meta?.description || PLAY_DESCRIPTION;
+  if (hasRoomInvite && meta?.kind === "game" && meta.gameTitle) {
+    title = `Join ${meta.gameTitle} · Play`;
+    description = `You're invited to play ${meta.gameTitle} together right in your browser (Room ${roomCode}).`;
+  }
+  const canonicalPath = meta?.canonicalPath || url.pathname;
+  const canonical = `${url.origin}${canonicalPath}`;
+  const validCover = typeof meta?.imagePath === "string" && SAFE_IMAGE_PATH.test(meta.imagePath) ? meta.imagePath : null;
+  const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/play/share-card.png`;
+  const imageWidth = validCover && meta?.imageWidth ? meta.imageWidth : 1200;
+  const imageHeight = validCover && meta?.imageHeight ? meta.imageHeight : 630;
+  const noindex = !!meta?.noindex || hasRoomInvite || /^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname);
+  if (noindex) response.headers.set("X-Robots-Tag", "noindex, follow");
+
   const drop = { element: (element: Element) => { element.remove(); } };
   const result = new HTMLRewriter()
     .on("html", { element: element => { element.setAttribute("data-play", ""); } })
-    .on("title", { element: element => { element.setInnerContent("Play"); element.setAttribute("data-foundry-path", url.pathname); } })
+    .on("title", { element: element => { element.setInnerContent(title); element.setAttribute("data-foundry-path", url.pathname); } })
     .on('link[rel="icon"]', drop)
     .on('link[rel="apple-touch-icon"]', drop)
     .on('link[rel="preload"][as="font"]', drop)
     .on('meta[name="theme-color"]', drop)
     .on('meta[name="description"]', drop)
+    .on('meta[name="robots"]', drop)
     .on('meta[property^="og:"]', drop)
     .on('meta[name^="twitter:"]', drop)
-    .on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } })
-    .on("head", { element: element => { element.append(playHead(url), { html: true }); } })
+    .on('link[rel="canonical"]', { element: element => { element.setAttribute("href", canonical); } })
+    .on("head", {
+      element: element => {
+        element.append(
+          playHead(url, { title, description, canonical, image, imageWidth, imageHeight, noindex, jsonLd: meta?.jsonLd || null }),
+          { html: true },
+        );
+      },
+    })
     .transform(response);
   return request.method === "HEAD" ? new Response(null, result) : result;
 }
-export async function applicationShell(request: Request, assets: Fetcher): Promise<Response | undefined> {
+export async function applicationShell(request: Request, assets: Fetcher, env?: ApplicationShellEnv): Promise<Response | undefined> {
   const url = new URL(request.url), alloy = isAlloyHostname(url.hostname);
-  if (isPlayHostname(url.hostname)) return playShell(request, assets, url);
+  if (isPlayHostname(url.hostname)) return playShell(request, assets, url, env);
   if (!alloy) return;
   if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : "User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   if (/^\/(?:assets|media|presentation-images|evidence|licenses)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;

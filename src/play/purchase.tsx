@@ -33,6 +33,11 @@ export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void 
       {!quote && !error && <PlayLoader label="Getting the price…" />}
       {quote && (
         <>
+          {quote.discount && quote.discount > 0 ? (
+            <p className="play-muted play-num">
+              Original {dollars(quote.subtotal)} · Sale -{dollars(quote.discount)}
+            </p>
+          ) : null}
           <p className="play-price-line"><span>Total</span><span className="play-num">{dollars(quote.total)}</span></p>
           {quote.tax > 0 && <p className="play-muted">Includes {dollars(quote.tax)} tax.</p>}
           <p className="play-muted">Yours to keep in your Library, with updates from the creator.</p>

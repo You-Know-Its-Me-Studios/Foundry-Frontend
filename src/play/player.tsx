@@ -156,8 +156,9 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   const stop = useCallback(() => {
     sdkHostRef.current?.setPaused(true, "host_overlay");
     void report({ keepalive: true });
+    void playApi.leave(slug, true).catch(() => {});
     finish(null);
-  }, [report, finish]);
+  }, [report, finish, slug]);
 
   const toggleMute = useCallback(() => {
     setMuted(prev => {
@@ -286,11 +287,16 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       }
     };
     document.addEventListener("visibilitychange", leave);
+    const onPageHide = () => {
+      void playApi.leave(slug, true).catch(() => {});
+    };
+    window.addEventListener("pagehide", onPageHide);
     renewal = window.setTimeout(renew, Math.max(15_000, Date.parse(launch.expiresAt) - Date.now() - 90_000));
     return () => {
       sdkHost.destroy();
       if (sdkHostRef.current === sdkHost) sdkHostRef.current = null;
       window.removeEventListener("message", onMessage);
+      window.removeEventListener("pagehide", onPageHide);
       document.removeEventListener("visibilitychange", leave);
       window.clearInterval(tick);
       window.clearInterval(beat);
