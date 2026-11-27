@@ -1,4 +1,4 @@
-import { ALLOY_ORIGIN, alloyPath, browserHostname, isAlloyHostname } from "./origins";
+import { ALLOY_ORIGIN, alloyPath, browserHostname, isAlloyHostname, isPlayHostname } from "./origins";
 import { DEV_PREVIEW_HOST } from "./site-hosts";
 export type Application = "foundry" | "alloy";
 export const isApplication = (value: unknown): value is Application =>
@@ -38,7 +38,7 @@ export function safeApplicationDestination(
 ): string {
   const fallback = application === "alloy"
     ? isAlloyHostname(browserHostname()) ? "/" : browserHostname() === DEV_PREVIEW_HOST ? "/alloy/home" : ALLOY_ORIGIN
-    : "/workspace";
+    : isPlayHostname(browserHostname()) ? "/" : "/workspace";
   if (
     !value ||
     value.length > 2048 ||

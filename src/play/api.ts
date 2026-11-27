@@ -1,0 +1,95 @@
+import { request } from "../services/api";
+import type { MediaAttachment } from "../domain/models";
+
+export type PlayGenre = { value: string; label: string };
+export type PlayCreator = { id: string; name: string; handle: string; avatarMediaId?: string };
+export type PlayBuildSummary = { size: number; fileCount: number; bytes: number; updatedAt: string };
+/** A game as Play shows it: on tiles, pages and in Play Studio. */
+export type PlayGame = {
+  id: string;
+  ownerId: string;
+  slug: string;
+  title: string;
+  description: string;
+  state: "draft" | "published" | "delisted" | "hidden";
+  /** Cents; 0 is free. */
+  price: number;
+  revision: number;
+  rightsConfirmed: boolean;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt?: string;
+  sample: boolean;
+  genres: string[];
+  controls: ("keyboard" | "gamepad" | "touch")[];
+  orientation: "landscape" | "portrait" | "any";
+  advanced: boolean;
+  unlimited: boolean;
+  cover?: MediaAttachment;
+  screenshots: MediaAttachment[];
+  build?: PlayBuildSummary;
+  demo?: PlayBuildSummary;
+  buildUpdatedAt?: string;
+};
+export type PlayCard = PlayGame & { creator: PlayCreator; rating: { average: number | null; count: number } };
+export type PlayHome = {
+  featured: PlayCard | null;
+  continuing: PlayCard[];
+  trending: PlayCard[];
+  newest: PlayCard[];
+  genres: PlayGenre[];
+  rows: { genre: string; items: PlayCard[] }[];
+};
+export type PlayXRay = {
+  totalFiles: number;
+  readableSourceFiles: number;
+  binaryFiles: number;
+  otherFiles: number;
+  sourceReadability: string;
+  obfuscationSuspected: boolean;
+  outboundHosts: string[];
+  outboundHostCount: number;
+  touchpoints: Record<string, boolean>;
+};
+export type PlayGamePage = {
+  game: PlayCard;
+  creator: PlayCreator & { followers: number; viewerFollows: boolean; self: boolean; proofline: { earned: boolean; identityVerified: boolean } };
+  plays: number;
+  updatedAt: string;
+  xray: PlayXRay | null;
+  more: PlayCard[];
+  viewer: { signedIn: boolean; manager: boolean; owned: boolean; wishlisted: boolean; review: { rating: number; text: string; state: string } | null; canRate: boolean };
+};
+/** A short-lived link that opens a build on the games host; `renewUrl` extends access in place. */
+export type PlayLaunch = { mode: "game" | "demo"; advanced: boolean; url: string; renewUrl: string; gamesOrigin: string; expiresAt: string };
+export type PlayReview = { id: string; rating: number; text: string; authorName: string; acquisition: string; createdAt: string; updatedAt: string };
+export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: boolean; lastPlayedAt?: string };
+export type PlayNotification = { id: string; kind: string; title: string; body: string; path: string; read: boolean; createdAt: string };
+export type PlayMe = { signedIn: false } | { signedIn: true; profile: PlayCreator | null; unread: number };
+export type PlayPreferences = { email: Record<string, boolean>; labels: Record<string, string> };
+
+const id = (value: string) => encodeURIComponent(value);
+export const playApi = {
+  genres: () => request<{ items: PlayGenre[] }>("/play/genres"),
+  me: () => request<PlayMe>("/play/me"),
+  home: () => request<PlayHome>("/play/home"),
+  list: (query: { q?: string; genre?: string; sort?: "new" | "trending" | "title"; page?: number }) => {
+    const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== "").map(([key, value]) => [key, String(value)]));
+    return request<{ items: PlayCard[]; page: number; pageSize: number; total: number }>(`/play/games?${params}`);
+  },
+  game: (slug: string) => request<PlayGamePage>(`/play/games/${id(slug)}`),
+  launch: (slug: string, mode: "game" | "demo") => request<PlayLaunch>(`/play/games/${id(slug)}/launch`, "POST", { mode }),
+  reviews: (slug: string, page = 1) => request<{ items: PlayReview[]; page: number }>(`/play/games/${id(slug)}/reviews?page=${page}`),
+  review: (slug: string, rating: number, text: string) => request<PlayReview>(`/play/games/${id(slug)}/review`, "PUT", { rating, text }),
+  report: (slug: string, details: string) => request<{ reported: true }>(`/play/games/${id(slug)}/report`, "POST", { details }),
+  wishlist: (slug: string, active: boolean) => request<{ active: boolean }>(`/play/games/${id(slug)}/wishlist`, "PUT", { active }),
+  creator: (handle: string) => request<{ creator: PlayGamePage["creator"] & { headline: string }; games: PlayCard[] }>(`/play/creators/${id(handle)}`),
+  follow: (creatorId: string, on: boolean) => request<{ on: boolean }>(`/play/creators/${id(creatorId)}/follow`, "PUT", { on }),
+  library: () => request<{ items: PlayLibraryItem[] }>("/play/library"),
+  notifications: () => request<{ items: PlayNotification[] }>("/play/notifications"),
+  readNotifications: (notification?: string) => request<{ read: true }>("/play/notifications/read", "POST", notification ? { id: notification } : {}),
+  preferences: () => request<PlayPreferences>("/play/preferences"),
+  savePreferences: (email: Record<string, boolean>) => request<PlayPreferences>("/play/preferences", "PUT", { email }),
+};
+
+export const priceLabel = (cents: number) => (cents ? `$${(cents / 100).toFixed(2)}` : "Free");

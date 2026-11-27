@@ -19,6 +19,7 @@ import {
   safeApplicationDestination
 } from "../domain/application";
 import { InlineLoader } from "../components/loading/Loaders";
+import { usePlaySurface } from "../play/surface";
 import { ConsentBox, ConsentStatement } from "../components/ConsentText";
 const providerErrors: Record<string, string> = {
   "oauth-state": "Your sign-in request expired. Please try again.",
@@ -35,7 +36,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
     app = useApp(),
     task = useTask();
   const { application, refresh, mfaChallenge, providers, appLoading, loadError, turnstileSiteKey } = app;
-  const appName = application === "alloy" ? "Alloy" : "Foundry",
+  const play = usePlaySurface(),
+    appName = play ? "Foundry Play" : application === "alloy" ? "Alloy" : "Foundry",
     next = safeApplicationDestination(params.get("next"), application),
     requestedNext =
       params.get("next") &&
@@ -270,14 +272,16 @@ export function Authentication({ register = false }: { register?: boolean }) {
       <h1>
         {register
           ? `Create Your ${appName} Account`
-          : application === "foundry"
+          : application === "foundry" && !play
             ? "Welcome Back"
             : `Sign In to ${appName}`}
       </h1>
       <p className="authentication-intro">
         {register
-          ? "Use one account for Foundry and Alloy."
-          : application === "foundry"
+          ? play ? "One account works across Foundry Play, Foundry and Alloy." : "Use one account for Foundry and Alloy."
+          : play
+            ? "Sign in to keep playing."
+            : application === "foundry"
             ? "Sign in to continue to Foundry."
             : "Welcome back. Continue with your account."}
       </p>

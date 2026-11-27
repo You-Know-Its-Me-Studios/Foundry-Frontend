@@ -9,6 +9,7 @@ import {
   type Application
 } from "./application";
 import { safeApplicationDestination } from "../domain/application";
+import { isPlayHostname } from "../domain/origins";
 import { bindPendingSave, clearPendingSave } from "../domain/pending-library-save";
 import { clearApplicationSetupReturns, clearSetupReturn } from "./setupReturn";
 import { clearAccountRefundIntents } from "./refundIntent";
@@ -708,7 +709,7 @@ export const authClient = {
   link: (provider: "google" | "github") =>
     request<{ url: string }>(`/auth/link/${provider}`, "POST"),
   providerURL: (provider: "google" | "github", next: string) =>
-    `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}) })}`,
+    `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {}), ...(isPlayHostname(window.location.hostname) ? { site: "play" } : {}) })}`,
   reauthenticationURL: (
     provider: "google" | "github",
     next: "/workspace/security" | "/workspace/account" | "/workspace/agents" = "/workspace/security"

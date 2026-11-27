@@ -1,5 +1,5 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
-import { isAlloyHostname } from "./domain/origins";
+import { isAlloyHostname, isPlayHostname, servesPlayUnderPath } from "./domain/origins";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
@@ -214,6 +214,17 @@ function lazyPage<T extends React.ComponentType<any>>(load: () => Promise<{ defa
 const AlloyApp = lazyPage(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
 );
+const PlayApp = lazyPage(() => import("./play/PlayApp").then(module => ({ default: module.PlayApp })));
+/** Foundry Play's own shell. It needs only an account: Foundry's setup is never asked for here. */
+function PlayRoute() {
+  return (
+    <React.Suspense fallback={<ContentLoading variant="page" label="Opening Foundry Play…" />}>
+      <PlayApp />
+    </React.Suspense>
+  );
+}
+const onPlay = (pathname: string) =>
+  isPlayHostname(window.location.hostname) || (servesPlayUnderPath() && /^\/play(?:\/|$)/.test(pathname));
 const News = lazyPage(() => import("./pages/News").then(module => ({ default: module.News })));
 const Discovery = lazyPage(() =>
   import("./pages/Discovery").then(module => ({ default: module.Discovery }))
@@ -519,6 +530,8 @@ const routes: RouteObject[] = [
         element: <LegacyAlloyRoute />,
         errorElement: <RouteError />
       },
+      // Locally and on the dev preview, Play is served under /play; production has its own host.
+      ...(servesPlayUnderPath() ? [{ path: "play/*", element: <PlayRoute />, errorElement: <RouteError /> }] : []),
       {
         element: (
           <OnboardingGate>
@@ -728,7 +741,9 @@ const accountRoutes: RouteObject[] = [
   { path: "forgot-password", element: <PasswordRecovery /> },
   { path: "reset-password", element: <PasswordRecovery reset /> }
 ];
-const hostRoutes: RouteObject[] = isAlloyHostname(window.location.hostname)
+const hostRoutes: RouteObject[] = isPlayHostname(window.location.hostname)
+  ? [{ element: <ApplicationRoot />, errorElement: <RouteError />, children: [{ path: "*", element: <PlayRoute /> }] }]
+  : isAlloyHostname(window.location.hostname)
   ? [
       {
         element: <ApplicationRoot />,
@@ -784,7 +799,7 @@ const applyBranding = (pathname: string, search: string) => {
   ).applyApplicationBranding?.(
     resolveApplication(pathname, search) === "alloy" ? "/alloy/messages" : pathname,
     document,
-    initial ? undefined : brandedTitle(foundryPageLabel(pathname, search))
+    initial ? undefined : onPlay(pathname) ? "Foundry Play" : brandedTitle(foundryPageLabel(pathname, search))
   );
 };
 applyBranding(router.state.location.pathname, router.state.location.search);

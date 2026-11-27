@@ -4,15 +4,30 @@ import { Link } from "./ApplicationNavigation";
 import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui";
-import { alloyPath } from "../domain/origins";
+import { alloyPath, playPath } from "../domain/origins";
+import { usePlaySurface } from "../play/surface";
 import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
 import { RootFlag } from "../app/rootFlags";
 
 export function AuthenticationFrame({ children }: { children: ReactNode }) {
   const { application } = useApp(),
+    play = usePlaySurface(),
     alloy = application === "alloy",
     name = alloy ? "Alloy" : "Foundry";
+  // Inside Foundry Play's own shell: its header stays above, and policies open on Foundry.
+  if (play)
+    return (
+      <section className="play-auth" aria-label="Foundry Play Account">
+        <div className="play-auth-card">{children}</div>
+        <nav className="play-auth-footer" aria-label="Account Help">
+          <a href="https://joinfoundry.xyz/terms">Terms</a>
+          <a href="https://joinfoundry.xyz/privacy">Privacy</a>
+          <Link to={playPath("/help")}>Help</Link>
+          <a href={`mailto:${supportContactEmail}?subject=Foundry%20Play%20Account`}>Contact Support</a>
+        </nav>
+      </section>
+    );
   if (!alloy)
     return (
       <PageFrame className="foundry-authentication">

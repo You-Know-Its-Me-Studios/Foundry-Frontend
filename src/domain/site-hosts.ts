@@ -15,6 +15,7 @@ export function isFoundryHost(hostname: string): boolean {
     "joinfoundry.xyz",
     "www.joinfoundry.xyz",
     "alloy.joinfoundry.xyz",
+    "play.joinfoundry.xyz",
     DEV_PREVIEW_HOST
   ].includes(host);
 }
