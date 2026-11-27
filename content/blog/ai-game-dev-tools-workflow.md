@@ -17,6 +17,10 @@ AI coding agents work by reading and editing files. The more of your game lives 
 - **Unity** works well for code, but a lot of the project lives in the editor. You'll usually want an editor bridge (an MCP server for Unity) so the agent can see and change scenes.
 - **Unreal** is the hardest. Blueprints are visual, so agents can help with C++ and planning, but much of the work stays manual.
 
+> **Unity 7:** Unity's own MCP server for the editor is in open beta now, for Unity 6 with a trial or subscription to Unity's AI tools. Unity 7 enters beta in December 2026, with full release planned for Q1 2027, and is set to include a free-to-use MCP that connects coding agents directly to Unity. ([Unity's roadmap](https://unity.com/news/unity-7-roadmap-revealed-at-unite-seoul))
+
+> **Unreal Engine 6:** Epic has said UE6 won't support Blueprints or the Actor gameplay framework, reversing its earlier plan to keep both in early UE6 versions. Gameplay moves to Verse, Epic's text-based programming language, and a new Scene Graph, with "AI operability" as a stated goal. UE6 Early Access is targeted for the end of 2027, and Epic expects AI tools to help convert UE5 projects. If you start an Unreal project today, expect your Blueprint and Actor work to need converting before it runs on UE6. ([Epic's announcement](https://www.unrealengine.com/news/an-update-on-blueprints-and-the-path-to-ue6))
+
 If you're new and want to finish something, web or Godot will get you there fastest.
 
 ## Step 2: Set up your coding agent with context
