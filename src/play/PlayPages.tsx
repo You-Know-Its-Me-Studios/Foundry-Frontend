@@ -6,7 +6,7 @@ import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
 import { SectionLoader } from "../components/loading/Loaders";
 import { playPath } from "../domain/origins";
-import { clockLabel, durationLabel, playApi, priceLabel, type PlayCard, type PlayFreeMeter, type PlayGenre, type PlayLibraryItem, type PlayNotification } from "./api";
+import { clockLabel, dollars, durationLabel, playApi, priceLabel, type PlayCard, type PlayFreeMeter, type PlayGenre, type PlayLibraryItem, type PlayNotification } from "./api";
 import { useSignIn, usePlayMe } from "./PlayApp";
 
 /** Loads a Play resource, keeping its error for a retry. */
@@ -94,12 +94,15 @@ function GenreChips({ genres, active }: { genres: PlayGenre[]; active?: string }
   );
 }
 function FoundingBand() {
+  const pass = usePlayResource(() => playApi.pass(), []);
+  if (!pass.value || pass.value.status.active) return null;
+  const { offer } = pass.value;
   return (
     <section className="play-band" aria-label="Play Pass">
       <div>
-        <p className="play-eyebrow">Founding Player</p>
+        {offer.tier === "founding" && <p className="play-eyebrow">Founding Player</p>}
         <h2>Unlimited time on every free game</h2>
-        <p>Play Pass is $2.99 a month for Founding Players, locked in while you stay subscribed.</p>
+        <p>Play Pass is {dollars(offer.monthly)} a month{offer.tier === "founding" ? " for Founding Players, locked in while you stay subscribed" : ""}.</p>
       </div>
       <Link className="play-button play-button-accent" to={playPath("/play-pass")}>See Play Pass</Link>
     </section>
@@ -413,24 +416,72 @@ export function PlayHelp() {
   );
 }
 
-/** Play Pass: what it includes and its price. Checkout opens here once Play Pass is on sale. */
+/** Play Pass: what it includes, the price this player would pay now, and checkout. */
 export function PlayPassPage() {
-  const [annual, setAnnual] = useState(false);
+  const { account, toast } = useApp(), signIn = useSignIn(), { reload } = usePlayMe();
+  const [params] = useSearchParams();
+  const [annual, setAnnual] = useState(false), [busy, setBusy] = useState(false);
+  const requestId = useMemo(() => crypto.randomUUID(), []);
+  const pass = usePlayResource(() => playApi.pass(), [account?.email]);
+  const subscribed = params.get("subscribed") === "1";
+  const [waited, setWaited] = useState(0);
+  useEffect(() => {
+    if (!subscribed || pass.value?.status.active || waited >= 20) return;
+    const timer = window.setTimeout(() => {
+      pass.retry();
+      setWaited(value => value + 1);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [subscribed, pass, waited]);
+  useEffect(() => {
+    if (pass.value?.status.active) reload();
+  }, [pass.value?.status.active, reload]);
+  if (pass.loading && !pass.value) return <SectionLoader label="Loading Play Pass…" />;
+  if (pass.error || !pass.value) return <PlayError message={pass.error || "Play Pass couldn't load."} retry={pass.retry} />;
+  const { offer, status } = pass.value;
+  const founding = offer.tier === "founding";
+  const amount = annual ? offer.annual : offer.monthly;
+  const subscribe = async () => {
+    if (!account) return signIn();
+    setBusy(true);
+    try {
+      const { url } = await playApi.subscribe(annual ? "annual" : "monthly", requestId);
+      window.location.assign(url);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Checkout couldn't open. Try again.");
+      setBusy(false);
+    }
+  };
   return (
     <div className="play-page play-narrow">
-      <p className="play-eyebrow">Founding Player</p>
+      {founding && <p className="play-eyebrow">Founding Player</p>}
       <h1>Play Pass</h1>
       <p className="play-lede">Unlimited time on every free game on Foundry Play.</p>
-      <div className="play-switch" role="radiogroup" aria-label="Billing">
-        <button type="button" role="radio" aria-checked={!annual} className={!annual ? "is-active" : ""} onClick={() => setAnnual(false)}>Monthly</button>
-        <button type="button" role="radio" aria-checked={annual} className={annual ? "is-active" : ""} onClick={() => setAnnual(true)}>Annual</button>
-      </div>
-      <p className="play-price"><span className="play-mono">{annual ? "$24.99" : "$2.99"}</span> <span className="play-muted">/ {annual ? "year" : "month"}</span></p>
-      <PassDetails />
+      {status.active ? (
+        <section className="play-card" role="status">
+          <h2>You have Play Pass</h2>
+          <p>Every free game is unlimited for you. <Link to={`${playPath("/account")}#play-pass`}>Manage Play Pass</Link></p>
+        </section>
+      ) : (
+        <>
+          {subscribed && <p className="play-note" role="status">{waited >= 20 ? "Your payment is still being confirmed. This page updates when it's done." : "Finishing your subscription…"}</p>}
+          {params.get("cancelled") === "1" && <p className="play-note" role="status">Checkout was cancelled. You weren't charged.</p>}
+          <div className="play-switch" role="radiogroup" aria-label="Billing">
+            <button type="button" role="radio" aria-checked={!annual} className={!annual ? "is-active" : ""} onClick={() => setAnnual(false)}>Monthly</button>
+            <button type="button" role="radio" aria-checked={annual} className={annual ? "is-active" : ""} onClick={() => setAnnual(true)}>Annual</button>
+          </div>
+          <p className="play-price"><span className="play-mono">{dollars(amount)}</span> <span className="play-muted">/ {annual ? "year" : "month"}</span></p>
+          {offer.returning && <p className="play-muted">Welcome back. Returning subscribers pay the regular price.</p>}
+          <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || !offer.available} onClick={subscribe}>
+            {offer.available ? `Get Play Pass for ${dollars(amount)}` : "Play Pass isn't available right now"}
+          </button>
+        </>
+      )}
+      <PassDetails founding={founding} regular={offer.regular} />
     </div>
   );
 }
-export function PassDetails() {
+export function PassDetails({ founding, regular }: { founding: boolean; regular: { monthly: number; annual: number } }) {
   return (
     <>
       <section className="play-card">
@@ -451,8 +502,8 @@ export function PassDetails() {
         </tbody>
       </table>
       <section className="play-fine-print">
-        <p>The Founding Player price is locked in while you stay subscribed.</p>
-        <p>The regular price will be $3.99 a month or $29.99 a year. If you cancel and subscribe again later, you pay the regular price.</p>
+        <p>{founding ? "The Founding Player price is locked in while you stay subscribed." : "Your price is locked in while you stay subscribed."}</p>
+        <p>{founding ? `The regular price will be ${dollars(regular.monthly)} a month or ${dollars(regular.annual)} a year. ` : ""}If you cancel and subscribe again later, you pay the regular price.</p>
         <p>Paid games aren't included in Play Pass. Taxes are calculated at checkout.</p>
       </section>
     </>

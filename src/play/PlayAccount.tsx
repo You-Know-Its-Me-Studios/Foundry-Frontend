@@ -1,12 +1,12 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import { SectionLoader } from "../components/loading/Loaders";
 import { authClient, request } from "../services/api";
 import { playPath } from "../domain/origins";
-import { playApi } from "./api";
+import { dollars, playApi } from "./api";
 import { PlayError, usePlayResource } from "./PlayPages";
 import { usePlayMe, useSignIn } from "./PlayApp";
 
@@ -132,6 +132,86 @@ function EmailSettings() {
   );
 }
 
+const longDate = (value: string) => new Date(value).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+/** Play Pass status, renewal date, the card it bills, and cancelling or keeping it. */
+function PassManagement() {
+  const { toast } = useApp(), { reload } = usePlayMe();
+  const pass = usePlayResource(() => playApi.pass(), []);
+  const [busy, setBusy] = useState(false);
+  if (pass.loading && !pass.value) return <SectionLoader label="Loading Play Pass…" />;
+  if (pass.error || !pass.value) return <PlayError message={pass.error || "Play Pass couldn't load."} retry={pass.retry} />;
+  const { status } = pass.value;
+  const act = async (work: () => Promise<unknown>, done?: string) => {
+    setBusy(true);
+    try {
+      await work();
+      pass.retry();
+      reload();
+      if (done) toast(done);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "That didn't work. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const card = () => act(async () => window.location.assign((await playApi.passCard()).url));
+  return (
+    <section className="play-card" id="play-pass" aria-label="Play Pass">
+      <h2>Play Pass</h2>
+      {"plan" in status && status.active ? (
+        <>
+          <p>
+            <strong>{status.tier === "founding" ? "Founding Player" : "Play Pass"}</strong>
+            {status.amount !== null && <> · <span className="play-mono">{dollars(status.amount)}</span> a {status.plan === "annual" ? "year" : "month"}</>}
+          </p>
+          <p className="play-muted">{status.cancelAtPeriodEnd ? `Ends ${longDate(status.periodEnd)}. You keep unlimited free games until then.` : `Renews ${longDate(status.periodEnd)}.`}</p>
+          {status.status === "past_due" && <p className="play-form-error">Your last payment didn't go through. Update your card to keep Play Pass.</p>}
+          <div className="play-actions">
+            <button type="button" className="play-button" disabled={busy} onClick={card}>Change card</button>
+            {status.cancelAtPeriodEnd ? (
+              <button type="button" className="play-button play-button-accent" disabled={busy} onClick={() => act(() => playApi.resumePass(), "Play Pass will keep renewing.")}>Keep Play Pass</button>
+            ) : (
+              <button type="button" className="play-button" disabled={busy} onClick={() => act(() => playApi.cancelPass(), "Play Pass will end at the close of this period.")}>Cancel Play Pass</button>
+            )}
+          </div>
+          {!status.cancelAtPeriodEnd && status.tier === "founding" && <p className="play-muted">Cancelling ends your Founding Player price. Subscribing again later costs the regular price.</p>}
+        </>
+      ) : (
+        <>
+          <p className="play-muted">You don't have Play Pass. It gives you unlimited time on every free game.</p>
+          <Link className="play-button play-button-accent" to={playPath("/play-pass")}>See Play Pass</Link>
+        </>
+      )}
+    </section>
+  );
+}
+function Purchases() {
+  const purchases = usePlayResource(() => playApi.purchases(), []);
+  if (purchases.loading && !purchases.value) return <SectionLoader label="Loading purchases…" />;
+  if (purchases.error || !purchases.value) return <PlayError message={purchases.error || "Purchases couldn't load."} retry={purchases.retry} />;
+  return (
+    <section className="play-card" aria-label="Purchases">
+      <h2>Purchases</h2>
+      {purchases.value.items.length ? (
+        <ul className="play-facts">
+          {purchases.value.items.map(order => (
+            <li key={order.id}>
+              <span>{order.path ? <Link to={playPath(order.path)}>{order.title}</Link> : order.title} <span className="play-muted">· {longDate(order.paidAt || order.createdAt)}</span></span>
+              <span>
+                <span className="play-mono">{dollars(order.total)}</span>
+                {order.state === "refunded" ? " · Refunded" : ""}
+                {order.receiptUrl && <> · <a href={order.receiptUrl} target="_blank" rel="noreferrer">Receipt</a></>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="play-muted">Games you buy on Play show up here with their receipts.</p>
+      )}
+    </section>
+  );
+}
+
 /** The player's account on Play: profile, sign-in security, Play emails and sign-out. Each
  * setting writes to the one Foundry account, so it matches on Foundry and Alloy. */
 export function PlayAccount() {
@@ -158,6 +238,8 @@ export function PlayAccount() {
       <h1>Account</h1>
       <p className="play-muted">{account.email}</p>
       <ProfileForm />
+      <PassManagement />
+      <Purchases />
       <PasswordForm />
       <section className="play-card play-security" aria-label="Two-step verification">
         <Suspense fallback={<SectionLoader label="Loading security settings…" />}>

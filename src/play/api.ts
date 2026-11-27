@@ -73,6 +73,11 @@ export type PlayReview = { id: string; rating: number; text: string; authorName:
 export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: boolean; lastPlayedAt?: string; demoRemaining: number | null };
 export type PlayNotification = { id: string; kind: string; title: string; body: string; path: string; read: boolean; createdAt: string };
 export type PlayMe = ({ signedIn: false } | { signedIn: true; profile: PlayCreator | null; unread: number }) & { meter?: PlayFreeMeter };
+/** A purchase quote: the total and the exact consent wording the buyer agrees to. */
+export type PlayQuote = { id: string; total: number; subtotal: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string };
+export type PlayPassOffer = { tier: "founding" | "regular"; returning: boolean; available: boolean; monthly: number; annual: number; regular: { monthly: number; annual: number } };
+export type PlayPassStatus = { active: false } | { active: boolean; status: string; tier: "founding" | "regular"; plan: "monthly" | "annual"; amount: number | null; periodEnd: string; cancelAtPeriodEnd: boolean };
+export type PlayPurchase = { id: string; title: string; total: number; state: string; paidAt?: string; createdAt: string; receiptUrl?: string; path?: string };
 export type PlayPreferences = { email: Record<string, boolean>; labels: Record<string, string> };
 
 const id = (value: string) => encodeURIComponent(value);
@@ -88,6 +93,14 @@ export const playApi = {
   launch: (slug: string, mode: "game" | "demo") => request<PlayLaunch>(`/play/games/${id(slug)}/launch`, "POST", { mode }),
   /** Reports up to a minute of active play; the reply says how much time is left. */
   heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string) => request<{ meter: PlayMeterState }>(`/play/games/${id(slug)}/heartbeat`, "POST", { mode, seconds, session }),
+  quote: (slug: string) => request<PlayQuote>(`/play/games/${id(slug)}/quote`, "POST", {}),
+  checkout: (slug: string, input: { quoteId: string; requestId: string; immediateDelivery: boolean; withdrawalAcknowledged: boolean }) => request<{ id?: string; state?: string; checkoutUrl?: string }>(`/play/games/${id(slug)}/checkout`, "POST", input),
+  purchases: () => request<{ items: PlayPurchase[] }>("/play/purchases"),
+  pass: () => request<{ offer: PlayPassOffer; status: PlayPassStatus }>("/play/pass"),
+  subscribe: (plan: "monthly" | "annual", requestId: string) => request<{ url: string }>("/play/pass/subscribe", "POST", { plan, requestId }),
+  cancelPass: () => request<PlayPassStatus>("/play/pass/cancel", "POST", {}),
+  resumePass: () => request<PlayPassStatus>("/play/pass/resume", "POST", {}),
+  passCard: () => request<{ url: string }>("/play/pass/card", "POST", {}),
   reviews: (slug: string, page = 1) => request<{ items: PlayReview[]; page: number }>(`/play/games/${id(slug)}/reviews?page=${page}`),
   review: (slug: string, rating: number, text: string) => request<PlayReview>(`/play/games/${id(slug)}/review`, "PUT", { rating, text }),
   report: (slug: string, details: string) => request<{ reported: true }>(`/play/games/${id(slug)}/report`, "POST", { details }),
@@ -109,3 +122,5 @@ export function durationLabel(seconds: number) {
   return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
 }
 export const clockLabel = (seconds: number) => `${Math.floor(Math.max(0, seconds) / 60)}:${String(Math.max(0, Math.floor(seconds)) % 60).padStart(2, "0")}`;
+
+export const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;

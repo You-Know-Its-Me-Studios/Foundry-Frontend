@@ -1063,3 +1063,16 @@ body:has(.play-fullscreen) {
     transition: none;
   }
 }
+
+/* Buying a game */
+.play-buy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.play-price-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.15rem;
+  font-weight: 600;
+}

@@ -8,6 +8,7 @@ import { SectionLoader } from "../components/loading/Loaders";
 import { playPath } from "../domain/origins";
 import { clockLabel, durationLabel, playApi, priceLabel, type PlayCard, type PlayGamePage as GamePageData, type PlayReview, type PlayXRay } from "./api";
 import { GameFrame, SessionEnded, useGameSession } from "./player";
+import { BuyPanel, PURCHASE_MESSAGES, usePurchaseReturn } from "./purchase";
 import { Cover, FollowButton, GameTile, PlayError, Proofline, Rating, genreLabel, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
 
@@ -188,6 +189,8 @@ export function PlayGamePage() {
   const { account, toast } = useApp(), signIn = useSignIn();
   const page = usePlayResource(() => playApi.game(slug), [slug, account?.email]);
   const genres = usePlayResource(() => playApi.genres(), []);
+  const [buying, setBuying] = useState(false);
+  const purchase = usePurchaseReturn(page.value?.viewer.owned, page.retry);
   useEffect(() => {
     if (page.value) document.title = `${page.value.game.title} · Foundry Play`;
   }, [page.value]);
@@ -208,7 +211,7 @@ export function PlayGamePage() {
     <div className="play-page play-game">
       {game.sample && <meta name="robots" content="noindex" />}
       <div className="play-game-main">
-        <Player page={data} />
+        <Player page={data} onBuy={paid && !viewer.owned ? () => setBuying(true) : undefined} />
         {game.screenshots.length > 0 && (
           <div className="play-shots" aria-label="Screenshots">
             {game.screenshots.map(shot => <MediaImage key={shot.id} mediaId={shot.id} media={shot} alt={`${game.title} screenshot`} className="play-shot" sizes="(max-width: 700px) 80vw, 360px" />)}
@@ -240,6 +243,8 @@ export function PlayGamePage() {
           <li><span>Updated</span><time dateTime={data.updatedAt}>{new Date(data.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time></li>
           <li><span>Price</span><span className="play-mono">{viewer.owned ? "Owned" : priceLabel(game.price)}</span></li>
         </ul>
+        {purchase && <p className="play-note" role="status">{PURCHASE_MESSAGES[purchase]}</p>}
+        {paid && !viewer.owned && (buying ? <BuyPanel slug={game.slug} onClose={() => setBuying(false)} /> : <button type="button" className="play-button play-button-accent play-button-large" onClick={() => (account ? setBuying(true) : signIn())}>Buy {priceLabel(game.price)}</button>)}
         {paid && !viewer.owned && game.demo && <p className="play-muted">The demo gives you 15 minutes of play.</p>}
         {paid && <p className="play-note">Paid games aren't included in Play Pass.</p>}
         {!paid && game.unlimited && <p className="play-note">The creator made this game unlimited: it doesn't use your free hours.</p>}
