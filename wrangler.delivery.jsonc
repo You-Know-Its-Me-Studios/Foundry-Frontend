@@ -3,21 +3,27 @@
   "name": "foundry-delivery",
   "main": "delivery-worker/index.ts",
   "compatibility_date": "2026-10-26",
-  // Buyers download from Foundry's own domain, never a workers.dev address.
+  // Buyers download from Foundry's own domain, never a workers.dev address. Foundry Play games
+  // are served from their own host, which serves nothing else.
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "downloads.joinfoundry.xyz", "custom_domain": true }],
+  "routes": [
+    { "pattern": "downloads.joinfoundry.xyz", "custom_domain": true },
+    { "pattern": "games.joinfoundry.xyz", "custom_domain": true },
+  ],
   "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "foundry-uploads" }],
   "vars": {
     "API_URL": "https://api.joinfoundry.xyz",
     "LIVE_ORIGIN": "https://joinfoundry.xyz",
     // Origins whose backend may issue access links (each is still HMAC-signed with
     // the shared secret). Local development shares the production database.
-    "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,http://localhost:5173,http://127.0.0.1:5173",
+    "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://play.joinfoundry.xyz,http://localhost:5173,http://127.0.0.1:5173",
+    "GAMES_HOST": "games.joinfoundry.xyz",
   },
   "env": {
     // Delivery for the dev branch (foundry-delivery-dev): the dev backend issues its links, and
-    // Workbench builds may be embedded on the dev preview. Same uploads bucket and secret.
+    // Workbench builds and Play games may be embedded on the dev preview. Same uploads bucket and
+    // secret. Without GAMES_HOST its workers.dev host serves downloads and games together.
     "dev": {
       "name": "foundry-delivery-dev",
       "workers_dev": true,
@@ -27,7 +33,7 @@
       "vars": {
         "API_URL": "https://foundry-backend-dev-hci68.ondigitalocean.app",
         "LIVE_ORIGIN": "https://joinfoundry.xyz",
-        "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://dev-foundry-frontend.youknowitsmestudios.workers.dev",
+        "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://play.joinfoundry.xyz,https://dev-foundry-frontend.youknowitsmestudios.workers.dev",
       },
     },
   },

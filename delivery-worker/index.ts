@@ -5,6 +5,9 @@ interface DeliveryEnv {
   LIVE_ORIGIN: string;
   /** Comma-separated origins whose backend may issue access links. */
   ALLOWED_ORIGINS?: string;
+  /** The host Foundry Play games are served from. It serves only games, and no other host serves
+   * them. Unset on the dev worker, whose one workers.dev host serves both. */
+  GAMES_HOST?: string;
 }
 interface Grant {
   v: 1;
@@ -26,6 +29,19 @@ interface BuildGrant {
   id: string;
   key: string;
   size: number;
+  exp: number;
+  origin: string;
+}
+/** A Foundry Play launch, issued by the backend's `play/launch.ts`: one game build, briefly. */
+interface LaunchGrant {
+  v: 1;
+  scope: "play-launch";
+  id: string;
+  slug: string;
+  key: string;
+  hash: string;
+  entry: string;
+  advanced: boolean;
   exp: number;
   origin: string;
 }
@@ -58,6 +74,31 @@ const buildTypes: Record<string, string> = {
   bin: "application/octet-stream",
   pck: "application/octet-stream",
 };
+/** Game builds add engine formats. Keep in step with the backend's `PLAY_FILE_TYPES`. */
+const gameTypes: Record<string, string> = {
+  ...buildTypes,
+  unityweb: "application/octet-stream",
+  map: "application/json",
+  xml: "application/xml",
+  csv: "text/csv",
+  glb: "model/gltf-binary",
+  gltf: "model/gltf+json",
+  otf: "font/otf",
+  avif: "image/avif",
+  ktx2: "image/ktx2",
+  m4a: "audio/mp4",
+  flac: "audio/flac",
+};
+/** Unity's pre-compressed files are sent as stored, labeled with their encoding and inner type. */
+const gameEncodings: Record<string, string> = { br: "br", gz: "gzip" };
+function gameType(path: string) {
+  const parts = (path.split("/").pop() || "").toLowerCase().split(".");
+  if (parts.length < 2) return undefined;
+  const encoding = gameEncodings[parts.at(-1)!];
+  if (encoding && parts.length < 3) return undefined;
+  const type = gameTypes[encoding ? parts.at(-2)! : parts.at(-1)!];
+  return type ? { type, encoding } : undefined;
+}
 const playPolicy =
   "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
 type ZipEntry = { offset: number; compressed: number; size: number; method: number };
@@ -128,10 +169,14 @@ async function playBuild(
   headers.set("Content-Type", type);
   headers.set("Content-Security-Policy", `${playPolicy}; frame-ancestors ${allowed.join(" ")}`);
   if (request.method === "HEAD") return new Response(null, { status: 200, headers });
-  const local = await bytesOf(env.UPLOADS, grant.key, { offset: entry.offset, length: 30 });
+  return new Response(await entryBody(env, grant.key, entry), { status: 200, headers });
+}
+/** One file of a stored ZIP, inflated if needed. A file never grows past the size its archive declares. */
+async function entryBody(env: DeliveryEnv, key: string, entry: ZipEntry) {
+  const local = await bytesOf(env.UPLOADS, key, { offset: entry.offset, length: 30 });
   if (u32(local, 0) !== 0x04034b50) throw Error("This build's ZIP could not be read.");
-  if (!entry.compressed) return new Response(new Uint8Array(), { status: 200, headers });
-  const object = await env.UPLOADS.get(grant.key, {
+  if (!entry.compressed) return new Uint8Array();
+  const object = await env.UPLOADS.get(key, {
     range: {
       offset: entry.offset + 30 + u16(local, 26) + u16(local, 28),
       length: entry.compressed,
@@ -139,7 +184,6 @@ async function playBuild(
   });
   if (!object) throw Error("Build Unavailable.");
   let sent = 0;
-  // A file never grows past the size its archive declares.
   const bounded = new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       sent += chunk.byteLength;
@@ -151,7 +195,83 @@ async function playBuild(
     entry.method === 8
       ? object.body.pipeThrough(new DecompressionStream("deflate-raw"))
       : object.body;
-  return new Response(body.pipeThrough(bounded), { status: 200, headers });
+  return body.pipeThrough(bounded);
+}
+const ACCESS_COOKIE = "__Secure-foundry-play";
+/** The access cookie for one game: its own path, so each game's cookie only travels with it. */
+function accessCookie(grant: LaunchGrant & { token: string }) {
+  const seconds = Math.max(0, grant.exp - Math.floor(Date.now() / 1000));
+  return `${ACCESS_COOKIE}=${grant.token}; Path=/${grant.slug}/; Max-Age=${seconds}; Secure; HttpOnly; SameSite=None; Partitioned`;
+}
+const script = (value: string) => JSON.stringify(value).replace(/</g, "\\x3c");
+/** Added to the game's page: tells Foundry Play the player is active (throttled), and renews
+ * access when Play asks. It talks only to the Play site that launched the game. */
+function bridge(grant: LaunchGrant) {
+  return `<script>(()=>{const parentOrigin=${script(grant.origin)},renew=location.origin+"/"+${script(grant.slug)}+"/renew?t=";let last=0;const active=()=>{const now=Date.now();if(now-last<5000)return;last=now;try{parent.postMessage({type:"foundry-play:activity"},parentOrigin)}catch{}};for(const name of["keydown","pointerdown","pointermove","touchstart","wheel"])addEventListener(name,active,{capture:true,passive:true});let pads="";setInterval(()=>{const list=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const state=list.map(pad=>pad.timestamp).join();if(list.length&&state!==pads)active();pads=state},1000);addEventListener("message",event=>{const data=event.data;if(event.origin!==parentOrigin||event.source!==parent||!data||data.type!=="foundry-play:renew"||typeof data.url!=="string"||!data.url.startsWith(renew))return;fetch(data.url,{credentials:"same-origin",cache:"no-store"}).then(response=>response.ok,()=>false).then(ok=>parent.postMessage({type:"foundry-play:renewed",ok},parentOrigin))})})();</script>`;
+}
+function cookieValue(request: Request, name: string) {
+  for (const part of (request.headers.get("Cookie") || "").split(";")) {
+    const at = part.indexOf("=");
+    if (at > 0 && part.slice(0, at).trim() === name) return part.slice(at + 1).trim();
+  }
+  return "";
+}
+async function launchGrant(token: string, env: DeliveryEnv, allowed: string[], slug: string) {
+  const grant = await verify(token, env.DELIVERY_SECRET);
+  if (!("scope" in grant) || grant.scope !== "play-launch" || grant.slug !== slug)
+    throw Error("This link does not open this game.");
+  if (!allowed.includes(grant.origin)) throw Error("This game was opened from an unrecognized Foundry site.");
+  if (!grant.key.startsWith("marketplace/") || !/^[a-f0-9]{24}$/.test(grant.hash)) throw Error("Invalid game scope.");
+  return { ...grant, token };
+}
+/** Foundry Play games on their own host: /<slug>/launch sets the game's access cookie and opens its
+ * build at a stable path, whose files browsers keep, so a second launch downloads nothing again. */
+async function playGame(request: Request, env: DeliveryEnv, url: URL, baseHeaders: Record<string, string>, allowed: string[]) {
+  const access = /^\/([a-z0-9-]{3,48})\/(launch|renew)$/.exec(url.pathname);
+  if (access) {
+    const [, slug, action] = access,
+      grant = await launchGrant(url.searchParams.get("t") || "", env, allowed, slug);
+    const headers = new Headers(baseHeaders);
+    headers.append("Set-Cookie", accessCookie(grant));
+    if (action === "renew") return new Response(null, { status: 204, headers });
+    headers.set("Location", `/${slug}/${grant.advanced ? "x" : "b"}/${grant.hash}/${grant.entry.split("/").map(encodeURIComponent).join("/")}`);
+    return new Response(null, { status: 302, headers });
+  }
+  const file = /^\/([a-z0-9-]{3,48})\/(b|x)\/([a-f0-9]{24})\/(.*)$/.exec(url.pathname);
+  if (!file) return new Response("Not Found", { status: 404, headers: baseHeaders });
+  const [, slug, mode, hash, rest] = file;
+  const grant = await launchGrant(cookieValue(request, ACCESS_COOKIE), env, allowed, slug).catch(() => {
+    throw Error("Open this game from Foundry Play.");
+  });
+  if (grant.hash !== hash || (mode === "x") !== grant.advanced)
+    throw Error("This game was updated. Open it again from Foundry Play.");
+  const path = rest ? safePath(rest) : grant.entry,
+    kind = gameType(path),
+    entry = kind ? (await buildDirectory(env.UPLOADS, grant.key))?.get(path.normalize("NFC")) : undefined;
+  if (!kind || !entry || ![0, 8].includes(entry.method))
+    return new Response("This file is not in the game.", { status: 404, headers: baseHeaders });
+  const page = kind.type === "text/html" && !kind.encoding,
+    headers = new Headers(baseHeaders);
+  headers.set("Content-Type", page ? "text/html; charset=utf-8" : kind.type);
+  if (kind.encoding) headers.set("Content-Encoding", kind.encoding);
+  // Files live at a path that changes with every build; pages are checked each time.
+  headers.set("Cache-Control", page ? "no-cache" : "public, max-age=31536000, immutable");
+  headers.set("Content-Security-Policy", `${playPolicy}; frame-ancestors ${grant.origin}`);
+  if (grant.advanced) {
+    headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+  }
+  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  const body = await entryBody(env, grant.key, entry);
+  if (path === grant.entry && page) {
+    let added = false;
+    const tag = bridge(grant);
+    return new HTMLRewriter()
+      .on("head", { element(head) { if (!added) { head.prepend(tag, { html: true }); added = true; } } })
+      .onDocument({ end(end) { if (!added) end.append(tag, { html: true }); } })
+      .transform(new Response(body, { status: 200, headers }));
+  }
+  return new Response(body, { status: 200, headers, ...(kind.encoding ? { encodeBody: "manual" as const } : {}) });
 }
 const encoder = new TextEncoder();
 function decode(value: string) {
@@ -169,7 +289,7 @@ async function key(secret: string) {
     ["sign", "verify"],
   );
 }
-async function verify(token: string, secret: string): Promise<Grant | BuildGrant> {
+async function verify(token: string, secret: string): Promise<Grant | BuildGrant | LaunchGrant> {
   const [body, mac, ...extra] = token.split(".");
   if (!body || !mac || extra.length || !secret)
     throw Error("Invalid access link.");
@@ -182,7 +302,7 @@ async function verify(token: string, secret: string): Promise<Grant | BuildGrant
     ))
   )
     throw Error("Invalid access link.");
-  const grant = JSON.parse(new TextDecoder().decode(decode(body))) as Grant | BuildGrant;
+  const grant = JSON.parse(new TextDecoder().decode(decode(body))) as Grant | BuildGrant | LaunchGrant;
   if (
     grant.v !== 1 ||
     !grant.id ||
@@ -276,15 +396,18 @@ export default {
           { status: "ok", service: "foundry-delivery" },
           { headers: baseHeaders },
         );
-      const match = /^\/(play|download)\/([^/]+)\/(.+)$/.exec(url.pathname);
-      if (!match)
-        return new Response("Not Found", { status: 404, headers: baseHeaders });
-      const [, placement, token, path] = match,
-        grant = await verify(token, env.DELIVERY_SECRET);
       const allowed = (env.ALLOWED_ORIGINS || env.LIVE_ORIGIN)
         .split(",")
         .map((origin) => origin.trim())
         .filter(Boolean);
+      const match = /^\/(play|download)\/([^/]+)\/(.+)$/.exec(url.pathname);
+      // Games never share an origin with downloads or Workbench builds.
+      if (env.GAMES_HOST ? url.hostname === env.GAMES_HOST : !match)
+        return await playGame(request, env, url, baseHeaders, allowed);
+      if (!match)
+        return new Response("Not Found", { status: 404, headers: baseHeaders });
+      const [, placement, token, path] = match,
+        grant = await verify(token, env.DELIVERY_SECRET);
       if (!allowed.includes(grant.origin))
         throw Error("This access link was issued by an unrecognized Foundry site.");
       if ("scope" in grant) {
