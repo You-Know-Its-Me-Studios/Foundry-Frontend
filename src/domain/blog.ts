@@ -19,13 +19,15 @@ export interface BlogPostSummary {
   tags: string[];
   /** A site path (/media/...) or an https address. */
   cover?: string;
-  /** An approved author's Foundry profile handle. */
+  /** How the post names its author: a Foundry profile handle. */
   author: string;
+  /** The author's Foundry profile id, which is what approves and identifies them. */
+  authorId: string;
   readingMinutes: number;
 }
 export interface BlogIndex {
   version: 1;
-  /** Approved authors' handles (content/blog/authors.json). */
+  /** Approved authors' profile ids (content/blog/authors.json). */
   authors: string[];
   /** Newest first. Drafts are never included. */
   posts: BlogPostSummary[];
@@ -42,7 +44,7 @@ export interface BlogPost extends BlogPostSummary {
 }
 /** An approved author's public Foundry profile. */
 export interface BlogAuthor {
-  handle: string;
+  id: string;
   name: string;
   path: string;
   avatar?: string;
@@ -70,6 +72,7 @@ function readSummary(value: unknown): BlogPostSummary {
     value.tags.some(tag => typeof tag !== "string" || !BLOG_SLUG.test(tag)) ||
     (value.cover !== undefined && (typeof value.cover !== "string" || !/^(?:\/(?!\/)|https:\/\/)/.test(value.cover))) ||
     typeof value.author !== "string" ||
+    typeof value.authorId !== "string" ||
     !Number.isSafeInteger(value.readingMinutes) ||
     Number(value.readingMinutes) < 1
   )
@@ -83,6 +86,7 @@ function readSummary(value: unknown): BlogPostSummary {
     tags: value.tags as string[],
     ...(value.cover ? { cover: String(value.cover) } : {}),
     author: value.author,
+    authorId: value.authorId,
     readingMinutes: Number(value.readingMinutes)
   };
 }
@@ -114,10 +118,10 @@ export function readBlogPost(value: unknown, slug: string): BlogPost {
   return { ...summary, html: record.html, headings: record.headings as BlogHeading[] };
 }
 export function readBlogAuthor(value: unknown): BlogAuthor | null {
-  if (!isObject(value) || typeof value.handle !== "string" || typeof value.name !== "string" || typeof value.path !== "string" || !value.path.startsWith("/people/"))
+  if (!isObject(value) || typeof value.id !== "string" || typeof value.name !== "string" || typeof value.path !== "string" || !value.path.startsWith("/people/"))
     return null;
   return {
-    handle: value.handle,
+    id: value.id,
     name: value.name,
     path: value.path,
     ...(typeof value.avatar === "string" ? { avatar: value.avatar } : {}),

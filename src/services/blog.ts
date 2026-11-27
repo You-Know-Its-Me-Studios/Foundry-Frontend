@@ -23,7 +23,7 @@ export interface BlogComment {
   /** Null once the comment was deleted or removed. */
   author: BlogCommentAuthor | null;
   text: string;
-  state: "published" | "deleted" | "removed";
+  state: "published" | "deleted" | "removed" | "unavailable";
   createdAt: string;
   editedAt?: string;
   mine: boolean;
@@ -43,7 +43,7 @@ const comment = (id: string) => `/blog/comments/${encodeURIComponent(id)}`;
 export const blogService = {
   index: () => blogFile("/blog/posts.json").then(readBlogIndex),
   post: (slug: string) => blogFile(`/blog/data/${encodeURIComponent(slug)}.json`).then(value => readBlogPost(value, slug)),
-  author: (handle: string) => request<unknown>(`/blog/authors/${encodeURIComponent(handle)}`).then(readBlogAuthor),
+  author: (profileId: string) => request<unknown>(`/blog/authors/${encodeURIComponent(profileId)}`).then(readBlogAuthor),
   comments: (slug: string) => request<BlogCommentsView>(comments(slug)),
   counts: (slugs: string[]) =>
     request<{ counts: Record<string, number> }>(`/blog/comment-counts?${new URLSearchParams({ slugs: slugs.join(",") })}`),

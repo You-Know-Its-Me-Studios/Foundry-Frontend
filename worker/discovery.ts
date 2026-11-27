@@ -183,13 +183,13 @@ async function blogContent(env: Env, path: string, slug: string | undefined, que
   try { post = readBlogPost(await blogAsset(env, `/blog/data/${slug}.json`), slug); }
   catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
   let author = null;
-  try { author = readBlogAuthor(await api(env, `/blog/authors/${encodeURIComponent(post.author)}`)); } catch { author = null; }
+  try { author = readBlogAuthor(await api(env, `/blog/authors/${encodeURIComponent(post.authorId)}`)); } catch { author = null; }
   const image = absoluteCover(post.cover, CANONICAL_ORIGIN);
   const page: PageContent = {
     path, title: post.title, description: post.description, html: "", ...(image ? { image } : {}),
     facts: { type: "article", name: post.title, description: post.description, ...(image ? { image } : {}), datePublished: post.publishedAt, ...(post.updatedAt ? { dateModified: post.updatedAt } : {}), ...(author ? { author: { name: author.name, url: CANONICAL_ORIGIN + author.path } } : {}), keywords: post.tags },
   };
-  page.snapshot = publicSnapshot(path, query, [{ key: `blog-post:${slug}`, data: post }, ...(author ? [{ key: `blog-author:${post.author}`, data: author }] : [])]);
+  page.snapshot = publicSnapshot(path, query, [{ key: `blog-post:${slug}`, data: post }, ...(author ? [{ key: `blog-author:${post.authorId}`, data: author }] : [])]);
   page.html = renderPublic(page.snapshot, env.API_BASE_URL);
   return page;
 }

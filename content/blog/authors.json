@@ -1,5 +1,9 @@
 {
   "authors": [
-    { "handle": "leviathanisi", "approvedAt": "2026-11-27" }
+    {
+      "handle": "leviathanisi",
+      "profileId": "person-95debe32-66df-4366-a14a-44a7c09c37e9",
+      "approvedAt": "2026-11-27"
+    }
   ]
 }

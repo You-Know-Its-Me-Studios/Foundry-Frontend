@@ -91,8 +91,8 @@ function frontmatter(source, file) {
 }
 
 const isoDate = (value, file, key) => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.test(value) || !Number.isFinite(Date.parse(value)))
-    fail(file, `${key} must be a date like 2026-11-27 or 2026-11-27T14:30:00Z.`);
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(value) || !Number.isFinite(Date.parse(value)))
+    fail(file, `${key} must be a date like 2026-11-27, or a time with its zone like 2026-11-27T14:30:00Z or 2026-11-27T09:30:00-05:00.`);
   return new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00:00Z` : value).toISOString();
 };
 async function exists(url) {
@@ -108,11 +108,14 @@ async function checkImage(value, file, what) {
   if (typeof value !== "string" || !value) fail(file, `${what} needs an address.`);
   if (/^https:\/\//.test(value)) return value;
   if (!/^\/(?!\/)/.test(value)) fail(file, `${what} must be a site path like /media/blog/cover.png or an https address.`);
-  if (!(await exists(new URL(`.${decodeURI(value.split(/[?#]/)[0])}`, PUBLIC)))) fail(file, `${what} ${value} isn't in public/.`);
+  let path;
+  try { path = decodeURI(value.split(/[?#]/)[0]); } catch { fail(file, `${what} ${value} isn't a valid address.`); }
+  if (!(await exists(new URL(`.${path}`, PUBLIC)))) fail(file, `${what} ${value} isn't in public/.`);
   return value;
 }
 
 function validate(data, body, file, approved) {
+  // approved: handle (any case) -> profile id.
   const title = data.title, description = data.description;
   if (typeof title !== "string" || !title.trim() || title.length > 200) fail(file, "title is required (up to 200 characters).");
   if (typeof description !== "string" || !description.trim() || description.length > 400 || /\n/.test(description))
@@ -124,10 +127,11 @@ function validate(data, body, file, approved) {
   if (!Array.isArray(tags) || tags.length > 12 || tags.some(tag => typeof tag !== "string" || !SLUG.test(tag)))
     fail(file, "tags must be a list of up to 12 lowercase words or phrases with hyphens, like [claude-code, mcp].");
   if (typeof data.author !== "string" || !HANDLE.test(data.author)) fail(file, "author is required: a Foundry profile handle.");
-  if (!approved.has(data.author)) fail(file, `author "${data.author}" isn't an approved blog author. Add them to content/blog/authors.json first.`);
+  const authorId = approved.get(data.author.toLowerCase());
+  if (!authorId) fail(file, `author "${data.author}" isn't an approved blog author. Add them to content/blog/authors.json first.`);
   if (data.draft !== undefined && typeof data.draft !== "boolean") fail(file, "draft must be true or false.");
   if (!body.trim()) fail(file, "has no content after the frontmatter.");
-  return { title: title.trim(), description: description.trim(), publishedAt, updatedAt, tags: [...new Set(tags)], author: data.author, draft: data.draft === true };
+  return { title: title.trim(), description: description.trim(), publishedAt, updatedAt, tags: [...new Set(tags)], author: data.author, authorId, draft: data.draft === true };
 }
 
 /** GitHub-style heading ids: lowercase words joined by hyphens, numbered when repeated. */
@@ -205,7 +209,10 @@ async function render(body, file) {
   }
   for (const link of article.querySelectorAll("a[href]")) {
     const href = link.getAttribute("href");
-    if (/^https?:\/\//i.test(href) && new URL(href).hostname !== "joinfoundry.xyz") link.setAttribute("rel", "noopener noreferrer");
+    if (!/^https?:\/\//i.test(href)) continue;
+    let host;
+    try { host = new URL(href).hostname; } catch { fail(file, `the link ${href} isn't a valid address.`); }
+    if (host !== "joinfoundry.xyz") link.setAttribute("rel", "noopener noreferrer");
   }
   for (const image of article.querySelectorAll("img")) {
     if (!image.getAttribute("alt")?.trim()) fail(file, `the image ${image.getAttribute("src")} needs alt text: ![What it shows](${image.getAttribute("src")}).`);
@@ -255,9 +262,11 @@ function rss(posts) {
 
 async function build() {
   const authors = JSON.parse(await readFile(new URL("authors.json", SOURCE), "utf8"));
-  if (!Array.isArray(authors.authors) || authors.authors.some(author => !author || typeof author.handle !== "string" || !HANDLE.test(author.handle)))
-    throw new BlogError("content/blog/authors.json: authors must be a list of { \"handle\": \"<Foundry profile handle>\" }.");
-  const approved = new Set(authors.authors.map(author => author.handle));
+  // Authors are approved by Foundry profile id; the handle is only how posts name them. A renamed
+  // handle can't hand a post to whoever takes the old one.
+  if (!Array.isArray(authors.authors) || authors.authors.some(author => !author || typeof author.handle !== "string" || !HANDLE.test(author.handle) || typeof author.profileId !== "string" || !/^[a-zA-Z0-9_-]{1,100}$/.test(author.profileId)))
+    throw new BlogError("content/blog/authors.json: authors must be a list of { \"handle\": \"<handle>\", \"profileId\": \"<Foundry profile id>\" }.");
+  const approved = new Map(authors.authors.map(author => [author.handle.toLowerCase(), author.profileId]));
   const files = (await readdir(SOURCE)).filter(file => file.endsWith(".md") && !file.startsWith("_")).sort();
   const posts = [];
   for (const file of files) {
@@ -268,13 +277,13 @@ async function build() {
     if (meta.draft) continue;
     const cover = data.cover === undefined ? undefined : await checkImage(data.cover, file, "cover");
     const rendered = await render(body, file);
-    posts.push({ slug, title: meta.title, description: meta.description, publishedAt: meta.publishedAt, ...(meta.updatedAt ? { updatedAt: meta.updatedAt } : {}), tags: meta.tags, ...(cover ? { cover } : {}), author: meta.author, readingMinutes: rendered.readingMinutes, html: rendered.html, headings: rendered.headings });
+    posts.push({ slug, title: meta.title, description: meta.description, publishedAt: meta.publishedAt, ...(meta.updatedAt ? { updatedAt: meta.updatedAt } : {}), tags: meta.tags, ...(cover ? { cover } : {}), author: meta.author, authorId: meta.authorId, readingMinutes: rendered.readingMinutes, html: rendered.html, headings: rendered.headings });
   }
   posts.sort((a, b) => (a.publishedAt === b.publishedAt ? a.slug.localeCompare(b.slug) : a.publishedAt < b.publishedAt ? 1 : -1));
   await rm(OUTPUT, { recursive: true, force: true });
   await mkdir(new URL("data/", OUTPUT), { recursive: true });
   const summary = ({ html: _html, headings: _headings, ...rest }) => rest;
-  await writeFile(new URL("posts.json", OUTPUT), JSON.stringify({ version: 1, authors: [...approved], posts: posts.map(summary) }, null, 2) + "\n");
+  await writeFile(new URL("posts.json", OUTPUT), JSON.stringify({ version: 1, authors: [...new Set(approved.values())], posts: posts.map(summary) }, null, 2) + "\n");
   for (const post of posts) await writeFile(new URL(`data/${post.slug}.json`, OUTPUT), JSON.stringify(post) + "\n");
   await writeFile(new URL("rss.xml", OUTPUT), rss(posts));
   console.log(`Blog: ${posts.length} published post${posts.length === 1 ? "" : "s"} built from ${files.length} file${files.length === 1 ? "" : "s"}.`);

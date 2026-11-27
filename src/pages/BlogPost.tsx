@@ -22,8 +22,8 @@ export function BlogPost() {
   const { slug = "" } = useParams();
   const { toast } = useApp();
   const post = useExpansion(`blog-post:${slug}`, () => blogService.post(slug));
-  const handle = post.data?.author;
-  const author = useExpansion(`blog-author:${handle || ""}`, () => blogService.author(handle!), { enabled: !!handle });
+  const authorId = post.data?.authorId;
+  const author = useExpansion(`blog-author:${authorId || ""}`, () => blogService.author(authorId!), { enabled: !!authorId });
   // The same read as the comments below, for the count beside the date.
   const comments = useExpansion(`blog-comments:${slug}`, () => blogService.comments(slug), { enabled: !!post.data });
   useBlogFeedLink();

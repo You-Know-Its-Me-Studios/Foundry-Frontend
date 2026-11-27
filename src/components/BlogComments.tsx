@@ -139,7 +139,7 @@ export function BlogComments({ slug }: { slug: string }) {
         {visible ? (
           <p className="blog-comment-text">{comment.text}</p>
         ) : (
-          <p className="blog-comment-text muted">{comment.state === "removed" ? "This comment was removed." : "This comment was deleted."}</p>
+          <p className="blog-comment-text muted">{comment.state === "removed" ? "This comment was removed." : comment.state === "unavailable" ? "This comment isn't available." : "This comment was deleted."}</p>
         )}
         {actions}
         {pendingForm(comment)}

@@ -8,6 +8,7 @@ publishedAt: 2026-11-27
 updatedAt: 2026-11-28
 tags: [claude-code, context, workflow]
 cover: /media/blog/example-cover.png
+# author is a handle listed in content/blog/authors.json, which ties it to a Foundry profile id.
 author: leviathanisi
 draft: true
 ---
