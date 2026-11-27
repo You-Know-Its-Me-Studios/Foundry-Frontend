@@ -61,7 +61,7 @@ export function MarketDemoDownload({ detail }: { detail: MarketProductDetail }) 
           ))}
         </fieldset>
       )}
-      {needsCheck && offer.siteKey && <Turnstile siteKey={offer.siteKey} action="demo-download" resetKey={resetKey} onToken={setToken} />}
+      {needsCheck && offer.siteKey && <Turnstile siteKey={offer.siteKey} action="free-download" resetKey={resetKey} onToken={setToken} />}
       {needsCheck && !offer.siteKey ? (
         <Link className="button subtle" to={authenticationPath("/sign-in", "foundry", location.pathname + location.search)}>
           Sign In to Download the Demo
