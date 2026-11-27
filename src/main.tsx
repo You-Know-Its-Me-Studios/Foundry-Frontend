@@ -1,5 +1,6 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
 import { isAlloyHostname, isPlayHostname, servesPlayUnderPath } from "./domain/origins";
+import { PlayLoader } from "./play/brand";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
@@ -215,10 +216,10 @@ const AlloyApp = lazyPage(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
 );
 const PlayApp = lazyPage(() => import("./play/PlayApp").then(module => ({ default: module.PlayApp })));
-/** Foundry Play's own shell. It needs only an account: Foundry's setup is never asked for here. */
+/** Play's own shell. It needs only an account: Foundry's setup is never asked for here. */
 function PlayRoute() {
   return (
-    <React.Suspense fallback={<ContentLoading variant="page" label="Opening Foundry Play…" />}>
+    <React.Suspense fallback={<PlayLoader page label="Tuning in…" />}>
       <PlayApp />
     </React.Suspense>
   );
@@ -799,7 +800,7 @@ const applyBranding = (pathname: string, search: string) => {
   ).applyApplicationBranding?.(
     resolveApplication(pathname, search) === "alloy" ? "/alloy/messages" : pathname,
     document,
-    initial ? undefined : onPlay(pathname) ? "Foundry Play" : brandedTitle(foundryPageLabel(pathname, search))
+    initial ? undefined : onPlay(pathname) ? "Play" : brandedTitle(foundryPageLabel(pathname, search))
   );
 };
 applyBranding(router.state.location.pathname, router.state.location.search);

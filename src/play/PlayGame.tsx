@@ -4,7 +4,7 @@ import { ArrowsOut, Flag, GameController, Heart, Play, X } from "@/components/ic
 import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
-import { SectionLoader } from "../components/loading/Loaders";
+import { PlayLoader } from "./brand";
 import { playPath } from "../domain/origins";
 import { clockLabel, durationLabel, playApi, priceLabel, type PlayCard, type PlayGamePage as GamePageData, type PlayReview, type PlayXRay } from "./api";
 import { GameFrame, SessionEnded, useGameSession } from "./player";
@@ -31,8 +31,8 @@ function Player({ page, onBuy }: { page: GamePageData; onBuy?: () => void }) {
         <>
           <GameFrame launch={launch} title={game.title} frame={frame} />
           <div className="play-stage-bar">
-            {meter?.kind === "demo" && <span className="play-timer play-mono" aria-label="Demo time left">Demo {clockLabel(meter.remaining)}</span>}
-            {meter?.kind === "free" && <span className="play-mono play-muted" aria-label="Free time left">{durationLabel(meter.remaining)} free</span>}
+            {meter?.kind === "demo" && <span className="play-timer play-num" aria-label="Demo time left">Demo {clockLabel(meter.remaining)}</span>}
+            {meter?.kind === "free" && <span className="play-num play-muted" aria-label="Free time left">{durationLabel(meter.remaining)} free</span>}
             <button
               type="button"
               className="play-icon-button"
@@ -81,11 +81,11 @@ function XRayCard({ xray }: { xray: PlayXRay | null }) {
       <h2>Package X-Ray</h2>
       {xray ? (
         <ul className="play-facts">
-          <li><span>Files</span><span className="play-mono">{xray.totalFiles.toLocaleString("en-US")}</span></li>
-          <li><span>Readable source</span><span className="play-mono">{xray.readableSourceFiles.toLocaleString("en-US")}</span></li>
-          <li><span>Binary files</span><span className="play-mono">{xray.binaryFiles.toLocaleString("en-US")}</span></li>
+          <li><span>Files</span><span className="play-num">{xray.totalFiles.toLocaleString("en-US")}</span></li>
+          <li><span>Readable source</span><span className="play-num">{xray.readableSourceFiles.toLocaleString("en-US")}</span></li>
+          <li><span>Binary files</span><span className="play-num">{xray.binaryFiles.toLocaleString("en-US")}</span></li>
           <li><span>Obfuscation</span><span>{xray.obfuscationSuspected ? "Suspected" : "None found"}</span></li>
-          <li><span>Outside addresses named</span><span className="play-mono">{xray.outboundHostCount}</span></li>
+          <li><span>Outside addresses named</span><span className="play-num">{xray.outboundHostCount}</span></li>
         </ul>
       ) : (
         <p className="play-muted">No X-Ray summary yet.</p>
@@ -139,7 +139,7 @@ function Ratings({ page, onReviewed }: { page: GamePageData; onReviewed: () => v
         </form>
       )}
       {reviews.loading && !reviews.value ? (
-        <SectionLoader label="Loading ratings…" />
+        <PlayLoader label="Loading ratings…" />
       ) : reviews.value?.items.length ? (
         <ul className="play-reviews">
           {reviews.value.items.map((review: PlayReview) => (
@@ -202,7 +202,7 @@ export function PlayGamePage() {
   const [buying, setBuying] = useState(false);
   const purchase = usePurchaseReturn(page.value?.viewer.owned, page.retry);
   useEffect(() => {
-    if (page.value) document.title = `${page.value.game.title} · Foundry Play`;
+    if (page.value) document.title = `${page.value.game.title} · Play`;
   }, [page.value]);
   useEffect(() => {
     if (params.get("buy") !== "1" || !page.value) return;
@@ -214,7 +214,7 @@ export function PlayGamePage() {
       else signIn();
     }
   }, [params, setParams, page.value, account, signIn]);
-  if (page.loading && !page.value) return <SectionLoader label="Loading game…" />;
+  if (page.loading && !page.value) return <PlayLoader label="Loading game…" />;
   if (page.error || !page.value) return <PlayError message={page.error || "This game couldn't load."} retry={page.retry} />;
   const data = page.value, { game, creator, viewer } = data;
   const wish = async () => {
@@ -259,9 +259,9 @@ export function PlayGamePage() {
         </div>
         <ul className="play-facts">
           <li><span>Rating</span><Rating rating={game.rating} /></li>
-          <li><span>Plays</span><span className="play-mono">{data.plays.toLocaleString("en-US")}</span></li>
+          <li><span>Plays</span><span className="play-num">{data.plays.toLocaleString("en-US")}</span></li>
           <li><span>Updated</span><time dateTime={data.updatedAt}>{new Date(data.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time></li>
-          <li><span>Price</span><span className="play-mono">{viewer.owned ? "Owned" : priceLabel(game.price)}</span></li>
+          <li><span>Price</span><span className="play-num">{viewer.owned ? "Owned" : priceLabel(game.price)}</span></li>
         </ul>
         {purchase && <p className="play-note" role="status">{PURCHASE_MESSAGES[purchase]}</p>}
         {paid && !viewer.owned && (buying ? <BuyPanel slug={game.slug} onClose={() => setBuying(false)} /> : <button type="button" className="play-button play-button-accent play-button-large" onClick={() => (account ? setBuying(true) : signIn())}>Buy {priceLabel(game.price)}</button>)}
@@ -307,7 +307,7 @@ export function PlayFullScreen() {
           <a className="play-button" href={back}>Back to the game page</a>
         </div>
       ) : (
-        <SectionLoader label="Opening the game…" />
+        <PlayLoader label="Opening the game…" />
       )}
     </div>
   );

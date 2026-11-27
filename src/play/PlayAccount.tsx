@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
-import { SectionLoader } from "../components/loading/Loaders";
+import { PlayEmpty, PlayLoader } from "./brand";
 import { authClient, request } from "../services/api";
 import { playPath } from "../domain/origins";
 import { dollars, playApi } from "./api";
@@ -18,7 +18,7 @@ function ProfileForm() {
   const person = usePerson(), { refresh, toast } = useApp(), { reload } = usePlayMe();
   const [name, setName] = useState(person?.name || ""), [error, setError] = useState(""), [busy, setBusy] = useState(false), [uploading, setUploading] = useState(false);
   useEffect(() => setName(person?.name || ""), [person?.id, person?.name]);
-  if (!person) return <SectionLoader label="Loading your profile…" />;
+  if (!person) return <PlayLoader label="Loading your profile…" />;
   const saved = async (message: string) => {
     await refresh();
     reload();
@@ -108,7 +108,7 @@ function PasswordForm() {
 function EmailSettings() {
   const { toast } = useApp();
   const preferences = usePlayResource(() => playApi.preferences(), []);
-  if (preferences.loading && !preferences.value) return <SectionLoader label="Loading email settings…" />;
+  if (preferences.loading && !preferences.value) return <PlayLoader label="Loading email settings…" />;
   if (preferences.error || !preferences.value) return <PlayError message={preferences.error || "Email settings couldn't load."} retry={preferences.retry} />;
   const { email, labels } = preferences.value;
   const toggle = async (kind: string, on: boolean) => {
@@ -138,7 +138,7 @@ function PassManagement() {
   const { toast } = useApp(), { reload } = usePlayMe();
   const pass = usePlayResource(() => playApi.pass(), []);
   const [busy, setBusy] = useState(false);
-  if (pass.loading && !pass.value) return <SectionLoader label="Loading Play Pass…" />;
+  if (pass.loading && !pass.value) return <PlayLoader label="Loading Play Pass…" />;
   if (pass.error || !pass.value) return <PlayError message={pass.error || "Play Pass couldn't load."} retry={pass.retry} />;
   const { status } = pass.value;
   const act = async (work: () => Promise<unknown>, done?: string) => {
@@ -162,12 +162,12 @@ function PassManagement() {
         <>
           <p>
             <strong>{status.tier === "founding" ? "Founding Player" : "Play Pass"}</strong>
-            {status.amount !== null && <> · <span className="play-mono">{dollars(status.amount)}</span> a {status.plan === "annual" ? "year" : "month"}</>}
+            {status.amount !== null && <> · <span className="play-num">{dollars(status.amount)}</span> a {status.plan === "annual" ? "year" : "month"}</>}
           </p>
           <p className="play-muted">{status.cancelAtPeriodEnd ? `Ends ${longDate(status.periodEnd)}. You keep unlimited free games until then.` : `Renews ${longDate(status.periodEnd)}.`}</p>
           {status.status === "past_due" && <p className="play-form-error">Your last payment didn't go through. Update your card to keep Play Pass.</p>}
           <div className="play-actions">
-            <button type="button" className="play-button" disabled={busy} onClick={card}>Change card</button>
+            <button type="button" className="play-button play-button-lavender" disabled={busy} onClick={card}>Change card</button>
             {status.cancelAtPeriodEnd ? (
               <button type="button" className="play-button play-button-accent" disabled={busy} onClick={() => act(() => playApi.resumePass(), "Play Pass will keep renewing.")}>Keep Play Pass</button>
             ) : (
@@ -187,7 +187,7 @@ function PassManagement() {
 }
 function Purchases() {
   const purchases = usePlayResource(() => playApi.purchases(), []);
-  if (purchases.loading && !purchases.value) return <SectionLoader label="Loading purchases…" />;
+  if (purchases.loading && !purchases.value) return <PlayLoader label="Loading purchases…" />;
   if (purchases.error || !purchases.value) return <PlayError message={purchases.error || "Purchases couldn't load."} retry={purchases.retry} />;
   return (
     <section className="play-card" aria-label="Purchases">
@@ -198,7 +198,7 @@ function Purchases() {
             <li key={order.id}>
               <span>{order.path ? <Link to={playPath(order.path)}>{order.title}</Link> : order.title} <span className="play-muted">· {longDate(order.paidAt || order.createdAt)}</span></span>
               <span>
-                <span className="play-mono">{dollars(order.total)}</span>
+                <span className="play-num">{dollars(order.total)}</span>
                 {order.state === "refunded" ? " · Refunded" : ""}
                 {order.receiptUrl && <> · <a href={order.receiptUrl} target="_blank" rel="noreferrer">Receipt</a></>}
               </span>
@@ -218,11 +218,11 @@ export function PlayAccount() {
   const { account, toast } = useApp(), { reload } = usePlayMe(), signIn = useSignIn(), navigate = useNavigate();
   if (!account)
     return (
-      <section className="play-page play-empty">
-        <h1>Account</h1>
-        <p>Sign in to manage your Foundry Play account.</p>
-        <button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>
-      </section>
+      <div className="play-page">
+        <PlayEmpty heading="h1" title="Account" action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}>
+          <p>Sign in to manage your Play account.</p>
+        </PlayEmpty>
+      </div>
     );
   const signOut = async () => {
     try {
@@ -242,7 +242,7 @@ export function PlayAccount() {
       <Purchases />
       <PasswordForm />
       <section className="play-card play-security" aria-label="Two-step verification">
-        <Suspense fallback={<SectionLoader label="Loading security settings…" />}>
+        <Suspense fallback={<PlayLoader label="Loading security settings…" />}>
           <SecurityControls />
         </Suspense>
       </section>
@@ -250,7 +250,7 @@ export function PlayAccount() {
       <section className="play-card" aria-label="Sign out">
         <h2>Sign out</h2>
         <p className="play-muted">Signs you out on this browser.</p>
-        <button type="button" className="play-button" onClick={signOut}>Sign Out</button>
+        <button type="button" className="play-button play-button-lavender" onClick={signOut}>Sign Out</button>
       </section>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { SectionLoader } from "../components/loading/Loaders";
+import { PlayLoader } from "./brand";
 import { dollars, playApi, type PlayQuote } from "./api";
 
 /** Buying a game: the Marketplace's quote and checkout, with the exact consent wording the quote
@@ -30,10 +30,10 @@ export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void 
   return (
     <div className="play-card play-buy" ref={panel} role="region" aria-label="Buy this game">
       <h2>Buy this game</h2>
-      {!quote && !error && <SectionLoader label="Getting the price…" />}
+      {!quote && !error && <PlayLoader label="Getting the price…" />}
       {quote && (
         <>
-          <p className="play-price-line"><span>Total</span><span className="play-mono">{dollars(quote.total)}</span></p>
+          <p className="play-price-line"><span>Total</span><span className="play-num">{dollars(quote.total)}</span></p>
           {quote.tax > 0 && <p className="play-muted">Includes {dollars(quote.tax)} tax.</p>}
           <p className="play-muted">Yours to keep in your Library, with updates from the creator.</p>
           <label className="play-check">

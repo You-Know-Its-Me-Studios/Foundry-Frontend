@@ -4,7 +4,7 @@ import { useApp } from "../app/state";
 import { ServiceError, type MediaAttachment } from "../domain/models";
 import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { MediaImage } from "../components/ui/media";
-import { SectionLoader } from "../components/loading/Loaders";
+import { PlayEmpty, PlayLoader } from "./brand";
 import { services } from "../services";
 import { putUploadPart } from "../uploads/transport";
 import { dollars, durationLabel, playApi, sizeLabel, studioApi, type PlayGame, type StudioGame, type StudioGameInput, type StudioUpload } from "./api";
@@ -26,11 +26,11 @@ function useStudioAccess(error?: unknown) {
 }
 function SetupRequired() {
   return (
-    <section className="play-page play-empty">
-      <h1>Finish your Foundry setup to make games</h1>
-      <p>Playing needs only an account. Publishing games uses your Foundry creator profile, so it needs Foundry's setup first.</p>
-      <a className="play-button play-button-accent" href={`${FOUNDRY_ORIGIN}/onboarding`}>Finish setup</a>
-    </section>
+    <div className="play-page">
+      <PlayEmpty heading="h1" title="Finish your Foundry setup to share games" action={<a className="play-button play-button-accent" href={`${FOUNDRY_ORIGIN}/onboarding`}>Finish setup</a>}>
+        <p>Playing needs only an account. Publishing games uses your Foundry creator profile, so it needs Foundry's setup first.</p>
+      </PlayEmpty>
+    </div>
   );
 }
 function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
@@ -92,7 +92,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
     <div className="play-upload">
       {live ? (
         <p>
-          <strong>{slot === "build" ? "Live build" : "Live demo"}</strong> · <span className="play-mono">{sizeLabel(live.size)}</span> · {live.fileCount.toLocaleString("en-US")} files · updated {new Date(live.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          <strong>{slot === "build" ? "Live build" : "Live demo"}</strong> · <span className="play-num">{sizeLabel(live.size)}</span> · {live.fileCount.toLocaleString("en-US")} files · updated {new Date(live.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
         </p>
       ) : (
         <p className="play-muted">{slot === "build" ? "No build yet. Upload a ZIP with index.html at its top level." : "No demo yet. A demo is optional: players get 15 minutes of it."}</p>
@@ -123,8 +123,8 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
         <details className="play-xray">
           <summary>Package X-Ray</summary>
           <ul className="play-facts">
-            <li><span>Files</span><span className="play-mono">{xray.totalFiles.toLocaleString("en-US")}</span></li>
-            <li><span>Readable source</span><span className="play-mono">{xray.readableSourceFiles.toLocaleString("en-US")}</span></li>
+            <li><span>Files</span><span className="play-num">{xray.totalFiles.toLocaleString("en-US")}</span></li>
+            <li><span>Readable source</span><span className="play-num">{xray.readableSourceFiles.toLocaleString("en-US")}</span></li>
             <li><span>Obfuscation</span><span>{xray.obfuscationSuspected ? "Suspected" : "None found"}</span></li>
             <li><span>Outside addresses</span><span>{xray.outboundHosts.join(", ") || "None"}</span></li>
           </ul>
@@ -206,17 +206,17 @@ function Analytics({ gameId }: { gameId: string }) {
         </select>
       </label>
       {stats.loading && !value ? (
-        <SectionLoader label="Loading analytics…" />
+        <PlayLoader label="Loading analytics…" />
       ) : stats.error || !value ? (
         <PlayError message={stats.error || "Analytics couldn't load."} retry={stats.retry} />
       ) : (
         <ul className="play-facts">
-          <li><span>Plays</span><span className="play-mono">{value.plays.toLocaleString("en-US")}</span></li>
-          <li><span>Active playtime</span><span className="play-mono">{durationLabel(value.seconds)}</span></li>
-          <li><span>Unique players</span><span className="play-mono">{value.players.toLocaleString("en-US")}</span></li>
-          <li><span>Demo plays</span><span className="play-mono">{value.demoPlays.toLocaleString("en-US")}</span></li>
-          <li><span>Demo to purchase</span><span className="play-mono">{value.demoToPurchase === null ? "None yet" : `${Math.round(value.demoToPurchase * 100)}%`}</span></li>
-          <li><span>Sales</span><span className="play-mono">{value.sales.count.toLocaleString("en-US")} · {dollars(value.sales.gross)}{value.sales.refunded ? ` · ${value.sales.refunded} refunded` : ""}</span></li>
+          <li><span>Plays</span><span className="play-num">{value.plays.toLocaleString("en-US")}</span></li>
+          <li><span>Active playtime</span><span className="play-num">{durationLabel(value.seconds)}</span></li>
+          <li><span>Unique players</span><span className="play-num">{value.players.toLocaleString("en-US")}</span></li>
+          <li><span>Demo plays</span><span className="play-num">{value.demoPlays.toLocaleString("en-US")}</span></li>
+          <li><span>Demo to purchase</span><span className="play-num">{value.demoToPurchase === null ? "None yet" : `${Math.round(value.demoToPurchase * 100)}%`}</span></li>
+          <li><span>Sales</span><span className="play-num">{value.sales.count.toLocaleString("en-US")} · {dollars(value.sales.gross)}{value.sales.refunded ? ` · ${value.sales.refunded} refunded` : ""}</span></li>
         </ul>
       )}
       <p className="play-muted">Only real play counts: never you or your staff, never automated visits.</p>
@@ -363,7 +363,7 @@ function Payouts() {
   const { toast } = useApp();
   const payouts = usePlayResource(() => studioApi.payouts(), []);
   const [country, setCountry] = useState("US"), [busy, setBusy] = useState(false);
-  if (payouts.loading && !payouts.value) return <SectionLoader label="Loading payouts…" />;
+  if (payouts.loading && !payouts.value) return <PlayLoader label="Loading payouts…" />;
   if (payouts.error || !payouts.value) return <PlayError message={payouts.error || "Payouts couldn't load."} retry={payouts.retry} />;
   const { status, available, countries } = payouts.value;
   const start = async () => {
@@ -401,7 +401,7 @@ function Storage() {
   const { usedBytes, limitBytes } = storage.value;
   return (
     <Section title="Storage">
-      <p><span className="play-mono">{sizeLabel(usedBytes)}</span>{limitBytes !== null ? <> of <span className="play-mono">{sizeLabel(limitBytes)}</span></> : ""} used, across everything you store on Foundry.</p>
+      <p><span className="play-num">{sizeLabel(usedBytes)}</span>{limitBytes !== null ? <> of <span className="play-num">{sizeLabel(limitBytes)}</span></> : ""} used, across everything you store on Foundry.</p>
       {limitBytes !== null && (
         <div className="play-meter-bar" role="progressbar" aria-label="Storage used" aria-valuemin={0} aria-valuemax={limitBytes} aria-valuenow={usedBytes}>
           <span style={{ width: `${Math.min(100, Math.round((usedBytes / Math.max(1, limitBytes)) * 100))}%` }} />
@@ -420,11 +420,11 @@ export function StudioHome() {
   const setup = useStudioAccess(error);
   if (!account)
     return (
-      <section className="play-page play-empty">
-        <h1>Play Studio</h1>
-        <p>Publish your browser games on Foundry Play.</p>
-        <button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>
-      </section>
+      <div className="play-page">
+        <PlayEmpty heading="h1" title="Share a game" action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}>
+          <p>Share your browser games on Play.</p>
+        </PlayEmpty>
+      </div>
     );
   if (setup || (list.error && /setup/i.test(list.error))) return <SetupRequired />;
   const create = async (event: FormEvent) => {
@@ -453,7 +453,7 @@ export function StudioHome() {
         <button type="submit" className="play-button play-button-accent" disabled={busy || title.trim().length < 2}>Create game</button>
       </form>
       {list.loading && !list.value ? (
-        <SectionLoader label="Loading your games…" />
+        <PlayLoader label="Loading your games…" />
       ) : list.error ? (
         <StudioError error={list.error} retry={list.retry} />
       ) : list.value?.items.length ? (
@@ -490,7 +490,7 @@ export function StudioGamePage() {
     const timer = window.setTimeout(retryStudio, 5000);
     return () => window.clearTimeout(timer);
   }, [pending, retryStudio]);
-  if (studio.loading && !value) return <SectionLoader label="Loading your game…" />;
+  if (studio.loading && !value) return <PlayLoader label="Loading your game…" />;
   if (studio.error || !value) return /setup/i.test(studio.error || "") ? <SetupRequired /> : <PlayError message={studio.error || "This game couldn't load."} retry={studio.retry} />;
   const game = value.game;
   const act = async (work: () => Promise<StudioGame>, done: string) => {
@@ -510,14 +510,14 @@ export function StudioGamePage() {
       <div className="play-page-head">
         <Link to={playPath("/studio")}>Play Studio</Link>
         <h1>{game.title}</h1>
-        <span className="play-chip">{STATE_LABELS[game.state]}</span>
+        <span className="play-state">{STATE_LABELS[game.state]}</span>
       </div>
       <div className="play-actions">
         <Link className="play-button" to={playPath(`/games/${game.slug}`)}>Preview</Link>
         {game.state === "published" ? (
           <button type="button" className="play-button" disabled={busy} onClick={() => act(() => studioApi.unpublish(game.id), "Unpublished.")}>Unpublish</button>
         ) : (
-          <button type="button" className="play-button play-button-accent" disabled={busy || game.state === "hidden"} onClick={() => act(() => studioApi.publish(game.id), "Published on Foundry Play.")}>Publish</button>
+          <button type="button" className="play-button play-button-accent" disabled={busy || game.state === "hidden"} onClick={() => act(() => studioApi.publish(game.id), "Published on Play.")}>Publish</button>
         )}
       </div>
       <p className="play-muted">Preview plays the game without using hours or counting toward its stats.</p>

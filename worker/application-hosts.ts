@@ -12,11 +12,39 @@ export function applicationHostRedirect(request: Request): Response | undefined 
     return new Response(null, { status: 308, headers: { Location: url.href, "Cache-Control": "no-store" } });
   }
 }
-/** Foundry Play's host serves only its own app, open to search engines. The full-screen player
- * page is cross-origin isolated, for games that need advanced browser features. */
+const PLAY_DESCRIPTION = "Indie games you play right in your browser. Free games, paid games and Play Pass.";
+const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+/** Play's own head: name, icons, theme color, share card and the two fonts used above the fold. */
+function playHead(url: URL) {
+  const page = escapeAttribute(url.origin + url.pathname), card = escapeAttribute(`${url.origin}/play/share-card.png`);
+  return [
+    `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg" />`,
+    `<link rel="icon" type="image/png" sizes="32x32" href="/play/icon-32.png" />`,
+    `<link rel="apple-touch-icon" href="/play/apple-touch-icon.png" />`,
+    `<link rel="preload" href="/play/fonts/kanit-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin />`,
+    `<link rel="preload" href="/play/fonts/nunito-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
+    `<meta name="theme-color" content="#0b0a1a" />`,
+    `<meta name="description" content="${PLAY_DESCRIPTION}" />`,
+    `<meta property="og:site_name" content="Play" />`,
+    `<meta property="og:title" content="Play" />`,
+    `<meta property="og:description" content="${PLAY_DESCRIPTION}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:url" content="${page}" />`,
+    `<meta property="og:image" content="${card}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="Play" />`,
+    `<meta name="twitter:description" content="${PLAY_DESCRIPTION}" />`,
+    `<meta name="twitter:image" content="${card}" />`,
+  ].join("");
+}
+/** Play's host serves only its own app, open to search engines, under Play's own name, icons and
+ * share card. <html data-play> keeps Foundry's theme out from the first paint. The full-screen
+ * player page is cross-origin isolated, for games that need advanced browser features. */
 async function playShell(request: Request, assets: Fetcher, url: URL): Promise<Response | undefined> {
   if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : "User-agent: *\nAllow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
-  if (/^\/(?:assets|media|presentation-images)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
+  if (/^\/(?:assets|media|presentation-images|play)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   const asset = await assets.fetch(new Request(new URL("/index.html", url.origin), { headers: { Accept: "text/html" } }));
   const response = new Response(asset.body, asset);
@@ -25,7 +53,20 @@ async function playShell(request: Request, assets: Fetcher, url: URL): Promise<R
     response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
     response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
   }
-  const result = new HTMLRewriter().on("title", { element: element => { element.setInnerContent("Foundry Play"); } }).on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/png"); element.setAttribute("href", "/media/foundry-f.png"); } }).on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } }).transform(response);
+  const drop = { element: (element: Element) => { element.remove(); } };
+  const result = new HTMLRewriter()
+    .on("html", { element: element => { element.setAttribute("data-play", ""); } })
+    .on("title", { element: element => { element.setInnerContent("Play"); element.setAttribute("data-foundry-path", url.pathname); } })
+    .on('link[rel="icon"]', drop)
+    .on('link[rel="apple-touch-icon"]', drop)
+    .on('link[rel="preload"][as="font"]', drop)
+    .on('meta[name="theme-color"]', drop)
+    .on('meta[name="description"]', drop)
+    .on('meta[property^="og:"]', drop)
+    .on('meta[name^="twitter:"]', drop)
+    .on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } })
+    .on("head", { element: element => { element.append(playHead(url), { html: true }); } })
+    .transform(response);
   return request.method === "HEAD" ? new Response(null, result) : result;
 }
 export async function applicationShell(request: Request, assets: Fetcher): Promise<Response | undefined> {

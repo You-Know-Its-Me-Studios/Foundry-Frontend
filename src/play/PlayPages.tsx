@@ -4,10 +4,10 @@ import { Check, Play, Star } from "@/components/icons";
 import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
-import { SectionLoader } from "../components/loading/Loaders";
 import { playPath } from "../domain/origins";
 import { clockLabel, dollars, durationLabel, playApi, priceLabel, type PlayCard, type PlayFreeMeter, type PlayGenre, type PlayLibraryItem, type PlayNotification } from "./api";
 import { useSignIn, usePlayMe } from "./PlayApp";
+import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
 
 /** Loads a Play resource, keeping its error for a retry. */
 export function usePlayResource<T>(load: () => Promise<T>, deps: unknown[]) {
@@ -31,11 +31,31 @@ export function usePlayResource<T>(load: () => Promise<T>, deps: unknown[]) {
 }
 export function PlayError({ message, retry }: { message: string; retry?: () => void }) {
   return (
-    <div className="play-error" role="alert">
+    <PlayEmpty role="alert" title="Lost the signal" action={retry && <button type="button" className="play-button" onClick={retry}>Try again</button>}>
       <p>{message}</p>
-      {retry && <button type="button" className="play-button" onClick={retry}>Try again</button>}
-    </div>
+    </PlayEmpty>
   );
+}
+let genreCache: Promise<PlayGenre[]> | undefined;
+/** Genre names, fetched once per visit. */
+export function useGenres() {
+  const [genres, setGenres] = useState<PlayGenre[]>();
+  useEffect(() => {
+    let live = true;
+    (genreCache ??= playApi.genres().then(result => result.items, error => {
+      genreCache = undefined;
+      throw error;
+    })).then(items => live && setGenres(items), () => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  return genres;
+}
+/** "Genre / Free", "Genre / $3.99", or the creator in place of the genre when a game has none. */
+export function gameMeta(game: PlayCard, genres?: PlayGenre[]) {
+  const first = game.genres[0];
+  return `${first ? genreLabel(genres, first) : game.creator.name} / ${priceLabel(game.price)}`;
 }
 export const genreLabel = (genres: PlayGenre[] | undefined, value: string) => genres?.find(genre => genre.value === value)?.label || value;
 export function Rating({ rating }: { rating: PlayCard["rating"] }) {
@@ -43,44 +63,54 @@ export function Rating({ rating }: { rating: PlayCard["rating"] }) {
   return (
     <span className="play-rating" aria-label={`Rated ${rating.average.toFixed(1)} out of 5 from ${rating.count} ratings`}>
       <Star size={14} weight="fill" aria-hidden="true" />
-      <span className="play-mono">{rating.average.toFixed(1)}</span>
+      <span className="play-num">{rating.average.toFixed(1)}</span>
       <span className="play-muted">({rating.count})</span>
     </span>
   );
 }
-export function Cover({ game, priority = false }: { game: PlayCard; priority?: boolean }) {
+export function Cover({ game, priority = false, sizes = "(max-width: 700px) 50vw, 320px" }: { game: PlayCard; priority?: boolean; sizes?: string }) {
   return game.cover ? (
-    <MediaImage mediaId={game.cover.id} media={game.cover} alt="" className="play-cover-image" priority={priority} sizes="(max-width: 700px) 50vw, 320px" />
+    <MediaImage mediaId={game.cover.id} media={game.cover} alt="" className="play-cover-image" priority={priority} sizes={sizes} />
   ) : (
-    <span className="play-cover-blank" aria-hidden="true">{game.title.slice(0, 1)}</span>
+    <span className="play-cover-blank" aria-hidden="true">
+      {game.title.slice(0, 1)}
+      <SignalIcon />
+    </span>
   );
 }
-/** A 16:10 cover tile: hover shows the accent outline and a play button. */
-export function GameTile({ game, tag }: { game: PlayCard; tag?: ReactNode }) {
+/** A cover with the title and meta underneath, for grids. Hover lifts it with a lime outline. */
+export function GameTile({ game, tag, genres }: { game: PlayCard; tag?: ReactNode; genres?: PlayGenre[] }) {
   return (
     <Link className="play-tile" to={playPath(`/games/${game.slug}`)}>
       <span className="play-tile-cover">
         <Cover game={game} />
-        <span className="play-tile-play" aria-hidden="true"><Play size={22} weight="fill" /></span>
         {tag && <span className="play-tile-tag">{tag}</span>}
       </span>
       <span className="play-tile-title">{game.title}</span>
-      <span className="play-tile-meta">
-        <span>{game.creator.name}</span>
-        <span className="play-mono">{priceLabel(game.price)}</span>
+      <span className="play-tile-meta">{gameMeta(game, genres)}</span>
+    </Link>
+  );
+}
+/** The channel's row tile: cover on the left, title and meta on the right. */
+function RowTile({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
+  return (
+    <Link className="play-rowtile" to={playPath(`/games/${game.slug}`)}>
+      <span className="play-tile-cover">
+        <Cover game={game} sizes="(max-width: 700px) 45vw, 220px" />
+      </span>
+      <span className="play-rowtile-text">
+        <span className="play-tile-title">{game.title}</span>
+        <span className="play-tile-meta">{gameMeta(game, genres)}</span>
       </span>
     </Link>
   );
 }
-function GameRow({ title, items, more }: { title: string; items: PlayCard[]; more?: string }) {
+function GameRow({ title, items, more, genres }: { title: string; items: PlayCard[]; more?: string; genres?: PlayGenre[] }) {
   if (!items.length) return null;
   return (
     <section className="play-row" aria-label={title}>
-      <div className="play-row-head">
-        <h2>{title}</h2>
-        {more && <Link to={more}>See all</Link>}
-      </div>
-      <div className="play-grid">{items.map(game => <GameTile key={game.id} game={game} />)}</div>
+      <SectionHead title={title} action={more ? { to: more, label: "See all" } : undefined} />
+      <div className="play-track">{items.map(game => <RowTile key={game.id} game={game} genres={genres} />)}</div>
     </section>
   );
 }
@@ -104,45 +134,57 @@ function FoundingBand() {
       <div>
         {offer.tier === "founding" && <p className="play-eyebrow">Founding Player</p>}
         <h2>Unlimited time on every free game</h2>
-        <p>Play Pass is {dollars(offer.monthly)} a month{offer.tier === "founding" ? " for Founding Players, locked in while you stay subscribed" : ""}.</p>
+        <p>Play Pass is <span className="play-num">{dollars(offer.monthly)}</span> a month{offer.tier === "founding" ? " for Founding Players, locked in while you stay subscribed" : ""}.</p>
       </div>
       <Link className="play-button play-button-accent" to={playPath("/play-pass")}>See Play Pass</Link>
     </section>
   );
 }
+/** The first sentence or line of a game's About text, when it has one. */
+function oneLine(text: string) {
+  const first = text.trim().split(/\n|(?<=[.!?])\s/)[0]?.trim() || "";
+  return first.length > 140 ? `${first.slice(0, 137).trimEnd()}…` : first;
+}
+/** "Now playing": the featured game across the main area. */
+function NowPlaying({ game }: { game: PlayCard }) {
+  const summary = oneLine(game.description);
+  return (
+    <Link className="play-hero" to={playPath(`/games/${game.slug}`)}>
+      <span className="play-hero-cover"><Cover game={game} priority sizes="(max-width: 900px) 100vw, 80vw" /></span>
+      <span className="play-hero-text">
+        <span className="play-eyebrow">Now playing</span>
+        <span className="play-hero-title">{game.title}</span>
+        <span className="play-hero-by">by {game.creator.name}</span>
+        {summary && <span className="play-hero-summary">{summary}</span>}
+        <span className="play-button play-button-accent play-button-large">
+          <Play size={18} weight="fill" aria-hidden="true" /> {game.price ? "Play" : "Play free"}
+        </span>
+      </span>
+    </Link>
+  );
+}
 
 export function PlayHome() {
   const home = usePlayResource(() => playApi.home(), []);
-  if (home.loading && !home.value) return <SectionLoader label="Loading games…" />;
+  if (home.loading && !home.value) return <PlayLoader label="Tuning in…" />;
   if (home.error || !home.value) return <PlayError message={home.error || "Games couldn't load."} retry={home.retry} />;
   const { featured, continuing, trending, newest, genres, rows } = home.value;
   const nothing = !featured && !newest.length;
   return (
     <div className="play-page">
-      {featured && (
-        <Link className="play-featured" to={playPath(`/games/${featured.slug}`)}>
-          <span className="play-featured-cover"><Cover game={featured} priority /></span>
-          <span className="play-featured-text">
-            <span className="play-eyebrow">Featured</span>
-            <span className="play-featured-title">{featured.title}</span>
-            <span className="play-featured-meta">{featured.creator.name} · {priceLabel(featured.price)}</span>
-            <span className="play-button play-button-accent"><Play size={18} weight="fill" aria-hidden="true" /> Play</span>
-          </span>
-        </Link>
+      {featured && <NowPlaying game={featured} />}
+      {nothing && (
+        <PlayEmpty heading="h1" title="Off air for now">
+          <p>Nobody has published a game on Play yet. Check back soon.</p>
+        </PlayEmpty>
       )}
+      <GameRow title="Continue Playing" items={continuing} more={playPath("/library")} genres={genres} />
+      <GameRow title="Trending This Week" items={trending} more={`${playPath("/search")}?sort=trending`} genres={genres} />
+      <GameRow title="New on Play" items={newest} more={playPath("/search")} genres={genres} />
       <FoundingBand />
       {genres.length > 0 && <GenreChips genres={genres} />}
-      {nothing && (
-        <section className="play-empty">
-          <h1>Games are on their way</h1>
-          <p>Nobody has published a game on Play yet. Check back soon.</p>
-        </section>
-      )}
-      <GameRow title="Continue Playing" items={continuing} more={playPath("/library")} />
-      <GameRow title="Trending This Week" items={trending} more={`${playPath("/search")}?sort=trending`} />
-      <GameRow title="New on Play" items={newest} more={playPath("/search")} />
       {rows.map(row => (
-        <GameRow key={row.genre} title={genreLabel(genres, row.genre)} items={row.items} more={playPath(`/genres/${row.genre}`)} />
+        <GameRow key={row.genre} title={genreLabel(genres, row.genre)} items={row.items} more={playPath(`/genres/${row.genre}`)} genres={genres} />
       ))}
     </div>
   );
@@ -153,9 +195,9 @@ export function PlayBrowse() {
   const { genre } = useParams();
   const [params, setParams] = useSearchParams();
   const q = params.get("q") || "", sort = (params.get("sort") as "new" | "trending" | "title") || "new", page = Math.max(1, Number(params.get("page")) || 1);
-  const genres = usePlayResource(() => playApi.genres(), []);
+  const genres = useGenres();
   const results = usePlayResource(() => playApi.list({ q, genre, sort, page }), [q, genre, sort, page]);
-  const label = genre ? genreLabel(genres.value?.items, genre) : q ? `Results for "${q}"` : "All Games";
+  const label = genre ? genreLabel(genres, genre) : q ? `Results for "${q}"` : "All games";
   const pages = results.value ? Math.max(1, Math.ceil(results.value.total / results.value.pageSize)) : 1;
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -168,7 +210,7 @@ export function PlayBrowse() {
     <div className="play-page">
       <div className="play-page-head">
         <h1>{label}</h1>
-        {!q && !genre ? null : <Link to={playPath("/search")}>All games</Link>}
+        {!q && !genre ? null : <Link to={playPath("/search")}>See all games</Link>}
         <label className="play-select">
           <span>Sort</span>
           <select value={sort} onChange={event => set("sort", event.target.value)}>
@@ -178,23 +220,22 @@ export function PlayBrowse() {
           </select>
         </label>
       </div>
-      {genres.value && <GenreChips genres={genres.value.items} active={genre} />}
+      {genres && <GenreChips genres={genres} active={genre} />}
       {results.loading && !results.value ? (
-        <SectionLoader label="Finding games…" />
+        <PlayLoader label="Finding games…" />
       ) : results.error ? (
         <PlayError message={results.error} retry={results.retry} />
       ) : results.value && !results.value.items.length ? (
-        <section className="play-empty">
-          <h2>No games found</h2>
+        <PlayEmpty title="Nothing on this channel">
           <p>{q ? "Try another word, or browse a genre." : "No games here yet."}</p>
-        </section>
+        </PlayEmpty>
       ) : (
-        <div className="play-grid">{results.value?.items.map(game => <GameTile key={game.id} game={game} />)}</div>
+        <div className="play-grid">{results.value?.items.map(game => <GameTile key={game.id} game={game} genres={genres} />)}</div>
       )}
       {pages > 1 && (
         <nav className="play-pages" aria-label="Pages">
           <button type="button" className="play-button" disabled={page <= 1} onClick={() => set("page", String(page - 1))}>Previous</button>
-          <span className="play-mono">{page} / {pages}</span>
+          <span className="play-num">{page} / {pages}</span>
           <button type="button" className="play-button" disabled={page >= pages} onClick={() => set("page", String(page + 1))}>Next</button>
         </nav>
       )}
@@ -219,7 +260,7 @@ export function FollowButton({ creatorId, following, self, onChange }: { creator
     }
   };
   return (
-    <button type="button" className={`play-button${following ? "" : " play-button-accent"}`} aria-pressed={following} disabled={busy} onClick={toggle}>
+    <button type="button" className={`play-button${following ? " play-button-lavender" : " play-button-accent"}`} aria-pressed={following} disabled={busy} onClick={toggle}>
       {following ? "Following" : "Follow"}
     </button>
   );
@@ -237,7 +278,8 @@ export function Proofline({ proofline }: { proofline: { earned: boolean; identit
 export function PlayCreator() {
   const { handle = "" } = useParams();
   const channel = usePlayResource(() => playApi.creator(handle), [handle]);
-  if (channel.loading && !channel.value) return <SectionLoader label="Loading creator…" />;
+  const genres = useGenres();
+  if (channel.loading && !channel.value) return <PlayLoader label="Tuning in…" />;
   if (channel.error || !channel.value) return <PlayError message={channel.error || "This creator couldn't load."} retry={channel.retry} />;
   const { creator, games } = channel.value;
   return (
@@ -247,11 +289,15 @@ export function PlayCreator() {
         <div>
           <h1>{creator.name}</h1>
           {creator.headline && <p>{creator.headline}</p>}
-          <p className="play-muted"><span className="play-mono">{creator.followers.toLocaleString("en-US")}</span> followers · <span className="play-mono">{games.length}</span> games</p>
+          <p className="play-muted"><span className="play-num">{creator.followers.toLocaleString("en-US")}</span> followers · <span className="play-num">{games.length}</span> games</p>
         </div>
         <FollowButton creatorId={creator.id} following={creator.viewerFollows} self={creator.self} onChange={on => channel.set({ ...channel.value!, creator: { ...creator, viewerFollows: on, followers: creator.followers + (on ? 1 : -1) } })} />
       </header>
-      {games.length ? <div className="play-grid">{games.map(game => <GameTile key={game.id} game={game} />)}</div> : <p className="play-muted">No games on Play yet.</p>}
+      {games.length ? (
+        <div className="play-grid">{games.map(game => <GameTile key={game.id} game={game} genres={genres} />)}</div>
+      ) : (
+        <PlayEmpty title="No games on Play yet" />
+      )}
       <Proofline proofline={creator.proofline} />
     </div>
   );
@@ -283,8 +329,8 @@ function FreeMeter({ meter }: { meter: PlayFreeMeter }) {
   const { remaining, limit, resetsAt } = meter.free;
   return (
     <section className="play-card play-meter" aria-label="Free play">
-      <h2><span className="play-mono">{durationLabel(remaining)}</span> of free play left</h2>
-      <div className="play-meter-bar" role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={remaining} aria-label="Free time left">
+      <h2><span className="play-num">{durationLabel(remaining)}</span> of free play left</h2>
+      <div className={`play-meter-bar${remaining <= 1800 ? " is-low" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={remaining} aria-label="Free time left">
         <span style={{ width: `${Math.round((remaining / limit) * 100)}%` }} />
       </div>
       <p className="play-muted">
@@ -298,6 +344,7 @@ export function PlayLibrary() {
   const { account } = useApp(), signIn = useSignIn();
   const [view, setView] = useState<(typeof LIBRARY_VIEWS)[number]["value"]>("all");
   const library = usePlayResource(() => playApi.library(), [account?.email]);
+  const genres = useGenres();
   const items = useMemo(() => {
     const all = library.value?.items || [];
     if (view === "owned") return all.filter(item => item.owned);
@@ -317,17 +364,18 @@ export function PlayLibrary() {
         ))}
       </div>
       {library.loading && !library.value ? (
-        <SectionLoader label="Loading your library…" />
+        <PlayLoader label="Loading your library…" />
       ) : library.error ? (
         <PlayError message={library.error} retry={library.retry} />
       ) : items.length ? (
-        <div className="play-grid">{items.map(item => <GameTile key={item.game.id} game={item.game} tag={libraryTags(item).join(" · ") || undefined} />)}</div>
+        <div className="play-grid">{items.map(item => <GameTile key={item.game.id} game={item.game} genres={genres} tag={libraryTags(item).join(" · ") || undefined} />)}</div>
       ) : (
-        <section className="play-empty">
-          <h2>{view === "wishlist" ? "Your wishlist is empty" : view === "owned" ? "You don't own any games yet" : "Nothing here yet"}</h2>
+        <PlayEmpty
+          title={view === "wishlist" ? "Your wishlist is empty" : view === "owned" ? "You don't own any games yet" : "Nothing here yet"}
+          action={!account && <button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}
+        >
           <p>{account ? "Games you play, buy or wishlist show up here." : "Sign in to keep the games you buy and wishlist."}</p>
-          {!account && <button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}
-        </section>
+        </PlayEmpty>
       )}
     </div>
   );
@@ -344,20 +392,20 @@ export function PlayNotifications() {
   };
   if (!account)
     return (
-      <section className="play-page play-empty">
-        <h1>Notifications</h1>
-        <p>Sign in to hear when creators you follow release games and when games you own are updated.</p>
-        <button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>
-      </section>
+      <div className="play-page">
+        <PlayEmpty heading="h1" title="Notifications" action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}>
+          <p>Sign in to hear when creators you follow release games and when games you own are updated.</p>
+        </PlayEmpty>
+      </div>
     );
   return (
     <div className="play-page play-narrow">
       <div className="play-page-head">
         <h1>Notifications</h1>
-        {unread && <button type="button" className="play-button" onClick={readAll}><Check size={16} aria-hidden="true" /> Mark all read</button>}
+        {unread && <button type="button" className="play-button play-button-lavender" onClick={readAll}><Check size={16} aria-hidden="true" /> Mark all read</button>}
       </div>
       {list.loading && !list.value ? (
-        <SectionLoader label="Loading notifications…" />
+        <PlayLoader label="Loading notifications…" />
       ) : list.error ? (
         <PlayError message={list.error} retry={list.retry} />
       ) : list.value?.items.length ? (
@@ -373,7 +421,9 @@ export function PlayNotifications() {
           ))}
         </ul>
       ) : (
-        <p className="play-muted">No notifications yet. Follow creators to hear about their new games.</p>
+        <PlayEmpty title="All quiet">
+          <p>No notifications yet. Follow creators to hear about their new games.</p>
+        </PlayEmpty>
       )}
       <p><Link to={`${playPath("/account")}#notifications`}>Email settings</Link></p>
     </div>
@@ -440,7 +490,7 @@ export function PlayPassPage() {
   useEffect(() => {
     if (pass.value?.status.active) reload();
   }, [pass.value?.status.active, reload]);
-  if (pass.loading && !pass.value) return <SectionLoader label="Loading Play Pass…" />;
+  if (pass.loading && !pass.value) return <PlayLoader label="Loading Play Pass…" />;
   if (pass.error || !pass.value) return <PlayError message={pass.error || "Play Pass couldn't load."} retry={pass.retry} />;
   const { offer, status } = pass.value;
   const founding = offer.tier === "founding";
@@ -460,7 +510,7 @@ export function PlayPassPage() {
     <div className="play-page play-narrow">
       {founding && <p className="play-eyebrow">Founding Player</p>}
       <h1>Play Pass</h1>
-      <p className="play-lede">Unlimited time on every free game on Foundry Play.</p>
+      <p className="play-lede">Unlimited time on every free game on Play.</p>
       {status.active ? (
         <section className="play-card" role="status">
           <h2>You have Play Pass</h2>
@@ -474,7 +524,7 @@ export function PlayPassPage() {
             <button type="button" role="radio" aria-checked={!annual} className={!annual ? "is-active" : ""} onClick={() => setAnnual(false)}>Monthly</button>
             <button type="button" role="radio" aria-checked={annual} className={annual ? "is-active" : ""} onClick={() => setAnnual(true)}>Annual</button>
           </div>
-          <p className="play-price"><span className="play-mono">{dollars(amount)}</span> <span className="play-muted">/ {annual ? "year" : "month"}</span></p>
+          <p className="play-price"><span className="play-num">{dollars(amount)}</span> <span className="play-muted">/ {annual ? "year" : "month"}</span></p>
           {offer.returning && <p className="play-muted">Welcome back. Returning subscribers pay the regular price.</p>}
           <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || !offer.available} onClick={subscribe}>
             {offer.available ? `Get Play Pass for ${dollars(amount)}` : "Play Pass isn't available right now"}

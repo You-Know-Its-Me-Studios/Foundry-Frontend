@@ -1,13 +1,13 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState, type FormEvent } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import { Bell, MagnifyingGlass } from "@/components/icons";
+import { Bell, Books, GameController, MagnifyingGlass, Star, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
-import { PageLoader } from "../components/loading/Loaders";
 import { authClient } from "../services/api";
-import { playPath } from "../domain/origins";
+import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { durationLabel, playApi, type PlayMe } from "./api";
+import { PlayEmpty, PlayLoader, PlayWordmark, SignalIcon } from "./brand";
 import { PlaySurface } from "./surface";
 import "./play.css";
 
@@ -37,12 +37,43 @@ export function useSignIn() {
   return useCallback(() => navigate(authenticationPath(playPath("/sign-in"), "foundry", location.pathname + location.search)), [navigate, location]);
 }
 
-function PlayHeader() {
+const NAV = [
+  { to: "/", label: "On air", end: true },
+  { to: "/search", label: "All games" },
+  { to: "/library", label: "Library" },
+  { to: "/play-pass", label: "Play Pass" },
+  { to: "/studio", label: "Share a game" },
+];
+
+function Rail() {
+  return (
+    <aside className="play-rail">
+      <Link to={playPath("/")} aria-label="Play home">
+        <PlayWordmark />
+      </Link>
+      <nav className="play-rail-nav" aria-label="Play">
+        {NAV.map(item => (
+          <NavLink key={item.to} to={playPath(item.to)} end={item.end}>
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="play-rail-signal" aria-hidden="true">
+        <SignalIcon />
+      </div>
+    </aside>
+  );
+}
+
+function TopBar() {
   const { me, reload } = usePlayMe(), { account, toast } = useApp();
   const navigate = useNavigate(), location = useLocation(), signIn = useSignIn();
   const [query, setQuery] = useState(() => new URLSearchParams(location.search).get("q") || "");
-  const [menu, setMenu] = useState(false);
-  useEffect(() => setMenu(false), [location.pathname]);
+  const [menu, setMenu] = useState(false), [searching, setSearching] = useState(false);
+  useEffect(() => {
+    setMenu(false);
+    setSearching(false);
+  }, [location.pathname]);
   const search = (event: FormEvent) => {
     event.preventDefault();
     const q = query.trim();
@@ -58,34 +89,36 @@ function PlayHeader() {
     }
   };
   const profile = me?.signedIn ? me.profile : null;
+  const unread = me?.signedIn ? me.unread : 0;
   const free = me?.meter && !me.meter.pass ? me.meter.free : null;
   return (
-    <header className="play-header">
-      <Link className="play-brand" to={playPath("/")} aria-label="Foundry Play home">
-        <img src="/media/foundry-f.png" alt="" width={28} height={28} />
-        <span>Play</span>
+    <header className={`play-top${searching ? " is-searching" : ""}`}>
+      <Link className="play-top-brand" to={playPath("/")} aria-label="Play home">
+        <PlayWordmark />
       </Link>
-      <nav className="play-nav" aria-label="Foundry Play">
-        <NavLink to={playPath("/")} end>Store</NavLink>
-        <NavLink to={playPath("/library")}>Library</NavLink>
-        <NavLink to={playPath("/play-pass")}>Play Pass</NavLink>
-      </nav>
       <form className="play-search" role="search" onSubmit={search}>
         <MagnifyingGlass size={18} aria-hidden="true" />
         <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search games" aria-label="Search games" />
       </form>
-      <div className="play-header-actions">
+      <div className="play-top-actions">
+        <button type="button" className="play-icon-button play-search-toggle" aria-expanded={searching} aria-label={searching ? "Close search" : "Search games"} onClick={() => setSearching(open => !open)}>
+          {searching ? <X size={20} /> : <MagnifyingGlass size={20} />}
+        </button>
         {free && (
-          <Link className={`play-pill play-mono${free.remaining <= 1800 ? " is-low" : ""}`} to={playPath("/library")} aria-label={`${durationLabel(free.remaining)} of free play left this month`}>
+          <Link className={`play-pill${free.remaining <= 1800 ? " is-low" : ""}`} to={playPath("/library")} aria-label={`${durationLabel(free.remaining)} of free play left this month`}>
             {durationLabel(free.remaining)} free
           </Link>
         )}
-        {!me?.meter?.pass && <Link className="play-button play-button-accent play-header-pass" to={playPath("/play-pass")}>Get Play Pass</Link>}
+        {!me?.meter?.pass && (
+          <Link className="play-button play-button-accent play-top-pass" to={playPath("/play-pass")}>
+            Get Play Pass
+          </Link>
+        )}
         {profile ? (
           <>
-            <Link className="play-icon-button" to={playPath("/notifications")} aria-label={me?.signedIn && me.unread ? `Notifications, ${me.unread} unread` : "Notifications"}>
+            <Link className="play-icon-button play-top-notices" to={playPath("/notifications")} aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
               <Bell size={20} />
-              {me?.signedIn && me.unread > 0 && <span className="play-badge">{me.unread > 9 ? "9+" : me.unread}</span>}
+              {unread > 0 && <span className="play-badge">{unread > 9 ? "9+" : unread}</span>}
             </Link>
             <div className="play-account">
               <button type="button" className="play-avatar-button" aria-expanded={menu} aria-haspopup="menu" onClick={() => setMenu(open => !open)}>
@@ -96,8 +129,10 @@ function PlayHeader() {
                 <div className="play-menu" role="menu">
                   <p className="play-menu-name">{profile.name}</p>
                   <Link role="menuitem" to={playPath("/account")}>Account</Link>
-                  <Link role="menuitem" to={playPath("/library")}>Library</Link>
-                  <Link role="menuitem" to={playPath("/studio")}>Play Studio</Link>
+                  <Link role="menuitem" className="play-menu-mobile" to={playPath("/notifications")}>
+                    Notifications{unread ? ` (${unread})` : ""}
+                  </Link>
+                  <Link role="menuitem" className="play-menu-mobile" to={playPath("/studio")}>Share a game</Link>
                   <button role="menuitem" type="button" onClick={signOut}>Sign Out</button>
                 </div>
               )}
@@ -105,7 +140,7 @@ function PlayHeader() {
           </>
         ) : (
           !account && (
-            <button type="button" className="play-button" onClick={signIn}>
+            <button type="button" className="play-button play-button-lavender" onClick={signIn}>
               Sign In
             </button>
           )
@@ -115,14 +150,38 @@ function PlayHeader() {
   );
 }
 
-function PlayFooter() {
+/** The phone's bottom tab bar. Share a game lives in the account menu there. */
+function TabBar() {
+  return (
+    <nav className="play-tabbar" aria-label="Play">
+      <NavLink to={playPath("/")} end>
+        <SignalIcon />
+        On air
+      </NavLink>
+      <NavLink to={playPath("/search")}>
+        <GameController size={22} aria-hidden="true" />
+        All games
+      </NavLink>
+      <NavLink to={playPath("/library")}>
+        <Books size={22} aria-hidden="true" />
+        Library
+      </NavLink>
+      <NavLink to={playPath("/play-pass")}>
+        <Star size={22} aria-hidden="true" />
+        Play Pass
+      </NavLink>
+    </nav>
+  );
+}
+
+function Footer() {
   return (
     <footer className="play-footer">
-      <span>Foundry Play</span>
-      <nav aria-label="Foundry Play information">
+      <span className="play-footer-name">Play</span>
+      <nav aria-label="About Play">
         <Link to={playPath("/help")}>Help</Link>
-        <a href="https://joinfoundry.xyz/terms">Terms</a>
-        <a href="https://joinfoundry.xyz/privacy">Privacy</a>
+        <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
+        <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
       </nav>
     </footer>
   );
@@ -130,16 +189,16 @@ function PlayFooter() {
 
 function NotFound() {
   return (
-    <section className="play-page play-empty">
-      <h1>This page isn't on Play</h1>
-      <p>It may have moved, or the game may no longer be available.</p>
-      <Link className="play-button play-button-accent" to={playPath("/")}>Browse games</Link>
-    </section>
+    <div className="play-page">
+      <PlayEmpty heading="h1" title="Nothing on this channel" action={<Link className="play-button play-button-accent" to={playPath("/")}>Back to On air</Link>}>
+        <p>This page isn't on Play. It may have moved, or the game may no longer be available.</p>
+      </PlayEmpty>
+    </div>
   );
 }
 
-/** Foundry Play's own site: its header, pages and account screens, with none of Foundry's
- * navigation. It shares Foundry's account and session. */
+/** Play's own site: a game channel with its own rail, pages and account screens, sharing the
+ * Foundry account and session. */
 export function PlayApp() {
   const { account } = useApp();
   const [me, setMe] = useState<PlayMe | null>(null);
@@ -156,7 +215,7 @@ export function PlayApp() {
     return (
       <PlaySurface.Provider value>
         <MeContext.Provider value={{ me, reload }}>
-          <Suspense fallback={<PageLoader label="Opening the game…" />}>
+          <Suspense fallback={<PlayLoader page label="Tuning in…" />}>
             <Routes>
               <Route path="games/:slug/play" element={<PlayFullScreen />} />
             </Routes>
@@ -168,9 +227,10 @@ export function PlayApp() {
     <PlaySurface.Provider value>
       <MeContext.Provider value={{ me, reload }}>
         <div className="play-site">
-          <PlayHeader />
+          <Rail />
+          <TopBar />
           <main className="play-main" id="main">
-            <Suspense fallback={<PageLoader label="Loading…" />}>
+            <Suspense fallback={<PlayLoader label="Tuning in…" />}>
               <Routes>
                 <Route index element={<PlayHome />} />
                 <Route path="search" element={<PlayBrowse />} />
@@ -195,7 +255,8 @@ export function PlayApp() {
               </Routes>
             </Suspense>
           </main>
-          <PlayFooter />
+          <Footer />
+          <TabBar />
         </div>
       </MeContext.Provider>
     </PlaySurface.Provider>

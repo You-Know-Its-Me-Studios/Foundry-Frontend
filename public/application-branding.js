@@ -5,6 +5,13 @@
   const preferenceKey = "foundry-theme";
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
   const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
+  // Play is dark only, with its own name, icon and theme color. Its host's worker marks
+  // <html data-play> before this runs; local and preview hosts serve Play under /play.
+  const playHost = document.documentElement.hasAttribute("data-play");
+  const playByPath = !/(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
+  const onPlay = path => playHost || (playByPath && /^\/play(?:\/|$)/i.test(path));
+  let playActive = onPlay(location.pathname);
+  if (playActive) document.documentElement.setAttribute("data-play", "");
 
   const toLinear = value =>
     value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
@@ -130,7 +137,7 @@
     root.style.setProperty("--theme-backdrop", cssColor(dark ? nightBackdrop : dayShadow, dark ? 0.7 : 0.4));
     root.dataset.theme = dark ? "dark" : "light";
     root.style.colorScheme = root.dataset.theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", cssColor(bg));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", playActive ? "#0b0a1a" : cssColor(bg));
   }
 
   function fromStorage(key) {
@@ -185,7 +192,7 @@
   let timer;
   let started = false;
   function applyPreference() {
-    const dark = preference === "system" ? !!darkQuery?.matches : preference === "dark";
+    const dark = playActive || (preference === "system" ? !!darkQuery?.matches : preference === "dark");
     const value = dark ? 1 : 0;
     if (snapshot?.preference === preference && snapshot.value === value) return;
     if (snapshot?.value !== value) applyPalette(dark);
@@ -252,13 +259,20 @@
     let path = pathname;
     try { path = decodeURIComponent(pathname).toLowerCase(); } catch { path = "/"; }
     const alloy = alloyHost || /^\/alloy\/.+/.test(path);
+    const play = onPlay(path);
+    if (play !== playActive && target === document) {
+      playActive = play;
+      document.documentElement.toggleAttribute("data-play", play);
+      snapshot = undefined;
+      applyPreference();
+    }
     const titleNode = target.querySelector("title");
     const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
-    target.title = alloy ? "Alloy" : title || initialTitle || "Foundry";
+    target.title = alloy ? "Alloy" : title || initialTitle || (play ? "Play" : "Foundry");
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
     // Rewriting an unchanged icon makes the browser fetch and repaint it again.
-    const type = alloy ? "image/svg+xml" : "image/png", href = alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png";
+    const type = alloy || play ? "image/svg+xml" : "image/png", href = play ? "/play/favicon.svg" : alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png";
     if (icon.rel !== "icon") icon.rel = "icon";
     if (icon.getAttribute("type") !== type) icon.type = type;
     if (icon.getAttribute("href") !== href) icon.href = href;

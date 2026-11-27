@@ -1,0 +1,185 @@
+/* Play's identity: fonts, colors and the page-wide dark base. Loaded with the main bundle so the
+   first paint on Play is already Play (html[data-play] is set before the app starts). */
+@font-face {
+  font-family: "Kanit";
+  src: url("/play/fonts/kanit-latin-700-italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kanit";
+  src: url("/play/fonts/kanit-latin-800-italic.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/play/fonts/nunito-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/play/fonts/nunito-sans-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/play/fonts/nunito-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+/* Metric-matched local fallbacks keep text from shifting when the web fonts arrive. */
+@font-face {
+  font-family: "Kanit Fallback";
+  src: local("Arial Bold Italic"), local("Arial-BoldItalicMT"), local("Helvetica Bold Oblique");
+  font-weight: 700 800;
+  font-style: italic;
+  size-adjust: 104%;
+  ascent-override: 102%;
+  descent-override: 32%;
+}
+@font-face {
+  font-family: "Nunito Sans Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica");
+  size-adjust: 101%;
+  ascent-override: 98%;
+  descent-override: 34%;
+}
+
+:root[data-play],
+.play-site,
+.play-fullscreen {
+  --play-bg: #0b0a1a;
+  --play-rail: #0e0c21;
+  --play-raised: #15122b;
+  --play-rule: #2a2450;
+  --play-title: #f4ecd8;
+  --play-text: #ece8f6;
+  --play-lavender: #b9a5f2;
+  --play-muted: #8f86b8;
+  --play-lime: #c6ff2e;
+  --play-on-lime: #0b0a1a;
+  --play-red: #ff5a5f;
+  --play-display: "Kanit", "Kanit Fallback", "Arial Black", sans-serif;
+  --play-body: "Nunito Sans", "Nunito Sans Fallback", system-ui, sans-serif;
+  --play-radius: 6px;
+}
+
+/* Play is dark only: Foundry's theme, body colors, scrollbars, selection and focus stay out. */
+:root[data-play] {
+  color-scheme: dark;
+  background: var(--play-bg);
+  scrollbar-color: var(--play-rule) var(--play-bg);
+}
+:root[data-play] body {
+  margin: 0;
+  background: var(--play-bg);
+  color: var(--play-text);
+  font-family: var(--play-body);
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-play] ::selection {
+  background: var(--play-lime);
+  color: var(--play-on-lime);
+}
+:root[data-play] :focus-visible {
+  outline: 2px solid var(--play-lime);
+  outline-offset: 3px;
+}
+:root[data-play] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background: var(--play-bg);
+}
+:root[data-play] ::-webkit-scrollbar-thumb {
+  background: var(--play-rule);
+  border-radius: 10px;
+}
+:root[data-play] .toast {
+  background: var(--play-raised);
+  color: var(--play-text);
+  border: 0;
+  border-left: 4px solid var(--play-lime);
+  border-radius: var(--play-radius);
+  font-family: var(--play-body);
+  font-weight: 600;
+  box-shadow: 0 14px 36px rgb(0 0 0 / 55%);
+}
+
+.play-wordmark {
+  display: block;
+  height: 40px;
+  width: auto;
+  overflow: visible;
+}
+.play-wordmark-lines,
+.play-wordmark-letters {
+  stroke: var(--play-lime);
+}
+
+.play-signal {
+  display: block;
+  width: 64px;
+  height: 40px;
+  overflow: visible;
+}
+.play-signal-arc {
+  stroke: var(--play-red);
+}
+.play-signal-dot {
+  fill: var(--play-red);
+}
+.play-signal.is-pulsing .play-signal-arc {
+  animation: play-signal-pulse 1.5s ease-in-out infinite;
+}
+.play-signal.is-pulsing .play-signal-arc-2 {
+  animation-delay: 0.2s;
+}
+.play-signal.is-pulsing .play-signal-arc-3 {
+  animation-delay: 0.4s;
+}
+@keyframes play-signal-pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+.play-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 220px;
+  padding: 32px 16px;
+  color: var(--play-lavender);
+  font-family: var(--play-display);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.play-loader-page {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  background: var(--play-bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-signal.is-pulsing .play-signal-arc {
+    animation: none;
+    opacity: 1;
+  }
+}

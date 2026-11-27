@@ -4,7 +4,7 @@ import { Link } from "./ApplicationNavigation";
 import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui";
-import { alloyPath, playPath } from "../domain/origins";
+import { alloyPath, FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { usePlaySurface } from "../play/surface";
 import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
@@ -15,16 +15,17 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
     play = usePlaySurface(),
     alloy = application === "alloy",
     name = alloy ? "Alloy" : "Foundry";
-  // Inside Foundry Play's own shell: its header stays above, and policies open on Foundry.
+  // Inside Play's own shell: its rail and top bar stay around it; the Terms and Privacy Policy
+  // are Foundry's, so they open there.
   if (play)
     return (
-      <section className="play-auth" aria-label="Foundry Play Account">
-        <div className="play-auth-card">{children}</div>
-        <nav className="play-auth-footer" aria-label="Account Help">
-          <a href="https://joinfoundry.xyz/terms">Terms</a>
-          <a href="https://joinfoundry.xyz/privacy">Privacy</a>
+      <section className="play-auth" aria-label="Play account">
+        <div className="play-auth-body">{children}</div>
+        <nav className="play-auth-footer" aria-label="Account help">
+          <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
+          <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
           <Link to={playPath("/help")}>Help</Link>
-          <a href={`mailto:${supportContactEmail}?subject=Foundry%20Play%20Account`}>Contact Support</a>
+          <a href={`mailto:${supportContactEmail}?subject=Play%20Account`}>Contact Support</a>
         </nav>
       </section>
     );
