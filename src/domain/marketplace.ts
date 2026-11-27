@@ -560,6 +560,12 @@ export interface MarketProductDetail extends MarketConfiguration {
     files: { id: string; name: string; size: number; agent?: CodingAgent; windows?: WindowsVersion[] }[];
     acceptanceText: string;
   } | null;
+  /** The latest release's downloadable demos, free to download. Signed-out visitors pass the
+   * Turnstile check (siteKey); without a site key they sign in first. */
+  demoDownload: {
+    siteKey: string | null;
+    files: { id: string; name: string; size: number; platform: string }[];
+  } | null;
   product: MarketProduct;
   store: PublicMarketStore;
   owner: { id: string; name: string; handle: string; avatar: string } | null;

@@ -31,6 +31,7 @@ import {
   money
 } from "../components/MarketplaceUI";
 import { MarketFreeDownload } from "../components/MarketFreeDownload";
+import { MarketDemoDownload } from "../components/MarketDemoDownload";
 import { clearPendingSave, readPendingSave } from "../domain/pending-library-save";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -378,6 +379,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 {!person && !preview && d.freeDownload && (
                   <MarketFreeDownload detail={d} licenseId={licenseId} />
                 )}
+                {!preview && d.demoDownload && <MarketDemoDownload detail={d} />}
                 {option?.team && p.pricing === "fixed" && p.releaseState !== "preorder" && !preview && (
                   <TeamPurchaseChoice
                     tier={option.team}
