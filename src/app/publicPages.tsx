@@ -36,6 +36,8 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { path: "/stores/:id", load: () => import("../pages/MarketplaceStoreCart").then(module => module.MarketplaceStore) },
   { path: "/portfolio/:personId", load: () => import("../pages/Portfolio").then(module => module.PublicPortfolio) },
   { path: "/news", load: () => import("../pages/News").then(module => module.News) },
+  { path: "/blog", load: () => import("../pages/BlogIndex").then(module => module.BlogIndex) },
+  { path: "/blog/:slug", load: () => import("../pages/BlogPost").then(module => module.BlogPost) },
   { path: "/pricing", load: () => import("../pages/Pricing").then(module => module.Pricing) },
   { path: "/developers/mcp", load: () => import("../pages/DevelopersMcp").then(module => module.DevelopersMcp) },
   { path: "/roadmap", load: () => import("../pages/Roadmap").then(module => module.Roadmap) },

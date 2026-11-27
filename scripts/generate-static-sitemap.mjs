@@ -5,8 +5,14 @@ import { execFileSync } from "node:child_process";
 import { CANONICAL_ORIGIN, STATIC_PATHS, DIRECTORY_PATHS, ADDITIONAL_PUBLIC_PATHS, POLICY_PATHS, publicIndexCandidate } from "../src/domain/public-routes.ts";
 import policies from "../src/content/policies.json" with { type: "json" };
 import { editorialGuide } from "../src/content/editorial-guides.ts";
+// Published blog posts, built first by scripts/build-blog.mjs (drafts are never in it).
+let blog;
+try { blog = JSON.parse(await readFile(new URL("../public/blog/posts.json", import.meta.url), "utf8")); }
+catch (error) { throw new Error(error.code === "ENOENT" ? "Build the blog first: node scripts/build-blog.mjs" : "public/blog/posts.json is unreadable"); }
+const blogDates = new Map(blog.posts.map(post => ["/blog/" + post.slug, post.updatedAt || post.publishedAt]));
+const newestPost = blog.posts.reduce((max, post) => ((post.updatedAt || post.publishedAt) > max ? post.updatedAt || post.publishedAt : max), "");
 const escape = value => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS, ...ADDITIONAL_PUBLIC_PATHS];
+const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS, ...ADDITIONAL_PUBLIC_PATHS, "/blog", ...blogDates.keys()];
 if (paths.length > 50000 || new Set(paths).size !== paths.length || paths.some(path => !publicIndexCandidate(path) || new URL(path, CANONICAL_ORIGIN).pathname !== path || /[?#]/.test(path))) throw new Error("Invalid public sitemap route inventory");
 // Real modification times only: a guide's own date, a policy's effective date, otherwise the
 // commit this build was made from. Never the time the build happens to run.
@@ -16,6 +22,8 @@ try { commitDate = stamp(execFileSync("git", ["log", "-1", "--format=%cI"], { en
 const policyDates = Object.fromEntries(policies.map(policy => [policy.kind, stamp(policy.effectiveAt)]));
 const lastmod = path => {
   const guide = editorialGuide(path);
+  if (path === "/blog") return stamp(newestPost) || commitDate;
+  if (blogDates.has(path)) return stamp(blogDates.get(path));
   return stamp(guide?.updatedAt || guide?.publishedAt) || policyDates[POLICY_PATHS[path]] || commitDate;
 };
 const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map(path => `<url><loc>${escape(CANONICAL_ORIGIN + path)}</loc>${lastmod(path) ? `<lastmod>${escape(lastmod(path))}</lastmod>` : ""}</url>`).join("")}</urlset>`;

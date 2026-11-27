@@ -23,13 +23,14 @@ import { publicRedirect, publicRedirectResponse } from "./public-redirect";
 import { publicReadHeaders } from "./edge-identity";
 import { PUBLIC_CRAWLER_GROUP, PRIVATE_CRAWL_PATHS } from "./crawler-policy";
 import { DEV_PREVIEW_HOST } from "../src/domain/site-hosts";
+import { BLOG_DESCRIPTION, BLOG_FEED_PATH, BLOG_PATH, BLOG_TITLE, absoluteCover, readBlogAuthor, readBlogIndex, readBlogPost } from "../src/domain/blog";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
 /** Where a redirect from this request should land: the dev preview stays on its own host. */
 export const siteOrigin = (url: URL) => (url.hostname === DEV_PREVIEW_HOST ? url.origin : CANONICAL_ORIGIN);
 const disallowed = PRIVATE_CRAWL_PATHS;
-type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request };
+type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; publicRequest?: Request; ASSETS?: Fetcher };
 export interface PublicPage { path: string; title: string; description: string; image?: string; redirect?: string; sections: { heading?: string; paragraphs: string[]; links?: { label: string; href: string }[] }[] }
 export interface PageContent { path: string; title: string; description: string; html: string; redirect?: string; markdown?: string; image?: string; snapshot?: PublicSnapshot; demo?: boolean; facts?: PublicFacts; breadcrumbs?: Breadcrumb[] }
 class DiscoveryFailure extends Error { constructor(readonly status: number) { super("Public content is unavailable"); } }
@@ -152,6 +153,46 @@ export function readPublicPage(value: unknown, path: string): PageContent {
   try { facts = readPublicFacts(value.facts); breadcrumbs = readBreadcrumbs(value.breadcrumbs); } catch { facts = undefined; breadcrumbs = undefined; }
   return { path: String(value.path), title: value.title, description: value.description, image: image || undefined, redirect, html: "", demo: value.demo === true, facts, breadcrumbs };
 }
+/** A file the blog build wrote to public/blog. A missing file is answered with the application's
+ * HTML (single-page fallback), so anything but JSON is a missing post. */
+async function blogAsset(env: Env, path: string): Promise<unknown> {
+  if (!env.ASSETS || !env.publicRequest) throw new DiscoveryFailure(503);
+  const response = await env.ASSETS.fetch(new Request(new URL(path, env.publicRequest.url)));
+  if (!response.ok || !response.headers.get("content-type")?.includes("json")) {
+    await response.body?.cancel();
+    throw new DiscoveryFailure(response.ok || response.status === 404 ? 404 : 503);
+  }
+  const text = await response.text();
+  if (text.length > 3_000_000) throw new DiscoveryFailure(503);
+  return JSON.parse(text);
+}
+/** /blog and /blog/<slug>, rendered from the build's files with the post's own title, description,
+ * cover and Article facts. The author's name and photo come from their Foundry profile; if that
+ * read fails the post still renders and the browser loads the byline. */
+async function blogContent(env: Env, path: string, slug: string | undefined, query: string): Promise<PageContent> {
+  if (!slug) {
+    let index;
+    try { index = readBlogIndex(await blogAsset(env, "/blog/posts.json")); }
+    catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
+    const page: PageContent = { path, title: BLOG_TITLE, description: BLOG_DESCRIPTION, html: "" };
+    page.snapshot = publicSnapshot(path, query, [{ key: "blog-index", data: index }]);
+    page.html = renderPublic(page.snapshot, env.API_BASE_URL);
+    return page;
+  }
+  let post;
+  try { post = readBlogPost(await blogAsset(env, `/blog/data/${slug}.json`), slug); }
+  catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
+  let author = null;
+  try { author = readBlogAuthor(await api(env, `/blog/authors/${encodeURIComponent(post.author)}`)); } catch { author = null; }
+  const image = absoluteCover(post.cover, CANONICAL_ORIGIN);
+  const page: PageContent = {
+    path, title: post.title, description: post.description, html: "", ...(image ? { image } : {}),
+    facts: { type: "article", name: post.title, description: post.description, ...(image ? { image } : {}), datePublished: post.publishedAt, ...(post.updatedAt ? { dateModified: post.updatedAt } : {}), ...(author ? { author: { name: author.name, url: CANONICAL_ORIGIN + author.path } } : {}), keywords: post.tags },
+  };
+  page.snapshot = publicSnapshot(path, query, [{ key: `blog-post:${slug}`, data: post }, ...(author ? [{ key: `blog-author:${post.author}`, data: author }] : [])]);
+  page.html = renderPublic(page.snapshot, env.API_BASE_URL);
+  return page;
+}
 async function content(env: Env, path: string, version?: string | null, query = ""): Promise<PageContent | undefined> {
   // Every render below is synchronous; the page components are loaded once per isolate.
   await loadAllPublicPages();
@@ -167,6 +208,8 @@ async function content(env: Env, path: string, version?: string | null, query = 
     }
     return local;
   }
+  const blog = BLOG_PATH.exec(path);
+  if (blog) return blogContent(env, path, blog[1], query);
   if (path === "/news") {
     const params = new URLSearchParams(query), { topics, page: number, invalidTopic } = newsQuery(params);
     if (invalidTopic) throw new DiscoveryFailure(404);
@@ -334,11 +377,15 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const schema = structured ? `<script id="foundry-structured-data" type="application/ld+json">${serializeStructuredData(structured)}</script>` : "";
   // Share cards carry the same branded title as the browser tab; image alt text stays the plain title.
   const shareTitle = page ? escape(publicTitle(url, page, status)) : "";
-  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="website"><meta property="og:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${shareTitle}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
+  const article = page?.facts?.type === "article" ? page.facts : undefined;
+  const articleTags = article ? `<meta property="article:published_time" content="${escape(article.datePublished)}">${article.dateModified ? `<meta property="article:modified_time" content="${escape(article.dateModified)}">` : ""}${article.keywords.map(tag => `<meta property="article:tag" content="${escape(tag)}">`).join("")}` : "";
+  // Every blog page advertises the feed for readers and browsers.
+  const feed = BLOG_PATH.test(url.pathname) ? `<link rel="alternate" type="application/rss+xml" title="Foundry Blog" href="${CANONICAL_ORIGIN}${BLOG_FEED_PATH}">` : "";
+  const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="${article ? "article" : "website"}">${articleTags}<meta property="og:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${shareTitle}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}${feed}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("title", { element: element => { if (page) { element.setInnerContent(publicTitle(url, page, status)); element.setAttribute("data-foundry-path", url.pathname); } } })
     .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || url.pathname === "/how-it-works" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
-    .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], #foundry-structured-data', { element: element => { element.remove(); } })
+    .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[property^="article:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], link[rel="alternate"][type="application/rss+xml"], #foundry-structured-data', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags + schema, { html: true }); } })
     .on("#root", { element: element => {
       if (!page) return;

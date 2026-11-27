@@ -1,4 +1,4 @@
-import { BookOpen, Package, ShieldCheck, UsersThree, X } from "@/components/icons";
+import { BookOpen, FileText, Package, ShieldCheck, UsersThree, X } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { PackageXRayMark } from "../components/BrandMarks";
@@ -8,8 +8,8 @@ import { pulseIsLive, pulseLabel } from "../domain/project-pulse";
 import type { FoundryEmbed } from "./homeApi";
 import { useProductImpression } from "../app/impressions";
 
-const KIND_LABEL = { product: "Marketplace", course: "Course", project: "Project" } as const;
-const KIND_ICON = { product: Package, course: BookOpen, project: UsersThree } as const;
+const KIND_LABEL = { product: "Marketplace", course: "Course", project: "Project", blog: "Blog" } as const;
+const KIND_ICON = { product: Package, course: BookOpen, project: UsersThree, blog: FileText } as const;
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 const plural = (count: number, one: string) => `${count} ${count === 1 ? one : `${one}s`}`;
 
@@ -21,7 +21,7 @@ function EmbedPicture({ embed }: { embed: FoundryEmbed }) {
       ? embed.thumbnailId &&
         courseFileUrl(embed.id, embed.thumbnailId, undefined, false, apiBase || undefined, "foundry")
       : embed.src;
-  const mediaId = embed.kind === "course" ? undefined : embed.mediaId;
+  const mediaId = embed.kind === "course" || embed.kind === "blog" ? undefined : embed.mediaId;
   const Icon = KIND_ICON[embed.kind];
   const art = (
     <span className="alloy-home-embed-art" aria-hidden="true">
@@ -45,8 +45,10 @@ function EmbedPicture({ embed }: { embed: FoundryEmbed }) {
   );
 }
 
-/** Price and inspection for a product, level and lessons for a course, activity and roles for a project. */
+/** Price and inspection for a product, level and lessons for a course, activity and roles for a
+ * project, the description for a blog post. */
 function EmbedFacts({ embed }: { embed: FoundryEmbed }) {
+  if (embed.kind === "blog") return <span className="alloy-home-embed-line">{embed.description}</span>;
   if (embed.kind === "product")
     return (
       <span className="alloy-home-embed-meta">
@@ -96,7 +98,7 @@ function EmbedFacts({ embed }: { embed: FoundryEmbed }) {
 }
 
 /**
- * A Foundry product, course or project inside a post, read live from Foundry: it opens the item's
+ * A Foundry product, course, project or blog post inside a post, read live from Foundry: it opens the item's
  * page. In the composer it only shows what will be posted (`interactive={false}`), with a button
  * to take attached work off.
  */

@@ -34,7 +34,7 @@ function usePreview(item: ShareItem) {
 
 function EmbedPreview({ item, embed }: { item: ShareItem; embed?: FoundryEmbed | null }) {
   const detail =
-    embed && embed.kind !== "project"
+    embed && (embed.kind === "product" || embed.kind === "course")
       ? [embed.priceLabel, embed.kind === "product" ? embed.storeName : embed.lessonCount ? `${embed.lessonCount} lessons` : undefined]
           .filter(Boolean)
           .join(" · ")

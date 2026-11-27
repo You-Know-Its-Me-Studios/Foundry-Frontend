@@ -728,15 +728,17 @@ function useDismiss(box: RefObject<HTMLElement | null>, open: boolean, close: ()
   }, [box, open, close]);
 }
 
-const KIND_NAME = { product: "Product", course: "Course", project: "Project" } as const;
+const KIND_NAME = { product: "Product", course: "Course", project: "Project", blog: "Blog Post" } as const;
 const attachableLine = (item: FoundryEmbed) =>
   item.kind === "product"
     ? [item.priceLabel, item.categoryLabel].filter(Boolean).join(" · ")
     : item.kind === "course"
       ? `${item.priceLabel} · ${item.lessonCount} ${item.lessonCount === 1 ? "Lesson" : "Lessons"}`
-      : item.tagline || `${item.openRoles} ${item.openRoles === 1 ? "Open Role" : "Open Roles"}`;
+      : item.kind === "blog"
+        ? item.description
+        : item.tagline || `${item.openRoles} ${item.openRoles === 1 ? "Open Role" : "Open Roles"}`;
 
-/** Attach from Foundry: the member's own published products and courses and public projects, up
+/** Attach from Foundry: the member's own published products, courses, blog posts and public projects, up
  * to ten of each, with a search of their titles to reach the rest. */
 function AttachMenu({ onPick }: { onPick: (item: FoundryEmbed) => void }) {
   const [open, setOpen] = useState(false),

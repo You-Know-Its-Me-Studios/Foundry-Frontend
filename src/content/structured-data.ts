@@ -32,7 +32,7 @@ const breadcrumbList = (path: string, crumbs: Breadcrumb[]) => ({
   }))
 });
 
-function entity(path: string, facts: PublicFacts) {
+function entity(path: string, facts: Exclude<PublicFacts, { type: "article" }>) {
   const url = origin + path, image = facts.image ? { image: facts.image } : {};
   const description = facts.description ? { description: facts.description } : {};
   if (facts.type === "person") return {
@@ -80,6 +80,20 @@ export function pageStructuredData(path: string, page?: StructuredPage): Record<
         ...(date(editorial?.publishedAt) ? { datePublished: editorial!.publishedAt } : {}),
         ...(date(editorial?.updatedAt) ? { dateModified: editorial!.updatedAt } : {})
       }, breadcrumbList(path, [{ name: "Learning", path: "/learning/courses" }, { name: headline, path }])]
+    };
+  }
+  if (page?.facts?.type === "article") {
+    const article = page.facts;
+    return {
+      "@context": "https://schema.org",
+      "@graph": [{
+        "@type": "Article", "@id": `${origin}${path}#article`,
+        headline: article.name, ...(article.description ? { description: article.description } : {}),
+        image: article.image || SOCIAL_IMAGE, url: origin + path, mainEntityOfPage: { "@type": "WebPage", "@id": origin + path },
+        datePublished: article.datePublished, ...(article.dateModified ? { dateModified: article.dateModified } : {}),
+        author: article.author ? { "@type": "Person", name: article.author.name, url: article.author.url } : publisher,
+        publisher, ...(article.keywords.length ? { keywords: article.keywords.join(", ") } : {})
+      }, breadcrumbList(path, [{ name: "Blog", path: "/blog" }, { name: article.name, path }])]
     };
   }
   if (!page?.breadcrumbs) return;

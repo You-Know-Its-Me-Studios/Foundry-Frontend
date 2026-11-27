@@ -65,7 +65,16 @@ export type FoundryEmbed =
       stageLabel?: string;
       openRoles: number;
       pulse: ProjectPulse | null;
-    });
+    })
+  | {
+      /** A Foundry blog post; `src` is its cover. */
+      kind: "blog";
+      id: string;
+      title: string;
+      href: string;
+      description: string;
+      src?: string;
+    };
 export type EmbedRef = { kind: FoundryEmbed["kind"]; id: string };
 
 export type HomePost = {

@@ -7,7 +7,7 @@ import { publicIndexCandidate } from "../src/domain/public-routes";
 import { serializeStructuredData } from "../src/content/structured-data";
 import { indexes } from "../src/domain/seo";
 
-type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string };
+type Env = { API_BASE_URL: string; PAYMENT_JOB_SECRET?: string; ASSETS?: Fetcher };
 
 /** The agent presentation of an eligible public page for a verified AI agent, or undefined to
  * serve the standard site. Eligible: canonical public pages (no query string). Unverified

@@ -227,6 +227,8 @@ function PlayRoute() {
 const onPlay = (pathname: string) =>
   isPlayHostname(window.location.hostname) || (servesPlayUnderPath() && /^\/play(?:\/|$)/.test(pathname));
 const News = lazyPage(() => import("./pages/News").then(module => ({ default: module.News })));
+const BlogIndex = lazyPage(() => import("./pages/BlogIndex").then(module => ({ default: module.BlogIndex })));
+const BlogPost = lazyPage(() => import("./pages/BlogPost").then(module => ({ default: module.BlogPost })));
 const Discovery = lazyPage(() =>
   import("./pages/Discovery").then(module => ({ default: module.Discovery }))
 );
@@ -543,6 +545,8 @@ const routes: RouteObject[] = [
         children: [
           { index: true, element: <Home /> },
           { path: "news", element: <News /> },
+          { path: "blog", element: <BlogIndex /> },
+          { path: "blog/:slug", element: <BlogPost /> },
           { path: "projects", element: <Discovery /> },
           { path: "people", element: <Discovery people /> },
           { path: "marketplace/seller-agreement", element: <SellerAgreement /> },

@@ -1,4 +1,5 @@
 import { EDITORIAL_PATHS } from "./editorial-paths.ts";
+import { BLOG_PATH } from "./blog.ts";
 
 export const CANONICAL_ORIGIN = "https://joinfoundry.xyz";
 export const DIRECTORY_PATHS = [
@@ -49,6 +50,7 @@ export function publicIndexCandidate(path: string) {
   return (
     (STATIC_PATHS.includes(path) ||
       ADDITIONAL_PUBLIC_PATHS.includes(path) ||
+      BLOG_PATH.test(path) ||
       publicDynamicPath(path)) &&
     !/\/learning\/courses\/[^/]+\/lessons\//.test(path)
   );

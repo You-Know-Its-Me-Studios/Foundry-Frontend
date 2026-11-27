@@ -35,7 +35,7 @@ export function emptyPublicView(): ViewData {
   };
 }
 export function publicResourceKey(key: string): boolean {
-  return /^(?:catalog:|data:(?:home|project|person|options):|course(?:s:false:|-overview:|-read-overview:|-lesson:|-completions:|-reviews:|-history:|-linked-records:)|profile-portfolio:|learning:(?:resources|sessions):|record:(?:resources|sessions):|market-(?:search|product|store):|portfolio:|news:|policy:|pricing$)/.test(
+  return /^(?:catalog:|data:(?:home|project|person|options):|course(?:s:false:|-overview:|-read-overview:|-lesson:|-completions:|-reviews:|-history:|-linked-records:)|profile-portfolio:|learning:(?:resources|sessions):|record:(?:resources|sessions):|market-(?:search|product|store):|portfolio:|news:|policy:|pricing$|blog-(?:index$|post:|author:))/.test(
     key
   );
 }

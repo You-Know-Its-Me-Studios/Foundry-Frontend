@@ -3,7 +3,9 @@ export interface Breadcrumb { name: string; path: string }
 export type PublicFacts =
   | { type: "person"; name: string; description?: string; image?: string; skills: string[] }
   | { type: "product"; name: string; description?: string; image?: string; price: number; currency: string; availability: "InStock" | "PreOrder" }
-  | { type: "event"; name: string; description?: string; image?: string; startDate: string; endDate?: string };
+  | { type: "event"; name: string; description?: string; image?: string; startDate: string; endDate?: string }
+  /** A blog post, built at the edge from the post itself (never sent by the discovery API). */
+  | { type: "article"; name: string; description?: string; image?: string; datePublished: string; dateModified?: string; author?: { name: string; url: string }; keywords: string[] };
 
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const optionalString = (value: unknown) => value === undefined || typeof value === "string";

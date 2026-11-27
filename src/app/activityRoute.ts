@@ -15,6 +15,7 @@ export function routePattern(path: string): string {
     "/projects",
     "/people",
     "/pricing",
+    "/blog",
     "/developers/mcp",
     "/help",
     "/workspace",
@@ -26,6 +27,7 @@ export function routePattern(path: string): string {
   const shapes: [RegExp, string][] = [
     [/^\/marketplace\/products\/[^/]+$/, "/marketplace/products/:id"],
     [/^\/stores\/[^/]+$/, "/stores/:id"],
+    [/^\/blog\/[^/]+$/, "/blog/:slug"],
     [/^\/projects\/new$/, "/projects/new"],
     [/^\/projects\/[^/]+\/edit$/, "/projects/:id/edit"],
     [/^\/projects\/[^/]+$/, "/projects/:id"],
