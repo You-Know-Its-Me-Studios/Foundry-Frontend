@@ -9,6 +9,7 @@ import { clockLabel, dollars, durationLabel, playApi, priceLabel, type PlayCard,
 import { useSignIn, usePlayMe } from "./PlayApp";
 import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
 import { RatingBadge } from "../components/RatingBadge";
+import { supportContactEmail } from "../content/legal-contact";
 
 /** Loads a Play resource, keeping its error for a retry. */
 export function usePlayResource<T>(load: () => Promise<T>, deps: unknown[]) {
@@ -466,7 +467,9 @@ export function PlayHelp() {
           {topic.body.map(line => <p key={line}>{line}</p>)}
         </section>
       ))}
-      <p className="play-muted">Still stuck? Email support from the Contact link on the sign-in page.</p>
+      <p className="play-muted">
+        Still stuck? Email <a href={`mailto:${supportContactEmail}?subject=Play%20Help`}>{supportContactEmail}</a>.
+      </p>
     </div>
   );
 }
