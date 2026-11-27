@@ -299,9 +299,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-27-play-1",
-    "publicVersion": "3.24",
-    "effectiveAt": "2026-11-27T03:00:00.000Z",
+    "version": "2026-11-27-play-deletion-1",
+    "publicVersion": "3.25",
+    "effectiveAt": "2026-11-27T04:00:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -475,7 +475,8 @@
           "If you play without signing in, we use the Play visitor cookie: a random identifier, signed by Foundry, that applies the same limits to your browser. It isn’t connected to an account and lasts up to 400 days. When you are signed in, your account is used instead.",
           "Creators see statistics for their own games: plays, active playtime, unique players, demo plays, the share of signed-in demo players who bought the game, and sales. Statistics record each player under a one-way code, not an account, count at most 4 hours per player per game per day, and never count the game’s creator or their staff, automated visits, or a browser whose don’t-count-my-visits setting belongs to someone who manages the game. Creators don’t see who played.",
           "Games run on a separate site, games.joinfoundry.xyz, inside a sandboxed frame, and can’t use your Foundry session. All games share that site’s browser storage, so data one game saves in your browser may be readable by another game. Only enter personal information in a game you trust.",
-          "Play Pass and game purchases are paid through Stripe like other Foundry payments, as described in Payments and Financial Information. Play notifications appear on Foundry Play; we email them only for the kinds you turn on in your Play account, and you can turn each one off from the link in the email. We keep these records for as long as they are needed for these purposes, as described in Retention and Removal."
+          "Play Pass and game purchases are paid through Stripe like other Foundry payments, as described in Payments and Financial Information. Play notifications appear on Foundry Play; we email them only for the kinds you turn on in your Play account, and you can turn each one off from the link in the email. We keep these records for as long as they are needed for these purposes, as described in Retention and Removal.",
+          "When you delete your account, we delete your Play records: your playtime, free-hour and demo records, your Play notifications and settings, your Play Pass record, and the stat rows counted under your one-way code. A Play Pass that is still billing is cancelled, and payments already made aren’t refunded. While a deletion is scheduled, Play Pass doesn’t renew, and stopping the deletion turns renewal back on. Creators’ statistics keep only daily totals, which don’t identify you. Orders and receipts for games you bought are kept like other purchase records."
         ]
       },
       {
