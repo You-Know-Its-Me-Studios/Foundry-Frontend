@@ -104,7 +104,7 @@ export function ProoflineProgress({ profileId, version }: { profileId: string; v
             {status.earned
               ? "Your Proofline badge is live on your Profile, Storefront and Package X-Ray cards."
               : `${status.completedCount} of ${status.totalCount} milestones complete`}{" "}
-            <Link className="text-link" to="/security#proofline">
+            <Link className="text-link" to="/help/foundry/security-and-trust#proofline">
               About Proofline
             </Link>
           </p>

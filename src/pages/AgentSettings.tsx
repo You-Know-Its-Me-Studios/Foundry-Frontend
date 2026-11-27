@@ -92,7 +92,7 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
         </div>
       </div>
       <p className="small muted">
-        Prefer not to sign in from the app? Create a personal token below and use it instead. <Link to="/developers/mcp">How AI agents work with Foundry</Link>
+        Prefer not to sign in from the app? Create a personal token below and use it instead. <Link to="/help/developers/mcp">How AI agents work with Foundry</Link>
       </p>
     </section>
   );

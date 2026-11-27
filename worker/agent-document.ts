@@ -153,7 +153,7 @@ const escapeHtml = (value: string) =>
 /** Foundry's primary public destinations, as on every page's navigation. */
 const SITE_LINKS: [string, string][] = [
   ["/", "Home"], ["/projects", "Projects"], ["/people", "People"], ["/learning/courses", "Learning"],
-  ["/marketplace", "Marketplace"], ["/pricing", "Pricing"], ["/how-it-works", "How It Works"], ["/about", "About"], ["/help", "Help"]
+  ["/marketplace", "Marketplace"], ["/pricing", "Pricing"], ["/help/foundry/how-it-works", "How It Works"], ["/about", "About"], ["/help", "Help"]
 ];
 
 export function renderAgentDocument(input: {

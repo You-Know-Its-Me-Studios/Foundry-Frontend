@@ -16,6 +16,12 @@ export const servesPlayUnderPath = (hostname = browserHostname()) =>
 /** A link to a Play page from Foundry or Alloy: Play's own host, or /play where Play is served
  * under a path (locally and on the dev preview). */
 export const playUrl = (path: string) => (servesPlayUnderPath() ? `/play${path}` : `${PLAY_ORIGIN}${path}`);
+/** A Foundry page from Play or Alloy: Foundry's host, or the same host where Foundry serves them
+ * under a path (locally and on the dev preview). */
+export const foundryUrl = (path: string) => {
+  const host = browserHostname();
+  return isPlayHostname(host) || isAlloyHostname(host) ? `${FOUNDRY_ORIGIN}${path}` : path;
+};
 /** A Play address on the current host: the root on Play's host, /play locally and on the dev preview. */
 export function playPath(path: string) {
   if (isPlayHostname(browserHostname())) return path;

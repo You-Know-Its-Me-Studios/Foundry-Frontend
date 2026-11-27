@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent } from "react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
@@ -6,8 +6,8 @@ import { Unavailable } from "../components/ui";
 import { Avatar } from "../components/ui/cards";
 import { PageLoader } from "../components/loading/Loaders";
 import { BlogComments } from "../components/BlogComments";
+import { MarkdownBody } from "../components/MarkdownBody";
 import { useExpansion } from "../app/expansion";
-import { useApp } from "../app/state";
 import { useBlogFeedLink } from "../app/blogFeed";
 import { brandedTitle } from "../domain/page-title";
 import { blogDate } from "../domain/blog";
@@ -20,7 +20,6 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
  * the edge serves it in the page's first HTML. */
 export function BlogPost() {
   const { slug = "" } = useParams();
-  const { toast } = useApp();
   const post = useExpansion(`blog-post:${slug}`, () => blogService.post(slug));
   const authorId = post.data?.authorId;
   const author = useExpansion(`blog-author:${authorId || ""}`, () => blogService.author(authorId!), { enabled: !!authorId });
@@ -35,19 +34,6 @@ export function BlogPost() {
   }, [post.error, post.data]);
   if (!post.data) return post.error ? <Unavailable label="Post" /> : <PageLoader label="Loading the post" />;
   const value = post.data;
-  // Each code block's Copy button copies that block's code.
-  const copy = (event: MouseEvent<HTMLDivElement>) => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-copy-code]");
-    if (!button) return;
-    const code = button.closest(".blog-code")?.querySelector("code")?.textContent || "";
-    navigator.clipboard
-      .writeText(code)
-      .then(() => {
-        button.textContent = "Copied";
-        window.setTimeout(() => (button.textContent = "Copy"), 1600);
-      })
-      .catch(() => toast("Your browser didn't allow copying. Select the code and copy it instead."));
-  };
   return (
     <PageFrame className="prose-page blog-post-page">
       <article className="blog-post">
@@ -74,7 +60,7 @@ export function BlogPost() {
           </p>
         </div>
         {value.cover && <img className="blog-cover" src={value.cover} alt="" decoding="async" />}
-        <div className="blog-body" onClick={copy} dangerouslySetInnerHTML={{ __html: value.html }} />
+        <MarkdownBody html={value.html} />
         {value.tags.length > 0 && (
           <ul className="blog-item-tags" aria-label="Tags">
             {value.tags.map(tag => (

@@ -237,7 +237,7 @@ const pillars = [
     title: "Alloy Workspaces",
     summary:
       "Team chat, Kanban with file scope locks, Workbench reviews, and session handoffs for coding agents over MCP.",
-    links: [{ to: "/how-it-works", label: "See How Foundry and Alloy Work" }]
+    links: [{ to: "/help/foundry/how-it-works", label: "See How Foundry and Alloy Work" }]
   },
   {
     title: "Learning & Projects",

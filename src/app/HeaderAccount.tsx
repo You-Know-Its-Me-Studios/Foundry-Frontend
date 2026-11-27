@@ -35,7 +35,7 @@ const workspaceLinks = [
 const accountLinks = [
   { to: "/workspace/billing", label: "Billing & Usage", Icon: CreditCard },
   { to: "/workspace/settings", label: "Profile & Account", Icon: Gear },
-  { to: "/help", label: "Help & Support", Icon: Question }
+  { to: "/help", label: "Help & Docs", Icon: Question }
 ];
 
 export function HeaderAccount() {

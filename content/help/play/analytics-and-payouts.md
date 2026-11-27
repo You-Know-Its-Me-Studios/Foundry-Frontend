@@ -1,0 +1,64 @@
+---
+title: "Analytics and Payouts"
+description: "Read your game's plays, active playtime, players, demo conversion and sales in Play Studio, set up payouts for paid games, and handle orders, refunds and storage."
+keywords: [analytics, stats, plays, playtime, unique players, demo conversion, sales, payouts, stripe, orders, refunds, platform fee, storage]
+---
+
+Play Studio shows how each game is played and sold, and is where you set up payouts and handle orders for paid games. Analytics are on each game's page. Orders, storage and payouts are on the Play Studio home page.
+
+## Game Analytics
+
+Open a game in Play Studio and find **Analytics**. Choose a period: the last 7, 30 or 90 days, counted in UTC days.
+
+| Number | What it counts |
+| --- | --- |
+| Plays | Times someone started the full game and actually played. Each launch counts once. |
+| Active playtime | Active seconds of play, including demos, counted the same way as free hours. |
+| Unique players | Different players in the period. |
+| Demo plays | Times someone started the demo and actually played. |
+| Demo to purchase | Of the signed-in players who played the demo in the period, the share who own the game. It shows "None yet" until a signed-in player has tried the demo. |
+| Sales | Orders paid in the period, their gross amount, and how many were refunded in full. |
+
+The game's public page also shows its total plays, and Play's **Trending This Week** row ranks games by real playtime over the last seven days.
+
+### What Never Counts
+
+Only real play counts, so the numbers leave out:
+
+- you and your store's staff, including Preview;
+- automated visits;
+- any browser where someone who manages the game turned on "Don't count my visits on this browser" in Foundry's creator analytics.
+
+Playtime counts at most 4 hours per player per game per day. Players are counted under one-way codes, so you see totals, never who played. These are statistics only: nothing is paid based on plays or playtime. Play games' numbers appear here, not in Foundry's creator analytics.
+
+## Set Up Payouts
+
+You need payouts set up before you can publish a paid game. Free games don't need them. Only your store's owner can set them up.
+
+1. On the Play Studio home page, find **Payouts**.
+2. Choose your country if Play Studio asks, then choose **Set up payouts**.
+3. Complete Stripe's setup, the same one Marketplace sellers use. It returns you to Play Studio.
+
+Back in Play Studio, the page says "Back from payout setup. Your status below updates once Stripe confirms it." If Stripe still needs something, the button reads **Finish payout setup**. When everything is done, Payouts says "Payouts are set up. Paid games can be published." If it says "Payouts aren't available right now", paid selling is turned off for the moment.
+
+Publishing a paid game also needs a verified identity and acceptance of the Seller Agreement. See [Rate and Publish Your Game](/help/play/ratings-and-publishing#before-you-publish).
+
+### How Money Reaches You
+
+Sales are charged on your own connected Stripe account, the same account Marketplace sales use, so you're the seller of record. Foundry's platform fee for your membership is taken from each sale, as on other sales on Foundry. Current fees are on [Pricing](/pricing). For payout timing and refunds in more detail, see [Payouts and Refunds](/help/foundry/payouts-and-refunds). The legal terms are in the [Marketplace Seller Agreement](/marketplace/seller-agreement).
+
+## Orders and Refunds
+
+**Orders** on the Play Studio home page lists sales of your paid games: the game, the buyer's name, the date, the amount, and whether it was refunded or partly refunded. Buyers' refund and support requests appear under each order.
+
+- **Messages** opens the conversation, where you can reply.
+- **Mark resolved** closes a request.
+- **Issue a refund** is for the store owner only. Enter an amount up to what's left on the order and a reason of at least 10 characters, which is kept with the order, then choose **Refund**. The buyer is refunded through Stripe.
+
+When you refund, Foundry's fee is returned in proportion. A buyer who gets the full price back no longer owns the game.
+
+Buyers ask for refunds under the refund policy you chose in the game's **Price** section, which they see before they pay. If a request goes seven days without your answer, the buyer can ask Foundry support to step in.
+
+## Storage Use
+
+**Storage** on the Play Studio home page shows how much you've used of your limit, across everything you store on Foundry. Game builds and demos count with everything else. See [Memberships and Storage](/help/foundry/memberships-and-storage).

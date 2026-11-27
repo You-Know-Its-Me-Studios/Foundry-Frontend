@@ -1,0 +1,48 @@
+{
+  "sections": [
+    {
+      "id": "foundry",
+      "title": "Foundry",
+      "description": "Accounts, profiles, projects, learning, the Marketplace and memberships.",
+      "groups": [
+        { "title": "Getting Started", "articles": ["how-it-works", "create-an-account"] },
+        { "title": "Account and Security", "articles": ["account-and-sign-in", "two-factor-authentication", "identity-verification", "security-and-trust"] },
+        { "title": "Profiles", "articles": ["profiles-and-proofline"] },
+        { "title": "Projects and Collaboration", "articles": ["projects-and-collaboration", "openings-applications-and-offers"] },
+        { "title": "Learning", "articles": ["courses", "sessions-and-challenges"] },
+        { "title": "Marketplace", "articles": ["buying-on-the-marketplace", "selling-and-storefronts", "payouts-and-refunds", "package-xray", "content-ratings"] },
+        { "title": "Memberships", "articles": ["memberships-and-storage"] },
+        { "title": "Privacy and Safety", "articles": ["privacy-and-your-data", "reporting-and-moderation"] }
+      ]
+    },
+    {
+      "id": "alloy",
+      "title": "Alloy",
+      "description": "Hubs, Rooms, the Home feed, Workbench and Amity, with the same account as Foundry.",
+      "groups": [
+        { "title": "Getting Started", "articles": ["what-is-alloy"] },
+        { "title": "Using Alloy", "articles": ["home-feed-and-follows", "hubs-rooms-and-threads", "workbench-and-shared-builds", "amity", "notifications"] },
+        { "title": "Safety", "articles": ["privacy-and-safety"] }
+      ]
+    },
+    {
+      "id": "play",
+      "title": "Play",
+      "description": "Playing games on Foundry Play, Play Pass, and publishing your own games with Play Studio.",
+      "groups": [
+        { "title": "Playing Games", "articles": ["playing-games", "play-pass-and-buying", "content-ratings-and-identity", "troubleshooting"] },
+        { "title": "Play Studio", "articles": ["create-a-game", "upload-a-build", "ratings-and-publishing", "achievements-and-leaderboards", "analytics-and-payouts"] }
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Developers",
+      "description": "Foundry MCP for AI agents, the Foundry Play SDK and the Course SDK.",
+      "groups": [
+        { "title": "Foundry MCP and AI Agents", "articles": ["mcp", "mcp-clients", "mcp-permissions", "mcp-tools", "mcp-privacy"] },
+        { "title": "Foundry Play SDK", "articles": ["play-sdk", "play-sdk-platform-rules", "play-sdk-manifest", "play-sdk-api", "play-sdk-cli", "play-sdk-web-engines", "play-sdk-godot", "play-sdk-unity", "play-sdk-ai-agents"] },
+        { "title": "Course SDK", "articles": ["course-sdk"] }
+      ]
+    }
+  ]
+}

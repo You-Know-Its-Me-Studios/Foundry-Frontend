@@ -525,7 +525,7 @@ export function ProofStrip({ profileId }: { profileId: string }) {
           <li key={fact}>{fact}</li>
         ))}
       </ul>
-      <Link className="small text-link" to="/security#proofline">
+      <Link className="small text-link" to="/help/foundry/security-and-trust#proofline">
         About Proofline
       </Link>
     </section>

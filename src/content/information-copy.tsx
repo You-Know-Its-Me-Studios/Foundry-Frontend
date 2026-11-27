@@ -89,7 +89,7 @@ export const pages: Record<string, PageCopy> = {
               certifying an entire skill set.
             </p>
             <p>
-              <Link to="/security#proofline">Proofline</Link>, Foundry&apos;s green approval mark,
+              <Link to="/help/foundry/security-and-trust#proofline">Proofline</Link>, Foundry&apos;s green approval mark,
               is earned from what the platform records: a verified identity, shipped work, real
               traction and a profile in good standing. It cannot be bought.
             </p>
@@ -116,7 +116,7 @@ export const pages: Record<string, PageCopy> = {
             <Link to="/marketplace">Marketplace</Link> connects games, tools, assets and other
             digital products with their creators. Review the deliverables, compatibility, license
             and update terms, then keep acquired products in your Library. Every release file is
-            inspected by <Link to="/security#package-xray">Package X-Ray</Link> before anyone can
+            inspected by <Link to="/help/foundry/security-and-trust#package-xray">Package X-Ray</Link> before anyone can
             download it. Creators start with a private storefront draft and complete seller setup
             before publishing.
           </p>
@@ -145,180 +145,12 @@ export const pages: Record<string, PageCopy> = {
             </p>
             <p>
               For support or questions about the service, contact {contact}. Send legal and privacy
-              requests to {legalContact}. Read the <Link to="/security">Security & Trust</Link>{" "}
+              requests to {legalContact}. Read the <Link to="/help/foundry/security-and-trust">Security & Trust</Link>{" "}
               overview, <Link to="/terms">Terms of Service</Link>,{" "}
               <Link to="/privacy">Privacy Policy</Link>, and{" "}
               <Link to="/guidelines">Community Guidelines</Link>.
             </p>
           </>
-        )
-      }
-    ]
-  },
-  security: {
-    title: "Security & Trust",
-    intro:
-      "How Package X-Ray inspects uploaded files, how Proofline is earned, and how Foundry isolates downloads, processes payments, and protects member accounts and identity verification data.",
-    sections: [
-      {
-        id: "files",
-        title: "Automated File Inspection & Isolated Delivery",
-        body: (
-          <>
-            <p>
-              Every file uploaded to Foundry, Alloy, Courses, or the Marketplace passes automated
-              file inspection and a known-threat check before it becomes downloadable, and each
-              Marketplace release file gets a <a href="#package-xray">Package X-Ray</a> summary.
-              Files that fail inspection or trigger a threat detection are quarantined and blocked
-              from distribution.
-            </p>
-            <p>
-              Approved downloads are served from isolated Cloudflare R2 delivery origins using
-              short-lived, signed access links. For ZIP packages where the creator enables preview,
-              buyers can inspect the file tree and README directly in the browser via{" "}
-              <strong>What’s Inside</strong> before downloading anything to their machine.
-            </p>
-          </>
-        )
-      },
-      {
-        id: "package-xray",
-        title: "Package X-Ray",
-        body: (
-          <>
-            <p>
-              Package X-Ray inspects every Marketplace release file before anyone can download it.
-              It reads files without running them: archives are opened within fixed size and
-              file-count limits, and binaries and PDFs are examined as data. Nothing in a package is
-              executed.
-            </p>
-            <p>Each file&apos;s Package X-Ray card shows buyers:</p>
-            <ul>
-              <li>Whether it holds readable source or compiled binaries, broken down by file extension.</li>
-              <li>The public hostnames the package names, so you can see where it may connect.</li>
-              <li>The kinds of system access its code refers to, such as files, processes or the network.</li>
-              <li>Its SHA-256 checksum, so a download can be checked against it.</li>
-              <li>A Files &amp; README preview of the package, when the seller turns it on.</li>
-            </ul>
-            <p>
-              Package X-Ray never shows a seller&apos;s source code, file contents, names or secrets;
-              it reports counts, categories and hostnames only. It is an automated static summary,
-              not a guarantee that a file is safe. Review a package before you run it, and report
-              anything suspicious from its listing.
-            </p>
-          </>
-        )
-      },
-      {
-        id: "proofline",
-        title: "Proofline",
-        body: (
-          <>
-            <p>
-              The green Proofline mark appears on a member&apos;s Profile, Storefront and Package
-              X-Ray cards when Foundry&apos;s records show all four milestones:
-            </p>
-            <ol>
-              <li>
-                <strong>Verified identity.</strong> Government-ID verification through Didit.
-              </li>
-              <li>
-                <strong>Shipped work.</strong> At least one listed Marketplace product, with its
-                files cleared by Package X-Ray, or a published course.
-              </li>
-              <li>
-                <strong>Real traction.</strong> 5 unique members across your work through
-                purchases, free claims, downloads or course enrollments, or 1 accepted team role on a
-                public project.
-              </li>
-              <li>
-                <strong>Complete profile in good standing.</strong> A profile photo and bio, and no
-                active restriction on the account.
-              </li>
-            </ol>
-            <p>
-              Proofline is computed automatically from platform activity each time it is shown. It
-              cannot be bought, requested or edited by hand, and it is removed on its own if a
-              milestone stops holding, such as when an account&apos;s standing changes. Track your
-              progress in <Link to="/workspace/settings?tab=profile">Profile Settings</Link>.
-            </p>
-          </>
-        )
-      },
-      {
-        id: "payments",
-        title: "Direct Stripe Payments & Zero Payout Holds",
-        body: (
-          <>
-            <p>
-              All paid memberships and Marketplace transactions are processed by Stripe. Foundry
-              never sees or stores full credit card numbers or bank account credentials.
-            </p>
-            <p>
-              Paid Marketplace sales run as direct charges on the seller’s own Stripe Connected
-              Account. Sellers receive payouts directly on Stripe’s schedule rather than waiting on
-              Foundry to hold or manually release funds.
-            </p>
-          </>
-        )
-      },
-      {
-        id: "accounts",
-        title: "Account Protection & Abuse Prevention",
-        body: (
-          <>
-            <p>
-              Passwords are stored as salted hashes, application sessions use HTTP-only cookies, and
-              members can enable TOTP multi-factor authentication (MFA) and review or revoke
-              signed-in devices from Account & Sign-In settings.
-            </p>
-            <p>
-              Authentication endpoints and anonymous free downloads are protected by Cloudflare
-              Turnstile and rate limiting to block automated credential stuffing and download abuse.
-            </p>
-          </>
-        )
-      },
-      {
-        id: "identity",
-        title: "Privacy-First Identity Verification",
-        body: (
-          <p>
-            Paid selling requires government-ID verification handled by Didit. Foundry receives only
-            the verification decision and check references, never your ID images, selfie, or face
-            data. Didit destroys captured verification images and biometric data within 30 days. See
-            the{" "}
-            <Link to="/biometric-data-policy" target="_blank" rel="noopener noreferrer">
-              Biometric Data Policy
-            </Link>{" "}
-            for full details. A verified identity is also the first{" "}
-            <a href="#proofline">Proofline</a> milestone.
-          </p>
-        )
-      },
-      {
-        id: "status",
-        title: "Live Uptime & Service Status",
-        body: (
-          <p>
-            Check live availability and incident history for Foundry Web, Foundry API, and Alloy
-            Workspaces anytime at{" "}
-            <a href="https://status.joinfoundry.xyz" target="_blank" rel="noopener noreferrer">
-              status.joinfoundry.xyz
-            </a>
-            .
-          </p>
-        )
-      },
-      {
-        id: "reporting",
-        title: "Reporting Vulnerabilities or Malicious Files",
-        body: (
-          <p>
-            If you discover a security issue, suspicious package, or rights violation, report it
-            directly from the listing or email {legalContact} (or {contact} for general account
-            support).
-          </p>
         )
       }
     ]
@@ -429,168 +261,6 @@ export const pages: Record<string, PageCopy> = {
       }
     ]
   },
-  "how-it-works": {
-    title: "How It Works",
-    intro:
-      "Ship and sell inspected packages, build with your team and coding agents in Alloy, and earn proof of work nobody can type in.",
-    sections: [
-      {
-        id: "sell",
-        title: "Ship & Sell With Package X-Ray",
-        body: (
-          <>
-            <p className="how-it-works-step-lead">
-              Sell tools, agent hooks, MCPs, templates, games and assets, and get paid directly.
-            </p>
-            <ul className="how-it-works-points">
-              <li>
-                Payouts go straight to your own Stripe account. Foundry&apos;s platform fee is 1% to 5%
-                of each paid sale, depending on your membership; payment processing and taxes are
-                separate.
-              </li>
-              <li>
-                Every upload is inspected before anyone can download it. Nothing in a package is
-                executed, and files that need review stay private.
-              </li>
-              <li>
-                Package X-Ray gives buyers a static summary of each file: readable source or
-                binaries, the public hosts it names and the system areas it touches.
-              </li>
-              <li>
-                When the seller turns it on, buyers preview a package&apos;s file list and README, and
-                every release file shows its SHA-256 so a download can be checked.
-              </li>
-            </ul>
-            <div className="how-it-works-links">
-              <Link className="button small" to="/marketplace">
-                Visit Marketplace
-              </Link>
-              <Link className="button subtle small" to="/marketplace/sell">
-                Start Selling
-              </Link>
-            </div>
-          </>
-        )
-      },
-      {
-        id: "build",
-        title: "Build Together in Alloy (Humans + Coding Agents)",
-        body: (
-          <>
-            <p className="how-it-works-step-lead">
-              Find the right people, agree the work, then build it with your team and your coding
-              agents.
-            </p>
-            <ul className="how-it-works-points">
-              <li>
-                Find collaborators on People and Projects. Apply with relevant work; owners shortlist,
-                discuss and offer terms. Applying requires sign-in and verified email.
-              </li>
-              <li>
-                Agree scope, responsibilities and compensation before work starts. Accepting an offer
-                records that exact revision and your team membership.
-              </li>
-              <li>
-                Alloy Hubs and Rooms hold the conversation. The Kanban Board tracks the work, and file
-                Scope Locks show who is changing which files.
-              </li>
-              <li>
-                The Workbench gathers builds and iterations for review, with observations pinned to
-                the exact spot or moment.
-              </li>
-              <li>
-                Session Capsules hand work from one session to the next. Foundry&apos;s MCP server lets
-                Claude, ChatGPT, Claude Code, Codex and Cursor read team context, claim file scope and
-                post capsules, only in the areas you allow.{" "}
-                <Link to="/developers/mcp">Connect an AI agent</Link>.
-              </li>
-              <li>
-                Amity AI helps inside Alloy. People stay responsible for decisions, review and
-                permissions.
-              </li>
-            </ul>
-            <div className="how-it-works-links">
-              <Link className="button small" to="/people">
-                Find Collaborators
-              </Link>
-              <Link className="button subtle small" to="/projects">
-                Explore Projects
-              </Link>
-            </div>
-          </>
-        )
-      },
-      {
-        id: "proofline",
-        title: "Earn Your Proofline",
-        body: (
-          <>
-            <p className="how-it-works-step-lead">
-              Your profile shows proof of work Foundry counts from its own records, so nobody can
-              type it in.
-            </p>
-            <ul className="how-it-works-points">
-              <li>
-                Shipped products and courses, acquisitions, enrollments, team roles and Alloy activity
-                appear on your profile automatically.
-              </li>
-              <li>
-                Public projects show a Project Pulse: how recently the team closed tasks, shipped
-                builds or posted updates.
-              </li>
-              <li>
-                Proofline Approved takes four milestones: a verified identity, shipped work, real
-                traction (5 unique members across your work, or an accepted team role) and a complete
-                profile in good standing.
-              </li>
-              <li>
-                The badge shows on your Profile, Storefront and Package X-Ray cards, and leaves on its
-                own if a milestone stops holding. Track your progress on your Workspace profile.
-              </li>
-            </ul>
-            <div className="how-it-works-links">
-              <Link className="button small" to="/workspace/settings">
-                Edit Your Profile
-              </Link>
-              <Link className="button subtle small" to="/projects/new">
-                Start a Project
-              </Link>
-              <Link className="button subtle small" to="/workspace">
-                Open Your Workspace
-              </Link>
-            </div>
-          </>
-        )
-      },
-      {
-        id: "learn",
-        title: "Teach & Learn Practical Workflows",
-        body: (
-          <>
-            <p className="how-it-works-step-lead">
-              Learn from people shipping the work, and teach what you ship.
-            </p>
-            <ul className="how-it-works-points">
-              <li>Self-paced Courses with lessons, tests and downloadable files.</li>
-              <li>
-                Challenges, and Sprints: weekend game jams and short build sprints where a team builds
-                in its own Alloy Hub and submits something people can play.
-              </li>
-              <li>
-                Courses link to their companion Marketplace products and show graduates building in
-                public projects.
-              </li>
-            </ul>
-            <div className="how-it-works-links">
-              <Link className="button small" to="/learning">
-                Explore Learning
-              </Link>
-            </div>
-          </>
-        )
-      }
-    ]
-  },
 };
 export const faq: { id: string; title: string; items: [string, ReactNode][] }[] = [
   {
@@ -628,7 +298,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           public project) and a complete profile in good standing. It cannot be bought, and it leaves
           on its own if a milestone stops holding. Track your progress in{" "}
           <Link to="/workspace/settings?tab=profile">Profile Settings</Link>.{" "}
-          <Link to="/security#proofline">About Proofline</Link>
+          <Link to="/help/foundry/security-and-trust#proofline">About Proofline</Link>
         </p>
       ],
       [
@@ -842,8 +512,9 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         "How Do I Publish a Product?",
         <p>
           Choose <Link to="/marketplace/sell">Start Selling</Link> and create a private storefront
-          with a name and address. Complete identity verification and sign the separate Marketplace
-          Seller Agreement. Create a draft, add previews and policies, then upload a usable release.
+          with a name and address. Free products need a verified email. To sell paid products, also
+          complete identity verification, sign the separate Marketplace Seller Agreement and connect
+          payments. Create a draft, add previews and policies, then upload a usable release.
           Files stay private until file inspection passes. Inspection checks structure and available
           threat data; it does not guarantee safety. Preorders need an announced date within 180
           days and clearly describe the future deliverable.
@@ -856,7 +527,7 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
           Nothing is executed. Each file&apos;s card shows readable source or binaries, the public
           hosts it names, the system access it refers to and its SHA-256 checksum, without showing
           the seller&apos;s source code. It is a static summary, not a safety guarantee.{" "}
-          <Link to="/security#package-xray">How Package X-Ray works</Link>
+          <Link to="/help/foundry/security-and-trust#package-xray">How Package X-Ray works</Link>
         </p>
       ],
       [

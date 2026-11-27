@@ -17,6 +17,8 @@ public/sitemaps/
 public/sitemap-pages.xml
 # Built from content/blog by scripts/build-blog.mjs.
 public/blog/
+# Built from content/help by scripts/build-help.mjs.
+public/help/
 
 .local/
 *.backup.enc

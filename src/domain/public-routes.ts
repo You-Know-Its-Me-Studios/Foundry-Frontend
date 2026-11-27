@@ -1,5 +1,6 @@
 import { EDITORIAL_PATHS } from "./editorial-paths.ts";
 import { BLOG_PATH } from "./blog.ts";
+import { HELP_PATH } from "./help.ts";
 
 export const CANONICAL_ORIGIN = "https://joinfoundry.xyz";
 export const DIRECTORY_PATHS = [
@@ -11,7 +12,7 @@ export const DIRECTORY_PATHS = [
   "/learning/challenges",
   "/marketplace"
 ];
-export const INFORMATION_PATHS = ["/about", "/security", "/how-it-works", "/help", "/biometric-data-policy"];
+export const INFORMATION_PATHS = ["/about", "/biometric-data-policy"];
 export const POLICY_PATHS: Record<string, string> = {
   "/terms": "terms",
   "/privacy": "privacy",
@@ -27,7 +28,6 @@ export const STATIC_PATHS = [
   "/learning/start/project",
   "/learning/start/work",
   "/roadmap",
-  "/developers/mcp",
   ...EDITORIAL_PATHS
 ];
 export const ADDITIONAL_PUBLIC_PATHS = ["/news", "/pricing"];
@@ -51,6 +51,7 @@ export function publicIndexCandidate(path: string) {
     (STATIC_PATHS.includes(path) ||
       ADDITIONAL_PUBLIC_PATHS.includes(path) ||
       BLOG_PATH.test(path) ||
+      HELP_PATH.test(path) ||
       publicDynamicPath(path)) &&
     !/\/learning\/courses\/[^/]+\/lessons\//.test(path)
   );

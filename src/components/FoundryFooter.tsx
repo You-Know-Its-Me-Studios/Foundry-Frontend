@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "./ApplicationNavigation";
-import { legalContactEmail, supportContactEmail } from "../content/legal-contact";
+import { legalContactEmail } from "../content/legal-contact";
 import { useFleetingBoil } from "../app/fleetingBoil";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
 
@@ -34,18 +34,11 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
       <nav aria-label="About Foundry">
         <strong>Foundry</strong>
         <Link to="/about">About</Link>
-        <Link to="/how-it-works">How It Works</Link>
-        <Link to="/developers/mcp">AI Agents &amp; MCP</Link>
         <Link to="/pricing">Pricing</Link>
         <Link to="/blog">Blog</Link>
         <Link to="/news">News</Link>
         <Link to="/roadmap">Roadmap</Link>
-        <Link to="/security">Security & Trust</Link>
-        <a href="https://status.joinfoundry.xyz" target="_blank" rel="noopener noreferrer">
-          System Status
-        </a>
-        <Link to="/help">Help & FAQ</Link>
-        <a href={`mailto:${supportContactEmail}`}>Contact Support</a>
+        <Link to="/help">Help &amp; Docs</Link>
       </nav>
       <nav aria-label="Foundry Policies">
         <strong>Legal</strong>

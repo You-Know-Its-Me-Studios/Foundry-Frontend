@@ -1,0 +1,252 @@
+/* Content HTML built by scripts/markdown-content.mjs (blog posts and Help articles), rendered by
+   components/MarkdownBody.tsx. */
+.md-body {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.md-body > * {
+  margin: 0 0 1.1em;
+}
+.md-body h2,
+.md-body h3,
+.md-body h4 {
+  margin: 1.8em 0 0.6em;
+  line-height: 1.3;
+  scroll-margin-top: 90px;
+}
+.md-body h2 {
+  font-size: 1.5rem;
+}
+.md-body h3 {
+  font-size: 1.2rem;
+}
+.md-anchor {
+  margin-left: 0.4em;
+  color: var(--foundry-muted);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+}
+.md-body :is(h2, h3, h4, h5, h6):hover .md-anchor,
+.md-anchor:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .md-anchor {
+    opacity: 0.6;
+  }
+}
+.md-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.md-body blockquote {
+  margin-left: 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--foundry-line);
+  color: var(--foundry-muted);
+}
+.md-body :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+  background: var(--foundry-panel-raised);
+  font-size: 0.92em;
+}
+.md-table {
+  overflow-x: auto;
+}
+.md-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.md-table th,
+.md-table td {
+  padding: 8px 10px;
+  border: 1px solid var(--foundry-line);
+  text-align: left;
+  vertical-align: top;
+}
+.md-table th {
+  background: var(--foundry-panel-raised);
+}
+.md-table tr[id] {
+  scroll-margin-top: 90px;
+}
+.md-table tr:target {
+  background: var(--foundry-selected);
+  color: var(--foundry-selected-text, var(--foundry-text));
+}
+
+/* Callouts: > [!NOTE], > [!TIP], > [!WARNING]. */
+.md-callout {
+  padding: 12px 16px;
+  border: 1px solid var(--foundry-line);
+  border-left: 4px solid var(--md-callout-edge, var(--foundry-line));
+  border-radius: 8px;
+  background: var(--foundry-panel-raised);
+}
+.md-callout > * {
+  margin: 0 0 0.6em;
+}
+.md-callout > :last-child {
+  margin-bottom: 0;
+}
+.md-callout-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.md-callout-note {
+  --md-callout-edge: var(--foundry-muted);
+}
+.md-callout-tip {
+  --md-callout-edge: var(--proofline-approved, var(--foundry-muted));
+}
+.md-callout-warning {
+  --md-callout-edge: var(--foundry-accent);
+}
+
+/* Code blocks: one dark palette in both themes. */
+.md-code {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #15181c;
+  color: #e6e9ee;
+}
+.md-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid #2a2f36;
+  color: #9aa3ad;
+  font-size: 0.8rem;
+}
+.md-copy {
+  min-height: 30px;
+  padding: 2px 12px;
+  border: 1px solid #3a414a;
+  border-radius: 6px;
+  background: transparent;
+  color: #e6e9ee;
+  font: inherit;
+  cursor: pointer;
+}
+.md-copy:focus-visible {
+  outline: 2px solid #e6e9ee;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .md-copy:hover {
+    background: #222830;
+  }
+}
+.md-code pre {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+.md-code code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+}
+.md-code .hljs-comment,
+.md-code .hljs-quote {
+  color: #7f8b96;
+  font-style: italic;
+}
+.md-code .hljs-keyword,
+.md-code .hljs-selector-tag,
+.md-code .hljs-built_in,
+.md-code .hljs-name {
+  color: #ff9e7a;
+}
+.md-code .hljs-string,
+.md-code .hljs-attr,
+.md-code .hljs-template-variable,
+.md-code .hljs-addition {
+  color: #a5d6a7;
+}
+.md-code .hljs-number,
+.md-code .hljs-literal,
+.md-code .hljs-symbol {
+  color: #f6c177;
+}
+.md-code .hljs-title,
+.md-code .hljs-title.function_,
+.md-code .hljs-section {
+  color: #8ec7ff;
+}
+.md-code .hljs-type,
+.md-code .hljs-class .hljs-title,
+.md-code .hljs-variable {
+  color: #d6b3ff;
+}
+.md-code .hljs-meta,
+.md-code .hljs-property {
+  color: #9ccfd8;
+}
+.md-code .hljs-deletion {
+  color: #ff8a8a;
+}
+
+/* Tabbed code: the tab list sits on the dark code bar; the code block's own label is hidden. */
+.md-tabs {
+  overflow: hidden;
+  border-radius: 10px;
+  background: #15181c;
+}
+.md-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px 6px 0;
+  border-bottom: 1px solid #2a2f36;
+}
+.md-tabs-list [role="tab"] {
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #9aa3ad;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.md-tabs-list [role="tab"][aria-selected="true"] {
+  border-bottom-color: #e6e9ee;
+  color: #e6e9ee;
+  font-weight: 600;
+}
+.md-tabs-list [role="tab"]:focus-visible {
+  outline: 2px solid #e6e9ee;
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .md-tabs-list [role="tab"]:hover {
+    color: #e6e9ee;
+  }
+}
+.md-tab-panel .md-code {
+  border-radius: 0;
+}
+.md-tab-panel .md-code-bar {
+  justify-content: flex-end;
+  border-bottom: 0;
+  padding-top: 4px;
+  padding-bottom: 0;
+}
+.md-tab-panel .md-code-bar > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

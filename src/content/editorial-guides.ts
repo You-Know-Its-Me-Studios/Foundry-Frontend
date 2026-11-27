@@ -102,7 +102,7 @@ export const editorialGuides: Record<EditorialPath, EditorialGuideDocument> = {
     ],
     links: [
       { label: "Start a private project draft", href: "/projects/new" },
-      { label: "Understand Foundry collaboration", href: "/how-it-works" },
+      { label: "Understand Foundry collaboration", href: "/help/foundry/how-it-works" },
       { label: "Screen game development collaborators", href: "/learning/screening-game" }
     ]
   },

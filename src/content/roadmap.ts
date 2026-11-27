@@ -31,6 +31,15 @@ export const roadmap: RoadmapItem[] = [
     date: "2026-11-27"
   },
   {
+    id: "help-center",
+    stage: "shipped",
+    title: "Help Center and Developer Docs",
+    summary:
+      "joinfoundry.xyz/help is now a searchable Help Center for Foundry, Alloy and Foundry Play, with developer docs for Foundry MCP and the Play SDK. Search every article, heading and error code with / or Cmd+K, browse by section, and jump around long pages with On This Page. Code examples have copy buttons and tabs for each engine and AI client. How It Works, Security & Trust and AI Agents & MCP now live there, and their old links still work.",
+    area: "Foundry",
+    date: "2026-11-27"
+  },
+  {
     id: "alloy-home",
     stage: "shipped",
     title: "Alloy Home: Share What You’re Building",

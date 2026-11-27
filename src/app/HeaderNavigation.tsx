@@ -33,7 +33,7 @@ export function HeaderNavigation({
           ["/people", "People"],
           ["/marketplace", "Marketplace"],
           ["/learning", "Learning"],
-          ["/how-it-works", "How It Works"],
+          ["/help/foundry/how-it-works", "How It Works"],
           ["/pricing", "Pricing"],
           ...(signedIn ? [["/workspace", "Workspace"]] : [])
         ].map(([path, title]) => (

@@ -330,7 +330,7 @@ export function HomeRightRail() {
         <Link to="/marketplace">Marketplace</Link>
         <Link to="/projects">Projects</Link>
         <Link to="/learning">Courses</Link>
-        <Link to="/security">Security &amp; Trust</Link>
+        <Link to="/help/foundry/security-and-trust">Security &amp; Trust</Link>
       </nav>
     </aside>
   );

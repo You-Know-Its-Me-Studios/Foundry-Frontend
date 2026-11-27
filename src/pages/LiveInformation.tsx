@@ -1,5 +1,4 @@
-import { useEffect } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-information.css";
@@ -7,7 +6,6 @@ import { PageHead } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
 import { useExpansion } from "../app/expansion";
 
-import { HowItWorks } from "./HowItWorks";
 import { policyClient } from "../services/policies";
 import type { PolicySection } from "../domain/policies";
 import {
@@ -16,7 +14,7 @@ import {
   policyDate,
   type PolicyKind
 } from "../domain/policies";
-import { contact, pages, faq, type Section } from "../content/information-copy";
+import { pages, type Section } from "../content/information-copy";
 import { legalContactEmail, supportContactEmail, policyContactText } from "../content/legal-contact";
 import { renderLinkedText } from "../components/ui/linked-text";
 function policyContactLinks(text: string, recordedContact: string) {
@@ -145,7 +143,7 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
                 </Link>
               )}
               <Link className="text-link" to="/help" target="_blank" rel="noopener noreferrer">
-                Help & FAQ
+                Help Center
               </Link>
             </div>
           </>
@@ -154,101 +152,9 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
     </PageFrame>
   );
 }
-function HelpPage() {
-  const [params, setParams] = useSearchParams();
-  const location = useLocation();
-  const selected =
-    faq.find(group => group.id === params.get("topic")) ||
-    faq.find(group => `#${group.id}` === location.hash) ||
-    faq[0];
-  useEffect(() => {
-    if (!location.hash) return;
-    document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  }, [location.hash]);
-  return (
-    <PageFrame className="help-page">
-      <PageHead
-        title="Help & Support"
-        body="Find answers about your account, projects, learning and purchases."
-        variant="operational"
-      />
-
-      <label className="help-topic-select">
-        Help Topic
-        <select
-          value={selected.id}
-          onChange={event => {
-            const next = new URLSearchParams(params);
-            next.set("topic", event.target.value);
-            setParams(next);
-          }}
-        >
-          {faq.map(group => (
-            <option key={group.id} value={group.id}>
-              {group.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="help-layout">
-        <nav aria-label="Help Topics">
-          {faq.map(group => (
-            <button
-              type="button"
-              key={group.id}
-              aria-pressed={selected.id === group.id}
-              onClick={() => {
-                const next = new URLSearchParams(params);
-                next.set("topic", group.id);
-                setParams(next);
-              }}
-            >
-              {group.title}
-            </button>
-          ))}
-        </nav>
-        <div className="help-answers" id={selected.id}>
-          {selected.items.map(([question, answer]) => (
-            <details key={question}>
-              <summary>{question}</summary>
-              <div>{answer}</div>
-            </details>
-          ))}
-          <aside className="help-contact">
-            <h2>Still Need Help?</h2>
-            <div>
-              <p>Contact support at {contact}.</p>
-              <p>
-                For a purchase, open Product Support from{" "}
-                <Link to="/workspace/library">Your Library</Link>.
-              </p>
-            </div>
-          </aside>
-        </div>
-      </div>
-      <nav className="help-policy-links" aria-label="Policies">
-        <Link to="/terms" target="_blank" rel="noopener noreferrer">
-          Terms
-        </Link>
-        <Link to="/privacy" target="_blank" rel="noopener noreferrer">
-          Privacy Policy
-        </Link>
-        <Link to="/guidelines" target="_blank" rel="noopener noreferrer">
-          Community Guidelines
-        </Link>
-        <a href={`mailto:${supportContactEmail}?subject=Accessibility%20Support`}>
-          Accessibility Support
-        </a>
-        <a href={`mailto:${legalContactEmail}`}>Legal & Privacy Requests</a>
-      </nav>
-    </PageFrame>
-  );
-}
 export function LiveInformation({ page }: { page: string }) {
   if (page === "commercial-access-agreement") return <PolicyPage kind="commercial-access" />;
   if (page === "terms" || page === "privacy" || page === "guidelines") return <PolicyPage kind={page} />;
-  if (page === "help") return <HelpPage />;
-  if (page === "how-it-works") return <HowItWorks />;
   const c = pages[page] || pages.about;
   return (
     <PageFrame className="prose-page">

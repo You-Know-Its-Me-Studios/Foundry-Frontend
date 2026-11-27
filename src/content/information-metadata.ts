@@ -2,6 +2,7 @@ import { homeCopy } from "../home/content";
 import { editorialGuides } from "./editorial-guides";
 import { paths as startingGuides } from "./learning-start";
 import { listingMetadata } from "./listing-metadata";
+import { HELP_DESCRIPTION, HELP_TITLE } from "../domain/help";
 
 export const HOME_TITLE = "Foundry | Build & Sell Indie Software, Dev Tools & Games";
 
@@ -34,25 +35,9 @@ export const informationMetadata: Record<string, { title: string; description: s
     description:
       "A community for indie builders shipping software, dev tools, and games, often with AI. Show your work, earn Proofline, find collaborators, and sell downloads inspected by Package X-Ray."
   },
-  "/security": {
-    title: "Security & Trust",
-    description:
-      "How Package X-Ray inspects uploaded files, how Proofline is earned, and how Foundry isolates downloads, processes direct Stripe payments, and protects account and identity data."
-  },
-  "/how-it-works": {
-    title: "How It Works",
-    description:
-      "Prepare a meaningful project, present your skills, find collaborators, apply to openings, and agree on the work on Foundry."
-  },
-  "/developers/mcp": {
-    title: "AI Agents & MCP",
-    description:
-      "Connect Claude, ChatGPT, Claude Code, Codex or Cursor to Foundry's MCP server: the tools, the per-area permissions, what agents can never do, and what Foundry keeps."
-  },
   "/help": {
-    title: "Help & Support",
-    description:
-      "Help with Foundry accounts, profiles, Proofline, Package X-Ray, project publication, applications, offers, privacy controls, and community access."
+    title: HELP_TITLE,
+    description: HELP_DESCRIPTION
   },
   "/guidelines": {
     title: "Community Guidelines",

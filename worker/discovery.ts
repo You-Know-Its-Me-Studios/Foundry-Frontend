@@ -1,7 +1,7 @@
 import { createElement, isValidElement, type ReactNode } from "react";
 import { renderToString, renderToStaticMarkup } from "react-dom/server.browser";
 import { StaticRouter } from "react-router-dom";
-import { pages, faq } from "../src/content/information-copy";
+import { pages } from "../src/content/information-copy";
 import { paths as learningGuides } from "../src/content/learning-start";
 import { informationMetadata } from "../src/content/information-metadata";
 import { editorialGuide } from "../src/content/editorial-guides";
@@ -9,7 +9,6 @@ import { pageStructuredData, serializeStructuredData, SOCIAL_IMAGE } from "../sr
 import { readBreadcrumbs, readPublicFacts, type Breadcrumb, type PublicFacts } from "../src/domain/public-facts";
 import { canonicalPathFor, indexes, paginationSuffix, robotsFor, type RobotsDirective } from "../src/domain/seo";
 import { ROADMAP_INTRO, roadmapMarkdown } from "../src/content/roadmap";
-import { DEVELOPERS_MCP_INTRO, developersMcpMarkdown } from "../src/content/developers-mcp";
 import { PublicHeader } from "./HomeDocument";
 import { FoundryFooter } from "../src/components/FoundryFooter";
 import { PublicPageDocument } from "./PublicDocument";
@@ -24,6 +23,7 @@ import { publicReadHeaders } from "./edge-identity";
 import { PUBLIC_CRAWLER_GROUP, PRIVATE_CRAWL_PATHS } from "./crawler-policy";
 import { DEV_PREVIEW_HOST } from "../src/domain/site-hosts";
 import { BLOG_DESCRIPTION, BLOG_FEED_PATH, BLOG_PATH, BLOG_TITLE, absoluteCover, readBlogAuthor, readBlogIndex, readBlogPost } from "../src/domain/blog";
+import { HELP_DESCRIPTION, HELP_PATH, HELP_TITLE, helpArticlePath, helpSectionHeading, helpSectionPath, readHelpArticle, readHelpIndex, sectionArticles, type HelpIndex } from "../src/domain/help";
 
 import { CANONICAL_ORIGIN, DIRECTORY_PATHS, INFORMATION_PATHS as informative, POLICY_PATHS as policies, STATIC_PATHS, ADDITIONAL_PUBLIC_PATHS, publicDynamicPath, publicIndexCandidate } from "../src/domain/public-routes";
 export { CANONICAL_ORIGIN, DIRECTORY_PATHS, STATIC_PATHS, publicDynamicPath };
@@ -50,7 +50,7 @@ export function robots(production = true): string {
   return ["# Public content may be searched, retrieved by agents, and used for model training or fine-tuning.", ...PUBLIC_CRAWLER_GROUP, "Allow: /", ...disallowed.map(path => `Disallow: ${path}`), "", `Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`, ""].join("\n");
 }
 export function llms(): string {
-  return `# Foundry\n\n> Foundry is built for indie builders shipping software, developer tools, coding-agent hooks and MCPs, automation utilities, and games, and stays open to every software and game creator. It includes Hive-Coding: building with AI as a team, with real review and finished work. Alloy is its communication application, with shared identity and separately authorized conversations.\n\nPublic information may be indexed for search, retrieved by AI agents, and crawled for model training and fine-tuning. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How It Works](${CANONICAL_ORIGIN}/how-it-works.md): Collaboration and clear expectations.\n- [Help](${CANONICAL_ORIGIN}/help.md): Accounts, products, and Alloy conversations.\n- [What Is Hive-Coding?](${CANONICAL_ORIGIN}/learning/hive-coding.md): Building software and games with AI as a team on Foundry.\n\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;
+  return `# Foundry\n\n> Foundry is built for indie builders shipping software, developer tools, coding-agent hooks and MCPs, automation utilities, and games, and stays open to every software and game creator. It includes Hive-Coding: building with AI as a team, with real review and finished work. Alloy is its communication application, with shared identity and separately authorized conversations.\n\nPublic information may be indexed for search, retrieved by AI agents, and crawled for model training and fine-tuning. Authentication, visibility, purchase access, and content permissions still apply. These discovery files do not authorize account actions.\n\n## About and Help\n- [About Foundry](${CANONICAL_ORIGIN}/about.md): People, projects, Learning, and Marketplace.\n- [How Foundry Works](${CANONICAL_ORIGIN}/help/foundry/how-it-works.md): Selling, building with Alloy, Proofline and learning.\n- [Help Center](${CANONICAL_ORIGIN}/help.md): Guides for Foundry, Alloy and Foundry Play, and developer docs.\n- [Foundry MCP](${CANONICAL_ORIGIN}/help/developers/mcp.md): Connect AI agents to Foundry: endpoints, clients, permissions and tools.\n- [Foundry Play SDK](${CANONICAL_ORIGIN}/help/developers/play-sdk.md): Build and publish browser games on Foundry Play.\n- [What Is Hive-Coding?](${CANONICAL_ORIGIN}/learning/hive-coding.md): Building software and games with AI as a team on Foundry.\n\n## Public Discovery\n- [People](${CANONICAL_ORIGIN}/people): Public profiles and work evidence.\n- [Projects](${CANONICAL_ORIGIN}/projects): Published projects and their openings.\n- [Courses](${CANONICAL_ORIGIN}/learning/courses): Self-paced instruction; paid or protected lessons require access.\n- [Sessions](${CANONICAL_ORIGIN}/learning/sessions): Hosted learning.\n- [Challenges](${CANONICAL_ORIGIN}/learning/challenges): Evergreen learning materials.\n- [Marketplace](${CANONICAL_ORIGIN}/marketplace): Public product listings, including free and paid offerings.\n- [XML Sitemap](${CANONICAL_ORIGIN}/sitemap.xml): Eligible canonical public pages.\n\n## Policies\n- [Terms of Service](${CANONICAL_ORIGIN}/terms.md)\n- [Privacy Policy](${CANONICAL_ORIGIN}/privacy.md)\n- [Community Guidelines](${CANONICAL_ORIGIN}/guidelines.md)\n- [Crawler Preferences](${CANONICAL_ORIGIN}/robots.txt)\n- [Agent Capabilities](${CANONICAL_ORIGIN}/agents.txt): Public discovery only; no agent action protocol is advertised.\n`;
 }
 export function agents(): string {
   // agents-txt/agents-txt v1.0 draft permits a comment-only file when no action protocol is implemented.
@@ -124,13 +124,9 @@ function staticContent(path: string, query = "", apiBase = ""): PageContent | un
     const snapshot = publicSnapshot(path, query);
     return { path, title: informationMetadata[path].title, description: ROADMAP_INTRO, snapshot, html: renderPublic(snapshot, apiBase), markdown: roadmapMarkdown() };
   }
-  if (path === "/developers/mcp") {
-    const snapshot = publicSnapshot(path, query);
-    return { path, title: informationMetadata[path].title, description: DEVELOPERS_MCP_INTRO, snapshot, html: renderPublic(snapshot, apiBase), markdown: developersMcpMarkdown() };
-  }
   if (!informative.includes(path)) return;
-  const sections = path === "/help" ? faq.flatMap(group => group.items.map(([title, body], index) => ({ id: `${group.id}-${index}`, title, body }))) : pages[path.slice(1)].sections;
-  const title = informationMetadata[path].title, description = path === "/help" ? "Practical answers for accounts, recruitment, collaboration, and support." : pages[path.slice(1)].intro;
+  const sections = pages[path.slice(1)].sections;
+  const title = informationMetadata[path].title, description = pages[path.slice(1)].intro;
   const snapshot = publicSnapshot(path, query);
   return { path, title, description, snapshot, html: renderPublic(snapshot, apiBase), markdown: `# ${title}\n\n${description}\n\n${sections.map(section => `## ${section.title}\n\n${nodeMarkdown(section.body).trim()}`).join("\n\n")}\n` };
 }
@@ -153,9 +149,9 @@ export function readPublicPage(value: unknown, path: string): PageContent {
   try { facts = readPublicFacts(value.facts); breadcrumbs = readBreadcrumbs(value.breadcrumbs); } catch { facts = undefined; breadcrumbs = undefined; }
   return { path: String(value.path), title: value.title, description: value.description, image: image || undefined, redirect, html: "", demo: value.demo === true, facts, breadcrumbs };
 }
-/** A file the blog build wrote to public/blog. A missing file is answered with the application's
- * HTML (single-page fallback), so anything but JSON is a missing post. */
-async function blogAsset(env: Env, path: string): Promise<unknown> {
+/** A file a content build wrote to public/ (public/blog, public/help). A missing file is answered
+ * with the application's HTML (single-page fallback), so anything but JSON is missing. */
+async function contentAsset(env: Env, path: string): Promise<unknown> {
   if (!env.ASSETS || !env.publicRequest) throw new DiscoveryFailure(503);
   const response = await env.ASSETS.fetch(new Request(new URL(path, env.publicRequest.url)));
   if (!response.ok || !response.headers.get("content-type")?.includes("json")) {
@@ -172,7 +168,7 @@ async function blogAsset(env: Env, path: string): Promise<unknown> {
 async function blogContent(env: Env, path: string, slug: string | undefined, query: string): Promise<PageContent> {
   if (!slug) {
     let index;
-    try { index = readBlogIndex(await blogAsset(env, "/blog/posts.json")); }
+    try { index = readBlogIndex(await contentAsset(env, "/blog/posts.json")); }
     catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
     const page: PageContent = { path, title: BLOG_TITLE, description: BLOG_DESCRIPTION, html: "" };
     page.snapshot = publicSnapshot(path, query, [{ key: "blog-index", data: index }]);
@@ -180,7 +176,7 @@ async function blogContent(env: Env, path: string, slug: string | undefined, que
     return page;
   }
   let post;
-  try { post = readBlogPost(await blogAsset(env, `/blog/data/${slug}.json`), slug); }
+  try { post = readBlogPost(await contentAsset(env, `/blog/data/${slug}.json`), slug); }
   catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
   let author = null;
   try { author = readBlogAuthor(await api(env, `/blog/authors/${encodeURIComponent(post.authorId)}`)); } catch { author = null; }
@@ -193,23 +189,48 @@ async function blogContent(env: Env, path: string, slug: string | undefined, que
   page.html = renderPublic(page.snapshot, env.API_BASE_URL);
   return page;
 }
+/** /help, /help/<section> and /help/<section>/<slug>, rendered from the Help build's files with
+ * each page's own title, description, breadcrumbs and markdown (for agents). */
+async function helpContent(env: Env, path: string, sectionId: string | undefined, slug: string | undefined, query: string): Promise<PageContent> {
+  let index: HelpIndex;
+  try { index = readHelpIndex(await contentAsset(env, "/help/index.json")); }
+  catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
+  const home = { name: HELP_TITLE, path: "/help" };
+  const render = (page: PageContent, resources: PublicSnapshot["resources"]) => {
+    page.snapshot = publicSnapshot(path, query, [{ key: "help-index", data: index }, ...resources]);
+    page.html = renderPublic(page.snapshot, env.API_BASE_URL);
+    return page;
+  };
+  if (!sectionId) {
+    const markdown = `# ${HELP_TITLE}\n\n${HELP_DESCRIPTION}\n\n${index.sections.map(section => `## ${section.title}\n\n${section.description}\n\n${sectionArticles(index, section.id).map(article => `- [${article.title}](${CANONICAL_ORIGIN}${helpArticlePath(article.section, article.slug)}.md): ${article.description}`).join("\n")}`).join("\n\n")}\n`;
+    return render({ path, title: HELP_TITLE, description: HELP_DESCRIPTION, html: "", markdown }, []);
+  }
+  const section = index.sections.find(entry => entry.id === sectionId);
+  if (!section) throw new DiscoveryFailure(404);
+  const sectionCrumb = { name: section.title, path: helpSectionPath(section.id) };
+  if (!slug) {
+    const bySlug = new Map(index.articles.filter(article => article.section === section.id).map(article => [article.slug, article]));
+    const markdown = `# ${helpSectionHeading(section)}\n\n${section.description}\n\n${section.groups.map(group => `## ${group.title}\n\n${group.articles.map(articleSlug => bySlug.get(articleSlug)).filter(article => !!article).map(article => `- [${article!.title}](${CANONICAL_ORIGIN}${helpArticlePath(section.id, article!.slug)}.md): ${article!.description}`).join("\n")}`).join("\n\n")}\n`;
+    return render({ path, title: helpSectionHeading(section), description: section.description, html: "", markdown, breadcrumbs: [home, sectionCrumb] }, []);
+  }
+  let article;
+  try { article = readHelpArticle(await contentAsset(env, `/help/data/${section.id}/${slug}.json`), section.id, slug); }
+  catch (error) { throw error instanceof DiscoveryFailure ? error : new DiscoveryFailure(503); }
+  return render(
+    { path, title: article.title, description: article.description, html: "", markdown: article.markdown, breadcrumbs: [home, sectionCrumb, { name: article.title, path }] },
+    // The page uses the HTML; the markdown is only for the .md version, so the seed leaves it out.
+    [{ key: `help-article:${section.id}/${slug}`, data: { ...article, markdown: "" } }]
+  );
+}
 async function content(env: Env, path: string, version?: string | null, query = ""): Promise<PageContent | undefined> {
   // Every render below is synchronous; the page components are loaded once per isolate.
   await loadAllPublicPages();
   const local = staticContent(path, query, env.API_BASE_URL);
-  if (local) {
-    if (path === "/how-it-works" && local.snapshot) {
-      const value = await api(env, `/discovery/representation?${new URLSearchParams({ path: "/projects", query: "pageSize=2" })}`);
-      if (!isObject(value) || !isObject(value.snapshot)) throw new DiscoveryFailure(503);
-      const snapshot = value.snapshot as unknown as PublicSnapshot;
-      if (snapshot.version !== 1 || snapshot.location !== "/projects?pageSize=2" || snapshot.data?.session?.profileId !== null || !Array.isArray(snapshot.resources) || snapshot.resources.length > 80 || snapshot.resources.some(entry => !entry || typeof entry.key !== "string" || !publicResourceKey(entry.key))) throw new DiscoveryFailure(503);
-      local.snapshot = { ...snapshot, location: path + (query ? `?${query}` : "") };
-      local.html = renderPublic(local.snapshot, env.API_BASE_URL);
-    }
-    return local;
-  }
+  if (local) return local;
   const blog = BLOG_PATH.exec(path);
   if (blog) return blogContent(env, path, blog[1], query);
+  const help = HELP_PATH.exec(path);
+  if (help) return helpContent(env, path, help[1], help[2], query);
   if (path === "/news") {
     const params = new URLSearchParams(query), { topics, page: number, invalidTopic } = newsQuery(params);
     if (invalidTopic) throw new DiscoveryFailure(404);
@@ -384,7 +405,7 @@ export async function discoveryDocument(request: Request, env: Env, response: Re
   const tags = `<meta name="robots" content="${robotsDirective}"><link rel="canonical" href="${escape(canonical)}">${page ? `<meta name="description" data-foundry-path="${escape(page.path)}" data-foundry-public="${status === 200 && publicIndexCandidate(url.pathname)}" data-foundry-robots="${robotsDirective}" content="${escape(page.description)}"><meta property="og:site_name" content="Foundry"><meta property="og:title" content="${shareTitle}"><meta property="og:description" content="${escape(page.description)}"><meta property="og:url" content="${escape(canonical)}"><meta property="og:type" content="${article ? "article" : "website"}">${articleTags}<meta property="og:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta property="og:image:alt" content="${escape(page.title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${escape(page.image || SOCIAL_IMAGE)}"><meta name="twitter:image:alt" content="${escape(page.title)}"><meta name="twitter:title" content="${shareTitle}"><meta name="twitter:description" content="${escape(page.description)}">` : ""}${feed}<link rel="describedby" href="/llms.txt">${page?.markdown ? `<link rel="alternate" type="text/markdown" href="${escape(page.path)}.md">` : ""}`;
   const rewritten = new HTMLRewriter()
     .on("title", { element: element => { if (page) { element.setInnerContent(publicTitle(url, page, status)); element.setAttribute("data-foundry-path", url.pathname); } } })
-    .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || url.pathname === "/how-it-works" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
+    .on('link[data-foundry-serif-font]', { element: element => { if (!page || url.pathname === "/" || DIRECTORY_PATHS.includes(url.pathname) || /^\/alloy(?:\/|$)/.test(url.pathname)) element.remove(); } })
     .on('meta[name="robots"], link[rel="canonical"], meta[name="description"], meta[property^="og:"], meta[property^="article:"], meta[name^="twitter:"], link[rel="describedby"], link[rel="alternate"][type="text/markdown"], link[rel="alternate"][type="application/rss+xml"], #foundry-structured-data', { element: element => { element.remove(); } })
     .on("head", { element: element => { element.append(tags + schema, { html: true }); } })
     .on("#root", { element: element => {

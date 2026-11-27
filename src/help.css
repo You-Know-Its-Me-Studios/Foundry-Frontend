@@ -1,0 +1,606 @@
+/* The Help Center (pages/HelpCenter.tsx, components/help/*). Article bodies are styled by
+   markdown.css. */
+.help-home,
+.help-docs {
+  --help-sticky-top: 84px;
+}
+
+/* Home. */
+.help-home {
+  display: grid;
+  gap: 48px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.help-hero {
+  display: grid;
+  gap: 12px;
+  max-width: 46rem;
+}
+.help-hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.1;
+}
+.help-hero .lede {
+  margin: 0 0 8px;
+  color: var(--foundry-muted);
+}
+.help-home-section {
+  display: grid;
+  gap: 16px;
+}
+.help-home-section > h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+.help-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.help-card,
+.help-support-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--foundry-line);
+  border-radius: var(--foundry-radius, 12px);
+  background: var(--foundry-panel);
+}
+.help-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.help-card h3,
+.help-support-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.15rem;
+}
+.help-card h3 a {
+  color: var(--foundry-text);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .help-card h3 a:hover {
+    text-decoration: underline;
+  }
+}
+.help-card p,
+.help-support-card p {
+  margin: 0;
+  color: var(--foundry-muted);
+}
+.help-card-links,
+.help-support-card ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+.help-card-all {
+  margin-top: 4px;
+}
+.help-faq-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px 20px;
+  align-items: start;
+}
+.help-faq {
+  display: grid;
+  gap: 8px;
+  scroll-margin-top: 90px;
+}
+.help-faq h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+.help-faq details {
+  border: 1px solid var(--foundry-line);
+  border-radius: 10px;
+  background: var(--foundry-panel);
+}
+.help-faq summary {
+  padding: 14px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.help-faq details > div {
+  padding: 0 16px 14px;
+}
+.help-faq details > div > :first-child {
+  margin-top: 0;
+}
+.help-support-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.help-support-card {
+  scroll-margin-top: 90px;
+}
+.help-policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--foundry-line);
+  font-size: 0.95rem;
+}
+
+/* Search. */
+.help-search {
+  display: grid;
+  gap: 8px;
+}
+.help-search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 12px;
+  background: var(--foundry-panel);
+  color: var(--foundry-muted);
+}
+.help-search-field:focus-within {
+  border-color: var(--foundry-text);
+}
+.help-search-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--foundry-text);
+  font: inherit;
+  font-size: 1rem;
+}
+.help-search-hint,
+.help-search-button kbd {
+  padding: 1px 7px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 6px;
+  background: var(--foundry-panel-raised);
+  color: var(--foundry-muted);
+  font-family: inherit;
+  font-size: 0.8rem;
+}
+.help-search-results {
+  border: 1px solid var(--foundry-line);
+  border-radius: 12px;
+  background: var(--foundry-panel);
+  overflow: hidden;
+}
+.help-search-results ul {
+  max-height: min(60vh, 520px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+}
+.help-search-results li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--foundry-text);
+  cursor: pointer;
+}
+.help-search-results li[aria-selected="true"] {
+  background: var(--foundry-panel-raised);
+}
+.help-search-kind {
+  grid-row: span 3;
+  align-self: start;
+  min-width: 78px;
+  padding: 2px 8px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 999px;
+  color: var(--foundry-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+.help-search-context,
+.help-search-detail {
+  color: var(--foundry-muted);
+  font-size: 0.88rem;
+}
+.help-search-detail {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.help-search-empty {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--foundry-muted);
+}
+.help-search-dialog {
+  width: min(680px, calc(100vw - 32px));
+  max-height: min(80vh, 720px);
+  margin: 10vh auto auto;
+  padding: 0;
+  border: 1px solid var(--foundry-line);
+  border-radius: 14px;
+  background: var(--foundry-bg);
+  color: var(--foundry-text);
+}
+.help-search-dialog::backdrop {
+  background: rgba(10, 10, 12, 0.45);
+}
+.help-search-dialog-body {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+.help-search-close {
+  justify-self: end;
+}
+
+/* Documentation layout: sidebar, page, On This Page. */
+.help-docs {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 40px;
+  max-width: 1360px;
+  margin: 0 auto;
+  align-items: start;
+}
+.help-docs[data-toc] {
+  grid-template-columns: 250px minmax(0, 1fr) 210px;
+}
+.help-sidebar,
+.help-toc {
+  position: sticky;
+  top: var(--help-sticky-top);
+  max-height: calc(100vh - var(--help-sticky-top) - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.help-sidebar {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-right: 4px;
+}
+.help-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.help-sidebar-home {
+  color: var(--foundry-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+.help-filter input {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 8px;
+  background: var(--foundry-panel);
+  color: var(--foundry-text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+#help-nav {
+  display: grid;
+  gap: 4px;
+}
+.help-nav-section summary {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.help-nav-overview {
+  display: block;
+  margin: 2px 0 0 12px;
+  padding: 5px 10px;
+  border-left: 2px solid var(--foundry-line);
+  color: var(--foundry-muted);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.help-nav-group {
+  margin: 4px 0 10px 12px;
+}
+.help-nav-group-title {
+  margin: 6px 0 4px;
+  color: var(--foundry-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.help-nav-group ul {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.help-nav-group a,
+.help-toc a {
+  display: block;
+  padding: 5px 10px;
+  border-left: 2px solid var(--foundry-line);
+  color: var(--foundry-muted);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.help-nav-group a[aria-current="page"],
+.help-nav-overview[aria-current="page"] {
+  border-left-color: var(--foundry-accent);
+  color: var(--foundry-text);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .help-nav-group a:hover,
+  .help-nav-overview:hover,
+  .help-toc a:hover {
+    color: var(--foundry-text);
+  }
+}
+.help-nav-empty {
+  margin: 4px;
+  color: var(--foundry-muted);
+  font-size: 0.9rem;
+}
+.help-toc-title {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.help-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.help-toc li[data-depth="3"] a {
+  padding-left: 22px;
+}
+.help-toc a[aria-current="location"] {
+  border-left-color: var(--foundry-accent);
+  color: var(--foundry-text);
+  font-weight: 600;
+}
+.help-main {
+  min-width: 0;
+}
+.help-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.help-search-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 10px;
+  background: var(--foundry-panel);
+  color: var(--foundry-muted);
+  font: inherit;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.help-search-button span {
+  min-width: 140px;
+  text-align: left;
+}
+.help-drawer-open,
+.help-drawer-close,
+.help-drawer-backdrop {
+  display: none;
+}
+
+/* A section, an article. */
+.help-section,
+.help-article {
+  max-width: 48rem;
+}
+.help-breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  color: var(--foundry-muted);
+  font-size: 0.88rem;
+}
+.help-breadcrumbs li + li::before {
+  content: "/";
+  margin-right: 4px;
+}
+.help-breadcrumbs a {
+  color: inherit;
+}
+.help-section h1,
+.help-article h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  line-height: 1.15;
+}
+.help-section .lede,
+.help-article-description {
+  margin: 0 0 8px;
+  color: var(--foundry-muted);
+  font-size: 1.1rem;
+}
+.help-article-meta {
+  margin: 0 0 28px;
+  color: var(--foundry-muted);
+  font-size: 0.88rem;
+}
+.help-body {
+  font-size: 1rem;
+}
+.help-section-group h2 {
+  margin: 32px 0 12px;
+  font-size: 1.2rem;
+}
+.help-article-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.help-article-list li {
+  padding: 12px 0;
+  border-top: 1px solid var(--foundry-line);
+}
+.help-article-list a {
+  font-weight: 600;
+}
+.help-article-list p {
+  margin: 4px 0 0;
+  color: var(--foundry-muted);
+}
+.help-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--foundry-line);
+}
+.help-pager-link {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 10px;
+  color: var(--foundry-text);
+  text-decoration: none;
+}
+.help-pager-link span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--foundry-muted);
+  font-size: 0.85rem;
+}
+.help-pager-next {
+  grid-column: 2;
+  text-align: right;
+  justify-items: end;
+}
+@media (hover: hover) {
+  .help-pager-link:hover {
+    border-color: var(--foundry-text);
+  }
+}
+.help-article-support {
+  margin-top: 20px;
+  color: var(--foundry-muted);
+}
+.help-unavailable {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  max-width: 40rem;
+  padding: 24px 0;
+}
+.help-unavailable h1 {
+  margin: 0;
+}
+.help-unavailable p {
+  margin: 0;
+  color: var(--foundry-muted);
+}
+
+@media (max-width: 1180px) {
+  .help-docs[data-toc] {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .help-toc {
+    display: none;
+  }
+}
+/* Narrow screens: the sidebar becomes a drawer. */
+@media (max-width: 860px) {
+  .help-docs,
+  .help-docs[data-toc] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .help-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: min(320px, 86vw);
+    max-height: none;
+    padding: 16px;
+    border-right: 1px solid var(--foundry-line);
+    background: var(--foundry-bg);
+    transform: translateX(-105%);
+    /* Hidden only after the slide-out finishes, so closing animates too. */
+    transition: transform 180ms ease, visibility 0s linear 180ms;
+    visibility: hidden;
+  }
+  .help-sidebar[data-open] {
+    transform: none;
+    transition: transform 180ms ease, visibility 0s;
+    visibility: visible;
+  }
+  .help-drawer-open,
+  .help-drawer-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .help-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    border: 0;
+    background: rgba(10, 10, 12, 0.45);
+  }
+  .help-search-button {
+    flex: 1;
+  }
+  .help-search-button span {
+    min-width: 0;
+    flex: 1;
+  }
+  .help-pager {
+    grid-template-columns: 1fr;
+  }
+  .help-pager-next {
+    grid-column: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-sidebar {
+    transition: none;
+  }
+}

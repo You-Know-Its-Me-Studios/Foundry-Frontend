@@ -47,7 +47,7 @@ const workspacePath = (path: string) =>
 export function publicDestination(path: string, signedIn = false) {
   if (signedIn && workspacePath(path)) return "/workspace";
   if (path === "/pricing") return "/pricing";
-  if (path === "/how-it-works") return "/how-it-works";
+  if (path === "/help/foundry/how-it-works") return "/help/foundry/how-it-works";
   if (/^\/(projects|manage)(\/|$)/.test(path)) return "/projects";
   if (/^\/(people|portfolio)(\/|$)/.test(path)) return "/people";
   if (/^\/(marketplace|products|stores)(\/|$)/.test(path)) return "/marketplace";

@@ -47,7 +47,6 @@ export function layoutFamily(path: string, search = ""): LayoutFamily {
       "/communities",
       "/search",
       // Every top navigation destination shares the same left edge.
-      "/how-it-works",
       "/pricing"
     ].includes(route)
   )

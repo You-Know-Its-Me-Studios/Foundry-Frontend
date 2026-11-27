@@ -4,7 +4,7 @@ import { Check, Play, Star } from "@/components/icons";
 import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
-import { playPath } from "../domain/origins";
+import { foundryUrl, playPath } from "../domain/origins";
 import { clockLabel, dollars, durationLabel, playApi, priceLabel, type PlayCard, type PlayFreeMeter, type PlayGenre, type PlayLibraryItem, type PlayNotification } from "./api";
 import { useSignIn, usePlayMe } from "./PlayApp";
 import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
@@ -434,25 +434,25 @@ export function PlayNotifications() {
   );
 }
 
-const HELP: { slug: string; title: string; body: string[] }[] = [
-  { slug: "free-hours", title: "Free hours", body: [
+const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = [
+  { slug: "free-hours", title: "Free hours", guide: "/help/play/playing-games", body: [
     "Everyone gets 5 hours of play on free games each month. The hours reset on the 1st of the month (UTC).",
     "Only real play counts: time while the game's tab is open, the game is focused and you have used the keyboard, mouse, touch or a controller in the last minute.",
     "Play Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
   ] },
-  { slug: "demos", title: "Demos", body: [
+  { slug: "demos", title: "Demos", guide: "/help/play/play-pass-and-buying", body: [
     "Paid games can have a demo. Each demo gives you 15 minutes of play in all, once. It doesn't use your free hours, and Play Pass doesn't extend it.",
     "When the demo's time is up, buy the full game to keep playing.",
   ] },
-  { slug: "buying", title: "Buying games", body: [
+  { slug: "buying", title: "Buying games", guide: "/help/play/play-pass-and-buying", body: [
     "A game you buy is yours to keep in your Library, with no time limit. Updates from the creator are included.",
     "Paid games aren't part of Play Pass.",
   ] },
-  { slug: "play-pass", title: "Play Pass", body: [
+  { slug: "play-pass", title: "Play Pass", guide: "/help/play/play-pass-and-buying", body: [
     "Play Pass gives you unlimited time on every free game. It's separate from Foundry Plus and Pro, and you can have it alongside either.",
     "Founding Players keep their price while they stay subscribed. If you cancel and subscribe again later, you pay the regular price.",
   ] },
-  { slug: "trouble", title: "If a game won't play", body: [
+  { slug: "trouble", title: "If a game won't play", guide: "/help/play/troubleshooting", body: [
     "Games run in your browser. Use a current version of Chrome, Edge, Firefox or Safari, and allow the page to use full screen.",
     "If a game is broken, use Report a problem on its page so the team can look into it.",
   ] },
@@ -465,8 +465,19 @@ export function PlayHelp() {
         <section key={topic.slug} id={topic.slug} className="play-card">
           <h2>{topic.title}</h2>
           {topic.body.map(line => <p key={line}>{line}</p>)}
+          {topic.guide && <p><a href={foundryUrl(topic.guide)}>Read the full guide</a></p>}
         </section>
       ))}
+      <section id="make-games" className="play-card">
+        <h2>Make games for Play</h2>
+        <p>Publish your own browser game with Play Studio. The Help Center covers the whole path, from your first build to payouts.</p>
+        <ul>
+          <li><a href={foundryUrl("/help/play/create-a-game")}>Create a game in Play Studio</a></li>
+          <li><a href={foundryUrl("/help/play/upload-a-build")}>Upload a build</a></li>
+          <li><a href={foundryUrl("/help/developers/play-sdk")}>Foundry Play SDK quickstart</a></li>
+          <li><a href={foundryUrl("/help/developers/play-sdk-api")}>JavaScript API reference</a></li>
+        </ul>
+      </section>
       <p className="play-muted">
         Still stuck? Email <a href={`mailto:${supportContactEmail}?subject=Play%20Help`}>{supportContactEmail}</a>.
       </p>

@@ -7,7 +7,7 @@ import { EDITORIAL_PATHS } from "../domain/editorial-paths";
 type PageComponent = ComponentType<any>;
 type PublicPage = { path: string; load: () => Promise<PageComponent>; props?: Record<string, unknown> };
 
-const INFORMATION_PAGES = ["about", "security", "biometric-data-policy", "how-it-works", "guidelines", "help", "terms", "privacy", "commercial-access-agreement"];
+const INFORMATION_PAGES = ["about", "biometric-data-policy", "guidelines", "terms", "privacy", "commercial-access-agreement"];
 
 /** Every page the edge renders for anonymous visitors. The worker renders the matched page into
  * the initial HTML; the browser loads only that page's code before hydrating it. */
@@ -39,7 +39,9 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { path: "/blog", load: () => import("../pages/BlogIndex").then(module => module.BlogIndex) },
   { path: "/blog/:slug", load: () => import("../pages/BlogPost").then(module => module.BlogPost) },
   { path: "/pricing", load: () => import("../pages/Pricing").then(module => module.Pricing) },
-  { path: "/developers/mcp", load: () => import("../pages/DevelopersMcp").then(module => module.DevelopersMcp) },
+  { path: "/help", load: () => import("../pages/HelpCenter").then(module => module.HelpHome) },
+  { path: "/help/:section", load: () => import("../pages/HelpCenter").then(module => module.HelpSectionPage) },
+  { path: "/help/:section/:slug", load: () => import("../pages/HelpCenter").then(module => module.HelpArticlePage) },
   { path: "/roadmap", load: () => import("../pages/Roadmap").then(module => module.Roadmap) },
   ...INFORMATION_PAGES.map(page => ({ path: `/${page}`, load: () => import("../pages/LiveInformation").then(module => module.LiveInformation), props: { page } }))
 ];

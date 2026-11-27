@@ -9,10 +9,15 @@ import { editorialGuide } from "../src/content/editorial-guides.ts";
 let blog;
 try { blog = JSON.parse(await readFile(new URL("../public/blog/posts.json", import.meta.url), "utf8")); }
 catch (error) { throw new Error(error.code === "ENOENT" ? "Build the blog first: node scripts/build-blog.mjs" : "public/blog/posts.json is unreadable"); }
+// Help Center pages, built first by scripts/build-help.mjs.
+let help;
+try { help = JSON.parse(await readFile(new URL("../public/help/index.json", import.meta.url), "utf8")); }
+catch (error) { throw new Error(error.code === "ENOENT" ? "Build the Help Center first: node scripts/build-help.mjs" : "public/help/index.json is unreadable"); }
+const helpPaths = ["/help", ...help.sections.map(section => "/help/" + section.id), ...help.articles.map(article => "/help/" + article.section + "/" + article.slug)];
 const blogDates = new Map(blog.posts.map(post => ["/blog/" + post.slug, post.updatedAt || post.publishedAt]));
 const newestPost = blog.posts.reduce((max, post) => ((post.updatedAt || post.publishedAt) > max ? post.updatedAt || post.publishedAt : max), "");
 const escape = value => value.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS, ...ADDITIONAL_PUBLIC_PATHS, "/blog", ...blogDates.keys()];
+const paths = [...STATIC_PATHS, ...DIRECTORY_PATHS, ...ADDITIONAL_PUBLIC_PATHS, "/blog", ...blogDates.keys(), ...helpPaths];
 if (paths.length > 50000 || new Set(paths).size !== paths.length || paths.some(path => !publicIndexCandidate(path) || new URL(path, CANONICAL_ORIGIN).pathname !== path || /[?#]/.test(path))) throw new Error("Invalid public sitemap route inventory");
 // Real modification times only: a guide's own date, a policy's effective date, otherwise the
 // commit this build was made from. Never the time the build happens to run.

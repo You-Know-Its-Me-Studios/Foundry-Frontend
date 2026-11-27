@@ -39,6 +39,7 @@ import { readPublicSnapshot } from "./app/publicSnapshot";
 import type { PublicSnapshot } from "./app/publicSnapshot";
 import { API_ROOT } from "./services/connection";
 import { EDITORIAL_PATHS } from "./domain/editorial-paths";
+import { HELP_MOVES } from "./domain/help";
 import { installHeaderSwitchState } from "./app/headerSwitch";
 import { installKeyboardFocus } from "./app/keyboardFocus";
 import { startTheme } from "./app/theme";
@@ -139,9 +140,9 @@ const FoundingCreators = lazyPage(() =>
 const Information = lazyPage(() =>
   import("./pages/Information").then(module => ({ default: module.Information }))
 );
-const Help = lazyPage(() =>
-  import("./pages/Information").then(module => ({ default: module.Help }))
-);
+const HelpHome = lazyPage(() => import("./pages/HelpCenter").then(module => ({ default: module.HelpHome })));
+const HelpSectionPage = lazyPage(() => import("./pages/HelpCenter").then(module => ({ default: module.HelpSectionPage })));
+const HelpArticlePage = lazyPage(() => import("./pages/HelpCenter").then(module => ({ default: module.HelpArticlePage })));
 const RequiredOnboarding = lazyPage(() =>
   import("./onboarding/Onboarding").then(module => ({ default: module.RequiredOnboarding }))
 );
@@ -279,14 +280,16 @@ const ReceiptVerification = lazyPage(() =>
 const Pricing = lazyPage(() =>
   import("./pages/Pricing").then(module => ({ default: module.Pricing }))
 );
-const DevelopersMcp = lazyPage(() =>
-  import("./pages/DevelopersMcp").then(module => ({ default: module.DevelopersMcp }))
-);
 const OpportunityComparison = lazyPage(() =>
   import("./pages/OpportunityComparison").then(module => ({
     default: module.OpportunityComparison
   }))
 );
+/** A page that moved into the Help Center keeps working at its old address, query and heading included. */
+function MovedToHelp({ to }: { to: string }) {
+  const location = useLocation();
+  return <Navigate replace to={`${to}${location.search}${location.hash}`} />;
+}
 function LegacyProduct() {
   const { id } = useParams();
   return <Navigate replace to={`/marketplace/products/${id}`} />;
@@ -622,20 +625,20 @@ const routes: RouteObject[] = [
           { path: "portfolio/:personId", element: <PublicPortfolio /> },
           { path: "card/:token", element: <BusinessCardPage /> },
           { path: "pricing", element: <Pricing /> },
-          { path: "developers/mcp", element: <DevelopersMcp /> },
           { path: "roadmap", element: <Roadmap /> },
           { path: "receipts/:receiptId", element: <ReceiptVerification /> },
+          ...Object.entries(HELP_MOVES).map(([from, to]) => ({ path: from.slice(1), element: <MovedToHelp to={to} /> })),
           ...[
-            "how-it-works",
             "about",
-            "security",
             "biometric-data-policy",
             "guidelines",
             "terms",
             "privacy",
             "commercial-access-agreement"
           ].map(page => ({ path: page, element: <Information page={page} /> })),
-          { path: "help", element: <Help /> },
+          { path: "help", element: <HelpHome /> },
+          { path: "help/:section", element: <HelpSectionPage /> },
+          { path: "help/:section/:slug", element: <HelpArticlePage /> },
           { path: "sign-in", element: <Authentication /> },
           { path: "sign-in/mfa", element: <MfaChallenge /> },
           { path: "register", element: <Authentication register /> },

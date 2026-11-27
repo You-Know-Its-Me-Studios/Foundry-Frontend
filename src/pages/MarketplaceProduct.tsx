@@ -542,7 +542,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </li>
                   )}
                   <li>
-                    <Link className="text-link" to="/security" target="_blank" rel="noopener noreferrer">
+                    <Link className="text-link" to="/help/foundry/security-and-trust" target="_blank" rel="noopener noreferrer">
                       How Foundry protects downloads &amp; payments
                     </Link>
                   </li>

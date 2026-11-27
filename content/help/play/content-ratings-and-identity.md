@@ -1,0 +1,64 @@
+---
+title: "Content Ratings and Identity Checks"
+description: "What the Everyone, Teen, Mature and Adult ratings and content tags on Foundry Play games mean, why Mature and Adult games ask you to verify your identity, and how to report a wrong rating."
+keywords: [content rating, age rating, mature, adult, teen, everyone, tags, verify identity, id check, age verification, didit, wrong rating]
+---
+
+Every game on Foundry Play has a Foundry content rating and content tags that describe what's in it. Games rated Mature or Adult ask you to verify your identity before you play, try the demo or buy.
+
+## The Four Ratings
+
+| Rating | What it can include | Identity check |
+| --- | --- | --- |
+| Everyone | Suitable for all ages: no blood, no sexual content, no swearing, and only cartoon or fantasy violence or mild scares. | No |
+| Teen | Realistic violence without gore, some blood, mild language, suggestive themes, simulated gambling, references to drugs or alcohol, or intense horror. | No |
+| Mature | Intense or graphic violence, gore, strong language, drug use, nudity, or sexual themes that aren't explicit. | Yes |
+| Adult | Sexually explicit content, or gambling with real money or prizes. | Yes |
+
+These are Foundry's own ratings, not ESRB, PEGI or other official ratings. Foundry works each rating out from the creator's answers to its rating questions. Creators don't choose a rating, and Foundry doesn't review every game before it's rated. A rating describes content. It doesn't guarantee that a game is right for you.
+
+## Content Tags
+
+Tags say what earned the rating, and flag a few things worth knowing even in an Everyone game:
+
+| Tag | What it means |
+| --- | --- |
+| Violence | Violence of any kind, from cartoon to graphic. |
+| Blood and gore | Blood, or gore. |
+| Sexual content | Suggestive, sexual or sexually explicit content. |
+| Nudity | Partial or full nudity. |
+| Language | Mild or strong language. |
+| Drugs, alcohol and tobacco | References to them, or use in the game. |
+| Gambling | Simulated or real-money gambling. |
+| Horror | Scares, from mild to intense. |
+| Players interact | Players can talk to or interact with each other. |
+| In-game purchases | Players can buy things inside the game with real money. |
+| AI-generated | The creator says AI generated part of it, such as art, music, voices, text or code. |
+
+## Where You See Ratings
+
+The rating badge appears on game tiles, in your Library, on the game's page next to its title with the tags beside it, and in the full-screen player. Hover over a badge, or tap it on a phone, to see what the rating means. A game whose creator hasn't answered the rating questions yet shows **Not rated**.
+
+Ratings can change. When a creator uploads a new version that changes the content, they answer the questions again, and Foundry's moderators can correct a rating.
+
+## Identity Checks for Mature and Adult
+
+Anyone can see a Mature or Adult game's page, cover and description. Playing the game, trying its demo or buying it needs a verified identity. In place of the Play button you see a **Rated Mature** or **Rated Adult** panel:
+
+- **Signed out:** choose **Sign In** first.
+- **Signed in:** choose **Verify My Identity**. Verification runs right on the page, and you only do it once.
+
+Verification uses Didit, the identity check described in Foundry's Privacy Policy. It approves only adult government IDs. Foundry receives the result of the check, not your ID images or birth date. Your verification counts while the ID you verified with hasn't expired. If it expires, you'll be asked to verify again.
+
+The same verification is used across Foundry. For details, see [Identity Verification](/help/foundry/identity-verification).
+
+The game's creator and their staff don't need to verify to play their own games. Don't share your account or help anyone get around this check.
+
+## If a Rating Looks Wrong
+
+1. Sign in and open the game's page.
+2. Choose **Report a problem**.
+3. Under "What's the problem?", choose **Wrong rating**.
+4. Say what's wrong in at least 10 characters, and choose **Send report**.
+
+Reports go to Foundry's moderators, not to the creator. A moderator can raise a rating or add tags. After that, the creator's answers can't lower it again. For more, see [Content Ratings](/help/foundry/content-ratings) and [Reporting and Moderation](/help/foundry/reporting-and-moderation).
