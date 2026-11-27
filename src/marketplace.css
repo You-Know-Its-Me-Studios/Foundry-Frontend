@@ -311,3 +311,58 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* "Also on Play": the store's browser games, smaller than the listings above them. */
+.storefront-play {
+  display: grid;
+  gap: 8px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--foundry-line);
+}
+.storefront-play-only {
+  margin-top: 8px;
+  padding-top: 0;
+  border-top: 0;
+}
+.storefront-play h2 {
+  margin: 0;
+}
+.storefront-play-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.storefront-play-tile {
+  display: grid;
+  gap: 4px;
+  color: var(--foundry-text);
+  text-decoration: none;
+}
+.storefront-play-cover {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--foundry-panel-raised);
+  color: var(--foundry-muted);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+.storefront-play-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.storefront-play-title {
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .storefront-play-tile:hover .storefront-play-title {
+    text-decoration: underline;
+  }
+}

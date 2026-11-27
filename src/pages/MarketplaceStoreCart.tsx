@@ -26,8 +26,33 @@ import {
 } from "../domain/marketplace";
 import { authenticationPath } from "../domain/application";
 import { profilePath } from "../domain/profile-path";
+import { playUrl } from "../domain/origins";
+import type { MediaAttachment } from "../domain/models";
 import { PROOFLINE_APPROVED_LABEL, ProoflineMark } from "../components/BrandMarks";
 import { useProfileProof } from "../components/MarketTrust";
+
+/** The creator's browser games, which live on Foundry Play, below the Marketplace listings. */
+function AlsoOnPlay({ games, only = false }: { games: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[]; only?: boolean }) {
+  return (
+    <section className={`storefront-play${only ? " storefront-play-only" : ""}`} aria-labelledby="also-on-play">
+      <h2 id="also-on-play">Also on Play</h2>
+      <p className="muted">Browser games by this creator, played on Foundry Play.</p>
+      <ul className="storefront-play-grid">
+        {games.map(game => (
+          <li key={game.id}>
+            <a className="storefront-play-tile" href={playUrl(`/games/${game.slug}`)}>
+              <span className="storefront-play-cover">
+                {game.cover ? <MediaImage mediaId={game.cover.id} media={game.cover} alt="" sizes="160px" /> : <span aria-hidden="true">{game.title.slice(0, 1)}</span>}
+              </span>
+              <span className="storefront-play-title">{game.title}</span>
+              <span className="muted">{game.price ? money(game.price) : "Free"}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export function MarketplaceStore() {
   const { id = "" } = useParams(),
@@ -165,6 +190,10 @@ export function MarketplaceStore() {
               </button>
             </nav>
             {!about ? (
+              // A store with only Play games shows them, never an empty listing.
+              !s.products.total && !q && !category && s.alsoOnPlay.length ? (
+                <AlsoOnPlay games={s.alsoOnPlay} only />
+              ) : (
               <>
                 <div className="commerce-store-toolbar">
                   <label className="browse-search">
@@ -257,7 +286,9 @@ export function MarketplaceStore() {
                     setParams(next);
                   }}
                 />
+                {s.alsoOnPlay.length > 0 && <AlsoOnPlay games={s.alsoOnPlay} />}
               </>
+              )
             ) : (
               <section className="commerce-store-about">
                 <h2>About {s.name}</h2>

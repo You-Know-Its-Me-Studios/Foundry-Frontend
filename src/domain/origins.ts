@@ -7,12 +7,15 @@ export const isAlloyHostname = (hostname: string) =>
 export const browserHostname = () =>
   typeof window === "undefined" ? "joinfoundry.xyz" : window.location.hostname;
 export const PLAY_ORIGIN = "https://play.joinfoundry.xyz";
-/** Foundry Play: a Foundry-account site on its own host. Nothing on Foundry or Alloy links to it yet. */
+/** Play: a Foundry-account site on its own host (PLAY_ORIGIN). */
 export const isPlayHostname = (hostname: string) =>
-  hostname.toLowerCase() === "play.joinfoundry.xyz";
+  hostname.toLowerCase() === new URL(PLAY_ORIGIN).hostname;
 /** Hosts that serve Play under /play, since they have no Play host of their own. */
 export const servesPlayUnderPath = (hostname = browserHostname()) =>
   ["localhost", "127.0.0.1", "[::1]", DEV_PREVIEW_HOST].includes(hostname.toLowerCase());
+/** A link to a Play page from Foundry or Alloy: Play's own host, or /play where Play is served
+ * under a path (locally and on the dev preview). */
+export const playUrl = (path: string) => (servesPlayUnderPath() ? `/play${path}` : `${PLAY_ORIGIN}${path}`);
 /** A Play address on the current host: the root on Play's host, /play locally and on the dev preview. */
 export function playPath(path: string) {
   if (isPlayHostname(browserHostname())) return path;

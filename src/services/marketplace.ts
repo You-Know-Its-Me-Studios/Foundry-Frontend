@@ -1,5 +1,5 @@
 import { applicationHeaders, applicationRequestScope, applicationUrl, currentApplication } from "./application";
-import type { ViewData } from "../domain/models";
+import type { MediaAttachment, ViewData } from "../domain/models";
 import { request, API_BASE, authClient, applicationProfile } from "./api";
 import { uploadManager, type Transfer, type UploadResult } from "../uploads/manager";
 import type {
@@ -116,6 +116,7 @@ export interface MarketplaceServices {
       products: MarketPage<MarketProduct>;
       following: boolean;
       owner: { id: string; name: string; handle: string; avatar: string };
+      alsoOnPlay: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
     }
   >;
   saveStore(input: StoreInput, id?: string): Promise<PublicMarketStore>;
@@ -276,6 +277,8 @@ export class HttpMarketplace implements MarketplaceServices {
         products: MarketPage<MarketProduct>;
         following: boolean;
         owner: { id: string; name: string; handle: string; avatar: string };
+        /** The store's games on Foundry Play, shown below its listings. */
+        alsoOnPlay: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
       }
     >(`/marketplace/stores/${id}?${readQuery({ page, pageSize: 12, ...filters })}`);
   saveStore = (input: StoreInput, id?: string) =>
