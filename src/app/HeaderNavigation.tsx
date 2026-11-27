@@ -109,6 +109,7 @@ export function HeaderAboutNavigation({ open }: { open: boolean }) {
           <CaretDown size={14} weight="bold" aria-hidden="true" />
         </summary>
         <div>
+          <NavLink to="/blog" prefetch="intent">Blog</NavLink>
           <NavLink to="/news" prefetch="intent">News</NavLink>
           <NavLink to="/roadmap" prefetch="intent">Roadmap</NavLink>
         </div>
