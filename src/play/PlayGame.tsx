@@ -42,15 +42,13 @@ function Player({ page, onBuy, inviteCode }: { page: GamePageData; onBuy?: () =>
   const canPlay = !game.price || viewer.owned || viewer.manager;
   // Mature and Adult: playing and the demo need a verified identity, except for the creator's team.
   const gated = isRestrictedRating(game.contentRating) && !viewer.manager && !account?.identityVerified;
-  const open = (mode: "game" | "demo") => {
-    // Cross-origin isolation is set when a page loads, so the full-screen player is its own page.
-    if (game.advanced) {
-      const qs = new URLSearchParams({ mode });
-      if (inviteCode) qs.set("room", inviteCode);
-      window.location.assign(`${playPath(`/games/${game.slug}/play`)}?${qs.toString()}`);
-    } else {
-      void start(mode);
-    }
+  const openInNewTab = (mode: "game" | "demo") => {
+    const qs = new URLSearchParams({ mode });
+    if (!game.advanced) qs.set("isolated", "0");
+    if (inviteCode) qs.set("room", inviteCode);
+    const target = `${playPath(`/games/${game.slug}/play`)}?${qs.toString()}`;
+    const opened = window.open(target, "_blank", "noopener,noreferrer");
+    if (!opened) window.location.assign(target);
   };
   return (
     <div className="play-stage" ref={stage}>
@@ -102,14 +100,28 @@ function Player({ page, onBuy, inviteCode }: { page: GamePageData; onBuy?: () =>
             {gated ? (
               <IdentityGate rating={game.contentRating!} action="play" onSignIn={signIn} className="identity-gate play-gate" />
             ) : canPlay ? (
-              <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || !game.build} onClick={() => open("game")}>
-                <Play size={20} weight="fill" aria-hidden="true" /> {game.build ? (inviteCode ? "Join Room" : "Play") : "No build yet"}
-              </button>
+              <>
+                <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || !game.build} onClick={() => openInNewTab("game")}>
+                  <Play size={20} weight="fill" aria-hidden="true" /> {game.build ? (inviteCode ? "Join Room" : "Play") : "No build yet"}
+                </button>
+                {!game.advanced && game.build && (
+                  <button type="button" className="play-link-button" disabled={busy} onClick={() => void start("game")}>
+                    Play on this page instead
+                  </button>
+                )}
+              </>
             ) : (
               game.demo && (
-                <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || page.meter.demoRemaining === 0} onClick={() => open("demo")}>
-                  <Play size={20} weight="fill" aria-hidden="true" /> {page.meter.demoRemaining === 0 ? "Demo time used" : "Play the demo"}
-                </button>
+                <>
+                  <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || page.meter.demoRemaining === 0} onClick={() => openInNewTab("demo")}>
+                    <Play size={20} weight="fill" aria-hidden="true" /> {page.meter.demoRemaining === 0 ? "Demo time used" : "Play the demo"}
+                  </button>
+                  {!game.advanced && page.meter.demoRemaining !== 0 && (
+                    <button type="button" className="play-link-button" disabled={busy} onClick={() => void start("demo")}>
+                      Play demo on this page
+                    </button>
+                  )}
+                </>
               )
             )}
           </div>
@@ -374,7 +386,18 @@ export function PlayFullScreen() {
   return (
     <div className="play-fullscreen">
       <div className="play-fullscreen-controls">
-        <a className="play-fullscreen-exit" href={back}><X size={18} aria-hidden="true" /> Exit{meter?.kind === "demo" ? ` · Demo ${clockLabel(meter.remaining)}` : ""}</a>
+        <a
+          className="play-fullscreen-exit"
+          href={back}
+          onClick={event => {
+            if (window.history.length <= 1) {
+              window.close();
+              if (window.closed) event.preventDefault();
+            }
+          }}
+        >
+          <X size={18} aria-hidden="true" /> Exit{meter?.kind === "demo" ? ` · Demo ${clockLabel(meter.remaining)}` : ""}
+        </a>
         {launch && (
           <button
             type="button"

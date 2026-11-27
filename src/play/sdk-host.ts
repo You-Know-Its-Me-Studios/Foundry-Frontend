@@ -302,6 +302,12 @@ export function createPlaySdkHost(opts: {
             reply(reqId, true, { purchased });
             break;
           }
+          case "mp:listRooms": {
+            const mode = typeof payload.mode === "string" ? payload.mode : typeof payload.bucket === "string" ? payload.bucket : undefined;
+            const res = await playSdkApi.listRooms(opts.slug, mode);
+            reply(reqId, true, res);
+            break;
+          }
           case "mp:createRoom": {
             const created = await playSdkApi.createRoom(opts.slug, payload);
             const welcome = await connectRoom(created.wsUrl, created.code);

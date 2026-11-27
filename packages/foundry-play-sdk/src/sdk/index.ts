@@ -7,6 +7,7 @@ import type {
   MultiplayerRoom,
   PauseReason,
   PlayerIdentity,
+  PublicRoomSummary,
   QuickJoinOptions,
   RoomCreateOptions,
   SaveSlotMeta,
@@ -560,6 +561,10 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
     },
     multiplayer: {
       getPendingInviteCode: () => boot.pendingInviteCode || null,
+      async listRooms(opts?: { mode?: string; bucket?: string }) {
+        if (!port) return { rooms: [] as PublicRoomSummary[], waitingPlayers: 0 };
+        return rpc<{ rooms: PublicRoomSummary[]; waitingPlayers: number }>("mp:listRooms", (opts || {}) as Record<string, unknown>);
+      },
       async createRoom(opts?: RoomCreateOptions) {
         const snap = await rpc<Record<string, unknown>>("mp:createRoom", (opts || {}) as Record<string, unknown>);
         return createRoomHandle(snap, notify, rpc, mpBus);

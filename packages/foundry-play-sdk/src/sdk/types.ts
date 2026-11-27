@@ -60,6 +60,16 @@ export interface MultiplayerPlayer {
   state: Record<string, unknown>;
 }
 
+export interface PublicRoomSummary {
+  code: string;
+  mode: string;
+  bucket: string;
+  playerCount: number;
+  maxPlayers: number;
+  spectatorCount: number;
+  createdAt: number;
+}
+
 export interface RoomCreateOptions {
   mode?: string;
   bucket?: string;
@@ -176,6 +186,7 @@ export interface FoundryPlaySdk {
   };
   readonly multiplayer: {
     getPendingInviteCode(): string | null;
+    listRooms(opts?: { mode?: string; bucket?: string }): Promise<{ rooms: PublicRoomSummary[]; waitingPlayers: number }>;
     createRoom(opts?: RoomCreateOptions): Promise<MultiplayerRoom>;
     joinRoom(code: string, opts?: { asSpectator?: boolean }): Promise<MultiplayerRoom>;
     quickJoin(opts?: QuickJoinOptions): Promise<MultiplayerRoom>;

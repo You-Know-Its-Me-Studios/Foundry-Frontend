@@ -231,6 +231,15 @@ export type PlaySdkBoot = {
   achievements: { key: string; name: string; description: string; icon?: string; hidden: boolean }[];
   multiplayer: Record<string, unknown> | null;
 };
+export type PlayPublicRoom = {
+  code: string;
+  mode: string;
+  bucket: string;
+  playerCount: number;
+  maxPlayers: number;
+  spectatorCount: number;
+  createdAt: number;
+};
 export type PlaySaveMeta = { slot: string; bytes: number; updatedAt: number };
 export type PlaySaveRecord = { slot: string; data: unknown; bytes: number; updatedAt: number };
 export type PlayLeaderboardEntry = {
@@ -288,6 +297,10 @@ export const playSdkApi = {
     request<{ entries: PlayLeaderboardEntry[] }>(`/play/games/${id(slug)}/sdk/leaderboards/${id(boardKey)}?scope=${encodeURIComponent(scope)}&limit=${limit}`),
   myRank: (slug: string, boardKey: string, scope: "all" | "weekly" | "daily" = "all") =>
     request<{ entry: PlayLeaderboardEntry | null }>(`/play/games/${id(slug)}/sdk/leaderboards/${id(boardKey)}/me?scope=${encodeURIComponent(scope)}`),
+  listRooms: (slug: string, mode?: string) =>
+    request<{ rooms: PlayPublicRoom[]; waitingPlayers: number }>(
+      `/play/games/${id(slug)}/rooms${mode ? `?mode=${encodeURIComponent(mode)}` : ""}`,
+    ),
   createRoom: (slug: string, opts: Record<string, unknown>) =>
     request<{ code: string; wsUrl: string; roomId: string; hostId: string }>(`/play/games/${id(slug)}/rooms`, "POST", opts),
   joinRoom: (slug: string, code: string, asSpectator = false) =>

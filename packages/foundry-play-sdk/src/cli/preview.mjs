@@ -145,6 +145,28 @@ function createLocalRoomRelay() {
       if (opts.createIfNone === false) throw new Error("No open room available.");
       return this.createRoom(opts);
     },
+    listRooms(modeFilter = "") {
+      const openRooms = [];
+      let waitingPlayers = 0;
+      for (const room of rooms.values()) {
+        if (room.visibility !== "public" || room.locked) continue;
+        if (modeFilter && room.mode !== modeFilter) continue;
+        const playerCount = [...room.members.values()].filter(m => m.role === "player").length;
+        const spectatorCount = [...room.members.values()].filter(m => m.role === "spectator").length;
+        if (playerCount <= 0 || playerCount >= room.maxPlayers) continue;
+        waitingPlayers += playerCount;
+        openRooms.push({
+          code: room.code,
+          mode: room.mode,
+          bucket: room.mode,
+          playerCount,
+          maxPlayers: room.maxPlayers,
+          spectatorCount,
+          createdAt: room.createdAt || Date.now(),
+        });
+      }
+      return { rooms: openRooms, waitingPlayers };
+    },
     getRoom(code) {
       const room = rooms.get(String(code || "").toUpperCase());
       if (!room) throw new Error("Room not found.");
@@ -595,6 +617,10 @@ function renderEmulatorHtml({ gamesOrigin, gamePath, initialPlayers, advanced })
           } else if (a === "demo:openPurchase") {
             showToast("Purchase Modal", "Simulated Play checkout modal");
             reply(true, { purchased: false });
+          } else if (a === "mp:listRooms") {
+            const m = p.mode || p.bucket || "";
+            const res = await fetch("/local-mp/rooms" + (m ? "?mode=" + encodeURIComponent(m) : "")).then(r => r.json());
+            reply(true, res);
           } else if (a === "mp:createRoom") {
             const res = await fetch("/local-mp/rooms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p) }).then(r => r.json());
             const snap = await session.connectWs(res.code, false);
@@ -771,6 +797,11 @@ export async function startPreview({ dir = ".", port = 4173, players = 1, advanc
 
   const hostServer = createServer(async (req, res) => {
     const reqUrl = new URL(req.url || "/", "http://127.0.0.1");
+    if (req.method === "GET" && reqUrl.pathname === "/local-mp/rooms") {
+      const mode = reqUrl.searchParams.get("mode") || reqUrl.searchParams.get("bucket") || "";
+      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(relay.listRooms(mode)));
+      return;
+    }
     if (req.method === "POST" && reqUrl.pathname === "/local-mp/rooms") {
       const body = await readJsonBody(req);
       const room = relay.createRoom(body);

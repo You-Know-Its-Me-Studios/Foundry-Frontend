@@ -118,6 +118,10 @@ describe("Foundry Play edge & delivery fixes", () => {
       const full = await appWorker.fetch(new Request(`${playOrigin}/games/neon-drift/play`), env, { waitUntil: vi.fn() } as any);
       expect(full.headers.get("Cross-Origin-Opener-Policy")).toBe("same-origin");
       expect(full.headers.get("Cross-Origin-Embedder-Policy")).toBe("require-corp");
+
+      const stdTab = await appWorker.fetch(new Request(`${playOrigin}/games/neon-drift/play?mode=game&isolated=0`), env, { waitUntil: vi.fn() } as any);
+      expect(stdTab.headers.get("Cross-Origin-Opener-Policy")).toBeNull();
+      expect(stdTab.headers.get("Cross-Origin-Embedder-Policy")).toBeNull();
     } finally {
       vi.unstubAllGlobals();
     }

@@ -77,7 +77,7 @@ async function playShell(request: Request, assets: Fetcher, url: URL): Promise<R
   const asset = await assets.fetch(new Request(new URL("/index.html", url.origin), { headers: { Accept: "text/html" } }));
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
-  if (/^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname)) {
+  if (/^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname) && url.searchParams.get("isolated") !== "0") {
     response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
     response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
   }
