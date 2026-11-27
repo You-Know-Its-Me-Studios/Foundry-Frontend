@@ -1,25 +1,45 @@
 {
   "$schema": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
   "schemaVersion": 1,
-  "title": "Foundry Play Multiplayer Arena",
-  "slug": "foundry-mp-arena",
+  "name": "Foundry Play Multiplayer Arena",
+  "version": "1.0.0",
   "entry": "index.html",
-  "orientation": "landscape",
-  "controls": {
-    "keyboard": true,
-    "mouse": true,
-    "gamepad": true,
-    "touch": true
+  "engine": "vanilla",
+  "display": {
+    "orientation": "landscape",
+    "aspectRatio": "16:9",
+    "backgroundColor": "#0b0a1a",
+    "fullscreen": true
   },
-  "capabilities": {
-    "webgl2": false,
-    "threads": false
+  "inputs": {
+    "supported": ["keyboard", "mouse", "gamepad", "touch"],
+    "primary": "keyboard",
+    "touchPlayable": true
   },
   "multiplayer": {
-    "enabled": true,
-    "modes": ["online", "local"],
-    "minPlayers": 2,
-    "maxPlayers": 8,
-    "spectators": true
+    "local": {
+      "enabled": true,
+      "minPlayers": 1,
+      "maxPlayers": 4,
+      "mode": "same_screen"
+    },
+    "online": {
+      "enabled": true,
+      "minPlayers": 2,
+      "maxPlayers": 8,
+      "model": "realtime",
+      "allowJoinInProgress": true,
+      "allowSpectators": true,
+      "matchmaking": "both"
+    }
+  },
+  "capabilities": {
+    "threads": false,
+    "pointerLock": false,
+    "webgl2": false,
+    "webgpu": false
+  },
+  "sdk": {
+    "features": ["multiplayer"]
   }
 }

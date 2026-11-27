@@ -1,10 +1,28 @@
 {
   "$schema": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
   "schemaVersion": 1,
-  "title": "Phaser Foundry Starter",
-  "slug": "phaser-foundry-starter",
+  "name": "Phaser Foundry Starter",
+  "version": "1.0.0",
   "entry": "index.html",
-  "orientation": "landscape",
-  "controls": { "keyboard": true, "mouse": true, "gamepad": true, "touch": true },
-  "capabilities": { "webgl2": true, "threads": false }
+  "engine": "phaser",
+  "display": {
+    "orientation": "landscape",
+    "aspectRatio": "16:9",
+    "backgroundColor": "#0b0a1a",
+    "fullscreen": true
+  },
+  "inputs": {
+    "supported": ["keyboard", "mouse", "gamepad", "touch"],
+    "primary": "keyboard",
+    "touchPlayable": true
+  },
+  "capabilities": {
+    "threads": false,
+    "pointerLock": false,
+    "webgl2": true,
+    "webgpu": false
+  },
+  "sdk": {
+    "features": ["saves"]
+  }
 }

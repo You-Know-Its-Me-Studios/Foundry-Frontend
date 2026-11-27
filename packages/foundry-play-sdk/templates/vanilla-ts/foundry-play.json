@@ -1,18 +1,28 @@
 {
   "$schema": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
   "schemaVersion": 1,
-  "title": "Foundry Play Starter",
-  "slug": "foundry-play-starter",
+  "name": "Foundry Play Starter",
+  "version": "1.0.0",
   "entry": "index.html",
-  "orientation": "landscape",
-  "controls": {
-    "keyboard": true,
-    "mouse": true,
-    "gamepad": true,
-    "touch": true
+  "engine": "vanilla",
+  "display": {
+    "orientation": "landscape",
+    "aspectRatio": "16:9",
+    "backgroundColor": "#0b0a1a",
+    "fullscreen": true
+  },
+  "inputs": {
+    "supported": ["keyboard", "mouse", "gamepad", "touch"],
+    "primary": "keyboard",
+    "touchPlayable": true
   },
   "capabilities": {
+    "threads": false,
+    "pointerLock": false,
     "webgl2": false,
-    "threads": false
+    "webgpu": false
+  },
+  "sdk": {
+    "features": ["saves"]
   }
 }

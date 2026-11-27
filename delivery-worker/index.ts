@@ -108,6 +108,7 @@ const gameTypes: Record<string, string> = {
   hdr: "application/octet-stream",
   drc: "application/octet-stream",
   basis: "application/octet-stream",
+  md: "text/markdown",
 };
 function isArchiveJunk(path: string) {
   const parts = path.split("/");

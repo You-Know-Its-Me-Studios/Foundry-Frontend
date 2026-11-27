@@ -106,19 +106,22 @@ function createRoomHandle(
     onPlayerLeave: (cb: (playerId: string, reason: string) => void) => Unsubscribe;
     onPlayerStatus: (cb: (playerId: string, status: "active" | "away" | "reconnecting") => void) => Unsubscribe;
     onHostChange: (cb: (hostId: string) => void) => Unsubscribe;
+    onLocked: (cb: (locked: boolean) => void) => Unsubscribe;
     onError: (cb: (err: { code: string; message: string }) => void) => Unsubscribe;
     onClose: (cb: () => void) => Unsubscribe;
   },
 ): MultiplayerRoom {
-  const id = String(snapshot.roomId || "");
   const code = String(snapshot.code || "");
-  const mode = String(snapshot.mode || "default");
+  const id = String(snapshot.roomId || code);
+  const mode = String(snapshot.mode || snapshot.bucket || "default");
   const maxPlayers = Number(snapshot.maxPlayers || 8);
   const selfId = String(snapshot.selfId || "");
   const timeOffset = Number(snapshot.serverTimeOffsetMs || 0);
   let locked = !!snapshot.locked;
   let hostId = String(snapshot.hostId || "");
-  let state: Record<string, unknown> = { ...((snapshot.roomState as Record<string, unknown>) || {}) };
+  let state: Record<string, unknown> = {
+    ...(((snapshot.state ?? snapshot.roomState) as Record<string, unknown>) || {}),
+  };
   let players: MultiplayerPlayer[] = Array.isArray(snapshot.players) ? [...(snapshot.players as MultiplayerPlayer[])] : [];
   let spectators: MultiplayerPlayer[] = Array.isArray(snapshot.spectators)
     ? [...(snapshot.spectators as MultiplayerPlayer[])]
@@ -168,6 +171,9 @@ function createRoomHandle(
       hostId = nextHostId;
       players = players.map(p => ({ ...p, isHost: p.id === nextHostId }));
       hostEmitter.emit(nextHostId, nextHostId === selfId);
+    }),
+    mpBus.onLocked(nextLocked => {
+      locked = !!nextLocked;
     }),
     mpBus.onError(err => errorEmitter.emit(err)),
     mpBus.onClose(() => closeEmitter.emit()),
@@ -257,6 +263,7 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
   const mpPlayerLeave = createEmitter<[string, string]>();
   const mpPlayerStatus = createEmitter<[string, "active" | "away" | "reconnecting"]>();
   const mpHostChange = createEmitter<[string]>();
+  const mpLocked = createEmitter<[boolean]>();
   const mpError = createEmitter<[{ code: string; message: string }]>();
   const mpClose = createEmitter<[]>();
 
@@ -366,6 +373,8 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
           mpPlayerStatus.emit(String(data.playerId || ""), (data.status as "active" | "away" | "reconnecting") || "active");
         } else if (ev === "mp:host_change") {
           mpHostChange.emit(String(data.hostId || ""));
+        } else if (ev === "mp:locked") {
+          mpLocked.emit(!!data.locked);
         } else if (ev === "mp:error") {
           mpError.emit({ code: String(data.code || "ERROR"), message: String(data.message || "Room error") });
         } else if (ev === "mp:closed") {
@@ -393,6 +402,7 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
     onPlayerLeave: mpPlayerLeave.on,
     onPlayerStatus: mpPlayerStatus.on,
     onHostChange: mpHostChange.on,
+    onLocked: mpLocked.on,
     onError: mpError.on,
     onClose: mpClose.on,
   };

@@ -93,7 +93,11 @@ export async function uploadBuild({ target = ".", gameId, token, slot = "build",
   const st = statSync(abs);
   const isZip = st.isFile() && abs.toLowerCase().endsWith(".zip");
   const zipBuffer = isZip ? readFileSync(abs) : packCleanZip(abs);
-  const fileName = isZip ? basename(abs) : `${report.manifest?.slug || basename(abs) || "game"}.zip`;
+  const slugBase = String(report.manifest?.name || basename(abs) || "game")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "game";
+  const fileName = isZip ? basename(abs) : `${slugBase}.zip`;
 
   const base = apiBase.replace(/\/+$/, "");
   const headers = {

@@ -146,6 +146,8 @@ export function createPlaySdkHost(opts: {
             post({ kind: "event", event: "mp:player_status", data: { playerId: msg.playerId, status: msg.status } });
           } else if (msg.type === "host_change") {
             post({ kind: "event", event: "mp:host_change", data: { hostId: msg.hostId } });
+          } else if (msg.type === "locked") {
+            post({ kind: "event", event: "mp:locked", data: { locked: !!msg.locked } });
           } else if (msg.type === "error") {
             post({ kind: "event", event: "mp:error", data: { code: msg.code, message: msg.message } });
           }
@@ -325,7 +327,8 @@ export function createPlaySdkHost(opts: {
           }
           case "mp:openInviteDialog": {
             if (!activeRoomCode) throw new Error("Join or create a room before inviting players.");
-            const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(activeRoomCode)}`;
+            const basePath = window.location.pathname.replace(/\/play\/?$/, "");
+            const url = `${window.location.origin}${basePath}?room=${encodeURIComponent(activeRoomCode)}`;
             opts.callbacks.onOpenInvite({ code: activeRoomCode, url });
             reply(reqId, true, { code: activeRoomCode, url });
             break;

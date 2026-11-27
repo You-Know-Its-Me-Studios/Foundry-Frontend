@@ -16,7 +16,7 @@ export const ALLOWED_EXTENSIONS = new Set([
   "ico", "mp3", "ogg", "wav", "mp4", "webm", "woff", "woff2", "ttf", "otf", "txt", "data", "bin",
   "pck", "unityweb", "map", "xml", "csv", "glb", "gltf", "avif", "ktx2", "ktx", "m4a", "flac",
   "glsl", "vert", "frag", "wgsl", "atlas", "fnt", "plist", "tmx", "tsx", "tmj", "yaml", "yml",
-  "ini", "cfg", "obj", "mtl", "hdr", "drc", "basis",
+  "ini", "cfg", "obj", "mtl", "hdr", "drc", "basis", "md",
 ]);
 
 const TEXT_SCAN_EXTS = new Set(["html", "htm", "js", "mjs", "css"]);
@@ -113,29 +113,58 @@ function estimateTransferSize(file) {
   return Math.round(file.size * (ext === "wasm" ? 0.35 : 0.65));
 }
 
+const ALLOWED_MANIFEST_TOP_KEYS = new Set([
+  "$schema",
+  "schemaVersion",
+  "name",
+  "version",
+  "entry",
+  "engine",
+  "display",
+  "inputs",
+  "multiplayer",
+  "capabilities",
+  "sdk",
+]);
+const ALLOWED_ENGINES = new Set([
+  "vanilla", "phaser", "threejs", "pixijs", "kaplay", "babylon",
+  "unity", "godot", "gamemaker", "defold", "wasm", "other",
+]);
+
 function validateManifestObject(raw) {
   const errors = [];
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return ["foundry-play.json must be a JSON object."];
   }
+  for (const key of Object.keys(raw)) {
+    if (!ALLOWED_MANIFEST_TOP_KEYS.has(key)) {
+      errors.push(`Unknown manifest property "${key}" (see https://play.joinfoundry.xyz/schemas/play-manifest-v1.json).`);
+    }
+  }
   if (raw.schemaVersion !== 1) errors.push("schemaVersion must be 1.");
-  if (typeof raw.title !== "string" || raw.title.trim().length < 2 || raw.title.length > 120) {
-    errors.push("title must be 2-120 characters.");
+  if (typeof raw.name !== "string" || raw.name.trim().length < 2 || raw.name.length > 120) {
+    errors.push("name must be 2-120 characters.");
   }
-  if (raw.slug !== undefined && !/^[a-z0-9-]{3,48}$/.test(String(raw.slug))) {
-    errors.push("slug must match ^[a-z0-9-]{3,48}$.");
+  if (typeof raw.version !== "string" || !/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(raw.version.trim())) {
+    errors.push('version must use semver format like "1.0.0".');
   }
-  if (raw.entry !== undefined && (typeof raw.entry !== "string" || raw.entry.startsWith("/") || raw.entry.includes(".."))) {
-    errors.push("entry must be a relative HTML path (e.g. index.html).");
+  if (raw.entry !== undefined && raw.entry !== "index.html") {
+    errors.push('entry must be "index.html".');
   }
-  if (raw.orientation !== undefined && !["landscape", "portrait", "any"].includes(raw.orientation)) {
-    errors.push("orientation must be landscape, portrait, or any.");
+  if (raw.engine !== undefined && !ALLOWED_ENGINES.has(raw.engine)) {
+    errors.push(`engine must be one of: ${[...ALLOWED_ENGINES].join(", ")}.`);
   }
-  if (raw.multiplayer?.enabled) {
-    const min = Number(raw.multiplayer.minPlayers ?? 2);
-    const max = Number(raw.multiplayer.maxPlayers ?? 8);
-    if (!Number.isInteger(min) || min < 2 || min > 16) errors.push("multiplayer.minPlayers must be 2-16.");
-    if (!Number.isInteger(max) || max < min || max > 16) errors.push("multiplayer.maxPlayers must be between minPlayers and 16.");
+  if (raw.display?.orientation !== undefined && !["landscape", "portrait", "any"].includes(raw.display.orientation)) {
+    errors.push("display.orientation must be landscape, portrait, or any.");
+  }
+  if (raw.display?.aspectRatio !== undefined && !["16:9", "4:3", "9:16", "free"].includes(raw.display.aspectRatio)) {
+    errors.push("display.aspectRatio must be 16:9, 4:3, 9:16, or free.");
+  }
+  if (raw.multiplayer?.online?.enabled) {
+    const min = Number(raw.multiplayer.online.minPlayers ?? 2);
+    const max = Number(raw.multiplayer.online.maxPlayers ?? 8);
+    if (!Number.isInteger(min) || min < 2 || min > 16) errors.push("multiplayer.online.minPlayers must be 2-16.");
+    if (!Number.isInteger(max) || max < min || max > 16) errors.push("multiplayer.online.maxPlayers must be between minPlayers and 16.");
   }
   return errors;
 }
@@ -271,12 +300,13 @@ export function validateBuild(targetPath) {
     add("warn", "FP012", '"capabilities.threads": true forces full-screen COOP/COEP mode, but no SharedArrayBuffer usage was found.');
   }
 
+  const onlineMp = !!manifest?.multiplayer?.online?.enabled;
   if (!usesSdk) {
-    const sev = manifest?.multiplayer?.enabled ? "error" : "warn";
+    const sev = onlineMp ? "error" : "warn";
     add(sev, "FP013", "No @foundry-play/sdk integration detected (FoundryPlay.init / lifecycle.ready).");
   }
-  if (manifest?.multiplayer?.enabled && !usesHostChange) {
-    add("warn", "FP014", "Multiplayer is enabled, but no room.onHostChange handler was detected for host migration.");
+  if (onlineMp && !usesHostChange) {
+    add("warn", "FP014", "Online multiplayer is enabled, but no room.onHostChange handler was detected for host migration.");
   }
   if (usesLocalStorage) {
     add("warn", "FP103", "Direct localStorage usage detected. Use sdk.saves for per-game isolated cloud saves across devices.");

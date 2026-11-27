@@ -223,12 +223,13 @@ export const supportApi = {
   orders: () => request<{ items: StudioOrder[] }>("/play/studio/orders"),
 };
 export type PlaySdkBoot = {
-  protocol: number;
-  game: { id: string; slug: string; title: string };
+  gameId: string;
+  slug: string;
   player: { isSignedIn: boolean; id: string; displayName: string; avatarUrl: string | null };
+  saves: { slot: string; bytes: number; updatedAt: number }[];
   unlockedAchievements: string[];
-  achievementDefs: { key: string; name: string; description: string; icon: string | null; hidden: boolean }[];
-  leaderboards: { key: string; name: string; sort: "desc" | "asc" }[];
+  achievements: { key: string; name: string; description: string; icon?: string; hidden: boolean }[];
+  multiplayer: Record<string, unknown> | null;
 };
 export type PlaySaveMeta = { slot: string; bytes: number; updatedAt: number };
 export type PlaySaveRecord = { slot: string; data: unknown; bytes: number; updatedAt: number };

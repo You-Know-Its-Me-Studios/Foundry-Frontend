@@ -62,14 +62,19 @@ export interface MultiplayerPlayer {
 
 export interface RoomCreateOptions {
   mode?: string;
+  bucket?: string;
   maxPlayers?: number;
-  visibility?: "public" | "invite";
+  visibility?: "public" | "invite_only" | "invite";
+  locked?: boolean;
   allowSpectators?: boolean;
+  allowJoinInProgress?: boolean;
+  initialState?: Record<string, unknown>;
   metadata?: Record<string, string | number | boolean>;
 }
 
 export interface QuickJoinOptions {
   mode?: string;
+  bucket?: string;
   maxPlayers?: number;
   createIfNone?: boolean;
 }

@@ -9,12 +9,13 @@ afterEach(() => {
 describe("Play SDK host MessageChannel bridge", () => {
   it("completes foundry-play:hello handshake, forwards mute/pause/meter events, and handles SDK RPCs", async () => {
     vi.spyOn(playSdkApi, "boot").mockResolvedValue({
-      protocol: 1,
-      game: { id: "g1", slug: "neon-drift", title: "Neon Drift" },
+      gameId: "g1",
+      slug: "neon-drift",
       player: { isSignedIn: true, id: "fp_abc123", displayName: "Josh", avatarUrl: null },
+      saves: [],
       unlockedAchievements: ["first_win"],
-      achievementDefs: [],
-      leaderboards: [],
+      achievements: [],
+      multiplayer: null,
     });
     const saveSpy = vi.spyOn(playSdkApi, "writeSave").mockResolvedValue({
       ok: true,
