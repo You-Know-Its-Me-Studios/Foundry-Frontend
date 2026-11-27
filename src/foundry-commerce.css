@@ -2280,17 +2280,6 @@
   margin: 0;
   font-size: 14px;
 }
-.market-ai-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.market-ai-presets .button[aria-pressed="true"],
-.market-ai-presets .button[aria-pressed="true"]:hover:not(:disabled) {
-  --ink-fill: var(--foundry-selected);
-  --ink-line: var(--accent);
-  color: var(--foundry-selected-text);
-}
 /* My Store: store header, draft readiness, product list and Store Settings. */
 .commerce-studio-page .commerce-store-identity > .actions {
   margin-left: auto;

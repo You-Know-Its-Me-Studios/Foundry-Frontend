@@ -88,7 +88,6 @@ const blankProduct = (): MarketProductInput => ({
   previews: [],
   documentationUrl: "",
   dependencies: [],
-  aiDisclosure: "",
   rightsConfirmed: false,
   ecosystem: "standalone",
   releaseDate: null,
@@ -124,17 +123,6 @@ function withStoreDefaults(product: MarketProductInput, shop?: PublicMarketStore
       : product.updatePolicy
   };
 }
-const AI_DISCLOSURES = [
-  ["No AI Used", "No AI tools were used to create this product."],
-  [
-    "AI-Assisted",
-    "AI tools assisted with parts of this product. I reviewed, edited and tested everything included."
-  ],
-  [
-    "AI-Generated",
-    "Significant parts of this product were generated with AI tools. I reviewed and tested the generated work before including it."
-  ]
-] as const;
 const TERMS_FIELDS = ["licenses", "refundPolicyId", "updatePolicy", "pricing"] as const;
 /** Older stage links open the matching section of the single product form. */
 const SECTION_FOR_STAGE: Record<string, string> = {
@@ -249,8 +237,8 @@ export function MarketplaceEditor() {
     },
     {
       id: "rights",
-      label: "Rights and AI Disclosure Confirmed",
-      complete: form.rightsConfirmed && !!form.aiDisclosure.trim()
+      label: "Rights Confirmed",
+      complete: form.rightsConfirmed
     }
   ];
   const sellReady = !paid || readyToSell(readiness, sellItems);
@@ -302,7 +290,6 @@ export function MarketplaceEditor() {
         previews: p.previews.map(({ media: _media, ...preview }) => preview),
         documentationUrl: p.documentationUrl,
         dependencies: p.dependencies,
-        aiDisclosure: p.aiDisclosure,
         rightsConfirmed: p.rightsConfirmed,
         ecosystem: p.ecosystem,
         taxCode: p.taxCode || "",
@@ -433,7 +420,6 @@ export function MarketplaceEditor() {
       )) &&
       "A preview with alt text",
     !form.rightsConfirmed && "Rights confirmed",
-    !form.aiDisclosure.trim() && "AI involvement",
     !state.data?.product.contentRating?.answeredAt && (form.category === "small-games" ? "Rate your game" : "Rate your product"),
     !packageReady && "A deliverable package",
     form.releaseState === "preorder" && !form.releaseDate && "A release date",
@@ -1147,28 +1133,6 @@ export function MarketplaceEditor() {
                   </fieldset>
                   </div>
                 </details>
-                <Field label="AI Involvement" required>
-                  <div className="market-ai-presets" role="group" aria-label="AI Involvement Presets">
-                    {AI_DISCLOSURES.map(([label, text]) => (
-                      <button
-                        key={label}
-                        type="button"
-                        className="button subtle small"
-                        aria-pressed={form.aiDisclosure === text}
-                        onClick={() => change({ aiDisclosure: text })}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <textarea
-                    value={form.aiDisclosure}
-                    maxLength={4000}
-                    aria-label="AI Involvement Details"
-                    placeholder="What AI contributed and what you reviewed, changed or created yourself. State if none was used."
-                    onChange={e => change({ aiDisclosure: e.target.value })}
-                  />
-                </Field>
                 {id !== "new" && state.data?.product ? (
                   <RatingQuestions
                     title={form.category === "small-games" ? "Rate your game" : "Rate your product"}

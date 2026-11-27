@@ -13,7 +13,6 @@ import {
   Cube,
   LockSimple,
   Monitor,
-  Cpu,
   Package
 } from "@/components/icons";
 import { PageFrame } from "../components/PageFrame";
@@ -680,13 +679,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                                 <Badge key={platform}>{platform}</Badge>
                               ))}
                             </div>
-                          </div>
-                        </section>
-                        <section>
-                          <Cpu size={28} />
-                          <div>
-                            <h3>AI Involvement</h3>
-                            <p className="preserve-lines">{p.aiDisclosure}</p>
                           </div>
                         </section>
                       </div>

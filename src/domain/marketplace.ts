@@ -124,7 +124,6 @@ export interface MarketProduct {
   }[];
   documentationUrl: string;
   dependencies: { name: string; url: string; license: string }[];
-  aiDisclosure: string;
   rightsConfirmed: boolean;
   ecosystem: "standalone" | "independent" | "open-source" | "corporate";
   taxCode?: string;
