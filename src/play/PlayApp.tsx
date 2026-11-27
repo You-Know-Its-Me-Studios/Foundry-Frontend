@@ -24,6 +24,8 @@ const PlayHelp = lazy(() => import("./PlayPages").then(module => ({ default: mod
 const PlayPassPage = lazy(() => import("./PlayPages").then(module => ({ default: module.PlayPassPage })));
 const PlayGamePage = lazy(() => import("./PlayGame").then(module => ({ default: module.PlayGamePage })));
 const PlayFullScreen = lazy(() => import("./PlayGame").then(module => ({ default: module.PlayFullScreen })));
+const StudioHome = lazy(() => import("./PlayStudio").then(module => ({ default: module.StudioHome })));
+const StudioGamePage = lazy(() => import("./PlayStudio").then(module => ({ default: module.StudioGamePage })));
 const PlayAccount = lazy(() => import("./PlayAccount").then(module => ({ default: module.PlayAccount })));
 
 type MeState = { me: PlayMe | null; reload: () => void };
@@ -180,6 +182,8 @@ export function PlayApp() {
                 <Route path="notifications" element={<PlayNotifications />} />
                 <Route path="account" element={<PlayAccount />} />
                 <Route path="help/*" element={<PlayHelp />} />
+                <Route path="studio" element={<StudioHome />} />
+                <Route path="studio/games/:id" element={<StudioGamePage />} />
                 <Route path="sign-in" element={<Authentication />} />
                 <Route path="sign-in/mfa" element={<MfaChallenge />} />
                 <Route path="register" element={<Authentication register />} />

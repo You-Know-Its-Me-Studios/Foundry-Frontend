@@ -124,3 +124,57 @@ export function durationLabel(seconds: number) {
 export const clockLabel = (seconds: number) => `${Math.floor(Math.max(0, seconds) / 60)}:${String(Math.max(0, Math.floor(seconds)) % 60).padStart(2, "0")}`;
 
 export const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+
+/** One upload of a build or demo, with its inspection and Package X-Ray. */
+export type StudioUpload = { id: string; name: string; size: number; state: string; inspectionState?: string; validationError?: string; xray?: PlayXRay; updatedAt: string };
+export type StudioGame = {
+  game: PlayGame;
+  store: { owner: boolean; paymentStatus?: string; seller: { ready: boolean; supportEmail: string; sellerDisclosure: string } };
+  uploads: { build?: StudioUpload; demo?: StudioUpload; pendingBuild?: StudioUpload; pendingDemo?: StudioUpload };
+};
+export type StudioGameInput = Partial<{
+  title: string;
+  description: string;
+  genres: string[];
+  controls: PlayGame["controls"];
+  orientation: PlayGame["orientation"];
+  advanced: boolean;
+  unlimited: boolean;
+  price: number;
+  coverMediaId: string;
+  screenshotMediaIds: string[];
+  slug: string;
+  rightsConfirmed: boolean;
+  revision: number;
+}>;
+export type StudioAnalytics = {
+  days: number;
+  plays: number;
+  seconds: number;
+  players: number;
+  demoPlays: number;
+  demoPlayers: number;
+  demoToPurchase: number | null;
+  sales: { count: number; gross: number; refunded: number };
+  daily: { day: string; plays: number; seconds: number; players: number; demoPlays: number }[];
+};
+type UploadStart = { id: string; partSize: number; partCount: number; parts: { number: number; etag: string }[]; state?: string };
+const studio = (path: string) => `/play/studio${path}`;
+export const studioApi = {
+  games: () => request<{ items: PlayGame[] }>(studio("/games")),
+  create: (title: string) => request<StudioGame>(studio("/games"), "POST", { title }),
+  game: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}`)),
+  update: (gameId: string, input: StudioGameInput) => request<StudioGame>(studio(`/games/${id(gameId)}`), "PATCH", input),
+  seller: (gameId: string, input: { supportEmail: string; sellerDisclosure: string }) => request<StudioGame>(studio(`/games/${id(gameId)}/seller`), "PUT", input),
+  publish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/publish`), "POST", {}),
+  unpublish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/unpublish`), "POST", {}),
+  analytics: (gameId: string, days: number) => request<StudioAnalytics>(studio(`/games/${id(gameId)}/analytics?days=${days}`)),
+  storage: () => request<{ usedBytes: number; limitBytes: number | null; designation: string }>(studio("/storage")),
+  payouts: () => request<{ status: string; available: boolean; countries: string[] }>(studio("/payouts")),
+  startPayouts: (country?: string) => request<{ url: string; status: string }>(studio("/payouts"), "POST", country ? { country } : {}),
+  startUpload: (gameId: string, slot: "build" | "demo", file: File, clientId: string) => request<UploadStart>(studio(`/games/${id(gameId)}/uploads/${slot}`), "POST", { name: file.name, size: file.size, clientId }),
+  uploadPart: (uploadId: string, part: number) => request<{ url: string }>(studio(`/uploads/${id(uploadId)}/part`), "POST", { part }),
+  completeUpload: (uploadId: string, parts: { number: number; etag: string }[]) => request<{ id: string; state: string }>(studio(`/uploads/${id(uploadId)}/complete`), "POST", { parts }),
+  retryInspection: (uploadId: string) => request<{ id: string; state: string }>(studio(`/uploads/${id(uploadId)}/inspection/retry`), "POST", {}),
+};
+export const sizeLabel = (bytes: number) => (bytes >= 1e9 ? `${(bytes / 1e9).toFixed(2)} GB` : bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`);
