@@ -40,23 +40,23 @@ afterEach(() => {
 const events = () => logs.map(line => JSON.parse(line));
 
 it("gives a verified agent the agent presentation of the same page, status and canonical URL", async () => {
-  const response = (await agentPresentation(request("/how-it-works"), env))!;
+  const response = (await agentPresentation(request("/about"), env))!;
   expect(response.status).toBe(200);
   expect(response.headers.get("X-Foundry-Representation")).toBe("agent");
   expect(response.headers.get("Cache-Control")).toBe("no-store");
   expect(response.headers.get("Vary")).toBe("User-Agent");
-  expect(response.headers.get("Link")).toBe('<https://joinfoundry.xyz/how-it-works>; rel="canonical"');
+  expect(response.headers.get("Link")).toBe('<https://joinfoundry.xyz/about>; rel="canonical"');
   const html = await response.text();
-  expect(html).toContain("<title>How It Works | Foundry</title>");
-  expect(html).toContain("<h1>How It Works</h1>");
-  expect(html).toContain('<link rel="alternate" type="text/markdown" href="/how-it-works.md">');
+  expect(html).toContain("<title>About Foundry | Foundry</title>");
+  expect(html).toContain("<h1>About Foundry</h1>");
+  expect(html).toContain('<link rel="alternate" type="text/markdown" href="/about.md">');
   // No application bundle, styles or hydration data.
   expect(html).not.toMatch(/foundry-public-snapshot|<script(?! type="application\/ld\+json")|stylesheet|<style/);
-  expect(events()).toEqual([expect.objectContaining({ event: "agent-request", agent: "OAI-SearchBot", operator: "OpenAI", verified: true, representation: "agent", path: "/how-it-works", status: 200, bytes: new TextEncoder().encode(html).byteLength })]);
+  expect(events()).toEqual([expect.objectContaining({ event: "agent-request", agent: "OAI-SearchBot", operator: "OpenAI", verified: true, representation: "agent", path: "/about", status: 200, bytes: new TextEncoder().encode(html).byteLength })]);
 });
 
 it("answers HEAD with the same status and headers and no body", async () => {
-  const response = (await agentPresentation(request("/how-it-works", { method: "HEAD" }), env))!;
+  const response = (await agentPresentation(request("/about", { method: "HEAD" }), env))!;
   expect(response.status).toBe(200);
   expect(response.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
   expect(await response.text()).toBe("");
@@ -73,11 +73,11 @@ it("keeps the same status codes and redirects people receive", async () => {
 });
 
 it("serves the standard site to people, unverified agents and non-canonical URLs", async () => {
-  expect(await agentPresentation(request("/how-it-works", { userAgent: "Mozilla/5.0 Chrome/131" }), env)).toBeUndefined();
+  expect(await agentPresentation(request("/about", { userAgent: "Mozilla/5.0 Chrome/131" }), env)).toBeUndefined();
   expect(fetchMock).not.toHaveBeenCalled();
-  expect(await agentPresentation(request("/how-it-works", { ip: "203.0.114.9" }), env)).toBeUndefined();
+  expect(await agentPresentation(request("/about", { ip: "203.0.114.9" }), env)).toBeUndefined();
   expect(events()).toEqual([expect.objectContaining({ agent: "OAI-SearchBot", verified: false, reason: "address-not-listed", representation: "standard" })]);
   expect(await agentPresentation(request("/projects?page=2"), env)).toBeUndefined();
   expect(await agentPresentation(request("/workspace/settings"), env)).toBeUndefined();
-  expect(await agentPresentation(new Request("https://joinfoundry.xyz/how-it-works", { method: "POST", headers: { "User-Agent": SEARCHBOT, "CF-Connecting-IP": OPENAI_ADDRESS } }), env)).toBeUndefined();
+  expect(await agentPresentation(new Request("https://joinfoundry.xyz/about", { method: "POST", headers: { "User-Agent": SEARCHBOT, "CF-Connecting-IP": OPENAI_ADDRESS } }), env)).toBeUndefined();
 });

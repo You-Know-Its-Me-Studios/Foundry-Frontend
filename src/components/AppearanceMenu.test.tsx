@@ -86,6 +86,6 @@ it("orders the Foundry navbar's right side as More, divider, Appearance, then th
   expect(actions.querySelector(".secondary-navigation > a")).toBeNull();
   expect(
     Array.from(actions.querySelectorAll(".site-more a"), link => link.getAttribute("href"))
-  ).toEqual(["/news", "/roadmap"]);
+  ).toEqual(["/blog", "/news", "/roadmap"]);
   expect(host.querySelectorAll('[role="switch"]')).toHaveLength(0);
 });

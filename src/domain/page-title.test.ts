@@ -29,5 +29,5 @@ it("titles listing pages with their search titles and numbers a plain page", () 
   expect(foundryPageLabel("/learning/courses", "?q=godot&page=2")).toBe(
     "Game Dev & Software Development Courses"
   );
-  expect(foundryPageLabel("/help")).toBe("Help & Support");
+  expect(foundryPageLabel("/help")).toBe("Help Center");
 });

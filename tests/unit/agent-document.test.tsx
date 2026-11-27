@@ -12,15 +12,14 @@ describe("agent content projection", () => {
     // The edge loads every public page before rendering (worker/discovery.ts).
     await loadAllPublicPages();
     const html = renderToString(
-      createElement(PublicPageDocument, { snapshot: { version: 1, location: "/how-it-works", data: emptyPublicView(), resources: [] }, apiBase: "https://api.example.test" })
+      createElement(PublicPageDocument, { snapshot: { version: 1, location: "/about", data: emptyPublicView(), resources: [] }, apiBase: "https://api.example.test" })
     );
     const content = projectContent(html);
-    // The page's own heading, its steps and its links, as people see them.
-    expect(content).toMatch(/<h1[^>]*>How It Works<\/h1>/);
+    // The page's own heading and sections, as people see them.
+    expect(content).toMatch(/<h1[^>]*>About Foundry<\/h1>/);
     // Each section of the page, as written in content/information-copy.tsx.
-    for (const section of pages["how-it-works"].sections)
+    for (const section of pages.about.sections)
       expect(content).toContain(`<h2>${String(section.title).replace(/&/g, "&amp;")}</h2>`);
-    expect(content).toContain('<a href="/people">Find Collaborators</a>\n<a href="/projects">Explore Projects</a>');
     // Only the main content: no site header/footer, scripts, styling hooks or controls.
     expect(content).not.toMatch(/<(script|style|svg|button|nav|form|input|div|span)\b/);
     expect(content).not.toMatch(/\sclass=|\sstyle=|\sdata-/);

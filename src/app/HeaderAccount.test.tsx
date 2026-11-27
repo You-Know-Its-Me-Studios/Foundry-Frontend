@@ -85,7 +85,7 @@ it("opens from the avatar without navigating and exposes only the approved ident
     ["Your Library", "/workspace/library"],
     ["Billing & Usage", "/workspace/billing"],
     ["Profile & Account", "/workspace/settings"],
-    ["Help & Support", "/help"]
+    ["Help & Docs", "/help"]
   ]);
   expect(menu()?.querySelector('[href="/workspace/notifications/preferences"]')).toBeNull();
 });

@@ -36,7 +36,7 @@ function representation(path, query) {
     if (path.includes("/lessons/")) add("course-lesson:public:1:first:false:true", { lesson: { ...first, body: { type: "doc", content:[{type:"paragraph",content:[{type:"text",text:publicBody}]}] }, transcript: "", referenceIds: [], takeaway: "" }, version: 1, exercises: [], quizzes: [], preview: false });
   }
   if (path.startsWith("/portfolio/")) add("portfolio:public:false", { profile, portfolio: { id: "site", title: "Portfolio", description: publicBody, summary: "Selected work", theme: "editorial", selectedWorkIds: [], contactUrl: "", publishingActive: true } });
-  if (path.startsWith("/stores/")) add(`market-store:${path.split("/").at(-1)}:undefined:1`, { id: "public", name: profile.name, ownerId: "public", owner: profile, description: publicBody, products: { items: [], total: 0, page: 1, pageSize: 12 }, brandingMediaId: "public-store-branding", supportEmail: "support@example.test", supportText: "Creator support", website: "", sellerDisclosure: "" });
+  if (path.startsWith("/stores/")) add(`market-store:${path.split("/").at(-1)}:undefined:1`, { id: "public", name: profile.name, ownerId: "public", owner: profile, description: publicBody, products: { items: [], total: 0, page: 1, pageSize: 12 }, alsoOnPlay: [], brandingMediaId: "public-store-branding", supportEmail: "support@example.test", supportText: "Creator support", website: "", sellerDisclosure: "" });
   if (path.startsWith("/marketplace/products/")) add("market-product:public:undefined:false:undefined:1", { product: { id: "public", title: profile.name, summary: "Public product", description: publicBody, category: "tools-utilities", pricing: "free", licenses: [], previews: [{ kind: "image", url: "https://public-assets.example/preview.webp", alt: "Public product preview" }], dependencies: [], platforms: [], deliverables: "Example", compatibility: "Web", state: "published", releaseState: "finished", ownerId: "public", storefrontId: "public", bundleProductIds: [], aiDisclosure: "", documentationUrl: "", updatePolicy: { kind: "all-updates" } }, store: { id: "public", name: "Public Store" }, releases: [], reviews: [], playables: [], policies: { licenses: [], refunds: [] }, licenses: [], refunds: [], pricing: { plans: {} }, pages: {}, rating: { count: 0 }, configuration: {}, purchased: false });
   return { page: { path: path === "/stores/public_handle" ? "/stores/public" : path, ...(path === "/projects/demo-sample" ? { demo: true } : {}), title: path.includes("/roles/") ? role.title : profile.name, description: "Actual public work & evidence", ...(path === "/portfolio/external" ? { redirect: "https://portfolio.example/work#examples" } : path === "/portfolio/profile-fallback" ? { redirect: "/people/public" } : {}), sections: [{ heading: "Overview", paragraphs: [publicBody], links: [{ label: "Creator", href: "/people/public" }] }] }, snapshot: { version: 1, location: path + (query ? `?${query}` : ""), data: publicData(), resources } };
 }
@@ -183,7 +183,7 @@ function security(response) {
     response.headers["referrer-policy"],
     "strict-origin-when-cross-origin",
   );
-  assert.equal(response.headers["strict-transport-security"], "max-age=31536000");
+  assert.equal(response.headers["strict-transport-security"], "max-age=31536000; includeSubDomains");
   const policy = response.headers["content-security-policy"];
   assert.match(policy, /script-src 'self'/);
   // JavaScript eval and inline scripts stay blocked; only WebAssembly compilation is allowed.
@@ -220,13 +220,13 @@ try {
   assert.ok(ready, `Local Worker did not start: ${log}`);
   calls.length = 0;
   let checks = 0;
-  for (const path of ["/", "/about", "/how-it-works", "/guidelines", "/help", "/learning/start/work", "/terms", "/privacy", "/news", "/pricing", "/roadmap", "/developers/mcp", "/biometric-data-policy"]) {
+  for (const path of ["/", "/about", "/help/foundry/how-it-works", "/guidelines", "/help", "/learning/start/work", "/terms", "/privacy", "/news", "/pricing", "/roadmap", "/help/developers/mcp", "/biometric-data-policy"]) {
     const response = await get(path);
     assert.equal(response.status, 200, path);
     assert.match(response.body, /<h1[ >]/, path);
     assert.doesNotMatch(response.body, /<div id="root"><\/div>/, path);
     const documentTitle = new JSDOM(response.body).window.document.title;
-    if (path === "/") assert.equal(documentTitle, "Foundry — AI-First Collaboration & Workspace for Builders");
+    if (path === "/") assert.equal(documentTitle, "Foundry | Build & Sell Indie Software, Dev Tools & Games");
     else assert.match(documentTitle, /.+ \| Foundry$/, path);
     assert.notEqual(documentTitle, "Foundry", path);
     assert.match(response.body, /rel="canonical" href="https:\/\/joinfoundry.xyz/);
@@ -272,8 +272,8 @@ try {
   checks++;
   assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));
   assert.equal(homeDocument.querySelector(".foundry-home-header"), null);
-  assert.ok(homeDocument.querySelector('.primary-navigation a[href="/"]'));
-  assert.ok(homeDocument.querySelector('.secondary-navigation a[href="/how-it-works"]'));
+  assert.ok(homeDocument.querySelector('.site-header a.brand[href="/"]'));
+  assert.ok(homeDocument.querySelector('.primary-navigation a[href="/help/foundry/how-it-works"]'));
   assert.ok(homeDocument.querySelector("#root > .foundry-home-content > main > .foundry-home-page"));
   assert.equal(homeDocument.querySelectorAll("h1").length, 1);
   assert.ok(homeDocument.querySelector('.foundry-home-opening .foundry-home-hero h1'));
@@ -322,7 +322,7 @@ try {
   const product = new JSDOM((await get("/marketplace/products/public")).body).window.document;
   assert.equal(product.querySelector('meta[property="og:site_name"]').content, "Foundry");
   assert.ok(product.querySelector('meta[name="twitter:title"]')); assert.ok(product.querySelector('meta[name="twitter:description"]')); checks++;
-  const how = new JSDOM((await get("/how-it-works")).body).window.document;
+  const how = new JSDOM((await get("/help/foundry/how-it-works")).body).window.document;
   const roleResponse = await get("/projects/afterlight/roles/sound-designer");
   const roleDocument = new JSDOM(roleResponse.body).window.document;
   assert.equal(roleResponse.status, 200);
@@ -337,9 +337,9 @@ try {
   assert.equal(closedRole.status, 404); assert.match(closedRole.headers["x-robots-tag"], /noindex/);
   assert.doesNotMatch(closedRole.body, /Shape the atmosphere/);
   checks += 2;
-  assert.ok(how.querySelector(".page-frame .how-it-works-layout .how-it-works-steps"));
+  assert.match(how.querySelector("h1")?.textContent || "", /How/i);
   assert.equal(how.querySelector("main.prose-page"), null);
-  for (const path of ["/projects", "/learning/courses", "/news", "/pricing", "/how-it-works"]) {
+  for (const path of ["/projects", "/learning/courses", "/news", "/pricing"]) {
     const response = await get(path);
     const document = new JSDOM(response.body).window.document;
     assert.equal(response.status, 200, path);
@@ -374,8 +374,8 @@ try {
   assert.equal(avatarSource.searchParams.get("app"), "foundry");
   const newsDocument = new JSDOM((await get("/news")).body).window.document;
   assert.match(newsDocument.querySelector(".news-attribution").textContent, /Original Author/);
-  assert.match(newsDocument.querySelector(".news-license").textContent, /Original credit.*CC BY 4.0.*Excerpt Adapted.*Original notice/s);
-  assert.match(new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent, /30 project bids per subscription month/);
+  assert.match(newsDocument.querySelector(".news-credits").textContent, /Original credit.*CC BY 4.0.*excerpt adapted.*Original notice/is);
+  assert.match(new JSDOM((await get("/pricing")).body).window.document.querySelector("main").textContent, /30 project applications per month/);
   checks += 5;
   // Business cards open by unguessable link: served as the application, never indexed.
   for (const path of ["/workspace/account", "/workspace/courses/public/preview", "/learning/courses/public/tests/test", "/card/AbCdEfGhIjKlMnOpQrStUv"]) {
@@ -385,14 +385,15 @@ try {
   assert.equal(protectedLesson.status, 404); assert.match(protectedLesson.body, /<h1>Page Not Found<\/h1>/); assert.match(protectedLesson.headers["x-robots-tag"], /noindex/); checks++;
   const publicLesson = await get("/learning/courses/public/lessons/first");
   assert.match(publicLesson.body, /Actual public body/); assert.match(publicLesson.headers["x-robots-tag"], /noindex/); checks++;
-  for (const path of ["/people/private", "/projects/missing", "/portfolio/missing", "/alloy", "/this-route-does-not-exist"]) {
+  for (const path of ["/people/private", "/projects/missing", "/portfolio/missing", "/this-route-does-not-exist"]) {
     const response = await get(path); assert.equal(response.status, 404, path); assert.match(response.headers["x-robots-tag"], /noindex/); assert.doesNotMatch(response.body, /Actual public body/); checks++;
   }
+  assert.equal((await get("/alloy")).status, 301); checks++;
   assert.equal((await get("/alloy.md")).status, 404); checks++;
   const broken = await get("/people/broken"); assert.equal(broken.status, 503); assert.equal(broken.headers["cache-control"], "no-store"); checks++;
   const query = await get("/people/public?ignored=1"); assert.match(query.headers["x-robots-tag"], /noindex/); assert.match(query.body, /rel="canonical" href="https:\/\/joinfoundry.xyz\/people\/public"/); checks++;
   for (const path of ["/alloy/messages/a?messageId=b&thread=c#d", "/alloy/spaces/hub/rooms"]) {
-    const redirect=await get(path);assert.equal(redirect.status,308);const target=new URL(redirect.headers.location);assert.equal(target.hostname,"alloy.joinfoundry.xyz");
+    const redirect=await get(path);assert.equal(redirect.status,301);const target=new URL(redirect.headers.location);assert.equal(target.hostname,"alloy.joinfoundry.xyz");
     const response=await get(target.pathname+target.search,target.hostname);assert.equal(response.status,200);assert.equal(new JSDOM(response.body).window.document.title,"Alloy");assert.match(response.body,/href="\/media\/alloy-mark.svg\?v=copper"/);if(target.pathname!=="/")assert.match(response.headers["x-robots-tag"],/noindex/);checks++;
   }
   const dom = new JSDOM("");
@@ -400,7 +401,7 @@ try {
   const sitemapCallBoundary = calls.length;
   const index = await get("/sitemap.xml"); assert.equal(index.status, 200); assert.match(index.headers["content-type"], /application\/xml/);
   const children = [...xml(index.body).querySelectorAll("loc")].map(node => node.textContent);
-  assert.equal(new Set(children).size, children.length); assert.equal(children.length, 5);
+  assert.equal(new Set(children).size, children.length); assert.equal(children.length, 4);
   const urls = [];
   for (const child of children) {
     assert.ok(child.startsWith("https://joinfoundry.xyz/sitemaps/"));
@@ -410,7 +411,7 @@ try {
     for (const value of values) { assert.equal(new URL(value).origin, "https://joinfoundry.xyz"); assert.equal(new URL(value).search, ""); assert.equal(new URL(value).hash, ""); }
     checks++;
   }
-  assert.equal(new Set(urls).size, urls.length); assert.ok(!urls.some(url => /workspace|^\/alloy(?:\/|$)|lessons|tests|sign-in/.test(new URL(url).pathname)));
+  assert.equal(new Set(urls).size, urls.length); assert.ok(!urls.some(url => /^\/(?:workspace|alloy|sign-in)(?:\/|$)|\/(?:lessons|tests)(?:\/|$)/.test(new URL(url).pathname)));
   const validManifest = structuredClone(activeManifest);
   for (const manifest of [
     { ...validManifest, index: { ...validManifest.index, key: "private/asset.xml" } },
@@ -472,7 +473,7 @@ try {
   const tools = await get("/learning/tools"); assert.equal(tools.status, 200); assert.equal(tools.headers.location, undefined); assert.doesNotMatch(tools.body, /Page Not Found/); checks++;
   // The public application page and the link in an invitation email open the application, not a 404 document.
   for (const [path, title] of [["/founding-creators", "Founding Creators | Foundry"], ["/creators/invitation?token=an-emailed-single-use-token", "Founding Creators Invitation | Foundry"]]) { const page = await get(path); assert.equal(page.status, 200); assert.doesNotMatch(page.body, /Page Not Found/); assert.ok(page.body.includes(`>${title}</title>`)); assert.match(page.headers["x-robots-tag"], /noindex/); checks++; }
-  const alloyRedirect=await get("/alloy/messages/example");assert.equal(alloyRedirect.status,308);assert.equal(alloyRedirect.headers.location,"https://alloy.joinfoundry.xyz/messages/example");checks++;
+  const alloyRedirect=await get("/alloy/messages/example");assert.equal(alloyRedirect.status,301);assert.equal(alloyRedirect.headers.location,"https://alloy.joinfoundry.xyz/messages/example");checks++;
   const canonical = await get("/projects?category=games", "www.joinfoundry.xyz"); assert.equal(canonical.status, 301); assert.equal(canonical.headers.location, "https://joinfoundry.xyz/projects?category=games"); checks++;
   const alias = await get("/stores/public_handle"); assert.equal(alias.status, 301); assert.equal(new URL(alias.headers.location).pathname, "/stores/public"); assert.equal(new URL(alias.headers.location).hostname, "joinfoundry.xyz"); checks++;
   const attachment = await get("/portfolio-media/public-file/attachment", "avery.example.test");
@@ -484,7 +485,7 @@ try {
   assert.ok(calls.every(call => !call.cookie && !call.authorization), "Visitor credentials leaked to the anonymous discovery API");
   // A User-Agent alone never selects the agent presentation: this claimed crawler connects from
   // a local address that is in no operator's published list, so it gets the standard page.
-  for (const path of ["/how-it-works", "/people/public"]) {
+  for (const path of ["/about", "/people/public"]) {
     const claimed = await get(path, "joinfoundry.xyz", "GET", { "User-Agent": "Mozilla/5.0; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot" });
     assert.equal(claimed.status, 200, path);
     assert.equal(claimed.headers["x-foundry-representation"], undefined, path);
@@ -523,7 +524,7 @@ try {
             if (event.disposition === "enforce") window.__enforcedCspViolations.push(event.violatedDirective);
           });
         });
-        for (const path of ["/", "/how-it-works", "/projects"]) {
+        for (const path of ["/", "/help/foundry/how-it-works", "/projects"]) {
           await page.goto(`https://joinfoundry.xyz${path}`, { waitUntil: "networkidle" });
           assert.deepEqual(await page.evaluate(() => window.__enforcedCspViolations), [], `${path} blocked an application script`);
         }

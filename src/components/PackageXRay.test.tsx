@@ -106,7 +106,7 @@ it("summarizes a release file's readability, hosts and touchpoints, never its co
   expect(host.textContent).toContain("Verified Creator");
   expect(host.textContent).toContain("3 shipped on Foundry");
   expect(host.querySelector('a[href="/people/maya"]')?.textContent).toBe("Maya Rivera");
-  expect(host.querySelector('a[href="/security#package-xray"]')?.textContent).toBe("How Package X-Ray works");
+  expect(host.querySelector('a[href="/help/foundry/security-and-trust#package-xray"]')?.textContent).toBe("How Package X-Ray works");
 });
 
 it("limits a clean result to the scanned text when large files were read only in part", async () => {

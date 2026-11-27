@@ -90,7 +90,7 @@ it("lists the four milestones with what is still missing and where to fix it", a
   expect(milestone("Complete profile & good standing").querySelector("a")?.getAttribute("href")).toBe(
     "/workspace/settings?tab=profile"
   );
-  expect(host.querySelector('a[href="/security#proofline"]')?.textContent).toBe("About Proofline");
+  expect(host.querySelector('a[href="/help/foundry/security-and-trust#proofline"]')?.textContent).toBe("About Proofline");
 });
 
 it("names an accepted team role and points an unverified member to Security", async () => {

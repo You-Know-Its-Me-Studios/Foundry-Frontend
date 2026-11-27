@@ -178,7 +178,7 @@ it("uses a horizontal header without retaining the retired rail containers", () 
     expect(html).not.toContain(retired);
   expect(html).toContain('aria-label="About Foundry"');
   expect(html).toContain('href="/pricing"');
-  expect(html).toContain('href="/how-it-works"');
+  expect(html).toContain('href="/help/foundry/how-it-works"');
 });
 it("leaves the homepage footer to the homepage and retains the shared footer elsewhere", () => {
   expect(render("/")).not.toContain('class="foundry-footer"');

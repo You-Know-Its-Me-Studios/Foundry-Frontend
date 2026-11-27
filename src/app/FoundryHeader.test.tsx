@@ -28,9 +28,10 @@ const destinations = [
   "/people",
   "/marketplace",
   "/learning",
-  "/how-it-works",
+  "/help/foundry/how-it-works",
   "/pricing",
   alloyApp,
+  "/blog",
   "/news",
   "/roadmap"
 ];
@@ -141,7 +142,7 @@ it("preserves the actual header node across scoped, unscoped and query route cha
     "/people",
     "/people/one",
     "/pricing",
-    "/how-it-works",
+    "/help/foundry/how-it-works",
     "/news",
     "/projects?q=audio&page=2",
     "/"
@@ -158,7 +159,7 @@ it("preserves the actual header node across scoped, unscoped and query route cha
         "/projects",
         "/people",
         "/pricing",
-        "/how-it-works",
+        "/help/foundry/how-it-works",
         "/news",
         "/projects?q=audio&page=2"
       ].includes(path)
