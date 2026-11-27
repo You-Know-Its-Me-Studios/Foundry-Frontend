@@ -192,7 +192,7 @@ export interface MarketplaceServices {
     releaseId: string,
     file: File,
     platform: string,
-    purpose: "full" | "demo" | "browser",
+    purpose: "full" | "demo",
     progress?: (percent: number) => void,
     labels?: MarketFileLabels
   ): Promise<{ id: string; state: string }>;
@@ -204,7 +204,7 @@ export interface MarketplaceServices {
   /** `humanToken` is the Turnstile token a no-account download sends. */
   access(
     id: string,
-    kind: "download" | "play" | "demo",
+    kind: "download" | "demo",
     immediateDelivery: boolean,
     preview?: boolean,
     humanToken?: string
@@ -212,7 +212,6 @@ export interface MarketplaceServices {
     url: string;
     expiresAt: string;
     kind: string;
-    playable?: boolean;
   }>;
   wishlist(productId: string, active: boolean): Promise<{ active: boolean }>;
   follow(storeId: string, active: boolean): Promise<{ active: boolean }>;
@@ -402,7 +401,7 @@ export class HttpMarketplace implements MarketplaceServices {
     releaseId: string,
     file: File,
     platform: string,
-    purpose: "full" | "demo" | "browser",
+    purpose: "full" | "demo",
     progress?: (percent: number) => void,
     labels: MarketFileLabels = {}
   ) {
@@ -452,7 +451,7 @@ export class HttpMarketplace implements MarketplaceServices {
     releaseId: string,
     file: File,
     platform: string,
-    purpose: "full" | "demo" | "browser",
+    purpose: "full" | "demo",
     progress: ((percent: number) => void) | undefined,
     transfer: Transfer,
     application: import("./application").Application,
@@ -590,7 +589,7 @@ export class HttpMarketplace implements MarketplaceServices {
   removeFile = (id: string) => request<void>(`/marketplace/uploads/${id}`, "DELETE");
   access = (
     id: string,
-    kind: "download" | "play" | "demo",
+    kind: "download" | "demo",
     immediateDelivery: boolean,
     preview = false,
     humanToken?: string

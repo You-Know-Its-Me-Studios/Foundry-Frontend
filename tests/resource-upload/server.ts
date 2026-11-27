@@ -107,7 +107,7 @@ const marketDraft = await app.locals.marketplace.saveProduct(owner, marketStore,
   licenses: [{ id: "code", kind: "code-commercial", price: 0, minimum: 0, upstreamName: "", upstreamText: "", attribution: "" }], updatePolicy: { kind: "all-updates", majorVersion: "" },
   refundPolicyId: "before-access:1.0", deliverables: "Source files and clear documentation.", compatibility: "Modern browser.", platforms: ["Browser"],
   previews: [{ kind: "image", mediaId: imageUpload.body.id, url: "", alt: "Original gallery image" }, { kind: "video", url: videoPreview, alt: "Existing video preview" }],
-  documentationUrl: "", dependencies: [], aiDisclosure: "None.", rightsConfirmed: true, ecosystem: "standalone", releaseDate: null, bundleProductIds: [], freePlay: "members", demoPlay: "anonymous",
+  documentationUrl: "", dependencies: [], aiDisclosure: "None.", rightsConfirmed: true, ecosystem: "standalone", releaseDate: null, bundleProductIds: [],
 });
 const timedSession = await service.save("sessions", {
   kind: "workshop", title: "Isolated Timed Workshop", summary: "A scheduled workshop used to verify existing Session booking and editor fields remain unchanged.", visibility: "public",

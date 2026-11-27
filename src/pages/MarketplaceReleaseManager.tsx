@@ -65,7 +65,7 @@ export function ReleaseManager({
       product.releaseState === "early-access" ? "early-access" : "finished"
     ),
     [platform, setPlatform] = useState(product.platforms[0] || "Windows"),
-    [purpose, setPurpose] = useState<"full" | "demo" | "browser">("full"),
+    [purpose, setPurpose] = useState<"full" | "demo">("full"),
     [agent, setAgent] = useState<CodingAgent | "">(""),
     [windows, setWindows] = useState<WindowsVersion[]>([]),
     [confirm, setConfirm] = useState<{
@@ -295,7 +295,8 @@ export function ReleaseManager({
           <>
             <h3>Upload Release Files</h3>
             <p className="small muted">
-              5 GB Total per Downloadable Release · 500 MB Extracted per Browser Build
+              5 GB Total per Downloadable Release · Browser games are published in{" "}
+              <a href="https://play.joinfoundry.xyz/studio">Play Studio</a>
             </p>
             <div className={`commerce-upload-controls${coding ? " commerce-upload-coding" : ""}`}>
               <Field label="Platform">
@@ -311,7 +312,6 @@ export function ReleaseManager({
                   onChange={e => setPurpose(e.target.value as typeof purpose)}
                 >
                   <option value="full">Full Product Download</option>
-                  <option value="browser">Full Browser Build · ZIP</option>
                   <option value="demo">Optional Demo</option>
                 </select>
               </Field>
@@ -363,11 +363,8 @@ export function ReleaseManager({
                 }
                 onBrowse={() =>
                   openPicker({
-                    destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : purpose === "browser" ? "Browser Build" : "Release Files"}`,
-                    accept:
-                      purpose === "browser"
-                        ? ".zip"
-                        : RELEASE_FILE_TYPES,
+                    destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : "Release Files"}`,
+                    accept: RELEASE_FILE_TYPES,
                     hint: "Files are added to this release for the selected platform and purpose.",
                     choose: uploadedFiles =>
                       selectUploadFiles(task.run, async () => {
@@ -390,11 +387,8 @@ export function ReleaseManager({
                 }
                 onDropFiles={droppedFiles =>
                   openPicker({
-                    destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : purpose === "browser" ? "Browser Build" : "Release Files"}`,
-                    accept:
-                      purpose === "browser"
-                        ? ".zip"
-                        : RELEASE_FILE_TYPES,
+                    destination: `${product.title} · ${platform} · ${purpose === "demo" ? "Demo" : "Release Files"}`,
+                    accept: RELEASE_FILE_TYPES,
                     hint: "Files are added to this release for the selected platform and purpose.",
                     initialFiles: droppedFiles,
                     choose: uploadedFiles =>
@@ -443,11 +437,7 @@ export function ReleaseManager({
                     {file.windows?.map(version => (
                       <span key={version}>{marketLabel(version)} · </span>
                     ))}
-                    {file.purpose === "demo"
-                      ? "Demo"
-                      : file.purpose === "browser"
-                        ? "Browser Build"
-                        : "Full Product"}
+                    {file.purpose === "demo" ? "Demo" : "Full Product"}
                   </p>
                 </div>
                 <Badge>{fileInspectionLabel(file)}</Badge>
@@ -474,7 +464,7 @@ export function ReleaseManager({
                   )}
                   {fileReady(file) && (
                     <button className="text-link" onClick={() => setPreview(file)}>
-                      {file.purpose === "browser" ? "Preview Build" : "Download"}
+                      Download
                     </button>
                   )}
                   {fileReady(file) && isZipPackage(file) && (
@@ -603,7 +593,7 @@ export function ReleaseManager({
                     <div className="actions">
                       {fileReady(file) && (
                         <button className="text-link" onClick={() => setPreview(file)}>
-                          {file.purpose === "browser" ? "Preview Build" : "Download"}
+                          Download
                         </button>
                       )}
                       {fileReady(file) && isZipPackage(file) && (
@@ -714,7 +704,6 @@ export function ReleaseManager({
         {preview && (
           <MarketAccess
             file={preview}
-            kind={preview.purpose === "browser" ? "play" : "download"}
             paid={false}
             preview
             onClose={() => setPreview(undefined)}

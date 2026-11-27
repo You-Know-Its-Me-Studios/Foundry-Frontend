@@ -215,13 +215,6 @@
 .market-support-layout form {
   margin-top: 1.5rem;
 }
-.market-game-frame {
-  width: 100%;
-  height: 65vh;
-  min-height: 360px;
-  border: 1px solid var(--line);
-  background: var(--bg);
-}
 .market-job {
   border-top: 1px solid var(--line);
   padding: 1rem 0;

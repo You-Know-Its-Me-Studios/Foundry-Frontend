@@ -43,7 +43,6 @@ export const MARKET_DEFAULTS = {
   version: 1,
   currency: "usd" as const,
   downloadLimit: 5 * 1000 ** 3,
-  browserLimit: 500 * 1000 ** 2,
   partSize: 16 * 1024 ** 2,
   minimumCharge: 50,
   preorderDays: 180,
@@ -135,8 +134,6 @@ export interface MarketProduct {
   bundleProductIds: string[];
   /** Published Foundry courses shown on the product page as Related Courses. */
   relatedCourseIds?: string[];
-  freePlay: "anonymous" | "members";
-  demoPlay: "anonymous" | "members";
   portfolioId?: string;
   createdAt: string;
   updatedAt: string;
@@ -230,7 +227,7 @@ export interface MarketFile {
   size: number;
   mime: string;
   platform: string;
-  purpose: "full" | "demo" | "browser";
+  purpose: "full" | "demo";
   agent?: CodingAgent;
   windows?: WindowsVersion[];
   objectKey: string;
@@ -256,12 +253,6 @@ export interface MarketFile {
     checkedAt?: string;
     reason?: string;
     sha256?: string;
-  };
-  archive?: {
-    prefix: string;
-    entry: string;
-    extractedBytes: number;
-    fileCount: number;
   };
   createdAt: string;
   updatedAt: string;
@@ -562,15 +553,7 @@ export interface MarketProductDetail extends MarketConfiguration {
   selectedPolicies?: Pick<MarketConfiguration, "licenses" | "refunds">;
   pages?: Record<string, { page: number; pageSize: number; total: number }>;
   selectedRelease?: MarketRelease;
-  selectedFiles?: Omit<MarketFile, "objectKey" | "uploadId" | "archive">[];
-  playables: {
-    id: string;
-    name: string;
-    purpose: string;
-    kind: "play" | "demo";
-    signInRequired: boolean;
-    acquisitionRequired: boolean;
-  }[];
+  selectedFiles?: Omit<MarketFile, "objectKey" | "uploadId">[];
   /** Files anyone may download without an account, with the Turnstile site key; null when that does not apply. */
   freeDownload: {
     siteKey: string;
@@ -582,7 +565,7 @@ export interface MarketProductDetail extends MarketConfiguration {
   owner: { id: string; name: string; handle: string; avatar: string } | null;
   releases: MarketRelease[];
   reviews: MarketReview[];
-  files?: Omit<MarketFile, "objectKey" | "uploadId" | "archive">[];
+  files?: Omit<MarketFile, "objectKey" | "uploadId">[];
   wishlisted: boolean;
   /** Whether the signed-in visitor follows this product's storefront. */
   following?: boolean;

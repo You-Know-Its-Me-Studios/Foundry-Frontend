@@ -12,7 +12,6 @@ function token(changes = {}) {
       productId: "product",
       buyerId: "buyer",
       entitlementId: "entitlement",
-      prefix: "",
       key: "marketplace/quarantine/file",
       kind: "download",
       name: "asset.txt",
@@ -115,28 +114,15 @@ describe("Isolated Marketplace Delivery", () => {
       ).status,
     ).toBe(403);
   });
-  it("keeps browser builds scoped and isolates scripts from the application origin", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json({ accepted: true })),
-    );
-    const grant = token({ kind: "play", prefix: "marketplace/browser/file/" });
-    const result = await worker.fetch(
-      new Request(`https://delivery.test/play/${grant}/index.html`),
-      env,
-      context,
-    );
-    await result.text();
-    expect(result.headers.get("Content-Security-Policy")).toContain(
-      "connect-src 'self'",
-    );
-    expect(result.headers.get("Permissions-Policy")).toContain("camera=()");
-    const denied = await worker.fetch(
-      new Request(`https://delivery.test/play/${grant}/%2e%2e%2fsecret`),
-      env,
-      context,
-    );
-    expect(denied.status).toBe(403);
+  it("never plays a product file: product grants only download", async () => {
+    const fetch = vi.fn(async () => Response.json({ accepted: true }));
+    vi.stubGlobal("fetch", fetch);
+    for (const grant of [token(), token({ kind: "demo" })]) {
+      const result = await worker.fetch(new Request(`https://delivery.test/play/${grant}/index.html`), env, context);
+      expect(result.status).toBe(403);
+      expect(await result.text()).toBe("This grant does not permit a file download.");
+    }
+    expect(fetch).not.toHaveBeenCalled();
   });
 
 });

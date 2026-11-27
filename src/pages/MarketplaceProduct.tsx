@@ -24,7 +24,6 @@ import { PageNavigation } from "../components/PageNavigation";
 import { RatingStars, StarRatingInput } from "../components/StarRating";
 import {
   CodingBadges,
-  MarketAccess,
   MarketCapability,
   MarketCheckout,
   MarketRatingSummary,
@@ -94,13 +93,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   const [selectedPreview, setSelectedPreview] = useState(0),
     [failedPreview, setFailedPreview] = useState(false),
     [previewAttempt, setPreviewAttempt] = useState(0);
-  const [quote, setQuote] = useState<MarketQuote>(),
-    [play, setPlay] = useState<{
-      id: string;
-      name: string;
-      purpose: string;
-      kind: "play" | "demo";
-    }>();
+  const [quote, setQuote] = useState<MarketQuote>();
   const initializedProduct = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (p && initializedProduct.current !== p.id) {
@@ -114,7 +107,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   }, [p]);
   useEffect(() => {
     setQuote(undefined);
-    setPlay(undefined);
   }, [person?.id, id]);
   // Someone who downloaded without an account and then signed up gets the product added to their
   // library through the normal free claim, once their account is eligible (verified email).
@@ -513,20 +505,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     Open Your Library
                   </Link>
                 )}
-                {d.playables?.map(file => (
-                  <button
-                    className="button subtle"
-                    key={file.id}
-                    disabled={task.pending || (file.acquisitionRequired && !d.acquired && !preview)}
-                    onClick={() => (file.signInRequired && !person ? signIn() : setPlay(file))}
-                  >
-                    {file.kind === "demo"
-                      ? "Play Demo"
-                      : file.acquisitionRequired && !d.acquired
-                        ? "Acquire to Play"
-                        : "Play Product"}
-                  </button>
-                ))}
                 <ErrorBox error={task.error} />
                 <ul className="market-trust-list" aria-label="Safety and Delivery">
                   {/* File inspection is part of Package X-Ray; with a summary, the line opens it. */}
@@ -935,15 +913,6 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
           </>
         )}
       </DataState>
-      {play && (
-        <MarketAccess
-          file={play}
-          kind={play.kind}
-          paid={p?.pricing !== "free" && play.kind !== "demo"}
-          preview={preview}
-          onClose={() => setPlay(undefined)}
-        />
-      )}
       {quote && (
         <MarketCheckout
           quote={quote}

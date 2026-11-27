@@ -13,9 +13,8 @@ interface Grant {
   productId: string;
   buyerId: string | null;
   entitlementId: string | null;
-  prefix: string;
   key: string;
-  kind: "download" | "play" | "demo";
+  kind: "download" | "demo";
   name: string;
   exp: number;
   origin: string;
@@ -293,18 +292,9 @@ export default {
           throw Error("This link does not play a Workbench build.");
         return await playBuild(request, env, grant, safePath(path), baseHeaders, allowed);
       }
-      const play = placement === "play";
-      if (play && (!grant.prefix || !["play", "demo"].includes(grant.kind)))
-        throw Error("This grant does not permit browser play.");
-      if (!play && grant.kind === "play")
+      // Product files are downloads; only Workbench builds play here.
+      if (placement !== "download" || !["download", "demo"].includes(grant.kind))
         throw Error("This grant does not permit a file download.");
-      const objectKey = play ? grant.prefix + safePath(path) : grant.key;
-      if (
-        play &&
-        (!grant.prefix.startsWith("marketplace/browser/") ||
-          !objectKey.startsWith(grant.prefix))
-      )
-        throw Error("Invalid browser-build scope.");
       if (
         !grant.key.startsWith("marketplace/") ||
         grant.key.startsWith("private-agreements/")
@@ -312,7 +302,7 @@ export default {
         throw Error("Invalid product-file scope.");
       if (request.method === "HEAD")
         await backend(env, { token }, "authorize");
-      const object = await env.UPLOADS.get(objectKey, { range: request.headers });
+      const object = await env.UPLOADS.get(grant.key, { range: request.headers });
       if (!object)
         return new Response(
           "File Unavailable. Contact the Seller Through Foundry.",
@@ -331,23 +321,16 @@ export default {
         );
         headers.set("Content-Length", String(range.length));
       } else headers.set("Content-Length", String(object.size));
-      if (play) {
-        headers.set(
-          "Content-Security-Policy",
-          `default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors ${env.LIVE_ORIGIN}`,
-        );
-      } else {
-        headers.set("Content-Type", "application/octet-stream");
-        const name = grant.name.replace(/[\r\n"\\]/g, "_");
-        headers.set(
-          "Content-Disposition",
-          `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(grant.name)}`,
-        );
-        headers.set(
-          "Content-Security-Policy",
-          "default-src 'none'; frame-ancestors 'none'; sandbox",
-        );
-      }
+      headers.set("Content-Type", "application/octet-stream");
+      const name = grant.name.replace(/[\r\n"\\]/g, "_");
+      headers.set(
+        "Content-Disposition",
+        `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(grant.name)}`,
+      );
+      headers.set(
+        "Content-Security-Policy",
+        "default-src 'none'; frame-ancestors 'none'; sandbox",
+      );
       if (request.method === "HEAD")
         return new Response(null, {
           status: object.range ? 206 : 200,

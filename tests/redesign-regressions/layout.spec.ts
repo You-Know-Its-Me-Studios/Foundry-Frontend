@@ -81,7 +81,6 @@ const product = (mode: string) => ({
   owner: null,
   releases: [],
   reviews: [],
-  playables: [],
   acquired: mode === "owned",
   licenses: [
     {

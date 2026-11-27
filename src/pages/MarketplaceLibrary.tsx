@@ -45,7 +45,6 @@ export function MarketplaceLibrary() {
     [access, setAccess] = useState<{
       file: { id: string; name: string; purpose: string };
       paid: boolean;
-      kind: "download" | "play";
     }>(),
     [cancel, setCancel] = useState<string>(),
     [explore, setExplore] = useState<{ file: { id: string; name: string; purpose: string }; paid: boolean }>();
@@ -206,8 +205,7 @@ export function MarketplaceLibrary() {
                                     onClick={() =>
                                       setAccess({
                                         file,
-                                        paid: item.team ? item.team.paid : !!item.order?.productAmount,
-                                        kind: "download"
+                                        paid: item.team ? item.team.paid : !!item.order?.productAmount
                                       })
                                     }
                                   >
@@ -219,21 +217,6 @@ export function MarketplaceLibrary() {
                                       onClick={() => setExplore({ file, paid: item.team ? item.team.paid : !!item.order?.productAmount })}
                                     >
                                       Explore Contents
-                                    </button>
-                                  )}
-                                  {file.purpose === "browser" && (
-                                    <button
-                                      className="button"
-                                      disabled={!config.data?.deliveryAvailable || !!config.error}
-                                      onClick={() =>
-                                        setAccess({
-                                          file,
-                                          paid: item.team ? item.team.paid : !!item.order?.productAmount,
-                                          kind: "play"
-                                        })
-                                      }
-                                    >
-                                      Play in Browser
                                     </button>
                                   )}
                                 </div>
@@ -433,7 +416,7 @@ export function MarketplaceLibrary() {
           onDownload={
             config.data?.deliveryAvailable && !config.error
               ? () => {
-                  setAccess({ ...explore, kind: "download" });
+                  setAccess(explore);
                   setExplore(undefined);
                 }
               : undefined

@@ -90,9 +90,7 @@ const blankProduct = (): MarketProductInput => ({
   rightsConfirmed: false,
   ecosystem: "standalone",
   releaseDate: null,
-  bundleProductIds: [],
-  freePlay: "members",
-  demoPlay: "anonymous"
+  bundleProductIds: []
 });
 /** The license templates the server accepts for each category. The first is the standard
  * personal license a free product starts with. */
@@ -306,8 +304,6 @@ export function MarketplaceEditor() {
         rightsConfirmed: p.rightsConfirmed,
         ecosystem: p.ecosystem,
         taxCode: p.taxCode || "",
-        freePlay: p.freePlay,
-        demoPlay: p.demoPlay,
         releaseDate: p.releaseDate,
         bundleProductIds: p.bundleProductIds,
         relatedCourseIds: p.relatedCourseIds,
@@ -986,7 +982,7 @@ export function MarketplaceEditor() {
                   <Field label="Platforms" required>
                     <input
                       value={form.platforms.join(", ")}
-                      placeholder="Windows, macOS, Linux, Browser"
+                      placeholder="Windows, macOS, Linux"
                       onChange={e =>
                         change({
                           platforms: e.target.value
@@ -1035,28 +1031,6 @@ export function MarketplaceEditor() {
                               {w.title}
                             </option>
                           ))}
-                      </select>
-                    </Field>
-                    <Field label="Free Browser Play">
-                      <select
-                        value={form.freePlay}
-                        onChange={e =>
-                          change({ freePlay: e.target.value as "anonymous" | "members" })
-                        }
-                      >
-                        <option value="members">Sign-In Required</option>
-                        <option value="anonymous">Anyone Can Play</option>
-                      </select>
-                    </Field>
-                    <Field label="Playable Demo Access">
-                      <select
-                        value={form.demoPlay}
-                        onChange={e =>
-                          change({ demoPlay: e.target.value as "anonymous" | "members" })
-                        }
-                      >
-                        <option value="anonymous">Anyone Can Play</option>
-                        <option value="members">Sign-In Required</option>
                       </select>
                     </Field>
                   </div>

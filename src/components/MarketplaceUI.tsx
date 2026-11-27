@@ -498,52 +498,40 @@ export function MarketCheckout({
     </Modal>
   );
 }
-/** Asked before opening a paid file in any way (download, play or exploring its contents). */
+/** Asked before opening a paid file in any way (downloading it or exploring its contents). */
 export const IMMEDIATE_ACCESS_CONSENT =
   "I request immediate digital delivery. Where applicable law permits, I acknowledge that beginning delivery after my consent ends the change-of-mind withdrawal right. This does not affect mandatory rights for faults, nondelivery or misrepresentation.";
 export function MarketAccess({
   file,
   paid,
-  kind,
   onClose,
   preview = false
 }: {
   file: { id: string; name: string; purpose: string };
   paid: boolean;
-  kind: "download" | "play" | "demo";
   onClose: () => void;
   preview?: boolean;
 }) {
   const [consent, setConsent] = useState(false),
-    [link, setLink] = useState<{
-      url: string;
-      expiresAt: string;
-      kind: string;
-      playable?: boolean;
-    }>(),
     task = useTask();
   // Downloads start on the click that asked for them. Paid files first need the
   // buyer's immediate-delivery consent, which the law requires on each request.
-  const direct = kind === "download" && !paid;
+  const direct = !paid;
   const start = () =>
     void task.run(async () => {
-      const result = await market.access(file.id, kind, consent, preview);
+      const result = await market.access(file.id, "download", consent, preview);
       if (new URL(result.url).origin === window.location.origin)
         throw new Error("Product delivery must use an isolated origin.");
-      if (kind === "download" && !result.playable) {
-        // The delivery origin answers with Content-Disposition: attachment, so this
-        // saves the file without leaving the page.
-        const anchor = document.createElement("a");
-        anchor.href = result.url;
-        anchor.rel = "noreferrer";
-        anchor.download = file.name;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        onClose();
-        return;
-      }
-      setLink(result);
+      // The delivery origin answers with Content-Disposition: attachment, so this
+      // saves the file without leaving the page.
+      const anchor = document.createElement("a");
+      anchor.href = result.url;
+      anchor.rel = "noreferrer";
+      anchor.download = file.name;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      onClose();
     });
   const started = useRef(false);
   useEffect(() => {
@@ -552,13 +540,9 @@ export function MarketAccess({
     start();
   });
   return (
-    <Modal
-      title={kind === "play" ? "Play Product" : kind === "demo" ? "Open Demo" : "Download"}
-      onClose={onClose}
-      wide={kind === "play"}
-    >
+    <Modal title="Download" onClose={onClose}>
       <h3>{file.name}</h3>
-      {paid && !link && (
+      {paid && (
         <label className="checkbox-label market-consent">
           <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
           {IMMEDIATE_ACCESS_CONSENT}
@@ -567,47 +551,11 @@ export function MarketAccess({
       <ErrorBox error={task.error} />
       {direct && task.pending ? (
         <InlineLoader label="Starting your download…" status />
-      ) : !link ? (
-        <button
-          className="button"
-          disabled={task.pending || (paid && !consent)}
-          onClick={start}
-        >
-          {kind === "play" ? (
-            "Start Play Session"
-          ) : kind === "demo" ? (
-            "Open Demo"
-          ) : (
-            <>
-              <DownloadSimple size={18} />
-              {task.error ? "Try Again" : "Download"}
-            </>
-          )}
-        </button>
       ) : (
-        <>
-          {kind === "play" || link.playable ? (
-            <iframe
-              className="market-game-frame"
-              src={link.url}
-              title={file.name}
-              sandbox="allow-scripts allow-same-origin allow-pointer-lock"
-              allow="fullscreen; gamepad"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <a className="button" href={link.url} download rel="noreferrer">
-              <DownloadSimple size={18} />
-              Download File
-            </a>
-          )}
-          <p className="small muted">
-            Access Expires <DateLabel value={link.expiresAt} />
-          </p>
-          <button className="text-link" onClick={() => setLink(undefined)}>
-            Request Fresh Access
-          </button>
-        </>
+        <button className="button" disabled={task.pending || (paid && !consent)} onClick={start}>
+          <DownloadSimple size={18} />
+          {task.error ? "Try Again" : "Download"}
+        </button>
       )}
     </Modal>
   );
