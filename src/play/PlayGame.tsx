@@ -11,6 +11,9 @@ import { GameFrame, SessionEnded, useGameSession } from "./player";
 import { BuyPanel, PURCHASE_MESSAGES, usePurchaseReturn } from "./purchase";
 import { Cover, FollowButton, GameTile, PlayError, Proofline, Rating, genreLabel, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
+import { ContentRatingSummary } from "../components/ContentRating";
+import { IdentityGate } from "../components/IdentityGate";
+import { isRestrictedRating } from "../domain/content-rating";
 
 const CONTROL_LABELS = { keyboard: "Keyboard", gamepad: "Controller", touch: "Touch" } as const;
 const ORIENTATION_LABELS = { landscape: "Landscape", portrait: "Portrait", any: "Any orientation" } as const;
@@ -19,7 +22,10 @@ function Player({ page, onBuy }: { page: GamePageData; onBuy?: () => void }) {
   const { game, viewer } = page;
   const { launch, meter, ended, busy, frame, start, stop } = useGameSession(game.slug);
   const stage = useRef<HTMLDivElement>(null);
+  const { account } = useApp(), signIn = useSignIn();
   const canPlay = !game.price || viewer.owned || viewer.manager;
+  // Mature and Adult: playing and the demo need a verified identity, except for the creator's team.
+  const gated = isRestrictedRating(game.contentRating) && !viewer.manager && !account?.identityVerified;
   const open = (mode: "game" | "demo") => {
     // Cross-origin isolation is set when a page loads, so the full-screen player is its own page.
     if (game.advanced) window.location.assign(`${playPath(`/games/${game.slug}/play`)}?mode=${mode}`);
@@ -57,7 +63,9 @@ function Player({ page, onBuy }: { page: GamePageData; onBuy?: () => void }) {
           <Cover game={game} priority />
           <div className="play-stage-overlay">
             {ended && <SessionEnded end={ended} />}
-            {canPlay ? (
+            {gated ? (
+              <IdentityGate rating={game.contentRating!} action="play" onSignIn={signIn} className="identity-gate play-gate" />
+            ) : canPlay ? (
               <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || !game.build} onClick={() => open("game")}>
                 <Play size={20} weight="fill" aria-hidden="true" /> {game.build ? "Play" : "No build yet"}
               </button>
@@ -227,6 +235,7 @@ export function PlayGamePage() {
     }
   };
   const paid = game.price > 0;
+  const gated = isRestrictedRating(game.contentRating) && !viewer.manager && !account?.identityVerified;
   return (
     <div className="play-page play-game">
       {game.sample && <meta name="robots" content="noindex" />}
@@ -249,6 +258,7 @@ export function PlayGamePage() {
       </div>
       <aside className="play-game-side">
         <h1>{game.title}</h1>
+        <ContentRatingSummary value={game.contentRating} />
         <p className="play-genres">{game.genres.map(value => <Link key={value} className="play-chip" to={playPath(`/genres/${value}`)}>{genreLabel(genres.value?.items, value)}</Link>)}</p>
         <div className="play-creator">
           <Link to={playPath(`/creators/${creator.handle}`)} className="play-creator-link">
@@ -264,7 +274,7 @@ export function PlayGamePage() {
           <li><span>Price</span><span className="play-num">{viewer.owned ? "Owned" : priceLabel(game.price)}</span></li>
         </ul>
         {purchase && <p className="play-note" role="status">{PURCHASE_MESSAGES[purchase]}</p>}
-        {paid && !viewer.owned && (buying ? <BuyPanel slug={game.slug} onClose={() => setBuying(false)} /> : <button type="button" className="play-button play-button-accent play-button-large" onClick={() => (account ? setBuying(true) : signIn())}>Buy {priceLabel(game.price)}</button>)}
+        {paid && !viewer.owned && !gated && (buying ? <BuyPanel slug={game.slug} onClose={() => setBuying(false)} /> : <button type="button" className="play-button play-button-accent play-button-large" onClick={() => (account ? setBuying(true) : signIn())}>Buy {priceLabel(game.price)}</button>)}
         {paid && !viewer.owned && game.demo && <p className="play-muted">The demo gives you 15 minutes of play.</p>}
         {paid && <p className="play-note">Paid games aren't included in Play Pass.</p>}
         {!paid && game.unlimited && <p className="play-note">The creator made this game unlimited: it doesn't use your free hours.</p>}

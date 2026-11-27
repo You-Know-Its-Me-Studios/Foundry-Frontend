@@ -366,3 +366,103 @@
     text-decoration: underline;
   }
 }
+
+/* Content ratings (components/ContentRating.tsx) and the identity gate for Mature and Adult. */
+.content-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  color: var(--foundry-muted);
+  font-size: 0.9rem;
+}
+.content-rating-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 1px 8px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 999px;
+  color: var(--foundry-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.content-rating-badge[data-rating="mature"],
+.content-rating-badge[data-rating="adult"],
+.content-rating[data-rating="mature"] .content-rating-badge,
+.content-rating[data-rating="adult"] .content-rating-badge {
+  border-color: var(--foundry-text);
+}
+.content-rating-field {
+  display: grid;
+  gap: 12px;
+}
+.content-rating-options,
+.content-rating-tag-list {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.content-rating-options {
+  display: grid;
+  gap: 8px;
+}
+.content-rating-options legend,
+.content-rating-tag-list legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.content-rating-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.content-rating-option[data-selected] {
+  border-color: var(--foundry-text);
+}
+.content-rating-option:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.content-rating-option span {
+  display: grid;
+  gap: 2px;
+}
+.content-rating-option small,
+.content-rating-note {
+  color: var(--foundry-muted);
+}
+.content-rating-note {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.content-rating-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.content-rating-tag-list legend {
+  width: 100%;
+}
+.identity-gate {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 8px;
+  background: var(--foundry-panel-raised);
+}
+.identity-gate h3,
+.identity-gate p {
+  margin: 0;
+}
+.identity-gate .button {
+  justify-self: start;
+}

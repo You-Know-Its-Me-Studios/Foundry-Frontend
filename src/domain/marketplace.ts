@@ -1,3 +1,4 @@
+import type { ContentRatingInput, ContentRatingView } from "./content-rating";
 /** What a product's buyer receives (Backend src/marketplace/deliverables.ts holds the same limits). */
 export const DELIVERABLES_SUMMARY_LIMIT = 120;
 export const DELIVERABLE_NAME_LIMIT = 60;
@@ -143,6 +144,8 @@ export interface MarketProduct {
   demoBatch?: string;
   codingCompatibility?: CodingCompatibility;
   rating?: MarketRating;
+  /** Foundry's content rating; absent until the creator picks one. */
+  contentRating?: ContentRatingView | null;
 }
 export type MarketProductInput = Omit<
   MarketProduct,
@@ -162,7 +165,8 @@ export type MarketProductInput = Omit<
   | "codingCompatibility"
   | "rating"
   | "deliverables"
-> & { deliverables: ProductDeliverables };
+  | "contentRating"
+> & { deliverables: ProductDeliverables; contentRating?: ContentRatingInput };
 export interface MarketStore {
   id: string;
   ownerId: string;

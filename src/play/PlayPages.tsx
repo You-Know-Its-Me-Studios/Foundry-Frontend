@@ -8,6 +8,7 @@ import { playPath } from "../domain/origins";
 import { clockLabel, dollars, durationLabel, playApi, priceLabel, type PlayCard, type PlayFreeMeter, type PlayGenre, type PlayLibraryItem, type PlayNotification } from "./api";
 import { useSignIn, usePlayMe } from "./PlayApp";
 import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
+import { ContentRatingBadge } from "../components/ContentRating";
 
 /** Loads a Play resource, keeping its error for a retry. */
 export function usePlayResource<T>(load: () => Promise<T>, deps: unknown[]) {
@@ -85,6 +86,7 @@ export function GameTile({ game, tag, genres }: { game: PlayCard; tag?: ReactNod
       <span className="play-tile-cover">
         <Cover game={game} />
         {tag && <span className="play-tile-tag">{tag}</span>}
+        <ContentRatingBadge value={game.contentRating} />
       </span>
       <span className="play-tile-title">{game.title}</span>
       <span className="play-tile-meta">{gameMeta(game, genres)}</span>
@@ -97,6 +99,7 @@ function RowTile({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
     <Link className="play-rowtile" to={playPath(`/games/${game.slug}`)}>
       <span className="play-tile-cover">
         <Cover game={game} sizes="(max-width: 700px) 45vw, 220px" />
+        <ContentRatingBadge value={game.contentRating} />
       </span>
       <span className="play-rowtile-text">
         <span className="play-tile-title">{game.title}</span>

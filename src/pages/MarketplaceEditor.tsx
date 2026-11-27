@@ -9,6 +9,8 @@ import { shareState } from "../components/ShareToAlloyModal";
 import { DataState } from "../components/ExpansionUI";
 import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
 import { marketLabel } from "../components/MarketplaceUI";
+import { ContentRatingField } from "../components/ContentRating";
+import { ratingInput } from "../domain/content-rating";
 import {
   UpgradeLink,
   UsageWarnings,
@@ -301,6 +303,7 @@ export function MarketplaceEditor() {
         documentationUrl: p.documentationUrl,
         dependencies: p.dependencies,
         aiDisclosure: p.aiDisclosure,
+        ...(p.contentRating ? { contentRating: ratingInput(p.contentRating)! } : {}),
         rightsConfirmed: p.rightsConfirmed,
         ecosystem: p.ecosystem,
         taxCode: p.taxCode || "",
@@ -432,6 +435,7 @@ export function MarketplaceEditor() {
       "A preview with alt text",
     !form.rightsConfirmed && "Rights confirmed",
     !form.aiDisclosure.trim() && "AI involvement",
+    !form.contentRating && "A content rating",
     !packageReady && "A deliverable package",
     form.releaseState === "preorder" && !form.releaseDate && "A release date",
     paid && !sellReady && "The Ready to Sell checklist"
@@ -1166,6 +1170,11 @@ export function MarketplaceEditor() {
                     onChange={e => change({ aiDisclosure: e.target.value })}
                   />
                 </Field>
+                <ContentRatingField
+                  value={form.contentRating || null}
+                  floor={state.data?.product.contentRating?.moderated || null}
+                  onChange={contentRating => change({ contentRating })}
+                />
                 <label className="checkbox-label market-consent">
                   <input
                     type="checkbox"

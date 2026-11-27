@@ -1,5 +1,6 @@
 import { request } from "../services/api";
 import type { MediaAttachment } from "../domain/models";
+import type { ContentRatingInput, ContentRatingView } from "../domain/content-rating";
 
 export type PlayGenre = { value: string; label: string };
 export type PlayCreator = { id: string; name: string; handle: string; avatarMediaId?: string };
@@ -31,6 +32,8 @@ export type PlayGame = {
   demo?: PlayBuildSummary;
   buildUpdatedAt?: string;
   refundPolicyId?: string;
+  /** Foundry's content rating; null until the creator picks one. */
+  contentRating: ContentRatingView | null;
 };
 export type PlayCard = PlayGame & { creator: PlayCreator; rating: { average: number | null; count: number } };
 export type PlayHome = {
@@ -150,6 +153,7 @@ export type StudioGameInput = Partial<{
   screenshotMediaIds: string[];
   slug: string;
   rightsConfirmed: boolean;
+  contentRating: ContentRatingInput;
   revision: number;
 }>;
 export type StudioAnalytics = {

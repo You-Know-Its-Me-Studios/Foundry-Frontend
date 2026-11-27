@@ -2,6 +2,9 @@ import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { ContentRatingSummary } from "../components/ContentRating";
+import { IdentityGate } from "../components/IdentityGate";
+import { isRestrictedRating } from "../domain/content-rating";
 import {
   ArrowRight,
   ArrowSquareOut,
@@ -230,6 +233,8 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     setFailedPreview(false);
   };
   const free = p?.pricing === "free";
+  // Mature and Adult: getting, buying and downloading need a verified identity (not for the store's own preview).
+  const ageGated = !!p && isRestrictedRating(p.contentRating) && !account?.identityVerified && !preview && person?.id !== p.ownerId;
   const requiresPayment =
     !free &&
     (p?.pricing === "pay-what-you-want" ? Number(amount) > 0 : (option?.price || 0) > 0);
@@ -294,6 +299,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 </div>
                 <p>{p.summary}</p>
                 <MarketRatingSummary rating={p.rating} />
+                <ContentRatingSummary value={p.contentRating} />
                 <CodingBadges product={p} />
               </div>
               <button
@@ -376,10 +382,11 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </div>
                   </fieldset>
                 )}
-                {!person && !preview && d.freeDownload && (
+                {ageGated && <IdentityGate rating={p.contentRating!} action="buy" />}
+                {!ageGated && !person && !preview && d.freeDownload && (
                   <MarketFreeDownload detail={d} licenseId={licenseId} />
                 )}
-                {!preview && d.demoDownload && <MarketDemoDownload detail={d} />}
+                {!ageGated && !preview && d.demoDownload && <MarketDemoDownload detail={d} />}
                 {option?.team && p.pricing === "fixed" && p.releaseState !== "preorder" && !preview && (
                   <TeamPurchaseChoice
                     tier={option.team}
@@ -417,7 +424,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     />
                   )}
                 {/* A free product already in the library needs no second claim. */}
-                {!(free && d.acquired) && (
+                {!(free && d.acquired) && !ageGated && (
                   <div className="commerce-purchase-actions">
                     {!free && (
                       <button

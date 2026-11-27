@@ -1665,3 +1665,122 @@
   margin-top: 8px;
   white-space: pre-line;
 }
+
+/* Content ratings and the identity gate, in Play's colors. */
+.play-site .content-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 2px 0 8px;
+  color: var(--play-muted);
+  font-size: 0.9rem;
+}
+.play-site .content-rating-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 1px 8px;
+  border: 1px solid var(--play-rule);
+  border-radius: 999px;
+  background: var(--play-bg);
+  color: var(--play-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+.play-site .content-rating-badge[data-rating="mature"],
+.play-site .content-rating-badge[data-rating="adult"],
+.play-site .content-rating[data-rating="mature"] .content-rating-badge,
+.play-site .content-rating[data-rating="adult"] .content-rating-badge {
+  border-color: var(--play-red);
+  color: var(--play-title);
+}
+.play-site .play-tile-cover {
+  position: relative;
+}
+.play-site .play-tile-cover > .content-rating-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+}
+.play-site .content-rating-field {
+  display: grid;
+  gap: 12px;
+}
+.play-site .content-rating-options,
+.play-site .content-rating-tag-list {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.play-site .content-rating-options {
+  display: grid;
+  gap: 8px;
+}
+.play-site .content-rating-options legend,
+.play-site .content-rating-tag-list legend {
+  margin-bottom: 6px;
+  color: var(--play-title);
+  font-weight: 700;
+}
+.play-site .content-rating-option {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--play-rule);
+  border-radius: var(--play-radius);
+  cursor: pointer;
+}
+.play-site .content-rating-option[data-selected] {
+  border-color: var(--play-lime);
+}
+.play-site .content-rating-option:has(input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.play-site .content-rating-option span {
+  display: grid;
+  gap: 2px;
+}
+.play-site .content-rating-option small,
+.play-site .content-rating-note {
+  color: var(--play-muted);
+}
+.play-site .content-rating-note {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.play-site .content-rating-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.play-site .content-rating-tag-list legend {
+  width: 100%;
+}
+.play-site .identity-gate {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  padding: 18px;
+  border-radius: var(--play-radius);
+  background: var(--play-raised);
+  color: var(--play-text);
+  text-align: left;
+}
+.play-site .identity-gate h3 {
+  margin: 0;
+  color: var(--play-title);
+  font-family: var(--play-display);
+  font-style: italic;
+}
+.play-site .identity-gate p {
+  margin: 0;
+}
+.play-site .identity-gate .button {
+  justify-self: start;
+}

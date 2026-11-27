@@ -11,6 +11,8 @@ import { dollars, durationLabel, playApi, sizeLabel, studioApi, supportApi, type
 import { requestState, SupportThread } from "./support";
 import { PlayError, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
+import { ContentRatingField } from "../components/ContentRating";
+import { ratingInput } from "../domain/content-rating";
 
 const CONTROLS = [["keyboard", "Keyboard"], ["gamepad", "Controller"], ["touch", "Touch"]] as const;
 const ORIENTATIONS = [["landscape", "Landscape"], ["portrait", "Portrait"], ["any", "Any orientation"]] as const;
@@ -229,7 +231,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
   const { toast } = useApp();
   const genres = usePlayResource(() => playApi.genres(), []);
   const game = studio.game;
-  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, unlimited: game.unlimited, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
+  const [draft, setDraft] = useState(() => ({ contentRating: ratingInput(game.contentRating), title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, unlimited: game.unlimited, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft(current => ({ ...current, [key]: value }));
@@ -251,6 +253,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
       coverMediaId: cover?.id || "",
       screenshotMediaIds: shots.map(shot => shot.id),
       rightsConfirmed: draft.rightsConfirmed,
+      ...(draft.contentRating ? { contentRating: draft.contentRating } : {}),
       ...(draft.paid && draft.refundPolicyId ? { refundPolicyId: draft.refundPolicyId } : {}),
       revision: game.revision,
       ...(!game.publishedAt && draft.slug !== game.slug ? { slug: draft.slug } : {}),
@@ -331,6 +334,9 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
           <input type="checkbox" checked={draft.advanced} onChange={event => set("advanced", event.target.checked)} />
           <span>Needs advanced browser features (threads or SharedArrayBuffer, as Godot 4 and some Unity builds do). The game opens in a full-screen player.</span>
         </label>
+      </Section>
+      <Section title="Content rating">
+        <ContentRatingField value={draft.contentRating} floor={game.contentRating?.moderated || null} onChange={value => set("contentRating", value)} />
       </Section>
       <Section title="Price">
         <div className="play-switch" role="radiogroup" aria-label="Price">
