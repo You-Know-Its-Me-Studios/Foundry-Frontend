@@ -30,6 +30,7 @@ export type PlayGame = {
   build?: PlayBuildSummary;
   demo?: PlayBuildSummary;
   buildUpdatedAt?: string;
+  refundPolicyId?: string;
 };
 export type PlayCard = PlayGame & { creator: PlayCreator; rating: { average: number | null; count: number } };
 export type PlayHome = {
@@ -74,10 +75,12 @@ export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: bool
 export type PlayNotification = { id: string; kind: string; title: string; body: string; path: string; read: boolean; createdAt: string };
 export type PlayMe = ({ signedIn: false } | { signedIn: true; profile: PlayCreator | null; unread: number }) & { meter?: PlayFreeMeter };
 /** A purchase quote: the total and the exact consent wording the buyer agrees to. */
-export type PlayQuote = { id: string; total: number; subtotal: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string };
+export type PlayQuote = { id: string; total: number; subtotal: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string; refundPolicy: { title: string; text: string } | null };
 export type PlayPassOffer = { tier: "founding" | "regular"; returning: boolean; available: boolean; monthly: number; annual: number; regular: { monthly: number; annual: number } };
 export type PlayPassStatus = { active: false } | { active: boolean; status: string; tier: "founding" | "regular"; plan: "monthly" | "annual"; amount: number | null; periodEnd: string; cancelAtPeriodEnd: boolean };
-export type PlayPurchase = { id: string; title: string; total: number; state: string; paidAt?: string; createdAt: string; receiptUrl?: string; path?: string };
+/** A support or refund request in the Marketplace's support system. */
+export type PlayRequest = { id: string; orderId?: string; kind?: string; state: string; subject?: string; createdAt: string; updatedAt?: string; lastSubstantiveReplyAt?: string; lastBuyerMessageAt?: string };
+export type PlayPurchase = { id: string; title: string; productId?: string; total: number; state: string; paidAt?: string; createdAt: string; receiptUrl?: string; path?: string; refundRequest: PlayRequest | null };
 export type PlayPreferences = { email: Record<string, boolean>; labels: Record<string, string> };
 
 const id = (value: string) => encodeURIComponent(value);
@@ -130,6 +133,7 @@ export const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 export type StudioUpload = { id: string; name: string; size: number; state: string; inspectionState?: string; validationError?: string; xray?: PlayXRay; updatedAt: string };
 export type StudioGame = {
   game: PlayGame;
+  refundPolicies: { id: string; title: string; text: string }[];
   store: { owner: boolean; paymentStatus?: string; seller: { ready: boolean; supportEmail: string; sellerDisclosure: string } };
   uploads: { build?: StudioUpload; demo?: StudioUpload; pendingBuild?: StudioUpload; pendingDemo?: StudioUpload };
 };
@@ -179,3 +183,34 @@ export const studioApi = {
   retryInspection: (uploadId: string) => request<{ id: string; state: string }>(studio(`/uploads/${id(uploadId)}/inspection/retry`), "POST", {}),
 };
 export const sizeLabel = (bytes: number) => (bytes >= 1e9 ? `${(bytes / 1e9).toFixed(2)} GB` : bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`);
+
+export type StudioOrder = {
+  id: string;
+  state: string;
+  total: number;
+  paidAt?: string;
+  createdAt: string;
+  path?: string;
+  buyer: string;
+  canRefund: boolean;
+  lines: { id: string; title: string; productAmount: number; refunded: number }[];
+  requests: PlayRequest[];
+};
+export type SupportMessage = { id: string; senderId?: string; authorId?: string; body?: string; createdAt?: string };
+/** Support and refunds: the Marketplace's own endpoints. */
+export const supportApi = {
+  requestRefund: (input: { productId: string; orderId: string; subject: string; text: string }) => request<PlayRequest>("/marketplace/support", "POST", { ...input, kind: "refund" }),
+  messages: (ticketId: string) => request<{ messages: SupportMessage[]; nextBefore?: string }>(`/marketplace/support/${id(ticketId)}/messages`),
+  reply: (ticketId: string, body: string) => request(`/marketplace/support/${id(ticketId)}/messages`, "POST", { clientId: crypto.randomUUID(), body }),
+  escalate: (ticketId: string) => request<PlayRequest>(`/marketplace/support/${id(ticketId)}/escalate`, "POST"),
+  resolve: (ticketId: string, reason: string) => request<PlayRequest>(`/marketplace/support/${id(ticketId)}/resolve`, "POST", { reason }),
+  refund: (orderId: string, input: { requestId: string; reason: string; ticketId?: string; allocations: { lineId: string; amount: number }[] }) => request(`/marketplace/orders/${id(orderId)}/refunds`, "POST", input),
+  orders: () => request<{ items: StudioOrder[] }>("/play/studio/orders"),
+};
+/** An ordinary request can go to Foundry seven days after the player's last unanswered message. */
+export function canEscalate(ticket: PlayRequest, now = Date.now()) {
+  if (ticket.state === "escalated" || ticket.state === "resolved") return false;
+  const waiting = ticket.lastBuyerMessageAt || ticket.createdAt;
+  if (ticket.lastSubstantiveReplyAt && ticket.lastSubstantiveReplyAt >= waiting) return false;
+  return now - Date.parse(waiting) >= 7 * 86400000;
+}

@@ -1594,3 +1594,74 @@
     transform: none;
   }
 }
+
+/* ---------- Purchases, orders, refund requests ---------- */
+.play-purchases {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.play-purchases > li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--play-rule);
+}
+.play-purchase-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.play-request {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--play-raised);
+  border-left: 3px solid var(--play-lavender);
+  border-radius: 4px;
+}
+.play-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.play-thread-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.play-thread-messages li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 90%;
+}
+.play-thread-messages li.is-mine {
+  align-self: flex-end;
+  text-align: right;
+}
+.play-thread-messages p {
+  white-space: pre-line;
+}
+.play-policy {
+  padding: 10px 14px;
+  background: var(--play-raised);
+  border-radius: 4px;
+}
+.play-policy summary {
+  color: var(--play-lavender);
+  font-weight: 700;
+  cursor: pointer;
+}
+.play-policy p {
+  margin-top: 8px;
+  white-space: pre-line;
+}

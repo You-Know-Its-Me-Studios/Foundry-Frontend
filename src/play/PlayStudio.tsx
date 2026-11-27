@@ -7,7 +7,8 @@ import { MediaImage } from "../components/ui/media";
 import { PlayEmpty, PlayLoader } from "./brand";
 import { services } from "../services";
 import { putUploadPart } from "../uploads/transport";
-import { dollars, durationLabel, playApi, sizeLabel, studioApi, type PlayGame, type StudioGame, type StudioGameInput, type StudioUpload } from "./api";
+import { dollars, durationLabel, playApi, sizeLabel, studioApi, supportApi, type PlayGame, type StudioGame, type StudioGameInput, type StudioOrder, type StudioUpload } from "./api";
+import { requestState, SupportThread } from "./support";
 import { PlayError, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
 
@@ -228,7 +229,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
   const { toast } = useApp();
   const genres = usePlayResource(() => playApi.genres(), []);
   const game = studio.game;
-  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, unlimited: game.unlimited, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed }));
+  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, unlimited: game.unlimited, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft(current => ({ ...current, [key]: value }));
@@ -250,6 +251,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
       coverMediaId: cover?.id || "",
       screenshotMediaIds: shots.map(shot => shot.id),
       rightsConfirmed: draft.rightsConfirmed,
+      ...(draft.paid && draft.refundPolicyId ? { refundPolicyId: draft.refundPolicyId } : {}),
       revision: game.revision,
       ...(!game.publishedAt && draft.slug !== game.slug ? { slug: draft.slug } : {}),
     };
@@ -347,6 +349,17 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
             <span>Unlimited for everyone: this game never uses players' 5 free hours a month.</span>
           </label>
         )}
+        {draft.paid && studio.refundPolicies.length > 0 && (
+          <>
+            <label className="play-field">
+              <span>Refund policy</span>
+              <select value={draft.refundPolicyId} onChange={event => set("refundPolicyId", event.target.value)}>
+                {studio.refundPolicies.map(policy => <option key={policy.id} value={policy.id}>{policy.title}</option>)}
+              </select>
+            </label>
+            <p className="play-muted">{studio.refundPolicies.find(policy => policy.id === draft.refundPolicyId)?.text} Buyers see it before they pay, and you handle their refund requests in Orders.</p>
+          </>
+        )}
         {draft.paid && <p className="play-muted">Players buy it once and keep it. Foundry's platform fee for your membership applies. Paid games aren't part of Play Pass.</p>}
       </Section>
       <label className="play-check">
@@ -391,6 +404,109 @@ function Payouts() {
           <button type="button" className="play-button play-button-accent" disabled={busy} onClick={start}>{status === "not-started" ? "Set up payouts" : "Finish payout setup"}</button>
         </div>
       )}
+    </Section>
+  );
+}
+
+/** One Play order: its buyer, what they paid, their requests, and the refund form (store owner). */
+function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => void }) {
+  const { toast, data } = useApp();
+  const line = order.lines[0];
+  const remaining = line ? line.productAmount - line.refunded : 0;
+  const [thread, setThread] = useState<string>(), [refunding, setRefunding] = useState(false);
+  const [amount, setAmount] = useState((remaining / 100).toFixed(2)), [reason, setReason] = useState(""), [busy, setBusy] = useState(false);
+  const requestId = useRef(crypto.randomUUID());
+  const ticket = order.requests[0];
+  const refund = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!line) return;
+    const cents = Math.round(Number(amount) * 100);
+    if (!Number.isFinite(cents) || cents < 1 || cents > remaining) return toast(`Refund between $0.01 and ${dollars(remaining)}.`);
+    setBusy(true);
+    try {
+      await supportApi.refund(order.id, { requestId: requestId.current, reason: reason.trim(), ...(ticket ? { ticketId: ticket.id } : {}), allocations: [{ lineId: line.id, amount: cents }] });
+      requestId.current = crypto.randomUUID();
+      toast("Refund started. The buyer is refunded through Stripe.");
+      setRefunding(false);
+      onChange();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "The refund didn't start. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const resolve = async (id: string) => {
+    try {
+      await supportApi.resolve(id, "Resolved by the creator in Play Studio.");
+      onChange();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "That didn't work. Try again.");
+    }
+  };
+  return (
+    <li className="play-order">
+      <div className="play-purchase-line">
+        <span>
+          <strong>{line?.title || "Game"}</strong> <span className="play-muted">· {order.buyer} · {new Date(order.paidAt || order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+        </span>
+        <span className="play-num">
+          {dollars(order.total)}
+          {order.state === "refunded" ? " · Refunded" : order.state === "partially-refunded" ? " · Partly refunded" : ""}
+        </span>
+      </div>
+      {order.requests.map(request => (
+        <div key={request.id} className="play-request">
+          <p>
+            <strong>{request.kind === "refund" ? "Refund request" : "Support request"}</strong> · {requestState(request)}
+            {request.subject ? <span className="play-muted"> · {request.subject}</span> : null}
+          </p>
+          <div className="play-actions">
+            <button type="button" className="play-link-button" aria-expanded={thread === request.id} onClick={() => setThread(current => (current === request.id ? undefined : request.id))}>
+              {thread === request.id ? "Hide messages" : "Messages"}
+            </button>
+            {request.state !== "resolved" && request.state !== "escalated" && (
+              <button type="button" className="play-link-button" onClick={() => resolve(request.id)}>Mark resolved</button>
+            )}
+          </div>
+          {thread === request.id && <SupportThread ticketId={request.id} me={data.session.profileId || ""} />}
+        </div>
+      ))}
+      {order.canRefund && remaining > 0 && ["paid", "partially-refunded"].includes(order.state) && (
+        refunding ? (
+          <form className="play-request" onSubmit={refund}>
+            <label className="play-field">
+              <span>Refund amount (USD, up to {dollars(remaining)})</span>
+              <input type="number" min={0.01} max={remaining / 100} step={0.01} value={amount} onChange={event => setAmount(event.target.value)} required />
+            </label>
+            <label className="play-field">
+              <span>Reason (kept with the order)</span>
+              <textarea value={reason} onChange={event => setReason(event.target.value)} rows={2} minLength={10} maxLength={2000} required />
+            </label>
+            <div className="play-actions">
+              <button type="submit" className="play-button play-button-accent" disabled={busy || reason.trim().length < 10}>Refund</button>
+              <button type="button" className="play-button play-button-lavender" onClick={() => setRefunding(false)}>Cancel</button>
+            </div>
+          </form>
+        ) : (
+          <button type="button" className="play-link-button" onClick={() => setRefunding(true)}>Issue a refund</button>
+        )
+      )}
+    </li>
+  );
+}
+/** Orders for the creator's paid Play games, with refund and support requests. */
+function Orders() {
+  const orders = usePlayResource(() => supportApi.orders(), []);
+  if (orders.loading && !orders.value) return <PlayLoader label="Loading orders…" />;
+  if (orders.error || !orders.value) return <PlayError message={orders.error || "Orders couldn't load."} retry={orders.retry} />;
+  return (
+    <Section title="Orders" id="orders">
+      {orders.value.items.length ? (
+        <ul className="play-purchases">{orders.value.items.map(order => <OrderRow key={order.id} order={order} onChange={orders.retry} />)}</ul>
+      ) : (
+        <p className="play-muted">Sales of your paid games show up here, with any refund or support requests from buyers.</p>
+      )}
+      <p className="play-muted">Buyers ask for refunds under the policy you chose for the game. If a request goes seven days without your answer, the buyer can ask Foundry support to step in.</p>
     </Section>
   );
 }
@@ -470,6 +586,7 @@ export function StudioHome() {
       ) : (
         <p className="play-muted">No games yet. Create one to upload its build.</p>
       )}
+      <Orders />
       <Storage />
       <Payouts />
     </div>

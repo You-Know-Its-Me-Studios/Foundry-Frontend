@@ -36,6 +36,13 @@ export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void 
           <p className="play-price-line"><span>Total</span><span className="play-num">{dollars(quote.total)}</span></p>
           {quote.tax > 0 && <p className="play-muted">Includes {dollars(quote.tax)} tax.</p>}
           <p className="play-muted">Yours to keep in your Library, with updates from the creator.</p>
+          {quote.refundPolicy && (
+            <details className="play-policy" open>
+              <summary>Refund policy: {quote.refundPolicy.title}</summary>
+              <p>{quote.refundPolicy.text}</p>
+              <p className="play-muted">Refunds are handled by the game's creator, like other sales on Foundry. Ask from Purchases in your account.</p>
+            </details>
+          )}
           <label className="play-check">
             <input type="checkbox" checked={delivery} onChange={event => setDelivery(event.target.checked)} />
             <span>{quote.immediateConsent}</span>

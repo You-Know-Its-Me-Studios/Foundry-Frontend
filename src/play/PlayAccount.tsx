@@ -4,6 +4,7 @@ import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import { PlayEmpty, PlayLoader } from "./brand";
+import { RefundRequest } from "./support";
 import { authClient, request } from "../services/api";
 import { playPath } from "../domain/origins";
 import { dollars, playApi } from "./api";
@@ -193,15 +194,18 @@ function Purchases() {
     <section className="play-card" aria-label="Purchases">
       <h2>Purchases</h2>
       {purchases.value.items.length ? (
-        <ul className="play-facts">
+        <ul className="play-purchases">
           {purchases.value.items.map(order => (
             <li key={order.id}>
-              <span>{order.path ? <Link to={playPath(order.path)}>{order.title}</Link> : order.title} <span className="play-muted">· {longDate(order.paidAt || order.createdAt)}</span></span>
-              <span>
-                <span className="play-num">{dollars(order.total)}</span>
-                {order.state === "refunded" ? " · Refunded" : ""}
-                {order.receiptUrl && <> · <a href={order.receiptUrl} target="_blank" rel="noreferrer">Receipt</a></>}
-              </span>
+              <div className="play-purchase-line">
+                <span>{order.path ? <Link to={playPath(order.path)}>{order.title}</Link> : order.title} <span className="play-muted">· {longDate(order.paidAt || order.createdAt)}</span></span>
+                <span>
+                  <span className="play-num">{dollars(order.total)}</span>
+                  {order.state === "refunded" ? " · Refunded" : order.state === "partially-refunded" ? " · Partly refunded" : ""}
+                  {order.receiptUrl && <> · <a href={order.receiptUrl} target="_blank" rel="noreferrer">Receipt</a></>}
+                </span>
+              </div>
+              {order.total > 0 && order.state !== "refunded" && <RefundRequest order={order} onChange={purchases.retry} />}
             </li>
           ))}
         </ul>
