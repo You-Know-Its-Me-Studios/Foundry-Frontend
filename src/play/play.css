@@ -1297,11 +1297,16 @@
   position: absolute;
   inset: 0;
 }
-.play-fullscreen-exit {
+.play-fullscreen-controls {
   position: absolute;
-  z-index: 2;
+  z-index: 6;
   top: 12px;
   left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.play-fullscreen-exit {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1314,6 +1319,23 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
+}
+.play-fullscreen-mute {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(11 10 26 / 86%);
+  color: var(--play-text);
+  cursor: pointer;
+}
+.play-fullscreen-mute[aria-pressed="true"],
+.play-stage-bar .play-icon-button[aria-pressed="true"] {
+  color: var(--play-red);
 }
 .play-fullscreen-message {
   display: flex;
@@ -1754,4 +1776,164 @@
 }
 .play-site .identity-gate .button {
   justify-self: start;
+}
+
+/* ---------- SDK: Loading overlay, achievement toast, invite modal, Loads Fast badge, Studio SDK ---------- */
+.play-stage-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: rgb(11 10 26 / 92%);
+  pointer-events: none;
+}
+.play-stage-loader-bar {
+  width: min(260px, 65%);
+  height: 8px;
+  border-radius: 999px;
+  background: var(--play-raised);
+  overflow: hidden;
+}
+.play-stage-loader-bar span {
+  display: block;
+  height: 100%;
+  background: var(--play-lime);
+  transition: width 0.16s ease;
+}
+.play-ach-toast {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 340px;
+  padding: 10px 14px;
+  border-radius: var(--play-radius);
+  background: rgb(11 10 26 / 95%);
+  border-left: 3px solid var(--play-lime);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  pointer-events: none;
+}
+.play-ach-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background: rgb(198 255 46 / 14%);
+  color: var(--play-lime);
+  flex: none;
+}
+.play-ach-toast-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.play-ach-toast-eyebrow {
+  color: var(--play-lime);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.play-invite-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgb(11 10 26 / 82%);
+  backdrop-filter: blur(6px);
+}
+.play-invite-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(400px, 100%);
+  padding: 18px 20px;
+  border-radius: var(--play-radius);
+  background: var(--play-raised);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 65%);
+}
+.play-invite-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.play-invite-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+}
+.play-invite-code {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--play-bg);
+  color: var(--play-lime);
+  font-family: var(--play-display);
+  font-size: 1.65rem;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-align: center;
+}
+.play-fast-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgb(198 255 46 / 14%);
+  color: var(--play-lime);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.play-sdk-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 0.9rem;
+}
+.play-sdk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.play-sdk-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--play-rule);
+}
+.play-sdk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+.play-sdk-form .play-field {
+  margin-bottom: 2px;
+}
+.play-sdk-inline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }

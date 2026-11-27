@@ -7,7 +7,7 @@ import { MediaImage } from "../components/ui/media";
 import { PlayLoader } from "./brand";
 import { playPath } from "../domain/origins";
 import { clockLabel, durationLabel, playApi, priceLabel, type PlayCard, type PlayGamePage as GamePageData, type PlayReview, type PlayXRay } from "./api";
-import { GameFrame, SessionEnded, useGameSession } from "./player";
+import { AchievementToast, GameFrame, InviteDialog, MuteIcon, SessionEnded, StageLoader, useGameSession } from "./player";
 import { BuyPanel, PURCHASE_MESSAGES, usePurchaseReturn } from "./purchase";
 import { Cover, FollowButton, GameTile, PlayError, Proofline, Rating, genreLabel, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
@@ -18,9 +18,25 @@ import { isRestrictedRating } from "../domain/content-rating";
 const CONTROL_LABELS = { keyboard: "Keyboard", gamepad: "Controller", touch: "Touch" } as const;
 const ORIENTATION_LABELS = { landscape: "Landscape", portrait: "Portrait", any: "Any orientation" } as const;
 /** The 16:9 player on a game page. Advanced games open in the full-screen player instead. */
-function Player({ page, onBuy }: { page: GamePageData; onBuy?: () => void }) {
+function Player({ page, onBuy, inviteCode }: { page: GamePageData; onBuy?: () => void; inviteCode?: string | null }) {
   const { game, viewer } = page;
-  const { launch, meter, ended, busy, frame, start, stop } = useGameSession(game.slug);
+  const {
+    launch,
+    meter,
+    ended,
+    busy,
+    frame,
+    start,
+    stop,
+    muted,
+    toggleMute,
+    loadingProgress,
+    gameReady,
+    onFrameLoad,
+    achievementToast,
+    roomInvite,
+    dismissInvite,
+  } = useGameSession(game.slug, { inviteCode, onBuy });
   const stage = useRef<HTMLDivElement>(null);
   const { account } = useApp(), signIn = useSignIn();
   const canPlay = !game.price || viewer.owned || viewer.manager;
@@ -28,17 +44,34 @@ function Player({ page, onBuy }: { page: GamePageData; onBuy?: () => void }) {
   const gated = isRestrictedRating(game.contentRating) && !viewer.manager && !account?.identityVerified;
   const open = (mode: "game" | "demo") => {
     // Cross-origin isolation is set when a page loads, so the full-screen player is its own page.
-    if (game.advanced) window.location.assign(`${playPath(`/games/${game.slug}/play`)}?mode=${mode}`);
-    else void start(mode);
+    if (game.advanced) {
+      const qs = new URLSearchParams({ mode });
+      if (inviteCode) qs.set("room", inviteCode);
+      window.location.assign(`${playPath(`/games/${game.slug}/play`)}?${qs.toString()}`);
+    } else {
+      void start(mode);
+    }
   };
   return (
     <div className="play-stage" ref={stage}>
       {launch ? (
         <>
-          <GameFrame launch={launch} title={game.title} frame={frame} />
+          <GameFrame launch={launch} title={game.title} frame={frame} onLoad={onFrameLoad} />
+          <StageLoader progress={loadingProgress} visible={!gameReady} />
+          <AchievementToast achievement={achievementToast} />
+          <InviteDialog invite={roomInvite} onClose={dismissInvite} />
           <div className="play-stage-bar">
             {meter?.kind === "demo" && <span className="play-timer play-num" aria-label="Demo time left">Demo {clockLabel(meter.remaining)}</span>}
             {meter?.kind === "free" && <span className="play-num play-muted" aria-label="Free time left">{durationLabel(meter.remaining)} free</span>}
+            <button
+              type="button"
+              className="play-icon-button"
+              aria-label={muted ? "Unmute game" : "Mute game"}
+              aria-pressed={muted}
+              onClick={toggleMute}
+            >
+              <MuteIcon muted={muted} size={18} />
+            </button>
             <button
               type="button"
               className="play-icon-button"
@@ -63,11 +96,14 @@ function Player({ page, onBuy }: { page: GamePageData; onBuy?: () => void }) {
           <Cover game={game} priority />
           <div className="play-stage-overlay">
             {ended && <SessionEnded end={ended} />}
+            {inviteCode && !gated && (
+              <p className="play-note" role="status">Room invite <strong>{inviteCode}</strong> ready. Press Play to join.</p>
+            )}
             {gated ? (
               <IdentityGate rating={game.contentRating!} action="play" onSignIn={signIn} className="identity-gate play-gate" />
             ) : canPlay ? (
               <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || !game.build} onClick={() => open("game")}>
-                <Play size={20} weight="fill" aria-hidden="true" /> {game.build ? "Play" : "No build yet"}
+                <Play size={20} weight="fill" aria-hidden="true" /> {game.build ? (inviteCode ? "Join Room" : "Play") : "No build yet"}
               </button>
             ) : (
               game.demo && (
@@ -244,11 +280,12 @@ export function PlayGamePage() {
   };
   const paid = game.price > 0;
   const gated = isRestrictedRating(game.contentRating) && !viewer.manager && !account?.identityVerified;
+  const inviteCode = params.get("room");
   return (
     <div className="play-page play-game">
       {game.sample && <meta name="robots" content="noindex" />}
       <div className="play-game-main">
-        <Player page={data} onBuy={paid && !viewer.owned ? () => setBuying(true) : undefined} />
+        <Player page={data} inviteCode={inviteCode} onBuy={paid && !viewer.owned ? () => setBuying(true) : undefined} />
         {game.screenshots.length > 0 && (
           <div className="play-shots" aria-label="Screenshots">
             {game.screenshots.map(shot => <MediaImage key={shot.id} mediaId={shot.id} media={shot} alt={`${game.title} screenshot`} className="play-shot" sizes="(max-width: 700px) 80vw, 360px" />)}
@@ -280,6 +317,9 @@ export function PlayGamePage() {
           <li><span>Plays</span><span className="play-num">{data.plays.toLocaleString("en-US")}</span></li>
           <li><span>Updated</span><time dateTime={data.updatedAt}>{new Date(data.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time></li>
           <li><span>Price</span><span className="play-num">{viewer.owned ? "Owned" : priceLabel(game.price)}</span></li>
+          {game.build?.loadsFast && (
+            <li><span>Startup</span><span className="play-fast-badge">Loads Fast</span></li>
+          )}
         </ul>
         {purchase && <p className="play-note" role="status">{PURCHASE_MESSAGES[purchase]}</p>}
         {paid && !viewer.owned && !gated && (buying ? <BuyPanel slug={game.slug} onClose={() => setBuying(false)} /> : <button type="button" className="play-button play-button-accent play-button-large" onClick={() => (account ? setBuying(true) : signIn())}>Buy {priceLabel(game.price)}</button>)}
@@ -308,17 +348,53 @@ export function PlayFullScreen() {
   const { slug = "" } = useParams();
   const [params] = useSearchParams();
   const mode = params.get("mode") === "demo" ? "demo" : "game";
-  const { launch, meter, ended, frame, start } = useGameSession(slug);
+  const inviteCode = params.get("room");
+  const back = playPath(`/games/${slug}`);
+  const {
+    launch,
+    meter,
+    ended,
+    frame,
+    start,
+    muted,
+    toggleMute,
+    loadingProgress,
+    gameReady,
+    onFrameLoad,
+    achievementToast,
+    roomInvite,
+    dismissInvite,
+  } = useGameSession(slug, {
+    inviteCode,
+    onBuy: () => window.location.assign(`${back}?buy=1`),
+  });
   useEffect(() => {
     void start(mode);
   }, [start, mode]);
-  const back = playPath(`/games/${slug}`);
   return (
     <div className="play-fullscreen">
-      <a className="play-fullscreen-exit" href={back}><X size={18} aria-hidden="true" /> Exit{meter?.kind === "demo" ? ` · Demo ${clockLabel(meter.remaining)}` : ""}</a>
+      <div className="play-fullscreen-controls">
+        <a className="play-fullscreen-exit" href={back}><X size={18} aria-hidden="true" /> Exit{meter?.kind === "demo" ? ` · Demo ${clockLabel(meter.remaining)}` : ""}</a>
+        {launch && (
+          <button
+            type="button"
+            className="play-fullscreen-mute"
+            aria-label={muted ? "Unmute game" : "Mute game"}
+            aria-pressed={muted}
+            onClick={toggleMute}
+          >
+            <MuteIcon muted={muted} size={18} />
+          </button>
+        )}
+      </div>
       {launch && <span className="play-fullscreen-rating"><RatingBadge rating={launch.contentRating?.rating} tags={launch.contentRating?.tags} size="small" /></span>}
       {launch ? (
-        <GameFrame launch={launch} title="Game" frame={frame} />
+        <>
+          <GameFrame launch={launch} title="Game" frame={frame} onLoad={onFrameLoad} />
+          <StageLoader progress={loadingProgress} visible={!gameReady} />
+          <AchievementToast achievement={achievementToast} />
+          <InviteDialog invite={roomInvite} onClose={dismissInvite} />
+        </>
       ) : ended ? (
         <div className="play-fullscreen-message">
           <SessionEnded end={ended} onBuy={() => window.location.assign(`${back}?buy=1`)} />

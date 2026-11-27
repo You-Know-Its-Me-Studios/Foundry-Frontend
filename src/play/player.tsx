@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router-dom";
+import { Check, Copy, Trophy, Users, X } from "@/components/icons";
 import { ServiceError } from "../domain/models";
 import { playPath } from "../domain/origins";
 import { playApi, type PlayLaunch, type PlayMeterState } from "./api";
+import { createPlaySdkHost, type PlaySdkHostController, type SdkAchievementToast, type SdkRoomInvite } from "./sdk-host";
 
 /** The game's frame: scripts and its own storage, pointer lock, and nothing that reaches Play. */
 const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock";
@@ -10,6 +12,7 @@ const allowFor = (advanced: boolean) => `fullscreen; gamepad; autoplay${advanced
 /** Input counts as play for this long. */
 const ACTIVE_MS = 60_000;
 const BEAT_MS = 60_000;
+const MUTE_KEY = "foundry-play:muted";
 export type SessionEnd = { reason: "free-hours" | "demo" | "error"; message: string };
 const metered = (meter: PlayMeterState | null): meter is Extract<PlayMeterState, { remaining: number }> => !!meter && (meter.kind === "free" || meter.kind === "demo");
 function ending(error: unknown): SessionEnd {
@@ -17,25 +20,83 @@ function ending(error: unknown): SessionEnd {
   const message = error instanceof Error ? error.message : "This game couldn't start. Try again.";
   return { reason: reason === "demo" || reason === "free-hours" ? reason : "error", message };
 }
+function readInitialMuted() {
+  try {
+    return typeof localStorage !== "undefined" && localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export type GameSessionOptions = {
+  inviteCode?: string | null;
+  onBuy?: () => void;
+};
 
 /**
  * One play session. It counts active seconds only while the tab is visible, the game has focus
  * and the game reported input in the last minute, and reports them at most once a minute. The
  * launch link is renewed before it lapses, only while time remains; when time runs out the game
- * is removed.
+ * is paused briefly to let SDK saves flush before closing.
  */
-export function useGameSession(slug: string) {
+export function useGameSession(slug: string, options?: GameSessionOptions) {
   const [launch, setLaunch] = useState<PlayLaunch | null>(null);
   const [meter, setMeter] = useState<PlayMeterState | null>(null);
   const [ended, setEnded] = useState<SessionEnd | null>(null);
   const [busy, setBusy] = useState(false);
+  const [muted, setMuted] = useState<boolean>(readInitialMuted);
+  const [loadingProgress, setLoadingProgress] = useState<number>(0);
+  const [gameReady, setGameReady] = useState<boolean>(false);
+  const [achievementToast, setAchievementToast] = useState<SdkAchievementToast | null>(null);
+  const [roomInvite, setRoomInvite] = useState<SdkRoomInvite | null>(null);
+
   const frame = useRef<HTMLIFrameElement>(null);
-  const current = useRef<PlayLaunch | null>(null), session = useRef(""), active = useRef(0), input = useRef(0), reporting = useRef(false);
+  const current = useRef<PlayLaunch | null>(null),
+    session = useRef(""),
+    active = useRef(0),
+    input = useRef(0),
+    reporting = useRef(false);
+  const sdkHostRef = useRef<PlaySdkHostController | null>(null);
+  const mutedRef = useRef(muted);
+  const inviteCodeRef = useRef(options?.inviteCode ?? null);
+  const onBuyRef = useRef(options?.onBuy);
+  const endTimerRef = useRef<number>(0);
+  const readyTimerRef = useRef<number>(0);
+  const toastTimerRef = useRef<number>(0);
+
+  inviteCodeRef.current = options?.inviteCode ?? null;
+  onBuyRef.current = options?.onBuy;
+
   const finish = useCallback((end: SessionEnd | null) => {
+    window.clearTimeout(endTimerRef.current);
+    endTimerRef.current = 0;
+    window.clearTimeout(readyTimerRef.current);
+    readyTimerRef.current = 0;
     current.current = null;
     setLaunch(null);
+    setRoomInvite(null);
+    setGameReady(false);
     setEnded(end);
   }, []);
+
+  /** Gives SDK-connected games ~1.2s after receiving pause to flush their final cloud save. */
+  const finishWithSaveGrace = useCallback(
+    (end: SessionEnd) => {
+      if (endTimerRef.current) return;
+      const host = sdkHostRef.current;
+      if (host?.hasConnectedSdk() && (end.reason === "demo" || end.reason === "free-hours")) {
+        host.setPaused(true, end.reason);
+        endTimerRef.current = window.setTimeout(() => {
+          endTimerRef.current = 0;
+          finish(end);
+        }, 1200);
+      } else {
+        finish(end);
+      }
+    },
+    [finish],
+  );
+
   const report = useCallback(async (opts?: { force?: boolean; keepalive?: boolean }) => {
     const running = current.current;
     if (!running || (reporting.current && !opts?.keepalive)) return;
@@ -46,24 +107,35 @@ export function useGameSession(slug: string) {
     try {
       const reply = await playApi.heartbeat(slug, running.mode, seconds, session.current, !!opts?.keepalive);
       if (current.current !== running) return;
-      setMeter(
-        metered(reply.meter)
-          ? { ...reply.meter, remaining: Math.max(0, reply.meter.remaining - active.current) }
-          : reply.meter,
-      );
-      if (metered(reply.meter) && reply.meter.remaining <= 0)
-        finish({ reason: reply.meter.kind === "demo" ? "demo" : "free-hours", message: reply.meter.kind === "demo" ? "You've played this demo's 15 minutes." : "Your free hours for this month are used up." });
+      const nextMeter = metered(reply.meter)
+        ? { ...reply.meter, remaining: Math.max(0, reply.meter.remaining - active.current) }
+        : reply.meter;
+      setMeter(nextMeter);
+      sdkHostRef.current?.updateMeter(nextMeter);
+      if (metered(reply.meter) && reply.meter.remaining <= 0) {
+        finishWithSaveGrace({
+          reason: reply.meter.kind === "demo" ? "demo" : "free-hours",
+          message:
+            reply.meter.kind === "demo"
+              ? "You've played this demo's 15 minutes."
+              : "Your free hours for this month are used up.",
+        });
+      }
     } catch {
       // Kept for the next report.
       active.current += seconds;
     } finally {
       reporting.current = false;
     }
-  }, [slug, finish]);
+  }, [slug, finishWithSaveGrace]);
+
   const start = useCallback(
     async (mode: "game" | "demo") => {
       setBusy(true);
       setEnded(null);
+      setLoadingProgress(0);
+      setGameReady(false);
+      setRoomInvite(null);
       try {
         const next = await playApi.launch(slug, mode);
         session.current = crypto.randomUUID();
@@ -80,24 +152,97 @@ export function useGameSession(slug: string) {
     },
     [slug, finish],
   );
+
   const stop = useCallback(() => {
+    sdkHostRef.current?.setPaused(true, "host_overlay");
     void report({ keepalive: true });
     finish(null);
   }, [report, finish]);
 
+  const toggleMute = useCallback(() => {
+    setMuted(prev => {
+      const next = !prev;
+      mutedRef.current = next;
+      try {
+        localStorage.setItem(MUTE_KEY, next ? "1" : "0");
+      } catch {
+        // Ignore storage errors in restricted contexts.
+      }
+      sdkHostRef.current?.setMuted(next);
+      return next;
+    });
+    frame.current?.focus();
+  }, []);
+
+  const onFrameLoad = useCallback(() => {
+    frame.current?.focus();
+    window.clearTimeout(readyTimerRef.current);
+    // Legacy builds without @foundry-play/sdk reveal immediately; SDK builds get up to 15s to call ready().
+    readyTimerRef.current = window.setTimeout(() => {
+      if (!sdkHostRef.current?.hasConnectedSdk()) {
+        setGameReady(true);
+      } else {
+        readyTimerRef.current = window.setTimeout(() => setGameReady(true), 15_000);
+      }
+    }, 350);
+  }, []);
+
+  const dismissInvite = useCallback(() => {
+    setRoomInvite(null);
+    frame.current?.focus();
+  }, []);
+
   useEffect(() => {
     if (!launch) return;
     let renewal = 0, renewFailures = 0;
+    const sdkHost = createPlaySdkHost({
+      slug,
+      mode: launch.mode,
+      gamesOrigin: launch.gamesOrigin,
+      initialMeter: launch.meter,
+      initialMuted: mutedRef.current,
+      inviteCode: inviteCodeRef.current,
+      getFrame: () => frame.current,
+      callbacks: {
+        onLoadingProgress: progress => setLoadingProgress(progress),
+        onReady: () => {
+          window.clearTimeout(readyTimerRef.current);
+          setLoadingProgress(1);
+          setGameReady(true);
+        },
+        onAchievementUnlock: achievement => {
+          setAchievementToast(achievement);
+          window.clearTimeout(toastTimerRef.current);
+          toastTimerRef.current = window.setTimeout(() => setAchievementToast(null), 5000);
+        },
+        onDemoTriggerEnd: () => {
+          finishWithSaveGrace({
+            reason: "demo",
+            message: "You've reached the end of this demo.",
+          });
+        },
+        onOpenPurchase: async () => {
+          if (onBuyRef.current) {
+            onBuyRef.current();
+            return false;
+          }
+          return false;
+        },
+        onOpenInvite: invite => setRoomInvite(invite),
+      },
+    });
+    sdkHostRef.current = sdkHost;
+
     const renew = async () => {
       try {
         const next = await playApi.launch(slug, launch.mode);
         if (current.current !== launch) return;
         frame.current?.contentWindow?.postMessage({ type: "foundry-play:renew", url: next.renewUrl }, launch.gamesOrigin);
-        setMeter(
-          metered(next.meter)
-            ? { ...next.meter, remaining: Math.max(0, next.meter.remaining - active.current) }
-            : next.meter,
-        );
+        const nextMeter = metered(next.meter)
+          ? { ...next.meter, remaining: Math.max(0, next.meter.remaining - active.current) }
+          : next.meter;
+        setMeter(nextMeter);
+        sdkHost.updateMeter(nextMeter);
         renewal = window.setTimeout(renew, Math.max(15_000, Date.parse(next.expiresAt) - Date.now() - 90_000));
       } catch (error) {
         await report();
@@ -105,6 +250,7 @@ export function useGameSession(slug: string) {
       }
     };
     const onMessage = (event: MessageEvent) => {
+      sdkHost.handleWindowMessage(event);
       if (event.origin !== launch.gamesOrigin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === "foundry-play:activity") input.current = Date.now();
       if (event.data?.type === "foundry-play:renewed") {
@@ -124,31 +270,172 @@ export function useGameSession(slug: string) {
     const tick = window.setInterval(() => {
       if (document.visibilityState !== "visible" || document.activeElement !== frame.current || Date.now() - input.current > ACTIVE_MS) return;
       active.current++;
-      setMeter(value => (metered(value) ? { ...value, remaining: Math.max(0, value.remaining - 1) } : value));
+      setMeter(value => {
+        const next = metered(value) ? { ...value, remaining: Math.max(0, value.remaining - 1) } : value;
+        if (next) sdkHost.updateMeter(next);
+        return next;
+      });
     }, 1000);
     const beat = window.setInterval(() => void report(), BEAT_MS);
     const leave = () => {
-      if (document.visibilityState === "hidden") void report({ keepalive: true });
+      if (document.visibilityState === "hidden") {
+        sdkHost.setPaused(true, "tab_hidden");
+        void report({ keepalive: true });
+      } else {
+        sdkHost.setPaused(false);
+      }
     };
     document.addEventListener("visibilitychange", leave);
     renewal = window.setTimeout(renew, Math.max(15_000, Date.parse(launch.expiresAt) - Date.now() - 90_000));
     return () => {
+      sdkHost.destroy();
+      if (sdkHostRef.current === sdkHost) sdkHostRef.current = null;
       window.removeEventListener("message", onMessage);
       document.removeEventListener("visibilitychange", leave);
       window.clearInterval(tick);
       window.clearInterval(beat);
       window.clearTimeout(renewal);
     };
-  }, [launch, slug, report, finish]);
+  }, [launch, slug, report, finish, finishWithSaveGrace]);
   // Local time ran out: confirm with the server at once.
   useEffect(() => {
     if (launch && metered(meter) && meter.remaining <= 0) void report({ force: true });
   }, [launch, meter, report]);
-  useEffect(() => () => void report({ keepalive: true }), [report]);
-  return { launch, meter, ended, busy, frame, start, stop };
+  useEffect(
+    () => () => {
+      window.clearTimeout(endTimerRef.current);
+      window.clearTimeout(readyTimerRef.current);
+      window.clearTimeout(toastTimerRef.current);
+      void report({ keepalive: true });
+    },
+    [report],
+  );
+  return {
+    launch,
+    meter,
+    ended,
+    busy,
+    frame,
+    start,
+    stop,
+    muted,
+    toggleMute,
+    loadingProgress,
+    gameReady,
+    onFrameLoad,
+    achievementToast,
+    roomInvite,
+    dismissInvite,
+  };
 }
 
-export function GameFrame({ launch, title, frame }: { launch: PlayLaunch; title: string; frame: RefObject<HTMLIFrameElement | null> }) {
+export function MuteIcon({ muted, size = 18 }: { muted: boolean; size?: number }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+      {muted ? (
+        <>
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </>
+      ) : (
+        <>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+          <path d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+export function StageLoader({ progress, visible }: { progress: number; visible: boolean }) {
+  if (!visible) return null;
+  const pct = Math.max(4, Math.min(100, Math.round(progress * 100)));
+  return (
+    <div className="play-stage-loader" role="status" aria-live="polite" aria-label="Loading game">
+      <p className="play-eyebrow">Loading game</p>
+      <div className="play-stage-loader-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+        <span style={{ width: `${pct}%` }} />
+      </div>
+    </div>
+  );
+}
+
+export function AchievementToast({ achievement }: { achievement: SdkAchievementToast | null }) {
+  if (!achievement) return null;
+  return (
+    <div className="play-ach-toast" role="status" aria-live="polite">
+      <span className="play-ach-toast-icon" aria-hidden="true">
+        <Trophy size={20} />
+      </span>
+      <div className="play-ach-toast-body">
+        <span className="play-ach-toast-eyebrow">Achievement unlocked</span>
+        <strong>{achievement.name}</strong>
+        {achievement.description && <span className="play-muted">{achievement.description}</span>}
+      </div>
+    </div>
+  );
+}
+
+export function InviteDialog({ invite, onClose }: { invite: SdkRoomInvite | null; onClose: () => void }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    setCopied(false);
+  }, [invite?.code]);
+  if (!invite) return null;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(invite.url);
+      setCopied(true);
+    } catch {
+      // Fallback: leave code visible for manual copy.
+    }
+  };
+  return (
+    <div className="play-invite-backdrop" role="dialog" aria-modal="true" aria-label="Invite players">
+      <div className="play-invite-modal">
+        <div className="play-invite-head">
+          <h3><Users size={18} aria-hidden="true" /> Invite players</h3>
+          <button type="button" className="play-icon-button" aria-label="Close invite dialog" onClick={onClose}>
+            <X size={18} />
+          </button>
+        </div>
+        <p className="play-muted">Share this room code or link so friends can join your match directly.</p>
+        <div className="play-invite-code play-num" aria-label="Room code">{invite.code}</div>
+        <div className="play-actions">
+          <button type="button" className="play-button play-button-accent" onClick={() => void copy()}>
+            {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+            {copied ? "Link copied" : "Copy invite link"}
+          </button>
+          <button type="button" className="play-button play-button-lavender" onClick={onClose}>Back to game</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function GameFrame({
+  launch,
+  title,
+  frame,
+  onLoad,
+}: {
+  launch: PlayLaunch;
+  title: string;
+  frame: RefObject<HTMLIFrameElement | null>;
+  onLoad?: () => void;
+}) {
   return (
     <iframe
       ref={frame}
@@ -159,7 +446,10 @@ export function GameFrame({ launch, title, frame }: { launch: PlayLaunch; title:
       allow={allowFor(launch.advanced)}
       allowFullScreen
       referrerPolicy="no-referrer"
-      onLoad={() => frame.current?.focus()}
+      onLoad={() => {
+        frame.current?.focus();
+        onLoad?.();
+      }}
     />
   );
 }

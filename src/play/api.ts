@@ -4,7 +4,16 @@ import type { ContentRatingView, RatingAnswersInput } from "../domain/content-ra
 
 export type PlayGenre = { value: string; label: string };
 export type PlayCreator = { id: string; name: string; handle: string; avatarMediaId?: string };
-export type PlayBuildSummary = { size: number; fileCount: number; bytes: number; updatedAt: string };
+export type PlayBuildSummary = {
+  size: number;
+  fileCount: number;
+  bytes: number;
+  updatedAt: string;
+  loadsFast?: boolean;
+  brotliFiles?: number;
+  savedBytes?: number;
+  performanceScore?: number;
+};
 /** A game as Play shows it: on tiles, pages and in Play Studio. */
 export type PlayGame = {
   id: string;
@@ -25,6 +34,7 @@ export type PlayGame = {
   controls: ("keyboard" | "gamepad" | "touch")[];
   orientation: "landscape" | "portrait" | "any";
   advanced: boolean;
+  manifest?: Record<string, unknown>;
   cover?: MediaAttachment;
   screenshots: MediaAttachment[];
   build?: PlayBuildSummary;
@@ -212,6 +222,97 @@ export const supportApi = {
   refund: (orderId: string, input: { requestId: string; reason: string; ticketId?: string; allocations: { lineId: string; amount: number }[] }) => request(`/marketplace/orders/${id(orderId)}/refunds`, "POST", input),
   orders: () => request<{ items: StudioOrder[] }>("/play/studio/orders"),
 };
+export type PlaySdkBoot = {
+  protocol: number;
+  game: { id: string; slug: string; title: string };
+  player: { isSignedIn: boolean; id: string; displayName: string; avatarUrl: string | null };
+  unlockedAchievements: string[];
+  achievementDefs: { key: string; name: string; description: string; icon: string | null; hidden: boolean }[];
+  leaderboards: { key: string; name: string; sort: "desc" | "asc" }[];
+};
+export type PlaySaveMeta = { slot: string; bytes: number; updatedAt: number };
+export type PlaySaveRecord = { slot: string; data: unknown; bytes: number; updatedAt: number };
+export type PlayLeaderboardEntry = {
+  rank: number;
+  entryId?: string;
+  playerId: string;
+  displayName: string;
+  score: number;
+  metadata: Record<string, string | number> | null;
+  submittedAt: string;
+};
+export type PlayAchievementDef = {
+  key: string;
+  name: string;
+  description: string;
+  icon?: string;
+  hidden: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+export type PlayLeaderboardDef = {
+  key: string;
+  name: string;
+  sort: "desc" | "asc";
+  minScore: number;
+  maxScore: number;
+  maxSubmissionsPerMinute: number;
+  minRunSeconds: number;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+/** Runtime APIs called by the Play host MessageChannel bridge on behalf of `@foundry-play/sdk`. */
+export const playSdkApi = {
+  boot: (slug: string) => request<PlaySdkBoot>(`/play/games/${id(slug)}/sdk/boot`),
+  listSaves: (slug: string) => request<{ slots: PlaySaveMeta[] }>(`/play/games/${id(slug)}/sdk/saves`),
+  loadSave: (slug: string, slot: string) => request<{ save: PlaySaveRecord | null }>(`/play/games/${id(slug)}/sdk/saves/${id(slot)}`),
+  writeSave: (slug: string, slot: string, data: unknown) =>
+    request<{ ok: boolean; slot: string; bytes: number; bytesUsed: number; updatedAt: number }>(`/play/games/${id(slug)}/sdk/saves/${id(slot)}`, "PUT", { data }),
+  deleteSave: (slug: string, slot: string) => request<{ deleted: boolean }>(`/play/games/${id(slug)}/sdk/saves/${id(slot)}`, "DELETE"),
+  listUnlocked: (slug: string) => request<{ keys: string[] }>(`/play/games/${id(slug)}/sdk/achievements`),
+  unlockAchievement: (slug: string, key: string) =>
+    request<{ newlyUnlocked: boolean; achievement?: { key: string; name: string; description: string; icon: string | null } }>(
+      `/play/games/${id(slug)}/sdk/achievements/${id(key)}/unlock`,
+      "POST",
+      {},
+    ),
+  submitScore: (slug: string, boardKey: string, score: number, metadata?: Record<string, string | number>) =>
+    request<{ accepted: boolean; rank?: number; flagged?: boolean; reason?: string }>(
+      `/play/games/${id(slug)}/sdk/leaderboards/${id(boardKey)}/submit`,
+      "POST",
+      { score, ...(metadata ? { metadata } : {}) },
+    ),
+  topScores: (slug: string, boardKey: string, scope: "all" | "weekly" | "daily" = "all", limit = 10) =>
+    request<{ entries: PlayLeaderboardEntry[] }>(`/play/games/${id(slug)}/sdk/leaderboards/${id(boardKey)}?scope=${encodeURIComponent(scope)}&limit=${limit}`),
+  myRank: (slug: string, boardKey: string, scope: "all" | "weekly" | "daily" = "all") =>
+    request<{ entry: PlayLeaderboardEntry | null }>(`/play/games/${id(slug)}/sdk/leaderboards/${id(boardKey)}/me?scope=${encodeURIComponent(scope)}`),
+  createRoom: (slug: string, opts: Record<string, unknown>) =>
+    request<{ code: string; wsUrl: string; roomId: string; hostId: string }>(`/play/games/${id(slug)}/rooms`, "POST", opts),
+  joinRoom: (slug: string, code: string, asSpectator = false) =>
+    request<{ code: string; wsUrl: string; roomId: string }>(`/play/games/${id(slug)}/rooms/${id(code)}/join`, "POST", { asSpectator }),
+  quickJoin: (slug: string, opts: Record<string, unknown>) =>
+    request<{ code: string; wsUrl: string; roomId: string }>(`/play/games/${id(slug)}/rooms/quick-join`, "POST", opts),
+};
+
+/** Studio CRUD & moderation endpoints for Play SDK achievements and leaderboards. */
+export const studioSdkApi = {
+  listAchievements: (gameId: string) => request<{ items: PlayAchievementDef[] }>(studio(`/games/${id(gameId)}/achievements`)),
+  upsertAchievement: (gameId: string, input: { key: string; name: string; description: string; hidden: boolean; icon?: string }) =>
+    request<{ items: PlayAchievementDef[] }>(studio(`/games/${id(gameId)}/achievements`), "PUT", input),
+  deleteAchievement: (gameId: string, key: string) =>
+    request<{ items: PlayAchievementDef[] }>(studio(`/games/${id(gameId)}/achievements/${id(key)}`), "DELETE"),
+  listLeaderboards: (gameId: string) => request<{ items: PlayLeaderboardDef[] }>(studio(`/games/${id(gameId)}/leaderboards`)),
+  upsertLeaderboard: (
+    gameId: string,
+    input: { key: string; name: string; sort: "desc" | "asc"; minScore: number; maxScore: number; maxSubmissionsPerMinute: number; minRunSeconds: number },
+  ) => request<{ items: PlayLeaderboardDef[] }>(studio(`/games/${id(gameId)}/leaderboards`), "PUT", input),
+  deleteLeaderboard: (gameId: string, key: string) =>
+    request<{ items: PlayLeaderboardDef[] }>(studio(`/games/${id(gameId)}/leaderboards/${id(key)}`), "DELETE"),
+  deleteLeaderboardEntry: (gameId: string, boardKey: string, entryId: string) =>
+    request<{ deleted: boolean }>(studio(`/games/${id(gameId)}/leaderboards/${id(boardKey)}/entries/${id(entryId)}`), "DELETE"),
+};
+
 /** An ordinary request can go to Foundry seven days after the player's last unanswered message. */
 export function canEscalate(ticket: PlayRequest, now = Date.now()) {
   if (ticket.state === "escalated" || ticket.state === "resolved") return false;

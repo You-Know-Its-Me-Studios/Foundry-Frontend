@@ -1,0 +1,400 @@
+import { playSdkApi, type PlayMeterState, type PlaySdkBoot } from "./api";
+
+export type SdkAchievementToast = { key: string; name: string; description: string; icon: string | null };
+export type SdkRoomInvite = { code: string; url: string };
+
+export type PlaySdkHostCallbacks = {
+  onLoadingProgress: (progress: number) => void;
+  onReady: () => void;
+  onGameplayChange?: (active: boolean) => void;
+  onAchievementUnlock: (achievement: SdkAchievementToast) => void;
+  onDemoTriggerEnd: () => void;
+  onOpenPurchase: () => Promise<boolean>;
+  onOpenInvite: (invite: SdkRoomInvite) => void;
+};
+
+export interface PlaySdkHostController {
+  handleWindowMessage: (event: MessageEvent) => void;
+  setPaused: (paused: boolean, reason?: "tab_hidden" | "host_overlay" | "demo" | "free-hours") => void;
+  setMuted: (muted: boolean) => void;
+  updateMeter: (meter: PlayMeterState) => void;
+  hasConnectedSdk: () => boolean;
+  destroy: () => void;
+}
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function detectSystemHints(muted: boolean) {
+  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
+  const touch = typeof window !== "undefined" && ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0);
+  const mobile = /Android|iPhone|iPod/i.test(ua);
+  const tablet = /iPad|Tablet/i.test(ua);
+  const reducedMotion = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  return {
+    device: tablet ? "tablet" : mobile ? "mobile" : "desktop",
+    inputs: {
+      touch,
+      mouse: typeof window !== "undefined" ? !window.matchMedia?.("(pointer: coarse)").matches : true,
+      keyboard: !mobile,
+      gamepad: typeof navigator !== "undefined" && typeof navigator.getGamepads === "function",
+    },
+    reducedMotion,
+    maxDpr: mobile ? 2 : Math.min(2, typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1),
+    locale: typeof navigator !== "undefined" ? navigator.language || "en-US" : "en-US",
+    environment: "production",
+    muted,
+  };
+}
+
+/**
+ * Host-side MessageChannel bridge for `@foundry-play/sdk` running inside the sandboxed game iframe.
+ * Handles lifecycle, mute, saves, achievements, leaderboards, and the authenticated WebSocket
+ * connection for online multiplayer rooms (with zero-copy ArrayBuffer forwarding).
+ */
+export function createPlaySdkHost(opts: {
+  slug: string;
+  mode: "game" | "demo";
+  gamesOrigin: string;
+  initialMeter: PlayMeterState;
+  initialMuted: boolean;
+  inviteCode: string | null;
+  getFrame: () => HTMLIFrameElement | null;
+  callbacks: PlaySdkHostCallbacks;
+}): PlaySdkHostController {
+  let port: MessagePort | null = null;
+  let destroyed = false;
+  let currentMeter: PlayMeterState = opts.initialMeter;
+  let currentMuted = opts.initialMuted;
+  let roomSocket: WebSocket | null = null;
+  let activeRoomCode: string | null = null;
+
+  // Start fetching boot state immediately alongside iframe load.
+  const bootPromise: Promise<PlaySdkBoot | null> = playSdkApi.boot(opts.slug).catch(() => null);
+
+  const post = (msg: Record<string, unknown>, transfer?: Transferable[]) => {
+    if (destroyed || !port) return;
+    if (transfer?.length) port.postMessage(msg, transfer);
+    else port.postMessage(msg);
+  };
+
+  const reply = (reqId: string, ok: boolean, data?: unknown, error?: string) => {
+    post({ kind: "response", reqId, ok, ...(ok ? { data } : { error: error || "Request failed." }) });
+  };
+
+  const closeRoom = () => {
+    if (roomSocket) {
+      try {
+        if (roomSocket.readyState === WebSocket.OPEN) roomSocket.send(JSON.stringify({ type: "leave" }));
+        roomSocket.close(1000, "Session closed");
+      } catch {
+        // ignore close errors
+      }
+      roomSocket = null;
+    }
+    activeRoomCode = null;
+  };
+
+  const connectRoom = (wsUrl: string, code: string) =>
+    new Promise<Record<string, unknown>>((resolve, reject) => {
+      closeRoom();
+      const ws = new WebSocket(wsUrl);
+      ws.binaryType = "arraybuffer";
+      roomSocket = ws;
+      activeRoomCode = code;
+      let settled = false;
+
+      ws.onmessage = event => {
+        if (destroyed || roomSocket !== ws) return;
+        if (event.data instanceof ArrayBuffer) {
+          const buf = new Uint8Array(event.data);
+          if (buf.length < 4 || buf[0] !== 1) return;
+          const fromLen = buf[2];
+          const typeLenAt = 3 + fromLen;
+          if (typeLenAt >= buf.length) return;
+          const from = dec.decode(buf.subarray(3, typeLenAt));
+          const typeLen = buf[typeLenAt];
+          const payloadAt = typeLenAt + 1 + typeLen;
+          if (payloadAt > buf.length) return;
+          const msgType = dec.decode(buf.subarray(typeLenAt + 1, payloadAt));
+          const payload = buf.slice(payloadAt);
+          post({ kind: "event", event: "mp:message", data: { from, type: msgType, payload: payload.buffer, binary: true } }, [payload.buffer]);
+          return;
+        }
+        try {
+          const msg = JSON.parse(String(event.data)) as Record<string, unknown>;
+          if (msg.type === "welcome") {
+            const offset = typeof msg.serverTime === "number" ? msg.serverTime - Date.now() : 0;
+            const snapshot = { ...msg, serverTimeOffsetMs: offset };
+            if (!settled) {
+              settled = true;
+              resolve(snapshot);
+            } else {
+              post({ kind: "event", event: "mp:welcome", data: snapshot });
+            }
+          } else if (msg.type === "room_state") {
+            post({ kind: "event", event: "mp:room_state", data: { state: msg.state, patch: msg.patch } });
+          } else if (msg.type === "player_state") {
+            post({ kind: "event", event: "mp:player_state", data: { playerId: msg.playerId, state: msg.state } });
+          } else if (msg.type === "msg") {
+            post({ kind: "event", event: "mp:message", data: { from: msg.from, type: msg.msgType, payload: msg.payload, binary: false } });
+          } else if (msg.type === "player_join") {
+            post({ kind: "event", event: "mp:player_join", data: msg.player });
+          } else if (msg.type === "player_leave") {
+            post({ kind: "event", event: "mp:player_leave", data: { playerId: msg.playerId, reason: msg.reason } });
+          } else if (msg.type === "player_status") {
+            post({ kind: "event", event: "mp:player_status", data: { playerId: msg.playerId, status: msg.status } });
+          } else if (msg.type === "host_change") {
+            post({ kind: "event", event: "mp:host_change", data: { hostId: msg.hostId } });
+          } else if (msg.type === "error") {
+            post({ kind: "event", event: "mp:error", data: { code: msg.code, message: msg.message } });
+          }
+        } catch {
+          // ignore malformed frames
+        }
+      };
+
+      ws.onerror = () => {
+        if (!settled) {
+          settled = true;
+          reject(new Error("Could not connect to multiplayer room."));
+        }
+      };
+
+      ws.onclose = () => {
+        if (roomSocket === ws) {
+          roomSocket = null;
+          activeRoomCode = null;
+        }
+        if (!settled) {
+          settled = true;
+          reject(new Error("Multiplayer room connection closed."));
+        } else {
+          post({ kind: "event", event: "mp:closed", data: {} });
+        }
+      };
+    });
+
+  const handlePortMessage = async (event: MessageEvent) => {
+    if (destroyed) return;
+    const msg = event.data as Record<string, unknown> | null;
+    if (!msg || typeof msg !== "object") return;
+
+    // Fire-and-forget notifications
+    if (msg.kind === "notify") {
+      const action = String(msg.action || "");
+      const payload = (msg.payload || {}) as Record<string, unknown>;
+      if (action === "lifecycle:progress" && typeof payload.progress === "number") {
+        opts.callbacks.onLoadingProgress(Math.max(0, Math.min(1, payload.progress)));
+      } else if (action === "lifecycle:ready") {
+        opts.callbacks.onReady();
+      } else if (action === "lifecycle:gameplayStart") {
+        opts.callbacks.onGameplayChange?.(true);
+      } else if (action === "lifecycle:gameplayStop") {
+        opts.callbacks.onGameplayChange?.(false);
+      } else if (action === "demo:triggerEnd") {
+        opts.callbacks.onDemoTriggerEnd();
+      } else if (action === "mp:setRoomState" && roomSocket?.readyState === WebSocket.OPEN) {
+        roomSocket.send(JSON.stringify({ type: "set_room_state", patch: payload.patch }));
+      } else if (action === "mp:setPlayerState" && roomSocket?.readyState === WebSocket.OPEN) {
+        roomSocket.send(JSON.stringify({ type: "set_player_state", patch: payload.patch }));
+      } else if (action === "mp:setLocked" && roomSocket?.readyState === WebSocket.OPEN) {
+        roomSocket.send(JSON.stringify({ type: "set_locked", locked: !!payload.locked }));
+      } else if (action === "mp:send" && roomSocket?.readyState === WebSocket.OPEN) {
+        if (payload.binary && payload.buffer instanceof ArrayBuffer) {
+          const targetBytes = enc.encode(String(payload.to || "all"));
+          const typeBytes = enc.encode(String(payload.type || ""));
+          const raw = new Uint8Array(payload.buffer);
+          const frame = new Uint8Array(3 + targetBytes.length + 1 + typeBytes.length + raw.length);
+          frame[0] = 1;
+          frame[1] = payload.reliable === false ? 0 : 1;
+          frame[2] = targetBytes.length;
+          frame.set(targetBytes, 3);
+          frame[3 + targetBytes.length] = typeBytes.length;
+          frame.set(typeBytes, 4 + targetBytes.length);
+          frame.set(raw, 4 + targetBytes.length + typeBytes.length);
+          roomSocket.send(frame);
+        } else {
+          roomSocket.send(
+            JSON.stringify({
+              type: "msg",
+              to: String(payload.to || "all"),
+              msgType: String(payload.type || ""),
+              payload: payload.payload ?? null,
+            }),
+          );
+        }
+      }
+      return;
+    }
+
+    // Request / Response RPC
+    if (msg.kind === "request" && typeof msg.reqId === "string") {
+      const reqId = msg.reqId;
+      const action = String(msg.action || "");
+      const payload = (msg.payload || {}) as Record<string, unknown>;
+      try {
+        switch (action) {
+          case "saves:list": {
+            const res = await playSdkApi.listSaves(opts.slug);
+            reply(reqId, true, res.slots);
+            break;
+          }
+          case "saves:load": {
+            const res = await playSdkApi.loadSave(opts.slug, String(payload.slot || "main"));
+            reply(reqId, true, res.save);
+            break;
+          }
+          case "saves:save": {
+            const res = await playSdkApi.writeSave(opts.slug, String(payload.slot || "main"), payload.data);
+            reply(reqId, true, { ok: res.ok, bytesUsed: res.bytesUsed });
+            break;
+          }
+          case "saves:delete": {
+            await playSdkApi.deleteSave(opts.slug, String(payload.slot || "main"));
+            reply(reqId, true, { deleted: true });
+            break;
+          }
+          case "achievements:list": {
+            const res = await playSdkApi.listUnlocked(opts.slug);
+            reply(reqId, true, res.keys);
+            break;
+          }
+          case "achievements:unlock": {
+            const res = await playSdkApi.unlockAchievement(opts.slug, String(payload.key || ""));
+            if (res.newlyUnlocked && res.achievement) opts.callbacks.onAchievementUnlock(res.achievement);
+            reply(reqId, true, { newlyUnlocked: res.newlyUnlocked });
+            break;
+          }
+          case "leaderboards:submit": {
+            const res = await playSdkApi.submitScore(
+              opts.slug,
+              String(payload.boardKey || ""),
+              Number(payload.score),
+              payload.metadata as Record<string, string | number> | undefined,
+            );
+            reply(reqId, true, { accepted: res.accepted, rank: res.rank });
+            break;
+          }
+          case "leaderboards:top": {
+            const res = await playSdkApi.topScores(
+              opts.slug,
+              String(payload.boardKey || ""),
+              (payload.scope as "all" | "weekly" | "daily") || "all",
+              typeof payload.limit === "number" ? payload.limit : 10,
+            );
+            reply(reqId, true, res.entries);
+            break;
+          }
+          case "leaderboards:me": {
+            const res = await playSdkApi.myRank(
+              opts.slug,
+              String(payload.boardKey || ""),
+              (payload.scope as "all" | "weekly" | "daily") || "all",
+            );
+            reply(reqId, true, res.entry);
+            break;
+          }
+          case "demo:openPurchase": {
+            const purchased = await opts.callbacks.onOpenPurchase();
+            reply(reqId, true, { purchased });
+            break;
+          }
+          case "mp:createRoom": {
+            const created = await playSdkApi.createRoom(opts.slug, payload);
+            const welcome = await connectRoom(created.wsUrl, created.code);
+            reply(reqId, true, welcome);
+            break;
+          }
+          case "mp:joinRoom": {
+            const joined = await playSdkApi.joinRoom(opts.slug, String(payload.code || ""), !!payload.asSpectator);
+            const welcome = await connectRoom(joined.wsUrl, joined.code);
+            reply(reqId, true, welcome);
+            break;
+          }
+          case "mp:quickJoin": {
+            const joined = await playSdkApi.quickJoin(opts.slug, payload);
+            const welcome = await connectRoom(joined.wsUrl, joined.code);
+            reply(reqId, true, welcome);
+            break;
+          }
+          case "mp:leave": {
+            closeRoom();
+            reply(reqId, true, { left: true });
+            break;
+          }
+          case "mp:openInviteDialog": {
+            if (!activeRoomCode) throw new Error("Join or create a room before inviting players.");
+            const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(activeRoomCode)}`;
+            opts.callbacks.onOpenInvite({ code: activeRoomCode, url });
+            reply(reqId, true, { code: activeRoomCode, url });
+            break;
+          }
+          default:
+            reply(reqId, false, undefined, `Unknown SDK action: ${action}`);
+        }
+      } catch (error) {
+        reply(reqId, false, undefined, error instanceof Error ? error.message : "SDK request failed.");
+      }
+    }
+  };
+
+  return {
+    handleWindowMessage(event: MessageEvent) {
+      if (destroyed) return;
+      const frame = opts.getFrame();
+      if (event.origin !== opts.gamesOrigin || event.source !== frame?.contentWindow) return;
+      if (event.data?.type !== "foundry-play:hello" || event.data?.protocol !== 1) return;
+
+      void bootPromise.then(boot => {
+        if (destroyed || opts.getFrame() !== frame || !frame?.contentWindow) return;
+        port?.close();
+        const channel = new MessageChannel();
+        port = channel.port1;
+        port.onmessage = e => void handlePortMessage(e);
+        const meterSnapshot = {
+          kind: currentMeter.kind,
+          remainingSeconds: "remaining" in currentMeter ? currentMeter.remaining : null,
+        };
+        const bootState = {
+          protocol: 1,
+          slug: opts.slug,
+          isDemo: opts.mode === "demo",
+          meter: meterSnapshot,
+          system: detectSystemHints(currentMuted),
+          player: boot?.player || { isSignedIn: false, id: "fp_guest", displayName: "Guest", avatarUrl: null },
+          unlockedAchievements: boot?.unlockedAchievements || [],
+          pendingInviteCode: opts.inviteCode,
+        };
+        frame.contentWindow.postMessage({ type: "foundry-play:init", protocol: 1, bootState }, opts.gamesOrigin, [channel.port2]);
+      });
+    },
+    setPaused(paused, reason = "tab_hidden") {
+      if (roomSocket?.readyState === WebSocket.OPEN) {
+        roomSocket.send(JSON.stringify({ type: "status", status: paused ? "away" : "active" }));
+      }
+      post({ kind: "event", event: paused ? "lifecycle:pause" : "lifecycle:resume", data: paused ? { reason } : {} });
+    },
+    setMuted(muted) {
+      currentMuted = muted;
+      post({ kind: "event", event: "system:mute", data: { muted } });
+    },
+    updateMeter(meter) {
+      currentMeter = meter;
+      post({
+        kind: "event",
+        event: "meter:update",
+        data: { kind: meter.kind, remainingSeconds: "remaining" in meter ? meter.remaining : null },
+      });
+    },
+    hasConnectedSdk() {
+      return port !== null;
+    },
+    destroy() {
+      destroyed = true;
+      closeRoom();
+      port?.close();
+      port = null;
+    },
+  };
+}

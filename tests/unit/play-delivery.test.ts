@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHmac } from "node:crypto";
-import { deflateRawSync } from "node:zlib";
+import { brotliCompressSync, brotliDecompressSync, deflateRawSync } from "node:zlib";
 import appWorker from "../../worker/index";
 import deliveryWorker from "../../delivery-worker/index";
 
@@ -8,13 +8,13 @@ const secret = "ab".repeat(32);
 const playOrigin = "https://play.joinfoundry.xyz";
 const hash = "a".repeat(24);
 
-function zip(files: { name: string; data: string; compress?: boolean }[]) {
+function zip(files: { name: string; data: string | Buffer; compress?: boolean }[]) {
   const chunks: Buffer[] = [],
     central: Buffer[] = [];
   let offset = 0;
   for (const file of files) {
     const name = Buffer.from(file.name),
-      plain = Buffer.from(file.data),
+      plain = Buffer.isBuffer(file.data) ? file.data : Buffer.from(file.data),
       data = file.compress ? deflateRawSync(plain) : plain;
     const header = Buffer.alloc(30);
     header.writeUInt32LE(0x04034b50, 0);
@@ -152,5 +152,67 @@ describe("Foundry Play edge & delivery fixes", () => {
       ctx,
     );
     expect(junk.status).toBe(404);
+  });
+
+  it("serves Brotli-11 repackaged entries with Content-Encoding: br and hides .foundry-play-br.json", async () => {
+    const rawJs = "export const game = " + JSON.stringify("hello-foundry-play-".repeat(120)) + ";";
+    const brJs = brotliCompressSync(Buffer.from(rawJs, "utf8"));
+    const brArchive = zip([
+      { name: "index.html", data: "<!doctype html><head></head><body>Game</body>" },
+      { name: "assets/game.js", data: brJs },
+      { name: ".foundry-play-br.json", data: JSON.stringify({ v: 1, br: ["assets/game.js"] }) },
+    ]);
+    const brEnv: any = {
+      ...deliveryEnv,
+      UPLOADS: {
+        head: vi.fn(async () => ({ size: brArchive.length, etag: "v2-br" })),
+        get: vi.fn(async (_key: string, options: { range: { suffix?: number; offset?: number; length?: number } }) => {
+          const bytes =
+            options.range.suffix !== undefined
+              ? brArchive.subarray(brArchive.length - options.range.suffix)
+              : brArchive.subarray(options.range.offset, options.range.offset! + options.range.length!);
+          return {
+            arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+            body: new Response(bytes).body,
+          };
+        }),
+      },
+    };
+    const token = launchToken();
+    const cookie = `__Secure-foundry-play=${token}`;
+    const ctx: any = { waitUntil: vi.fn() };
+
+    const jsRes = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/assets/game.js`, { headers: { Cookie: cookie } }),
+      brEnv,
+      ctx,
+    );
+    expect(jsRes.status).toBe(200);
+    expect(jsRes.headers.get("Content-Type")).toBe("application/javascript");
+    expect(jsRes.headers.get("Content-Encoding")).toBe("br");
+    const bodyBuf = Buffer.from(await jsRes.arrayBuffer());
+    expect(brotliDecompressSync(bodyBuf).toString("utf8")).toBe(rawJs);
+
+    const hidden = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/.foundry-play-br.json`, { headers: { Cookie: cookie } }),
+      brEnv,
+      ctx,
+    );
+    expect(hidden.status).toBe(404);
+  });
+
+  it("serves Play SDK /llms.txt and passes through /schemas/ and /sdk/ on play.joinfoundry.xyz", async () => {
+    const assetFetch = vi.fn(async (req: Request) => new Response(`static:${new URL(req.url).pathname}`, { status: 200 }));
+    const env: any = { ASSETS: { fetch: assetFetch } };
+    for (const path of ["/schemas/play-manifest-v1.json", "/sdk/foundry-play.js"]) {
+      const res = await appWorker.fetch(new Request(`${playOrigin}${path}`), env, { waitUntil: vi.fn() } as any);
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe(`static:${path}`);
+    }
+    const llms = await appWorker.fetch(new Request(`${playOrigin}/llms.txt`), env, { waitUntil: vi.fn() } as any);
+    expect(llms.status).toBe(200);
+    const body = await llms.text();
+    expect(body).toContain("Foundry Play SDK");
+    expect(body).toContain("https://api.joinfoundry.xyz/mcp/public");
   });
 });

@@ -7,7 +7,7 @@ import { MediaImage } from "../components/ui/media";
 import { PlayEmpty, PlayLoader } from "./brand";
 import { services } from "../services";
 import { putUploadPart } from "../uploads/transport";
-import { dollars, durationLabel, playApi, sizeLabel, studioApi, supportApi, type PlayGame, type StudioGame, type StudioGameInput, type StudioOrder, type StudioUpload } from "./api";
+import { dollars, durationLabel, playApi, sizeLabel, studioApi, studioSdkApi, supportApi, type PlayAchievementDef, type PlayGame, type PlayLeaderboardDef, type StudioGame, type StudioGameInput, type StudioOrder, type StudioUpload } from "./api";
 import { requestState, SupportThread } from "./support";
 import { PlayError, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
@@ -97,9 +97,22 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
   return (
     <div className="play-upload">
       {live ? (
-        <p>
-          <strong>{slot === "build" ? "Live build" : "Live demo"}</strong> · <span className="play-num">{sizeLabel(live.size)}</span> · {live.fileCount.toLocaleString("en-US")} files · updated {new Date(live.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-        </p>
+        <>
+          <p>
+            <strong>{slot === "build" ? "Live build" : "Live demo"}</strong> · <span className="play-num">{sizeLabel(live.size)}</span> · {live.fileCount.toLocaleString("en-US")} files · updated {new Date(live.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          </p>
+          {(live.loadsFast || live.performanceScore !== undefined || (live.brotliFiles ?? 0) > 0) && (
+            <p className="play-sdk-metrics">
+              {live.loadsFast && <span className="play-fast-badge">Loads Fast</span>}
+              {live.performanceScore !== undefined && (
+                <span className="play-muted">Score <strong className="play-num">{live.performanceScore}/100</strong></span>
+              )}
+              {(live.brotliFiles ?? 0) > 0 && (
+                <span className="play-muted">Brotli-11: {live.brotliFiles} files ({sizeLabel(live.savedBytes || 0)} saved)</span>
+              )}
+            </p>
+          )}
+        </>
       ) : (
         <p className="play-muted">{slot === "build" ? "No build yet. Upload a ZIP with index.html at its top level." : "No demo yet. A demo is optional: players get 15 minutes of it."}</p>
       )}
@@ -152,7 +165,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
           </ul>
         </details>
       )}
-      <p className="play-muted">Up to 500 MB and 10,000 files once unzipped. Unity .br and .gz files are served as they are.</p>
+      <p className="play-muted">Up to 250 MB compressed (500 MB unzipped) and 1,500 files. Export uncompressed so Play applies Brotli-11 automatically; Unity .br and .gz files stay as-is.</p>
     </div>
   );
 }
@@ -242,6 +255,198 @@ function Analytics({ gameId }: { gameId: string }) {
         </ul>
       )}
       <p className="play-muted">Only real play counts: never you or your staff, never automated visits.</p>
+    </Section>
+  );
+}
+
+function StudioAchievements({ gameId }: { gameId: string }) {
+  const { toast } = useApp();
+  const list = usePlayResource(() => studioSdkApi.listAchievements(gameId), [gameId]);
+  const [key, setKey] = useState(""), [name, setName] = useState(""), [description, setDescription] = useState(""), [hidden, setHidden] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const updated = await studioSdkApi.upsertAchievement(gameId, {
+        key: key.trim().toLowerCase(),
+        name: name.trim(),
+        description: description.trim(),
+        hidden,
+      });
+      list.set(updated);
+      setKey("");
+      setName("");
+      setDescription("");
+      setHidden(false);
+      toast("Achievement saved.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Achievement couldn't save.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (achKey: string) => {
+    setBusy(true);
+    try {
+      list.set(await studioSdkApi.deleteAchievement(gameId, achKey));
+      toast("Achievement removed.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Achievement couldn't be removed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const items: PlayAchievementDef[] = list.value?.items || [];
+  return (
+    <Section title="Achievements">
+      <p className="play-muted">Unlock from your game via <code>sdk.achievements.unlock("key")</code>. Play displays the unlock toast.</p>
+      {items.length > 0 ? (
+        <ul className="play-sdk-list">
+          {items.map(item => (
+            <li key={item.key} className="play-sdk-row">
+              <div>
+                <strong>{item.name}</strong> <code className="play-muted">{item.key}</code>
+                {item.hidden && <span className="play-muted"> · Hidden</span>}
+                {item.description && <p className="play-muted">{item.description}</p>}
+              </div>
+              <button type="button" className="play-link-button" disabled={busy} onClick={() => void remove(item.key)}>Delete</button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="play-muted">No achievements defined yet.</p>
+      )}
+      <form className="play-sdk-form" onSubmit={save}>
+        <label className="play-field">
+          <span>Key</span>
+          <input value={key} onChange={e => setKey(e.target.value)} placeholder="first_win" pattern="[a-zA-Z0-9_-]{2,48}" required />
+        </label>
+        <label className="play-field">
+          <span>Title</span>
+          <input value={name} onChange={e => setName(e.target.value)} placeholder="First Victory" maxLength={80} required />
+        </label>
+        <label className="play-field">
+          <span>Description</span>
+          <input value={description} onChange={e => setDescription(e.target.value)} placeholder="Win your first round" maxLength={240} />
+        </label>
+        <label className="play-check">
+          <input type="checkbox" checked={hidden} onChange={e => setHidden(e.target.checked)} />
+          <span>Hidden until unlocked</span>
+        </label>
+        <button type="submit" className="play-button" disabled={busy || !key.trim() || !name.trim()}>Save achievement</button>
+      </form>
+    </Section>
+  );
+}
+
+function StudioLeaderboards({ gameId }: { gameId: string }) {
+  const { toast } = useApp();
+  const list = usePlayResource(() => studioSdkApi.listLeaderboards(gameId), [gameId]);
+  const [key, setKey] = useState(""), [name, setName] = useState(""), [sort, setSort] = useState<"desc" | "asc">("desc");
+  const [minScore, setMinScore] = useState("0"), [maxScore, setMaxScore] = useState("1000000");
+  const [maxPerMin, setMaxPerMin] = useState("10"), [minRunSeconds, setMinRunSeconds] = useState("0");
+  const [busy, setBusy] = useState(false);
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      const updated = await studioSdkApi.upsertLeaderboard(gameId, {
+        key: key.trim().toLowerCase(),
+        name: name.trim(),
+        sort,
+        minScore: Number(minScore),
+        maxScore: Number(maxScore),
+        maxSubmissionsPerMinute: Math.max(1, Math.min(60, Number(maxPerMin) || 10)),
+        minRunSeconds: Math.max(0, Number(minRunSeconds) || 0),
+      });
+      list.set(updated);
+      setKey("");
+      setName("");
+      toast("Leaderboard saved.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Leaderboard couldn't save.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (boardKey: string) => {
+    setBusy(true);
+    try {
+      list.set(await studioSdkApi.deleteLeaderboard(gameId, boardKey));
+      toast("Leaderboard removed.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Leaderboard couldn't be removed.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const items: PlayLeaderboardDef[] = list.value?.items || [];
+  return (
+    <Section title="Leaderboards">
+      <p className="play-muted">Submit bounded scores via <code>sdk.leaderboards.submit("key", score)</code>. Out-of-range scores are rejected server-side.</p>
+      {items.length > 0 ? (
+        <ul className="play-sdk-list">
+          {items.map(item => (
+            <li key={item.key} className="play-sdk-row">
+              <div>
+                <strong>{item.name}</strong> <code className="play-muted">{item.key}</code>
+                <p className="play-muted play-num">
+                  {item.sort === "desc" ? "Highest first" : "Lowest first"} · {item.minScore.toLocaleString("en-US")} to {item.maxScore.toLocaleString("en-US")}
+                  {item.minRunSeconds > 0 ? ` · min ${item.minRunSeconds}s` : ""}
+                </p>
+              </div>
+              <button type="button" className="play-link-button" disabled={busy} onClick={() => void remove(item.key)}>Delete</button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="play-muted">No leaderboards defined yet.</p>
+      )}
+      <form className="play-sdk-form" onSubmit={save}>
+        <label className="play-field">
+          <span>Key</span>
+          <input value={key} onChange={e => setKey(e.target.value)} placeholder="high_score" pattern="[a-zA-Z0-9_-]{2,48}" required />
+        </label>
+        <label className="play-field">
+          <span>Name</span>
+          <input value={name} onChange={e => setName(e.target.value)} placeholder="High Score" maxLength={80} required />
+        </label>
+        <label className="play-select">
+          <span>Sort</span>
+          <select value={sort} onChange={e => setSort(e.target.value as "desc" | "asc")}>
+            <option value="desc">Highest score first</option>
+            <option value="asc">Lowest score / fastest time first</option>
+          </select>
+        </label>
+        <div className="play-sdk-inline">
+          <label className="play-field">
+            <span>Min score</span>
+            <input type="number" value={minScore} onChange={e => setMinScore(e.target.value)} required />
+          </label>
+          <label className="play-field">
+            <span>Max score</span>
+            <input type="number" value={maxScore} onChange={e => setMaxScore(e.target.value)} required />
+          </label>
+        </div>
+        <div className="play-sdk-inline">
+          <label className="play-field">
+            <span>Max / min</span>
+            <input type="number" min={1} max={60} value={maxPerMin} onChange={e => setMaxPerMin(e.target.value)} />
+          </label>
+          <label className="play-field">
+            <span>Min play (sec)</span>
+            <input type="number" min={0} max={86400} value={minRunSeconds} onChange={e => setMinRunSeconds(e.target.value)} />
+          </label>
+        </div>
+        <button type="submit" className="play-button" disabled={busy || !key.trim() || !name.trim()}>Save leaderboard</button>
+      </form>
     </Section>
   );
 }
@@ -674,6 +879,8 @@ export function StudioGamePage() {
             </Section>
           )}
           <Analytics gameId={game.id} />
+          <StudioAchievements gameId={game.id} />
+          <StudioLeaderboards gameId={game.id} />
         </div>
       </div>
     </div>
