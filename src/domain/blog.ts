@@ -2,8 +2,8 @@
  * public/blog (posts.json, data/<slug>.json and rss.xml). The edge renders /blog and /blog/<slug>
  * from those files, and the browser reads the same files when it navigates. */
 export const BLOG_TITLE = "Blog";
-export const BLOG_DESCRIPTION =
-  "Straight answers to the questions people keep asking about building software and games with AI.";
+/** Search results, link previews and the RSS feed need a description; the page itself shows none. */
+export const BLOG_DESCRIPTION = "The Foundry blog.";
 export const BLOG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** /blog, or /blog/<slug>. */
 export const BLOG_PATH = /^\/blog(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?$/;

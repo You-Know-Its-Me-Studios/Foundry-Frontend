@@ -250,7 +250,7 @@ function rss(posts) {
     `<content:encoded>${cdata(feedHtml(post.html, post.slug))}</content:encoded>`,
     "</item>",
   ].join("")).join("");
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Foundry Blog</title><link>${ORIGIN}/blog</link><description>${xml("Straight answers to the questions people keep asking about building software and games with AI.")}</description><language>en</language><atom:link href="${ORIGIN}/blog/rss.xml" rel="self" type="application/rss+xml"/>${latest ? `<lastBuildDate>${rfc822(latest)}</lastBuildDate>` : ""}${items}</channel></rss>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Foundry Blog</title><link>${ORIGIN}/blog</link><description>The Foundry blog.</description><language>en</language><atom:link href="${ORIGIN}/blog/rss.xml" rel="self" type="application/rss+xml"/>${latest ? `<lastBuildDate>${rfc822(latest)}</lastBuildDate>` : ""}${items}</channel></rss>\n`;
 }
 
 async function build() {

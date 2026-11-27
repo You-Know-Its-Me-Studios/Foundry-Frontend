@@ -6,7 +6,7 @@ import { Empty, PageHead } from "../components/ui";
 import { ErrorBox } from "../components/ui/errors";
 import { PageLoader } from "../components/loading/Loaders";
 import { useExpansion } from "../app/expansion";
-import { BLOG_DESCRIPTION, BLOG_FEED_PATH, BLOG_TITLE, blogDate, blogPostPath } from "../domain/blog";
+import { BLOG_FEED_PATH, BLOG_TITLE, blogDate, blogPostPath } from "../domain/blog";
 import { blogService } from "../services/blog";
 import { useBlogFeedLink } from "../app/blogFeed";
 import "../blog.css";
@@ -30,7 +30,7 @@ export function BlogIndex() {
   const shown = tag ? posts.filter(post => post.tags.includes(tag)) : posts;
   return (
     <PageFrame className="blog-page">
-      <PageHead eyebrow="Foundry" title={BLOG_TITLE} body={BLOG_DESCRIPTION} actions={<a className="text-link" href={BLOG_FEED_PATH}>RSS Feed</a>} />
+      <PageHead eyebrow="Foundry" title={BLOG_TITLE} actions={<a className="text-link" href={BLOG_FEED_PATH}>RSS Feed</a>} />
       {index.loading && !index.data ? (
         <PageLoader label="Loading the blog" />
       ) : index.error && !index.data ? (
