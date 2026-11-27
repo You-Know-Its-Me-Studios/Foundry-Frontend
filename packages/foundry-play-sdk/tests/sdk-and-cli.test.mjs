@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { brotliCompressSync, constants as zlibConstants } from "node:zlib";
+import { inspectImageFile, scanProjectImages } from "../src/cli/images.mjs";
 import { initProject } from "../src/cli/init.mjs";
 import { startPreview } from "../src/cli/preview.mjs";
+import { inspectProjectForPublish, parsePriceToCents, publishGame } from "../src/cli/publish.mjs";
 import { packCleanZip } from "../src/cli/upload.mjs";
 import { validateBuild } from "../src/cli/validate.mjs";
 
@@ -179,6 +182,220 @@ test("Local Emulator enforces zero-network CSP and relays multiplayer binary fra
     p2.ws.close();
   } finally {
     await preview.close();
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+function makePngBuffer(width, height, padBytes = 2400) {
+  // Minimal PNG header + IHDR chunk with exact dimensions plus trailing padding so scanner size threshold passes.
+  const buf = Buffer.alloc(33 + padBytes);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buf, 0);
+  buf.writeUInt32BE(13, 8);
+  buf.write("IHDR", 12, "ascii");
+  buf.writeUInt32BE(width, 16);
+  buf.writeUInt32BE(height, 20);
+  buf[24] = 8;
+  buf[25] = 2;
+  return buf;
+}
+
+test("CLI image inspection and project scanner enforce 16:10 >= 640x400 cover dimensions", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "fp-img-test-"));
+  try {
+    const validCover = join(tmp, "cover.png");
+    const wrongRatio = join(tmp, "banner.png");
+    writeFileSync(validCover, makePngBuffer(1280, 800));
+    writeFileSync(wrongRatio, makePngBuffer(1280, 720));
+
+    const okInfo = inspectImageFile(validCover);
+    assert.equal(okInfo.mime, "image/png");
+    assert.equal(okInfo.width, 1280);
+    assert.equal(okInfo.height, 800);
+    assert.equal(okInfo.coverEligible, true);
+
+    const badInfo = inspectImageFile(wrongRatio);
+    assert.equal(badInfo.coverEligible, false);
+
+    const scanned = scanProjectImages(tmp);
+    assert.equal(scanned.length, 2);
+    assert.equal(scanned[0].path, "cover.png");
+    assert.equal(scanned[0].coverEligible, true);
+    assert.equal(scanned[1].coverEligible, false);
+
+    assert.equal(parsePriceToCents("free"), 0);
+    assert.equal(parsePriceToCents("$4.99"), 499);
+    assert.equal(parsePriceToCents("1299"), 1299);
+    assert.throws(() => parsePriceToCents("25"), /at least \$0\.50/i);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("CLI publish --inspect and full agent publish workflow upload cover, metadata, and build ZIP cleanly", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "fp-pub-test-"));
+  const gameDir = join(tmp, "game");
+  await initProject("vanilla-ts", gameDir);
+  const coverPath = join(tmp, "cover.png");
+  const badCoverPath = join(tmp, "wide.png");
+  writeFileSync(coverPath, makePngBuffer(640, 400));
+  writeFileSync(badCoverPath, makePngBuffer(1280, 720));
+
+  const state = {
+    created: null,
+    patched: [],
+    uploadedMedia: 0,
+    uploadedBuildBytes: 0,
+    completedParts: null,
+    uploadDone: false,
+  };
+
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url || "/", "http://127.0.0.1");
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const body = Buffer.concat(chunks);
+    const json = (status, data) => {
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(data));
+    };
+
+    if (req.method === "PUT" && url.pathname === "/r2/part-1") {
+      state.uploadedBuildBytes = body.length;
+      res.writeHead(200, { ETag: '"etag-part-1"' });
+      res.end();
+      return;
+    }
+
+    assert.equal(req.headers.authorization, "Bearer fdy_test_token");
+
+    if (req.method === "GET" && url.pathname === "/api/play/studio/games") {
+      return json(200, { items: [] });
+    }
+    if (req.method === "POST" && url.pathname === "/api/play/studio/games") {
+      const parsed = JSON.parse(body.toString("utf8"));
+      state.created = parsed;
+      return json(201, {
+        game: { id: "game-1", slug: "orbit-rush", title: parsed.title, state: "draft", revision: 1, screenshots: [], manifest: null },
+        studioUrl: "https://play.joinfoundry.xyz/studio/game-1",
+        playUrl: "https://play.joinfoundry.xyz/games/orbit-rush",
+        publishChecklist: { ready: false, missing: ["a build", "a cover image"] },
+        uploads: {},
+      });
+    }
+    if (req.method === "POST" && url.pathname === "/api/play/studio/media") {
+      state.uploadedMedia++;
+      return json(201, { id: `media-${state.uploadedMedia}`, inspectionState: "passed" });
+    }
+    if (req.method === "PATCH" && url.pathname === "/api/play/studio/games/game-1") {
+      const parsed = JSON.parse(body.toString("utf8"));
+      state.patched.push(parsed);
+      return json(200, {
+        game: {
+          id: "game-1",
+          slug: "orbit-rush",
+          title: state.created.title,
+          state: "draft",
+          revision: 2,
+          cover: parsed.coverMediaId ? { id: parsed.coverMediaId } : undefined,
+          screenshots: [],
+        },
+        studioUrl: "https://play.joinfoundry.xyz/studio/game-1",
+        playUrl: "https://play.joinfoundry.xyz/games/orbit-rush",
+        publishChecklist: { ready: false, missing: ["answers to the content rating questions"] },
+        uploads: {},
+      });
+    }
+    if (req.method === "POST" && url.pathname === "/api/play/studio/games/game-1/uploads/build") {
+      return json(200, { id: "upload-1", partSize: 10 * 1024 * 1024, partCount: 1, parts: [] });
+    }
+    if (req.method === "POST" && url.pathname === "/api/play/studio/uploads/upload-1/part") {
+      const addr = server.address();
+      return json(200, { url: `http://127.0.0.1:${addr.port}/r2/part-1` });
+    }
+    if (req.method === "POST" && url.pathname === "/api/play/studio/uploads/upload-1/complete") {
+      state.completedParts = JSON.parse(body.toString("utf8")).parts;
+      state.uploadDone = true;
+      return json(200, { id: "upload-1", state: "inspecting" });
+    }
+    if (req.method === "GET" && url.pathname === "/api/play/studio/games/game-1") {
+      return json(200, {
+        game: {
+          id: "game-1",
+          slug: "orbit-rush",
+          title: state.created.title,
+          state: "draft",
+          revision: 3,
+          cover: state.uploadedMedia ? { id: "media-1" } : undefined,
+          screenshots: [],
+          manifest: { version: "1.2.0" },
+          build: state.uploadDone ? { size: state.uploadedBuildBytes, loadsFast: true, performanceScore: 100 } : undefined,
+        },
+        studioUrl: "https://play.joinfoundry.xyz/studio/game-1",
+        playUrl: "https://play.joinfoundry.xyz/games/orbit-rush",
+        publishChecklist: { ready: false, missing: ["confirmation that you have the rights to publish it", "answers to the content rating questions"] },
+        uploads: state.uploadDone ? { build: { id: "upload-1", state: "inspection_passed" } } : {},
+      });
+    }
+    json(404, { error: { code: "NOT_FOUND", message: `Unhandled ${req.method} ${url.pathname}` } });
+  });
+
+  await new Promise(resolveListen => server.listen(0, "127.0.0.1", resolveListen));
+  const apiBase = `http://127.0.0.1:${server.address().port}`;
+  try {
+    // 1. Inspect finds cover candidate and manifest
+    const inspected = await inspectProjectForPublish({ target: gameDir, projectDir: tmp, token: "fdy_test_token", apiBase });
+    assert.equal(inspected.hasBuild, true);
+    assert.equal(inspected.coverCandidates.length, 1);
+    assert.equal(inspected.coverCandidates[0].path, "cover.png");
+    assert.deepEqual(inspected.existingGames, []);
+
+    // 2. Non-16:10 cover is rejected locally before uploading
+    await assert.rejects(
+      () =>
+        publishGame({
+          target: gameDir,
+          create: true,
+          title: "Orbit Rush",
+          cover: badCoverPath,
+          token: "fdy_test_token",
+          apiBase,
+          json: true,
+        }),
+      /16:10/i,
+    );
+    assert.equal(state.uploadedMedia, 0);
+
+    // 3. Full agent publish creates draft, syncs version into manifest, uploads cover + build, and returns checklist
+    const published = await publishGame({
+      target: gameDir,
+      create: true,
+      title: "Orbit Rush",
+      version: "1.2.0",
+      description: "Fast-paced orbital arcade shooter built for Foundry Play.",
+      genres: "action,arcade",
+      controls: "keyboard,gamepad",
+      orientation: "landscape",
+      price: "free",
+      cover: coverPath,
+      token: "fdy_test_token",
+      apiBase,
+      json: true,
+    });
+    assert.equal(published.ok, true);
+    assert.equal(published.created, true);
+    assert.equal(published.gameId, "game-1");
+    assert.equal(published.version, "1.2.0");
+    assert.equal(published.coverUploaded, true);
+    assert.equal(published.coverSkipped, false);
+    assert.equal(published.upload.live, true);
+    assert.equal(published.studioUrl, "https://play.joinfoundry.xyz/studio/game-1");
+    assert.equal(state.patched[0].coverMediaId, "media-1");
+    assert.deepEqual(state.patched[0].genres, ["action", "arcade"]);
+    assert.equal(JSON.parse(readFileSync(join(gameDir, "foundry-play.json"), "utf8")).version, "1.2.0");
+    assert.ok(state.uploadedBuildBytes > 100);
+    assert.deepEqual(state.completedParts, [{ number: 1, etag: "etag-part-1" }]);
+  } finally {
+    await new Promise(resolveClose => server.close(resolveClose));
     rmSync(tmp, { recursive: true, force: true });
   }
 });

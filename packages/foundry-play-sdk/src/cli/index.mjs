@@ -1,6 +1,7 @@
 import { initProject } from "./init.mjs";
 import { startPreview } from "./preview.mjs";
-import { uploadBuild } from "./upload.mjs";
+import { publishGame } from "./publish.mjs";
+import { listStudioGames, uploadBuild } from "./upload.mjs";
 import { formatValidationReport, validateBuild } from "./validate.mjs";
 
 function parseArgs(argv) {
@@ -8,20 +9,36 @@ function parseArgs(argv) {
   const flags = {};
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg.startsWith("--")) {
-      const [key, inline] = arg.slice(2).split("=");
-      if (inline !== undefined) {
-        flags[key] = inline;
-      } else if (argv[i + 1] && !argv[i + 1].startsWith("--")) {
-        flags[key] = argv[++i];
+    if (arg.startsWith("--no-")) {
+      flags[arg.slice(5)] = false;
+    } else if (arg.startsWith("--")) {
+      const eq = arg.indexOf("=");
+      if (eq !== -1) {
+        flags[arg.slice(2, eq)] = arg.slice(eq + 1);
       } else {
-        flags[key] = true;
+        const key = arg.slice(2);
+        const next = argv[i + 1];
+        if (next !== undefined && !next.startsWith("--")) {
+          flags[key] = next;
+          i++;
+        } else {
+          flags[key] = true;
+        }
       }
     } else {
       positional.push(arg);
     }
   }
   return { positional, flags };
+}
+
+function parseBoolFlag(value) {
+  if (value === undefined) return undefined;
+  if (typeof value === "boolean") return value;
+  const s = String(value).trim().toLowerCase();
+  if (s === "true" || s === "1" || s === "yes") return true;
+  if (s === "false" || s === "0" || s === "no") return false;
+  throw new Error(`Expected true or false, got "${value}".`);
 }
 
 function printHelp() {
@@ -36,7 +53,32 @@ Usage:
       --players <n>                        Initial multiplayer panes (1-4, default: 1)
       --advanced                           Force COOP/COEP cross-origin isolation headers
   foundry-play validate [dir|zip] [--json] Run Foundry Play certification checks & Performance Score
-  foundry-play upload [dir|zip] --game <id> --token <fdy_...> [--slot build|demo] [--api <url>]
+  foundry-play games [--token <fdy_...>] [--api <url>] [--json]
+                                           List the games in your Foundry Play Studio account
+  foundry-play publish [dir|zip] [options] Create or update a Play Studio game, upload cover/screenshots, and push a build
+      --inspect                            Inspect project manifest, build target, candidate images, and Studio games (no changes)
+      --interactive                        Prompt interactively for title, version, metadata, and cover image
+      --create                             Create a new Play Studio draft game
+      --game <id|slug>                     Update an existing Play Studio game
+      --title <title>                      Game title (also synced into foundry-play.json)
+      --version <semver>                   Game version like 1.0.0 (synced into foundry-play.json)
+      --slug <slug>                        URL slug (3-48 lowercase letters, digits, single hyphens)
+      --description <text>                 About text (at least 20 chars required to publish)
+      --genres <g1,g2>                     1-3 genres (comma-separated)
+      --controls <c1,c2>                   keyboard, gamepad, touch (comma-separated)
+      --orientation <mode>                 landscape, portrait, or any
+      --price <free|4.99|cents>            free or one-time price (min $0.50)
+      --cover <file>                       16:10 cover image (>= 640x400, PNG/JPEG/WebP/GIF)
+      --skip-cover                         Skip cover upload (upload manually later in Play Studio)
+      --screenshots <f1,f2,...>            Up to 8 screenshot image files (comma-separated)
+      --notes <text>                       Patch / update notes ("What's new")
+      --content-changed <true|false>       Required when replacing a build on an already-rated game
+      --slot <build|demo>                  Target slot (default: build)
+      --no-wait                            Return after upload completes without waiting for inspection
+      --token <fdy_...>                    Foundry personal token (or FOUNDRY_API_TOKEN env var)
+      --api <url>                          API base URL (default: https://api.joinfoundry.xyz)
+      --json                               Output machine-readable JSON for scripts and AI agents
+  foundry-play upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed <true|false>] [--no-wait] [--json]
 `);
 }
 
@@ -78,15 +120,71 @@ export async function main(argv) {
     return;
   }
 
+  if (command === "games") {
+    const token = String(flags.token || process.env.FOUNDRY_API_TOKEN || "");
+    const apiBase = String(flags.api || "https://api.joinfoundry.xyz");
+    const listed = await listStudioGames({ token, apiBase });
+    if (flags.json) {
+      console.log(JSON.stringify(listed, null, 2));
+    } else if (!listed.items?.length) {
+      console.log("No Foundry Play games yet. Run `foundry-play publish --create` to upload your first game.");
+    } else {
+      for (const game of listed.items) {
+        const status = game.build ? `${game.state}, build ready` : `${game.state}, no build`;
+        console.log(`${game.title} (${game.slug}) [${game.id}] - ${status}`);
+        console.log(`  Studio: ${game.studioUrl}`);
+      }
+    }
+    return;
+  }
+
+  if (command === "publish") {
+    const target = positional[0] || ".";
+    await publishGame({
+      target,
+      projectDir: flags["project-dir"] ? String(flags["project-dir"]) : ".",
+      inspect: !!flags.inspect,
+      interactive: !!flags.interactive,
+      create: !!flags.create,
+      gameId: flags.game ? String(flags.game) : "",
+      title: flags.title !== undefined ? String(flags.title) : undefined,
+      version: flags.version !== undefined ? String(flags.version) : undefined,
+      slug: flags.slug !== undefined ? String(flags.slug) : undefined,
+      description: flags.description !== undefined ? String(flags.description) : undefined,
+      genres: flags.genres !== undefined ? String(flags.genres) : undefined,
+      controls: flags.controls !== undefined ? String(flags.controls) : undefined,
+      orientation: flags.orientation !== undefined ? String(flags.orientation) : undefined,
+      price: flags.price !== undefined ? String(flags.price) : undefined,
+      cover: flags.cover !== undefined ? String(flags.cover) : undefined,
+      skipCover: !!flags["skip-cover"],
+      screenshots: flags.screenshots !== undefined ? String(flags.screenshots) : undefined,
+      notes: flags.notes !== undefined ? String(flags.notes) : undefined,
+      contentChanged: parseBoolFlag(flags["content-changed"]),
+      slot: flags.slot === "demo" ? "demo" : "build",
+      wait: flags.wait !== false,
+      token: String(flags.token || process.env.FOUNDRY_API_TOKEN || ""),
+      apiBase: String(flags.api || "https://api.joinfoundry.xyz"),
+      json: !!flags.json,
+    });
+    return;
+  }
+
   if (command === "upload") {
     const target = positional[0] || ".";
-    await uploadBuild({
+    const result = await uploadBuild({
       target,
       gameId: String(flags.game || ""),
       token: String(flags.token || process.env.FOUNDRY_API_TOKEN || ""),
       slot: flags.slot === "demo" ? "demo" : "build",
+      notes: flags.notes !== undefined ? String(flags.notes) : undefined,
+      contentChanged: parseBoolFlag(flags["content-changed"]),
+      wait: flags.wait !== false,
       apiBase: String(flags.api || "https://api.joinfoundry.xyz"),
+      quiet: !!flags.json,
     });
+    if (flags.json) {
+      console.log(JSON.stringify(result, null, 2));
+    }
     return;
   }
 

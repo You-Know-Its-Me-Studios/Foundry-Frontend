@@ -20,9 +20,18 @@ npx foundry-play preview my-game --players 2
 # Validate budgets, CSP compliance, Performance Score, and Loads Fast badge
 npx foundry-play validate my-game
 
-# Upload certified build to Play Studio
-npx foundry-play upload my-game --game <game-id> --token <fdy_...>
+# Inspect project manifest, build output, and candidate cover images
+npx foundry-play publish my-game --inspect
+
+# Interactive or agent-driven publish (creates/updates draft, uploads cover + build ZIP)
+npx foundry-play publish my-game --create --title "My Game" --version "1.0.0" --description "A fast browser arcade game." --genres "arcade" --cover ./cover.png
+
+# List your Play Studio games or upload a new build to an existing game
+npx foundry-play games
+npx foundry-play upload my-game --game <game-id-or-slug> --notes "Bug fixes"
 ```
+
+Create a personal token (`fdy_...`) with **Marketplace write** access at `https://joinfoundry.xyz/workspace/agents` and set `FOUNDRY_API_TOKEN` in your shell.
 
 ## Browser Usage
 

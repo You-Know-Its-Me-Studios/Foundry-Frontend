@@ -21,7 +21,9 @@ Without a global install, run `npx -p @foundry-play/sdk foundry-play <command>`.
 foundry-play init [template] [dir]
 foundry-play preview [dir] [--port <port>] [--players <n>] [--advanced]
 foundry-play validate [dir|zip] [--json]
-foundry-play upload [dir|zip] --game <id> --token <fdy_...> [--slot build|demo] [--api <url>]
+foundry-play games [--token <fdy_...>] [--api <url>] [--json]
+foundry-play publish [dir|zip] [--inspect | --interactive | --create | --game <id|slug>] [options]
+foundry-play upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed true|false] [--no-wait] [--json]
 ```
 
 Flags take a value after a space or an equals sign: `--port 5000` or `--port=5000`.
@@ -175,20 +177,64 @@ Codes from FP001 to FP014 are mostly errors; codes from FP101 to FP104 are alway
 | FP103 | Warning | A file calls `localStorage.getItem` or `localStorage.setItem`. Every game on Play shares the same origin, so other games can read it. | Keep progress in `sdk.saves`. A build that bundles the SDK from npm into its own script also shows this warning, because the SDK's standalone fallback uses `localStorage`; you can ignore it then. |
 | FP104 | Warning | The build contains `.map` source map files. | Turn off source maps for production builds. In Vite, set `build.sourcemap: false`. |
 
-## `upload`
+## `games`
 
 ```bash
-foundry-play upload [dir|zip] --game <id> --token <fdy_...> [--slot build|demo] [--api <url>]
+foundry-play games [--token <fdy_...>] [--api <url>] [--json]
 ```
 
-Validates the build and stops on errors, zips a folder with standard compression (skipping `node_modules`, `.git` and OS junk), then uploads it in parts to the game's build or demo slot.
+Lists the browser games you own or manage in Play Studio (drafts and published), with each game's ID, slug, state, build status, and Play Studio URL. Requires a Foundry personal token (`fdy_...`) with `marketplace:read` or `marketplace:write` access, passed via `--token` or `FOUNDRY_API_TOKEN`. Create a token in [AI Agents settings](/workspace/agents).
+
+## `publish`
+
+```bash
+foundry-play publish [dir|zip] [options]
+```
+
+Creates a new Play Studio draft or updates an existing game, optionally uploads a 16:10 cover image and up to 8 screenshots, packages and uploads the build ZIP, and waits for Package X-Ray and Brotli-11 inspection. Designed for both interactive terminal use (`--interactive`) and coding agents (`--inspect --json` followed by flag-driven `--json`).
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--game <id>` | Required | The game's ID in Play Studio. |
-| `--token <fdy_...>` | `FOUNDRY_API_TOKEN` | A Foundry personal token. |
-| `--slot` | `build` | `build` or `demo`. |
-| `--api <url>` | `https://api.joinfoundry.xyz` | The API address. |
+| `--inspect` | Off | Inspects the project's `foundry-play.json`, build output, candidate cover/screenshot images (with pixel dimensions and 16:10 eligibility), and existing Play Studio games without modifying anything. |
+| `--interactive` | Auto in TTY with no target flags | Prompts step by step for new vs. existing game, title, version, description, genres, controls, price, and whether to pick a detected project image or upload manually on Foundry Play. |
+| `--create` | Off | Creates a new Play Studio draft game. |
+| `--game <id\|slug>` | None | Updates an existing Play Studio game by ID or slug. |
+| `--title <title>` | Manifest name | Sets the game title and syncs `foundry-play.json` when packaging a folder. |
+| `--version <semver>` | Manifest version | Sets the semver version (such as `1.0.0`) in `foundry-play.json` before zipping. |
+| `--slug <slug>` | Auto from title | Sets the game's URL slug before first publish. |
+| `--description <text>` | None | Sets the About text (at least 20 characters required to publish). |
+| `--genres <g1,g2>` | None | Comma-separated list of 1 to 3 Play genres. |
+| `--controls <c1,c2>` | Manifest inputs | Comma-separated subset of `keyboard`, `gamepad`, `touch`. |
+| `--orientation <mode>` | Manifest display | `landscape`, `portrait`, or `any`. |
+| `--price <value>` | `free` | `free`, a dollar price such as `4.99` (minimum `$0.50`), or integer cents. |
+| `--cover <file>` | None | Local PNG, JPEG, WebP, or GIF image (must be 16:10, at least `640x400`, up to 10 MB). Checked locally before uploading. |
+| `--skip-cover` | Off | Skips uploading a cover image so you can upload it manually in Play Studio. |
+| `--screenshots <f1,f2>` | None | Comma-separated list of up to 8 screenshot image files. |
+| `--notes <text>` | None | Patch / update notes shown under "What's new" on the game page. |
+| `--content-changed <bool>` | None | Required (`true` or `false`) when replacing a build on an already-rated game. |
+| `--slot <build\|demo>` | `build` | Uploads to the main build or paid-game demo slot. |
+| `--no-wait` | Wait enabled | Returns immediately after upload completes instead of waiting for inspection. |
+| `--token <fdy_...>` | `FOUNDRY_API_TOKEN` | Personal token with `marketplace:write` scope from [AI Agents settings](/workspace/agents). |
+| `--api <url>` | `https://api.joinfoundry.xyz` | API base URL. |
+| `--json` | Off | Prints structured JSON output including `studioUrl` and `publishChecklist`. |
 
-> [!WARNING]
-> Uploading from the command line isn't available yet. Play Studio's upload service accepts only a signed-in browser session, so it turns this command's personal token away. Upload your ZIP in Play Studio instead. See [Upload a Build](/help/play/upload-a-build).
+New games always land as a ready-to-review draft so you complete rights confirmation, the content rating questionnaire, any skipped cover art, and paid seller setup directly in Play Studio. When updating an already-published game (with `--content-changed false`), the new build goes live automatically once inspection and Brotli-11 repackaging pass.
+
+## `upload`
+
+```bash
+foundry-play upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed true|false] [--no-wait] [--api <url>] [--json]
+```
+
+Validates the build and stops on errors, zips a folder with standard compression (skipping `node_modules`, `.git` and OS junk), uploads it in parts to an existing game's `build` or `demo` slot using a personal token with `marketplace:write` access, and polls Play Studio until Package X-Ray and Brotli-11 repackaging finish (pass `--no-wait` to return immediately).
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--game <id\|slug>` | Required | The game's ID or slug in Play Studio. |
+| `--token <fdy_...>` | `FOUNDRY_API_TOKEN` | A Foundry personal token with `marketplace:write` access. |
+| `--slot` | `build` | `build` or `demo`. |
+| `--notes <text>` | None | Optional patch notes published with the build. |
+| `--content-changed <bool>` | None | Required when replacing a build on a rated game (`true` or `false`). |
+| `--no-wait` | Wait enabled | Skip waiting for background inspection to complete. |
+| `--api <url>` | `https://api.joinfoundry.xyz` | The API address. |
+| `--json` | Off | Print structured JSON output. |

@@ -45,12 +45,20 @@ The public address offers four read-only tools. Each returns a short, focused an
 | `play_sdk_rules` | Size and rate budgets, the zero-network sandbox and its content security policy, multiplayer rules, and the `foundry-play.json` v1 schema. | `section`: `all` (default), `limits`, `sandbox`, `manifest` or `multiplayer` |
 | `play_sdk_api` | A summary of one SDK module with an example. | `topic`: `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards` or `multiplayer` |
 | `play_sdk_engine_guide` | Setup, the starter template, export settings and common pitfalls for one engine. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` |
-| `play_sdk_diagnose` | The meaning and fix for one diagnostic key. An unknown key returns the list of known keys. | `code`: a full key such as `FP002_INVALID_MANIFEST` |
+| `play_sdk_diagnose` | The meaning and fix for any CLI validator code (`FP001`-`FP014`, `FP101`-`FP104`) or descriptive diagnostic key. An unknown code returns the list of known keys. | `code`: e.g. `FP003` or `FP002_INVALID_MANIFEST` |
 
-When you're signed in to the account address (`https://api.joinfoundry.xyz/mcp`) with Marketplace read access, there's a fifth tool, `play_studio_game_config`. It reads a game you manage in Play Studio by its ID or slug: its real achievement keys, leaderboard IDs and score bounds, manifest and multiplayer settings, the live build's performance summary and its Package X-Ray findings. An agent can wire up achievements and leaderboards with the exact IDs instead of guessing. The full list of Foundry's tools is in the [Tool Reference](/help/developers/mcp-tools).
+When you're signed in to the account address (`https://api.joinfoundry.xyz/mcp`) with Marketplace access, you also get the Play Studio tools:
 
-> [!WARNING]
-> The MCP tools' API summaries and diagnostic keys don't match the SDK everywhere. Some method names and argument orders in `play_sdk_api` differ from the SDK's types, and `play_sdk_diagnose` uses its own numbering, not the validator's: its `FP004` is not the validator's `FP004`. When they disagree, the [JavaScript API Reference](/help/developers/play-sdk-api) and the [validator code table](/help/developers/play-sdk-cli) on this site match the SDK. Tell your agent to check signatures there.
+| Tool | Scope | What it does |
+| --- | --- | --- |
+| `play_list_my_games` | `marketplace:read` or `marketplace:write` | Lists all games you manage in Play Studio (drafts and published), with IDs, slugs, revisions, build/cover status, and Studio URLs. |
+| `play_studio_game_config` | `marketplace:read` or `marketplace:write` | Reads one game's revision, metadata, real achievement keys, leaderboard IDs and score bounds, live/pending build status, Package X-Ray findings, and exact `publishChecklist`. |
+| `play_create_game` | `marketplace:write` | Creates a new Play Studio draft game (`title`, optional `slug`). |
+| `play_update_game` | `marketplace:write` | Updates title, slug (before first publish), description, genres, controls, orientation, price, cover/screenshot media IDs, and patch notes. |
+| `play_upsert_achievement` | `marketplace:write` | Creates or updates an achievement definition in Play Studio to match `sdk.achievements.unlock(key)`. |
+| `play_upsert_leaderboard` | `marketplace:write` | Creates or updates a leaderboard definition in Play Studio to match `sdk.leaderboards.submit(key, score)`. |
+
+The full list of Foundry's tools is in the [Tool Reference](/help/developers/mcp-tools).
 
 ## Point an Agent at llms.txt
 
@@ -60,7 +68,7 @@ Foundry Play publishes a plain-text summary for AI agents at:
 https://play.joinfoundry.xyz/llms.txt
 ```
 
-It lists the public MCP address and tools, the core platform rules, and the CLI commands. An agent that can fetch web pages can read it at the start of a task. Its last line describes uploading from the CLI, which isn't available yet; upload builds in Play Studio, as described in [Upload a Build](/help/play/upload-a-build).
+It lists the public and authenticated MCP tools, the core platform rules, and the `foundry-play` CLI commands for validating and publishing builds.
 
 ## Use the Portable Skill File
 
@@ -70,17 +78,27 @@ The SDK package includes `SKILL.md`, a skill file written for coding agents. Aft
 node_modules/@foundry-play/sdk/SKILL.md
 ```
 
-Copy it to wherever your coding agent reads skills or project instructions, or tell the agent to read it at the start of a task. It covers the hard platform rules, the required lifecycle, pause and mute handling, saves, multiplayer, and the build, preview and validate workflow.
+Copy it to wherever your coding agent reads skills or project instructions, or tell the agent to read it at the start of a task. It covers the hard platform rules, lifecycle, pause and mute handling, saves, multiplayer, local validation, and the guided **"Upload this to Foundry Play"** publishing interview.
 
-> [!NOTE]
-> The skill file names the MCP tools' inputs differently from the server (for example `module` instead of `topic`, and engine names like `godot4`). The server accepts the inputs in the table above.
+## Upload Directly From Your Coding Agent
+
+Once you create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents) and set `FOUNDRY_API_TOKEN` in your shell, you can simply tell your coding agent:
+
+> "Upload this to Foundry Play."
+
+Following `SKILL.md`, your agent will:
+
+1. Run `npx foundry-play publish --inspect --json` to read `foundry-play.json`, find your build folder, check your existing Play Studio games, and scan your project for candidate cover and screenshot images (including checking whether each image matches Play's `16:10`, at least `640x400` cover requirement).
+2. Ask you concisely for anything missing: whether this is a new game or an update, Title, semver Version, short About text, 1 to 3 genres, controls, orientation, free vs. paid price, and **whether to use a project image for the cover/screenshots or skip and upload images manually on the site**.
+3. Update `foundry-play.json`, validate the build with `npx foundry-play validate --json` (fixing any blocking `FP001`-`FP014` errors), and run `npx foundry-play publish ... --json` to create/update the game, upload the chosen cover/screenshots, upload the build ZIP, and wait for Package X-Ray and Brotli-11 inspection.
+4. Give you a direct link to Play Studio (`https://play.joinfoundry.xyz/studio/<gameId>`) along with the exact `publishChecklist` of any remaining one-click items (such as content rating questions, rights confirmation, or manually uploading a cover image if you skipped it).
 
 ## A Workflow That Works
 
 1. Have the agent read the rules first: `play_sdk_rules` with `section` set to `limits`, then `sandbox`.
 2. Scaffold with the CLI for your engine and build the smallest playable version. The commands are in the [Play SDK Quickstart](/help/developers/play-sdk).
-3. Check every SDK call against the [JavaScript API Reference](/help/developers/play-sdk-api).
-4. Run the build in the local emulator, then run `validate` and fix every error. The codes and fixes are in [CLI and Local Emulator](/help/developers/play-sdk-cli).
-5. Upload the ZIP in Play Studio, and use `play_studio_game_config` to wire achievements and leaderboards to their real IDs.
+3. Run the build in the local emulator, then run `npx foundry-play validate --json` and fix every error. The codes and fixes are in [CLI and Local Emulator](/help/developers/play-sdk-cli).
+4. Tell your agent to upload it to Foundry Play (`npx foundry-play publish`), answer its package and cover-image questions, and open the returned Play Studio link to complete content rating and click **Publish**.
+5. Use `play_upsert_achievement` / `play_upsert_leaderboard` and `play_studio_game_config` to keep your game's achievements and leaderboards in sync with Play Studio.
 
 Keep the platform rules in your project's instruction file too, so a new session starts with them. [Platform Rules and Budgets](/help/developers/play-sdk-platform-rules) has the full list.

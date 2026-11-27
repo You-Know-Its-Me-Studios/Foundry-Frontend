@@ -103,11 +103,11 @@ const PLAY_LLMS_TXT = `# Foundry Play SDK (llms.txt)
 
 Foundry Play (https://play.joinfoundry.xyz) hosts self-contained browser games on https://games.joinfoundry.xyz inside a strict zero-network sandbox.
 
-## Live Documentation via Foundry MCP (Recommended for AI Agents)
+## Live Documentation & Studio Tools via Foundry MCP (Recommended for AI Agents)
 Connect to Foundry's public MCP endpoint (no sign-in required) to pull exact rules, API signatures, engine guides, and error diagnostics on demand:
 - Public MCP URL: https://api.joinfoundry.xyz/mcp/public
 - Public tools: play_sdk_rules, play_sdk_api, play_sdk_engine_guide, play_sdk_diagnose
-- Authenticated Studio config (https://api.joinfoundry.xyz/mcp, marketplace:read): play_studio_game_config
+- Authenticated Studio tools (https://api.joinfoundry.xyz/mcp, marketplace:read / marketplace:write): play_list_my_games, play_studio_game_config, play_create_game, play_update_game, play_upsert_achievement, play_upsert_leaderboard
 
 ## Core Constraints
 1. Bundle everything locally with relative paths (./assets/...). Zero external URLs, CDN scripts, Google Fonts, raw WebSockets, or WebRTC.
@@ -119,11 +119,15 @@ Connect to Foundry's public MCP endpoint (no sign-in required) to pull exact rul
 7. Use sdk.multiplayer (2-16 players + spectators, 20 msg/s, 4 KB/msg, host-authoritative with onHostChange) for online multiplayer.
 8. Keep capabilities.threads: false unless SharedArrayBuffer / multithreaded WASM is strictly required.
 
-## CLI Workflow
+## CLI Workflow (Build, Validate, and Agent-Assisted Publish)
 - Scaffold: npx foundry-play init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity]
 - Local Emulator & Multi-Player Room Lab: npx foundry-play preview [--players 2]
 - Certify build before upload: npx foundry-play validate --json
-- Upload to Play Studio: npx foundry-play upload --game <id-or-slug>
+- Inspect project & candidate cover images before asking the developer: npx foundry-play publish [dir] --inspect --json
+- List Studio games: npx foundry-play games --json
+- Create/update a game, upload cover/screenshots (or --skip-cover), and push a build: npx foundry-play publish [dir] --create --title "..." --version "1.0.0" --description "..." --genres "..." --cover ./cover.png --json
+- Upload a build to an existing game: npx foundry-play upload [dir|zip] --game <id-or-slug> [--notes "..."] [--content-changed false]
+- Create a personal token (marketplace:write): https://joinfoundry.xyz/workspace/agents
 `;
 
 /** Play's host serves only its own app, open to search engines, under Play's own name, icons,
