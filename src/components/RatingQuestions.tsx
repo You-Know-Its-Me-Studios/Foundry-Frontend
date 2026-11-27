@@ -36,7 +36,11 @@ export function RatingQuestions({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const steps = useRef<HTMLDivElement>(null),
-    moved = useRef(false);
+    moved = useRef(false),
+    // A choice made by mouse or touch moves on by itself; arrow keys only change the choice.
+    pointer = useRef(false),
+    advance = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(advance.current), []);
   useEffect(() => {
     let live = true;
     contentRatingApi
@@ -76,6 +80,7 @@ export function RatingQuestions({
   const complete = total > 0 && questions.every(question => !!answers[question.id]);
   const result = complete && questionnaire ? rateAnswers(questionnaire, answers, floor) : null;
   const go = (next: Step, dir: Move["dir"]) => {
+    window.clearTimeout(advance.current);
     setMove({ from: step, dir });
     setStep(next);
     moved.current = true;
@@ -86,10 +91,17 @@ export function RatingQuestions({
     if (!question || !answers[question.id]) return;
     go(step === total - 1 ? "result" : step + 1, "forward");
   };
+  /** A tapped or clicked answer: selected, shown for a moment, then the next question (or the result). */
+  const choose = (questionIndex: number, questionId: string, optionId: string) => {
+    setAnswers(current => ({ ...current, [questionId]: optionId }));
+    window.clearTimeout(advance.current);
+    advance.current = window.setTimeout(() => go(questionIndex === total - 1 ? "result" : questionIndex + 1, "forward"), 180);
+  };
   const back = () => {
     if (typeof step === "number" && step > 0) go(step - 1, "back");
   };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    pointer.current = false;
     // Enter on an answer goes to the next question instead of submitting the surrounding form.
     if (event.key === "Enter" && (event.target as HTMLElement).tagName === "INPUT") {
       event.preventDefault();
@@ -182,13 +194,26 @@ export function RatingQuestions({
                   {question.example && <p className="rating-step-example">For example: {question.example}</p>}
                   <div className="rating-choices">
                     {question.options.map(option => (
-                      <label key={option.id} className="rating-choice" data-selected={answers[question.id] === option.id || undefined}>
+                      <label
+                        key={option.id}
+                        className="rating-choice"
+                        data-selected={answers[question.id] === option.id || undefined}
+                        onPointerDown={() => {
+                          pointer.current = true;
+                        }}
+                      >
                         <input
                           type="radio"
                           name={`${id}-${question.id}`}
                           checked={answers[question.id] === option.id}
                           tabIndex={index === step ? undefined : -1}
                           onChange={() => setAnswers(current => ({ ...current, [question.id]: option.id }))}
+                          onClick={() => {
+                            // Clicking also covers choosing the same answer again after going Back.
+                            if (!pointer.current || index !== step) return;
+                            pointer.current = false;
+                            choose(index, question.id, option.id);
+                          }}
                         />
                         <span>
                           <strong>{option.label}</strong>
