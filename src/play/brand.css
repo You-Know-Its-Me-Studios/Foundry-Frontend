@@ -102,15 +102,24 @@
   background: var(--play-rule);
   border-radius: 10px;
 }
+/* Foundry paints its toast pill on ::before, above the toast's own background; on Play that layer
+   is off, so the toast is Play's dark surface with cream text (about 15:1 contrast). */
 :root[data-play] .toast {
   background: var(--play-raised);
-  color: var(--play-text);
-  border: 0;
+  color: var(--play-title);
+  border: 1px solid var(--play-rule);
   border-left: 4px solid var(--play-lime);
   border-radius: var(--play-radius);
+  padding: 12px 18px;
   font-family: var(--play-body);
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
   box-shadow: 0 14px 36px rgb(0 0 0 / 55%);
+}
+:root[data-play] .toast::before {
+  display: none;
 }
 
 .play-wordmark {
