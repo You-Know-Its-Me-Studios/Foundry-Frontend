@@ -5,6 +5,7 @@ import { projectContent, renderAgentDocument } from "../../worker/agent-document
 import { PublicPageDocument } from "../../worker/PublicDocument";
 import { emptyPublicView } from "../../src/app/publicSnapshot";
 import { loadAllPublicPages } from "../../src/app/publicPages";
+import { pages } from "../../src/content/information-copy";
 
 describe("agent content projection", () => {
   it("keeps a real public page's content and drops the application shell", async () => {
@@ -16,7 +17,9 @@ describe("agent content projection", () => {
     const content = projectContent(html);
     // The page's own heading, its steps and its links, as people see them.
     expect(content).toMatch(/<h1[^>]*>How It Works<\/h1>/);
-    for (const heading of ["Show Credible Work", "Find Your Collaboration", "Agree on the Contribution", "Keep the Work Moving"]) expect(content).toContain(`<h2>${heading}</h2>`);
+    // Each section of the page, as written in content/information-copy.tsx.
+    for (const section of pages["how-it-works"].sections)
+      expect(content).toContain(`<h2>${String(section.title).replace(/&/g, "&amp;")}</h2>`);
     expect(content).toContain('<a href="/people">Find Collaborators</a>\n<a href="/projects">Explore Projects</a>');
     // Only the main content: no site header/footer, scripts, styling hooks or controls.
     expect(content).not.toMatch(/<(script|style|svg|button|nav|form|input|div|span)\b/);

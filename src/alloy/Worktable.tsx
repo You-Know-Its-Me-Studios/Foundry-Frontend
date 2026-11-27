@@ -344,6 +344,9 @@ export function Worktable({
   useEffect(() => {
     setMediaError("");
   }, [version?.mediaId]);
+  // Hooks stay above the loading and error returns below, so every render calls the same hooks.
+  const fullscreen = useFullscreen(viewerRef, error => setMediaError(errorText(error)));
+  const compact = useMedia("(max-width: 768px)");
   async function download() {
     if (!version?.mediaId) return;
     const target = await services.media.url(version.mediaId);
@@ -430,8 +433,6 @@ export function Worktable({
     requestAnimationFrame(() => observationInput.current?.focus({ preventScroll: true }));
   };
   const select = canPin ? chooseAnchor : undefined;
-  const fullscreen = useFullscreen(viewerRef, error => setMediaError(errorText(error)));
-  const compact = useMedia("(max-width: 768px)");
   return (
     <section
       className={`alloy-worktable${comparison ? " is-comparing" : ""}`}

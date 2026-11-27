@@ -9,7 +9,8 @@ describe("workspace context", () => {
     expect(publicDestination("/portfolio/member")).toBe("/people");
     expect(publicDestination("/community/sessions/workshop")).toBe("/learning");
     expect(publicDestination("/manage/project")).toBe("/projects");
-    expect(publicDestination("/workspace/account")).toBe("/");
+    expect(publicDestination("/workspace/account")).toBeUndefined();
+    expect(publicDestination("/workspace/account", true)).toBe("/workspace");
     expect(publicDestination("/marketplace-impostor")).toBeUndefined();
   });
   it("locates first-time creation and direct hubs without persisted activity", () => {
@@ -19,12 +20,13 @@ describe("workspace context", () => {
     expect(workspaceContext("/workspace/creator")).toBe("/workspace/creator");
     for (const path of ["/workspace/storefront", "/workspace/marketplace/products/new"])
       expect(workspaceContext(path)).toBe("/workspace/store");
+    // Courses are managed and edited from My Store.
     for (const path of [
       "/workspace/courses",
       "/workspace/courses/course/edit",
       "/workspace/courses/course/dashboard"
     ])
-      expect(workspaceContext(path)).toBe("/workspace/learning");
+      expect(workspaceContext(path)).toBe("/workspace/store");
     expect(workspaceContext("/workspace/learning/courses")).toBe("/workspace/learning");
     expect(workspaceContext("/workspace/editor/resources/new")).toBe("/workspace/creator");
     expect(workspaceContext("/workspace/portfolio/new")).toBe("/workspace/settings");

@@ -24,7 +24,10 @@ vi.mock("./state", () => ({
       ? mocks.detail
       : key.startsWith("board-options:")
         ? { items: [{ id: "person-1", name: "Current Assignee" }] }
-        : mocks.page,
+        : // A card's comments and session capsules: none yet.
+          key.startsWith("board-task-comments:") || key.startsWith("hive-capsules:")
+          ? { items: [] }
+          : mocks.page,
     loading: false,
     refresh: mocks.refresh,
     setData: vi.fn(),
@@ -81,6 +84,9 @@ beforeEach(() => {
     blockedReason: "",
     sources: [],
     checklist: [],
+    scopePaths: [],
+    scopeConflicts: [],
+    buildGateStatus: "none",
     createdAt: "2026-11-03T10:00:00Z",
     canWrite: true,
     canManage: true,
@@ -107,6 +113,17 @@ async function mount() {
     }
   ]);
   await act(() => root.render(<RouterProvider router={router} />));
+}
+/** Chooses an option of Alloy's Select by its label, as a member does: open it, then pick one. */
+async function chooseOption(trigger: HTMLElement, label: string) {
+  await act(() => trigger.click());
+  const option = [...document.querySelectorAll<HTMLElement>('[role="listbox"] [role="option"]')].find(
+    item => item.textContent === label
+  )!;
+  await act(async () => {
+    option.click();
+    await Promise.resolve();
+  });
 }
 
 it("keeps fast search typing intact while updating the URL after a debounce", async () => {
@@ -140,12 +157,7 @@ it("uses the shared anchored popover for task moves without changing the trusted
   )!;
   expect(popover.getAttribute("role")).toBe("dialog");
   expect(popover.style.left).not.toBe("");
-  const select = popover.querySelector("select")!;
-  await act(async () => {
-    select.value = "in-progress";
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-    await Promise.resolve();
-  });
+  await chooseOption(popover.querySelector<HTMLElement>('[role="combobox"]')!, "In Progress");
   expect(mocks.move).toHaveBeenCalledWith("hub-1", task, "in-progress", undefined, undefined);
   expect(container.querySelector(".alloy-task-move-popover")).toBeNull();
   expect(mocks.refresh).toHaveBeenCalledOnce();
@@ -186,16 +198,12 @@ it("does not expose task movement to a read-only Board", async () => {
 it("changes a task's column from the drawer through the ordered move, not the field save", async () => {
   await mount();
   await act(() => container.querySelector<HTMLButtonElement>(".alloy-task-open")!.click());
-  const status = container.querySelector<HTMLSelectElement>(
-    '.alloy-task-drawer select[data-task-field="column"]'
+  const status = container.querySelector<HTMLElement>(
+    '.alloy-task-drawer [role="combobox"][data-task-field="column"]'
   )!;
-  expect(status.value).toBe("backlog");
+  expect(status.textContent).toBe("Backlog");
   mocks.move.mockResolvedValueOnce({ ...mocks.detail, column: "in-progress", revision: 4 });
-  await act(async () => {
-    status.value = "in-progress";
-    status.dispatchEvent(new Event("change", { bubbles: true }));
-    await Promise.resolve();
-  });
+  await chooseOption(status, "In Progress");
   expect(mocks.move).toHaveBeenCalledWith("hub-1", mocks.detail, "in-progress");
   expect(mocks.save).not.toHaveBeenCalled();
   expect(mocks.refresh).toHaveBeenCalled();
@@ -229,7 +237,7 @@ it("opens a contextual drawer and preserves unsaved input when saving fails", as
       .querySelector(".alloy-task-drawer")!
       .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
   );
-  expect(container.textContent).toContain("Your Unsaved Edits Will Be Discarded.");
+  expect(container.textContent).toContain("Your unsaved edits will be discarded.");
   expect(container.querySelector(".alloy-task-drawer")).not.toBeNull();
   await act(() =>
     [...container.querySelectorAll<HTMLButtonElement>("button")]

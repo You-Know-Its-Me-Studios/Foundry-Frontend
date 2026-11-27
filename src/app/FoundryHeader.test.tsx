@@ -22,16 +22,16 @@ afterEach(() => {
 });
 
 const alloyApp = "https://alloy.joinfoundry.xyz";
+// The main navigation, then Alloy, then the More menu.
 const destinations = [
-  "/",
   "/projects",
   "/people",
-  "/learning",
-  alloyApp,
-  "/how-it-works",
   "/marketplace",
-  "/news",
+  "/learning",
+  "/how-it-works",
   "/pricing",
+  alloyApp,
+  "/news",
   "/roadmap"
 ];
 
@@ -70,7 +70,7 @@ it("delivers the same complete navigation inventory on Home and ordinary pages",
     expect(host.querySelector(".alloy-entry")?.getAttribute("target")).toBe("_blank");
     expect(host.querySelector(".alloy-entry")?.getAttribute("rel")).toBe("noopener noreferrer");
     expect(host.querySelector(".alloy-entry-unread")?.textContent).toBe("4");
-    expect(host.querySelector('.header-account-slot a[href="/sign-in?app=foundry"]')?.textContent).toBe("Log In");
+    expect(host.querySelector('.header-account-slot a[href="/sign-in?app=foundry"]')?.textContent).toBe("Sign In");
     expect(host.querySelector('.header-account-slot a[href="/register?app=foundry"]')?.textContent).toBe("Sign Up");
     expect(host.querySelector(".header-account-slot .account-avatar-button,.header-account-slot .notification-link")).toBeNull();
     expect(host.querySelector("header")?.className).toBe("site-header");

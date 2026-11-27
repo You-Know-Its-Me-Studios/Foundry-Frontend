@@ -360,7 +360,7 @@ it("keeps the Hub form and saved feedback mounted while retained data refreshes,
       </MemoryRouter>
     );
   await act(async () => show());
-  const form = container.querySelector<HTMLFormElement>('form[aria-label="Hub Appearance"]')!;
+  const form = container.querySelector<HTMLFormElement>('form[aria-label="General Hub Settings"]')!;
   const input = form.querySelector<HTMLInputElement>("input")!;
   await act(async () => {
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(
@@ -372,19 +372,19 @@ it("keeps the Hub form and saved feedback mounted while retained data refreshes,
   const retained = { data, loaded: false, fetching: true };
   const snapshot = vi.spyOn(entry, "snapshot").mockReturnValue(retained);
   await act(async () => show());
-  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
+  expect(container.querySelector('form[aria-label="General Hub Settings"]')).toBe(form);
   expect(input.isConnected).toBe(true);
   expect(input.value).toBe("Retained Hub");
   await act(async () =>
     form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }))
   );
-  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
+  expect(container.querySelector('form[aria-label="General Hub Settings"]')).toBe(form);
   expect(container.textContent).toContain("Hub changes saved.");
   await act(async () => {
     finishRead(data as any);
     await Promise.resolve();
   });
-  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBe(form);
+  expect(container.querySelector('form[aria-label="General Hub Settings"]')).toBe(form);
   snapshot.mockReturnValue({
     data: undefined,
     loaded: false,
@@ -392,6 +392,6 @@ it("keeps the Hub form and saved feedback mounted while retained data refreshes,
     error: new Error("Access changed")
   } as any);
   await act(async () => show());
-  expect(container.querySelector('form[aria-label="Hub Appearance"]')).toBeNull();
+  expect(container.querySelector('form[aria-label="General Hub Settings"]')).toBeNull();
   expect(container.textContent).not.toContain("Retained Hub");
 });

@@ -62,7 +62,7 @@ it.each([
     expect(container.textContent).toContain(publisher);
     expect(container.textContent).toContain("Article Author");
     expect(container.textContent).toContain("Required publisher attribution.");
-    expect(container.textContent).toContain("Excerpt Adapted");
+    expect(container.textContent).toContain("excerpt adapted");
     expect(container.querySelector("time")?.getAttribute("datetime")).toBe("2026-10-27T12:00:00Z");
     expect(container.querySelector("h3 a")?.getAttribute("href")).toBe(url);
     for (const anchor of container.querySelectorAll("a")) {

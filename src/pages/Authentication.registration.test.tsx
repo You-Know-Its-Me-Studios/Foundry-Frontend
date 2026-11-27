@@ -137,6 +137,7 @@ afterEach(async () => {
 });
 
 /** The Terms of Service link in the agreement statement under Create Account. */
+const adultError = () => host.querySelector("#authentication-adult-error")?.textContent;
 const termsLink = () =>
   [...host.querySelectorAll<HTMLAnchorElement>("a")].find(
     link => link.textContent === "Terms of Service"
@@ -155,7 +156,8 @@ it("keeps creation pending until actual Terms load and the age is confirmed, wit
   await submit();
   expect(mock.register).not.toHaveBeenCalled();
   await act(async () => resolve(first));
-  expect(createButton().disabled).toBe(true);
+  // Once the Terms load the button stays usable: an attempt explains what is missing instead.
+  expect(createButton().disabled).toBe(false);
   expect(termsLink()?.getAttribute("href")).toBe(first.url);
   // The only checkbox is the age confirmation; the Terms are accepted by the statement.
   expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(1);
@@ -164,26 +166,28 @@ it("keeps creation pending until actual Terms load and the age is confirmed, wit
   );
   await submit();
   expect(mock.register).not.toHaveBeenCalled();
+  expect(adultError()).toBe("Confirm that you are 18 or older to create an account.");
+  expect(document.activeElement).toBe(host.querySelector('input[name="adult"]'));
   await confirmAge();
+  expect(adultError()).toBeUndefined();
   expect(createButton().disabled).toBe(false);
 });
 
 it("keeps Google and GitHub sign-up closed until the age is confirmed", async () => {
   mock.providers = ["google", "github"];
   await render();
-  const controls = () => [...host.querySelectorAll<HTMLElement>(".authentication-providers > *")];
-  expect(
-    controls().map(control => [control.tagName, (control as HTMLButtonElement).disabled])
-  ).toEqual([
-    ["BUTTON", true],
-    ["BUTTON", true]
-  ]);
-  expect(host.querySelector(".authentication-providers a")).toBeNull();
+  const links = () => [...host.querySelectorAll<HTMLAnchorElement>(".authentication-providers > a")];
+  expect(links().map(link => link.getAttribute("href"))).toEqual(["/auth/google", "/auth/github"]);
+  // Before the age is confirmed, choosing a provider goes nowhere and says what is missing.
+  for (const link of links()) {
+    const choose = new MouseEvent("click", { bubbles: true, cancelable: true });
+    await act(async () => link.dispatchEvent(choose));
+    expect(choose.defaultPrevented).toBe(true);
+  }
+  expect(adultError()).toBe("Confirm that you are 18 or older to create an account.");
   await confirmAge();
-  expect(controls().map(control => control.getAttribute("href"))).toEqual([
-    "/auth/google",
-    "/auth/github"
-  ]);
+  expect(adultError()).toBeUndefined();
+  expect(links().map(link => link.getAttribute("href"))).toEqual(["/auth/google", "/auth/github"]);
 });
 
 it("preserves input and requires a deliberate resubmit when Terms change", async () => {
@@ -193,7 +197,7 @@ it("preserves input and requires a deliberate resubmit when Terms change", async
   );
   await render();
   await change("Display Name", "Retained Person");
-  await change("Handle", "retained_person");
+  await change("Username", "retained_person");
   await change("Email", "retained@example.test");
   await change("Password", "A retained isolated password");
   await confirmAge();
@@ -243,7 +247,7 @@ it("keeps entered work and retry available when the Terms read fails", async () 
 it("binds the final OAuth create action to the shown Terms without creating another step", async () => {
   await render("/register?provider=connected");
   await change("Display Name", "Provider Member");
-  await change("Handle", "provider_member");
+  await change("Username", "provider_member");
   await submit();
   // A new provider account confirms the age here too, even when it started from Sign In.
   expect(mock.complete).not.toHaveBeenCalled();

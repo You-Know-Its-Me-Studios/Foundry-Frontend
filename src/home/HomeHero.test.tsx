@@ -6,6 +6,7 @@ import { MemoryRouter } from "react-router-dom";
 import { expect, it } from "vitest";
 import { HomeHero } from "./HomeHero";
 import { HomeHeroView } from "./HomeHeroView";
+import { homeCopy } from "./content";
 it("keeps the authored proposition and safe project destination consistent in server and client presentation", async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const start = "/register?app=foundry&next=%2Fprojects%2Fnew";
@@ -19,8 +20,11 @@ it("keeps the authored proposition and safe project destination consistent in se
     await act(async () =>
       root.render(createElement(MemoryRouter, {}, createElement(HomeHero, { start })))
     );
-    expect(host.textContent).toContain("Hive-Coding");
-    expect(host.textContent).toContain("Build what’s next.");
+    // The authored proposition in home/content.ts.
+    expect(host.querySelector("h1")?.textContent).toBe(
+      `${homeCopy.headlineLead} ${homeCopy.headlineHighlight}`
+    );
+    expect(host.textContent).toContain(homeCopy.introduction);
     expect(host.querySelector("a.button")?.getAttribute("href")).toBe(start);
     expect(host.querySelector("canvas,picture")).toBeNull();
     const server = document.createElement("div");

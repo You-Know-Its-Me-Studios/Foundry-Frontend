@@ -166,9 +166,12 @@ it("renames sections inline and adds or moves lessons contextually", async () =>
   expect(current.sections[0].title).toBe("Getting Started");
   expect(current.lessons[1].sectionId).toBe(current.sections[0].id);
   expect(container.querySelector('[data-course-path="lessons.1.sectionId"]')).toBeNull();
-  await click("Move to Section");
-  await enter("dialog select", "");
-  await click("Move");
+  // A lesson's menu lists the places it can move to; the grouped lesson leaves its section.
+  const ungrouped = [
+    ...container.querySelectorAll<HTMLButtonElement>('[role="group"][aria-label="Move to Section"] button')
+  ].find(button => button.textContent === "No Section (Ungrouped)" && !button.disabled);
+  expect(ungrouped).toBeTruthy();
+  await act(async () => ungrouped!.click());
   expect(current.lessons[1].sectionId).toBeUndefined();
 });
 it("keeps lesson content and files while optional exercises are edited and removed", async () => {

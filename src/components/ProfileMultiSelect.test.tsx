@@ -15,9 +15,10 @@ it("updates selections when distinct values contain the same separator text", as
   const render = (value: string[]) => (
     <MultiSelect label="Categories" options={options} value={value} onChange={() => {}} />
   );
+  // The collapsed picker shows each chosen value with its own Remove button.
   const selected = () =>
-    [...host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].flatMap(
-      (input, index) => (input.checked ? [options[index].value] : [])
+    [...host.querySelectorAll('.selected-values button[aria-label^="Remove "]')].map(button =>
+      button.getAttribute("aria-label")!.slice("Remove ".length)
     );
 
   try {

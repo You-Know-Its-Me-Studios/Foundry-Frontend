@@ -1,0 +1,195 @@
+// @vitest-environment jsdom
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { ServiceError } from "../domain/models";
+import type { PackageXRay as XRay, ProductXRay, PublicFileXRay } from "../services/trust";
+
+const mocks = vi.hoisted(() => ({ getProductXRay: vi.fn() }));
+vi.mock("../services/trust", () => ({ trustApi: { getProductXRay: mocks.getProductXRay } }));
+vi.mock("../app/expansion", async () => {
+  const { useCallback, useEffect, useState } = await import("react");
+  return {
+    useExpansion: <T,>(_key: string, load: () => Promise<T>) => {
+      const [data, setData] = useState<T>();
+      const [error, setError] = useState<unknown>();
+      const refresh = useCallback(() => load().then(setData, setError), [load]);
+      useEffect(() => {
+        void load().then(setData, setError);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, []);
+      return { data, error, loading: !data && !error, refreshing: false, refresh };
+    }
+  };
+});
+vi.mock("./ui", () => ({
+  ErrorBox: ({ error }: { error: Error }) => <p role="alert">{error.message}</p>
+}));
+vi.mock("./MarketplaceUI", () => ({ marketFileSize: (bytes: number) => `${bytes} B` }));
+import { PackageXRay } from "./PackageXRay";
+
+const xray = (change: Partial<XRay> = {}): XRay => ({
+  version: "1.0.0",
+  totalFiles: 13,
+  readableSourceFiles: 9,
+  binaryFiles: 2,
+  otherFiles: 2,
+  extensions: { ts: 5, js: 2, json: 1, md: 1, png: 1, exe: 1, dll: 1, gd: 1 },
+  sourceReadability: "mixed",
+  obfuscationSuspected: true,
+  obfuscationSignals: 2,
+  outboundHosts: ["api.github.com", "cdn.jsdelivr.net"],
+  outboundHostCount: 5,
+  outboundHostsTruncated: true,
+  textTruncated: false,
+  touchpoints: { shellExec: true, filesystemWrite: false, registryOrSystemConfig: true, credentialOrEnvPaths: false },
+  analyzedAt: "2026-11-26T12:00:00.000Z",
+  ...change
+});
+const file = (change: Partial<PublicFileXRay> = {}): PublicFileXRay => ({
+  fileId: "f1",
+  filename: "kit.zip",
+  size: 2048,
+  sha256: "a".repeat(64),
+  inspectionState: "passed",
+  xray: xray(),
+  ...change
+});
+const product = (files: PublicFileXRay[], publisher = { verified: true, shippedCount: 3, prooflineEarned: true }): ProductXRay => ({
+  productId: "product",
+  releaseVersion: "1.2.0",
+  files,
+  publisher
+});
+
+let root: Root, host: HTMLDivElement;
+beforeEach(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+  vi.clearAllMocks();
+});
+const render = () =>
+  act(async () =>
+    root.render(
+      <MemoryRouter>
+        <PackageXRay productId="product" creator={{ name: "Maya Rivera", href: "/people/maya" }} />
+      </MemoryRouter>
+    )
+  );
+const button = (label: string) =>
+  [...host.querySelectorAll("button")].find(item => item.textContent === label);
+const items = (label: string) =>
+  Array.from(host.querySelectorAll(`[aria-label="${label}"] li`), item => item.textContent);
+
+it("summarizes a release file's readability, hosts and touchpoints, never its code", async () => {
+  mocks.getProductXRay.mockResolvedValue(product([file()]));
+  await render();
+  expect(mocks.getProductXRay).toHaveBeenCalledWith("product");
+  expect(host.querySelector("h3")?.textContent).toContain("Package X-Ray");
+  expect(host.textContent).toContain("Version 1.2.0");
+  expect(host.textContent).toContain("Mixed source & binaries");
+  // The six most common extensions, then how many other types there are.
+  expect(host.textContent).toContain("5 .ts, 2 .js, 1 .dll, 1 .exe, 1 .gd, 1 .json, 2 more types");
+  expect(host.textContent).toContain("Obfuscated or heavily minified code detected");
+  expect(items("Hostnames named in the package")).toEqual(["api.github.com", "cdn.jsdelivr.net", "+3 more"]);
+  expect(items("System touchpoints")).toEqual(["Shell execution", "System / Registry config"]);
+  expect(host.textContent).toContain("Automated static summary of package files (no code executed).");
+  expect(host.querySelector("code")?.textContent).toBe("a".repeat(64));
+  expect(host.textContent).toContain("Proofline Approved");
+  expect(host.textContent).toContain("Verified Creator");
+  expect(host.textContent).toContain("3 shipped on Foundry");
+  expect(host.querySelector('a[href="/people/maya"]')?.textContent).toBe("Maya Rivera");
+  expect(host.querySelector('a[href="/security#package-xray"]')?.textContent).toBe("How Package X-Ray works");
+});
+
+it("limits a clean result to the scanned text when large files were read only in part", async () => {
+  mocks.getProductXRay.mockResolvedValue(
+    product(
+      [
+        file({
+          xray: xray({
+            outboundHosts: [],
+            outboundHostCount: 0,
+            outboundHostsTruncated: false,
+            obfuscationSuspected: false,
+            sourceReadability: "all_readable",
+            textTruncated: true,
+            touchpoints: { shellExec: false, filesystemWrite: false, registryOrSystemConfig: false, credentialOrEnvPaths: false }
+          })
+        })
+      ],
+      { verified: false, shippedCount: 0, prooflineEarned: false }
+    )
+  );
+  await render();
+  expect(host.textContent).toContain("Partial scan: large text files were read only in part");
+  expect(host.textContent).toContain("No outbound URLs detected in scanned text");
+  expect(host.textContent).toContain("No system touchpoints detected in scanned text");
+  expect(host.textContent).toContain("100% readable source");
+  expect(host.textContent).not.toMatch(/Obfuscated|Verified Creator|Proofline Approved|shipped on Foundry/);
+});
+
+it("waits for a summary still being generated and reads it again on request", async () => {
+  mocks.getProductXRay.mockResolvedValue(product([file({ xray: undefined, sha256: undefined })]));
+  await render();
+  expect(host.querySelector('[role="status"]')?.textContent).toBe(
+    "Static inspection summary is generating. Refresh in a moment."
+  );
+  expect(host.textContent).not.toContain("Source Readability");
+  expect(host.textContent).toContain("No SHA-256 checksum is recorded for this file.");
+  await act(async () => button("Refresh")!.click());
+  expect(mocks.getProductXRay).toHaveBeenCalledTimes(2);
+});
+
+it("switches between the release's files", async () => {
+  mocks.getProductXRay.mockResolvedValue(
+    product([file(), file({ fileId: "f2", filename: "docs.zip", size: 10, xray: xray({ sourceReadability: "non_code" }) })])
+  );
+  await render();
+  const choices = () => Array.from(host.querySelectorAll('[aria-label="Release file"] button'), item => [item.textContent, item.getAttribute("aria-pressed")]);
+  expect(choices()).toEqual([
+    ["kit.zip", "true"],
+    ["docs.zip", "false"]
+  ]);
+  await act(async () => button("docs.zip")!.click());
+  expect(choices()).toEqual([
+    ["kit.zip", "false"],
+    ["docs.zip", "true"]
+  ]);
+  expect(host.textContent).toContain("Media & non-code assets");
+});
+
+it("copies the checksum, or selects it when the browser cannot copy", async () => {
+  mocks.getProductXRay.mockResolvedValue(product([file()]));
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  await render();
+  await act(async () => button("Copy SHA-256")!.click());
+  expect(writeText).toHaveBeenCalledWith("a".repeat(64));
+  expect(button("Copied")).toBeTruthy();
+  Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await render();
+  await act(async () => button("Copy SHA-256")!.click());
+  expect(host.textContent).toContain("Copying is unavailable in this browser. The checksum is selected; copy it with your keyboard.");
+  expect(window.getSelection()?.toString()).toBe("a".repeat(64));
+});
+
+it("shows nothing for a product without a summary, and a retryable error otherwise", async () => {
+  mocks.getProductXRay.mockRejectedValue(new ServiceError("NOT_FOUND", "This product is unavailable."));
+  await render();
+  expect(host.textContent).toBe("");
+  mocks.getProductXRay.mockRejectedValue(new Error("Package X-Ray could not load."));
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await render();
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe("Package X-Ray could not load.");
+});

@@ -203,6 +203,6 @@ it("clears an open account menu through initialization, MFA and account changes"
   app = { ...app, data: { ...app.data, session: { profileId: null } } };
   await render();
   expect(menu()).toBeNull();
-  expect(host.textContent).toContain("Log In");
+  expect(host.textContent).toContain("Sign In");
   expect(host.textContent).not.toContain("Other Member");
 });

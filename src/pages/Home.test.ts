@@ -104,7 +104,7 @@ it("shows only eligible public work and retains demo labeling", async () => {
   await render();
   const spotlight = container.querySelector(".project-spotlight-card")!;
   expect(spotlight.textContent).toContain("Public Project");
-  expect(spotlight.textContent).toContain("Demo");
+  expect(spotlight.textContent).toContain("Sample");
   expect(container.textContent).not.toMatch(/Hidden|Private|Blocked/);
   expect(container.querySelectorAll(".project-spotlight-card")).toHaveLength(1);
 });
@@ -175,9 +175,10 @@ it("puts the first recruiting project beside the hero and the next three in one 
   );
   expect(row).toEqual(["/projects/second", "/projects/third", "/projects/fourth"]);
   expect(container.querySelectorAll(".project-spotlight-card")).toHaveLength(1);
+  // The way to every project is with the project topics.
   expect(
-    container.querySelector('.foundry-project-row a[href="/projects"]')?.textContent
-  ).toContain("Explore All Projects");
+    container.querySelector('.foundry-discovery-topics a[href="/projects"]')?.textContent
+  ).toContain("All Projects");
 });
 
 it("preserves the project destination through registration and MFA", async () => {

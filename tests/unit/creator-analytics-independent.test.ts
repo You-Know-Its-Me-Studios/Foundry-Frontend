@@ -45,7 +45,8 @@ describe("creator analytics presentation with controlled API fixtures", () => {
   it("keeps Plus data available while Pro tabs stay locked and Pro requests disabled", async () => {
     await render();
     expect(host.textContent).toContain("Profile views");
-    expect(host.textContent).toContain("Unavailable");
+    // A metric with nothing recorded reads as a quiet note.
+    expect(host.textContent).toContain("No data yet");
     await act(async () => button("Advanced Insights").click());
     expect(host.textContent).toContain("included with Pro");
     expect(state.calls.some(call => call.key.startsWith("creator-analytics-pro:") && call.enabled)).toBe(false);

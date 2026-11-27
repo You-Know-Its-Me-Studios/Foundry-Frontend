@@ -84,7 +84,7 @@ it("shows approved image credit and license, while TechRepublic remains text-onl
   const html = renderToStaticMarkup(createElement(NewsStory, { featured: true, article }));
   expect(html).toContain("Blender Foundation");
   expect(html).toContain("CC BY-SA 3.0");
-  expect(html).toContain("Excerpt Adapted");
+  expect(html).toContain("excerpt adapted");
   expect(html).toContain("The Artist");
   expect(html).toContain("<img");
   expect(html).toContain("news-story-with-image");

@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import type { MarketProduct } from "../domain/marketplace";
-import { MarketCard } from "./MarketplaceUI";
+import { MarketCard, productPrice } from "./MarketplaceUI";
 
 let host: HTMLDivElement, root: Root;
 const product = {
@@ -46,7 +46,12 @@ it("uses contained public product previews and preserves a real destination afte
   expect(
     host.querySelector('.browse-card-title a[href="/marketplace/products/product"]')
   ).not.toBeNull();
-  expect(host.textContent).toContain("From $5.00");
+  // One license shows its exact price; "From" appears only when license prices differ.
+  expect(host.textContent).toContain("$5.00");
+  expect(host.textContent).not.toContain("From");
+  expect(productPrice({ ...product, licenses: [{ price: 500 }, { price: 900 }] } as MarketProduct)).toBe(
+    "From $5.00"
+  );
 });
 
 it("shows the average rating, review count and Coding Assistant Tools badges on cards", async () => {
@@ -70,6 +75,8 @@ it("shows the average rating, review count and Coding Assistant Tools badges on 
       createElement(MemoryRouter, {}, createElement(MarketCard, { product: { ...product, rating: { average: null, count: 0 } } }))
     )
   );
-  expect(host.textContent).toContain("No Reviews Yet");
+  // Cards leave out an empty rating; the product page says No Reviews Yet.
+  expect(host.textContent).not.toMatch(/Reviews? Yet|out of 5/);
+  expect(host.querySelector('[aria-label$="out of 5 stars"]')).toBeNull();
   expect(host.querySelector('[aria-label="Works With"]')).toBeNull();
 });

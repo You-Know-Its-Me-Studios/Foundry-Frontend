@@ -16,7 +16,9 @@ describe("Expansion display and purchase inputs", () => {
     expect(decimalCents("abc")).toBeUndefined();
   });
   it("uses direct public destinations for learning, products and sessions", () => {
-    expect(recordPath("resources", "reviewing-ai-work")).toBe("/learning/reviewing-ai-work");
+    expect(recordPath("resources", "reviewing-ai-work")).toBe("/learning/resources/reviewing-ai-work");
+    expect(recordPath("sessions", "fix-the-form", "challenge")).toBe("/learning/challenges/fix-the-form");
+    expect(recordPath("submissions", "my-fix")).toBe("/learning/submissions/my-fix");
     expect(recordPath("products", "kit")).toBe("/products/kit");
     expect(recordPath("sessions", "workshop")).toBe("/learning/sessions/workshop");
   });

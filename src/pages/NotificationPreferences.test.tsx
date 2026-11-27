@@ -72,10 +72,11 @@ afterEach(async () => {
 it("loads actual preferences, calculates the summary, edits and resets to the saved baseline", async () => {
   await render();
   expect(mock.get).toHaveBeenCalledOnce();
-  expect(host.textContent).toContain("5 of 6 optional deliveries enabled");
+  // Four events (with Alloy Home Activity), each in-app and by email.
+  expect(host.textContent).toContain("6 of 8 optional deliveries enabled");
   await act(async () => toggle("Messages: in-app").click());
   expect(host.textContent).toContain("Unsaved changes");
-  expect(host.textContent).toContain("4 of 6");
+  expect(host.textContent).toContain("5 of 8");
   await act(async () => button("Reset").click());
   expect(toggle("Messages: in-app").getAttribute("aria-checked")).toBe("true");
   expect(button("Save preferences").disabled).toBe(true);
@@ -197,7 +198,7 @@ it("keeps creator email opt-in and event choices when optional email is paused; 
   await act(async () => toggle("Enable optional email notifications").click());
   expect(toggle("Messages: email").disabled).toBe(true);
   expect(toggle("Messages: email").getAttribute("aria-checked")).toBe("true");
-  expect(host.textContent).toContain("3 of 6");
+  expect(host.textContent).toContain("4 of 8");
   const group = [
     ...host.querySelectorAll<HTMLButtonElement>(
       ".notification-group-actions .notification-group-action"

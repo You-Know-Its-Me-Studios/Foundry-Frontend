@@ -155,12 +155,12 @@ it("closes public navigation after a destination change and keeps the active des
   const trigger = button('[aria-controls="app-navigation"]');
   await click(trigger);
   await click(
-    container.querySelector<HTMLAnchorElement>('.secondary-navigation a[href="/pricing"]')!
+    container.querySelector<HTMLAnchorElement>('.primary-navigation a[href="/pricing"]')!
   );
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(
     container
-      .querySelector('.secondary-navigation a[href="/pricing"]')
+      .querySelector('.primary-navigation a[href="/pricing"]')
       ?.getAttribute("aria-current")
   ).toBe("page");
 });

@@ -34,10 +34,14 @@ it("starts closed and opens a panel holding Line Boil, Theme by Time and the tim
   expect(button().getAttribute("aria-expanded")).toBe("true");
   expect(button().getAttribute("aria-controls")).toBe(panel()!.id);
   expect(panel()!.querySelector("h2")?.textContent).toBe("Appearance");
-  expect(
-    Array.from(panel()!.querySelectorAll('[role="switch"]'), item => item.closest("label")?.textContent)
-  ).toEqual(["Line Boil", "Theme by Time"]);
-  expect(panel()!.querySelector('input[type="range"]')?.getAttribute("aria-label")).toBe("Appearance Time of Day");
+  // Wave 1: one theme choice, System, Light or Dark. Line boil has no setting.
+  const themes = panel()!.querySelector('[role="radiogroup"][aria-label="Theme"]')!;
+  expect(Array.from(themes.querySelectorAll("label"), item => item.textContent)).toEqual([
+    "System",
+    "Light",
+    "Dark"
+  ]);
+  expect(panel()!.querySelectorAll('[role="switch"], input[type="range"]')).toHaveLength(0);
 });
 
 it("closes on Escape and returns focus to the button, and closes on a click outside", async () => {
@@ -75,13 +79,13 @@ it("orders the Foundry navbar's right side as More, divider, Appearance, then th
   expect(Array.from(actions.children, child => child.className)).toEqual([
     "secondary-navigation",
     "navbar-divider",
-    "notification-menu",
+    "notification-menu header-mobile-overflow-item",
     "header-account-slot"
   ]);
-  // How It Works moved into More, ahead of the existing items.
+  // How It Works, Marketplace and Pricing are in the main navigation; More holds the rest.
   expect(actions.querySelector(".secondary-navigation > a")).toBeNull();
   expect(
     Array.from(actions.querySelectorAll(".site-more a"), link => link.getAttribute("href"))
-  ).toEqual(["/how-it-works", "/marketplace", "/news", "/pricing", "/roadmap"]);
+  ).toEqual(["/news", "/roadmap"]);
   expect(host.querySelectorAll('[role="switch"]')).toHaveLength(0);
 });

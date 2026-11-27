@@ -25,7 +25,7 @@ describe("public edge security", () => {
     expect(policy).toContain("connect-src");
     expect(policy).toContain("form-action 'self'");
     expect(result.headers.get("Content-Security-Policy-Report-Only")).toBeNull();
-    expect(result.headers.get("Strict-Transport-Security")).toBe("max-age=31536000");
-    expect(result.headers.get("Strict-Transport-Security")).not.toContain("includeSubDomains");
+    // HTTPS is required on every subdomain too.
+    expect(result.headers.get("Strict-Transport-Security")).toBe("max-age=31536000; includeSubDomains");
   });
 });

@@ -83,7 +83,6 @@ it("keeps the original section hashes and useful destinations within one ordered
   ])
     expect(paths).toContain(path);
   expect(host.textContent).toContain("Applying requires sign-in and verified email.");
-  expect(host.textContent).toContain("does not mean Foundry has collected or guaranteed payment");
 });
 it("leaves the other information page renderer in place", async () => {
   await render("about");

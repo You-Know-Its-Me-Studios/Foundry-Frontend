@@ -67,7 +67,7 @@ it("lists the published prep, says applying never requires it, and links the vie
   await render(<SuggestedPrep ids={["c1", "c2"]} />);
   expect(host.textContent).toContain("Suggested Prep");
   expect(host.textContent).toContain("You can apply without them.");
-  expect(host.querySelector('a[href="/learning/sessions/c1"]')?.textContent).toBe(
+  expect(host.querySelector('a[href="/learning/challenges/c1"]')?.textContent).toBe(
     "Accessible Form"
   );
   expect(host.querySelector('a[href="/learning/solutions/s1"]')).not.toBeNull();

@@ -488,7 +488,7 @@ it("preserves settings drafts across sections and uses the existing update endpo
     router.navigate("/alloy/communities/community-one/settings"),
   );
   expect(input("Hub Name").value).toBe("Updated community");
-  await submit("Hub Appearance");
+  await submit("General Hub Settings");
   expect(mocked.saveCommunity).toHaveBeenCalledWith(
     expect.objectContaining({ name: "Updated community" }),
     "community-one",

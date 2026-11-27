@@ -38,10 +38,16 @@ vi.mock("../../src/app/state", () => ({
 vi.mock("../../src/app/usePageResource", () => ({
   usePageResource: () => ({ loading: false, error: undefined, refresh: vi.fn(), data: undefined })
 }));
-vi.mock("../../src/services/api", () => ({ request: vi.fn(), authClient: {} }));
+// Shared header and card modules construct the service clients, so the rest of the module stays real.
+vi.mock("../../src/services/api", async importOriginal => ({
+  ...(await importOriginal<typeof import("../../src/services/api")>()),
+  request: vi.fn(),
+  authClient: {}
+}));
 vi.mock("../../src/services/workspace", () => ({ workspaceServices: { preferences: vi.fn() } }));
 vi.mock("../../src/components/ProfilePhotoField", () => ({ ProfilePhotoField: () => null }));
-vi.mock("../../src/services/application", () => ({
+vi.mock("../../src/services/application", async importOriginal => ({
+  ...(await importOriginal<typeof import("../../src/services/application")>()),
   currentApplication: () => "alloy",
   dispatchAccountEvent: mocked.accountEvent
 }));

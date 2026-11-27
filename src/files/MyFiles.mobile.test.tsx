@@ -227,9 +227,10 @@ it("opens one contextual details pane beside the file list that releases its col
   expect(container.querySelector(".my-files-details h3")?.textContent).toBe(file.name);
   expect(container.querySelector(".my-files")?.classList.contains("has-file-details")).toBe(true);
   expect(container.querySelectorAll(".my-files-table th")).toHaveLength(6);
+  // Opening a file's details leaves the selection, and its toolbar, as they were.
   expect(
     container.querySelector<HTMLInputElement>(`[aria-label="Select ${file.name}"]`)?.checked
-  ).toBe(true);
+  ).toBe(false);
   await act(() =>
     container.querySelector<HTMLButtonElement>('[aria-label="Close File Details"]')!.click()
   );

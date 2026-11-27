@@ -173,8 +173,8 @@ describe("Security Controls", () => {
     await render(createElement(Security), "/workspace/security?reauth=email");
     expect(mocks.enrollment).not.toHaveBeenCalled();
     expect(field("Verification Code")).not.toBeNull();
+    // The sixth digit submits the code.
     await input("Verification Code", "123456");
-    await click("Confirm Code");
     expect(mocks.confirmEmail).toHaveBeenCalledWith("bound-email", "123456");
     expect(mocks.enrollment).toHaveBeenCalledOnce();
     expect(container.querySelector(".authenticator-secret")).not.toBeNull();
@@ -219,8 +219,8 @@ describe("Security Controls", () => {
       })
       .mockResolvedValue({ ...configured, enabled: true });
     await render(createElement(Security), "/workspace/security?reauth=email");
+    // The sixth digit submits the code.
     await input("Verification Code", "123456");
-    await click("Confirm Code");
     expect(mocks.enrollment).not.toHaveBeenCalled();
     expect(mocks.disable).not.toHaveBeenCalled();
     await click("Replace Authenticator");
@@ -250,8 +250,8 @@ describe("Security Controls", () => {
       new Error("Confirm with your connected account again.")
     );
     await render();
+    // The sixth digit submits the code.
     await input("Verification Code", "123456");
-    await click("Confirm Code");
     expect(field("Verification Code")).toBeNull();
     expect(container.querySelector('a[href*="github?reauth=true"]')).not.toBeNull();
     expect(mocks.enrollment).not.toHaveBeenCalled();
@@ -263,10 +263,10 @@ describe("Security Controls", () => {
     expect(mocks.qr).toHaveBeenCalledWith(pending.uri, expect.any(Object));
     expect(container.querySelector("img")?.getAttribute("src")).toMatch(/^data:image/);
     expect(container.textContent).not.toContain("ISOLATED-RECOVERY-CODE");
-    await input("Authenticator Code", "123456");
     mocks.session.mockRejectedValueOnce(new Error("Connection interrupted."));
     mocks.status.mockRejectedValueOnce(new Error("Connection interrupted."));
-    await click("Enable MFA");
+    // The sixth digit submits the code.
+    await input("Authenticator Code", "123456");
     expect(mocks.confirm).toHaveBeenCalledWith(pending.enrollmentId, "123456");
     expect(container.textContent).toContain("ISOLATED-RECOVERY-CODE");
     expect(container.textContent).toContain("Connection interrupted.");
@@ -441,7 +441,6 @@ describe("Security Controls", () => {
     await render();
     await click("Set Up Authenticator App");
     await input("Authenticator Code", "123456");
-    await click("Enable MFA");
     expect(container.textContent).toContain("ISOLATED-RECOVERY-CODE");
     mocks.app.data.session.profileId = "different-isolated-account";
     await render();

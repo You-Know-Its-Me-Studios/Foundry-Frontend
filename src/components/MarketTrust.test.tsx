@@ -5,10 +5,10 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  productProjects: vi.fn(),
+  productRelated: vi.fn(),
+  courseRelated: vi.fn(),
   packagePreviews: vi.fn(),
   packageContents: vi.fn(),
-  graduates: vi.fn(),
   graduate: vi.fn(),
   setGraduate: vi.fn(),
   library: vi.fn()
@@ -64,9 +64,9 @@ const button = (label: string) =>
   [...host.querySelectorAll("button")].find(item => item.textContent === label);
 
 it("counts the published projects that use a product", async () => {
-  mocks.productProjects.mockResolvedValue({
-    total: 2,
-    items: [{ id: "p1", name: "Night Signal", tagline: "A radio mystery." }]
+  mocks.productRelated.mockResolvedValue({
+    courses: [],
+    projects: { total: 2, items: [{ id: "p1", name: "Night Signal", tagline: "A radio mystery." }] }
   });
   await render(<UsedInProjects productId="product" />);
   expect(host.querySelector("h2")?.textContent).toBe("Used in 2 Published Foundry Projects");
@@ -124,7 +124,7 @@ it("offers only published, non-sample products for Built With", async () => {
 });
 
 it("lets a graduate opt in to the course page listing", async () => {
-  mocks.graduates.mockResolvedValue({ total: 0, items: [] });
+  mocks.courseRelated.mockResolvedValue({ products: [], graduates: { total: 0, items: [] } });
   mocks.graduate.mockResolvedValue({ completed: true, showAsGraduate: false });
   mocks.setGraduate.mockResolvedValue({ showAsGraduate: true });
   await render(<CourseGraduates courseId="course" />);

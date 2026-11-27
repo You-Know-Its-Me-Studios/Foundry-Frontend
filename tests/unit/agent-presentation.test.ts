@@ -48,7 +48,7 @@ it("gives a verified agent the agent presentation of the same page, status and c
   expect(response.headers.get("Link")).toBe('<https://joinfoundry.xyz/how-it-works>; rel="canonical"');
   const html = await response.text();
   expect(html).toContain("<title>How It Works | Foundry</title>");
-  expect(html).toContain('<h1 id="how-it-works-title">How It Works</h1>');
+  expect(html).toContain("<h1>How It Works</h1>");
   expect(html).toContain('<link rel="alternate" type="text/markdown" href="/how-it-works.md">');
   // No application bundle, styles or hydration data.
   expect(html).not.toMatch(/foundry-public-snapshot|<script(?! type="application\/ld\+json")|stylesheet|<style/);

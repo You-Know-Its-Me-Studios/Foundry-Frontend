@@ -49,7 +49,11 @@ afterEach(async () => {
 });
 const render = () => act(async () => root.render(createElement(MemoryRouter, null, createElement(Pricing))));
 const card = (name: string) => [...host.querySelectorAll(".commerce-plan")].find(section => section.querySelector("h2")?.textContent === name)!;
-const annualToggle = () => [...host.querySelectorAll("button")].find(button => button.textContent === "Annual")!;
+// The Annual button also shows the annual saving.
+const annualToggle = () =>
+  [...host.querySelectorAll('[aria-label="Billing period"] button')].find(button =>
+    button.textContent?.startsWith("Annual")
+  ) as HTMLButtonElement;
 
 it("describes exactly which plans and billing periods a sale covers", () => {
   expect(saleScope({ tiers: ["plus", "pro"], periods: ["monthly", "annual"] })).toBe("a new Plus or Pro membership, monthly or annual");
@@ -58,13 +62,14 @@ it("describes exactly which plans and billing periods a sale covers", () => {
   expect(saleScope({ tiers: ["plus"], periods: ["monthly", "annual"] })).toBe("a new Plus membership, monthly or annual");
 });
 
-it("shows when Amity AI credits start and the first-month discount that runs until then", async () => {
+it("shows the monthly Amity AI credits and the first-month discount", async () => {
   const base = data({ percent: 5, tiers: ["plus", "pro"], periods: ["monthly", "annual"], firstMonthOnly: true, firstPayment: { plus: { monthly: 1805, annual: 21510 }, pro: { monthly: 3705, annual: 44215 } } }, { amityAvailableOn: "2026-11-27" });
   base.pricing.memberships.plus.amityCredits = 400;
   pricing.value = base;
   await render();
-  expect(host.querySelector(".commerce-membership-sale")?.textContent).toBe("Early-bird launch offer: 5% off the first month of a new Plus or Pro membership, monthly or annual ahead of Amity AI’s rollout. On an annual plan, that is 5% off one month’s share of the yearly price. Renewals are at the regular price.");
-  expect(card("PLUS").textContent).toContain("400 Amity AI credits per month (Fast & Deep modes), starting Nov 27, 2026");
+  expect(host.querySelector(".commerce-membership-sale")?.textContent).toBe("Early-bird launch offer: 5% off the first month of a new Plus or Pro membership, monthly or annual. On an annual plan, that is 5% off one month’s share of the yearly price. Renewals are at the regular price.");
+  expect(card("PLUS").textContent).toContain("400 Amity AI credits per month (Fast & Deep modes)");
+  expect(card("PLUS").textContent).not.toContain("starting");
   expect(card("PLUS").querySelector(".commerce-plan-price")?.textContent).toBe("Regular price $19.00$18.05first month");
   await act(async () => annualToggle().click());
   expect(card("PLUS").querySelector(".commerce-plan-price")?.textContent).toBe("Regular price $216.00$215.10first year");

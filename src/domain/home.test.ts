@@ -70,7 +70,7 @@ it("renders evergreen challenge routes and one-time prices without event dates",
   const html = renderToStaticMarkup(
     createElement(MemoryRouter, {}, createElement(SessionCard, { session }))
   );
-  expect(html).toContain("/learning/sessions/real-session");
+  expect(html).toContain("/learning/challenges/real-session");
   expect(html).toContain("View Challenge");
   expect(html).toContain("$5.00");
   expect(html).not.toContain("dateTime");
