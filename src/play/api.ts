@@ -92,7 +92,8 @@ export const playApi = {
   game: (slug: string) => request<PlayGamePage>(`/play/games/${id(slug)}`),
   launch: (slug: string, mode: "game" | "demo") => request<PlayLaunch>(`/play/games/${id(slug)}/launch`, "POST", { mode }),
   /** Reports up to a minute of active play; the reply says how much time is left. */
-  heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string) => request<{ meter: PlayMeterState }>(`/play/games/${id(slug)}/heartbeat`, "POST", { mode, seconds, session }),
+  heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string, keepalive = false) =>
+    request<{ meter: PlayMeterState }>(`/play/games/${id(slug)}/heartbeat`, "POST", { mode, seconds, session }, keepalive ? { keepalive: true } : {}),
   quote: (slug: string) => request<PlayQuote>(`/play/games/${id(slug)}/quote`, "POST", {}),
   checkout: (slug: string, input: { quoteId: string; requestId: string; immediateDelivery: boolean; withdrawalAcknowledged: boolean }) => request<{ id?: string; state?: string; checkoutUrl?: string }>(`/play/games/${id(slug)}/checkout`, "POST", input),
   purchases: () => request<{ items: PlayPurchase[] }>("/play/purchases"),

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Check, Play, Star } from "@/components/icons";
 import { useApp } from "../app/state";
@@ -25,7 +25,9 @@ export function usePlayResource<T>(load: () => Promise<T>, deps: unknown[]) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, attempt]);
-  return { ...state, retry: () => setAttempt(value => value + 1), set: (value: T) => setState({ value, loading: false }) };
+  const retry = useCallback(() => setAttempt(value => value + 1), []);
+  const set = useCallback((value: T) => setState({ value, loading: false }), []);
+  return useMemo(() => ({ ...state, retry, set }), [state, retry, set]);
 }
 export function PlayError({ message, retry }: { message: string; retry?: () => void }) {
   return (
@@ -425,14 +427,16 @@ export function PlayPassPage() {
   const pass = usePlayResource(() => playApi.pass(), [account?.email]);
   const subscribed = params.get("subscribed") === "1";
   const [waited, setWaited] = useState(0);
+  const passActive = !!pass.value?.status.active;
+  const retryPass = pass.retry;
   useEffect(() => {
-    if (!subscribed || pass.value?.status.active || waited >= 20) return;
+    if (!subscribed || passActive || waited >= 20) return;
     const timer = window.setTimeout(() => {
-      pass.retry();
+      retryPass();
       setWaited(value => value + 1);
     }, 3000);
     return () => window.clearTimeout(timer);
-  }, [subscribed, pass, waited]);
+  }, [subscribed, passActive, retryPass, waited]);
   useEffect(() => {
     if (pass.value?.status.active) reload();
   }, [pass.value?.status.active, reload]);

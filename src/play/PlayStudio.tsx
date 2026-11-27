@@ -484,11 +484,12 @@ export function StudioGamePage() {
   const [busy, setBusy] = useState(false), [publishError, setPublishError] = useState("");
   const value = studio.value;
   const pending = !!value && (working(value.uploads.pendingBuild) || working(value.uploads.pendingDemo));
+  const retryStudio = studio.retry;
   useEffect(() => {
     if (!pending) return;
-    const timer = window.setTimeout(studio.retry, 5000);
+    const timer = window.setTimeout(retryStudio, 5000);
     return () => window.clearTimeout(timer);
-  }, [pending, studio]);
+  }, [pending, retryStudio]);
   if (studio.loading && !value) return <SectionLoader label="Loading your game…" />;
   if (studio.error || !value) return /setup/i.test(studio.error || "") ? <SetupRequired /> : <PlayError message={studio.error || "This game couldn't load."} retry={studio.retry} />;
   const game = value.game;

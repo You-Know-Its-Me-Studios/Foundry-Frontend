@@ -33,7 +33,16 @@ function Player({ page, onBuy }: { page: GamePageData; onBuy?: () => void }) {
           <div className="play-stage-bar">
             {meter?.kind === "demo" && <span className="play-timer play-mono" aria-label="Demo time left">Demo {clockLabel(meter.remaining)}</span>}
             {meter?.kind === "free" && <span className="play-mono play-muted" aria-label="Free time left">{durationLabel(meter.remaining)} free</span>}
-            <button type="button" className="play-icon-button" aria-label="Full screen" onClick={() => stage.current?.requestFullscreen?.().catch(() => {})}>
+            <button
+              type="button"
+              className="play-icon-button"
+              aria-label="Full screen"
+              onClick={() => {
+                void Promise.resolve(stage.current?.requestFullscreen?.())
+                  .catch(() => {})
+                  .finally(() => frame.current?.focus());
+              }}
+            >
               <ArrowsOut size={18} />
             </button>
             <button type="button" className="play-icon-button" aria-label="Stop playing" onClick={stop}>
@@ -186,6 +195,7 @@ function ReportBroken({ slug }: { slug: string }) {
 
 export function PlayGamePage() {
   const { slug = "" } = useParams();
+  const [params, setParams] = useSearchParams();
   const { account, toast } = useApp(), signIn = useSignIn();
   const page = usePlayResource(() => playApi.game(slug), [slug, account?.email]);
   const genres = usePlayResource(() => playApi.genres(), []);
@@ -194,6 +204,16 @@ export function PlayGamePage() {
   useEffect(() => {
     if (page.value) document.title = `${page.value.game.title} · Foundry Play`;
   }, [page.value]);
+  useEffect(() => {
+    if (params.get("buy") !== "1" || !page.value) return;
+    const next = new URLSearchParams(params);
+    next.delete("buy");
+    setParams(next, { replace: true });
+    if (page.value.game.price > 0 && !page.value.viewer.owned) {
+      if (account) setBuying(true);
+      else signIn();
+    }
+  }, [params, setParams, page.value, account, signIn]);
   if (page.loading && !page.value) return <SectionLoader label="Loading game…" />;
   if (page.error || !page.value) return <PlayError message={page.error || "This game couldn't load."} retry={page.retry} />;
   const data = page.value, { game, creator, viewer } = data;
@@ -283,7 +303,7 @@ export function PlayFullScreen() {
         <GameFrame launch={launch} title="Game" frame={frame} />
       ) : ended ? (
         <div className="play-fullscreen-message">
-          <SessionEnded end={ended} />
+          <SessionEnded end={ended} onBuy={() => window.location.assign(`${back}?buy=1`)} />
           <a className="play-button" href={back}>Back to the game page</a>
         </div>
       ) : (

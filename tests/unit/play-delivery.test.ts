@@ -1,0 +1,156 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createHmac } from "node:crypto";
+import { deflateRawSync } from "node:zlib";
+import appWorker from "../../worker/index";
+import deliveryWorker from "../../delivery-worker/index";
+
+const secret = "ab".repeat(32);
+const playOrigin = "https://play.joinfoundry.xyz";
+const hash = "a".repeat(24);
+
+function zip(files: { name: string; data: string; compress?: boolean }[]) {
+  const chunks: Buffer[] = [],
+    central: Buffer[] = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = Buffer.from(file.name),
+      plain = Buffer.from(file.data),
+      data = file.compress ? deflateRawSync(plain) : plain;
+    const header = Buffer.alloc(30);
+    header.writeUInt32LE(0x04034b50, 0);
+    header.writeUInt16LE(file.compress ? 8 : 0, 8);
+    header.writeUInt32LE(data.length, 18);
+    header.writeUInt32LE(plain.length, 22);
+    header.writeUInt16LE(name.length, 26);
+    chunks.push(header, name, data);
+    const row = Buffer.alloc(46);
+    row.writeUInt32LE(0x02014b50, 0);
+    row.writeUInt16LE(file.compress ? 8 : 0, 10);
+    row.writeUInt32LE(data.length, 20);
+    row.writeUInt32LE(plain.length, 24);
+    row.writeUInt16LE(name.length, 28);
+    row.writeUInt32LE(offset, 42);
+    central.push(row, name);
+    offset += header.length + name.length + data.length;
+  }
+  const directory = Buffer.concat(central),
+    end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...chunks, directory, end]);
+}
+
+const archive = zip([
+  { name: "index.html", data: "<!doctype html><head></head><body>Game</body>" },
+  { name: "shaders/water.glsl", data: "void main() {}", compress: true },
+  { name: "sprites/hero.atlas", data: "hero.png" },
+  { name: "__MACOSX/._index.html", data: "junk" },
+  { name: ".DS_Store", data: "junk" },
+]);
+
+function launchToken() {
+  const body = Buffer.from(
+    JSON.stringify({
+      v: 1,
+      scope: "play-launch",
+      id: "launch-1",
+      slug: "neon-drift",
+      key: "marketplace/games/neon-drift.zip",
+      hash,
+      entry: "index.html",
+      advanced: false,
+      exp: Math.floor(Date.now() / 1000) + 300,
+      origin: playOrigin,
+    }),
+  ).toString("base64url");
+  return `${body}.${createHmac("sha256", secret).update(body).digest("base64url")}`;
+}
+
+function slice(range: { suffix?: number; offset?: number; length?: number }) {
+  const bytes =
+    range.suffix !== undefined
+      ? archive.subarray(archive.length - range.suffix)
+      : archive.subarray(range.offset, range.offset! + range.length!);
+  return {
+    arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
+    body: new Response(bytes).body,
+  };
+}
+
+const deliveryEnv: any = {
+  DELIVERY_SECRET: secret,
+  API_URL: "https://api.joinfoundry.xyz",
+  LIVE_ORIGIN: "https://joinfoundry.xyz",
+  ALLOWED_ORIGINS: `https://joinfoundry.xyz,${playOrigin}`,
+  GAMES_HOST: "games.joinfoundry.xyz",
+  UPLOADS: {
+    head: vi.fn(async (key: string) =>
+      key === "marketplace/games/neon-drift.zip" ? { size: archive.length, etag: "v1" } : null,
+    ),
+    get: vi.fn(async (_key: string, options: { range: object }) => slice(options.range)),
+  },
+};
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("Foundry Play edge & delivery fixes", () => {
+  it("allows framing https://games.joinfoundry.xyz in the frontend Worker CSP and sets COOP/COEP on the full-screen player", async () => {
+    class MockRewriter {
+      on() { return this; }
+      transform(res: Response) { return res; }
+    }
+    vi.stubGlobal("HTMLRewriter", MockRewriter);
+    try {
+      const env: any = {
+        ASSETS: {
+          fetch: vi.fn(async () => new Response("<!doctype html><title>Foundry</title>", { headers: { "Content-Type": "text/html" } })),
+        },
+      };
+      const page = await appWorker.fetch(new Request(`${playOrigin}/games/neon-drift`), env, { waitUntil: vi.fn() } as any);
+      const csp = page.headers.get("Content-Security-Policy") || "";
+      const frameSrc = csp.split(";").find(part => part.trim().startsWith("frame-src")) || "";
+      expect(frameSrc).toContain("https://games.joinfoundry.xyz");
+
+      const full = await appWorker.fetch(new Request(`${playOrigin}/games/neon-drift/play`), env, { waitUntil: vi.fn() } as any);
+      expect(full.headers.get("Cross-Origin-Opener-Policy")).toBe("same-origin");
+      expect(full.headers.get("Cross-Origin-Embedder-Policy")).toBe("require-corp");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("serves expanded Play game assets with private immutable caching and ignores OS archive junk", async () => {
+    const token = launchToken();
+    const cookie = `__Secure-foundry-play=${token}`;
+    const ctx: any = { waitUntil: vi.fn() };
+
+    const shader = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/shaders/water.glsl`, { headers: { Cookie: cookie } }),
+      deliveryEnv,
+      ctx,
+    );
+    expect(shader.status).toBe(200);
+    expect(shader.headers.get("Content-Type")).toBe("text/plain");
+    expect(shader.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
+    expect(await shader.text()).toBe("void main() {}");
+
+    const atlas = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/sprites/hero.atlas`, { headers: { Cookie: cookie } }),
+      deliveryEnv,
+      ctx,
+    );
+    expect(atlas.status).toBe(200);
+    expect(await atlas.text()).toBe("hero.png");
+
+    const junk = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/__MACOSX/._index.html`, { headers: { Cookie: cookie } }),
+      deliveryEnv,
+      ctx,
+    );
+    expect(junk.status).toBe(404);
+  });
+});

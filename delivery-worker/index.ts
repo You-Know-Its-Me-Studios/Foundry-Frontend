@@ -86,9 +86,34 @@ const gameTypes: Record<string, string> = {
   otf: "font/otf",
   avif: "image/avif",
   ktx2: "image/ktx2",
+  ktx: "image/ktx",
   m4a: "audio/mp4",
   flac: "audio/flac",
+  glsl: "text/plain",
+  vert: "text/plain",
+  frag: "text/plain",
+  wgsl: "text/plain",
+  atlas: "text/plain",
+  fnt: "text/plain",
+  plist: "application/xml",
+  tmx: "application/xml",
+  tsx: "application/xml",
+  tmj: "application/json",
+  yaml: "text/yaml",
+  yml: "text/yaml",
+  ini: "text/plain",
+  cfg: "text/plain",
+  obj: "text/plain",
+  mtl: "text/plain",
+  hdr: "application/octet-stream",
+  drc: "application/octet-stream",
+  basis: "application/octet-stream",
 };
+function isArchiveJunk(path: string) {
+  const parts = path.split("/");
+  const name = parts.at(-1) || "";
+  return parts[0] === "__MACOSX" || name === ".DS_Store" || name === "Thumbs.db" || name.startsWith("._");
+}
 /** Unity's pre-compressed files are sent as stored, labeled with their encoding and inner type. */
 const gameEncodings: Record<string, string> = { br: "br", gz: "gzip" };
 function gameType(path: string) {
@@ -136,8 +161,8 @@ async function buildDirectory(bucket: R2Bucket, key: string) {
   for (let at = 0; at + 46 <= list.length && u32(list, at) === 0x02014b50; ) {
     const nameLength = u16(list, at + 28),
       name = decoder.decode(list.subarray(at + 46, at + 46 + nameLength));
-    // Encrypted files and folders are never served.
-    if (!(u16(list, at + 8) & 1) && !name.endsWith("/"))
+    // Encrypted files, folders and OS archiver metadata are never served.
+    if (!(u16(list, at + 8) & 1) && !name.endsWith("/") && !isArchiveJunk(name))
       entries.set(name.normalize("NFC"), {
         method: u16(list, at + 10),
         compressed: u32(list, at + 20),
@@ -254,8 +279,8 @@ async function playGame(request: Request, env: DeliveryEnv, url: URL, baseHeader
     headers = new Headers(baseHeaders);
   headers.set("Content-Type", page ? "text/html; charset=utf-8" : kind.type);
   if (kind.encoding) headers.set("Content-Encoding", kind.encoding);
-  // Files live at a path that changes with every build; pages are checked each time.
-  headers.set("Cache-Control", page ? "no-cache" : "public, max-age=31536000, immutable");
+  // Files live at a path that changes with every build; keep private so shared caches never hold cookie-gated builds.
+  headers.set("Cache-Control", page ? "no-cache" : "private, max-age=31536000, immutable");
   headers.set("Content-Security-Policy", `${playPolicy}; frame-ancestors ${grant.origin}`);
   if (grant.advanced) {
     headers.set("Cross-Origin-Opener-Policy", "same-origin");

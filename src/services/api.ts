@@ -289,6 +289,7 @@ export async function request<T = void>(
       {
         method,
         credentials: "include",
+        ...(options.keepalive ? { keepalive: true } : {}),
         headers: {
           ...applicationHeaders(application),
           ...(body instanceof FormData || body === undefined

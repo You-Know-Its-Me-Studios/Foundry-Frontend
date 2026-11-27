@@ -998,6 +998,11 @@ body:has(.play-fullscreen) {
   gap: 14px;
   text-align: center;
 }
+.play-fullscreen .play-out {
+  position: static;
+  background: transparent;
+  padding: 0;
+}
 
 /* Footer */
 .play-footer {

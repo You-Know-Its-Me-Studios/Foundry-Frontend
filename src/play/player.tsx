@@ -30,26 +30,34 @@ export function useGameSession(slug: string) {
   const [ended, setEnded] = useState<SessionEnd | null>(null);
   const [busy, setBusy] = useState(false);
   const frame = useRef<HTMLIFrameElement>(null);
-  const current = useRef<PlayLaunch | null>(null), session = useRef(""), active = useRef(0), input = useRef(0);
+  const current = useRef<PlayLaunch | null>(null), session = useRef(""), active = useRef(0), input = useRef(0), reporting = useRef(false);
   const finish = useCallback((end: SessionEnd | null) => {
     current.current = null;
     setLaunch(null);
     setEnded(end);
   }, []);
-  const report = useCallback(async () => {
+  const report = useCallback(async (opts?: { force?: boolean; keepalive?: boolean }) => {
     const running = current.current;
-    if (!running) return;
+    if (!running || (reporting.current && !opts?.keepalive)) return;
     const seconds = Math.min(60, active.current);
+    if (!seconds && !opts?.force) return;
     active.current -= seconds;
+    reporting.current = true;
     try {
-      const reply = await playApi.heartbeat(slug, running.mode, seconds, session.current);
+      const reply = await playApi.heartbeat(slug, running.mode, seconds, session.current, !!opts?.keepalive);
       if (current.current !== running) return;
-      setMeter(reply.meter);
+      setMeter(
+        metered(reply.meter)
+          ? { ...reply.meter, remaining: Math.max(0, reply.meter.remaining - active.current) }
+          : reply.meter,
+      );
       if (metered(reply.meter) && reply.meter.remaining <= 0)
         finish({ reason: reply.meter.kind === "demo" ? "demo" : "free-hours", message: reply.meter.kind === "demo" ? "You've played this demo's 15 minutes." : "Your free hours for this month are used up." });
     } catch {
       // Kept for the next report.
       active.current += seconds;
+    } finally {
+      reporting.current = false;
     }
   }, [slug, finish]);
   const start = useCallback(
@@ -73,15 +81,44 @@ export function useGameSession(slug: string) {
     [slug, finish],
   );
   const stop = useCallback(() => {
-    void report();
+    void report({ keepalive: true });
     finish(null);
   }, [report, finish]);
 
   useEffect(() => {
     if (!launch) return;
+    let renewal = 0, renewFailures = 0;
+    const renew = async () => {
+      try {
+        const next = await playApi.launch(slug, launch.mode);
+        if (current.current !== launch) return;
+        frame.current?.contentWindow?.postMessage({ type: "foundry-play:renew", url: next.renewUrl }, launch.gamesOrigin);
+        setMeter(
+          metered(next.meter)
+            ? { ...next.meter, remaining: Math.max(0, next.meter.remaining - active.current) }
+            : next.meter,
+        );
+        renewal = window.setTimeout(renew, Math.max(15_000, Date.parse(next.expiresAt) - Date.now() - 90_000));
+      } catch (error) {
+        await report();
+        finish(ending(error));
+      }
+    };
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== launch.gamesOrigin || event.source !== frame.current?.contentWindow) return;
       if (event.data?.type === "foundry-play:activity") input.current = Date.now();
+      if (event.data?.type === "foundry-play:renewed") {
+        if (event.data.ok) {
+          renewFailures = 0;
+        } else if (renewFailures < 1) {
+          renewFailures++;
+          window.clearTimeout(renewal);
+          renewal = window.setTimeout(renew, 5_000);
+        } else {
+          void report({ keepalive: true });
+          finish({ reason: "error", message: "Your game session couldn't be renewed. Press Play to continue." });
+        }
+      }
     };
     window.addEventListener("message", onMessage);
     const tick = window.setInterval(() => {
@@ -91,22 +128,9 @@ export function useGameSession(slug: string) {
     }, 1000);
     const beat = window.setInterval(() => void report(), BEAT_MS);
     const leave = () => {
-      if (document.visibilityState === "hidden") void report();
+      if (document.visibilityState === "hidden") void report({ keepalive: true });
     };
     document.addEventListener("visibilitychange", leave);
-    let renewal = 0;
-    const renew = async () => {
-      try {
-        const next = await playApi.launch(slug, launch.mode);
-        if (current.current !== launch) return;
-        frame.current?.contentWindow?.postMessage({ type: "foundry-play:renew", url: next.renewUrl }, launch.gamesOrigin);
-        setMeter(next.meter);
-        renewal = window.setTimeout(renew, Math.max(15_000, Date.parse(next.expiresAt) - Date.now() - 90_000));
-      } catch (error) {
-        await report();
-        finish(ending(error));
-      }
-    };
     renewal = window.setTimeout(renew, Math.max(15_000, Date.parse(launch.expiresAt) - Date.now() - 90_000));
     return () => {
       window.removeEventListener("message", onMessage);
@@ -118,9 +142,9 @@ export function useGameSession(slug: string) {
   }, [launch, slug, report, finish]);
   // Local time ran out: confirm with the server at once.
   useEffect(() => {
-    if (launch && metered(meter) && meter.remaining <= 0) void report();
+    if (launch && metered(meter) && meter.remaining <= 0) void report({ force: true });
   }, [launch, meter, report]);
-  useEffect(() => () => void report(), [report]);
+  useEffect(() => () => void report({ keepalive: true }), [report]);
   return { launch, meter, ended, busy, frame, start, stop };
 }
 
