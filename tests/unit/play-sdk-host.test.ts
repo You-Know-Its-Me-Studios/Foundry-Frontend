@@ -127,4 +127,143 @@ describe("Play SDK host MessageChannel bridge", () => {
     host.destroy();
     expect(host.hasConnectedSdk()).toBe(false);
   });
+
+  it("bridges room chat and voice peer state between the active room WebSocket and the Play host rail", async () => {
+    vi.spyOn(playSdkApi, "boot").mockResolvedValue({
+      gameId: "g2",
+      slug: "voltbreach",
+      player: { isSignedIn: false, id: "fp_guest1", displayName: "CobaltFox-42", avatarUrl: null },
+      saves: [],
+      unlockedAchievements: [],
+      achievements: [],
+      multiplayer: { online: { enabled: true, maxPlayers: 4 } },
+    });
+    vi.spyOn(playSdkApi, "createRoom").mockResolvedValue({
+      code: "K7M2",
+      wsUrl: "ws://room.test/ws",
+      roomId: "K7M2",
+      hostId: "fp_guest1",
+    });
+
+    const sentFrames: string[] = [];
+    let mockSocket: {
+      readyState: number;
+      binaryType: string;
+      send: (d: string) => void;
+      close: () => void;
+      onmessage: ((e: { data: string }) => void) | null;
+      onerror: (() => void) | null;
+      onclose: (() => void) | null;
+    } | null = null;
+    const OrigWebSocket = globalThis.WebSocket;
+    class MockWebSocket {
+      static OPEN = 1;
+      readyState = 1;
+      binaryType = "arraybuffer";
+      onmessage: ((e: { data: string }) => void) | null = null;
+      onerror: (() => void) | null = null;
+      onclose: (() => void) | null = null;
+      constructor() {
+        mockSocket = this;
+        queueMicrotask(() => {
+          this.onmessage?.({
+            data: JSON.stringify({
+              type: "welcome",
+              code: "K7M2",
+              selfId: "fp_guest1",
+              hostId: "fp_guest1",
+              locked: false,
+              serverTime: Date.now(),
+              players: [{ id: "fp_guest1", displayName: "CobaltFox-42", avatarUrl: null, isHost: true, role: "player", seat: 0, status: "active", state: {} }],
+              spectators: [],
+              chatHistory: [{ id: "m0", playerId: "fp_guest1", displayName: "CobaltFox-42", avatarUrl: null, text: "Ready!", sentAt: 1 }],
+              voicePeers: [],
+            }),
+          });
+        });
+      }
+      send(data: string) {
+        sentFrames.push(data);
+      }
+      close() {
+        this.readyState = 3;
+        this.onclose?.();
+      }
+    }
+    vi.stubGlobal("WebSocket", MockWebSocket);
+
+    try {
+      const onPlayerReady = vi.fn();
+      const onRoomChange = vi.fn();
+      const onRoomChat = vi.fn();
+      const onVoicePeersChange = vi.fn();
+
+      let transferredPort: MessagePort | null = null;
+      const fakeWindow = {
+        postMessage: vi.fn((_data: unknown, _origin: string, transfer?: Transferable[]) => {
+          transferredPort = (transfer?.[0] as MessagePort) || null;
+        }),
+      };
+      const fakeFrame = { contentWindow: fakeWindow } as unknown as HTMLIFrameElement;
+
+      const host = createPlaySdkHost({
+        slug: "voltbreach",
+        mode: "game",
+        gamesOrigin: "https://games.joinfoundry.xyz",
+        initialMeter: { kind: "owned" },
+        initialMuted: false,
+        inviteCode: null,
+        getFrame: () => fakeFrame,
+        callbacks: {
+          onLoadingProgress: vi.fn(),
+          onReady: vi.fn(),
+          onAchievementUnlock: vi.fn(),
+          onDemoTriggerEnd: vi.fn(),
+          onOpenPurchase: async () => false,
+          onOpenInvite: vi.fn(),
+          onPlayerReady,
+          onRoomChange,
+          onRoomChat,
+          onVoicePeersChange,
+        },
+      });
+
+      host.handleWindowMessage({
+        origin: "https://games.joinfoundry.xyz",
+        source: fakeWindow,
+        data: { type: "foundry-play:hello", protocol: 1 },
+      } as unknown as MessageEvent);
+      await new Promise(r => setTimeout(r, 25));
+
+      expect(onPlayerReady).toHaveBeenCalledWith(expect.objectContaining({ displayName: "CobaltFox-42" }));
+
+      transferredPort!.postMessage({ kind: "request", reqId: "r-create", action: "mp:createRoom", payload: { visibility: "public" } });
+      await new Promise(r => setTimeout(r, 25));
+
+      expect(onRoomChange).toHaveBeenLastCalledWith(expect.objectContaining({ code: "K7M2", selfId: "fp_guest1" }));
+      expect(host.sendRoomChat("GG!", true)).toBe(true);
+      host.sendVoiceStatus(false, true);
+      expect(sentFrames.some(f => JSON.parse(f).type === "chat" && JSON.parse(f).text === "GG!")).toBe(true);
+      expect(sentFrames.some(f => JSON.parse(f).type === "voice_status" && JSON.parse(f).speaking === true)).toBe(true);
+
+      mockSocket!.onmessage?.({
+        data: JSON.stringify({
+          type: "chat",
+          message: { id: "m1", playerId: "fp_guest1", displayName: "CobaltFox-42", avatarUrl: null, text: "GG!", sentAt: 2 },
+        }),
+      });
+      mockSocket!.onmessage?.({
+        data: JSON.stringify({
+          type: "voice_peers",
+          peers: [{ playerId: "fp_guest1", displayName: "CobaltFox-42", sessionId: "s1", trackName: "t1", muted: false, speaking: true, joinedAt: 2 }],
+        }),
+      });
+      expect(onRoomChat).toHaveBeenCalledWith(expect.objectContaining({ id: "m1", text: "GG!" }));
+      expect(onVoicePeersChange).toHaveBeenCalledWith([expect.objectContaining({ playerId: "fp_guest1", sessionId: "s1" })]);
+
+      host.destroy();
+    } finally {
+      vi.stubGlobal("WebSocket", OrigWebSocket);
+    }
+  });
 });

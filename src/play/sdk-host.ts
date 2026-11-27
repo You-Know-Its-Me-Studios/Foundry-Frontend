@@ -1,7 +1,25 @@
-import { playSdkApi, type PlayMeterState, type PlaySdkBoot } from "./api";
+import {
+  playSdkApi,
+  type PlayMeterState,
+  type PlayRoomChatMessage,
+  type PlayRoomPlayer,
+  type PlayRoomVoicePeer,
+  type PlaySdkBoot,
+} from "./api";
 
 export type SdkAchievementToast = { key: string; name: string; description: string; icon: string | null };
 export type SdkRoomInvite = { code: string; url: string };
+export type HostPlayerIdentity = { isSignedIn: boolean; id: string; displayName: string; avatarUrl: string | null };
+export type HostRoomSnapshot = {
+  code: string;
+  selfId: string;
+  hostId: string | null;
+  locked: boolean;
+  players: PlayRoomPlayer[];
+  spectators: PlayRoomPlayer[];
+  chatHistory: PlayRoomChatMessage[];
+  voicePeers: PlayRoomVoicePeer[];
+};
 
 export type PlaySdkHostCallbacks = {
   onLoadingProgress: (progress: number) => void;
@@ -11,6 +29,12 @@ export type PlaySdkHostCallbacks = {
   onDemoTriggerEnd: () => void;
   onOpenPurchase: () => Promise<boolean>;
   onOpenInvite: (invite: SdkRoomInvite) => void;
+  onPlayerReady?: (player: HostPlayerIdentity) => void;
+  onRoomChange?: (room: HostRoomSnapshot | null) => void;
+  onRoomChat?: (message: PlayRoomChatMessage) => void;
+  onRoomChatError?: (message: string) => void;
+  onVoicePeersChange?: (peers: PlayRoomVoicePeer[]) => void;
+  onVoiceStatusChange?: (status: { playerId: string; muted: boolean; speaking: boolean }) => void;
 };
 
 export interface PlaySdkHostController {
@@ -18,6 +42,8 @@ export interface PlaySdkHostController {
   setPaused: (paused: boolean, reason?: "tab_hidden" | "host_overlay" | "demo" | "free-hours") => void;
   setMuted: (muted: boolean) => void;
   updateMeter: (meter: PlayMeterState) => void;
+  sendRoomChat: (text: string, quick?: boolean) => boolean;
+  sendVoiceStatus: (muted: boolean, speaking: boolean) => void;
   hasConnectedSdk: () => boolean;
   destroy: () => void;
 }
@@ -50,7 +76,8 @@ function detectSystemHints(muted: boolean) {
 /**
  * Host-side MessageChannel bridge for `@foundry-play/sdk` running inside the sandboxed game iframe.
  * Handles lifecycle, mute, saves, achievements, leaderboards, and the authenticated WebSocket
- * connection for online multiplayer rooms (with zero-copy ArrayBuffer forwarding).
+ * connection for online multiplayer rooms (with zero-copy ArrayBuffer forwarding, room text chat,
+ * and Cloudflare Realtime voice peer sync).
  */
 export function createPlaySdkHost(opts: {
   slug: string;
@@ -68,9 +95,21 @@ export function createPlaySdkHost(opts: {
   let currentMuted = opts.initialMuted;
   let roomSocket: WebSocket | null = null;
   let activeRoomCode: string | null = null;
+  let currentRoom: HostRoomSnapshot | null = null;
 
   // Start fetching boot state immediately alongside iframe load.
-  const bootPromise: Promise<PlaySdkBoot | null> = playSdkApi.boot(opts.slug).catch(() => null);
+  const bootPromise: Promise<PlaySdkBoot | null> = playSdkApi
+    .boot(opts.slug)
+    .then(boot => {
+      if (!destroyed && boot?.player) opts.callbacks.onPlayerReady?.(boot.player);
+      return boot;
+    })
+    .catch(() => null);
+
+  const emitRoom = () => {
+    if (destroyed) return;
+    opts.callbacks.onRoomChange?.(currentRoom ? { ...currentRoom, players: [...currentRoom.players], spectators: [...currentRoom.spectators], chatHistory: [...currentRoom.chatHistory], voicePeers: [...currentRoom.voicePeers] } : null);
+  };
 
   const post = (msg: Record<string, unknown>, transfer?: Transferable[]) => {
     if (destroyed || !port) return;
@@ -93,6 +132,10 @@ export function createPlaySdkHost(opts: {
       roomSocket = null;
     }
     activeRoomCode = null;
+    if (currentRoom) {
+      currentRoom = null;
+      emitRoom();
+    }
   };
 
   const connectRoom = (wsUrl: string, code: string) =>
@@ -126,6 +169,17 @@ export function createPlaySdkHost(opts: {
           if (msg.type === "welcome") {
             const offset = typeof msg.serverTime === "number" ? msg.serverTime - Date.now() : 0;
             const snapshot = { ...msg, serverTimeOffsetMs: offset };
+            currentRoom = {
+              code: String(msg.code || code),
+              selfId: String(msg.selfId || ""),
+              hostId: typeof msg.hostId === "string" ? msg.hostId : null,
+              locked: Boolean(msg.locked),
+              players: Array.isArray(msg.players) ? (msg.players as PlayRoomPlayer[]) : [],
+              spectators: Array.isArray(msg.spectators) ? (msg.spectators as PlayRoomPlayer[]) : [],
+              chatHistory: Array.isArray(msg.chatHistory) ? (msg.chatHistory as PlayRoomChatMessage[]) : [],
+              voicePeers: Array.isArray(msg.voicePeers) ? (msg.voicePeers as PlayRoomVoicePeer[]) : [],
+            };
+            emitRoom();
             if (!settled) {
               settled = true;
               resolve(snapshot);
@@ -139,17 +193,74 @@ export function createPlaySdkHost(opts: {
           } else if (msg.type === "msg") {
             post({ kind: "event", event: "mp:message", data: { from: msg.from, type: msg.msgType, payload: msg.payload, binary: false } });
           } else if (msg.type === "player_join") {
+            const player = msg.player as PlayRoomPlayer | undefined;
+            if (currentRoom && player?.id) {
+              currentRoom.players = [...currentRoom.players.filter(p => p.id !== player.id), player];
+              emitRoom();
+            }
             post({ kind: "event", event: "mp:player_join", data: msg.player });
           } else if (msg.type === "player_leave") {
+            const leftId = String(msg.playerId || "");
+            if (currentRoom && leftId) {
+              currentRoom.players = currentRoom.players.filter(p => p.id !== leftId);
+              currentRoom.voicePeers = currentRoom.voicePeers.filter(p => p.playerId !== leftId);
+              emitRoom();
+            }
             post({ kind: "event", event: "mp:player_leave", data: { playerId: msg.playerId, reason: msg.reason } });
           } else if (msg.type === "player_status") {
+            const pid = String(msg.playerId || "");
+            const status = msg.status as PlayRoomPlayer["status"];
+            if (currentRoom && pid && status) {
+              currentRoom.players = currentRoom.players.map(p => (p.id === pid ? { ...p, status } : p));
+              emitRoom();
+            }
             post({ kind: "event", event: "mp:player_status", data: { playerId: msg.playerId, status: msg.status } });
           } else if (msg.type === "host_change") {
+            const nextHost = typeof msg.hostId === "string" ? msg.hostId : null;
+            if (currentRoom) {
+              currentRoom.hostId = nextHost;
+              currentRoom.players = currentRoom.players.map(p => ({ ...p, isHost: p.id === nextHost }));
+              emitRoom();
+            }
             post({ kind: "event", event: "mp:host_change", data: { hostId: msg.hostId } });
           } else if (msg.type === "locked") {
+            if (currentRoom) {
+              currentRoom.locked = !!msg.locked;
+              emitRoom();
+            }
             post({ kind: "event", event: "mp:locked", data: { locked: !!msg.locked } });
+          } else if (msg.type === "chat" && msg.message) {
+            const chatMsg = msg.message as PlayRoomChatMessage;
+            if (currentRoom) {
+              currentRoom.chatHistory = [...currentRoom.chatHistory.slice(-49), chatMsg];
+            }
+            opts.callbacks.onRoomChat?.(chatMsg);
+          } else if (msg.type === "voice_peers" && Array.isArray(msg.peers)) {
+            const peers = msg.peers as PlayRoomVoicePeer[];
+            if (currentRoom) {
+              currentRoom.voicePeers = peers;
+              emitRoom();
+            }
+            opts.callbacks.onVoicePeersChange?.(peers);
+          } else if (msg.type === "voice_status") {
+            const update = {
+              playerId: String(msg.playerId || ""),
+              muted: Boolean(msg.muted),
+              speaking: Boolean(msg.speaking),
+            };
+            if (currentRoom && update.playerId) {
+              currentRoom.voicePeers = currentRoom.voicePeers.map(p =>
+                p.playerId === update.playerId ? { ...p, muted: update.muted, speaking: update.speaking } : p,
+              );
+              emitRoom();
+            }
+            opts.callbacks.onVoiceStatusChange?.(update);
           } else if (msg.type === "error") {
-            post({ kind: "event", event: "mp:error", data: { code: msg.code, message: msg.message } });
+            if (msg.code === "CHAT_RATE_LIMIT") {
+              opts.callbacks.onRoomChatError?.(String(msg.message || "Slow down before sending another message."));
+            } else {
+              post({ kind: "event", event: "mp:error", data: { code: msg.code, message: msg.message } });
+            }
           }
         } catch {
           // ignore malformed frames
@@ -167,6 +278,10 @@ export function createPlaySdkHost(opts: {
         if (roomSocket === ws) {
           roomSocket = null;
           activeRoomCode = null;
+          if (currentRoom) {
+            currentRoom = null;
+            emitRoom();
+          }
         }
         if (!settled) {
           settled = true;
@@ -395,6 +510,17 @@ export function createPlaySdkHost(opts: {
         event: "meter:update",
         data: { kind: meter.kind, remainingSeconds: "remaining" in meter ? meter.remaining : null },
       });
+    },
+    sendRoomChat(text, quick = false) {
+      if (!roomSocket || roomSocket.readyState !== WebSocket.OPEN) return false;
+      const trimmed = text.trim().slice(0, 280);
+      if (!trimmed) return false;
+      roomSocket.send(JSON.stringify({ type: "chat", text: trimmed, ...(quick ? { quick: true } : {}) }));
+      return true;
+    },
+    sendVoiceStatus(muted, speaking) {
+      if (!roomSocket || roomSocket.readyState !== WebSocket.OPEN) return;
+      roomSocket.send(JSON.stringify({ type: "voice_status", muted, speaking: !muted && speaking }));
     },
     hasConnectedSdk() {
       return port !== null;

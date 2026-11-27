@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { ArrowsOut, CaretLeft, CaretRight, Check, Flag, GameController, Heart, LockSimple, Play, ShareNetwork, Trash, Trophy, X } from "@/components/icons";
+import { ArrowsOut, CaretLeft, CaretRight, ChatCircle, Check, Flag, GameController, Heart, LockSimple, Play, ShareNetwork, Trash, Trophy, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
@@ -25,6 +25,7 @@ import {
   type PlayXRay,
 } from "./api";
 import { AchievementToast, GameFrame, InviteDialog, MuteIcon, SessionEnded, StageLoader, useGameSession } from "./player";
+import { PlayRoomRail } from "./PlayRoomRail";
 import { BuyPanel, PURCHASE_MESSAGES, usePurchaseReturn } from "./purchase";
 import { Cover, FollowButton, GameTile, PlayError, PresenceBadge, Proofline, Rating, SaleBadge, genreLabel, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
@@ -726,7 +727,7 @@ export function PlayGamePage() {
   );
 }
 
-/** The full-screen player: a dedicated tab/page for focused gameplay and cross-origin isolation. */
+/** The full-screen player: a dedicated tab/page for focused gameplay, cross-origin isolation, and docked room chat/voice. */
 export function PlayFullScreen() {
   const { slug = "" } = useParams();
   const [params] = useSearchParams();
@@ -734,6 +735,11 @@ export function PlayFullScreen() {
   const inviteCode = params.get("room");
   const back = playPath(`/games/${slug}`);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [railOpen, setRailOpen] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 860 : true,
+  );
+  const [unreadChat, setUnreadChat] = useState(0);
+  const lastSeenCountRef = useRef(0);
   const {
     launch,
     meter,
@@ -748,6 +754,13 @@ export function PlayFullScreen() {
     achievementToast,
     roomInvite,
     dismissInvite,
+    playerIdentity,
+    roomState,
+    chatMessages,
+    chatError,
+    voicePeers,
+    sendRoomChat,
+    sendVoiceStatus,
   } = useGameSession(slug, {
     inviteCode,
     onBuy: () => window.location.assign(`${back}?buy=1`),
@@ -755,8 +768,23 @@ export function PlayFullScreen() {
   useEffect(() => {
     void start(mode);
   }, [start, mode]);
+
+  const showMultiplayerRail = Boolean(launch && (launch.onlineMultiplayer || roomState));
+
+  useEffect(() => {
+    if (railOpen) {
+      lastSeenCountRef.current = chatMessages.length;
+      setUnreadChat(0);
+    } else if (chatMessages.length > lastSeenCountRef.current) {
+      setUnreadChat(chatMessages.length - lastSeenCountRef.current);
+    } else if (chatMessages.length < lastSeenCountRef.current) {
+      lastSeenCountRef.current = chatMessages.length;
+      setUnreadChat(0);
+    }
+  }, [chatMessages.length, railOpen]);
+
   const copyQuickShare = async () => {
-    const activeCode = roomInvite?.code || inviteCode;
+    const activeCode = roomState?.code || roomInvite?.code || inviteCode;
     const url = activeCode
       ? `${window.location.origin}${playPath(`/games/${slug}`)}?room=${encodeURIComponent(activeCode)}`
       : `${window.location.origin}${playPath(`/games/${slug}`)}`;
@@ -768,58 +796,90 @@ export function PlayFullScreen() {
     frame.current?.focus();
   };
   return (
-    <div className="play-fullscreen">
-      <div className="play-fullscreen-controls">
-        <a
-          className="play-fullscreen-exit"
-          href={back}
-          onClick={event => {
-            if (window.history.length <= 1) {
-              window.close();
-              if (window.closed) event.preventDefault();
-            }
-          }}
-        >
-          <X size={18} aria-hidden="true" /> Exit{meter?.kind === "demo" ? ` · Demo ${clockLabel(meter.remaining)}` : ""}
-        </a>
-        {launch && (
+    <div className={`play-fullscreen${showMultiplayerRail && railOpen ? " has-room-rail" : ""}`}>
+      <div className="play-fullscreen-stage">
+        <div className="play-fullscreen-controls">
+          <a
+            className="play-fullscreen-exit"
+            href={back}
+            onClick={event => {
+              if (window.history.length <= 1) {
+                window.close();
+                if (window.closed) event.preventDefault();
+              }
+            }}
+          >
+            <X size={18} aria-hidden="true" /> Exit{meter?.kind === "demo" ? ` · Demo ${clockLabel(meter.remaining)}` : ""}
+          </a>
+          {launch && (
+            <>
+              <button
+                type="button"
+                className="play-fullscreen-mute"
+                aria-label={muted ? "Unmute game" : "Mute game"}
+                aria-pressed={muted}
+                onClick={toggleMute}
+              >
+                <MuteIcon muted={muted} size={18} />
+              </button>
+              <button
+                type="button"
+                className="play-fullscreen-mute"
+                aria-label={copiedShare ? "Link copied" : "Share game link"}
+                title={copiedShare ? "Link copied" : "Share link"}
+                onClick={() => void copyQuickShare()}
+              >
+                {copiedShare ? <Check size={18} /> : <ShareNetwork size={18} />}
+              </button>
+            </>
+          )}
+        </div>
+        {showMultiplayerRail && !railOpen && (
+          <button
+            type="button"
+            className="play-fullscreen-rail-toggle"
+            aria-label="Open room chat and voice panel"
+            onClick={() => setRailOpen(true)}
+          >
+            <ChatCircle size={17} aria-hidden="true" />
+            <span>{roomState ? `Room ${roomState.code}` : "Room Chat"}</span>
+            {unreadChat > 0 && <span className="play-fullscreen-unread">{unreadChat > 9 ? "9+" : unreadChat}</span>}
+          </button>
+        )}
+        {launch && <span className="play-fullscreen-rating"><RatingBadge rating={launch.contentRating?.rating} tags={launch.contentRating?.tags} size="small" /></span>}
+        {launch ? (
           <>
-            <button
-              type="button"
-              className="play-fullscreen-mute"
-              aria-label={muted ? "Unmute game" : "Mute game"}
-              aria-pressed={muted}
-              onClick={toggleMute}
-            >
-              <MuteIcon muted={muted} size={18} />
-            </button>
-            <button
-              type="button"
-              className="play-fullscreen-mute"
-              aria-label={copiedShare ? "Link copied" : "Share game link"}
-              title={copiedShare ? "Link copied" : "Share link"}
-              onClick={() => void copyQuickShare()}
-            >
-              {copiedShare ? <Check size={18} /> : <ShareNetwork size={18} />}
-            </button>
+            <GameFrame launch={launch} title={launch.gameTitle || "Game"} frame={frame} onLoad={onFrameLoad} />
+            <StageLoader progress={loadingProgress} visible={!gameReady} />
+            <AchievementToast achievement={achievementToast} />
+            <InviteDialog invite={roomInvite} onClose={dismissInvite} />
           </>
+        ) : ended ? (
+          <div className="play-fullscreen-message">
+            <SessionEnded end={ended} onBuy={() => window.location.assign(`${back}?buy=1`)} />
+            <a className="play-button" href={back}>Back to the game page</a>
+          </div>
+        ) : (
+          <PlayLoader label="Opening the game…" />
         )}
       </div>
-      {launch && <span className="play-fullscreen-rating"><RatingBadge rating={launch.contentRating?.rating} tags={launch.contentRating?.tags} size="small" /></span>}
-      {launch ? (
-        <>
-          <GameFrame launch={launch} title="Game" frame={frame} onLoad={onFrameLoad} />
-          <StageLoader progress={loadingProgress} visible={!gameReady} />
-          <AchievementToast achievement={achievementToast} />
-          <InviteDialog invite={roomInvite} onClose={dismissInvite} />
-        </>
-      ) : ended ? (
-        <div className="play-fullscreen-message">
-          <SessionEnded end={ended} onBuy={() => window.location.assign(`${back}?buy=1`)} />
-          <a className="play-button" href={back}>Back to the game page</a>
-        </div>
-      ) : (
-        <PlayLoader label="Opening the game…" />
+      {showMultiplayerRail && railOpen && (
+        <PlayRoomRail
+          slug={slug}
+          voiceAvailable={Boolean(launch?.voiceAvailable)}
+          playerIdentity={playerIdentity}
+          room={roomState}
+          messages={chatMessages}
+          chatError={chatError}
+          voicePeers={voicePeers}
+          onSendChat={sendRoomChat}
+          onVoiceStatus={sendVoiceStatus}
+          onCollapse={() => {
+            setRailOpen(false);
+            frame.current?.focus();
+          }}
+          onReturnFocus={() => frame.current?.focus()}
+        />
       )}
     </div>
   );

@@ -3,8 +3,21 @@ import { Link } from "react-router-dom";
 import { Check, Copy, Trophy, Users, X } from "@/components/icons";
 import { ServiceError } from "../domain/models";
 import { playPath } from "../domain/origins";
-import { playApi, type PlayLaunch, type PlayMeterState } from "./api";
-import { createPlaySdkHost, type PlaySdkHostController, type SdkAchievementToast, type SdkRoomInvite } from "./sdk-host";
+import {
+  playApi,
+  type PlayLaunch,
+  type PlayMeterState,
+  type PlayRoomChatMessage,
+  type PlayRoomVoicePeer,
+} from "./api";
+import {
+  createPlaySdkHost,
+  type HostPlayerIdentity,
+  type HostRoomSnapshot,
+  type PlaySdkHostController,
+  type SdkAchievementToast,
+  type SdkRoomInvite,
+} from "./sdk-host";
 
 /** The game's frame: scripts and its own storage, pointer lock, and nothing that reaches Play. */
 const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock";
@@ -49,6 +62,12 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   const [gameReady, setGameReady] = useState<boolean>(false);
   const [achievementToast, setAchievementToast] = useState<SdkAchievementToast | null>(null);
   const [roomInvite, setRoomInvite] = useState<SdkRoomInvite | null>(null);
+  const [playerIdentity, setPlayerIdentity] = useState<HostPlayerIdentity | null>(null);
+  const [roomState, setRoomState] = useState<HostRoomSnapshot | null>(null);
+  const [chatMessages, setChatMessages] = useState<PlayRoomChatMessage[]>([]);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [voicePeers, setVoicePeers] = useState<PlayRoomVoicePeer[]>([]);
+  const chatErrorTimerRef = useRef<number>(0);
 
   const frame = useRef<HTMLIFrameElement>(null);
   const current = useRef<PlayLaunch | null>(null),
@@ -75,6 +94,10 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     current.current = null;
     setLaunch(null);
     setRoomInvite(null);
+    setRoomState(null);
+    setChatMessages([]);
+    setChatError(null);
+    setVoicePeers([]);
     setGameReady(false);
     setEnded(end);
   }, []);
@@ -193,6 +216,15 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     frame.current?.focus();
   }, []);
 
+  const sendRoomChat = useCallback((text: string, quick = false) => {
+    setChatError(null);
+    return sdkHostRef.current?.sendRoomChat(text, quick) ?? false;
+  }, []);
+
+  const sendVoiceStatus = useCallback((micMuted: boolean, speaking: boolean) => {
+    sdkHostRef.current?.sendVoiceStatus(micMuted, speaking);
+  }, []);
+
   useEffect(() => {
     if (!launch) return;
     let renewal = 0, renewFailures = 0;
@@ -230,6 +262,31 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
           return false;
         },
         onOpenInvite: invite => setRoomInvite(invite),
+        onPlayerReady: player => setPlayerIdentity(player),
+        onRoomChange: nextRoom => {
+          setRoomState(nextRoom);
+          if (!nextRoom) {
+            setChatMessages([]);
+            setVoicePeers([]);
+          } else {
+            setChatMessages(nextRoom.chatHistory);
+            setVoicePeers(nextRoom.voicePeers);
+          }
+        },
+        onRoomChat: message => {
+          setChatMessages(prev => (prev.some(m => m.id === message.id) ? prev : [...prev.slice(-99), message]));
+        },
+        onRoomChatError: message => {
+          setChatError(message);
+          window.clearTimeout(chatErrorTimerRef.current);
+          chatErrorTimerRef.current = window.setTimeout(() => setChatError(null), 4000);
+        },
+        onVoicePeersChange: peers => setVoicePeers(peers),
+        onVoiceStatusChange: status => {
+          setVoicePeers(prev =>
+            prev.map(p => (p.playerId === status.playerId ? { ...p, muted: status.muted, speaking: status.speaking } : p)),
+          );
+        },
       },
     });
     sdkHostRef.current = sdkHost;
@@ -312,6 +369,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       window.clearTimeout(endTimerRef.current);
       window.clearTimeout(readyTimerRef.current);
       window.clearTimeout(toastTimerRef.current);
+      window.clearTimeout(chatErrorTimerRef.current);
       void report({ keepalive: true });
     },
     [report],
@@ -332,6 +390,13 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     achievementToast,
     roomInvite,
     dismissInvite,
+    playerIdentity,
+    roomState,
+    chatMessages,
+    chatError,
+    voicePeers,
+    sendRoomChat,
+    sendVoiceStatus,
   };
 }
 

@@ -42,6 +42,7 @@ Foundry exposes progressive-disclosure SDK docs on its **unauthenticated public 
    - Use `sdk.multiplayer.createRoom / joinRoom / quickJoin / listRooms / openInviteDialog` (2-16 active players + up to 32 spectators, 20 msg/s cap, 4 KB/msg, `Uint8Array` binary frames for high-frequency snapshots).
    - Check `sdk.multiplayer.getPendingInviteCode()` on startup to auto-join `?room=CODE` invite links.
    - Always subscribe to `room.onHostChange((newHostId, isSelfHost) => ...)` so gameplay survives host disconnect or tab switch.
+   - **Built-in Room Text & Voice Chat:** Foundry Play automatically renders a collapsible right-hand Room, Text Chat, and Voice Chat sidebar beside the game frame for games with `multiplayer.online.enabled: true`. Creators do NOT need to build in-game chat or voice UI; just ensure the game fills `100%` of its iframe cleanly on live resize when players collapse or expand the sidebar.
 8. **Threads / Advanced Mode:** Keep `capabilities.threads: false` (default) unless `SharedArrayBuffer` / multithreaded WASM is strictly required (Godot 4.3+ should use single-threaded Web export by default).
 
 ## 3. Build, Preview, and Validate Workflow

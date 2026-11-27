@@ -68,6 +68,15 @@ Your Library has four views: **All**, **Owned**, **Recently Played** and **Wishl
 
 Signed in, you can follow creators from their pages. Play notifies you when a creator you follow releases a game, and when a game you own gets a new version. Choose which of these are also emailed under Email notifications in your Play account.
 
+## Multiplayer Rooms, Text Chat, and Voice
+
+Online multiplayer games on Foundry Play open with a docked **Room & Chat** sidebar on the right side of the fullscreen player:
+
+- **Zero setup for players or guests:** Both signed-in accounts and guests can use room text chat and voice chat. Guests automatically get a friendly throwaway name (such as `CobaltFox-42`) for the session.
+- **Minimize for solo play:** Playing against bots or solo? Click the collapse button at the top right of the drawer to give the game full width, and reopen it anytime from the top-right **Room Chat** button (which also shows unread message counts).
+- **Live text chat and quick chat:** Once you join or start an online room, chat messages, quick-chat chips (`GG!`, `Ready!`, `Nice!`, `Rematch?`), per-player mute, and one-click message reporting work automatically. Typing in chat captures keystrokes so you won't accidentally trigger game controls; press `Esc` to jump right back to the game.
+- **Voice chat:** Click **Join Voice** inside a room to talk over low-latency audio routed through Foundry Play's voice relay (your IP address is never shared with other players). You can mute your mic, deafen room audio, or mute individual players at any time.
+
 ## Rating a Game
 
 You can rate a free game once you've played it while signed in, and a paid game once you've bought it. Choose one to five stars and write at least 10 characters about it. Creators and their staff can't rate their own games.

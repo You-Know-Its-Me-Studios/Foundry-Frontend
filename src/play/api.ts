@@ -121,7 +121,68 @@ export type PlayMeterState =
   | { kind: "free"; remaining: number; limit: number; resetsAt: string }
   | { kind: "demo"; remaining: number; limit: number }
   | { kind: "owned" | "pass" | "preview" };
-export type PlayLaunch = { mode: "game" | "demo"; advanced: boolean; meter: PlayMeterState; contentRating?: ContentRatingView | null; url: string; renewUrl: string; gamesOrigin: string; expiresAt: string };
+export type PlayLaunch = {
+  mode: "game" | "demo";
+  gameTitle?: string;
+  advanced: boolean;
+  onlineMultiplayer?: boolean;
+  voiceAvailable?: boolean;
+  meter: PlayMeterState;
+  contentRating?: ContentRatingView | null;
+  url: string;
+  renewUrl: string;
+  gamesOrigin: string;
+  expiresAt: string;
+};
+export type PlayRoomPlayer = {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  isHost: boolean;
+  role: "player" | "spectator";
+  seat: number | null;
+  status: "active" | "away" | "reconnecting";
+  state: Record<string, unknown>;
+};
+export type PlayRoomChatMessage = {
+  id: string;
+  playerId: string;
+  displayName: string;
+  avatarUrl: string | null;
+  text: string;
+  sentAt: number;
+  quick?: boolean;
+};
+export type PlayRoomVoicePeer = {
+  playerId: string;
+  displayName: string;
+  sessionId: string;
+  trackName: string;
+  muted: boolean;
+  speaking: boolean;
+  joinedAt: number;
+};
+export type PlayVoiceStatus = {
+  available: boolean;
+  configured: boolean;
+  withinBudget: boolean;
+  reason?: string;
+  peers: PlayRoomVoicePeer[];
+};
+export type PlayVoiceSession = {
+  sessionId: string;
+  iceServers: RTCIceServer[];
+  peers: PlayRoomVoicePeer[];
+};
+export type PlayVoiceTrackRequest =
+  | { location: "local"; mid: string; trackName: string }
+  | { location: "remote"; sessionId: string; trackName: string; mid?: string };
+export type PlayVoiceTracksResponse = {
+  sessionDescription: { type: "offer" | "answer"; sdp: string } | null;
+  tracks: Array<{ location?: string; mid?: string; trackName?: string; sessionId?: string; errorCode?: string; errorDescription?: string }>;
+  requiresImmediateRenegotiation: boolean;
+  peers: PlayRoomVoicePeer[];
+};
 /** Free-game time this month, and whether Play Pass makes it unlimited. */
 export type PlayFreeMeter = { pass: boolean; free: { used: number; limit: number; remaining: number; resetsAt: string } };
 export type PlayReview = { id: string; rating: number; text: string; authorName: string; acquisition: string; createdAt: string; updatedAt: string };
@@ -378,6 +439,28 @@ export const playSdkApi = {
     request<{ code: string; wsUrl: string; roomId: string }>(`/play/games/${id(slug)}/rooms/${id(code)}/join`, "POST", { asSpectator }),
   quickJoin: (slug: string, opts: Record<string, unknown>) =>
     request<{ code: string; wsUrl: string; roomId: string }>(`/play/games/${id(slug)}/rooms/quick-join`, "POST", opts),
+  reportChat: (slug: string, code: string, messageId: string, reason = "Inappropriate chat message") =>
+    request<{ reported: boolean }>(`/play/games/${id(slug)}/rooms/${id(code)}/report-chat`, "POST", { messageId, reason }),
+  voiceStatus: (slug: string, code: string) =>
+    request<PlayVoiceStatus>(`/play/games/${id(slug)}/rooms/${id(code)}/voice/status`),
+  voiceCreateSession: (slug: string, code: string) =>
+    request<PlayVoiceSession>(`/play/games/${id(slug)}/rooms/${id(code)}/voice/session`, "POST", {}),
+  voiceAddTracks: (
+    slug: string,
+    code: string,
+    input: { sessionId: string; sessionDescription?: { type: "offer" | "answer"; sdp: string }; tracks: PlayVoiceTrackRequest[] },
+  ) => request<PlayVoiceTracksResponse>(`/play/games/${id(slug)}/rooms/${id(code)}/voice/tracks`, "POST", input),
+  voiceRenegotiate: (
+    slug: string,
+    code: string,
+    input: { sessionId: string; sessionDescription: { type: "offer" | "answer"; sdp: string } },
+  ) => request<{ ok: boolean }>(`/play/games/${id(slug)}/rooms/${id(code)}/voice/renegotiate`, "PUT", input),
+  voiceLeave: (slug: string, code: string, sessionId?: string) =>
+    request<{ left: boolean; peers: PlayRoomVoicePeer[] }>(
+      `/play/games/${id(slug)}/rooms/${id(code)}/voice/leave`,
+      "POST",
+      sessionId ? { sessionId } : {},
+    ),
 };
 
 /** Studio CRUD & moderation endpoints for Play SDK achievements and leaderboards. */
