@@ -295,8 +295,7 @@ export function ReleaseManager({
           <>
             <h3>Upload Release Files</h3>
             <p className="small muted">
-              5 GB Total per Downloadable Release · Browser games are published in{" "}
-              <a href="https://play.joinfoundry.xyz/studio">Play Studio</a>
+              5 GB Total per Downloadable Release
             </p>
             <div className={`commerce-upload-controls${coding ? " commerce-upload-coding" : ""}`}>
               <Field label="Platform">
