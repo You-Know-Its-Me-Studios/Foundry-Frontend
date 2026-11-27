@@ -434,7 +434,7 @@ export function MarketplaceEditor() {
       "A preview with alt text",
     !form.rightsConfirmed && "Rights confirmed",
     !form.aiDisclosure.trim() && "AI involvement",
-    !state.data?.product.contentRating?.answeredAt && "Answers to the rating questions",
+    !state.data?.product.contentRating?.answeredAt && (form.category === "small-games" ? "Rate your game" : "Rate your product"),
     !packageReady && "A deliverable package",
     form.releaseState === "preorder" && !form.releaseDate && "A release date",
     paid && !sellReady && "The Ready to Sell checklist"

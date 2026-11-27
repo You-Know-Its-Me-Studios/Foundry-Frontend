@@ -1693,25 +1693,32 @@
   border-radius: var(--play-radius);
 }
 .play-site .rating-questions h3,
-.play-site .rating-question legend {
+.play-site .rating-step-question legend,
+.play-site .rating-result-title {
   color: var(--play-title);
 }
 .play-site .rating-questions-note,
-.play-site .rating-question-example,
-.play-site .rating-question-option small,
+.play-site .rating-step-progress,
+.play-site .rating-step-example,
+.play-site .rating-choice small,
+.play-site .rating-result-meaning,
 .play-site .rating-questions-saved dd {
   color: var(--play-muted);
 }
-.play-site .rating-question-option {
+.play-site .rating-choice {
   border-color: var(--play-rule);
   border-radius: var(--play-radius);
 }
-.play-site .rating-question-option[data-selected] {
+.play-site .rating-choice[data-selected] {
   border-color: var(--play-lime);
-}
-.play-site .rating-questions-result {
   background: var(--play-raised);
-  border-radius: var(--play-radius);
+}
+.play-site .rating-choice:has(input:focus-visible),
+.play-site .rating-result-title:focus-visible {
+  outline-color: var(--play-lime);
+}
+.play-site .rating-link {
+  color: var(--play-lavender);
 }
 .play-site .play-rating-check {
   display: grid;

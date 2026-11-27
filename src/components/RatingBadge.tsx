@@ -24,6 +24,9 @@ const MEANINGS: Record<BadgeKey, string> = {
   "not-rated": "The creator hasn't answered Foundry's rating questions yet."
 };
 
+/** One line on what a rating means, for the badge's tip and the rating questions' result. */
+export const ratingMeaning = (rating?: ContentRatingLevel | null) => MEANINGS[rating || "not-rated"];
+
 /** A rating badge: small on cards and tiles, regular on product and game pages. Hovering, or
  * focusing a regular badge (tapping it on a phone), shows what the rating means and its tags. */
 export function RatingBadge({

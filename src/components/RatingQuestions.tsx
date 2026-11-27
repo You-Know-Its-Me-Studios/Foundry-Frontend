@@ -1,5 +1,5 @@
-import { useEffect, useId, useState } from "react";
-import { ContentRatingSummary, RatingBadge } from "./RatingBadge";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { ContentRatingSummary, RatingBadge, ratingMeaning } from "./RatingBadge";
 import {
   contentRatingLabel,
   contentTagList,
@@ -10,8 +10,12 @@ import {
 } from "../domain/content-rating";
 import { contentRatingApi } from "../services/content-rating";
 
-/** The "Rate your game" step. Creators answer the questions; Foundry works out the rating and tags,
- * which they apply but can't edit. Once applied, it shows the current rating and the saved answers. */
+type Step = number | "result";
+type Move = { from: Step; dir: "forward" | "back" };
+
+/** The "Rate your game" card: one question at a time, then the result, which the creator applies but
+ * can't edit. Every step sits in the same grid cell, so the card keeps the height of its tallest
+ * step and the page doesn't jump. An item that is already rated shows a summary instead. */
 export function RatingQuestions({
   title,
   value,
@@ -25,10 +29,14 @@ export function RatingQuestions({
   const [questionnaire, setQuestionnaire] = useState<RatingQuestionnaire | null>(null);
   const [loadError, setLoadError] = useState("");
   const answered = !!value?.answeredAt;
-  const [editing, setEditing] = useState(!answered);
+  const [open, setOpen] = useState(!answered);
+  const [step, setStep] = useState<Step>(0);
+  const [move, setMove] = useState<Move | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>(value?.answers || {});
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const steps = useRef<HTMLDivElement>(null),
+    moved = useRef(false);
   useEffect(() => {
     let live = true;
     contentRatingApi
@@ -37,32 +45,86 @@ export function RatingQuestions({
         if (!live) return;
         setQuestionnaire(result);
         // Answers given to an earlier version of the questions are asked again.
-        if (value?.questionnaire !== result.version) {
-          setAnswers({});
-          if (answered) setEditing(true);
-        }
+        if (value?.questionnaire !== result.version) setAnswers({});
       })
       .catch(failure => live && setLoadError(failure instanceof Error ? failure.message : "The rating questions didn't load."));
     return () => {
       live = false;
     };
-  }, [value?.questionnaire, answered]);
+  }, [value?.questionnaire]);
+  // After each slide, focus moves to the new question (its chosen answer, or its first), or to the result.
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    const panel = steps.current?.querySelector<HTMLElement>("[data-active]");
+    const target =
+      step === "result"
+        ? panel?.querySelector<HTMLElement>(".rating-result-title")
+        : panel?.querySelector<HTMLInputElement>("input:checked") || panel?.querySelector<HTMLInputElement>("input");
+    target?.focus({ preventScroll: true });
+  }, [step, open]);
+  // The outgoing step is removed when its animation ends; this covers an animation that never ends.
+  useEffect(() => {
+    if (!move) return;
+    const timer = window.setTimeout(() => setMove(null), 500);
+    return () => window.clearTimeout(timer);
+  }, [move]);
+
+  const questions = questionnaire?.questions || [];
+  const total = questions.length;
   const floor = value?.moderated;
-  const complete = !!questionnaire && questionnaire.questions.every(question => !!answers[question.id]);
-  const result = questionnaire && complete ? rateAnswers(questionnaire, answers, floor) : null;
+  const complete = total > 0 && questions.every(question => !!answers[question.id]);
+  const result = complete && questionnaire ? rateAnswers(questionnaire, answers, floor) : null;
+  const go = (next: Step, dir: Move["dir"]) => {
+    setMove({ from: step, dir });
+    setStep(next);
+    moved.current = true;
+  };
+  const next = () => {
+    if (step === "result") return;
+    const question = questions[step];
+    if (!question || !answers[question.id]) return;
+    go(step === total - 1 ? "result" : step + 1, "forward");
+  };
+  const back = () => {
+    if (typeof step === "number" && step > 0) go(step - 1, "back");
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Enter on an answer goes to the next question instead of submitting the surrounding form.
+    if (event.key === "Enter" && (event.target as HTMLElement).tagName === "INPUT") {
+      event.preventDefault();
+      next();
+    }
+  };
   const apply = async () => {
     if (!questionnaire || !complete) return;
     setBusy(true);
     setError("");
     try {
       await onApply({ questionnaire: questionnaire.version, answers });
-      setEditing(false);
+      setOpen(false);
+      setStep(0);
+      setMove(null);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The rating didn't save. Try again.");
     } finally {
       setBusy(false);
     }
   };
+  const retake = () => {
+    setStep(0);
+    setMove(null);
+    setError("");
+    setOpen(true);
+    moved.current = true;
+  };
+  const stepState = (key: Step) =>
+    key === step
+      ? { "data-active": "", "data-enter": move ? move.dir : undefined }
+      : move && key === move.from
+        ? { "data-leaving": move.dir }
+        : {};
+
   return (
     <section className="rating-questions" id="rating" aria-labelledby={`${id}-title`}>
       <h3 id={`${id}-title`}>{title}</h3>
@@ -73,15 +135,14 @@ export function RatingQuestions({
         </p>
       )}
       {loadError && <p className="field-error" role="alert">{loadError}</p>}
-      {!editing && answered ? (
-        <>
-          <p className="rating-questions-current">Current rating</p>
+      {!open && answered ? (
+        <div className="rating-summary">
           <ContentRatingSummary value={value} />
           {questionnaire && value?.answers && (
             <details className="rating-questions-saved">
               <summary>Your saved answers</summary>
               <dl>
-                {questionnaire.questions.map(question => (
+                {questions.map(question => (
                   <div key={question.id}>
                     <dt>{question.prompt}</dt>
                     <dd>{question.options.find(option => option.id === value.answers?.[question.id])?.label || "Not answered"}</dd>
@@ -90,75 +151,118 @@ export function RatingQuestions({
               </dl>
             </details>
           )}
-          <p className="rating-questions-note">
-            Answered {new Date(value!.answeredAt!).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}.
-          </p>
-          <button type="button" className="button subtle" onClick={() => setEditing(true)}>
-            Change answers
+          <button type="button" className="button subtle" onClick={retake}>
+            Retake questions
           </button>
-        </>
+        </div>
+      ) : !questionnaire ? (
+        !loadError && <p className="rating-questions-note">Loading the questions…</p>
       ) : (
         <>
           {!answered && (
             <p className="rating-questions-note">
-              Required before publishing. Answer every question truthfully; Foundry works out the rating and content tags from
-              your answers.
+              Required before publishing. Answer every question truthfully; Foundry works out the rating and content tags
+              from your answers.
             </p>
           )}
-          {!questionnaire && !loadError && <p className="rating-questions-note">Loading the questions…</p>}
-          {questionnaire?.questions.map(question => (
-            <fieldset key={question.id} className="rating-question">
-              <legend>{question.prompt}</legend>
-              {question.example && <p className="rating-question-example">For example: {question.example}</p>}
-              <div className="rating-question-options">
-                {question.options.map(option => (
-                  <label key={option.id} className="rating-question-option" data-selected={answers[question.id] === option.id || undefined}>
-                    <input
-                      type="radio"
-                      name={`${id}-${question.id}`}
-                      checked={answers[question.id] === option.id}
-                      onChange={() => setAnswers(current => ({ ...current, [question.id]: option.id }))}
-                    />
-                    <span>
-                      <strong>{option.label}</strong>
-                      {option.example && <small>{option.example}</small>}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ))}
-          {result ? (
-            <div className="rating-questions-result" role="status">
-              <RatingBadge rating={result.rating} tags={result.tags} />
-              <p>
-                <strong>
-                  This rates {contentRatingLabel(result.rating)}
-                  {result.tags.length ? `: ${contentTagList(result.tags)}` : ""}
-                </strong>
-              </p>
-            </div>
-          ) : (
-            questionnaire && <p className="rating-questions-note">Answer every question to see the rating.</p>
-          )}
-          {error && <p className="field-error" role="alert">{error}</p>}
-          <div className="rating-questions-actions">
-            <button type="button" className="button" disabled={!result || busy} onClick={apply}>
-              {busy ? "Applying…" : "Apply rating"}
-            </button>
-            {answered && (
-              <button
-                type="button"
-                className="button subtle"
-                disabled={busy}
-                onClick={() => {
-                  setAnswers(value?.answers || {});
-                  setEditing(false);
-                }}
+          <div className="rating-steps" ref={steps} onKeyDown={onKeyDown}>
+            {questions.map((question, index) => (
+              <div
+                key={question.id}
+                className="rating-step"
+                aria-hidden={index !== step}
+                onAnimationEnd={event => event.currentTarget.hasAttribute("data-leaving") && setMove(null)}
+                {...stepState(index)}
               >
-                Cancel
-              </button>
-            )}
+                <p className="rating-step-progress">
+                  Question {index + 1} of {total}
+                </p>
+                <fieldset className="rating-step-question">
+                  <legend>{question.prompt}</legend>
+                  {question.example && <p className="rating-step-example">For example: {question.example}</p>}
+                  <div className="rating-choices">
+                    {question.options.map(option => (
+                      <label key={option.id} className="rating-choice" data-selected={answers[question.id] === option.id || undefined}>
+                        <input
+                          type="radio"
+                          name={`${id}-${question.id}`}
+                          checked={answers[question.id] === option.id}
+                          tabIndex={index === step ? undefined : -1}
+                          onChange={() => setAnswers(current => ({ ...current, [question.id]: option.id }))}
+                        />
+                        <span>
+                          <strong>{option.label}</strong>
+                          {option.example && <small>{option.example}</small>}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div className="rating-step-nav">
+                  {index > 0 ? (
+                    <button type="button" className="button subtle" tabIndex={index === step ? undefined : -1} onClick={back}>
+                      Back
+                    </button>
+                  ) : answered ? (
+                    <button type="button" className="button subtle" tabIndex={index === step ? undefined : -1} onClick={() => setOpen(false)}>
+                      Cancel
+                    </button>
+                  ) : (
+                    <span />
+                  )}
+                  <button
+                    type="button"
+                    className="button"
+                    tabIndex={index === step ? undefined : -1}
+                    disabled={!answers[question.id]}
+                    onClick={next}
+                  >
+                    {index === total - 1 ? "Done" : "Next"}
+                  </button>
+                </div>
+              </div>
+            ))}
+            <div
+              className="rating-step rating-result"
+              aria-hidden={step !== "result"}
+              onAnimationEnd={event => event.currentTarget.hasAttribute("data-leaving") && setMove(null)}
+              {...stepState("result")}
+            >
+              {result ? (
+                <>
+                  <p className="rating-result-title" tabIndex={-1}>
+                    <strong>This rates {contentRatingLabel(result.rating)}</strong>
+                  </p>
+                  <RatingBadge rating={result.rating} tags={result.tags} />
+                  <p className="rating-result-tags">{result.tags.length ? contentTagList(result.tags) : "No content tags"}</p>
+                  <p className="rating-result-meaning">{ratingMeaning(result.rating)}</p>
+                </>
+              ) : (
+                <p className="rating-result-title" tabIndex={-1}>
+                  Answer every question to see the rating.
+                </p>
+              )}
+              {error && <p className="field-error" role="alert">{error}</p>}
+              <div className="rating-step-nav">
+                <button
+                  type="button"
+                  className="rating-link"
+                  tabIndex={step === "result" ? undefined : -1}
+                  onClick={() => go(0, "back")}
+                >
+                  Change answers
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  tabIndex={step === "result" ? undefined : -1}
+                  disabled={!result || busy}
+                  onClick={apply}
+                >
+                  {busy ? "Applying…" : "Apply Rating"}
+                </button>
+              </div>
+            </div>
           </div>
         </>
       )}

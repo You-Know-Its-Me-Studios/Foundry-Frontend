@@ -454,7 +454,7 @@ const HELP: { slug: string; title: string; body: string[] }[] = [
   ] },
   { slug: "trouble", title: "If a game won't play", body: [
     "Games run in your browser. Use a current version of Chrome, Edge, Firefox or Safari, and allow the page to use full screen.",
-    "If a game is broken, use Report a broken game on its page so the team can look into it.",
+    "If a game is broken, use Report a problem on its page so the team can look into it.",
   ] },
 ];
 export function PlayHelp() {

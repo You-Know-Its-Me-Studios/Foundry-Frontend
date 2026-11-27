@@ -443,62 +443,137 @@
 .rating-questions h3 {
   margin: 0;
 }
-.rating-questions-note,
-.rating-question-example {
+.rating-questions-note {
   margin: 0;
   color: var(--foundry-muted);
   font-size: 0.9rem;
 }
-.rating-questions-current {
+/* Every step shares one grid cell, so the card keeps the height of its tallest step. */
+.rating-steps {
+  display: grid;
+  overflow: hidden;
+}
+.rating-step {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  visibility: hidden;
+}
+.rating-step[data-active],
+.rating-step[data-leaving] {
+  visibility: visible;
+}
+.rating-step[data-leaving] {
+  pointer-events: none;
+}
+.rating-step-progress {
   margin: 0;
+  color: var(--foundry-muted);
+  font-size: 0.85rem;
   font-weight: 600;
 }
-.rating-question {
+.rating-step-question {
   display: grid;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
-.rating-question legend {
-  margin-bottom: 4px;
+.rating-step-question legend {
+  padding: 0;
+  margin-bottom: 2px;
+  font-size: 1.05rem;
   font-weight: 600;
 }
-.rating-question-options {
-  display: grid;
-  gap: 6px;
+.rating-step-example {
+  margin: 0;
+  color: var(--foundry-muted);
+  font-size: 0.9rem;
 }
-.rating-question-option {
+.rating-choices {
+  display: grid;
+  gap: 8px;
+}
+.rating-choice {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: start;
   gap: 10px;
-  padding: 8px 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 14px;
   border: 1px solid var(--foundry-line);
   border-radius: 8px;
   cursor: pointer;
 }
-.rating-question-option[data-selected] {
+.rating-choice[data-selected] {
   border-color: var(--foundry-text);
+  background: var(--foundry-panel-raised);
 }
-.rating-question-option span {
+.rating-choice:has(input:focus-visible) {
+  outline: 2px solid var(--foundry-text);
+  outline-offset: 2px;
+}
+.rating-choice input {
+  margin-top: 3px;
+}
+.rating-choice span {
   display: grid;
   gap: 2px;
 }
-.rating-question-option small {
+.rating-choice small {
   color: var(--foundry-muted);
 }
-.rating-questions-result {
+.rating-step-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 12px;
-  border-radius: 8px;
-  background: var(--foundry-panel-raised);
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
 }
-.rating-questions-result p {
+.rating-result {
+  align-items: flex-start;
+}
+.rating-result-title {
   margin: 0;
+  font-size: 1.1rem;
+}
+.rating-result-title:focus {
+  outline: none;
+}
+.rating-result-title:focus-visible {
+  outline: 2px solid var(--foundry-text);
+  outline-offset: 2px;
+}
+.rating-result-tags {
+  margin: 0;
+  font-weight: 600;
+}
+.rating-result-meaning {
+  margin: 0;
+  color: var(--foundry-muted);
+}
+.rating-result .rating-step-nav {
+  align-self: stretch;
+}
+.rating-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.rating-summary {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
 }
 .rating-questions-saved dl {
   display: grid;
@@ -512,10 +587,50 @@
   margin: 0;
   color: var(--foundry-muted);
 }
-.rating-questions-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+/* Next slides the question out to the left and the next one in from the right; Back reverses it. */
+@keyframes rating-in-forward {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes rating-in-back {
+  from { transform: translateX(-32px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes rating-out-forward {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(-32px); opacity: 0; }
+}
+@keyframes rating-out-back {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(32px); opacity: 0; }
+}
+@keyframes rating-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes rating-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.rating-step[data-enter="forward"] {
+  animation: rating-in-forward 0.22s ease-out both;
+}
+.rating-step[data-enter="back"] {
+  animation: rating-in-back 0.22s ease-out both;
+}
+.rating-step[data-leaving="forward"] {
+  animation: rating-out-forward 0.22s ease-in both;
+}
+.rating-step[data-leaving="back"] {
+  animation: rating-out-back 0.22s ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rating-step[data-enter] {
+    animation: rating-fade-in 0.12s linear both;
+  }
+  .rating-step[data-leaving] {
+    animation: rating-fade-out 0.12s linear both;
+  }
 }
 .market-rating-check {
   display: grid;
