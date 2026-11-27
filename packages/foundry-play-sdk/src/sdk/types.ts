@@ -1,0 +1,180 @@
+export type Unsubscribe = () => void;
+
+export type PauseReason = "tab_hidden" | "host_overlay" | "demo" | "free-hours";
+
+export type MeterKind = "free" | "demo" | "owned" | "pass" | "preview";
+
+export interface MeterState {
+  kind: MeterKind;
+  remainingSeconds: number | null;
+}
+
+export interface SystemHints {
+  device: "desktop" | "mobile" | "tablet";
+  inputs: {
+    touch: boolean;
+    mouse: boolean;
+    keyboard: boolean;
+    gamepad: boolean;
+  };
+  reducedMotion: boolean;
+  maxDpr: number;
+  locale: string;
+  environment: "production" | "local_emulator" | "standalone";
+  muted: boolean;
+}
+
+export interface PlayerIdentity {
+  isSignedIn: boolean;
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+export interface SaveSlotMeta {
+  slot: string;
+  bytes: number;
+  updatedAt: number;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  entryId?: string;
+  playerId: string;
+  displayName: string;
+  score: number;
+  metadata: Record<string, string | number> | null;
+  submittedAt: string;
+}
+
+export type LeaderboardScope = "all" | "weekly" | "daily";
+
+export interface MultiplayerPlayer {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  isHost: boolean;
+  role: "player" | "spectator";
+  seat: number | null;
+  status: "active" | "away" | "reconnecting";
+  state: Record<string, unknown>;
+}
+
+export interface RoomCreateOptions {
+  mode?: string;
+  maxPlayers?: number;
+  visibility?: "public" | "invite";
+  allowSpectators?: boolean;
+  metadata?: Record<string, string | number | boolean>;
+}
+
+export interface QuickJoinOptions {
+  mode?: string;
+  maxPlayers?: number;
+  createIfNone?: boolean;
+}
+
+export interface MultiplayerMessage {
+  from: string;
+  type: string;
+  payload: unknown;
+  binary: boolean;
+}
+
+export interface MultiplayerRoom {
+  readonly id: string;
+  readonly code: string;
+  readonly mode: string;
+  readonly maxPlayers: number;
+  readonly locked: boolean;
+  readonly selfId: string;
+  readonly hostId: string;
+  readonly isHost: boolean;
+  readonly players: ReadonlyArray<MultiplayerPlayer>;
+  readonly spectators: ReadonlyArray<MultiplayerPlayer>;
+  readonly state: Readonly<Record<string, unknown>>;
+  serverNow(): number;
+  setRoomState(patch: Record<string, unknown>): void;
+  setPlayerState(patch: Record<string, unknown>): void;
+  setLocked(locked: boolean): void;
+  send(
+    target: "all" | "host" | "others" | string,
+    type: string,
+    payload: unknown | Uint8Array,
+    opts?: { reliable?: boolean },
+  ): boolean;
+  onStateChange(cb: (state: Record<string, unknown>, patch?: Record<string, unknown>) => void): Unsubscribe;
+  onPlayerState(cb: (playerId: string, state: Record<string, unknown>) => void): Unsubscribe;
+  onMessage(cb: (fromPlayerId: string, type: string, payload: unknown, binary: boolean) => void): Unsubscribe;
+  onPlayerJoin(cb: (player: MultiplayerPlayer) => void): Unsubscribe;
+  onPlayerLeave(cb: (playerId: string, reason: string) => void): Unsubscribe;
+  onPlayerStatus(cb: (playerId: string, status: "active" | "away" | "reconnecting") => void): Unsubscribe;
+  onHostChange(cb: (newHostId: string, isSelfHost: boolean) => void): Unsubscribe;
+  onError(cb: (err: { code: string; message: string }) => void): Unsubscribe;
+  onClose(cb: () => void): Unsubscribe;
+  leave(): Promise<void>;
+}
+
+export interface LocalMultiplayerHelper {
+  getConnectedGamepads(): Gamepad[];
+  onGamepadChange(cb: (pads: Gamepad[]) => void): Unsubscribe;
+}
+
+export interface FoundryPlaySdk {
+  readonly protocol: 1;
+  readonly slug: string;
+  readonly lifecycle: {
+    loadingProgress(progress: number): void;
+    ready(): void;
+    gameplayStart(): void;
+    gameplayStop(): void;
+    onPause(cb: (reason: PauseReason) => void): Unsubscribe;
+    onResume(cb: () => void): Unsubscribe;
+  };
+  readonly meter: {
+    getState(): MeterState;
+    onUpdate(cb: (state: MeterState) => void): Unsubscribe;
+  };
+  readonly demo: {
+    isDemo(): boolean;
+    getRemainingSeconds(): number | null;
+    triggerDemoEnd(): void;
+    openPurchaseModal(): Promise<{ purchased: boolean }>;
+  };
+  readonly system: {
+    getHints(): SystemHints;
+    isMuted(): boolean;
+    onMuteChange(cb: (muted: boolean) => void): Unsubscribe;
+  };
+  readonly player: {
+    get(): PlayerIdentity;
+  };
+  readonly saves: {
+    list(): Promise<SaveSlotMeta[]>;
+    load<T = unknown>(slot: string): Promise<{ data: T; updatedAt: number; bytes: number } | null>;
+    save<T = unknown>(slot: string, data: T, opts?: { immediate?: boolean }): Promise<{ ok: boolean; bytesUsed: number }>;
+    delete(slot: string): Promise<void>;
+    flush(): Promise<void>;
+  };
+  readonly achievements: {
+    listUnlocked(): Promise<string[]>;
+    unlock(key: string): Promise<{ newlyUnlocked: boolean }>;
+  };
+  readonly leaderboards: {
+    submit(
+      boardKey: string,
+      score: number,
+      metadata?: Record<string, string | number>,
+    ): Promise<{ accepted: boolean; rank?: number }>;
+    getTop(boardKey: string, opts?: { scope?: LeaderboardScope; limit?: number }): Promise<LeaderboardEntry[]>;
+    getPlayerRank(boardKey: string, opts?: { scope?: LeaderboardScope }): Promise<LeaderboardEntry | null>;
+  };
+  readonly multiplayer: {
+    getPendingInviteCode(): string | null;
+    createRoom(opts?: RoomCreateOptions): Promise<MultiplayerRoom>;
+    joinRoom(code: string, opts?: { asSpectator?: boolean }): Promise<MultiplayerRoom>;
+    quickJoin(opts?: QuickJoinOptions): Promise<MultiplayerRoom>;
+    openInviteDialog(): Promise<{ code: string; url: string }>;
+    readonly local: LocalMultiplayerHelper;
+  };
+}

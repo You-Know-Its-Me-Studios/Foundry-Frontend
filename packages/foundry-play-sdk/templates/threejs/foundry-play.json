@@ -1,0 +1,10 @@
+{
+  "$schema": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
+  "schemaVersion": 1,
+  "title": "Three.js Foundry Starter",
+  "slug": "threejs-foundry-starter",
+  "entry": "index.html",
+  "orientation": "landscape",
+  "controls": { "keyboard": true, "mouse": true, "gamepad": true, "touch": false },
+  "capabilities": { "webgl2": true, "threads": false }
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
+  "schemaVersion": 1,
+  "title": "KAPLAY Foundry Starter",
+  "slug": "kaplay-foundry-starter",
+  "entry": "index.html",
+  "orientation": "landscape",
+  "controls": { "keyboard": true, "mouse": true, "gamepad": true, "touch": true },
+  "capabilities": { "webgl2": false, "threads": false }
+}
