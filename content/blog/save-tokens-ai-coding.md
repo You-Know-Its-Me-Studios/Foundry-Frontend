@@ -57,7 +57,7 @@ If your tool lets you pick, use a smaller, cheaper model for simple stuff like r
 
 ## Turn off what you're not using
 
-Every connected tool and MCP server adds its instructions to each request. If you have ten connected and use two, disconnect the rest for that project.
+Every connected MCP server adds something to each request. Claude Code now loads a server's tool definitions only when they're needed (tool search, on by default), which cuts most of that cost, but each server's name and instructions still go out with every message. Agents without on-demand loading send every tool definition, every time. Either way, if you have ten connected and use two, disconnect the rest for that project.
 
 ## Should you upgrade?
 
