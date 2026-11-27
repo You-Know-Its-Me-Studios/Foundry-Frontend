@@ -59,13 +59,20 @@ export type PlayGamePage = {
   xray: PlayXRay | null;
   more: PlayCard[];
   viewer: { signedIn: boolean; manager: boolean; owned: boolean; wishlisted: boolean; review: { rating: number; text: string; state: string } | null; canRate: boolean };
+  meter: { demoRemaining: number | null };
 };
 /** A short-lived link that opens a build on the games host; `renewUrl` extends access in place. */
-export type PlayLaunch = { mode: "game" | "demo"; advanced: boolean; url: string; renewUrl: string; gamesOrigin: string; expiresAt: string };
+export type PlayMeterState =
+  | { kind: "free"; remaining: number; limit: number; resetsAt: string }
+  | { kind: "demo"; remaining: number; limit: number }
+  | { kind: "owned" | "pass" | "unlimited" | "preview" };
+export type PlayLaunch = { mode: "game" | "demo"; advanced: boolean; meter: PlayMeterState; url: string; renewUrl: string; gamesOrigin: string; expiresAt: string };
+/** Free-game time this month, and whether Play Pass makes it unlimited. */
+export type PlayFreeMeter = { pass: boolean; free: { used: number; limit: number; remaining: number; resetsAt: string } };
 export type PlayReview = { id: string; rating: number; text: string; authorName: string; acquisition: string; createdAt: string; updatedAt: string };
-export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: boolean; lastPlayedAt?: string };
+export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: boolean; lastPlayedAt?: string; demoRemaining: number | null };
 export type PlayNotification = { id: string; kind: string; title: string; body: string; path: string; read: boolean; createdAt: string };
-export type PlayMe = { signedIn: false } | { signedIn: true; profile: PlayCreator | null; unread: number };
+export type PlayMe = ({ signedIn: false } | { signedIn: true; profile: PlayCreator | null; unread: number }) & { meter?: PlayFreeMeter };
 export type PlayPreferences = { email: Record<string, boolean>; labels: Record<string, string> };
 
 const id = (value: string) => encodeURIComponent(value);
@@ -79,13 +86,15 @@ export const playApi = {
   },
   game: (slug: string) => request<PlayGamePage>(`/play/games/${id(slug)}`),
   launch: (slug: string, mode: "game" | "demo") => request<PlayLaunch>(`/play/games/${id(slug)}/launch`, "POST", { mode }),
+  /** Reports up to a minute of active play; the reply says how much time is left. */
+  heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string) => request<{ meter: PlayMeterState }>(`/play/games/${id(slug)}/heartbeat`, "POST", { mode, seconds, session }),
   reviews: (slug: string, page = 1) => request<{ items: PlayReview[]; page: number }>(`/play/games/${id(slug)}/reviews?page=${page}`),
   review: (slug: string, rating: number, text: string) => request<PlayReview>(`/play/games/${id(slug)}/review`, "PUT", { rating, text }),
   report: (slug: string, details: string) => request<{ reported: true }>(`/play/games/${id(slug)}/report`, "POST", { details }),
   wishlist: (slug: string, active: boolean) => request<{ active: boolean }>(`/play/games/${id(slug)}/wishlist`, "PUT", { active }),
   creator: (handle: string) => request<{ creator: PlayGamePage["creator"] & { headline: string }; games: PlayCard[] }>(`/play/creators/${id(handle)}`),
   follow: (creatorId: string, on: boolean) => request<{ on: boolean }>(`/play/creators/${id(creatorId)}/follow`, "PUT", { on }),
-  library: () => request<{ items: PlayLibraryItem[] }>("/play/library"),
+  library: () => request<{ items: PlayLibraryItem[]; meter: PlayFreeMeter }>("/play/library"),
   notifications: () => request<{ items: PlayNotification[] }>("/play/notifications"),
   readNotifications: (notification?: string) => request<{ read: true }>("/play/notifications/read", "POST", notification ? { id: notification } : {}),
   preferences: () => request<PlayPreferences>("/play/preferences"),
@@ -93,3 +102,10 @@ export const playApi = {
 };
 
 export const priceLabel = (cents: number) => (cents ? `$${(cents / 100).toFixed(2)}` : "Free");
+
+/** Whole hours and minutes, for meters and timers. */
+export function durationLabel(seconds: number) {
+  const minutes = Math.max(0, Math.floor(seconds / 60)), hours = Math.floor(minutes / 60);
+  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+}
+export const clockLabel = (seconds: number) => `${Math.floor(Math.max(0, seconds) / 60)}:${String(Math.max(0, Math.floor(seconds)) % 60).padStart(2, "0")}`;

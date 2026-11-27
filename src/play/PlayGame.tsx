@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowsOut, Flag, GameController, Heart, Play, X } from "@/components/icons";
 import { useApp } from "../app/state";
@@ -6,75 +6,23 @@ import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
 import { SectionLoader } from "../components/loading/Loaders";
 import { playPath } from "../domain/origins";
-import { playApi, priceLabel, type PlayCard, type PlayGamePage as GamePageData, type PlayLaunch, type PlayReview, type PlayXRay } from "./api";
+import { clockLabel, durationLabel, playApi, priceLabel, type PlayCard, type PlayGamePage as GamePageData, type PlayReview, type PlayXRay } from "./api";
+import { GameFrame, SessionEnded, useGameSession } from "./player";
 import { Cover, FollowButton, GameTile, PlayError, Proofline, Rating, genreLabel, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
 
 const CONTROL_LABELS = { keyboard: "Keyboard", gamepad: "Controller", touch: "Touch" } as const;
 const ORIENTATION_LABELS = { landscape: "Landscape", portrait: "Portrait", any: "Any orientation" } as const;
-/** The game's frame: scripts and its own storage, pointer lock, and nothing that reaches Play. */
-const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock";
-const allowFor = (advanced: boolean) => `fullscreen; gamepad; autoplay${advanced ? "; cross-origin-isolated" : ""}`;
-
-/** Keeps a launch's access fresh while the game runs: a new link is requested before the current
- * one lapses and handed to the game's page, which renews its own access cookie. */
-function useRenewal(slug: string, launch: PlayLaunch | null, frame: React.RefObject<HTMLIFrameElement | null>, onEnd: (message: string) => void) {
-  useEffect(() => {
-    if (!launch) return;
-    let timer = 0, live = true;
-    const schedule = (expiresAt: string) => {
-      timer = window.setTimeout(renew, Math.max(15000, Date.parse(expiresAt) - Date.now() - 90000));
-    };
-    const renew = async () => {
-      try {
-        const next = await playApi.launch(slug, launch.mode);
-        if (!live) return;
-        frame.current?.contentWindow?.postMessage({ type: "foundry-play:renew", url: next.renewUrl }, launch.gamesOrigin);
-        schedule(next.expiresAt);
-      } catch (error) {
-        if (live) onEnd(error instanceof Error ? error.message : "Your play session ended.");
-      }
-    };
-    schedule(launch.expiresAt);
-    return () => {
-      live = false;
-      window.clearTimeout(timer);
-    };
-  }, [slug, launch, frame, onEnd]);
-}
-
-function GameFrame({ launch, title, frame }: { launch: PlayLaunch; title: string; frame: React.RefObject<HTMLIFrameElement | null> }) {
-  return <iframe ref={frame} className="play-frame" src={launch.url} title={title} sandbox={SANDBOX} allow={allowFor(launch.advanced)} allowFullScreen referrerPolicy="no-referrer" />;
-}
-
 /** The 16:9 player on a game page. Advanced games open in the full-screen player instead. */
-function Player({ page }: { page: GamePageData }) {
+function Player({ page, onBuy }: { page: GamePageData; onBuy?: () => void }) {
   const { game, viewer } = page;
-  const [launch, setLaunch] = useState<PlayLaunch | null>(null);
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const stage = useRef<HTMLDivElement>(null), frame = useRef<HTMLIFrameElement>(null);
-  const end = useCallback((message: string) => {
-    setLaunch(null);
-    setError(message);
-  }, []);
-  useRenewal(game.slug, launch, frame, end);
+  const { launch, meter, ended, busy, frame, start, stop } = useGameSession(game.slug);
+  const stage = useRef<HTMLDivElement>(null);
   const canPlay = !game.price || viewer.owned || viewer.manager;
-  const start = async (mode: "game" | "demo") => {
-    if (game.advanced) {
-      // Cross-origin isolation is set when a page loads, so the full-screen player is its own page.
-      window.location.assign(`${playPath(`/games/${game.slug}/play`)}?mode=${mode}`);
-      return;
-    }
-    setBusy(true);
-    setError("");
-    try {
-      setLaunch(await playApi.launch(game.slug, mode));
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "This game couldn't start. Try again.");
-    } finally {
-      setBusy(false);
-    }
+  const open = (mode: "game" | "demo") => {
+    // Cross-origin isolation is set when a page loads, so the full-screen player is its own page.
+    if (game.advanced) window.location.assign(`${playPath(`/games/${game.slug}/play`)}?mode=${mode}`);
+    else void start(mode);
   };
   return (
     <div className="play-stage" ref={stage}>
@@ -82,28 +30,31 @@ function Player({ page }: { page: GamePageData }) {
         <>
           <GameFrame launch={launch} title={game.title} frame={frame} />
           <div className="play-stage-bar">
-            {launch.mode === "demo" && <span className="play-mono">Demo</span>}
+            {meter?.kind === "demo" && <span className="play-timer play-mono" aria-label="Demo time left">Demo {clockLabel(meter.remaining)}</span>}
+            {meter?.kind === "free" && <span className="play-mono play-muted" aria-label="Free time left">{durationLabel(meter.remaining)} free</span>}
             <button type="button" className="play-icon-button" aria-label="Full screen" onClick={() => stage.current?.requestFullscreen?.().catch(() => {})}>
               <ArrowsOut size={18} />
             </button>
-            <button type="button" className="play-icon-button" aria-label="Stop playing" onClick={() => setLaunch(null)}>
+            <button type="button" className="play-icon-button" aria-label="Stop playing" onClick={stop}>
               <X size={18} />
             </button>
           </div>
         </>
+      ) : ended && ended.reason !== "error" ? (
+        <SessionEnded end={ended} onBuy={onBuy} />
       ) : (
         <div className="play-stage-idle">
           <Cover game={game} priority />
           <div className="play-stage-overlay">
-            {error && <p className="play-stage-error" role="alert">{error}</p>}
+            {ended && <SessionEnded end={ended} />}
             {canPlay ? (
-              <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || !game.build} onClick={() => start("game")}>
+              <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || !game.build} onClick={() => open("game")}>
                 <Play size={20} weight="fill" aria-hidden="true" /> {game.build ? "Play" : "No build yet"}
               </button>
             ) : (
               game.demo && (
-                <button type="button" className="play-button play-button-accent play-button-large" disabled={busy} onClick={() => start("demo")}>
-                  <Play size={20} weight="fill" aria-hidden="true" /> Play the demo
+                <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || page.meter.demoRemaining === 0} onClick={() => open("demo")}>
+                  <Play size={20} weight="fill" aria-hidden="true" /> {page.meter.demoRemaining === 0 ? "Demo time used" : "Play the demo"}
                 </button>
               )
             )}
@@ -315,26 +266,20 @@ export function PlayFullScreen() {
   const { slug = "" } = useParams();
   const [params] = useSearchParams();
   const mode = params.get("mode") === "demo" ? "demo" : "game";
-  const [launch, setLaunch] = useState<PlayLaunch | null>(null), [error, setError] = useState("");
-  const frame = useRef<HTMLIFrameElement>(null);
-  const end = useCallback((message: string) => {
-    setLaunch(null);
-    setError(message);
-  }, []);
+  const { launch, meter, ended, frame, start } = useGameSession(slug);
   useEffect(() => {
-    playApi.launch(slug, mode).then(setLaunch, failure => setError(failure instanceof Error ? failure.message : "This game couldn't start."));
-  }, [slug, mode]);
-  useRenewal(slug, launch, frame, end);
+    void start(mode);
+  }, [start, mode]);
   const back = playPath(`/games/${slug}`);
   return (
     <div className="play-fullscreen">
-      <a className="play-fullscreen-exit" href={back}><X size={18} aria-hidden="true" /> Exit</a>
+      <a className="play-fullscreen-exit" href={back}><X size={18} aria-hidden="true" /> Exit{meter?.kind === "demo" ? ` · Demo ${clockLabel(meter.remaining)}` : ""}</a>
       {launch ? (
         <GameFrame launch={launch} title="Game" frame={frame} />
-      ) : error ? (
+      ) : ended ? (
         <div className="play-fullscreen-message">
-          <p role="alert">{error}</p>
-          <a className="play-button play-button-accent" href={back}>Back to the game page</a>
+          <SessionEnded end={ended} />
+          <a className="play-button" href={back}>Back to the game page</a>
         </div>
       ) : (
         <SectionLoader label="Opening the game…" />

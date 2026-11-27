@@ -6,7 +6,7 @@ import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
 import { SectionLoader } from "../components/loading/Loaders";
 import { playPath } from "../domain/origins";
-import { playApi, priceLabel, type PlayCard, type PlayGenre, type PlayLibraryItem, type PlayNotification } from "./api";
+import { clockLabel, durationLabel, playApi, priceLabel, type PlayCard, type PlayFreeMeter, type PlayGenre, type PlayLibraryItem, type PlayNotification } from "./api";
 import { useSignIn, usePlayMe } from "./PlayApp";
 
 /** Loads a Play resource, keeping its error for a retry. */
@@ -262,8 +262,32 @@ function libraryTags(item: PlayLibraryItem) {
   const tags: string[] = [];
   if (item.owned) tags.push("Owned");
   else if (!item.game.price) tags.push("Free");
+  if (!item.owned && item.demoRemaining) tags.push(`Demo · ${clockLabel(item.demoRemaining)} left`);
   if (item.wishlisted) tags.push("Wishlist");
   return tags;
+}
+/** Free-game time left this month and when it resets, or that Play Pass makes it unlimited. */
+function FreeMeter({ meter }: { meter: PlayFreeMeter }) {
+  if (meter.pass)
+    return (
+      <section className="play-card play-meter" aria-label="Free play">
+        <h2>Unlimited free games</h2>
+        <p className="play-muted">Play Pass gives you unlimited time on every free game.</p>
+      </section>
+    );
+  const { remaining, limit, resetsAt } = meter.free;
+  return (
+    <section className="play-card play-meter" aria-label="Free play">
+      <h2><span className="play-mono">{durationLabel(remaining)}</span> of free play left</h2>
+      <div className="play-meter-bar" role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={remaining} aria-label="Free time left">
+        <span style={{ width: `${Math.round((remaining / limit) * 100)}%` }} />
+      </div>
+      <p className="play-muted">
+        {durationLabel(limit)} each month on free games. Resets {new Date(resetsAt).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}.{" "}
+        <Link to={playPath("/play-pass")}>Get Play Pass for unlimited play</Link>
+      </p>
+    </section>
+  );
 }
 export function PlayLibrary() {
   const { account } = useApp(), signIn = useSignIn();
@@ -279,6 +303,7 @@ export function PlayLibrary() {
   return (
     <div className="play-page">
       <div className="play-page-head"><h1>Library</h1></div>
+      {library.value?.meter && <FreeMeter meter={library.value.meter} />}
       <div className="play-tabs" role="tablist" aria-label="Library">
         {LIBRARY_VIEWS.map(tab => (
           <button key={tab.value} type="button" role="tab" aria-selected={view === tab.value} className={view === tab.value ? "is-active" : ""} onClick={() => setView(tab.value)}>

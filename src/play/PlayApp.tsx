@@ -7,7 +7,7 @@ import { PageLoader } from "../components/loading/Loaders";
 import { authClient } from "../services/api";
 import { playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
-import { playApi, type PlayMe } from "./api";
+import { durationLabel, playApi, type PlayMe } from "./api";
 import { PlaySurface } from "./surface";
 import "./play.css";
 
@@ -56,6 +56,7 @@ function PlayHeader() {
     }
   };
   const profile = me?.signedIn ? me.profile : null;
+  const free = me?.meter && !me.meter.pass ? me.meter.free : null;
   return (
     <header className="play-header">
       <Link className="play-brand" to={playPath("/")} aria-label="Foundry Play home">
@@ -72,7 +73,12 @@ function PlayHeader() {
         <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search games" aria-label="Search games" />
       </form>
       <div className="play-header-actions">
-        <Link className="play-button play-button-accent play-header-pass" to={playPath("/play-pass")}>Get Play Pass</Link>
+        {free && (
+          <Link className={`play-pill play-mono${free.remaining <= 1800 ? " is-low" : ""}`} to={playPath("/library")} aria-label={`${durationLabel(free.remaining)} of free play left this month`}>
+            {durationLabel(free.remaining)} free
+          </Link>
+        )}
+        {!me?.meter?.pass && <Link className="play-button play-button-accent play-header-pass" to={playPath("/play-pass")}>Get Play Pass</Link>}
         {profile ? (
           <>
             <Link className="play-icon-button" to={playPath("/notifications")} aria-label={me?.signedIn && me.unread ? `Notifications, ${me.unread} unread` : "Notifications"}>
