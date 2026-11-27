@@ -107,3 +107,9 @@ The complete image audit is recorded in `qa/project-image-audit.md`.
 ## 2026 Reference Redesign
 
 The six owner-supplied design references are in `references/redesign/`. These are design input only, excluded from Vite's public output. Their illustrated people, news, products and logos were not copied into production records or runtime assets. The existing Foundry mark is retained. The application uses the approved IBM Plex family and the existing Foundry and Alloy vector geometry in copper. Historical reference mockups do not define runtime fonts or colors.
+
+## Content rating badges
+
+The owner supplied five badge images (Everyone, Teen, Mature, Adult and Not Rated), 2172 × 724 RGBA PNGs with transparent space around each badge. Byte-for-byte copies are kept unedited in `references/ratings/` as `rating-<rating>-original.png`.
+
+The web versions in `public/media/ratings/` are made from them without redrawing, recoloring or restyling; the bars that encode the level are untouched. Each badge was kept as its one connected opaque shape (alpha above 200, flood-filled from the badge) plus a 2 px band for its anti-aliased edge, everything else was made fully transparent (this removed stray specks and, on Not Rated, a ragged fringe), and the result was cropped to the badge (about 2156 × 446). They were resized with premultiplied alpha and Lanczos to the two display sizes, `small` (20 px tall, cards and tiles) and `regular` (28 px tall, product and game pages), each at 1x and 2x, saved as lossless WebP with PNG fallbacks: `rating-<rating>-<size>[@2x].webp|png`, where `<rating>` is `everyone`, `teen`, `mature`, `adult` or `not-rated`. A contact sheet on Foundry's light and dark backgrounds and Play's showed no light corners or fringe. Only `src/components/RatingBadge.tsx` refers to these files; the Admin console keeps copies of the small set in `Admin/public/media/ratings/`.

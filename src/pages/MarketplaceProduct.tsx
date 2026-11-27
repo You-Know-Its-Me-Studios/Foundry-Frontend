@@ -2,7 +2,7 @@ import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
-import { ContentRatingSummary } from "../components/ContentRating";
+import { ContentRatingSummary } from "../components/RatingBadge";
 import { IdentityGate } from "../components/IdentityGate";
 import { isRestrictedRating } from "../domain/content-rating";
 import {
@@ -234,7 +234,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
   };
   const free = p?.pricing === "free";
   // Mature and Adult: getting, buying and downloading need a verified identity (not for the store's own preview).
-  const ageGated = !!p && isRestrictedRating(p.contentRating) && !account?.identityVerified && !preview && person?.id !== p.ownerId;
+  const ageGated = !!p && isRestrictedRating(p.contentRating) && !account?.identityVerified && !preview && (d?.store.permission ?? "visitor") === "visitor";
   const requiresPayment =
     !free &&
     (p?.pricing === "pay-what-you-want" ? Number(amount) > 0 : (option?.price || 0) > 0);

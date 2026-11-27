@@ -1,4 +1,4 @@
-import type { ContentRatingInput, ContentRatingView } from "./content-rating";
+import type { ContentRatingView } from "./content-rating";
 /** What a product's buyer receives (Backend src/marketplace/deliverables.ts holds the same limits). */
 export const DELIVERABLES_SUMMARY_LIMIT = 120;
 export const DELIVERABLE_NAME_LIMIT = 60;
@@ -166,7 +166,7 @@ export type MarketProductInput = Omit<
   | "rating"
   | "deliverables"
   | "contentRating"
-> & { deliverables: ProductDeliverables; contentRating?: ContentRatingInput };
+> & { deliverables: ProductDeliverables };
 export interface MarketStore {
   id: string;
   ownerId: string;
@@ -401,7 +401,7 @@ export interface MarketSupport {
     rating: number;
     text: string;
   };
-  kind: "support" | "refund" | "fraud" | "safety" | "security" | "rights";
+  kind: "support" | "refund" | "fraud" | "safety" | "security" | "rights" | "rating";
   subject: string;
   state: "open" | "answered" | "escalated" | "resolved";
   createdAt: string;

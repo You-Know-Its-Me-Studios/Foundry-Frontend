@@ -1666,107 +1666,71 @@
   white-space: pre-line;
 }
 
-/* Content ratings and the identity gate, in Play's colors. */
+/* Rating badges, the rating questions and the identity gate, in Play's colors. */
+.play-site .rating-badge-tip {
+  background: var(--play-title);
+  color: var(--play-bg);
+}
+.play-site .rating-badge:focus-visible {
+  outline-color: var(--play-lime);
+}
 .play-site .content-rating {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  margin: 2px 0 8px;
+  margin: 2px 0 10px;
   color: var(--play-muted);
-  font-size: 0.9rem;
 }
-.play-site .content-rating-badge {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: 1px 8px;
-  border: 1px solid var(--play-rule);
-  border-radius: 999px;
-  background: var(--play-bg);
-  color: var(--play-text);
-  font-size: 0.75rem;
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: 0.02em;
+.play-site .play-tile > .rating-badge,
+.play-site .play-rowtile-text > .rating-badge {
+  margin-top: 6px;
 }
-.play-site .content-rating-badge[data-rating="mature"],
-.play-site .content-rating-badge[data-rating="adult"],
-.play-site .content-rating[data-rating="mature"] .content-rating-badge,
-.play-site .content-rating[data-rating="adult"] .content-rating-badge {
-  border-color: var(--play-red);
+.play-site .play-fullscreen-rating {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+}
+.play-site .rating-questions {
+  border-color: var(--play-rule);
+  border-radius: var(--play-radius);
+}
+.play-site .rating-questions h3,
+.play-site .rating-question legend {
   color: var(--play-title);
 }
-.play-site .play-tile-cover {
-  position: relative;
+.play-site .rating-questions-note,
+.play-site .rating-question-example,
+.play-site .rating-question-option small,
+.play-site .rating-questions-saved dd {
+  color: var(--play-muted);
 }
-.play-site .play-tile-cover > .content-rating-badge {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
+.play-site .rating-question-option {
+  border-color: var(--play-rule);
+  border-radius: var(--play-radius);
 }
-.play-site .content-rating-field {
+.play-site .rating-question-option[data-selected] {
+  border-color: var(--play-lime);
+}
+.play-site .rating-questions-result {
+  background: var(--play-raised);
+  border-radius: var(--play-radius);
+}
+.play-site .play-rating-check {
   display: grid;
-  gap: 12px;
-}
-.play-site .content-rating-options,
-.play-site .content-rating-tag-list {
-  margin: 0;
+  gap: 6px;
+  margin: 0 0 10px;
   padding: 0;
   border: 0;
 }
-.play-site .content-rating-options {
-  display: grid;
-  gap: 8px;
-}
-.play-site .content-rating-options legend,
-.play-site .content-rating-tag-list legend {
-  margin-bottom: 6px;
+.play-site .play-rating-check legend {
+  margin-bottom: 4px;
   color: var(--play-title);
   font-weight: 700;
-}
-.play-site .content-rating-option {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: start;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius);
-  cursor: pointer;
-}
-.play-site .content-rating-option[data-selected] {
-  border-color: var(--play-lime);
-}
-.play-site .content-rating-option:has(input:disabled) {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.play-site .content-rating-option span {
-  display: grid;
-  gap: 2px;
-}
-.play-site .content-rating-option small,
-.play-site .content-rating-note {
-  color: var(--play-muted);
-}
-.play-site .content-rating-note {
-  margin: 0;
-  font-size: 0.9rem;
-}
-.play-site .content-rating-tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-}
-.play-site .content-rating-tag-list legend {
-  width: 100%;
 }
 .play-site .identity-gate {
   display: grid;
   gap: 10px;
   max-width: 420px;
   padding: 18px;
+  border: 0;
   border-radius: var(--play-radius);
   background: var(--play-raised);
   color: var(--play-text);

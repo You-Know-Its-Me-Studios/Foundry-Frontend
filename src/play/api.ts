@@ -1,6 +1,6 @@
 import { request } from "../services/api";
 import type { MediaAttachment } from "../domain/models";
-import type { ContentRatingInput, ContentRatingView } from "../domain/content-rating";
+import type { ContentRatingView, RatingAnswersInput } from "../domain/content-rating";
 
 export type PlayGenre = { value: string; label: string };
 export type PlayCreator = { id: string; name: string; handle: string; avatarMediaId?: string };
@@ -70,7 +70,7 @@ export type PlayMeterState =
   | { kind: "free"; remaining: number; limit: number; resetsAt: string }
   | { kind: "demo"; remaining: number; limit: number }
   | { kind: "owned" | "pass" | "unlimited" | "preview" };
-export type PlayLaunch = { mode: "game" | "demo"; advanced: boolean; meter: PlayMeterState; url: string; renewUrl: string; gamesOrigin: string; expiresAt: string };
+export type PlayLaunch = { mode: "game" | "demo"; advanced: boolean; meter: PlayMeterState; contentRating?: ContentRatingView | null; url: string; renewUrl: string; gamesOrigin: string; expiresAt: string };
 /** Free-game time this month, and whether Play Pass makes it unlimited. */
 export type PlayFreeMeter = { pass: boolean; free: { used: number; limit: number; remaining: number; resetsAt: string } };
 export type PlayReview = { id: string; rating: number; text: string; authorName: string; acquisition: string; createdAt: string; updatedAt: string };
@@ -110,7 +110,7 @@ export const playApi = {
   passCard: () => request<{ url: string }>("/play/pass/card", "POST", {}),
   reviews: (slug: string, page = 1) => request<{ items: PlayReview[]; page: number }>(`/play/games/${id(slug)}/reviews?page=${page}`),
   review: (slug: string, rating: number, text: string) => request<PlayReview>(`/play/games/${id(slug)}/review`, "PUT", { rating, text }),
-  report: (slug: string, details: string) => request<{ reported: true }>(`/play/games/${id(slug)}/report`, "POST", { details }),
+  report: (slug: string, details: string, reason: "broken" | "rating" = "broken") => request<{ reported: true }>(`/play/games/${id(slug)}/report`, "POST", { reason, details }),
   wishlist: (slug: string, active: boolean) => request<{ active: boolean }>(`/play/games/${id(slug)}/wishlist`, "PUT", { active }),
   creator: (handle: string) => request<{ creator: PlayGamePage["creator"] & { headline: string }; games: PlayCard[] }>(`/play/creators/${id(handle)}`),
   follow: (creatorId: string, on: boolean) => request<{ on: boolean }>(`/play/creators/${id(creatorId)}/follow`, "PUT", { on }),
@@ -136,6 +136,8 @@ export const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 export type StudioUpload = { id: string; name: string; size: number; state: string; inspectionState?: string; validationError?: string; xray?: PlayXRay; updatedAt: string };
 export type StudioGame = {
   game: PlayGame;
+  /** Slots whose new upload waits for the rating questions to be answered again. */
+  ratingDue: ("build" | "demo")[];
   refundPolicies: { id: string; title: string; text: string }[];
   store: { owner: boolean; paymentStatus?: string; seller: { ready: boolean; supportEmail: string; sellerDisclosure: string } };
   uploads: { build?: StudioUpload; demo?: StudioUpload; pendingBuild?: StudioUpload; pendingDemo?: StudioUpload };
@@ -153,7 +155,6 @@ export type StudioGameInput = Partial<{
   screenshotMediaIds: string[];
   slug: string;
   rightsConfirmed: boolean;
-  contentRating: ContentRatingInput;
   revision: number;
 }>;
 export type StudioAnalytics = {
@@ -174,6 +175,7 @@ export const studioApi = {
   create: (title: string) => request<StudioGame>(studio("/games"), "POST", { title }),
   game: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}`)),
   update: (gameId: string, input: StudioGameInput) => request<StudioGame>(studio(`/games/${id(gameId)}`), "PATCH", input),
+  rate: (gameId: string, input: RatingAnswersInput) => request<StudioGame>(studio(`/games/${id(gameId)}/rating`), "POST", input),
   seller: (gameId: string, input: { supportEmail: string; sellerDisclosure: string }) => request<StudioGame>(studio(`/games/${id(gameId)}/seller`), "PUT", input),
   publish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/publish`), "POST", {}),
   unpublish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/unpublish`), "POST", {}),
@@ -181,7 +183,8 @@ export const studioApi = {
   storage: () => request<{ usedBytes: number; limitBytes: number | null; designation: string }>(studio("/storage")),
   payouts: () => request<{ status: string; available: boolean; countries: string[] }>(studio("/payouts")),
   startPayouts: (country?: string) => request<{ url: string; status: string }>(studio("/payouts"), "POST", country ? { country } : {}),
-  startUpload: (gameId: string, slot: "build" | "demo", file: File, clientId: string) => request<UploadStart>(studio(`/games/${id(gameId)}/uploads/${slot}`), "POST", { name: file.name, size: file.size, clientId }),
+  startUpload: (gameId: string, slot: "build" | "demo", file: File, clientId: string, contentChanged?: boolean) =>
+    request<UploadStart>(studio(`/games/${id(gameId)}/uploads/${slot}`), "POST", { name: file.name, size: file.size, clientId, ...(contentChanged !== undefined ? { contentChanged } : {}) }),
   uploadPart: (uploadId: string, part: number) => request<{ url: string }>(studio(`/uploads/${id(uploadId)}/part`), "POST", { part }),
   completeUpload: (uploadId: string, parts: { number: number; etag: string }[]) => request<{ id: string; state: string }>(studio(`/uploads/${id(uploadId)}/complete`), "POST", { parts }),
   retryInspection: (uploadId: string) => request<{ id: string; state: string }>(studio(`/uploads/${id(uploadId)}/inspection/retry`), "POST", {}),

@@ -11,7 +11,7 @@ import { GameFrame, SessionEnded, useGameSession } from "./player";
 import { BuyPanel, PURCHASE_MESSAGES, usePurchaseReturn } from "./purchase";
 import { Cover, FollowButton, GameTile, PlayError, Proofline, Rating, genreLabel, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
-import { ContentRatingSummary } from "../components/ContentRating";
+import { ContentRatingSummary, RatingBadge } from "../components/RatingBadge";
 import { IdentityGate } from "../components/IdentityGate";
 import { isRestrictedRating } from "../domain/content-rating";
 
@@ -167,11 +167,12 @@ function Ratings({ page, onReviewed }: { page: GamePageData; onReviewed: () => v
 function ReportBroken({ slug }: { slug: string }) {
   const { account, toast } = useApp(), signIn = useSignIn();
   const [open, setOpen] = useState(false), [details, setDetails] = useState(""), [busy, setBusy] = useState(false);
+  const [reason, setReason] = useState<"broken" | "rating">("broken");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
     try {
-      await playApi.report(slug, details);
+      await playApi.report(slug, details, reason);
       toast("Thanks. Your report was sent.");
       setOpen(false);
       setDetails("");
@@ -184,11 +185,18 @@ function ReportBroken({ slug }: { slug: string }) {
   if (!open)
     return (
       <button type="button" className="play-link-button" onClick={() => (account ? setOpen(true) : signIn())}>
-        <Flag size={16} aria-hidden="true" /> Report a broken game
+        <Flag size={16} aria-hidden="true" /> Report a problem
       </button>
     );
   return (
     <form className="play-card" onSubmit={submit}>
+      <label className="play-field">
+        <span>What's the problem?</span>
+        <select value={reason} onChange={event => setReason(event.target.value as "broken" | "rating")}>
+          <option value="broken">The game is broken</option>
+          <option value="rating">Wrong rating</option>
+        </select>
+      </label>
       <label className="play-field">
         <span>What went wrong?</span>
         <textarea value={details} onChange={event => setDetails(event.target.value)} minLength={10} maxLength={2000} rows={3} required />
@@ -309,6 +317,7 @@ export function PlayFullScreen() {
   return (
     <div className="play-fullscreen">
       <a className="play-fullscreen-exit" href={back}><X size={18} aria-hidden="true" /> Exit{meter?.kind === "demo" ? ` · Demo ${clockLabel(meter.remaining)}` : ""}</a>
+      {launch && <span className="play-fullscreen-rating"><RatingBadge rating={launch.contentRating?.rating} tags={launch.contentRating?.tags} size="small" /></span>}
       {launch ? (
         <GameFrame launch={launch} title="Game" frame={frame} />
       ) : ended ? (

@@ -426,7 +426,7 @@ export function MarketplaceSupport() {
                 >
                   {(params.get("review")
                     ? ["fraud", "safety", "security", "rights"]
-                    : ["support", "refund", "fraud", "safety", "security", "rights"]
+                    : ["support", "refund", "fraud", "safety", "security", "rights", "rating"]
                   ).map(v => (
                     <option value={v} key={v}>
                       {marketLabel(v)}

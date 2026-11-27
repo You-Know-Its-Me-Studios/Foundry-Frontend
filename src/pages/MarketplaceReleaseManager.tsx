@@ -108,6 +108,9 @@ export function ReleaseManager({
     item => item.state === "published" && !item.replacedByReleaseId
   );
   const editableDraft = !selected || selected.state === "draft";
+  // A new release of a rated product asks whether the content changed in a way that affects the rating.
+  const asksRating = !!product.contentRating?.answeredAt && hasLiveRelease;
+  const [ratingChange, setRatingChange] = useState<"" | "yes" | "no">("");
   const [discardRelease, setDiscardRelease] = useState<{
     next?: MarketRelease;
   }>();
@@ -552,9 +555,27 @@ export function ReleaseManager({
                 >
                   Refresh Validation
                 </button>
+                {asksRating && (
+                  <fieldset className="market-rating-check">
+                    <legend>Did the content change in a way that affects the rating?</legend>
+                    <label className="checkbox-label">
+                      <input type="radio" name="release-rating-change" checked={ratingChange === "no"} onChange={() => setRatingChange("no")} />
+                      <span>No</span>
+                    </label>
+                    <label className="checkbox-label">
+                      <input type="radio" name="release-rating-change" checked={ratingChange === "yes"} onChange={() => setRatingChange("yes")} />
+                      <span>Yes</span>
+                    </label>
+                    {ratingChange === "yes" && (
+                      <p className="small muted">
+                        Answer the <a href="#rating">rating questions</a> again and apply the new rating, then publish.
+                      </p>
+                    )}
+                  </fieldset>
+                )}
                 <button
                   className="button"
-                  disabled={task.pending || publicationConflict || !selected.files.length}
+                  disabled={task.pending || publicationConflict || !selected.files.length || (asksRating && !ratingChange)}
                   onClick={() =>
                     setConfirm({
                       id: selected.id,
@@ -686,7 +707,8 @@ export function ReleaseManager({
                   releaseId,
                   confirm.scheduled,
                   expectedRevision,
-                  hasLiveRelease ? replacePrevious : false
+                  hasLiveRelease ? replacePrevious : false,
+                  asksRating ? ratingChange === "yes" : undefined
                 );
                 toast?.(confirm.scheduled ? "Release Scheduled!" : "Release Published!");
                 if (!confirm.scheduled && product.state === "published")

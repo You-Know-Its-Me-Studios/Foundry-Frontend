@@ -11,8 +11,7 @@ import { dollars, durationLabel, playApi, sizeLabel, studioApi, supportApi, type
 import { requestState, SupportThread } from "./support";
 import { PlayError, usePlayResource } from "./PlayPages";
 import { useSignIn } from "./PlayApp";
-import { ContentRatingField } from "../components/ContentRating";
-import { ratingInput } from "../domain/content-rating";
+import { RatingQuestions } from "../components/RatingQuestions";
 
 const CONTROLS = [["keyboard", "Keyboard"], ["gamepad", "Controller"], ["touch", "Touch"]] as const;
 const ORIENTATIONS = [["landscape", "Landscape"], ["portrait", "Portrait"], ["any", "Any orientation"]] as const;
@@ -46,8 +45,8 @@ function Section({ title, children, id }: { title: string; children: ReactNode; 
 }
 
 /** Uploads a ZIP in parts straight to private storage, then hands it to inspection. */
-async function uploadZip(gameId: string, slot: "build" | "demo", file: File, progress: (fraction: number) => void, signal: AbortSignal) {
-  const start = await studioApi.startUpload(gameId, slot, file, crypto.randomUUID());
+async function uploadZip(gameId: string, slot: "build" | "demo", file: File, progress: (fraction: number) => void, signal: AbortSignal, contentChanged?: boolean) {
+  const start = await studioApi.startUpload(gameId, slot, file, crypto.randomUUID(), contentChanged);
   const parts = [...start.parts.map(({ number, etag }) => ({ number, etag }))];
   for (let part = 1; part <= start.partCount; part++) {
     if (parts.some(value => value.number === part)) continue;
@@ -65,6 +64,9 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
   const live = slot === "build" ? studio.game.build : studio.game.demo, liveUpload = slot === "build" ? studio.uploads.build : studio.uploads.demo;
   const pending = slot === "build" ? studio.uploads.pendingBuild : studio.uploads.pendingDemo;
   const [progress, setProgress] = useState<number | null>(null);
+  // Replacing a rated game's build or demo asks whether the content changed in a way that affects the rating.
+  const asks = !!studio.game.contentRating?.answeredAt && !!live;
+  const [changed, setChanged] = useState<"" | "yes" | "no">("");
   const input = useRef<HTMLInputElement>(null), abort = useRef<AbortController>(null);
   useEffect(() => () => abort.current?.abort(), []);
   const pick = async (file: File | undefined) => {
@@ -72,8 +74,9 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
     abort.current = new AbortController();
     setProgress(0);
     try {
-      await uploadZip(studio.game.id, slot, file, setProgress, abort.current.signal);
-      toast("Uploaded. Inspection and Package X-Ray are running.");
+      await uploadZip(studio.game.id, slot, file, setProgress, abort.current.signal, asks ? changed === "yes" : undefined);
+      toast(asks && changed === "yes" ? "Uploaded. Answer the rating questions again to put it live." : "Uploaded. Inspection and Package X-Ray are running.");
+      setChanged("");
     } catch (error) {
       toast(error instanceof Error ? error.message : "The upload failed. Try again.");
     } finally {
@@ -115,10 +118,26 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
           <span style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
       )}
+      {studio.ratingDue.includes(slot) && (
+        <p className="play-note" role="status">This {slot} goes live after you answer the rating questions again.</p>
+      )}
+      {asks && (
+        <fieldset className="play-rating-check">
+          <legend>Did the content change in a way that affects the rating?</legend>
+          <label className="play-check">
+            <input type="radio" name={`rating-change-${slot}`} checked={changed === "no"} onChange={() => setChanged("no")} />
+            <span>No</span>
+          </label>
+          <label className="play-check">
+            <input type="radio" name={`rating-change-${slot}`} checked={changed === "yes"} onChange={() => setChanged("yes")} />
+            <span>Yes. I'll answer the rating questions again before it goes live.</span>
+          </label>
+        </fieldset>
+      )}
       <div className="play-actions">
-        <label className="play-button">
+        <label className="play-button" aria-disabled={asks && !changed ? true : undefined}>
           {live ? `Replace ${slot}` : `Upload ${slot}`}
-          <input ref={input} type="file" accept=".zip,application/zip" className="sr-only" disabled={progress !== null} onChange={event => pick(event.target.files?.[0])} />
+          <input ref={input} type="file" accept=".zip,application/zip" className="sr-only" disabled={progress !== null || (asks && !changed)} onChange={event => pick(event.target.files?.[0])} />
         </label>
         {progress !== null && <button type="button" className="play-button" onClick={() => abort.current?.abort()}>Cancel upload</button>}
       </div>
@@ -231,7 +250,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
   const { toast } = useApp();
   const genres = usePlayResource(() => playApi.genres(), []);
   const game = studio.game;
-  const [draft, setDraft] = useState(() => ({ contentRating: ratingInput(game.contentRating), title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, unlimited: game.unlimited, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
+  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, unlimited: game.unlimited, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft(current => ({ ...current, [key]: value }));
@@ -253,7 +272,6 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
       coverMediaId: cover?.id || "",
       screenshotMediaIds: shots.map(shot => shot.id),
       rightsConfirmed: draft.rightsConfirmed,
-      ...(draft.contentRating ? { contentRating: draft.contentRating } : {}),
       ...(draft.paid && draft.refundPolicyId ? { refundPolicyId: draft.refundPolicyId } : {}),
       revision: game.revision,
       ...(!game.publishedAt && draft.slug !== game.slug ? { slug: draft.slug } : {}),
@@ -336,7 +354,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
         </label>
       </Section>
       <Section title="Content rating">
-        <ContentRatingField value={draft.contentRating} floor={game.contentRating?.moderated || null} onChange={value => set("contentRating", value)} />
+        <RatingQuestions title="Rate your game" value={game.contentRating} onApply={async input => onSaved(await studioApi.rate(game.id, input))} />
       </Section>
       <Section title="Price">
         <div className="play-switch" role="radiogroup" aria-label="Price">

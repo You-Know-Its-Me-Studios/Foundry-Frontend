@@ -9,8 +9,8 @@ import { shareState } from "../components/ShareToAlloyModal";
 import { DataState } from "../components/ExpansionUI";
 import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
 import { marketLabel } from "../components/MarketplaceUI";
-import { ContentRatingField } from "../components/ContentRating";
-import { ratingInput } from "../domain/content-rating";
+import { RatingQuestions } from "../components/RatingQuestions";
+import { contentRatingApi } from "../services/content-rating";
 import {
   UpgradeLink,
   UsageWarnings,
@@ -303,7 +303,6 @@ export function MarketplaceEditor() {
         documentationUrl: p.documentationUrl,
         dependencies: p.dependencies,
         aiDisclosure: p.aiDisclosure,
-        ...(p.contentRating ? { contentRating: ratingInput(p.contentRating)! } : {}),
         rightsConfirmed: p.rightsConfirmed,
         ecosystem: p.ecosystem,
         taxCode: p.taxCode || "",
@@ -435,7 +434,7 @@ export function MarketplaceEditor() {
       "A preview with alt text",
     !form.rightsConfirmed && "Rights confirmed",
     !form.aiDisclosure.trim() && "AI involvement",
-    !form.contentRating && "A content rating",
+    !state.data?.product.contentRating?.answeredAt && "Answers to the rating questions",
     !packageReady && "A deliverable package",
     form.releaseState === "preorder" && !form.releaseDate && "A release date",
     paid && !sellReady && "The Ready to Sell checklist"
@@ -1170,11 +1169,18 @@ export function MarketplaceEditor() {
                     onChange={e => change({ aiDisclosure: e.target.value })}
                   />
                 </Field>
-                <ContentRatingField
-                  value={form.contentRating || null}
-                  floor={state.data?.product.contentRating?.moderated || null}
-                  onChange={contentRating => change({ contentRating })}
-                />
+                {id !== "new" && state.data?.product ? (
+                  <RatingQuestions
+                    title={form.category === "small-games" ? "Rate your game" : "Rate your product"}
+                    value={state.data.product.contentRating}
+                    onApply={async input => {
+                      await contentRatingApi.rateProduct(state.data!.product.id, input);
+                      await state.refresh();
+                    }}
+                  />
+                ) : (
+                  <p className="small muted">Save the draft, then rate it here. A rating is required before publishing.</p>
+                )}
                 <label className="checkbox-label market-consent">
                   <input
                     type="checkbox"

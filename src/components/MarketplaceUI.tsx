@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, useNavigate } from "./ApplicationNavigation";
-import { ContentRatingBadge } from "./ContentRating";
+import { RatingBadge } from "./RatingBadge";
 import {
   ArrowRight,
   ShoppingCart,
@@ -97,6 +97,7 @@ export const marketLabels: Record<string, string> = {
   safety: "Safety",
   security: "Security",
   rights: "Rights",
+  rating: "Wrong Rating",
   open: "Open",
   answered: "Answered",
   escalated: "Escalated",
@@ -207,7 +208,7 @@ export function MarketCard({
       <strong className="browse-card-price">{productPrice(product)}</strong>
       {/* Cards leave out the empty rating; the product page still says No Reviews Yet. */}
       {!!product.rating?.count && <MarketRatingSummary rating={product.rating} />}
-      <ContentRatingBadge value={product.contentRating} />
+      <RatingBadge rating={product.contentRating?.rating} tags={product.contentRating?.tags} size="small" />
       <CodingBadges product={product} />
       <p className="browse-card-description">{product.summary}</p>
       <div className="market-card-footer">
