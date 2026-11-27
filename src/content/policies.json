@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-12-27-ratings-1",
-    "publicVersion": "3.20",
+    "version": "2026-12-27-free-hours-1",
+    "publicVersion": "3.22",
     "effectiveAt": "2026-12-27T05:00:00.000Z",
     "revision": {
       "kind": "routine",
@@ -247,7 +247,7 @@
         "title": "Foundry Play",
         "paragraphs": [
           "Foundry Play (play.joinfoundry.xyz) is part of Foundry. It uses your Foundry account, and these Terms and the Community Guidelines apply to it. Games on Foundry Play run in your browser. Each game is published by its creator, not by Foundry, from the creator’s own store.",
-          "Free games. Each player gets 5 hours of play on free games each calendar month, resetting on the 1st (UTC). Only active play counts: time while the game’s page is open, the game has focus and you have used the keyboard, mouse, touch or a controller in the last minute. A creator may make a free game unlimited for everyone. Games you own and Play Pass don’t use free hours.",
+          "Free games. Each player gets 5 hours of play on free games each calendar month, resetting on the 1st (UTC). Only active play counts: time while the game’s page is open, the game has focus and you have used the keyboard, mouse, touch or a controller in the last minute. Games you own and Play Pass don’t use free hours.",
           "Demos. A paid game may have a demo. Each demo gives each player 15 minutes of play in all, once. Demo time is separate from free hours, and Play Pass doesn’t extend it.",
           "Buying games. A paid game is bought once from its creator through Foundry’s checkout. It stays in your Library with no time limit, under these Terms, the license shown at purchase and the refund policy shown at checkout. Updates the creator publishes are included. Paid games aren’t part of Play Pass. Foundry’s platform fee applies to the creator as on other sales on Foundry.",
           "Play Pass. Play Pass is a subscription that gives you unlimited time on free games. It is separate from Foundry Plus and Pro and can be held alongside either. It renews automatically each month or year, at the price shown when you subscribed, until you cancel. You can cancel at any time from your Play account; Play Pass then ends at the close of the period you have paid for, and payments already made aren’t refunded unless the law requires it. Your price stays the same while your subscription continues. If you cancel and subscribe again later, you pay the price in effect at that time. Taxes are calculated at checkout.",

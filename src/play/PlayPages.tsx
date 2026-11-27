@@ -437,7 +437,7 @@ const HELP: { slug: string; title: string; body: string[] }[] = [
   { slug: "free-hours", title: "Free hours", body: [
     "Everyone gets 5 hours of play on free games each month. The hours reset on the 1st of the month (UTC).",
     "Only real play counts: time while the game's tab is open, the game is focused and you have used the keyboard, mouse, touch or a controller in the last minute.",
-    "Some creators make their free game unlimited for everyone. Games you own and Play Pass never use free hours.",
+    "Play Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
   ] },
   { slug: "demos", title: "Demos", body: [
     "Paid games can have a demo. Each demo gives you 15 minutes of play in all, once. It doesn't use your free hours, and Play Pass doesn't extend it.",

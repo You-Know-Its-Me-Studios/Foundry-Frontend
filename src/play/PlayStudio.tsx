@@ -250,7 +250,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
   const { toast } = useApp();
   const genres = usePlayResource(() => playApi.genres(), []);
   const game = studio.game;
-  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, unlimited: game.unlimited, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
+  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft(current => ({ ...current, [key]: value }));
@@ -267,7 +267,6 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
       controls: draft.controls,
       orientation: draft.orientation,
       advanced: draft.advanced,
-      unlimited: !draft.paid && draft.unlimited,
       price: Number.isFinite(cents) ? cents : 0,
       coverMediaId: cover?.id || "",
       screenshotMediaIds: shots.map(shot => shot.id),
@@ -362,15 +361,10 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
           <button type="button" role="radio" aria-checked={draft.paid} className={draft.paid ? "is-active" : ""} onClick={() => set("paid", true)} disabled={game.state === "published"}>Paid</button>
         </div>
         {game.state === "published" && <p className="play-muted">Unpublish the game to switch between free and paid.</p>}
-        {draft.paid ? (
+        {draft.paid && (
           <label className="play-field">
             <span>Price (USD)</span>
             <input type="number" min={0.5} step={0.01} value={draft.price} onChange={event => set("price", event.target.value)} />
-          </label>
-        ) : (
-          <label className="play-check">
-            <input type="checkbox" checked={draft.unlimited} onChange={event => set("unlimited", event.target.checked)} />
-            <span>Unlimited for everyone: this game never uses players' 5 free hours a month.</span>
           </label>
         )}
         {draft.paid && studio.refundPolicies.length > 0 && (

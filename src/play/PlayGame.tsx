@@ -285,7 +285,6 @@ export function PlayGamePage() {
         {paid && !viewer.owned && !gated && (buying ? <BuyPanel slug={game.slug} onClose={() => setBuying(false)} /> : <button type="button" className="play-button play-button-accent play-button-large" onClick={() => (account ? setBuying(true) : signIn())}>Buy {priceLabel(game.price)}</button>)}
         {paid && !viewer.owned && game.demo && <p className="play-muted">The demo gives you 15 minutes of play.</p>}
         {paid && <p className="play-note">Paid games aren't included in Play Pass.</p>}
-        {!paid && game.unlimited && <p className="play-note">The creator made this game unlimited: it doesn't use your free hours.</p>}
         <button type="button" className="play-button" aria-pressed={viewer.wishlisted} onClick={wish}>
           <Heart size={16} weight={viewer.wishlisted ? "fill" : "regular"} aria-hidden="true" /> {viewer.wishlisted ? "On your wishlist" : "Add to wishlist"}
         </button>

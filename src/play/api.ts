@@ -25,7 +25,6 @@ export type PlayGame = {
   controls: ("keyboard" | "gamepad" | "touch")[];
   orientation: "landscape" | "portrait" | "any";
   advanced: boolean;
-  unlimited: boolean;
   cover?: MediaAttachment;
   screenshots: MediaAttachment[];
   build?: PlayBuildSummary;
@@ -69,7 +68,7 @@ export type PlayGamePage = {
 export type PlayMeterState =
   | { kind: "free"; remaining: number; limit: number; resetsAt: string }
   | { kind: "demo"; remaining: number; limit: number }
-  | { kind: "owned" | "pass" | "unlimited" | "preview" };
+  | { kind: "owned" | "pass" | "preview" };
 export type PlayLaunch = { mode: "game" | "demo"; advanced: boolean; meter: PlayMeterState; contentRating?: ContentRatingView | null; url: string; renewUrl: string; gamesOrigin: string; expiresAt: string };
 /** Free-game time this month, and whether Play Pass makes it unlimited. */
 export type PlayFreeMeter = { pass: boolean; free: { used: number; limit: number; remaining: number; resetsAt: string } };
@@ -149,7 +148,6 @@ export type StudioGameInput = Partial<{
   controls: PlayGame["controls"];
   orientation: PlayGame["orientation"];
   advanced: boolean;
-  unlimited: boolean;
   price: number;
   coverMediaId: string;
   screenshotMediaIds: string[];
