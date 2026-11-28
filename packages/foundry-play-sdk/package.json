@@ -1,6 +1,6 @@
 {
   "name": "@foundry-play/sdk",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Foundry Play Platform SDK, CLI validator, local emulator, Multi-Player Room Lab, and engine adapters for browser games on play.joinfoundry.xyz.",
   "homepage": "https://play.joinfoundry.xyz",
   "license": "MIT",

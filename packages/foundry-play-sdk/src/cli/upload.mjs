@@ -272,6 +272,92 @@ export async function uploadStudioImage({
   };
 }
 
+export function formatProgressBar(percent, { width = 24, label = "", elapsedSec = null, etaSec = null } = {}) {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  const filled = Math.round((clamped / 100) * width);
+  const bar = `${"#".repeat(filled)}${"-".repeat(Math.max(0, width - filled))}`;
+  const pct = String(clamped).padStart(3, " ");
+  const parts = [`[${bar}] ${pct}%`];
+  if (label) parts.push(label);
+  if (elapsedSec !== null) {
+    const timing = etaSec !== null && etaSec > 0 && clamped < 100 ? `${elapsedSec}s (~${etaSec}s left)` : `${elapsedSec}s`;
+    parts.push(timing);
+  }
+  return parts.join(" | ");
+}
+
+function stageWindowFor(pendingUpload) {
+  const state = pendingUpload?.state || "";
+  const stage = pendingUpload?.processing?.stage || "";
+  if (stage === "saving") return { min: 92, max: 98, label: "Saving optimized build to storage" };
+  if (stage === "repackaging") return { min: 64, max: 92, label: "Brotli-11 repackaging build assets" };
+  if (stage === "verifying") return { min: 58, max: 66, label: "Checking build structure & manifest" };
+  if (stage === "scan_passed" || state === "inspection_passed") {
+    return { min: 55, max: 95, label: "Package X-Ray passed; Brotli-11 repackaging" };
+  }
+  if (stage === "scanning" || state === "inspecting" || state === "scanning") {
+    return { min: 18, max: 54, label: "Running security scan & Package X-Ray" };
+  }
+  return { min: 5, max: 18, label: "Queued for security scan" };
+}
+
+export function estimateBuildProgress(
+  pendingUpload,
+  { elapsedMs = 0, estimatedTotalMs = 35_000, previousPercent = 0, stageElapsedMs = elapsedMs } = {},
+) {
+  const window = stageWindowFor(pendingUpload);
+  const serverPct =
+    typeof pendingUpload?.processing?.percent === "number" && Number.isFinite(pendingUpload.processing.percent)
+      ? Math.max(0, Math.min(99, Math.round(pendingUpload.processing.percent)))
+      : null;
+  const label = pendingUpload?.processing?.detail || window.label;
+
+  // Smoothly advance inside the current stage window so the bar reflects real server stages
+  // while still giving continuous progress feedback while a heavy step (scan/Brotli) runs.
+  const stageSpan = Math.max(1, window.max - window.min);
+  const stageBudgetMs = Math.max(8_000, estimatedTotalMs * (stageSpan / 100));
+  const stageFrac = 1 - Math.exp((-1.8 * Math.max(0, stageElapsedMs)) / stageBudgetMs);
+  const estimatedInWindow = window.min + Math.round(stageSpan * Math.min(0.95, stageFrac));
+
+  const floor = serverPct !== null ? Math.max(serverPct, window.min) : window.min;
+  const candidate = serverPct !== null ? Math.max(serverPct, Math.min(window.max, estimatedInWindow)) : estimatedInWindow;
+  const percent = Math.max(previousPercent, Math.min(99, Math.max(floor, candidate)));
+
+  const elapsedSec = Math.max(0, Math.round(elapsedMs / 1000));
+  let etaSec = null;
+  if (percent >= 8 && percent < 99 && elapsedMs >= 2000) {
+    const rateEstimateSec = Math.round(((elapsedMs / percent) * (100 - percent)) / 1000);
+    const sizeEstimateSec = Math.max(1, Math.round((estimatedTotalMs * ((100 - percent) / 100)) / 1000));
+    etaSec = Math.max(1, Math.min(300, Math.round(rateEstimateSec * 0.65 + sizeEstimateSec * 0.35)));
+  }
+  return { percent, label, elapsedSec, etaSec, stageKey: pendingUpload?.processing?.stage || pendingUpload?.state || "queued" };
+}
+
+function createLineReporter(quiet) {
+  const isTty = !!process.stdout.isTTY;
+  let lastLen = 0;
+  let lastLine = "";
+  return {
+    update(line) {
+      if (quiet) return;
+      if (isTty) {
+        const pad = lastLen > line.length ? " ".repeat(lastLen - line.length) : "";
+        process.stdout.write(`\r${line}${pad}`);
+        lastLen = Math.max(lastLen, line.length);
+      } else if (line !== lastLine) {
+        process.stdout.write(`${line}\n`);
+      }
+      lastLine = line;
+    },
+    finish(finalLine) {
+      if (quiet) return;
+      if (finalLine) this.update(finalLine);
+      if (isTty && lastLen > 0) process.stdout.write("\n");
+      lastLen = 0;
+    },
+  };
+}
+
 export async function waitForBuildUpload({
   gameId,
   uploadId,
@@ -279,19 +365,30 @@ export async function waitForBuildUpload({
   token,
   apiBase = "https://api.joinfoundry.xyz",
   pollIntervalMs = 1500,
-  timeoutMs = 180_000,
+  timeoutMs = 300_000,
+  zipBytes = 0,
   quiet = false,
 }) {
-  const deadline = Date.now() + timeoutMs;
+  const startedAt = Date.now();
+  const deadline = startedAt + timeoutMs;
   const pendingKey = slot === "demo" ? "pendingDemo" : "pendingBuild";
+  const sizeMb = Math.max(1, (zipBytes || 0) / (1024 * 1024));
+  const estimatedTotalMs = Math.max(18_000, Math.min(240_000, Math.round(12_000 + sizeMb * 650)));
+  const reporter = createLineReporter(quiet);
   let lastStudio = null;
+  let lastPercent = 0;
+  let lastStageKey = "";
+  let stageStartedAt = startedAt;
 
   while (Date.now() < deadline) {
     lastStudio = await getStudioGame({ gameId, token, apiBase });
     const liveUpload = lastStudio.uploads?.[slot];
     const pendingUpload = lastStudio.uploads?.[pendingKey];
+    const nowMs = Date.now();
+    const elapsedSec = Math.max(0, Math.round((nowMs - startedAt) / 1000));
 
     if (liveUpload?.id === uploadId) {
+      reporter.finish(formatProgressBar(100, { label: "Build ready in Play Studio", elapsedSec }));
       return {
         live: true,
         state: "live",
@@ -302,11 +399,13 @@ export async function waitForBuildUpload({
     if (pendingUpload?.id === uploadId) {
       const failedStates = ["inspection_failed", "failed", "threat_detected", "review_required"];
       if (failedStates.includes(pendingUpload.state) || failedStates.includes(pendingUpload.inspectionState)) {
+        reporter.finish();
         throw new Error(
           `Uploaded ${slot} failed Play inspection: ${pendingUpload.validationError || pendingUpload.inspectionState || pendingUpload.state}`,
         );
       }
       if (lastStudio.ratingDue?.includes(slot)) {
+        reporter.finish(formatProgressBar(100, { label: "Waiting for content rating answers in Play Studio", elapsedSec }));
         return {
           live: false,
           state: "awaiting_rating_answers",
@@ -315,19 +414,47 @@ export async function waitForBuildUpload({
           pending: pendingUpload,
         };
       }
+      const stageKey = pendingUpload.processing?.stage || pendingUpload.state || "queued";
+      if (stageKey !== lastStageKey) {
+        lastStageKey = stageKey;
+        stageStartedAt = nowMs;
+      }
+      const prog = estimateBuildProgress(pendingUpload, {
+        elapsedMs: nowMs - startedAt,
+        stageElapsedMs: nowMs - stageStartedAt,
+        estimatedTotalMs,
+        previousPercent: lastPercent,
+      });
+      lastPercent = prog.percent;
+      reporter.update(
+        formatProgressBar(prog.percent, {
+          label: prog.label,
+          elapsedSec: prog.elapsedSec,
+          etaSec: prog.etaSec,
+        }),
+      );
     } else if (!pendingUpload && lastStudio.game?.[slot]) {
+      reporter.finish(formatProgressBar(100, { label: "Build ready in Play Studio", elapsedSec }));
       return {
         live: true,
         state: "live",
         studio: lastStudio,
         build: lastStudio.game[slot],
       };
+    } else {
+      const prog = estimateBuildProgress(null, {
+        elapsedMs: nowMs - startedAt,
+        stageElapsedMs: nowMs - stageStartedAt,
+        estimatedTotalMs,
+        previousPercent: lastPercent,
+      });
+      lastPercent = prog.percent;
+      reporter.update(formatProgressBar(prog.percent, { label: prog.label, elapsedSec: prog.elapsedSec, etaSec: prog.etaSec }));
     }
 
-    if (!quiet) process.stdout.write(".");
     await delay(pollIntervalMs);
   }
-  if (!quiet) process.stdout.write("\n");
+  reporter.finish();
   return {
     live: false,
     state: "inspecting",
@@ -393,6 +520,10 @@ export async function uploadBuild({
     retryable: true,
   });
   const completedParts = [...(start.parts || [])];
+  const uploadReporter = createLineReporter(quiet);
+  const uploadStartedAt = Date.now();
+  const totalMb = (zipBuffer.length / (1024 * 1024)).toFixed(2);
+  let uploadedBytes = completedParts.reduce((sum, p) => sum + (p.size || 0), 0);
 
   for (let part = 1; part <= start.partCount; part++) {
     if (completedParts.some(p => p.number === part)) continue;
@@ -404,27 +535,56 @@ export async function uploadBuild({
     });
     const begin = (part - 1) * start.partSize;
     const slice = zipBuffer.subarray(begin, Math.min(zipBuffer.length, begin + start.partSize));
-    if (!quiet) {
-      console.log(`  Uploading part ${part}/${start.partCount} (${(slice.byteLength / (1024 * 1024)).toFixed(2)} MB)...`);
-    }
+    const prePct = Math.min(99, Math.round((uploadedBytes / Math.max(1, zipBuffer.length)) * 100));
+    uploadReporter.update(
+      formatProgressBar(prePct, {
+        label: `Uploading part ${part}/${start.partCount} (${(uploadedBytes / (1024 * 1024)).toFixed(2)} / ${totalMb} MB)`,
+        elapsedSec: Math.round((Date.now() - uploadStartedAt) / 1000),
+      }),
+    );
     const put = await fetch(url, {
       method: "PUT",
       headers: { "Content-Length": String(slice.byteLength) },
       body: slice,
     });
-    if (!put.ok) throw new Error(`Part ${part}/${start.partCount} PUT failed (${put.status})`);
+    if (!put.ok) {
+      uploadReporter.finish();
+      throw new Error(`Part ${part}/${start.partCount} PUT failed (${put.status})`);
+    }
     const etag = (put.headers.get("etag") || "").trim();
-    if (!etag) throw new Error(`Part ${part}/${start.partCount} did not return an ETag.`);
+    if (!etag) {
+      uploadReporter.finish();
+      throw new Error(`Part ${part}/${start.partCount} did not return an ETag.`);
+    }
+    uploadedBytes = Math.min(zipBuffer.length, uploadedBytes + slice.byteLength);
     completedParts.push({ number: part, etag });
+    const postPct = Math.min(99, Math.round((uploadedBytes / Math.max(1, zipBuffer.length)) * 100));
+    uploadReporter.update(
+      formatProgressBar(postPct, {
+        label: `Uploaded part ${part}/${start.partCount} (${(uploadedBytes / (1024 * 1024)).toFixed(2)} / ${totalMb} MB)`,
+        elapsedSec: Math.round((Date.now() - uploadStartedAt) / 1000),
+      }),
+    );
   }
 
-  if (!quiet) console.log("Finalizing upload...");
+  uploadReporter.update(
+    formatProgressBar(99, {
+      label: "Finalizing upload...",
+      elapsedSec: Math.round((Date.now() - uploadStartedAt) / 1000),
+    }),
+  );
   const done = await apiJson(`${base}/api/play/studio/uploads/${encodeURIComponent(start.id)}/complete`, {
     method: "POST",
     token,
     body: { parts: completedParts.sort((a, b) => a.number - b.number) },
     retryable: true,
   });
+  uploadReporter.finish(
+    formatProgressBar(100, {
+      label: `Uploaded ${totalMb} MB`,
+      elapsedSec: Math.round((Date.now() - uploadStartedAt) / 1000),
+    }),
+  );
 
   if (!wait) {
     if (!quiet) {
@@ -438,7 +598,6 @@ export async function uploadBuild({
     };
   }
 
-  if (!quiet) process.stdout.write("Inspecting build (Package X-Ray + Brotli-11)");
   const settled = await waitForBuildUpload({
     gameId,
     uploadId: done.id,
@@ -447,10 +606,10 @@ export async function uploadBuild({
     apiBase: base,
     pollIntervalMs,
     timeoutMs,
+    zipBytes: zipBuffer.length,
     quiet,
   });
   if (!quiet) {
-    console.log("");
     if (settled.live) {
       const score = settled.build?.performanceScore != null ? ` | Performance Score: ${settled.build.performanceScore}/100` : "";
       const fast = settled.build?.loadsFast ? " | Loads Fast: YES" : "";

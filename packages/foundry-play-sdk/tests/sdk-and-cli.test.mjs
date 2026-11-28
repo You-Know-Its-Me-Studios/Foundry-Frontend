@@ -10,7 +10,7 @@ import { inspectImageFile, scanProjectImages } from "../src/cli/images.mjs";
 import { initProject } from "../src/cli/init.mjs";
 import { startPreview } from "../src/cli/preview.mjs";
 import { inspectProjectForPublish, parsePriceToCents, publishGame } from "../src/cli/publish.mjs";
-import { packCleanZip } from "../src/cli/upload.mjs";
+import { estimateBuildProgress, formatProgressBar, packCleanZip } from "../src/cli/upload.mjs";
 import { validateBuild } from "../src/cli/validate.mjs";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -72,6 +72,7 @@ test("CLI init + validate certifies vanilla-ts and multiplayer-ts with 100/100 a
   }
 });
 
+
 test("CLI validate catches FP003 external URL, FP004 raw WebSocket, FP005 root-absolute path, FP010 bad ext, FP103/FP104 warnings", () => {
   const tmp = mkdtempSync(join(tmpdir(), "fp-bad-build-"));
   try {
@@ -97,6 +98,7 @@ test("CLI validate catches FP003 external URL, FP004 raw WebSocket, FP005 root-a
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
 
 test("Local Emulator enforces zero-network CSP and relays multiplayer binary frames + host migration", async () => {
   const tmp = mkdtempSync(join(tmpdir(), "fp-preview-test-"));
@@ -230,6 +232,7 @@ test("CLI image inspection and project scanner enforce 16:10 >= 640x400 cover di
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
 
 test("CLI publish --inspect and full agent publish workflow upload cover, metadata, and build ZIP cleanly", async () => {
   const tmp = mkdtempSync(join(tmpdir(), "fp-pub-test-"));
@@ -435,4 +438,24 @@ test("ZIP target inspection scans the ZIP's folder, ignores dot-directories, and
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test("progress bar formatting and server-stage progress estimates advance monotonically up to 100%", () => {
+  const bar0 = formatProgressBar(0, { width: 10, label: "Queued", elapsedSec: 1 });
+  assert.equal(bar0, "[----------]   0% | Queued | 1s");
+
+  const bar68 = formatProgressBar(68, { width: 10, label: "Brotli-11 repackaging (84/159 files)", elapsedSec: 18, etaSec: 9 });
+  assert.equal(bar68, "[#######---]  68% | Brotli-11 repackaging (84/159 files) | 18s (~9s left)");
+
+  const bar100 = formatProgressBar(100, { width: 10, label: "Build ready in Play Studio", elapsedSec: 27, etaSec: 0 });
+  assert.equal(bar100, "[##########] 100% | Build ready in Play Studio | 27s");
+
+  const s1 = estimateBuildProgress({ state: "quarantined", processing: { stage: "queued", percent: 5, detail: "Queued for security scan" } }, { elapsedMs: 1000, previousPercent: 0 });
+  const s2 = estimateBuildProgress({ state: "inspecting", processing: { stage: "scanning", percent: 25, detail: "Running security scan & Package X-Ray" } }, { elapsedMs: 6000, previousPercent: s1.percent });
+  const s3 = estimateBuildProgress({ state: "inspection_passed", processing: { stage: "repackaging", percent: 78, detail: "Brotli-11 repackaging (80/159 files)" } }, { elapsedMs: 18000, previousPercent: s2.percent });
+  assert.ok(s1.percent >= 5 && s1.percent < s2.percent);
+  assert.ok(s2.percent >= 25 && s2.percent < s3.percent);
+  assert.ok(s3.percent >= 78 && s3.percent <= 99);
+  assert.equal(s3.label, "Brotli-11 repackaging (80/159 files)");
+  assert.ok(typeof s3.etaSec === "number" && s3.etaSec >= 1);
 });

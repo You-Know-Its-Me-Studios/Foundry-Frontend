@@ -121,8 +121,27 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
       {pending && (
         <div className="play-upload-pending" role="status">
           <p>
-            <strong>{pending.name}</strong> · {working(pending) ? "Checking…" : pending.state === "inspection_failed" ? "Didn't pass" : pending.state.replace(/_/g, " ")}
+            <strong>{pending.name}</strong> ·{" "}
+            {working(pending)
+              ? pending.processing?.detail
+                ? `${pending.processing.detail} (${Math.min(99, Math.max(0, Math.round(pending.processing.percent)))}%)`
+                : "Checking…"
+              : pending.state === "inspection_failed"
+                ? "Didn't pass"
+                : pending.state.replace(/_/g, " ")}
           </p>
+          {working(pending) && pending.processing && (
+            <div
+              className="play-meter-bar"
+              role="progressbar"
+              aria-label="Build processing progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(99, Math.max(0, Math.round(pending.processing.percent)))}
+            >
+              <span style={{ width: `${Math.min(99, Math.max(2, Math.round(pending.processing.percent)))}%` }} />
+            </div>
+          )}
           {pending.validationError && <p className="play-form-error">{pending.validationError}</p>}
           {pending.state === "inspection_failed" && <button type="button" className="play-button" onClick={() => retry(pending)}>Retry inspection</button>}
           {working(pending) && <p className="play-muted">The current {slot} keeps playing until this one passes.</p>}

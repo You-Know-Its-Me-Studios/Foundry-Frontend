@@ -260,8 +260,18 @@ export const clockLabel = (seconds: number) => `${Math.floor(Math.max(0, seconds
 
 export const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
-/** One upload of a build or demo, with its inspection and Package X-Ray. */
-export type StudioUpload = { id: string; name: string; size: number; state: string; inspectionState?: string; validationError?: string; xray?: PlayXRay; updatedAt: string };
+/** One upload of a build or demo, with its inspection, stage progress, and Package X-Ray. */
+export type StudioUpload = {
+  id: string;
+  name: string;
+  size: number;
+  state: string;
+  inspectionState?: string;
+  validationError?: string;
+  processing?: { stage: string; percent: number; detail?: string };
+  xray?: PlayXRay;
+  updatedAt: string;
+};
 export type StudioGame = {
   game: PlayGame;
   sale?: PlayActiveSale | null;
