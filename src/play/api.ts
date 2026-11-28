@@ -4,6 +4,7 @@ import type { ContentRatingView, RatingAnswersInput } from "../domain/content-ra
 
 export type PlayGenre = { value: string; label: string };
 export type PlayCreator = { id: string; name: string; handle: string; avatarMediaId?: string };
+export type PlayProfile = PlayCreator & { playDisplayName?: string | null; foundryName?: string };
 export type PlayBuildSummary = {
   size: number;
   fileCount: number;
@@ -188,7 +189,7 @@ export type PlayFreeMeter = { pass: boolean; free: { used: number; limit: number
 export type PlayReview = { id: string; rating: number; text: string; authorName: string; acquisition: string; createdAt: string; updatedAt: string };
 export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: boolean; lastPlayedAt?: string; demoRemaining: number | null };
 export type PlayNotification = { id: string; kind: string; title: string; body: string; path: string; read: boolean; createdAt: string };
-export type PlayMe = ({ signedIn: false } | { signedIn: true; profile: PlayCreator | null; unread: number }) & { meter?: PlayFreeMeter };
+export type PlayMe = ({ signedIn: false } | { signedIn: true; profile: PlayProfile | null; unread: number }) & { meter?: PlayFreeMeter };
 /** A purchase quote: the total and the exact consent wording the buyer agrees to. */
 export type PlayQuote = { id: string; total: number; subtotal: number; discount?: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string; refundPolicy: { title: string; text: string } | null };
 export type PlayPassOffer = { tier: "founding" | "regular"; returning: boolean; available: boolean; monthly: number; annual: number; regular: { monthly: number; annual: number } };

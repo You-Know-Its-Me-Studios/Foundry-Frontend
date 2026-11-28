@@ -12,30 +12,33 @@ import { PlayError, usePlayResource } from "./PlayPages";
 import { usePlayMe, useSignIn } from "./PlayApp";
 
 const SecurityControls = lazy(() => import("../pages/Security").then(module => ({ default: module.SecurityControls })));
-/** The same profile record Foundry and Alloy edit. */
-const updateProfile = (patch: { name?: string; avatarMediaId?: string }) => request<{ name: string }>("/play/profile", "PATCH", patch);
+/** Updates the player's separate Play display name and shared profile photo. */
+const updateProfile = (patch: { name?: string; avatarMediaId?: string }) =>
+  request<{ name: string; playDisplayName?: string | null }>("/play/profile", "PATCH", patch);
 
 function ProfileForm() {
-  const person = usePerson(), { refresh, toast } = useApp(), { reload } = usePlayMe();
-  const [name, setName] = useState(person?.name || ""), [error, setError] = useState(""), [busy, setBusy] = useState(false), [uploading, setUploading] = useState(false);
-  useEffect(() => setName(person?.name || ""), [person?.id, person?.name]);
-  if (!person) return <PlayLoader label="Loading your profile…" />;
-  const saved = async (message: string) => {
-    await refresh();
-    reload();
-    toast(message);
-  };
+  const person = usePerson(), { refresh, toast } = useApp(), { me, reload } = usePlayMe();
+  const playProfile = me?.signedIn ? me.profile : null;
+  const currentPlayName = playProfile?.playDisplayName || playProfile?.name || person?.name || "";
+  const foundryName = playProfile?.foundryName || person?.name || "";
+  const hasCustomPlayName = Boolean(playProfile?.playDisplayName);
+  const [name, setName] = useState(currentPlayName), [error, setError] = useState(""), [busy, setBusy] = useState(false), [uploading, setUploading] = useState(false);
+  useEffect(() => setName(currentPlayName), [person?.id, currentPlayName]);
+  if (!person || !me) return <PlayLoader label="Loading your profile…" />;
+  const normalized = name.trim().replace(/\s+/g, " ");
+  const unchanged = hasCustomPlayName && normalized === playProfile?.playDisplayName;
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const next = name.trim();
-    if (next === person.name) return;
+    if (unchanged) return;
     setBusy(true);
     setError("");
     try {
-      await updateProfile({ name: next });
-      await saved("Your name was saved.");
+      await updateProfile({ name: normalized });
+      setName(normalized);
+      reload();
+      toast("Your Play display name was saved.");
     } catch (failure) {
-      setError(failure instanceof ServiceError && failure.fields.name ? failure.fields.name : failure instanceof Error ? failure.message : "Your name didn't save. Try again.");
+      setError(failure instanceof ServiceError && failure.fields.name ? failure.fields.name : failure instanceof Error ? failure.message : "Your Play display name didn't save. Try again.");
     } finally {
       setBusy(false);
     }
@@ -43,9 +46,9 @@ function ProfileForm() {
   return (
     <section className="play-card play-profile-form" aria-label="Profile">
       <h2>Profile</h2>
-      <p className="play-muted">Your name and photo on Play, Foundry and Alloy.</p>
+      <p className="play-muted">Your Play display name is shown in games, multiplayer rooms, chat, leaderboards and reviews, separate from your Foundry and Alloy name. Your profile photo is shared across Play, Foundry and Alloy.</p>
       <ProfilePhotoField
-        profile={person}
+        profile={{ ...person, name: currentPlayName }}
         actionLabel="Change Photo"
         removeLabel="Remove"
         disabled={busy}
@@ -53,17 +56,28 @@ function ProfileForm() {
         onChange={id => {
           setBusy(true);
           updateProfile({ avatarMediaId: id || "" })
-            .then(() => saved(id ? "Your photo was saved." : "Your photo was removed."), failure => toast(failure instanceof Error ? failure.message : "Your photo didn't save. Try again."))
+            .then(async () => {
+              await refresh();
+              reload();
+              toast(id ? "Your photo was saved." : "Your photo was removed.");
+            }, failure => toast(failure instanceof Error ? failure.message : "Your photo didn't save. Try again."))
             .finally(() => setBusy(false));
         }}
       />
       <form onSubmit={submit} noValidate>
         <label className="play-field">
-          <span>Display name</span>
-          <input value={name} minLength={2} maxLength={80} required autoComplete="name" aria-invalid={!!error} onChange={event => { setName(event.target.value); setError(""); }} />
+          <span>Play display name</span>
+          <input value={name} minLength={2} maxLength={40} required autoComplete="nickname" aria-invalid={!!error} onChange={event => { setName(event.target.value); setError(""); }} />
         </label>
+        {foundryName && (
+          <p className="play-muted">
+            {hasCustomPlayName
+              ? `Separate from your Foundry and Alloy name (${foundryName}).`
+              : `Using your Foundry and Alloy name (${foundryName}) until you save a separate Play name.`}
+          </p>
+        )}
         {error && <p className="play-form-error" role="alert">{error}</p>}
-        <button type="submit" className="play-button play-button-accent" disabled={busy || uploading || name.trim().length < 2 || name.trim() === person.name}>Save name</button>
+        <button type="submit" className="play-button play-button-accent" disabled={busy || uploading || normalized.length < 2 || unchanged}>Save Play name</button>
       </form>
     </section>
   );
@@ -216,8 +230,8 @@ function Purchases() {
   );
 }
 
-/** The player's account on Play: profile, sign-in security, Play emails and sign-out. Each
- * setting writes to the one Foundry account, so it matches on Foundry and Alloy. */
+/** The player's account on Play: separate Play display name, shared photo and sign-in security,
+ * Play emails and sign-out. */
 export function PlayAccount() {
   const { account, toast } = useApp(), { reload } = usePlayMe(), signIn = useSignIn(), navigate = useNavigate();
   if (!account)

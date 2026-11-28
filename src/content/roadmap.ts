@@ -22,6 +22,15 @@ export const roadmapStageLabels: Record<RoadmapStage, string> = {
 /** Within a stage, items appear in this order: the most important first. */
 export const roadmap: RoadmapItem[] = [
   {
+    id: "foundry-play",
+    stage: "building",
+    title: "Foundry Play",
+    summary:
+      "Browser game hosting and distribution for Foundry creators, with free and paid games, live room chat and voice, cloud saves, achievements, leaderboards, an SDK and CLI, and MCP docs for coding agents. Currently in final testing and optimization ahead of launch.",
+    area: "Play",
+    date: "2026-11-29"
+  },
+  {
     id: "amity-ai",
     stage: "building",
     title: "Amity AI",
