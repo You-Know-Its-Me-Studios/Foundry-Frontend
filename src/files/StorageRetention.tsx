@@ -122,21 +122,15 @@ function StorageDetails({ value }: { value: Retention }) {
         </p>
       )}
       <p>
-        If you go over your storage, your oldest uploads are removed first. Buyer deliveries and
-        signed records are never removed.
+        If you go over your storage allowance, your existing files stay readable and exportable, and
+        new uploads are paused until you free space or upgrade. Foundry never deletes your files
+        automatically on downgrade. Buyer deliveries and signed records stay protected separately.
       </p>
       {value.overQuota && (
         <p role="status">
-          You’re over your storage, so new uploads are blocked.{" "}
-          {value.deadline ? (
-            <>
-              Free up space before{" "}
-              <time dateTime={value.deadline}>{new Date(value.deadline).toLocaleString()}</time>, or
-              your oldest uploads will be removed.
-            </>
-          ) : (
-            "Nothing will be removed before the updated Terms apply to your account."
-          )}
+          You’re over your storage allowance, so new uploads are paused. Download or remove files
+          you no longer need, or restore a higher plan to resume uploading. Existing files remain
+          safe and readable.
         </p>
       )}
       {!value.overQuota && value.nextStorageBytes !== undefined && (
@@ -151,8 +145,8 @@ function StorageDetails({ value }: { value: Retention }) {
               </time>
             </>
           )}
-          , your storage becomes {size(value.nextStorageBytes)}. Canceling doesn’t start a removal
-          deadline.
+          , your storage becomes {size(value.nextStorageBytes)}. Existing files remain readable and
+          exportable; new uploads pause only if you are over quota.
         </p>
       )}
       <Link className="button subtle" to="/pricing">

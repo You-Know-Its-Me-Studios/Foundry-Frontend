@@ -239,6 +239,9 @@ export const playApi = {
   /** Reports up to a minute of active play; the reply says how much time is left. */
   heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string, keepalive = false) =>
     request<{ meter: PlayMeterState }>(`/play/games/${id(slug)}/heartbeat`, "POST", { mode, seconds, session }, keepalive ? { keepalive: true } : {}),
+  /** Lightweight 15s presence ping keeping the 45s live-player clock accurate without metering writes. */
+  presence: (slug: string, mode: "game" | "demo" = "game") =>
+    request<{ live: boolean }>(`/play/games/${id(slug)}/presence`, "POST", { mode }),
   leave: (slug: string, keepalive = true) =>
     request<{ left: boolean }>(`/play/games/${id(slug)}/leave`, "POST", {}, keepalive ? { keepalive: true } : {}),
   quote: (slug: string) => request<PlayQuote>(`/play/games/${id(slug)}/quote`, "POST", {}),
@@ -374,13 +377,17 @@ export type StudioOrder = {
 export type SupportMessage = { id: string; senderId?: string; authorId?: string; body?: string; createdAt?: string };
 /** Support and refunds: the Marketplace's own endpoints. */
 export const supportApi = {
-  requestRefund: (input: { productId: string; orderId: string; subject: string; text: string }) => request<PlayRequest>("/marketplace/support", "POST", { ...input, kind: "refund" }),
+  requestRefund: (input: { productId: string; orderId: string; subject: string; text: string; appeal?: boolean }) => request<PlayRequest>("/marketplace/support", "POST", { ...input, kind: "refund" }),
   messages: (ticketId: string) => request<{ messages: SupportMessage[]; nextBefore?: string }>(`/marketplace/support/${id(ticketId)}/messages`),
   reply: (ticketId: string, body: string) => request(`/marketplace/support/${id(ticketId)}/messages`, "POST", { clientId: crypto.randomUUID(), body }),
   escalate: (ticketId: string) => request<PlayRequest>(`/marketplace/support/${id(ticketId)}/escalate`, "POST"),
   resolve: (ticketId: string, reason: string) => request<PlayRequest>(`/marketplace/support/${id(ticketId)}/resolve`, "POST", { reason }),
   refund: (orderId: string, input: { requestId: string; reason: string; ticketId?: string; allocations: { lineId: string; amount: number }[] }) => request(`/marketplace/orders/${id(orderId)}/refunds`, "POST", input),
-  orders: () => request<{ items: StudioOrder[] }>("/play/studio/orders"),
+  orders: (cursor?: string, limit = 50) => {
+    const qs = new URLSearchParams({ limit: String(limit) });
+    if (cursor) qs.set("cursor", cursor);
+    return request<{ items: StudioOrder[]; nextCursor: string | null }>(`/play/studio/orders?${qs.toString()}`);
+  },
 };
 export type PlaySdkBoot = {
   gameId: string;

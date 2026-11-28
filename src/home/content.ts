@@ -1,11 +1,11 @@
-const headlineLead = "Ship dev tools,",
-  headlineHighlight = "agent hooks & games.";
+const headlineLead = "Find a teammate for the project",
+  headlineHighlight = "you're already building.";
 export const homeCopy = {
   headlineLead,
   headlineHighlight,
   headline: `${headlineLead} ${headlineHighlight}`,
   introduction:
-    "Sell with every download inspected by Package X-Ray, direct Stripe payouts and low platform fees. Build in Alloy workspaces made for people and coding agents, with shared context, scope locks and session handoffs. Show what you've shipped on a proof-of-work profile.",
+    "Inspect real builds, scoped roles, and explicit contribution terms before you commit. Collaborate in Alloy workspaces with shared context and decision anchors, publish instant browser builds on Foundry Play, and keep verifiable release credit on your profile.",
   description:
-    "Sell indie software, dev tools and games with every download inspected by Package X-Ray and direct Stripe payouts. Build with people and coding agents in Alloy."
+    "Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play."
 };

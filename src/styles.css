@@ -22,9 +22,9 @@ html[data-alloy-layout] {
   --foundry-text: #1f2623;
   --foundry-muted: #60665f;
   --foundry-line: #d9dcd2;
-  --foundry-accent: #b5472e;
-  --foundry-accent-hover: #9d3a25;
-  --foundry-accent-pressed: #85311f;
+  --foundry-accent: #91412c;
+  --foundry-accent-hover: #7c3523;
+  --foundry-accent-pressed: #672b1c;
   --foundry-accent-soft: #f5e7e0;
   --foundry-selected: #f5e7e0;
   --foundry-selected-text: #6d2d1d;

@@ -65,14 +65,22 @@ export function RefundRequest({ order, onChange }: { order: PlayPurchase; onChan
   const [open, setOpen] = useState(false), [showThread, setShowThread] = useState(false);
   const [text, setText] = useState(""), [busy, setBusy] = useState(false);
   const ticket = order.refundRequest;
+  const isAppeal = Boolean(ticket && ticket.state === "resolved");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!order.productId) return;
     setBusy(true);
     try {
-      await supportApi.requestRefund({ productId: order.productId, orderId: order.id, subject: `Refund request: ${order.title}`.slice(0, 160), text: text.trim() });
-      toast("Your refund request was sent to the creator.");
+      await supportApi.requestRefund({
+        productId: order.productId,
+        orderId: order.id,
+        subject: `${isAppeal ? "Refund appeal" : "Refund request"}: ${order.title}`.slice(0, 160),
+        text: text.trim(),
+        ...(isAppeal ? { appeal: true } : {}),
+      });
+      toast(isAppeal ? "Your refund appeal was sent to Foundry support." : "Your refund request was sent to the creator.");
       setOpen(false);
+      setText("");
       onChange();
     } catch (error) {
       toast(error instanceof Error ? error.message : "Your request didn't send. Try again.");
@@ -128,19 +136,23 @@ export function RefundRequest({ order, onChange }: { order: PlayPurchase; onChan
         )}
         {ticket && showThread && <SupportThread ticketId={ticket.id} me={data.session.profileId || ""} />}
         <button type="button" className="play-link-button" onClick={() => setOpen(true)}>
-          {ticket ? "Request another refund" : "Request a refund"}
+          {isAppeal ? "Appeal refund decision" : "Request a refund"}
         </button>
       </div>
     );
   return (
     <form className="play-request" onSubmit={submit}>
-      <p className="play-muted">Your request goes to the game's creator, under the refund policy shown when you bought it.</p>
+      <p className="play-muted">
+        {isAppeal
+          ? "Your appeal goes directly to Foundry support for review alongside the original order and prior messages."
+          : "Your request goes to the game's creator, under the refund policy shown when you bought it."}
+      </p>
       <label className="play-field">
-        <span>Why are you asking for a refund?</span>
+        <span>{isAppeal ? "Why are you appealing this decision?" : "Why are you asking for a refund?"}</span>
         <textarea value={text} onChange={event => setText(event.target.value)} rows={3} minLength={10} maxLength={10000} required />
       </label>
       <div className="play-actions">
-        <button type="submit" className="play-button play-button-accent" disabled={busy || text.trim().length < 10}>Send request</button>
+        <button type="submit" className="play-button play-button-accent" disabled={busy || text.trim().length < 10}>{isAppeal ? "Submit appeal" : "Send request"}</button>
         <button type="button" className="play-button play-button-lavender" onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </form>

@@ -591,6 +591,11 @@ function StudioSale({ studio, onChange }: { studio: StudioGame; onChange: () => 
 
   const pct = Math.max(5, Math.min(90, Math.round(Number(percent) || 0)));
   const previewPrice = Math.max(0, studio.game.price - Math.floor((studio.game.price * pct) / 100));
+  // Break-even unit lift at standard Stripe 2.9% + $0.30 and 5% baseline Foundry fee.
+  const netAfterFees = (cents: number) => cents - Math.round(cents * 0.05) - Math.round(cents * 0.029 + 30);
+  const regularNet = netAfterFees(studio.game.price);
+  const saleNet = netAfterFees(previewPrice);
+  const breakEvenLift = regularNet > 0 && saleNet > 0 ? Math.ceil(((regularNet / saleNet) - 1) * 100) : null;
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -646,7 +651,7 @@ function StudioSale({ studio, onChange }: { studio: StudioGame; onChange: () => 
           <input type="number" min={5} max={90} value={percent} onChange={e => setPercent(e.target.value)} required />
         </label>
         <p className="play-muted play-num">
-          Sale price: <strong>{dollars(previewPrice)}</strong> (regular {dollars(studio.game.price)}){previewPrice < 50 ? " · Must be at least $0.50" : ""}
+          Sale price: <strong>{dollars(previewPrice)}</strong> (regular {dollars(studio.game.price)}){previewPrice < 50 ? " · Must be at least $0.50" : breakEvenLift !== null && breakEvenLift > 0 ? ` · Break-even lift: +${breakEvenLift}% more units (at 5% Free fee + Stripe 2.9%+$0.30)` : ""}
         </p>
         <div className="play-sdk-inline">
           <label className="play-field">
@@ -940,19 +945,51 @@ function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => voi
     </li>
   );
 }
-/** Orders for the creator's paid Play games, with refund and support requests. */
+/** Orders for the creator's paid Play games, with refund and support requests. Cursor-paginated. */
 function Orders() {
+  const { toast } = useApp();
   const orders = usePlayResource(() => supportApi.orders(), []);
+  const [extra, setExtra] = useState<StudioOrder[]>([]);
+  const [cursor, setCursor] = useState<string | null | undefined>(undefined);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  useEffect(() => {
+    setExtra([]);
+    setCursor(undefined);
+  }, [orders.value]);
+
   if (orders.loading && !orders.value) return <PlayLoader label="Loading orders…" />;
   if (orders.error || !orders.value) return <PlayError message={orders.error || "Orders couldn't load."} retry={orders.retry} />;
+  const items = [...orders.value.items, ...extra];
+  const nextCursor = cursor !== undefined ? cursor : orders.value.nextCursor;
+  const loadMore = async () => {
+    if (!nextCursor || loadingMore) return;
+    setLoadingMore(true);
+    try {
+      const page = await supportApi.orders(nextCursor);
+      setExtra(prev => [...prev, ...page.items]);
+      setCursor(page.nextCursor);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "More orders couldn't load. Try again.");
+    } finally {
+      setLoadingMore(false);
+    }
+  };
   return (
     <Section title="Orders" id="orders">
-      {orders.value.items.length ? (
-        <ul className="play-purchases">{orders.value.items.map(order => <OrderRow key={order.id} order={order} onChange={orders.retry} />)}</ul>
+      {items.length ? (
+        <>
+          <ul className="play-purchases">{items.map(order => <OrderRow key={order.id} order={order} onChange={orders.retry} />)}</ul>
+          {nextCursor && (
+            <button type="button" className="play-button play-button-lavender" disabled={loadingMore} onClick={() => void loadMore()}>
+              {loadingMore ? "Loading…" : "Load more orders"}
+            </button>
+          )}
+        </>
       ) : (
         <p className="play-muted">Sales of your paid games show up here, with any refund or support requests from buyers.</p>
       )}
-      <p className="play-muted">Buyers ask for refunds under the policy you chose for the game. If a request goes seven days without your answer, the buyer can ask Foundry support to step in.</p>
+      <p className="play-muted">Buyers ask for refunds under the policy you chose for the game. If a request goes seven days without your answer, or if they appeal a resolved decision, Foundry support steps in.</p>
     </Section>
   );
 }

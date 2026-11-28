@@ -42,7 +42,8 @@ export function Pricing() {
   const current = person ? state.data?.membership : null;
   const fullAccess = !!person && state.data?.fullAccess === true;
   const tiers = p?.memberships;
-  const packs = state.data?.amityPacks ?? [];
+  const packs = state.data?.amityAvailable === false ? [] : (state.data?.amityPacks ?? []);
+  const amityPending = state.data?.amityAvailable === false;
   // A visitor who chose a pack before signing in returns here with that pack selected.
   const selectedPack = packs.find(pack => pack.kind === params.get("pack"))?.kind;
   const packReturn = (kind: string) => {
@@ -62,8 +63,8 @@ export function Pricing() {
     ...(plan.amityCredits > 0
       ? [
           plan.id === "free"
-            ? `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast mode, verified email)`
-            : `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast & Deep modes)`
+            ? `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast mode, verified email${amityPending ? ", coming soon" : ""})`
+            : `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast & Deep modes${amityPending ? ", coming soon" : ""})`
         ]
       : []),
     `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
@@ -377,19 +378,19 @@ export function Pricing() {
                   <summary>What happens if I downgrade or cancel?</summary>
                   <p>
                     You keep your current plan until the end of your paid billing period. If your
-                    stored files exceed the lower tier, you get 30 days to trim uploads before
-                    oldest non-protected files are cleaned up. Existing buyer deliveries stay safe.
+                    stored files exceed the lower tier, existing files stay readable and exportable
+                    while new uploads pause until you free space or upgrade. Foundry never deletes
+                    your uploads automatically, and existing buyer deliveries stay safe.
                   </p>
                 </details>
                 <details>
                   <summary>How do project applications and Amity AI credits work?</summary>
                   <p>
                     A project application is only used when you submit a new project or role
-                    proposal. Monthly applications and Amity AI credits refresh each billing period
-                    and do not roll over. One-time Amity AI credit packs
-                    {packs.length > 0 &&
-                      ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}`).join(" or ")})`}{" "}
-                    never expire.
+                    proposal. Monthly applications refresh each billing period and do not roll over.
+                    {amityPending
+                      ? " Alloy's Amity AI assistant is currently in development and is not billed until live."
+                      : ` Monthly Amity AI credits refresh each billing period and do not roll over. One-time Amity AI credit packs${packs.length > 0 ? ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}`).join(" or ")})` : ""} never expire.`}
                   </p>
                 </details>
               </div>

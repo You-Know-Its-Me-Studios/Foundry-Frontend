@@ -121,14 +121,16 @@ describe("Play Cloudflare Worker SEO, OG cards, and sitemap", () => {
     expect(gameHtml).toContain('application/ld+json');
     expect(gameHtml).toContain('"@type":"VideoGame"');
 
-    // Room invite URL tailors OG title/description for Discord/iMessage and marks noindex.
+    // Room invite URL tailors OG title/description for Discord/iMessage without leaking the room code and marks noindex, nofollow.
     const inviteRes = await applicationShell(new Request("https://play.joinfoundry.xyz/games/voltbreach?room=ab7k"), mockAssets, {
       API_BASE_URL: "https://api.joinfoundry.xyz/api",
     });
-    expect(inviteRes?.headers.get("X-Robots-Tag")).toBe("noindex, follow");
+    expect(inviteRes?.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
+    expect(inviteRes?.headers.get("Cache-Control")).toBe("private, no-store");
     const inviteHtml = await inviteRes!.text();
     expect(inviteHtml).toContain("<title>Join Voltbreach · Play</title>");
-    expect(inviteHtml).toContain("Room AB7K");
+    expect(inviteHtml).toContain("play Voltbreach together right in your browser.");
+    expect(inviteHtml).not.toContain("AB7K");
     expect(inviteHtml).toContain('rel="canonical" href="https://play.joinfoundry.xyz/games/voltbreach"');
     expect(inviteHtml).not.toContain('application/ld+json');
   });

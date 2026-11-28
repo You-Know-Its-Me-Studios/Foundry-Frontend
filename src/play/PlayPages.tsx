@@ -65,23 +65,29 @@ export function gameMeta(game: PlayCard, genres?: PlayGenre[]) {
 export function PresenceBadge({
   playingNow = 0,
   waitingPlayers = 0,
+  openRooms = 0,
   compact = false,
 }: {
   playingNow?: number;
   waitingPlayers?: number;
+  openRooms?: number;
   compact?: boolean;
 }) {
-  if (!playingNow && !waitingPlayers) return null;
+  if (!playingNow && !waitingPlayers && !openRooms) return null;
   const label =
-    waitingPlayers > 0
+    openRooms > 0
       ? compact
-        ? `${waitingPlayers} waiting`
-        : `${waitingPlayers.toLocaleString("en-US")} looking for a match`
-      : compact
-        ? `${playingNow.toLocaleString("en-US")} playing`
-        : `${playingNow.toLocaleString("en-US")} playing now`;
+        ? `${openRooms} ${openRooms === 1 ? "room" : "rooms"} open`
+        : `${openRooms.toLocaleString("en-US")} ${openRooms === 1 ? "room with seats open" : "rooms with seats open"}`
+      : waitingPlayers > 0
+        ? compact
+          ? `${waitingPlayers} waiting`
+          : `${waitingPlayers.toLocaleString("en-US")} looking for a match`
+        : compact
+          ? `${playingNow.toLocaleString("en-US")} playing`
+          : `${playingNow.toLocaleString("en-US")} playing now`;
   return (
-    <span className={`play-live-badge${waitingPlayers > 0 ? " is-waiting" : ""}`}>
+    <span className={`play-live-badge${openRooms > 0 || waitingPlayers > 0 ? " is-waiting" : ""}`}>
       <span className="play-live-dot" aria-hidden="true" />
       <span className="play-num">{label}</span>
     </span>
@@ -126,9 +132,9 @@ export function GameTile({ game, tag, genres }: { game: PlayCard; tag?: ReactNod
       <span className="play-tile-cover">
         <Cover game={game} />
         {badge && <span className={`play-tile-tag${badge.isSale ? " is-sale" : ""}`}>{badge.label}</span>}
-        {((game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0) && (
+        {((game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0 || (game.openRooms || 0) > 0) && (
           <span className="play-tile-live">
-            <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} compact />
+            <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} openRooms={game.openRooms} compact />
           </span>
         )}
       </span>
@@ -156,9 +162,9 @@ function RowTile({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
       <span className="play-tile-cover">
         <Cover game={game} sizes="(max-width: 700px) 45vw, 220px" />
         {badge && <span className={`play-tile-tag${badge.isSale ? " is-sale" : ""}`}>{badge.label}</span>}
-        {((game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0) && (
+        {((game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0 || (game.openRooms || 0) > 0) && (
           <span className="play-tile-live">
-            <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} compact />
+            <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} openRooms={game.openRooms} compact />
           </span>
         )}
       </span>
@@ -294,6 +300,7 @@ export function PlayBrowse() {
     [q, genre, price, multiplayer, control, loadsFast, sort, page],
   );
   const hasFilters = !!(price || multiplayer || control || loadsFast);
+  const isTouchDevice = typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)").matches);
   const label = genre ? genreLabel(genres, genre) : q ? `Results for "${q}"` : "All games";
   const pages = results.value ? Math.max(1, Math.ceil(results.value.total / results.value.pageSize)) : 1;
   const set = (key: string, value: string) => {
@@ -374,6 +381,14 @@ export function PlayBrowse() {
           </button>
         )}
       </div>
+      {isTouchDevice && control !== "touch" && (
+        <p className="play-note" role="status">
+          Browsing on a touch device.{" "}
+          <button type="button" className="play-link-button" onClick={() => set("control", "touch")}>
+            Show touch-playable games only
+          </button>
+        </p>
+      )}
       {results.loading && !results.value ? (
         <PlayLoader label="Finding games…" />
       ) : results.error ? (
@@ -599,7 +614,7 @@ export function PlayNotifications() {
 
 const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = [
   { slug: "free-hours", title: "Free hours", guide: "/help/play/playing-games", body: [
-    "Jump into any free game without an account for 30 minutes of guest play each month. Sign in with a free verified Foundry account to unlock 5 hours every month, persistent cloud saves, achievements, leaderboards and a custom Play display name. Hours reset on the 1st of the month (UTC).",
+    "Jump into any free game without an account for 15 minutes of guest play each month. Sign in with a free verified Foundry account to unlock the remaining 4h 45m (5 hours total every month), persistent cloud saves, achievements, leaderboards and a custom Play display name. Hours reset on the 1st of the month (UTC).",
     "Only real play counts: time while the game's tab is open, the game is focused and you have used the keyboard, mouse, touch or a controller in the last minute.",
     "Play Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
   ] },

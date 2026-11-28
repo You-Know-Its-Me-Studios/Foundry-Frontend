@@ -806,6 +806,8 @@ export interface ExpansionServices {
         firstMonthOnly?: boolean;
         firstPayment: Partial<Record<"plus" | "pro", Partial<Record<"monthly" | "annual", number>>>>;
       } | null;
+      /** Whether Alloy's Amity AI provider is currently connected and billable. */
+      amityAvailable?: boolean;
       /** The calendar day ("2026-11-27") Amity AI credits start, while Amity is not yet available. */
       amityAvailableOn?: string;
       /** The one-time Amity AI credit packs: amount in cents and the credits each adds. */

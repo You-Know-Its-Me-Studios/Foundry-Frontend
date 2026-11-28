@@ -60,9 +60,9 @@
   const textColors = Object.entries({
     "foundry-text": ["1f2623", "ece8df"],
     "foundry-muted": ["60665f", "a9afa6"],
-    "foundry-accent": ["b5472e", "e07b5f"],
-    "foundry-accent-hover": ["9d3a25", "ea8f75"],
-    "foundry-accent-pressed": ["85311f", "f2a38c"],
+    "foundry-accent": ["91412c", "efa389"],
+    "foundry-accent-hover": ["7c3523", "f4b49e"],
+    "foundry-accent-pressed": ["672b1c", "f7c6b5"],
     "foundry-selected-text": ["6d2d1d", "f4bba8"],
     outline: ["231c17", "d9d1c2"],
     graphite: ["4b423b", "c9c2b6"],

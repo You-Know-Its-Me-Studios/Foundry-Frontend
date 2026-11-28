@@ -196,7 +196,8 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   let description = meta?.description || PLAY_DESCRIPTION;
   if (hasRoomInvite && meta?.kind === "game" && meta.gameTitle) {
     title = `Join ${meta.gameTitle} · Play`;
-    description = `You're invited to play ${meta.gameTitle} together right in your browser (Room ${roomCode}).`;
+    // Keep private room invite codes out of link-preview crawlers and social cards.
+    description = `You're invited to play ${meta.gameTitle} together right in your browser.`;
   }
   const canonicalPath = meta?.canonicalPath || url.pathname;
   const canonical = `${url.origin}${canonicalPath}`;
@@ -205,7 +206,12 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   const imageWidth = validCover && meta?.imageWidth ? meta.imageWidth : 1200;
   const imageHeight = validCover && meta?.imageHeight ? meta.imageHeight : 630;
   const noindex = !!meta?.noindex || hasRoomInvite || /^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname);
-  if (noindex) response.headers.set("X-Robots-Tag", "noindex, follow");
+  if (hasRoomInvite) {
+    response.headers.set("Cache-Control", "private, no-store");
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+  } else if (noindex) {
+    response.headers.set("X-Robots-Tag", "noindex, follow");
+  }
 
   const drop = { element: (element: Element) => { element.remove(); } };
   const result = new HTMLRewriter()

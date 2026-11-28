@@ -32,10 +32,13 @@ const allowFor = (advanced: boolean) => `fullscreen; gamepad; autoplay${advanced
 /** Input counts as play for this long. */
 const ACTIVE_MS = 60_000;
 const BEAT_MS = 60_000;
+/** Lightweight live presence heartbeat interval (matches locked 15s heartbeat / 45s expiry). */
+const PRESENCE_BEAT_MS = 15_000;
 const MUTE_KEY = "foundry-play:muted";
 export type SessionEnd = {
   reason: "free-hours" | "guest-hours" | "verify-hours" | "demo" | "sign-in" | "verify-email" | "error";
   message: string;
+  resetsAt?: string;
 };
 const metered = (meter: PlayMeterState | null): meter is Extract<PlayMeterState, { remaining: number }> => !!meter && (meter.kind === "free" || meter.kind === "demo");
 function ending(error: unknown): SessionEnd {
@@ -106,6 +109,8 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     reporting = useRef(false);
   const sdkHostRef = useRef<PlaySdkHostController | null>(null);
   const mutedRef = useRef(muted);
+  const gameReadyRef = useRef(false);
+  gameReadyRef.current = gameReady;
   const inviteCodeRef = useRef(options?.inviteCode ?? null);
   const onBuyRef = useRef(options?.onBuy);
   const endTimerRef = useRef<number>(0);
@@ -120,6 +125,11 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     endTimerRef.current = 0;
     window.clearTimeout(readyTimerRef.current);
     readyTimerRef.current = 0;
+    try {
+      if (typeof document !== "undefined" && document.pointerLockElement) document.exitPointerLock?.();
+    } catch {
+      // Ignore browser pointer lock exit errors.
+    }
     current.current = null;
     setLaunch(null);
     setRoomInvite(null);
@@ -137,6 +147,11 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   const finishWithSaveGrace = useCallback(
     (end: SessionEnd) => {
       if (endTimerRef.current) return;
+      try {
+        if (typeof document !== "undefined" && document.pointerLockElement) document.exitPointerLock?.();
+      } catch {
+        // Ignore browser pointer lock exit errors.
+      }
       const host = sdkHostRef.current;
       if (host?.hasConnectedSdk() && (end.reason === "demo" || end.reason === "free-hours" || end.reason === "guest-hours" || end.reason === "verify-hours")) {
         host.setPaused(true, end.reason === "demo" ? "demo" : "free-hours");
@@ -175,10 +190,11 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
           message: isDemo
             ? "You've played this demo's 15 minutes."
             : isGuest
-              ? "Your 30 minutes of guest play are used up."
+              ? "Your 15 minutes of guest play are used up."
               : needsVerify
-                ? "Your 30 minutes are used up. Verify your email to unlock 5 free hours every month."
+                ? "Your 15 minutes are used up. Verify your email to unlock 5 free hours every month."
                 : "Your free hours for this month are used up.",
+          ...(reply.meter.kind === "free" && reply.meter.resetsAt ? { resetsAt: reply.meter.resetsAt } : {}),
         });
       }
     } catch {
@@ -420,7 +436,8 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     };
     window.addEventListener("message", onMessage);
     const tick = window.setInterval(() => {
-      if (document.visibilityState !== "visible" || document.activeElement !== frame.current || Date.now() - input.current > ACTIVE_MS) return;
+      // Never charge loading screens to the free or demo meter.
+      if (!gameReadyRef.current || document.visibilityState !== "visible" || document.activeElement !== frame.current || Date.now() - input.current > ACTIVE_MS) return;
       active.current++;
       setMeter(value => {
         const next = metered(value) ? { ...value, remaining: Math.max(0, value.remaining - 1) } : value;
@@ -429,6 +446,9 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       });
     }, 1000);
     const beat = window.setInterval(() => void report(), BEAT_MS);
+    const presenceBeat = window.setInterval(() => {
+      if (document.visibilityState === "visible") void playApi.presence(slug, launch.mode).catch(() => {});
+    }, PRESENCE_BEAT_MS);
     const leave = () => {
       if (document.visibilityState === "hidden") {
         sdkHost.setPaused(true, "tab_hidden");
@@ -451,6 +471,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       document.removeEventListener("visibilitychange", leave);
       window.clearInterval(tick);
       window.clearInterval(beat);
+      window.clearInterval(presenceBeat);
       window.clearTimeout(renewal);
     };
   }, [launch, slug, report, finish, finishWithSaveGrace]);
@@ -630,9 +651,23 @@ export function GameFrame({
   );
 }
 
-/** What a player sees when their time runs out, or the game can't start. */
+/** What a player sees when their time runs out, or the game can't start. Uses a short neutral-input
+ * cooldown before commerce buttons activate so rapid game clicks never trigger accidental purchases. */
 export function SessionEnded({ end, onBuy, onSignIn }: { end: SessionEnd; onBuy?: () => void; onSignIn?: () => void }) {
+  const [armed, setArmed] = useState(end.reason === "error");
+  useEffect(() => {
+    if (end.reason === "error") {
+      setArmed(true);
+      return;
+    }
+    setArmed(false);
+    const timer = window.setTimeout(() => setArmed(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [end.reason, end.message]);
   if (end.reason === "error") return <p className="play-stage-error" role="alert">{end.message}</p>;
+  const refillLabel = end.resetsAt
+    ? `Free hours refill on ${new Date(end.resetsAt).toLocaleString(undefined, { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })}.`
+    : "Free hours reset on the 1st of each month (UTC).";
   return (
     <div className="play-out" role="status">
       <p>{end.message}</p>
@@ -640,34 +675,34 @@ export function SessionEnded({ end, onBuy, onSignIn }: { end: SessionEnd; onBuy?
         <>
           <div className="play-actions">
             {onSignIn ? (
-              <button type="button" className="play-button play-button-accent play-button-large" onClick={onSignIn}>
+              <button type="button" className="play-button play-button-accent play-button-large" disabled={!armed} onClick={onSignIn}>
                 Sign in for free (5h/month)
               </button>
             ) : (
-              <Link className="play-button play-button-accent play-button-large" to={playPath("/sign-in")}>
+              <Link className="play-button play-button-accent play-button-large" to={playPath("/sign-in")} aria-disabled={!armed} onClick={event => !armed && event.preventDefault()}>
                 Sign in for free (5h/month)
               </Link>
             )}
-            <Link className="play-button play-button-lavender" to={playPath("/play-pass")}>See Play Pass</Link>
+            <Link className="play-button play-button-lavender" to={playPath("/play-pass")} aria-disabled={!armed} onClick={event => !armed && event.preventDefault()}>See Play Pass</Link>
           </div>
           <p className="play-muted">
-            Free verified accounts unlock 5 hours every month, persistent cloud saves, achievements, leaderboards and paid-game demos.
+            Free verified accounts unlock 4h 45m more this month (5 hours total), persistent cloud saves, achievements, leaderboards and paid-game demos.
           </p>
         </>
       ) : end.reason === "verify-hours" || end.reason === "verify-email" ? (
         <>
-          <Link className="play-button play-button-accent play-button-large" to={playPath("/verify-email")}>
+          <Link className="play-button play-button-accent play-button-large" to={playPath("/verify-email")} aria-disabled={!armed} onClick={event => !armed && event.preventDefault()}>
             Verify email to unlock 5h/month
           </Link>
           <p className="play-muted">Verifying your email unlocks 5 free hours every month, leaderboards and paid-game demos.</p>
         </>
       ) : end.reason === "free-hours" ? (
         <>
-          <Link className="play-button play-button-accent play-button-large" to={playPath("/play-pass")}>Get Play Pass for unlimited play</Link>
-          <p className="play-muted">Free hours reset on the 1st of each month.</p>
+          <Link className="play-button play-button-accent play-button-large" to={playPath("/play-pass")} aria-disabled={!armed} onClick={event => !armed && event.preventDefault()}>Get Play Pass for unlimited play</Link>
+          <p className="play-muted">{refillLabel}</p>
         </>
       ) : (
-        onBuy && <button type="button" className="play-button play-button-accent play-button-large" onClick={onBuy}>Buy the full game</button>
+        onBuy && <button type="button" className="play-button play-button-accent play-button-large" disabled={!armed} onClick={onBuy}>Buy the full game</button>
       )}
     </div>
   );
