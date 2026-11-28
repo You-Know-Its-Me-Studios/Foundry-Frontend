@@ -41,9 +41,10 @@ Images can be PNG, JPEG, WebP or GIF. Each one passes Foundry's file inspection 
 - **Genres**: choose up to 3 from Action, Adventure, Arcade, Platformer, Puzzle, Strategy, Simulation, RPG, Racing, Sports, Shooter, Horror, Card & Board, Rhythm & Music, Idle & Clicker, Casual, Educational and Sandbox. Publishing needs at least one.
 - **Controls**: Keyboard, Controller and Touch. Choose every one the game supports.
 - **Orientation**: Landscape, Portrait or Any orientation.
+- **Optimized for Mobile**: all games on Foundry Play stay playable on desktop. Tick this if your game also runs great on mobile screens and touch controls so mobile players can spot and filter for it.
 - **Advanced browser features**: tick this if the game needs threads or SharedArrayBuffer, as Godot 4 and some Unity builds do. The game then opens in Play's full-screen player.
 
-If your build includes a foundry-play.json manifest, Play fills in the controls, orientation and advanced setting from it while the game is still a draft. See [Manifest](/help/developers/play-sdk-manifest).
+If your build includes a foundry-play.json manifest, Play fills in the controls, orientation, Optimized for Mobile tag and advanced setting from it while the game is still a draft. See [Manifest](/help/developers/play-sdk-manifest).
 
 ## Free or Paid
 

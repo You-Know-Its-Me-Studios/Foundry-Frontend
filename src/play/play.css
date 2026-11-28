@@ -3084,6 +3084,19 @@
   font-weight: 700;
 }
 
+.play-mobile-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--play-control-edge);
+  border-radius: var(--play-radius-control, 4px);
+  background: var(--play-raised);
+  color: var(--play-info);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .play-sdk-metrics {
   display: flex;
   flex-wrap: wrap;
@@ -4170,6 +4183,20 @@
   font-family: "Space Mono", monospace;
   font-size: 12px;
   font-weight: 700;
+}
+.play-arcade-site .play-mobile-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--play-info);
+  border-radius: 0;
+  background: var(--play-raised);
+  color: var(--play-info);
+  font-family: var(--play-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 .play-arcade-site .play-live-dot {
   background: #ff8cd5;

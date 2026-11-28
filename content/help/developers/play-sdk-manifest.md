@@ -109,6 +109,7 @@ No other top-level fields are allowed. `version` takes three numbers separated b
 | `supported` | array of strings | 1 to 4 of `keyboard`, `mouse`, `gamepad`, `touch` | `["keyboard"]` |
 | `primary` | string | One of `keyboard`, `mouse`, `gamepad`, `touch` | `"keyboard"` |
 | `touchPlayable` | boolean | `true` if the game is fully playable by touch | `false` |
+| `mobileOptimized` | boolean | `true` when the game also runs great on mobile screens and touch controls (all Play games remain playable on desktop). Adds the **Optimized for Mobile** tag on Play. | Falls back to `touchPlayable` on draft uploads |
 | `gamepad` | object | Optional controller setup and default remappable actions (see `inputs.gamepad` below) | None |
 
 ### inputs.gamepad
@@ -212,7 +213,7 @@ Each key starts with a lowercase letter or digit and has up to 64 lowercase lett
 ## How Play Uses the Manifest
 
 - **On upload.** Play validates `foundry-play.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `foundry-play.json is invalid: ...`, and the current build keeps playing.
-- **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, and the advanced flag from `capabilities.threads`. After publishing, change these in Play Studio. A demo build's manifest doesn't change them.
+- **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, its **Optimized for Mobile** tag from `inputs.mobileOptimized` (falling back to `touchPlayable`), and the advanced flag from `capabilities.threads`. After publishing, change these in Play Studio. A demo build's manifest doesn't change them.
 - **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and populate Play's in-game Controller remapper so players can rebind every action with any USB or Bluetooth controller.
 - **Rooms.** `multiplayer.online.maxPlayers` and `allowSpectators` are the defaults for rooms your game creates.
 - **Everything else** is validated and stored with the build.
@@ -225,6 +226,7 @@ Play checks the whole manifest against the schema and rejects unknown fields at 
 - that every top-level field is a known one;
 - `schemaVersion`, `name`, `version`, `entry` and `engine`;
 - `display.orientation` and `display.aspectRatio`;
+- `inputs.mobileOptimized` (must be a boolean if set);
 - `inputs.gamepad` (`deadzone`, unique action IDs, labels, kinds, and valid default targets);
 - `multiplayer.online.minPlayers` and `maxPlayers` when online play is enabled.
 

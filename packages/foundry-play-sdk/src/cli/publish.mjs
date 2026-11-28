@@ -172,7 +172,7 @@ export async function inspectProjectForPublish({
     questionsForDeveloper: [
       "New game or updating an existing Foundry Play game (and if updating, patch notes + whether content changed for rated games)?",
       "Title, semver Version (e.g. 1.0.0), and URL slug?",
-      "Short About / description (at least 20 characters), 1-3 genres, controls (keyboard/gamepad/touch), orientation, and free vs. paid price?",
+      "Short About / description (at least 20 characters), 1-3 genres, controls (keyboard/gamepad/touch), orientation, whether it is Optimized for Mobile (all games remain playable on desktop), and free vs. paid price?",
       coverCandidates.length > 0
         ? `Cover image (16:10, at least 640x400): found ${coverCandidates.map(c => `${c.path} (${c.width}x${c.height})`).join(", ")}. Use one of these, another file, or skip and upload manually on Play Studio?`
         : candidateImages.length > 0
@@ -183,8 +183,8 @@ export async function inspectProjectForPublish({
   };
 }
 
-function syncManifestIfRequested(buildDir, isZip, { title, version, controls, orientation }) {
-  if (isZip || (!title && !version && !controls && !orientation)) return null;
+function syncManifestIfRequested(buildDir, isZip, { title, version, controls, orientation, mobileOptimized }) {
+  if (isZip || (!title && !version && !controls && !orientation && typeof mobileOptimized !== "boolean")) return null;
   const manifestPath = join(buildDir, "foundry-play.json");
   if (!existsSync(manifestPath)) return null;
   const manifest = readJsonSafe(manifestPath);
@@ -217,6 +217,13 @@ function syncManifestIfRequested(buildDir, isZip, { title, version, controls, or
       supported,
       primary,
       touchPlayable: supported.includes("touch"),
+    };
+    changed = true;
+  }
+  if (typeof mobileOptimized === "boolean" && manifest.inputs?.mobileOptimized !== mobileOptimized) {
+    manifest.inputs = {
+      ...(manifest.inputs || {}),
+      mobileOptimized,
     };
     changed = true;
   }
@@ -297,6 +304,14 @@ async function promptInteractive(options) {
         : await ask("Controls (comma-separated: keyboard, gamepad, touch)", "keyboard");
     const orientation =
       options.orientation || (await ask("Orientation (landscape, portrait, any)", inspection.manifest?.display?.orientation || "landscape"));
+    const defaultMobile =
+      inspection.manifest?.inputs?.mobileOptimized ?? inspection.manifest?.inputs?.touchPlayable ? "yes" : "no";
+    const mobileOptimized =
+      typeof options.mobileOptimized === "boolean"
+        ? options.mobileOptimized
+        : ["y", "yes", "true", "1"].includes(
+            (await ask("Optimized for Mobile? (yes/no; all games stay playable on desktop)", defaultMobile)).toLowerCase(),
+          );
     const priceRaw = options.price !== undefined ? options.price : await ask("Price ('free' or dollar amount like 4.99)", "free");
 
     let cover = options.cover || "";
@@ -347,6 +362,7 @@ async function promptInteractive(options) {
       genres: genresRaw || undefined,
       controls: controlsRaw || undefined,
       orientation,
+      mobileOptimized,
       price: priceRaw,
       cover: cover || undefined,
       skipCover,
@@ -431,12 +447,13 @@ export async function publishGame(rawOptions = {}) {
   }
   const price = parsePriceToCents(options.price);
 
-  // Sync title/version/controls/orientation into foundry-play.json before validation & packaging.
+  // Sync title/version/controls/orientation/mobileOptimized into foundry-play.json before validation & packaging.
   syncManifestIfRequested(detected.buildDir, detected.isZip, {
     title: options.title,
     version: options.version,
     controls,
     orientation,
+    mobileOptimized: options.mobileOptimized,
   });
 
   // Validate build BEFORE creating/modifying anything on Foundry Play.
@@ -499,6 +516,7 @@ export async function publishGame(rawOptions = {}) {
   if (genres && genres.length > 0) patch.genres = genres;
   if (controls && controls.length > 0) patch.controls = controls;
   if (orientation) patch.orientation = orientation;
+  if (typeof options.mobileOptimized === "boolean") patch.mobileOptimized = options.mobileOptimized;
   if (price !== undefined) patch.price = price;
   if (coverMedia) patch.coverMediaId = coverMedia.mediaId;
   if (uploadedScreenshots.length > 0) {

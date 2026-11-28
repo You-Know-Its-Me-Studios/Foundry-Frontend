@@ -378,6 +378,7 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
       genres: "action,arcade",
       controls: "keyboard,gamepad",
       orientation: "landscape",
+      mobileOptimized: true,
       price: "free",
       cover: coverPath,
       token: "fdy_test_token",
@@ -394,7 +395,10 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
     assert.equal(published.studioUrl, "https://play.joinfoundry.xyz/studio/game-1");
     assert.equal(state.patched[0].coverMediaId, "media-1");
     assert.deepEqual(state.patched[0].genres, ["action", "arcade"]);
-    assert.equal(JSON.parse(readFileSync(join(gameDir, "foundry-play.json"), "utf8")).version, "1.2.0");
+    assert.equal(state.patched[0].mobileOptimized, true);
+    const syncedManifest = JSON.parse(readFileSync(join(gameDir, "foundry-play.json"), "utf8"));
+    assert.equal(syncedManifest.version, "1.2.0");
+    assert.equal(syncedManifest.inputs.mobileOptimized, true);
     assert.ok(state.uploadedBuildBytes > 100);
     assert.deepEqual(state.completedParts, [{ number: 1, etag: '"etag-part-1"' }]);
   } finally {
@@ -557,8 +561,10 @@ test("CLI validator accepts valid inputs.gamepad actions and rejects duplicate i
       name: "Pad Test",
       version: "1.0.0",
       inputs: {
-        supported: ["keyboard", "gamepad"],
+        supported: ["keyboard", "gamepad", "touch"],
         primary: "gamepad",
+        touchPlayable: true,
+        mobileOptimized: true,
         gamepad: {
           enabled: true,
           deadzone: 0.15,
@@ -582,6 +588,7 @@ test("CLI validator accepts valid inputs.gamepad actions and rejects duplicate i
         version: "1.0.0",
         inputs: {
           supported: ["gamepad"],
+          mobileOptimized: "yes",
           gamepad: {
             actions: [
               { id: "jump", label: "Jump", default: "south" },
@@ -592,6 +599,7 @@ test("CLI validator accepts valid inputs.gamepad actions and rejects duplicate i
       }),
     );
     const bad = validateBuild(tmp);
+    assert.ok(bad.errors.some(e => /inputs\.mobileOptimized must be a boolean/i.test(e.message)));
     assert.ok(bad.errors.some(e => /Duplicate inputs\.gamepad action id/i.test(e.message)));
     assert.ok(bad.errors.some(e => /invalid default/i.test(e.message)));
   } finally {

@@ -1143,8 +1143,14 @@ export function PlayGamePage() {
             <p>
               <GameController size={18} aria-hidden="true" />{" "}
               {game.controls.map(control => CONTROL_LABELS[control]).join(", ")} · {ORIENTATION_LABELS[game.orientation]}
+              {game.mobileOptimized ? " · Optimized for Mobile" : ""}
               {game.multiplayer ? " · Multiplayer" : ""}
               {game.advanced ? " · Opens full screen" : ""}
+            </p>
+            <p className="play-muted">
+              {game.mobileOptimized
+                ? "Playable on desktop browsers and optimized for mobile screens."
+                : "Playable on desktop browsers."}
             </p>
             {(() => {
               const manifestInputs = (game.manifest as { inputs?: { gamepad?: { actions?: PlayGamepadActionDef[] } } } | undefined)?.inputs;
@@ -1178,8 +1184,9 @@ export function PlayGamePage() {
 
         <aside className="play-game-side">
           <h1>{game.title}</h1>
-          {(playingNow > 0 || waitingPlayers > 0 || openRooms > 0 || game.sale) && (
+          {(playingNow > 0 || waitingPlayers > 0 || openRooms > 0 || game.sale || game.mobileOptimized) && (
             <div className="play-side-badges">
+              {game.mobileOptimized && <span className="play-mobile-badge">Optimized for Mobile</span>}
               {waitingPlayers > 0 && <PresenceBadge waitingPlayers={waitingPlayers} />}
               {openRooms > 0 && <PresenceBadge openRooms={openRooms} />}
               {playingNow > 0 && <PresenceBadge playingNow={playingNow} />}
@@ -1275,6 +1282,9 @@ export function PlayGamePage() {
             </li>
             {game.build?.loadsFast && (
               <li><span>Startup</span><span className="play-fast-badge">Loads Fast</span></li>
+            )}
+            {game.mobileOptimized && (
+              <li><span>Mobile</span><span className="play-mobile-badge">Optimized for Mobile</span></li>
             )}
           </ul>
 

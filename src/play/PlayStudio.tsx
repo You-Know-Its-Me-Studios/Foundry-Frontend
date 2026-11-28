@@ -901,6 +901,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
     controls: game.controls,
     orientation: game.orientation,
     advanced: game.advanced,
+    mobileOptimized: Boolean(game.mobileOptimized),
     paid: game.price > 0,
     price: game.price ? (game.price / 100).toFixed(2) : "4.99",
     slug: game.slug,
@@ -927,6 +928,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
       controls: draft.controls,
       orientation: draft.orientation,
       advanced: draft.advanced,
+      mobileOptimized: draft.mobileOptimized,
       price: Number.isFinite(cents) ? cents : 0,
       coverMediaId: cover?.id || "",
       screenshotMediaIds: shots.map(shot => shot.id),
@@ -1059,6 +1061,16 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
               <option key={value} value={value}>{label}</option>
             ))}
           </select>
+        </label>
+        <label className="play-check">
+          <input
+            type="checkbox"
+            checked={draft.mobileOptimized}
+            onChange={event => set("mobileOptimized", event.target.checked)}
+          />
+          <span>
+            <strong>Optimized for Mobile</strong>: all games on Foundry Play stay playable on desktop. Turn this on if your game also runs great on mobile screens and touch controls.
+          </span>
         </label>
         <label className="play-check">
           <input type="checkbox" checked={draft.advanced} onChange={event => set("advanced", event.target.checked)} />

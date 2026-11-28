@@ -51,6 +51,7 @@ export type PlayGame = {
   controls: ("keyboard" | "gamepad" | "touch")[];
   orientation: "landscape" | "portrait" | "any";
   advanced: boolean;
+  mobileOptimized?: boolean;
   multiplayer?: boolean;
   onlineMultiplayer?: boolean;
   manifest?: Record<string, unknown>;
@@ -219,6 +220,7 @@ export type PlayBrowseQuery = {
   multiplayer?: "1" | "online" | "local";
   control?: "keyboard" | "gamepad" | "touch";
   loadsFast?: "1";
+  mobileOptimized?: "1";
   sort?: PlaySort;
   page?: number;
 };
@@ -309,6 +311,7 @@ export type StudioGameInput = Partial<{
   controls: PlayGame["controls"];
   orientation: PlayGame["orientation"];
   advanced: boolean;
+  mobileOptimized: boolean;
   price: number;
   coverMediaId: string;
   screenshotMediaIds: string[];

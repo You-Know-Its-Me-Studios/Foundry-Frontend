@@ -67,6 +67,7 @@ Usage:
       --genres <g1,g2>                     1-3 genres (comma-separated)
       --controls <c1,c2>                   keyboard, gamepad, touch (comma-separated)
       --orientation <mode>                 landscape, portrait, or any
+      --mobile-optimized <true|false>      Tag game as Optimized for Mobile (still playable on desktop)
       --price <free|4.99|cents>            free or one-time price (min $0.50)
       --cover <file>                       16:10 cover image (>= 640x400, PNG/JPEG/WebP/GIF)
       --skip-cover                         Skip cover upload (upload manually later in Play Studio)
@@ -154,6 +155,7 @@ export async function main(argv) {
       genres: flags.genres !== undefined ? String(flags.genres) : undefined,
       controls: flags.controls !== undefined ? String(flags.controls) : undefined,
       orientation: flags.orientation !== undefined ? String(flags.orientation) : undefined,
+      mobileOptimized: parseBoolFlag(flags["mobile-optimized"]),
       price: flags.price !== undefined ? String(flags.price) : undefined,
       cover: flags.cover !== undefined ? String(flags.cover) : undefined,
       skipCover: !!flags["skip-cover"],

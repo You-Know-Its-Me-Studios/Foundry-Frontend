@@ -253,14 +253,16 @@ export function GameTile({
           ) : (
             <span className="play-rating-unrated">Unrated</span>
           )}
-          {hasPresence && (
+          {hasPresence ? (
             <PresenceBadge
               playingNow={game.playingNow}
               waitingPlayers={game.waitingPlayers}
               openRooms={game.openRooms}
               compact
             />
-          )}
+          ) : game.mobileOptimized ? (
+            <span className="play-mobile-badge">Optimized for Mobile</span>
+          ) : null}
         </div>
         <button
           type="button"
@@ -385,6 +387,7 @@ function FeaturedHero({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }
           {game.contentRating?.rating && (
             <RatingBadge rating={game.contentRating.rating} tags={game.contentRating.tags} size="small" />
           )}
+          {game.mobileOptimized && <span className="play-mobile-badge">Optimized for Mobile</span>}
           <PresenceBadge
             playingNow={game.playingNow}
             waitingPlayers={game.waitingPlayers}
@@ -462,13 +465,14 @@ export function PlayBrowse() {
   const control =
     rawControl === "keyboard" || rawControl === "gamepad" || rawControl === "touch" ? rawControl : undefined;
   const loadsFast = params.get("loadsFast") === "1" ? ("1" as const) : undefined;
+  const mobileOptimized = params.get("mobileOptimized") === "1" ? ("1" as const) : undefined;
   const page = Math.max(1, Number(params.get("page")) || 1);
   const genres = useGenres();
   const results = usePlayResource(
-    () => playApi.list({ q, genre, price, multiplayer, control, loadsFast, sort, page }),
-    [q, genre, price, multiplayer, control, loadsFast, sort, page],
+    () => playApi.list({ q, genre, price, multiplayer, control, loadsFast, mobileOptimized, sort, page }),
+    [q, genre, price, multiplayer, control, loadsFast, mobileOptimized, sort, page],
   );
-  const hasFilters = !!(price || multiplayer || control || loadsFast);
+  const hasFilters = !!(price || multiplayer || control || loadsFast || mobileOptimized);
   const isTouchDevice = typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)").matches);
   const label = genre ? genreLabel(genres, genre) : q ? `Results for "${q}"` : "Browse games";
   const pages = results.value ? Math.max(1, Math.ceil(results.value.total / results.value.pageSize)) : 1;
@@ -483,7 +487,7 @@ export function PlayBrowse() {
 
   const clearFilters = () => {
     const next = new URLSearchParams(params);
-    for (const key of ["price", "multiplayer", "control", "loadsFast", "page"]) next.delete(key);
+    for (const key of ["price", "multiplayer", "control", "loadsFast", "mobileOptimized", "page"]) next.delete(key);
     setParams(next);
   };
 
@@ -533,6 +537,14 @@ export function PlayBrowse() {
         </button>
         <button
           type="button"
+          className={`play-chip${mobileOptimized ? " is-active" : ""}`}
+          aria-pressed={!!mobileOptimized}
+          onClick={() => set("mobileOptimized", mobileOptimized ? "" : "1")}
+        >
+          Optimized for Mobile
+        </button>
+        <button
+          type="button"
           className={`play-chip${control === "touch" ? " is-active" : ""}`}
           aria-pressed={control === "touch"}
           onClick={() => set("control", control === "touch" ? "" : "touch")}
@@ -553,11 +565,11 @@ export function PlayBrowse() {
           </button>
         )}
       </div>
-      {isTouchDevice && control !== "touch" && (
+      {isTouchDevice && !mobileOptimized && (
         <p className="play-note" role="status">
-          Browsing on a touch device.{" "}
-          <button type="button" className="play-link-button" onClick={() => set("control", "touch")}>
-            Show touch-playable games only
+          Browsing on mobile?{" "}
+          <button type="button" className="play-link-button" onClick={() => set("mobileOptimized", "1")}>
+            Show games optimized for mobile
           </button>
         </p>
       )}

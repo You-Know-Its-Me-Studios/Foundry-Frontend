@@ -166,6 +166,9 @@ function validateManifestObject(raw) {
   if (raw.display?.aspectRatio !== undefined && !["16:9", "4:3", "9:16", "free"].includes(raw.display.aspectRatio)) {
     errors.push("display.aspectRatio must be 16:9, 4:3, 9:16, or free.");
   }
+  if (raw.inputs?.mobileOptimized !== undefined && typeof raw.inputs.mobileOptimized !== "boolean") {
+    errors.push("inputs.mobileOptimized must be a boolean.");
+  }
   if (raw.inputs?.gamepad !== undefined) {
     const gp = raw.inputs.gamepad;
     if (!gp || typeof gp !== "object" || Array.isArray(gp)) {

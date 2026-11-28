@@ -84,7 +84,7 @@ Pre-fill everything you already discovered from `foundry-play.json`, `package.js
    - **Title** (2-120 chars), **Version** (semver like `1.0.0`), and optional **URL slug** (3-48 lowercase letters, numbers, single hyphens).
    - **About / Description** (at least 20 characters required before publishing).
    - **Genres** (1 to 3 from `action, adventure, arcade, platformer, puzzle, strategy, simulation, rpg, racing, sports, shooter, horror, card, rhythm, idle, casual, educational, sandbox`).
-   - **Controls** (`keyboard`, `gamepad`, `touch`), **Orientation** (`landscape`, `portrait`, `any`), and **Price** (`free` or dollar price like `4.99`, minimum `$0.50`).
+   - **Controls** (`keyboard`, `gamepad`, `touch`), **Orientation** (`landscape`, `portrait`, `any`), whether it is **Optimized for Mobile** (`--mobile-optimized true|false`; all games stay playable on desktop), and **Price** (`free` or dollar price like `4.99`, minimum `$0.50`).
 3. **Cover / Product Image & Screenshots (Always Ask Explicitly):**
    - Play covers must be **16:10** and at least **640x400** (PNG, JPEG, WebP, or GIF, up to 10 MB).
    - If `coverCandidates` were found in the project, list them with dimensions and ask: *"Should I use one of these images as the cover, use another image file path, or skip and let you upload images manually in Play Studio?"*
