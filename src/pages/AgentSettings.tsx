@@ -198,10 +198,10 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
             <li>
               <span className="agent-step-num" aria-hidden="true">1</span>
               <div className="agent-step-body">
-                <strong>Open Connectors in Claude</strong>
+                <strong>Open Plugins in Claude</strong>
                 <p className="muted">
-                  Go to <strong>claude.ai</strong> (or Claude Desktop), open <strong>Settings</strong> &rarr; <strong>Connectors</strong> (or{" "}
-                  <strong>Customize</strong> &rarr; <strong>Connectors</strong>), and click <strong>Add custom connector</strong>.
+                  Go to <strong>claude.ai</strong> (or Claude Desktop), click <strong>Plugins</strong> in the left sidebar, then click{" "}
+                  <strong>Add</strong> (top-right) &rarr; <strong>Add custom connector</strong>.
                 </p>
               </div>
             </li>
