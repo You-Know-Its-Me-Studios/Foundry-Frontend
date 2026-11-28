@@ -448,9 +448,13 @@
   color: var(--foundry-muted);
   font-size: 0.9rem;
 }
-/* Every step shares one grid cell, so the card keeps the height of its tallest step. */
+/* Every step shares one grid cell, so the card keeps the height of its tallest step.
+   Negative margins + matching padding keep focus rings and Play's skewed buttons unclipped
+   while still clipping the horizontal slide transitions inside the card. */
 .rating-steps {
   display: grid;
+  margin: -8px -12px;
+  padding: 8px 12px;
   overflow: hidden;
 }
 .rating-step {
@@ -493,11 +497,12 @@
   color: var(--foundry-muted);
   font-size: 0.9rem;
 }
-.rating-choices {
+.rating-questions .rating-choices {
   display: grid;
   gap: 8px;
+  color: inherit;
 }
-.rating-choice {
+.rating-questions .rating-choice {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: start;
@@ -507,24 +512,25 @@
   padding: 12px 14px;
   border: 1px solid var(--foundry-line);
   border-radius: 8px;
+  color: inherit;
   cursor: pointer;
 }
-.rating-choice[data-selected] {
+.rating-questions .rating-choice[data-selected] {
   border-color: var(--foundry-text);
   background: var(--foundry-panel-raised);
 }
-.rating-choice:has(input:focus-visible) {
+.rating-questions .rating-choice:has(input:focus-visible) {
   outline: 2px solid var(--foundry-text);
   outline-offset: 2px;
 }
-.rating-choice input {
+.rating-questions .rating-choice input {
   margin-top: 3px;
 }
-.rating-choice span {
+.rating-questions .rating-choice span {
   display: grid;
   gap: 2px;
 }
-.rating-choice small {
+.rating-questions .rating-choice small {
   color: var(--foundry-muted);
 }
 .rating-step-nav {
@@ -570,7 +576,7 @@
   text-decoration: underline;
   cursor: pointer;
 }
-.rating-summary {
+.rating-questions .rating-summary {
   display: grid;
   justify-items: start;
   gap: 10px;

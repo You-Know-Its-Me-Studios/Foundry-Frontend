@@ -14,7 +14,7 @@
   color: var(--accent);
 }
 .rating-stars,
-.rating-choices {
+.rating-field .rating-choices {
   display: inline-flex;
   align-items: center;
   color: var(--accent);
@@ -29,11 +29,11 @@
   align-items: center;
   gap: 8px;
 }
-.rating-choices {
+.rating-field .rating-choices {
   flex-wrap: wrap;
   gap: 4px;
 }
-.rating-choice {
+.rating-field .rating-choice {
   position: relative;
   cursor: pointer;
 }
