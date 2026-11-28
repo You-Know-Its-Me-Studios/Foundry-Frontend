@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+import { Check, Copy } from "@/components/icons";
 import { AccountPage } from "../app/AccountLayout";
 import { useApp, useTask } from "../app/state";
 import { useResource } from "../app/useResource";
@@ -13,12 +14,13 @@ import "./agent-settings.css";
 
 const when = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 
-function CopyButton({ text, label }: { text: string; label: string }) {
+function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
   return (
     <button
       type="button"
-      className="button subtle"
+      className={`agent-copy-btn${state === "copied" ? " is-copied" : ""}`}
+      aria-label={state === "copied" ? "Copied" : label}
       onClick={() =>
         void navigator.clipboard.writeText(text).then(
           () => {
@@ -29,16 +31,40 @@ function CopyButton({ text, label }: { text: string; label: string }) {
         )
       }
     >
-      {state === "copied" ? "Copied" : state === "failed" ? "Copy Failed. Select and Copy Instead." : label}
+      {state === "copied" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+      <span>{state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : label}</span>
     </button>
   );
 }
 
-function Snippet({ text, label }: { text: string; label: string }) {
+function Snippet({
+  text,
+  label = "Copy",
+  caption,
+  inline = false
+}: {
+  text: string;
+  label?: string;
+  caption?: string;
+  inline?: boolean;
+}) {
+  if (inline) {
+    return (
+      <div className="agent-snippet agent-snippet-inline">
+        <code>{text}</code>
+        <CopyButton text={text} label={label} />
+      </div>
+    );
+  }
   return (
     <div className="agent-snippet">
-      <pre>{text}</pre>
-      <CopyButton text={text} label={label} />
+      <div className="agent-snippet-head">
+        <span className="agent-snippet-caption">{caption || "Command"}</span>
+        <CopyButton text={text} label={label} />
+      </div>
+      <pre>
+        <code>{text}</code>
+      </pre>
     </div>
   );
 }
@@ -52,65 +78,213 @@ function scopeSummary(areas: AgentArea[], scopes: string[]) {
   return granted.length ? granted.join("; ") : "No areas";
 }
 
+type SetupClient = "claude-code" | "codex" | "cursor" | "claude" | "chatgpt";
+const SETUP_CLIENTS: { id: SetupClient; label: string }[] = [
+  { id: "claude-code", label: "Claude Code" },
+  { id: "codex", label: "Codex" },
+  { id: "cursor", label: "Cursor" },
+  { id: "claude", label: "Claude" },
+  { id: "chatgpt", label: "ChatGPT" }
+];
+
 /** How to connect each AI app to the MCP server. Hosted apps sign in with OAuth; config-file clients
  * can sign in the same way or use a personal token. */
 function SetupInstructions({ endpoint }: { endpoint: string }) {
+  const [client, setClient] = useState<SetupClient>("claude-code");
   const cursor = JSON.stringify({ mcpServers: { foundry: { url: endpoint } } }, null, 2);
   return (
-    <section className="panel form-stack" aria-labelledby="agents-setup">
-      <h2 id="agents-setup">Connect an AI App</h2>
-      <p>
-        Every app below connects to the same address. You sign in with your Foundry account and choose, area by area, what the app may read and
-        change.
-      </p>
-      <Snippet text={endpoint} label="Copy Address" />
-      <div className="agent-clients">
-        <div>
-          <h3>Claude</h3>
-          <p>Add a custom connector with the address above. Claude opens Foundry so you can sign in and choose what it may do.</p>
-        </div>
-        <div>
-          <h3>ChatGPT</h3>
-          <p>Add a custom connector (an MCP server) with the address above. ChatGPT opens Foundry so you can sign in and choose what it may do.</p>
-        </div>
-        <div>
-          <h3>Claude Code</h3>
-          <Snippet text={`claude mcp add --transport http foundry ${endpoint}`} label="Copy Command" />
-          <p>Then sign in:</p>
-          <Snippet text="claude mcp login foundry" label="Copy Command" />
-        </div>
-        <div>
-          <h3>Codex</h3>
-          <Snippet text={`codex mcp add foundry --url ${endpoint}`} label="Copy Command" />
-          <p>Then sign in:</p>
-          <Snippet text="codex mcp login foundry" label="Copy Command" />
-        </div>
-        <div>
-          <h3>Cursor</h3>
-          <p>Add this to your mcp.json, then sign in when Cursor asks:</p>
-          <Snippet text={cursor} label="Copy Config" />
-        </div>
+    <section className="panel form-stack agent-setup-panel" aria-labelledby="agents-setup">
+      <div className="agent-setup-head">
+        <h2 id="agents-setup">Connect an AI App</h2>
+        <p className="muted">
+          Every supported app connects to the same MCP endpoint. Sign in with your Foundry account and choose, area by area, what it may read or change.
+        </p>
       </div>
-      <p className="small muted">
-        Prefer not to sign in from the app? Create a personal token below and use it instead. <Link to="/help/developers/mcp">How AI agents work with Foundry</Link>
+
+      <div className="agent-endpoint-block">
+        <span className="agent-endpoint-label">MCP Server URL</span>
+        <Snippet text={endpoint} label="Copy URL" inline />
+      </div>
+
+      <div className="agent-client-tabs" role="tablist" aria-label="Choose an AI app">
+        {SETUP_CLIENTS.map(item => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            id={`agent-tab-${item.id}`}
+            aria-selected={client === item.id}
+            aria-controls={`agent-panel-${item.id}`}
+            className={client === item.id ? "is-active" : undefined}
+            onClick={() => setClient(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className="agent-client-panel"
+        role="tabpanel"
+        id={`agent-panel-${client}`}
+        aria-labelledby={`agent-tab-${client}`}
+      >
+        {client === "claude-code" && (
+          <ol className="agent-steps">
+            <li>
+              <span className="agent-step-num" aria-hidden="true">1</span>
+              <div className="agent-step-body">
+                <strong>Register Foundry as an MCP server</strong>
+                <Snippet text={`claude mcp add --transport http foundry ${endpoint}`} caption="Terminal" />
+              </div>
+            </li>
+            <li>
+              <span className="agent-step-num" aria-hidden="true">2</span>
+              <div className="agent-step-body">
+                <strong>Sign in and choose permissions</strong>
+                <Snippet text="claude mcp login foundry" caption="Terminal" />
+              </div>
+            </li>
+          </ol>
+        )}
+        {client === "codex" && (
+          <ol className="agent-steps">
+            <li>
+              <span className="agent-step-num" aria-hidden="true">1</span>
+              <div className="agent-step-body">
+                <strong>Add Foundry to Codex</strong>
+                <Snippet text={`codex mcp add foundry --url ${endpoint}`} caption="Terminal" />
+              </div>
+            </li>
+            <li>
+              <span className="agent-step-num" aria-hidden="true">2</span>
+              <div className="agent-step-body">
+                <strong>Sign in with your Foundry account</strong>
+                <Snippet text="codex mcp login foundry" caption="Terminal" />
+              </div>
+            </li>
+          </ol>
+        )}
+        {client === "cursor" && (
+          <ol className="agent-steps">
+            <li>
+              <span className="agent-step-num" aria-hidden="true">1</span>
+              <div className="agent-step-body">
+                <strong>Add Foundry to your Cursor MCP configuration</strong>
+                <Snippet text={cursor} caption="mcp.json" label="Copy JSON" />
+              </div>
+            </li>
+            <li>
+              <span className="agent-step-num" aria-hidden="true">2</span>
+              <div className="agent-step-body">
+                <strong>Approve access when prompted</strong>
+                <p className="muted">Cursor will open Foundry in your browser so you can sign in and pick which areas it can access.</p>
+              </div>
+            </li>
+          </ol>
+        )}
+        {client === "claude" && (
+          <ol className="agent-steps">
+            <li>
+              <span className="agent-step-num" aria-hidden="true">1</span>
+              <div className="agent-step-body">
+                <strong>Add a custom connector in Claude</strong>
+                <p className="muted">Open Claude Settings, add a custom connector, and paste the MCP Server URL above.</p>
+              </div>
+            </li>
+            <li>
+              <span className="agent-step-num" aria-hidden="true">2</span>
+              <div className="agent-step-body">
+                <strong>Sign in with Foundry</strong>
+                <p className="muted">Claude opens Foundry so you can approve read or write access area by area.</p>
+              </div>
+            </li>
+          </ol>
+        )}
+        {client === "chatgpt" && (
+          <ol className="agent-steps">
+            <li>
+              <span className="agent-step-num" aria-hidden="true">1</span>
+              <div className="agent-step-body">
+                <strong>Add a custom MCP connector in ChatGPT</strong>
+                <p className="muted">Open ChatGPT connector settings, add an MCP server, and paste the MCP Server URL above.</p>
+              </div>
+            </li>
+            <li>
+              <span className="agent-step-num" aria-hidden="true">2</span>
+              <div className="agent-step-body">
+                <strong>Sign in with Foundry</strong>
+                <p className="muted">ChatGPT redirects to Foundry so you can sign in and choose what it may read or change.</p>
+              </div>
+            </li>
+          </ol>
+        )}
+      </div>
+
+      <p className="small muted agent-setup-foot">
+        Prefer not to sign in from the app? Create a personal token below instead.{" "}
+        <Link className="text-link" to="/help/developers/mcp">
+          How AI agents work with Foundry
+        </Link>
       </p>
     </section>
   );
 }
 
+type TokenClient = "claude-code" | "codex" | "cursor" | "other";
+const TOKEN_CLIENTS: { id: TokenClient; label: string }[] = [
+  { id: "claude-code", label: "Claude Code" },
+  { id: "codex", label: "Codex" },
+  { id: "cursor", label: "Cursor" },
+  { id: "other", label: "Other MCP Client" }
+];
+
 function TokenSetup({ endpoint, token }: { endpoint: string; token: string }) {
+  const [client, setClient] = useState<TokenClient>("claude-code");
   const cursor = JSON.stringify({ mcpServers: { foundry: { url: endpoint, headers: { Authorization: "Bearer ${env:FOUNDRY_TOKEN}" } } } }, null, 2);
   return (
-    <div className="form-stack">
+    <div className="form-stack agent-token-setup">
       <h3>Use It in Your App</h3>
-      <p>Claude Code:</p>
-      <Snippet text={`claude mcp add --transport http foundry ${endpoint} --header "Authorization: Bearer ${token}"`} label="Copy Command" />
-      <p>Codex, with the token in the FOUNDRY_TOKEN environment variable:</p>
-      <Snippet text={`codex mcp add foundry --url ${endpoint} --bearer-token-env-var FOUNDRY_TOKEN`} label="Copy Command" />
-      <p>Cursor, with the token in the FOUNDRY_TOKEN environment variable:</p>
-      <Snippet text={cursor} label="Copy Config" />
-      <p>Any other MCP client: a Streamable HTTP server at the address above with this header:</p>
-      <Snippet text={`Authorization: Bearer ${token}`} label="Copy Header" />
+      <div className="agent-client-tabs" role="tablist" aria-label="Choose an app for this token">
+        {TOKEN_CLIENTS.map(item => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={client === item.id}
+            className={client === item.id ? "is-active" : undefined}
+            onClick={() => setClient(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <div className="agent-client-panel" role="tabpanel">
+        {client === "claude-code" && (
+          <Snippet
+            text={`claude mcp add --transport http foundry ${endpoint} --header "Authorization: Bearer ${token}"`}
+            caption="Terminal"
+          />
+        )}
+        {client === "codex" && (
+          <div className="form-stack">
+            <p className="small muted">Set your token in the <code>FOUNDRY_TOKEN</code> environment variable, then run:</p>
+            <Snippet text={`codex mcp add foundry --url ${endpoint} --bearer-token-env-var FOUNDRY_TOKEN`} caption="Terminal" />
+          </div>
+        )}
+        {client === "cursor" && (
+          <div className="form-stack">
+            <p className="small muted">Set your token in the <code>FOUNDRY_TOKEN</code> environment variable, then add this to <code>mcp.json</code>:</p>
+            <Snippet text={cursor} caption="mcp.json" label="Copy JSON" />
+          </div>
+        )}
+        {client === "other" && (
+          <div className="form-stack">
+            <p className="small muted">Connect any Streamable HTTP MCP client to <code>{endpoint}</code> with this authorization header:</p>
+            <Snippet text={`Authorization: Bearer ${token}`} caption="HTTP Header" label="Copy Header" />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -314,7 +488,7 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
         <Modal title="Your New Personal Token" onClose={() => setCreated(undefined)} wide>
           <div className="form-stack" role="status">
             <strong>Copy this token now. It will not be shown again.</strong>
-            <Snippet text={created.token} label="Copy Token" />
+            <Snippet text={created.token} label="Copy Token" inline />
             <p className="small muted">{scopeSummary(areas, created.item.scopes)}</p>
             <TokenSetup endpoint={endpoint} token={created.token} />
             <div className="actions">
