@@ -68,7 +68,11 @@ export function usePlatformState(): PlatformState | null {
   useEffect(() => {
     listeners.add(setState);
     if (!current) void refreshPlatformState();
-    if (!timer) timer = setInterval(() => void refreshPlatformState(), PLATFORM_STATE_REFRESH_MS);
+    if (!timer) {
+      timer = setInterval(() => {
+        if (typeof document === "undefined" || !document.hidden) void refreshPlatformState();
+      }, PLATFORM_STATE_REFRESH_MS);
+    }
     return () => {
       listeners.delete(setState);
       if (!listeners.size && timer) {

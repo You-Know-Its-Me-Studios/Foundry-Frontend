@@ -135,7 +135,10 @@ function usePaged<T extends { id: string; entryId?: string }>(
       restored.current = "";
       void refresh(controller.signal);
     }
+    let lastFocusAt = 0;
     const focus = () => {
+      if (Date.now() - lastFocusAt < 15_000) return;
+      lastFocusAt = Date.now();
       if (pages.current <= 1) void refresh();
     };
     window.addEventListener("focus", focus);
@@ -397,16 +400,21 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
   useEffect(() => {
     if (!signedIn) return;
     const controller = new AbortController();
-    const read = () =>
+    let lastReadAt = 0;
+    const read = (force = false) => {
+      if (!force && Date.now() - lastReadAt < 15_000) return;
+      lastReadAt = Date.now();
       void homeApi
         .unread(controller.signal)
         .then(result => setUnread(result.unread))
         .catch(() => undefined);
-    read();
-    window.addEventListener("focus", read);
+    };
+    const onFocus = () => read(false);
+    read(true);
+    window.addEventListener("focus", onFocus);
     return () => {
       controller.abort();
-      window.removeEventListener("focus", read);
+      window.removeEventListener("focus", onFocus);
     };
   }, [signedIn]);
   const seen = useCallback(() => setUnread(0), []);
@@ -563,7 +571,12 @@ function HomeThread({ postId }: { postId: string }) {
   useEffect(() => {
     const controller = new AbortController();
     void load(controller.signal);
-    const focus = () => void load();
+    let lastFocusAt = 0;
+    const focus = () => {
+      if (Date.now() - lastFocusAt < 15_000) return;
+      lastFocusAt = Date.now();
+      void load();
+    };
     window.addEventListener("focus", focus);
     return () => {
       controller.abort();

@@ -967,23 +967,25 @@ export function PlayFullScreen() {
           <PlayLoader label="Opening the game…" />
         )}
       </div>
-      {showMultiplayerRail && railOpen && (
-        <PlayRoomRail
-          slug={slug}
-          voiceAvailable={Boolean(launch?.voiceAvailable)}
-          playerIdentity={playerIdentity}
-          room={roomState}
-          messages={chatMessages}
-          chatError={chatError}
-          voicePeers={voicePeers}
-          onSendChat={sendRoomChat}
-          onVoiceStatus={sendVoiceStatus}
-          onCollapse={() => {
-            setRailOpen(false);
-            frame.current?.focus();
-          }}
-          onReturnFocus={() => frame.current?.focus()}
-        />
+      {showMultiplayerRail && (
+        <div style={railOpen ? { display: "contents" } : { display: "none" }} aria-hidden={!railOpen}>
+          <PlayRoomRail
+            slug={slug}
+            voiceAvailable={Boolean(launch?.voiceAvailable)}
+            playerIdentity={playerIdentity}
+            room={roomState}
+            messages={chatMessages}
+            chatError={chatError}
+            voicePeers={voicePeers}
+            onSendChat={sendRoomChat}
+            onVoiceStatus={sendVoiceStatus}
+            onCollapse={() => {
+              setRailOpen(false);
+              frame.current?.focus();
+            }}
+            onReturnFocus={() => frame.current?.focus()}
+          />
+        </div>
       )}
     </div>
   );

@@ -14,7 +14,7 @@ function canonicalPath(pathname: string): string | undefined {
   }
 }
 export const isAuthenticationPath = (path: string) =>
-  /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password)\/?$/.test(
+  /^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password)\/?$/.test(
     canonicalPath(path) || ""
   );
 
@@ -26,7 +26,7 @@ export function resolveApplication(
 ): Application {
   const path = canonicalPath(pathname);
   if (isAlloyHostname(hostname)) return "alloy";
-  if (path && /^\/alloy\/.+/.test(path)) return "alloy";
+  if (path && /^\/alloy(?:\/|$)/.test(path)) return "alloy";
   const requested = new URLSearchParams(search).get("app");
   return (isAuthenticationPath(pathname) || path === "/onboarding") && isApplication(requested)
     ? requested

@@ -20,7 +20,7 @@ export function usePlayResource<T>(load: () => Promise<T>, deps: unknown[]) {
     setState(current => ({ ...current, loading: true, error: undefined }));
     load().then(
       value => live && setState({ value, loading: false }),
-      error => live && setState({ error: error instanceof Error ? error.message : "This couldn't load.", loading: false }),
+      error => live && setState(current => ({ ...current, error: error instanceof Error ? error.message : "This couldn't load.", loading: false })),
     );
     return () => {
       live = false;

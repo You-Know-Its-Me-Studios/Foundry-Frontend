@@ -44,10 +44,13 @@ export function FoundryAlloyUnread() {
     publishAlloyUnread(0);
     if (!profileId || appLoading || !granted) return;
     let cancelled = false,
-      pending: Promise<void> | undefined;
+      pending: Promise<void> | undefined,
+      lastFetchedAt = 0;
     const controller = new AbortController();
-    const load = () => {
+    const load = (force = false) => {
       if (cancelled || pending || navigator.onLine === false || document.visibilityState !== "visible") return;
+      if (!force && Date.now() - lastFetchedAt < 15_000) return;
+      lastFetchedAt = Date.now();
       pending = countSummary(controller.signal)
         .then(summary => {
           if (cancelled) return;
@@ -61,16 +64,18 @@ export function FoundryAlloyUnread() {
           pending = undefined;
         });
     };
-    load();
-    window.addEventListener("focus", load);
-    window.addEventListener("online", load);
-    document.addEventListener("visibilitychange", load);
+    const onFocusOrVisible = () => load(false);
+    const onOnline = () => load(true);
+    load(true);
+    window.addEventListener("focus", onFocusOrVisible);
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
     return () => {
       cancelled = true;
       controller.abort();
-      window.removeEventListener("focus", load);
-      window.removeEventListener("online", load);
-      document.removeEventListener("visibilitychange", load);
+      window.removeEventListener("focus", onFocusOrVisible);
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
       publishAlloyUnread(0);
       publishAlloyUnreadError("");
     };

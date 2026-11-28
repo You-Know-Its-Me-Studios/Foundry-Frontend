@@ -27,7 +27,9 @@ const providerErrors: Record<string, string> = {
   "oauth-failed": "Provider sign-in could not be completed. Please try again.",
   "verified-email-required": "Your provider must share a verified email address.",
   "account-link-required":
-    "Sign in to your existing account, then link this provider in Account Settings."
+    "Sign in to your existing account, then link this provider in Account Settings.",
+  "registration-closed":
+    "New registrations are currently paused. Please try again later."
 };
 export function Authentication({ register = false }: { register?: boolean }) {
   const [params] = useSearchParams(),
@@ -575,15 +577,43 @@ export function EmailVerification() {
 export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
   const { application, account } = useApp();
   const [params] = useSearchParams(),
+    token = params.get("token") || "",
     [email, setEmail] = useState(account?.email || ""),
     [password, setPassword] = useState(""),
     [message, setMessage] = useState(""),
     [resetNext, setResetNext] = useState<string>(),
+    [linkStatus, setLinkStatus] = useState<"checking" | "valid" | "invalid">(() =>
+      reset ? (token ? "checking" : "invalid") : "valid"
+    ),
     task = useTask();
   useEffect(() => {
     if (account?.email) setEmail(account.email);
   }, [account?.email]);
+  useEffect(() => {
+    if (!reset) {
+      setLinkStatus("valid");
+      return;
+    }
+    if (!token) {
+      setLinkStatus("invalid");
+      return;
+    }
+    let active = true;
+    setLinkStatus("checking");
+    void authClient
+      .checkResetToken(token)
+      .then(result => {
+        if (active) setLinkStatus(result.valid ? "valid" : "invalid");
+      })
+      .catch(() => {
+        if (active) setLinkStatus("valid");
+      });
+    return () => {
+      active = false;
+    };
+  }, [reset, token, application]);
   const next = safeApplicationDestination(params.get("next"), application);
+  const requestNewLinkPath = authenticationPath("/forgot-password", application, next);
   return (
     <AuthenticationFrame>
       <h1>{reset ? "Choose Your Password" : "Set or Reset Your Password"}</h1>
@@ -596,6 +626,22 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
           >
             Sign In
           </Link>
+        </>
+      ) : reset && linkStatus === "checking" ? (
+        <p>
+          <InlineLoader status label="Checking password link…" />
+        </p>
+      ) : reset && linkStatus === "invalid" ? (
+        <>
+          <p role="alert">
+            This password link has expired or has already been used. Request a new link to continue.
+          </p>
+          <Link className="button full" to={requestNewLinkPath}>
+            Request a New Link
+          </Link>
+          <p className="authentication-alternative">
+            <Link to={authenticationPath("/sign-in", application, next)}>Back to Sign In</Link>
+          </p>
         </>
       ) : (
         <>
@@ -611,7 +657,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
               event.preventDefault();
               void task.run(async () => {
                 if (reset) {
-                  const result = await authClient.reset(params.get("token") || "", password);
+                  const result = await authClient.reset(token, password);
                   if (result.next.startsWith("/sign-in?")) {
                     const restored = new URLSearchParams(result.next.split("?")[1]);
                     setResetNext(
@@ -648,6 +694,11 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
             </button>
           </form>
           <p className="authentication-alternative">
+            {reset && task.error && (
+              <>
+                <Link to={requestNewLinkPath}>Request a New Link</Link> ·{" "}
+              </>
+            )}
             <Link to={authenticationPath("/sign-in", application, next)}>Back to Sign In</Link>
           </p>
         </>

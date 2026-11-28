@@ -107,6 +107,7 @@ export function PlayRoomRail({
     if (activeRoomCode) return;
     let alive = true;
     const load = async () => {
+      if (document.hidden) return;
       try {
         const res = await playSdkApi.listRooms(slug);
         if (!alive) return;
@@ -116,11 +117,16 @@ export function PlayRoomRail({
         // Ignore transient lobby poll errors.
       }
     };
+    const onVisibility = () => {
+      if (!document.hidden) void load();
+    };
     void load();
     const timer = window.setInterval(() => void load(), 12_000);
+    document.addEventListener("visibilitychange", onVisibility);
     return () => {
       alive = false;
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [slug, activeRoomCode]);
 

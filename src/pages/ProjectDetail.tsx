@@ -34,9 +34,10 @@ import { ProjectHubLink } from "../components/ProjectHubLink";
 
 export function ProjectDetail() {
   const { projectId } = useParams();
-  useBuiltWith(projectId || "", { enabled: !!projectId });
+  const validId = !!projectId && /^[a-zA-Z0-9_-]{1,100}$/.test(projectId);
+  useBuiltWith(projectId || "", { enabled: validId });
   const { data } = useApp();
-  const project = data.projects.find(value => value.id === projectId);
+  const project = validId ? data.projects.find(value => value.id === projectId) : undefined;
   useEngagementTracking("project", project?.id);
   return project ? (
     <ProjectDetailBody projectId={project.id} />

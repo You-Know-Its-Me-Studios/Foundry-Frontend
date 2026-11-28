@@ -319,7 +319,8 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
     else if (path === "/agents.txt") response = textResponse(agents(), "text/plain");
     else if (path.endsWith(".md")) {
       const source = path.slice(0, -3);
-      if ((!STATIC_PATHS.includes(source) && !/^\/portfolio\/[a-zA-Z0-9_-]+$/.test(source)) || source === "/") return;
+      const helpSource = source === "/help" || /^\/help\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(source);
+      if ((!STATIC_PATHS.includes(source) && !helpSource && !/^\/portfolio\/[a-zA-Z0-9_-]+$/.test(source)) || source === "/") return;
       const page = await content(env, source, url.searchParams.get("version"), url.search.slice(1));
       if (page?.redirect) return publicRedirectResponse(page.redirect, request.url);
       if (!page?.markdown) throw new DiscoveryFailure(404);
@@ -338,7 +339,7 @@ export async function discoveryResource(request: Request, env: Env): Promise<Res
   }
 }
 const privatePath = (pathname: string) =>
-  /^\/(workspace|manage|sign-in|register|onboarding|verify-email|forgot-password|reset-password|card)(\/|$)/.test(pathname) || /^\/alloy\//.test(pathname) || pathname === "/projects/new" || /\/edit\/?$/.test(pathname) || pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(pathname);
+  /^\/(workspace|manage|sign-in|register|sign-up|onboarding|verify-email|forgot-password|reset-password|card)(\/|$)/.test(pathname) || /^\/alloy(?:\/|$)/.test(pathname) || /^\/oauth\/consent\/[^/]+$/.test(pathname) || pathname === "/identity/complete" || pathname === "/projects/new" || /\/edit\/?$/.test(pathname) || pathname === "/marketplace/cart" || /\/learning\/courses\/[^/]+\/(lessons|tests)\//.test(pathname);
 /** The public page for a URL and its HTTP status, shared by every presentation of it (the
  * application's server-rendered page and the agent presentation). Public records are
  * re-authorized on every request, so privacy changes and unpublishing take effect at once. */
@@ -352,7 +353,7 @@ export async function resolvePublicPage(request: Request, env: Env): Promise<{ p
     if (status === 503) console.error("Public page retrieval failed", error instanceof Error ? `${error.name}: ${error.message}` : "Unknown failure");
     page = { path: url.pathname, title: status === 404 ? "Page Not Found" : "Temporarily Unavailable", description: status === 404 ? "This page is unavailable or is not public." : "This page could not be loaded. Please retry.", html: status === 404 ? '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>This page may have moved or may not be public.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' : '<section class="container narrow section content-stack" role="alert"><h1>We Couldn’t Load This Page</h1><p>Please try again shortly.</p><a class="button" href="/">Return Home</a></section>' };
   }
-  const knownApplication = privatePath(url.pathname) || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/learning/tools", "/founding-creators", "/creators/invitation"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname);
+  const knownApplication = privatePath(url.pathname) || /^\/community(\/|$)/.test(url.pathname) || ["/marketplace/sell", "/marketplace/seller-agreement", "/learning/tools", "/founding-creators", "/creators/invitation"].includes(url.pathname) || /^\/projects\/[^/]+\/roles\/[^/]+$/.test(url.pathname) || /^\/receipts\/[^/]+$/.test(url.pathname) || /^\/learning\/(?:solutions|submissions)\/[^/]+$/.test(url.pathname) || (url.hostname === DEV_PREVIEW_HOST && /^\/play(?:\/|$)/.test(url.pathname));
   if (!page && !knownApplication) {
     status = 404;
     page = { path: url.pathname, title: "Page Not Found", description: "This page is unavailable.", html: '<section class="container narrow section content-stack"><h1>Page Not Found</h1><p>Check the address or explore current projects.</p><a class="button" href="/">Return Home</a><a class="text-link" href="/projects">Browse Projects</a></section>' };

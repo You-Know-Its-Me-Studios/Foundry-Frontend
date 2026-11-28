@@ -211,7 +211,6 @@ export const CloudArrowUp = createIcon("CloudArrowUp");
 export const Code = createIcon("Code");
 export const CodeBlock = createIcon("CodeBlock");
 export const Copy = createIcon("Copy");
-export const Cpu = createIcon("Cpu");
 export const CreditCard = createIcon("CreditCard");
 export const Cube = createIcon("Cube");
 export const DotsSixVertical = createIcon("DotsSixVertical");

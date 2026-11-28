@@ -654,7 +654,7 @@ function MilestoneManager({ projectId, owner }: { projectId: string; owner: bool
   const { refresh } = useRouteData();
   const task = useTask();
   const [title, setTitle] = useState("");
-  const [dueAt, setDueAt] = useState("2026-11-30");
+  const [dueAt, setDueAt] = useState(() => new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
   const milestones = data.milestones.filter(m => m.projectId === projectId);
   return (
     <div className="manage-split">

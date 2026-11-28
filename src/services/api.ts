@@ -687,6 +687,13 @@ export const authClient = {
       email,
       ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {})
     }),
+  checkResetToken: (token: string) =>
+    request<{ valid: boolean }>(
+      "/auth/reset-password/check",
+      "POST",
+      { token },
+      { application: currentApplication(), safeRead: true }
+    ),
   async reset(token: string, password: string) {
     const application = currentApplication();
     const result = await request<{ reset: true; next: string }>(

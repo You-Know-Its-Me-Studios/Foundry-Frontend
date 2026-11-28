@@ -936,6 +936,12 @@ hr {
   box-shadow: none;
   outline: none;
 }
+.search-input:has(input:focus-visible),
+html[data-input-mode="keyboard"] .search-input:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  border-color: var(--focus-ring);
+}
 .project-grid {
   display: grid;
   gap: 32px 25px;

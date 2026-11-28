@@ -44,7 +44,11 @@ export function useIdentitySync(enabled = true) {
           !reconcile ? 60000 : Date.now() - startedAt < 120000 ? 5000 : 15000
         );
     };
+    let lastFocusAt = 0;
     const focus = () => {
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastFocusAt < 5000) return;
+      lastFocusAt = Date.now();
       clearTimeout(timer);
       startedAt = Date.now();
       void tick();

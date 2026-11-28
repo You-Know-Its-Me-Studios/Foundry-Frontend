@@ -19,10 +19,10 @@ interface PlayPublicMeta {
   jsonLd?: Record<string, unknown> | null;
 }
 
-const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/;
+const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password|onboarding)\/?$/;
 export function applicationHostRedirect(request: Request): Response | undefined {
   const url = new URL(request.url), foundry = ["joinfoundry.xyz", "www.joinfoundry.xyz"].includes(url.hostname);
-  if (foundry && (/^\/alloy\//.test(url.pathname) || accountPath.test(url.pathname) && url.searchParams.get("app") === "alloy")) {
+  if (foundry && (/^\/alloy(?:\/|$)/.test(url.pathname) || accountPath.test(url.pathname) && url.searchParams.get("app") === "alloy")) {
     const target = new URL(ALLOY_ORIGIN); target.pathname = url.pathname.replace(/^\/alloy(?=\/|$)/, "") || "/"; target.search = url.search;
     return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
   }

@@ -1,9 +1,7 @@
 // Public pages render on the server with only the entry stylesheet, so every stylesheet those
 // pages use stays in it, in their original order, while their code loads per page
-// (src/app/publicPages.tsx). The order is the static import order of the public page tree.
-import "../files/files.css";
-import "../files/foundry-files.css";
-import "../files/storage-retention.css";
+// (src/app/publicPages.tsx). Signed-in workspace, files, messaging, and editor sheets load
+// with their own lazy pages instead of bloating every public visit.
 import "../member-tools/member-tools.css";
 import "../member-tools/Reliability.module.css";
 import "../components/OverlapBar.module.css";
@@ -13,7 +11,6 @@ import "../components/listing-images.css";
 import "../pages/foundry-details.css";
 import "../components/ConfirmedContributions.module.css";
 import "../components/foundry-transcript.css";
-import "../messaging/messages.css";
 import "../components/passage-links.css";
 import "../components/share-card/share-card.css";
 import "../components/share-card/ProjectBadge.module.css";
@@ -28,11 +25,7 @@ import "../courses/foundry-learning.css";
 import "../courses/course-authoring.css";
 import "../courses/course-tests.css";
 import "../components/TeamLicense.module.css";
-import "./account-layout.css";
 import "../pages/foundry-workspace.css";
-import "../news.css";
-import "../components/collection-editors.css";
 import "../pages/roadmap.css";
 import "../markdown.css";
 import "../help.css";
-import "../onboarding/onboarding.css";

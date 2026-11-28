@@ -229,6 +229,7 @@ export function RelatedData({
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }
 
+const SAFE_ROUTE_ID = /^[a-zA-Z0-9_-]{1,100}$/;
 function routeQuery(
   path: string,
   params: URLSearchParams
@@ -239,7 +240,8 @@ function routeQuery(
   if (path === "/alloy/onboarding")
     return { scope: "profile-edit", query: { collection: "profile" } };
   if (path === "/") return { scope: "home", query: { pageSize: 1 } };
-  if (parts[0] === "projects" && parts[1] && parts[1] !== "new")
+  if (parts[0] === "projects" && parts[1] && parts[1] !== "new") {
+    if (!SAFE_ROUTE_ID.test(parts[1])) return undefined;
     return {
       scope: "project",
       query: {
@@ -248,12 +250,16 @@ function routeQuery(
         collection: parts[2] === "edit" ? "edit" : params.get("collection") || undefined
       }
     };
-  if (["people", "portfolio"].includes(parts[0]) && parts[1])
+  }
+  if (["people", "portfolio"].includes(parts[0]) && parts[1]) {
+    if (!SAFE_ROUTE_ID.test(parts[1])) return undefined;
     return {
       scope: "person",
       query: { ...query, targetId: parts[1], collection: params.get("collection") || undefined }
     };
-  if (parts[0] === "manage" && parts[1])
+  }
+  if (parts[0] === "manage" && parts[1]) {
+    if (!SAFE_ROUTE_ID.test(parts[1])) return undefined;
     return {
       scope: "project",
       query: {
@@ -273,6 +279,7 @@ function routeQuery(
           "overview"
       }
     };
+  }
   if (parts[0] !== "workspace") return undefined;
   if (parts.length === 1) return { scope: "workspace-projects", query: { pageSize: 4 } };
   if (parts[1] === "analytics")
@@ -299,7 +306,9 @@ function routeQuery(
       }
     };
   if (["applications", "invitations", "offers"].includes(parts[1]) && parts[2])
-    return { scope: "recruitment", query: { ...query, targetId: parts[2], collection: parts[1] } };
+    return SAFE_ROUTE_ID.test(parts[2])
+      ? { scope: "recruitment", query: { ...query, targetId: parts[2], collection: parts[1] } }
+      : undefined;
   if (["saved", "updates", "searches", "compare", "analytics"].includes(parts[1])) {
     const collection =
       parts[1] === "saved"

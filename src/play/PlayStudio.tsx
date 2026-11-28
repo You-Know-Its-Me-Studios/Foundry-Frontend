@@ -670,7 +670,10 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
   const { toast } = useApp();
   const genres = usePlayResource(() => playApi.genres(), []);
   const game = studio.game;
-  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, buildNotes: game.buildNotes || "", genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: game.refundPolicyId || studio.refundPolicies[0]?.id || "" }));
+  const validRefundPolicyId = studio.refundPolicies.some(policy => policy.id === game.refundPolicyId)
+    ? game.refundPolicyId
+    : studio.refundPolicies[0]?.id || "";
+  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, buildNotes: game.buildNotes || "", genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: validRefundPolicyId }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft(current => ({ ...current, [key]: value }));
@@ -1072,11 +1075,18 @@ export function StudioGamePage() {
   const retryStudio = studio.retry;
   useEffect(() => {
     if (!pending) return;
-    const timer = window.setInterval(retryStudio, 5000);
-    return () => window.clearInterval(timer);
+    const poll = () => {
+      if (!document.hidden) retryStudio();
+    };
+    const timer = window.setInterval(poll, 5000);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", poll);
+    };
   }, [pending, retryStudio]);
   if (studio.loading && !value) return <PlayLoader label="Loading your game…" />;
-  if (studio.error || !value) return /setup/i.test(studio.error || "") ? <SetupRequired /> : <PlayError message={studio.error || "This game couldn't load."} retry={studio.retry} />;
+  if (!value) return /setup/i.test(studio.error || "") ? <SetupRequired /> : <PlayError message={studio.error || "This game couldn't load."} retry={studio.retry} />;
   const game = value.game;
   const act = async (work: () => Promise<StudioGame>, done: string) => {
     setBusy(true);
@@ -1107,8 +1117,9 @@ export function StudioGamePage() {
       </div>
       <p className="play-muted">Preview plays the game without using hours or counting toward its stats.</p>
       {publishError && <p className="play-form-error" role="alert">{publishError}</p>}
+      {studio.error && <p className="play-form-error" role="alert">Live status refresh paused: {studio.error}</p>}
       <div className="play-studio-grid">
-        <Editor key={game.revision} studio={value} onSaved={studio.set} />
+        <Editor key={game.id} studio={value} onSaved={studio.set} />
         <div className="play-studio-side">
           <Section title="Build">
             <UploadSlot studio={value} slot="build" onChange={studio.retry} />

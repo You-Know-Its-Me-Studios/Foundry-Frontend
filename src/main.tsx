@@ -47,7 +47,7 @@ import { Layout, WorkspaceLayout } from "./app/Layout";
 import { AccountLayout } from "./app/AccountLayout";
 import { setSharedDestinationPreload } from "./app/sharedElements";
 import { registerPrefetchRoutes } from "./app/routePrefetch";
-import { ContentLoading, Unavailable, RequireSession } from "./components/ui";
+import { ContentLoading, RequireSession } from "./components/ui";
 import { PageNotFound } from "./components/PageNotFound";
 
 import { OnboardingGate } from "./onboarding/Gate";
@@ -83,9 +83,14 @@ void browserSignals.then(module => {
     /* Optional diagnostics cannot interrupt startup. */
   }
 });
+function SignUpRedirect() {
+  const location = useLocation();
+  return <Navigate replace to={`/register${location.search}${location.hash}`} />;
+}
 function LegacyAlloyRoute() {
   const { "*": section } = useParams();
-  if (!section) return <Unavailable />;
+  const location = useLocation();
+  if (!section) return <Navigate replace to={`/alloy/home${location.search}${location.hash}`} />;
   return (
     <OnboardingGate>
       <AlloyRoute />
@@ -642,6 +647,7 @@ const routes: RouteObject[] = [
           { path: "sign-in", element: <Authentication /> },
           { path: "sign-in/mfa", element: <MfaChallenge /> },
           { path: "register", element: <Authentication register /> },
+          { path: "sign-up", element: <SignUpRedirect /> },
           { path: "onboarding", element: <RequiredOnboarding /> },
           { path: "verify-email", element: <EmailVerification /> },
           { path: "forgot-password", element: <PasswordRecovery /> },
@@ -745,6 +751,7 @@ const accountRoutes: RouteObject[] = [
   { path: "sign-in", element: <Authentication /> },
   { path: "sign-in/mfa", element: <MfaChallenge /> },
   { path: "register", element: <Authentication register /> },
+  { path: "sign-up", element: <SignUpRedirect /> },
   { path: "verify-email", element: <EmailVerification /> },
   { path: "forgot-password", element: <PasswordRecovery /> },
   { path: "reset-password", element: <PasswordRecovery reset /> }

@@ -612,8 +612,13 @@ export function SellerPaymentSetup({
     scope = `${application}:${profileId}`,
     latestScope = useRef(scope);
   latestScope.current = scope;
+  const lastRefreshAt = useRef(0);
   const refresh = useEffectEvent(() => {
-    if (document.visibilityState !== "hidden") void readiness.refresh({ background: true });
+    if (document.visibilityState !== "hidden") {
+      if (Date.now() - lastRefreshAt.current < 5000) return;
+      lastRefreshAt.current = Date.now();
+      void readiness.refresh({ background: true });
+    }
   });
   useEffect(() => {
     latestScope.current = scope;

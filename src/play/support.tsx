@@ -93,7 +93,7 @@ export function RefundRequest({ order, onChange }: { order: PlayPurchase; onChan
       setBusy(false);
     }
   };
-  if (ticket)
+  if (ticket && ticket.state !== "resolved")
     return (
       <div className="play-request">
         <p>
@@ -109,7 +109,7 @@ export function RefundRequest({ order, onChange }: { order: PlayPurchase; onChan
             </button>
           )}
         </div>
-        {!canEscalate(ticket) && ticket.state !== "escalated" && ticket.state !== "resolved" && (
+        {!canEscalate(ticket) && ticket.state !== "escalated" && (
           <p className="play-muted">If the creator hasn't answered seven days after your last message, you can ask Foundry support to step in.</p>
         )}
         {showThread && <SupportThread ticketId={ticket.id} me={data.session.profileId || ""} />}
@@ -117,9 +117,20 @@ export function RefundRequest({ order, onChange }: { order: PlayPurchase; onChan
     );
   if (!open)
     return (
-      <button type="button" className="play-link-button" onClick={() => setOpen(true)}>
-        Request a refund
-      </button>
+      <div className="play-request">
+        {ticket && (
+          <p className="play-muted">
+            Previous refund request · {requestState(ticket)} ·{" "}
+            <button type="button" className="play-link-button" onClick={() => setShowThread(value => !value)} aria-expanded={showThread}>
+              {showThread ? "Hide messages" : "Messages"}
+            </button>
+          </p>
+        )}
+        {ticket && showThread && <SupportThread ticketId={ticket.id} me={data.session.profileId || ""} />}
+        <button type="button" className="play-link-button" onClick={() => setOpen(true)}>
+          {ticket ? "Request another refund" : "Request a refund"}
+        </button>
+      </div>
     );
   return (
     <form className="play-request" onSubmit={submit}>

@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 type ButtonVariant = "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
@@ -17,16 +16,14 @@ function buttonVariants({
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant | null;
   size?: ButtonSize | null;
-  asChild?: boolean;
 }
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, type = "button", ...props }, ref) => {
-    const Comp = asChild ? Slot : "button";
+  ({ className, variant, size, type = "button", ...props }, ref) => {
     return (
-      <Comp
+      <button
         className={cn(buttonVariants({ variant, size }), className)}
         ref={ref}
-        {...(!asChild ? { type } : {})}
+        type={type}
         {...props}
       />
     );

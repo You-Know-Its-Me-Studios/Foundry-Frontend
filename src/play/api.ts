@@ -226,7 +226,7 @@ export type PlayBrowseQuery = {
 const id = (value: string) => encodeURIComponent(value);
 export const playApi = {
   genres: () => request<{ items: PlayGenre[] }>("/play/genres"),
-  me: () => request<PlayMe>("/play/me"),
+  me: (signal?: AbortSignal) => request<PlayMe>("/play/me", "GET", undefined, { signal }),
   home: () => request<PlayHome>("/play/home"),
   list: (query: PlayBrowseQuery) => {
     const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== "").map(([key, value]) => [key, String(value)]));

@@ -207,9 +207,9 @@ export function PlayApp() {
   const reload = useCallback(() => setVersion(value => value + 1), []);
   useEffect(() => {
     const controller = new AbortController();
-    playApi.me().then(value => !controller.signal.aborted && setMe(value), () => !controller.signal.aborted && setMe({ signedIn: false }));
+    playApi.me(controller.signal).then(value => !controller.signal.aborted && setMe(value), () => !controller.signal.aborted && setMe({ signedIn: false }));
     return () => controller.abort();
-  }, [account?.email, version, location.pathname]);
+  }, [account?.email, version]);
   // The full-screen player is a page of its own, loaded with cross-origin isolation.
   if (/\/games\/[^/]+\/play$/.test(location.pathname))
     return (

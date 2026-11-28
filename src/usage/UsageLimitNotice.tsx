@@ -137,9 +137,13 @@ export function UsageLimitNotice() {
   }, [entry, application, profileId, revision]);
   useEffect(() => {
     if (!entry) return;
+    let lastRefreshAt = 0;
     const refresh = () => {
-      if (document.visibilityState === "visible" && navigator.onLine !== false)
+      if (document.visibilityState === "visible" && navigator.onLine !== false) {
+        if (Date.now() - lastRefreshAt < 5000) return;
+        lastRefreshAt = Date.now();
         setRevision(value => value + 1);
+      }
     };
     window.addEventListener("focus", refresh);
     window.addEventListener("online", refresh);

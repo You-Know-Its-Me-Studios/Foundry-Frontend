@@ -1,6 +1,7 @@
 import { applicationHostRedirect, applicationShell } from "./application-hosts";
 import { sitemapResource } from "./sitemaps";
 import { DEV_PREVIEW_HOST, isFoundryHost } from "../src/domain/site-hosts";
+import { isAlloyHostname, isPlayHostname } from "../src/domain/origins";
 import { runPaymentJobs } from "./payment-jobs";
 import { discoveryDocument, discoveryResource, siteOrigin } from "./discovery";
 import { brandedTitle, foundryPageLabel } from "../src/domain/page-title";
@@ -25,24 +26,27 @@ interface PortfolioMetadata {
   image?: string;
 }
 
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  // 'wasm-unsafe-eval' lets the Workbench 3D viewer compile its meshopt decoder (WebAssembly only;
-  // JavaScript eval stays blocked).
-  "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://challenges.cloudflare.com",
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' https: data: blob:",
-  "font-src 'self'",
-  "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
-  "media-src 'self' https: blob:",
-  // games.joinfoundry.xyz serves Foundry Play games; foundry-delivery-dev plays Workbench builds for dev preview.
-  "frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://games.joinfoundry.xyz https://foundry-delivery-dev.youknowitsmestudios.workers.dev https://challenges.cloudflare.com",
-  "worker-src 'self' blob:",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "frame-ancestors 'none'",
-  "form-action 'self'",
-].join("; ");
+const DEV_DELIVERY_FRAME_ORIGIN = "https://foundry-delivery-dev.youknowitsmestudios.workers.dev";
+function buildContentSecurityPolicy(allowDevDelivery: boolean) {
+  return [
+    "default-src 'self'",
+    // 'wasm-unsafe-eval' lets the Workbench 3D viewer compile its meshopt decoder (WebAssembly only;
+    // JavaScript eval stays blocked).
+    "script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://challenges.cloudflare.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' https: data: blob:",
+    "font-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com https://www.clarity.ms https://*.clarity.ms https://api.joinfoundry.xyz wss://api.joinfoundry.xyz https://*.r2.cloudflarestorage.com",
+    "media-src 'self' https: blob:",
+    // games.joinfoundry.xyz serves Foundry Play games; foundry-delivery-dev plays Workbench builds on dev preview only.
+    `frame-src 'self' https://verify.didit.me https://api.joinfoundry.xyz https://downloads.joinfoundry.xyz https://games.joinfoundry.xyz${allowDevDelivery ? ` ${DEV_DELIVERY_FRAME_ORIGIN}` : ""} https://challenges.cloudflare.com`,
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "frame-ancestors 'none'",
+    "form-action 'self'",
+  ].join("; ");
+}
 
 const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
@@ -50,15 +54,15 @@ const securityHeaders = {
   "X-Frame-Options": "DENY",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Permissions-Policy": 'camera=(self "https://verify.didit.me"), microphone=(self "https://verify.didit.me"), geolocation=(self "https://verify.didit.me")',
-  "Content-Security-Policy": contentSecurityPolicy,
+  "Content-Security-Policy": buildContentSecurityPolicy(false),
 };
 
 let headerScriptHash: Promise<string> | undefined;
-async function withSecurityHeaders(response: Response): Promise<Response> {
+async function withSecurityHeaders(response: Response, allowDevDelivery = false): Promise<Response> {
   const copy = new Response(response.body, response);
   for (const [name, value] of Object.entries(securityHeaders)) {
     if (name === "Referrer-Policy" && ["no-referrer", "strict-origin", "same-origin"].includes(copy.headers.get(name) || "")) continue;
-    copy.headers.set(name, value);
+    copy.headers.set(name, name === "Content-Security-Policy" ? buildContentSecurityPolicy(allowDevDelivery) : value);
   }
   // Hash the exact emitted script after bundling, so formatting changes cannot
   // invalidate the policy or add a round trip before the first header layout.
@@ -201,21 +205,38 @@ export default {
         }),
       );
     }
+    const allowDevDelivery = url.hostname === DEV_PREVIEW_HOST || ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     const shell = await applicationShell(request, env.ASSETS, env);
-    if (shell) return withSecurityHeaders(shell);
+    if (shell) return withSecurityHeaders(shell, allowDevDelivery);
     const platform = isFoundryHost(url.hostname);
     if (!platform) {
       const preview = await portfolioMedia(request, env);
       if (preview) {
         const restrictivePolicy = preview.headers.get("Content-Security-Policy");
-        const secured = await withSecurityHeaders(preview);
+        const secured = await withSecurityHeaders(preview, allowDevDelivery);
         // Attachment sandbox restrictions apply in addition to the application policy.
         if (restrictivePolicy) secured.headers.append("Content-Security-Policy", restrictivePolicy);
         return secured;
       }
     }
     const image = await presentationImage(request, env, context);
-    if (image) return withSecurityHeaders(image);
+    if (image) return withSecurityHeaders(image, allowDevDelivery);
+    // Dedicated Alloy and Play hosts only fall past applicationShell for static assets; a missing file is a 404, not a Foundry HTML fallback.
+    if (isPlayHostname(url.hostname) || isAlloyHostname(url.hostname)) {
+      const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
+      const asset = await env.ASSETS.fetch(assetRequest);
+      if (asset.ok && !asset.headers.get("Content-Type")?.includes("text/html")) {
+        const secured = await withSecurityHeaders(asset, allowDevDelivery);
+        return request.method === "HEAD" ? new Response(null, secured) : secured;
+      }
+      return withSecurityHeaders(
+        new Response(request.method === "HEAD" ? null : "Not Found\n", {
+          status: 404,
+          headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+        }),
+        allowDevDelivery,
+      );
+    }
     if (platform && ["GET", "HEAD"].includes(request.method)) {
       const legacyProduct = /^\/(?:products|community\/products)\/([a-zA-Z0-9_-]+)\/?$/.exec(url.pathname);
       if (legacyProduct) {
@@ -238,16 +259,33 @@ export default {
       if (agent) return withSecurityHeaders(agent);
     }
     const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
-    let response = await withSecurityHeaders(await env.ASSETS.fetch(assetRequest));
+    let response = await env.ASSETS.fetch(assetRequest);
     // Authored, self-contained project evidence is an asset, not an SPA route.
     // An exact inventory avoids treating the SPA fallback as an existing document.
     if (platform && ["/evidence/curated/waymark.html", "/evidence/curated/mothlight.html"].includes(url.pathname) &&
         ["GET", "HEAD"].includes(request.method) && response.ok) {
-      response.headers.set("X-Robots-Tag", "noindex, follow");
-      return request.method === "HEAD" ? new Response(null, response) : response;
+      const secured = await withSecurityHeaders(response, allowDevDelivery);
+      secured.headers.set("X-Robots-Tag", "noindex, follow");
+      return request.method === "HEAD" ? new Response(null, secured) : secured;
     }
     if (["GET", "HEAD"].includes(request.method) && response.headers.get("Content-Type")?.includes("text/html")) {
-      const alloy = /^\/alloy\//.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
+      const alloy = /^\/alloy(?:\/|$)/.test(url.pathname) || (/^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password|onboarding)\/?$/.test(url.pathname) && url.searchParams.get("app") === "alloy");
+      if (platform) {
+        // Public records are re-authorized on every HTML request, including the
+        // homepage, so privacy changes and unpublishing cannot survive a body cache.
+        const copy = new Response(response.body, response);
+        copy.headers.delete("Content-Length");
+        copy.headers.delete("ETag");
+        const titled = new HTMLRewriter()
+          .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
+          .on('link[rel="icon"]', { element: element => {
+            element.setAttribute("type", alloy ? "image/svg+xml" : "image/png");
+            element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png");
+          } })
+          .transform(copy);
+        return withSecurityHeaders(await discoveryDocument(request, env, titled), allowDevDelivery);
+      }
+      response = await withSecurityHeaders(response, allowDevDelivery);
       response.headers.delete("Content-Length");
       response.headers.delete("ETag");
       response = new HTMLRewriter()
@@ -257,11 +295,11 @@ export default {
           element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png");
         } })
         .transform(response);
-    }
-    if (platform) {
-      // Public records are re-authorized on every HTML request, including the
-      // homepage, so privacy changes and unpublishing cannot survive a body cache.
-      return withSecurityHeaders(await discoveryDocument(request, env, response));
+    } else {
+      response = await withSecurityHeaders(response, allowDevDelivery);
+      if (platform) {
+        return withSecurityHeaders(await discoveryDocument(request, env, response), allowDevDelivery);
+      }
     }
     if (
       !["GET", "HEAD"].includes(request.method) ||
