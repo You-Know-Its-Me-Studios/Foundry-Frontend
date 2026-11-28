@@ -57,6 +57,8 @@
 }
 .md-table {
   overflow-x: auto;
+  border: 1px solid var(--foundry-line);
+  border-radius: 8px;
 }
 .md-table table {
   width: 100%;
@@ -65,13 +67,28 @@
 }
 .md-table th,
 .md-table td {
-  padding: 8px 10px;
-  border: 1px solid var(--foundry-line);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--foundry-line);
+  border-right: 1px solid var(--foundry-line);
   text-align: left;
   vertical-align: top;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.md-table th:last-child,
+.md-table td:last-child {
+  border-right: 0;
+}
+.md-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 .md-table th {
   background: var(--foundry-panel-raised);
+  white-space: nowrap;
+}
+.md-table td code,
+.md-table td a {
+  overflow-wrap: anywhere;
 }
 .md-table tr[id] {
   scroll-margin-top: 90px;
