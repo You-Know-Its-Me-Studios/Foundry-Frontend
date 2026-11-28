@@ -1986,14 +1986,57 @@ html[data-theme="dark"] .alloy-modal {
   }
 }
 
+/* Amity AI renders in its own Pillar 02 Cool Steel + Cyan console surface so human conversation
+   and AI output stay visually distinct at a glance. */
 .alloy-app .alloy-amity-answer {
   width: fit-content;
   min-width: 0;
   max-width: min(100%, 76ch);
   padding: 12px 16px;
+  border: 1px solid var(--p-steel-250, #2b3b44);
+  border-left: 3px solid var(--p-cyan-350, #23cfd1);
+  border-radius: var(--alloy-panel-radius);
+  background: var(--p-steel-100, #101a20);
+  color: var(--p-steel-550, #e6f1f3);
+}
+.alloy-app .alloy-amity-answer a {
+  color: var(--p-cyan-400, #64dfdf);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.alloy-app .alloy-amity-answer code {
+  font-family: var(--font-mono);
+  background: var(--p-steel-200, #1b2830);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+:root[data-theme="light"] .alloy-app .alloy-amity-answer {
+  border-color: var(--p-steel-500, #c7d5d8);
+  border-left-color: var(--p-cyan-250, #006775);
+  background: var(--p-steel-650, #f8fcfd);
+  color: var(--p-steel-150, #14262c);
+}
+:root[data-theme="light"] .alloy-app .alloy-amity-answer a {
+  color: var(--p-cyan-200, #006372);
+}
+:root[data-theme="light"] .alloy-app .alloy-amity-answer code {
+  background: var(--p-steel-600, #eff4f5);
+}
+.alloy-app .alloy-amity-page {
+  min-height: 100%;
+  border-radius: var(--alloy-panel-radius);
+}
+.alloy-app .alloy-amity-page .amity-balance,
+.alloy-app .alloy-amity-page .amity-balance-breakdown dd,
+.alloy-app .alloy-amity-page .amity-credit-activity span {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app .alloy-amity-page .alloy-amity-section {
+  background: var(--alloy-surface);
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-panel-radius);
-  background: var(--card-warm);
+  padding: 16px 20px;
 }
 /* Phones and tablets: dialogs fit above the on-screen keyboard; channel search buttons are 44px. */
 @media (max-width: 768px) {

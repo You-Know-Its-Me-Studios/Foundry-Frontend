@@ -110,35 +110,57 @@
   }
 }
 
-/* Alloy tokens. Loaded on every page (main.tsx), not with alloy.css, so Alloy surfaces outside
-   the Alloy app bundle (account setup, sign-in, dialogs) get them. Kept last in this file so it
-   keeps the precedence it had at the top of alloy.css. `data-alloy-surface` is set while one
-   of those surfaces is shown (src/app/rootFlags.tsx). */
+/* Alloy tokens (Pillar 02): Cool Green-Slate + Coral identity, distinct from Foundry Parchment.
+ * Loaded on every page (main.tsx) so Alloy surfaces outside the Alloy app bundle (account setup,
+ * sign-in, dialogs) resolve Alloy's palette immediately. Dark Green-Slate is Alloy's default. */
 html[data-alloy-surface] body,
+html[data-surface="alloy"] body,
 .alloy-app:not(.alloy-modal-content),
 .alloy-modal,
 .authentication-alloy,
 .alloy-setup-shell,
 .app-dialog[data-application="alloy"] {
-  --alloy-bg: var(--foundry-bg);
-  --alloy-sidebar: var(--foundry-nav);
-  --alloy-surface: var(--foundry-panel);
-  --alloy-raised: var(--foundry-panel-raised);
-  --alloy-selected: var(--foundry-selected);
-  --alloy-canvas: var(--foundry-nav);
-  --alloy-border: var(--foundry-line);
-  --alloy-border-hover: var(--control-boundary);
-  --alloy-text: var(--foundry-text);
-  --alloy-secondary: var(--foundry-muted);
-  --alloy-muted: var(--foundry-muted);
-  --alloy-accent: var(--foundry-accent);
-  --alloy-accent-hover: var(--foundry-accent-hover);
-  --alloy-accent-ink: var(--foundry-ink);
-  --alloy-accent-soft: var(--foundry-accent-soft);
+  --alloy-bg: var(--p-slate-50, #151817);
+  --alloy-sidebar: #181c1a;
+  --alloy-surface: var(--p-slate-100, #1e2120);
+  --alloy-raised: var(--p-slate-200, #282c29);
+  --alloy-hover: #252927;
+  --alloy-input: #181c1a;
+  --alloy-selected: #32221e;
+  --alloy-canvas: var(--p-slate-50, #151817);
+  --alloy-border: var(--p-slate-250, #2e3230);
+  --alloy-border-hover: var(--p-slate-400, #7a827a);
+  --alloy-text: var(--p-slate-550, #ecebe6);
+  --alloy-secondary: var(--p-slate-450, #9a9e98);
+  --alloy-muted: var(--p-slate-450, #9a9e98);
+  /* Coral link ink (#F3967F) meets 6.39:1 on raised dark; Coral button fill (#D86B52) uses #151817 ink (5.23:1). */
+  --alloy-accent: var(--p-coral-450, #f3967f);
+  --alloy-accent-hover: #f7ab98;
+  --alloy-accent-ink: var(--p-coral-50, #151817);
+  --alloy-accent-soft: #31211d;
+  --alloy-primary: var(--p-coral-350, #d86b52);
+  --alloy-primary-hover: var(--p-coral-400, #e78169);
+  --alloy-primary-ink: var(--p-coral-50, #151817);
   --alloy-warning-bg: var(--warning-bg);
   --alloy-warning-border: var(--warning);
   --alloy-error-text: var(--error);
   --alloy-danger: var(--error);
+  /* Shared Foundry variables mapped inside Alloy so embedded forms, notices, and modals stay Alloy Slate. */
+  --bg: var(--alloy-bg);
+  --nav: var(--alloy-sidebar);
+  --panel: var(--alloy-surface);
+  --panel2: var(--alloy-raised);
+  --surface: var(--alloy-surface);
+  --text: var(--alloy-text);
+  --muted: var(--alloy-muted);
+  --line: var(--alloy-border);
+  --border: var(--alloy-border);
+  --control-boundary: var(--alloy-border-hover);
+  --accent: var(--alloy-accent);
+  --accent-hover: var(--alloy-accent-hover);
+  --accent-soft: var(--alloy-accent-soft);
+  --ink: var(--alloy-primary-ink);
+  --focus-ring: var(--alloy-accent);
   --alloy-font-scale: 1;
   --alloy-panel-padding: 12px;
   --alloy-message-gap: 10px;
@@ -159,12 +181,103 @@ html[data-alloy-surface] body,
   --alloy-section-size: calc(18px * var(--alloy-font-scale));
   --alloy-meta-size: calc(12.5px * var(--alloy-font-scale));
   --alloy-nav-size: calc(14px * var(--alloy-font-scale));
-  --alloy-primary: var(--foundry-accent);
-  --alloy-primary-hover: var(--foundry-accent-hover);
-  --alloy-primary-ink: var(--foundry-ink);
   --alloy-control-radius: 6px;
   --alloy-panel-radius: 8px;
   --alloy-popup-radius: 8px;
+}
+
+/* Alloy Light: Cool Green-Slate (#F2F4F1 / #FAFBF8) + Coral (#9B3C29 / #FFFFFF ink, 6.84:1). */
+:root[data-theme="light"] body[data-alloy-surface],
+html[data-alloy-surface][data-theme="light"] body,
+html[data-surface="alloy"][data-theme="light"] body,
+:root[data-theme="light"] .alloy-app:not(.alloy-modal-content),
+:root[data-theme="light"] .alloy-modal,
+:root[data-theme="light"] .authentication-alloy,
+:root[data-theme="light"] .alloy-setup-shell,
+:root[data-theme="light"] .app-dialog[data-application="alloy"] {
+  --alloy-bg: var(--p-slate-600, #f2f4f1);
+  --alloy-sidebar: #e8ece7;
+  --alloy-surface: var(--p-slate-650, #fafbf8);
+  --alloy-raised: var(--p-neutral-1000, #ffffff);
+  --alloy-hover: #ecefe9;
+  --alloy-input: var(--p-neutral-1000, #ffffff);
+  --alloy-selected: #f6e5e0;
+  --alloy-canvas: var(--p-slate-600, #f2f4f1);
+  --alloy-border: var(--p-slate-500, #cdd3cc);
+  --alloy-border-hover: var(--p-slate-350, #748077);
+  --alloy-text: var(--p-slate-150, #202522);
+  --alloy-secondary: var(--p-slate-300, #505b54);
+  --alloy-muted: var(--p-slate-300, #505b54);
+  --alloy-accent: var(--p-coral-200, #913625);
+  --alloy-accent-hover: var(--p-coral-150, #843321);
+  --alloy-accent-ink: var(--p-neutral-1000, #ffffff);
+  --alloy-accent-soft: #f6e5e0;
+  --alloy-primary: var(--p-coral-250, #9b3c29);
+  --alloy-primary-hover: var(--p-coral-150, #843321);
+  --alloy-primary-ink: var(--p-neutral-1000, #ffffff);
+}
+
+/* Amity Surface inside Alloy (Pillar 02): Cool Steel Blue-Black + Cyan console identity. */
+.alloy-app [data-surface="amity"],
+[data-surface="amity"].alloy-amity-page,
+[data-surface="amity"].alloy-amity-conversation {
+  --alloy-bg: var(--p-steel-50, #080e12);
+  --alloy-sidebar: var(--p-steel-100, #101a20);
+  --alloy-surface: var(--p-steel-100, #101a20);
+  --alloy-raised: var(--p-steel-200, #1b2830);
+  --alloy-hover: #17242c;
+  --alloy-input: var(--p-steel-50, #080e12);
+  --alloy-selected: #142f36;
+  --alloy-canvas: var(--p-steel-50, #080e12);
+  --alloy-border: var(--p-steel-250, #2b3b44);
+  --alloy-border-hover: var(--p-steel-400, #788e95);
+  --alloy-text: var(--p-steel-550, #e6f1f3);
+  --alloy-secondary: var(--p-steel-450, #a5bac1);
+  --alloy-muted: var(--p-steel-450, #a5bac1);
+  --alloy-accent: var(--p-cyan-400, #64dfdf);
+  --alloy-accent-hover: var(--p-cyan-450, #62e1df);
+  --alloy-accent-ink: var(--p-cyan-50, #082325);
+  --alloy-accent-soft: #112c33;
+  --alloy-primary: var(--p-cyan-350, #23cfd1);
+  --alloy-primary-hover: var(--p-cyan-450, #62e1df);
+  --alloy-primary-ink: var(--p-cyan-50, #082325);
+  --bg: var(--alloy-bg);
+  --panel: var(--alloy-surface);
+  --panel2: var(--alloy-raised);
+  --text: var(--alloy-text);
+  --muted: var(--alloy-muted);
+  --line: var(--alloy-border);
+  --accent: var(--alloy-accent);
+  --accent-hover: var(--alloy-accent-hover);
+  --ink: var(--alloy-primary-ink);
+  --focus-ring: var(--alloy-accent);
+  background: var(--alloy-bg);
+  color: var(--alloy-text);
+}
+
+:root[data-theme="light"] .alloy-app [data-surface="amity"],
+:root[data-theme="light"] [data-surface="amity"].alloy-amity-page,
+:root[data-theme="light"] [data-surface="amity"].alloy-amity-conversation {
+  --alloy-bg: var(--p-steel-600, #eff4f5);
+  --alloy-sidebar: #e5eef0;
+  --alloy-surface: var(--p-steel-650, #f8fcfd);
+  --alloy-raised: var(--p-neutral-1000, #ffffff);
+  --alloy-hover: #e4eff1;
+  --alloy-input: var(--p-neutral-1000, #ffffff);
+  --alloy-selected: #d9eff2;
+  --alloy-canvas: var(--p-steel-600, #eff4f5);
+  --alloy-border: var(--p-steel-500, #c7d5d8);
+  --alloy-border-hover: var(--p-steel-350, #677f86);
+  --alloy-text: var(--p-steel-150, #14262c);
+  --alloy-secondary: var(--p-steel-300, #485f66);
+  --alloy-muted: var(--p-steel-300, #485f66);
+  --alloy-accent: var(--p-cyan-200, #006372);
+  --alloy-accent-hover: var(--p-cyan-150, #005766);
+  --alloy-accent-ink: var(--p-neutral-1000, #ffffff);
+  --alloy-accent-soft: #d9eff2;
+  --alloy-primary: var(--p-cyan-250, #006775);
+  --alloy-primary-hover: var(--p-cyan-150, #005766);
+  --alloy-primary-ink: var(--p-neutral-1000, #ffffff);
 }
 
 /* Touch: 44px targets and a 16px input font win over both density presets, so this comes after

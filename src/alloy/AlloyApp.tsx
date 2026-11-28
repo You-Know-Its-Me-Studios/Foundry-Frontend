@@ -150,7 +150,7 @@ function AlloyContent() {
     return <AlloyPublicHome signedIn={false} />;
   if (!person || mfaChallenge)
     return (
-      <div className="alloy-app alloy-gate">
+      <div className="alloy-app alloy-gate" data-surface="alloy">
         <RootFlag name="alloySurface" />
         <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
@@ -655,6 +655,7 @@ function Shell() {
       <div
         ref={shell}
         className="alloy-app alloy-layout"
+        data-surface="alloy"
         data-font-scale={appearance.textSize}
         data-density={appearance.density}
         data-sidebar={sidebarCollapsed ? "collapsed" : "expanded"}

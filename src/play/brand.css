@@ -58,18 +58,23 @@
 .play-fullscreen {
   --play-bg: #0b0a1a;
   --play-rail: #0e0c21;
-  --play-raised: #15122b;
-  --play-rule: #2a2450;
-  --play-title: #f4ecd8;
-  --play-text: #ece8f6;
-  --play-lavender: #b9a5f2;
-  --play-muted: #8f86b8;
+  --play-panel: #151429;
+  --play-raised: #201e36;
+  --play-rule: #35334d;
+  --play-control-edge: #827f9e;
+  --play-title: #f5f4ff;
+  --play-text: #f5f4ff;
+  --play-lavender: #b9b7d4;
+  --play-muted: #b9b7d4;
   --play-lime: #c1f348;
+  --play-lime-hover: #d2fa73;
+  --play-lime-pressed: #aee23b;
   --play-on-lime: #151b08;
   --play-red: #ff5368;
+  --play-on-red: #1d0710;
   --play-display: "Kanit", "Kanit Fallback", "Arial Black", sans-serif;
   --play-body: "Nunito Sans", "Nunito Sans Fallback", system-ui, sans-serif;
-  --play-radius: 6px;
+  --play-radius: 8px;
 }
 
 /* Play is dark only: Foundry's theme, body colors, scrollbars, selection and focus stay out. */

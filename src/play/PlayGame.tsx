@@ -878,7 +878,12 @@ export function PlayFullScreen() {
     frame.current?.focus();
   };
   return (
-    <div className={`play-fullscreen${showMultiplayerRail && railOpen ? " has-room-rail" : ""}`}>
+    <div
+      className={`play-fullscreen${showMultiplayerRail && railOpen ? " has-room-rail" : ""}`}
+      data-surface="play"
+      data-theme="dark"
+      data-density="comfortable"
+    >
       <div className="play-fullscreen-stage">
         <div className="play-fullscreen-controls">
           <a

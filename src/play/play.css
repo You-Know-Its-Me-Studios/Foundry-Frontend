@@ -205,9 +205,9 @@
   padding: 0 5px;
   border-radius: 999px;
   background: var(--play-red);
-  color: #fff;
+  color: var(--play-on-red);
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 18px;
 }
 .play-account {
@@ -608,23 +608,37 @@
   display: block;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: var(--play-radius);
-  background: var(--play-raised);
-  outline: 2px solid transparent;
-  outline-offset: 2px;
-  transition: transform 0.18s ease, outline-color 0.18s ease;
+  background: var(--play-bg);
 }
 .play-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 26px 20px;
+  gap: 24px 20px;
 }
 .play-site .play-tile {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-width: 0;
+  overflow: hidden;
+  border-radius: var(--play-radius);
+  background: var(--play-panel);
+  border: 1px solid var(--play-rule);
   text-decoration: none;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.play-tile-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 14px;
+  background: var(--play-panel);
+}
+.play-tile-indicators {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 2px;
 }
 .play-tile-title {
   color: var(--play-title);
@@ -632,7 +646,7 @@
   font-size: 1.1rem;
   font-style: italic;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.18;
 }
 .play-tile-meta {
   color: var(--play-lavender);
@@ -640,24 +654,17 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.play-tile-tag {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: rgb(11 10 26 / 86%);
-  color: var(--play-text);
-  font-size: 0.75rem;
-  font-weight: 700;
+@media (hover: hover) {
+  .play-tile:hover,
+  .play-rowtile:hover {
+    border-color: var(--play-lime);
+    transform: translateY(-2px);
+  }
 }
 .play-tile:focus-visible,
 .play-rowtile:focus-visible {
-  outline: none;
-}
-.play-tile:focus-visible .play-tile-cover,
-.play-rowtile:focus-visible .play-tile-cover {
-  outline-color: var(--play-lime);
+  outline: 2px solid var(--play-lime);
+  outline-offset: 2px;
 }
 
 /* A row: side-by-side tiles in one horizontal, snapping, scrollbar-free track. */
@@ -681,16 +688,23 @@
 }
 .play-site .play-rowtile {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+  border-radius: var(--play-radius);
+  background: var(--play-panel);
+  border: 1px solid var(--play-rule);
   scroll-snap-align: start;
   text-decoration: none;
+  transition: transform 0.14s ease, border-color 0.14s ease;
 }
 .play-rowtile-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--play-panel);
   min-width: 0;
 }
 .play-rowtile .play-tile-title {
@@ -2451,17 +2465,18 @@
   align-items: center;
   gap: 6px;
   padding: 3px 10px;
-  border-radius: 999px;
-  background: rgb(11 10 26 / 88%);
-  border: 1px solid rgb(198 255 46 / 38%);
+  border-radius: 6px;
+  background: var(--play-raised);
+  border: 1px solid var(--play-rule);
   color: var(--play-lime);
   font-size: 0.78rem;
   font-weight: 700;
   line-height: 1.2;
 }
 .play-live-badge.is-waiting {
-  border-color: rgb(185 165 242 / 55%);
-  color: var(--play-lavender);
+  background: var(--play-red);
+  border-color: var(--play-red);
+  color: var(--play-on-red);
 }
 .play-live-dot {
   width: 7px;
@@ -2475,17 +2490,11 @@
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(0.8); }
 }
-.play-tile-live {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-}
-.play-tile-tag.is-sale,
 .play-sale-badge {
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
-  border-radius: 999px;
+  border-radius: 6px;
   background: var(--play-lime);
   color: var(--play-on-lime);
   font-size: 0.78rem;

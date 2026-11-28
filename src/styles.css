@@ -13,32 +13,32 @@ html[data-alloy-layout] {
   visibility: hidden;
 }
 :root {
-  /* Light fallbacks for the semantic tokens set by application-branding.js. */
-  --foundry-bg: #f5f2eb;
-  --foundry-nav: #ece8df;
-  --foundry-panel: #ffffff;
-  --foundry-panel-raised: #f0ede5;
+  /* Light fallbacks for Foundry Warm Parchment + Rust (Pillar 02). */
+  --foundry-bg: #f3efe6;
+  --foundry-nav: #ebe5d8;
+  --foundry-panel: #fffcf4;
+  --foundry-panel-raised: #f2ece0;
   --foundry-floating: #ffffff;
-  --foundry-text: #1f2623;
-  --foundry-muted: #60665f;
-  --foundry-line: #d9dcd2;
+  --foundry-text: #23201d;
+  --foundry-muted: #60594f;
+  --foundry-line: #d5cfc3;
   --foundry-accent: #91412c;
   --foundry-accent-hover: #7c3523;
-  --foundry-accent-pressed: #672b1c;
+  --foundry-accent-pressed: #692d1e;
   --foundry-accent-soft: #f5e7e0;
   --foundry-selected: #f5e7e0;
-  --foundry-selected-text: #6d2d1d;
+  --foundry-selected-text: #692d1e;
   --foundry-ink: #ffffff;
   --foundry-radius: 8px;
-  --alloy-hover: var(--foundry-panel-raised);
-  --alloy-input: var(--foundry-panel);
+  --alloy-hover: #ecefe9;
+  --alloy-input: #fafbf8;
   /* Light values; application-branding.js sets both themes. */
-  --alloy-meter-calm: #dcd6ca;
+  --alloy-meter-calm: #cdd3cc;
   --alloy-meter-warn: #eeb048;
   --alloy-meter-hot: #ee7d33;
   --alloy-meter-over: var(--error);
-  --control-boundary: #82897e;
-  --strong-line: #aeb4a8;
+  --control-boundary: #8a8174;
+  --strong-line: #bdb4a6;
   --success-bg: #e8f1e8;
   --warning-bg: #fff3d6;
   --error-bg: #fdeae7;

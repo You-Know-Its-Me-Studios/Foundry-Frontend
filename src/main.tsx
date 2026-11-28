@@ -27,6 +27,7 @@ import {
 } from "react-router-dom";
 import { Link, Navigate } from "./components/ApplicationNavigation";
 import "./fonts.css";
+import "./styles/surfaces.css";
 import "./styles/ui-primitives.css";
 import "./styles.css";
 import "./account-refinements.css";

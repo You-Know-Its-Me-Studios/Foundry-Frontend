@@ -1153,6 +1153,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   return (
     <div
       data-kind={conversation.kind}
+      data-surface={conversation.service === "amity" ? "amity" : undefined}
       className={`alloy-conversation${threadOnly ? " alloy-thread-panel" : ""}${conversation.service === "amity" ? " alloy-amity-conversation" : ""}`}
     >
       {threadDraftMenu}

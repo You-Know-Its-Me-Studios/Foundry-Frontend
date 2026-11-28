@@ -109,7 +109,13 @@ function CollaborationExample() {
   };
   return (
     <figure className="foundry-collaboration-example">
-      <div className="foundry-example-frame">
+      <div
+        className="foundry-example-frame"
+        data-surface="alloy"
+        data-theme="dark"
+        data-density="compact"
+        data-surface-scope=""
+      >
         <div className="foundry-example-toolbar">
           <span className="foundry-example-brand">
             <img src="/media/alloy-mark.svg?v=copper" alt="" width="24" height="24" />

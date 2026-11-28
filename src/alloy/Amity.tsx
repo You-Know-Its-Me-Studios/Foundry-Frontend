@@ -126,7 +126,7 @@ export function AmityRequestActivity({
     <>
       <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
       {requests.slice(0, 3).map(item => (
-        <article className="alloy-message alloy-amity-pending-reply" key={item.id}>
+        <article className="alloy-message alloy-amity-pending-reply" data-surface="amity" key={item.id}>
           <Avatar person={AMITY_PROFILE} />
           <div className="alloy-message-content">
             <div className="alloy-message-meta">
@@ -267,7 +267,7 @@ export function AmityScreen() {
   const amity = useAmityConversation();
   useAlloyBreadcrumbs([{ label: "Amity AI" }]);
   return (
-    <div className="alloy-amity-page alloy-amity-intro">
+    <div className="alloy-amity-page alloy-amity-intro" data-surface="amity">
       <header className="alloy-amity-heading">
         <div>
           <h1>
@@ -337,7 +337,7 @@ export function AmityUsageScreen() {
   );
   const usage = state.data;
   return (
-    <div className="alloy-amity-page">
+    <div className="alloy-amity-page" data-surface="amity">
       <header className="alloy-amity-heading">
         <div>
           <h1>Usage</h1>

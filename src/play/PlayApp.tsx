@@ -226,7 +226,7 @@ export function PlayApp() {
   return (
     <PlaySurface.Provider value>
       <MeContext.Provider value={{ me, reload }}>
-        <div className="play-site">
+        <div className="play-site" data-surface="play" data-theme="dark" data-density="comfortable">
           <Rail />
           <TopBar />
           <main className="play-main" id="main">

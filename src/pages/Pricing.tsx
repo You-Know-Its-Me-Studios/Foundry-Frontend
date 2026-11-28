@@ -175,18 +175,19 @@ export function Pricing() {
             <div className="commerce-pricing-grid membership-pricing-grid">
               {[tiers.free, tiers.plus, tiers.pro].map(plan => {
                 const regular = annual ? plan.annual : plan.monthly;
+                const monthlyEquivalent = annual && plan.id !== "free" ? Math.round(plan.annual / 12) : undefined;
+                const yearlySavings = annual && plan.id !== "free" ? plan.monthly * 12 - plan.annual : 0;
                 const first =
                   sale && plan.id !== "free"
                     ? sale.firstPayment[plan.id as "plus" | "pro"]?.[annual ? "annual" : "monthly"]
                     : undefined;
                 return (
                   <section
-                    className={`commerce-plan${plan.id === "plus" ? " featured" : ""}`}
+                    className="commerce-plan"
                     key={plan.id}
                   >
                     <div className="commerce-plan-title">
                       <h2>{plan.name}</h2>
-                      {plan.id === "plus" && <span className="commerce-plan-badge">Recommended</span>}
                     </div>
                     {first !== undefined ? (
                       <>
@@ -203,12 +204,20 @@ export function Pricing() {
                         </p>
                       </>
                     ) : (
-                      <div className="commerce-plan-price">
-                        {dollars(plan.id === "free" ? plan.monthly : regular)}
-                        <small>
-                          {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
-                        </small>
-                      </div>
+                      <>
+                        <div className="commerce-plan-price">
+                          {dollars(plan.id === "free" ? plan.monthly : regular)}
+                          <small>
+                            {plan.id === "free" ? "forever" : annual ? "/ year" : "/ month"}
+                          </small>
+                        </div>
+                        {monthlyEquivalent !== undefined && (
+                          <p className="commerce-plan-renewal">
+                            {dollars(monthlyEquivalent)}/mo equivalent
+                            {yearlySavings > 0 ? ` · saves ${dollars(yearlySavings)}/year` : ""}
+                          </p>
+                        )}
+                      </>
                     )}
                     <p className="commerce-plan-purpose">{plan.purpose}</p>
                     <ul>

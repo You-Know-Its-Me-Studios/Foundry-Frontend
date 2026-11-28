@@ -9,25 +9,35 @@
     <!-- API calls carry cookies, so they use the connection opened without a crossorigin attribute. -->
     <link rel="preconnect" href="https://api.joinfoundry.xyz" />
     <style>
-      html, html[data-alloy-startup] body {
-        background: var(--foundry-bg, #f5f2eb);
-        color: var(--foundry-text, #1f2623);
+      html {
+        background: var(--foundry-bg, #f3efe6);
+        color: var(--foundry-text, #23201d);
+      }
+      html[data-alloy-startup],
+      html[data-alloy-startup] body {
+        background: #151817;
+        color: #ecebe6;
+      }
+      html[data-play],
+      html[data-play] body {
+        background: #0b0a1a;
+        color: #f5f4ff;
       }
     </style>
     <link rel="icon" type="image/png" href="/media/foundry-f.png" />
-    <meta name="theme-color" content="#F5F2EB" />
+    <meta name="theme-color" content="#F3EFE6" />
     <meta
       name="description"
-      content="Sell indie software, dev tools and games with every download inspected by Package X-Ray and direct Stripe payouts. Build with people and coding agents in Alloy."
+      content="Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play."
     />
-    <meta property="og:title" content="Foundry" />
-    <meta property="og:description" content="Sell indie software, dev tools and games with every download inspected by Package X-Ray and direct Stripe payouts. Build with people and coding agents in Alloy." />
+    <meta property="og:title" content="Foundry - Find a Teammate for the Project You're Already Building" />
+    <meta property="og:description" content="Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://joinfoundry.xyz/media/foundry-share-card.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:description" content="Sell indie software, dev tools and games with every download inspected by Package X-Ray and direct Stripe payouts. Build with people and coding agents in Alloy." />
-    <title>Foundry</title>
-    <script src="/application-branding.js?v=play-channel"></script>
+    <meta name="twitter:description" content="Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play." />
+    <title>Foundry - Find a Teammate for the Project You're Already Building</title>
+    <script src="/application-branding.js?v=surfaces-v1"></script>
     <script defer src="/clarity.js"></script>
   </head>
   <body>

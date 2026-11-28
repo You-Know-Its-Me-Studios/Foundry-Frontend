@@ -124,49 +124,51 @@ export function Cover({ game, priority = false, sizes = "(max-width: 700px) 50vw
     </span>
   );
 }
-/** A cover with the title and meta underneath, for grids. Hover lifts it with a lime outline. */
+/** A clean 16:10 cover with an opaque midnight caption plane below (zero overlays on artwork). */
 export function GameTile({ game, tag, genres }: { game: PlayCard; tag?: ReactNode; genres?: PlayGenre[] }) {
   const badge = autoTileTag(game, tag);
+  const hasPresence = (game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0 || (game.openRooms || 0) > 0;
   return (
     <Link className="play-tile" to={playPath(`/games/${game.slug}`)}>
       <span className="play-tile-cover">
         <Cover game={game} />
-        {badge && <span className={`play-tile-tag${badge.isSale ? " is-sale" : ""}`}>{badge.label}</span>}
-        {((game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0 || (game.openRooms || 0) > 0) && (
-          <span className="play-tile-live">
+      </span>
+      <span className="play-tile-caption">
+        <span className="play-tile-title">{game.title}</span>
+        <span className="play-tile-meta">
+          {game.sale ? (
+            <>
+              {game.genres[0] ? genreLabel(genres, game.genres[0]) : game.creator.name} /{" "}
+              <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
+              <strong className="play-price-sale">{dollars(game.sale.price)}</strong>{" "}
+              <span className="play-price-sale">(-{game.sale.percent}%)</span>
+            </>
+          ) : (
+            <>
+              {gameMeta(game, genres)}
+              {badge && !badge.isSale && typeof badge.label === "string" && !gameMeta(game, genres).includes(badge.label)
+                ? ` / ${badge.label}`
+                : null}
+            </>
+          )}
+        </span>
+        <span className="play-tile-indicators">
+          <RatingBadge rating={game.contentRating?.rating} tags={game.contentRating?.tags} size="small" />
+          {hasPresence && (
             <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} openRooms={game.openRooms} compact />
-          </span>
-        )}
+          )}
+        </span>
       </span>
-      <span className="play-tile-title">{game.title}</span>
-      <span className="play-tile-meta">
-        {game.sale ? (
-          <>
-            {game.genres[0] ? genreLabel(genres, game.genres[0]) : game.creator.name} /{" "}
-            <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
-            <strong className="play-price-sale">{dollars(game.sale.price)}</strong>
-          </>
-        ) : (
-          gameMeta(game, genres)
-        )}
-      </span>
-      <RatingBadge rating={game.contentRating?.rating} tags={game.contentRating?.tags} size="small" />
     </Link>
   );
 }
-/** The channel's row tile: cover on the left, title and meta on the right. */
+/** The channel's row tile: clean 16:10 cover on the left, opaque caption panel on the right. */
 function RowTile({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
-  const badge = autoTileTag(game);
+  const hasPresence = (game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0 || (game.openRooms || 0) > 0;
   return (
     <Link className="play-rowtile" to={playPath(`/games/${game.slug}`)}>
       <span className="play-tile-cover">
         <Cover game={game} sizes="(max-width: 700px) 45vw, 220px" />
-        {badge && <span className={`play-tile-tag${badge.isSale ? " is-sale" : ""}`}>{badge.label}</span>}
-        {((game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0 || (game.openRooms || 0) > 0) && (
-          <span className="play-tile-live">
-            <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} openRooms={game.openRooms} compact />
-          </span>
-        )}
       </span>
       <span className="play-rowtile-text">
         <span className="play-tile-title">{game.title}</span>
@@ -175,13 +177,19 @@ function RowTile({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
             <>
               {game.genres[0] ? genreLabel(genres, game.genres[0]) : game.creator.name} /{" "}
               <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
-              <strong className="play-price-sale">{dollars(game.sale.price)}</strong>
+              <strong className="play-price-sale">{dollars(game.sale.price)}</strong>{" "}
+              <span className="play-price-sale">(-{game.sale.percent}%)</span>
             </>
           ) : (
             gameMeta(game, genres)
           )}
         </span>
-        <RatingBadge rating={game.contentRating?.rating} tags={game.contentRating?.tags} size="small" />
+        <span className="play-tile-indicators">
+          <RatingBadge rating={game.contentRating?.rating} tags={game.contentRating?.tags} size="small" />
+          {hasPresence && (
+            <PresenceBadge playingNow={game.playingNow} waitingPlayers={game.waitingPlayers} openRooms={game.openRooms} compact />
+          )}
+        </span>
       </span>
     </Link>
   );

@@ -851,7 +851,7 @@ export function AlloyPublicHome({ signedIn }: { signedIn: boolean }) {
   // page itself scrolls here, so Back returns to the reader's place on the window.
   usePageScroll();
   return (
-    <div className="alloy-app alloy-public-home">
+    <div className="alloy-app alloy-public-home" data-surface="alloy">
       <RootFlag name="alloySurface" />
       <header className="alloy-public-head">
         <Link className="alloy-wordmark" to={alloyPath("/alloy")}>

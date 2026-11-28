@@ -1,72 +1,180 @@
 #!/usr/bin/env node
 /**
- * WCAG 2.2 contrast audit across locked Foundry (Light/Dark) and Foundry Play (Dark-only) tokens.
- * Run with: node scripts/audit-color.mjs (zero dependencies).
+ * Pillar 02 WCAG 2.2 AA Contrast Audit across all 7 locked surface palettes:
+ * Foundry Light/Dark, Alloy Light/Dark, Play Dark-Only, and Amity Light/Dark.
+ * Zero external dependencies. Exits non-zero if any pair drops below threshold.
  */
 
-function toLinear(channel) {
-  const c = channel / 255;
-  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+function toLinear(byte) {
+  const c = byte / 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
 
 function luminance(hex) {
   const clean = hex.replace(/^#/, "");
-  const r = toLinear(parseInt(clean.slice(0, 2), 16));
-  const g = toLinear(parseInt(clean.slice(2, 4), 16));
-  const b = toLinear(parseInt(clean.slice(4, 6), 16));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
 
-function contrastRatio(fg, bg) {
-  const l1 = luminance(fg);
-  const l2 = luminance(bg);
-  const lighter = Math.max(l1, l2);
-  const darker = Math.min(l1, l2);
-  return (lighter + 0.05) / (darker + 0.05);
+function contrastRatio(a, b) {
+  const la = luminance(a);
+  const lb = luminance(b);
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
-const pairs = [
-  // Foundry Light (Locked Rust #91412C)
-  ["Foundry Light: text on bg", "#1f2623", "#f5f2eb", 4.5],
-  ["Foundry Light: text on panel", "#1f2623", "#ffffff", 4.5],
-  ["Foundry Light: muted on bg", "#60665f", "#f5f2eb", 4.5],
-  ["Foundry Light: rust accent on bg", "#91412c", "#f5f2eb", 4.5],
-  ["Foundry Light: rust accent on panel", "#91412c", "#ffffff", 4.5],
-  ["Foundry Light: white ink on rust accent", "#ffffff", "#91412c", 4.5],
-  ["Foundry Light: white ink on rust hover", "#ffffff", "#7c3523", 4.5],
-  ["Foundry Light: white ink on rust pressed", "#ffffff", "#672b1c", 4.5],
-  ["Foundry Light: control boundary on bg", "#82897e", "#f5f2eb", 3.0],
-  // Foundry Dark (Locked Rust #EFA389)
-  ["Foundry Dark: text on bg", "#ece8df", "#161a18", 4.5],
-  ["Foundry Dark: text on panel", "#ece8df", "#202522", 4.5],
-  ["Foundry Dark: muted on bg", "#a9afa6", "#161a18", 4.5],
-  ["Foundry Dark: rust accent on bg", "#efa389", "#161a18", 4.5],
-  ["Foundry Dark: rust accent on panel", "#efa389", "#202522", 4.5],
-  ["Foundry Dark: dark ink on rust accent", "#1a1210", "#efa389", 4.5],
-  ["Foundry Dark: control boundary on bg", "#7a827b", "#161a18", 3.0],
-  // Foundry Play Dark-Only (Locked #0B0A1A + Lime #C1F348 + Dark Ink #151B08 + Red #FF5368)
-  ["Play Dark: title on bg", "#f4ecd8", "#0b0a1a", 4.5],
-  ["Play Dark: text on bg", "#ece8f6", "#0b0a1a", 4.5],
-  ["Play Dark: text on raised", "#ece8f6", "#15122b", 4.5],
-  ["Play Dark: lavender on bg", "#b9a5f2", "#0b0a1a", 4.5],
-  ["Play Dark: muted on bg", "#8f86b8", "#0b0a1a", 4.5],
-  ["Play Dark: muted on raised", "#8f86b8", "#15122b", 4.5],
-  ["Play Dark: lime on bg", "#c1f348", "#0b0a1a", 4.5],
-  ["Play Dark: dark ink on lime", "#151b08", "#c1f348", 4.5],
-  ["Play Dark: red signal on bg", "#ff5368", "#0b0a1a", 4.5],
-  ["Play Dark: red signal on raised", "#ff5368", "#15122b", 4.5],
+const PALETTES = [
+  {
+    name: "Foundry Light (Parchment + Rust)",
+    canvas: "#f3efe6",
+    panel: "#fffcf4",
+    raised: "#ffffff",
+    ink: "#23201d",
+    muted: "#60594f",
+    controlEdge: "#8a8174",
+    action: "#91412c",
+    actionHover: "#7c3523",
+    actionPressed: "#692d1e",
+    onAction: "#ffffff",
+    link: "#853b28",
+    broadcast: "#ad1835",
+    onBroadcast: "#ffffff",
+  },
+  {
+    name: "Foundry Dark (Parchment + Rust)",
+    canvas: "#181613",
+    panel: "#201e1a",
+    raised: "#2b2822",
+    ink: "#f2ece0",
+    muted: "#bdb4a6",
+    controlEdge: "#857d70",
+    action: "#efa389",
+    actionHover: "#f6b299",
+    actionPressed: "#e99478",
+    onAction: "#231510",
+    link: "#efa389",
+    broadcast: "#ff5368",
+    onBroadcast: "#1d0710",
+  },
+  {
+    name: "Alloy Light (Green-Slate + Coral)",
+    canvas: "#f2f4f1",
+    panel: "#fafbf8",
+    raised: "#ffffff",
+    ink: "#202522",
+    muted: "#505b54",
+    controlEdge: "#748077",
+    action: "#9b3c29",
+    actionHover: "#843321",
+    actionPressed: "#742a1c",
+    onAction: "#ffffff",
+    link: "#913625",
+    broadcast: "#ad1835",
+    onBroadcast: "#ffffff",
+  },
+  {
+    name: "Alloy Dark (Green-Slate + Coral)",
+    canvas: "#151817",
+    panel: "#1e2120",
+    raised: "#282c29",
+    ink: "#ecebe6",
+    muted: "#9a9e98",
+    controlEdge: "#7a827a",
+    action: "#d86b52",
+    actionHover: "#e78169",
+    actionPressed: "#d66a51",
+    onAction: "#151817",
+    link: "#f3967f",
+    broadcast: "#ff5368",
+    onBroadcast: "#1d0710",
+  },
+  {
+    name: "Play Dark-Only (Midnight + Lime + Red)",
+    canvas: "#0b0a1a",
+    panel: "#151429",
+    raised: "#201e36",
+    ink: "#f5f4ff",
+    muted: "#b9b7d4",
+    controlEdge: "#827f9e",
+    action: "#c1f348",
+    actionHover: "#d2fa73",
+    actionPressed: "#aee23b",
+    onAction: "#151b08",
+    link: "#c1f348",
+    broadcast: "#ff5368",
+    onBroadcast: "#1d0710",
+  },
+  {
+    name: "Amity Light (Cool Steel + Cyan)",
+    canvas: "#eff4f5",
+    panel: "#f8fcfd",
+    raised: "#ffffff",
+    ink: "#14262c",
+    muted: "#485f66",
+    controlEdge: "#677f86",
+    action: "#006775",
+    actionHover: "#005766",
+    actionPressed: "#004b58",
+    onAction: "#ffffff",
+    link: "#006372",
+    broadcast: "#ad1835",
+    onBroadcast: "#ffffff",
+  },
+  {
+    name: "Amity Dark (Cool Steel + Cyan)",
+    canvas: "#080e12",
+    panel: "#101a20",
+    raised: "#1b2830",
+    ink: "#e6f1f3",
+    muted: "#a5bac1",
+    controlEdge: "#788e95",
+    action: "#23cfd1",
+    actionHover: "#62e1df",
+    actionPressed: "#20bfc2",
+    onAction: "#082325",
+    link: "#64dfdf",
+    broadcast: "#ff5368",
+    onBroadcast: "#1d0710",
+  },
 ];
 
-let failed = 0;
-for (const [label, fg, bg, min] of pairs) {
+let total = 0;
+let failures = 0;
+
+function check(surface, label, fg, bg, min) {
+  total++;
   const ratio = contrastRatio(fg, bg);
   const ok = ratio >= min;
-  if (!ok) failed++;
-  console.log(`${ok ? "PASS" : "FAIL"} ${ratio.toFixed(2)}:1 (min ${min}:1) | ${label} (${fg} on ${bg})`);
+  if (!ok) {
+    failures++;
+    console.error(`FAIL ${ratio.toFixed(2)}:1 (min ${min}:1) | ${surface}: ${label} (${fg} on ${bg})`);
+  }
 }
 
-if (failed > 0) {
-  console.error(`\nWCAG contrast audit failed: ${failed} pair(s) below threshold.`);
+for (const p of PALETTES) {
+  const planes = [
+    ["canvas", p.canvas],
+    ["panel", p.panel],
+    ["raised", p.raised],
+  ];
+  for (const [planeName, bg] of planes) {
+    check(p.name, `ink on ${planeName}`, p.ink, bg, 4.5);
+    check(p.name, `muted on ${planeName}`, p.muted, bg, 4.5);
+    check(p.name, `link on ${planeName}`, p.link, bg, 4.5);
+    check(p.name, `control-edge on ${planeName}`, p.controlEdge, bg, 3.0);
+  }
+  check(p.name, "on-action on action rest", p.onAction, p.action, 4.5);
+  check(p.name, "on-action on action hover", p.onAction, p.actionHover, 4.5);
+  check(p.name, "on-action on action pressed", p.onAction, p.actionPressed, 4.5);
+  check(p.name, "on-broadcast on broadcast", p.onBroadcast, p.broadcast, 4.5);
+}
+
+if (failures > 0) {
+  console.error(`\nWCAG contrast audit failed: ${failures} of ${total} pair(s) below threshold.`);
   process.exit(1);
 }
-console.log(`\nWCAG contrast audit passed: all ${pairs.length} pairs meet or exceed thresholds.`);
+
+console.log(`WCAG contrast audit passed: all ${total} pairs across all 7 Pillar 02 surface palettes meet or exceed WCAG 2.2 AA thresholds.`);

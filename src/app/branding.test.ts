@@ -30,4 +30,11 @@ it("preserves authorized initial titles and supports meaningful client titles wi
   expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain(
     "alloy-mark.svg"
   );
+  expect(document.documentElement.dataset.surface).toBe("alloy");
+  expect(document.documentElement.dataset.density).toBe("compact");
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  apply()("/play", document, "Play");
+  expect(document.documentElement.dataset.surface).toBe("play");
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(document.documentElement.hasAttribute("data-play")).toBe(true);
 });
