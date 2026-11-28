@@ -124,7 +124,7 @@ export type PlayGamePage = {
 };
 /** A short-lived link that opens a build on the games host; `renewUrl` extends access in place. */
 export type PlayMeterState =
-  | { kind: "free"; remaining: number; limit: number; resetsAt: string }
+  | { kind: "free"; remaining: number; limit: number; resetsAt: string; guest?: boolean; needsVerification?: boolean }
   | { kind: "demo"; remaining: number; limit: number }
   | { kind: "owned" | "pass" | "preview" };
 export type PlayLaunch = {
@@ -192,7 +192,12 @@ export type PlayVoiceTracksResponse = {
   peers: PlayRoomVoicePeer[];
 };
 /** Free-game time this month, and whether Play Pass makes it unlimited. */
-export type PlayFreeMeter = { pass: boolean; free: { used: number; limit: number; remaining: number; resetsAt: string } };
+export type PlayFreeMeter = {
+  pass: boolean;
+  guest?: boolean;
+  needsVerification?: boolean;
+  free: { used: number; limit: number; remaining: number; resetsAt: string };
+};
 export type PlayReview = { id: string; rating: number; text: string; authorName: string; acquisition: string; createdAt: string; updatedAt: string };
 export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: boolean; lastPlayedAt?: string; demoRemaining: number | null };
 export type PlayNotification = { id: string; kind: string; title: string; body: string; path: string; read: boolean; createdAt: string };

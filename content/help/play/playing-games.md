@@ -4,20 +4,19 @@ description: "How free play works on Foundry Play: the 5 free hours each month, 
 keywords: [free hours, free time, playtime, meter, time left, reset, visitor cookie, library, continue playing, star rating]
 ---
 
-Foundry Play runs games in your browser with your Foundry account. Free games come with 5 hours of play each month, and paid games can have a 15-minute demo. This article explains how that time is counted and what never uses it.
+Foundry Play runs games right in your browser. You can try free games right away without an account, sign in with a free verified account for 5 hours every month, or subscribe to Play Pass for unlimited free play. This article explains how playtime is counted and how demos work.
 
 ## Free Hours Each Month
 
-Everyone gets 5 hours of play on free games each calendar month. The hours are shared across all free games, not counted per game, and they reset on the 1st of the month at midnight UTC.
+Playtime on free games is shared across all free games and resets on the 1st of each calendar month at midnight UTC:
 
-You don't need an account to play a free game:
-
-- **Signed out**, your time is kept for your browser by the Play visitor cookie, a random identifier that isn't connected to an account and lasts up to 400 days.
-- **Signed in**, your account's time is used instead, on any device you sign in on.
+- **Signed out (guest):** 30 minutes of instant free play each month with no login required, tracked in your browser so you can jump straight into a game. Any saves or achievements from your guest session automatically migrate when you sign in.
+- **Free verified account:** 5 hours of free play every month across any device you sign in on, plus persistent cloud saves, achievements, leaderboards, a custom Play display name, and 15-minute paid-game demos.
+- **Play Pass:** Unlimited time on every free game.
 
 ## Where to See Your Time
 
-- **At the top of Play**, a pill such as "4h 12m free" shows what's left this month. It's highlighted when less than 30 minutes remain. Select it to open your Library.
+- **At the top of Play**, a pill such as "4h 12m free" or "30m free" shows what's left this month. It's highlighted when time runs low. Select it to open your Library.
 - **In your Library**, a bar shows the free play left and the date it resets.
 - **While you play a free game**, the bar under the game shows your free time left.
 - **Signed in**, you get a notification once a month when your free time drops below 30 minutes. To also get it by email, turn on "When your free hours are running low" under Email notifications in your Play account.
@@ -46,13 +45,14 @@ A creator can't make a free game unlimited for everyone. Only Play Pass removes 
 
 ## When Your Free Hours Run Out
 
-When your time is used up, Play says "Your free hours for this month are used up." The game pauses for a moment so it can save, then closes. You can get Play Pass for unlimited play, or wait for your hours to reset on the 1st.
+When your time is used up, the game pauses for a moment so it can flush cloud saves, then closes:
 
-Don't clear cookies, switch accounts or use scripts to get more free time. The Community Guidelines don't allow getting around free hours or demo time.
+- **Signed out (30 minutes used):** Sign in with a free verified Foundry account to unlock 5 hours every month (your guest saves and achievements carry over), or get Play Pass for unlimited play.
+- **Signed in (5 hours used):** Get Play Pass for unlimited free play, or wait for your hours to reset on the 1st.
 
 ## Demos of Paid Games
 
-A paid game can have a demo. On the game's page, choose **Play the demo**.
+A paid game can have a demo. Sign in with a free verified Foundry account and choose **Play the demo** on the game's page.
 
 - Each demo gives you 15 minutes of play in all, once. The time never resets, even when the creator uploads a new version of the demo.
 - Demo time is separate from your free hours, and Play Pass doesn't extend it.

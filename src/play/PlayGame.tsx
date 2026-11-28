@@ -161,12 +161,12 @@ function Player({ page, onBuy, inviteCode }: { page: GamePageData; onBuy?: () =>
           </div>
         </>
       ) : ended && ended.reason !== "error" ? (
-        <SessionEnded end={ended} onBuy={onBuy} />
+        <SessionEnded end={ended} onBuy={onBuy} onSignIn={signIn} />
       ) : (
         <div className="play-stage-idle">
           <Cover game={game} priority />
           <div className="play-stage-overlay">
-            {ended && <SessionEnded end={ended} />}
+            {ended && <SessionEnded end={ended} onSignIn={signIn} />}
             {inviteCode && !gated && (
               <p className="play-note" role="status">Room invite <strong>{inviteCode}</strong> ready. Press Play to join.</p>
             )}
@@ -190,16 +190,32 @@ function Player({ page, onBuy, inviteCode }: { page: GamePageData; onBuy?: () =>
               </>
             ) : (
               game.demo && (
-                <>
-                  <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || page.meter.demoRemaining === 0} onClick={() => openInNewTab("demo")}>
-                    <Play size={20} weight="fill" aria-hidden="true" /> {page.meter.demoRemaining === 0 ? "Demo time used" : "Play the demo"}
-                  </button>
-                  {!game.advanced && page.meter.demoRemaining !== 0 && (
-                    <button type="button" className="play-link-button" disabled={busy} onClick={() => void start("demo")}>
-                      Play demo on this page
+                !account ? (
+                  <>
+                    <button type="button" className="play-button play-button-accent play-button-large" onClick={signIn}>
+                      <Play size={20} weight="fill" aria-hidden="true" /> Sign in to play demo
                     </button>
-                  )}
-                </>
+                    <p className="play-note">Sign in with a free verified account to play the 15-minute demo.</p>
+                  </>
+                ) : !account.emailVerified ? (
+                  <>
+                    <Link className="play-button play-button-accent play-button-large" to={playPath("/verify-email")}>
+                      Verify email to play demo
+                    </Link>
+                    <p className="play-note">Verify your email to unlock 15-minute demos and 5 free hours every month.</p>
+                  </>
+                ) : (
+                  <>
+                    <button type="button" className="play-button play-button-accent play-button-large" disabled={busy || page.meter.demoRemaining === 0} onClick={() => openInNewTab("demo")}>
+                      <Play size={20} weight="fill" aria-hidden="true" /> {page.meter.demoRemaining === 0 ? "Demo time used" : "Play the demo"}
+                    </button>
+                    {!game.advanced && page.meter.demoRemaining !== 0 && (
+                      <button type="button" className="play-link-button" disabled={busy} onClick={() => void start("demo")}>
+                        Play demo on this page
+                      </button>
+                    )}
+                  </>
+                )
               )
             )}
           </div>
@@ -787,6 +803,7 @@ export function PlayGamePage() {
 export function PlayFullScreen() {
   const { slug = "" } = useParams();
   const [params] = useSearchParams();
+  const signIn = useSignIn();
   const mode = params.get("mode") === "demo" ? "demo" : "game";
   const inviteCode = params.get("room");
   const back = playPath(`/games/${slug}`);
@@ -943,7 +960,7 @@ export function PlayFullScreen() {
           </>
         ) : ended ? (
           <div className="play-fullscreen-message">
-            <SessionEnded end={ended} onBuy={() => window.location.assign(`${back}?buy=1`)} />
+            <SessionEnded end={ended} onBuy={() => window.location.assign(`${back}?buy=1`)} onSignIn={signIn} />
             <a className="play-button" href={back}>Back to the game page</a>
           </div>
         ) : (

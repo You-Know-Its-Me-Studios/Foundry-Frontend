@@ -49,7 +49,7 @@ If your build includes a foundry-play.json manifest, Play fills in the controls,
 
 Games are free unless you choose **Paid**.
 
-- **Free games** can be played by anyone. Players get 5 hours a month on free games, and you can't exempt your game from that limit. Players with Play Pass play without a limit.
+- **Free games** can be played by anyone. Signed-out guests get 30 minutes a month to try games instantly, free verified accounts get 5 hours a month, and Play Pass subscribers play without a limit. You can't exempt your game from the monthly limit.
 - **Paid games** are bought once and kept. Enter a price in US dollars. Players see it on the game's page. Choose a refund policy from the same options Marketplace sellers get. Buyers see it before they pay, and you handle their requests in Orders. Foundry's platform fee for your membership applies, as on other sales on Foundry. See [Pricing](/pricing) for current fees. Paid games aren't part of Play Pass.
 - **Demo**: a paid game gets a Demo section, where you can upload an optional demo that players can play for 15 minutes.
 

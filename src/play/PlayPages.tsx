@@ -471,7 +471,7 @@ function libraryTags(item: PlayLibraryItem) {
   return tags;
 }
 /** Free-game time left this month and when it resets, or that Play Pass makes it unlimited. */
-function FreeMeter({ meter }: { meter: PlayFreeMeter }) {
+function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => void }) {
   if (meter.pass)
     return (
       <section className="play-card play-meter" aria-label="Free play">
@@ -480,16 +480,30 @@ function FreeMeter({ meter }: { meter: PlayFreeMeter }) {
       </section>
     );
   const { remaining, limit, resetsAt } = meter.free;
+  const lowThreshold = meter.guest || meter.needsVerification ? 600 : 1800;
   return (
     <section className="play-card play-meter" aria-label="Free play">
-      <h2><span className="play-num">{durationLabel(remaining)}</span> of free play left</h2>
-      <div className={`play-meter-bar${remaining <= 1800 ? " is-low" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={remaining} aria-label="Free time left">
-        <span style={{ width: `${Math.round((remaining / limit) * 100)}%` }} />
+      <h2><span className="play-num">{durationLabel(remaining)}</span> of {meter.guest ? "guest" : "free"} play left</h2>
+      <div className={`play-meter-bar${remaining <= lowThreshold ? " is-low" : ""}`} role="progressbar" aria-valuemin={0} aria-valuemax={limit} aria-valuenow={remaining} aria-label="Free time left">
+        <span style={{ width: `${Math.round((remaining / Math.max(1, limit)) * 100)}%` }} />
       </div>
-      <p className="play-muted">
-        {durationLabel(limit)} each month on free games. Resets {new Date(resetsAt).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}.{" "}
-        <Link to={playPath("/play-pass")}>Get Play Pass for unlimited play</Link>
-      </p>
+      {meter.guest ? (
+        <p className="play-muted">
+          {durationLabel(limit)} of guest play each month.{" "}
+          <button type="button" className="play-link-button" onClick={onSignIn}>Sign in for free</button> to unlock 5 hours every month, cloud saves, achievements, leaderboards and demos, or{" "}
+          <Link to={playPath("/play-pass")}>get Play Pass for unlimited play</Link>.
+        </p>
+      ) : meter.needsVerification ? (
+        <p className="play-muted">
+          {durationLabel(limit)} each month until your email is verified.{" "}
+          <Link to={playPath("/verify-email")}>Verify your email</Link> to unlock 5 hours every month and paid-game demos.
+        </p>
+      ) : (
+        <p className="play-muted">
+          {durationLabel(limit)} each month on free games. Resets {new Date(resetsAt).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}.{" "}
+          <Link to={playPath("/play-pass")}>Get Play Pass for unlimited play</Link>
+        </p>
+      )}
     </section>
   );
 }
@@ -508,7 +522,7 @@ export function PlayLibrary() {
   return (
     <div className="play-page">
       <div className="play-page-head"><h1>Library</h1></div>
-      {library.value?.meter && <FreeMeter meter={library.value.meter} />}
+      {library.value?.meter && <FreeMeter meter={library.value.meter} onSignIn={signIn} />}
       <div className="play-tabs" role="tablist" aria-label="Library">
         {LIBRARY_VIEWS.map(tab => (
           <button key={tab.value} type="button" role="tab" aria-selected={view === tab.value} className={view === tab.value ? "is-active" : ""} onClick={() => setView(tab.value)}>
@@ -585,12 +599,12 @@ export function PlayNotifications() {
 
 const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = [
   { slug: "free-hours", title: "Free hours", guide: "/help/play/playing-games", body: [
-    "Everyone gets 5 hours of play on free games each month. The hours reset on the 1st of the month (UTC).",
+    "Jump into any free game without an account for 30 minutes of guest play each month. Sign in with a free verified Foundry account to unlock 5 hours every month, persistent cloud saves, achievements, leaderboards and a custom Play display name. Hours reset on the 1st of the month (UTC).",
     "Only real play counts: time while the game's tab is open, the game is focused and you have used the keyboard, mouse, touch or a controller in the last minute.",
     "Play Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
   ] },
   { slug: "demos", title: "Demos", guide: "/help/play/play-pass-and-buying", body: [
-    "Paid games can have a demo. Each demo gives you 15 minutes of play in all, once. It doesn't use your free hours, and Play Pass doesn't extend it.",
+    "Paid games can have a demo. Sign in with a free verified account to play each demo for 15 minutes in all, once. It doesn't use your free hours, and Play Pass doesn't extend it.",
     "When the demo's time is up, buy the full game to keep playing.",
   ] },
   { slug: "buying", title: "Buying games", guide: "/help/play/play-pass-and-buying", body: [
@@ -713,12 +727,13 @@ export function PassDetails({ founding, regular }: { founding: boolean; regular:
         </ul>
       </section>
       <table className="play-table">
-        <caption className="sr-only">Free compared with Play Pass</caption>
-        <thead><tr><th scope="col"></th><th scope="col">Free</th><th scope="col">Play Pass</th></tr></thead>
+        <caption className="sr-only">Guest, free account, and Play Pass comparison</caption>
+        <thead><tr><th scope="col"></th><th scope="col">Guest</th><th scope="col">Free account</th><th scope="col">Play Pass</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Free games</th><td>5 hours a month</td><td>Unlimited</td></tr>
-          <tr><th scope="row">Demos of paid games</th><td>15 minutes each</td><td>15 minutes each</td></tr>
-          <tr><th scope="row">Paid games</th><td>Buy to play</td><td>Buy to play</td></tr>
+          <tr><th scope="row">Free games</th><td>30 min / month</td><td>5 hours / month</td><td>Unlimited</td></tr>
+          <tr><th scope="row">Cloud saves &amp; leaderboards</th><td>Migrates on sign-in</td><td>Included</td><td>Included</td></tr>
+          <tr><th scope="row">Demos of paid games</th><td>Sign in required</td><td>15 minutes each</td><td>15 minutes each</td></tr>
+          <tr><th scope="row">Paid games</th><td>Buy to play</td><td>Buy to play</td><td>Buy to play</td></tr>
         </tbody>
       </table>
       <section className="play-fine-print">

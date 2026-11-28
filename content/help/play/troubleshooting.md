@@ -18,7 +18,9 @@ Use a current version of Chrome, Edge, Firefox or Safari, and allow the page to 
 | "This game is unavailable." | The game isn't published right now, or the address is wrong. | Search for it on Play. |
 | "Buy this game to play it." | It's a paid game. | Try its demo, or buy it. Signed out, sign in first. |
 | A Rated Mature or Rated Adult panel | The game needs a verified identity. | See [Content Ratings and Identity Checks](/help/play/content-ratings-and-identity). |
+| "Your 30 minutes of guest play are used up." | You've used this month's 30-minute signed-out guest allowance. | Sign in with a free verified account for 5 hours every month, or get Play Pass for unlimited play. |
 | "Your free hours for this month are used up." | You've used this month's 5 hours on free games. | Get Play Pass, or wait for the reset on the 1st. |
+| "Sign in with a free account to play this 15-minute demo." | Paid-game demos require a free verified Foundry account. | Sign in (and verify your email if needed) to play the demo. |
 | "You've played this demo's 15 minutes." or "Demo time used" | The demo's time is used. | Buy the full game. |
 | "Lost the signal" | Play couldn't load the page. | Choose **Try again** and check your connection. |
 | "Your game session couldn't be renewed. Press Play to continue." | Play couldn't keep your session going. | Press **Play** again. |

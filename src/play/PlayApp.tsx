@@ -105,7 +105,7 @@ function TopBar() {
           {searching ? <X size={20} /> : <MagnifyingGlass size={20} />}
         </button>
         {free && (
-          <Link className={`play-pill${free.remaining <= 1800 ? " is-low" : ""}`} to={playPath("/library")} aria-label={`${durationLabel(free.remaining)} of free play left this month`}>
+          <Link className={`play-pill${free.remaining <= (me?.meter?.guest || me?.meter?.needsVerification ? 600 : 1800) ? " is-low" : ""}`} to={playPath("/library")} aria-label={`${durationLabel(free.remaining)} of free play left this month`}>
             {durationLabel(free.remaining)} free
           </Link>
         )}

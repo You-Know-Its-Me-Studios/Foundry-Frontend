@@ -58,11 +58,12 @@ If the creator hasn't answered seven days after your last message, **Ask Foundry
 
 Play Pass is a subscription that gives you unlimited time on every free game on Play. It's separate from Foundry Plus and Pro, and you can have it alongside either.
 
-| | Without Play Pass | With Play Pass |
-| --- | --- | --- |
-| Free games | 5 hours a month | Unlimited |
-| Demos of paid games | 15 minutes each | 15 minutes each |
-| Paid games | Buy to play | Buy to play |
+| | Guest (signed out) | Free verified account | With Play Pass |
+| --- | --- | --- | --- |
+| Free games | 30 minutes a month | 5 hours a month | Unlimited |
+| Cloud saves & leaderboards | Migrates on sign-in | Included | Included |
+| Demos of paid games | Sign in required | 15 minutes each | 15 minutes each |
+| Paid games | Buy to play | Buy to play | Buy to play |
 
 The current monthly and annual prices are shown on the [Play Pass page](https://play.joinfoundry.xyz/play-pass). Taxes are calculated at checkout.
 
