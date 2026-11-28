@@ -56,15 +56,19 @@ html[data-alloy-layout] body {
   background: var(--alloy-canvas);
 }
 .alloy-app .alloy-main {
-  flex: 1;
   min-width: 0;
+  container: alloy-work / inline-size;
+}
+/* Inside the frame the centre pane scrolls on its own. The signed-out Home has no frame and
+ * scrolls with the page. */
+.alloy-app.alloy-layout .alloy-main {
+  flex: 1;
   min-height: 0;
   height: 100%;
   overflow: auto;
   border: 0;
   border-radius: 0;
   background: var(--alloy-canvas);
-  container: alloy-work / inline-size;
   scrollbar-width: thin;
   scrollbar-color: var(--alloy-border-hover) transparent;
 }
