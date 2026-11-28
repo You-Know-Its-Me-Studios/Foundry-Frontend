@@ -1072,8 +1072,8 @@ export function StudioGamePage() {
   const retryStudio = studio.retry;
   useEffect(() => {
     if (!pending) return;
-    const timer = window.setTimeout(retryStudio, 5000);
-    return () => window.clearTimeout(timer);
+    const timer = window.setInterval(retryStudio, 5000);
+    return () => window.clearInterval(timer);
   }, [pending, retryStudio]);
   if (studio.loading && !value) return <PlayLoader label="Loading your game…" />;
   if (studio.error || !value) return /setup/i.test(studio.error || "") ? <SetupRequired /> : <PlayError message={studio.error || "This game couldn't load."} retry={studio.retry} />;
