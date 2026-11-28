@@ -4,7 +4,7 @@ description: "Read your game's plays, active playtime, players, demo conversion 
 keywords: [analytics, stats, plays, playtime, unique players, demo conversion, sales, payouts, stripe, orders, refunds, platform fee, storage]
 ---
 
-Play Studio shows how each game is played and sold, and is where you set up payouts and handle orders for paid games. Analytics are on each game's page. Orders, storage and payouts are on the Play Studio home page.
+Play Studio shows how each game is played and sold, and is where you set up payouts and handle orders for paid games. Analytics are on each game's page. **Orders**, **Payouts** and **Storage** each have their own page, linked along the top of Play Studio.
 
 ## Game Analytics
 
@@ -35,11 +35,11 @@ Playtime counts at most 4 hours per player per game per day. Players are counted
 
 You need payouts set up before you can publish a paid game. Free games don't need them. Only your store's owner can set them up.
 
-1. On the Play Studio home page, find **Payouts**.
+1. In Play Studio, open **Payouts**.
 2. Choose your country if Play Studio asks, then choose **Set up payouts**.
 3. Complete Stripe's setup, the same one Marketplace sellers use. It returns you to Play Studio.
 
-Back in Play Studio, the page says "Back from payout setup. Your status below updates once Stripe confirms it." If Stripe still needs something, the button reads **Finish payout setup**. When everything is done, Payouts says "Payouts are set up. Paid games can be published." If it says "Payouts aren't available right now", paid selling is turned off for the moment.
+Back in Play Studio, the Payouts page says "Back from payout setup. Your status below updates once Stripe confirms it." If Stripe still needs something, the button reads **Finish payout setup**. When everything is done, Payouts says "Payouts are set up. Paid games can be published." If it says "Payouts aren't available right now", paid selling is turned off for the moment.
 
 Publishing a paid game also needs a verified identity and acceptance of the Seller Agreement. See [Rate and Publish Your Game](/help/play/ratings-and-publishing#before-you-publish).
 
@@ -49,7 +49,7 @@ Sales are charged on your own connected Stripe account, the same account Marketp
 
 ## Orders and Refunds
 
-**Orders** on the Play Studio home page lists sales of your paid games: the game, the buyer's name, the date, the amount, and whether it was refunded or partly refunded. Buyers' refund and support requests appear under each order.
+**Orders** in Play Studio lists sales of your paid games: the game, the buyer's name, the date, the amount, and whether it was refunded or partly refunded. Buyers' refund and support requests appear under each order.
 
 - **Messages** opens the conversation, where you can reply.
 - **Mark resolved** closes a request.
@@ -61,4 +61,4 @@ Buyers ask for refunds under the refund policy you chose in the game's **Price**
 
 ## Storage Use
 
-**Storage** on the Play Studio home page shows how much you've used of your limit, across everything you store on Foundry. Game builds and demos count with everything else. See [Memberships and Storage](/help/foundry/memberships-and-storage).
+**Storage** in Play Studio shows how much you've used of your limit, across everything you store on Foundry. Game builds and demos count with everything else. See [Memberships and Storage](/help/foundry/memberships-and-storage).

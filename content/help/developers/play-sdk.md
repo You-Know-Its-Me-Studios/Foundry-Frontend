@@ -108,7 +108,7 @@ Zip the contents of the build folder so that `index.html` and `foundry-play.json
 
 ## Upload and Publish
 
-You can upload from the command line or directly in Play Studio (`play.joinfoundry.xyz/studio`, under **Play Studio** in the sidebar and account menu):
+You can upload from the command line or directly in Play Studio (`play.joinfoundry.xyz/studio`, under **Play Studio** in the account menu and the footer):
 
 1. **From the CLI (fastest):** Create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents), set `FOUNDRY_API_TOKEN`, and run:
    ```bash

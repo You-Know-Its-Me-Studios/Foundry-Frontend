@@ -1,6 +1,6 @@
 # Styling
 
-Foundry and Alloy use plain global CSS files. These rules keep that manageable.
+Foundry, Alloy and Foundry Play use plain global CSS files. These rules keep that manageable.
 
 ## Rules
 
@@ -20,9 +20,11 @@ Foundry and Alloy use plain global CSS files. These rules keep that manageable.
    not in bulk.
 4. **Win with structure, not weight.** Do not add `!important` or stack classes
    to beat another selector. If two rules fight, move or narrow the older one.
-5. **Use theme tokens.** Colours, spacing and radii come from the custom
-   properties at the top of `styles.css` and in `alloy/theme.css`.
-   `public/application-branding.js` sets the active color palette before startup.
+5. **Use theme tokens.** Colours, type, spacing and radii come from custom
+   properties. Each surface defines its own in CSS, scoped by the `data-surface`
+   attribute on `<html>` (see Surfaces below). `public/application-branding.js`
+   only marks the document with the surface, theme and density before startup;
+   it carries no palette.
 
 ## Allowed exceptions
 
@@ -31,54 +33,44 @@ styled in one context only. Add to it only with a comment saying where the
 styles apply.
 
 
-## Workshop ink surfaces
+## Surfaces
 
-Add `.ink` for a sticker surface or `.ink-sm` for a small control. Shared
-components such as panels, buttons and gallery cards already opt in.
-The host holds the content and focus ring. Its `::before` draws the fill,
-outline, uneven corners and hard shadow. Only that background layer receives
-the SVG filter, so text, icons and media stay crisp.
+The site is four interfaces on one account. Each has its own structure, palette
+and type, and its own stylesheets. Nothing visual is shared between them except
+the four cues in `src/styles/family.css`: the circular account portrait, the
+Switch product list, the two-band keyboard focus ring and the account ownership
+line.
 
-Set the following properties on the host in its owning stylesheet.
+| Surface | `data-surface` | Tokens | Layout and shell |
+| --- | --- | --- | --- |
+| Foundry | `foundry` | `src/foundry-theme.css` (`:root`) | `src/foundry-layout.css`, `src/shell.css`, `src/home.css`, `src/components/browse/browse.css` |
+| Alloy | `alloy` | `src/alloy/theme.css` | `src/alloy/shell-frame.css`, `src/alloy/alloy-shell.css` |
+| Foundry Play (arcade) | `play` | `src/play/brand.css` | `src/play/play.css`, under `.play-arcade-site` |
+| Play Studio | `play-studio` | `src/play/brand.css` | `src/play/play.css`, under `.play-studio-site` |
 
-| Property | Purpose |
-| --- | --- |
-| `--ink-fill` | Surface color or gradient. Defaults to `--panel`. |
-| `--ink-radius` | Shape of the outline. Defaults to `--radius-card` or `--radius-button`. |
-| `--ink-shadow` | Offset shadow. Use `none` on compact controls or when a surrounding scrollport needs a flat edge. |
-| `--ink-width`, `--ink-line` | Outline weight and color. Defaults to `2.5px` and `--outline`. |
-| `--ink-filter` | `url(#boil)` for cards and `url(#boil-sm)` for compact shapes. |
+- **Foundry** is a publication: a nameplate and section line, a 12-column
+  1440px sheet, ruled index rows, square corners. Fraunces, Source Sans 3,
+  Source Code Pro. The spot colour is for commitments and link underlines only.
+- **Alloy** is a workbench: a 56px spine, a tree for the selected spine entry,
+  flush panes on 1px seams. Barlow Semi Condensed, IBM Plex Sans, IBM Plex Mono.
+- **The arcade** is dark only. Cover art is shown whole at 16:10 and nothing sits
+  on it; plates and art lose their lower-right corner; the one primary action is
+  lime on a pink offset. Archivo (variable width), DM Sans, Space Mono.
+- **Play Studio** is a release log: one 1160px column, ledger entries instead of
+  cards, baseline fields, capsule buttons. Archivo Narrow, Libre Franklin,
+  Inconsolata.
 
-Keep background, border, and shadow off the host itself. Apply image clipping
-to an inner media frame so the offset shadow remains visible. Use a regular
-outline on scrollable dialogs and a dashed pencil border for empty states.
-
-`index.html` supplies both SVG filters. `src/app/lineBoil.ts` cycles three
-drawings six times per second. It pauses in a hidden tab and uses the first
-drawing for reduced motion. The appearance palette supplies paper-colored
-outlines and dark fills as the theme darkens.
+Fonts are self-hosted. Foundry and Alloy declare theirs in `src/fonts.css`; Play
+and Play Studio declare theirs in `src/play/brand.css` from `public/play/fonts`,
+which is also where the Worker preloads them from.
 
 ## Appearance
 
-`ThemeToggle` sits directly in the Foundry and Alloy navigation bars. The startup
-script supplies the same theme state that React subscribes to through
-`src/app/theme.ts`. Use semantic
-surface, text, accent, and control tokens so components follow the full palette
-range. Reserve `data-theme` for the browser color scheme and other binary states.
-
-The Theme by Time switch is on by default. The thumb shows the local time, with
-equally spaced markers for midnight, 8 AM, 4 PM, and 11:59 PM. The palette follows
-a smooth daylight schedule using the viewer's profile timezone or browser clock.
-Picking a time manually holds its palette. The parent-domain preference
-cookie shares the selection across Foundry and Alloy. A timezone hint from the
-signed-in profile is cached on its own origin for first paint and cleared when
-that origin confirms sign-out.
-
-The Line Boil switch in both navigation bars saves whether workshop outlines
-redraw. Turning it off holds the first drawing in place, including on loader
-artwork. Browser reduced-motion preferences take precedence over this switch.
-
-Surfaces pass through a common relative luminance where dark and light
-foregrounds can each meet the text-contrast target. Text and control tokens
-adjust against those surfaces. At the midpoint, the foreground changes polarity
-while the surfaces continue through the same luminance.
+Foundry, Alloy and Play Studio each keep their own Light, Dark or System
+preference, stored per surface and shared across subdomains by cookie. The
+arcade has one dark theme and stores nothing. The startup script applies the
+preference before first paint and React reads the same state through
+`src/app/theme.ts`. Dark values are declared beside the light ones under
+`[data-theme="dark"]` in each surface's token file. Use the semantic surface,
+text, accent and control tokens so a component follows both themes, and reserve
+`data-theme` selectors for the token files.

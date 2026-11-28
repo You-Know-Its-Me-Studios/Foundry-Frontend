@@ -4,7 +4,7 @@ description: "Start a game in Play Studio and fill in its page: title, address, 
 keywords: [play studio, share a game, new game, cover image, screenshots, genres, price, paid game, ai disclosure, address, slug]
 ---
 
-Play Studio is where you make and manage games on Foundry Play. Open it from **Play Studio** in the sidebar or account menu on Play, or directly at `https://play.joinfoundry.xyz/studio`. Drafts and unpublished games appear right at the top under **Waiting to publish**, followed by **Published games** and the **New game** form. This article covers creating a game and filling in its page. Uploading the game itself is in [Upload a Build](/help/play/upload-a-build).
+Play Studio is where you make and manage games on Foundry Play. Open it from **Play Studio** in the account menu or the footer on Play, or directly at `https://play.joinfoundry.xyz/studio`. It opens on **Releases**, a list of your games with the most recently changed first, under a **New game title** field. This article covers creating a game and filling in its page. Uploading the game itself is in [Upload a Build](/help/play/upload-a-build).
 
 ## Before You Start
 
@@ -14,10 +14,10 @@ Play Studio is where you make and manage games on Foundry Play. Open it from **P
 
 ## Create the Game
 
-1. In Play Studio, under **New game**, enter a title of 2 to 120 characters.
-2. Choose **Create game**.
+1. In Play Studio, on **Releases**, enter a title of 2 to 120 characters under **New game title**.
+2. Choose **Create draft game**.
 
-The game opens on its own page in Play Studio as a **Draft**. Your list of games shows each one's state (Draft, Published, Unpublished, or Removed by Foundry), its price, and "No build yet" until a build is live. Each section below is on that page. Choose **Save changes** when you're done editing.
+The game opens on its own page in Play Studio as a **Private draft**. Releases shows each game's visibility (Private draft, Public, or Removed by Foundry), its price, and "No build" until one is uploaded. Each section below is a numbered entry on that page. Choose **Save draft changes** when you're done editing.
 
 ## Title, Address and About
 

@@ -70,6 +70,8 @@ Signed in, you can follow creators from their pages. Play notifies you when a cr
 
 ## Multiplayer Rooms, Text Chat, and Voice
 
+**Rooms**, in the bar at the bottom of Play, lists online games with the public rooms that have a seat open right now. Choose **Join** to open that game's page with the room selected, then **Join room**. To open a room of your own, pick a game under **Start a room**.
+
 Online multiplayer games on Foundry Play open with a docked **Room & Chat** sidebar on the right side of the fullscreen player:
 
 - **Zero setup for players or guests:** Both signed-in accounts and guests can use room text chat and voice chat. Guests automatically get a friendly throwaway name (such as `CobaltFox-42`) for the session.
