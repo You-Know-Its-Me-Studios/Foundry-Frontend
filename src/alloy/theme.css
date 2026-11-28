@@ -1,141 +1,11 @@
-/* Product B · Alloy — "A precision editing bench" (Pages 7–9).
- * Cool steel/slate & instrument blue (#F2F5F8 / #1259A1 / #584B91) in light;
- * Deep blueprint navy & sky blue (#121B25 / #78BAFF / #C7B5F9) in dark.
- * Typography: Barlow Semi Condensed (pane/room headings) + IBM Plex Sans (UI/prose) + IBM Plex Mono (code/diffs/metadata).
- * Geometry: Flush 0px panes separated by 1px seams, zero pane shadows, 3px controls/inputs/task cards,
- * 32px dense desktop controls (44px touch), 32px tabs with 2px active TOP line, 640px modals (4px radius, 0 8px 24px #00000030).
- */
+/* Alloy: steel and copper.
+ * A dense instrument for a team at work. Cool steel panes sit flush against one another on
+ * 1px seams; a dark spine holds the workspaces; copper (the Alloy mark) is the one warm colour
+ * and is kept for the primary action, unread counts and the current selection's edge.
+ * Barlow Semi Condensed labels panes, IBM Plex Sans sets controls and conversation,
+ * IBM Plex Mono sets code, times and identifiers. */
 
-.alloy-app {
-  --font-alloy-display: "Barlow Semi Condensed", "IBM Plex Sans", system-ui, sans-serif;
-  --font-alloy-ui: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-  --font-alloy-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-family: var(--font-alloy-ui);
-  color: var(--alloy-text);
-  font-size: var(--alloy-body-size);
-  line-height: var(--alloy-body-line);
-}
-
-.alloy-app .page-frame {
-  width: 100%;
-  max-width: none;
-  padding: 0;
-  border: 0;
-  margin: 0;
-  background: transparent;
-}
-
-:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"]) {
-  --body: "IBM Plex Sans", system-ui, sans-serif;
-  --display: "Barlow Semi Condensed", "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --control-default-height: var(--alloy-button-height);
-  --control-compact-height: var(--alloy-button-height);
-  --control-icon-size: var(--alloy-button-height);
-  --panel-padding: var(--alloy-panel-padding);
-  --foundry-label-size: var(--alloy-meta-size);
-  --foundry-help-size: var(--alloy-meta-size);
-  --type-meta-size: var(--alloy-meta-size);
-  --type-help-size: var(--alloy-meta-size);
-}
-
-.app-dialog[data-application="alloy"] {
-  padding: var(--alloy-panel-padding);
-  line-height: var(--alloy-body-line);
-  font-family: var(--body);
-  font-size: var(--alloy-body-size, 14px);
-  background: var(--alloy-surface);
-  color: var(--alloy-text);
-  border-radius: 4px;
-  box-shadow: 0 8px 24px #00000030;
-}
-
-/* Condensed utility headings (Barlow Semi Condensed 600) — unmistakable contrast with Foundry Fraunces serif */
-.alloy-app :is(h1, h2, h3) {
-  font-family: var(--display);
-  font-weight: 600;
-  font-style: normal;
-}
-.alloy-app h1 {
-  font-size: var(--alloy-title-size, 24px);
-  line-height: 28px;
-  letter-spacing: -0.015em;
-}
-.alloy-app h2 {
-  font-size: calc(18px * var(--alloy-font-scale, 1));
-  line-height: 22px;
-  letter-spacing: -0.01em;
-}
-.alloy-app h3 {
-  font-size: calc(15px * var(--alloy-font-scale, 1));
-  line-height: 20px;
-}
-
-/* Unboxed chronological messages — zero chat bubbles */
-.alloy-message {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.alloy-app :is(.alloy-card, .alloy-panel) {
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.alloy-app :is(button, input, select, textarea) {
-  border-radius: var(--alloy-control-radius, 3px);
-}
-
-.alloy-app :is(time, .alloy-num, .alloy-sidebar-unread, .alloy-hub-unread, code, pre, kbd) {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Compact 20px square 2px-radius status tags */
-.alloy-app :is(.badge, .status-badge, .alloy-tag) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 20px;
-  padding: 1px 6px;
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: 2px;
-  background: var(--alloy-raised);
-  color: var(--alloy-text);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-}
-.alloy-app :is(.badge, .status-badge)::before {
-  display: none;
-}
-
-/* Shared account, access and file surfaces inherit Alloy precision scale */
-:is(.alloy-app, .app-dialog[data-application="alloy"]) :is(.button, .text-link) {
-  font-size: var(--alloy-nav-size);
-  min-height: var(--alloy-button-height);
-  border-radius: var(--alloy-control-radius, 3px);
-}
-:is(.alloy-app, .app-dialog[data-application="alloy"])
-  :is(small, .small:not(.button):not(.text-link), .field > label, .field small) {
-  font-size: var(--alloy-meta-size);
-}
-.app-dialog[data-application="alloy"] .dialog-head h2 {
-  font-family: var(--display);
-  font-size: calc(20px * var(--alloy-font-scale, 1));
-}
-.app-dialog[data-application="alloy"]
-  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
-  font-size: var(--alloy-input-size);
-  min-height: var(--alloy-input-height);
-  border-radius: 3px;
-}
-
-/* =========================================================================
- * Product B · Alloy Light Palette (Default / System Light — Page 9)
- * Cool steel/slate (#F2F5F8 / #E7EDF2 / #FFFFFF) + Instrument Blue (#1259A1) + Annotation Violet (#584B91)
- * ========================================================================= */
+[data-surface="alloy"],
 html[data-alloy-surface] body,
 html[data-surface="alloy"] body,
 .alloy-app:not(.alloy-modal-content),
@@ -143,71 +13,126 @@ html[data-surface="alloy"] body,
 .authentication-alloy,
 .alloy-setup-shell,
 .app-dialog[data-application="alloy"] {
-  --alloy-bg: #f2f5f8;
-  --alloy-spine: #e7edf2;
-  --alloy-sidebar: #e7edf2;
+  --alloy-bg: #eef1f4;
+  --alloy-canvas: #f7f9fa;
   --alloy-surface: #ffffff;
-  --alloy-raised: #e7edf2;
-  --alloy-hover: #dce5ee;
+  --alloy-raised: #e3e8ed;
+  --alloy-sidebar: #e3e8ed;
+  --alloy-spine: #16202a;
+  --alloy-spine-ink: #c9d4de;
+  --alloy-spine-hover: #26323e;
+  --alloy-hover: #dbe2e9;
+  --alloy-selected: #d2dbe4;
   --alloy-input: #ffffff;
-  --alloy-selected: #ffffff;
-  --alloy-canvas: #f2f5f8;
-  --alloy-border: #798796;
-  --alloy-border-hover: #657789;
-  --alloy-text: #1a2939;
-  --alloy-secondary: #41556a;
-  --alloy-muted: #41556a;
-  --alloy-accent: #1259a1;
-  --alloy-accent-hover: #0e4c8d;
-  --alloy-accent-pressed: #093d75;
+  --alloy-border: #c2ccd6;
+  --alloy-border-hover: #6b7c8d;
+  --alloy-text: #16202a;
+  --alloy-secondary: #4b5b6b;
+  --alloy-muted: #4b5b6b;
+  --alloy-accent: #b5472e;
+  --alloy-accent-hover: #9c3b24;
+  --alloy-accent-pressed: #83301c;
   --alloy-accent-ink: #ffffff;
-  --alloy-accent-soft: #e7edf2;
-  --alloy-annotation: #584b91;
-  --alloy-primary: #1259a1;
-  --alloy-primary-hover: #0e4c8d;
-  --alloy-primary-pressed: #093d75;
-  --alloy-primary-ink: #ffffff;
-  --alloy-success: #216346;
-  --alloy-warning: #805214;
-  --alloy-warning-bg: #f7efe0;
-  --alloy-warning-border: #805214;
-  --alloy-error-text: #a12f43;
-  --alloy-danger: #a12f43;
-  --alloy-info: #155a91;
-  --foundry-selected: #e7edf2;
-  --foundry-selected-text: #1a2939;
+  --alloy-accent-soft: #f4e3dc;
+  --alloy-primary: var(--alloy-accent);
+  --alloy-primary-hover: var(--alloy-accent-hover);
+  --alloy-primary-pressed: var(--alloy-accent-pressed);
+  --alloy-primary-ink: var(--alloy-accent-ink);
+  --alloy-link: #1b5e9b;
+  --alloy-annotation: #5a4a9c;
+  --alloy-success: #1f6a49;
+  --alloy-warning: #865608;
+  --alloy-warning-bg: #f7efdd;
+  --alloy-warning-border: #865608;
+  --alloy-error-text: #b3243f;
+  --alloy-danger: #b3243f;
+  --alloy-info: #1b5e9b;
+  --alloy-meter-calm: #6b7c8d;
+  --alloy-meter-warn: #865608;
+  --alloy-meter-hot: #b3243f;
+  --alloy-shadow: 0 8px 24px #16202a30;
 
-  /* Map shared variables inside Alloy so embedded components never inherit Foundry oxblood/cream */
+  --foundry-selected: var(--alloy-selected);
+  --foundry-selected-text: var(--alloy-text);
+
+  /* Shared components inside Alloy read Alloy's colours, never Foundry's paper and spot. */
   --bg: var(--alloy-bg);
   --nav: var(--alloy-sidebar);
   --panel: var(--alloy-surface);
   --panel2: var(--alloy-raised);
   --surface: var(--alloy-surface);
   --text: var(--alloy-text);
+  --outline: var(--alloy-text);
   --muted: var(--alloy-muted);
+  --graphite: var(--alloy-muted);
   --line: var(--alloy-border);
   --border: var(--alloy-border);
   --control-boundary: var(--alloy-border-hover);
+  --strong-line: var(--alloy-border-hover);
   --accent: var(--alloy-accent);
   --accent-hover: var(--alloy-accent-hover);
+  --accent-pressed: var(--alloy-accent-pressed);
   --accent-soft: var(--alloy-accent-soft);
+  --foundry-bg: var(--alloy-bg);
+  --foundry-nav: var(--alloy-raised);
+  --foundry-panel: var(--alloy-surface);
+  --foundry-panel-raised: var(--alloy-raised);
+  --foundry-floating: var(--alloy-surface);
+  --foundry-text: var(--alloy-text);
+  --foundry-muted: var(--alloy-muted);
+  --foundry-line: var(--alloy-border);
   --foundry-accent: var(--alloy-primary);
   --foundry-accent-hover: var(--alloy-primary-hover);
   --foundry-accent-pressed: var(--alloy-primary-pressed);
-  --foundry-secondary-accent: var(--alloy-annotation);
+  --foundry-accent-soft: var(--alloy-accent-soft);
+  --foundry-secondary-accent: var(--alloy-link);
   --foundry-ink: var(--alloy-primary-ink);
   --ink: var(--alloy-primary-ink);
+  --popover-bg: var(--alloy-surface);
+  --popover-border: var(--alloy-border-hover);
   --success: var(--alloy-success);
   --warning: var(--alloy-warning);
   --error: var(--alloy-danger);
   --info: var(--alloy-info);
-  --wood-dark: var(--alloy-secondary);
+  --success-bg: #e2efe8;
+  --warning-bg: var(--alloy-warning-bg);
+  --error-bg: #f8e4e8;
+  --info-bg: #e2ecf5;
+  --wood: var(--alloy-link);
+  --wood-dark: var(--alloy-link);
+  --highlight-fill: var(--alloy-accent-soft);
+  --rule-heavy: 2px solid var(--alloy-border-hover);
+  --rule-ink: 1px solid var(--alloy-border-hover);
+  --rule-hair: 1px solid var(--alloy-border);
 
-  /* Alloy precision bench metrics (Page 7–8): dense 32px desktop controls, 3px corners, 0px panes */
+  --surface-canvas: var(--alloy-bg);
+  --surface-panel: var(--alloy-raised);
+  --surface-elevated: var(--alloy-surface);
+  --ink-primary: var(--alloy-text);
+  --ink-secondary: var(--alloy-secondary);
+  --border-subtle: var(--alloy-border);
+  --border-control: var(--alloy-border-hover);
+  --action-primary: var(--alloy-primary);
+  --action-primary-hover: var(--alloy-primary-hover);
+  --action-primary-pressed: var(--alloy-primary-pressed);
+  --action-primary-ink: var(--alloy-primary-ink);
+  --accent-secondary: var(--alloy-annotation);
+  --status-success: var(--alloy-success);
+  --status-warning: var(--alloy-warning);
+  --status-error: var(--alloy-danger);
+  --status-info: var(--alloy-info);
+
+  --font-display: "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", "IBM Plex Sans", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --body: var(--font-sans);
+  --display: var(--font-display);
+  --heading: var(--font-display);
+
+  /* Bench metrics: 4px unit, 32px controls for a fine pointer, 3px corners, square panes. */
   --alloy-font-scale: 1;
   --alloy-panel-padding: 12px;
   --alloy-message-gap: 8px;
-  --alloy-shadow: 0 8px 24px #00000030;
   --alloy-content-padding: 16px;
   --alloy-section-gap: 16px;
   --alloy-row-height: 32px;
@@ -219,7 +144,7 @@ html[data-surface="alloy"] body,
   --alloy-body-size: 14px;
   --alloy-input-size: 14px;
   --alloy-body-line: 21px;
-  --alloy-title-size: calc(24px * var(--alloy-font-scale));
+  --alloy-title-size: calc(22px * var(--alloy-font-scale));
   --alloy-section-size: calc(18px * var(--alloy-font-scale));
   --alloy-meta-size: calc(12px * var(--alloy-font-scale));
   --alloy-nav-size: calc(14px * var(--alloy-font-scale));
@@ -227,14 +152,21 @@ html[data-surface="alloy"] body,
   --alloy-panel-radius: 0px;
   --alloy-popup-radius: 4px;
   --radius-card: 0px;
+  --radius-panel: 0px;
   --radius-small: 3px;
+  --radius-button: 3px;
+  --radius-control: 3px;
+  --foundry-radius: 3px;
+  --control-radius: 3px;
   --shadow-sm: none;
+  --shadow: none;
+
+  --family-portrait-ground: var(--alloy-raised);
+  --family-portrait-ink: var(--alloy-text);
 }
 
-/* =========================================================================
- * Product B · Alloy Dark Palette (Page 9)
- * Deep blueprint navy (#121B25 / #1A2531 / #24323F) + Sky Blue (#78BAFF) + Annotation Violet (#C7B5F9)
- * ========================================================================= */
+[data-surface="alloy"][data-theme="dark"],
+:root[data-theme="dark"] [data-surface="alloy"],
 :root[data-theme="dark"] body[data-alloy-surface],
 html[data-alloy-surface][data-theme="dark"] body,
 html[data-surface="alloy"][data-theme="dark"] body,
@@ -243,49 +175,264 @@ html[data-surface="alloy"][data-theme="dark"] body,
 :root[data-theme="dark"] .authentication-alloy,
 :root[data-theme="dark"] .alloy-setup-shell,
 :root[data-theme="dark"] .app-dialog[data-application="alloy"] {
-  --alloy-bg: #121b25;
-  --alloy-spine: #121b25;
-  --alloy-sidebar: #1a2531;
-  --alloy-surface: #24323f;
-  --alloy-raised: #24323f;
-  --alloy-hover: #24323f;
-  --alloy-input: #121b25;
-  --alloy-selected: #24323f;
-  --alloy-canvas: #121b25;
-  --alloy-border: #758a9c;
-  --alloy-border-hover: #90a4b5;
-  --alloy-text: #eaf1f7;
-  --alloy-secondary: #b8c8d7;
-  --alloy-muted: #b8c8d7;
-  --alloy-accent: #78baff;
-  --alloy-accent-hover: #99c9ff;
-  --alloy-accent-pressed: #66a8f1;
-  --alloy-accent-ink: #102233;
-  --alloy-accent-soft: #24323f;
-  --alloy-annotation: #c7b5f9;
-  --alloy-primary: #78baff;
-  --alloy-primary-hover: #99c9ff;
-  --alloy-primary-pressed: #66a8f1;
-  --alloy-primary-ink: #102233;
-  --alloy-success: #91d9af;
-  --alloy-warning: #eac786;
-  --alloy-warning-bg: #2b2416;
-  --alloy-warning-border: #eac786;
-  --alloy-error-text: #f7a7b8;
-  --alloy-danger: #f7a7b8;
-  --alloy-info: #99cdff;
-  --foundry-selected: #24323f;
-  --foundry-selected-text: #eaf1f7;
-  --alloy-shadow: 0 8px 24px #00000066;
+  --alloy-bg: #0e141a;
+  --alloy-canvas: #0e141a;
+  --alloy-surface: #151e27;
+  --alloy-raised: #1b2530;
+  --alloy-sidebar: #111921;
+  --alloy-spine: #080c10;
+  --alloy-spine-ink: #9daebf;
+  --alloy-spine-hover: #17212b;
+  --alloy-hover: #1a2530;
+  --alloy-selected: #223040;
+  --alloy-input: #0b1117;
+  --alloy-border: #263340;
+  --alloy-border-hover: #7a8b9c;
+  --alloy-text: #e7eef4;
+  --alloy-secondary: #9daebf;
+  --alloy-muted: #9daebf;
+  --alloy-accent: #f08c66;
+  --alloy-accent-hover: #f5a584;
+  --alloy-accent-pressed: #db7750;
+  --alloy-accent-ink: #1f0f08;
+  --alloy-accent-soft: #3a2118;
+  --alloy-link: #7fb8f5;
+  --alloy-annotation: #c3b3f7;
+  --alloy-success: #86d6ac;
+  --alloy-warning: #e9c47e;
+  --alloy-warning-bg: #2b2414;
+  --alloy-warning-border: #e9c47e;
+  --alloy-error-text: #f7a3b4;
+  --alloy-danger: #f7a3b4;
+  --alloy-info: #7fb8f5;
+  --alloy-meter-calm: #7a8b9c;
+  --alloy-meter-warn: #e9c47e;
+  --alloy-meter-hot: #f7a3b4;
+  --alloy-shadow: 0 8px 24px #00000080;
+  --success-bg: #14261d;
+  --error-bg: #33181e;
+  --info-bg: #12222f;
 }
 
-/* Amity Assistant pane inside Alloy uses Alloy's Annotation Violet tint while staying crisp blueprint */
+.alloy-app {
+  --font-alloy-display: var(--font-display);
+  --font-alloy-ui: var(--font-sans);
+  --font-alloy-mono: var(--font-mono);
+  color: var(--alloy-text);
+  font-family: var(--font-sans);
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
+}
+:is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"]) {
+  --control-default-height: var(--alloy-button-height);
+  --control-compact-height: var(--alloy-button-height);
+  --control-icon-size: var(--alloy-button-height);
+  --foundry-control-height: var(--alloy-input-height);
+  --panel-padding: var(--alloy-panel-padding);
+  --foundry-label-size: var(--alloy-meta-size);
+  --foundry-help-size: var(--alloy-meta-size);
+  --type-meta-size: var(--alloy-meta-size);
+  --type-help-size: var(--alloy-meta-size);
+}
+.alloy-app .page-frame {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.alloy-app ::selection {
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+}
+
+/* Type: condensed pane titles, never the page-sized headings of a reading surface. */
+.alloy-app :is(h1, h2, h3) {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 600;
+  font-variation-settings: normal;
+  letter-spacing: 0.005em;
+  text-wrap: pretty;
+}
+.alloy-app h1 {
+  font-size: var(--alloy-title-size);
+  line-height: 1.15;
+}
+.alloy-app h2 {
+  font-size: calc(18px * var(--alloy-font-scale, 1));
+  line-height: 1.2;
+}
+.alloy-app h3 {
+  font-size: calc(15px * var(--alloy-font-scale, 1));
+  line-height: 1.3;
+}
+.alloy-app h4 {
+  font-family: var(--font-sans);
+  font-size: var(--alloy-body-size);
+  font-weight: 600;
+}
+.alloy-app :is(time, .alloy-num, .alloy-sidebar-unread, .alloy-hub-unread, code, pre, kbd) {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.alloy-app a {
+  color: var(--alloy-link);
+  text-decoration-color: currentColor;
+}
+.alloy-app .lede,
+.alloy-app .eyebrow {
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Shared Foundry primitives, at Alloy's scale, when a shared component renders inside the bench. */
+:is(.alloy-app, .app-dialog[data-application="alloy"]) :is(.button, .text-link) {
+  min-height: var(--alloy-button-height);
+  border-radius: var(--alloy-control-radius);
+  font-family: var(--font-sans);
+  font-size: var(--alloy-nav-size);
+  letter-spacing: 0;
+}
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .button {
+  padding: 4px 12px;
+  border-width: 1px;
+  font-weight: 500;
+}
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .button.subtle {
+  border-color: var(--alloy-border-hover);
+  color: var(--alloy-text);
+}
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .button.subtle:hover:not(:disabled) {
+  border-color: var(--alloy-border-hover);
+  background: var(--alloy-hover);
+  color: var(--alloy-text);
+}
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .text-link {
+  color: var(--alloy-link);
+  font-weight: 500;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+:is(.alloy-app, .app-dialog[data-application="alloy"])
+  :is(small, .small:not(.button):not(.text-link), .field > label, .field small) {
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app :is(.badge, .status-badge, .alloy-tag) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 20px;
+  padding: 1px 6px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--alloy-text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.alloy-app :is(.badge, .status-badge)::before {
+  display: none;
+}
+.alloy-app :is(.panel, .card, .detail-section) {
+  padding: var(--alloy-panel-padding);
+  border: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: var(--alloy-surface);
+}
+.alloy-app :is(.alloy-card, .alloy-panel) {
+  border-radius: 0;
+  box-shadow: none;
+}
+.alloy-app :is(button, input, select, textarea) {
+  border-radius: var(--alloy-control-radius);
+}
+.alloy-app .empty {
+  border: 0;
+  background: transparent;
+}
+.alloy-app :is(.primary-navigation, .tab-bar) a {
+  font-family: var(--font-sans);
+}
+
+.app-dialog[data-application="alloy"] {
+  padding: 16px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--alloy-popup-radius);
+  background: var(--alloy-surface);
+  box-shadow: var(--alloy-shadow);
+  color: var(--alloy-text);
+  font-family: var(--font-sans);
+  font-size: var(--alloy-body-size);
+  line-height: var(--alloy-body-line);
+}
+.app-dialog[data-application="alloy"] .dialog-head h2 {
+  font-family: var(--font-display);
+  font-size: calc(20px * var(--alloy-font-scale, 1));
+  font-weight: 600;
+}
+.app-dialog[data-application="alloy"]
+  :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: var(--alloy-input-height);
+  border-radius: 3px;
+  font-size: var(--alloy-input-size);
+}
+
+/* The assistant's pane uses the annotation violet as its accent. */
 .alloy-app [data-surface="amity"],
 [data-surface="amity"].alloy-amity-page,
 [data-surface="amity"].alloy-amity-conversation {
   --alloy-accent: var(--alloy-annotation);
+  --amity-surface: var(--alloy-raised);
+  --amity-accent: var(--alloy-annotation);
+  --amity-border: var(--alloy-border);
+  --amity-ink: var(--alloy-text);
   background: var(--alloy-bg);
   color: var(--alloy-text);
+}
+
+/* Account cues in Alloy's voice. */
+.alloy-app .family-account-portrait,
+.alloy-account-actions .family-account-portrait {
+  font-family: var(--font-sans);
+}
+:is(.alloy-app, .alloy-account-actions) .family-switch-group {
+  border-top: 1px solid var(--alloy-border);
+  border-bottom: 1px solid var(--alloy-border);
+}
+:is(.alloy-app, .alloy-account-actions) .family-switch-heading {
+  color: var(--alloy-secondary);
+  font: 500 11px/1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:is(.alloy-app, .alloy-account-actions) .family-switch-item {
+  min-height: 40px;
+  border-radius: 3px;
+  color: var(--alloy-text);
+}
+:is(.alloy-app, .alloy-account-actions) .family-switch-item:is(:hover, :focus-visible) {
+  background: var(--alloy-hover);
+}
+:is(.alloy-app, .alloy-account-actions) .family-switch-copy strong {
+  color: var(--alloy-text);
+  font: 600 14px/1.3 var(--font-sans);
+}
+:is(.alloy-app, .alloy-account-actions) .family-switch-copy small,
+:is(.alloy-app, .alloy-account-actions) .family-ownership-line {
+  color: var(--alloy-secondary);
+  font: 400 12px/1.35 var(--font-sans);
+}
+:is(.alloy-app, .alloy-account-actions) .family-ownership-line a {
+  color: var(--alloy-link);
+  font-weight: 500;
 }
 
 /* Comfortable density preference */
@@ -295,12 +442,8 @@ html[data-surface="alloy"][data-theme="dark"] body,
   --alloy-button-height: 38px;
 }
 
-/* Narrow viewports (<720px) and coarse touch pointers: 44px touch controls, 16px input */
+/* Narrow viewports and coarse pointers: 44px controls and 16px input text. */
 @media (max-width: 719px) {
-  .alloy-app h1 {
-    font-size: calc(22px * var(--alloy-font-scale, 1));
-    line-height: 26px;
-  }
   :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"]),
   :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-density] {
     --alloy-button-height: 44px;
@@ -310,7 +453,6 @@ html[data-surface="alloy"][data-theme="dark"] body,
     --alloy-input-size: max(16px, var(--alloy-body-size));
   }
 }
-
 @media (pointer: coarse) {
   :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"]),
   :is(.alloy-app, .alloy-modal, .app-dialog[data-application="alloy"])[data-density] {
@@ -322,54 +464,15 @@ html[data-surface="alloy"][data-theme="dark"] body,
   }
 }
 
-/* Disabled controls: crisp border + secondary ink, zero container opacity washout */
 .alloy-app :is(.alloy-primary, .alloy-secondary, .alloy-send, button, input, select, textarea):disabled {
-  opacity: 1;
   border-color: var(--alloy-border);
   background: var(--alloy-raised);
   color: var(--alloy-secondary);
+  opacity: 1;
   cursor: not-allowed;
 }
-
-/* Account & security views inside Alloy follow Alloy's dense type & row scale */
-.alloy-app
-  .account-page
-  :is(
-    .account-settings-help,
-    .account-email,
-    .account-provider-row > strong,
-    .account-section-navigation a,
-    .account-section-chooser summary,
-    .account-section-chooser a
-  ) {
-  font-size: var(--alloy-body-size);
-}
-.alloy-app .account-page :is(.account-verification, .account-provider-status) {
-  font-size: var(--alloy-meta-size);
-}
-.alloy-app
-  .account-page
-  :is(.security-status p, .security-action-list p, .security-help, .recovery-codes code) {
-  font-size: var(--alloy-body-size);
-}
-.alloy-app .account-page :is(h2, .security-status strong) {
-  font-size: calc(20px * var(--alloy-font-scale, 1));
-}
-.alloy-app .account-page h3 {
-  font-size: calc(16px * var(--alloy-font-scale, 1));
-}
-.alloy-app .account-page .account-form-section {
-  padding-bottom: var(--alloy-panel-padding);
-  margin-bottom: var(--alloy-section-gap);
-}
-.alloy-app .account-page :is(.account-provider-row, .account-section-navigation a) {
-  min-height: var(--alloy-row-height);
-}
-.alloy-app .account-page .security-action-list > section {
-  padding-block: var(--alloy-panel-padding);
-}
-@media (max-width: 767px), (pointer: coarse) {
-  .alloy-app .account-page :is(.text-link, .account-section-chooser a) {
-    min-height: 44px;
-  }
+.alloy-app button:disabled:not(.alloy-primary):not(.alloy-secondary):not(.alloy-send):not(.button) {
+  border-color: transparent;
+  background: transparent;
+  opacity: 0.55;
 }
