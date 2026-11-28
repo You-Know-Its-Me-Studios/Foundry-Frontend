@@ -610,14 +610,18 @@ export async function uploadBuild({
     quiet,
   });
   if (!quiet) {
+    const studioUrl = settled.studio?.studioUrl;
     if (settled.live) {
       const score = settled.build?.performanceScore != null ? ` | Performance Score: ${settled.build.performanceScore}/100` : "";
       const fast = settled.build?.loadsFast ? " | Loads Fast: YES" : "";
       console.log(`Build is ready in Play Studio${score}${fast}`);
+      if (studioUrl) console.log(`Open in Play Studio: ${studioUrl}`);
     } else if (settled.state === "awaiting_rating_answers") {
       console.log("Build passed upload and is waiting for updated content rating answers in Play Studio.");
+      if (studioUrl) console.log(`Open in Play Studio: ${studioUrl}`);
     } else {
       console.log("Upload completed; inspection is still running in the background. Check Play Studio shortly.");
+      if (studioUrl) console.log(`Open in Play Studio: ${studioUrl}`);
     }
   }
   return {

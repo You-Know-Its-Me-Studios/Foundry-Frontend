@@ -42,7 +42,7 @@ const NAV = [
   { to: "/search", label: "All games" },
   { to: "/library", label: "Library" },
   { to: "/play-pass", label: "Play Pass" },
-  { to: "/studio", label: "Share a game" },
+  { to: "/studio", label: "Play Studio" },
 ];
 
 function Rail() {
@@ -128,11 +128,11 @@ function TopBar() {
               {menu && (
                 <div className="play-menu" role="menu">
                   <p className="play-menu-name">{profile.name}</p>
+                  <Link role="menuitem" to={playPath("/studio")}>Play Studio</Link>
                   <Link role="menuitem" to={playPath("/account")}>Account</Link>
                   <Link role="menuitem" className="play-menu-mobile" to={playPath("/notifications")}>
                     Notifications{unread ? ` (${unread})` : ""}
                   </Link>
-                  <Link role="menuitem" className="play-menu-mobile" to={playPath("/studio")}>Share a game</Link>
                   <button role="menuitem" type="button" onClick={signOut}>Sign Out</button>
                 </div>
               )}
@@ -244,6 +244,7 @@ export function PlayApp() {
                 <Route path="help/*" element={<PlayHelp />} />
                 <Route path="studio" element={<StudioHome />} />
                 <Route path="studio/games/:id" element={<StudioGamePage />} />
+                <Route path="studio/:id" element={<StudioGamePage />} />
                 <Route path="sign-in" element={<Authentication />} />
                 <Route path="sign-in/mfa" element={<MfaChallenge />} />
                 <Route path="register" element={<Authentication register />} />

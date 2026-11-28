@@ -971,8 +971,8 @@ export function StudioHome() {
   if (!account)
     return (
       <div className="play-page">
-        <PlayEmpty heading="h1" title="Share a game" action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}>
-          <p>Share your browser games on Play.</p>
+        <PlayEmpty heading="h1" title="Play Studio" action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}>
+          <p>Manage your uploaded games, drafts waiting to publish, and builds on Play.</p>
         </PlayEmpty>
       </div>
     );
@@ -989,10 +989,53 @@ export function StudioHome() {
       setBusy(false);
     }
   };
+  const items = list.value?.items || [];
+  const waitingToPublish = items.filter(game => game.state === "draft" || game.state === "delisted");
+  const publishedGames = items.filter(game => game.state === "published");
+  const otherGames = items.filter(game => game.state !== "draft" && game.state !== "delisted" && game.state !== "published");
+  const renderGameRow = (game: PlayGame) => (
+    <li key={game.id}>
+      <Link to={playPath(`/studio/games/${game.id}`)}>
+        <strong>{game.title}</strong>
+        <span className="play-muted">
+          {STATE_LABELS[game.state]} · {game.price ? dollars(game.price) : "Free"}
+          {game.build
+            ? ` · Build uploaded (${sizeLabel(game.build.size)})${game.state === "draft" ? " · Open to publish" : ""}`
+            : " · No build yet"}
+        </span>
+      </Link>
+    </li>
+  );
   return (
     <div className="play-page play-narrow">
       <h1>Play Studio</h1>
+      <p className="play-muted">All of your uploaded browser games, drafts waiting to publish, and published Play titles live here.</p>
       {params.get("payment") === "return" && <p className="play-note" role="status">Back from payout setup. Your status below updates once Stripe confirms it.</p>}
+      {list.loading && !list.value ? (
+        <PlayLoader label="Loading your games…" />
+      ) : list.error ? (
+        <StudioError error={list.error} retry={list.retry} />
+      ) : items.length ? (
+        <>
+          {waitingToPublish.length > 0 && (
+            <Section title={`Waiting to publish (${waitingToPublish.length})`}>
+              <ul className="play-studio-list">{waitingToPublish.map(renderGameRow)}</ul>
+            </Section>
+          )}
+          {publishedGames.length > 0 && (
+            <Section title={`Published games (${publishedGames.length})`}>
+              <ul className="play-studio-list">{publishedGames.map(renderGameRow)}</ul>
+            </Section>
+          )}
+          {otherGames.length > 0 && (
+            <Section title="Other games">
+              <ul className="play-studio-list">{otherGames.map(renderGameRow)}</ul>
+            </Section>
+          )}
+        </>
+      ) : (
+        <p className="play-muted">No games yet. Create one below or push a build with <code>foundry-play publish</code>.</p>
+      )}
       <form className="play-card play-new-game" onSubmit={create}>
         <h2>New game</h2>
         <label className="play-field">
@@ -1002,24 +1045,6 @@ export function StudioHome() {
         {error !== undefined && !setup && <p className="play-form-error" role="alert">{error instanceof Error ? error.message : "The game couldn't be created."}</p>}
         <button type="submit" className="play-button play-button-accent" disabled={busy || title.trim().length < 2}>Create game</button>
       </form>
-      {list.loading && !list.value ? (
-        <PlayLoader label="Loading your games…" />
-      ) : list.error ? (
-        <StudioError error={list.error} retry={list.retry} />
-      ) : list.value?.items.length ? (
-        <ul className="play-studio-list">
-          {list.value.items.map(game => (
-            <li key={game.id}>
-              <Link to={playPath(`/studio/games/${game.id}`)}>
-                <strong>{game.title}</strong>
-                <span className="play-muted">{STATE_LABELS[game.state]} · {game.price ? dollars(game.price) : "Free"}{game.build ? "" : " · No build yet"}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="play-muted">No games yet. Create one to upload its build.</p>
-      )}
       <Orders />
       <Storage />
       <Payouts />
