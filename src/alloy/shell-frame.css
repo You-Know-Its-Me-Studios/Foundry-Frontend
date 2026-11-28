@@ -1,9 +1,10 @@
-/* Alloy 3-pane responsive shell geometry (UX Playbook):
- * - <768px:       single full-width view with named Back navigation
- * - 768-1185px:   216px nav + 1px divider + fluid work (inspector opens as drawer)
- * - 1186-1919px:  224px nav + 1px divider + fluid work (>=640px) + optional 320px inspector
- * - >=1920px:     256px nav + fluid work + optional 384px inspector centered at 2080px max shell
+/* Product B · Alloy Four-Pane Precision Editing Bench (Pages 7–8).
+ * FULL VIEWPORT — zero global max-width! Flush 0px panes separated by 1px steel-blue hairlines, zero pane shadows.
+ * - >=1280px: 56px project spine + 216px room tree + fluid center + optional 336px docked right inspector
+ * - 720–1279px: 56px spine + 216px tree (collapsible) + fluid center + right inspector as overlay
+ * - <720px: single pane with named Back navigation, spine + tree slide out as drawer
  */
+
 .alloy-layout-pending {
   --alloy-bg: var(--bg);
   --alloy-sidebar: var(--nav);
@@ -11,78 +12,91 @@
   background: var(--bg);
   color: var(--text);
 }
-/* `data-alloy-layout` is set while an Alloy shell is shown (src/app/rootFlags.tsx). */
+
 html[data-alloy-layout] body {
-  background: var(--alloy-bg, #151817);
+  background: var(--alloy-bg, #f2f5f8);
 }
+
 .alloy-app.alloy-layout {
-  --alloy-header-height: 48px;
+  --alloy-header-height: 44px;
+  --alloy-spine-width: 56px;
   --alloy-sidebar-width: 216px;
-  --alloy-inspector-width: 320px;
+  --alloy-inspector-width: 336px;
   position: relative;
   top: var(--alloy-viewport-top, 0px);
   display: grid;
-  grid-template-columns: var(--alloy-sidebar-width) minmax(0, 1fr);
-  grid-template-rows: var(--alloy-header-height) minmax(0, 1fr) minmax(54px, auto);
-  grid-template-areas: "brand toolbar" "sidebar content" "account content";
+  grid-template-columns: var(--alloy-spine-width) var(--alloy-sidebar-width) minmax(0, 1fr);
+  grid-template-rows: var(--alloy-header-height) minmax(0, 1fr) minmax(44px, auto);
+  grid-template-areas:
+    "spine brand toolbar"
+    "spine sidebar content"
+    "spine account content";
   width: 100%;
-  max-width: 2080px;
-  margin-inline: auto;
+  max-width: none;
+  margin-inline: 0;
   height: var(--alloy-viewport-height, 100dvh);
   min-height: 0;
   border: 0;
   border-radius: 0;
   overflow: hidden;
+  background: var(--alloy-bg);
 }
-@media (min-width: 1186px) {
-  .alloy-app.alloy-layout {
-    --alloy-sidebar-width: 224px;
-    --alloy-inspector-width: 320px;
-  }
+
+/* Pane 1: Permanent 56px left Project Spine with 24px circular Account portrait at its foot */
+.alloy-app .alloy-spine {
+  grid-area: spine;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 0;
+  padding: 8px 0 10px;
+  background: var(--alloy-spine, var(--alloy-bg));
+  border-right: 1px solid var(--alloy-border);
+  z-index: 35;
 }
-@media (min-width: 1920px) {
-  .alloy-app.alloy-layout {
-    --alloy-sidebar-width: 256px;
-    --alloy-inspector-width: 384px;
-    border-inline: 1px solid var(--alloy-border);
-  }
-}
-@media (max-width: 767px) {
-  .alloy-app.alloy-layout {
-    --alloy-header-height: 52px;
-  }
-}
+
+/* Pane 2 header: compact 44px room-tree header */
 .alloy-app .alloy-shell-brand {
   grid-area: brand;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 16px;
+  padding: 0 12px;
   border-right: 1px solid var(--alloy-border);
   border-bottom: 1px solid var(--alloy-border);
   background: var(--alloy-sidebar);
-  font-size: 20px;
+  font-family: var(--display);
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 22px;
   letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--alloy-text);
 }
+
 .alloy-shell-brand img {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
+
+/* Center inner 44px pane toolbar (no global masthead, no marketing footer) */
 .alloy-app .alloy-context-toolbar {
   grid-area: toolbar;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   min-height: var(--alloy-header-height);
-  padding: 4px 16px;
+  height: var(--alloy-header-height);
+  padding: 0 14px;
   border-bottom: 1px solid var(--alloy-border);
-  background: var(--alloy-bg);
+  background: var(--alloy-surface);
   z-index: 30;
 }
+
+/* Pane 2: 216px Room Tree */
 .alloy-app .alloy-sidebar {
   grid-area: sidebar;
   display: flex;
@@ -92,25 +106,22 @@ html[data-alloy-layout] body {
   background: var(--alloy-sidebar);
   border-right: 1px solid var(--alloy-border);
 }
+
 .alloy-app .alloy-sidebar-account {
   grid-area: account;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
   min-width: 0;
-  padding: 10px 12px;
+  padding: 8px 12px;
   background: var(--alloy-sidebar);
   border-right: 1px solid var(--alloy-border);
+  border-top: 1px solid var(--alloy-border);
   position: relative;
 }
-.alloy-sidebar-account::before {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 0;
-  border-top: 1px solid var(--alloy-border);
-}
+
+/* Pane 3: Full-bleed Center Working Canvas */
 .alloy-app .alloy-content {
   grid-area: content;
   display: flex;
@@ -120,6 +131,7 @@ html[data-alloy-layout] body {
   padding: 0;
   background: var(--alloy-bg);
 }
+
 .alloy-app .alloy-main {
   flex: 1;
   min-width: 0;
@@ -133,23 +145,60 @@ html[data-alloy-layout] body {
   scrollbar-width: thin;
   scrollbar-color: var(--alloy-border-hover) transparent;
 }
-@media (max-width: 767px) {
+
+/* Collapsing the 216px Room Tree leaves the 56px Project Spine intact on desktop (>=720px) */
+@media (min-width: 720px) {
+  .alloy-app.alloy-layout[data-sidebar="collapsed"] {
+    grid-template-columns: var(--alloy-spine-width) 0px minmax(0, 1fr);
+    grid-template-areas:
+      "spine toolbar toolbar"
+      "spine content content"
+      "spine content content";
+  }
+  .alloy-app.alloy-layout[data-sidebar="collapsed"] .alloy-shell-brand,
+  .alloy-app.alloy-layout[data-sidebar="collapsed"] .alloy-sidebar,
+  .alloy-app.alloy-layout[data-sidebar="collapsed"] .alloy-sidebar-account {
+    display: none;
+  }
+}
+
+/* Mobile (<720px): single full-width pane with named Back navigation */
+@media (max-width: 719px) {
   .alloy-app.alloy-layout {
+    --alloy-header-height: 48px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
-    grid-template-areas: "toolbar" "content";
+    grid-template-areas:
+      "toolbar"
+      "content";
   }
-  .alloy-app .alloy-shell-brand {
+  .alloy-app .alloy-spine,
+  .alloy-app .alloy-shell-brand,
+  .alloy-app .alloy-sidebar,
+  .alloy-app .alloy-sidebar-account {
     display: none;
   }
   .alloy-app .alloy-context-toolbar {
     gap: 8px;
     min-height: var(--alloy-header-height);
-    padding: 4px 12px;
+    height: auto;
+    padding: 4px 10px;
     flex-wrap: nowrap;
   }
-  .alloy-app .alloy-sidebar,
-  .alloy-app .alloy-sidebar-account {
+  .alloy-app[data-navigation="navigation"] {
+    grid-template-columns: 56px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "toolbar toolbar"
+      "spine sidebar"
+      "spine account";
+  }
+  .alloy-app[data-navigation="navigation"] .alloy-spine,
+  .alloy-app[data-navigation="navigation"] .alloy-sidebar,
+  .alloy-app[data-navigation="navigation"] .alloy-sidebar-account {
+    display: flex;
+  }
+  .alloy-app[data-navigation="navigation"] .alloy-content {
     display: none;
   }
 }

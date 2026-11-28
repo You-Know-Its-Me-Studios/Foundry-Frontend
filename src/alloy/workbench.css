@@ -1123,7 +1123,7 @@
 }
 .alloy-app .alloy-board-columns {
   display: grid;
-  grid-template-columns: repeat(4, minmax(260px, 1fr));
+  grid-template-columns: repeat(4, minmax(272px, 1fr));
   gap: 12px;
   flex: 1;
   min-width: 0;
@@ -1138,10 +1138,10 @@
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  padding: 0 12px;
+  padding: 0 10px;
   background: var(--alloy-sidebar);
   border: 1px solid var(--alloy-border);
-  border-radius: var(--radius-card);
+  border-radius: 0;
 }
 .alloy-app .alloy-board-column > header {
   display: flex;
@@ -1250,20 +1250,21 @@
 .alloy-app .alloy-task-card {
   position: relative;
   min-width: 0;
-  padding: 12px;
+  padding: 8px 10px;
   overflow-wrap: anywhere;
   border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius);
+  border-radius: 3px;
   background: var(--alloy-surface);
+  box-shadow: none;
 }
 .alloy-app .alloy-task-card:hover {
   border-color: var(--alloy-border-hover);
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
 }
 .alloy-app .alloy-task-card.is-selected {
   border-color: var(--alloy-accent);
   background: var(--alloy-selected);
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 2px 0 0 var(--alloy-accent);
 }
 .alloy-app .alloy-task-card.is-grabbed {
   outline: 2px dashed var(--alloy-focus, var(--alloy-danger));

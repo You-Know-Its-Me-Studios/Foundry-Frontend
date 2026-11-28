@@ -3,43 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Load body text faces ahead of display so content stays readable immediately. -->
-    <link rel="preload" href="/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- API calls carry cookies, so they use the connection opened without a crossorigin attribute. -->
-    <link rel="preconnect" href="https://api.joinfoundry.xyz" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Foundry</title>
+    <meta
+      name="description"
+      content="Find creative projects, clear collaboration terms, open roles, and verified creators building games, apps, art, and tools."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/png" href="/media/foundry-f.png" />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
-      html {
-        background: var(--foundry-bg, #f6f0e5);
-        color: var(--foundry-text, #252019);
+      html,
+      body {
+        background: var(--foundry-bg, #faf5e9);
+        color: var(--foundry-text, #291f1a);
       }
       html[data-alloy-startup],
       html[data-alloy-startup] body {
-        background: #151817;
-        color: #ecebe6;
+        margin: 0;
+        background: var(--alloy-bg, #f2f5f8);
+        color: var(--alloy-text, #1a2939);
+        overflow-x: clip;
       }
-      html[data-play],
-      html[data-play] body {
-        background: #0b0a1a;
-        color: #f6f4ff;
+      html[data-alloy-startup][data-theme="dark"],
+      html[data-alloy-startup][data-theme="dark"] body {
+        background: var(--alloy-bg, #121b25);
+        color: var(--alloy-text, #eaf1f7);
+      }
+      html[data-alloy-startup] #root {
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      html[data-play]:not([data-surface="play-studio"]),
+      html[data-play]:not([data-surface="play-studio"]) body {
+        background: #170d28;
+        color: #fdf5ff;
+      }
+      html[data-surface="play-studio"],
+      html[data-surface="play-studio"] body {
+        background: #edf5ee;
+        color: #172d25;
+      }
+      html[data-surface="play-studio"][data-theme="dark"],
+      html[data-surface="play-studio"][data-theme="dark"] body {
+        background: #101d18;
+        color: #e6f6ea;
+      }
+      .alloy-startup {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 24px;
+        font: 500 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
       }
     </style>
-    <link rel="icon" type="image/png" href="/media/foundry-f.png" />
-    <meta name="theme-color" content="#F6F0E5" />
-    <meta
-      name="description"
-      content="Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play."
-    />
-    <meta property="og:title" content="Foundry - Find a Teammate for the Project You're Already Building" />
-    <meta property="og:description" content="Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://joinfoundry.xyz/media/foundry-share-card.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:description" content="Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play." />
-    <title>Foundry - Find a Teammate for the Project You're Already Building</title>
-    <script src="/application-branding.js?v=surfaces-v2"></script>
-    <script defer src="/clarity.js"></script>
+    <script src="/application-branding.js?v=four-interfaces-v1"></script>
   </head>
   <body>
     <div id="root"></div>

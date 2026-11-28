@@ -83,8 +83,8 @@ export function RoomSidebarProvider({
   suppressed?: boolean;
   children: ReactNode;
 }) {
-  /* Inspector docks beside main work only when main keeps >=640px (224 + 1 + 640 + 1 + 320 = 1186px). */
-  const wide = useMedia("(min-width: 1186px)");
+  /* Page 8: 336px right inspector docks beside work at >=1280px; overlays as drawer 720-1279px. */
+  const wide = useMedia("(min-width: 1280px)");
   const [params, setParams] = useSearchParams(),
     location = useLocation(),
     navigate = useNavigate();

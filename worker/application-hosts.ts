@@ -70,13 +70,22 @@ function playHead(
   const description = escapeAttribute(resolved.description);
   const page = escapeAttribute(resolved.canonical);
   const card = escapeAttribute(resolved.image);
+  const isStudio = /^\/(?:play\/)?studio(?:\/|$)/i.test(url.pathname);
   const parts = [
     `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg" />`,
     `<link rel="icon" type="image/png" sizes="32x32" href="/play/icon-32.png" />`,
     `<link rel="apple-touch-icon" href="/play/apple-touch-icon.png" />`,
-    `<link rel="preload" href="/play/fonts/nunito-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-    `<link rel="preload" href="/play/fonts/kanit-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-    `<meta name="theme-color" content="#0b0a1a" />`,
+    ...(isStudio
+      ? [
+          `<link rel="preload" href="/play/fonts/libre-franklin-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
+          `<link rel="preload" href="/play/fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />`,
+          `<meta name="theme-color" content="#edf5ee" />`,
+        ]
+      : [
+          `<link rel="preload" href="/play/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
+          `<link rel="preload" href="/play/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
+          `<meta name="theme-color" content="#170d28" />`,
+        ]),
     `<meta name="description" content="${description}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
     `<meta property="og:site_name" content="Foundry Play" />`,

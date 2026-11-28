@@ -1426,10 +1426,11 @@ export function PlayFullScreen() {
     window.clearTimeout(idleTimerRef.current);
     setChromeVisible(true);
     if (!canAutoHide) return;
+    // Page 11: theater chrome hides after 3 seconds of inactivity while keeping a 44px Menu target.
     idleTimerRef.current = window.setTimeout(() => {
       if (toolbarRef.current?.contains(document.activeElement)) return;
       setChromeVisible(false);
-    }, 2000);
+    }, 3000);
   }, [canAutoHide]);
 
   useEffect(() => {
@@ -1625,6 +1626,20 @@ export function PlayFullScreen() {
               )}
             </div>
           </header>
+
+          {chromeHidden && (
+            <button
+              type="button"
+              className="play-theater-menu-trigger"
+              aria-label="Open player menu"
+              onClick={() => {
+                setChromeVisible(true);
+                window.clearTimeout(idleTimerRef.current);
+              }}
+            >
+              Menu
+            </button>
+          )}
 
           <div className="play-fullscreen-canvas">
             {launch ? (

@@ -1,13 +1,12 @@
 import { forwardRef, type FocusEventHandler, type ReactNode, type Ref } from "react";
 import { Link } from "../components/ApplicationNavigation";
-import { List, X } from "@/components/icons";
+import { List, MagnifyingGlass, X } from "@/components/icons";
 import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { AppearanceMenu } from "../components/AppearanceMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";
 
-/** Shared public and interactive presentation. Account identity and browser
- * behavior are supplied by the persistent application layout after startup. */
+/** Product A · Foundry two-tier editorial masthead (76px masthead row + 48px ruled section line). */
 export const FoundryHeader = forwardRef<
   HTMLElement,
   {
@@ -50,22 +49,59 @@ export const FoundryHeader = forwardRef<
       onBlur={onBlur}
     >
       <div className="site-header-inner">
-        <button
-          ref={toggleRef}
-          className="icon-button site-navigation-toggle"
-          type="button"
-          aria-label={open ? "Close Navigation" : "Open Navigation"}
-          aria-expanded={open}
-          aria-controls="app-navigation"
-          disabled={!onToggle}
-          aria-busy={!onToggle || undefined}
-          onClick={onToggle}
-        >
-          {open ? <X size={23} /> : <List size={23} />}
-        </button>
-        <Link className="brand" to="/" prefetch="intent" aria-label="Foundry Home">
-          <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="431" height="144" decoding="async" />
-        </Link>
+        <div className="site-masthead-row">
+          <div className="site-masthead-left">
+            <button
+              ref={toggleRef}
+              className="icon-button site-navigation-toggle"
+              type="button"
+              aria-label={open ? "Close Sections" : "Open Sections"}
+              aria-expanded={open}
+              aria-controls="app-navigation"
+              disabled={!onToggle}
+              aria-busy={!onToggle || undefined}
+              onClick={onToggle}
+            >
+              {open ? <X size={18} aria-hidden="true" /> : <List size={18} aria-hidden="true" />}
+              <span>Sections</span>
+            </button>
+            <Link className="brand" to="/" prefetch="intent" aria-label="Foundry Home">
+              <img
+                className="foundry-wordmark"
+                src="/media/foundry-wordmark.png"
+                alt="Foundry"
+                width="431"
+                height="144"
+                decoding="async"
+              />
+            </Link>
+          </div>
+          <form
+            action="/projects"
+            method="get"
+            className="site-masthead-search search-input"
+            role="search"
+            aria-label="Search Foundry"
+          >
+            <MagnifyingGlass size={18} aria-hidden="true" />
+            <label className="sr-only" htmlFor="foundry-masthead-search">
+              Search Foundry
+            </label>
+            <input
+              id="foundry-masthead-search"
+              name="search"
+              type="search"
+              placeholder="Search projects, roles, or tools…"
+              maxLength={200}
+            />
+          </form>
+          <div className="header-actions" onFocusCapture={onAccountFocus}>
+            <span className="notification-menu header-mobile-overflow-item">
+              <AppearanceMenu buttonClassName="icon-button notification-link" disabled={!onToggle} />
+            </span>
+            <HeaderAccountSlot>{account}</HeaderAccountSlot>
+          </div>
+        </div>
         <HeaderNavigation
           pathname={pathname}
           open={open}
@@ -74,21 +110,19 @@ export const FoundryHeader = forwardRef<
           unread={unread}
           unreadError={unreadError}
         >
-          {collapsed && aboutNavigation}
-          {/* On the narrowest phones these leave the top bar and live in this menu instead. */}
+          {aboutNavigation}
+          {/* On narrow screens utilities move into the Sections drawer. */}
           <div className="mobile-nav-utilities">
-            <AppearanceMenu buttonClassName="button subtle mobile-nav-utility" disabled={!onToggle} label="Appearance" />
-            {signedIn && <FeedbackButton className="button subtle mobile-nav-utility" label="Send Feedback" />}
+            <AppearanceMenu
+              buttonClassName="button subtle mobile-nav-utility"
+              disabled={!onToggle}
+              label="Appearance"
+            />
+            {signedIn && (
+              <FeedbackButton className="button subtle mobile-nav-utility" label="Send Feedback" />
+            )}
           </div>
         </HeaderNavigation>
-        <div className="header-actions" onFocusCapture={onAccountFocus}>
-          {!collapsed && aboutNavigation}
-          {!collapsed && <span className="navbar-divider" aria-hidden="true" />}
-          <span className="notification-menu header-mobile-overflow-item">
-            <AppearanceMenu buttonClassName="icon-button notification-link" disabled={!onToggle} />
-          </span>
-          <HeaderAccountSlot>{account}</HeaderAccountSlot>
-        </div>
       </div>
     </header>
   );

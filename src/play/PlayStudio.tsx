@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Globe, LockSimple, X } from "@/components/icons";
+import { Check, Clock, LockSimple, Warning, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { ServiceError, type MediaAttachment } from "../domain/models";
 import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
@@ -45,12 +45,21 @@ const STATE_LABELS: Record<PlayGame["state"], string> = {
 const working = (upload?: StudioUpload) =>
   !!upload && ["uploading", "quarantined", "scanning", "inspecting", "inspection_passed"].includes(upload.state);
 
-/** Neutral visibility pill: LockSimple for Private draft, Globe for Public (never green unlocked). */
+/** Page 14: Square-dot status badge with explicit icon + word (Ready/Live, Draft, Blocked). */
 function VisibilityPill({ state }: { state: PlayGame["state"] }) {
   const isPublic = state === "published";
+  const isHidden = state === "hidden";
+  const tone = isPublic ? "is-ready" : isHidden ? "is-blocked" : "is-draft";
   return (
-    <span className="play-neutral-pill">
-      {isPublic ? <Globe size={14} aria-hidden="true" /> : <LockSimple size={14} aria-hidden="true" />}
+    <span className={`play-neutral-pill studio-status-badge ${tone}`}>
+      <span className="studio-status-square" aria-hidden="true" />
+      {isPublic ? (
+        <Check size={13} aria-hidden="true" />
+      ) : isHidden ? (
+        <Warning size={13} aria-hidden="true" />
+      ) : (
+        <LockSimple size={13} aria-hidden="true" />
+      )}
       {STATE_LABELS[state]}
     </span>
   );
@@ -1370,6 +1379,7 @@ export function StudioHome() {
     [account?.email],
   );
   const [title, setTitle] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const setup = useStudioAccess(error);
 
   if (!account) {
@@ -1403,33 +1413,89 @@ export function StudioHome() {
   };
 
   const items = list.value?.items || [];
-  const waitingToPublish = items.filter(game => game.state === "draft" || game.state === "delisted");
-  const publishedGames = items.filter(game => game.state === "published");
-  const otherGames = items.filter(game => game.state !== "draft" && game.state !== "delisted" && game.state !== "published");
 
-  const renderGameRow = (game: PlayGame) => (
-    <li key={game.id}>
-      <Link to={playPath(`/studio/games/${game.id}`)}>
-        <div className="play-studio-row-head">
-          <strong>{game.title}</strong>
-          <VisibilityPill state={game.state} />
+  const renderRegisterRow = (game: PlayGame) => {
+    const expanded = expandedId === game.id;
+    const hasBuild = Boolean(game.build);
+    return (
+      <li key={game.id} className={`studio-register-row${expanded ? " is-expanded" : ""}`}>
+        <div className="studio-register-cells">
+          <div className="studio-register-build">
+            <Link to={playPath(`/studio/games/${game.id}`)} className="studio-register-title">
+              <strong>{game.title}</strong>
+            </Link>
+            <span className="studio-register-slug play-mono">/games/{game.slug}</span>
+          </div>
+          <div className="studio-register-cell play-num">
+            {game.price ? dollars(game.price) : "Free"}
+          </div>
+          <div className="studio-register-cell play-num">
+            {hasBuild ? `Build ${game.revision}` : "No build"}
+          </div>
+          <div className="studio-register-cell">
+            <span className={`studio-status-badge ${hasBuild ? "is-ready" : "is-checking"}`}>
+              <span className="studio-status-square" aria-hidden="true" />
+              {hasBuild ? <Check size={13} aria-hidden="true" /> : <Clock size={13} aria-hidden="true" />}
+              {hasBuild ? "Ready" : "Awaiting build"}
+            </span>
+          </div>
+          <div className="studio-register-cell">
+            <VisibilityPill state={game.state} />
+          </div>
+          <div className="studio-register-actions">
+            <button
+              type="button"
+              className="studio-row-expand"
+              aria-expanded={expanded}
+              onClick={() => setExpandedId(current => (current === game.id ? null : game.id))}
+            >
+              {expanded ? "Collapse" : "Inspect"}
+            </button>
+            <Link className="play-button play-button-small" to={playPath(`/studio/games/${game.id}`)}>
+              Open
+            </Link>
+          </div>
         </div>
-        <span className="play-muted play-num">
-          {game.price ? dollars(game.price) : "Free"}
-          {game.build
-            ? ` · Build ${game.revision} (${sizeLabel(game.build.size)})${game.state === "draft" ? " · Open to review & publish" : ""}`
-            : " · No build uploaded yet"}
-        </span>
-      </Link>
-    </li>
-  );
+        {expanded && (
+          <div className="studio-register-drawer">
+            <dl className="studio-register-meta">
+              <div>
+                <dt>Package</dt>
+                <dd className="play-num">
+                  {game.build
+                    ? `Build ${game.revision} · ${sizeLabel(game.build.size)} · ${game.build.fileCount.toLocaleString("en-US")} files`
+                    : "No ZIP uploaded yet"}
+                </dd>
+              </div>
+              <div>
+                <dt>Visibility</dt>
+                <dd>{STATE_LABELS[game.state]}</dd>
+              </div>
+              <div>
+                <dt>Preview</dt>
+                <dd>
+                  <Link
+                    to={playPath(
+                      `/games/${game.slug}?preview=1&studio=${encodeURIComponent(game.id)}&build=${game.revision}`
+                    )}
+                  >
+                    Open private preview
+                  </Link>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        )}
+      </li>
+    );
+  };
 
   return (
     <div className="play-page play-studio-home" id="games">
       <div className="play-studio-head">
-        <h1>Games</h1>
+        <h1>Release register</h1>
         <p className="play-muted">
-          Upload builds, inspect Package X-Ray results, preview privately, and publish to Foundry Play.
+          Upload builds, inspect Package X-Ray checks, verify private previews, and sign off releases to Foundry Play.
         </p>
       </div>
       {params.get("payment") === "return" && (
@@ -1438,34 +1504,28 @@ export function StudioHome() {
         </p>
       )}
       {list.loading && !list.value ? (
-        <PlayLoader label="Loading your games…" />
+        <PlayLoader label="Loading your release register…" />
       ) : list.error ? (
         <StudioError error={list.error} retry={list.retry} />
       ) : items.length ? (
-        <>
-          {waitingToPublish.length > 0 && (
-            <Section title={`Private drafts (${waitingToPublish.length})`}>
-              <ul className="play-studio-list">{waitingToPublish.map(renderGameRow)}</ul>
-            </Section>
-          )}
-          {publishedGames.length > 0 && (
-            <Section title={`Published games (${publishedGames.length})`}>
-              <ul className="play-studio-list">{publishedGames.map(renderGameRow)}</ul>
-            </Section>
-          )}
-          {otherGames.length > 0 && (
-            <Section title="Other games">
-              <ul className="play-studio-list">{otherGames.map(renderGameRow)}</ul>
-            </Section>
-          )}
-        </>
+        <section className="studio-register-table" aria-label="Game releases">
+          <div className="studio-register-head" aria-hidden="true">
+            <span>Build / Game</span>
+            <span>Offer</span>
+            <span>Revision</span>
+            <span>Checks</span>
+            <span>Visibility</span>
+            <span>Action</span>
+          </div>
+          <ul className="studio-register-rows">{items.map(renderRegisterRow)}</ul>
+        </section>
       ) : (
         <p className="play-muted">
-          No games yet. Create one below or push a build with <code className="play-mono">foundry-play publish</code>.
+          No games yet. Create a release entry below or push a build with <code className="play-mono">foundry-play publish</code>.
         </p>
       )}
       <form className="play-card play-new-game" onSubmit={create}>
-        <h2>New game</h2>
+        <h2>New release entry</h2>
         <label className="play-field">
           <span>Title</span>
           <input value={title} onChange={event => setTitle(event.target.value)} minLength={2} maxLength={120} required />
@@ -1511,13 +1571,13 @@ function PublishReviewModal({
 
   return (
     <div
-      className="play-invite-backdrop"
+      className="play-invite-backdrop studio-signoff-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="studio-publish-title"
       onClick={() => !busy && onClose()}
     >
-      <div className="play-invite-modal play-release-modal" onClick={event => event.stopPropagation()}>
+      <div className="play-invite-modal play-release-modal studio-signoff-sheet" onClick={event => event.stopPropagation()}>
         <div className="play-invite-head">
           <h2 id="studio-publish-title">Review release before publishing</h2>
           <button
@@ -1675,6 +1735,30 @@ export function StudioGamePage() {
           )}
         </div>
       </div>
+
+      {/* Candidate Release Sequence (Page 14): Build -> Checks -> Preview -> Offer -> Release */}
+      <ol className="studio-release-sequence" aria-label="Candidate release sequence">
+        <li className={game.build ? "is-done" : "is-current"}>
+          <span className="studio-step-num play-mono">01</span>
+          <span>Build</span>
+        </li>
+        <li className={game.build && !pending ? "is-done" : pending ? "is-current" : ""}>
+          <span className="studio-step-num play-mono">02</span>
+          <span>Checks</span>
+        </li>
+        <li className={game.build ? "is-done" : ""}>
+          <span className="studio-step-num play-mono">03</span>
+          <span>Preview</span>
+        </li>
+        <li className={game.rightsConfirmed ? "is-done" : ""}>
+          <span className="studio-step-num play-mono">04</span>
+          <span>Offer</span>
+        </li>
+        <li className={game.state === "published" ? "is-done" : "is-current"}>
+          <span className="studio-step-num play-mono">05</span>
+          <span>Release</span>
+        </li>
+      </ol>
 
       <section className="play-studio-compare" aria-label="Live public build compared with private draft">
         <div className="play-card play-compare-card">

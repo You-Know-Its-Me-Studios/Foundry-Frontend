@@ -4,6 +4,7 @@ import { Link } from "./ApplicationNavigation";
 import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui";
+import { FamilyOwnershipLine } from "./FamilyAccountCues";
 import { alloyPath, FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { usePlaySurface } from "../play/surface";
 import { supportContactEmail } from "../content/legal-contact";
@@ -15,12 +16,11 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
     play = usePlaySurface(),
     alloy = application === "alloy",
     name = alloy ? "Alloy" : "Foundry";
-  // Inside Play's own shell: its rail and top bar stay around it; the Terms and Privacy Policy
-  // are Foundry's, so they open there.
   if (play)
     return (
       <section className="play-auth" aria-label="Play account">
         <div className="play-auth-body">{children}</div>
+        <FamilyOwnershipLine manageHref={`${FOUNDRY_ORIGIN}/workspace/account`} />
         <nav className="play-auth-footer" aria-label="Account help">
           <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
           <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
@@ -34,6 +34,7 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
       <PageFrame className="foundry-authentication">
         <section className="foundry-authentication-content" aria-label="Foundry Account">
           {children}
+          <FamilyOwnershipLine manageHref="/workspace/account" />
           <nav className="foundry-authentication-footer" aria-label="Account Help">
             <Link to="/terms">Terms</Link>
             <Link to="/privacy">Privacy</Link>
@@ -56,11 +57,11 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
             to={alloyPath("/alloy")}
             aria-label={`${name} Home`}
           >
-            {/* Only Alloy reaches this card; Foundry returns its own layout above. */}
             <img src="/media/alloy-mark.svg?v=copper" alt="" />
             <span>{name}</span>
           </Link>
           <div className="authentication-form-content">{children}</div>
+          <FamilyOwnershipLine manageHref={`${FOUNDRY_ORIGIN}/workspace/account`} />
           <p className="authentication-footer">
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
@@ -72,6 +73,7 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
 export function AuthenticationPassword({
   value,
   onChange,

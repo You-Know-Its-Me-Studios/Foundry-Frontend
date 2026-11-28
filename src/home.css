@@ -1,696 +1,615 @@
-/* Home: graph-paper opening, three pillar cards, recruiting projects, warm closing panel. */
+/* Product A · Foundry Home: "Composed like a front page" (Page 5).
+ * Zero graph-paper grid, zero boxed pillar cards, zero rounded tiles or shadows.
+ * Lead spread: 7:5 at >=960px (3:3 at 600-959, headline-first stack <600),
+ * followed by a 3px+1px double editorial rule, 7:5 Open-Role Index + Learning/Editorial Feature,
+ * and flat ruled sections below.
+ */
+
 .foundry-home-page {
-  --home-gutter: clamp(16px, 4vw, 48px);
+  --home-gutter: var(--foundry-layout-gutter, 16px);
   color: var(--text);
+  background: var(--bg);
 }
+
+/* Front-page lead spread — clean warm paper, no graph lines or registration marks */
 .foundry-home-opening {
-  background-color: var(--bg);
-  background-image:
-    var(--foundry-grain),
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size:
-    160px 160px,
-    32px 32px,
-    32px 32px;
-  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  border-bottom: 3px solid var(--text);
+  position: relative;
 }
-/* Hero on the left, a live recruiting project on the right on wide screens. */
+.foundry-home-opening::after {
+  content: "";
+  display: block;
+  height: 4px;
+  border-bottom: 1px solid var(--text);
+  background: var(--bg);
+}
+
 .foundry-home-opening-row {
-  max-width: 1280px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding-inline: var(--home-gutter);
-}
-.foundry-home-hero {
-  margin: 0;
-  padding: 36px 0 44px;
+  padding: 32px var(--home-gutter) 44px;
   display: grid;
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
 }
-.foundry-home-spotlight {
-  min-width: 0;
-  padding-bottom: 36px;
+
+@media (min-width: 600px) {
+  .foundry-home-opening-row:has(> .foundry-home-spotlight) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
 }
-.foundry-home-spotlight .project-spotlight-card .browse-media {
-  aspect-ratio: 16 / 10;
-}
+
 @media (min-width: 960px) {
   .foundry-home-opening-row {
-    background-image:
-      var(--foundry-registration), var(--foundry-registration), var(--foundry-registration),
-      var(--foundry-registration);
-    background-repeat: no-repeat;
-    background-position:
-      left 8px top 8px,
-      right 8px top 8px,
-      left 8px bottom 8px,
-      right 8px bottom 8px;
+    padding: 48px var(--home-gutter) 56px;
   }
   .foundry-home-opening-row:has(> .foundry-home-spotlight) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-    gap: 40px;
-    align-items: center;
-  }
-  .foundry-home-spotlight {
-    padding-block: 36px 44px;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    align-items: start;
   }
 }
-.foundry-home-hero h1 {
+
+.foundry-home-hero {
   margin: 0;
-  color: var(--outline);
-  font-size: clamp(46px, 6.4vw, 80px);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
+
 .foundry-home-kicker {
   margin: 0;
-  font: 500 14px/1.5 var(--font-mono);
-  letter-spacing: 0.06em;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--wood-dark);
+  color: var(--foundry-secondary-accent);
 }
-.foundry-hero-intro {
-  max-width: 540px;
+
+.foundry-home-hero h1 {
   margin: 0;
-  font-size: 20px;
-  line-height: 1.55;
-  color: var(--graphite);
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: -0.03em;
 }
+@media (min-width: 600px) {
+  .foundry-home-hero h1 {
+    font-size: 54px;
+    line-height: 58px;
+    letter-spacing: -0.032em;
+  }
+}
+@media (min-width: 960px) {
+  .foundry-home-hero h1 {
+    font-size: 72px;
+    line-height: 76px;
+    letter-spacing: -0.035em;
+  }
+}
+
+.foundry-home-hero h1 .highlight {
+  color: var(--foundry-accent);
+  font-style: normal;
+  background: none;
+  padding: 0;
+}
+
+.foundry-hero-intro {
+  max-width: 58ch;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--muted);
+}
+
 .foundry-home-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 16px 28px;
-  padding-top: 6px;
-}
-.foundry-home-hero .text-link {
-  font-size: 17px;
-  text-underline-offset: 6px;
+  padding-top: 8px;
 }
 
+/* Lead right column: 4:3 matte work sample + outside creator credit, zero border box or shadow */
+.foundry-home-spotlight {
+  min-width: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+@media (min-width: 600px) {
+  .foundry-home-spotlight {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    padding-top: 0;
+    padding-left: 24px;
+  }
+}
+@media (min-width: 960px) {
+  .foundry-home-spotlight {
+    padding-left: 36px;
+  }
+}
+.foundry-home-spotlight .project-spotlight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.foundry-home-spotlight .project-spotlight-card .browse-media {
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  border: 1px solid var(--line);
+}
+.foundry-home-spotlight .project-spotlight-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+}
+.foundry-home-spotlight .project-spotlight-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px 16px;
+  margin: 4px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.foundry-home-spotlight .project-spotlight-facts dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.foundry-home-spotlight .project-spotlight-facts dd {
+  margin: 2px 0 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Main 1440px editorial sheet */
 .foundry-home-shell {
-  max-width: 1360px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 0 var(--home-gutter);
-}
-.foundry-home-shell > section {
-  padding-top: 104px;
+  padding: 0 var(--home-gutter) 64px;
 }
 
-/* Marketplace, Alloy and Learning & Projects share one card layout; links sit at the bottom. */
+.foundry-home-shell > section {
+  padding-top: 40px;
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.foundry-home-shell > section:first-child {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 48px;
+}
+@media (min-width: 960px) {
+  .foundry-home-shell > section {
+    padding-top: 64px;
+    margin-top: 64px;
+  }
+}
+
+/* Editorial Front-Page Index: 7-col Open-Role / Project Index beside 5-col Learning & Shop Column */
+.foundry-home-discovery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+@media (min-width: 600px) {
+  .foundry-home-discovery:has(> .foundry-discovery-window) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+}
+@media (min-width: 960px) {
+  .foundry-home-discovery:has(> .foundry-discovery-window) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+  }
+}
+
+/* Editorial sections directory (replaces old 3-card pillar boxes with flat ruled broadsheet columns!) */
 .foundry-home-resources {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
 }
-.foundry-home-shell > .foundry-home-resources {
-  padding-top: 60px;
+@media (min-width: 768px) {
+  .foundry-home-resources {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
 }
+
 .foundry-home-pillar {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
-  border-radius: var(--radius-card);
-  background: var(--panel);
-  box-shadow: var(--shadow-sm);
+  padding: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
-.foundry-home-pillar:nth-child(2) {
-  border-top-color: var(--p-coral-350, #d86b52);
+@media (min-width: 768px) {
+  .foundry-home-pillar {
+    border-top: 0;
+    padding: 4px 28px;
+    border-left: 1px solid var(--line);
+  }
+  .foundry-home-pillar:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .foundry-home-pillar:last-child {
+    padding-right: 0;
+  }
 }
+
 .foundry-home-pillar h2 {
   margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--outline);
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--text);
 }
 .foundry-home-pillar p {
   margin: 0;
+  font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.5;
-  color: var(--graphite);
+  line-height: 25px;
+  color: var(--muted);
 }
 .foundry-home-pillar-links {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
   margin-top: auto;
-  padding-top: 4px;
+  padding-top: 8px;
 }
+
 .foundry-home-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   width: fit-content;
-  color: var(--outline);
+  color: var(--foundry-secondary-accent);
+  font-family: var(--font-sans);
   font-size: 15px;
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .foundry-home-link:hover {
-  color: var(--accent);
+  color: var(--text);
 }
 
-/* Built around the work. Discovery is a single column when there are no projects to show. */
-.foundry-home-discovery:has(> .foundry-discovery-window),
-.foundry-home-collaboration {
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  gap: 64px;
-  align-items: start;
-}
-.foundry-home-collaboration {
-  align-items: center;
-}
 .foundry-section-copy {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 .foundry-section-copy h2 {
   margin: 0;
-  color: var(--outline);
-  font-size: clamp(32px, 3.6vw, 46px);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: var(--text);
 }
 .foundry-section-copy p {
-  max-width: 55ch;
+  max-width: 62ch;
   margin: 0;
   font-size: 18px;
-  line-height: 1.55;
-  color: var(--graphite);
-}
-.foundry-home-search {
-  max-width: none;
-  height: auto;
-  min-height: 54px;
-  margin-top: 8px;
-  padding: 0 10px 0 18px;
-}
-.foundry-home-search > svg {
+  line-height: 28px;
   color: var(--muted);
 }
-.foundry-home-search input {
-  flex: 1;
-  min-width: 0;
-  font-size: 17px;
+
+/* Flat search line & unboxed topic links (zero pill chips!) */
+.foundry-home-search {
+  max-width: 520px;
+  min-height: 44px;
+  margin-top: 4px;
 }
 .foundry-home-search button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  color: var(--outline);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
 }
 .foundry-discovery-topics {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 8px 18px;
 }
 .foundry-discovery-topics a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 12px;
-  border: 2px solid var(--outline);
-  border-radius: 999px;
-  background: var(--panel);
-  color: var(--outline);
-  font-size: 14px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foundry-secondary-accent);
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-weight: 500;
-}
-.foundry-discovery-topics a:last-child {
-  background: var(--outline);
-  color: var(--bg);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .foundry-discovery-topics a:hover {
-  background: var(--amber-light);
-  color: var(--on-amber);
+  color: var(--text);
 }
-.foundry-window-heading,
-.foundry-example-toolbar {
+
+.foundry-window-heading {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 16px;
+  padding-bottom: 12px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid var(--text);
 }
-.foundry-window-heading {
-  margin-bottom: 24px;
-}
-.foundry-window-heading h3 {
-  display: flex;
+.foundry-window-heading h3,
+.foundry-window-heading h2 {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 500 13px/1.4 var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--wood-dark);
-}
-.foundry-window-heading h2 {
   margin: 0;
-  color: var(--outline);
-  font-size: 36px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 500;
+  color: var(--text);
 }
 .foundry-window-heading > a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--outline);
-  font-size: 17px;
+  gap: 4px;
+  color: var(--foundry-secondary-accent);
+  font-family: var(--font-sans);
+  font-size: 15px;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-}
-.foundry-window-heading > a:hover {
-  color: var(--accent);
-}
-.foundry-discovery-window {
-  min-width: 0;
+  text-underline-offset: 4px;
 }
 
-/* Homepage project row: up to three recruiting projects side by side. One or two cards keep a
-   card's width instead of stretching across empty columns. */
+/* Ruled project list on Home (flat single-baseline editorial index!) */
 .foundry-project-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
-  gap: 16px;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .foundry-project-row > li {
-  display: grid;
+  display: block;
   min-width: 0;
+}
+
+/* People editorial strip */
+.foundry-home-people-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Collaboration sample section (8:4 / 7:5 editorial split showing Alloy's blue-slate bench inside Foundry's paper sheet!) */
+.foundry-home-collaboration {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
 }
 @media (min-width: 960px) {
-  .foundry-project-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .foundry-project-row[data-count="2"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .foundry-project-row[data-count="1"] {
-    grid-template-columns: minmax(0, 360px);
-  }
-}
-/* Pinned card: white, square-ish corners, a copper pin at the top. */
-.project-spotlight-card {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  gap: 12px;
-  padding: 12px 12px 16px;
-}
-.project-spotlight-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--panel);
-  border: 2.5px solid var(--outline);
-  border-radius: 6px;
-  box-shadow: var(--shadow);
-  pointer-events: none;
-}
-.project-spotlight-card::after {
-  content: "";
-  position: absolute;
-  top: 8px;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: var(--foundry-tack);
-  box-shadow: var(--foundry-tack-shadow);
-  pointer-events: none;
-}
-.project-spotlight-card .browse-media {
-  aspect-ratio: 4 / 3;
-  border: 0;
-  border-radius: 3px;
-}
-.project-spotlight-initials {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--graphite);
-}
-.project-spotlight-body {
-  display: grid;
-  gap: 12px;
-  padding: 4px 8px;
-}
-.project-spotlight-body .browse-card-title h2 {
-  font-size: 22px;
-  line-height: 1.25;
-}
-/* One grid for every row, so values sit just after the longest label. */
-.project-spotlight-facts {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px 20px;
-  margin: 0;
-}
-.project-spotlight-facts > div {
-  display: contents;
-}
-.project-spotlight-facts dt {
-  color: var(--muted);
-  font: 500 12px/1.9 var(--font-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.project-spotlight-facts dd {
-  margin: 0;
-  font-size: 15px;
-  overflow-wrap: anywhere;
-}
-.project-spotlight-action {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-@media (max-width: 600px) {
-  .project-spotlight-facts {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .project-spotlight-facts > div + div > dt {
-    margin-top: 6px;
+  .foundry-home-collaboration {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px;
   }
 }
 
-/* People */
-.foundry-home-people {
-  display: block;
-}
-.foundry-home-people > .foundry-window-heading {
-  align-items: end;
-}
-.foundry-home-people > .browse-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 24px;
-}
-
-/* Alloy workbench sample: a plain app window with one quiet caption below it. */
 .foundry-collaboration-example {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
+.foundry-collaboration-example figcaption {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Embedded Alloy preview frame uses Product B's steel-slate instrument blue palette */
 .foundry-example-frame {
-  display: grid;
-  min-width: 0;
+  border: 1px solid #758a9c;
+  border-radius: 0;
+  background: #121b25;
+  color: #eaf1f7;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
-  box-shadow: var(--shadow-lg);
 }
 .foundry-example-toolbar {
-  flex-wrap: wrap;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
-  background: var(--paper-alt);
-  font-size: 14px;
-  color: var(--muted);
-}
-.foundry-example-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  font-weight: 600;
-}
-.foundry-example-workspace {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-}
-.foundry-example-sidebar {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding: 12px 8px;
-  border-right: 1px solid var(--line);
-  font-size: 14px;
-  color: var(--graphite);
-}
-.foundry-example-sidebar span {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border-radius: var(--radius-small);
-}
-.foundry-example-sidebar .is-current {
-  background: var(--foundry-selected);
-  color: var(--foundry-selected-text);
-  font-weight: 600;
-}
-.foundry-example-sidebar .is-current::before {
-  content: "";
-  position: absolute;
-  inset-block: 6px;
-  left: 0;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.foundry-example-main {
-  display: grid;
-  gap: 16px;
-  min-width: 0;
-  padding: 20px;
-}
-.foundry-example-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  height: 40px;
+  padding: 0 14px;
+  background: #1a2531;
+  border-bottom: 1px solid #758a9c;
   font-size: 13px;
-  color: var(--muted);
 }
-.foundry-example-heading span:last-child {
-  padding: 2px 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  background: var(--paper-alt);
-  color: var(--graphite);
-  font-size: 12px;
+.foundry-example-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  font-size: 16px;
   font-weight: 600;
+}
+.foundry-example-project {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: #b8c8d7;
+}
+.foundry-example-workspace {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+}
+@media (max-width: 599px) {
+  .foundry-example-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.foundry-example-sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 4px;
+  background: #1a2531;
+  border-right: 1px solid #758a9c;
+  font-size: 13px;
+  color: #b8c8d7;
+}
+.foundry-example-sidebar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-left: 2px solid transparent;
+}
+.foundry-example-sidebar span.is-current {
+  border-left-color: #78baff;
+  background: #24323f;
+  color: #eaf1f7;
+}
+.foundry-example-main {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.foundry-example-heading {
+  display: flex;
+  justify-content: space-between;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: #b8c8d7;
+}
+.foundry-contribution {
+  padding: 12px;
+  border: 1px solid #758a9c;
+  background: #1a2531;
 }
 .foundry-contribution h3 {
-  color: var(--outline);
-  font-size: 22px;
-  font-weight: 600;
+  margin: 0 0 2px;
+  font-family: "Barlow Semi Condensed", system-ui, sans-serif;
+  font-size: 18px;
+  color: #eaf1f7;
 }
-.foundry-contribution > p {
-  color: var(--graphite);
-  font-size: 15px;
+.foundry-contribution p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #b8c8d7;
 }
 .foundry-example-player {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  background: var(--paper-alt);
+  gap: 10px;
 }
 .foundry-example-player button {
-  display: grid;
-  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #78baff;
+  border-radius: 3px;
+  background: #78baff;
+  color: #102233;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
   flex: none;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--ink);
-}
-.foundry-example-player button:hover:not(:disabled) {
-  background: var(--accent-hover);
 }
 .foundry-example-player svg {
-  width: 100%;
-  height: 40px;
-  fill: var(--outline);
+  flex: 1 1 auto;
+  height: 44px;
+  color: #758a9c;
+  fill: currentColor;
   cursor: pointer;
-  touch-action: manipulation;
 }
-.foundry-example-player .foundry-waveform-played {
-  fill: var(--foundry-waveform-progress);
+.foundry-waveform-played {
+  color: #78baff;
+  fill: currentColor;
 }
-.foundry-example-player .foundry-waveform-playhead {
-  stroke: var(--foundry-waveform-progress);
-  stroke-width: 2;
+.foundry-waveform-playhead {
+  stroke: #c7b5f9;
+  stroke-width: 2px;
 }
 .foundry-contribution-feedback {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
-.foundry-contribution-feedback > svg {
-  flex: none;
-  margin-top: 12px;
-  color: var(--muted);
-}
-.foundry-contribution-feedback > div {
-  display: grid;
-  gap: 2px;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  background: var(--panel);
+  gap: 10px;
+  padding: 10px 12px;
+  border-left: 2px solid #c7b5f9;
+  background: #1a2531;
+  font-size: 13px;
 }
 .foundry-contribution-feedback small {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  color: #c7b5f9;
+  text-transform: uppercase;
+  font-size: 11px;
 }
 .foundry-contribution-feedback p {
-  color: var(--outline);
+  margin: 2px 0;
+  color: #eaf1f7;
 }
 .foundry-contribution-feedback span {
-  color: var(--muted);
-  font-size: 14px;
-}
-.foundry-collaboration-example figcaption {
-  font-size: 13px;
-  color: var(--muted);
-  text-align: center;
+  color: #b8c8d7;
 }
 
-/* Closing: a warm panel whose text stays above 7:1 contrast in both themes. */
-.foundry-home-next-steps:not(:empty) {
-  padding-top: 64px;
-}
-.foundry-home-shell > .foundry-home-closing {
+/* Closing editorial callout */
+.foundry-home-closing {
+  padding: 40px 0 16px;
+  border-top: 3px solid var(--text);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 32px;
-  margin: 104px 0 64px;
-  padding: 52px 56px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--card-warm);
-  box-shadow: var(--shadow);
-  color: var(--text);
-}
-.foundry-home-shell > .foundry-home-closing {
-  background-image: var(--foundry-grain);
-  background-size: 160px 160px;
-}
-.foundry-home-closing-copy {
-  display: grid;
-  gap: 12px;
-  max-width: 560px;
-}
-.foundry-home-closing .foundry-home-kicker {
-  color: var(--foundry-selected-text);
+  gap: 20px;
 }
 .foundry-home-closing h2 {
-  color: var(--text);
-  font-size: clamp(32px, 3.6vw, 44px);
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-  font-weight: 700;
-}
-.foundry-home-closing p {
-  color: var(--graphite);
-}
-.foundry-home-closing .foundry-home-actions {
-  padding: 0;
-}
-
-.foundry-home-load-state {
-  display: grid;
-  justify-items: start;
-  gap: 16px;
-}
-.foundry-loader.foundry-home-loading {
-  min-height: 420px;
-  display: grid;
-  align-content: center;
-}
-
-@media (max-width: 900px) {
-  .foundry-home-resources {
-    grid-template-columns: 1fr;
-  }
-  .foundry-home-discovery:has(> .foundry-discovery-window),
-  .foundry-home-collaboration {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-  }
-}
-@media (max-width: 800px) {
-  .foundry-home-hero {
-    padding-block: 32px 36px;
-  }
-  .foundry-home-hero h1 {
-    font-size: clamp(36px, 11.5vw, 60px);
-  }
-  .foundry-home-shell > section {
-    padding-top: 64px;
-  }
-  .foundry-home-shell > .foundry-home-closing {
-    margin-top: 64px;
-    padding: 40px 24px 32px;
-  }
-  .foundry-example-sidebar {
-    display: none;
-  }
-  .foundry-example-workspace {
-    grid-template-columns: 1fr;
-  }
-  .foundry-loader.foundry-home-loading {
-    min-height: 280px;
-  }
-}
-/* Phones: nothing on the homepage may be wider than the screen. The hero clips any overflow and
- * its text wraps; sections, pillars, the example window and the closing panel stay in bounds. */
-@media (max-width: 768px) {
-  .foundry-home-opening,
-  .foundry-home-opening-row,
-  .foundry-home-hero {
-    min-width: 0;
-    overflow-x: clip;
-  }
-  .foundry-home-hero h1,
-  .foundry-home-kicker {
-    max-width: 100%;
-    overflow-wrap: break-word;
-  }
-  .foundry-hero-intro {
-    max-width: min(540px, 100%);
-    overflow-wrap: break-word;
-  }
-  .foundry-home-shell,
-  .foundry-home-shell > section,
-  .foundry-home-pillar,
-  .foundry-example-frame,
-  .foundry-home-closing {
-    min-width: 0;
-    max-width: 100%;
-  }
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.15;
 }

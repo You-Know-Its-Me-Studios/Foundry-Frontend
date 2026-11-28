@@ -1073,18 +1073,18 @@
   transform: translateY(0);
 }
 .alloy-modal {
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-panel-radius);
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: 4px;
   padding: 0;
-  max-width: min(600px, calc(100vw - 32px));
-  width: 600px;
+  max-width: min(640px, calc(100vw - 32px));
+  width: 640px;
   max-height: min(88dvh, 920px);
   background: var(--alloy-surface);
   color: var(--alloy-text);
-  box-shadow: 0 28px 90px #1f26231a;
+  box-shadow: 0 8px 24px #00000030;
 }
 html[data-theme="dark"] .alloy-modal {
-  box-shadow: 0 28px 90px var(--theme-shadow);
+  box-shadow: 0 8px 24px #00000066;
 }
 .alloy-modal::backdrop {
   background: var(--theme-backdrop, #1f262366);

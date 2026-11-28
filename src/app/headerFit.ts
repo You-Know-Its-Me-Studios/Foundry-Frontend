@@ -1,23 +1,26 @@
-/** Self-contained so the initial document and React measure the same header. */
+/** Self-contained so the initial document and React measure the same two-tier header. */
 export function headerNeedsCollapse(header: HTMLElement) {
   const inner = header.querySelector<HTMLElement>(".site-header-inner");
   const navigation = header.querySelector<HTMLElement>("#app-navigation");
+  if (!inner || !navigation) return false;
+  if (typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < 600) {
+    return true;
+  }
+  const style = getComputedStyle(inner);
+  if (style.display === "grid") return true;
+  // Two-tier editorial masthead: .site-navigation sits on its own full-width 48px ruled row below the 76px masthead.
+  const available =
+    inner.clientWidth - parseFloat(style.paddingLeft || "0") - parseFloat(style.paddingRight || "0");
+  if (available <= 0) return false;
+  if (style.flexDirection === "column") {
+    return available < 560;
+  }
   const brand = header.querySelector<HTMLElement>(".brand");
   const account =
     header.querySelector<HTMLElement>(".header-actions") ||
     header.querySelector<HTMLElement>(".header-account-slot");
-  if (!inner || !navigation || !brand) return false;
-  const style = getComputedStyle(inner);
-  if (style.display === "grid") return true;
+  if (!brand) return false;
   const probe = navigation.cloneNode(true) as HTMLElement;
-  // The initial document can collapse before React moves these links into navigation.
-  const inlineAbout = account?.querySelector(".secondary-navigation");
-  if (inlineAbout && getComputedStyle(inlineAbout).display === "none") {
-    probe.appendChild(inlineAbout.cloneNode(true));
-  }
-  if (account && probe.querySelector(".secondary-navigation")) {
-    probe.style.columnGap = getComputedStyle(account).columnGap;
-  }
   probe.removeAttribute("id");
   probe.dataset.open = "false";
   probe.querySelectorAll("details[open]").forEach(child => child.removeAttribute("open"));
@@ -30,8 +33,6 @@ export function headerNeedsCollapse(header: HTMLElement) {
     probe.getBoundingClientRect().width +
     brand.getBoundingClientRect().width +
     (account?.getBoundingClientRect().width || 0);
-  const available =
-    inner.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const gaps = parseFloat(style.columnGap || "24") * 2;
   probe.remove();
   return required + gaps > available;

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Check, Heart, Play, Star } from "@/components/icons";
+import { CaretLeft, CaretRight, Check, Heart, Play, Star } from "@/components/icons";
 import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
@@ -277,17 +277,44 @@ export function GameTile({
   );
 }
 
-/** Single-row homepage shelf with responsive 1..7 column grid and named View all link. */
+/** Horizontal 2:3 poster shelf with explicit Prev/Next group arrow buttons + View all link (Page 11). */
 function GameRow({ title, items, more, genres }: { title: string; items: PlayCard[]; more?: string; genres?: PlayGenre[] }) {
+  const trackRef = useRef<HTMLDivElement>(null);
   if (!items.length) return null;
+  const scrollGroup = (dir: -1 | 1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const delta = Math.max(240, Math.round(el.clientWidth * 0.85)) * dir;
+    el.scrollBy({ left: delta, behavior: "smooth" });
+  };
   return (
     <section className="play-row" aria-label={title}>
-      <SectionHead
-        title={title}
-        action={more ? { to: more, label: "View all", ariaLabel: `View all ${title}` } : undefined}
-      />
-      <div className="play-shelf-grid is-single-row">
-        {items.slice(0, 7).map(game => (
+      <div className="play-shelf-header">
+        <SectionHead
+          title={title}
+          action={more ? { to: more, label: "View all", ariaLabel: `View all ${title}` } : undefined}
+        />
+        <div className="play-shelf-arrows" aria-label={`${title} shelf controls`}>
+          <button
+            type="button"
+            className="play-shelf-arrow"
+            aria-label={`Previous ${title}`}
+            onClick={() => scrollGroup(-1)}
+          >
+            <CaretLeft size={18} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="play-shelf-arrow"
+            aria-label={`Next ${title}`}
+            onClick={() => scrollGroup(1)}
+          >
+            <CaretRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <div ref={trackRef} className="play-shelf-grid is-single-row play-poster-track">
+        {items.slice(0, 12).map(game => (
           <GameTile key={game.id} game={game} genres={genres} />
         ))}
       </div>

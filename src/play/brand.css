@@ -1,150 +1,296 @@
-/* Foundry Play & Play Studio identity: fonts, verified dark-only tokens (#0B0A1A),
- * distinct blue focus (#88CBFF), and zero idle pulse animations. */
+/* Product C · Two Deliberately Separate Surfaces (Pages 10–15):
+ * 1) Foundry Play Consumer Arcade ([data-surface="play"]):
+ *    Dark-only screen-printed arcade cabinet. Deep aubergine #170D28, acid yellow #D9FF45 (#19132A ink),
+ *    hot pink #FF8CD5 secondary accent. Archivo Black + DM Sans + Space Mono.
+ * 2) Play Studio Publisher Portal ([data-surface="play-studio"]):
+ *    Broadcast release log in Light (celadon #EDF5EE / deep green #14593D / amber #735016)
+ *    and Dark (spruce #101D18 / mint #82D8A5 / gold #E7BC72). Archivo Narrow + Libre Franklin + Inconsolata.
+ */
+
+/* --- Product C Consumer Arcade fonts --- */
 @font-face {
-  font-family: "Nunito Sans";
-  src: url("/play/fonts/nunito-sans-latin-400-normal.woff2") format("woff2");
+  font-family: "Archivo Black";
+  src: url("/play/fonts/archivo-black-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Nunito Sans";
-  src: url("/play/fonts/nunito-sans-latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
+  font-family: "DM Sans";
+  src: url("/play/fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Nunito Sans";
-  src: url("/play/fonts/nunito-sans-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Kanit";
-  src: url("/play/fonts/kanit-latin-500-normal.woff2") format("woff2");
+  font-family: "DM Sans";
+  src: url("/play/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Kanit";
-  src: url("/play/fonts/kanit-latin-600-normal.woff2") format("woff2");
+  font-family: "DM Sans";
+  src: url("/play/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Mono";
+  src: url("/play/fonts/space-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Mono";
+  src: url("/play/fonts/space-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --- Product C Publisher Portal (Play Studio) fonts --- */
+@font-face {
+  font-family: "Archivo Narrow";
+  src: url("/play/fonts/archivo-narrow-latin-600-normal.woff2") format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Kanit";
-  src: url("/play/fonts/kanit-latin-700-italic.woff2") format("woff2");
+  font-family: "Archivo Narrow";
+  src: url("/play/fonts/archivo-narrow-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Kanit";
-  src: url("/play/fonts/kanit-latin-800-italic.woff2") format("woff2");
-  font-weight: 800;
-  font-style: italic;
-  font-display: swap;
-}
-/* Metric-matched local fallbacks keep text from shifting when the web fonts arrive. */
-@font-face {
-  font-family: "Kanit Fallback";
-  src: local("Arial"), local("ArialMT"), local("Helvetica");
-  font-weight: 500 600;
   font-style: normal;
-  size-adjust: 102%;
-  ascent-override: 102%;
-  descent-override: 32%;
+  font-display: swap;
 }
 @font-face {
-  font-family: "Nunito Sans Fallback";
-  src: local("Arial"), local("ArialMT"), local("Helvetica");
-  size-adjust: 101%;
-  ascent-override: 98%;
-  descent-override: 34%;
+  font-family: "Libre Franklin";
+  src: url("/play/fonts/libre-franklin-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Libre Franklin";
+  src: url("/play/fonts/libre-franklin-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inconsolata";
+  src: url("/play/fonts/inconsolata-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inconsolata";
+  src: url("/play/fonts/inconsolata-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inconsolata";
+  src: url("/play/fonts/inconsolata-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
 }
 
-:root[data-play],
-.play-site,
+/* =========================================================================
+ * Product C · Consumer Arcade Tokens (Dark-only Aubergine + Acid Yellow + Hot Pink)
+ * ========================================================================= */
+:root[data-play][data-surface="play"],
+.play-site:not(.play-studio-site),
 .play-fullscreen {
-  --play-bg: #0b0a1a;
-  --play-rail: #181628;
-  --play-panel: #181628;
-  --play-raised: #25223a;
-  --play-rule: #332f4d;
-  --play-control-edge: #817d96;
-  --play-title: #f6f4ff;
-  --play-text: #f6f4ff;
-  --play-lavender: #bbb6cd;
-  --play-muted: #bbb6cd;
-  --play-lime: #c6f64a;
-  --play-lime-hover: #d6ff72;
-  --play-lime-pressed: #afde36;
-  --play-on-lime: #0b0a1a;
-  --play-focus: #88cbff;
-  --play-red: #ff665e;
-  --play-on-red: #0b0a1a;
-  --play-success: #82d9a3;
-  --play-warning: #edc774;
-  --play-error: #ff9dab;
-  --play-info: #8dccff;
-  --play-display: "Kanit", "Kanit Fallback", system-ui, sans-serif;
-  --play-body: "Nunito Sans", "Nunito Sans Fallback", system-ui, sans-serif;
-  --play-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --play-radius-control: 6px;
-  --play-radius: 8px;
-  --play-radius-art: 12px;
-  --focus-ring: var(--play-focus);
+  --play-bg: #170d28;
+  --play-rail: #241237;
+  --play-panel: #241237;
+  --play-raised: #311c45;
+  --play-rule: #89719d;
+  --play-control-edge: #a794b9;
+  --play-title: #fdf5ff;
+  --play-text: #fdf5ff;
+  --play-lavender: #cdbddc;
+  --play-muted: #cdbddc;
+  --play-lime: #d9ff45;
+  --play-lime-hover: #e7ff84;
+  --play-lime-pressed: #b9e228;
+  --play-on-lime: #19132a;
+  --play-pink: #ff8cd5;
+  --play-red: #ff8cd5;
+  --play-on-red: #19132a;
+  --play-success: #83edbe;
+  --play-warning: #ffc576;
+  --play-error: #ff98a8;
+  --play-info: #9cd8ff;
+  --play-display: "Archivo Black", system-ui, sans-serif;
+  --play-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --play-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+  --play-radius-control: 0px;
+  --play-radius: 0px;
+  --play-radius-art: 0px;
+  --bg: var(--play-bg);
+  --surface: var(--play-panel);
+  --panel: var(--play-panel);
+  --panel2: var(--play-raised);
+  --text: var(--play-text);
+  --muted: var(--play-muted);
+  --line: var(--play-rule);
+  --control-boundary: var(--play-control-edge);
+  --accent: var(--play-lime);
+  --accent-hover: var(--play-lime-hover);
+  --ink: var(--play-on-lime);
+  --foundry-accent: var(--play-lime);
+  --foundry-ink: var(--play-on-lime);
+  --foundry-nav: var(--play-raised);
+  --foundry-floating: var(--play-raised);
+  --foundry-secondary-accent: var(--play-pink);
+  --font-display: var(--play-display);
+  --font-sans: var(--play-body);
+  --font-mono: var(--play-mono);
 }
 
-/* Play is dark only by default, and always yields to OS forced-colors. */
-:root[data-play] {
+:root[data-play][data-surface="play"] {
   color-scheme: dark;
-  background: var(--play-bg);
-  scrollbar-color: var(--play-rule) var(--play-bg);
+  background: #170d28;
+  scrollbar-color: #89719d #170d28;
 }
-:root[data-play] body {
+
+:root[data-play][data-surface="play"] body {
+  margin: 0;
+  background: #170d28;
+  color: #fdf5ff;
+  font-family: "DM Sans", system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================================================
+ * Product C · Publisher Portal (Play Studio) — Light Celadon & Dark Spruce (Page 15)
+ * ========================================================================= */
+:root[data-surface="play-studio"],
+.play-studio-site {
+  --play-bg: #edf5ee;
+  --play-rail: #e1ece3;
+  --play-panel: #e1ece3;
+  --play-raised: #f8fcf7;
+  --play-rule: #718977;
+  --play-control-edge: #586f60;
+  --play-title: #172d25;
+  --play-text: #172d25;
+  --play-lavender: #3f5a4a;
+  --play-muted: #3f5a4a;
+  --play-lime: #14593d;
+  --play-lime-hover: #104c34;
+  --play-lime-pressed: #0d3e2b;
+  --play-on-lime: #f6fff7;
+  --play-pink: #735016;
+  --play-red: #963940;
+  --play-on-red: #f6fff7;
+  --play-success: #245f3b;
+  --play-warning: #784d10;
+  --play-error: #963940;
+  --play-info: #305d79;
+  --play-display: "Archivo Narrow", "Libre Franklin", system-ui, sans-serif;
+  --play-body: "Libre Franklin", system-ui, -apple-system, sans-serif;
+  --play-mono: "Inconsolata", ui-monospace, SFMono-Regular, monospace;
+  --play-radius-control: 999px;
+  --play-radius: 0px;
+  --play-radius-art: 0px;
+  --bg: var(--play-bg);
+  --surface: var(--play-raised);
+  --panel: var(--play-raised);
+  --panel2: var(--play-panel);
+  --text: var(--play-text);
+  --muted: var(--play-muted);
+  --line: var(--play-rule);
+  --control-boundary: var(--play-control-edge);
+  --accent: var(--play-lime);
+  --accent-hover: var(--play-lime-hover);
+  --ink: var(--play-on-lime);
+  --foundry-accent: var(--play-lime);
+  --foundry-ink: var(--play-on-lime);
+  --foundry-nav: var(--play-panel);
+  --foundry-floating: var(--play-raised);
+  --foundry-secondary-accent: var(--play-pink);
+  --font-display: var(--play-display);
+  --font-sans: var(--play-body);
+  --font-mono: var(--play-mono);
+}
+
+:root[data-surface="play-studio"][data-theme="dark"],
+.play-studio-site[data-theme="dark"] {
+  --play-bg: #101d18;
+  --play-rail: #172920;
+  --play-panel: #172920;
+  --play-raised: #20362a;
+  --play-rule: #789680;
+  --play-control-edge: #95b29e;
+  --play-title: #e6f6ea;
+  --play-text: #e6f6ea;
+  --play-lavender: #b4ccbb;
+  --play-muted: #b4ccbb;
+  --play-lime: #82d8a5;
+  --play-lime-hover: #a2e6bd;
+  --play-lime-pressed: #6fc58f;
+  --play-on-lime: #0b2518;
+  --play-pink: #e7bc72;
+  --play-red: #f4a4a1;
+  --play-on-red: #0b2518;
+  --play-success: #8fe5a7;
+  --play-warning: #f4ca87;
+  --play-error: #f4a4a1;
+  --play-info: #a0d4e6;
+}
+
+:root[data-surface="play-studio"] {
+  color-scheme: light;
+  background: var(--play-bg);
+}
+:root[data-surface="play-studio"][data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-surface="play-studio"] body {
   margin: 0;
   background: var(--play-bg);
   color: var(--play-text);
-  font-family: var(--play-body);
-  -webkit-tap-highlight-color: transparent;
+  font-family: "Libre Franklin", system-ui, sans-serif;
 }
+
 :root[data-play] ::selection {
   background: var(--play-lime);
   color: var(--play-on-lime);
 }
-:root[data-play] :focus-visible {
-  outline: 2px solid var(--play-focus);
-  outline-offset: 2px;
+
+/* Family Cue #03: Identical two-band 21:1 keyboard focus ring (#000000 + #FFFFFF) */
+:root[data-play] :focus-visible,
+.play-site :focus-visible,
+.play-fullscreen :focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px transparent, 0 0 0 4px #ffffff;
   transition: none;
 }
-:root[data-play] ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-  background: var(--play-bg);
-}
-:root[data-play] ::-webkit-scrollbar-thumb {
-  background: var(--play-rule);
-  border-radius: 10px;
-}
-/* Toast surface on Play uses raised dark panel with crisp primary ink. */
+
+/* Toast surface */
 :root[data-play] .toast {
   background: var(--play-raised);
   color: var(--play-title);
-  border: 1px solid var(--play-control-edge);
-  border-left: 3px solid var(--play-lime);
-  border-radius: var(--play-radius);
+  border: 2px solid var(--play-control-edge);
+  border-left: 4px solid var(--play-lime);
+  border-radius: 0;
   padding: 12px 18px;
   font-family: var(--play-body);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   text-align: left;
-  box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  box-shadow: none;
 }
 :root[data-play] .toast::before {
   display: none;
@@ -152,13 +298,17 @@
 
 .play-wordmark {
   display: block;
-  height: 36px;
+  height: 34px;
   width: auto;
   overflow: visible;
 }
 .play-wordmark-lines,
 .play-wordmark-letters {
   stroke: var(--play-lime);
+}
+.play-studio-site .play-wordmark-lines,
+.play-studio-site .play-wordmark-letters {
+  stroke: var(--play-title);
 }
 
 .play-signal {
@@ -168,12 +318,11 @@
   overflow: visible;
 }
 .play-signal-arc {
-  stroke: var(--play-red);
+  stroke: var(--play-pink);
 }
 .play-signal-dot {
-  fill: var(--play-red);
+  fill: var(--play-pink);
 }
-/* Active loading uses a gentle, finite progress indicator; live icons never pulse at rest. */
 .play-signal.is-pulsing .play-signal-arc {
   opacity: 0.9;
 }
@@ -211,7 +360,7 @@
 }
 .play-section-rule {
   flex: 1 1 auto;
-  height: 1px;
+  height: 2px;
   background: var(--play-rule);
 }
 .play-section-more {
@@ -219,23 +368,30 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding: 6px 10px;
-  border-radius: var(--play-radius-control);
-  color: var(--play-text);
-  font-size: 14px;
+  padding: 6px 12px;
+  border: 2px solid var(--play-control-edge);
+  color: var(--play-title);
+  font-family: var(--play-mono);
+  font-size: 13px;
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-color: var(--play-control-edge);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
   white-space: nowrap;
 }
+.play-section-more:hover {
+  border-color: var(--play-lime);
+  color: var(--play-lime);
+}
+
 .play-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 14px;
   padding: 40px 24px;
-  border: 1px solid var(--play-rule);
-  border-radius: var(--play-radius);
+  border: 2px solid var(--play-rule);
+  border-radius: 0;
   background: var(--play-panel);
   text-align: center;
 }
@@ -249,20 +405,22 @@
   :root[data-play],
   :root[data-play] body,
   .play-site,
+  .play-studio-site,
   .play-fullscreen {
     color-scheme: light dark;
     forced-color-adjust: auto;
     background: Canvas;
     color: CanvasText;
   }
-  :root[data-play] :focus-visible {
+  :root[data-play] :focus-visible,
+  .play-site :focus-visible,
+  .play-fullscreen :focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
+    box-shadow: none;
   }
   .play-wordmark-lines,
-  .play-wordmark-letters {
-    stroke: currentColor;
-  }
+  .play-wordmark-letters,
   .play-signal-arc {
     stroke: currentColor;
   }

@@ -1,429 +1,345 @@
-/* Brand Architecture Multi-Surface Design Token Engine
- * Verified WCAG 2.2 AA+ opaque hex values across all product surfaces:
- * - Foundry:      Warm Paper (#F6F0E5 / #1B1916) + Ochre (#805000 / #EDB85F)
- * - Alloy:        Cool Green-Slate (#F2F3EE / #151817) + Clay (#963F2D / #D86B52)
- * - Foundry Play: Dark-Only Midnight (#0B0A1A) + Lime (#C6F64A / #0B0A1A ink)
- * - Amity:        Cool Steel (#EFF4F5 / #080E12) + Cyan (#006775 / #23CFD1)
- * Focus uses distinct blue (#075B96 light / #88CBFF dark), never brand accent.
+/* Four-interface design token foundation ("Three products, four interfaces").
+ * Shared family cues: 24px circular account portrait, Switch product order (A/B/C+Publisher),
+ * two-band 21:1 keyboard focus ring (#000000 + #FFFFFF), and Account ownership line.
+ * Everything else (shell, palette, typography, geometry, density, motion) is local to each surface.
  */
 
 :root {
-  /* Foundry warm paper & ochre primitives */
-  --p-parchment-50: #1b1916;
-  --p-parchment-100: #24211d;
-  --p-parchment-150: #252019;
-  --p-parchment-200: #302b25;
-  --p-parchment-250: #3b352d;
-  --p-parchment-300: #51493f;
-  --p-parchment-350: #897f71;
-  --p-parchment-400: #746858;
-  --p-parchment-450: #c5b9a8;
-  --p-parchment-500: #dfd5c5;
-  --p-parchment-550: #faf1e2;
-  --p-parchment-600: #f6f0e5;
-  --p-parchment-650: #fffcf6;
-  --p-parchment-700: #eee5d7;
-  --p-neutral-1000: #ffffff;
+  /* Family Cue #03: Two-band 21:1 focus ring tokens */
+  --focus-inner: #ffffff;
+  --focus-outer: #000000;
+  --focus-ring: var(--focus-outer);
 
-  --p-ochre-50: #241b09;
-  --p-ochre-100: #603b00;
-  --p-ochre-150: #704500;
-  --p-ochre-250: #805000;
-  --p-ochre-300: #dbaa50;
-  --p-ochre-350: #edb85f;
-  --p-ochre-400: #f4c879;
+  /* Product A (Foundry · Letterpress Arts Quarterly) defaults */
+  --font-display: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  --font-sans: "Source Sans 3", "Source Sans 3 Fallback", system-ui, -apple-system, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Alloy cool green-slate & clay primitives */
-  --p-slate-50: #151817;
-  --p-slate-100: #1e2120;
-  --p-slate-150: #212622;
-  --p-slate-200: #2e3230;
-  --p-slate-250: #2e3230;
-  --p-slate-300: #4f5952;
-  --p-slate-350: #727c74;
-  --p-slate-400: #777f79;
-  --p-slate-450: #9a9e98;
-  --p-slate-500: #d4d9cf;
-  --p-slate-550: #ecebe6;
-  --p-slate-600: #f2f3ee;
-  --p-slate-650: #fafbf7;
-  --p-slate-700: #e7eae3;
+  --surface-canvas: #faf5e9;
+  --surface-panel: #f2ead8;
+  --surface-elevated: #fffcf5;
+  --ink-primary: #291f1a;
+  --ink-secondary: #625046;
+  --border-subtle: #91816d;
+  --border-control: #796653;
 
-  --p-clay-50: #151817;
-  --p-clay-100: #752f22;
-  --p-clay-150: #863826;
-  --p-clay-250: #963f2d;
-  --p-clay-300: #d36d54;
-  --p-clay-350: #d86b52;
-  --p-clay-400: #eb8166;
-  --p-clay-450: #f39b83;
+  --action-primary: #882c31;
+  --action-primary-hover: #75232a;
+  --action-primary-pressed: #601c23;
+  --action-primary-ink: #fff9ef;
+  --accent-secondary: #305e51;
 
-  /* Foundry Play & Play Studio midnight & lime primitives */
-  --p-midnight-50: #0b0a1a;
-  --p-midnight-100: #181628;
-  --p-midnight-150: #25223a;
-  --p-midnight-200: #332f4d;
-  --p-midnight-250: #817d96;
-  --p-midnight-300: #bbb6cd;
-  --p-midnight-350: #f6f4ff;
+  --status-success: #315d40;
+  --status-warning: #7b4f12;
+  --status-error: #942f38;
+  --status-info: #355b77;
 
-  --p-lime-50: #0b0a1a;
-  --p-lime-100: #afde36;
-  --p-lime-150: #c6f64a;
-  --p-lime-200: #d6ff72;
+  /* Product A geometry: flat square editorial specimens, 2px buttons/inputs, zero drop shadows */
+  --radius-control: 2px;
+  --radius-card: 0px;
+  --radius-modal: 0px;
+  --shadow-none: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
 
-  /* Amity steel & cyan primitives */
-  --p-steel-50: #080e12;
-  --p-steel-100: #101a20;
-  --p-steel-150: #14262c;
-  --p-steel-200: #1b2830;
-  --p-steel-250: #2b3b44;
-  --p-steel-300: #485f66;
-  --p-steel-350: #677f86;
-  --p-steel-400: #788e95;
-  --p-steel-450: #a5bac1;
-  --p-steel-500: #c7d5d8;
-  --p-steel-550: #e6f1f3;
-  --p-steel-600: #eff4f5;
-  --p-steel-650: #f8fcfd;
+  --motion-instant: 0ms;
+  --motion-fast: 120ms;
+  --motion-editorial: 140ms;
+  --motion-disclosure: 180ms;
+  --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
 
-  --p-cyan-50: #082325;
-  --p-cyan-100: #004b58;
-  --p-cyan-150: #005766;
-  --p-cyan-200: #006372;
-  --p-cyan-250: #006775;
-  --p-cyan-300: #20bfc2;
-  --p-cyan-350: #23cfd1;
-  --p-cyan-400: #64dfdf;
-  --p-cyan-450: #62e1df;
-
-  /* Shared status, focus, and broadcast semantics */
-  --p-focus-light: #075b96;
-  --p-focus-dark: #88cbff;
-  --p-fern-50: #11633c;
-  --p-fern-100: #82d9a3;
-  --p-amber-50: #784c00;
-  --p-amber-100: #edc774;
-  --p-rose-50: #a52334;
-  --p-rose-100: #ff9dab;
-  --p-blue-50: #115b89;
-  --p-blue-100: #8dccff;
-  --p-signal-50: #0b0a1a;
-  --p-signal-100: #a62336;
-  --p-signal-150: #ff665e;
-
-  /* Elevation & scrim */
-  --p-shadow-near: rgb(0 0 0 / 0.32);
-  --p-shadow-far: rgb(0 0 0 / 0.48);
-  --p-shadow-day: rgb(37 32 25 / 0.12);
-  --p-scrim: rgb(0 0 0 / 0.6);
-
-  /* Shared 4px / 8px spacing ladder: 0, 2, 4, 8, 12, 16, 24, 32, 48, 64px */
-  --p-space-0: 0;
-  --p-space-0-5: 2px;
-  --p-space-1: 4px;
-  --p-space-2: 8px;
-  --p-space-3: 12px;
-  --p-space-4: 16px;
-  --p-space-6: 24px;
-  --p-space-8: 32px;
-  --p-space-12: 48px;
-  --p-space-16: 64px;
-
-  /* Shared geometry & motion tokens */
-  --ds-radius-control: 6px;
-  --ds-radius-panel: 8px;
-  --ds-radius-art: 12px;
-  --ds-motion-hover: 100ms linear;
-  --ds-motion-menu-in: 140ms cubic-bezier(0.2, 0, 0, 1);
-  --ds-motion-menu-out: 100ms cubic-bezier(0.4, 0, 1, 1);
-  --ds-motion-drawer-in: 180ms cubic-bezier(0.2, 0, 0, 1);
-  --ds-motion-drawer-out: 140ms cubic-bezier(0.4, 0, 1, 1);
-
-  /* Per-surface type stacks */
-  --p-font-foundry-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, sans-serif;
-  --p-font-foundry-ui: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
-  --p-font-alloy-ui: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, sans-serif;
-  --p-font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --p-font-play-display: "Kanit", "Kanit Fallback", system-ui, sans-serif;
-  --p-font-play-ui: "Nunito Sans", "Nunito Sans Fallback", system-ui, sans-serif;
+  --density-row-min: 44px;
+  --density-pad-card: 24px;
+  --density-gap: 24px;
 }
 
-/* ---------- Semantic Surface Palettes ---------- */
+:root[data-theme="dark"] {
+  --focus-inner: #000000;
+  --focus-outer: #ffffff;
+  --focus-ring: var(--focus-outer);
 
-:where([data-surface="foundry"][data-theme="light"], :root:not([data-surface])) {
-  --ds-canvas: var(--p-parchment-600);
-  --ds-panel: var(--p-parchment-650);
-  --ds-raised: var(--p-parchment-700);
-  --ds-ink: var(--p-parchment-150);
-  --ds-muted: var(--p-parchment-300);
-  --ds-divider: var(--p-parchment-500);
-  --ds-control-edge: var(--p-parchment-400);
-  --ds-action: var(--p-ochre-250);
-  --ds-action-hover: var(--p-ochre-150);
-  --ds-action-pressed: var(--p-ochre-100);
-  --ds-on-action: var(--p-neutral-1000);
-  --ds-link: var(--p-ochre-250);
-  --ds-focus: var(--p-focus-light);
-  --ds-ui: var(--p-font-foundry-ui);
-  --ds-display: var(--p-font-foundry-display);
+  --surface-canvas: #211c19;
+  --surface-panel: #2a231e;
+  --surface-elevated: #342b24;
+  --ink-primary: #f8eedd;
+  --ink-secondary: #d4c2aa;
+  --border-subtle: #948675;
+  --border-control: #b19d85;
+
+  --action-primary: #f09690;
+  --action-primary-hover: #f6b2aa;
+  --action-primary-pressed: #db827c;
+  --action-primary-ink: #241412;
+  --accent-secondary: #a3d2ba;
+
+  --status-success: #aacd9f;
+  --status-warning: #ecc477;
+  --status-error: #f1a0a4;
+  --status-info: #a9cde6;
 }
 
-:where([data-surface="foundry"][data-theme="dark"], :root[data-theme="dark"]:not([data-surface])) {
-  --ds-canvas: var(--p-parchment-50);
-  --ds-panel: var(--p-parchment-100);
-  --ds-raised: var(--p-parchment-200);
-  --ds-ink: var(--p-parchment-550);
-  --ds-muted: var(--p-parchment-450);
-  --ds-divider: var(--p-parchment-250);
-  --ds-control-edge: var(--p-parchment-350);
-  --ds-action: var(--p-ochre-350);
-  --ds-action-hover: var(--p-ochre-400);
-  --ds-action-pressed: var(--p-ochre-300);
-  --ds-on-action: var(--p-ochre-50);
-  --ds-link: var(--p-ochre-350);
-  --ds-focus: var(--p-focus-dark);
-  --ds-ui: var(--p-font-foundry-ui);
-  --ds-display: var(--p-font-foundry-display);
+/* ---------- Product B · Alloy (Precision Editing Bench: Steel, Slate & Instrument Blue) ---------- */
+:root[data-surface="alloy"],
+[data-surface="alloy"] {
+  --font-display: "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --surface-canvas: #f2f5f8;
+  --surface-panel: #e7edf2;
+  --surface-elevated: #ffffff;
+  --ink-primary: #1a2939;
+  --ink-secondary: #41556a;
+  --border-subtle: #798796;
+  --border-control: #657789;
+
+  --action-primary: #1259a1;
+  --action-primary-hover: #0e4c8d;
+  --action-primary-pressed: #093d75;
+  --action-primary-ink: #ffffff;
+  --accent-secondary: #584b91;
+
+  --status-success: #216346;
+  --status-warning: #805214;
+  --status-error: #a12f43;
+  --status-info: #155a91;
+
+  --focus-inner: #ffffff;
+  --focus-outer: #000000;
+  --radius-control: 3px;
+  --radius-card: 3px;
+  --radius-modal: 3px;
+  --shadow-modal: 0 8px 24px #00000030;
+  --density-row-min: 32px;
+  --density-pad-card: 16px;
+  --density-gap: 12px;
 }
 
-:where([data-surface="alloy"][data-theme="light"]),
-:where(:root[data-theme="light"] [data-surface="alloy"]:not([data-theme])) {
-  --ds-canvas: var(--p-slate-600);
-  --ds-panel: var(--p-slate-650);
-  --ds-raised: var(--p-slate-700);
-  --ds-ink: var(--p-slate-150);
-  --ds-muted: var(--p-slate-300);
-  --ds-divider: var(--p-slate-500);
-  --ds-control-edge: var(--p-slate-350);
-  --ds-action: var(--p-clay-250);
-  --ds-action-hover: var(--p-clay-150);
-  --ds-action-pressed: var(--p-clay-100);
-  --ds-on-action: var(--p-neutral-1000);
-  --ds-link: var(--p-clay-250);
-  --ds-focus: var(--p-focus-light);
-  --ds-ui: var(--p-font-alloy-ui);
-  --ds-display: var(--p-font-alloy-ui);
+:root[data-surface="alloy"][data-theme="dark"],
+[data-surface="alloy"][data-theme="dark"],
+:root[data-theme="dark"] [data-surface="alloy"] {
+  --surface-canvas: #121b25;
+  --surface-panel: #1a2531;
+  --surface-elevated: #24323f;
+  --ink-primary: #eaf1f7;
+  --ink-secondary: #b8c8d7;
+  --border-subtle: #758a9c;
+  --border-control: #90a4b5;
+
+  --action-primary: #78baff;
+  --action-primary-hover: #99c9ff;
+  --action-primary-pressed: #66a8f1;
+  --action-primary-ink: #102233;
+  --accent-secondary: #c7b5f9;
+
+  --status-success: #91d9af;
+  --status-warning: #eac786;
+  --status-error: #f7a7b8;
+  --status-info: #99cdff;
+
+  --focus-inner: #000000;
+  --focus-outer: #ffffff;
 }
 
-:where([data-surface="alloy"][data-theme="dark"]),
-:where([data-surface="alloy"]:not([data-theme])),
-:where(:root[data-theme="dark"] [data-surface="alloy"]:not([data-theme])) {
-  --ds-canvas: var(--p-slate-50);
-  --ds-panel: var(--p-slate-100);
-  --ds-raised: var(--p-slate-200);
-  --ds-ink: var(--p-slate-550);
-  --ds-muted: var(--p-slate-450);
-  --ds-divider: var(--p-slate-250);
-  --ds-control-edge: var(--p-slate-400);
-  --ds-action: var(--p-clay-350);
-  --ds-action-hover: var(--p-clay-400);
-  --ds-action-pressed: var(--p-clay-300);
-  --ds-on-action: var(--p-clay-50);
-  --ds-link: var(--p-clay-450);
-  --ds-focus: var(--p-focus-dark);
-  --ds-ui: var(--p-font-alloy-ui);
-  --ds-display: var(--p-font-alloy-ui);
+/* ---------- Product C · Consumer Arcade (Night Enamel & Acid Yellow — Dark-Only) ---------- */
+:root[data-surface="play"],
+[data-surface="play"] {
+  --font-display: "Archivo Black", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --surface-canvas: #170d28;
+  --surface-panel: #241237;
+  --surface-elevated: #311c45;
+  --ink-primary: #fdf5ff;
+  --ink-secondary: #cdbddc;
+  --border-subtle: #89719d;
+  --border-control: #a794b9;
+
+  --action-primary: #d9ff45;
+  --action-primary-hover: #e7ff84;
+  --action-primary-pressed: #b9e228;
+  --action-primary-ink: #19132a;
+  --accent-secondary: #ff8cd5;
+
+  --status-success: #83edbe;
+  --status-warning: #ffc576;
+  --status-error: #ff98a8;
+  --status-info: #9cd8ff;
+
+  --focus-inner: #000000;
+  --focus-outer: #ffffff;
 }
 
-:where([data-surface="play"], html[data-play]) {
-  --ds-canvas: var(--p-midnight-50);
-  --ds-panel: var(--p-midnight-100);
-  --ds-raised: var(--p-midnight-150);
-  --ds-ink: var(--p-midnight-350);
-  --ds-muted: var(--p-midnight-300);
-  --ds-divider: var(--p-midnight-200);
-  --ds-control-edge: var(--p-midnight-250);
-  --ds-action: var(--p-lime-150);
-  --ds-action-hover: var(--p-lime-200);
-  --ds-action-pressed: var(--p-lime-100);
-  --ds-on-action: var(--p-lime-50);
-  --ds-link: var(--p-lime-150);
-  --ds-focus: var(--p-focus-dark);
-  --ds-ui: var(--p-font-play-ui);
-  --ds-display: var(--p-font-play-display);
-  color-scheme: dark;
+/* ---------- Product C · Publisher Portal / Play Studio (Celadon, Spruce & Mint — Light + Dark) ---------- */
+:root[data-surface="play-studio"],
+[data-surface="play-studio"] {
+  --font-display: "Archivo Narrow", system-ui, sans-serif;
+  --font-sans: "Libre Franklin", system-ui, -apple-system, sans-serif;
+  --font-mono: "Inconsolata", ui-monospace, monospace;
+
+  --surface-canvas: #edf5ee;
+  --surface-panel: #e1ece3;
+  --surface-elevated: #f8fcf7;
+  --ink-primary: #172d25;
+  --ink-secondary: #3f5a4a;
+  --border-subtle: #718977;
+  --border-control: #586f60;
+
+  --action-primary: #14593d;
+  --action-primary-hover: #104c34;
+  --action-primary-pressed: #0d3e2b;
+  --action-primary-ink: #f6fff7;
+  --accent-secondary: #735016;
+
+  --status-success: #245f3b;
+  --status-warning: #784d10;
+  --status-error: #963940;
+  --status-info: #305d79;
+
+  --focus-inner: #ffffff;
+  --focus-outer: #000000;
 }
 
-:where([data-surface="amity"][data-theme="light"]),
-:where(:root[data-theme="light"] [data-surface="amity"]:not([data-theme])) {
-  --ds-canvas: var(--p-steel-600);
-  --ds-panel: var(--p-steel-650);
-  --ds-raised: var(--p-neutral-1000);
-  --ds-ink: var(--p-steel-150);
-  --ds-muted: var(--p-steel-300);
-  --ds-divider: var(--p-steel-500);
-  --ds-control-edge: var(--p-steel-350);
-  --ds-action: var(--p-cyan-250);
-  --ds-action-hover: var(--p-cyan-150);
-  --ds-action-pressed: var(--p-cyan-100);
-  --ds-on-action: var(--p-neutral-1000);
-  --ds-link: var(--p-cyan-200);
-  --ds-focus: var(--p-focus-light);
-  --ds-ui: var(--p-font-alloy-ui);
-  --ds-display: var(--p-font-alloy-ui);
+:root[data-surface="play-studio"][data-theme="dark"],
+[data-surface="play-studio"][data-theme="dark"],
+:root[data-theme="dark"] [data-surface="play-studio"] {
+  --surface-canvas: #101d18;
+  --surface-panel: #172920;
+  --surface-elevated: #20362a;
+  --ink-primary: #e6f6ea;
+  --ink-secondary: #b4ccbb;
+  --border-subtle: #789680;
+  --border-control: #95b29e;
+
+  --action-primary: #82d8a5;
+  --action-primary-hover: #a2e6bd;
+  --action-primary-pressed: #6fc58f;
+  --action-primary-ink: #0b2518;
+  --accent-secondary: #e7bc72;
+
+  --status-success: #8fe5a7;
+  --status-warning: #f4ca87;
+  --status-error: #f4a4a1;
+  --status-info: #a0d4e6;
+
+  --focus-inner: #000000;
+  --focus-outer: #ffffff;
 }
 
-:where([data-surface="amity"][data-theme="dark"]),
-:where([data-surface="amity"]:not([data-theme])),
-:where(:root[data-theme="dark"] [data-surface="amity"]:not([data-theme])) {
-  --ds-canvas: var(--p-steel-50);
-  --ds-panel: var(--p-steel-100);
-  --ds-raised: var(--p-steel-200);
-  --ds-ink: var(--p-steel-550);
-  --ds-muted: var(--p-steel-450);
-  --ds-divider: var(--p-steel-250);
-  --ds-control-edge: var(--p-steel-400);
-  --ds-action: var(--p-cyan-350);
-  --ds-action-hover: var(--p-cyan-450);
-  --ds-action-pressed: var(--p-cyan-300);
-  --ds-on-action: var(--p-cyan-50);
-  --ds-link: var(--p-cyan-400);
-  --ds-focus: var(--p-focus-dark);
-  --ds-ui: var(--p-font-alloy-ui);
-  --ds-display: var(--p-font-alloy-ui);
-}
-
-/* Status and broadcast pairs by light/dark polarity */
-:where([data-surface][data-theme="light"]:not([data-surface="play"]):not([data-play])),
-:where(:root[data-theme="light"] [data-surface]:not([data-theme]):not([data-surface="play"])) {
-  --ds-success: var(--p-fern-50);
-  --ds-warning: var(--p-amber-50);
-  --ds-danger: var(--p-rose-50);
-  --ds-info: var(--p-blue-50);
-  --ds-broadcast: var(--p-signal-100);
-  --ds-on-broadcast: var(--p-neutral-1000);
-  --ds-focus: var(--p-focus-light);
-  --ds-float-shadow: 0 8px 24px var(--p-shadow-day);
-  --ds-modal-shadow: 0 16px 48px var(--p-shadow-day);
-  color-scheme: light;
-}
-
-:where([data-surface][data-theme="dark"], [data-surface="play"], html[data-play]),
-:where(:root[data-theme="dark"] [data-surface]:not([data-theme])) {
-  --ds-success: var(--p-fern-100);
-  --ds-warning: var(--p-amber-100);
-  --ds-danger: var(--p-rose-100);
-  --ds-info: var(--p-blue-100);
-  --ds-broadcast: var(--p-signal-150);
-  --ds-on-broadcast: var(--p-signal-50);
-  --ds-focus: var(--p-focus-dark);
-  --ds-float-shadow: 0 8px 24px var(--p-shadow-near);
-  --ds-modal-shadow: 0 16px 48px var(--p-shadow-far);
-  color-scheme: dark;
-}
-
-/* Density & shared defaults on every surface boundary */
-:where([data-surface], html[data-play]) {
-  --ds-scrim: var(--p-scrim);
-  --ds-mono: var(--p-font-mono);
-  --ds-row-pad: var(--p-space-3);
-  --ds-card-pad: var(--p-space-6);
-  --ds-gap: var(--p-space-4);
-  --ds-control-min: 44px;
-  --ds-inline-pad: var(--p-space-4);
-}
-
-:where([data-surface][data-density="compact"]) {
-  --ds-row-pad: var(--p-space-1);
-  --ds-card-pad: var(--p-space-3);
-  --ds-gap: var(--p-space-2);
-  --ds-control-min: 32px;
-  --ds-inline-pad: var(--p-space-3);
-}
-
-@media (pointer: coarse) {
-  :where([data-surface], html[data-play]) {
-    --ds-control-min: 48px;
-  }
-}
-
-/* Scoped surfaces re-apply real paint properties at the boundary */
-:where([data-surface="amity"], [data-surface="play"]) {
-  color: var(--ds-ink);
-  background-color: var(--ds-canvas);
-}
-
-/* Scoped Alloy surfaces inside a Foundry page (for example, homepage collaboration preview) */
-[data-surface="alloy"][data-surface-scope] {
-  color: var(--ds-ink);
-  background-color: var(--ds-canvas);
-  font-family: var(--p-font-alloy-ui);
-  --bg: var(--ds-canvas);
-  --panel: var(--ds-panel);
-  --panel2: var(--ds-raised);
-  --surface: var(--ds-panel);
-  --text: var(--ds-ink);
-  --muted: var(--ds-muted);
-  --line: var(--ds-divider);
-  --border: var(--ds-divider);
-  --control-boundary: var(--ds-control-edge);
-  --accent: var(--ds-action);
-  --accent-hover: var(--ds-action-hover);
-  --ink: var(--ds-on-action);
-  --focus-ring: var(--ds-focus);
-  --outline: var(--ds-ink);
-  --graphite: var(--ds-muted);
-  --paper-alt: var(--ds-panel);
-  --card-warm: var(--ds-raised);
-  --foundry-selected: var(--ds-raised);
-  --foundry-selected-text: var(--ds-ink);
-}
-
-/* Scoped Amity surfaces rebind Alloy and generic variables to Amity Cool Steel + Cyan */
+/* ---------- Amity AI (Nested Annotation Violet inside Alloy) ---------- */
 [data-surface="amity"] {
-  --alloy-bg: var(--ds-canvas);
-  --alloy-sidebar: var(--ds-panel);
-  --alloy-surface: var(--ds-panel);
-  --alloy-raised: var(--ds-raised);
-  --alloy-hover: var(--ds-raised);
-  --alloy-input: var(--ds-canvas);
-  --alloy-canvas: var(--ds-canvas);
-  --alloy-border: var(--ds-divider);
-  --alloy-border-hover: var(--ds-control-edge);
-  --alloy-text: var(--ds-ink);
-  --alloy-secondary: var(--ds-muted);
-  --alloy-muted: var(--ds-muted);
-  --alloy-accent: var(--ds-link);
-  --alloy-accent-hover: var(--ds-action-hover);
-  --alloy-accent-ink: var(--ds-on-action);
-  --alloy-primary: var(--ds-action);
-  --alloy-primary-hover: var(--ds-action-hover);
-  --alloy-primary-ink: var(--ds-on-action);
-  --alloy-selected: var(--ds-raised);
-  --alloy-accent-soft: var(--ds-raised);
-  --bg: var(--ds-canvas);
-  --panel: var(--ds-panel);
-  --panel2: var(--ds-raised);
-  --text: var(--ds-ink);
-  --muted: var(--ds-muted);
-  --line: var(--ds-divider);
-  --accent: var(--ds-link);
-  --accent-hover: var(--ds-action-hover);
-  --ink: var(--ds-on-action);
-  --focus-ring: var(--ds-focus);
+  --amity-surface: #e7edf2;
+  --amity-accent: #584b91;
+  --amity-border: #798796;
+  --amity-ink: #1a2939;
 }
 
-/* Forced-colors / high-contrast mode: EVERY surface yields, including dark-only Play. */
-@media (forced-colors: active) {
-  :root,
-  html[data-play],
-  [data-surface] {
-    color-scheme: light dark;
-    forced-color-adjust: auto;
-    --focus-ring: Highlight;
-    --ds-focus: Highlight;
-  }
-  :focus-visible {
-    outline: 2px solid Highlight !important;
-    outline-offset: 2px !important;
-  }
-  :is(button, a, input, select, textarea, [role="tab"], [role="menuitem"]) {
-    box-shadow: none !important;
-  }
+:root[data-theme="dark"] [data-surface="amity"],
+[data-surface="amity"][data-theme="dark"] {
+  --amity-surface: #1a2531;
+  --amity-accent: #c7b5f9;
+  --amity-border: #758a9c;
+  --amity-ink: #eaf1f7;
 }
 
-/* Reduced motion: immediate state transitions across all surfaces without altering themes. */
+/* ---------- Family Cue #03: Two-Band 21:1 Keyboard Focus Ring ---------- */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-outer, #000000) !important;
+  outline-offset: 4px !important;
+  box-shadow: 0 0 0 2px transparent, 0 0 0 4px var(--focus-inner, #ffffff) !important;
+  transition: none !important;
+}
+
+/* ---------- Family Cue #01, #02, #04 shared structural hooks (host styles surrounding controls) ---------- */
+.family-account-portrait {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  overflow: hidden;
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--surface-panel);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-control);
+}
+.family-account-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.family-switch-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 6px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.family-switch-heading {
+  margin: 0;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+.family-switch-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 8px;
+  text-decoration: none;
+  color: var(--ink-primary);
+}
+.family-switch-item.is-nested {
+  padding-left: 22px;
+}
+.family-switch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.family-switch-copy strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+.family-switch-copy small {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.family-ownership-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+.family-ownership-line a {
+  color: var(--ink-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -432,5 +348,25 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :root,
+  :root[data-play],
+  :root[data-surface="foundry"],
+  :root[data-surface="alloy"],
+  :root[data-surface="play"],
+  :root[data-surface="play-studio"],
+  [data-surface] {
+    color-scheme: light dark;
+    forced-color-adjust: auto;
+    background: Canvas;
+    color: CanvasText;
+  }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+    box-shadow: none !important;
   }
 }

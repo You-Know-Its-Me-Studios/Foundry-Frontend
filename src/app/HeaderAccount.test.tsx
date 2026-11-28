@@ -61,10 +61,11 @@ afterEach(async () => {
   host.remove();
 });
 
-it("opens from the avatar without navigating and exposes only the approved identity and destinations", async () => {
+it("opens from the avatar without navigating and exposes approved identity, product switcher and destinations", async () => {
   await render();
   expect(host.querySelector(".header-profile a")).toBeNull();
   expect(avatar().querySelector("svg")).toBeNull();
+  expect(avatar().querySelector(".family-account-portrait")).not.toBeNull();
   expect(avatar().getAttribute("aria-expanded")).toBe("false");
   await click(avatar());
   expect(host.querySelector("output")?.textContent).toBe("/projects");
@@ -72,11 +73,25 @@ it("opens from the avatar without navigating and exposes only the approved ident
   expect(menu()?.querySelector(".header-account-identity")?.textContent).toContain(
     "Avery Studio@averyView Profile"
   );
+  // Family Cue #02: ordered Switch product group directly below identity
+  const switchLabels = [...menu()!.querySelectorAll(".family-switch-item strong")].map(
+    node => node.textContent
+  );
+  expect(switchLabels).toEqual(["Foundry", "Alloy", "Foundry Play", "Play Studio"]);
+  expect(menu()?.querySelector('.family-switch-item[aria-current="page"] strong')?.textContent).toBe(
+    "Foundry"
+  );
+  // Family Cue #04: single account ownership line
+  expect(menu()?.querySelector(".family-ownership-line")?.textContent).toContain(
+    "One account across all three products"
+  );
   expect(
-    [...menu()!.querySelectorAll("a")].map(link => [
-      link.querySelector(".header-account-identity-copy")?.textContent || link.textContent,
-      link.getAttribute("href")
-    ])
+    [...menu()!.querySelectorAll("a:not(.family-switch-item):not(.family-ownership-line a)")].map(
+      link => [
+        link.querySelector(".header-account-identity-copy")?.textContent || link.textContent,
+        link.getAttribute("href")
+      ]
+    )
   ).toEqual([
     ["Avery Studio@averyView Profile", "/people/member"],
     ["Workspace", "/workspace"],

@@ -67,7 +67,7 @@ it("closes on Escape and returns focus to the button, and closes on a click outs
   expect(panel()).toBeNull();
 });
 
-it("orders the Foundry navbar's right side as More, divider, Appearance, then the account controls", async () => {
+it("places Appearance then account controls on the masthead and More on the ruled section line", async () => {
   await act(async () =>
     root.render(
       <MemoryRouter>
@@ -77,15 +77,13 @@ it("orders the Foundry navbar's right side as More, divider, Appearance, then th
   );
   const actions = host.querySelector(".header-actions")!;
   expect(Array.from(actions.children, child => child.className)).toEqual([
-    "secondary-navigation",
-    "navbar-divider",
     "notification-menu header-mobile-overflow-item",
     "header-account-slot"
   ]);
-  // How It Works, Marketplace and Pricing are in the main navigation; More holds the rest.
-  expect(actions.querySelector(".secondary-navigation > a")).toBeNull();
+  const sectionLine = host.querySelector(".site-navigation")!;
+  expect(sectionLine.querySelector(".secondary-navigation > a")).toBeNull();
   expect(
-    Array.from(actions.querySelectorAll(".site-more a"), link => link.getAttribute("href"))
+    Array.from(sectionLine.querySelectorAll(".site-more a"), link => link.getAttribute("href"))
   ).toEqual(["/blog", "/news", "/roadmap"]);
   expect(host.querySelectorAll('[role="switch"]')).toHaveLength(0);
 });

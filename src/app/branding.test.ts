@@ -12,9 +12,10 @@ const apply = () =>
   ).applyApplicationBranding!;
 afterEach(() => {
   document.head.innerHTML = "";
+  localStorage.clear();
 });
 
-it("preserves authorized initial titles and supports meaningful client titles without changing app icons", () => {
+it("preserves authorized initial titles and switches all four surfaces independently", () => {
   document.head.innerHTML = '<title data-foundry-path="/">Projects | Foundry</title>';
   window.eval(script);
   expect(document.title).toBe("Projects | Foundry");
@@ -25,6 +26,8 @@ it("preserves authorized initial titles and supports meaningful client titles wi
   );
   apply()("/workspace/security", document, "Security | Foundry");
   expect(document.title).not.toContain("People");
+
+  // Product B · Alloy follows OS system preference by default (light in jsdom unless dark)
   apply()("/alloy/messages", document, "Ignored Foundry Title");
   expect(document.title).toBe("Alloy");
   expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toContain(
@@ -32,9 +35,17 @@ it("preserves authorized initial titles and supports meaningful client titles wi
   );
   expect(document.documentElement.dataset.surface).toBe("alloy");
   expect(document.documentElement.dataset.density).toBe("compact");
-  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(document.documentElement.dataset.theme).toBe("light");
+
+  // Product C Consumer Arcade is dark-only
   apply()("/play", document, "Play");
   expect(document.documentElement.dataset.surface).toBe("play");
   expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(document.documentElement.hasAttribute("data-play")).toBe(true);
+
+  // Product C Publisher Portal (Play Studio) is a separate surface following OS system preference
+  apply()("/play/studio", document, "Play Studio");
+  expect(document.documentElement.dataset.surface).toBe("play-studio");
+  expect(document.documentElement.dataset.theme).toBe("light");
   expect(document.documentElement.hasAttribute("data-play")).toBe(true);
 });

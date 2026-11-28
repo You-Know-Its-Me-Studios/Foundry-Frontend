@@ -18,7 +18,12 @@ import { HeaderSignedOut } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { MessagesButton } from "../messaging/Messages";
-import { Avatar, ErrorBox } from "../components/ui";
+import { ErrorBox } from "../components/ui";
+import {
+  FamilyAccountPortrait,
+  FamilyOwnershipLine,
+  FamilySwitchProduct
+} from "../components/FamilyAccountCues";
 import { authenticationPath } from "../domain/application";
 import type { Profile } from "../domain/models";
 import { authClient } from "../services/api";
@@ -164,7 +169,7 @@ function AccountMenu({ person }: { person: Profile }) {
           type="button"
           className="icon-button account-avatar-button"
           ref={trigger}
-          aria-label={`Account menu for ${person.name}`}
+          aria-label={`Account, ${person.name}`}
           aria-expanded={open}
           aria-controls={open ? id : undefined}
           onClick={() => setOpen(value => !value)}
@@ -175,7 +180,11 @@ function AccountMenu({ person }: { person: Profile }) {
             }
           }}
         >
-          <Avatar person={person} size="small" />
+          <FamilyAccountPortrait
+            name={person.name}
+            avatarUrl={person.avatar}
+            avatarMediaId={person.avatarMediaId}
+          />
         </button>
         {open && (
           <nav
@@ -190,13 +199,18 @@ function AccountMenu({ person }: { person: Profile }) {
               to={profilePath(person)}
               onClick={() => close(true)}
             >
-              <Avatar person={person} size="small" />
+              <FamilyAccountPortrait
+                name={person.name}
+                avatarUrl={person.avatar}
+                avatarMediaId={person.avatarMediaId}
+              />
               <span className="header-account-identity-copy">
                 <strong>{person.name}</strong>
                 {person.handle && <span className="header-account-handle">@{person.handle}</span>}
                 <span className="header-account-view">View Profile</span>
               </span>
             </Link>
+            <FamilySwitchProduct current="foundry" onSelect={() => close(true)} />
             {[
               { label: "Workspace navigation", links: workspaceLinks },
               { label: "Account and assistance", links: accountLinks }
@@ -240,6 +254,7 @@ function AccountMenu({ person }: { person: Profile }) {
                 <ErrorBox error={task.error} variant="inline" />
               </div>
             )}
+            <FamilyOwnershipLine onNavigate={() => close(true)} />
           </nav>
         )}
       </div>

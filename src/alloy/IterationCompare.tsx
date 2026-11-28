@@ -591,18 +591,18 @@ export function TextDiffView({
     diffHost = useRef<HTMLDivElement>(null),
     [manualLayout, setManualLayout] = useState<"side" | "unified" | null>(null),
     [narrowDiff, setNarrowDiff] = useState(
-      () => typeof window !== "undefined" && window.innerWidth < 1186
+      () => typeof window !== "undefined" && window.innerWidth < 1280
     );
   useEffect(() => {
     const node = diffHost.current;
     if (!node || typeof ResizeObserver === "undefined") return;
-    const measure = () => setNarrowDiff(node.clientWidth > 0 && node.clientWidth < 840);
+    const measure = () => setNarrowDiff(node.clientWidth > 0 && node.clientWidth < 1000);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  /* Unified diff below 840px usable width, side-by-side at >=840px (manual override honored). */
+  /* Page 8: side-by-side diffs at >=1000px review-pane width, unified below 1000px (manual override honored). */
   const unified = manualLayout ? manualLayout === "unified" : narrowDiff;
   const carriedOn = (line?: number) =>
     line ? carried.filter(item => line >= item.startLine && line <= item.endLine).length : 0;

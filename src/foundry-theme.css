@@ -1,601 +1,619 @@
-/* Foundry theme per Brand Architecture & Visual Hierarchy Playbook:
- * - Warm Paper (#F6F0E5 / #1B1916), Panel (#FFFCF6 / #24211D), Raised (#EEE5D7 / #302B25)
- * - Ochre Action (#805000 / #EDB85F), Distinct Blue Focus (#075B96 / #88CBFF)
- * - Bricolage Grotesque display/section titles + Source Sans 3 body/evidence/UI + IBM Plex Mono
- * - 1px dividers, 6px controls, 8px panels, 12px art cards, 44px default control height,
- *   100ms linear hover, 0ms focus/press, neutral disabled controls (no opacity fading).
+/* Product A · Foundry — "A letterpress arts quarterly" (Pages 4–6).
+ * Ivory stock (#FAF5E9) & oxblood ink (#882C31) in light; espresso (#211C19) & faded rose (#F09690) in dark.
+ * Fraunces display serif, Source Sans 3 reading/UI, Source Code Pro prices/counts/identifiers.
+ * Flat square editorial specimens, 3px+1px double rules, 2px buttons/inputs, zero shadows, unboxed badges.
  */
 
+:root {
+  --font-display: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  --font-sans: "Source Sans 3", "Source Sans 3 Fallback", system-ui, -apple-system, sans-serif;
+  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --foundry-bg: #faf5e9;
+  --foundry-nav: #f2ead8;
+  --foundry-panel: #fffcf5;
+  --foundry-panel-raised: #f2ead8;
+  --foundry-floating: #fffcf5;
+  --foundry-text: #291f1a;
+  --foundry-muted: #625046;
+  --foundry-line: #91816d;
+  --control-boundary: #796653;
+  --strong-line: #796653;
+  --foundry-accent: #882c31;
+  --foundry-accent-hover: #75232a;
+  --foundry-accent-pressed: #601c23;
+  --foundry-secondary-accent: #305e51;
+  --foundry-ink: #fff9ef;
+  --foundry-accent-soft: #f2ead8;
+  --foundry-selected: #f2ead8;
+  --foundry-selected-text: #291f1a;
+
+  --bg: var(--foundry-bg);
+  --surface: var(--foundry-panel);
+  --panel: var(--foundry-panel);
+  --panel-alt: var(--foundry-nav);
+  --paper-alt: var(--foundry-nav);
+  --card-warm: var(--foundry-nav);
+  --note-paper: var(--foundry-nav);
+  --highlight-fill: var(--foundry-nav);
+  --popover-bg: var(--foundry-floating);
+  --text: var(--foundry-text);
+  --outline: var(--foundry-text);
+  --muted: var(--foundry-muted);
+  --graphite: var(--foundry-muted);
+  --line: var(--foundry-line);
+  --accent: var(--foundry-accent);
+  --accent-hover: var(--foundry-accent-hover);
+  --ink: var(--foundry-ink);
+  --wood: var(--foundry-secondary-accent);
+  --wood-dark: var(--foundry-secondary-accent);
+  --amber-fill: var(--foundry-accent);
+  --amber-light: var(--foundry-nav);
+  --on-amber: var(--foundry-text);
+  --success: #315d40;
+  --warning: #7b4f12;
+  --error: #942f38;
+  --info: #355b77;
+
+  --body: var(--font-sans);
+  --heading: var(--font-display);
+  --mono: var(--font-mono);
+
+  /* Product A sharp editorial geometry: 2px buttons/inputs, 0px cards/modals, zero shadows */
+  --foundry-radius: 2px;
+  --radius-control: 2px;
+  --radius-card: 0px;
+  --radius-modal: 0px;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --foundry-control-height: 44px;
+  --foundry-grain: none;
+  --foundry-registration: none;
+  --grid-line: transparent;
+}
+
+:root[data-theme="dark"] {
+  --foundry-bg: #211c19;
+  --foundry-nav: #2a231e;
+  --foundry-panel: #2a231e;
+  --foundry-panel-raised: #342b24;
+  --foundry-floating: #342b24;
+  --foundry-text: #f8eedd;
+  --foundry-muted: #d4c2aa;
+  --foundry-line: #948675;
+  --control-boundary: #b19d85;
+  --strong-line: #b19d85;
+  --foundry-accent: #f09690;
+  --foundry-accent-hover: #f6b2aa;
+  --foundry-accent-pressed: #db827c;
+  --foundry-secondary-accent: #a3d2ba;
+  --foundry-ink: #241412;
+  --foundry-accent-soft: #342b24;
+  --foundry-selected: #342b24;
+  --foundry-selected-text: #f8eedd;
+  --success: #aacd9f;
+  --warning: #ecc477;
+  --error: #f1a0a4;
+  --info: #a9cde6;
+}
+
 body {
-  font-family: var(--body);
-  font-size: 17px;
-  line-height: 26px;
-  color: var(--text);
   background: var(--bg);
-}
-:where(code, pre, kbd, samp) {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 21px;
-}
-:where(h1, h2) {
-  font-family: var(--display);
   color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
-:where(h1) {
-  font-size: clamp(34px, 3.6vw, 48px);
-  font-weight: 700;
+
+/* Editorial typography: Fraunces serif display, Source Sans 3 body/UI, Source Code Pro prices/counts */
+:where(h1, h2, .page-head h1, .browse-card-title) {
+  font-family: var(--font-display);
+  color: var(--text);
+  font-style: normal;
+  font-variation-settings: "opsz" 72;
+}
+:where(h1, .page-head h1) {
+  font-weight: 600;
+  font-size: clamp(40px, 4.4vw, 54px);
   line-height: 1.08;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 :where(h2) {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 34px;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  font-size: clamp(26px, 2.5vw, 36px);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
 }
 :where(h3, h4) {
-  font-family: var(--body);
-  font-weight: 600;
-  line-height: 26px;
-  letter-spacing: 0;
-}
-:where(h3) {
-  font-size: 20px;
-}
-:where(button, input, select, textarea) {
-  font: inherit;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  color: var(--text);
 }
 
-/* ---------- Clean Neutral Surfaces (1px dividers, 8px panels, 6px controls) ---------- */
-:is(
-  .ink,
-  .ink-sm,
-  .button,
-  .panel,
-  .summary-card,
-  .search-input,
-  .sidebar-box,
-  .role-card,
-  .evidence-card,
-  .attention-card,
-  .application-panel,
-  .next-block,
-  .portfolio-item,
-  .dashboard-project,
-  .browse-search,
-  .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
-  .browse-sidebar,
-  .commerce-plan,
-  .commerce-purchase-panel,
-  .commerce-library-card,
-  .authentication-card,
-  .foundry-authentication-content,
-  .portfolio-work,
-  .creator-analytics-card,
-  .learning-course-outline,
-  .learning-reader-outline,
-  .help-contact,
-  .news-headlines,
-  .news-story-directory:where(:not(.news-story-compact))
-) {
-  position: relative;
-  isolation: isolate;
-  background: transparent;
-  border: 0;
-
-  :where(&) {
-    --ink-fill: initial;
-    --ink-radius: initial;
-    --ink-shadow: initial;
-    --ink-width: initial;
-    --ink-line: initial;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: var(--ink-fill, var(--panel));
-    border: var(--ink-width, 1px) solid var(--ink-line, var(--line));
-    border-radius: var(--ink-radius, var(--radius-panel, 8px));
-    box-shadow: var(--ink-shadow, none);
-    transition:
-      border-color 100ms linear,
-      background-color 100ms linear;
-  }
+/* Editorial prose: 18/28, max 66ch, secondary-accent underlined links (scoped strictly to Product A · Foundry!) */
+.prose,
+.prose-page,
+.foundry-reading,
+article p {
+  max-width: 66ch;
 }
-:is(.ink-sm, .button, .search-input) {
-  --ink-radius: var(--radius-control, 6px);
+html[data-surface="foundry"] main a:not(.button):not(.brand):not(.icon-button):not(.foundry-footer-wordmark) {
+  color: var(--foundry-secondary-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 140ms ease, text-decoration-thickness 140ms ease;
 }
-:is(.browse-search, .search-input)::before {
-  background: var(--panel);
-  border-color: var(--control-boundary);
-}
-.browse-sidebar::before {
-  background: var(--panel);
-  border-color: var(--line);
-}
-:is(a.ink, a.summary-card, a.role-card, a.evidence-card, a.portfolio-item) {
-  color: inherit;
-}
-@media (hover: hover) {
-  :is(
-    a.ink,
-    a.summary-card,
-    a.role-card,
-    a.evidence-card,
-    a.portfolio-item,
-    .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
-    .commerce-library-card
-  ):hover::before {
-    border-color: var(--control-boundary);
-  }
-}
-/* Purchase panel scrolls internally, so it paints its own surface directly. */
-.commerce-purchase-panel {
-  background: var(--panel);
-  border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-panel, 8px);
-  box-shadow: none;
-}
-.commerce-purchase-panel::before {
-  content: none;
+html[data-surface="foundry"] main a:not(.button):not(.brand):not(.icon-button):not(.foundry-footer-wordmark):hover {
+  color: var(--text);
+  text-decoration-thickness: 2px;
 }
 
-/* ---------- Buttons (44px min height, 6px radius, 16px inline padding, 8px gap, 0ms press) ---------- */
-.button {
-  --ink-fill: var(--accent);
-  --ink-line: var(--accent);
-  --ink-shadow: none;
-  color: var(--ink);
-  border-width: 0;
-  border-radius: var(--radius-control, 6px);
-  min-height: 44px;
-  padding: 10px 16px;
+/* Numeric & price alignment in Source Code Pro */
+.price,
+.browse-card-price,
+.commerce-plan-price,
+.foundry-price,
+.foundry-count,
+time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons: 2px radius, 44px min height, 20px side padding. Primary = Oxblood; Secondary = underlined text link */
+.button,
+button.button,
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  font-size: 15px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--foundry-accent);
+  border-radius: 2px;
+  background: var(--foundry-accent);
+  color: var(--foundry-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
   font-weight: 600;
-  line-height: 20px;
+  line-height: 22px;
   text-decoration: none;
-  transition: none;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 .button:hover:not(:disabled) {
-  --ink-fill: var(--accent-hover);
-  --ink-line: var(--accent-hover);
-  background: transparent;
-  color: var(--ink);
+  background: var(--foundry-accent-hover);
+  border-color: var(--foundry-accent-hover);
+  color: var(--foundry-ink);
+  transform: none;
+  box-shadow: none;
 }
 .button:active:not(:disabled) {
-  --ink-fill: var(--accent-pressed, var(--accent-hover));
-  --ink-line: var(--accent-pressed, var(--accent-hover));
-  background: transparent;
-  color: var(--ink);
+  background: var(--foundry-accent-pressed);
+  border-color: var(--foundry-accent-pressed);
+  transform: none;
 }
+
+/* Secondary actions on Foundry read as editorial underlined text links (or restrained 2px outline where boxed) */
 .button.subtle,
 .button.secondary,
-.button.danger {
-  --ink-fill: var(--panel);
-  --ink-line: var(--control-boundary);
-  color: var(--text);
+button.button.subtle,
+a.button.subtle {
+  border-color: var(--control-boundary);
   background: transparent;
+  color: var(--foundry-secondary-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 .button.subtle:hover:not(:disabled),
 .button.secondary:hover:not(:disabled) {
-  --ink-fill: var(--panel2);
-  --ink-line: var(--control-boundary);
+  background: var(--foundry-nav);
+  border-color: var(--text);
   color: var(--text);
-}
-.button.selected {
-  --ink-fill: var(--foundry-selected);
-  --ink-line: var(--control-boundary);
-  color: var(--foundry-selected-text);
-}
-/* Destructive controls stay neutral outlined with Error foreground (never untested solid red). */
-.button.danger {
-  color: var(--error);
-  --ink-fill: var(--panel);
-  --ink-line: var(--error);
-}
-.button.danger:hover:not(:disabled) {
-  --ink-fill: var(--error-bg);
-  --ink-line: var(--error);
-  color: var(--error);
-}
-.button:is(.subtle, .secondary, .danger)::before {
-  border: 1px solid var(--ink-line, var(--control-boundary));
-  box-shadow: none;
 }
 .button.large {
   min-height: 48px;
-  padding: 12px 20px;
+  padding: 12px 24px;
   font-size: 16px;
 }
-.button.small {
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 14px;
+.button.danger {
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--foundry-ink);
 }
-/* Disabled controls use neutral Raised panel + Secondary text (never whole-container opacity fade). */
+
+/* Neutral disabled state — zero opacity fade */
 .button:disabled,
-button:disabled {
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
   opacity: 1;
-  --ink-fill: var(--panel2);
-  --ink-line: var(--line);
+  border-color: var(--line);
+  background: var(--foundry-nav);
   color: var(--muted);
   cursor: not-allowed;
-  --ink-shadow: none;
+  text-decoration: none;
 }
+
 .text-link {
-  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--foundry-secondary-accent);
+  font-family: var(--font-sans);
+  font-size: 16px;
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: color 140ms ease;
 }
 .text-link:hover {
-  color: var(--accent-hover);
-}
-.back-link {
-  color: var(--muted);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.back-link:hover {
   color: var(--text);
+  text-decoration-thickness: 2px;
 }
-.icon-button {
+
+:where(.icon-button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
-  border-radius: var(--radius-control, 6px);
-  color: var(--muted);
-}
-.icon-button:hover {
+  padding: 0;
+  border: 1px solid var(--control-boundary);
+  border-radius: 2px;
+  background: transparent;
   color: var(--text);
-  background: var(--panel2);
-  border-color: var(--control-boundary);
+  box-shadow: none;
+  cursor: pointer;
+}
+:where(.icon-button):hover:not(:disabled) {
+  background: var(--foundry-nav);
+  border-color: var(--text);
 }
 
-/* ---------- Type ---------- */
-.eyebrow,
-.kicker {
-  font: 500 13px/1.4 var(--font-mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.lede {
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 28px;
-}
-.highlight {
-  position: relative;
-  isolation: isolate;
-}
-
-/* ---------- Surfaces ---------- */
-.panel {
-  border-radius: var(--radius-panel, 8px);
-  padding: var(--panel-padding, 24px);
-}
-.summary-card,
-.sidebar-box,
-.role-card,
-.evidence-card,
-.attention-card,
-.application-panel,
-.next-block,
-.portfolio-item,
-.dashboard-project {
-  border-radius: var(--radius-panel, 8px);
-}
-.sidebar-box,
-.application-panel {
-  --ink-fill: var(--panel);
-  --ink-line: var(--line);
-  --ink-shadow: none;
-}
-.summary-card > strong {
-  font-weight: 700;
-  color: var(--text);
-}
-.empty {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel, 8px);
-}
-.empty-icon {
-  color: var(--muted);
-}
-.error-box,
-.info-box,
-.success-box {
-  border-width: 1px;
-  border-left-width: 3px;
-  border-style: solid;
-  border-radius: var(--radius-panel, 8px);
-}
-.error-box {
-  color: var(--error);
-  background: var(--panel);
-  border-color: var(--line);
-  border-left-color: var(--error);
-}
-.info-box {
-  color: var(--text);
-  background: var(--panel);
-  border-color: var(--line);
-  border-left-color: var(--info);
-}
-.success-box {
-  color: var(--text);
-  background: var(--panel);
-  border-color: var(--line);
-  border-left-color: var(--success);
-}
-:where(dialog, [role="dialog"]) {
-  color: var(--text);
-  background: var(--panel);
-  border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-panel, 8px);
-  box-shadow: var(--shadow-lg);
-}
-:where(dialog)::backdrop {
-  background: var(--theme-backdrop);
-}
-hr,
-.panel hr {
-  border-top: 1px solid var(--line);
-}
-.toast {
-  isolation: isolate;
-  background: var(--panel);
-  color: var(--text);
-  border: 1px solid var(--control-boundary);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-panel, 8px);
-  box-shadow: var(--shadow-lg);
-}
-.toast::before {
-  content: none;
-}
-
-/* ---------- Tags, chips, avatars (Neutral audience & metadata badges) ---------- */
-:where(.badge, .tag) {
-  font: 500 13px/1.4 var(--body);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--text);
-  background: var(--panel2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 2px 10px;
-}
-.badge.active {
-  color: var(--text);
-  background: var(--panel2);
-  border: 1px solid var(--control-boundary);
-  font-weight: 600;
-}
-.tags > span:not(.badge),
-.choice-chip {
-  color: var(--text);
-  background: var(--panel);
-  border: 1px solid var(--control-boundary);
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 14px;
-  font-weight: 600;
-}
-.choice-chip.selected,
-.choice-chip:has(input:checked) {
-  background: var(--foundry-selected);
-  color: var(--foundry-selected-text);
-  border: 1px solid var(--accent);
-  font-weight: 600;
-}
-.avatar {
-  border: 1px solid var(--line);
-}
-.avatar.large,
-.avatar.hero {
-  border-width: 1px;
-}
-.avatar.initials {
-  color: var(--text);
-  background: var(--panel2);
-  font-weight: 700;
-}
-
-/* ---------- Forms (44px min height, 12px inline padding, Control Edge boundary) ---------- */
+/* Inputs: 2px radius, 1px control border, 44px height (:where keeps specificity low for composite search inputs) */
 :where(
-  input:not(
-    [type="checkbox"],
-    [type="radio"],
-    [type="range"],
-    [type="color"],
-    [type="hidden"],
-    [type="file"]
-  ),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
   select,
   textarea
 ) {
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-control, 6px);
-  background-color: var(--panel);
+  border-radius: 2px;
+  background: var(--foundry-panel);
   color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  box-shadow: none;
 }
-:where(.app-content, .site-header, [data-application="foundry"]) select {
-  min-height: 44px;
-  border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-control, 6px);
-  background-color: var(--panel);
-  color: var(--text);
+:where(textarea) {
+  min-height: 96px;
 }
-.field > label,
-fieldset > legend {
-  font-weight: 600;
-}
-.search-input {
-  --ink-fill: var(--panel);
-  --ink-line: var(--control-boundary);
-  --ink-shadow: none;
-  border-radius: var(--radius-control, 6px);
-}
-.app-content .search-input input {
-  background: none;
-  border: 0;
-}
-progress {
-  appearance: none;
-  height: 8px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--panel2);
-  overflow: hidden;
-  accent-color: var(--accent);
-}
-progress::-webkit-progress-bar {
-  background: var(--panel2);
-  border-radius: 999px;
-}
-progress::-webkit-progress-value {
-  background: var(--accent);
-  border-radius: 999px;
-}
-progress::-moz-progress-bar {
-  background: var(--accent);
-  border-radius: 999px;
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
 }
 
-/* ---------- Tabs (Neutral selected surface + 2px marker + label weight) ---------- */
-:is(
-    .tab-bar,
-    .section-navigation-strip:where(:not(.foundry-profile *)),
-    .folder-anchor-nav,
-    :is(.workspace-frame, [data-layout="operational"], [data-layout="editor"]) .creator-analytics-tabs
-  ) {
-  align-items: stretch;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: 4px;
-  padding: 4px 4px 0;
-  margin: -4px -4px 0;
+.search-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--control-boundary);
+  border-radius: 2px;
+  background: var(--foundry-panel);
+  box-shadow: none;
+}
+.search-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
   border: 0;
   border-radius: 0;
-  background: none;
-
-  &::after {
-    content: "";
-    flex: 1 0 0;
-    border-block-end: 1px solid var(--line);
-  }
-  & > :is(button, a) {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    min-height: 44px;
-    max-width: none;
-    padding-inline: 16px;
-    border: 0;
-    border-block-end: 1px solid var(--line);
-    border-radius: 6px 6px 0 0;
-    background: none;
-    box-shadow: inset 0 -2px 0 transparent;
-    color: var(--muted);
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: color 100ms linear, background-color 100ms linear;
-  }
-  & > :is(button, a):hover {
-    color: var(--text);
-    background: var(--panel2);
-  }
-  &
-    > :is(button, a):is(
-      .active,
-      [aria-selected="true"],
-      [aria-pressed="true"],
-      [aria-current="page"],
-      [aria-current="location"]
-    ) {
-    color: var(--text);
-    background: var(--panel2);
-    font-weight: 700;
-    box-shadow: inset 0 -2px 0 var(--accent);
-  }
+  background: transparent;
+  padding: 8px 0;
+  min-height: 42px;
+  box-shadow: none;
+}
+.search-input input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.search-input:focus-within {
+  outline: 2px solid var(--focus-outer);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 2px transparent, 0 0 0 4px var(--focus-inner);
 }
 
-/* ---------- Tables (Never break words mid-letter in headers; clean 1px hairlines) ---------- */
-:where(.app-content) table {
-  border-collapse: collapse;
+/* Panels & Cards: flat, square (0px radius), borderless on 3 sides or clean 1px hairline, zero shadows */
+.panel,
+.card,
+.detail-section,
+.workspace-card,
+.metric-card,
+.commerce-card,
+.summary-panel {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
-:where(.app-content) :where(th) {
-  font: 600 14px/20px var(--body);
-  letter-spacing: 0;
-  text-transform: none;
+
+/* Badges: unboxed editorial text with a short leading rule */
+.badge,
+.pill,
+.status-badge,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+}
+.badge::before,
+.status-badge::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  background: currentColor;
+  flex: none;
+}
+.badge.active,
+.status-badge.active {
+  color: var(--success);
+}
+.badge.warning {
+  color: var(--warning);
+}
+.badge.error {
+  color: var(--error);
+}
+
+/* Tabs: plain editorial text with 2px underline on selection */
+[role="tablist"],
+.tabs,
+.detail-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+}
+[role="tab"],
+.tab {
+  min-height: 44px;
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+[role="tab"][aria-selected="true"],
+.tab.active {
+  border-bottom-color: var(--foundry-accent);
   color: var(--text);
+}
+
+/* Modals: 560px max, square edge (0px), 4px top rule, 28px padding, zero shadow */
+.modal,
+.dialog,
+[role="dialog"].foundry-dialog {
+  max-width: 560px;
+  width: calc(100% - 32px);
+  padding: 28px;
+  border: 1px solid var(--control-boundary);
+  border-top: 4px solid var(--text);
+  border-radius: 0;
+  background: var(--foundry-floating);
+  box-shadow: none;
+}
+
+/* Tables: clean editorial typography, zero broken mid-word header wraps */
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th {
+  white-space: nowrap;
   word-break: normal;
   overflow-wrap: normal;
-  white-space: nowrap;
-  border-bottom: 1px solid var(--control-boundary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 12px 14px;
+  border-bottom: 2px solid var(--text);
 }
-:where(.app-content) :where(td) {
+td {
+  padding: 14px;
   border-bottom: 1px solid var(--line);
+  vertical-align: top;
 }
 
-@media (max-width: 640px), (pointer: coarse) {
-  :where(.button, .icon-button, select, input:not([type="checkbox"], [type="radio"])) {
-    min-height: 44px;
-  }
-  input,
-  select,
-  textarea {
-    font-size: 16px;
-  }
+/* Double editorial rule helper (3px top rule + 1px rule 4px below) */
+.foundry-double-rule {
+  height: 8px;
+  border: 0;
+  border-top: 3px solid var(--text);
+  border-bottom: 1px solid var(--text);
+  margin: 0;
 }
 
-.collection-add {
-  margin-block: 16px;
+/* Status boxes */
+.success-box,
+.error-box,
+.warning-box,
+.info-box {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid var(--info);
+  border-radius: 0;
+  background: var(--foundry-nav);
+  padding: 16px 20px;
+  box-shadow: none;
 }
-.collection-add > summary {
-  width: fit-content;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-control, 6px);
-  background: var(--panel);
+.success-box {
+  border-left-color: var(--success);
+}
+.error-box {
+  border-left-color: var(--error);
+}
+.warning-box {
+  border-left-color: var(--warning);
+}
+
+/* Footer: editorial colophon separated by 3px + 1px double rule */
+.foundry-footer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+  gap: 32px 40px;
+  max-width: 1440px;
+  margin: 64px auto 0;
+  padding: 40px var(--foundry-layout-gutter, 40px) 32px;
+  border-top: 3px solid var(--text);
+  background: var(--bg);
+  color: var(--muted);
+  font: 14px/1.6 var(--font-sans);
+}
+.foundry-footer::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--text);
+}
+.foundry-footer-marketing {
+  padding-block: 52px 32px;
+}
+.foundry-footer-wordmark {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.foundry-footer-wordmark .foundry-wordmark {
+  height: 36px;
+  width: auto;
+}
+.foundry-footer-intro p {
+  margin: 14px 0 0;
+  color: var(--muted);
+  max-width: 30ch;
+}
+.foundry-footer nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.foundry-footer nav strong {
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.foundry-footer nav a,
+.foundry-footer nav .foundry-footer-link {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  font-weight: 600;
 }
-.collection-add[open] > summary {
-  margin-bottom: 16px;
+.foundry-footer nav a:hover,
+.foundry-footer nav .foundry-footer-link:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.foundry-footer-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.foundry-footer-social a {
+  color: var(--foundry-secondary-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .foundry-footer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 32px 16px 28px;
+  }
 }
 
-/* ---------- Subtle decorative tokens retained for existing illustrations ---------- */
-:root {
-  --foundry-grain: none;
-  --foundry-registration: none;
-  --foundry-tape: var(--panel2);
-  --foundry-tape-edge: var(--line);
-  --foundry-tape-shadow: none;
-  --foundry-tack: var(--accent);
-  --foundry-tack-shadow: none;
-  --foundry-plate-highlight: transparent;
-  --foundry-light-catch-cool: transparent;
-  --foundry-light-catch-neutral: transparent;
-  --foundry-light-catch-approved: transparent;
-  --foundry-light-catch-warm: transparent;
-  --foundry-waveform-progress: #805000;
+.analytics-consent {
+  position: fixed;
+  z-index: 60;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  margin-left: auto;
+  padding: 20px;
+  border: 1px solid var(--control-boundary);
+  border-top: 3px solid var(--text);
+  border-radius: 0;
+  background: var(--foundry-floating);
+  color: var(--text);
+  box-shadow: none;
+  text-align: left;
 }
-:root[data-theme="dark"] {
-  --foundry-waveform-progress: #edb85f;
+.analytics-consent p {
+  margin: 0;
+}
+
+/* Never scale or bounce photography on hover */
+img {
+  transition: none;
 }

@@ -825,9 +825,9 @@
   font-weight: 700;
 }
 
-.play-site input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-.play-site textarea,
-.play-site select {
+:where(.play-site input:not([type="checkbox"]):not([type="radio"]):not([type="file"])),
+:where(.play-site textarea),
+:where(.play-site select) {
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--play-control-edge);
@@ -3601,110 +3601,1153 @@
   font-size: 14px;
 }
 
-/* ---------- Hover States (Pointer Devices Only) ---------- */
-@media (hover: hover) {
-  .play-button:hover:not(:disabled),
-  .play-site .button:hover:not(:disabled),
-  .play-icon-button:hover:not(:disabled),
-  .play-fullscreen-mute:hover:not(:disabled),
-  .play-fullscreen-exit:hover,
-  .play-fullscreen-rail-toggle:hover,
-  .play-tile-save:hover:not(:disabled) {
-    border-color: var(--play-title);
-  }
-  .play-button-accent:hover:not(:disabled) {
-    border-color: var(--play-lime-hover);
-    background: var(--play-lime-hover);
-    color: var(--play-on-lime);
-  }
-  .play-button-accent:active:not(:disabled) {
-    border-color: var(--play-lime-pressed);
-    background: var(--play-lime-pressed);
-  }
-  .play-tile:hover {
-    border-color: var(--play-control-edge);
-  }
-  .play-top-nav a:hover,
-  .play-studio-nav-link:hover,
-  .play-menu a:hover,
-  .play-menu button:hover {
-    background: var(--play-raised);
-    color: var(--play-title);
-  }
-  .play-chip:hover {
-    border-color: var(--play-title);
+/* =========================================================================
+ * FOUR-INTERFACE ARCHITECTURAL OVERHAUL (Pages 10–15):
+ * 1) Product C Consumer Arcade (.play-arcade-site) — Screen-Printed Arcade Cabinet
+ *    Deep Aubergine #170D28, Acid Yellow #D9FF45 + 4px Hot Pink #FF8CD5 offset,
+ *    Archivo Black + DM Sans + Space Mono, clipped corners (6/10/12/16/20px),
+ *    top-edge search strip + floating centered 64px bottom dock, 62/38 marquee hero,
+ *    2:3 vertical poster shelves with Prev/Next arrows, 48px theater chrome + 6px surround + 44px Menu.
+ * 2) Product C Publisher Portal (.play-studio-site) — Broadcast Release Log
+ *    Celadon Light #EDF5EE / Spruce Dark #101D18, Archivo Narrow + Libre Franklin + Inconsolata,
+ *    56px top context strip + 44px utility line (3px underline) + 1160px single-column banded register,
+ *    ZERO left rail, ZERO bottom dock, ZERO standalone cards, 999px capsule pill stamp buttons,
+ *    40px baseline-only inputs, square-dot status badges, 640px bottom-anchored shadowless sign-off sheet.
+ * ========================================================================= */
+
+/* ---------- 1. CONSUMER ARCADE: TOP SEARCH STRIP & FLOATING 64px BOTTOM DOCK ---------- */
+.play-arcade-site a.play-button,
+.play-arcade-site a.play-ticket-stub,
+.play-arcade-site a.play-section-more,
+.play-arcade-site a.play-dock-item,
+.play-arcade-site a.play-tile-link,
+.play-arcade-site .play-hero-title a {
+  text-decoration: none;
+}
+
+.play-arcade-site {
+  background: #170d28;
+  color: #fdf5ff;
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+
+.play-arcade-site h1,
+.play-arcade-site h2,
+.play-arcade-site h3 {
+  font-family: "Archivo Black", system-ui, sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -0.02em;
+  color: #fdf5ff;
+}
+
+.play-arcade-site h2 {
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.08;
+}
+
+.play-arcade-site .play-num,
+.play-arcade-site .play-mono,
+.play-arcade-site .play-timer,
+.play-arcade-site .play-tile-meta {
+  font-family: "Space Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.play-arcade-strip {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #170d28;
+  border-bottom: 2px solid #89719d;
+}
+
+.play-arcade-strip-inner {
+  width: 100%;
+  max-width: 1840px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+@media (min-width: 768px) {
+  .play-arcade-strip-inner {
+    padding: 12px 28px;
   }
 }
 
-/* ---------- Narrow Mobile Layout (<768px consumer storefront) ---------- */
-@media (max-width: 767px) {
-  .play-top-nav {
-    display: none;
-  }
-  .play-search {
-    display: none;
-  }
-  .play-top.is-searching .play-search {
-    display: flex;
-    position: absolute;
-    left: 16px;
-    right: 68px;
-    top: 10px;
-    z-index: 35;
-  }
-  .play-search-toggle {
-    display: inline-flex;
-  }
-  .play-top-notices {
-    display: none;
-  }
-  .play-menu-mobile {
-    display: flex;
-  }
-  .play-site:not(.play-studio-site) .play-main {
-    padding-bottom: 92px;
-  }
-  .play-site:not(.play-studio-site) .play-footer {
-    padding-bottom: 72px;
-  }
-  .play-tabbar {
-    position: fixed;
-    left: 0;
-    right: 0;
+/* 48px search field with 6px lower-right clipped corner & 2px border (Page 11) */
+.play-arcade-site .play-arcade-search {
+  flex: 1 1 320px;
+  max-width: 540px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid #a794b9;
+  border-radius: 0;
+  background: #241237;
+  color: #cdbddc;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%);
+}
+.play-arcade-site .play-arcade-search input,
+.play-arcade-site .play-arcade-search input[type="search"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 8px 0;
+  min-height: 44px;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 15px;
+  color: #fdf5ff;
+}
+.play-arcade-site .play-hero-cover a,
+.play-arcade-site .play-tile-cover a,
+.play-arcade-site .play-tile a {
+  text-decoration: none;
+}
+
+/* Ticket-stub badge (28px rectangular stub, 2px border, Space Mono) */
+.play-ticket-stub {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 2px solid #a794b9;
+  border-left: 4px solid #ff8cd5;
+  border-radius: 0;
+  background: #241237;
+  color: #fdf5ff;
+  font-family: "Space Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.play-ticket-stub.is-low {
+  border-left-color: #ffc576;
+  color: #ffc576;
+}
+
+/* Consumer Arcade Floating Centered 64px Bottom Dock (Page 10) */
+.play-dock-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+
+.play-dock {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 560px;
+  height: 64px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  background: #241237;
+  border: 2px solid #a794b9;
+  box-shadow: 4px 4px 0 #ff8cd5;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+
+.play-dock-account {
+  position: relative;
+  display: flex;
+}
+
+.play-dock-item {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  border-right: 1px solid #89719d;
+  background: transparent;
+  color: #cdbddc;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+}
+.play-dock > .play-dock-account .play-dock-item {
+  border-right: 0;
+}
+.play-dock-item:hover {
+  background: #311c45;
+  color: #fdf5ff;
+}
+.play-dock-item.active,
+.play-dock-item[aria-current="page"] {
+  background: #311c45;
+  color: #d9ff45;
+}
+.play-dock-item.active::after,
+.play-dock-item[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 3px;
+  background: #d9ff45;
+}
+
+.play-dock-menu {
+  position: fixed;
+  bottom: 92px;
+  right: max(16px, calc(50% - 280px));
+  top: auto;
+  z-index: 60;
+  width: min(320px, calc(100vw - 32px));
+  padding: 0;
+  border: 2px solid #a794b9;
+  border-radius: 0;
+  background: #311c45;
+  box-shadow: 4px 4px 0 #ff8cd5;
+}
+
+.play-menu-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--play-rule);
+}
+.play-menu-identity strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--play-title);
+}
+.play-menu-identity small {
+  display: block;
+  font-family: var(--play-mono);
+  font-size: 12px;
+  color: var(--play-muted);
+}
+.play-menu-links {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-top: 1px solid var(--play-rule);
+}
+
+.play-arcade-site .play-main {
+  padding-bottom: 112px;
+}
+.play-arcade-site .play-footer {
+  padding-bottom: 96px;
+  border-top: 2px solid #89719d;
+  background: #241237;
+}
+
+@media (max-width: 639px) {
+  .play-dock-wrap {
     bottom: 0;
-    z-index: 30;
+    padding: 0;
+  }
+  .play-dock {
+    max-width: none;
+    height: auto;
+    min-height: calc(60px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    box-shadow: none;
+    clip-path: none;
+  }
+  .play-dock-menu {
+    right: 12px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .play-arcade-strip-inner {
+    flex-wrap: wrap;
+  }
+  .play-arcade-site .play-arcade-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+/* ---------- 2. CONSUMER ARCADE: BUTTONS (52px ACID YELLOW, 10px CUT, 4px HOT-PINK OFFSET) ---------- */
+.play-arcade-site .play-button,
+.play-fullscreen .play-button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 2px solid #a794b9;
+  border-radius: 0;
+  background: #311c45;
+  color: #fdf5ff;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.play-arcade-site a.play-button-accent,
+.play-arcade-site .play-button-accent,
+.play-fullscreen .play-button-accent {
+  min-height: 52px;
+  padding: 12px 26px;
+  border: 2px solid #d9ff45;
+  border-radius: 0;
+  background: #d9ff45;
+  color: #19132a;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+  filter: drop-shadow(4px 4px 0 #ff8cd5);
+}
+.play-arcade-site .play-button-accent:hover:not(:disabled),
+.play-fullscreen .play-button-accent:hover:not(:disabled) {
+  background: #e7ff84;
+  border-color: #e7ff84;
+  color: #19132a;
+}
+.play-arcade-site .play-button-accent:active:not(:disabled),
+.play-fullscreen .play-button-accent:active:not(:disabled) {
+  background: #b9e228;
+  border-color: #b9e228;
+  transform: translate(2px, 2px);
+  filter: drop-shadow(2px 2px 0 #ff8cd5);
+}
+
+.play-arcade-site .play-icon-button {
+  border: 2px solid #a794b9;
+  border-radius: 0;
+  background: #241237;
+  color: #fdf5ff;
+}
+
+/* ---------- 3. CONSUMER ARCADE: 62/38 MARQUEE HERO WITH 20px LOWER-RIGHT CUT ---------- */
+.play-arcade-site .play-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: #241237;
+  border: 2px solid #89719d;
+  border-radius: 0;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+  margin-bottom: 40px;
+}
+@media (min-width: 960px) {
+  .play-arcade-site .play-hero {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    max-height: 520px;
+  }
+}
+.play-arcade-site .play-hero-cover {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #170d28;
+}
+.play-arcade-site .play-hero-text {
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  background: #241237;
+}
+.play-arcade-site .play-hero-title {
+  font-family: "Archivo Black", system-ui, sans-serif;
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.play-arcade-site .play-hero-title a {
+  text-decoration: none;
+  color: #fdf5ff;
+}
+
+/* ---------- 4. CONSUMER ARCADE: 2:3 VERTICAL POSTER WALL & SHELF ARROWS (Page 11) ---------- */
+.play-shelf-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.play-shelf-header .play-section-head {
+  flex: 1 1 auto;
+  margin-bottom: 0;
+}
+.play-shelf-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.play-shelf-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #a794b9;
+  border-radius: 0;
+  background: #241237;
+  color: #fdf5ff;
+  cursor: pointer;
+}
+.play-shelf-arrow:hover {
+  border-color: #d9ff45;
+  color: #d9ff45;
+}
+
+.play-arcade-site .play-poster-track {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #89719d #170d28;
+}
+
+.play-arcade-site .play-poster-track .play-tile {
+  flex: 0 0 148px;
+  scroll-snap-align: start;
+}
+@media (min-width: 640px) {
+  .play-arcade-site .play-poster-track .play-tile {
+    flex: 0 0 192px;
+  }
+}
+@media (min-width: 1100px) {
+  .play-arcade-site .play-poster-track .play-tile {
+    flex: 0 0 232px;
+  }
+}
+@media (min-width: 1600px) {
+  .play-arcade-site .play-poster-track .play-tile {
+    flex: 0 0 264px;
+  }
+}
+
+/* Browse grid also uses 2:3 vertical posters */
+.play-arcade-site .play-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 20px;
+}
+@media (min-width: 640px) {
+  .play-arcade-site .play-grid {
+    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .play-arcade-site .play-grid {
+    grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  }
+}
+
+.play-arcade-site .play-tile {
+  display: flex;
+  flex-direction: column;
+  background: #241237;
+  border: 2px solid #89719d;
+  border-radius: 0;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+.play-arcade-site .play-tile:hover,
+.play-arcade-site .play-tile:focus-within {
+  transform: translateY(-3px);
+  border-color: #d9ff45;
+}
+.play-arcade-site .play-tile-cover {
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  background: #311c45;
+  overflow: hidden;
+}
+.play-arcade-site .play-tile-caption {
+  padding: 12px 12px 8px;
+  background: #241237;
+}
+.play-arcade-site .play-tile-title {
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  color: #fdf5ff;
+}
+.play-arcade-site .play-tile-meta {
+  font-family: "Space Mono", monospace;
+  font-size: 13px;
+  line-height: 18px;
+  color: #cdbddc;
+}
+.play-arcade-site .play-tile-bar {
+  border-top: 1px solid #89719d;
+  background: #241237;
+  padding: 6px 10px;
+}
+
+/* Placard Tabs with 3px Acid-Yellow bottom notch (Page 11) */
+.play-arcade-site .play-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 2px solid #89719d;
+  padding-bottom: 0;
+}
+.play-arcade-site .play-tabs button {
+  position: relative;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid transparent;
+  border-bottom: 0;
+  border-radius: 0;
+  background: #241237;
+  color: #cdbddc;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+.play-arcade-site .play-tabs button.is-active,
+.play-arcade-site .play-tabs button[aria-selected="true"] {
+  border-color: #a794b9;
+  background: #311c45;
+  color: #d9ff45;
+}
+.play-arcade-site .play-tabs button.is-active::after,
+.play-arcade-site .play-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 3px;
+  background: #d9ff45;
+}
+
+/* Ticket-stub live / sale badges */
+.play-arcade-site .play-live-badge,
+.play-arcade-site .play-sale-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 2px solid #ff8cd5;
+  border-radius: 0;
+  background: #311c45;
+  color: #fdf5ff;
+  font-family: "Space Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+}
+.play-arcade-site .play-live-dot {
+  background: #ff8cd5;
+  border-radius: 0;
+  width: 7px;
+  height: 7px;
+}
+
+/* Game Detail 360px Action Box at >=1100px (Page 11) */
+@media (min-width: 1100px) {
+  .play-arcade-site .play-game-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+}
+
+/* Arcade Modals: 520px max with 16px lower-right clipped corner */
+.play-arcade-site .play-invite-modal {
+  max-width: 520px;
+  border: 2px solid #a794b9;
+  border-radius: 0;
+  background: #311c45;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+  box-shadow: none;
+}
+
+/* Theater Player: 6px #170D28 surround, 48px opaque bar, persistent 44px Menu target (Page 11) */
+.play-fullscreen {
+  background: #170d28;
+}
+.play-fullscreen-stage {
+  background: #170d28;
+  padding: 6px;
+}
+.play-player-bar {
+  min-height: 48px;
+  height: 48px;
+  padding: 4px 14px;
+  background: #241237;
+  border-bottom: 2px solid #89719d;
+}
+.play-theater-menu-trigger {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 25;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #a794b9;
+  border-radius: 0;
+  background: #241237;
+  color: #fdf5ff;
+  font-family: "Space Mono", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.play-theater-menu-trigger:hover {
+  border-color: #d9ff45;
+  color: #d9ff45;
+}
+
+/* =========================================================================
+ * 5. PLAY STUDIO PUBLISHER PORTAL (.play-studio-site) — BROADCAST RELEASE LOG (Pages 13–15)
+ * Pale Celadon #EDF5EE (Light) / Deep Spruce #101D18 (Dark)
+ * Archivo Narrow + Libre Franklin + Inconsolata
+ * ZERO left rail, ZERO bottom dock, ZERO standalone cards!
+ * ========================================================================= */
+.play-studio-site {
+  background: var(--play-bg);
+  color: var(--play-text);
+  font-family: "Libre Franklin", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.play-studio-site h1,
+.play-studio-site h2,
+.play-studio-site h3 {
+  font-family: "Archivo Narrow", "Libre Franklin", system-ui, sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: -0.01em;
+  color: var(--play-title);
+}
+.play-studio-site h1 {
+  font-size: 32px;
+  line-height: 36px;
+}
+.play-studio-site h2 {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+.play-studio-site .play-num,
+.play-studio-site .play-mono,
+.play-studio-site code {
+  font-family: "Inconsolata", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 56px Top Context Strip (Page 13) */
+.studio-context-strip {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  min-height: 56px;
+  background: var(--play-panel);
+  border-bottom: 1px solid var(--play-rule);
+}
+
+.studio-context-inner {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  min-height: 56px;
+  padding: 8px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.studio-context-left,
+.studio-context-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.play-studio-site .studio-brand,
+.play-studio-site .studio-utility-tab,
+.play-studio-site .studio-utility-docs,
+.play-studio-site .studio-register-title,
+.play-studio-site .studio-register-rows li a.studio-register-title,
+.play-studio-site .studio-register-rows li a.play-button,
+.play-studio-site a.play-button {
+  text-decoration: none;
+}
+
+.studio-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--play-title);
+}
+.studio-brand-title {
+  font-family: "Archivo Narrow", sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.studio-env-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--play-control-edge);
+  background: var(--play-raised);
+  color: var(--play-title);
+  font-family: "Inconsolata", monospace;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.studio-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--play-lime);
+  display: inline-block;
+}
+.studio-publisher-name {
+  font-family: "Inconsolata", monospace;
+  font-size: 14px;
+  color: var(--play-muted);
+  border-left: 1px solid var(--play-rule);
+  padding-left: 14px;
+}
+
+/* Portal-only Light/Dark/System capsule switch */
+.studio-theme-switch {
+  display: inline-flex;
+  border: 1px solid var(--play-control-edge);
+  border-radius: 999px;
+  padding: 2px;
+  background: var(--play-bg);
+}
+.studio-theme-switch button {
+  min-height: 32px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--play-muted);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.studio-theme-switch button.is-active {
+  background: var(--play-lime);
+  color: var(--play-on-lime);
+}
+
+.studio-live-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  color: var(--play-title);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.studio-account-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--play-control-edge);
+  border-radius: 999px;
+  background: var(--play-raised);
+  cursor: pointer;
+}
+
+.studio-account-menu {
+  border: 1px solid var(--play-control-edge);
+  border-top: 3px solid var(--play-title);
+  border-radius: 0;
+  background: var(--play-raised);
+  box-shadow: none;
+  padding: 0;
+  width: 300px;
+}
+
+/* 44px Utility Line: Releases, Pricing, Sales, Access with 3px bottom underline (Page 13) */
+.studio-utility-line {
+  background: var(--play-bg);
+  border-bottom: 1px solid var(--play-rule);
+}
+
+.studio-utility-inner {
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  min-height: 44px;
+  padding: 0 20px;
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  overflow-x: auto;
+}
+
+.studio-utility-tab,
+.studio-utility-docs {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 0;
+  border-bottom: 3px solid transparent;
+  color: var(--play-muted);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.studio-utility-tab:hover,
+.studio-utility-docs:hover {
+  color: var(--play-title);
+}
+.studio-utility-tab.is-active {
+  color: var(--play-title);
+  border-bottom-color: var(--play-lime);
+}
+.studio-utility-docs {
+  margin-left: auto;
+}
+
+/* Centered 1160px Single-Column Broadcast Register (Page 13) */
+.studio-register-main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+/* ZERO standalone boxed cards in Play Studio! Flat ruled register sections only */
+.play-studio-site .play-card,
+.play-studio-site .play-studio-section,
+.play-studio-site .play-compare-card,
+.play-studio-site .play-empty {
+  border: 0;
+  border-top: 1px solid var(--play-rule);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 20px 0;
+}
+
+/* 6-Column Banded 56px Release Register Table (Page 14) */
+.studio-register-table {
+  border-top: 2px solid var(--play-title);
+  border-bottom: 2px solid var(--play-title);
+  margin: 16px 0 32px;
+}
+
+.studio-register-head {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .studio-register-head {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--play-rule);
+    grid-template-columns: 2fr 0.75fr 0.85fr 1fr 1fr 1.15fr;
+    gap: 16px;
+    padding: 10px 12px;
     background: var(--play-panel);
-  }
-  .play-tabbar a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-height: 58px;
-    padding: 6px 4px;
+    border-bottom: 1px solid var(--play-rule);
+    font-family: "Inconsolata", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
     color: var(--play-muted);
-    font-size: 12px;
-    font-weight: 700;
-    text-decoration: none;
   }
-  .play-tabbar a.active,
-  .play-tabbar a[aria-current="page"] {
-    color: var(--play-lime);
+}
+
+.studio-register-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.studio-register-row {
+  border-bottom: 1px solid var(--play-rule);
+}
+.studio-register-row:nth-child(even) > .studio-register-cells {
+  background: color-mix(in srgb, var(--play-panel) 45%, transparent);
+}
+
+.studio-register-cells {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 12px;
+}
+@media (min-width: 1000px) {
+  .studio-register-cells {
+    grid-template-columns: 2fr 0.75fr 0.85fr 1fr 1fr 1.15fr;
   }
-  .play-ctrl-settings-grid,
-  .play-ctrl-groups {
-    grid-template-columns: minmax(0, 1fr);
+}
+
+.studio-register-build {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.studio-register-title {
+  color: var(--play-title);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.studio-register-title:hover {
+  text-decoration: underline;
+}
+.studio-register-slug {
+  font-size: 13px;
+  color: var(--play-muted);
+}
+
+.studio-register-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+@media (min-width: 1000px) {
+  .studio-register-actions {
+    justify-content: flex-end;
   }
-  .play-ctrl-stick-actions {
-    margin-left: 0;
-  }
-  .play-player-title {
-    display: none;
-  }
+}
+
+.studio-row-expand {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--play-title);
+  font-family: "Inconsolata", monospace;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Inline row expansion on secondary surface with 4px left inset rule (Page 14) */
+.studio-register-drawer {
+  padding: 16px 20px;
+  background: var(--play-panel);
+  border-top: 1px solid var(--play-rule);
+  border-left: 4px solid var(--play-lime);
+}
+.studio-register-meta {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 24px;
+}
+.studio-register-meta dt {
+  font-family: "Inconsolata", monospace;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--play-muted);
+}
+.studio-register-meta dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--play-title);
+}
+
+/* Candidate Release Sequence (Build -> Checks -> Preview -> Offer -> Release) */
+.studio-release-sequence {
+  list-style: none;
+  margin: 12px 0 24px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  border-top: 2px solid var(--play-title);
+  border-bottom: 1px solid var(--play-rule);
+}
+.studio-release-sequence li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-right: 1px solid var(--play-rule);
+  color: var(--play-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.studio-release-sequence li:last-child {
+  border-right: 0;
+}
+.studio-release-sequence li.is-done {
+  color: var(--play-success);
+  background: color-mix(in srgb, var(--play-panel) 55%, transparent);
+}
+.studio-release-sequence li.is-current {
+  color: var(--play-title);
+  box-shadow: inset 0 -3px 0 var(--play-lime);
+}
+
+.play-studio-site .play-new-game .play-button,
+.play-studio-site .play-studio-form > .play-button {
+  align-self: flex-start;
+}
+
+/* Play Studio CAPSULE-ENDED (999px radius!) 40px Pill Stamp Buttons (Page 14) */
+.play-studio-site .play-button {
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid var(--play-control-edge);
+  border-radius: 999px;
+  background: var(--play-raised);
+  color: var(--play-title);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  clip-path: none;
+  filter: none;
+  box-shadow: none;
+}
+.play-studio-site .play-button:hover:not(:disabled) {
+  border-color: var(--play-title);
+  background: var(--play-panel);
+}
+.play-studio-site .play-button-accent {
+  min-height: 40px;
+  padding: 8px 24px;
+  border: 1px solid var(--play-lime);
+  border-radius: 999px;
+  background: var(--play-lime);
+  color: var(--play-on-lime);
+  clip-path: none;
+  filter: none;
+}
+.play-studio-site .play-button-accent:hover:not(:disabled) {
+  background: var(--play-lime-hover);
+  border-color: var(--play-lime-hover);
+  color: var(--play-on-lime);
+}
+
+/* Play Studio BASELINE-ONLY 40px Inputs (Page 14) */
+.play-studio-site input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.play-studio-site select,
+.play-studio-site textarea {
+  min-height: 40px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 2px solid var(--play-control-edge);
+  border-radius: 0;
+  background: transparent;
+  color: var(--play-title);
+  font-family: "Libre Franklin", sans-serif;
+  font-size: 15px;
+  box-shadow: none;
+}
+.play-studio-site input:not([type="checkbox"]):not([type="radio"]):focus,
+.play-studio-site select:focus,
+.play-studio-site textarea:focus {
+  border-bottom-color: var(--play-lime);
+}
+
+/* Square-dot Status Badges (Page 14) */
+.studio-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--play-rule);
+  border-radius: 0;
+  background: var(--play-raised);
+  color: var(--play-title);
+  font-family: "Inconsolata", monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+.studio-status-square {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  flex: none;
+}
+.studio-status-badge.is-ready {
+  color: var(--play-success);
+  border-color: var(--play-success);
+}
+.studio-status-badge.is-blocked {
+  color: var(--play-error);
+  border-color: var(--play-error);
+}
+.studio-status-badge.is-checking {
+  color: var(--play-warning);
+  border-color: var(--play-warning);
+}
+
+/* Bottom-Anchored 640px Shadowless Sign-Off Sheet with Square Top Rule (Page 14) */
+.studio-signoff-backdrop {
+  align-items: flex-end;
+  padding: 0;
+}
+.studio-signoff-sheet {
+  width: min(640px, 100%);
+  max-width: 640px;
+  border: 1px solid var(--play-control-edge);
+  border-top: 3px solid var(--play-title);
+  border-bottom: 0;
+  border-radius: 0;
+  background: var(--play-raised);
+  color: var(--play-title);
+  box-shadow: none;
+  padding: 24px 28px 28px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3712,6 +4755,10 @@
   .play-fullscreen * {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+  .play-arcade-site .play-tile:hover,
+  .play-arcade-site .play-tile:focus-within {
+    transform: none;
   }
 }
 
@@ -3722,14 +4769,18 @@
   .play-tile,
   .play-card,
   .play-chip,
-  .play-neutral-pill,
-  .play-live-badge {
+  .play-dock,
+  .studio-status-badge,
+  .play-ticket-stub {
     border: 1px solid CanvasText;
     background: Canvas;
     color: CanvasText;
+    filter: none;
+    box-shadow: none;
+    clip-path: none;
   }
-  .play-top-nav a.active::after,
-  .play-studio-nav-link.is-active {
+  .play-dock-item.active::after,
+  .studio-utility-tab.is-active {
     border-color: Highlight;
   }
 }

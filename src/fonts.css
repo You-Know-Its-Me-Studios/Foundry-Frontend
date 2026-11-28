@@ -1,22 +1,50 @@
-/* Self-hosted typography per Brand Architecture:
- * - Foundry: Source Sans 3 (body/evidence/UI, loaded first) + Bricolage Grotesque (display/titles)
- * - Alloy:   IBM Plex Sans (all UI & prose) + IBM Plex Mono (technical/code)
- * - Play:    Nunito Sans + Kanit (loaded in play/brand.css from /play/fonts/)
- * Metric-matched fallbacks keep line heights stable during swap. */
+/* Self-hosted OFL typography across all four interfaces (disabled synthetic styles, font-display: swap):
+ * - Foundry (A):        Fraunces (display) + Source Sans 3 (reading/UI) + Source Code Pro (prices/counts/IDs)
+ * - Alloy (B):          Barlow Semi Condensed (display) + IBM Plex Sans (UI/log) + IBM Plex Mono (diffs/times)
+ * - Foundry Play (C):   Archivo Black + DM Sans + Space Mono (loaded in play/brand.css from /play/fonts/)
+ * - Play Studio (C-P):  Archivo Narrow + Libre Franklin + Inconsolata (loaded in play/brand.css from /play/fonts/)
+ */
+
+/* ---------- Product A · Foundry ---------- */
+@font-face {
+  font-family: "Fraunces";
+  src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-500-normal.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff2")
+    format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("../node_modules/@fontsource/fraunces/files/fraunces-latin-700-normal.woff2")
+    format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  font-weight: 500 700;
+  size-adjust: 105%;
+  ascent-override: 96%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
 
 @font-face {
   font-family: "Source Sans 3";
   src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2")
     format("woff2");
   font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Sans 3";
-  src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-500-normal.woff2")
-    format("woff2");
-  font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
@@ -46,28 +74,38 @@
 }
 
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("../node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-600-normal.woff2")
+  font-family: "Source Code Pro";
+  src: url("../node_modules/@fontsource/source-code-pro/files/source-code-pro-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Code Pro";
+  src: url("../node_modules/@fontsource/source-code-pro/files/source-code-pro-latin-500-normal.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ---------- Product B · Alloy ---------- */
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2")
     format("woff2");
   font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("../node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2")
-    format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Bricolage Grotesque Fallback";
-  src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold");
-  font-weight: 600 700;
-  size-adjust: 103%;
-  ascent-override: 96%;
-  descent-override: 26%;
+  font-family: "Barlow Semi Condensed Fallback";
+  src: local("Arial Narrow"), local("Arial"), local("Helvetica");
+  font-weight: 600;
+  size-adjust: 92%;
+  ascent-override: 102%;
+  descent-override: 24%;
   line-gap-override: 0%;
 }
 
@@ -153,4 +191,8 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+}
+
+html {
+  font-synthesis: none;
 }

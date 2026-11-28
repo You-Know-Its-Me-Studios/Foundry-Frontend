@@ -13,66 +13,67 @@ html[data-alloy-layout] {
   visibility: hidden;
 }
 :root {
-  /* Verified Foundry Warm Paper + Ochre defaults (Brand Architecture). */
-  --foundry-bg: #f6f0e5;
-  --foundry-nav: #eee5d7;
-  --foundry-panel: #fffcf6;
-  --foundry-panel-raised: #eee5d7;
-  --foundry-floating: #fffcf6;
-  --foundry-text: #252019;
-  --foundry-muted: #51493f;
-  --foundry-line: #dfd5c5;
-  --foundry-accent: #805000;
-  --foundry-accent-hover: #704500;
-  --foundry-accent-pressed: #603b00;
-  --foundry-accent-soft: #eee5d7;
-  --foundry-selected: #eee5d7;
-  --foundry-selected-text: #252019;
-  --foundry-ink: #ffffff;
-  --foundry-radius: 6px;
-  --alloy-hover: #e7eae3;
-  --alloy-input: #fafbf7;
+  /* Verified Product A · Foundry Ivory & Oxblood Editorial defaults (Pages 4-6). */
+  --foundry-bg: #faf5e9;
+  --foundry-nav: #f2ead8;
+  --foundry-panel: #fffcf5;
+  --foundry-panel-raised: #f2ead8;
+  --foundry-floating: #fffcf5;
+  --foundry-text: #291f1a;
+  --foundry-muted: #625046;
+  --foundry-line: #91816d;
+  --foundry-accent: #882c31;
+  --foundry-accent-hover: #75232a;
+  --foundry-accent-pressed: #601c23;
+  --foundry-secondary-accent: #305e51;
+  --foundry-accent-soft: #f2ead8;
+  --foundry-selected: #f2ead8;
+  --foundry-selected-text: #291f1a;
+  --foundry-ink: #fff9ef;
+  --foundry-radius: 2px;
+  --alloy-hover: #e7edf2;
+  --alloy-input: #ffffff;
   /* Light values; application-branding.js sets both themes. */
-  --alloy-meter-calm: #d4d9cf;
-  --alloy-meter-warn: #784c00;
-  --alloy-meter-hot: #a52334;
+  --alloy-meter-calm: #798796;
+  --alloy-meter-warn: #805214;
+  --alloy-meter-hot: #a12f43;
   --alloy-meter-over: var(--error);
-  --control-boundary: #746858;
-  --strong-line: #b5a996;
-  --success-bg: #eaf4ee;
-  --warning-bg: #f9f0dc;
-  --error-bg: #fae9ec;
-  --info: #115b89;
-  --info-bg: #e8f2f9;
-  --live-signal: #a62336;
+  --control-boundary: #796653;
+  --strong-line: #796653;
+  --success-bg: #eef5f0;
+  --warning-bg: #faf2e2;
+  --error-bg: #f9ecee;
+  --info: #355b77;
+  --info-bg: #edf3f8;
+  --live-signal: #942f38;
 
   /* Neutral paper & ink aliases */
-  --outline: #252019;
-  --graphite: #51493f;
-  --pencil: #746858;
-  --paper-alt: #fffcf6;
-  --card-warm: #eee5d7;
-  --note-paper: #eee5d7;
-  --amber-light: var(--highlight-fill, #eee5d7);
-  --amber-fill: #805000;
-  --wood: #805000;
-  --wood-dark: #704500;
-  --swatch-gray: #746858;
+  --outline: #291f1a;
+  --graphite: #625046;
+  --pencil: #796653;
+  --paper-alt: #f2ead8;
+  --card-warm: #f2ead8;
+  --note-paper: #f2ead8;
+  --amber-light: var(--highlight-fill, #f2ead8);
+  --amber-fill: #882c31;
+  --wood: #305e51;
+  --wood-dark: #305e51;
+  --swatch-gray: #796653;
   --pin-blue: var(--info);
   --on-amber: var(--text);
-  --grid-line: rgba(37, 32, 25, 0.05);
-  --rail-dots: #dfd5c5;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --radius-art-card: 12px;
-  --radius-card: 8px;
-  --radius-panel: 8px;
-  --radius-button: 6px;
-  --radius-control: 6px;
-  --radius-small: 6px;
-  --shadow-sm: 0 1px 2px var(--theme-shadow, rgba(37, 32, 25, 0.1));
-  --shadow: 0 2px 8px var(--theme-shadow, rgba(37, 32, 25, 0.12));
-  --shadow-lg: 0 8px 24px var(--theme-shadow, rgba(37, 32, 25, 0.14));
-  --shadow-xl: 0 16px 40px var(--theme-shadow, rgba(37, 32, 25, 0.18));
+  --grid-line: transparent;
+  --rail-dots: #91816d;
+  --font-mono: "Source Code Pro", ui-monospace, monospace;
+  --radius-art-card: 0px;
+  --radius-card: 0px;
+  --radius-panel: 0px;
+  --radius-button: 2px;
+  --radius-control: 2px;
+  --radius-small: 2px;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
 
   font-family: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
   color: var(--text);
@@ -80,36 +81,36 @@ html[data-alloy-layout] {
   font-synthesis: none;
   font-size: 100%;
   font-weight: 400;
-  --bg: var(--foundry-bg, #f6f0e5);
-  --nav: var(--foundry-nav, #eee5d7);
-  --panel: var(--foundry-panel, #fffcf6);
-  --panel2: var(--foundry-panel-raised, #eee5d7);
+  --bg: var(--foundry-bg, #faf5e9);
+  --nav: var(--foundry-nav, #f2ead8);
+  --panel: var(--foundry-panel, #fffcf5);
+  --panel2: var(--foundry-panel-raised, #f2ead8);
   --surface: var(--panel);
-  --text: var(--foundry-text, #252019);
-  --line: var(--foundry-line, #dfd5c5);
+  --text: var(--foundry-text, #291f1a);
+  --line: var(--foundry-line, #91816d);
   --border: var(--line);
-  --muted: var(--foundry-muted, #51493f);
-  --accent: var(--foundry-accent, #805000);
-  --accent-hover: var(--foundry-accent-hover, #704500);
-  --accent-pressed: var(--foundry-accent-pressed, #603b00);
-  --accent-soft: var(--foundry-accent-soft, #eee5d7);
-  --ink: var(--foundry-ink, #ffffff);
+  --muted: var(--foundry-muted, #625046);
+  --accent: var(--foundry-accent, #882c31);
+  --accent-hover: var(--foundry-accent-hover, #75232a);
+  --accent-pressed: var(--foundry-accent-pressed, #601c23);
+  --accent-soft: var(--foundry-accent-soft, #f2ead8);
+  --ink: var(--foundry-ink, #fff9ef);
   --body: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
-  --display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, sans-serif;
-  --heading-1: clamp(34px, 3.6vw, 48px);
-  --heading-2: 28px;
-  --heading-3: 20px;
-  --heading-4: 17px;
+  --display: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  --heading-1: clamp(40px, 4.4vw, 54px);
+  --heading-2: clamp(26px, 2.5vw, 36px);
+  --heading-3: 24px;
+  --heading-4: 18px;
   --page-gutter: 16px;
-  --section-space: 24px;
-  --success: #11633c;
+  --section-space: 32px;
+  --success: #315d40;
   --amber: var(--warning);
   --danger: var(--error);
-  --error: #a52334;
+  --error: #942f38;
   --error-border: var(--error);
-  --warning: #784c00;
+  --warning: #7b4f12;
   --warning-border: var(--warning);
-  --site-header-height: 64px;
+  --site-header-height: 124px;
   color-scheme: light;
   --foundry-label-size: 15px;
   --foundry-help-size: 14px;
@@ -129,19 +130,19 @@ html[data-alloy-layout] {
   --control-default-height: 44px;
   --control-large-height: 48px;
   --control-icon-size: 44px;
-  --control-radius: 6px;
-  --type-meta-size: 14px;
+  --control-radius: 2px;
+  --type-meta-size: 13px;
   --type-meta-compact-size: 13px;
   --type-badge-size: 13px;
   --type-help-size: 14px;
-  --type-count-size: 14px;
+  --type-count-size: 13px;
   --type-support-line: 1.43;
-  --focus-ring: #075b96;
-  --popover-radius: 8px;
+  --focus-ring: #000000;
+  --popover-radius: 0px;
   --popover-gap: 8px;
   --popover-padding: 6px;
   --popover-bg: var(--panel);
-  --popover-border: var(--line);
+  --popover-border: var(--control-boundary);
   --panel-padding: 24px;
   --layout-gap: 24px;
 }
@@ -390,9 +391,11 @@ html[data-input-mode="keyboard"] :focus-visible {
   color: var(--ink);
 }
 /* Inline prose links are always underlined and allow wrapping (Brand Architecture color contract). */
-p a:not(.button):not(.badge):not(.tag),
-li a:not(.button):not(.badge):not(.tag),
-dd a:not(.button):not(.badge):not(.tag) {
+:where(
+  p a:not(.button):not(.badge):not(.tag),
+  li a:not(.button):not(.badge):not(.tag):not(.play-button):not(.studio-register-title),
+  dd a:not(.button):not(.badge):not(.tag)
+) {
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-thickness: 1.5px;
