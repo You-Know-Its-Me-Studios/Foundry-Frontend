@@ -27,47 +27,56 @@
     />
     <link
       rel="preload"
-      href="/node_modules/@fontsource/fraunces/files/fraunces-latin-600-normal.woff2"
+      href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2"
       as="font"
       type="font/woff2"
       crossorigin
     />
     <style>
+      /* First paint: each surface's own ground before its stylesheet arrives. */
       html,
       body {
-        background: var(--foundry-bg, #faf5e9);
-        color: var(--foundry-text, #291f1a);
+        background: #f5efe3;
+        color: #1c1814;
+      }
+      html[data-theme="dark"],
+      html[data-theme="dark"] body {
+        background: #16130f;
+        color: #f4ecdd;
+      }
+      html[data-surface="alloy"],
+      html[data-surface="alloy"] body {
+        margin: 0;
+        background: #eef1f4;
+        color: #16202a;
+      }
+      html[data-surface="alloy"][data-theme="dark"],
+      html[data-surface="alloy"][data-theme="dark"] body {
+        background: #0e141a;
+        color: #e7eef4;
       }
       html[data-alloy-startup],
       html[data-alloy-startup] body {
-        margin: 0;
-        background: var(--alloy-bg, #f2f5f8);
-        color: var(--alloy-text, #1a2939);
         overflow-x: clip;
-      }
-      html[data-alloy-startup][data-theme="dark"],
-      html[data-alloy-startup][data-theme="dark"] body {
-        background: var(--alloy-bg, #121b25);
-        color: var(--alloy-text, #eaf1f7);
       }
       html[data-alloy-startup] #root {
         min-height: 100vh;
         min-height: 100dvh;
       }
-      html[data-play]:not([data-surface="play-studio"]),
-      html[data-play]:not([data-surface="play-studio"]) body {
-        background: #170d28;
-        color: #fdf5ff;
+      html[data-surface="play"],
+      html[data-surface="play"] body {
+        background: #130a20;
+        color: #fbf5ff;
       }
       html[data-surface="play-studio"],
       html[data-surface="play-studio"] body {
-        background: #edf5ee;
-        color: #172d25;
+        background: #edf4ee;
+        color: #162b23;
       }
       html[data-surface="play-studio"][data-theme="dark"],
       html[data-surface="play-studio"][data-theme="dark"] body {
-        background: #101d18;
-        color: #e6f6ea;
+        background: #0f1b16;
+        color: #e5f5e9;
       }
       .alloy-startup {
         display: grid;
@@ -78,7 +87,7 @@
         font: 500 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
       }
     </style>
-    <script src="/application-branding.js?v=four-interfaces-v1"></script>
+    <script src="/application-branding.js?v=surfaces-v2"></script>
   </head>
   <body>
     <div id="root"></div>

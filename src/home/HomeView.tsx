@@ -15,14 +15,15 @@ import {
   ArrowUpRight,
   ChatCircle,
   CheckCircle,
-  Folder,
   MagnifyingGlass,
   Play,
   Pause,
   Stack
 } from "@/components/icons";
 import { SectionLoader } from "../components/loading/Loaders";
-import { PLAY_ORIGIN } from "../domain/origins";
+import { playUrl } from "../domain/origins";
+import { PlayWordmark } from "../play/brand";
+import { usePublicMetrics } from "./metrics";
 
 const waveformBars = exampleWaveform.map((peak, index) => {
   const height = 8 + peak * 108;
@@ -227,8 +228,8 @@ function CollaborationExample({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
       <figcaption>
-        <strong>Plate I · Alloy Workbench.</strong> Playable audio iteration with pinned revision
-        feedback inside a private team bench.
+        <strong>Example.</strong> An audio contribution in an Alloy Workbench, with feedback
+        anchored to the iteration it is about. Illustrative, with sample audio.
       </figcaption>
     </figure>
   );
@@ -236,28 +237,20 @@ function CollaborationExample({ compact = false }: { compact?: boolean }) {
 
 const dispatches = [
   {
-    index: "02",
-    kicker: "Learning & Reference",
+    kicker: "Learning",
     title: "Courses built around shipping work",
     summary:
       "Structured lessons, inspectable code and asset files, and practical project checkpoints authored by working engineers and artists.",
-    links: [{ to: "/learning/courses", label: "Explore Courses" }]
+    to: "/learning/courses",
+    label: "Explore Courses"
   },
   {
-    index: "03",
-    kicker: "Marketplace & Package X-Ray",
-    title: "Inspectable dev tools, hooks, and game kits",
+    kicker: "Marketplace",
+    title: "Inspectable dev tools, hooks and game kits",
     summary:
       "Every download runs through Package X-Ray file inspection before delivery. Paid releases pay out directly to creators through Stripe.",
-    links: [{ to: "/marketplace", label: "Browse Marketplace" }]
-  },
-  {
-    index: "04",
-    kicker: "Alloy Workspaces",
-    title: "One bench for rooms, boards, and reviews",
-    summary:
-      "Move accepted teammates straight into a dedicated Alloy workspace with Kanban scope locks, revision diffs, and MCP session handoffs.",
-    links: [{ to: "/help/foundry/how-it-works", label: "How Foundry & Alloy Work" }]
+    to: "/marketplace",
+    label: "Browse Marketplace"
   }
 ];
 
@@ -289,93 +282,99 @@ export function HomePeople({ state }: { state: HomePeopleState }) {
   return <>{state.content}</>;
 }
 
-/** Product A · Foundry Front Page ("Composed like a front page", Spec pp. 4-5). */
+const totals = [
+  ["projects", "Projects", "/projects"],
+  ["people", "People", "/people"],
+  ["products", "Products", "/marketplace"],
+  ["learning", "Courses & Resources", "/learning"]
+] as const;
+const formatter = new Intl.NumberFormat("en-US");
+
+/** What the public index holds right now. Sections with nothing in them are left out, and the
+ * line appears only once at least two have something to count. */
+function IndexTotals() {
+  const { data } = usePublicMetrics();
+  const rows = data ? totals.filter(([key]) => data[key] > 0) : [];
+  if (rows.length < 2 || !data) return null;
+  return (
+    <nav className="front-totals" aria-label="In the index today">
+      <p className="foundry-kicker">In the index today</p>
+      <ul>
+        {rows.map(([key, label, to]) => (
+          <li key={key}>
+            <Link to={to}>
+              <strong>{formatter.format(data[key])}</strong>
+              <span>{label}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** Foundry's front page: a lead and its plate, the open-role index beside the other sections,
+ * the people behind the work, the two sister products, and a closing invitation. */
 export function HomeView({
   start,
   hero,
   spotlight,
   peopleState = { status: "loading" },
   nextSteps,
-  showcase,
+  roles,
   query = "",
   onQueryChange,
   onSearch
 }: {
   start: string;
   hero: ReactNode;
+  /** The lead project, when one is recruiting. Without one the plate shows the Workbench example. */
   spotlight?: ReactNode;
   peopleState?: HomePeopleState;
   nextSteps?: ReactNode;
-  showcase?: ReactNode;
+  /** Rows of the open-role index, or its loading and error states. */
+  roles?: ReactNode;
   query?: string;
   onQueryChange?: ChangeEventHandler<HTMLInputElement>;
   onSearch?: FormEventHandler<HTMLFormElement>;
 }) {
   return (
     <div className="foundry-home-page">
-      {/* Editorial Front-Page Folio Bar */}
-      <div className="foundry-folio-bar">
-        <div className="foundry-folio-inner">
-          <span>Edition · Public Evidence &amp; Role Index</span>
-          <nav aria-label="Jump to front-page sections">
-            <a href="#foundry-discovery-title">Open Roles</a>
-            <a href="#home-people">Creators</a>
-            <Link to="/marketplace">Shop</Link>
-            <a href={PLAY_ORIGIN}>Foundry Play</a>
-          </nav>
-        </div>
-      </div>
-
-      {/* 12-Column Asymmetric 7:5 Front-Page Lead Spread */}
-      <div className="foundry-home-opening">
-        <div className="foundry-home-opening-row">
+      <div className="front-sheet">
+        <div className="front-lead">
           {hero}
-          {spotlight ? (
-            spotlight
-          ) : (
-            <aside
-              className="foundry-home-spotlight foundry-home-lead-dossier"
-              aria-label="Featured Workbench Specimen"
-            >
-              <div className="foundry-dossier-head">
-                <span>Featured Specimen</span>
-                <Link to="/help/foundry/how-it-works">
-                  Inspect Alloy <ArrowUpRight size={14} />
-                </Link>
-              </div>
-              <CollaborationExample compact />
-            </aside>
-          )}
+          <aside className="front-plate" aria-label={spotlight ? "Recruiting Now" : "Workbench Example"}>
+            <p className="foundry-kicker">{spotlight ? "Recruiting now" : "Inside a team workspace"}</p>
+            {spotlight || <CollaborationExample compact />}
+          </aside>
         </div>
+        <IndexTotals />
       </div>
 
-      {/* Main 1440px Broadsheet Below the 3px+1px Double Rule */}
-      <div className="foundry-home-shell">
-        {nextSteps && <div className="foundry-home-next-steps">{nextSteps}</div>}
+      <div className="front-sheet front-body">
+        {nextSteps && <div className="front-next-steps">{nextSteps}</div>}
 
-        {/* Asymmetric 7:5 Broadsheet Spread: Open-Role Index (7 cols) + Learning & Shop Column (5 cols) */}
-        <section
-          className="foundry-front-spread"
-          aria-labelledby="foundry-discovery-title"
-        >
-          <div className="foundry-front-roles">
-            <div className="foundry-window-heading">
+        <section className="front-spread" aria-labelledby="foundry-discovery-title">
+          <div className="front-roles">
+            <header className="front-section-head">
               <div>
-                <p className="foundry-home-kicker">01 · Open Roles &amp; Active Builds</p>
+                <p className="foundry-kicker">Open roles</p>
                 <h2 id="foundry-discovery-title">Clear roles, real work, direct collaboration.</h2>
               </div>
-              <Link to="/projects">
-                View All <ArrowUpRight size={16} />
+              <Link className="text-link" to="/projects">
+                View All <ArrowRight size={16} aria-hidden="true" />
               </Link>
-            </div>
-            <p className="foundry-spread-lede">
-              Publish a project brief with explicit scope and terms, inspect real portfolios before
-              inviting collaborators, and move straight into a dedicated Alloy workspace.
-            </p>
+            </header>
+            {roles || (
+              <p className="front-sparse">
+                No open roles are listed right now. Publish a project brief with explicit scope and
+                terms and yours is the first one here.
+              </p>
+            )}
             <form
               action="/projects"
               method="get"
-              className="foundry-home-search search-input"
+              className="front-search search-input"
               role="search"
               aria-label="Find a Project"
               onSubmit={onSearch}
@@ -387,121 +386,125 @@ export function HomeView({
               <input
                 id="foundry-project-search"
                 name="search"
-                placeholder="Search projects, skills, or roles…"
+                placeholder="Search projects, skills or roles"
                 maxLength={200}
                 value={onQueryChange ? query : undefined}
                 defaultValue={onQueryChange ? undefined : query}
                 onChange={onQueryChange}
               />
               <button type="submit" aria-label="Search Projects">
-                <ArrowRight size={20} />
+                <ArrowRight size={20} aria-hidden="true" />
               </button>
             </form>
-            <nav className="foundry-discovery-topics" aria-label="Explore project topics">
+            <nav className="front-topics" aria-label="Explore project topics">
               <Link to="/projects?search=Development">Development</Link>
               <Link to="/projects?search=Design">Design</Link>
               <Link to="/projects?search=Games">Games</Link>
-              <Link to="/projects">
-                All Projects <ArrowRight size={14} />
-              </Link>
+              <Link to="/projects">All Projects</Link>
             </nav>
-            {showcase && (
-              <div className="foundry-home-featured">
-                <div className="foundry-subindex-head">
-                  <h3>
-                    <Folder size={18} />
-                    Recruiting Now
-                  </h3>
-                  <Link to="/projects">Browse Index</Link>
-                </div>
-                {showcase}
-              </div>
-            )}
           </div>
 
-          <aside
-            className="foundry-front-sidebar"
-            aria-label="Learning, Marketplace and Alloy"
-          >
+          <aside className="front-dispatches" aria-label="Learning and Marketplace">
             {dispatches.map(item => (
-              <article className="foundry-dispatch-item" key={item.index}>
-                <div className="foundry-dispatch-meta">
-                  <span className="foundry-dispatch-num">{item.index}</span>
-                  <span>{item.kicker}</span>
-                </div>
-                <h3>{item.title}</h3>
+              <article key={item.to}>
+                <p className="foundry-kicker">{item.kicker}</p>
+                <h3>
+                  <Link to={item.to}>{item.title}</Link>
+                </h3>
                 <p>{item.summary}</p>
-                <div className="foundry-dispatch-links">
-                  {item.links.map(link => (
-                    <Link className="foundry-home-link" to={link.to} key={link.to}>
-                      {link.label} <ArrowRight size={16} />
-                    </Link>
-                  ))}
-                </div>
+                <Link className="text-link" to={item.to}>
+                  {item.label} <ArrowRight size={16} aria-hidden="true" />
+                </Link>
               </article>
             ))}
           </aside>
         </section>
 
-        {/* Full-Width Broadsheet Contributor Directory: People Behind the Work */}
         {peopleState.status !== "empty" && (
-          <section className="foundry-home-people" aria-labelledby="home-people">
-            <div className="foundry-window-heading">
+          <section className="front-people" aria-labelledby="home-people">
+            <header className="front-section-head">
               <div>
-                <p className="foundry-home-kicker">05 · Verified Portfolios &amp; Credits</p>
+                <p className="foundry-kicker">Portfolios and credits</p>
                 <h2 id="home-people">People Behind the Work</h2>
               </div>
-              <Link to="/people">
-                Explore People <ArrowRight size={18} />
+              <Link className="text-link" to="/people">
+                Explore People <ArrowRight size={16} aria-hidden="true" />
               </Link>
-            </div>
-            <div className="foundry-home-people-columns">
+            </header>
+            <div className="browse-grid browse-grid-tiles front-people-set">
               <HomePeople state={peopleState} />
             </div>
           </section>
         )}
 
-        {/* Dedicated Alloy Workbench Feature (only when lead plate showed a project spotlight) */}
+        {/* With a project in the lead, the Workbench example moves down here with its explanation. */}
         {spotlight && (
-          <section
-            className="foundry-home-collaboration"
-            aria-labelledby="foundry-collaboration-heading"
-          >
-            <div className="foundry-section-copy">
-              <p className="foundry-home-kicker">06 · Alloy Precision Bench</p>
+          <section className="front-workbench" aria-labelledby="foundry-collaboration-heading">
+            <div className="front-workbench-copy">
+              <p className="foundry-kicker">After the offer</p>
               <h2 id="foundry-collaboration-heading">
-                Discussions, files, and decisions on one continuous bench.
+                Discussions, files and decisions stay with the work.
               </h2>
               <p>
-                Keep versioned builds, timestamped audio and image feedback, room threads, and
-                file-scoped task boards together inside Alloy without losing context across tools.
+                Keep versioned builds, timestamped audio and image feedback, room threads and task
+                boards together inside Alloy without losing context across tools.
               </p>
-              <Link className="foundry-home-link" to="/help/foundry/how-it-works">
-                See How Foundry and Alloy Work <ArrowRight size={16} />
+              <Link className="text-link" to="/help/foundry/how-it-works">
+                See How Foundry and Alloy Work <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
             <CollaborationExample />
           </section>
         )}
+
+        <section className="front-family" aria-labelledby="front-family-title">
+          <header className="front-section-head">
+            <div>
+              <p className="foundry-kicker">One account, three places</p>
+              <h2 id="front-family-title">The rest of Foundry</h2>
+            </div>
+          </header>
+          <div className="front-family-set">
+            <a className="front-family-play" href={playUrl("/")} suppressHydrationWarning>
+              <PlayWordmark decorative />
+              <h3>Indie games you play right in your browser.</h3>
+              <p>Free games, paid games and Play Pass, on the same account you use here.</p>
+              <span className="front-family-link">
+                Open Foundry Play <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
+            </a>
+            <Link className="front-family-alloy" to="/help/foundry/how-it-works">
+              <span className="front-family-alloy-mark">
+                <img src="/media/alloy-mark.svg?v=copper" alt="" width="34" height="34" />
+                Alloy
+              </span>
+              <h3>The workspace for the team you form here.</h3>
+              <p>
+                Hubs with Rooms, a Kanban board and the Workbench, where discussions, reviews and
+                decisions stay attached to the work.
+              </p>
+              <span className="front-family-link">
+                How Foundry and Alloy Work <ArrowRight size={16} aria-hidden="true" />
+              </span>
+            </Link>
+          </div>
+        </section>
       </div>
 
-      {/* Full-Bleed Toned Closing Colophon Band */}
-      <section className="foundry-home-closing-band" aria-labelledby="foundry-closing-heading">
-        <div className="foundry-home-closing">
-          <div className="foundry-home-closing-copy">
-            <p className="foundry-home-kicker">Open for Independent Builders</p>
-            <h2 id="foundry-closing-heading">Publish your brief, ship your tool, or open a game.</h2>
-            <p>
-              One account carries your profile across Foundry, your team workspace in Alloy, and
-              playable browser releases on Foundry Play.
-            </p>
-          </div>
-          <div className="foundry-home-actions">
+      <section className="front-closing" aria-labelledby="foundry-closing-heading">
+        <div className="front-sheet">
+          <p className="foundry-kicker">Open for independent builders</p>
+          <h2 id="foundry-closing-heading">Publish your brief, ship your tool, or open a game.</h2>
+          <p>
+            One account carries your profile across Foundry, your team workspace in Alloy, and
+            playable browser releases on Foundry Play.
+          </p>
+          <div className="front-actions">
             <Link className="button large" to={start}>
-              Start a Project <ArrowRight size={18} />
+              Start a Project <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link className="text-link" to="/marketplace">
-              Browse Marketplace <ArrowRight size={18} />
+              Browse Marketplace <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </div>
         </div>

@@ -20,7 +20,8 @@ import "../foundry-commerce.css";
 
 import { DateLabel, ErrorBox, Modal } from "./ui";
 import { InlineLoader } from "./loading/Loaders";
-import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import { BrowseCardAside, BrowseCardMain, BrowseCardTitle, BrowseFacts, BrowseMedia } from "./browse/BrowseCard";
+import { BrowseLink } from "./BrowseReturn";
 import { profilePath } from "../domain/profile-path";
 import { RatingStars } from "./StarRating";
 export const marketLabels: Record<string, string> = {
@@ -192,48 +193,63 @@ export function MarketCard({
         badge={product.demo ? "Demo" : undefined}
         priority={priority}
       />
-      <BrowseCardTitle
-        to={`/marketplace/products/${product.id}`}
-        title={product.title}
-        stretch={false}
-        action={action}
-      />
-      <p className="browse-card-secondary">
-        {creator && (
-          <>
-            <Link to={profilePath(creator)}>{creator.name}</Link> ·{" "}
-          </>
-        )}
-        {marketLabel(product.category)}
-      </p>
-      <strong className="browse-card-price">{productPrice(product)}</strong>
-      {/* Cards keep concise fact markers below price; full specs stay on detail. */}
-      {product.rating?.count ? (
-        <MarketRatingSummary rating={product.rating} />
-      ) : product.contentRating?.rating ? (
-        <RatingBadge rating={product.contentRating.rating} tags={product.contentRating.tags} size="small" />
-      ) : null}
-      {product.category === "coding-assistant-tools" && <CodingBadges product={product} />}
-      <p className="browse-card-description">{product.summary}</p>
-      <div className="market-card-footer">
-        <BrowseMetadata>
-          <span>{marketLabel(product.releaseState)}</span>
-          {product.platforms.slice(0, 3).map(platform => (
-            <span key={platform}>{platform}</span>
-          ))}
-        </BrowseMetadata>
-        {/* A preorder has no files yet; anything else downloads through inspection. */}
-        {product.releaseState !== "preorder" && (
-          <span className="market-card-trust">
-            <span className="market-card-scanned" title="Automated file inspection" aria-label="Automated file inspection" role="img">
-              <ShieldCheck size={22} weight="bold" aria-hidden="true" />
-            </span>
-            <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
-              <PackageXRayMark size={22} />
-            </span>
-          </span>
-        )}
-      </div>
+      <BrowseCardMain>
+        <BrowseCardTitle
+          to={`/marketplace/products/${product.id}`}
+          title={product.title}
+          stretch={false}
+        />
+        <p className="browse-card-secondary">
+          {creator && (
+            <>
+              <Link to={profilePath(creator)}>{creator.name}</Link> ·{" "}
+            </>
+          )}
+          {marketLabel(product.category)}
+        </p>
+        <p className="browse-card-description">{product.summary}</p>
+        {product.category === "coding-assistant-tools" && <CodingBadges product={product} />}
+      </BrowseCardMain>
+      <BrowseCardAside>
+        <strong className="browse-card-price">{productPrice(product)}</strong>
+        {/* Cards keep concise fact markers beside the price; full specs stay on detail. */}
+        {product.rating?.count ? (
+          <MarketRatingSummary rating={product.rating} />
+        ) : product.contentRating?.rating ? (
+          <RatingBadge rating={product.contentRating.rating} tags={product.contentRating.tags} size="small" />
+        ) : null}
+        <BrowseFacts
+          facts={[
+            ["Release", marketLabel(product.releaseState)],
+            product.platforms.length > 0 && ["Platform", product.platforms.slice(0, 3).join(" · ")],
+            // A preorder has no files yet; anything else downloads through inspection.
+            product.releaseState !== "preorder" && [
+              "Files",
+              <span key="trust" className="market-card-trust">
+                <span
+                  className="market-card-scanned"
+                  title="Automated file inspection"
+                  aria-label="Automated file inspection"
+                  role="img"
+                >
+                  <ShieldCheck size={18} weight="bold" aria-hidden="true" />
+                </span>
+                <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
+                  <PackageXRayMark size={18} />
+                </span>
+                Inspected
+              </span>
+            ]
+          ]}
+        />
+        <div className="browse-card-actions">
+          <BrowseLink className="text-link" to={`/marketplace/products/${product.id}`}>
+            View product
+            <ArrowRight size={16} aria-hidden="true" />
+          </BrowseLink>
+          {action}
+        </div>
+      </BrowseCardAside>
     </article>
   );
 }

@@ -1,25 +1,18 @@
-/** Self-contained so the initial document and React measure the same two-tier header. */
+/** Self-contained so the initial document and React measure the same section line.
+ * The sections collapse into the Sections drawer on phones, and whenever the sections and the
+ * account controls no longer fit on one line. */
 export function headerNeedsCollapse(header: HTMLElement) {
   const inner = header.querySelector<HTMLElement>(".site-header-inner");
   const navigation = header.querySelector<HTMLElement>("#app-navigation");
   if (!inner || !navigation) return false;
-  if (typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < 600) {
-    return true;
-  }
+  if (typeof window !== "undefined" && window.innerWidth > 0 && window.innerWidth < 720) return true;
   const style = getComputedStyle(inner);
-  if (style.display === "grid") return true;
-  // Two-tier editorial masthead: .site-navigation sits on its own full-width 48px ruled row below the 76px masthead.
   const available =
     inner.clientWidth - parseFloat(style.paddingLeft || "0") - parseFloat(style.paddingRight || "0");
   if (available <= 0) return false;
-  if (style.flexDirection === "column") {
-    return available < 560;
-  }
-  const brand = header.querySelector<HTMLElement>(".brand");
   const account =
     header.querySelector<HTMLElement>(".header-actions") ||
     header.querySelector<HTMLElement>(".header-account-slot");
-  if (!brand) return false;
   const probe = navigation.cloneNode(true) as HTMLElement;
   probe.removeAttribute("id");
   probe.dataset.open = "false";
@@ -29,13 +22,11 @@ export function headerNeedsCollapse(header: HTMLElement) {
   probe.setAttribute("aria-hidden", "true");
   probe.inert = true;
   inner.appendChild(probe);
-  const required =
-    probe.getBoundingClientRect().width +
-    brand.getBoundingClientRect().width +
-    (account?.getBoundingClientRect().width || 0);
-  const gaps = parseFloat(style.columnGap || "24") * 2;
+  // 44px keeps room for the mark that appears beside the sections once the page scrolls.
+  const required = probe.getBoundingClientRect().width + (account?.getBoundingClientRect().width || 0) + 44;
+  const gap = parseFloat(style.columnGap || "24");
   probe.remove();
-  return required + gaps > available;
+  return required + gap * 2 > available;
 }
 
 /** Runs directly after the initial header, without waiting for the app bundle. */

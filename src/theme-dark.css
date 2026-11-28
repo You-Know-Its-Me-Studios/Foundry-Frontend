@@ -1,9 +1,0 @@
-/* The startup theme store writes the shared palette. These values keep native
- * controls and document colors usable when the startup script is unavailable. */
-:root {
-  --theme-shadow: #1f262326;
-  --theme-backdrop: #1f262366;
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-}

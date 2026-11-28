@@ -6,7 +6,7 @@ import type { MemberSession, LearningSession } from "../domain/expansion";
 import { label, dollars, recordPath } from "./ExpansionUI";
 import { Badge, useViewerTimeZone } from "./ui";
 import { useApp } from "../app/state";
-import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import { BrowseCardAside, BrowseCardMain, BrowseCardTitle, BrowseFacts, BrowseMedia } from "./browse/BrowseCard";
 import { ChallengeCard } from "./ChallengeCard";
 import { profilePath } from "../domain/profile-path";
 export function SessionCard(props: {
@@ -61,36 +61,43 @@ function TimedSessionCard({
           }
           badge={session.demo ? "Demo" : undefined}
         />
-        <BrowseCardTitle to={recordPath("sessions", session.id)} title={session.title} />
-        {creator && (
-          <p className="browse-card-secondary">
-            <Link to={profilePath(creator)}>{creator.name}</Link>
-          </p>
-        )}
-        <strong className="browse-card-price">
-          {session.price.amount ? dollars(session.price.amount) : "Free"}
-        </strong>
-        <p className="browse-card-description">{session.summary}</p>
-        <BrowseMetadata>
-          <span>{label(session.kind)}</span>
-          {hasDate && (
-            <span>
-              {date.toLocaleString("en-US", {
-                weekday: "short",
-                hour: "numeric",
-                minute: "2-digit",
-                timeZoneName: "short",
-                timeZone
-              })}
-            </span>
+        <BrowseCardMain>
+          <BrowseCardTitle to={recordPath("sessions", session.id)} title={session.title} />
+          {creator && (
+            <p className="browse-card-secondary">
+              <Link to={profilePath(creator)}>{creator.name}</Link>
+            </p>
           )}
-        </BrowseMetadata>
-        <div className="browse-card-actions">
-          <BrowseLink className="text-link" to={recordPath("sessions", session.id)}>
-            View Session
-            <ArrowRight size={15} />
-          </BrowseLink>
-        </div>
+          <p className="browse-card-description">{session.summary}</p>
+        </BrowseCardMain>
+        <BrowseCardAside>
+          <strong className="browse-card-price">
+            {session.price.amount ? dollars(session.price.amount) : "Free"}
+          </strong>
+          <BrowseFacts
+            facts={[
+              ["Type", label(session.kind)],
+              hasDate && [
+                "When",
+                date.toLocaleString("en-US", {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                  hour: "numeric",
+                  minute: "2-digit",
+                  timeZoneName: "short",
+                  timeZone
+                })
+              ]
+            ]}
+          />
+          <div className="browse-card-actions">
+            <BrowseLink className="text-link" to={recordPath("sessions", session.id)}>
+              View session
+              <ArrowRight size={16} aria-hidden="true" />
+            </BrowseLink>
+          </div>
+        </BrowseCardAside>
       </article>
     );
   return (

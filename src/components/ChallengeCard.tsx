@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen } from "@/components/icons";
 import { useApp } from "../app/state";
 import type { LearningChallenge } from "../domain/expansion";
 import { BrowseLink } from "./BrowseReturn";
-import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import { BrowseCardAside, BrowseCardMain, BrowseCardTitle, BrowseFacts, BrowseMedia } from "./browse/BrowseCard";
 import { listingImageIds } from "./ListingImages";
 import { dollars, recordPath } from "./ExpansionUI";
 import { profilePath } from "../domain/profile-path";
@@ -35,23 +35,25 @@ export function ChallengeCard({
           fallback={<BookOpen size={42} weight="thin" />}
           badge={challenge.demo ? "Demo" : undefined}
         />
-        <BrowseCardTitle to={to} title={challenge.title} />
-        {creator && (
-          <p className="browse-card-secondary">
-            <Link to={profilePath(creator)}>{creator.name}</Link>
-          </p>
-        )}
-        <strong className="browse-card-price">{price}</strong>
-        <p className="browse-card-description">{challenge.summary}</p>
-        <BrowseMetadata>
-          <span>Challenge</span>
-        </BrowseMetadata>
-        <div className="browse-card-actions">
-          <BrowseLink className="text-link" to={to}>
-            View Challenge
-            <ArrowRight size={15} />
-          </BrowseLink>
-        </div>
+        <BrowseCardMain>
+          <BrowseCardTitle to={to} title={challenge.title} />
+          {creator && (
+            <p className="browse-card-secondary">
+              <Link to={profilePath(creator)}>{creator.name}</Link>
+            </p>
+          )}
+          <p className="browse-card-description">{challenge.summary}</p>
+        </BrowseCardMain>
+        <BrowseCardAside>
+          <strong className="browse-card-price">{price}</strong>
+          <BrowseFacts facts={[["Type", "Challenge"]]} />
+          <div className="browse-card-actions">
+            <BrowseLink className="text-link" to={to}>
+              View challenge
+              <ArrowRight size={16} aria-hidden="true" />
+            </BrowseLink>
+          </div>
+        </BrowseCardAside>
       </article>
     );
   return (

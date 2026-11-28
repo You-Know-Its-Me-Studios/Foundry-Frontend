@@ -13,7 +13,13 @@ import {
   FEW_RESULTS
 } from "../components/browse/BrowseLayout";
 import { BrowseQuickFilters, type QuickFilter } from "../components/browse/BrowseFilters";
-import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "../components/browse/BrowseCard";
+import {
+  BrowseCardAside,
+  BrowseCardMain,
+  BrowseCardTitle,
+  BrowseFacts,
+  BrowseMedia
+} from "../components/browse/BrowseCard";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { useExpansion } from "../app/expansion";
@@ -636,21 +642,28 @@ export function CourseBookmarkGallery() {
                     >
                       <CourseThumbnail browse courseId={course.id} fileId={course.thumbnailId} />
                     </BrowseMedia>
-                    <BrowseCardTitle
-                      to={coursePath(course.id)}
-                      title={course.title}
-                      action={
+                    <BrowseCardMain>
+                      <BrowseCardTitle to={coursePath(course.id)} title={course.title} />
+                      <p className="browse-card-description">{course.summary}</p>
+                    </BrowseCardMain>
+                    <BrowseCardAside>
+                      <BrowseFacts
+                        facts={[
+                          !!course.difficulty && ["Level", difficultyLabel(course.difficulty)],
+                          ["Format", "Self-Paced Course"]
+                        ]}
+                      />
+                      <div className="browse-card-actions">
+                        <Link className="text-link" to={coursePath(course.id)}>
+                          View course
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
                         <CourseBookmarkButton
                           course={course}
                           onChange={() => void state.refresh({ background: true })}
                         />
-                      }
-                    />
-                    <p className="browse-card-description">{course.summary}</p>
-                    <BrowseMetadata>
-                      {difficultyLabel(course.difficulty)}
-                      <span>Self-Paced Course</span>
-                    </BrowseMetadata>
+                      </div>
+                    </BrowseCardAside>
                   </article>
                 ) : (
                   <article className="browse-card course-unavailable-bookmark" key={course.id}>

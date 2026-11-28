@@ -7,7 +7,7 @@ import type { MediaAttachment } from "../../domain/models";
 // Cards also appear outside browse pages (profile sidebars, home), so they bring their own styles.
 import "./browse.css";
 
-/** Presentation only. Opaque neutral well with caption outside the media frame (zero badges stamped over art). */
+/** The sample beside a listing: the work itself, with its caption set outside the image. */
 export function BrowseMedia({
   to,
   src,
@@ -109,4 +109,31 @@ export function BrowseCardTitle({
 
 export function BrowseMetadata({ children }: { children: ReactNode }) {
   return <div className="browse-metadata">{children}</div>;
+}
+
+/** A listing reads as one row of an index: sample, then title and summary, then the facts a
+ * reader compares (`BrowseCardAside`), then one action. In a narrow column the same parts stack. */
+export function BrowseCardMain({ children }: { children: ReactNode }) {
+  return <div className="browse-card-main">{children}</div>;
+}
+export function BrowseCardAside({ children }: { children: ReactNode }) {
+  return <div className="browse-card-aside">{children}</div>;
+}
+type Fact = readonly [string, ReactNode];
+/** Factual metadata as a short definition list. Rows without a value are left out. */
+export function BrowseFacts({ facts }: { facts: readonly (Fact | false | "" | undefined | null)[] }) {
+  const rows = facts.filter(
+    (fact): fact is Fact => !!fact && fact[1] !== undefined && fact[1] !== null && fact[1] !== "" && fact[1] !== false
+  );
+  if (!rows.length) return null;
+  return (
+    <dl className="browse-facts">
+      {rows.map(([term, value]) => (
+        <div key={term}>
+          <dt>{term}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
 }

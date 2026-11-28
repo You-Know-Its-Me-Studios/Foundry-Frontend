@@ -1,5 +1,3 @@
-
-
 @media (max-width: 1000px) {
   .app-content
     :is(
@@ -163,48 +161,6 @@
     font-size: max(16px, 1em);
   }
 
-  /* Existing navigation becomes distinct, thumb-sized destinations rather than a squeezed header. */
-  .site-header-inner {
-    padding-inline: 16px;
-    gap: 12px;
-  }
-  .site-header .primary-navigation {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .site-header :is(.primary-navigation a, .secondary-navigation a) {
-    min-height: 48px;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--foundry-radius, 8px);
-    background: var(--panel);
-  }
-  .site-header .secondary-navigation {
-    gap: 8px;
-  }
-  .site-header .header-actions {
-    gap: 8px;
-  }
-  .site-header .icon-button {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  .workspace-navigation {
-    padding: 12px 16px;
-  }
-  .workspace-navigation-heading {
-    align-items: flex-start;
-  }
-  .workspace-navigation-toggle {
-    min-height: 44px;
-    max-width: 75%;
-  }
-  .workspace-navigation[data-open="true"] nav a {
-    min-height: 48px;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--foundry-radius, 8px);
-  }
   .app-content .browse-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -365,9 +321,6 @@
 }
 
 @media (max-width: 420px) {
-  .site-header .brand .foundry-wordmark {
-    height: 34px;
-  }
   .app-content .page-head > .actions > .button {
     flex: 1 1 130px;
   }
@@ -394,10 +347,6 @@
 /* Touch screens: every navigation link and icon control gets a 44px target
    (WCAG 2.5.5 / platform guidance). Alloy applies the same rule in alloy.css. */
 @media (pointer: coarse) {
-  .site-header .brand,
-  .site-navigation a,
-  .primary-navigation a,
-  .secondary-navigation a,
   .foundry-footer a,
   .back-link,
   .browse-card-title a {
@@ -410,26 +359,6 @@
   .browse-card .save-button {
     min-width: 44px;
     min-height: 44px;
-  }
-}
-
-/* The top bar fits phone widths: tighter edges and gaps. */
-@media (max-width: 600px) {
-  .site-header .site-header-inner {
-    padding-inline: 10px;
-    gap: 6px;
-  }
-  .site-header .header-actions {
-    gap: 4px;
-  }
-}
-@media (max-width: 360px) {
-  .site-header .site-header-inner {
-    padding-inline: 8px;
-    gap: 4px;
-  }
-  .site-header .brand .foundry-wordmark {
-    height: 34px;
   }
 }
 
@@ -477,43 +406,6 @@
     overflow-wrap: break-word;
   }
 }
-/* Appearance and Feedback live in the navigation menu on the narrowest phones, so the top bar
- * holds only the menu, the wordmark and the account actions. */
-.mobile-nav-utilities {
-  display: none;
-}
-@media (max-width: 480px) {
-  .site-header .brand .foundry-wordmark {
-    width: auto;
-    height: 28px;
-  }
-  .site-header .header-mobile-overflow-item {
-    display: none;
-  }
-  .site-header .mobile-nav-utilities {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  .site-header .mobile-nav-utility {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-  }
-  .site-header .header-account-slot {
-    min-inline-size: 0;
-  }
-  .site-header .header-sign-in {
-    min-height: 40px;
-    padding-inline: 10px;
-    font-size: 13px;
-    white-space: nowrap;
-  }
-}
 /* Phones and tablets: browse toolbar buttons keep a 44px touch target. */
 @media (max-width: 768px) {
   .app-content .browse-toolbar:has(.browse-result-count) .browse-actions .button {
@@ -534,6 +426,7 @@
       /* Tabs, section strips and anchor navigation */
       .tab-bar,
       .section-navigation-strip,
+      .workspace-navigation nav,
       .folder-anchor-nav,
       .anchor-nav,
       .creator-analytics-tabs,

@@ -1,4 +1,4 @@
-/* Uses the shared theme tokens, which theme-dark.css redefines for dark mode. */
+/* Uses the shared theme tokens, which each surface's theme redefines for dark mode. */
 .maintenance-notice {
   display: flex;
   align-items: flex-start;

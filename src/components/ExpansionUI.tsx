@@ -1,6 +1,6 @@
 import { safeTaskReturn } from "./MembershipTools";
 import { mergeView, useRelatedData } from "../app/data";
-import { BrowseMedia, BrowseCardTitle, BrowseMetadata } from "./browse/BrowseCard";
+import { BrowseCardAside, BrowseCardMain, BrowseCardTitle, BrowseFacts, BrowseMedia } from "./browse/BrowseCard";
 import { BrowseLink } from "./BrowseReturn";
 import { BookOpen } from "@/components/icons";
 import { buttonVariants } from "@/components/ui/button";
@@ -308,25 +308,37 @@ export function ResourceCard({
           fallback={<BookOpen size={42} weight="thin" />}
           badge={r.demo ? "Demo" : undefined}
         />
-        <BrowseCardTitle to={recordPath("resources", r.id)} title={r.title} />
-        {(r.authorKind === "foundry" || author) && (
-          <p className="browse-card-secondary">
-            {r.authorKind === "foundry" ? "Foundry" : author?.name}
-          </p>
-        )}
-        <strong className="browse-card-price">
-          {r.access === "free"
-            ? "Free"
-            : r.plusIncluded
-              ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
-              : dollars(r.price.amount)}
-        </strong>
-        <p className="browse-card-description">{r.summary}</p>
-        <BrowseMetadata>
-          <span>{resourceTypeLabel(r.kind)}</span>
-          <span>{label(r.difficulty)}</span>
-          <span>{label(r.format)}</span>
-        </BrowseMetadata>
+        <BrowseCardMain>
+          <BrowseCardTitle to={recordPath("resources", r.id)} title={r.title} />
+          {(r.authorKind === "foundry" || author) && (
+            <p className="browse-card-secondary">
+              {r.authorKind === "foundry" ? "Foundry" : author?.name}
+            </p>
+          )}
+          <p className="browse-card-description">{r.summary}</p>
+        </BrowseCardMain>
+        <BrowseCardAside>
+          <strong className="browse-card-price">
+            {r.access === "free"
+              ? "Free"
+              : r.plusIncluded
+                ? `${r.price.amount > 0 ? dollars(r.price.amount) + " · " : ""}Included With Plus and Pro`
+                : dollars(r.price.amount)}
+          </strong>
+          <BrowseFacts
+            facts={[
+              ["Type", resourceTypeLabel(r.kind)],
+              ["Level", label(r.difficulty)],
+              ["Format", label(r.format)]
+            ]}
+          />
+          <div className="browse-card-actions">
+            <BrowseLink className="text-link" to={recordPath("resources", r.id)}>
+              Open resource
+              <ArrowRight size={16} aria-hidden="true" />
+            </BrowseLink>
+          </div>
+        </BrowseCardAside>
       </article>
     );
   return (

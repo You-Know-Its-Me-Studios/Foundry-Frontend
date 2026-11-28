@@ -1,70 +1,52 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link, NavLink } from "../components/ApplicationNavigation";
-import { ArrowUpRight, CaretDown } from "@/components/icons";
+import { CaretDown } from "@/components/icons";
 import { publicDestination } from "../domain/workspace-navigation";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
 
+const sections = [
+  ["/projects", "Projects"],
+  ["/people", "People"],
+  ["/marketplace", "Marketplace"],
+  ["/learning", "Learning"]
+] as const;
+const guides = [
+  ["/help/foundry/how-it-works", "How It Works"],
+  ["/pricing", "Pricing"]
+] as const;
+
+/** The section line: Foundry's four sections, then the two guides, then a member's own Workspace. */
 export function HeaderNavigation({
   pathname,
   open = false,
   signedIn = false,
-  alloy,
-  unread = 0,
-  unreadError,
   children
 }: {
   pathname: string;
   open?: boolean;
-  /** Signed-in members also reach their Workspace from the main navigation. */
+  /** Signed-in members also reach their Workspace from the section line. */
   signedIn?: boolean;
-  /** Supplied only once the signed-in account is confirmed to have Alloy access. */
-  alloy?: string;
-  unread?: number;
-  unreadError?: string;
   children?: ReactNode;
 }) {
   const current = publicDestination(pathname, signedIn);
+  const link = (path: string, title: string, className?: string) => (
+    <Link
+      key={path}
+      to={path}
+      prefetch="intent"
+      className={[className, current === path ? "active" : ""].filter(Boolean).join(" ") || undefined}
+      aria-current={current === path ? "page" : undefined}
+    >
+      {title}
+    </Link>
+  );
   return (
     <div id="app-navigation" className="site-navigation" data-open={open}>
       <nav className="primary-navigation" aria-label="Main Navigation">
-        {[
-          ["/projects", "Projects"],
-          ["/people", "People"],
-          ["/marketplace", "Marketplace"],
-          ["/learning", "Learning"],
-          ["/help/foundry/how-it-works", "How It Works"],
-          ["/pricing", "Pricing"],
-          ...(signedIn ? [["/workspace", "Workspace"]] : [])
-        ].map(([path, title]) => (
-          <Link
-            key={path}
-            to={path}
-            prefetch="intent"
-            className={current === path ? "active" : undefined}
-            aria-current={current === path ? "page" : undefined}
-          >
-            {title}
-          </Link>
-        ))}
-        {alloy && (
-          <a
-            href={alloy}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="alloy-entry"
-            aria-label={`Alloy, opens in a new tab${unreadError ? ", Unread Count Unavailable" : unread ? `, ${unread} unread messages` : ""}`}
-            title={unreadError || "Open Alloy in a New Tab"}
-          >
-            <span>Alloy</span>
-            <ArrowUpRight size={15} aria-hidden="true" />
-            {unread > 0 && !unreadError && (
-              <span className="alloy-entry-unread" aria-hidden="true">
-                {unread > 99 ? "99+" : unread}
-              </span>
-            )}
-          </a>
-        )}
+        {sections.map(([path, title]) => link(path, title, "site-section"))}
+        {guides.map(([path, title]) => link(path, title))}
+        {signedIn && link("/workspace", "Workspace", "site-workspace-entry")}
       </nav>
       {children}
     </div>

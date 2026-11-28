@@ -4,7 +4,13 @@ import { ArrowRight, BookmarkSimple } from "@/components/icons";
 import { useRecruitment } from "../useRecruitment";
 import { projectCoverMediaId } from "../../domain/project-media";
 import { BrowseLink } from "../BrowseReturn";
-import { BrowseMedia, BrowseCardTitle } from "../browse/BrowseCard";
+import {
+  BrowseCardAside,
+  BrowseCardMain,
+  BrowseCardTitle,
+  BrowseFacts,
+  BrowseMedia
+} from "../browse/BrowseCard";
 import { weeklyLabel } from "../../domain/collaboration";
 import { enumLabel, uiLabel } from "../../domain/labels";
 import { Link, useNavigate } from "../ApplicationNavigation";
@@ -238,42 +244,21 @@ function ProjectBrowseCard({
     openRoleCount === 1
       ? singleRole?.title || (project.openRoleTitles && project.openRoleTitles[0])
       : undefined;
-  const footerSummary = [
-    enumLabel(project.stage),
-    project.earlyAccess ? "Early Access" : "",
-    openRoleCount === 1 && singleRoleTitle
-      ? `Seeking ${singleRoleTitle}`
-      : openRoleCount > 0
-        ? `${openRoleCount} ${openRoleCount === 1 ? "Open Role" : "Open Roles"}`
-        : ""
-  ]
-    .filter(Boolean)
-    .join(" · ");
   const hasVisualEvidence =
     !!projectCoverMediaId(project) ||
     (!!project.cover && (project.preview === "image" || project.preview === "product"));
-  const evidenceCaption = project.evidence?.[0]?.title
-    ? project.evidence[0].title
-    : hasVisualEvidence
-      ? [enumLabel(project.stage), project.earlyAccess ? "Early Access" : ""].filter(Boolean).join(" · ")
-      : "No public build yet";
+  const evidenceCaption = project.evidence?.[0]?.title || (hasVisualEvidence ? "" : "No public build yet");
+  const seeking = singleRoleTitle
+    ? singleRoleTitle
+    : (project.openRoleTitles?.length ? project.openRoleTitles : openRoles.map(role => role.title))
+        .slice(0, 3)
+        .join(" · ");
+  const roleLink = matchedByFilter || singleRole;
   const shared = useSharedElements(`/projects/${project.id}`);
   return (
     <article
       className={`browse-card browse-project-card${compact ? " browse-card-compact" : gallery ? " browse-card-gallery" : ""}`}
     >
-      {/* Stop 1: Project name link (explicit link; never swallows sibling links) */}
-      <BrowseCardTitle
-        to={`/projects/${project.id}`}
-        title={project.name}
-        titleStyle={shared.text(SHARED_ELEMENTS.projectTitle)}
-        link={shared.link}
-        stretch={false}
-        action={<SaveButton kind="project" targetId={project.id} compact />}
-      />
-      {/* Stop 2: One-sentence description */}
-      <p className="browse-card-description">{project.tagline}</p>
-      {/* Stop 3: Inspectable work evidence in opaque neutral well with permanent caption below */}
       <BrowseMedia
         to={`/projects/${project.id}`}
         style={shared.element(SHARED_ELEMENTS.projectArtwork)}
@@ -286,35 +271,56 @@ function ProjectBrowseCard({
         }
         alt={project.coverAlt || ""}
         kind={project.preview === "product" ? "product" : "image"}
-        caption={evidenceCaption}
+        caption={evidenceCaption || undefined}
         badge={project.demo ? "Sample" : undefined}
-        fallback={<span className="browse-no-build">No public build yet</span>}
+        fallback={<span className="browse-no-build">{project.name.slice(0, 2)}</span>}
       />
-      <ProjectPulsePill pulse={project.pulse} />
-      {/* Stop 4: Truthful stage/recruiting summary + sibling role inspection links (non-overlapping hit boxes) */}
-      <div className="browse-project-roles">
-        <span className="browse-card-footer">{footerSummary}</span>
-        {matchedByFilter ? (
-          <BrowseLink
-            className="browse-role-link"
-            to={`/projects/${project.id}/roles/${matchedByFilter.id}`}
-          >
-            Inspect role: {matchedByFilter.title}
-          </BrowseLink>
-        ) : singleRole ? (
-          <BrowseLink
-            className="browse-role-link"
-            to={`/projects/${project.id}/roles/${singleRole.id}`}
-          >
-            Inspect role
-          </BrowseLink>
-        ) : null}
-        {openRoleCount > 1 && (
-          <BrowseLink className="browse-all-roles-link" to={`/projects/${project.id}?tab=roles`}>
-            All {openRoleCount} roles
-          </BrowseLink>
+      <BrowseCardMain>
+        <BrowseCardTitle
+          to={`/projects/${project.id}`}
+          title={project.name}
+          titleStyle={shared.text(SHARED_ELEMENTS.projectTitle)}
+          link={shared.link}
+          stretch={false}
+        />
+        <p className="browse-card-description">{project.tagline}</p>
+        {openRoleCount > 0 && seeking && (
+          <p className="browse-card-seeking">
+            <span>Seeking</span> {seeking}
+          </p>
         )}
-      </div>
+      </BrowseCardMain>
+      <BrowseCardAside>
+        <BrowseFacts
+          facts={[
+            [
+              "Stage",
+              [enumLabel(project.stage), project.earlyAccess ? "Early Access" : ""].filter(Boolean).join(" · ")
+            ],
+            openRoleCount > 0 && ["Open roles", String(openRoleCount)],
+            !!pulseLabel(project.pulse) && ["Activity", <ProjectPulsePill key="pulse" pulse={project.pulse} />]
+          ]}
+        />
+        <div className="browse-card-actions">
+          {roleLink ? (
+            <BrowseLink className="text-link" to={`/projects/${project.id}/roles/${roleLink.id}`}>
+              {matchedByFilter ? `View role: ${matchedByFilter.title}` : "View role"}
+              <ArrowRight size={16} aria-hidden="true" />
+            </BrowseLink>
+          ) : openRoleCount > 1 ? (
+            <BrowseLink className="text-link" to={`/projects/${project.id}?tab=roles`}>
+              View {openRoleCount} roles
+              <ArrowRight size={16} aria-hidden="true" />
+            </BrowseLink>
+          ) : (
+            <BrowseLink className="text-link" to={`/projects/${project.id}`} {...shared.link}>
+              View project
+              <ArrowRight size={16} aria-hidden="true" />
+            </BrowseLink>
+          )}
+          <SaveButton kind="project" targetId={project.id} compact />
+        </div>
+      </BrowseCardAside>
     </article>
   );
 }
@@ -458,66 +464,87 @@ export function PersonCard({
     <article
       className={`browse-card browse-person-card${compact ? " browse-card-compact" : ""}${variant === "gallery" ? " browse-card-gallery" : ""}`}
     >
-      <header className="browse-person-header">
-        <BrowseLink to={profilePath(person)} tabIndex={-1} aria-hidden="true" {...shared.link}>
-          <Avatar person={person} size="portrait" style={shared.element(SHARED_ELEMENTS.personAvatar)} />
-        </BrowseLink>
-        <h2>
-          <BrowseLink to={profilePath(person)} {...shared.link} className="card-link">
-            {nameStyle ? <span style={nameStyle}>{person.name}</span> : person.name}
-          </BrowseLink>
-        </h2>
-        <SaveButton kind="person" targetId={person.id} compact />
-      </header>
-      {(person.headline || person.bio) && (
-        <p className="browse-card-description">{person.headline || person.bio}</p>
-      )}
-      {!!person.disciplines.length && (
-        <ul className="browse-person-tags" aria-label="Disciplines">
-          {person.disciplines.slice(0, 3).map(discipline => (
-            <li key={discipline}>{enumLabel(discipline)}</li>
-          ))}
-        </ul>
-      )}
-      <div className="browse-person-signals">
-        {/* An unset availability is left off the card. */}
-        {(availability || person.hours > 0) && (
-          <span className="browse-person-availability" data-availability={person.availability}>
-            {[availability, person.hours > 0 ? `${person.hours} hrs/wk` : ""]
-              .filter(Boolean)
-              .join(" · ")}
-          </span>
+      <BrowseLink
+        className="browse-person-portrait"
+        to={profilePath(person)}
+        tabIndex={-1}
+        aria-hidden="true"
+        {...shared.link}
+      >
+        <Avatar person={person} size="portrait" style={shared.element(SHARED_ELEMENTS.personAvatar)} />
+      </BrowseLink>
+      <BrowseCardMain>
+        <div className="browse-card-title">
+          <h2>
+            <BrowseLink to={profilePath(person)} {...shared.link}>
+              {nameStyle ? <span style={nameStyle}>{person.name}</span> : person.name}
+            </BrowseLink>
+          </h2>
+        </div>
+        {(person.headline || person.bio) && (
+          <p className="browse-card-description">{person.headline || person.bio}</p>
         )}
-        {person.demo && <span className="browse-person-demo">Sample</span>}
-      </div>
-      <div className="browse-card-actions">
-        <Link className="text-link" to={profilePath(person)} {...shared.link}>
-          View Profile <Arrow />
-        </Link>
-        {actor?.id !== person.id && !blocked && (
-          <button
-            type="button"
-            className="text-link"
-            aria-label={`Message ${person.name}`}
-            onClick={() => {
-              if (!actor) {
-                navigate(`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`);
-                return;
-              }
-              openMessages({
-                person: {
-                  id: person.id,
-                  name: person.name,
-                  avatar: person.avatar,
-                  avatarMediaId: person.avatarMediaId
+        {!!person.disciplines.length && (
+          <ul className="browse-person-tags" aria-label="Disciplines">
+            {person.disciplines.slice(0, 3).map(discipline => (
+              <li key={discipline}>{enumLabel(discipline)}</li>
+            ))}
+          </ul>
+        )}
+      </BrowseCardMain>
+      <BrowseCardAside>
+        <BrowseFacts
+          facts={[
+            // An unset availability is left off the card.
+            !!availability && [
+              "Availability",
+              <span
+                key="availability"
+                className="browse-person-availability"
+                data-availability={person.availability}
+              >
+                {availability}
+              </span>
+            ],
+            person.hours > 0 && ["Time", `${person.hours} hrs/wk`],
+            !!person.demo && [
+              "Listing",
+              <span key="demo" className="browse-person-demo">
+                Sample
+              </span>
+            ]
+          ]}
+        />
+        <div className="browse-card-actions">
+          <Link className="text-link" to={profilePath(person)} {...shared.link}>
+            View profile <Arrow />
+          </Link>
+          {actor?.id !== person.id && !blocked && (
+            <button
+              type="button"
+              className="text-link"
+              aria-label={`Message ${person.name}`}
+              onClick={() => {
+                if (!actor) {
+                  navigate(`/sign-in?next=${encodeURIComponent(location.pathname + location.search)}`);
+                  return;
                 }
-              });
-            }}
-          >
-            Message
-          </button>
-        )}
-      </div>
+                openMessages({
+                  person: {
+                    id: person.id,
+                    name: person.name,
+                    avatar: person.avatar,
+                    avatarMediaId: person.avatarMediaId
+                  }
+                });
+              }}
+            >
+              Message
+            </button>
+          )}
+          <SaveButton kind="person" targetId={person.id} compact />
+        </div>
+      </BrowseCardAside>
     </article>
   );
 }

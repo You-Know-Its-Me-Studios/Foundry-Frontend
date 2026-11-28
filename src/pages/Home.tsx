@@ -1,17 +1,69 @@
 import { useState } from "react";
-import { useNavigate } from "../components/ApplicationNavigation";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
 import { RelatedData, useRouteData } from "../app/data";
 import { useExpansion } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
 import { ErrorBox, PersonCard, ProjectCard } from "../components/ui";
 import { authenticationPath } from "../domain/application";
+import { isRecruitingRole, weeklySummary } from "../domain/collaboration";
 import { homeProjects, projectSearchPath } from "../domain/home";
+import { enumLabel } from "../domain/labels";
+import type { Project, Role } from "../domain/models";
 import { HomeView, type HomePeopleState } from "../home/HomeView";
 import { HomeHero } from "../home/HomeHero";
 import { NextSteps } from "../onboarding/NextSteps";
 
 import { SectionLoader } from "../components/loading/Loaders";
+
+/** One open role as a row of the front page's index: the role, its project, and the terms a
+ * reader weighs before opening it. Only facts the role's own record supplies are shown. */
+function RoleRow({ project, role, index }: { project: Project; role: Role; index: number }) {
+  const commitment = role.terms ? weeklySummary(role.terms) : "";
+  const compensation = role.compensation?.kinds?.length
+    ? role.compensation.kinds.map(enumLabel).join(" · ")
+    : "";
+  const to = `/projects/${project.id}/roles/${role.id}`;
+  return (
+    <li className="front-role">
+      <span className="front-role-number" aria-hidden="true">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      <div className="front-role-copy">
+        <h3>
+          <Link to={to}>{role.title}</Link>
+        </h3>
+        <p>
+          <Link to={`/projects/${project.id}`}>{project.name}</Link>
+          {project.tagline ? ` · ${project.tagline}` : ""}
+        </p>
+      </div>
+      <dl className="front-role-facts">
+        {role.discipline && (
+          <div>
+            <dt>Discipline</dt>
+            <dd>{enumLabel(role.discipline)}</dd>
+          </div>
+        )}
+        {commitment && (
+          <div>
+            <dt>Commitment</dt>
+            <dd>{commitment}</dd>
+          </div>
+        )}
+        {compensation && (
+          <div>
+            <dt>Compensation</dt>
+            <dd>{compensation}</dd>
+          </div>
+        )}
+      </dl>
+      <Link className="text-link front-role-action" to={to}>
+        View role <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+    </li>
+  );
+}
 
 export function Home() {
   const { data, services, mfaChallenge } = useApp(),
@@ -47,28 +99,32 @@ export function Home() {
             content: (
               <RelatedData related={people.data.related}>
                 {publicPeople.map(profile => (
-                  <PersonCard key={profile.id} person={profile} />
+                  <PersonCard key={profile.id} person={profile} variant="gallery" />
                 ))}
               </RelatedData>
             )
           }
         : { status: "empty" };
-  const featured = homeProjects(data.projects, data.roles, excludedProjectOwners, route.counts).map(
-    ({ project }) => project
-  );
-  // The first recruiting project sits beside the hero; up to three more fill the discovery row.
-  const [lead, ...more] = featured;
+  const featured = homeProjects(data.projects, data.roles, excludedProjectOwners, route.counts);
+  // The first recruiting project sits beside the lead as its plate.
+  const lead = featured[0]?.project;
+  // Every recruiting role of the featured projects, up to six rows.
+  const openRoles = featured
+    .flatMap(({ project }) =>
+      data.roles
+        .filter(
+          role =>
+            role.projectId === project.id &&
+            isRecruitingRole(project, role, route.counts?.[`role:${role.id}`] || 0)
+        )
+        .map(role => ({ project, role }))
+    )
+    .slice(0, 6);
   return (
     <HomeView
       start={start}
       hero={<HomeHero start={start} />}
-      spotlight={
-        lead ? (
-          <aside className="foundry-home-spotlight" aria-label="Recruiting Now">
-            <ProjectCard project={lead} variant="spotlight" />
-          </aside>
-        ) : undefined
-      }
+      spotlight={lead ? <ProjectCard project={lead} variant="spotlight" /> : undefined}
       peopleState={peopleState}
       nextSteps={<NextSteps key={data.session.profileId || "public"} dismissible />}
       query={query}
@@ -77,28 +133,22 @@ export function Home() {
         event.preventDefault();
         navigate(projectSearchPath(query));
       }}
-      showcase={
+      roles={
         route.error ? (
-          <div className="foundry-home-load-state">
+          <div className="front-load-state">
             <ErrorBox error={route.error} />
-            <button
-              type="button"
-              className="foundry-home-link"
-              onClick={() => void route.refresh()}
-            >
-              Retry Projects <ArrowRight size={16} />
+            <button type="button" className="text-link" onClick={() => void route.refresh()}>
+              Retry Projects <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
         ) : route.loading && !featured.length ? (
-          <SectionLoader className="foundry-home-loading" label="Loading Projects…" />
-        ) : more.length ? (
-          <ul className="foundry-project-row" data-count={Math.min(more.length, 3)} aria-label="More Projects Recruiting Now">
-            {more.slice(0, 3).map(project => (
-              <li key={project.id}>
-                <ProjectCard project={project} variant="gallery" />
-              </li>
+          <SectionLoader className="front-loading" label="Loading Open Roles…" />
+        ) : openRoles.length ? (
+          <ol className="front-role-index" aria-label="Open Roles">
+            {openRoles.map(({ project, role }, index) => (
+              <RoleRow key={role.id} project={project} role={role} index={index} />
             ))}
-          </ul>
+          </ol>
         ) : undefined
       }
     />

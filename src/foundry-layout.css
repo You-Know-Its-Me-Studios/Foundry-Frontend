@@ -1,88 +1,110 @@
-/* Product A · Foundry Editorial Broadsheet Grid & Sheet Container (Page 4).
- * Max 1440px centered sheet (including margins).
- * 320-599: 16px margins, 1 col | 600-959: 28px margins, 6 cols | 960-1599: 48px margins, 12 cols | >=1600: centered 1440px sheet.
- */
-.app-content[data-application="foundry"] {
-  --foundry-layout-width: 100%;
-  --foundry-layout-max-width: 1440px;
+/* Foundry's sheet: one centred 1440px page with twelve columns.
+ * 320-599: 16px margins, one column. 600-959: 28px margins, six columns, 20px gaps.
+ * 960 and up: 48px margins, twelve columns, 24px gaps. Wider screens centre the same sheet. */
+:root {
+  --foundry-sheet: 1440px;
   --foundry-layout-gutter: 16px;
   --foundry-grid-gap: 16px;
-  min-width: 0;
+  --foundry-section-space: 40px;
+  --page-gutter: 16px;
 }
-
 @media (min-width: 600px) {
-  .app-content[data-application="foundry"] {
+  :root {
     --foundry-layout-gutter: 28px;
     --foundry-grid-gap: 20px;
+    --page-gutter: 28px;
   }
 }
-
 @media (min-width: 960px) {
-  .app-content[data-application="foundry"] {
+  :root {
     --foundry-layout-gutter: 48px;
     --foundry-grid-gap: 24px;
+    --foundry-section-space: 64px;
+    --page-gutter: 48px;
   }
 }
 
-/* The home page lays out its own full-bleed broadsheet bands (home.css). */
+.app-content[data-application="foundry"] {
+  min-width: 0;
+}
+/* The home page lays out its own full-width bands (home.css). */
 .app-content[data-application="foundry"]:not(.foundry-home-content) {
   padding-inline: var(--foundry-layout-gutter);
 }
-
-.app-content[data-application="foundry"]:not(.foundry-home-content) > main,
-.page-frame[data-layout="discovery"] {
-  max-width: 1440px;
-  margin-inline: auto;
-  min-width: 0;
+.app-content[data-application="foundry"]:not(.foundry-home-content) > main {
   width: 100%;
+  max-width: calc(var(--foundry-sheet) - 2 * var(--foundry-layout-gutter));
+  min-width: 0;
+  margin-inline: auto;
 }
-
-.app-content[data-application="foundry"][data-workspace] > main {
-  min-height: calc(100svh - var(--site-header-height, 128px));
-  max-width: 1440px;
-  margin-inline: 0;
-}
-
-.app-content[data-application="foundry"]:has(.workspace-frame) > main,
-.app-content[data-application="foundry"] .workspace-frame {
-  max-width: 1440px;
-  margin-inline: 0;
-}
-
 .app-content .container {
   width: 100%;
-  max-width: 1440px;
+  max-width: calc(var(--foundry-sheet) - 2 * var(--foundry-layout-gutter));
   margin-inline: auto;
 }
-
 .container.narrow {
   max-width: 760px;
 }
 
-/* Catalog indices render as flat ruled vertical lists rather than boxed multi-column cards */
-.project-grid:not(.two),
-.course-catalog-grid,
-.learning-grid,
-.storefront-gallery,
-.market-library-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  border-top: 1px solid var(--line);
+/* Every page frame starts at the same distance under the masthead and uses the full sheet;
+ * reading pages narrow themselves to a measure. */
+.app-content .page-frame {
+  width: 100%;
+  max-width: none;
+  margin: clamp(28px, 4vw, 48px) 0 0;
+}
+.app-content .page-frame[data-layout="reading"] {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.app-content .page-frame:is(.workspace-frame, [data-layout="operational"], [data-layout="editor"]),
+.app-content:is([data-layout="operational"], [data-layout="editor"]) > main > .page-frame {
+  margin-top: clamp(24px, 3vw, 36px);
 }
 
-.browse-results {
+/* A spread: twelve columns that collapse to six, then one. Children choose their share. */
+.foundry-spread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--foundry-grid-gap);
+  align-items: start;
+}
+.foundry-spread > * {
+  grid-column: 1 / -1;
   min-width: 0;
 }
+@media (min-width: 960px) {
+  .foundry-spread > .span-8 {
+    grid-column: span 8;
+  }
+  .foundry-spread > .span-7 {
+    grid-column: span 7;
+  }
+  .foundry-spread > .span-6 {
+    grid-column: span 6;
+  }
+  .foundry-spread > .span-5 {
+    grid-column: span 5;
+  }
+  .foundry-spread > .span-4 {
+    grid-column: span 4;
+  }
+  .foundry-spread > .span-3 {
+    grid-column: span 3;
+  }
+}
+@media (min-width: 600px) and (max-width: 959px) {
+  .foundry-spread {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .foundry-spread > :is(.span-6, .span-5, .span-4, .span-3) {
+    grid-column: span 3;
+  }
+}
 
-:is(
-    .project-grid:not(.two),
-    .course-catalog-grid,
-    .learning-grid,
-    .storefront-gallery,
-    .market-library-grid
-  )
-  > * {
-  max-width: none;
-  width: 100%;
+/* Sign-in and account recovery: one narrow inset in the middle of the sheet. */
+.app-content .page-frame.foundry-authentication {
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 0;
 }

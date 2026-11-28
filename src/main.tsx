@@ -27,7 +27,7 @@ import {
 } from "react-router-dom";
 import { Link, Navigate } from "./components/ApplicationNavigation";
 import "./fonts.css";
-import "./styles/surfaces.css";
+import "./styles/family.css";
 import "./styles/ui-primitives.css";
 import "./styles.css";
 import "./account-refinements.css";
@@ -65,7 +65,6 @@ import "./operational.css";
 import "./foundry-theme.css";
 import "./alloy/theme.css";
 import "./foundry-layout.css";
-import "./theme-dark.css";
 // Browser diagnostics are optional. A blocked collector must not block React's module graph.
 const browserSignals = import("./app/browserSignals").catch(() => null);
 function reportBrowserEvent(event: "view" | "page-error" | "script-error" | "unhandled-rejection") {

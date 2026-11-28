@@ -7,14 +7,13 @@ import { FoundryHeader } from "./FoundryHeader";
 import { followPageFragment } from "./fragmentScroll";
 import { HeaderAccount } from "./HeaderAccount";
 import { headerNeedsCollapse } from "./headerFit";
-import { shouldDismissOnEscape, usePrimaryShortcut } from "./keyboardShortcuts";
+import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import { usePageScroll } from "./usePageScroll";
 
 import {
   Bell,
   BookmarkSimple,
   Briefcase,
-  CaretDown,
   ChartLine,
   Folder,
   FolderOpen,
@@ -23,7 +22,6 @@ import {
   IdentificationCard,
   Notebook,
   ShieldCheck,
-  SidebarSimple,
   Signature,
   Storefront,
   UserCircle,
@@ -36,6 +34,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type MouseEvent,
   type ReactNode,
   type RefObject
 } from "react";
@@ -61,7 +60,6 @@ import { MessagesHost } from "../messaging/Messages";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { accountDestinations, isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
-import { RootFlag } from "./rootFlags";
 export function Layout() {
   return (
     <RouteDataProvider>
@@ -420,11 +418,6 @@ function FoundryLayout() {
     </>
   );
 }
-/** Deep editors get the full canvas: the desktop rail collapses while one is open. */
-const editorFocusRoute = (pathname: string) =>
-  /^\/projects\/(?:new|[^/]+\/edit)\/?$|^\/workspace\/(?:courses\/[^/]+\/edit|marketplace\/products\/[^/]+(?:\/releases)?)\/?$|^\/workspace\/portfolio\//.test(
-    pathname
-  );
 const accountIcons: Record<string, Icon> = {
   "/workspace/settings": UserCircle,
   "/workspace/business-card": IdentificationCard,
@@ -435,76 +428,23 @@ const accountIcons: Record<string, Icon> = {
   "/workspace/billing": Wallet,
   "/workspace/publishing": Notebook
 };
-const desktopRail = () => window.matchMedia?.("(min-width: 901px)").matches ?? true;
-function readRailPreference(key: string | undefined) {
-  if (!key) return false;
-  try {
-    return localStorage.getItem(key) === "true";
-  } catch {
-    return false;
-  }
+/** Keeps the current link of a scrolling line in view without moving focus. */
+function revealCurrent(line: HTMLElement | null) {
+  const current = line?.querySelector<HTMLElement>('[aria-current]');
+  if (!line || !current || line.contains(document.activeElement)) return;
+  const area = line.getBoundingClientRect(),
+    item = current.getBoundingClientRect();
+  if (item.left < area.left) line.scrollLeft -= area.left - item.left + 16;
+  else if (item.right > area.right) line.scrollLeft += item.right - area.right + 16;
 }
+/** The desk line: a member's own areas as a ruled strip under the masthead, with the current
+ * area's sections on a second line. It scrolls sideways on narrow screens. */
 function WorkspaceNavigation({ pending: accountPending = false }: { pending?: boolean }) {
   const { workspace, workspaceLoading } = useWorkspaceSummary(),
-    person = usePerson(),
     location = useLocation();
   const pending = accountPending || (!!workspaceLoading && !workspace);
-  const [open, setOpen] = useState(false),
-    toggle = useRef<HTMLButtonElement>(null),
-    root = useRef<HTMLElement>(null),
-    page = useRef<HTMLElement | null>(null);
-  const preferenceKey = person ? `foundry:workspace-rail-collapsed:${person.id}` : undefined;
-  const [userCollapsed, setUserCollapsed] = useState(() => readRailPreference(preferenceKey));
-  const [expandedInEditor, setExpandedInEditor] = useState(false);
-  const editorRoute = editorFocusRoute(location.pathname);
-  const collapsed = editorRoute ? !expandedInEditor : userCollapsed;
-  useEffect(() => setUserCollapsed(readRailPreference(preferenceKey)), [preferenceKey]);
-  useEffect(() => setExpandedInEditor(false), [location.pathname]);
-  useEffect(() => {
-    page.current = document.body;
-  }, []);
-  const collapse = (next: boolean) => {
-    if (editorRoute) {
-      setExpandedInEditor(!next);
-      return;
-    }
-    setUserCollapsed(next);
-    if (preferenceKey)
-      try {
-        localStorage.setItem(preferenceKey, String(next));
-      } catch {
-        /* The choice still applies for this visit when storage is unavailable. */
-      }
-  };
-  const railShortcut = usePrimaryShortcut({
-    key: "\\",
-    scope: page,
-    invoke: () => {
-      if (!desktopRail()) return false;
-      collapse(!collapsed);
-      return true;
-    }
-  });
-  useEffect(() => setOpen(false), [location.pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const escape = (event: KeyboardEvent) => {
-      if (shouldDismissOnEscape(event, root.current)) {
-        event.preventDefault();
-        setOpen(false);
-        toggle.current?.focus();
-      }
-    };
-    const outside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("keydown", escape);
-    document.addEventListener("pointerdown", outside);
-    return () => {
-      document.removeEventListener("keydown", escape);
-      document.removeEventListener("pointerdown", outside);
-    };
-  }, [open]);
+  const areas = useRef<HTMLElement>(null),
+    sections = useRef<HTMLElement>(null);
   const core = [
     ["/workspace/notifications", "Notifications", Bell],
     ["/workspace/saved", "Bookmarks", BookmarkSimple],
@@ -534,135 +474,96 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
   const selected = isAccountDestination(location.pathname)
     ? "/workspace/settings"
     : context || links.find(([path]) => location.pathname.startsWith(path))?.[0] || "/workspace";
-  const selectedLabel = links.find(([path]) => path === selected)?.[1] || "Your Workspace";
   // Recruitment sits under Projects, and account pages list their sections under Profile & Account.
-  const recruiting = workspaceProjectSection(location.pathname) === "recruitment";
+  const projectSection = workspaceProjectSection(location.pathname);
   const accountCurrent = location.pathname.startsWith("/workspace/portfolio/")
     ? "/workspace/publishing"
     : location.pathname.replace(/\/+$/, "");
-  const accountPage = isAccountDestination(location.pathname);
-  const subLinks = (path: string): (readonly [string, string, Icon, boolean])[] =>
-    path === "/workspace/projects"
-      ? [["/workspace/recruitment", "Recruitment", Briefcase, recruiting]]
-      : path === "/workspace/settings" && accountPage
+  const subLinks: (readonly [string, string, Icon, boolean])[] =
+    selected === "/workspace/projects"
+      ? [
+          ["/workspace/projects", "Your Projects", Folder, projectSection === "list"],
+          ["/workspace/recruitment", "Recruitment", Briefcase, projectSection === "recruitment"]
+        ]
+      : selected === "/workspace/settings"
         ? accountDestinations.map(
             ([href, label]) => [href, label, accountIcons[href] || Gear, accountCurrent === href] as const
           )
         : [];
+  const selectedLabel = links.find(([path]) => path === selected)?.[1] || "Your Workspace";
   useLayoutEffect(() => {
-    const nav = root.current?.querySelector<HTMLElement>("nav");
-    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (
-      !nav ||
-      !current ||
-      nav.contains(document.activeElement) ||
-      getComputedStyle(nav).display === "none"
-    )
-      return;
-    const area = nav.getBoundingClientRect(),
-      item = current.getBoundingClientRect();
-    if (item.left < area.left) nav.scrollLeft -= area.left - item.left;
-    else if (item.right > area.right) nav.scrollLeft += item.right - area.right;
-  }, [selected, links.length, pending]);
+    revealCurrent(areas.current);
+    revealCurrent(sections.current);
+  }, [selected, accountCurrent, projectSection, links.length, pending]);
+  const inert = (event: MouseEvent) => {
+    if (pending) event.preventDefault();
+  };
   return (
     <section
       className="workspace-navigation"
       data-pending={pending || undefined}
       data-account={isAccountDestination(location.pathname) || undefined}
       aria-busy={pending || undefined}
-      ref={root}
-      data-open={open}
-      data-collapsed={collapsed || undefined}
-      onBlur={event => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node))
-          setOpen(false);
-      }}
     >
-      <RootFlag name="workspaceRail" />
-      {collapsed && <RootFlag name="workspaceRailCollapsed" />}
-      <div className="workspace-navigation-heading">
+      <div className="workspace-navigation-inner">
         <Link
           to="/workspace"
           prefetch="intent"
           className="workspace-label"
           aria-disabled={pending || undefined}
           tabIndex={pending ? -1 : undefined}
-          onClick={event => {
-            if (pending) event.preventDefault();
-          }}
+          onClick={inert}
         >
           Your Workspace
         </Link>
-        <button
-          type="button"
-          className="workspace-collapse-toggle icon-button"
-          aria-label={collapsed ? "Expand Workspace Navigation" : "Collapse Workspace Navigation"}
-          title={collapsed ? "Expand Workspace Navigation" : "Collapse Workspace Navigation"}
-          aria-expanded={!collapsed}
-          aria-keyshortcuts={railShortcut}
-          onClick={() => collapse(!collapsed)}
+        <nav
+          id="workspace-navigation-links"
+          ref={areas}
+          aria-label="Workspace"
+          aria-hidden={pending || undefined}
         >
-          <SidebarSimple size={18} aria-hidden="true" />
-        </button>
-        <button
-          ref={toggle}
-          disabled={pending}
-          className="workspace-navigation-toggle"
-          aria-expanded={open}
-          aria-controls="workspace-navigation-links"
-          onClick={() => setOpen(!open)}
-        >
-          <span>{selectedLabel}</span>
-          <CaretDown size={18} />
-        </button>
-      </div>
-      <nav
-        id="workspace-navigation-links"
-        aria-label="Workspace"
-        aria-hidden={pending || undefined}
-      >
-        {links.map(([path, title, LinkIcon, group]) => [
-          <Link
-            key={path}
-            to={path}
-            prefetch="intent"
-            data-group={group}
-            className={selected === path ? "active" : undefined}
-            aria-current={selected === path ? "page" : undefined}
-            aria-label={collapsed ? title : undefined}
-            title={collapsed ? title : undefined}
-            aria-disabled={pending || undefined}
-            tabIndex={pending ? -1 : undefined}
-            onClick={event => {
-              if (pending) event.preventDefault();
-            }}
-          >
-            <LinkIcon size={18} aria-hidden="true" />
-            <span>{title}</span>
-          </Link>,
-          ...subLinks(path).map(([href, label, SubIcon, current]) => (
+          {links.map(([path, title, LinkIcon, group]) => (
             <Link
-              key={`sub:${href}`}
-              to={href}
+              key={path}
+              to={path}
               prefetch="intent"
               data-group={group}
-              data-sub="true"
-              className={current ? "current" : undefined}
-              aria-current={current ? "true" : undefined}
-              aria-label={collapsed ? label : undefined}
-              title={collapsed ? label : undefined}
+              className={selected === path ? "active" : undefined}
+              aria-current={selected === path ? "page" : undefined}
               aria-disabled={pending || undefined}
               tabIndex={pending ? -1 : undefined}
-              onClick={event => {
-                if (pending) event.preventDefault();
-              }}
+              onClick={inert}
             >
-              <SubIcon size={16} aria-hidden="true" />
+              <LinkIcon size={16} aria-hidden="true" />
+              <span>{title}</span>
+            </Link>
+          ))}
+        </nav>
+      </div>
+      {subLinks.length > 0 && (
+        <nav
+          className="workspace-subnavigation"
+          ref={sections}
+          aria-label={`${selectedLabel} sections`}
+          aria-hidden={pending || undefined}
+        >
+          {subLinks.map(([href, label, SubIcon, current]) => (
+            <Link
+              key={href}
+              to={href}
+              prefetch="intent"
+              className={current ? "current" : undefined}
+              aria-current={current ? "true" : undefined}
+              aria-disabled={pending || undefined}
+              tabIndex={pending ? -1 : undefined}
+              onClick={inert}
+            >
+              <SubIcon size={15} aria-hidden="true" />
               <span>{label}</span>
             </Link>
-          ))
-        ])}
-      </nav>
+          ))}
+        </nav>
+      )}
     </section>
   );
 }

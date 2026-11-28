@@ -1,12 +1,9 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { Link } from "../components/ApplicationNavigation";
-import { CaretDown } from "@/components/icons";
+import type { ReactNode } from "react";
+import { Outlet } from "react-router-dom";
 import { PageHead } from "../components/ui";
-import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import "./account-layout.css";
 
-/** Account sections, listed under Profile & Account in the workspace rail and in the phone chooser. */
+/** Account sections, listed on the workspace desk line under Profile & Account. */
 export const accountDestinations = [
   ["/workspace/settings", "Profile & Privacy"],
   ["/workspace/business-card", "Business Card"],
@@ -49,55 +46,8 @@ export function AccountPage({
   footer?: ReactNode;
   className?: string;
 }) {
-  const { pathname } = useLocation();
-  const destinations = accountDestinations;
-  const chooser = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (chooser.current) chooser.current.open = false;
-  }, [pathname]);
-  useEffect(() => {
-    const outside = (event: PointerEvent) => {
-      if (chooser.current?.open && !chooser.current.contains(event.target as Node))
-        chooser.current.open = false;
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (chooser.current?.open && shouldDismissOnEscape(event, chooser.current)) {
-        event.preventDefault();
-        chooser.current.open = false;
-        chooser.current.querySelector("summary")?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, []);
-  const current = pathname.startsWith("/workspace/portfolio/")
-    ? "/workspace/publishing"
-    : normalizedPath(pathname);
   return (
     <section className={`account-page ${className}`}>
-      <details className="account-section-chooser" ref={chooser} data-shortcut-boundary>
-        <summary>
-          Profile & Account
-          <CaretDown size={20} aria-hidden="true" />
-        </summary>
-        <nav aria-label="Account Sections">
-          {destinations.map(([href, label]) => (
-            <Link
-              key={href}
-              to={href}
-              className={current === href ? "active" : undefined}
-              aria-current={current === href ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-          <Link to="/workspace">Return to Workspace</Link>
-        </nav>
-      </details>
       <PageHead title={title} body={body} actions={actions} variant="operational" />
       <div className="account-page-content">{children}</div>
       {footer && <footer className="account-page-footer">{footer}</footer>}
