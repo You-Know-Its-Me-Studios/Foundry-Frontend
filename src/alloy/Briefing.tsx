@@ -26,7 +26,8 @@ export function HubBriefing({
   purpose: string;
   visitId: string;
 }) {
-  const { resources } = useApp();
+  const { resources, data } = useApp();
+  const canManage = Boolean(data.session.profileId && community.ownerId === data.session.profileId);
   const [paging, setPaging] = useState(() =>
     resources.selection(`briefing-pages:${community.id}`, { cursors: [""], page: 0 })
   );
@@ -212,23 +213,52 @@ export function HubBriefing({
                 );
               })}
             </div>
-            {/* Empty sections share one quiet line instead of a block each. */}
-            <footer className="alloy-briefing-quiet">
-              {quietSections.length > 0 && (
-                <p>
-                  <strong>Quiet right now:</strong>{" "}
-                  {quietSections.map(([, , empty]) => empty).join(" · ")}
+            {/* Role-aware empty Hub starter state (zero fake activity) or quiet footer */}
+            {shownSections.length === 0 ? (
+              <section className="alloy-briefing-starter" aria-label="Getting started">
+                <h2>
+                  {canManage
+                    ? "What should this room finish first?"
+                    : "No task assigned yet"}
+                </h2>
+                <p className="alloy-briefing-prose">
+                  {canManage
+                    ? "Write the first objective on the Kanban Board or share an initial build in Workbench so teammates can inspect and contribute."
+                    : "Check the Hub objective above, inspect open tasks on the Kanban Board, or open a room thread."}
                 </p>
-              )}
-              <span>
-                <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)}>
-                  Open Kanban Board
-                </Link>
-                <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)}>
-                  Open Workbench
-                </Link>
-              </span>
-            </footer>
+                <div className="alloy-actions">
+                  <Link
+                    className="alloy-primary"
+                    to={alloyPath(`/alloy/communities/${community.id}?view=board`)}
+                  >
+                    {canManage ? "Write the first objective" : "Open Kanban Board"}
+                  </Link>
+                  <Link
+                    className="alloy-secondary"
+                    to={alloyPath(`/alloy/communities/${community.id}?view=work`)}
+                  >
+                    Open Workbench
+                  </Link>
+                </div>
+              </section>
+            ) : (
+              <footer className="alloy-briefing-quiet">
+                {quietSections.length > 0 && (
+                  <p>
+                    <strong>Quiet right now:</strong>{" "}
+                    {quietSections.map(([, , empty]) => empty).join(" · ")}
+                  </p>
+                )}
+                <span>
+                  <Link to={alloyPath(`/alloy/communities/${community.id}?view=board`)}>
+                    Open Kanban Board
+                  </Link>
+                  <Link to={alloyPath(`/alloy/communities/${community.id}?view=work`)}>
+                    Open Workbench
+                  </Link>
+                </span>
+              </footer>
+            )}
             {(page > 0 || nextCursor) && (
               <nav className="alloy-actions" aria-label="Briefing Pages">
                 <button

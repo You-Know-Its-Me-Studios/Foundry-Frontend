@@ -45,7 +45,9 @@ function AlsoOnPlay({ games, only = false }: { games: { id: string; title: strin
                 {game.cover ? <MediaImage mediaId={game.cover.id} media={game.cover} alt="" sizes="160px" /> : <span aria-hidden="true">{game.title.slice(0, 1)}</span>}
               </span>
               <span className="storefront-play-title">{game.title}</span>
-              <span className="muted">{game.price ? money(game.price) : "Free"}</span>
+              <span className="muted">
+                {game.price ? money(game.price) : "Free"} · View on Play
+              </span>
             </a>
           </li>
         ))}

@@ -3,15 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="preload" href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Load body text faces ahead of display so content stays readable immediately. -->
+    <link rel="preload" href="/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
     <!-- API calls carry cookies, so they use the connection opened without a crossorigin attribute. -->
     <link rel="preconnect" href="https://api.joinfoundry.xyz" />
     <style>
       html {
-        background: var(--foundry-bg, #f3efe6);
-        color: var(--foundry-text, #23201d);
+        background: var(--foundry-bg, #f6f0e5);
+        color: var(--foundry-text, #252019);
       }
       html[data-alloy-startup],
       html[data-alloy-startup] body {
@@ -21,11 +22,11 @@
       html[data-play],
       html[data-play] body {
         background: #0b0a1a;
-        color: #f5f4ff;
+        color: #f6f4ff;
       }
     </style>
     <link rel="icon" type="image/png" href="/media/foundry-f.png" />
-    <meta name="theme-color" content="#F3EFE6" />
+    <meta name="theme-color" content="#F6F0E5" />
     <meta
       name="description"
       content="Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play."
@@ -37,7 +38,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:description" content="Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play." />
     <title>Foundry - Find a Teammate for the Project You're Already Building</title>
-    <script src="/application-branding.js?v=surfaces-v1"></script>
+    <script src="/application-branding.js?v=surfaces-v2"></script>
     <script defer src="/clarity.js"></script>
   </head>
   <body>

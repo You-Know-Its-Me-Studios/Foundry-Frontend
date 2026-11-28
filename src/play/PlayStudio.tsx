@@ -1,40 +1,126 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Globe, LockSimple, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { ServiceError, type MediaAttachment } from "../domain/models";
 import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { MediaImage } from "../components/ui/media";
 import { PlayEmpty, PlayLoader } from "./brand";
 import { services } from "../services";
+import { authClient } from "../services/api";
 import { putUploadPart } from "../uploads/transport";
-import { dollars, durationLabel, playApi, sizeLabel, studioApi, studioSdkApi, supportApi, type PlayAchievementDef, type PlayActiveSale, type PlayGame, type PlayLeaderboardDef, type PlayLeaderboardEntry, type StudioGame, type StudioGameInput, type StudioOrder, type StudioUpload } from "./api";
+import {
+  dollars,
+  durationLabel,
+  playApi,
+  sizeLabel,
+  studioApi,
+  studioSdkApi,
+  supportApi,
+  type PlayAchievementDef,
+  type PlayActiveSale,
+  type PlayGame,
+  type PlayLeaderboardDef,
+  type PlayLeaderboardEntry,
+  type StudioGame,
+  type StudioGameInput,
+  type StudioOrder,
+  type StudioUpload,
+} from "./api";
 import { requestState, SupportThread } from "./support";
 import { PlayError, usePlayResource } from "./PlayPages";
-import { useSignIn } from "./PlayApp";
+import { usePlayMe, useSignIn } from "./PlayApp";
 import { RatingQuestions } from "../components/RatingQuestions";
 
 const CONTROLS = [["keyboard", "Keyboard"], ["gamepad", "Controller"], ["touch", "Touch"]] as const;
 const ORIENTATIONS = [["landscape", "Landscape"], ["portrait", "Portrait"], ["any", "Any orientation"]] as const;
-const STATE_LABELS: Record<PlayGame["state"], string> = { draft: "Draft", published: "Published", delisted: "Unpublished", hidden: "Removed by Foundry" };
-/** Uploads still on their way through storage, inspection and Package X-Ray. */
-const working = (upload?: StudioUpload) => !!upload && ["uploading", "quarantined", "scanning", "inspecting", "inspection_passed"].includes(upload.state);
+const STATE_LABELS: Record<PlayGame["state"], string> = {
+  draft: "Private draft",
+  published: "Public",
+  delisted: "Private draft",
+  hidden: "Removed by Foundry",
+};
 
-/** Making games needs the Foundry setup that playing never asks for. */
-function StudioError({ error, retry }: { error: string; code?: string; retry?: () => void }) {
+/** Uploads still moving through storage, inspection and Package X-Ray. */
+const working = (upload?: StudioUpload) =>
+  !!upload && ["uploading", "quarantined", "scanning", "inspecting", "inspection_passed"].includes(upload.state);
+
+/** Neutral visibility pill: LockSimple for Private draft, Globe for Public (never green unlocked). */
+function VisibilityPill({ state }: { state: PlayGame["state"] }) {
+  const isPublic = state === "published";
+  return (
+    <span className="play-neutral-pill">
+      {isPublic ? <Globe size={14} aria-hidden="true" /> : <LockSimple size={14} aria-hidden="true" />}
+      {STATE_LABELS[state]}
+    </span>
+  );
+}
+
+function StudioError({ error, retry }: { error: string; retry?: () => void }) {
   return <PlayError message={error} retry={retry} />;
 }
+
 function useStudioAccess(error?: unknown) {
   return error instanceof ServiceError && error.code === "ONBOARDING_REQUIRED";
 }
+
 function SetupRequired() {
   return (
     <div className="play-page">
-      <PlayEmpty heading="h1" title="Finish your Foundry setup to share games" action={<a className="play-button play-button-accent" href={`${FOUNDRY_ORIGIN}/onboarding`}>Finish setup</a>}>
-        <p>Playing needs only an account. Publishing games uses your Foundry creator profile, so it needs Foundry's setup first.</p>
+      <PlayEmpty
+        heading="h1"
+        title="Finish your Foundry setup to publish games"
+        action={<a className="play-button play-button-accent" href={`${FOUNDRY_ORIGIN}/onboarding`}>Finish setup</a>}
+      >
+        <p>Playing needs only an account. Publishing games uses your Foundry creator profile, so complete Foundry setup first.</p>
       </PlayEmpty>
     </div>
   );
 }
+
+/** Unauthorized Studio deep-link screen: leaks zero private game titles or metadata. */
+function StudioUnauthorized() {
+  const { account, toast } = useApp(), { reload } = usePlayMe(), signIn = useSignIn();
+  const [busy, setBusy] = useState(false);
+
+  const switchAccount = async () => {
+    if (!account) {
+      signIn();
+      return;
+    }
+    setBusy(true);
+    try {
+      await authClient.logout();
+      reload();
+      signIn();
+    } catch {
+      toast("Could not switch accounts. Try again.");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="play-page play-narrow">
+      <PlayEmpty
+        heading="h1"
+        title="You don't have access to this Studio page"
+        action={
+          <div className="play-actions">
+            <button type="button" className="play-button" disabled={busy} onClick={() => void switchAccount()}>
+              Switch account
+            </button>
+            <Link className="play-button" to={playPath("/")}>
+              Back to Play
+            </Link>
+          </div>
+        }
+      >
+        <p>Sign in with the creator account that owns this game, or return to Foundry Play.</p>
+      </PlayEmpty>
+    </div>
+  );
+}
+
 function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
     <section className="play-card play-studio-section" id={id} aria-label={title}>
@@ -45,7 +131,15 @@ function Section({ title, children, id }: { title: string; children: ReactNode; 
 }
 
 /** Uploads a ZIP in parts straight to private storage, then hands it to inspection. */
-async function uploadZip(gameId: string, slot: "build" | "demo", file: File, progress: (fraction: number) => void, signal: AbortSignal, contentChanged?: boolean, notes?: string) {
+async function uploadZip(
+  gameId: string,
+  slot: "build" | "demo",
+  file: File,
+  progress: (fraction: number) => void,
+  signal: AbortSignal,
+  contentChanged?: boolean,
+  notes?: string,
+) {
   const start = await studioApi.startUpload(gameId, slot, file, crypto.randomUUID(), contentChanged, notes);
   const parts = [...start.parts.map(({ number, etag }) => ({ number, etag }))];
   for (let part = 1; part <= start.partCount; part++) {
@@ -61,22 +155,36 @@ async function uploadZip(gameId: string, slot: "build" | "demo", file: File, pro
 
 function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "build" | "demo"; onChange: () => void }) {
   const { toast } = useApp();
-  const live = slot === "build" ? studio.game.build : studio.game.demo, liveUpload = slot === "build" ? studio.uploads.build : studio.uploads.demo;
+  const live = slot === "build" ? studio.game.build : studio.game.demo;
+  const liveUpload = slot === "build" ? studio.uploads.build : studio.uploads.demo;
   const pending = slot === "build" ? studio.uploads.pendingBuild : studio.uploads.pendingDemo;
   const [progress, setProgress] = useState<number | null>(null);
   const [notes, setNotes] = useState("");
-  // Replacing a rated game's build or demo asks whether the content changed in a way that affects the rating.
   const asks = !!studio.game.contentRating?.answeredAt && !!live;
   const [changed, setChanged] = useState<"" | "yes" | "no">("");
   const input = useRef<HTMLInputElement>(null), abort = useRef<AbortController>(null);
+
   useEffect(() => () => abort.current?.abort(), []);
+
   const pick = async (file: File | undefined) => {
     if (!file) return;
     abort.current = new AbortController();
     setProgress(0);
     try {
-      await uploadZip(studio.game.id, slot, file, setProgress, abort.current.signal, asks ? changed === "yes" : undefined, slot === "build" ? notes : undefined);
-      toast(asks && changed === "yes" ? "Uploaded. Answer the rating questions again to put it live." : "Uploaded. Inspection and Package X-Ray are running.");
+      await uploadZip(
+        studio.game.id,
+        slot,
+        file,
+        setProgress,
+        abort.current.signal,
+        asks ? changed === "yes" : undefined,
+        slot === "build" ? notes : undefined,
+      );
+      toast(
+        asks && changed === "yes"
+          ? "Uploaded. Answer the rating questions again to put it live."
+          : "Uploaded. Inspection and Package X-Ray are running.",
+      );
       setChanged("");
       setNotes("");
     } catch (error) {
@@ -87,6 +195,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
       onChange();
     }
   };
+
   const retry = async (upload: StudioUpload) => {
     try {
       await studioApi.retryInspection(upload.id);
@@ -95,38 +204,52 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
       toast(error instanceof Error ? error.message : "Inspection couldn't restart.");
     }
   };
+
   const xray = (pending && pending.xray) || liveUpload?.xray;
   const stalled =
     !!pending &&
     working(pending) &&
     Number.isFinite(Date.parse(pending.updatedAt)) &&
     Date.now() - Date.parse(pending.updatedAt) > 3 * 60_000;
+
   return (
     <div className="play-upload">
       {live ? (
         <>
           <p>
-            <strong>{slot === "build" ? "Live build" : "Live demo"}</strong> · <span className="play-num">{sizeLabel(live.size)}</span> · {live.fileCount.toLocaleString("en-US")} files · updated {new Date(live.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+            <strong>{slot === "build" ? `Build ${studio.game.revision}` : "Demo build"}</strong> ·{" "}
+            <span className="play-num">{sizeLabel(live.size)}</span> ·{" "}
+            <span className="play-num">{live.fileCount.toLocaleString("en-US")}</span> files · updated{" "}
+            {new Date(live.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
           </p>
           {(live.loadsFast || live.performanceScore !== undefined || (live.brotliFiles ?? 0) > 0) && (
             <p className="play-sdk-metrics">
               {live.loadsFast && <span className="play-fast-badge">Loads Fast</span>}
               {live.performanceScore !== undefined && (
-                <span className="play-muted">Score <strong className="play-num">{live.performanceScore}/100</strong></span>
+                <span className="play-muted">
+                  Score <strong className="play-num">{live.performanceScore}/100</strong>
+                </span>
               )}
               {(live.brotliFiles ?? 0) > 0 && (
-                <span className="play-muted">Brotli-11: {live.brotliFiles} files ({sizeLabel(live.savedBytes || 0)} saved)</span>
+                <span className="play-muted">
+                  Brotli-11: {live.brotliFiles} files ({sizeLabel(live.savedBytes || 0)} saved)
+                </span>
               )}
             </p>
           )}
         </>
       ) : (
-        <p className="play-muted">{slot === "build" ? "No build yet. Upload a ZIP with index.html at its top level." : "No demo yet. A demo is optional: players get 15 minutes of it."}</p>
+        <p className="play-muted">
+          {slot === "build"
+            ? "No build yet. Upload a ZIP with index.html at its top level."
+            : "No demo yet. A demo is optional: players get 15 minutes of it."}
+        </p>
       )}
+
       {pending && (
         <div className="play-upload-pending" role="status">
           <p>
-            <strong>{pending.name}</strong> ·{" "}
+            <strong className="play-mono">{pending.name}</strong> ·{" "}
             {working(pending)
               ? pending.processing?.detail
                 ? `${pending.processing.detail} (${Math.min(99, Math.max(0, Math.round(pending.processing.percent)))}%)`
@@ -156,14 +279,24 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
           {working(pending) && <p className="play-muted">The current {slot} keeps playing until this one passes.</p>}
         </div>
       )}
+
       {progress !== null && (
-        <div className="play-meter-bar" role="progressbar" aria-label="Upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+        <div
+          className="play-meter-bar"
+          role="progressbar"
+          aria-label="Upload progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+        >
           <span style={{ width: `${Math.round(progress * 100)}%` }} />
         </div>
       )}
+
       {studio.ratingDue.includes(slot) && (
         <p className="play-note" role="status">This {slot} goes live after you answer the rating questions again.</p>
       )}
+
       {asks && (
         <fieldset className="play-rating-check">
           <legend>Did the content change in a way that affects the rating?</legend>
@@ -177,6 +310,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
           </label>
         </fieldset>
       )}
+
       {slot === "build" && (
         <label className="play-field">
           <span>What's new in this build (optional)</span>
@@ -189,13 +323,26 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
           />
         </label>
       )}
+
       <div className="play-actions">
         <label className="play-button" aria-disabled={asks && !changed ? true : undefined}>
           {live ? `Replace ${slot}` : `Upload ${slot}`}
-          <input ref={input} type="file" accept=".zip,application/zip" className="sr-only" disabled={progress !== null || (asks && !changed)} onChange={event => pick(event.target.files?.[0])} />
+          <input
+            ref={input}
+            type="file"
+            accept=".zip,application/zip"
+            className="sr-only"
+            disabled={progress !== null || (asks && !changed)}
+            onChange={event => pick(event.target.files?.[0])}
+          />
         </label>
-        {progress !== null && <button type="button" className="play-button" onClick={() => abort.current?.abort()}>Cancel upload</button>}
+        {progress !== null && (
+          <button type="button" className="play-button" onClick={() => abort.current?.abort()}>
+            Cancel upload
+          </button>
+        )}
       </div>
+
       {xray && (
         <details className="play-xray">
           <summary>Package X-Ray</summary>
@@ -203,11 +350,14 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
             <li><span>Files</span><span className="play-num">{xray.totalFiles.toLocaleString("en-US")}</span></li>
             <li><span>Readable source</span><span className="play-num">{xray.readableSourceFiles.toLocaleString("en-US")}</span></li>
             <li><span>Obfuscation</span><span>{xray.obfuscationSuspected ? "Suspected" : "None found"}</span></li>
-            <li><span>Outside addresses</span><span>{xray.outboundHosts.join(", ") || "None"}</span></li>
+            <li><span>Outside addresses</span><span className="play-mono">{xray.outboundHosts.join(", ") || "None"}</span></li>
           </ul>
         </details>
       )}
-      <p className="play-muted">Up to 250 MB compressed (500 MB unzipped) and 1,500 files. Export uncompressed so Play applies Brotli-11 automatically; Unity .br and .gz files stay as-is.</p>
+
+      <p className="play-muted">
+        Up to 250 MB compressed (500 MB unzipped) and 1,500 files. Export uncompressed so Play applies Brotli-11 automatically; Unity .br and .gz files stay as-is.
+      </p>
     </div>
   );
 }
@@ -219,7 +369,15 @@ function ImagePicker({ label, onUploaded, disabled }: { label: string; onUploade
     setBusy(true);
     try {
       for (const file of Array.from(files || [])) {
-        const media = await services.media.upload(file, { destination: { key: `play-studio:${label}:${crypto.randomUUID()}`, label, href: window.location.pathname, replace: true, silent: true } });
+        const media = await services.media.upload(file, {
+          destination: {
+            key: `play-studio:${label}:${crypto.randomUUID()}`,
+            label,
+            href: window.location.pathname,
+            replace: true,
+            silent: true,
+          },
+        });
         onUploaded(media);
       }
     } catch (error) {
@@ -231,14 +389,23 @@ function ImagePicker({ label, onUploaded, disabled }: { label: string; onUploade
   return (
     <label className="play-button">
       {busy ? "Uploading…" : label}
-      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" multiple={label === "Add screenshots"} disabled={busy || disabled} onChange={event => pick(event.target.files)} />
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        className="sr-only"
+        multiple={label === "Add screenshots"}
+        disabled={busy || disabled}
+        onChange={event => pick(event.target.files)}
+      />
     </label>
   );
 }
 
 function SellerDetails({ studio, onSaved }: { studio: StudioGame; onSaved: (value: StudioGame) => void }) {
   const { toast } = useApp();
-  const [email, setEmail] = useState(studio.store.seller.supportEmail), [disclosure, setDisclosure] = useState(studio.store.seller.sellerDisclosure), [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState(studio.store.seller.supportEmail);
+  const [disclosure, setDisclosure] = useState(studio.store.seller.sellerDisclosure);
+  const [busy, setBusy] = useState(false);
   if (!studio.store.owner) return <p className="play-muted">The store owner adds the seller details for paid games.</p>;
   const save = async (event: FormEvent) => {
     event.preventDefault();
@@ -261,9 +428,17 @@ function SellerDetails({ studio, onSaved }: { studio: StudioGame; onSaved: (valu
       </label>
       <label className="play-field">
         <span>Seller disclosure</span>
-        <textarea value={disclosure} onChange={event => setDisclosure(event.target.value)} rows={3} minLength={10} maxLength={2000} required placeholder="Who is selling: your name or business, and where you are based." />
+        <textarea
+          value={disclosure}
+          onChange={event => setDisclosure(event.target.value)}
+          rows={3}
+          minLength={10}
+          maxLength={2000}
+          required
+          placeholder="Who is selling: your name or business, and where you are based."
+        />
       </label>
-      <button type="submit" className="play-button play-button-accent" disabled={busy}>Save seller details</button>
+      <button type="submit" className="play-button" disabled={busy}>Save seller details</button>
     </form>
   );
 }
@@ -292,8 +467,19 @@ function Analytics({ gameId }: { gameId: string }) {
           <li><span>Active playtime</span><span className="play-num">{durationLabel(value.seconds)}</span></li>
           <li><span>Unique players</span><span className="play-num">{value.players.toLocaleString("en-US")}</span></li>
           <li><span>Demo plays</span><span className="play-num">{value.demoPlays.toLocaleString("en-US")}</span></li>
-          <li><span>Demo to purchase</span><span className="play-num">{value.demoToPurchase === null ? "None yet" : `${Math.round(value.demoToPurchase * 100)}%`}</span></li>
-          <li><span>Sales</span><span className="play-num">{value.sales.count.toLocaleString("en-US")} · {dollars(value.sales.gross)}{value.sales.refunded ? ` · ${value.sales.refunded} refunded` : ""}</span></li>
+          <li>
+            <span>Demo to purchase</span>
+            <span className="play-num">
+              {value.demoToPurchase === null ? "None yet" : `${Math.round(value.demoToPurchase * 100)}%`}
+            </span>
+          </li>
+          <li>
+            <span>Sales</span>
+            <span className="play-num">
+              {value.sales.count.toLocaleString("en-US")} · {dollars(value.sales.gross)}
+              {value.sales.refunded ? ` · ${value.sales.refunded} refunded` : ""}
+            </span>
+          </li>
         </ul>
       )}
       <p className="play-muted">Only real play counts: never you or your staff, never automated visits.</p>
@@ -345,17 +531,21 @@ function StudioAchievements({ gameId }: { gameId: string }) {
   const items: PlayAchievementDef[] = list.value?.items || [];
   return (
     <Section title="Achievements">
-      <p className="play-muted">Unlock from your game via <code>sdk.achievements.unlock("key")</code>. Play displays the unlock toast.</p>
+      <p className="play-muted">
+        Unlock from your game via <code className="play-mono">sdk.achievements.unlock("key")</code>. Play displays the unlock toast.
+      </p>
       {items.length > 0 ? (
         <ul className="play-sdk-list">
           {items.map(item => (
             <li key={item.key} className="play-sdk-row">
               <div>
-                <strong>{item.name}</strong> <code className="play-muted">{item.key}</code>
+                <strong>{item.name}</strong> <code className="play-muted play-mono">{item.key}</code>
                 {item.hidden && <span className="play-muted"> · Hidden</span>}
                 {item.description && <p className="play-muted">{item.description}</p>}
               </div>
-              <button type="button" className="play-link-button" disabled={busy} onClick={() => void remove(item.key)}>Delete</button>
+              <button type="button" className="play-link-button" disabled={busy} onClick={() => void remove(item.key)}>
+                Delete
+              </button>
             </li>
           ))}
         </ul>
@@ -395,6 +585,7 @@ function StudioLeaderboardModeration({ gameId, boardKey }: { gameId: string; boa
     [gameId, boardKey, scope, flaggedOnly],
   );
   const rows: (PlayLeaderboardEntry & { entryId: string; flagged: boolean })[] = entries.value?.entries || [];
+
   const remove = async (entryId: string) => {
     setBusyId(entryId);
     try {
@@ -407,6 +598,7 @@ function StudioLeaderboardModeration({ gameId, boardKey }: { gameId: string; boa
       setBusyId(null);
     }
   };
+
   return (
     <div className="play-mod-panel">
       <div className="play-actions">
@@ -434,7 +626,12 @@ function StudioLeaderboardModeration({ gameId, boardKey }: { gameId: string; boa
                 <strong className="play-num">{row.score.toLocaleString("en-US")}</strong>
                 {row.flagged && <span className="play-flag-pill">Flagged</span>}
               </div>
-              <button type="button" className="play-link-button play-danger-link" disabled={busyId === row.entryId} onClick={() => void remove(row.entryId)}>
+              <button
+                type="button"
+                className="play-link-button play-danger-link"
+                disabled={busyId === row.entryId}
+                onClick={() => void remove(row.entryId)}
+              >
                 Remove
               </button>
             </li>
@@ -496,16 +693,19 @@ function StudioLeaderboards({ gameId }: { gameId: string }) {
   const items: PlayLeaderboardDef[] = list.value?.items || [];
   return (
     <Section title="Leaderboards">
-      <p className="play-muted">Submit bounded scores via <code>sdk.leaderboards.submit("key", score)</code>. Out-of-range scores are rejected server-side.</p>
+      <p className="play-muted">
+        Submit bounded scores via <code className="play-mono">sdk.leaderboards.submit("key", score)</code>. Out-of-range scores are rejected server-side.
+      </p>
       {items.length > 0 ? (
         <ul className="play-sdk-list">
           {items.map(item => (
             <li key={item.key} className="play-sdk-row-wrap">
               <div className="play-sdk-row">
                 <div>
-                  <strong>{item.name}</strong> <code className="play-muted">{item.key}</code>
+                  <strong>{item.name}</strong> <code className="play-muted play-mono">{item.key}</code>
                   <p className="play-muted play-num">
-                    {item.sort === "desc" ? "Highest first" : "Lowest first"} · {item.minScore.toLocaleString("en-US")} to {item.maxScore.toLocaleString("en-US")}
+                    {item.sort === "desc" ? "Highest first" : "Lowest first"} · {item.minScore.toLocaleString("en-US")} to{" "}
+                    {item.maxScore.toLocaleString("en-US")}
                     {item.minRunSeconds > 0 ? ` · min ${item.minRunSeconds}s` : ""}
                   </p>
                 </div>
@@ -518,7 +718,9 @@ function StudioLeaderboards({ gameId }: { gameId: string }) {
                   >
                     {inspectBoard === item.key ? "Hide scores" : "Inspect scores"}
                   </button>
-                  <button type="button" className="play-link-button" disabled={busy} onClick={() => void remove(item.key)}>Delete</button>
+                  <button type="button" className="play-link-button" disabled={busy} onClick={() => void remove(item.key)}>
+                    Delete
+                  </button>
                 </div>
               </div>
               {inspectBoard === item.key && <StudioLeaderboardModeration gameId={gameId} boardKey={item.key} />}
@@ -591,7 +793,6 @@ function StudioSale({ studio, onChange }: { studio: StudioGame; onChange: () => 
 
   const pct = Math.max(5, Math.min(90, Math.round(Number(percent) || 0)));
   const previewPrice = Math.max(0, studio.game.price - Math.floor((studio.game.price * pct) / 100));
-  // Break-even unit lift at standard Stripe 2.9% + $0.30 and 5% baseline Foundry fee.
   const netAfterFees = (cents: number) => cents - Math.round(cents * 0.05) - Math.round(cents * 0.029 + 30);
   const regularNet = netAfterFees(studio.game.price);
   const saleNet = netAfterFees(previewPrice);
@@ -651,7 +852,12 @@ function StudioSale({ studio, onChange }: { studio: StudioGame; onChange: () => 
           <input type="number" min={5} max={90} value={percent} onChange={e => setPercent(e.target.value)} required />
         </label>
         <p className="play-muted play-num">
-          Sale price: <strong>{dollars(previewPrice)}</strong> (regular {dollars(studio.game.price)}){previewPrice < 50 ? " · Must be at least $0.50" : breakEvenLift !== null && breakEvenLift > 0 ? ` · Break-even lift: +${breakEvenLift}% more units (at 5% Free fee + Stripe 2.9%+$0.30)` : ""}
+          Sale price: <strong>{dollars(previewPrice)}</strong> (regular {dollars(studio.game.price)})
+          {previewPrice < 50
+            ? " · Must be at least $0.50"
+            : breakEvenLift !== null && breakEvenLift > 0
+              ? ` · Break-even lift: +${breakEvenLift}% more units (at 5% Free fee + Stripe 2.9%+$0.30)`
+              : ""}
         </p>
         <div className="play-sdk-inline">
           <label className="play-field">
@@ -678,11 +884,27 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
   const validRefundPolicyId = studio.refundPolicies.some(policy => policy.id === game.refundPolicyId)
     ? game.refundPolicyId
     : studio.refundPolicies[0]?.id || "";
-  const [draft, setDraft] = useState(() => ({ title: game.title, description: game.description, buildNotes: game.buildNotes || "", genres: game.genres, controls: game.controls, orientation: game.orientation, advanced: game.advanced, paid: game.price > 0, price: game.price ? (game.price / 100).toFixed(2) : "4.99", slug: game.slug, rightsConfirmed: game.rightsConfirmed, refundPolicyId: validRefundPolicyId }));
+  const [draft, setDraft] = useState(() => ({
+    title: game.title,
+    description: game.description,
+    buildNotes: game.buildNotes || "",
+    genres: game.genres,
+    controls: game.controls,
+    orientation: game.orientation,
+    advanced: game.advanced,
+    paid: game.price > 0,
+    price: game.price ? (game.price / 100).toFixed(2) : "4.99",
+    slug: game.slug,
+    rightsConfirmed: game.rightsConfirmed,
+    refundPolicyId: validRefundPolicyId,
+  }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) => setDraft(current => ({ ...current, [key]: value }));
-  const toggle = <T extends string>(list: T[], value: T, max: number) => (list.includes(value) ? list.filter(item => item !== value) : list.length < max ? [...list, value] : list);
+  const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) =>
+    setDraft(current => ({ ...current, [key]: value }));
+  const toggle = <T extends string>(list: T[], value: T, max: number) =>
+    list.includes(value) ? list.filter(item => item !== value) : list.length < max ? [...list, value] : list;
+
   const save = async (event?: FormEvent) => {
     event?.preventDefault();
     setBusy(true);
@@ -713,27 +935,49 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
       setBusy(false);
     }
   };
+
   return (
     <form className="play-studio-form" onSubmit={save} noValidate>
-      <Section title="Game">
+      <Section title="Game details">
         <label className="play-field">
           <span>Title</span>
           <input value={draft.title} onChange={event => set("title", event.target.value)} minLength={2} maxLength={120} required />
         </label>
         <label className="play-field">
           <span>Address</span>
-          <input value={draft.slug} onChange={event => set("slug", event.target.value.toLowerCase())} disabled={!!game.publishedAt} pattern="[a-z0-9-]{3,48}" aria-describedby="slug-note" />
+          <input
+            value={draft.slug}
+            onChange={event => set("slug", event.target.value.toLowerCase())}
+            disabled={!!game.publishedAt}
+            pattern="[a-z0-9-]{3,48}"
+            aria-describedby="slug-note"
+          />
         </label>
-        <p className="play-muted" id="slug-note">{game.publishedAt ? "The address can't change after publishing." : `Players open it at /games/${draft.slug}.`}</p>
+        <p className="play-muted" id="slug-note">
+          {game.publishedAt ? (
+            "The address can't change after publishing."
+          ) : (
+            <>
+              Players open it at <code className="play-mono">/games/{draft.slug}</code>.
+            </>
+          )}
+        </p>
         <label className="play-field">
           <span>About</span>
           <textarea value={draft.description} onChange={event => set("description", event.target.value)} rows={6} maxLength={8000} />
         </label>
         <label className="play-field">
           <span>Latest update notes (optional)</span>
-          <textarea value={draft.buildNotes} onChange={event => set("buildNotes", event.target.value)} rows={3} maxLength={1500} placeholder="Shown under What's new on your game page." />
+          <textarea
+            value={draft.buildNotes}
+            onChange={event => set("buildNotes", event.target.value)}
+            rows={3}
+            maxLength={1500}
+            placeholder="Shown under What's new on your game page."
+          />
         </label>
       </Section>
+
       <Section title="Cover and screenshots">
         <div className="play-studio-images">
           <div className="play-studio-cover">
@@ -741,7 +985,11 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
           </div>
           <div className="play-actions">
             <ImagePicker label={cover ? "Replace cover" : "Upload cover"} onUploaded={setCover} />
-            {cover && <button type="button" className="play-button" onClick={() => setCover(undefined)}>Remove cover</button>}
+            {cover && (
+              <button type="button" className="play-button" onClick={() => setCover(undefined)}>
+                Remove cover
+              </button>
+            )}
           </div>
           <p className="play-muted">The cover is 16:10, at least 640 by 400 pixels.</p>
         </div>
@@ -749,18 +997,35 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
           {shots.map(shot => (
             <figure key={shot.id} className="play-studio-shot">
               <MediaImage mediaId={shot.id} media={shot} alt="Screenshot" className="play-shot" />
-              <button type="button" className="play-link-button" onClick={() => setShots(current => current.filter(item => item.id !== shot.id))}>Remove</button>
+              <button
+                type="button"
+                className="play-link-button"
+                onClick={() => setShots(current => current.filter(item => item.id !== shot.id))}
+              >
+                Remove
+              </button>
             </figure>
           ))}
         </div>
-        {shots.length < 8 && <ImagePicker label="Add screenshots" onUploaded={media => setShots(current => (current.length < 8 ? [...current, media] : current))} />}
+        {shots.length < 8 && (
+          <ImagePicker
+            label="Add screenshots"
+            onUploaded={media => setShots(current => (current.length < 8 ? [...current, media] : current))}
+          />
+        )}
       </Section>
+
       <Section title="How it plays">
         <fieldset className="play-chips" aria-label="Genres">
           <legend>Genres (up to 3)</legend>
           {genres.value?.items.map(genre => (
             <label key={genre.value} className={`play-chip${draft.genres.includes(genre.value) ? " is-active" : ""}`}>
-              <input type="checkbox" className="sr-only" checked={draft.genres.includes(genre.value)} onChange={() => set("genres", toggle(draft.genres, genre.value, 3))} />
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={draft.genres.includes(genre.value)}
+                onChange={() => set("genres", toggle(draft.genres, genre.value, 3))}
+              />
               {genre.label}
             </label>
           ))}
@@ -769,7 +1034,11 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
           <legend>Controls</legend>
           {CONTROLS.map(([value, label]) => (
             <label key={value} className="play-check">
-              <input type="checkbox" checked={draft.controls.includes(value)} onChange={() => set("controls", toggle(draft.controls, value, 3))} />
+              <input
+                type="checkbox"
+                checked={draft.controls.includes(value)}
+                onChange={() => set("controls", toggle(draft.controls, value, 3))}
+              />
               <span>{label}</span>
             </label>
           ))}
@@ -777,21 +1046,31 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
         <label className="play-select">
           <span>Orientation</span>
           <select value={draft.orientation} onChange={event => set("orientation", event.target.value as PlayGame["orientation"])}>
-            {ORIENTATIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            {ORIENTATIONS.map(([value, label]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
           </select>
         </label>
         <label className="play-check">
           <input type="checkbox" checked={draft.advanced} onChange={event => set("advanced", event.target.checked)} />
-          <span>Needs advanced browser features (threads or SharedArrayBuffer, as Godot 4 and some Unity builds do). The game opens in a full-screen player.</span>
+          <span>
+            Needs advanced browser features (threads or SharedArrayBuffer, as Godot 4 and some Unity builds do). The game opens in a full-screen player.
+          </span>
         </label>
       </Section>
+
       <Section title="Content rating">
         <RatingQuestions title="Rate your game" value={game.contentRating} onApply={async input => onSaved(await studioApi.rate(game.id, input))} />
       </Section>
+
       <Section title="Price">
         <div className="play-switch" role="radiogroup" aria-label="Price">
-          <button type="button" role="radio" aria-checked={!draft.paid} className={!draft.paid ? "is-active" : ""} onClick={() => set("paid", false)} disabled={game.state === "published"}>Free</button>
-          <button type="button" role="radio" aria-checked={draft.paid} className={draft.paid ? "is-active" : ""} onClick={() => set("paid", true)} disabled={game.state === "published"}>Paid</button>
+          <button type="button" role="radio" aria-checked={!draft.paid} className={!draft.paid ? "is-active" : ""} onClick={() => set("paid", false)} disabled={game.state === "published"}>
+            Free
+          </button>
+          <button type="button" role="radio" aria-checked={draft.paid} className={draft.paid ? "is-active" : ""} onClick={() => set("paid", true)} disabled={game.state === "published"}>
+            Paid
+          </button>
         </div>
         {game.state === "published" && <p className="play-muted">Unpublish the game to switch between free and paid.</p>}
         {draft.paid && (
@@ -805,20 +1084,31 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
             <label className="play-field">
               <span>Refund policy</span>
               <select value={draft.refundPolicyId} onChange={event => set("refundPolicyId", event.target.value)}>
-                {studio.refundPolicies.map(policy => <option key={policy.id} value={policy.id}>{policy.title}</option>)}
+                {studio.refundPolicies.map(policy => (
+                  <option key={policy.id} value={policy.id}>{policy.title}</option>
+                ))}
               </select>
             </label>
-            <p className="play-muted">{studio.refundPolicies.find(policy => policy.id === draft.refundPolicyId)?.text} Buyers see it before they pay, and you handle their refund requests in Orders.</p>
+            <p className="play-muted">
+              {studio.refundPolicies.find(policy => policy.id === draft.refundPolicyId)?.text} Buyers see it before they pay, and you handle their refund requests in Orders.
+            </p>
           </>
         )}
-        {draft.paid && <p className="play-muted">Players buy it once and keep it. Foundry's platform fee for your membership applies. Paid games aren't part of Play Pass.</p>}
+        {draft.paid && (
+          <p className="play-muted">
+            Players buy it once and keep it. Foundry's platform fee for your membership applies. Paid games are separate purchases and aren't part of Play Pass.
+          </p>
+        )}
       </Section>
+
       <label className="play-check">
         <input type="checkbox" checked={draft.rightsConfirmed} onChange={event => set("rightsConfirmed", event.target.checked)} />
         <span>I have the rights to publish this game and everything in it.</span>
       </label>
       {error && <p className="play-form-error" role="alert">{error}</p>}
-      <button type="submit" className="play-button play-button-accent play-button-large" disabled={busy}>Save changes</button>
+      <button type="submit" className="play-button play-button-large" disabled={busy}>
+        Save draft changes
+      </button>
     </form>
   );
 }
@@ -828,7 +1118,8 @@ function Payouts() {
   const payouts = usePlayResource(() => studioApi.payouts(), []);
   const [country, setCountry] = useState("US"), [busy, setBusy] = useState(false);
   if (payouts.loading && !payouts.value) return <PlayLoader label="Loading payouts…" />;
-  if (payouts.error || !payouts.value) return <PlayError message={payouts.error || "Payouts couldn't load."} retry={payouts.retry} />;
+  if (payouts.error || !payouts.value)
+    return <PlayError message={payouts.error || "Payouts couldn't load."} retry={payouts.retry} />;
   const { status, available, countries } = payouts.value;
   const start = async () => {
     setBusy(true);
@@ -840,26 +1131,37 @@ function Payouts() {
     }
   };
   return (
-    <Section title="Payouts">
-      <p>{status === "ready" ? "Payouts are set up. Paid games can be published." : "Set up payouts before publishing a paid game. Free games don't need them."}</p>
+    <Section title="Payouts" id="payouts">
+      <p>
+        {status === "ready"
+          ? "Payouts are set up. Paid games can be published."
+          : "Set up payouts before publishing a paid game. Free games don't need them."}
+      </p>
       {!available ? (
         <p className="play-muted">Payouts aren't available right now.</p>
-      ) : status !== "ready" && (
-        <div className="play-actions">
-          {countries.length > 0 && (
-            <label className="play-select">
-              <span>Country</span>
-              <select value={country} onChange={event => setCountry(event.target.value)}>{countries.map(code => <option key={code} value={code}>{code}</option>)}</select>
-            </label>
-          )}
-          <button type="button" className="play-button play-button-accent" disabled={busy} onClick={start}>{status === "not-started" ? "Set up payouts" : "Finish payout setup"}</button>
-        </div>
+      ) : (
+        status !== "ready" && (
+          <div className="play-actions">
+            {countries.length > 0 && (
+              <label className="play-select">
+                <span>Country</span>
+                <select value={country} onChange={event => setCountry(event.target.value)}>
+                  {countries.map(code => (
+                    <option key={code} value={code}>{code}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button type="button" className="play-button" disabled={busy} onClick={start}>
+              {status === "not-started" ? "Set up payouts" : "Finish payout setup"}
+            </button>
+          </div>
+        )
       )}
     </Section>
   );
 }
 
-/** One Play order: its buyer, what they paid, their requests, and the refund form (store owner). */
 function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => void }) {
   const { toast, data } = useApp();
   const line = order.lines[0];
@@ -868,14 +1170,21 @@ function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => voi
   const [amount, setAmount] = useState((remaining / 100).toFixed(2)), [reason, setReason] = useState(""), [busy, setBusy] = useState(false);
   const requestId = useRef(crypto.randomUUID());
   const ticket = order.requests[0];
+
   const refund = async (event: FormEvent) => {
     event.preventDefault();
     if (!line) return;
     const cents = Math.round(Number(amount) * 100);
-    if (!Number.isFinite(cents) || cents < 1 || cents > remaining) return toast(`Refund between $0.01 and ${dollars(remaining)}.`);
+    if (!Number.isFinite(cents) || cents < 1 || cents > remaining)
+      return toast(`Refund between $0.01 and ${dollars(remaining)}.`);
     setBusy(true);
     try {
-      await supportApi.refund(order.id, { requestId: requestId.current, reason: reason.trim(), ...(ticket ? { ticketId: ticket.id } : {}), allocations: [{ lineId: line.id, amount: cents }] });
+      await supportApi.refund(order.id, {
+        requestId: requestId.current,
+        reason: reason.trim(),
+        ...(ticket ? { ticketId: ticket.id } : {}),
+        allocations: [{ lineId: line.id, amount: cents }],
+      });
       requestId.current = crypto.randomUUID();
       toast("Refund started. The buyer is refunded through Stripe.");
       setRefunding(false);
@@ -886,6 +1195,7 @@ function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => voi
       setBusy(false);
     }
   };
+
   const resolve = async (id: string) => {
     try {
       await supportApi.resolve(id, "Resolved by the creator in Play Studio.");
@@ -894,11 +1204,16 @@ function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => voi
       toast(error instanceof Error ? error.message : "That didn't work. Try again.");
     }
   };
+
   return (
     <li className="play-order">
       <div className="play-purchase-line">
         <span>
-          <strong>{line?.title || "Game"}</strong> <span className="play-muted">· {order.buyer} · {new Date(order.paidAt || order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+          <strong>{line?.title || "Game"}</strong>{" "}
+          <span className="play-muted">
+            · {order.buyer} ·{" "}
+            {new Date(order.paidAt || order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+          </span>
         </span>
         <span className="play-num">
           {dollars(order.total)}
@@ -912,18 +1227,27 @@ function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => voi
             {request.subject ? <span className="play-muted"> · {request.subject}</span> : null}
           </p>
           <div className="play-actions">
-            <button type="button" className="play-link-button" aria-expanded={thread === request.id} onClick={() => setThread(current => (current === request.id ? undefined : request.id))}>
+            <button
+              type="button"
+              className="play-link-button"
+              aria-expanded={thread === request.id}
+              onClick={() => setThread(current => (current === request.id ? undefined : request.id))}
+            >
               {thread === request.id ? "Hide messages" : "Messages"}
             </button>
             {request.state !== "resolved" && request.state !== "escalated" && (
-              <button type="button" className="play-link-button" onClick={() => resolve(request.id)}>Mark resolved</button>
+              <button type="button" className="play-link-button" onClick={() => resolve(request.id)}>
+                Mark resolved
+              </button>
             )}
           </div>
           {thread === request.id && <SupportThread ticketId={request.id} me={data.session.profileId || ""} />}
         </div>
       ))}
-      {order.canRefund && remaining > 0 && ["paid", "partially-refunded"].includes(order.state) && (
-        refunding ? (
+      {order.canRefund &&
+        remaining > 0 &&
+        ["paid", "partially-refunded"].includes(order.state) &&
+        (refunding ? (
           <form className="play-request" onSubmit={refund}>
             <label className="play-field">
               <span>Refund amount (USD, up to {dollars(remaining)})</span>
@@ -934,18 +1258,19 @@ function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => voi
               <textarea value={reason} onChange={event => setReason(event.target.value)} rows={2} minLength={10} maxLength={2000} required />
             </label>
             <div className="play-actions">
-              <button type="submit" className="play-button play-button-accent" disabled={busy || reason.trim().length < 10}>Refund</button>
-              <button type="button" className="play-button play-button-lavender" onClick={() => setRefunding(false)}>Cancel</button>
+              <button type="submit" className="play-button" disabled={busy || reason.trim().length < 10}>Refund</button>
+              <button type="button" className="play-button" onClick={() => setRefunding(false)}>Cancel</button>
             </div>
           </form>
         ) : (
-          <button type="button" className="play-link-button" onClick={() => setRefunding(true)}>Issue a refund</button>
-        )
-      )}
+          <button type="button" className="play-link-button" onClick={() => setRefunding(true)}>
+            Issue a refund
+          </button>
+        ))}
     </li>
   );
 }
-/** Orders for the creator's paid Play games, with refund and support requests. Cursor-paginated. */
+
 function Orders() {
   const { toast } = useApp();
   const orders = usePlayResource(() => supportApi.orders(), []);
@@ -959,9 +1284,11 @@ function Orders() {
   }, [orders.value]);
 
   if (orders.loading && !orders.value) return <PlayLoader label="Loading orders…" />;
-  if (orders.error || !orders.value) return <PlayError message={orders.error || "Orders couldn't load."} retry={orders.retry} />;
+  if (orders.error || !orders.value)
+    return <PlayError message={orders.error || "Orders couldn't load."} retry={orders.retry} />;
   const items = [...orders.value.items, ...extra];
   const nextCursor = cursor !== undefined ? cursor : orders.value.nextCursor;
+
   const loadMore = async () => {
     if (!nextCursor || loadingMore) return;
     setLoadingMore(true);
@@ -975,13 +1302,18 @@ function Orders() {
       setLoadingMore(false);
     }
   };
+
   return (
     <Section title="Orders" id="orders">
       {items.length ? (
         <>
-          <ul className="play-purchases">{items.map(order => <OrderRow key={order.id} order={order} onChange={orders.retry} />)}</ul>
+          <ul className="play-purchases">
+            {items.map(order => (
+              <OrderRow key={order.id} order={order} onChange={orders.retry} />
+            ))}
+          </ul>
           {nextCursor && (
-            <button type="button" className="play-button play-button-lavender" disabled={loadingMore} onClick={() => void loadMore()}>
+            <button type="button" className="play-button" disabled={loadingMore} onClick={() => void loadMore()}>
               {loadingMore ? "Loading…" : "Load more orders"}
             </button>
           )}
@@ -989,7 +1321,9 @@ function Orders() {
       ) : (
         <p className="play-muted">Sales of your paid games show up here, with any refund or support requests from buyers.</p>
       )}
-      <p className="play-muted">Buyers ask for refunds under the policy you chose for the game. If a request goes seven days without your answer, or if they appeal a resolved decision, Foundry support steps in.</p>
+      <p className="play-muted">
+        Buyers ask for refunds under the policy you chose for the game. If a request goes seven days without your answer, or if they appeal a resolved decision, Foundry support steps in.
+      </p>
     </Section>
   );
 }
@@ -999,10 +1333,27 @@ function Storage() {
   if (!storage.value) return null;
   const { usedBytes, limitBytes } = storage.value;
   return (
-    <Section title="Storage">
-      <p><span className="play-num">{sizeLabel(usedBytes)}</span>{limitBytes !== null ? <> of <span className="play-num">{sizeLabel(limitBytes)}</span></> : ""} used, across everything you store on Foundry.</p>
+    <Section title="Storage" id="storage">
+      <p>
+        <span className="play-num">{sizeLabel(usedBytes)}</span>
+        {limitBytes !== null ? (
+          <>
+            {" "}of <span className="play-num">{sizeLabel(limitBytes)}</span>
+          </>
+        ) : (
+          ""
+        )}{" "}
+        used, across everything you store on Foundry.
+      </p>
       {limitBytes !== null && (
-        <div className="play-meter-bar" role="progressbar" aria-label="Storage used" aria-valuemin={0} aria-valuemax={limitBytes} aria-valuenow={usedBytes}>
+        <div
+          className="play-meter-bar"
+          role="progressbar"
+          aria-label="Storage used"
+          aria-valuemin={0}
+          aria-valuemax={limitBytes}
+          aria-valuenow={usedBytes}
+        >
           <span style={{ width: `${Math.min(100, Math.round((usedBytes / Math.max(1, limitBytes)) * 100))}%` }} />
         </div>
       )}
@@ -1010,22 +1361,34 @@ function Storage() {
   );
 }
 
-/** Play Studio: a creator's games, storage and payouts. */
+/** Play Studio home: creator games, orders, storage and payouts inside the Studio rail shell. */
 export function StudioHome() {
   const { account } = useApp(), signIn = useSignIn(), navigate = useNavigate();
   const [params] = useSearchParams();
-  const list = usePlayResource(() => (account ? studioApi.games() : Promise.resolve({ items: [] as PlayGame[] })), [account?.email]);
+  const list = usePlayResource(
+    () => (account ? studioApi.games() : Promise.resolve({ items: [] as PlayGame[] })),
+    [account?.email],
+  );
   const [title, setTitle] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState<unknown>();
   const setup = useStudioAccess(error);
-  if (!account)
+
+  if (!account) {
     return (
       <div className="play-page">
-        <PlayEmpty heading="h1" title="Play Studio" action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}>
-          <p>Manage your uploaded games, drafts waiting to publish, and builds on Play.</p>
+        <PlayEmpty
+          heading="h1"
+          title="Play Studio"
+          action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}
+        >
+          <p>Manage your uploaded games, drafts waiting to publish, and builds on Foundry Play.</p>
         </PlayEmpty>
       </div>
     );
-  if (setup || (list.error && /setup/i.test(list.error))) return <SetupRequired />;
+  }
+  if (setup || list.code === "ONBOARDING_REQUIRED" || (list.error && /setup/i.test(list.error))) {
+    return <SetupRequired />;
+  }
+
   const create = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -1038,28 +1401,42 @@ export function StudioHome() {
       setBusy(false);
     }
   };
+
   const items = list.value?.items || [];
   const waitingToPublish = items.filter(game => game.state === "draft" || game.state === "delisted");
   const publishedGames = items.filter(game => game.state === "published");
   const otherGames = items.filter(game => game.state !== "draft" && game.state !== "delisted" && game.state !== "published");
+
   const renderGameRow = (game: PlayGame) => (
     <li key={game.id}>
       <Link to={playPath(`/studio/games/${game.id}`)}>
-        <strong>{game.title}</strong>
-        <span className="play-muted">
-          {STATE_LABELS[game.state]} · {game.price ? dollars(game.price) : "Free"}
+        <div className="play-studio-row-head">
+          <strong>{game.title}</strong>
+          <VisibilityPill state={game.state} />
+        </div>
+        <span className="play-muted play-num">
+          {game.price ? dollars(game.price) : "Free"}
           {game.build
-            ? ` · Build uploaded (${sizeLabel(game.build.size)})${game.state === "draft" ? " · Open to publish" : ""}`
-            : " · No build yet"}
+            ? ` · Build ${game.revision} (${sizeLabel(game.build.size)})${game.state === "draft" ? " · Open to review & publish" : ""}`
+            : " · No build uploaded yet"}
         </span>
       </Link>
     </li>
   );
+
   return (
-    <div className="play-page play-narrow">
-      <h1>Play Studio</h1>
-      <p className="play-muted">All of your uploaded browser games, drafts waiting to publish, and published Play titles live here.</p>
-      {params.get("payment") === "return" && <p className="play-note" role="status">Back from payout setup. Your status below updates once Stripe confirms it.</p>}
+    <div className="play-page play-studio-home" id="games">
+      <div className="play-studio-head">
+        <h1>Games</h1>
+        <p className="play-muted">
+          Upload builds, inspect Package X-Ray results, preview privately, and publish to Foundry Play.
+        </p>
+      </div>
+      {params.get("payment") === "return" && (
+        <p className="play-note" role="status">
+          Back from payout setup. Your status below updates once Stripe confirms it.
+        </p>
+      )}
       {list.loading && !list.value ? (
         <PlayLoader label="Loading your games…" />
       ) : list.error ? (
@@ -1067,7 +1444,7 @@ export function StudioHome() {
       ) : items.length ? (
         <>
           {waitingToPublish.length > 0 && (
-            <Section title={`Waiting to publish (${waitingToPublish.length})`}>
+            <Section title={`Private drafts (${waitingToPublish.length})`}>
               <ul className="play-studio-list">{waitingToPublish.map(renderGameRow)}</ul>
             </Section>
           )}
@@ -1083,7 +1460,9 @@ export function StudioHome() {
           )}
         </>
       ) : (
-        <p className="play-muted">No games yet. Create one below or push a build with <code>foundry-play publish</code>.</p>
+        <p className="play-muted">
+          No games yet. Create one below or push a build with <code className="play-mono">foundry-play publish</code>.
+        </p>
       )}
       <form className="play-card play-new-game" onSubmit={create}>
         <h2>New game</h2>
@@ -1091,8 +1470,14 @@ export function StudioHome() {
           <span>Title</span>
           <input value={title} onChange={event => setTitle(event.target.value)} minLength={2} maxLength={120} required />
         </label>
-        {error !== undefined && !setup && <p className="play-form-error" role="alert">{error instanceof Error ? error.message : "The game couldn't be created."}</p>}
-        <button type="submit" className="play-button play-button-accent" disabled={busy || title.trim().length < 2}>Create game</button>
+        {error !== undefined && !setup && (
+          <p className="play-form-error" role="alert">
+            {error instanceof Error ? error.message : "The game couldn't be created."}
+          </p>
+        )}
+        <button type="submit" className="play-button" disabled={busy || title.trim().length < 2}>
+          Create draft game
+        </button>
       </form>
       <Orders />
       <Storage />
@@ -1101,15 +1486,101 @@ export function StudioHome() {
   );
 }
 
-/** One game in Play Studio: details, builds, seller details, publishing and analytics. */
+/** Final release review confirmation dialog: carries Play Studio's sole filled lime Publish CTA. */
+function PublishReviewModal({
+  game,
+  busy,
+  onConfirm,
+  onClose,
+}: {
+  game: PlayGame;
+  busy: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !busy) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [busy, onClose]);
+
+  return (
+    <div
+      className="play-invite-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="studio-publish-title"
+      onClick={() => !busy && onClose()}
+    >
+      <div className="play-invite-modal play-release-modal" onClick={event => event.stopPropagation()}>
+        <div className="play-invite-head">
+          <h2 id="studio-publish-title">Review release before publishing</h2>
+          <button
+            ref={closeRef}
+            type="button"
+            className="play-icon-button"
+            aria-label="Close release review"
+            disabled={busy}
+            onClick={onClose}
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <p className="play-muted">
+          Confirm the target game, build version, and public listing visibility before publishing to Foundry Play.
+        </p>
+        <ul className="play-facts">
+          <li><span>Target game</span><strong>{game.title}</strong></li>
+          <li>
+            <span>Build version</span>
+            <span className="play-num">
+              {game.build
+                ? `Build ${game.revision} · ${sizeLabel(game.build.size)} (${game.build.fileCount.toLocaleString("en-US")} files)`
+                : "No build uploaded yet"}
+            </span>
+          </li>
+          <li><span>Visibility</span><span>Public on Foundry Play</span></li>
+          <li><span>Public URL</span><code className="play-mono">/games/{game.slug}</code></li>
+          <li><span>Price</span><span className="play-num">{game.price > 0 ? dollars(game.price) : "Free"}</span></li>
+        </ul>
+        <div className="play-actions">
+          <button
+            type="button"
+            className="play-button play-button-accent"
+            disabled={busy}
+            onClick={onConfirm}
+          >
+            {busy ? "Publishing…" : "Publish to Foundry Play"}
+          </button>
+          <button type="button" className="play-button" disabled={busy} onClick={onClose}>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One game in Play Studio: breadcrumb, side-by-side Live vs Draft comparison, neutral Publish trigger, and builds. */
 export function StudioGamePage() {
   const { id = "" } = useParams();
-  const { toast } = useApp();
-  const studio = usePlayResource(() => studioApi.game(id), [id]);
-  const [busy, setBusy] = useState(false), [publishError, setPublishError] = useState("");
+  const { account, toast } = useApp();
+  const studio = usePlayResource(
+    () => (account ? studioApi.game(id) : Promise.reject(new ServiceError("PERMISSION", "Sign in to open this Studio page."))),
+    [id, account?.email],
+  );
+  const [busy, setBusy] = useState(false);
+  const [publishError, setPublishError] = useState("");
+  const [reviewOpen, setReviewOpen] = useState(false);
   const value = studio.value;
   const pending = !!value && (working(value.uploads.pendingBuild) || working(value.uploads.pendingDemo));
   const retryStudio = studio.retry;
+
   useEffect(() => {
     if (!pending) return;
     const poll = () => {
@@ -1122,39 +1593,157 @@ export function StudioGamePage() {
       document.removeEventListener("visibilitychange", poll);
     };
   }, [pending, retryStudio]);
-  if (studio.loading && !value) return <PlayLoader label="Loading your game…" />;
-  if (!value) return /setup/i.test(studio.error || "") ? <SetupRequired /> : <PlayError message={studio.error || "This game couldn't load."} retry={studio.retry} />;
+
+  if (studio.loading && !value) return <PlayLoader label="Loading Studio page…" />;
+
+  if (!value) {
+    if (studio.code === "ONBOARDING_REQUIRED" || /setup/i.test(studio.error || "")) {
+      return <SetupRequired />;
+    }
+    const unauthorized =
+      !account ||
+      studio.code === "PERMISSION" ||
+      studio.code === "NOT_FOUND" ||
+      /unauthorized|forbidden|not found|access|permission/i.test(studio.error || "");
+    if (unauthorized) {
+      return <StudioUnauthorized />;
+    }
+    return <PlayError message={studio.error || "This Studio page couldn't load."} retry={studio.retry} />;
+  }
+
   const game = value.game;
+  const previewHref = playPath(`/games/${game.slug}?preview=1&studio=${encodeURIComponent(game.id)}&build=${game.revision}`);
+
   const act = async (work: () => Promise<StudioGame>, done: string) => {
     setBusy(true);
     setPublishError("");
     try {
       studio.set(await work());
+      setReviewOpen(false);
       toast(done);
     } catch (error) {
       setPublishError(error instanceof Error ? error.message : "That didn't work. Try again.");
+      setReviewOpen(false);
     } finally {
       setBusy(false);
     }
   };
+
   return (
     <div className="play-page play-studio">
-      <div className="play-page-head">
+      <nav className="play-breadcrumb" aria-label="Breadcrumb">
         <Link to={playPath("/studio")}>Play Studio</Link>
-        <h1>{game.title}</h1>
-        <span className="play-state">{STATE_LABELS[game.state]}</span>
-      </div>
-      <div className="play-actions">
-        <Link className="play-button" to={playPath(`/games/${game.slug}`)}>Preview</Link>
-        {game.state === "published" ? (
-          <button type="button" className="play-button" disabled={busy} onClick={() => act(() => studioApi.unpublish(game.id), "Unpublished.")}>Unpublish</button>
-        ) : (
-          <button type="button" className="play-button play-button-accent" disabled={busy || game.state === "hidden"} onClick={() => act(() => studioApi.publish(game.id), "Published on Play.")}>Publish</button>
+        <span aria-hidden="true">›</span>
+        <span>{game.title}</span>
+        <span aria-hidden="true">›</span>
+        <span>Builds</span>
+        {game.build && (
+          <>
+            <span aria-hidden="true">›</span>
+            <span aria-current="page" className="play-num">Build {game.revision}</span>
+          </>
         )}
+      </nav>
+
+      <div className="play-page-head">
+        <div className="play-studio-title-row">
+          <h1>{game.title}</h1>
+          <VisibilityPill state={game.state} />
+        </div>
+        <div className="play-actions">
+          <Link className="play-button" to={previewHref}>
+            Private preview
+          </Link>
+          {game.state === "published" ? (
+            <button
+              type="button"
+              className="play-button"
+              disabled={busy}
+              onClick={() => void act(() => studioApi.unpublish(game.id), "Unpublished.")}
+            >
+              Unpublish
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="play-button"
+              disabled={busy || game.state === "hidden"}
+              onClick={() => setReviewOpen(true)}
+            >
+              Publish
+            </button>
+          )}
+        </div>
       </div>
-      <p className="play-muted">Preview plays the game without using hours or counting toward its stats.</p>
+
+      <section className="play-studio-compare" aria-label="Live public build compared with private draft">
+        <div className="play-card play-compare-card">
+          <div className="play-compare-head">
+            <h2>Live public build</h2>
+            {game.state === "published" ? (
+              <VisibilityPill state="published" />
+            ) : (
+              <span className="play-neutral-pill">Not live</span>
+            )}
+          </div>
+          {game.state === "published" && game.build ? (
+            <>
+              <p className="play-num">
+                <strong>Build {game.revision}</strong> · {sizeLabel(game.build.size)} ·{" "}
+                {game.build.fileCount.toLocaleString("en-US")} files
+              </p>
+              <p className="play-muted">
+                Public at <Link to={playPath(`/games/${game.slug}`)}>/games/{game.slug}</Link>
+              </p>
+            </>
+          ) : (
+            <p className="play-muted">
+              Not published on Foundry Play yet. Review your build and metadata before publishing.
+            </p>
+          )}
+        </div>
+
+        <div className="play-card play-compare-card">
+          <div className="play-compare-head">
+            <h2>Private draft</h2>
+            <VisibilityPill state="draft" />
+          </div>
+          {value.uploads.pendingBuild ? (
+            <>
+              <p>
+                <strong className="play-mono">{value.uploads.pendingBuild.name}</strong> ·{" "}
+                <span className="play-num">{sizeLabel(value.uploads.pendingBuild.size)}</span>
+              </p>
+              <p className="play-muted">
+                {working(value.uploads.pendingBuild)
+                  ? value.uploads.pendingBuild.processing?.detail || "Inspection running"
+                  : value.uploads.pendingBuild.state.replace(/_/g, " ")}
+              </p>
+            </>
+          ) : game.build ? (
+            <>
+              <p className="play-num">
+                <strong>Build {game.revision}</strong> · {sizeLabel(game.build.size)} · updated{" "}
+                {new Date(game.build.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+              </p>
+              <p className="play-muted">
+                Preview plays in a private frame without using hours, purchases, or analytics.
+              </p>
+            </>
+          ) : (
+            <p className="play-muted">No draft build uploaded yet. Upload a ZIP build in the Build panel.</p>
+          )}
+          <div className="play-actions">
+            <Link className="play-link-button" to={previewHref}>
+              Open private preview
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {publishError && <p className="play-form-error" role="alert">{publishError}</p>}
       {studio.error && <p className="play-form-error" role="alert">Live status refresh paused: {studio.error}</p>}
+
       <div className="play-studio-grid">
         <Editor key={game.id} studio={value} onSaved={studio.set} />
         <div className="play-studio-side">
@@ -1177,6 +1766,15 @@ export function StudioGamePage() {
           <StudioLeaderboards gameId={game.id} />
         </div>
       </div>
+
+      {reviewOpen && (
+        <PublishReviewModal
+          game={game}
+          busy={busy}
+          onConfirm={() => void act(() => studioApi.publish(game.id), "Published on Foundry Play.")}
+          onClose={() => setReviewOpen(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1988,3 +1988,32 @@ body:has(.foundry-public-portfolio) {
     min-width: 44px;
   }
 }
+
+.offer-accepted-receipt {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.offer-accepted-body {
+  display: grid;
+  gap: 8px;
+}
+.offer-fixed-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px 20px;
+  margin: 12px 0 0;
+}
+.offer-fixed-facts dt {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.offer-fixed-facts dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}

@@ -1179,3 +1179,11 @@ html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
     border-left: 0;
   }
 }
+
+/* UX Playbook Alloy thread prose cap (68ch) and responsive docked sidebar width (320 / 384px). */
+.alloy-app .alloy-message-body {
+  max-width: 68ch;
+}
+.alloy-app .alloy-room-sidebar {
+  width: var(--alloy-inspector-width, 320px);
+}

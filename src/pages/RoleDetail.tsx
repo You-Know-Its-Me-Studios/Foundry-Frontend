@@ -61,7 +61,9 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
           </p>
           <p className="role-proposition">{r.description}</p>
           <p className="role-decision-facts">
-            {weeklyLabel(r.terms)} · {compensationLabel(r.compensation)}
+            {compensationLabel(r.compensation) || "Compensation unspecified"} ·{" "}
+            {weeklyLabel(r.terms) || "Commitment unspecified"}
+            {r.terms.duration ? ` · ${r.terms.duration}` : ""}
           </p>
           <div className="actions">
             <ShareRoleButton
@@ -151,8 +153,8 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
             )}
             {recruitment.state === "bid" ? (
               <a className="button full" href="#application">
-                Apply for This Role
-                <ArrowRight size={18} />
+                Apply for role
+                <ArrowRight size={18} aria-hidden="true" />
               </a>
             ) : (
               <>

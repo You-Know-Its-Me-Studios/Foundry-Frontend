@@ -256,20 +256,29 @@ try {
     assert.deepEqual(await readFile(`dist${source}`), await readFile(`node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff2`), `Use the approved IBM Plex Sans ${weight} font`);
     checks++;
   }
-  // The text-first loading policy preloads only the above-the-fold weights: body (400),
-  // emphasis and labels (600) and headings (700). They must reuse the same hashed assets
-  // as CSS, never external or stale URLs.
+  // Text-first font preload policy (Brand Architecture): preload Foundry body/UI
+  // weights (Source Sans 3 400 and 600) ahead of display headings (Bricolage Grotesque 700),
+  // reusing the exact hashed Vite assets from CSS with font-display: swap.
   const fontPreloads = [...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')];
   assert.equal(fontPreloads.length, 3, "Preload only the primary body, label and heading fonts");
-  for (const weight of [400, 600, 700]) {
-    const preload = fontPreloads.find(link => link.href.includes(`ibm-plex-sans-latin-${weight}-normal-`));
-    assert.ok(preload, `Preload the primary ${weight} weight`);
+  for (const [slug, label] of [
+    ["source-sans-3-latin-400-normal-", "Source Sans 3 400 body"],
+    ["source-sans-3-latin-600-normal-", "Source Sans 3 600 label"],
+    ["bricolage-grotesque-latin-700-normal-", "Bricolage Grotesque 700 heading"],
+  ]) {
+    const preload = fontPreloads.find(link => link.href.includes(slug));
+    assert.ok(preload, `Preload ${label}`);
     assert.match(preload.getAttribute("href"), /^\/assets\/.+\.woff2$/);
     assert.equal(preload.getAttribute("type"), "font/woff2");
     assert.ok(preload.hasAttribute("crossorigin"));
     assert.ok(css.includes(preload.getAttribute("href")), "Preload and CSS use the same font URL");
   }
-  assert.ok(faces.filter(face => /IBM Plex (?:Sans|Mono)/.test(face)).every(face => /font-display:\s*swap/.test(face)), "Foundry text must remain visible while fonts download");
+  assert.ok(
+    faces
+      .filter(face => !/Fallback/.test(face) && /Source Sans 3|Bricolage Grotesque|IBM Plex (?:Sans|Mono)/.test(face))
+      .every(face => /font-display:\s*swap/.test(face)),
+    "Foundry and Alloy text must remain visible while fonts download",
+  );
   checks++;
   assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));
   assert.equal(homeDocument.querySelector(".foundry-home-header"), null);

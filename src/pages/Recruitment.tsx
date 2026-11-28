@@ -31,6 +31,9 @@ import {
 import { TermsSummary } from "../components/ui/TermsSummary";
 import { CompensationEditor, TermsEditor } from "../components/TermsEditor";
 import { useMembership } from "../components/MembershipTools";
+import { ProjectHubLink } from "../components/ProjectHubLink";
+import { weeklySummary } from "../domain/collaboration";
+import { compensationLabel } from "../domain/validation";
 export function Recruitment() {
   const route = useRouteData();
   const { data } = useApp();
@@ -746,16 +749,33 @@ export function OfferDetail() {
         }
       />
       {o.status === "accepted" && (
-        <div className="success-box">
-          <CheckCircle size={24} />
-          <div>
-            <strong>Revision {o.acceptedRevision} accepted</strong>
+        <section className="success-box offer-accepted-receipt" role="status">
+          <CheckCircle size={24} aria-hidden="true" />
+          <div className="offer-accepted-body">
+            <strong>Offer accepted · Revision {o.acceptedRevision}</strong>
             <p>
-              Membership is recorded.{" "}
-              <Link to={`/manage/${o.projectId}/team`}>View the Project Team</Link>.
+              {r?.title || "Role"} on {p?.name || "Project"}
+              {(o.revisions.find(rev => rev.revision === o.acceptedRevision)?.createdAt || selected.createdAt) ? (
+                <>
+                  {" "}
+                  · Accepted <DateLabel value={o.revisions.find(rev => rev.revision === o.acceptedRevision)?.createdAt || selected.createdAt} />
+                </>
+              ) : null}
             </p>
+            <div className="actions">
+              {p && (
+                <ProjectHubLink
+                  projectId={p.id}
+                  primary
+                  label={`Open ${p.name} in Alloy`}
+                />
+              )}
+              <Link className="text-link" to={`/manage/${o.projectId}/team`}>
+                View Project Team
+              </Link>
+            </div>
           </div>
-        </div>
+        </section>
       )}
       {o.status === "accepted" && selected.compensation.kinds.includes("cash") && (
         <p>
@@ -786,12 +806,31 @@ export function OfferDetail() {
               <p className="eyebrow">
                 {latest ? "Current Offer" : "Previous Revision"} · Revision {selected.revision}
               </p>
-              <h2>{r?.title || "Role"}</h2>
-              <p>{p?.name || "Unavailable Project"}</p>
-              <p className="small muted">
-                From{" "}
-                {data.profiles.find(profile => profile.id === o.senderId)?.name || "Project Owner"}
-              </p>
+              <h2>{r?.title || "Not specified"}</h2>
+              <dl className="offer-fixed-facts">
+                <div>
+                  <dt>Sender</dt>
+                  <dd>
+                    {data.profiles.find(profile => profile.id === o.senderId)?.name || "Not specified"}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Role</dt>
+                  <dd>{r?.title || "Not specified"}</dd>
+                </div>
+                <div>
+                  <dt>Commitment</dt>
+                  <dd>{weeklySummary(selected.terms) || "Not specified"}</dd>
+                </div>
+                <div>
+                  <dt>Compensation</dt>
+                  <dd>{compensationLabel(selected.compensation) || "Not specified"}</dd>
+                </div>
+                <div>
+                  <dt>Destination Hub</dt>
+                  <dd>{p?.name ? `${p.name} in Alloy` : "Not specified"}</dd>
+                </div>
+              </dl>
             </div>
           </section>
           <section className="panel">
@@ -942,7 +981,7 @@ export function OfferDetail() {
               </button>
             </>
           )}
-          {p && r && (
+          {p && r && o.status !== "accepted" && (
             <button
               className="button subtle full"
               disabled={task.pending}
@@ -954,8 +993,8 @@ export function OfferDetail() {
                 })
               }
             >
-              Discuss in Alloy
-              <ArrowRight size={16} />
+              Ask about terms in Alloy
+              <ArrowRight size={16} aria-hidden="true" />
             </button>
           )}
           <ErrorBox error={task.error} />

@@ -74,12 +74,12 @@ function playHead(
     `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg" />`,
     `<link rel="icon" type="image/png" sizes="32x32" href="/play/icon-32.png" />`,
     `<link rel="apple-touch-icon" href="/play/apple-touch-icon.png" />`,
-    `<link rel="preload" href="/play/fonts/kanit-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin />`,
     `<link rel="preload" href="/play/fonts/nunito-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
+    `<link rel="preload" href="/play/fonts/kanit-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />`,
     `<meta name="theme-color" content="#0b0a1a" />`,
     `<meta name="description" content="${description}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
-    `<meta property="og:site_name" content="Play" />`,
+    `<meta property="og:site_name" content="Foundry Play" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="website" />`,
@@ -192,10 +192,10 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
 
   const roomCode = (url.searchParams.get("room") || "").trim().toUpperCase();
   const hasRoomInvite = /^[A-Z0-9]{4,8}$/.test(roomCode);
-  let title = meta?.title || "Play";
+  let title = meta?.title || "Foundry Play";
   let description = meta?.description || PLAY_DESCRIPTION;
   if (hasRoomInvite && meta?.kind === "game" && meta.gameTitle) {
-    title = `Join ${meta.gameTitle} · Play`;
+    title = `Join ${meta.gameTitle} · Foundry Play`;
     // Keep private room invite codes out of link-preview crawlers and social cards.
     description = `You're invited to play ${meta.gameTitle} together right in your browser.`;
   }

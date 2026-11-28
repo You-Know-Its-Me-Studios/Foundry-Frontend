@@ -2339,3 +2339,92 @@
     width: 100%;
   }
 }
+
+/* UX Playbook Alloy upgrades: 68ch briefing prose, container-query Kanban (<768 single status),
+ * 360px inline video cap, Undo banner, non-destructive Iteration N notice, role-aware empty Hub. */
+.alloy-app .alloy-briefing-lead,
+.alloy-app .alloy-briefing-description,
+.alloy-app .alloy-briefing-prose {
+  max-width: 68ch;
+  white-space: normal;
+}
+.alloy-app .alloy-briefing-starter {
+  display: grid;
+  gap: 12px;
+  max-width: 68ch;
+  padding: 20px;
+  margin-top: 16px;
+  border: 1px solid var(--alloy-border);
+  border-radius: var(--alloy-panel-radius, 8px);
+  background: var(--alloy-surface);
+}
+.alloy-app .alloy-iteration-notice,
+.alloy-app .alloy-board-undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border: 1px solid var(--alloy-border-hover);
+  border-left: 3px solid var(--alloy-accent);
+  border-radius: var(--alloy-control-radius, 6px);
+  background: var(--alloy-surface);
+  font-size: var(--alloy-nav-size, 14px);
+}
+.alloy-app .alloy-media-preview video {
+  max-height: 360px;
+  width: 100%;
+  object-fit: contain;
+  background: var(--alloy-bg);
+  border-radius: var(--alloy-control-radius, 6px);
+}
+.alloy-app .alloy-inspector {
+  width: var(--alloy-inspector-width, 320px);
+}
+.alloy-app .alloy-board-status-switcher {
+  display: none;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px;
+  margin: -4px -4px 12px;
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-board-status-switcher button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--alloy-control-radius, 6px);
+  color: var(--alloy-secondary);
+  font-size: var(--alloy-nav-size, 14px);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.alloy-app .alloy-board-status-switcher button.is-active {
+  background: var(--alloy-selected);
+  color: var(--alloy-text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--alloy-accent);
+}
+@container alloy-work (width < 768px) {
+  .alloy-app .alloy-board-status-switcher {
+    display: flex;
+  }
+  .alloy-app .alloy-board-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .alloy-app .alloy-board-column:not(.is-mobile-active) {
+    display: none;
+  }
+}
+@container alloy-work (width >= 768px) {
+  .alloy-app .alloy-board-columns {
+    grid-template-columns: repeat(auto-fit, minmax(224px, 1fr));
+    gap: 16px;
+  }
+}

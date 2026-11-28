@@ -138,6 +138,13 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                 <p className="small muted">
                   By {owner ? <Link to={profilePath(owner)}>{owner.name}</Link> : "Private profile"}
                 </p>
+                {recruitment.roleCount > 0 && selectedSection !== "roles" && (
+                  <p className="detail-jump-row">
+                    <Link className="text-link" to={sectionDestination("roles")}>
+                      Open roles ({recruitment.roleCount}) <ArrowRight size={16} aria-hidden="true" />
+                    </Link>
+                  </p>
+                )}
               </div>
               {(person?.id === p.ownerId || team.some(member => member.profileId === person?.id)) && (
                 <div className="actions">
@@ -244,9 +251,12 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                           <BrowseLink to={`/projects/${p.id}/roles/${r.id}`}>{r.title}</BrowseLink>
                         </h3>
                         <p>{r.description}</p>
-                        <p className="role-pay">{compensationLabel(r.compensation)}</p>
+                        <p className="role-pay">
+                          {compensationLabel(r.compensation) || "Compensation unspecified"}
+                        </p>
                         <span className="small muted">
-                          {weeklyLabel(r.terms)} · {r.terms.duration}
+                          {weeklyLabel(r.terms) || "Commitment unspecified"}
+                          {r.terms.duration ? ` · ${r.terms.duration}` : ""}
                         </span>
                       </div>
                       <RoleRecruitmentAction project={p} role={r} />

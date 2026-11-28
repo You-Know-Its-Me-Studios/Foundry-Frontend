@@ -128,7 +128,7 @@ describe("Play Cloudflare Worker SEO, OG cards, and sitemap", () => {
     expect(inviteRes?.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
     expect(inviteRes?.headers.get("Cache-Control")).toBe("private, no-store");
     const inviteHtml = await inviteRes!.text();
-    expect(inviteHtml).toContain("<title>Join Voltbreach · Play</title>");
+    expect(inviteHtml).toContain("<title>Join Voltbreach · Foundry Play</title>");
     expect(inviteHtml).toContain("play Voltbreach together right in your browser.");
     expect(inviteHtml).not.toContain("AB7K");
     expect(inviteHtml).toContain('rel="canonical" href="https://play.joinfoundry.xyz/games/voltbreach"');

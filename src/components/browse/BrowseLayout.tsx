@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type ReactNode } from "react";
-import { SlidersHorizontal } from "@/components/icons";
+import { SlidersHorizontal, X } from "@/components/icons";
 import { Modal } from "../ui";
 import "./browse.css";
 
@@ -65,14 +65,14 @@ export function BrowseFilterToggle({
   return (
     <button
       type="button"
-      className="button subtle browse-filter-toggle"
+      className={`button subtle browse-filter-toggle${open ? " selected" : ""}`}
       aria-expanded={open}
       aria-controls="browse-filters"
       onClick={onClick}
     >
-      <SlidersHorizontal size={16} />
+      <SlidersHorizontal size={16} aria-hidden="true" />
       {label}
-      {count > 0 && <span>{count}</span>}
+      {count > 0 && <span className="browse-filter-badge">{count}</span>}
     </button>
   );
 }
@@ -84,10 +84,10 @@ const subscribeToMobile = (notify: () => void) => {
   return () => query.removeEventListener("change", notify);
 };
 const isMobile = () => matchMedia(MOBILE_QUERY).matches;
-// The server cannot know the screen width. Hydration starts from the server's desktop markup, which
-// browse.css already hides at this width, and switches to the filter dialog right after.
 const serverIsMobile = () => false;
 
+/** Public catalog layout: full-width centered grid with filters sitting above the grid
+ * (anchored panel on wide viewports, bottom/modal sheet on narrow viewports). */
 export function BrowseLayout({
   children,
   filters,
@@ -103,9 +103,9 @@ export function BrowseLayout({
 }) {
   const mobile = useSyncExternalStore(subscribeToMobile, isMobile, serverIsMobile);
   return (
-    <div className="browse-layout">
-      {mobile ? (
-        open && (
+    <div className="browse-layout browse-layout-above">
+      {open &&
+        (mobile ? (
           <Modal title={filterTitle} onClose={onClose}>
             <div className="browse-filter-content" id="browse-filters">
               {filters}
@@ -114,12 +114,22 @@ export function BrowseLayout({
               </button>
             </div>
           </Modal>
-        )
-      ) : (
-        <aside className="browse-sidebar" id="browse-filters" aria-label={filterTitle}>
-          {filters}
-        </aside>
-      )}
+        ) : (
+          <section className="browse-filter-panel" id="browse-filters" aria-label={filterTitle}>
+            <div className="browse-filter-panel-bar">
+              <strong className="browse-filter-panel-title">{filterTitle}</strong>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={`Close ${filterTitle}`}
+                onClick={onClose}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="browse-filter-panel-body">{filters}</div>
+          </section>
+        ))}
       <div className="browse-results">{children}</div>
     </div>
   );

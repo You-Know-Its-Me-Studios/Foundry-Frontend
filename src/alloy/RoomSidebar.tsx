@@ -10,7 +10,7 @@ import {
   type ReactNode
 } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { Anchor, ArrowRight, ArrowUpRight, Check, DotsThree, X } from "@/components/icons";
+import { Anchor, ArrowRight, ArrowUpRight, Check, Copy, DotsThree, X } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { alloyPath } from "../domain/origins";
 import { usePerson } from "../app/state";
@@ -83,7 +83,8 @@ export function RoomSidebarProvider({
   suppressed?: boolean;
   children: ReactNode;
 }) {
-  const wide = useMedia("(min-width: 1200px)");
+  /* Inspector docks beside main work only when main keeps >=640px (224 + 1 + 640 + 1 + 320 = 1186px). */
+  const wide = useMedia("(min-width: 1186px)");
   const [params, setParams] = useSearchParams(),
     location = useLocation(),
     navigate = useNavigate();
@@ -199,7 +200,18 @@ export function AnchorRow({
 }) {
   const person = usePerson()!,
     [menu, setMenu] = useState<HTMLButtonElement | null>(null),
+    [copied, setCopied] = useState(false),
     author = members.find(member => member.id === pin.authorId);
+  const copyAnchorLink = async () => {
+    const href = `${window.location.origin}${alloyPath(`/alloy/messages/${conversation.id}`)}?panel=pins#alloy-anchor-${encodeURIComponent(pin.id)}`;
+    try {
+      await navigator.clipboard?.writeText(href);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts.
+    }
+  };
   const roomContent =
     conversation.kind === "room" &&
     (pin.messagePin || pin.kind === "message" || !!pin.messageId || !!pin.artifactId);
@@ -276,25 +288,37 @@ export function AnchorRow({
             <span className="sr-only"> (opens in a new tab)</span>
           </Link>
         )}
-        {canRemove && (
-          <>
+        <>
+          <button
+            type="button"
+            className="alloy-icon"
+            aria-label={`Actions for ${pin.title}`}
+            aria-haspopup="menu"
+            aria-expanded={!!menu}
+            onClick={event => setMenu(menu ? null : event.currentTarget)}
+          >
+            <DotsThree size={22} />
+          </button>
+          <ActionPopover
+            title="Anchor Actions"
+            anchor={menu}
+            close={() => setMenu(null)}
+            menu
+            align="end"
+          >
             <button
               type="button"
-              className="alloy-icon"
-              aria-label={`Actions for ${pin.title}`}
-              aria-haspopup="menu"
-              aria-expanded={!!menu}
-              onClick={event => setMenu(menu ? null : event.currentTarget)}
+              role="menuitem"
+              tabIndex={-1}
+              onClick={() => {
+                setMenu(null);
+                void copyAnchorLink();
+              }}
             >
-              <DotsThree size={22} />
+              {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+              {copied ? "Link copied" : "Copy link"}
             </button>
-            <ActionPopover
-              title="Anchor Actions"
-              anchor={menu}
-              close={() => setMenu(null)}
-              menu
-              align="end"
-            >
+            {canRemove && (
               <button
                 type="button"
                 role="menuitem"
@@ -308,9 +332,12 @@ export function AnchorRow({
                 <Anchor size={18} />
                 Unanchor
               </button>
-            </ActionPopover>
-          </>
-        )}
+            )}
+          </ActionPopover>
+          <span className="sr-only" aria-live="polite">
+            {copied ? `Copied link to ${pin.title}` : ""}
+          </span>
+        </>
       </div>
     </article>
   );

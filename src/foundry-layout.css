@@ -1,15 +1,39 @@
+/* Foundry responsive shell & catalog grid geometry (UX Playbook):
+ * Gutters: 16px (<600), 24px (600-1023), 40px (1024-1919), 48px (>=1920, max 1840px)
+ * Gaps:    12px (<600), 16px (600-1023), 20px (1024-1919), 24px (>=1920)
+ * Public project & product grids: 1 col (<600), 2 cols (600-1199), 3 cols (1200-1919), 4 cols (>=1920)
+ */
 .app-content[data-application="foundry"] {
   --foundry-layout-width: 100%;
-  --foundry-layout-max-width: 1200px;
-  --foundry-layout-gutter: clamp(16px, 3.125vw, 40px);
+  --foundry-layout-max-width: 1840px;
+  --foundry-layout-gutter: 16px;
+  --foundry-grid-gap: 12px;
   min-width: 0;
+}
+@media (min-width: 600px) {
+  .app-content[data-application="foundry"] {
+    --foundry-layout-gutter: 24px;
+    --foundry-grid-gap: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  .app-content[data-application="foundry"] {
+    --foundry-layout-gutter: 40px;
+    --foundry-grid-gap: 20px;
+  }
+}
+@media (min-width: 1920px) {
+  .app-content[data-application="foundry"] {
+    --foundry-layout-gutter: 48px;
+    --foundry-grid-gap: 24px;
+  }
 }
 /* The home page lays out its own full-bleed bands (home.css). */
 .app-content[data-application="foundry"]:not(.foundry-home-content) {
   padding-inline: var(--foundry-layout-gutter);
 }
 .app-content[data-application="foundry"]:not(.foundry-home-content) > main {
-  max-width: 1200px;
+  max-width: 1440px;
   margin-inline: auto;
   min-width: 0;
   width: 100%;
@@ -18,18 +42,14 @@
 .app-content[data-application="foundry"]:has(.workspace-frame) > main {
   max-width: 1440px;
 }
-/* Browse pages use wide screens instead of leaving large side margins. The surrounding
- * .app-content gutter already pads them, matching the header (shell.css). */
+/* Public discovery, projects, marketplace, learning, and pricing fill the centered 1840px shell. */
 .app-content[data-application="foundry"][data-layout="discovery"] > main,
 .page-frame[data-layout="discovery"] {
-  max-width: 1680px;
+  max-width: 1840px;
 }
 .app-content[data-application="foundry"][data-workspace] > main {
-  /* Keep the footer below the working viewport while its sections arrive. */
   min-height: calc(100svh - var(--site-header-height));
 }
-/* Workspace pages sit right beside the workspace rail, after the content gutter, instead of
- * centering away from it on wide screens. */
 .app-content[data-application="foundry"][data-workspace] > main,
 .app-content[data-application="foundry"]:has(.workspace-frame) > main,
 .app-content[data-application="foundry"] .workspace-frame {
@@ -37,7 +57,7 @@
 }
 .app-content .container {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1440px;
   margin-inline: auto;
 }
 .container.narrow {
@@ -48,14 +68,41 @@
 .learning-grid,
 .storefront-gallery,
 .market-library-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  align-items: start;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--foundry-grid-gap, 16px);
+}
+@media (min-width: 600px) {
+  .project-grid:not(.two),
+  .course-catalog-grid,
+  .learning-grid,
+  .storefront-gallery,
+  .market-library-grid {
+    grid-template-columns: repeat(2, minmax(min(100%, 260px), 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .project-grid:not(.two),
+  .course-catalog-grid,
+  .learning-grid,
+  .storefront-gallery,
+  .market-library-grid {
+    grid-template-columns: repeat(3, minmax(min(100%, 260px), 1fr));
+  }
+}
+@media (min-width: 1920px) {
+  .project-grid:not(.two),
+  .course-catalog-grid,
+  .learning-grid,
+  .storefront-gallery,
+  .market-library-grid {
+    grid-template-columns: repeat(4, minmax(min(100%, 260px), 1fr));
+  }
 }
 .browse-results {
   min-width: 0;
 }
-
 :is(
     .project-grid:not(.two),
     .course-catalog-grid,
@@ -64,19 +111,6 @@
     .market-library-grid
   )
   > * {
-  max-width: 400px;
+  max-width: none;
   width: 100%;
-}
-/* Phones: single-column cards fill the width evenly instead of stopping at 400px. */
-@media (max-width: 600px) {
-  :is(
-      .project-grid:not(.two),
-      .course-catalog-grid,
-      .learning-grid,
-      .storefront-gallery,
-      .market-library-grid
-    )
-    > * {
-    max-width: none;
-  }
 }

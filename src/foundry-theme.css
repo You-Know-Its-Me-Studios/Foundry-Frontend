@@ -1,37 +1,53 @@
-/* Foundry workshop theme: warm paper, terracotta accents, crisp inked surfaces and soft elevation.
- * Loaded after styles.css. The shared appearance store supplies semantic colors. */
+/* Foundry theme per Brand Architecture & Visual Hierarchy Playbook:
+ * - Warm Paper (#F6F0E5 / #1B1916), Panel (#FFFCF6 / #24211D), Raised (#EEE5D7 / #302B25)
+ * - Ochre Action (#805000 / #EDB85F), Distinct Blue Focus (#075B96 / #88CBFF)
+ * - Bricolage Grotesque display/section titles + Source Sans 3 body/evidence/UI + IBM Plex Mono
+ * - 1px dividers, 6px controls, 8px panels, 12px art cards, 44px default control height,
+ *   100ms linear hover, 0ms focus/press, neutral disabled controls (no opacity fading).
+ */
 
 body {
   font-family: var(--body);
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 26px;
   color: var(--text);
   background: var(--bg);
 }
 :where(code, pre, kbd, samp) {
   font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 21px;
 }
-:where(h1, h2, h3, h4) {
-  font-family: var(--body);
-  font-weight: 600;
-  letter-spacing: normal;
+:where(h1, h2) {
+  font-family: var(--display);
+  color: var(--text);
 }
 :where(h1) {
+  font-size: clamp(34px, 3.6vw, 48px);
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 :where(h2) {
-  letter-spacing: -0.02em;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.01em;
+}
+:where(h3, h4) {
+  font-family: var(--body);
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: 0;
+}
+:where(h3) {
+  font-size: 20px;
 }
 :where(button, input, select, textarea) {
   font: inherit;
 }
 
-/* ---------- Ink surfaces ----------
- * Each inked shape is a ::before layer behind the host's content; hosts tune it with custom
- * properties: --ink-fill, --ink-radius, --ink-shadow, --ink-width, --ink-line.
- * `.ink` (cards, panels) and `.ink-sm` (buttons, chips, notes) mark new markup. */
+/* ---------- Clean Neutral Surfaces (1px dividers, 8px panels, 6px controls) ---------- */
 :is(
   .ink,
   .ink-sm,
@@ -83,269 +99,188 @@ body {
     z-index: -1;
     pointer-events: none;
     background: var(--ink-fill, var(--panel));
-    border: var(--ink-width, 2.5px) solid var(--ink-line, var(--outline));
-    border-radius: var(--ink-radius, var(--radius-card));
-    box-shadow: var(--ink-shadow, var(--shadow));
-    transition: box-shadow 120ms ease-out;
+    border: var(--ink-width, 1px) solid var(--ink-line, var(--line));
+    border-radius: var(--ink-radius, var(--radius-panel, 8px));
+    box-shadow: var(--ink-shadow, none);
+    transition:
+      border-color 100ms linear,
+      background-color 100ms linear;
   }
 }
 :is(.ink-sm, .button, .search-input) {
-  --ink-radius: var(--radius-button);
-}
-/* Linked cards lift toward the pointer. */
-:is(a.ink, a.summary-card, a.role-card, a.evidence-card, a.portfolio-item) {
-  color: inherit;
-  transition: transform 120ms ease-out;
-}
-@media (hover: hover) {
-  :is(a.ink, a.summary-card, a.role-card, a.evidence-card, a.portfolio-item):hover {
-    transform: translate(-1px, -1px);
-    --ink-shadow: var(--shadow-lg);
-  }
-}
-
-/* ---------- Visual weight tiers ----------
- * Tier 1 keeps the ink outline and elevation: primary buttons, featured cards, dialogs and
- * toasts. Tier 2 catalog and content cards and Tier 3 utility chrome keep their fill with a
- * hairline and no shadow, so the work on the page leads. */
-:is(
-  .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
-  .role-card,
-  .evidence-card,
-  .attention-card,
-  .portfolio-item,
-  .portfolio-work,
-  .dashboard-project,
-  .commerce-library-card,
-  .news-story-directory:where(:not(.news-story-compact)),
-  .commerce-plan:where(:not(.featured)),
-  .panel
-)::before {
-  border: var(--ink-width, 1.5px) solid var(--ink-line, var(--strong-line));
-  border-radius: var(--ink-radius, var(--radius-card));
-  box-shadow: none;
-}
-@media (hover: hover) {
-  :is(
-    a.role-card,
-    a.evidence-card,
-    a.portfolio-item,
-    .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
-    .commerce-library-card
-  ):hover {
-    transform: translate(-1px, -1px);
-  }
-  :is(
-    a.role-card,
-    a.evidence-card,
-    a.portfolio-item,
-    .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
-    .commerce-library-card
-  ):hover::before {
-    border-color: var(--outline);
-    box-shadow: var(--shadow-sm);
-  }
-}
-/* The purchase panel can scroll inside itself, so it paints its own surface instead of an ink layer. */
-.commerce-purchase-panel {
-  background: var(--card-warm);
-  border: 1.5px solid var(--outline);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
-}
-.commerce-purchase-panel::before {
-  content: none;
-}
-:is(
-  :is([data-layout="operational"], [data-layout="editor"], [data-layout="conversation"], .workspace-frame) .panel,
-  .browse-sidebar,
-  .browse-search,
-  .search-input,
-  .sidebar-box,
-  .application-panel,
-  .next-block,
-  .summary-card,
-  .creator-analytics-card,
-  .learning-course-outline,
-  .learning-reader-outline,
-  .help-contact,
-  .news-headlines
-)::before {
-  border: var(--ink-width, 1px) solid var(--ink-line, var(--line));
-  border-radius: var(--ink-radius, var(--foundry-radius, 8px));
-  box-shadow: none;
+  --ink-radius: var(--radius-control, 6px);
 }
 :is(.browse-search, .search-input)::before {
   background: var(--panel);
   border-color: var(--control-boundary);
 }
 .browse-sidebar::before {
-  background: var(--paper-alt);
+  background: var(--panel);
+  border-color: var(--line);
+}
+:is(a.ink, a.summary-card, a.role-card, a.evidence-card, a.portfolio-item) {
+  color: inherit;
+}
+@media (hover: hover) {
+  :is(
+    a.ink,
+    a.summary-card,
+    a.role-card,
+    a.evidence-card,
+    a.portfolio-item,
+    .browse-card:where(:not(.browse-card-compact, .project-spotlight-card)),
+    .commerce-library-card
+  ):hover::before {
+    border-color: var(--control-boundary);
+  }
+}
+/* Purchase panel scrolls internally, so it paints its own surface directly. */
+.commerce-purchase-panel {
+  background: var(--panel);
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-panel, 8px);
+  box-shadow: none;
+}
+.commerce-purchase-panel::before {
+  content: none;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons (44px min height, 6px radius, 16px inline padding, 8px gap, 0ms press) ---------- */
 .button {
   --ink-fill: var(--accent);
-  --ink-shadow: var(--shadow);
+  --ink-line: var(--accent);
+  --ink-shadow: none;
   color: var(--ink);
   border-width: 0;
-  border-radius: var(--radius-button);
-  min-height: 42px;
-  padding: 10px 20px;
+  border-radius: var(--radius-control, 6px);
+  min-height: 44px;
+  padding: 10px 16px;
+  gap: 8px;
   font-size: 15px;
   font-weight: 600;
-  transition: transform 120ms ease-out;
+  line-height: 20px;
+  text-decoration: none;
+  transition: none;
 }
 .button:hover:not(:disabled) {
   --ink-fill: var(--accent-hover);
+  --ink-line: var(--accent-hover);
   background: transparent;
   color: var(--ink);
 }
 .button:active:not(:disabled) {
-  --ink-shadow: var(--shadow-sm);
+  --ink-fill: var(--accent-pressed, var(--accent-hover));
+  --ink-line: var(--accent-pressed, var(--accent-hover));
   background: transparent;
-  transform: translateY(1px);
+  color: var(--ink);
 }
 .button.subtle,
 .button.secondary,
 .button.danger {
   --ink-fill: var(--panel);
+  --ink-line: var(--control-boundary);
   color: var(--text);
   background: transparent;
 }
 .button.subtle:hover:not(:disabled),
 .button.secondary:hover:not(:disabled) {
-  --ink-fill: var(--card-warm);
+  --ink-fill: var(--panel2);
+  --ink-line: var(--control-boundary);
   color: var(--text);
 }
 .button.selected {
   --ink-fill: var(--foundry-selected);
+  --ink-line: var(--control-boundary);
   color: var(--foundry-selected-text);
 }
+/* Destructive controls stay neutral outlined with Error foreground (never untested solid red). */
 .button.danger {
   color: var(--error);
+  --ink-fill: var(--panel);
   --ink-line: var(--error);
 }
 .button.danger:hover:not(:disabled) {
   --ink-fill: var(--error-bg);
+  --ink-line: var(--error);
   color: var(--error);
 }
-/* Secondary actions are quiet hairline controls; only the primary action is filled. */
 .button:is(.subtle, .secondary, .danger)::before {
-  border: var(--ink-width, 1px) solid var(--ink-line, var(--control-boundary));
+  border: 1px solid var(--ink-line, var(--control-boundary));
   box-shadow: none;
 }
-.button.danger::before {
-  border-color: var(--ink-line, var(--error));
-}
 .button.large {
-  min-height: 52px;
-  padding: 14px 24px;
-  font-size: 17px;
+  min-height: 48px;
+  padding: 12px 20px;
+  font-size: 16px;
 }
 .button.small {
-  min-height: 34px;
+  min-height: 36px;
   padding: 6px 12px;
   font-size: 14px;
-  --ink-shadow: var(--shadow-sm);
 }
-.button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-  --ink-shadow: none;
-}
-/* Dark mode: popovers, menus, the Messages panel, dialogs and the featured plan card draw
- * their ink lines and shadows about 18% softer, toward warm stone, so the bright cream outline
- * does not glare on dark charcoal. The softened ink still contrasts strongly with the surface;
- * light mode is unchanged. */
-:root[data-theme="dark"] {
-  --outline-soft: color-mix(in srgb, var(--outline) 82%, var(--muted));
-}
-:root[data-theme="dark"]
-  :is(.appearance-panel, .header-account-menu, .notification-popover, .messages-dock, .app-dialog, .commerce-plan.featured) {
-  --outline: var(--outline-soft);
-}
-/* Dark mode: a faded terracotta primary leaves its dark label unreadable. A disabled primary
- * instead takes a quiet panel fill with a legible muted label. */
-:root[data-theme="dark"]
-  .button:not(.subtle, .secondary, .danger):disabled {
+/* Disabled controls use neutral Raised panel + Secondary text (never whole-container opacity fade). */
+.button:disabled,
+button:disabled {
   opacity: 1;
   --ink-fill: var(--panel2);
   --ink-line: var(--line);
   color: var(--muted);
+  cursor: not-allowed;
+  --ink-shadow: none;
 }
 .text-link {
-  color: var(--outline);
+  color: var(--accent);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
 }
 .text-link:hover {
-  color: var(--accent);
+  color: var(--accent-hover);
 }
 .back-link {
-  color: var(--graphite);
-  font-weight: 500;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.back-link:hover {
+  color: var(--text);
 }
 .icon-button {
-  border-radius: var(--radius-small);
-  color: var(--graphite);
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-control, 6px);
+  color: var(--muted);
 }
 .icon-button:hover {
   color: var(--text);
-  background: var(--card-warm);
-  border-color: var(--outline);
+  background: var(--panel2);
+  border-color: var(--control-boundary);
 }
 
 /* ---------- Type ---------- */
 .eyebrow,
 .kicker {
-  font: 500 13px/1.5 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 500 13px/1.4 var(--font-mono);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--wood-dark);
+  color: var(--muted);
 }
 .lede {
-  color: var(--graphite);
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 28px;
 }
-/* Highlighter swash behind one key phrase per page. */
 .highlight {
   position: relative;
   isolation: isolate;
-  white-space: nowrap;
-}
-.highlight::before {
-  content: "";
-  position: absolute;
-  left: -6px;
-  right: -8px;
-  top: 56%;
-  bottom: 4%;
-  z-index: -1;
-  background: var(--highlight-fill, var(--amber-light));
-  border-radius: 4px;
-}
-/* Phones: the phrase may wrap (unwrapped it ran past the screen edge), and the swash is drawn
- * on each wrapped line instead of as one box behind the whole phrase. */
-@media (max-width: 768px) {
-  .highlight {
-    white-space: normal;
-    padding-inline: 4px;
-    border-radius: 4px;
-    background: linear-gradient(transparent 56%, var(--highlight-fill, var(--amber-light)) 56% 96%, transparent 96%);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  .highlight::before {
-    content: none;
-  }
 }
 
 /* ---------- Surfaces ---------- */
 .panel {
-  border-radius: var(--radius-card);
-  padding: var(--panel-padding);
+  border-radius: var(--radius-panel, 8px);
+  padding: var(--panel-padding, 24px);
 }
 .summary-card,
 .sidebar-box,
@@ -356,57 +291,58 @@ body {
 .next-block,
 .portfolio-item,
 .dashboard-project {
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-panel, 8px);
 }
 .sidebar-box,
 .application-panel {
-  --ink-fill: var(--card-warm);
-  --ink-shadow: var(--shadow-lg);
-}
-.summary-card:hover {
-  border-color: transparent;
+  --ink-fill: var(--panel);
+  --ink-line: var(--line);
+  --ink-shadow: none;
 }
 .summary-card > strong {
   font-weight: 700;
-  color: var(--outline);
+  color: var(--text);
 }
-/* Empty and upcoming states: a quiet hairline panel with no shadow. */
 .empty {
-  background: var(--paper-alt);
+  background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-panel, 8px);
 }
 .empty-icon {
-  color: var(--pencil);
+  color: var(--muted);
 }
 .error-box,
 .info-box,
 .success-box {
-  border-width: 2px;
+  border-width: 1px;
+  border-left-width: 3px;
   border-style: solid;
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-panel, 8px);
 }
 .error-box {
   color: var(--error);
-  background: var(--error-bg);
-  border-color: var(--error);
+  background: var(--panel);
+  border-color: var(--line);
+  border-left-color: var(--error);
 }
 .info-box {
-  color: var(--graphite);
-  background: var(--paper-alt);
-  border-color: var(--pencil);
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line);
+  border-left-color: var(--info);
 }
 .success-box {
   color: var(--text);
-  background: var(--success-bg);
-  border-color: var(--success);
+  background: var(--panel);
+  border-color: var(--line);
+  border-left-color: var(--success);
 }
 :where(dialog, [role="dialog"]) {
   color: var(--text);
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-panel, 8px);
+  box-shadow: var(--shadow-lg);
 }
 :where(dialog)::backdrop {
   background: var(--theme-backdrop);
@@ -415,50 +351,45 @@ hr,
 .panel hr {
   border-top: 1px solid var(--line);
 }
-/* The pill is its own layer so the toast's fleeting boil (src/app/fleetingBoil.ts) never touches the text. */
 .toast {
   isolation: isolate;
-  background: transparent;
-  color: var(--bg);
-  border: 0;
-  border-radius: 999px;
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--theme-shadow, #000000) 45%, transparent);
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--control-boundary);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-panel, 8px);
+  box-shadow: var(--shadow-lg);
 }
 .toast::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--outline);
-  border-radius: inherit;
-  filter: url(#fleeting-boil);
+  content: none;
 }
 
-/* ---------- Tags, chips, avatars ---------- */
+/* ---------- Tags, chips, avatars (Neutral audience & metadata badges) ---------- */
 :where(.badge, .tag) {
-  font: 500 12px/1.4 var(--font-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--outline);
-  background: var(--paper-alt);
-  border: 1px solid var(--strong-line);
-  border-radius: 6px;
-  padding: 2px 8px;
+  font: 500 13px/1.4 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
 }
 .badge.active {
-  color: var(--foundry-selected-text);
-  background: var(--foundry-selected);
-  border: 1px solid var(--accent);
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--control-boundary);
+  font-weight: 600;
 }
 .tags > span:not(.badge),
 .choice-chip {
   color: var(--text);
-  background: var(--paper-alt);
-  border: 1px solid var(--strong-line);
+  background: var(--panel);
+  border: 1px solid var(--control-boundary);
   border-radius: 999px;
-  padding: 3px 12px;
+  padding: 4px 12px;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
 }
 .choice-chip.selected,
 .choice-chip:has(input:checked) {
@@ -468,19 +399,19 @@ hr,
   font-weight: 600;
 }
 .avatar {
-  border: 2px solid var(--outline);
+  border: 1px solid var(--line);
 }
 .avatar.large,
 .avatar.hero {
-  border-width: 3px;
+  border-width: 1px;
 }
 .avatar.initials {
-  color: var(--foundry-selected-text);
-  background: var(--foundry-selected);
+  color: var(--text);
+  background: var(--panel2);
   font-weight: 700;
 }
 
-/* ---------- Forms ---------- */
+/* ---------- Forms (44px min height, 12px inline padding, Control Edge boundary) ---------- */
 :where(
   input:not(
     [type="checkbox"],
@@ -493,14 +424,19 @@ hr,
   select,
   textarea
 ) {
+  min-height: 44px;
+  padding: 10px 12px;
   border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-small);
-  background-color: var(--paper-alt);
+  border-radius: var(--radius-control, 6px);
+  background-color: var(--panel);
+  color: var(--text);
 }
 :where(.app-content, .site-header, [data-application="foundry"]) select {
+  min-height: 44px;
   border: 1px solid var(--control-boundary);
-  border-radius: var(--radius-small);
-  background-color: var(--paper-alt);
+  border-radius: var(--radius-control, 6px);
+  background-color: var(--panel);
+  color: var(--text);
 }
 .field > label,
 fieldset > legend {
@@ -508,11 +444,13 @@ fieldset > legend {
 }
 .search-input {
   --ink-fill: var(--panel);
+  --ink-line: var(--control-boundary);
   --ink-shadow: none;
-  border-radius: var(--radius-button);
+  border-radius: var(--radius-control, 6px);
 }
 .app-content .search-input input {
   background: none;
+  border: 0;
 }
 progress {
   appearance: none;
@@ -536,9 +474,7 @@ progress::-moz-progress-bar {
   border-radius: 999px;
 }
 
-/* ---------- Tabs ---------- */
-/* Public pages and workspace tools share one flat underline strip with an accent indicator.
- * Each tab and the trailing space draw the same baseline at any zoom and while scrolled. */
+/* ---------- Tabs (Neutral selected surface + 2px marker + label weight) ---------- */
 :is(
     .tab-bar,
     .section-navigation-strip:where(:not(.foundry-profile *)),
@@ -548,8 +484,9 @@ progress::-moz-progress-bar {
   align-items: stretch;
   flex-wrap: nowrap;
   overflow-x: auto;
-  gap: 0;
-  padding: 0;
+  gap: 4px;
+  padding: 4px 4px 0;
+  margin: -4px -4px 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -563,20 +500,24 @@ progress::-moz-progress-bar {
     display: inline-flex;
     flex: none;
     align-items: center;
+    min-height: 44px;
     max-width: none;
     padding-inline: 16px;
     border: 0;
     border-block-end: 1px solid var(--line);
-    border-radius: 0;
+    border-radius: 6px 6px 0 0;
     background: none;
     box-shadow: inset 0 -2px 0 transparent;
     color: var(--muted);
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
+    text-decoration: none;
     white-space: nowrap;
+    transition: color 100ms linear, background-color 100ms linear;
   }
   & > :is(button, a):hover {
     color: var(--text);
+    background: var(--panel2);
   }
   &
     > :is(button, a):is(
@@ -587,24 +528,28 @@ progress::-moz-progress-bar {
       [aria-current="location"]
     ) {
     color: var(--text);
-    background: none;
+    background: var(--panel2);
+    font-weight: 700;
     box-shadow: inset 0 -2px 0 var(--accent);
   }
 }
 
-/* ---------- Tables ---------- */
+/* ---------- Tables (Never break words mid-letter in headers; clean 1px hairlines) ---------- */
 :where(.app-content) table {
   border-collapse: collapse;
 }
 :where(.app-content) :where(th) {
-  font: 500 12px/1.4 var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-  border-bottom: 2px solid var(--outline);
+  font: 600 14px/20px var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  word-break: normal;
+  overflow-wrap: normal;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--control-boundary);
 }
 :where(.app-content) :where(td) {
-  border-bottom: 1.5px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 @media (max-width: 640px), (pointer: coarse) {
@@ -623,61 +568,34 @@ progress::-moz-progress-bar {
 }
 .collection-add > summary {
   width: fit-content;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 2px solid var(--outline);
-  border-radius: var(--radius-button);
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--control-boundary);
+  border-radius: var(--radius-control, 6px);
+  background: var(--panel);
   cursor: pointer;
   font-weight: 600;
 }
 .collection-add[open] > summary {
   margin-bottom: 16px;
 }
-@media (pointer: coarse) {
-  .collection-add > summary {
-    min-height: 44px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(.button, a.ink, a.summary-card, a.role-card, a.evidence-card, a.portfolio-item) {
-    transition: none;
-  }
-  :is(a.ink, a.summary-card, a.role-card, a.evidence-card, a.portfolio-item):hover {
-    transform: none;
-  }
-}
 
-/* ---------- Drafting bench details ----------
- * Small material touches: frosted tape, a copper tack, hairline registration marks, stamped spec
- * plates, a faint matte grain and top-edge light catches. Each value is tuned for both themes. */
+/* ---------- Subtle decorative tokens retained for existing illustrations ---------- */
 :root {
-  --foundry-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.03'/%3E%3C/svg%3E");
-  --foundry-registration: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%233a332c' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E");
-  /* Classic warm yellow masking tape. */
-  --foundry-tape: rgba(238, 212, 132, 0.88);
-  --foundry-tape-edge: rgba(150, 118, 40, 0.24);
-  --foundry-tape-shadow: 0 1px 2px rgba(60, 45, 10, 0.16);
-  --foundry-tack: radial-gradient(circle at 32% 30%, #f6d2a8 0%, #d08a55 36%, #9a5530 70%, #6a3519 100%);
-  --foundry-tack-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --foundry-plate-highlight: rgba(255, 255, 255, 0.6);
-  --foundry-light-catch-cool: rgba(148, 163, 184, 0.32);
-  --foundry-light-catch-neutral: rgba(120, 110, 100, 0.14);
-  --foundry-light-catch-approved: color-mix(in srgb, var(--proofline-approved) 45%, transparent);
-  --foundry-light-catch-warm: color-mix(in srgb, var(--accent) 38%, transparent);
-  --foundry-waveform-progress: #c99a2e;
+  --foundry-grain: none;
+  --foundry-registration: none;
+  --foundry-tape: var(--panel2);
+  --foundry-tape-edge: var(--line);
+  --foundry-tape-shadow: none;
+  --foundry-tack: var(--accent);
+  --foundry-tack-shadow: none;
+  --foundry-plate-highlight: transparent;
+  --foundry-light-catch-cool: transparent;
+  --foundry-light-catch-neutral: transparent;
+  --foundry-light-catch-approved: transparent;
+  --foundry-light-catch-warm: transparent;
+  --foundry-waveform-progress: #805000;
 }
 :root[data-theme="dark"] {
-  --foundry-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.025'/%3E%3C/svg%3E");
-  --foundry-registration: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%23f3efe6' stroke-opacity='.18' stroke-width='1'/%3E%3C/svg%3E");
-  --foundry-tape: rgba(226, 196, 108, 0.82);
-  --foundry-tape-edge: rgba(255, 236, 170, 0.22);
-  --foundry-tape-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --foundry-tack: radial-gradient(circle at 32% 30%, #ffdcb4 0%, #dc9662 36%, #a65d35 70%, #713a1c 100%);
-  --foundry-tack-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-  --foundry-plate-highlight: rgba(255, 255, 255, 0.08);
-  --foundry-light-catch-cool: rgba(214, 224, 236, 0.16);
-  --foundry-light-catch-neutral: rgba(255, 255, 255, 0.07);
-  --foundry-light-catch-approved: color-mix(in srgb, var(--proofline-approved) 38%, transparent);
-  --foundry-light-catch-warm: color-mix(in srgb, var(--accent) 32%, transparent);
-  --foundry-waveform-progress: #e5c158;
+  --foundry-waveform-progress: #edb85f;
 }

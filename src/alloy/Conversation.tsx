@@ -31,6 +31,8 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
   ChatCircle,
+  Check,
+  Copy,
   DotsThree,
   File,
   FolderOpen,
@@ -694,6 +696,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   }
   const commandLock = useRef(false);
   const [commandPending, setCommandPending] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const amityInvocation =
     conversation?.service === "amity" ||
     (conversation?.kind === "room" &&
@@ -1118,6 +1121,19 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
   const memberCount =
     conversation.kind === "room" ? detail.memberCount : conversation.participantIds.length;
   const amity = conversation.service === "amity";
+  const copyConversationLink = async () => {
+    const query = new URLSearchParams();
+    if (thread) query.set("thread", thread);
+    const qs = query.toString();
+    const href = `${window.location.origin}${alloyPath(`/alloy/messages/${conversation.id}`)}${qs ? `?${qs}` : ""}`;
+    try {
+      await navigator.clipboard?.writeText(href);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      // Clipboard unavailable.
+    }
+  };
   const toggleSearch = () => setSearchOpen(value => !value);
   const threadDraftMenu = threadDrafts && thread && (
     <ActionPopover
@@ -1185,15 +1201,25 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
               {conversation.subject}
             </p>
             {conversation.kind === "room" && thread && (
-              <button
-                type="button"
-                className="alloy-secondary"
-                aria-haspopup="menu"
-                aria-expanded={!!threadDrafts}
-                onClick={event => setThreadDrafts(threadDrafts ? null : event.currentTarget)}
-              >
-                Drafts
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="alloy-secondary"
+                  onClick={() => void copyConversationLink()}
+                >
+                  {linkCopied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                  {linkCopied ? "Link copied" : "Copy link"}
+                </button>
+                <button
+                  type="button"
+                  className="alloy-secondary"
+                  aria-haspopup="menu"
+                  aria-expanded={!!threadDrafts}
+                  onClick={event => setThreadDrafts(threadDrafts ? null : event.currentTarget)}
+                >
+                  Drafts
+                </button>
+              </>
             )}
           </>
         ) : (
@@ -1537,10 +1563,13 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
             </div>
           </div>
           {scroll.newMessages && (
-            <button className="alloy-new-messages" onClick={scroll.bottom}>
-              New Messages ↓
+            <button type="button" className="alloy-new-messages" onClick={scroll.bottom}>
+              {threadOnly ? "New replies ↓" : "New messages ↓"}
             </button>
           )}
+          <span className="sr-only" aria-live="polite">
+            {linkCopied ? "Conversation link copied." : ""}
+          </span>
           {(conversation.service === "amity" || amityInvocation) && <AmityMembershipNotice />}
           {canSend ? (
             <form
@@ -1754,6 +1783,18 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           </button>
         )}
         <div role="separator" />
+        <button
+          type="button"
+          role="menuitem"
+          tabIndex={-1}
+          onClick={() => {
+            setHeaderMenu(null);
+            void copyConversationLink();
+          }}
+        >
+          {linkCopied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+          {linkCopied ? "Link copied" : "Copy link"}
+        </button>
         <button
           type="button"
           role="menuitem"

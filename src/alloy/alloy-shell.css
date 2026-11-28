@@ -176,12 +176,12 @@
 .alloy-app .alloy-rooms-trigger:hover {
   background: var(--alloy-hover);
 }
-/* One current-page treatment for destinations, Rooms and recent conversations alike. */
+/* One current-page treatment: neutral Raised fill + 2px left marker + label weight (distinct from unread). */
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) a[aria-current="page"] {
   background: var(--alloy-selected);
-  color: var(--foundry-selected-text);
+  color: var(--alloy-text);
   font-weight: 600;
-  box-shadow: inset 3px 0 0 var(--alloy-accent);
+  box-shadow: inset 2px 0 0 var(--alloy-accent);
 }
 .alloy-app .alloy-sidebar-unread {
   margin-left: auto;
@@ -488,7 +488,7 @@
 }
 
 /* Collapsed desktop navigation: an icon rail that keeps every destination reachable. */
-@media (min-width: 900px) {
+@media (min-width: 768px) {
   .alloy-app.alloy-layout[data-sidebar="collapsed"] {
     --alloy-sidebar-width: 56px;
   }
@@ -574,7 +574,7 @@
     line-height: 1.5;
   }
 }
-@media (max-width: 899px) {
+@media (max-width: 767px) {
   .alloy-app .alloy-sidebar-collapse {
     display: none;
   }
@@ -671,8 +671,9 @@
   background: var(--alloy-accent-ink);
 }
 .alloy-app .alloy-toggle input[type="checkbox"]:disabled {
-  opacity: 0.45;
-  cursor: default;
+  background: var(--alloy-raised);
+  border-color: var(--alloy-border);
+  cursor: not-allowed;
 }
 .alloy-app input[type="checkbox"]:not([role="switch"]) {
   appearance: none;
@@ -683,14 +684,14 @@
   min-height: 0;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--alloy-border);
-  border-radius: var(--alloy-control-radius, 5px);
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: var(--alloy-control-radius, 6px);
   background: transparent;
   cursor: pointer;
 }
 .alloy-app input[type="checkbox"]:not([role="switch"]):checked {
-  background: var(--alloy-accent);
-  border-color: var(--alloy-accent);
+  background: var(--alloy-primary);
+  border-color: var(--alloy-primary);
 }
 .alloy-app input[type="checkbox"]:not([role="switch"]):checked::after {
   content: "";
@@ -699,13 +700,14 @@
   height: 10px;
   top: 2px;
   left: 6px;
-  border: solid var(--alloy-accent-ink);
+  border: solid var(--alloy-primary-ink);
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
 .alloy-app input[type="checkbox"]:not([role="switch"]):disabled {
-  opacity: 0.45;
-  cursor: default;
+  background: var(--alloy-raised);
+  border-color: var(--alloy-border);
+  cursor: not-allowed;
 }
 @media (max-width: 899px) {
   .alloy-breadcrumb {

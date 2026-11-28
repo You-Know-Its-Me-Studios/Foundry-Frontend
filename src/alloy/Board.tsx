@@ -91,6 +91,8 @@ export function HubBoard({ communityId }: { communityId: string }) {
   const [error, setError] = useState(""),
     [moving, setMoving] = useState(false),
     [announcement, setAnnouncement] = useState(""),
+    [lastMove, setLastMove] = useState<{ task: TaskSummary; from: BoardColumn; to: BoardColumn } | null>(null),
+    [mobileColumn, setMobileColumn] = useState<BoardColumn>("backlog"),
     [grabbed, setGrabbed] = useState<string>(),
     [loadingMore, setLoadingMore] = useState<BoardColumn>();
   // While a card is dragged: which card it is, its height, and where it would land.
@@ -118,10 +120,10 @@ export function HubBoard({ communityId }: { communityId: string }) {
   const [drawerDirty, setDrawerDirty] = useState(false),
     [requestedTask, setRequestedTask] = useState<{ id: string; column?: BoardColumn }>();
   const [narrow, setNarrow] = useState(
-    () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width:899px)").matches
+    () => typeof window !== "undefined" && !!window.matchMedia?.("(max-width:767px)").matches
   );
   useEffect(() => {
-    const query = window.matchMedia?.("(max-width:899px)");
+    const query = window.matchMedia?.("(max-width:767px)");
     if (!query) return;
     const update = () => setNarrow(query.matches);
     update();
@@ -283,6 +285,9 @@ export function HubBoard({ communityId }: { communityId: string }) {
       await boardApi.move(communityId, task, column, beforeId, afterId);
       if (isCurrent() && origin === currentKey.current) {
         setAnnouncement(`${task.title} Moved to ${titles[column]}.`);
+        if (task.column !== column) {
+          setLastMove({ task: { ...task, column }, from: task.column, to: column });
+        }
         await state.refresh();
       }
     } catch (cause) {
@@ -554,15 +559,58 @@ export function HubBoard({ communityId }: { communityId: string }) {
         <p className="sr-only" aria-live="polite">
           {announcement}
         </p>
+        {lastMove && (
+          <div className="alloy-board-undo" role="status">
+            <span>
+              Moved <strong>{lastMove.task.title}</strong> to {titles[lastMove.to]}.
+            </span>
+            <button
+              type="button"
+              className="alloy-secondary"
+              disabled={moving}
+              onClick={() => {
+                const undo = lastMove;
+                setLastMove(null);
+                void move(undo.task, undo.from);
+              }}
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              className="alloy-icon"
+              aria-label="Dismiss move notice"
+              onClick={() => setLastMove(null)}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+        )}
         {state.loading && !state.data ? (
           <Loading page label="Opening Kanban Board…" />
         ) : (
           state.data && (
-            <div className="alloy-board-columns" aria-label="Kanban Board Columns">
-              {displayColumns.map(column => (
-                <section
-                  className="alloy-board-column"
-                  data-column={column}
+            <>
+              <div className="alloy-board-status-switcher" role="tablist" aria-label="Task status columns">
+                {displayColumns.map(col => (
+                  <button
+                    key={col}
+                    type="button"
+                    role="tab"
+                    aria-selected={mobileColumn === col}
+                    className={mobileColumn === col ? "is-active" : undefined}
+                    onClick={() => setMobileColumn(col)}
+                  >
+                    <span>{titles[col]}</span>
+                    <span className="alloy-count">{state.data!.columns[col]?.total || 0}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="alloy-board-columns" aria-label="Kanban Board Columns">
+                {displayColumns.map(column => (
+                  <section
+                    className={`alloy-board-column${mobileColumn === column ? " is-mobile-active" : ""}`}
+                    data-column={column}
                   aria-labelledby={`column-${column}`}
                   key={column}
                   onDragOver={event => {
@@ -853,7 +901,8 @@ export function HubBoard({ communityId }: { communityId: string }) {
                   </div>
                 </section>
               ))}
-            </div>
+              </div>
+            </>
           )
         )}
       </div>

@@ -2932,3 +2932,80 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
     min-height: 44px;
   }
 }
+
+/* Pricing comparison (UX Playbook): equal border weight by default, user-selected highlight,
+ * wide semantic 3-column matrix (Free | Plus | Pro), narrow 2-column comparator. */
+.commerce-pricing-grid.membership-pricing-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+@media (max-width: 960px) {
+  .commerce-pricing-grid.membership-pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.commerce-plan {
+  cursor: pointer;
+}
+.commerce-plan.is-selected::before {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+.commerce-comparison-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.commerce-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel, 8px);
+}
+.commerce-compare-table th,
+.commerce-compare-table td {
+  padding: 12px 16px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  vertical-align: middle;
+}
+.commerce-compare-table thead th {
+  background: var(--panel2);
+  color: var(--text);
+  font-weight: 700;
+  border-bottom: 1px solid var(--control-boundary);
+}
+.commerce-compare-table tbody th[scope="row"] {
+  font-weight: 600;
+  color: var(--text);
+  white-space: normal;
+  border-bottom: 1px solid var(--line);
+}
+.commerce-compare-table tbody td {
+  color: var(--text);
+  border-bottom: 1px solid var(--line);
+}
+.commerce-mobile-compare {
+  display: none;
+}
+.commerce-mobile-compare-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: end;
+}
+.commerce-mobile-compare-bar > button {
+  grid-column: 1 / -1;
+}
+@media (max-width: 767px) {
+  .commerce-wide-compare {
+    display: none;
+  }
+  .commerce-mobile-compare {
+    display: block;
+  }
+}

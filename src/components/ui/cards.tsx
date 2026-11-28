@@ -214,21 +214,66 @@ function ProjectBrowseCard({
   loading: "eager" | "lazy";
   priority: boolean;
 }) {
+  const location = useLocation();
   const recruitment = useRecruitment(project);
-  const openRoleCount = recruitment.roleCount;
-  const topRole = (project.openRoleTitles ?? recruitment.openRoles.map(role => role.title))[0];
-  // One scannable line: stage, then what the project is recruiting. Full terms stay on the project page.
-  const recruiting =
-    project.recruitment === "active" && openRoleCount > 0
-      ? openRoleCount === 1 && topRole
-        ? `Seeking ${topRole}`
-        : `${openRoleCount} Open Roles`
+  const activelyRecruiting = project.recruitment === "active";
+  const openRoleCount = activelyRecruiting ? recruitment.roleCount : 0;
+  const openRoles = activelyRecruiting ? recruitment.openRoles : [];
+  const searchParams = new URLSearchParams(location.search);
+  const activeDisciplines = (searchParams.get("disciplines") || searchParams.get("discipline") || "")
+    .split(",")
+    .map(value => value.trim().toLowerCase())
+    .filter(Boolean);
+  const matchedByFilter =
+    activeDisciplines.length > 0
+      ? openRoles.find(role => {
+          const list = [role.discipline, ...(role.disciplines || [])]
+            .filter(Boolean)
+            .map(d => d.toLowerCase());
+          return activeDisciplines.some(d => list.includes(d));
+        })
       : undefined;
+  const singleRole = openRoleCount === 1 ? openRoles[0] : undefined;
+  const singleRoleTitle =
+    openRoleCount === 1
+      ? singleRole?.title || (project.openRoleTitles && project.openRoleTitles[0])
+      : undefined;
+  const footerSummary = [
+    enumLabel(project.stage),
+    project.earlyAccess ? "Early Access" : "",
+    openRoleCount === 1 && singleRoleTitle
+      ? `Seeking ${singleRoleTitle}`
+      : openRoleCount > 0
+        ? `${openRoleCount} ${openRoleCount === 1 ? "Open Role" : "Open Roles"}`
+        : ""
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const hasVisualEvidence =
+    !!projectCoverMediaId(project) ||
+    (!!project.cover && (project.preview === "image" || project.preview === "product"));
+  const evidenceCaption = project.evidence?.[0]?.title
+    ? project.evidence[0].title
+    : hasVisualEvidence
+      ? [enumLabel(project.stage), project.earlyAccess ? "Early Access" : ""].filter(Boolean).join(" · ")
+      : "No public build yet";
   const shared = useSharedElements(`/projects/${project.id}`);
   return (
     <article
       className={`browse-card browse-project-card${compact ? " browse-card-compact" : gallery ? " browse-card-gallery" : ""}`}
     >
+      {/* Stop 1: Project name link (explicit link; never swallows sibling links) */}
+      <BrowseCardTitle
+        to={`/projects/${project.id}`}
+        title={project.name}
+        titleStyle={shared.text(SHARED_ELEMENTS.projectTitle)}
+        link={shared.link}
+        stretch={false}
+        action={<SaveButton kind="project" targetId={project.id} compact />}
+      />
+      {/* Stop 2: One-sentence description */}
+      <p className="browse-card-description">{project.tagline}</p>
+      {/* Stop 3: Inspectable work evidence in opaque neutral well with permanent caption below */}
       <BrowseMedia
         to={`/projects/${project.id}`}
         style={shared.element(SHARED_ELEMENTS.projectArtwork)}
@@ -241,22 +286,35 @@ function ProjectBrowseCard({
         }
         alt={project.coverAlt || ""}
         kind={project.preview === "product" ? "product" : "image"}
+        caption={evidenceCaption}
         badge={project.demo ? "Sample" : undefined}
+        fallback={<span className="browse-no-build">No public build yet</span>}
       />
-      <BrowseCardTitle
-        to={`/projects/${project.id}`}
-        title={project.name}
-        titleStyle={shared.text(SHARED_ELEMENTS.projectTitle)}
-        link={shared.link}
-        action={<SaveButton kind="project" targetId={project.id} compact />}
-      />
-      <p className="browse-card-description">{project.tagline}</p>
       <ProjectPulsePill pulse={project.pulse} />
-      <p className="browse-card-footer">
-        {[enumLabel(project.stage), project.earlyAccess ? "Early Access" : "", recruiting || ""]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
+      {/* Stop 4: Truthful stage/recruiting summary + sibling role inspection links (non-overlapping hit boxes) */}
+      <div className="browse-project-roles">
+        <span className="browse-card-footer">{footerSummary}</span>
+        {matchedByFilter ? (
+          <BrowseLink
+            className="browse-role-link"
+            to={`/projects/${project.id}/roles/${matchedByFilter.id}`}
+          >
+            Inspect role: {matchedByFilter.title}
+          </BrowseLink>
+        ) : singleRole ? (
+          <BrowseLink
+            className="browse-role-link"
+            to={`/projects/${project.id}/roles/${singleRole.id}`}
+          >
+            Inspect role
+          </BrowseLink>
+        ) : null}
+        {openRoleCount > 1 && (
+          <BrowseLink className="browse-all-roles-link" to={`/projects/${project.id}?tab=roles`}>
+            All {openRoleCount} roles
+          </BrowseLink>
+        )}
+      </div>
     </article>
   );
 }

@@ -1,19 +1,5 @@
-/* Play's identity: fonts, colors and the page-wide dark base. Loaded with the main bundle so the
-   first paint on Play is already Play (html[data-play] is set before the app starts). */
-@font-face {
-  font-family: "Kanit";
-  src: url("/play/fonts/kanit-latin-700-italic.woff2") format("woff2");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Kanit";
-  src: url("/play/fonts/kanit-latin-800-italic.woff2") format("woff2");
-  font-weight: 800;
-  font-style: italic;
-  font-display: swap;
-}
+/* Foundry Play & Play Studio identity: fonts, verified dark-only tokens (#0B0A1A),
+ * distinct blue focus (#88CBFF), and zero idle pulse animations. */
 @font-face {
   font-family: "Nunito Sans";
   src: url("/play/fonts/nunito-sans-latin-400-normal.woff2") format("woff2");
@@ -35,13 +21,41 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: "Kanit";
+  src: url("/play/fonts/kanit-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kanit";
+  src: url("/play/fonts/kanit-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kanit";
+  src: url("/play/fonts/kanit-latin-700-italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Kanit";
+  src: url("/play/fonts/kanit-latin-800-italic.woff2") format("woff2");
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
 /* Metric-matched local fallbacks keep text from shifting when the web fonts arrive. */
 @font-face {
   font-family: "Kanit Fallback";
-  src: local("Arial Bold Italic"), local("Arial-BoldItalicMT"), local("Helvetica Bold Oblique");
-  font-weight: 700 800;
-  font-style: italic;
-  size-adjust: 104%;
+  src: local("Arial"), local("ArialMT"), local("Helvetica");
+  font-weight: 500 600;
+  font-style: normal;
+  size-adjust: 102%;
   ascent-override: 102%;
   descent-override: 32%;
 }
@@ -57,27 +71,36 @@
 .play-site,
 .play-fullscreen {
   --play-bg: #0b0a1a;
-  --play-rail: #0e0c21;
-  --play-panel: #151429;
-  --play-raised: #201e36;
-  --play-rule: #35334d;
-  --play-control-edge: #827f9e;
-  --play-title: #f5f4ff;
-  --play-text: #f5f4ff;
-  --play-lavender: #b9b7d4;
-  --play-muted: #b9b7d4;
-  --play-lime: #c1f348;
-  --play-lime-hover: #d2fa73;
-  --play-lime-pressed: #aee23b;
-  --play-on-lime: #151b08;
-  --play-red: #ff5368;
-  --play-on-red: #1d0710;
-  --play-display: "Kanit", "Kanit Fallback", "Arial Black", sans-serif;
+  --play-rail: #181628;
+  --play-panel: #181628;
+  --play-raised: #25223a;
+  --play-rule: #332f4d;
+  --play-control-edge: #817d96;
+  --play-title: #f6f4ff;
+  --play-text: #f6f4ff;
+  --play-lavender: #bbb6cd;
+  --play-muted: #bbb6cd;
+  --play-lime: #c6f64a;
+  --play-lime-hover: #d6ff72;
+  --play-lime-pressed: #afde36;
+  --play-on-lime: #0b0a1a;
+  --play-focus: #88cbff;
+  --play-red: #ff665e;
+  --play-on-red: #0b0a1a;
+  --play-success: #82d9a3;
+  --play-warning: #edc774;
+  --play-error: #ff9dab;
+  --play-info: #8dccff;
+  --play-display: "Kanit", "Kanit Fallback", system-ui, sans-serif;
   --play-body: "Nunito Sans", "Nunito Sans Fallback", system-ui, sans-serif;
+  --play-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --play-radius-control: 6px;
   --play-radius: 8px;
+  --play-radius-art: 12px;
+  --focus-ring: var(--play-focus);
 }
 
-/* Play is dark only: Foundry's theme, body colors, scrollbars, selection and focus stay out. */
+/* Play is dark only by default, and always yields to OS forced-colors. */
 :root[data-play] {
   color-scheme: dark;
   background: var(--play-bg);
@@ -95,8 +118,9 @@
   color: var(--play-on-lime);
 }
 :root[data-play] :focus-visible {
-  outline: 2px solid var(--play-lime);
-  outline-offset: 3px;
+  outline: 2px solid var(--play-focus);
+  outline-offset: 2px;
+  transition: none;
 }
 :root[data-play] ::-webkit-scrollbar {
   width: 10px;
@@ -107,13 +131,12 @@
   background: var(--play-rule);
   border-radius: 10px;
 }
-/* Foundry paints its toast pill on ::before, above the toast's own background; on Play that layer
-   is off, so the toast is Play's dark surface with cream text (about 15:1 contrast). */
+/* Toast surface on Play uses raised dark panel with crisp primary ink. */
 :root[data-play] .toast {
   background: var(--play-raised);
   color: var(--play-title);
-  border: 1px solid var(--play-rule);
-  border-left: 4px solid var(--play-lime);
+  border: 1px solid var(--play-control-edge);
+  border-left: 3px solid var(--play-lime);
   border-radius: var(--play-radius);
   padding: 12px 18px;
   font-family: var(--play-body);
@@ -121,7 +144,7 @@
   font-weight: 600;
   line-height: 1.4;
   text-align: left;
-  box-shadow: 0 14px 36px rgb(0 0 0 / 55%);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
 }
 :root[data-play] .toast::before {
   display: none;
@@ -129,7 +152,7 @@
 
 .play-wordmark {
   display: block;
-  height: 40px;
+  height: 36px;
   width: auto;
   overflow: visible;
 }
@@ -140,8 +163,8 @@
 
 .play-signal {
   display: block;
-  width: 64px;
-  height: 40px;
+  width: 56px;
+  height: 36px;
   overflow: visible;
 }
 .play-signal-arc {
@@ -150,23 +173,9 @@
 .play-signal-dot {
   fill: var(--play-red);
 }
+/* Active loading uses a gentle, finite progress indicator; live icons never pulse at rest. */
 .play-signal.is-pulsing .play-signal-arc {
-  animation: play-signal-pulse 1.5s ease-in-out infinite;
-}
-.play-signal.is-pulsing .play-signal-arc-2 {
-  animation-delay: 0.2s;
-}
-.play-signal.is-pulsing .play-signal-arc-3 {
-  animation-delay: 0.4s;
-}
-@keyframes play-signal-pulse {
-  0%,
-  100% {
-    opacity: 0.2;
-  }
-  35% {
-    opacity: 1;
-  }
+  opacity: 0.9;
 }
 
 .play-loader {
@@ -174,14 +183,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
   min-height: 220px;
   padding: 32px 16px;
-  color: var(--play-lavender);
-  font-family: var(--play-display);
-  font-weight: 700;
-  font-style: italic;
-  letter-spacing: 0.02em;
+  color: var(--play-muted);
+  font-family: var(--play-body);
+  font-weight: 600;
+  font-size: 15px;
   text-align: center;
 }
 .play-loader-page {
@@ -191,9 +199,74 @@
   background: var(--play-bg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .play-signal.is-pulsing .play-signal-arc {
-    animation: none;
-    opacity: 1;
+.play-section-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.play-section-head h1,
+.play-section-head h2 {
+  flex: none;
+}
+.play-section-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--play-rule);
+}
+.play-section-more {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: var(--play-radius-control);
+  color: var(--play-text);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--play-control-edge);
+  white-space: nowrap;
+}
+.play-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 40px 24px;
+  border: 1px solid var(--play-rule);
+  border-radius: var(--play-radius);
+  background: var(--play-panel);
+  text-align: center;
+}
+.play-empty p {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--play-muted);
+}
+
+@media (forced-colors: active) {
+  :root[data-play],
+  :root[data-play] body,
+  .play-site,
+  .play-fullscreen {
+    color-scheme: light dark;
+    forced-color-adjust: auto;
+    background: Canvas;
+    color: CanvasText;
+  }
+  :root[data-play] :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+  .play-wordmark-lines,
+  .play-wordmark-letters {
+    stroke: currentColor;
+  }
+  .play-signal-arc {
+    stroke: currentColor;
+  }
+  .play-signal-dot {
+    fill: currentColor;
   }
 }

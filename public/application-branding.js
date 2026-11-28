@@ -1,10 +1,10 @@
 (function () {
-  // Multi-surface theme bootstrap (Pillar 02).
-  // Runs synchronously in <head> before CSS and React so every surface paints its own palette
-  // on byte zero with zero theme flash:
-  // - Foundry: Warm Parchment + Rust (defaults to system/light)
-  // - Alloy:   Cool Green-Slate + Coral (defaults to dark developer workspace)
-  // - Play:    Midnight + Lime + Broadcast Red (strictly dark-only, never writes user storage)
+  // Multi-surface theme bootstrap per Brand Architecture (You Know Its Me Studios).
+  // Runs synchronously in <head> before CSS and React so every surface paints its own
+  // verified palette on byte zero with zero theme flash:
+  // - Foundry: Warm paper (#F6F0E5 / #1B1916) + Ochre (#805000 / #EDB85F)
+  // - Alloy:   Cool green-slate (#F2F3EE / #151817) + Clay (#963F2D / #D86B52)
+  // - Play & Play Studio: Dark-only midnight (#0B0A1A) + Lime (#C6F64A); never writes user storage.
   const shareDomain = /(?:^|\.)joinfoundry\.xyz$/i.test(location.hostname);
   const darkQuery = window.matchMedia?.("(prefers-color-scheme: dark)");
 
@@ -29,56 +29,57 @@
   let playActive = activeSurface === "play";
   if (playActive) document.documentElement.setAttribute("data-play", "");
 
-  // Verified Pillar 02 palettes: [light, dark] hex triples.
-  // Foundry uses Warm Parchment + Rust; Alloy uses Green-Slate + Coral.
+  // Verified WCAG AA+ opaque hex pairs: [light, dark] for Foundry and shared semantic tokens.
   const foundryPalettes = {
     surfaces: {
-      "foundry-bg": ["#f3efe6", "#181613"],
-      "foundry-nav": ["#ebe5d8", "#1c1a16"],
-      "foundry-panel": ["#fffcf4", "#201e1a"],
-      "foundry-panel-raised": ["#f2ece0", "#2b2822"],
-      "foundry-floating": ["#ffffff", "#2b2822"],
-      "foundry-accent-soft": ["#f5e7e0", "#3a251d"],
-      "foundry-selected": ["#f5e7e0", "#3a251d"],
-      "paper-alt": ["#f8f4ea", "#1c1a16"],
-      "card-warm": ["#f7f0e0", "#28241d"],
-      "note-paper": ["#efe3c6", "#3a3224"],
-      "highlight-fill": ["#f4c76a", "#6d4d20"],
-      "amber-fill": ["#e59f37", "#8a5a1c"],
-      "success-bg": ["#e8f1e8", "#1b2e22"],
-      "warning-bg": ["#fff3d6", "#33290f"],
-      "error-bg": ["#fdeae7", "#3a1d19"],
-      "info-bg": ["#eaf1f5", "#1a2a33"],
-      "alloy-hover": ["#ecefe9", "#252927"],
-      "alloy-input": ["#fafbf8", "#181c1a"]
+      "foundry-bg": ["#f6f0e5", "#1b1916"],
+      "foundry-nav": ["#eee5d7", "#24211d"],
+      "foundry-panel": ["#fffcf6", "#24211d"],
+      "foundry-panel-raised": ["#eee5d7", "#302b25"],
+      "foundry-floating": ["#fffcf6", "#302b25"],
+      "foundry-accent-soft": ["#eee5d7", "#302b25"],
+      "foundry-selected": ["#eee5d7", "#302b25"],
+      "paper-alt": ["#fffcf6", "#24211d"],
+      "card-warm": ["#eee5d7", "#302b25"],
+      "note-paper": ["#eee5d7", "#302b25"],
+      "highlight-fill": ["#eee5d7", "#302b25"],
+      "amber-fill": ["#805000", "#edb85f"],
+      "success-bg": ["#eaf4ee", "#1a2c22"],
+      "warning-bg": ["#f9f0dc", "#332814"],
+      "error-bg": ["#fae9ec", "#381c21"],
+      "info-bg": ["#e8f2f9", "#172936"],
+      "alloy-hover": ["#e7eae3", "#2e3230"],
+      "alloy-input": ["#fafbf7", "#1e2120"]
     },
     text: {
-      "foundry-text": ["#23201d", "#f2ece0"],
-      "foundry-muted": ["#60594f", "#bdb4a6"],
-      "foundry-accent": ["#91412c", "#efa389"],
-      "foundry-accent-hover": ["#7c3523", "#f6b299"],
-      "foundry-accent-pressed": ["#692d1e", "#e99478"],
-      "foundry-selected-text": ["#692d1e", "#f6b299"],
-      "foundry-ink": ["#ffffff", "#231510"],
-      outline: ["#23201d", "#e4dccd"],
-      graphite: ["#4b423b", "#c9c0b2"],
-      wood: ["#91412c", "#e99478"],
-      "wood-dark": ["#7c3523", "#efa389"],
-      success: ["#216741", "#78d69f"],
-      error: ["#a32936", "#ff787d"],
-      warning: ["#7d5000", "#ffc262"],
-      info: ["#225897", "#81b9ff"]
+      "foundry-text": ["#252019", "#faf1e2"],
+      "foundry-muted": ["#51493f", "#c5b9a8"],
+      "foundry-accent": ["#805000", "#edb85f"],
+      "foundry-accent-hover": ["#704500", "#f4c879"],
+      "foundry-accent-pressed": ["#603b00", "#dbaa50"],
+      "foundry-selected-text": ["#252019", "#faf1e2"],
+      "foundry-ink": ["#ffffff", "#241b09"],
+      "focus-ring": ["#075b96", "#88cbff"],
+      outline: ["#252019", "#faf1e2"],
+      graphite: ["#51493f", "#c5b9a8"],
+      wood: ["#805000", "#edb85f"],
+      "wood-dark": ["#704500", "#f4c879"],
+      success: ["#11633c", "#82d9a3"],
+      error: ["#a52334", "#ff9dab"],
+      warning: ["#784c00", "#edc774"],
+      info: ["#115b89", "#8dccff"],
+      "live-signal": ["#a62336", "#ff665e"]
     },
     boundaries: {
-      "foundry-line": ["#d5cfc3", "#3d3831"],
-      "control-boundary": ["#8a8174", "#857d70"],
-      "strong-line": ["#bdb4a6", "#575046"],
-      pencil: ["#8a8174", "#857d70"]
+      "foundry-line": ["#dfd5c5", "#3b352d"],
+      "control-boundary": ["#746858", "#897f71"],
+      "strong-line": ["#b5a996", "#575046"],
+      pencil: ["#746858", "#897f71"]
     },
     meters: {
-      "alloy-meter-calm": ["#cdd3cc", "#333936"],
-      "alloy-meter-warn": ["#eeb048", "#7d5c10"],
-      "alloy-meter-hot": ["#ee7d33", "#a8441a"]
+      "alloy-meter-calm": ["#d4d9cf", "#2e3230"],
+      "alloy-meter-warn": ["#784c00", "#edc774"],
+      "alloy-meter-hot": ["#a52334", "#ff9dab"]
     }
   };
 
@@ -163,22 +164,22 @@
       }
     }
 
-    root.style.setProperty("--grid-line", dark ? "rgba(228, 220, 205, 0.05)" : "rgba(35, 32, 29, 0.055)");
-    root.style.setProperty("--rail-dots", dark ? "#3a352d" : "#d5cfc3");
-    root.style.setProperty("--theme-shadow", dark ? "rgba(0, 0, 0, 0.42)" : "rgba(35, 32, 29, 0.12)");
-    root.style.setProperty("--theme-backdrop", dark ? "rgba(11, 13, 12, 0.7)" : "rgba(35, 32, 29, 0.42)");
+    root.style.setProperty("--grid-line", dark ? "rgba(250, 241, 226, 0.045)" : "rgba(37, 32, 25, 0.05)");
+    root.style.setProperty("--rail-dots", dark ? "#3b352d" : "#dfd5c5");
+    root.style.setProperty("--theme-shadow", dark ? "rgba(0, 0, 0, 0.42)" : "rgba(37, 32, 25, 0.12)");
+    root.style.setProperty("--theme-backdrop", dark ? "rgba(11, 13, 12, 0.72)" : "rgba(37, 32, 25, 0.42)");
 
     root.dataset.surface = surface;
     root.dataset.theme = dark ? "dark" : "light";
     root.dataset.density = surface === "alloy" ? "compact" : "comfortable";
-    root.style.colorScheme = surface === "play" ? "only dark" : root.dataset.theme;
+    root.style.colorScheme = surface === "play" ? "dark" : root.dataset.theme;
 
     const themeColor =
       surface === "play"
         ? "#0b0a1a"
         : surface === "alloy"
-          ? dark ? "#151817" : "#f2f4f1"
-          : dark ? "#181613" : "#f3efe6";
+          ? dark ? "#151817" : "#f2f3ee"
+          : dark ? "#1b1916" : "#f6f0e5";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", themeColor);
   }
 
@@ -289,7 +290,7 @@
     }
     const titleNode = target.querySelector("title");
     const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
-    target.title = alloy ? "Alloy" : title || initialTitle || (play ? "Play" : "Foundry");
+    target.title = alloy ? "Alloy" : title || initialTitle || (play ? "Foundry Play" : "Foundry");
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
     // Rewriting an unchanged icon makes the browser fetch and repaint it again.

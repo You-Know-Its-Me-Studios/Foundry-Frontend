@@ -195,6 +195,7 @@ export function MarketCard({
       <BrowseCardTitle
         to={`/marketplace/products/${product.id}`}
         title={product.title}
+        stretch={false}
         action={action}
       />
       <p className="browse-card-secondary">
@@ -206,10 +207,13 @@ export function MarketCard({
         {marketLabel(product.category)}
       </p>
       <strong className="browse-card-price">{productPrice(product)}</strong>
-      {/* Cards leave out the empty rating; the product page still says No Reviews Yet. */}
-      {!!product.rating?.count && <MarketRatingSummary rating={product.rating} />}
-      <RatingBadge rating={product.contentRating?.rating} tags={product.contentRating?.tags} size="small" />
-      <CodingBadges product={product} />
+      {/* Cards keep concise fact markers below price; full specs stay on detail. */}
+      {product.rating?.count ? (
+        <MarketRatingSummary rating={product.rating} />
+      ) : product.contentRating?.rating ? (
+        <RatingBadge rating={product.contentRating.rating} tags={product.contentRating.tags} size="small" />
+      ) : null}
+      {product.category === "coding-assistant-tools" && <CodingBadges product={product} />}
       <p className="browse-card-description">{product.summary}</p>
       <div className="market-card-footer">
         <BrowseMetadata>

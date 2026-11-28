@@ -7,6 +7,8 @@ import {
   ArrowLeft,
   ArrowsIn,
   ArrowsOut,
+  Check,
+  Copy,
   DownloadSimple,
   File,
   FilmStrip,
@@ -116,6 +118,7 @@ export function Worktable({
   const [inspectorOpen, setInspectorOpen] = useState(true),
     [inspectorTab, setInspectorTab] = useState<"observations" | "iterations" | "acceptance" | "details">("observations"),
     [composerOpen, setComposerOpen] = useState(false),
+    [linkCopied, setLinkCopied] = useState(false),
     observationInput = useRef<HTMLTextAreaElement>(null),
     viewerRef = useRef<HTMLElement>(null),
     inspectorRef = useRef<HTMLElement>(null);
@@ -499,6 +502,26 @@ export function Worktable({
             )}
             <button
               type="button"
+              className="alloy-secondary"
+              onClick={async () => {
+                const url = `${window.location.origin}${alloyPath(`/alloy/messages/${conversation.id}`)}?artifact=${encodeURIComponent(artifact.id)}&iteration=${encodeURIComponent(version.id)}`;
+                try {
+                  await navigator.clipboard?.writeText(url);
+                  setLinkCopied(true);
+                  window.setTimeout(() => setLinkCopied(false), 2000);
+                } catch {
+                  // Clipboard unavailable.
+                }
+              }}
+            >
+              {linkCopied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+              {linkCopied ? "Link copied" : "Copy link"}
+            </button>
+            <span className="sr-only" aria-live="polite">
+              {linkCopied ? `Copied link to Iteration ${version.version}` : ""}
+            </span>
+            <button
+              type="button"
               className="alloy-icon"
               aria-label="Focus on the Contribution (Fullscreen)"
               data-tooltip="Focus"
@@ -522,6 +545,21 @@ export function Worktable({
             </button>
           </div>
         </header>
+        {versions.at(-1) && version && versions.at(-1)!.version > version.version && (
+          <div className="alloy-iteration-notice" role="status">
+            <span>
+              Iteration {versions.at(-1)!.version} available. You are inspecting Iteration{" "}
+              {version.version}.
+            </span>
+            <button
+              type="button"
+              className="alloy-secondary"
+              onClick={() => setVersionId(versions.at(-1)!.id)}
+            >
+              View Iteration {versions.at(-1)!.version}
+            </button>
+          </div>
+        )}
         <ErrorNotice
           error={state.error || action.error || urlAction.error || mediaError || mediaSource.error}
           retry={() => {
@@ -877,19 +915,25 @@ export function Worktable({
                   )
                 }
               />
-              {canComment && (
-                <button
-                  className="alloy-secondary"
-                  onClick={() =>
-                    chooseAnchor({
-                      kind: "video",
-                      seconds: media.current?.currentTime || 0
-                    })
-                  }
-                >
-                  Add an Observation at Current Time
+              <div className="alloy-actions">
+                <button type="button" className="alloy-secondary" onClick={fullscreen.toggle}>
+                  <ArrowsOut size={16} aria-hidden="true" />
+                  Expand clip
                 </button>
-              )}
+                {canComment && (
+                  <button
+                    className="alloy-secondary"
+                    onClick={() =>
+                      chooseAnchor({
+                        kind: "video",
+                        seconds: media.current?.currentTime || 0
+                      })
+                    }
+                  >
+                    Add an Observation at Current Time
+                  </button>
+                )}
+              </div>
             </div>
           ) : artifact.kind === "model" && url && !mediaError ? (
             <Suspense fallback={<Loading label="Loading 3D Viewer…" />}>

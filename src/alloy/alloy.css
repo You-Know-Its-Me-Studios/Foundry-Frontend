@@ -103,7 +103,8 @@
 }
 .alloy-app button:disabled,
 .alloy-app input:disabled {
-  opacity: 0.48;
+  opacity: 1;
+  color: var(--alloy-secondary);
   cursor: not-allowed;
 }
 .alloy-app input,

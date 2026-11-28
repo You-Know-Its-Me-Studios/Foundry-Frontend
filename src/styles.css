@@ -13,106 +13,108 @@ html[data-alloy-layout] {
   visibility: hidden;
 }
 :root {
-  /* Light fallbacks for Foundry Warm Parchment + Rust (Pillar 02). */
-  --foundry-bg: #f3efe6;
-  --foundry-nav: #ebe5d8;
-  --foundry-panel: #fffcf4;
-  --foundry-panel-raised: #f2ece0;
-  --foundry-floating: #ffffff;
-  --foundry-text: #23201d;
-  --foundry-muted: #60594f;
-  --foundry-line: #d5cfc3;
-  --foundry-accent: #91412c;
-  --foundry-accent-hover: #7c3523;
-  --foundry-accent-pressed: #692d1e;
-  --foundry-accent-soft: #f5e7e0;
-  --foundry-selected: #f5e7e0;
-  --foundry-selected-text: #692d1e;
+  /* Verified Foundry Warm Paper + Ochre defaults (Brand Architecture). */
+  --foundry-bg: #f6f0e5;
+  --foundry-nav: #eee5d7;
+  --foundry-panel: #fffcf6;
+  --foundry-panel-raised: #eee5d7;
+  --foundry-floating: #fffcf6;
+  --foundry-text: #252019;
+  --foundry-muted: #51493f;
+  --foundry-line: #dfd5c5;
+  --foundry-accent: #805000;
+  --foundry-accent-hover: #704500;
+  --foundry-accent-pressed: #603b00;
+  --foundry-accent-soft: #eee5d7;
+  --foundry-selected: #eee5d7;
+  --foundry-selected-text: #252019;
   --foundry-ink: #ffffff;
-  --foundry-radius: 8px;
-  --alloy-hover: #ecefe9;
-  --alloy-input: #fafbf8;
+  --foundry-radius: 6px;
+  --alloy-hover: #e7eae3;
+  --alloy-input: #fafbf7;
   /* Light values; application-branding.js sets both themes. */
-  --alloy-meter-calm: #cdd3cc;
-  --alloy-meter-warn: #eeb048;
-  --alloy-meter-hot: #ee7d33;
+  --alloy-meter-calm: #d4d9cf;
+  --alloy-meter-warn: #784c00;
+  --alloy-meter-hot: #a52334;
   --alloy-meter-over: var(--error);
-  --control-boundary: #8a8174;
-  --strong-line: #bdb4a6;
-  --success-bg: #e8f1e8;
-  --warning-bg: #fff3d6;
-  --error-bg: #fdeae7;
-  --info: #315f76;
-  --info-bg: #eaf1f5;
+  --control-boundary: #746858;
+  --strong-line: #b5a996;
+  --success-bg: #eaf4ee;
+  --warning-bg: #f9f0dc;
+  --error-bg: #fae9ec;
+  --info: #115b89;
+  --info-bg: #e8f2f9;
+  --live-signal: #a62336;
 
-  /* Workshop palette (shared with the FoundryLoadingHorizontal artwork). */
-  --outline: #231c17;
-  --graphite: #4b423b;
-  --pencil: #9a8c7d;
-  --paper-alt: #f8f4ea;
-  --card-warm: #f8f1e1;
-  --note-paper: #efe3c6;
-  /* application-branding.js sets the light and dark values of the highlighter fills. */
-  --amber-light: var(--highlight-fill, #f4c76a);
-  --amber-fill: #e59f37;
-  --wood: #b8693a;
-  --wood-dark: #97542c;
-  --swatch-gray: #908e92;
+  /* Neutral paper & ink aliases */
+  --outline: #252019;
+  --graphite: #51493f;
+  --pencil: #746858;
+  --paper-alt: #fffcf6;
+  --card-warm: #eee5d7;
+  --note-paper: #eee5d7;
+  --amber-light: var(--highlight-fill, #eee5d7);
+  --amber-fill: #805000;
+  --wood: #805000;
+  --wood-dark: #704500;
+  --swatch-gray: #746858;
   --pin-blue: var(--info);
-  /* Text on a highlighter fill; application-branding.js keeps it legible in both themes. */
-  --on-amber: var(--outline);
-  --grid-line: rgba(49, 95, 118, 0.06);
-  --rail-dots: #d6cfbf;
+  --on-amber: var(--text);
+  --grid-line: rgba(37, 32, 25, 0.05);
+  --rail-dots: #dfd5c5;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --radius-card: 10px;
-  --radius-button: 8px;
+  --radius-art-card: 12px;
+  --radius-card: 8px;
+  --radius-panel: 8px;
+  --radius-button: 6px;
+  --radius-control: 6px;
   --radius-small: 6px;
-  /* Soft elevation; --theme-shadow is darker and stronger in dark mode. */
-  --shadow-sm: 0 1px 2px var(--theme-shadow, rgba(31, 38, 35, 0.12));
-  --shadow: 0 2px 8px var(--theme-shadow, rgba(31, 38, 35, 0.12));
-  --shadow-lg: 0 10px 28px var(--theme-shadow, rgba(31, 38, 35, 0.12));
-  --shadow-xl: 0 18px 44px var(--theme-shadow, rgba(31, 38, 35, 0.12));
+  --shadow-sm: 0 1px 2px var(--theme-shadow, rgba(37, 32, 25, 0.1));
+  --shadow: 0 2px 8px var(--theme-shadow, rgba(37, 32, 25, 0.12));
+  --shadow-lg: 0 8px 24px var(--theme-shadow, rgba(37, 32, 25, 0.14));
+  --shadow-xl: 0 16px 40px var(--theme-shadow, rgba(37, 32, 25, 0.18));
 
-  font-family: "IBM Plex Sans", Arial, sans-serif;
-  /* Plex Sans has a 516-unit x-height in a 1000-unit em. Match fallback text. */
-  font-size-adjust: 0.516;
+  font-family: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
   font-size: 100%;
   font-weight: 400;
-  --bg: var(--foundry-bg, #ffffff);
-  --nav: var(--foundry-nav);
-  --panel: var(--foundry-panel, #ffffff);
-  --panel2: var(--foundry-panel-raised, #ffffff);
+  --bg: var(--foundry-bg, #f6f0e5);
+  --nav: var(--foundry-nav, #eee5d7);
+  --panel: var(--foundry-panel, #fffcf6);
+  --panel2: var(--foundry-panel-raised, #eee5d7);
   --surface: var(--panel);
-  --text: var(--foundry-text, #1f2623);
-  --line: var(--foundry-line, #ffffff);
+  --text: var(--foundry-text, #252019);
+  --line: var(--foundry-line, #dfd5c5);
   --border: var(--line);
-  --muted: var(--foundry-muted);
-  --accent: var(--foundry-accent);
-  --accent-hover: var(--foundry-accent-hover);
-  --accent-soft: var(--foundry-accent-soft, #b4231814);
-  --ink: var(--foundry-ink);
-  --body: "IBM Plex Sans", Arial, sans-serif;
-  --display: var(--body);
-  --heading-1: clamp(1.9rem, 2.6vw, 2.7rem);
-  --heading-2: 22px;
+  --muted: var(--foundry-muted, #51493f);
+  --accent: var(--foundry-accent, #805000);
+  --accent-hover: var(--foundry-accent-hover, #704500);
+  --accent-pressed: var(--foundry-accent-pressed, #603b00);
+  --accent-soft: var(--foundry-accent-soft, #eee5d7);
+  --ink: var(--foundry-ink, #ffffff);
+  --body: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
+  --display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, sans-serif;
+  --heading-1: clamp(34px, 3.6vw, 48px);
+  --heading-2: 28px;
   --heading-3: 20px;
-  --heading-4: 18px;
-  --page-gutter: clamp(20px, 3vw, 42px);
-  --section-space: clamp(28px, 4vw, 48px);
-  --success: #2f6b45;
+  --heading-4: 17px;
+  --page-gutter: 16px;
+  --section-space: 24px;
+  --success: #11633c;
   --amber: var(--warning);
   --danger: var(--error);
-  --error: #b42318;
+  --error: #a52334;
   --error-border: var(--error);
-  --warning: #855900;
+  --warning: #784c00;
   --warning-border: var(--warning);
-  --site-header-height: 60px;
+  --site-header-height: 64px;
   color-scheme: light;
-  --foundry-label-size: 14px;
+  --foundry-label-size: 15px;
   --foundry-help-size: 14px;
+  --space-0: 0;
+  --space-0-5: 2px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -121,51 +123,54 @@ html[data-alloy-layout] {
   --space-6: 24px;
   --space-8: 32px;
   --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
   --control-compact-height: 36px;
-  --control-default-height: 40px;
+  --control-default-height: 44px;
   --control-large-height: 48px;
-  --control-icon-size: 40px;
+  --control-icon-size: 44px;
   --control-radius: 6px;
   --type-meta-size: 14px;
   --type-meta-compact-size: 13px;
   --type-badge-size: 13px;
-  --type-help-size: 13px;
-  --type-count-size: 13px;
-  --type-support-line: 1.5;
-  --focus-ring: var(--accent);
+  --type-help-size: 14px;
+  --type-count-size: 14px;
+  --type-support-line: 1.43;
+  --focus-ring: #075b96;
   --popover-radius: 8px;
   --popover-gap: 8px;
   --popover-padding: 6px;
   --popover-bg: var(--panel);
   --popover-border: var(--line);
-  --panel-padding: clamp(16px, 2vw, 28px);
-  --layout-gap: clamp(24px, 3vw, 40px);
+  --panel-padding: 24px;
+  --layout-gap: 24px;
 }
 .app-content,
 .site-header,
 .workspace-navigation {
-  --heading-1: clamp(34px, 4.2vw, 52px);
-  --heading-2: 24px;
+  --heading-1: clamp(34px, 3.6vw, 48px);
+  --heading-2: 28px;
   --heading-3: 20px;
-  --section-space: 24px;
+  --section-space: 32px;
   --panel-padding: 24px;
   --layout-gap: 24px;
-  --foundry-control-height: 40px;
-  --foundry-control-font-size: 14px;
-  --foundry-control-padding: 8px 16px;
-  --foundry-body-size: 16px;
-  --foundry-body-line-height: 1.5;
-  --foundry-section-gap: 24px;
+  --foundry-control-height: 44px;
+  --foundry-control-font-size: 15px;
+  --foundry-control-padding: 10px 16px;
+  --foundry-body-size: 17px;
+  --foundry-body-line-height: 1.53;
+  --foundry-section-gap: 32px;
   --foundry-related-gap: 16px;
   --foundry-small-gap: 12px;
 }
 .app-content {
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 26px;
 }
 /* Workspace and tool pages use the smaller workspace title. */
 .app-content[data-workspace],
 .workspace-main {
-  --heading-1: clamp(30px, 3.2vw, 40px);
+  --heading-1: clamp(28px, 2.8vw, 36px);
 }
 * {
   box-sizing: border-box;
@@ -370,18 +375,27 @@ input[type="radio"] {
   margin: 0;
   accent-color: var(--accent);
 }
-/* A focus ring shows only while moving with the keyboard (src/app/keyboardFocus.ts); clicks and
- * taps never show one, and the browser's built-in ring is off. */
+/* Focus uses the distinct blue focus token (#075B96 light / #88CBFF dark), 2px solid at 2px offset, 0ms. */
 :focus {
   outline: none;
 }
+:focus-visible,
 html[data-input-mode="keyboard"] :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+  transition: none;
 }
 ::selection {
   background: var(--accent);
-  color: var(--nav);
+  color: var(--ink);
+}
+/* Inline prose links are always underlined and allow wrapping (Brand Architecture color contract). */
+p a:not(.button):not(.badge):not(.tag),
+li a:not(.button):not(.badge):not(.tag),
+dd a:not(.button):not(.badge):not(.tag) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
 }
 h1,
 h2,
@@ -391,23 +405,33 @@ p {
   margin: 0;
 }
 h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+h2 {
   font-family: var(--display);
-  font-weight: 400;
-  letter-spacing: normal;
-  line-height: 1.3;
+  font-weight: 700;
   color: var(--text);
   overflow-wrap: anywhere;
 }
 h1 {
   font-size: var(--heading-1);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
 }
 h2 {
   font-size: var(--heading-2);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+}
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--body);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 h3 {
   font-size: var(--heading-3);

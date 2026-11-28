@@ -365,11 +365,11 @@ function Shell() {
       return false;
     }
   });
-  const desktop = () => window.matchMedia?.("(min-width: 900px)").matches ?? true;
-  // The icon rail exists only on desktop; the phone and tablet drawer always shows everything.
+  const desktop = () => window.matchMedia?.("(min-width: 768px)").matches ?? true;
+  // The icon rail exists only on desktop/tablet (>=768px); narrow screens (<768px) switch full-width views.
   const [wideViewport, setWideViewport] = useState(desktop);
   useEffect(() => {
-    const media = window.matchMedia?.("(min-width: 900px)");
+    const media = window.matchMedia?.("(min-width: 768px)");
     if (!media) return;
     const update = () => setWideViewport(media.matches);
     update();
@@ -407,7 +407,7 @@ function Shell() {
       if (sidebarCollapsed && desktop()) {
         collapseSidebar(false);
       } else if (!searchField.current || searchField.current.disabled) return false;
-      if (window.matchMedia("(max-width:899px)").matches) setNavigationOpen(true);
+      if (window.matchMedia("(max-width:767px)").matches) setNavigationOpen(true);
       if (searchFocus.current !== undefined) cancelAnimationFrame(searchFocus.current);
       searchFocus.current = requestAnimationFrame(() => {
         searchFocus.current = undefined;
@@ -534,7 +534,7 @@ function Shell() {
   useEffect(() => {
     if (!navigationOpen) return;
     back.current?.focus();
-    const viewport = window.matchMedia("(min-width: 900px)");
+    const viewport = window.matchMedia("(min-width: 768px)");
     const resize = () => {
       if (viewport.matches) setNavigationOpen(false);
     };
@@ -727,8 +727,8 @@ function Shell() {
           }}
         >
           <button ref={back} className="alloy-navigation-back" onClick={returnToContent}>
-            <ArrowLeft size={18} />
-            Back to Content
+            <ArrowLeft size={18} aria-hidden="true" />
+            Back to {title}
           </button>
           <div className="alloy-drawer-actions">
             <FeedbackButton className="alloy-icon" size={18} />

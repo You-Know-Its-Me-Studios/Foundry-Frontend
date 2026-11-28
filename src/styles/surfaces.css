@@ -1,74 +1,78 @@
-/* Pillar 02 Multi-Surface Design Token Engine
- * Four distinct product identities on one token architecture:
- * - Foundry: Warm Parchment + Foundry Rust (#91412C light / #EFA389 dark), comfortable density
- * - Alloy:   Cool Green-Slate + Coral (#9B3C29 light / #D86B52 dark default), compact density
- * - Play:    Dark-Only Midnight + Lime (#C1F348 / #151B08 ink) + Broadcast Red (#FF5368 / #1D0710 ink)
- * - Amity:   Cool Steel + Cyan (#006775 light / #23CFD1 dark default), comfortable density
+/* Brand Architecture Multi-Surface Design Token Engine
+ * Verified WCAG 2.2 AA+ opaque hex values across all product surfaces:
+ * - Foundry:      Warm Paper (#F6F0E5 / #1B1916) + Ochre (#805000 / #EDB85F)
+ * - Alloy:        Cool Green-Slate (#F2F3EE / #151817) + Clay (#963F2D / #D86B52)
+ * - Foundry Play: Dark-Only Midnight (#0B0A1A) + Lime (#C6F64A / #0B0A1A ink)
+ * - Amity:        Cool Steel (#EFF4F5 / #080E12) + Cyan (#006775 / #23CFD1)
+ * Focus uses distinct blue (#075B96 light / #88CBFF dark), never brand accent.
  */
 
 :root {
-  /* Primitives (sRGB fallbacks; OKLCH overrides applied below inside @supports) */
-  --p-parchment-50: #181613;
-  --p-parchment-100: #201e1a;
-  --p-parchment-150: #23201d;
-  --p-parchment-200: #2b2822;
-  --p-parchment-250: #3d3831;
-  --p-parchment-300: #60594f;
-  --p-parchment-350: #857d70;
-  --p-parchment-400: #8a8174;
-  --p-parchment-450: #bdb4a6;
-  --p-parchment-500: #d5cfc3;
-  --p-parchment-550: #f2ece0;
-  --p-parchment-600: #f3efe6;
-  --p-parchment-650: #fffcf4;
+  /* Foundry warm paper & ochre primitives */
+  --p-parchment-50: #1b1916;
+  --p-parchment-100: #24211d;
+  --p-parchment-150: #252019;
+  --p-parchment-200: #302b25;
+  --p-parchment-250: #3b352d;
+  --p-parchment-300: #51493f;
+  --p-parchment-350: #897f71;
+  --p-parchment-400: #746858;
+  --p-parchment-450: #c5b9a8;
+  --p-parchment-500: #dfd5c5;
+  --p-parchment-550: #faf1e2;
+  --p-parchment-600: #f6f0e5;
+  --p-parchment-650: #fffcf6;
+  --p-parchment-700: #eee5d7;
   --p-neutral-1000: #ffffff;
 
-  --p-rust-50: #231510;
-  --p-rust-100: #692d1e;
-  --p-rust-150: #7c3523;
-  --p-rust-200: #853b28;
-  --p-rust-250: #91412c;
-  --p-rust-300: #e99478;
-  --p-rust-350: #efa389;
-  --p-rust-400: #f6b299;
+  --p-ochre-50: #241b09;
+  --p-ochre-100: #603b00;
+  --p-ochre-150: #704500;
+  --p-ochre-250: #805000;
+  --p-ochre-300: #dbaa50;
+  --p-ochre-350: #edb85f;
+  --p-ochre-400: #f4c879;
 
+  /* Alloy cool green-slate & clay primitives */
   --p-slate-50: #151817;
   --p-slate-100: #1e2120;
-  --p-slate-150: #202522;
-  --p-slate-200: #282c29;
+  --p-slate-150: #212622;
+  --p-slate-200: #2e3230;
   --p-slate-250: #2e3230;
-  --p-slate-300: #505b54;
-  --p-slate-350: #748077;
-  --p-slate-400: #7a827a;
+  --p-slate-300: #4f5952;
+  --p-slate-350: #727c74;
+  --p-slate-400: #777f79;
   --p-slate-450: #9a9e98;
-  --p-slate-500: #cdd3cc;
+  --p-slate-500: #d4d9cf;
   --p-slate-550: #ecebe6;
-  --p-slate-600: #f2f4f1;
-  --p-slate-650: #fafbf8;
+  --p-slate-600: #f2f3ee;
+  --p-slate-650: #fafbf7;
+  --p-slate-700: #e7eae3;
 
-  --p-coral-50: #151817;
-  --p-coral-100: #742a1c;
-  --p-coral-150: #843321;
-  --p-coral-200: #913625;
-  --p-coral-250: #9b3c29;
-  --p-coral-300: #d66a51;
-  --p-coral-350: #d86b52;
-  --p-coral-400: #e78169;
-  --p-coral-450: #f3967f;
+  --p-clay-50: #151817;
+  --p-clay-100: #752f22;
+  --p-clay-150: #863826;
+  --p-clay-250: #963f2d;
+  --p-clay-300: #d36d54;
+  --p-clay-350: #d86b52;
+  --p-clay-400: #eb8166;
+  --p-clay-450: #f39b83;
 
+  /* Foundry Play & Play Studio midnight & lime primitives */
   --p-midnight-50: #0b0a1a;
-  --p-midnight-100: #151429;
-  --p-midnight-150: #201e36;
-  --p-midnight-200: #35334d;
-  --p-midnight-250: #827f9e;
-  --p-midnight-300: #b9b7d4;
-  --p-midnight-350: #f5f4ff;
+  --p-midnight-100: #181628;
+  --p-midnight-150: #25223a;
+  --p-midnight-200: #332f4d;
+  --p-midnight-250: #817d96;
+  --p-midnight-300: #bbb6cd;
+  --p-midnight-350: #f6f4ff;
 
-  --p-lime-50: #151b08;
-  --p-lime-100: #aee23b;
-  --p-lime-150: #c1f348;
-  --p-lime-200: #d2fa73;
+  --p-lime-50: #0b0a1a;
+  --p-lime-100: #afde36;
+  --p-lime-150: #c6f64a;
+  --p-lime-200: #d6ff72;
 
+  /* Amity steel & cyan primitives */
   --p-steel-50: #080e12;
   --p-steel-100: #101a20;
   --p-steel-150: #14262c;
@@ -93,144 +97,76 @@
   --p-cyan-400: #64dfdf;
   --p-cyan-450: #62e1df;
 
-  --p-fern-50: #216741;
-  --p-fern-100: #78d69f;
-  --p-amber-50: #7d5000;
-  --p-amber-100: #ffc262;
-  --p-rose-50: #a32936;
-  --p-rose-100: #ff787d;
-  --p-blue-50: #225897;
-  --p-blue-100: #81b9ff;
-  --p-signal-50: #1d0710;
-  --p-signal-100: #ad1835;
-  --p-signal-150: #ff5368;
+  /* Shared status, focus, and broadcast semantics */
+  --p-focus-light: #075b96;
+  --p-focus-dark: #88cbff;
+  --p-fern-50: #11633c;
+  --p-fern-100: #82d9a3;
+  --p-amber-50: #784c00;
+  --p-amber-100: #edc774;
+  --p-rose-50: #a52334;
+  --p-rose-100: #ff9dab;
+  --p-blue-50: #115b89;
+  --p-blue-100: #8dccff;
+  --p-signal-50: #0b0a1a;
+  --p-signal-100: #a62336;
+  --p-signal-150: #ff665e;
 
+  /* Elevation & scrim */
   --p-shadow-near: rgb(0 0 0 / 0.32);
   --p-shadow-far: rgb(0 0 0 / 0.48);
-  --p-shadow-day: rgb(0 0 0 / 0.14);
+  --p-shadow-day: rgb(37 32 25 / 0.12);
   --p-scrim: rgb(0 0 0 / 0.6);
 
-  --p-space-1: 0.25rem;
-  --p-space-2: 0.5rem;
-  --p-space-3: 0.75rem;
-  --p-space-4: 1rem;
-  --p-space-6: 1.5rem;
-  --p-space-8: 2rem;
+  /* Shared 4px / 8px spacing ladder: 0, 2, 4, 8, 12, 16, 24, 32, 48, 64px */
+  --p-space-0: 0;
+  --p-space-0-5: 2px;
+  --p-space-1: 4px;
+  --p-space-2: 8px;
+  --p-space-3: 12px;
+  --p-space-4: 16px;
+  --p-space-6: 24px;
+  --p-space-8: 32px;
+  --p-space-12: 48px;
+  --p-space-16: 64px;
 
-  --p-font-ui: "IBM Plex Sans", Arial, sans-serif;
+  /* Shared geometry & motion tokens */
+  --ds-radius-control: 6px;
+  --ds-radius-panel: 8px;
+  --ds-radius-art: 12px;
+  --ds-motion-hover: 100ms linear;
+  --ds-motion-menu-in: 140ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-menu-out: 100ms cubic-bezier(0.4, 0, 1, 1);
+  --ds-motion-drawer-in: 180ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-motion-drawer-out: 140ms cubic-bezier(0.4, 0, 1, 1);
+
+  /* Per-surface type stacks */
+  --p-font-foundry-display: "Bricolage Grotesque", "Bricolage Grotesque Fallback", system-ui, sans-serif;
+  --p-font-foundry-ui: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
+  --p-font-alloy-ui: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, sans-serif;
   --p-font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --p-font-play-display: "Kanit", "Kanit Fallback", "Arial Black", sans-serif;
+  --p-font-play-display: "Kanit", "Kanit Fallback", system-ui, sans-serif;
   --p-font-play-ui: "Nunito Sans", "Nunito Sans Fallback", system-ui, sans-serif;
 }
 
-@supports (color: oklch(50% 0.1 140)) {
-  :root {
-    --p-parchment-50: oklch(20.135944% 0.00665652 78.16478);
-    --p-parchment-100: oklch(23.577285% 0.00807046 84.59094);
-    --p-parchment-150: oklch(24.575635% 0.00722465 67.48179);
-    --p-parchment-200: oklch(27.796809% 0.01157757 84.58168);
-    --p-parchment-250: oklch(34.349603% 0.01379574 76.40048);
-    --p-parchment-300: oklch(46.754764% 0.01815751 76.9198);
-    --p-parchment-350: oklch(59.301503% 0.02159762 80.05127);
-    --p-parchment-400: oklch(60.74342% 0.0220665 77.21481);
-    --p-parchment-450: oklch(77.346829% 0.02203798 79.06424);
-    --p-parchment-500: oklch(85.59822% 0.0176388 84.58995);
-    --p-parchment-550: oklch(94.449754% 0.01722552 84.58761);
-    --p-parchment-600: oklch(95.275795% 0.01271518 86.83018);
-    --p-parchment-650: oklch(99.117974% 0.01100755 89.71987);
-    --p-neutral-1000: oklch(99.999999% 0 0);
-    --p-rust-50: oklch(21.27656% 0.02510171 40.46301);
-    --p-rust-100: oklch(37.749391% 0.09010369 35.2024);
-    --p-rust-150: oklch(42.240462% 0.10358566 35.36348);
-    --p-rust-200: oklch(44.713353% 0.10669046 35.50345);
-    --p-rust-250: oklch(47.610051% 0.11369185 35.75749);
-    --p-rust-300: oklch(74.689253% 0.11067667 38.98367);
-    --p-rust-350: oklch(78.338135% 0.09795176 39.6634);
-    --p-rust-400: oklch(82.11527% 0.08714452 41.04431);
-    --p-slate-50: oklch(20.538979% 0.00501695 173.858);
-    --p-slate-100: oklch(24.424099% 0.00481814 174.0016);
-    --p-slate-150: oklch(25.829291% 0.00911639 159.39988);
-    --p-slate-200: oklch(28.802553% 0.00781602 153.40843);
-    --p-slate-250: oklch(31.24794% 0.00658278 164.57981);
-    --p-slate-300: oklch(45.931964% 0.0177495 157.72608);
-    --p-slate-350: oklch(58.715642% 0.01959884 153.2976);
-    --p-slate-400: oklch(59.745797% 0.01523478 145.38127);
-    --p-slate-450: oklch(69.418643% 0.00974878 134.89669);
-    --p-slate-500: oklch(86.021861% 0.01153464 141.25889);
-    --p-slate-550: oklch(93.944863% 0.00675929 97.35537);
-    --p-slate-600: oklch(96.479488% 0.0044915 134.84977);
-    --p-slate-650: oklch(98.64977% 0.0040815 121.55915);
-    --p-coral-50: oklch(20.538979% 0.00501695 173.858);
-    --p-coral-100: oklch(39.127988% 0.10756857 32.69011);
-    --p-coral-150: oklch(43.233174% 0.11588494 34.05173);
-    --p-coral-200: oklch(45.892985% 0.12696731 32.60097);
-    --p-coral-250: oklch(48.434103% 0.13137457 33.128);
-    --p-coral-300: oklch(64.693709% 0.14164005 34.26631);
-    --p-coral-350: oklch(65.141874% 0.14263414 34.16377);
-    --p-coral-400: oklch(70.99301% 0.13110736 34.24031);
-    --p-coral-450: oklch(76.35546% 0.11756559 34.67916);
-    --p-midnight-50: oklch(15.602439% 0.03348806 284.64969);
-    --p-midnight-100: oklch(20.444939% 0.04120447 284.2971);
-    --p-midnight-150: oklch(24.984371% 0.04487787 286.48331);
-    --p-midnight-200: oklch(33.498934% 0.04539165 287.19985);
-    --p-midnight-250: oklch(61.017116% 0.0466455 289.373);
-    --p-midnight-300: oklch(79.039929% 0.0408152 288.59122);
-    --p-midnight-350: oklch(97.108016% 0.01463731 290.31044);
-    --p-lime-50: oklch(21.017523% 0.03521078 123.77411);
-    --p-lime-100: oklch(84.713783% 0.19437856 125.7537);
-    --p-lime-150: oklch(89.896253% 0.19834049 124.61522);
-    --p-lime-200: oklch(92.97162% 0.167618 123.40101);
-    --p-steel-50: oklch(15.931597% 0.0128877 237.23266);
-    --p-steel-100: oklch(21.100973% 0.01877518 235.17738);
-    --p-steel-150: oklch(25.584164% 0.02628163 221.20658);
-    --p-steel-200: oklch(26.856253% 0.02327293 235.79519);
-    --p-steel-250: oklch(34.210453% 0.02614307 233.15991);
-    --p-steel-300: oklch(46.945361% 0.02987604 218.39574);
-    --p-steel-350: oklch(57.998841% 0.02978249 217.38683);
-    --p-steel-400: oklch(63.179457% 0.02728857 218.98494);
-    --p-steel-450: oklch(77.511129% 0.02517354 219.80121);
-    --p-steel-500: oklch(86.327446% 0.01574075 212.00566);
-    --p-steel-550: oklch(95.047909% 0.01201087 209.80474);
-    --p-steel-600: oklch(96.365504% 0.00550241 211.03904);
-    --p-steel-650: oklch(98.83368% 0.00445298 214.3281);
-    --p-cyan-50: oklch(23.672853% 0.03246154 201.98459);
-    --p-cyan-100: oklch(37.968696% 0.06682543 214.25478);
-    --p-cyan-150: oklch(42.022494% 0.07407012 214.55736);
-    --p-cyan-200: oklch(45.887506% 0.08015192 212.59122);
-    --p-cyan-250: oklch(47.112448% 0.08174699 210.92439);
-    --p-cyan-300: oklch(73.197292% 0.11970073 196.93535);
-    --p-cyan-350: oklch(77.682063% 0.12728234 196.1356);
-    --p-cyan-400: oklch(83.443289% 0.10945851 195.25967);
-    --p-cyan-450: oklch(83.842951% 0.11208407 193.8018);
-    --p-fern-50: oklch(45.949475% 0.09344985 155.8036);
-    --p-fern-100: oklch(80.308472% 0.12007936 156.66306);
-    --p-amber-50: oklch(47.051068% 0.10064807 72.18561);
-    --p-amber-100: oklch(85.124805% 0.13250762 76.63512);
-    --p-rose-50: oklch(47.799003% 0.157412 19.93881);
-    --p-rose-100: oklch(73.247267% 0.1647589 19.7605);
-    --p-blue-50: oklch(45.829831% 0.11739215 254.48598);
-    --p-blue-100: oklch(77.47524% 0.11677373 254.52751);
-    --p-signal-50: oklch(17.057061% 0.04137932 356.21922);
-    --p-signal-100: oklch(48.362202% 0.18007288 18.22595);
-    --p-signal-150: oklch(68.341573% 0.20699563 17.6552);
-  }
-}
-
-/* ---------- Semantic Surface Palettes (All 7 Locked Palettes) ---------- */
+/* ---------- Semantic Surface Palettes ---------- */
 
 :where([data-surface="foundry"][data-theme="light"], :root:not([data-surface])) {
   --ds-canvas: var(--p-parchment-600);
   --ds-panel: var(--p-parchment-650);
-  --ds-raised: var(--p-neutral-1000);
+  --ds-raised: var(--p-parchment-700);
   --ds-ink: var(--p-parchment-150);
   --ds-muted: var(--p-parchment-300);
   --ds-divider: var(--p-parchment-500);
   --ds-control-edge: var(--p-parchment-400);
-  --ds-action: var(--p-rust-250);
-  --ds-action-hover: var(--p-rust-150);
-  --ds-action-pressed: var(--p-rust-100);
+  --ds-action: var(--p-ochre-250);
+  --ds-action-hover: var(--p-ochre-150);
+  --ds-action-pressed: var(--p-ochre-100);
   --ds-on-action: var(--p-neutral-1000);
-  --ds-link: var(--p-rust-200);
+  --ds-link: var(--p-ochre-250);
+  --ds-focus: var(--p-focus-light);
+  --ds-ui: var(--p-font-foundry-ui);
+  --ds-display: var(--p-font-foundry-display);
 }
 
 :where([data-surface="foundry"][data-theme="dark"], :root[data-theme="dark"]:not([data-surface])) {
@@ -241,27 +177,33 @@
   --ds-muted: var(--p-parchment-450);
   --ds-divider: var(--p-parchment-250);
   --ds-control-edge: var(--p-parchment-350);
-  --ds-action: var(--p-rust-350);
-  --ds-action-hover: var(--p-rust-400);
-  --ds-action-pressed: var(--p-rust-300);
-  --ds-on-action: var(--p-rust-50);
-  --ds-link: var(--p-rust-350);
+  --ds-action: var(--p-ochre-350);
+  --ds-action-hover: var(--p-ochre-400);
+  --ds-action-pressed: var(--p-ochre-300);
+  --ds-on-action: var(--p-ochre-50);
+  --ds-link: var(--p-ochre-350);
+  --ds-focus: var(--p-focus-dark);
+  --ds-ui: var(--p-font-foundry-ui);
+  --ds-display: var(--p-font-foundry-display);
 }
 
 :where([data-surface="alloy"][data-theme="light"]),
 :where(:root[data-theme="light"] [data-surface="alloy"]:not([data-theme])) {
   --ds-canvas: var(--p-slate-600);
   --ds-panel: var(--p-slate-650);
-  --ds-raised: var(--p-neutral-1000);
+  --ds-raised: var(--p-slate-700);
   --ds-ink: var(--p-slate-150);
   --ds-muted: var(--p-slate-300);
   --ds-divider: var(--p-slate-500);
   --ds-control-edge: var(--p-slate-350);
-  --ds-action: var(--p-coral-250);
-  --ds-action-hover: var(--p-coral-150);
-  --ds-action-pressed: var(--p-coral-100);
+  --ds-action: var(--p-clay-250);
+  --ds-action-hover: var(--p-clay-150);
+  --ds-action-pressed: var(--p-clay-100);
   --ds-on-action: var(--p-neutral-1000);
-  --ds-link: var(--p-coral-200);
+  --ds-link: var(--p-clay-250);
+  --ds-focus: var(--p-focus-light);
+  --ds-ui: var(--p-font-alloy-ui);
+  --ds-display: var(--p-font-alloy-ui);
 }
 
 :where([data-surface="alloy"][data-theme="dark"]),
@@ -274,11 +216,14 @@
   --ds-muted: var(--p-slate-450);
   --ds-divider: var(--p-slate-250);
   --ds-control-edge: var(--p-slate-400);
-  --ds-action: var(--p-coral-350);
-  --ds-action-hover: var(--p-coral-400);
-  --ds-action-pressed: var(--p-coral-300);
-  --ds-on-action: var(--p-coral-50);
-  --ds-link: var(--p-coral-450);
+  --ds-action: var(--p-clay-350);
+  --ds-action-hover: var(--p-clay-400);
+  --ds-action-pressed: var(--p-clay-300);
+  --ds-on-action: var(--p-clay-50);
+  --ds-link: var(--p-clay-450);
+  --ds-focus: var(--p-focus-dark);
+  --ds-ui: var(--p-font-alloy-ui);
+  --ds-display: var(--p-font-alloy-ui);
 }
 
 :where([data-surface="play"], html[data-play]) {
@@ -294,9 +239,10 @@
   --ds-action-pressed: var(--p-lime-100);
   --ds-on-action: var(--p-lime-50);
   --ds-link: var(--p-lime-150);
+  --ds-focus: var(--p-focus-dark);
   --ds-ui: var(--p-font-play-ui);
   --ds-display: var(--p-font-play-display);
-  color-scheme: only dark;
+  color-scheme: dark;
 }
 
 :where([data-surface="amity"][data-theme="light"]),
@@ -313,6 +259,9 @@
   --ds-action-pressed: var(--p-cyan-100);
   --ds-on-action: var(--p-neutral-1000);
   --ds-link: var(--p-cyan-200);
+  --ds-focus: var(--p-focus-light);
+  --ds-ui: var(--p-font-alloy-ui);
+  --ds-display: var(--p-font-alloy-ui);
 }
 
 :where([data-surface="amity"][data-theme="dark"]),
@@ -330,6 +279,9 @@
   --ds-action-pressed: var(--p-cyan-300);
   --ds-on-action: var(--p-cyan-50);
   --ds-link: var(--p-cyan-400);
+  --ds-focus: var(--p-focus-dark);
+  --ds-ui: var(--p-font-alloy-ui);
+  --ds-display: var(--p-font-alloy-ui);
 }
 
 /* Status and broadcast pairs by light/dark polarity */
@@ -341,6 +293,7 @@
   --ds-info: var(--p-blue-50);
   --ds-broadcast: var(--p-signal-100);
   --ds-on-broadcast: var(--p-neutral-1000);
+  --ds-focus: var(--p-focus-light);
   --ds-float-shadow: 0 8px 24px var(--p-shadow-day);
   --ds-modal-shadow: 0 16px 48px var(--p-shadow-day);
   color-scheme: light;
@@ -354,6 +307,7 @@
   --ds-info: var(--p-blue-100);
   --ds-broadcast: var(--p-signal-150);
   --ds-on-broadcast: var(--p-signal-50);
+  --ds-focus: var(--p-focus-dark);
   --ds-float-shadow: 0 8px 24px var(--p-shadow-near);
   --ds-modal-shadow: 0 16px 48px var(--p-shadow-far);
   color-scheme: dark;
@@ -361,15 +315,12 @@
 
 /* Density & shared defaults on every surface boundary */
 :where([data-surface], html[data-play]) {
-  --ds-focus: var(--ds-link);
   --ds-scrim: var(--p-scrim);
-  --ds-ui: var(--p-font-ui);
-  --ds-display: var(--p-font-ui);
   --ds-mono: var(--p-font-mono);
   --ds-row-pad: var(--p-space-3);
   --ds-card-pad: var(--p-space-6);
   --ds-gap: var(--p-space-4);
-  --ds-control-min: 2.75rem;
+  --ds-control-min: 44px;
   --ds-inline-pad: var(--p-space-4);
 }
 
@@ -377,13 +328,13 @@
   --ds-row-pad: var(--p-space-1);
   --ds-card-pad: var(--p-space-3);
   --ds-gap: var(--p-space-2);
-  --ds-control-min: 2rem;
+  --ds-control-min: 32px;
   --ds-inline-pad: var(--p-space-3);
 }
 
 @media (pointer: coarse) {
   :where([data-surface], html[data-play]) {
-    --ds-control-min: max(2.75rem, 44px);
+    --ds-control-min: 48px;
   }
 }
 
@@ -397,6 +348,7 @@
 [data-surface="alloy"][data-surface-scope] {
   color: var(--ds-ink);
   background-color: var(--ds-canvas);
+  font-family: var(--p-font-alloy-ui);
   --bg: var(--ds-canvas);
   --panel: var(--ds-panel);
   --panel2: var(--ds-raised);
@@ -409,12 +361,13 @@
   --accent: var(--ds-action);
   --accent-hover: var(--ds-action-hover);
   --ink: var(--ds-on-action);
+  --focus-ring: var(--ds-focus);
   --outline: var(--ds-ink);
   --graphite: var(--ds-muted);
   --paper-alt: var(--ds-panel);
   --card-warm: var(--ds-raised);
-  --foundry-selected: #32221e;
-  --foundry-selected-text: var(--ds-link);
+  --foundry-selected: var(--ds-raised);
+  --foundry-selected-text: var(--ds-ink);
 }
 
 /* Scoped Amity surfaces rebind Alloy and generic variables to Amity Cool Steel + Cyan */
@@ -437,8 +390,8 @@
   --alloy-primary: var(--ds-action);
   --alloy-primary-hover: var(--ds-action-hover);
   --alloy-primary-ink: var(--ds-on-action);
-  --alloy-selected: color-mix(in srgb, var(--ds-action) 16%, var(--ds-panel));
-  --alloy-accent-soft: color-mix(in srgb, var(--ds-action) 14%, var(--ds-panel));
+  --alloy-selected: var(--ds-raised);
+  --alloy-accent-soft: var(--ds-raised);
   --bg: var(--ds-canvas);
   --panel: var(--ds-panel);
   --panel2: var(--ds-raised);
@@ -449,4 +402,35 @@
   --accent-hover: var(--ds-action-hover);
   --ink: var(--ds-on-action);
   --focus-ring: var(--ds-focus);
+}
+
+/* Forced-colors / high-contrast mode: EVERY surface yields, including dark-only Play. */
+@media (forced-colors: active) {
+  :root,
+  html[data-play],
+  [data-surface] {
+    color-scheme: light dark;
+    forced-color-adjust: auto;
+    --focus-ring: Highlight;
+    --ds-focus: Highlight;
+  }
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  :is(button, a, input, select, textarea, [role="tab"], [role="menuitem"]) {
+    box-shadow: none !important;
+  }
+}
+
+/* Reduced motion: immediate state transitions across all surfaces without altering themes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

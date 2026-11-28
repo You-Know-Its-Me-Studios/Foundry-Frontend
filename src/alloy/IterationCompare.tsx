@@ -588,7 +588,22 @@ export function TextDiffView({
   const rows = useMemo(() => diffLines(before, after), [before, after]),
     summary = diffSummary(rows),
     [changesOnly, setChangesOnly] = useState(false),
-    [unified, setUnified] = useState(false);
+    diffHost = useRef<HTMLDivElement>(null),
+    [manualLayout, setManualLayout] = useState<"side" | "unified" | null>(null),
+    [narrowDiff, setNarrowDiff] = useState(
+      () => typeof window !== "undefined" && window.innerWidth < 1186
+    );
+  useEffect(() => {
+    const node = diffHost.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const measure = () => setNarrowDiff(node.clientWidth > 0 && node.clientWidth < 840);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  /* Unified diff below 840px usable width, side-by-side at >=840px (manual override honored). */
+  const unified = manualLayout ? manualLayout === "unified" : narrowDiff;
   const carriedOn = (line?: number) =>
     line ? carried.filter(item => line >= item.startLine && line <= item.endLine).length : 0;
   const isSelected = (line?: number) =>
@@ -608,7 +623,7 @@ export function TextDiffView({
     return rows.map((row, index) => ({ row, index })).filter(item => keep.has(item.index));
   }, [rows, changesOnly]);
   return (
-    <div className={`${styles.textDiff}${kind === "text" ? ` ${styles.prose}` : ""}`}>
+    <div ref={diffHost} className={`${styles.textDiff}${kind === "text" ? ` ${styles.prose}` : ""}`}>
       <div className={styles.diffSummary}>
         <p role="status">
           {summary.added || summary.removed ? (
@@ -635,10 +650,10 @@ export function TextDiffView({
           </label>
         )}
         <div className={styles.diffLayout} role="group" aria-label="Comparison Layout">
-          <button type="button" aria-pressed={!unified} onClick={() => setUnified(false)}>
+          <button type="button" aria-pressed={!unified} onClick={() => setManualLayout("side")}>
             Side-by-Side
           </button>
-          <button type="button" aria-pressed={unified} onClick={() => setUnified(true)}>
+          <button type="button" aria-pressed={unified} onClick={() => setManualLayout("unified")}>
             Unified
           </button>
         </div>

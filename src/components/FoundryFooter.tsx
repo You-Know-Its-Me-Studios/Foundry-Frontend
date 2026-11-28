@@ -30,6 +30,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/people">People</Link>
         <Link to="/learning">Learning</Link>
         <Link to="/marketplace">Marketplace</Link>
+        <a href="https://play.joinfoundry.xyz">Foundry Play</a>
       </nav>
       <nav aria-label="About Foundry">
         <strong>Foundry</strong>
@@ -55,7 +56,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
       </nav>
       <div className="foundry-footer-bottom">
         <small>
-          © {new Date().getFullYear()} Foundry · You Know Its Me Studios
+          © {new Date().getFullYear()} Foundry · A product of You Know Its Me Studios
         </small>
         <div className="foundry-footer-social">
           <a href="https://x.com/_ykims_" target="_blank" rel="noopener noreferrer">
