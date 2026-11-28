@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { CaretLeft, CaretRight, Check, Heart, Play, Star } from "@/components/icons";
+import { ArrowRight, CaretLeft, CaretRight, Check, Heart, Play, Star } from "@/components/icons";
 import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
 import { MediaImage } from "../components/ui/media";
@@ -11,6 +11,7 @@ import {
   dollars,
   durationLabel,
   playApi,
+  playSdkApi,
   priceLabel,
   type PlayActiveSale,
   type PlayCard,
@@ -159,10 +160,11 @@ export function Rating({ rating }: { rating: PlayCard["rating"] }) {
   );
 }
 
+/** A game's cover. Creators upload 16:10 art, so every frame on Play is 16:10 and never crops it. */
 export function Cover({
   game,
   priority = false,
-  sizes = "(max-width: 767px) 50vw, (max-width: 1439px) 25vw, 280px",
+  sizes = "(max-width: 639px) 80vw, (max-width: 1099px) 45vw, 340px",
 }: {
   game: PlayCard;
   priority?: boolean;
@@ -178,21 +180,34 @@ export function Cover({
   );
 }
 
+/** First sentence or line of a game's About text. */
+function oneLine(text: string) {
+  const first = text.trim().split(/\n|(?<=[.!?])\s/)[0]?.trim() || "";
+  return first.length > 140 ? `${first.slice(0, 137).trimEnd()}…` : first;
+}
+
+/** What it costs to start playing, in the fewest words. */
+function priceText(game: PlayCard) {
+  return game.sale ? dollars(game.sale.price) : game.price > 0 ? priceLabel(game.price) : "Free";
+}
+
 /**
- * Clean 16:10 store card: zero badges over cover art, opaque Panel caption plate below,
- * at most two indicators below artwork (content rating + live activity), and a separate
- * non-overlapping 44x44 Save button outside the game link.
+ * A marquee card: the cover, the title, and one plain availability line. Nothing sits on the artwork.
+ * The rating, live activity and the wishlist control share one row under the caption. `lead` is the
+ * large card that opens a wall and adds the game's first sentence.
  */
 export function GameTile({
   game,
   tag,
   genres,
   wishlisted: initialWishlisted = false,
+  lead = false,
 }: {
   game: PlayCard;
   tag?: ReactNode;
   genres?: PlayGenre[];
   wishlisted?: boolean;
+  lead?: boolean;
 }) {
   const { account, toast } = useApp(), signIn = useSignIn();
   const [saved, setSaved] = useState(initialWishlisted);
@@ -220,15 +235,21 @@ export function GameTile({
 
   const hasPresence = (game.playingNow || 0) > 0 || (game.waitingPlayers || 0) > 0 || (game.openRooms || 0) > 0;
   const ratingLabel = game.contentRating?.rating;
+  const summary = lead ? oneLine(game.description) : "";
 
   return (
-    <article className="play-tile">
+    <article className={`play-tile${lead ? " play-tile-lead" : ""}`}>
       <Link className="play-tile-link" to={playPath(`/games/${game.slug}`)}>
         <span className="play-tile-cover">
-          <Cover game={game} />
+          <Cover
+            game={game}
+            priority={lead}
+            sizes={lead ? "(max-width: 1099px) 92vw, 680px" : undefined}
+          />
         </span>
         <span className="play-tile-caption">
           <span className="play-tile-title">{game.title}</span>
+          {summary && <span className="play-tile-summary">{summary}</span>}
           <span className="play-tile-meta play-num">
             {game.sale ? (
               <>
@@ -279,9 +300,28 @@ export function GameTile({
   );
 }
 
-/** Horizontal 2:3 poster shelf with explicit Prev/Next group arrow buttons + View all link (Page 11). */
-function GameRow({ title, items, more, genres }: { title: string; items: PlayCard[]; more?: string; genres?: PlayGenre[] }) {
+type ShelfProps = { title: string; items: PlayCard[]; more?: string; genres?: PlayGenre[] };
+
+const shelfAction = (title: string, more?: string) =>
+  more ? { to: more, label: "View all", ariaLabel: `View all ${title}` } : undefined;
+
+/** A shelf: one row of marquee cards that scrolls sideways, with buttons to move a group at a time. */
+function GameRow({ title, items, more, genres }: ShelfProps) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  const count = Math.min(items.length, 12);
+
+  // The group buttons only appear while the shelf holds more than fits.
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const measure = () => setScrolls(el.scrollWidth > el.clientWidth + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [count]);
+
   if (!items.length) return null;
   const scrollGroup = (dir: -1 | 1) => {
     const el = trackRef.current;
@@ -290,12 +330,9 @@ function GameRow({ title, items, more, genres }: { title: string; items: PlayCar
     el.scrollBy({ left: delta, behavior: "smooth" });
   };
   return (
-    <section className="play-row" aria-label={title}>
+    <section className="play-row" aria-label={title} data-scrolls={scrolls || undefined}>
       <div className="play-shelf-header">
-        <SectionHead
-          title={title}
-          action={more ? { to: more, label: "View all", ariaLabel: `View all ${title}` } : undefined}
-        />
+        <SectionHead title={title} action={shelfAction(title, more)} />
         <div className="play-shelf-arrows" aria-label={`${title} shelf controls`}>
           <button
             type="button"
@@ -315,11 +352,90 @@ function GameRow({ title, items, more, genres }: { title: string; items: PlayCar
           </button>
         </div>
       </div>
-      <div ref={trackRef} className="play-shelf-grid is-single-row play-poster-track">
+      <div ref={trackRef} className="play-shelf-track">
         {items.slice(0, 12).map(game => (
           <GameTile key={game.id} game={game} genres={genres} />
         ))}
       </div>
+    </section>
+  );
+}
+
+/** A wall: one large card and the next eight around it. Short lists fall back to a shelf. */
+function GameWall({ title, items, more, genres }: ShelfProps) {
+  if (items.length < 5) return <GameRow title={title} items={items} more={more} genres={genres} />;
+  const [lead, ...rest] = items;
+  return (
+    <section className="play-wall" aria-label={title}>
+      <SectionHead title={title} action={shelfAction(title, more)} />
+      <div className="play-wall-grid">
+        <GameTile game={lead} genres={genres} lead />
+        {rest.slice(0, 8).map(game => (
+          <GameTile key={game.id} game={game} genres={genres} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** A high-score table: games in ranked order, ten at most, each row opening its game. */
+function GameChart({ title, items, more }: ShelfProps) {
+  if (!items.length) return null;
+  const ranked = items.slice(0, 10);
+  return (
+    <section className="play-chart" aria-label={title}>
+      <SectionHead title={title} action={shelfAction(title, more)} />
+      <ol
+        className="play-chart-list"
+        style={{ "--play-chart-rows": Math.ceil(ranked.length / 2) } as CSSProperties}
+      >
+        {ranked.map((game, index) => (
+          <li key={game.id}>
+            <Link className="play-chart-row" to={playPath(`/games/${game.slug}`)}>
+              <span className="play-chart-rank play-num" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="play-chart-art">
+                <Cover game={game} sizes="150px" />
+              </span>
+              <span className="play-chart-copy">
+                <strong>{game.title}</strong>
+                <span>{game.creator.name}</span>
+              </span>
+              <span className="play-chart-price play-num">{priceText(game)}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Games the player has already started, as a strip of short tickets back into each one. */
+function ContinueStrip({ items, genres }: { items: PlayCard[]; genres?: PlayGenre[] }) {
+  if (!items.length) return null;
+  return (
+    <section className="play-continue" aria-label="Continue Playing">
+      <SectionHead
+        title="Continue Playing"
+        action={{ to: playPath("/library"), label: "Library", ariaLabel: "Open your Library" }}
+      />
+      <ul className="play-continue-list">
+        {items.slice(0, 6).map(game => (
+          <li key={game.id}>
+            <Link className="play-continue-item" to={playPath(`/games/${game.slug}`)}>
+              <span className="play-continue-art">
+                <Cover game={game} sizes="150px" />
+              </span>
+              <span className="play-continue-copy">
+                <strong>{game.title}</strong>
+                <span className="play-num">{gameMeta(game, genres)}</span>
+              </span>
+              <Play size={16} weight="fill" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -348,26 +464,22 @@ function FoundingBand() {
   return (
     <section className="play-band" aria-label="Play Pass">
       <div className="play-band-copy">
-        {offer.tier === "founding" && <p className="play-eyebrow">Founding Player</p>}
+        <p className="play-eyebrow">{offer.tier === "founding" ? "Founding Player" : "Play Pass"}</p>
         <h2>Unlimited time on free games</h2>
         <p>
           Play Pass is <span className="play-num">{dollars(offer.monthly)}/month</span>
           {offer.tier === "founding" ? " for Founding Players while you stay subscribed" : ""}. Paid games are separate purchases.
         </p>
       </div>
-      <Link className="play-button" to={playPath("/play-pass")}>See Play Pass</Link>
+      <Link className="play-button play-button-accent" to={playPath("/play-pass")}>
+        See Play Pass
+      </Link>
     </section>
   );
 }
 
-/** First sentence or line of a game's About text. */
-function oneLine(text: string) {
-  const first = text.trim().split(/\n|(?<=[.!?])\s/)[0]?.trim() || "";
-  return first.length > 140 ? `${first.slice(0, 137).trimEnd()}…` : first;
-}
-
-/** Featured hero on the Play homepage: clean 16:10 art beside solid Panel copy and one lime CTA. */
-function FeaturedHero({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
+/** The marquee: the featured game's cover across 62% of the width beside one plate of copy. */
+function Marquee({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
   const summary = oneLine(game.description);
   const ctaLabel =
     game.price === 0
@@ -377,13 +489,20 @@ function FeaturedHero({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }
         : `View game · ${priceLabel(game.sale ? game.sale.price : game.price)}`;
 
   return (
-    <section className="play-hero" aria-label={`Featured game: ${game.title}`}>
-      <Link className="play-hero-cover" to={playPath(`/games/${game.slug}`)} tabIndex={-1} aria-hidden="true">
-        <Cover game={game} priority sizes="(max-width: 900px) 100vw, 60vw" />
+    <section className="play-marquee" aria-label={`Featured game: ${game.title}`}>
+      <Link className="play-marquee-art" to={playPath(`/games/${game.slug}`)} tabIndex={-1} aria-hidden="true">
+        <Cover game={game} priority sizes="(max-width: 1099px) 100vw, 62vw" />
       </Link>
-      <div className="play-hero-text">
-        <div className="play-hero-kicker">
-          <span className="play-eyebrow">Featured</span>
+      <div className="play-marquee-plate">
+        <p className="play-eyebrow">Featured</p>
+        <h1 className="play-marquee-title">
+          <Link to={playPath(`/games/${game.slug}`)}>{game.title}</Link>
+        </h1>
+        <p className="play-marquee-by">
+          by {game.creator.name} · <span className="play-num">{gameMeta(game, genres)}</span>
+        </p>
+        {summary && <p className="play-marquee-summary">{summary}</p>}
+        <div className="play-marquee-flags">
           {game.contentRating?.rating && (
             <RatingBadge rating={game.contentRating.rating} tags={game.contentRating.tags} size="small" />
           )}
@@ -394,14 +513,8 @@ function FeaturedHero({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }
             openRooms={game.openRooms}
           />
           <SaleBadge sale={game.sale} />
+          {game.rating.count > 0 && <Rating rating={game.rating} />}
         </div>
-        <h1 className="play-hero-title">
-          <Link to={playPath(`/games/${game.slug}`)}>{game.title}</Link>
-        </h1>
-        <p className="play-hero-by">
-          by {game.creator.name} · <span className="play-num">{gameMeta(game, genres)}</span>
-        </p>
-        {summary && <p className="play-hero-summary">{summary}</p>}
         <div className="play-actions">
           <Link className="play-button play-button-accent play-button-large" to={playPath(`/games/${game.slug}`)}>
             <Play size={18} weight="fill" aria-hidden="true" />
@@ -413,28 +526,89 @@ function FeaturedHero({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }
   );
 }
 
+const PLAY_TERMS = [
+  {
+    figure: "15 min",
+    title: "As a guest",
+    body: "Jump into any free game without an account for 15 minutes of guest play each month.",
+  },
+  {
+    figure: "5 hours",
+    title: "With a free account",
+    body: "A free verified Foundry account plays 5 hours every month, with cloud saves, achievements and leaderboards.",
+  },
+  {
+    figure: "No limit",
+    title: "With Play Pass",
+    body: "Play Pass removes the limit on every free game. Paid games are separate purchases.",
+  },
+] as const;
+
+/** The arcade before its first game: what Play is, how play time works, and where a game comes from. */
+function EmptyArcade() {
+  return (
+    <div className="play-page play-home">
+      <section className="play-opening" aria-labelledby="play-opening-title">
+        <div className="play-opening-copy">
+          <p className="play-eyebrow">Foundry Play</p>
+          <h1 id="play-opening-title">No games published yet</h1>
+          <p className="play-lede">
+            Nobody has published a game on Foundry Play yet. Check back soon, or publish the first one from Play Studio.
+          </p>
+          <div className="play-actions">
+            <Link className="play-button play-button-accent play-button-large" to={playPath("/studio")}>
+              Open Play Studio
+            </Link>
+            <Link className="play-button" to={playPath("/help")}>
+              How Play works
+            </Link>
+          </div>
+        </div>
+        <div className="play-opening-wall" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, index) => (
+            <span key={index} />
+          ))}
+        </div>
+      </section>
+      <section className="play-terms" aria-label="How play time works">
+        <SectionHead title="How play time works" action={{ to: playPath("/help"), label: "Help", ariaLabel: "Open Help" }} />
+        <ol className="play-terms-list">
+          {PLAY_TERMS.map(term => (
+            <li key={term.title}>
+              <span className="play-terms-figure play-num">{term.figure}</span>
+              <strong>{term.title}</strong>
+              <p>{term.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <FoundingBand />
+    </div>
+  );
+}
+
 export function PlayHome() {
   const home = usePlayResource(() => playApi.home(), []);
   if (home.loading && !home.value) return <PlayLoader label="Loading games…" />;
   if (home.error || !home.value) return <PlayError message={home.error || "Games couldn't load."} retry={home.retry} />;
   const { featured, activeNow = [], continuing, multiplayer = [], onSale = [], trending, newest, genres, rows } = home.value;
-  const nothing = !featured && !newest.length;
+  if (!featured && !newest.length) return <EmptyArcade />;
   return (
-    <div className="play-page">
-      {featured && <FeaturedHero game={featured} genres={genres} />}
-      {nothing && (
-        <PlayEmpty heading="h1" title="No games published yet">
-          <p>Nobody has published a game on Foundry Play yet. Check back soon.</p>
-        </PlayEmpty>
-      )}
+    <div className="play-page play-home">
+      {featured && <Marquee game={featured} genres={genres} />}
+      <ContinueStrip items={continuing} genres={genres} />
       <GameRow title="Live Right Now" items={activeNow} more={`${playPath("/search")}?sort=playing`} genres={genres} />
-      <GameRow title="Continue Playing" items={continuing} more={playPath("/library")} genres={genres} />
-      <GameRow title="Multiplayer" items={multiplayer} more={`${playPath("/search")}?multiplayer=1`} genres={genres} />
+      <GameChart title="Trending This Week" items={trending} more={`${playPath("/search")}?sort=trending`} />
+      <GameWall title="New on Foundry Play" items={newest} more={playPath("/search")} genres={genres} />
+      <GameRow title="Multiplayer" items={multiplayer} more={playPath("/rooms")} genres={genres} />
       <GameRow title="On Sale" items={onSale} more={`${playPath("/search")}?price=sale`} genres={genres} />
-      <GameRow title="Trending This Week" items={trending} more={`${playPath("/search")}?sort=trending`} genres={genres} />
-      <GameRow title="New on Foundry Play" items={newest} more={playPath("/search")} genres={genres} />
       <FoundingBand />
-      {genres.length > 0 && <GenreChips genres={genres} />}
+      {genres.length > 0 && (
+        <section className="play-genre-index" aria-label="Genres">
+          <SectionHead title="Pick a genre" />
+          <GenreChips genres={genres} />
+        </section>
+      )}
       {rows.map(row => (
         <GameRow
           key={row.genre}
@@ -476,6 +650,7 @@ export function PlayBrowse() {
   const isTouchDevice = typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)").matches);
   const label = genre ? genreLabel(genres, genre) : q ? `Results for "${q}"` : "Browse games";
   const pages = results.value ? Math.max(1, Math.ceil(results.value.total / results.value.pageSize)) : 1;
+  const total = results.value?.total;
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -492,21 +667,22 @@ export function PlayBrowse() {
   };
 
   return (
-    <div className="play-page">
-      <div className="play-page-head">
-        <h1>{label}</h1>
-        {!q && !genre ? null : <Link to={playPath("/search")}>All games</Link>}
-        <label className="play-select">
-          <span>Sort</span>
-          <select value={sort} onChange={event => set("sort", event.target.value)}>
-            <option value="new">Newest</option>
-            <option value="playing">Playing now</option>
-            <option value="trending">Trending this week</option>
-            <option value="rating">Top rated</option>
-            <option value="title">Title</option>
-          </select>
-        </label>
-      </div>
+    <div className="play-page play-browse">
+      <header className="play-page-head">
+        <div className="play-page-title">
+          <p className="play-eyebrow">{genre ? "Genre" : q ? "Search" : "Catalog"}</p>
+          <h1>{label}</h1>
+        </div>
+        <p className="play-page-count play-num" role="status">
+          {total === undefined ? "" : `${total.toLocaleString("en-US")} ${total === 1 ? "game" : "games"}`}
+          {!q && !genre ? null : (
+            <>
+              {total === undefined ? "" : " · "}
+              <Link to={playPath("/search")}>All games</Link>
+            </>
+          )}
+        </p>
+      </header>
       {genres && <GenreChips genres={genres} active={genre} />}
       <div className="play-filters" role="region" aria-label="Filter games">
         <label className="play-select">
@@ -564,6 +740,16 @@ export function PlayBrowse() {
             Clear filters
           </button>
         )}
+        <label className="play-select play-filters-sort">
+          <span>Sort</span>
+          <select value={sort} onChange={event => set("sort", event.target.value)}>
+            <option value="new">Newest</option>
+            <option value="playing">Playing now</option>
+            <option value="trending">Trending this week</option>
+            <option value="rating">Top rated</option>
+            <option value="title">Title</option>
+          </select>
+        </label>
       </div>
       {isTouchDevice && !mobileOptimized && (
         <p className="play-note" role="status">
@@ -588,7 +774,7 @@ export function PlayBrowse() {
           </p>
         </PlayEmpty>
       ) : (
-        <div className="play-shelf-grid play-grid">
+        <div className="play-grid">
           {results.value?.items.map(game => (
             <GameTile key={game.id} game={game} genres={genres} />
           ))}
@@ -606,6 +792,148 @@ export function PlayBrowse() {
             Next
           </button>
         </nav>
+      )}
+    </div>
+  );
+}
+
+/** One online game and the public rooms in it that have a seat open. */
+function RoomBoard({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
+  const rooms = usePlayResource(() => playSdkApi.listRooms(game.slug), [game.slug]);
+  const open = rooms.value?.rooms || [];
+  const gamePath = playPath(`/games/${game.slug}`);
+  return (
+    <article className="play-room-board">
+      <Link className="play-room-board-game" to={gamePath}>
+        <span className="play-room-board-art">
+          <Cover game={game} sizes="(max-width: 639px) 92vw, 300px" />
+        </span>
+        <span className="play-room-board-copy">
+          <strong>{game.title}</strong>
+          <span className="play-num">{gameMeta(game, genres)}</span>
+        </span>
+      </Link>
+      <div className="play-room-board-rooms">
+        <PresenceBadge
+          playingNow={game.playingNow}
+          waitingPlayers={rooms.value?.waitingPlayers ?? game.waitingPlayers}
+          openRooms={rooms.value ? open.length : game.openRooms}
+        />
+        {rooms.loading && !rooms.value ? (
+          <p className="play-muted" role="status">
+            Checking rooms…
+          </p>
+        ) : open.length ? (
+          <ul className="play-room-seats">
+            {open.slice(0, 6).map(room => (
+              <li key={room.code}>
+                <span className="play-room-seat-count play-num">
+                  {room.playerCount}/{room.maxPlayers}
+                </span>
+                <span className="play-room-seat-copy">
+                  <strong>Room {room.code}</strong>
+                  <span>
+                    {room.maxPlayers - room.playerCount === 1
+                      ? "1 seat open"
+                      : `${Math.max(0, room.maxPlayers - room.playerCount)} seats open`}
+                    {room.mode && room.mode !== "default" ? ` · ${room.mode}` : ""}
+                  </span>
+                </span>
+                <Link
+                  className="play-button play-button-small"
+                  to={`${gamePath}?room=${encodeURIComponent(room.code)}`}
+                  aria-label={`Join room ${room.code} in ${game.title}`}
+                >
+                  Join
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="play-muted">
+            {rooms.error
+              ? "This game's rooms couldn't load. Open the game to join or start one."
+              : "No public room has a seat open right now. Open the game to start one."}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** Rooms: online games with seats open right now, then every other game you can play with people. */
+export function PlayRooms() {
+  const genres = useGenres();
+  const online = usePlayResource(() => playApi.list({ multiplayer: "online", sort: "playing" }), []);
+  const local = usePlayResource(() => playApi.list({ multiplayer: "local", sort: "playing" }), []);
+
+  if (online.loading && !online.value) return <PlayLoader label="Finding rooms…" />;
+  if (online.error || !online.value)
+    return <PlayError message={online.error || "Rooms couldn't load."} retry={online.retry} />;
+
+  const games = online.value.items;
+  const live = games.filter(game => (game.openRooms || 0) > 0 || (game.waitingPlayers || 0) > 0);
+  const quiet = games.filter(game => !live.includes(game));
+  const onlineIds = new Set(games.map(game => game.id));
+  const sameScreen = (local.value?.items || []).filter(game => !onlineIds.has(game.id));
+
+  return (
+    <div className="play-page play-rooms">
+      <header className="play-page-head">
+        <div className="play-page-title">
+          <p className="play-eyebrow">Multiplayer</p>
+          <h1>Rooms</h1>
+        </div>
+        <p className="play-lede">
+          Public rooms with a seat open right now. Join one, or open a game and start a room of your own.
+        </p>
+      </header>
+
+      <section className="play-rooms-live" aria-label="Open rooms">
+        <SectionHead title="Open now" />
+        {live.length ? (
+          <div className="play-room-boards">
+            {live.slice(0, 8).map(game => (
+              <RoomBoard key={game.id} game={game} genres={genres} />
+            ))}
+          </div>
+        ) : (
+          <PlayEmpty title="No open rooms right now">
+            <p>
+              {games.length
+                ? "Nobody is waiting for players at the moment. Pick an online game below and start a room."
+                : "No online multiplayer games have been published yet."}
+            </p>
+          </PlayEmpty>
+        )}
+      </section>
+
+      {quiet.length > 0 && (
+        <section className="play-rooms-start" aria-label="Start a room">
+          <SectionHead
+            title="Start a room"
+            action={{ to: `${playPath("/search")}?multiplayer=online`, label: "View all", ariaLabel: "View all online multiplayer games" }}
+          />
+          <div className="play-grid">
+            {quiet.slice(0, 12).map(game => (
+              <GameTile key={game.id} game={game} genres={genres} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {sameScreen.length > 0 && (
+        <section className="play-rooms-local" aria-label="Same-screen multiplayer">
+          <SectionHead
+            title="On one screen"
+            action={{ to: `${playPath("/search")}?multiplayer=local`, label: "View all", ariaLabel: "View all same-screen multiplayer games" }}
+          />
+          <div className="play-grid">
+            {sameScreen.slice(0, 8).map(game => (
+              <GameTile key={game.id} game={game} genres={genres} />
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );
@@ -673,17 +1001,24 @@ export function PlayCreator() {
     return <PlayError message={channel.error || "This creator couldn't load."} retry={channel.retry} />;
   const { creator, games } = channel.value;
   return (
-    <div className="play-page">
+    <div className="play-page play-creator-page">
       <header className="play-channel">
         <Avatar person={creator} size="large" />
-        <div>
+        <div className="play-channel-copy">
+          <p className="play-eyebrow">Creator</p>
           <h1>{creator.name}</h1>
-          {creator.headline && <p>{creator.headline}</p>}
-          <p className="play-muted">
-            <span className="play-num">{creator.followers.toLocaleString("en-US")}</span> followers ·{" "}
-            <span className="play-num">{games.length}</span> games
-          </p>
+          {creator.headline && <p className="play-lede">{creator.headline}</p>}
         </div>
+        <dl className="play-channel-counts">
+          <div>
+            <dt>Followers</dt>
+            <dd className="play-num">{creator.followers.toLocaleString("en-US")}</dd>
+          </div>
+          <div>
+            <dt>Games</dt>
+            <dd className="play-num">{games.length}</dd>
+          </div>
+        </dl>
         <FollowButton
           creatorId={creator.id}
           following={creator.viewerFollows}
@@ -697,11 +1032,14 @@ export function PlayCreator() {
         />
       </header>
       {games.length ? (
-        <div className="play-shelf-grid play-grid">
-          {games.map(game => (
-            <GameTile key={game.id} game={game} genres={genres} />
-          ))}
-        </div>
+        <section aria-label={`Games by ${creator.name}`}>
+          <SectionHead title="Games" />
+          <div className="play-grid">
+            {games.map(game => (
+              <GameTile key={game.id} game={game} genres={genres} />
+            ))}
+          </div>
+        </section>
       ) : (
         <PlayEmpty title="No games on Foundry Play yet" />
       )}
@@ -728,8 +1066,9 @@ function libraryTags(item: PlayLibraryItem) {
 function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => void }) {
   if (meter.pass) {
     return (
-      <section className="play-card play-meter" aria-label="Free play">
-        <h2>Unlimited free games</h2>
+      <section className="play-meter" aria-label="Free play">
+        <p className="play-eyebrow">Play Pass</p>
+        <h2 className="play-meter-time">Unlimited free games</h2>
         <p className="play-muted">Included with your Pass. Paid games are separate purchases.</p>
       </section>
     );
@@ -737,9 +1076,10 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
   const { remaining, limit, resetsAt } = meter.free;
   const lowThreshold = meter.guest || meter.needsVerification ? 600 : 1800;
   return (
-    <section className="play-card play-meter" aria-label="Free play">
-      <h2>
-        <span className="play-num">{durationLabel(remaining)}</span> of {meter.guest ? "guest" : "free"} play left
+    <section className="play-meter" aria-label="Free play">
+      <p className="play-eyebrow">{meter.guest ? "Guest play" : "Free play"} this month</p>
+      <h2 className="play-meter-time">
+        <span className="play-num">{durationLabel(remaining)}</span> left
       </h2>
       <div
         className={`play-meter-bar${remaining <= lowThreshold ? " is-low" : ""}`}
@@ -781,23 +1121,27 @@ export function PlayLibrary() {
   const [view, setView] = useState<(typeof LIBRARY_VIEWS)[number]["value"]>("all");
   const library = usePlayResource(() => playApi.library(), [account?.email]);
   const genres = useGenres();
+  const all = library.value?.items;
   const items = useMemo(() => {
-    const all = library.value?.items || [];
-    if (view === "owned") return all.filter(item => item.owned);
+    const list = all || [];
+    if (view === "owned") return list.filter(item => item.owned);
     if (view === "recent")
-      return all
+      return list
         .filter(item => item.lastPlayedAt)
         .sort((a, b) => String(b.lastPlayedAt).localeCompare(String(a.lastPlayedAt)));
-    if (view === "wishlist") return all.filter(item => item.wishlisted);
-    return all;
-  }, [library.value, view]);
+    if (view === "wishlist") return list.filter(item => item.wishlisted);
+    return list;
+  }, [all, view]);
 
   return (
-    <div className="play-page">
-      <div className="play-page-head">
-        <h1>Library</h1>
-      </div>
-      {library.value?.meter && <FreeMeter meter={library.value.meter} onSignIn={signIn} />}
+    <div className="play-page play-library">
+      <header className="play-library-head">
+        <div className="play-page-title">
+          <p className="play-eyebrow">Yours</p>
+          <h1>Library</h1>
+        </div>
+        {library.value?.meter && <FreeMeter meter={library.value.meter} onSignIn={signIn} />}
+      </header>
       <div className="play-tabs" role="tablist" aria-label="Library">
         {LIBRARY_VIEWS.map(tab => (
           <button
@@ -817,7 +1161,7 @@ export function PlayLibrary() {
       ) : library.error ? (
         <PlayError message={library.error} retry={library.retry} />
       ) : items.length ? (
-        <div className="play-shelf-grid play-grid">
+        <div className="play-grid">
           {items.map(item => (
             <GameTile
               key={item.game.id}
@@ -838,7 +1182,11 @@ export function PlayLibrary() {
                 : "Nothing here yet"
           }
           action={
-            !account && (
+            account ? (
+              <Link className="play-button play-button-accent" to={playPath("/")}>
+                Browse the Arcade
+              </Link>
+            ) : (
               <button type="button" className="play-button play-button-accent" onClick={signIn}>
                 Sign In
               </button>
@@ -887,14 +1235,17 @@ export function PlayNotifications() {
   }
   return (
     <div className="play-page play-narrow">
-      <div className="play-page-head">
-        <h1>Notifications</h1>
+      <header className="play-page-head">
+        <div className="play-page-title">
+          <p className="play-eyebrow">Yours</p>
+          <h1>Notifications</h1>
+        </div>
         {unread && (
           <button type="button" className="play-button" onClick={readAll}>
             <Check size={16} aria-hidden="true" /> Mark all read
           </button>
         )}
-      </div>
+      </header>
       {list.loading && !list.value ? (
         <PlayLoader label="Loading notifications…" />
       ) : list.error ? (
@@ -907,11 +1258,11 @@ export function PlayNotifications() {
                 to={playPath(item.path)}
                 onClick={() => !item.read && playApi.readNotifications(item.id).then(reload, () => {})}
               >
-                <strong>{item.title}</strong>
-                <span>{item.body}</span>
-                <time className="play-muted" dateTime={item.createdAt}>
+                <time className="play-num" dateTime={item.createdAt}>
                   {new Date(item.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                 </time>
+                <strong>{item.title}</strong>
+                <span>{item.body}</span>
               </Link>
             </li>
           ))}
@@ -979,34 +1330,53 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
 
 export function PlayHelp() {
   return (
-    <div className="play-page play-narrow">
-      <h1>Help</h1>
-      {HELP.map(topic => (
-        <section key={topic.slug} id={topic.slug} className="play-card">
-          <h2>{topic.title}</h2>
-          {topic.body.map(line => (
-            <p key={line}>{line}</p>
+    <div className="play-page play-help">
+      <header className="play-page-head">
+        <div className="play-page-title">
+          <p className="play-eyebrow">Foundry Play</p>
+          <h1>Help</h1>
+        </div>
+      </header>
+      <div className="play-index-layout">
+        <nav className="play-index-nav" aria-label="Help topics">
+          {HELP.map(topic => (
+            <a key={topic.slug} href={`#${topic.slug}`}>
+              {topic.title}
+            </a>
           ))}
-          {topic.guide && (
-            <p>
-              <a href={foundryUrl(topic.guide)}>Read the full guide</a>
-            </p>
-          )}
-        </section>
-      ))}
-      <section id="make-games" className="play-card">
-        <h2>Make games for Foundry Play</h2>
-        <p>Publish your own browser game with Play Studio. The Help Center covers the whole path, from your first build to payouts.</p>
-        <ul>
-          <li><a href={foundryUrl("/help/play/create-a-game")}>Create a game in Play Studio</a></li>
-          <li><a href={foundryUrl("/help/play/upload-a-build")}>Upload a build</a></li>
-          <li><a href={foundryUrl("/help/developers/play-sdk")}>Foundry Play SDK quickstart</a></li>
-          <li><a href={foundryUrl("/help/developers/play-sdk-api")}>JavaScript API reference</a></li>
-        </ul>
-      </section>
-      <p className="play-muted">
-        Still stuck? Email <a href={`mailto:${supportContactEmail}?subject=Foundry%20Play%20Help`}>{supportContactEmail}</a>.
-      </p>
+          <a href="#make-games">Make games for Foundry Play</a>
+        </nav>
+        <div className="play-help-topics">
+          {HELP.map(topic => (
+            <section key={topic.slug} id={topic.slug} className="play-help-topic">
+              <h2>{topic.title}</h2>
+              {topic.body.map(line => (
+                <p key={line}>{line}</p>
+              ))}
+              {topic.guide && (
+                <p>
+                  <a href={foundryUrl(topic.guide)}>
+                    Read the full guide <ArrowRight size={15} aria-hidden="true" />
+                  </a>
+                </p>
+              )}
+            </section>
+          ))}
+          <section id="make-games" className="play-help-topic">
+            <h2>Make games for Foundry Play</h2>
+            <p>Publish your own browser game with Play Studio. The Help Center covers the whole path, from your first build to payouts.</p>
+            <ul>
+              <li><a href={foundryUrl("/help/play/create-a-game")}>Create a game in Play Studio</a></li>
+              <li><a href={foundryUrl("/help/play/upload-a-build")}>Upload a build</a></li>
+              <li><a href={foundryUrl("/help/developers/play-sdk")}>Foundry Play SDK quickstart</a></li>
+              <li><a href={foundryUrl("/help/developers/play-sdk-api")}>JavaScript API reference</a></li>
+            </ul>
+          </section>
+          <p className="play-muted">
+            Still stuck? Email <a href={`mailto:${supportContactEmail}?subject=Foundry%20Play%20Help`}>{supportContactEmail}</a>.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -1058,60 +1428,65 @@ export function PlayPassPage() {
   };
 
   return (
-    <div className="play-page play-narrow">
-      {founding && <p className="play-eyebrow">Founding Player</p>}
-      <h1>Play Pass</h1>
-      <p className="play-lede">Unlimited time on free games. Paid games are separate purchases.</p>
-      {status.active ? (
-        <section className="play-card" role="status">
-          <h2>You have Play Pass</h2>
-          <p>
-            Every free game is unlimited for you.{" "}
-            <Link to={`${playPath("/account")}#play-pass`}>Manage Play Pass</Link>
-          </p>
-        </section>
-      ) : (
-        <section className="play-card play-pass-offer" aria-label="Choose Play Pass billing">
-          {subscribed && (
-            <p className="play-note" role="status">
-              {waited >= 20
-                ? "Your payment is still being confirmed. This page updates when it's done."
-                : "Finishing your subscription…"}
+    <div className="play-page play-pass">
+      <div className="play-pass-layout">
+        <header className="play-pass-head">
+          <p className="play-eyebrow">{founding ? "Founding Player" : "Foundry Play"}</p>
+          <h1>Play Pass</h1>
+          <p className="play-lede">Unlimited time on free games. Paid games are separate purchases.</p>
+        </header>
+        {status.active ? (
+          <section className="play-pass-ticket" role="status">
+            <p className="play-eyebrow">Active</p>
+            <h2>You have Play Pass</h2>
+            <p>Every free game is unlimited for you.</p>
+            <Link className="play-button" to={`${playPath("/account")}#play-pass`}>
+              Manage Play Pass
+            </Link>
+          </section>
+        ) : (
+          <section className="play-pass-ticket play-pass-offer" aria-label="Choose Play Pass billing">
+            {subscribed && (
+              <p className="play-note" role="status">
+                {waited >= 20
+                  ? "Your payment is still being confirmed. This page updates when it's done."
+                  : "Finishing your subscription…"}
+              </p>
+            )}
+            {params.get("cancelled") === "1" && (
+              <p className="play-note" role="status">Checkout was cancelled. You weren't charged.</p>
+            )}
+            <div className="play-switch" role="radiogroup" aria-label="Billing">
+              <button type="button" role="radio" aria-checked={!annual} className={!annual ? "is-active" : ""} onClick={() => setAnnual(false)}>
+                Monthly
+              </button>
+              <button type="button" role="radio" aria-checked={annual} className={annual ? "is-active" : ""} onClick={() => setAnnual(true)}>
+                Annual{annualSavings > 0 ? ` (save ${dollars(annualSavings)})` : ""}
+              </button>
+            </div>
+            <p className="play-price">
+              <span className="play-num">{dollars(amount)}</span>{" "}
+              <span className="play-muted">/ {annual ? "year" : "month"}</span>
             </p>
-          )}
-          {params.get("cancelled") === "1" && (
-            <p className="play-note" role="status">Checkout was cancelled. You weren't charged.</p>
-          )}
-          <div className="play-switch" role="radiogroup" aria-label="Billing">
-            <button type="button" role="radio" aria-checked={!annual} className={!annual ? "is-active" : ""} onClick={() => setAnnual(false)}>
-              Monthly
+            {annual && (
+              <p className="play-muted play-num">
+                Equivalent to {dollars(Math.round(offer.annual / 12))}/month, billed annually.
+              </p>
+            )}
+            {offer.returning && <p className="play-muted">Welcome back. Returning subscribers pay the regular price.</p>}
+            <button
+              type="button"
+              className="play-button play-button-accent play-button-large"
+              disabled={busy || !offer.available}
+              onClick={subscribe}
+            >
+              {offer.available
+                ? `Get Play Pass · ${dollars(amount)}/${annual ? "year" : "month"}`
+                : "Play Pass isn't available right now"}
             </button>
-            <button type="button" role="radio" aria-checked={annual} className={annual ? "is-active" : ""} onClick={() => setAnnual(true)}>
-              Annual{annualSavings > 0 ? ` (save ${dollars(annualSavings)})` : ""}
-            </button>
-          </div>
-          <p className="play-price">
-            <span className="play-num">{dollars(amount)}</span>{" "}
-            <span className="play-muted">/ {annual ? "year" : "month"}</span>
-          </p>
-          {annual && (
-            <p className="play-muted play-num">
-              Equivalent to {dollars(Math.round(offer.annual / 12))}/month, billed annually.
-            </p>
-          )}
-          {offer.returning && <p className="play-muted">Welcome back. Returning subscribers pay the regular price.</p>}
-          <button
-            type="button"
-            className="play-button play-button-accent play-button-large"
-            disabled={busy || !offer.available}
-            onClick={subscribe}
-          >
-            {offer.available
-              ? `Get Play Pass · ${dollars(amount)}/${annual ? "year" : "month"}`
-              : "Play Pass isn't available right now"}
-          </button>
-        </section>
-      )}
+          </section>
+        )}
+      </div>
       <PassDetails founding={founding} regular={offer.regular} />
     </div>
   );
@@ -1120,7 +1495,7 @@ export function PlayPassPage() {
 export function PassDetails({ founding, regular }: { founding: boolean; regular: { monthly: number; annual: number } }) {
   return (
     <>
-      <section className="play-card">
+      <section className="play-card play-pass-included">
         <h2>What's included</h2>
         <ul className="play-list">
           <li>Unlimited time on every free game</li>

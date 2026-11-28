@@ -53,6 +53,9 @@ const PlayBrowse = lazy(() =>
 const PlayCreator = lazy(() =>
   import("./PlayPages").then(module => ({ default: module.PlayCreator }))
 );
+const PlayRooms = lazy(() =>
+  import("./PlayPages").then(module => ({ default: module.PlayRooms }))
+);
 const PlayLibrary = lazy(() =>
   import("./PlayPages").then(module => ({ default: module.PlayLibrary }))
 );
@@ -75,6 +78,15 @@ const StudioHome = lazy(() =>
 const StudioGamePage = lazy(() =>
   import("./PlayStudio").then(module => ({ default: module.StudioGamePage }))
 );
+const StudioOrdersPage = lazy(() =>
+  import("./PlayStudio").then(module => ({ default: module.StudioOrdersPage }))
+);
+const StudioPayoutsPage = lazy(() =>
+  import("./PlayStudio").then(module => ({ default: module.StudioPayoutsPage }))
+);
+const StudioStoragePage = lazy(() =>
+  import("./PlayStudio").then(module => ({ default: module.StudioStoragePage }))
+);
 const PlayAccount = lazy(() =>
   import("./PlayAccount").then(module => ({ default: module.PlayAccount }))
 );
@@ -96,18 +108,15 @@ export function useSignIn() {
   );
 }
 
-const STUDIO_UTILITY_TABS = [
-  { to: "/studio", label: "Releases", hash: "" },
-  { to: "/studio#payouts", label: "Pricing", hash: "#payouts" },
-  { to: "/studio#orders", label: "Sales", hash: "#orders" },
-  { to: "/studio#storage", label: "Access", hash: "#storage" }
+/** Play Studio's destinations. Releases also covers every game sheet under it. */
+const STUDIO_DESTINATIONS = [
+  { to: "/studio", label: "Releases" },
+  { to: "/studio/orders", label: "Orders" },
+  { to: "/studio/payouts", label: "Payouts" },
+  { to: "/studio/storage", label: "Storage" }
 ] as const;
 
-/**
- * Product C · Consumer Arcade top-edge Search Strip (Page 10):
- * ZERO top navigation bar! Search lives at the top edge (48px tall, 6px lower-right cut, 2px border);
- * primary navigation lives in the floating centered 64px bottom dock.
- */
+/** The arcade's top edge: the mark, search, free time left and notices. Destinations live in the dock. */
 function ArcadeSearchStrip() {
   const { me } = usePlayMe(),
     { account } = useApp();
@@ -133,13 +142,13 @@ function ArcadeSearchStrip() {
           <PlayWordmark decorative />
         </Link>
 
-        <form className="play-search play-arcade-search" role="search" onSubmit={search}>
+        <form className="play-search" role="search" onSubmit={search}>
           <MagnifyingGlass size={18} aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={event => setQuery(event.target.value)}
-            placeholder="Search arcade games, tags, or rooms…"
+            placeholder="Search games"
             aria-label="Search games"
           />
         </form>
@@ -177,9 +186,8 @@ function ArcadeSearchStrip() {
 }
 
 /**
- * Product C · Consumer Arcade Floating Centered 64px Bottom Dock (Page 10):
- * Arcade, Rooms, Library, and Account (24px circular portrait opening Switch Product + Manage Account).
- * Max 560px centered floating dock on desktop (>=640px); full-width 60px + safe area on narrow (<640px).
+ * The dock: Arcade, Rooms, Library and Account. It floats centered from 640px and spans the bottom
+ * edge below that. Account opens the product switcher and the account links.
  */
 function ArcadeBottomDock() {
   const { me, reload } = usePlayMe(),
@@ -225,9 +233,6 @@ function ArcadeBottomDock() {
 
   const profile = me?.signedIn ? me.profile : null;
   const unread = me?.signedIn ? me.unread : 0;
-  const isRooms =
-    location.pathname.endsWith("/search") &&
-    new URLSearchParams(location.search).get("multiplayer") === "1";
 
   return (
     <div className="play-dock-wrap" ref={dockRef}>
@@ -236,14 +241,10 @@ function ArcadeBottomDock() {
           <GameController size={20} aria-hidden="true" />
           <span>Arcade</span>
         </NavLink>
-        <Link
-          className={`play-dock-item${isRooms ? " active" : ""}`}
-          to={`${playPath("/search")}?multiplayer=1`}
-          aria-current={isRooms ? "page" : undefined}
-        >
+        <NavLink className="play-dock-item" to={playPath("/rooms")}>
           <UsersThree size={20} aria-hidden="true" />
           <span>Rooms</span>
-        </Link>
+        </NavLink>
         <NavLink className="play-dock-item" to={playPath("/library")}>
           <Books size={20} aria-hidden="true" />
           <span>Library</span>
@@ -252,7 +253,7 @@ function ArcadeBottomDock() {
           {profile ? (
             <button
               type="button"
-              className="play-dock-item play-dock-account-trigger"
+              className="play-dock-item"
               aria-expanded={menuOpen}
               aria-haspopup="menu"
               aria-label={`Account, ${profile.name}`}
@@ -272,9 +273,8 @@ function ArcadeBottomDock() {
           )}
         </div>
       </nav>
-      {/* Sibling of .play-dock (outside clip-path) so the Account menu opens freely above the dock */}
       {profile && menuOpen && (
-        <div className="play-menu play-dock-menu" role="menu" aria-label="Account menu">
+        <div className="play-menu" role="menu" aria-label="Account menu">
           <div className="play-menu-identity">
             <FamilyAccountPortrait
               name={profile.name}
@@ -305,9 +305,8 @@ function ArcadeBottomDock() {
 }
 
 /**
- * Product C · Publisher Portal (Play Studio) — Broadcast Release Log Shell (Pages 13–15):
- * Separate surface (`data-surface="play-studio"`), celadon light & spruce dark with portal-only theme toggle.
- * ZERO left rail, ZERO bottom dock! 56px top context strip + 44px utility line + centered 1160px register.
+ * Play Studio's frame: a dark context strip (which studio, whose, the theme, the way back to the
+ * arcade), a utility line of its four destinations, and one register column underneath.
  */
 function StudioShell({ children }: { children: React.ReactNode }) {
   const { me, reload } = usePlayMe(),
@@ -321,7 +320,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMenu(false);
-  }, [location.pathname, location.hash]);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!menu) return;
@@ -344,6 +343,9 @@ function StudioShell({ children }: { children: React.ReactNode }) {
   const profile = me?.signedIn ? me.profile : null;
   const publisherName = profile?.foundryName || profile?.name || account?.email || null;
   const resolvedTheme = theme.value === 1 ? "dark" : "light";
+  const studioPath = location.pathname.replace(/^\/play(?=\/)/, "");
+  const current =
+    STUDIO_DESTINATIONS.find(item => item.to !== "/studio" && studioPath.startsWith(item.to))?.to || "/studio";
 
   const signOut = async () => {
     try {
@@ -356,10 +358,6 @@ function StudioShell({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const cyclePref = (pref: ThemePreference) => {
-    setThemePreference(pref);
-  };
-
   return (
     <div
       className="play-site play-studio-site"
@@ -367,34 +365,27 @@ function StudioShell({ children }: { children: React.ReactNode }) {
       data-theme={resolvedTheme}
       data-density="comfortable"
     >
-      {/* 56px Top Context Strip (Page 13) */}
       <header className="studio-context-strip">
         <div className="studio-context-inner">
-          <div className="studio-context-left">
-            <Link className="studio-brand" to={playPath("/studio")} aria-label="Play Studio Release Log">
-              <span className="studio-brand-title">Play Studio</span>
-              <span className="studio-env-badge">
-                <span className="studio-dot" aria-hidden="true" />
-                Release Log
-              </span>
-            </Link>
-            {publisherName && (
-              <span className="studio-publisher-name" aria-label="Publisher workspace">
-                {publisherName}
-              </span>
-            )}
-          </div>
+          <Link className="studio-brand" to={playPath("/studio")} aria-label="Play Studio">
+            <PlayWordmark decorative />
+            <span className="studio-brand-title">Studio</span>
+          </Link>
+          {publisherName && (
+            <span className="studio-publisher-name" aria-label="Publisher">
+              {publisherName}
+            </span>
+          )}
 
           <div className="studio-context-right">
-            {/* Portal-only Light / Dark / System theme switch (Page 13 & 16) */}
             <div className="studio-theme-switch" role="group" aria-label="Play Studio theme">
-              {(["light", "dark", "system"] as const).map(pref => (
+              {(["light", "dark", "system"] as const).map((pref: ThemePreference) => (
                 <button
                   key={pref}
                   type="button"
                   aria-pressed={theme.preference === pref}
                   className={theme.preference === pref ? "is-active" : undefined}
-                  onClick={() => cyclePref(pref)}
+                  onClick={() => setThemePreference(pref)}
                 >
                   {pref[0].toUpperCase() + pref.slice(1)}
                 </button>
@@ -402,7 +393,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <Link className="studio-live-link" to={playPath("/")}>
-              View live arcade <ArrowUpRight size={15} aria-hidden="true" />
+              Arcade <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
 
             {profile ? (
@@ -415,18 +406,12 @@ function StudioShell({ children }: { children: React.ReactNode }) {
                   aria-label={`Account, ${profile.name}`}
                   onClick={() => setMenu(open => !open)}
                 >
-                  <FamilyAccountPortrait
-                    name={profile.name}
-                    avatarMediaId={profile.avatarMediaId}
-                  />
+                  <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
                 </button>
                 {menu && (
                   <div className="play-menu studio-account-menu" role="menu" aria-label="Account menu">
                     <div className="play-menu-identity">
-                      <FamilyAccountPortrait
-                        name={profile.name}
-                        avatarMediaId={profile.avatarMediaId}
-                      />
+                      <FamilyAccountPortrait name={profile.name} avatarMediaId={profile.avatarMediaId} />
                       <div>
                         <strong>{publisherName}</strong>
                         {profile.handle && <small>@{profile.handle}</small>}
@@ -459,32 +444,24 @@ function StudioShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* 44px Utility Line: Releases, Pricing, Sales, Access with 3px underline (Page 13) */}
-      <nav className="studio-utility-line" aria-label="Release register sections">
+      <nav className="studio-utility-line" aria-label="Play Studio">
         <div className="studio-utility-inner">
-          {STUDIO_UTILITY_TABS.map(item => {
-            const active =
-              item.hash === ""
-                ? location.pathname.startsWith(playPath("/studio")) && !location.hash
-                : location.pathname === playPath("/studio") && location.hash === item.hash;
-            return (
-              <Link
-                key={item.label}
-                to={playPath(item.to)}
-                className={`studio-utility-tab${active ? " is-active" : ""}`}
-                aria-current={active ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
+          {STUDIO_DESTINATIONS.map(item => (
+            <Link
+              key={item.to}
+              to={playPath(item.to)}
+              className={`studio-utility-tab${current === item.to ? " is-active" : ""}`}
+              aria-current={current === item.to ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          ))}
           <Link className="studio-utility-docs" to={playPath("/help#make-games")}>
             Docs
           </Link>
         </div>
       </nav>
 
-      {/* Single-column centered 1160px Broadcast Release Log */}
       <main className="studio-register-main" id="main">
         {children}
       </main>
@@ -497,10 +474,12 @@ function Footer() {
     <footer className="play-footer">
       <div className="play-footer-inner">
         <div className="play-footer-brand">
-          <span className="play-footer-name">Foundry Play</span>
-          <span className="play-footer-parent">Instant browser arcade</span>
+          <PlayWordmark decorative />
+          <span className="play-footer-parent">Browser games that start in seconds. Nothing to install.</span>
         </div>
         <nav aria-label="About Foundry Play">
+          <Link to={playPath("/search")}>All Games</Link>
+          <Link to={playPath("/rooms")}>Rooms</Link>
           <Link to={playPath("/play-pass")}>Play Pass</Link>
           <Link to={playPath("/studio")}>Play Studio</Link>
           <Link to={playPath("/help")}>Help</Link>
@@ -530,7 +509,7 @@ function NotFound() {
   );
 }
 
-/** Foundry Play consumer arcade and dedicated Play Studio release register, sharing the Foundry session. */
+/** Foundry Play: the arcade for players and Play Studio for the people who publish, on one Foundry session. */
 export function PlayApp() {
   const { account } = useApp();
   const [me, setMe] = useState<PlayMe | null>(null);
@@ -552,7 +531,7 @@ export function PlayApp() {
   const isFullscreenPlayer = /\/games\/[^/]+\/play$/.test(location.pathname);
   const isStudioRoute = /^\/(?:play\/)?studio(?:\/|$)/i.test(location.pathname);
 
-  // Sync document surface ("play" vs "play-studio") and theme preference synchronously on route transitions.
+  // The document's surface (arcade or Studio) and theme follow the route before paint.
   useLayoutEffect(() => {
     (
       window as Window & {
@@ -564,7 +543,7 @@ export function PlayApp() {
   useEffect(() => {
     if (isFullscreenPlayer) return;
     if (isStudioRoute) {
-      document.title = "Play Studio · Release Log";
+      document.title = "Play Studio";
     } else if (!/^\/(?:play\/)?games\/[^/]+/i.test(location.pathname)) {
       document.title = "Foundry Play";
     }
@@ -590,6 +569,7 @@ export function PlayApp() {
         <Route index element={<PlayHome />} />
         <Route path="search" element={<PlayBrowse />} />
         <Route path="genres/:genre" element={<PlayBrowse />} />
+        <Route path="rooms" element={<PlayRooms />} />
         <Route path="games/:slug" element={<PlayGamePage />} />
         <Route path="creators/:handle" element={<PlayCreator />} />
         <Route path="library" element={<PlayLibrary />} />
@@ -598,6 +578,9 @@ export function PlayApp() {
         <Route path="account" element={<PlayAccount />} />
         <Route path="help/*" element={<PlayHelp />} />
         <Route path="studio" element={<StudioHome />} />
+        <Route path="studio/orders" element={<StudioOrdersPage />} />
+        <Route path="studio/payouts" element={<StudioPayoutsPage />} />
+        <Route path="studio/storage" element={<StudioStoragePage />} />
         <Route path="studio/games/:id" element={<StudioGamePage />} />
         <Route path="studio/:id" element={<StudioGamePage />} />
         <Route path="sign-in" element={<Authentication />} />

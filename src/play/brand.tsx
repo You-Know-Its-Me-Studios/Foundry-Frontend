@@ -74,7 +74,7 @@ export function PlayLoader({ label, page = false }: { label: string; page?: bool
   );
 }
 
-/** Shelf or section heading in upright Kanit 500 with a subtle rule and named View all link. */
+/** A shelf or section heading: the title, a rule, and a named link to the rest. */
 export function SectionHead({
   title,
   id,

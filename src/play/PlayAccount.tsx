@@ -51,7 +51,7 @@ function ProfileForm() {
     }
   };
   return (
-    <section className="play-card play-profile-form" aria-label="Profile">
+    <section className="play-card play-profile-form" id="profile" aria-label="Profile">
       <h2>Profile</h2>
       <p className="play-muted">Your Play display name is shown in games, multiplayer rooms, chat, leaderboards and reviews, separate from your Foundry and Alloy name. Your profile photo is shared across Play, Foundry and Alloy.</p>
       <ProfilePhotoField
@@ -162,7 +162,7 @@ function PasswordForm() {
     }
   };
   return (
-    <form className="play-card" onSubmit={submit} aria-label="Password">
+    <form className="play-card" id="password" onSubmit={submit} aria-label="Password">
       <h2>Password</h2>
       {account?.hasPassword && (
         <label className="play-field">
@@ -265,7 +265,7 @@ function Purchases() {
   if (purchases.loading && !purchases.value) return <PlayLoader label="Loading purchases…" />;
   if (purchases.error || !purchases.value) return <PlayError message={purchases.error || "Purchases couldn't load."} retry={purchases.retry} />;
   return (
-    <section className="play-card" aria-label="Purchases">
+    <section className="play-card" id="purchases" aria-label="Purchases">
       <h2>Purchases</h2>
       {purchases.value.items.length ? (
         <ul className="play-purchases">
@@ -290,6 +290,17 @@ function Purchases() {
   );
 }
 
+const ACCOUNT_SECTIONS = [
+  ["profile", "Profile"],
+  ["controller", "Controller"],
+  ["play-pass", "Play Pass"],
+  ["purchases", "Purchases"],
+  ["password", "Password"],
+  ["security", "Two-step verification"],
+  ["notifications", "Email notifications"],
+  ["sign-out", "Sign out"],
+] as const;
+
 /** The player's account on Play: separate Play display name, shared photo and sign-in security,
  * Play emails and sign-out. */
 export function PlayAccount() {
@@ -312,25 +323,41 @@ export function PlayAccount() {
     }
   };
   return (
-    <div className="play-page play-narrow play-account-page">
-      <h1>Account</h1>
-      <p className="play-muted">{account.email}</p>
-      <ProfileForm />
-      <ControllerSettingsCard />
-      <PassManagement />
-      <Purchases />
-      <PasswordForm />
-      <section className="play-card play-security" aria-label="Two-step verification">
-        <Suspense fallback={<PlayLoader label="Loading security settings…" />}>
-          <SecurityControls />
-        </Suspense>
-      </section>
-      <EmailSettings />
-      <section className="play-card" aria-label="Sign out">
-        <h2>Sign out</h2>
-        <p className="play-muted">Signs you out on this browser.</p>
-        <button type="button" className="play-button play-button-lavender" onClick={signOut}>Sign Out</button>
-      </section>
+    <div className="play-page play-account-page">
+      <header className="play-page-head">
+        <div className="play-page-title">
+          <p className="play-eyebrow">Yours</p>
+          <h1>Account</h1>
+        </div>
+        <p className="play-muted">{account.email}</p>
+      </header>
+      <div className="play-index-layout">
+        <nav className="play-index-nav" aria-label="Account sections">
+          {ACCOUNT_SECTIONS.map(([id, label]) => (
+            <a key={id} href={`#${id}`}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <div className="play-account-sections">
+          <ProfileForm />
+          <ControllerSettingsCard />
+          <PassManagement />
+          <Purchases />
+          <PasswordForm />
+          <section className="play-card play-security" id="security" aria-label="Two-step verification">
+            <Suspense fallback={<PlayLoader label="Loading security settings…" />}>
+              <SecurityControls />
+            </Suspense>
+          </section>
+          <EmailSettings />
+          <section className="play-card" id="sign-out" aria-label="Sign out">
+            <h2>Sign out</h2>
+            <p className="play-muted">Signs you out on this browser.</p>
+            <button type="button" className="play-button play-button-lavender" onClick={signOut}>Sign Out</button>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

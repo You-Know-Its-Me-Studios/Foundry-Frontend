@@ -1,17 +1,15 @@
-/* Product C · Two Deliberately Separate Surfaces (Pages 10–15):
- * 1) Foundry Play Consumer Arcade ([data-surface="play"]):
- *    Dark-only screen-printed arcade cabinet. Deep aubergine #170D28, acid yellow #D9FF45 (#19132A ink),
- *    hot pink #FF8CD5 secondary accent. Archivo Black + DM Sans + Space Mono.
- * 2) Play Studio Publisher Portal ([data-surface="play-studio"]):
- *    Broadcast release log in Light (celadon #EDF5EE / deep green #14593D / amber #735016)
- *    and Dark (spruce #101D18 / mint #82D8A5 / gold #E7BC72). Archivo Narrow + Libre Franklin + Inconsolata.
- */
+/* Foundry Play: two deliberately separate surfaces.
+ * 1. The arcade ([data-surface="play"]): dark only. Night enamel, a lime action taken from the Play
+ *    mark, and one hot-pink accent. Archivo (wide, black) for marquee type, DM Sans, Space Mono.
+ * 2. Play Studio ([data-surface="play-studio"]): a release log in celadon and deep green, or spruce
+ *    and mint. Archivo Narrow, Libre Franklin, Inconsolata. */
 
-/* --- Product C Consumer Arcade fonts --- */
+/* --- Arcade fonts --- */
 @font-face {
-  font-family: "Archivo Black";
-  src: url("/play/fonts/archivo-black-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
+  font-family: "Archivo";
+  src: url("/play/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
   font-style: normal;
   font-display: swap;
 }
@@ -51,7 +49,7 @@
   font-display: swap;
 }
 
-/* --- Product C Publisher Portal (Play Studio) fonts --- */
+/* --- Play Studio fonts --- */
 @font-face {
   font-family: "Archivo Narrow";
   src: url("/play/fonts/archivo-narrow-latin-600-normal.woff2") format("woff2");
@@ -102,39 +100,39 @@
   font-display: swap;
 }
 
-/* =========================================================================
- * Product C · Consumer Arcade Tokens (Dark-only Aubergine + Acid Yellow + Hot Pink)
- * ========================================================================= */
+/* ---------- The arcade: night enamel, lime, hot pink ---------- */
 :root[data-play][data-surface="play"],
 .play-site:not(.play-studio-site),
 .play-fullscreen {
-  --play-bg: #170d28;
-  --play-rail: #241237;
-  --play-panel: #241237;
-  --play-raised: #311c45;
-  --play-rule: #89719d;
-  --play-control-edge: #a794b9;
-  --play-title: #fdf5ff;
-  --play-text: #fdf5ff;
-  --play-lavender: #cdbddc;
-  --play-muted: #cdbddc;
-  --play-lime: #d9ff45;
-  --play-lime-hover: #e7ff84;
-  --play-lime-pressed: #b9e228;
-  --play-on-lime: #19132a;
-  --play-pink: #ff8cd5;
-  --play-red: #ff8cd5;
-  --play-on-red: #19132a;
-  --play-success: #83edbe;
-  --play-warning: #ffc576;
-  --play-error: #ff98a8;
-  --play-info: #9cd8ff;
-  --play-display: "Archivo Black", system-ui, sans-serif;
+  --play-bg: #130a20;
+  --play-panel: #1d102d;
+  --play-raised: #2a183e;
+  --play-plate: #0c0614;
+  --play-rule: #4e3a66;
+  --play-control-edge: #a692bb;
+  --play-title: #fbf5ff;
+  --play-text: #fbf5ff;
+  --play-muted: #c8b8da;
+  --play-lime: #c8ff2e;
+  --play-lime-hover: #dbff73;
+  --play-lime-pressed: #a6de10;
+  --play-on-lime: #130f1e;
+  --play-pink: #ff70cc;
+  --play-red: #ff70cc;
+  --play-on-red: #130f1e;
+  --play-success: #7eecb9;
+  --play-warning: #ffc470;
+  --play-error: #ff96a8;
+  --play-info: #8fd8ff;
+  --play-display: "Archivo", "DM Sans", system-ui, sans-serif;
   --play-body: "DM Sans", system-ui, -apple-system, sans-serif;
   --play-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
   --play-radius-control: 0px;
   --play-radius: 0px;
   --play-radius-art: 0px;
+  --play-cut: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  --play-cut-small: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  --play-cut-large: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
   --bg: var(--play-bg);
   --surface: var(--play-panel);
   --panel: var(--play-panel);
@@ -142,49 +140,70 @@
   --text: var(--play-text);
   --muted: var(--play-muted);
   --line: var(--play-rule);
+  --border: var(--play-rule);
   --control-boundary: var(--play-control-edge);
   --accent: var(--play-lime);
   --accent-hover: var(--play-lime-hover);
+  --accent-soft: var(--play-raised);
   --ink: var(--play-on-lime);
+  --foundry-bg: var(--play-bg);
+  --foundry-text: var(--play-text);
+  --foundry-muted: var(--play-muted);
+  --foundry-line: var(--play-rule);
+  --foundry-panel: var(--play-raised);
   --foundry-accent: var(--play-lime);
+  --foundry-accent-hover: var(--play-lime-hover);
+  --foundry-accent-pressed: var(--play-lime-pressed);
   --foundry-ink: var(--play-on-lime);
   --foundry-nav: var(--play-raised);
   --foundry-floating: var(--play-raised);
   --foundry-secondary-accent: var(--play-pink);
+  --foundry-selected: var(--play-raised);
+  --foundry-selected-text: var(--play-text);
+  --success: var(--play-success);
+  --warning: var(--play-warning);
+  --error: var(--play-error);
+  --info: var(--play-info);
+  --success-bg: #12301f;
+  --warning-bg: #33260f;
+  --error-bg: #3a1620;
+  --info-bg: #142a3a;
+  --rule-heavy: 3px solid var(--play-control-edge);
+  --rule-ink: 2px solid var(--play-control-edge);
+  --rule-hair: 1px solid var(--play-rule);
   --font-display: var(--play-display);
   --font-sans: var(--play-body);
   --font-mono: var(--play-mono);
+  --display: var(--play-display);
+  --body: var(--play-body);
+  --family-portrait-ground: var(--play-lime);
+  --family-portrait-ink: var(--play-on-lime);
 }
-
 :root[data-play][data-surface="play"] {
+  background: #130a20;
   color-scheme: dark;
-  background: #170d28;
-  scrollbar-color: #89719d #170d28;
+  scrollbar-color: #4e3a66 #130a20;
 }
-
 :root[data-play][data-surface="play"] body {
   margin: 0;
-  background: #170d28;
-  color: #fdf5ff;
+  background: #130a20;
+  color: #fbf5ff;
   font-family: "DM Sans", system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* =========================================================================
- * Product C · Publisher Portal (Play Studio) — Light Celadon & Dark Spruce (Page 15)
- * ========================================================================= */
+/* ---------- Play Studio: celadon and deep green, or spruce and mint ---------- */
 :root[data-surface="play-studio"],
 .play-studio-site {
-  --play-bg: #edf5ee;
-  --play-rail: #e1ece3;
-  --play-panel: #e1ece3;
+  --play-bg: #edf4ee;
+  --play-panel: #e0ebe2;
   --play-raised: #f8fcf7;
-  --play-rule: #718977;
+  --play-plate: #f8fcf7;
+  --play-rule: #b5c8ba;
   --play-control-edge: #586f60;
-  --play-title: #172d25;
-  --play-text: #172d25;
-  --play-lavender: #3f5a4a;
-  --play-muted: #3f5a4a;
+  --play-title: #162b23;
+  --play-text: #162b23;
+  --play-muted: #3e594a;
   --play-lime: #14593d;
   --play-lime-hover: #104c34;
   --play-lime-pressed: #0d3e2b;
@@ -202,6 +221,9 @@
   --play-radius-control: 999px;
   --play-radius: 0px;
   --play-radius-art: 0px;
+  --play-cut: none;
+  --play-cut-small: none;
+  --play-cut-large: none;
   --bg: var(--play-bg);
   --surface: var(--play-raised);
   --panel: var(--play-raised);
@@ -209,32 +231,56 @@
   --text: var(--play-text);
   --muted: var(--play-muted);
   --line: var(--play-rule);
+  --border: var(--play-rule);
   --control-boundary: var(--play-control-edge);
   --accent: var(--play-lime);
   --accent-hover: var(--play-lime-hover);
+  --accent-soft: var(--play-panel);
   --ink: var(--play-on-lime);
+  --foundry-bg: var(--play-bg);
+  --foundry-text: var(--play-text);
+  --foundry-muted: var(--play-muted);
+  --foundry-line: var(--play-rule);
+  --foundry-panel: var(--play-raised);
   --foundry-accent: var(--play-lime);
+  --foundry-accent-hover: var(--play-lime-hover);
+  --foundry-accent-pressed: var(--play-lime-pressed);
   --foundry-ink: var(--play-on-lime);
   --foundry-nav: var(--play-panel);
   --foundry-floating: var(--play-raised);
   --foundry-secondary-accent: var(--play-pink);
+  --foundry-selected: var(--play-panel);
+  --foundry-selected-text: var(--play-text);
+  --success: var(--play-success);
+  --warning: var(--play-warning);
+  --error: var(--play-error);
+  --info: var(--play-info);
+  --success-bg: #dcecdf;
+  --warning-bg: #f1e8d2;
+  --error-bg: #f3e0e0;
+  --info-bg: #dce9ee;
+  --rule-heavy: 3px solid var(--play-text);
+  --rule-ink: 1px solid var(--play-text);
+  --rule-hair: 1px solid var(--play-rule);
   --font-display: var(--play-display);
   --font-sans: var(--play-body);
   --font-mono: var(--play-mono);
+  --display: var(--play-display);
+  --body: var(--play-body);
+  --family-portrait-ground: var(--play-text);
+  --family-portrait-ink: var(--play-bg);
 }
-
 :root[data-surface="play-studio"][data-theme="dark"],
 .play-studio-site[data-theme="dark"] {
-  --play-bg: #101d18;
-  --play-rail: #172920;
-  --play-panel: #172920;
-  --play-raised: #20362a;
-  --play-rule: #789680;
+  --play-bg: #0f1b16;
+  --play-panel: #162820;
+  --play-raised: #1f352a;
+  --play-plate: #1f352a;
+  --play-rule: #2c4336;
   --play-control-edge: #95b29e;
-  --play-title: #e6f6ea;
-  --play-text: #e6f6ea;
-  --play-lavender: #b4ccbb;
-  --play-muted: #b4ccbb;
+  --play-title: #e5f5e9;
+  --play-text: #e5f5e9;
+  --play-muted: #b2cbba;
   --play-lime: #82d8a5;
   --play-lime-hover: #a2e6bd;
   --play-lime-pressed: #6fc58f;
@@ -246,11 +292,14 @@
   --play-warning: #f4ca87;
   --play-error: #f4a4a1;
   --play-info: #a0d4e6;
+  --success-bg: #15301f;
+  --warning-bg: #2f2713;
+  --error-bg: #351c1c;
+  --info-bg: #142a31;
 }
-
 :root[data-surface="play-studio"] {
-  color-scheme: light;
   background: var(--play-bg);
+  color-scheme: light;
 }
 :root[data-surface="play-studio"][data-theme="dark"] {
   color-scheme: dark;
@@ -267,30 +316,20 @@
   color: var(--play-on-lime);
 }
 
-/* Family Cue #03: Identical two-band 21:1 keyboard focus ring (#000000 + #FFFFFF) */
-:root[data-play] :focus-visible,
-.play-site :focus-visible,
-.play-fullscreen :focus-visible {
-  outline: 2px solid #000000;
-  outline-offset: 4px;
-  box-shadow: 0 0 0 2px transparent, 0 0 0 4px #ffffff;
-  transition: none;
-}
-
 /* Toast surface */
 :root[data-play] .toast {
-  background: var(--play-raised);
-  color: var(--play-title);
+  padding: 12px 18px;
   border: 2px solid var(--play-control-edge);
   border-left: 4px solid var(--play-lime);
   border-radius: 0;
-  padding: 12px 18px;
+  background: var(--play-raised);
+  box-shadow: none;
+  color: var(--play-title);
   font-family: var(--play-body);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
   text-align: left;
-  box-shadow: none;
 }
 :root[data-play] .toast::before {
   display: none;
@@ -298,8 +337,8 @@
 
 .play-wordmark {
   display: block;
-  height: 34px;
   width: auto;
+  height: 34px;
   overflow: visible;
 }
 .play-wordmark-lines,
@@ -337,8 +376,8 @@
   padding: 32px 16px;
   color: var(--play-muted);
   font-family: var(--play-body);
-  font-weight: 600;
   font-size: 15px;
+  font-weight: 600;
   text-align: center;
 }
 .play-loader-page {
@@ -348,40 +387,45 @@
   background: var(--play-bg);
 }
 
+/* A shelf heading: wide black capitals, a short pink bar, and a named way to see the rest. */
 .play-section-head {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 .play-section-head h1,
 .play-section-head h2 {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .play-section-rule {
-  flex: 1 1 auto;
+  flex: 1 1 24px;
+  min-width: 24px;
   height: 2px;
   background: var(--play-rule);
 }
 .play-section-more {
-  flex: none;
   display: inline-flex;
   align-items: center;
+  flex: none;
   min-height: 44px;
-  padding: 6px 12px;
-  border: 2px solid var(--play-control-edge);
+  padding: 6px 2px;
   color: var(--play-title);
   font-family: var(--play-mono);
   font-size: 13px;
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-decoration-color: var(--play-pink);
+  text-decoration-thickness: 2px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  text-decoration: none;
+  text-underline-offset: 6px;
   white-space: nowrap;
 }
 .play-section-more:hover {
-  border-color: var(--play-lime);
   color: var(--play-lime);
+  text-decoration-color: var(--play-lime);
 }
 
 .play-empty {
@@ -389,15 +433,15 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
-  padding: 40px 24px;
+  padding: 44px 24px;
   border: 2px solid var(--play-rule);
   border-radius: 0;
   background: var(--play-panel);
   text-align: center;
 }
 .play-empty p {
-  margin: 0;
   max-width: 56ch;
+  margin: 0;
   color: var(--play-muted);
 }
 
@@ -407,17 +451,10 @@
   .play-site,
   .play-studio-site,
   .play-fullscreen {
-    color-scheme: light dark;
-    forced-color-adjust: auto;
     background: Canvas;
     color: CanvasText;
-  }
-  :root[data-play] :focus-visible,
-  .play-site :focus-visible,
-  .play-fullscreen :focus-visible {
-    outline: 2px solid Highlight;
-    outline-offset: 2px;
-    box-shadow: none;
+    color-scheme: light dark;
+    forced-color-adjust: auto;
   }
   .play-wordmark-lines,
   .play-wordmark-letters,

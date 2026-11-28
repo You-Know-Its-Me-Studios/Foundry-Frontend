@@ -79,12 +79,12 @@ function playHead(
       ? [
           `<link rel="preload" href="/play/fonts/libre-franklin-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
           `<link rel="preload" href="/play/fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-          `<meta name="theme-color" content="#edf5ee" />`,
+          `<meta name="theme-color" content="#edf4ee" />`,
         ]
       : [
           `<link rel="preload" href="/play/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-          `<link rel="preload" href="/play/fonts/archivo-black-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-          `<meta name="theme-color" content="#170d28" />`,
+          `<link rel="preload" href="/play/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />`,
+          `<meta name="theme-color" content="#130a20" />`,
         ]),
     `<meta name="description" content="${description}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),

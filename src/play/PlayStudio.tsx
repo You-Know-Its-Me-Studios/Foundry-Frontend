@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { Check, Clock, LockSimple, Warning, X } from "@/components/icons";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, Check, Clock, LockSimple, Warning, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { ServiceError, type MediaAttachment } from "../domain/models";
 import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
@@ -45,7 +45,7 @@ const STATE_LABELS: Record<PlayGame["state"], string> = {
 const working = (upload?: StudioUpload) =>
   !!upload && ["uploading", "quarantined", "scanning", "inspecting", "inspection_passed"].includes(upload.state);
 
-/** Page 14: Square-dot status badge with explicit icon + word (Ready/Live, Draft, Blocked). */
+/** A status stamp: a square dot, an icon and the word (Public, Private draft, Removed by Foundry). */
 function VisibilityPill({ state }: { state: PlayGame["state"] }) {
   const isPublic = state === "published";
   const isHidden = state === "hidden";
@@ -130,12 +130,43 @@ function StudioUnauthorized() {
   );
 }
 
+/** One entry on a Studio sheet: its name in the margin column, its fields and facts beside it. */
 function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
-    <section className="play-card play-studio-section" id={id} aria-label={title}>
-      <h2>{title}</h2>
-      {children}
+    <section className="studio-entry" id={id} aria-label={title}>
+      <h2 className="studio-entry-title">{title}</h2>
+      <div className="studio-entry-body">{children}</div>
     </section>
+  );
+}
+
+/** A Studio page outside the release log: its heading, one line about it, then its content. */
+function StudioSheet({ title, lede, children }: { title: string; lede: string; children: ReactNode }) {
+  return (
+    <div className="play-page studio-sheet">
+      <header className="studio-head">
+        <div className="studio-head-copy">
+          <h1>{title}</h1>
+          <p className="play-muted">{lede}</p>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+function StudioSignedOut() {
+  const signIn = useSignIn();
+  return (
+    <div className="play-page">
+      <PlayEmpty
+        heading="h1"
+        title="Play Studio"
+        action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}
+      >
+        <p>Manage your uploaded games, drafts waiting to publish, and builds on Foundry Play.</p>
+      </PlayEmpty>
+    </div>
   );
 }
 
@@ -457,7 +488,7 @@ function Analytics({ gameId }: { gameId: string }) {
   const stats = usePlayResource(() => studioApi.analytics(gameId, days), [gameId, days]);
   const value = stats.value;
   return (
-    <Section title="Analytics">
+    <Section title="Analytics" id="analytics">
       <label className="play-select">
         <span>Period</span>
         <select value={days} onChange={event => setDays(Number(event.target.value))}>
@@ -539,7 +570,7 @@ function StudioAchievements({ gameId }: { gameId: string }) {
 
   const items: PlayAchievementDef[] = list.value?.items || [];
   return (
-    <Section title="Achievements">
+    <Section title="Achievements" id="achievements">
       <p className="play-muted">
         Unlock from your game via <code className="play-mono">sdk.achievements.unlock("key")</code>. Play displays the unlock toast.
       </p>
@@ -701,7 +732,7 @@ function StudioLeaderboards({ gameId }: { gameId: string }) {
 
   const items: PlayLeaderboardDef[] = list.value?.items || [];
   return (
-    <Section title="Leaderboards">
+    <Section title="Leaderboards" id="leaderboards">
       <p className="play-muted">
         Submit bounded scores via <code className="play-mono">sdk.leaderboards.submit("key", score)</code>. Out-of-range scores are rejected server-side.
       </p>
@@ -839,7 +870,7 @@ function StudioSale({ studio, onChange }: { studio: StudioGame; onChange: () => 
   };
 
   return (
-    <Section title="Sale">
+    <Section title="Sale" id="sale">
       {sale ? (
         <div className="play-note">
           <p>
@@ -949,7 +980,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
 
   return (
     <form className="play-studio-form" onSubmit={save} noValidate>
-      <Section title="Game details">
+      <Section title="Game details" id="details">
         <label className="play-field">
           <span>Title</span>
           <input value={draft.title} onChange={event => set("title", event.target.value)} minLength={2} maxLength={120} required />
@@ -989,7 +1020,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
         </label>
       </Section>
 
-      <Section title="Cover and screenshots">
+      <Section title="Cover and screenshots" id="media">
         <div className="play-studio-images">
           <div className="play-studio-cover">
             {cover ? <MediaImage mediaId={cover.id} media={cover} alt="Cover" className="play-cover-image" /> : <span className="play-cover-blank">16:10</span>}
@@ -1026,7 +1057,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
         )}
       </Section>
 
-      <Section title="How it plays">
+      <Section title="How it plays" id="plays">
         <fieldset className="play-chips" aria-label="Genres">
           <legend>Genres (up to 3)</legend>
           {genres.value?.items.map(genre => (
@@ -1080,11 +1111,11 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
         </label>
       </Section>
 
-      <Section title="Content rating">
+      <Section title="Content rating" id="rating">
         <RatingQuestions title="Rate your game" value={game.contentRating} onApply={async input => onSaved(await studioApi.rate(game.id, input))} />
       </Section>
 
-      <Section title="Price">
+      <Section title="Price" id="price">
         <div className="play-switch" role="radiogroup" aria-label="Price">
           <button type="button" role="radio" aria-checked={!draft.paid} className={!draft.paid ? "is-active" : ""} onClick={() => set("paid", false)} disabled={game.state === "published"}>
             Free
@@ -1122,14 +1153,16 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
         )}
       </Section>
 
-      <label className="play-check">
-        <input type="checkbox" checked={draft.rightsConfirmed} onChange={event => set("rightsConfirmed", event.target.checked)} />
-        <span>I have the rights to publish this game and everything in it.</span>
-      </label>
-      {error && <p className="play-form-error" role="alert">{error}</p>}
-      <button type="submit" className="play-button play-button-large" disabled={busy}>
-        Save draft changes
-      </button>
+      <Section title="Rights and save" id="save">
+        <label className="play-check">
+          <input type="checkbox" checked={draft.rightsConfirmed} onChange={event => set("rightsConfirmed", event.target.checked)} />
+          <span>I have the rights to publish this game and everything in it.</span>
+        </label>
+        {error && <p className="play-form-error" role="alert">{error}</p>}
+        <button type="submit" className="play-button play-button-accent play-button-large" disabled={busy}>
+          Save draft changes
+        </button>
+      </Section>
     </form>
   );
 }
@@ -1152,7 +1185,7 @@ function Payouts() {
     }
   };
   return (
-    <Section title="Payouts" id="payouts">
+    <div className="studio-sheet-body">
       <p>
         {status === "ready"
           ? "Payouts are set up. Paid games can be published."
@@ -1179,7 +1212,7 @@ function Payouts() {
           </div>
         )
       )}
-    </Section>
+    </div>
   );
 }
 
@@ -1325,7 +1358,7 @@ function Orders() {
   };
 
   return (
-    <Section title="Orders" id="orders">
+    <div className="studio-sheet-body">
       {items.length ? (
         <>
           <ul className="play-purchases">
@@ -1340,22 +1373,24 @@ function Orders() {
           )}
         </>
       ) : (
-        <p className="play-muted">Sales of your paid games show up here, with any refund or support requests from buyers.</p>
+        <p className="studio-blank">No orders yet. Sales of your paid games show up here.</p>
       )}
       <p className="play-muted">
         Buyers ask for refunds under the policy you chose for the game. If a request goes seven days without your answer, or if they appeal a resolved decision, Foundry support steps in.
       </p>
-    </Section>
+    </div>
   );
 }
 
 function Storage() {
   const storage = usePlayResource(() => studioApi.storage(), []);
-  if (!storage.value) return null;
+  if (storage.loading && !storage.value) return <PlayLoader label="Loading storage…" />;
+  if (storage.error || !storage.value)
+    return <PlayError message={storage.error || "Storage couldn't load."} retry={storage.retry} />;
   const { usedBytes, limitBytes } = storage.value;
   return (
-    <Section title="Storage" id="storage">
-      <p>
+    <div className="studio-sheet-body">
+      <p className="studio-figure">
         <span className="play-num">{sizeLabel(usedBytes)}</span>
         {limitBytes !== null ? (
           <>
@@ -1378,13 +1413,49 @@ function Storage() {
           <span style={{ width: `${Math.min(100, Math.round((usedBytes / Math.max(1, limitBytes)) * 100))}%` }} />
         </div>
       )}
-    </Section>
+    </div>
   );
 }
 
-/** Play Studio home: creator games, orders, storage and payouts inside the Studio rail shell. */
+export function StudioOrdersPage() {
+  const { account } = useApp();
+  if (!account) return <StudioSignedOut />;
+  return (
+    <StudioSheet title="Orders" lede="Sales of your paid games, with any refund or support requests from buyers.">
+      <Orders />
+    </StudioSheet>
+  );
+}
+
+export function StudioPayoutsPage() {
+  const { account } = useApp();
+  const [params] = useSearchParams();
+  if (!account) return <StudioSignedOut />;
+  return (
+    <StudioSheet title="Payouts" lede="Where the money from your paid games is sent.">
+      {params.get("payment") === "return" && (
+        <p className="play-note" role="status">
+          Back from payout setup. Your status below updates once Stripe confirms it.
+        </p>
+      )}
+      <Payouts />
+    </StudioSheet>
+  );
+}
+
+export function StudioStoragePage() {
+  const { account } = useApp();
+  if (!account) return <StudioSignedOut />;
+  return (
+    <StudioSheet title="Storage" lede="The space your builds, covers and screenshots take up.">
+      <Storage />
+    </StudioSheet>
+  );
+}
+
+/** Play Studio home: the release log. One row per game, newest change first, and a line to start a new one. */
 export function StudioHome() {
-  const { account } = useApp(), signIn = useSignIn(), navigate = useNavigate();
+  const { account } = useApp(), navigate = useNavigate();
   const [params] = useSearchParams();
   const list = usePlayResource(
     () => (account ? studioApi.games() : Promise.resolve({ items: [] as PlayGame[] })),
@@ -1394,21 +1465,13 @@ export function StudioHome() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const setup = useStudioAccess(error);
 
-  if (!account) {
-    return (
-      <div className="play-page">
-        <PlayEmpty
-          heading="h1"
-          title="Play Studio"
-          action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}
-        >
-          <p>Manage your uploaded games, drafts waiting to publish, and builds on Foundry Play.</p>
-        </PlayEmpty>
-      </div>
-    );
-  }
+  if (!account) return <StudioSignedOut />;
   if (setup || list.code === "ONBOARDING_REQUIRED" || (list.error && /setup/i.test(list.error))) {
     return <SetupRequired />;
+  }
+  // Payout setup returns here; its status lives on the Payouts page.
+  if (params.get("payment") === "return") {
+    return <Navigate to={`${playPath("/studio/payouts")}?payment=return`} replace />;
   }
 
   const create = async (event: FormEvent) => {
@@ -1432,26 +1495,29 @@ export function StudioHome() {
     return (
       <li key={game.id} className={`studio-register-row${expanded ? " is-expanded" : ""}`}>
         <div className="studio-register-cells">
+          <time className="studio-register-date play-num" dateTime={game.updatedAt}>
+            {new Date(game.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+          </time>
           <div className="studio-register-build">
             <Link to={playPath(`/studio/games/${game.id}`)} className="studio-register-title">
               <strong>{game.title}</strong>
             </Link>
             <span className="studio-register-slug play-mono">/games/{game.slug}</span>
           </div>
-          <div className="studio-register-cell play-num">
+          <div className="studio-register-cell play-num" data-label="Offer">
             {game.price ? dollars(game.price) : "Free"}
           </div>
-          <div className="studio-register-cell play-num">
+          <div className="studio-register-cell play-num" data-label="Build">
             {hasBuild ? `Build ${game.revision}` : "No build"}
           </div>
-          <div className="studio-register-cell">
+          <div className="studio-register-cell" data-label="Checks">
             <span className={`studio-status-badge ${hasBuild ? "is-ready" : "is-checking"}`}>
               <span className="studio-status-square" aria-hidden="true" />
               {hasBuild ? <Check size={13} aria-hidden="true" /> : <Clock size={13} aria-hidden="true" />}
               {hasBuild ? "Ready" : "Awaiting build"}
             </span>
           </div>
-          <div className="studio-register-cell">
+          <div className="studio-register-cell" data-label="Visibility">
             <VisibilityPill state={game.state} />
           </div>
           <div className="studio-register-actions">
@@ -1503,62 +1569,57 @@ export function StudioHome() {
   };
 
   return (
-    <div className="play-page play-studio-home" id="games">
-      <div className="play-studio-head">
-        <h1>Release register</h1>
-        <p className="play-muted">
-          Upload builds, inspect Package X-Ray checks, verify private previews, and sign off releases to Foundry Play.
-        </p>
-      </div>
-      {params.get("payment") === "return" && (
-        <p className="play-note" role="status">
-          Back from payout setup. Your status below updates once Stripe confirms it.
-        </p>
-      )}
+    <div className="play-page studio-sheet" id="games">
+      <header className="studio-head">
+        <div className="studio-head-copy">
+          <h1>Releases</h1>
+          <p className="play-muted">
+            Upload builds, inspect Package X-Ray checks, verify private previews, and sign off releases to Foundry Play.
+          </p>
+        </div>
+        <form className="studio-new-entry" onSubmit={create}>
+          <label className="play-field">
+            <span>New game title</span>
+            <input value={title} onChange={event => setTitle(event.target.value)} minLength={2} maxLength={120} required />
+          </label>
+          <button type="submit" className="play-button play-button-accent" disabled={busy || title.trim().length < 2}>
+            Create draft game
+          </button>
+          {error !== undefined && !setup && (
+            <p className="play-form-error" role="alert">
+              {error instanceof Error ? error.message : "The game couldn't be created."}
+            </p>
+          )}
+        </form>
+      </header>
       {list.loading && !list.value ? (
-        <PlayLoader label="Loading your release register…" />
+        <PlayLoader label="Loading your releases…" />
       ) : list.error ? (
         <StudioError error={list.error} retry={list.retry} />
       ) : items.length ? (
         <section className="studio-register-table" aria-label="Game releases">
           <div className="studio-register-head" aria-hidden="true">
-            <span>Build / Game</span>
+            <span>Updated</span>
+            <span>Game</span>
             <span>Offer</span>
-            <span>Revision</span>
+            <span>Build</span>
             <span>Checks</span>
             <span>Visibility</span>
-            <span>Action</span>
+            <span />
           </div>
           <ul className="studio-register-rows">{items.map(renderRegisterRow)}</ul>
         </section>
       ) : (
-        <p className="play-muted">
-          No games yet. Create a release entry below or push a build with <code className="play-mono">foundry-play publish</code>.
+        <p className="studio-blank">
+          No games yet. Name one above to start a draft, or push a build with{" "}
+          <code className="play-mono">foundry-play publish</code>.
         </p>
       )}
-      <form className="play-card play-new-game" onSubmit={create}>
-        <h2>New release entry</h2>
-        <label className="play-field">
-          <span>Title</span>
-          <input value={title} onChange={event => setTitle(event.target.value)} minLength={2} maxLength={120} required />
-        </label>
-        {error !== undefined && !setup && (
-          <p className="play-form-error" role="alert">
-            {error instanceof Error ? error.message : "The game couldn't be created."}
-          </p>
-        )}
-        <button type="submit" className="play-button" disabled={busy || title.trim().length < 2}>
-          Create draft game
-        </button>
-      </form>
-      <Orders />
-      <Storage />
-      <Payouts />
     </div>
   );
 }
 
-/** Final release review confirmation dialog: carries Play Studio's sole filled lime Publish CTA. */
+/** The sign-off sheet: what is about to go public, confirmed once before it does. */
 function PublishReviewModal({
   game,
   busy,
@@ -1583,7 +1644,7 @@ function PublishReviewModal({
 
   return (
     <div
-      className="play-invite-backdrop studio-signoff-backdrop"
+      className="play-invite-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="studio-publish-title"
@@ -1638,7 +1699,7 @@ function PublishReviewModal({
   );
 }
 
-/** One game in Play Studio: breadcrumb, side-by-side Live vs Draft comparison, neutral Publish trigger, and builds. */
+/** One game's sheet: where it stands in the release sequence, live build against draft, then every entry in one column. */
 export function StudioGamePage() {
   const { id = "" } = useParams();
   const { account, toast } = useApp();
@@ -1701,26 +1762,37 @@ export function StudioGamePage() {
     }
   };
 
-  return (
-    <div className="play-page play-studio">
-      <nav className="play-breadcrumb" aria-label="Breadcrumb">
-        <Link to={playPath("/studio")}>Play Studio</Link>
-        <span aria-hidden="true">›</span>
-        <span>{game.title}</span>
-        <span aria-hidden="true">›</span>
-        <span>Builds</span>
-        {game.build && (
-          <>
-            <span aria-hidden="true">›</span>
-            <span aria-current="page" className="play-num">Build {game.revision}</span>
-          </>
-        )}
-      </nav>
+  const paid = game.price > 0;
+  const sections: [string, string][] = [
+    ["build", "Build"],
+    ...(paid ? ([["demo", "Demo"]] as [string, string][]) : []),
+    ["details", "Game details"],
+    ["media", "Cover"],
+    ["plays", "How it plays"],
+    ["rating", "Rating"],
+    ["price", "Price"],
+    ["save", "Save"],
+    ...(paid ? ([["seller", "Seller"], ["sale", "Sale"]] as [string, string][]) : []),
+    ["analytics", "Analytics"],
+    ["achievements", "Achievements"],
+    ["leaderboards", "Leaderboards"],
+  ];
 
-      <div className="play-page-head">
-        <div className="play-studio-title-row">
-          <h1>{game.title}</h1>
-          <VisibilityPill state={game.state} />
+  return (
+    <div className="play-page studio-sheet studio-game">
+      <header className="studio-head">
+        <div className="studio-head-copy">
+          <Link className="studio-back" to={playPath("/studio")}>
+            <ArrowLeft size={15} aria-hidden="true" /> Releases
+          </Link>
+          <div className="play-studio-title-row">
+            <h1>{game.title}</h1>
+            <VisibilityPill state={game.state} />
+          </div>
+          <p className="studio-head-address play-mono">
+            /games/{game.slug}
+            {game.build ? ` · Build ${game.revision}` : " · No build yet"}
+          </p>
         </div>
         <div className="play-actions">
           <Link className="play-button" to={previewHref}>
@@ -1738,7 +1810,7 @@ export function StudioGamePage() {
           ) : (
             <button
               type="button"
-              className="play-button"
+              className="play-button play-button-accent"
               disabled={busy || game.state === "hidden"}
               onClick={() => setReviewOpen(true)}
             >
@@ -1746,10 +1818,9 @@ export function StudioGamePage() {
             </button>
           )}
         </div>
-      </div>
+      </header>
 
-      {/* Candidate Release Sequence (Page 14): Build -> Checks -> Preview -> Offer -> Release */}
-      <ol className="studio-release-sequence" aria-label="Candidate release sequence">
+      <ol className="studio-release-sequence" aria-label="Release sequence">
         <li className={game.build ? "is-done" : "is-current"}>
           <span className="studio-step-num play-mono">01</span>
           <span>Build</span>
@@ -1773,7 +1844,7 @@ export function StudioGamePage() {
       </ol>
 
       <section className="play-studio-compare" aria-label="Live public build compared with private draft">
-        <div className="play-card play-compare-card">
+        <div className="play-compare-card">
           <div className="play-compare-head">
             <h2>Live public build</h2>
             {game.state === "published" ? (
@@ -1799,7 +1870,7 @@ export function StudioGamePage() {
           )}
         </div>
 
-        <div className="play-card play-compare-card">
+        <div className="play-compare-card">
           <div className="play-compare-head">
             <h2>Private draft</h2>
             <VisibilityPill state="draft" />
@@ -1827,7 +1898,7 @@ export function StudioGamePage() {
               </p>
             </>
           ) : (
-            <p className="play-muted">No draft build uploaded yet. Upload a ZIP build in the Build panel.</p>
+            <p className="play-muted">No draft build uploaded yet. Upload a ZIP build in the Build entry below.</p>
           )}
           <div className="play-actions">
             <Link className="play-link-button" to={previewHref}>
@@ -1840,27 +1911,33 @@ export function StudioGamePage() {
       {publishError && <p className="play-form-error" role="alert">{publishError}</p>}
       {studio.error && <p className="play-form-error" role="alert">Live status refresh paused: {studio.error}</p>}
 
-      <div className="play-studio-grid">
-        <Editor key={game.id} studio={value} onSaved={studio.set} />
-        <div className="play-studio-side">
-          <Section title="Build">
-            <UploadSlot studio={value} slot="build" onChange={studio.retry} />
+      <nav className="studio-sections" aria-label="Entries on this sheet">
+        {sections.map(([anchor, label]) => (
+          <a key={anchor} href={`#${anchor}`}>
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      <div className="studio-entries">
+        <Section title="Build" id="build">
+          <UploadSlot studio={value} slot="build" onChange={studio.retry} />
+        </Section>
+        {paid && (
+          <Section title="Demo" id="demo">
+            <UploadSlot studio={value} slot="demo" onChange={studio.retry} />
           </Section>
-          {game.price > 0 && (
-            <Section title="Demo">
-              <UploadSlot studio={value} slot="demo" onChange={studio.retry} />
-            </Section>
-          )}
-          {game.price > 0 && (
-            <Section title="Seller details" id="seller">
-              <SellerDetails studio={value} onSaved={studio.set} />
-            </Section>
-          )}
-          {game.price > 0 && <StudioSale studio={value} onChange={studio.retry} />}
-          <Analytics gameId={game.id} />
-          <StudioAchievements gameId={game.id} />
-          <StudioLeaderboards gameId={game.id} />
-        </div>
+        )}
+        <Editor key={game.id} studio={value} onSaved={studio.set} />
+        {paid && (
+          <Section title="Seller details" id="seller">
+            <SellerDetails studio={value} onSaved={studio.set} />
+          </Section>
+        )}
+        {paid && <StudioSale studio={value} onChange={studio.retry} />}
+        <Analytics gameId={game.id} />
+        <StudioAchievements gameId={game.id} />
+        <StudioLeaderboards gameId={game.id} />
       </div>
 
       {reviewOpen && (
