@@ -173,7 +173,17 @@
 .agent-step-body > p {
   margin: 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.55;
+}
+.agent-step-body > p code,
+.agent-token-setup .agent-client-panel p code {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: 500 12.5px / 1.4 var(--font-mono);
+  word-break: break-word;
 }
 .agent-setup-foot {
   margin: 2px 0 0;

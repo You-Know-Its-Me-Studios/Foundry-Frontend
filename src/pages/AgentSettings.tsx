@@ -134,7 +134,8 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
             <li>
               <span className="agent-step-num" aria-hidden="true">1</span>
               <div className="agent-step-body">
-                <strong>Register Foundry as an MCP server</strong>
+                <strong>Register Foundry in your terminal</strong>
+                <p className="muted">Open PowerShell, Terminal, or bash and add Foundry as an HTTP MCP server:</p>
                 <Snippet text={`claude mcp add --transport http foundry ${endpoint}`} caption="Terminal" />
               </div>
             </li>
@@ -142,6 +143,7 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
               <span className="agent-step-num" aria-hidden="true">2</span>
               <div className="agent-step-body">
                 <strong>Sign in and choose permissions</strong>
+                <p className="muted">Run the login command below (or run <code>/mcp</code> inside Claude Code and select <code>foundry</code>), then approve access in your browser:</p>
                 <Snippet text="claude mcp login foundry" caption="Terminal" />
               </div>
             </li>
@@ -152,7 +154,8 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
             <li>
               <span className="agent-step-num" aria-hidden="true">1</span>
               <div className="agent-step-body">
-                <strong>Add Foundry to Codex</strong>
+                <strong>Register Foundry in your terminal</strong>
+                <p className="muted">Open PowerShell, Terminal, or bash and add the Foundry MCP server:</p>
                 <Snippet text={`codex mcp add foundry --url ${endpoint}`} caption="Terminal" />
               </div>
             </li>
@@ -160,6 +163,7 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
               <span className="agent-step-num" aria-hidden="true">2</span>
               <div className="agent-step-body">
                 <strong>Sign in with your Foundry account</strong>
+                <p className="muted">Run the login command and approve read or write access in the browser window that opens:</p>
                 <Snippet text="codex mcp login foundry" caption="Terminal" />
               </div>
             </li>
@@ -170,15 +174,21 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
             <li>
               <span className="agent-step-num" aria-hidden="true">1</span>
               <div className="agent-step-body">
-                <strong>Add Foundry to your Cursor MCP configuration</strong>
+                <strong>Open Cursor&apos;s MCP configuration</strong>
+                <p className="muted">
+                  In Cursor, open <strong>Settings</strong> &rarr; <strong>Tools &amp; MCP</strong> &rarr; <strong>New MCP Server</strong>, or edit{" "}
+                  <code>~/.cursor/mcp.json</code> (global) or <code>.cursor/mcp.json</code> (project) directly and add:
+                </p>
                 <Snippet text={cursor} caption="mcp.json" label="Copy JSON" />
               </div>
             </li>
             <li>
               <span className="agent-step-num" aria-hidden="true">2</span>
               <div className="agent-step-body">
-                <strong>Approve access when prompted</strong>
-                <p className="muted">Cursor will open Foundry in your browser so you can sign in and pick which areas it can access.</p>
+                <strong>Save and authenticate</strong>
+                <p className="muted">
+                  Save the file and click the Foundry connector in Cursor&apos;s MCP list when prompted to sign in. Approve read or write access area by area in your browser.
+                </p>
               </div>
             </li>
           </ol>
@@ -188,15 +198,29 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
             <li>
               <span className="agent-step-num" aria-hidden="true">1</span>
               <div className="agent-step-body">
-                <strong>Add a custom connector in Claude</strong>
-                <p className="muted">Open Claude Settings, add a custom connector, and paste the MCP Server URL above.</p>
+                <strong>Open Connectors in Claude</strong>
+                <p className="muted">
+                  Go to <strong>claude.ai</strong> (or Claude Desktop), open <strong>Settings</strong> &rarr; <strong>Connectors</strong> (or{" "}
+                  <strong>Customize</strong> &rarr; <strong>Connectors</strong>), and click <strong>Add custom connector</strong>.
+                </p>
               </div>
             </li>
             <li>
               <span className="agent-step-num" aria-hidden="true">2</span>
               <div className="agent-step-body">
-                <strong>Sign in with Foundry</strong>
-                <p className="muted">Claude opens Foundry so you can approve read or write access area by area.</p>
+                <strong>Add Foundry&apos;s server URL</strong>
+                <p className="muted">
+                  Enter <code>Foundry</code> as the <strong>Name</strong>, paste <code>{endpoint}</code> into <strong>Remote MCP server URL</strong>, and click <strong>Add</strong>.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span className="agent-step-num" aria-hidden="true">3</span>
+              <div className="agent-step-body">
+                <strong>Connect and enable tools in chat</strong>
+                <p className="muted">
+                  Click <strong>Connect</strong> to sign in with Foundry and choose area-by-area permissions. In any chat, open the tools menu next to the message box and make sure <strong>Foundry</strong> is toggled on.
+                </p>
               </div>
             </li>
           </ol>
@@ -206,15 +230,29 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
             <li>
               <span className="agent-step-num" aria-hidden="true">1</span>
               <div className="agent-step-body">
-                <strong>Add a custom MCP connector in ChatGPT</strong>
-                <p className="muted">Open ChatGPT connector settings, add an MCP server, and paste the MCP Server URL above.</p>
+                <strong>Turn on Developer mode in ChatGPT</strong>
+                <p className="muted">
+                  On <strong>chatgpt.com</strong>, click your profile avatar (bottom-left) &rarr; <strong>Settings</strong> &rarr;{" "}
+                  <strong>Apps &amp; Connectors</strong> (or <strong>Security &amp; login</strong>) &rarr; <strong>Advanced</strong> and toggle <strong>Developer mode</strong> on.
+                </p>
               </div>
             </li>
             <li>
               <span className="agent-step-num" aria-hidden="true">2</span>
               <div className="agent-step-body">
-                <strong>Sign in with Foundry</strong>
-                <p className="muted">ChatGPT redirects to Foundry so you can sign in and choose what it may read or change.</p>
+                <strong>Create the Foundry MCP connector</strong>
+                <p className="muted">
+                  Under <strong>Settings</strong> &rarr; <strong>Connectors</strong>, click <strong>Create</strong> (or <strong>Add custom MCP server</strong>). Set <strong>Name</strong> to <code>Foundry</code>, paste <code>{endpoint}</code> into <strong>MCP Server URL</strong>, choose <strong>OAuth</strong> authentication, and click <strong>Create</strong>.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span className="agent-step-num" aria-hidden="true">3</span>
+              <div className="agent-step-body">
+                <strong>Sign in and enable in a chat</strong>
+                <p className="muted">
+                  Complete the Foundry sign-in prompt to select which areas ChatGPT may read or change, then enable <strong>Foundry</strong> from the tools menu in a new chat.
+                </p>
               </div>
             </li>
           </ol>
