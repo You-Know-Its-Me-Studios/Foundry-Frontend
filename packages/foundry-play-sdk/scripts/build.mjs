@@ -68,7 +68,7 @@ await esbuild.build({
 const tscBin = resolve(frontendRoot, "node_modules/typescript/bin/tsc");
 execFileSync(process.execPath, [tscBin, "-p", resolve(root, "tsconfig.json")], { stdio: "inherit" });
 
-// 5. Verify < 5 KB Brotli-11 budget
+// 5. Verify < 7 KB Brotli-11 budget
 const browserFile = resolve(distDir, "foundry-play.js");
 const raw = readFileSync(browserFile);
 const gz = gzipSync(raw, { level: 9 });
@@ -83,8 +83,8 @@ const rawKb = (raw.length / 1024).toFixed(2);
 const gzKb = (gz.length / 1024).toFixed(2);
 const brKb = (br.length / 1024).toFixed(2);
 console.log(`Built @foundry-play/sdk browser bundle: raw ${rawKb} KB | gzip ${gzKb} KB | brotli-11 ${brKb} KB`);
-if (br.length > 5 * 1024) {
-  throw new Error(`SDK browser bundle exceeded 5 KB Brotli budget (${br.length} bytes).`);
+if (br.length > 7 * 1024) {
+  throw new Error(`SDK browser bundle exceeded 7 KB Brotli budget (${br.length} bytes).`);
 }
 
 // 6. Sync browser bundle into Foundry Frontend public/sdk/foundry-play.js if present

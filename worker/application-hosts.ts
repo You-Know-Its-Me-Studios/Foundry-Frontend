@@ -106,7 +106,7 @@ Foundry Play (https://play.joinfoundry.xyz) hosts self-contained browser games o
 ## Live Documentation & Studio Tools via Foundry MCP (Recommended for AI Agents)
 Connect to Foundry's public MCP endpoint (no sign-in required) to pull complete rules, CLI usage, publishing requirements, full TypeScript API signatures, engine guides, and error diagnostics:
 - Public MCP URL: https://api.joinfoundry.xyz/mcp/public
-- Public tools: play_sdk_rules (sections: all, limits, sandbox, manifest, multiplayer, cli, publishing), play_sdk_api (topic: all, overview, lifecycle, meter, demo, system, player, saves, achievements, leaderboards, multiplayer), play_sdk_engine_guide, play_sdk_diagnose
+- Public tools: play_sdk_rules (sections: all, limits, sandbox, manifest, multiplayer, cli, publishing), play_sdk_api (topic: all, overview, lifecycle, meter, demo, system, player, saves, achievements, leaderboards, multiplayer, input), play_sdk_engine_guide, play_sdk_diagnose
 - Authenticated Studio tools (https://api.joinfoundry.xyz/mcp, marketplace:read / marketplace:write): play_list_my_games, play_studio_game_config, play_create_game, play_update_game, play_upsert_achievement, play_upsert_leaderboard
 
 ## Always Use the Latest @foundry-play/sdk Package First
@@ -127,6 +127,7 @@ Before scaffolding, validating, or publishing, verify you have the newest @found
 7. Use sdk.saves (4 slots, 1 MB total) instead of localStorage for isolated cloud saves.
 8. Use sdk.multiplayer (2-16 players + up to 32 spectators, 20 msg/s, 4 KB/msg, host-authoritative with onHostChange) for online multiplayer. Play automatically renders a collapsible Room, Text Chat, and Voice Chat sidebar beside the game iframe when multiplayer.online.enabled=true; do not build duplicate chat/voice UI, just handle live iframe resize smoothly.
 9. Keep capabilities.threads: false unless SharedArrayBuffer / multithreaded WASM is strictly required.
+10. Controller support & remapping: declare inputs.gamepad.actions in foundry-play.json (or call sdk.input.defineActions) and read remapped inputs with sdk.input.poll(0). Play provides an in-game Controller button and Play Account controller hub where players can use any USB/Bluetooth controller, remap physical buttons and sticks, rebind game actions, choose Xbox/PlayStation/Nintendo glyphs, and sync mappings across devices.
 
 ## CLI Workflow (Build, Validate, and Agent-Assisted Publish)
 - Scaffold: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]

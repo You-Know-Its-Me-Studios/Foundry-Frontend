@@ -77,6 +77,14 @@ Online multiplayer games on Foundry Play open with a docked **Room & Chat** side
 - **Live text chat and quick chat:** Once you join or start an online room, chat messages, quick-chat chips (`GG!`, `Ready!`, `Nice!`, `Rematch?`), per-player mute, and one-click message reporting work automatically. Typing in chat captures keystrokes so you won't accidentally trigger game controls; press `Esc` to jump right back to the game.
 - **Voice chat:** Click **Join Voice** inside a room to talk over low-latency audio routed through Foundry Play's voice relay (your IP address is never shared with other players). You can mute your mic, deafen room audio, or mute individual players at any time.
 
+## Controllers and Button Mapping
+
+Games that support controllers work with USB and Bluetooth gamepads, including Xbox, PlayStation, Nintendo Switch, and generic controllers:
+
+- **In-game remapping:** Click the **Controller** icon in the player bar while playing to pause the game, rebind any game action by pressing the button or stick you want, adjust stick deadzone or invert-Y, and resume without reloading.
+- **Any controller layout:** In **Account** (`play.joinfoundry.xyz/account#controller`) or the **Controller layout & settings** tab in-game, you can test buttons and sticks live, calibrate sticks, pick Xbox, PlayStation, Nintendo, or generic button prompts, and remap any physical button on non-standard controllers.
+- **Synced across devices:** When signed in, your controller profiles and per-game button bindings save to your Play account automatically. Signed-out players keep mappings in their browser.
+
 ## Rating a Game
 
 You can rate a free game once you've played it while signed in, and a paid game once you've bought it. Choose one to five stars and write at least 10 characters about it. Creators and their staff can't rate their own games.

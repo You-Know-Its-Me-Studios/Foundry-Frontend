@@ -577,6 +577,64 @@ A room closes 60 seconds after its last member leaves or times out.
 
 `onError(cb)` reports problems in the room as `{ code, message }`. When a member goes over the message rate, or a message or state change is too large, Play drops it and reports the code `FP013_MP_LIMIT_EXCEEDED`. This is a room error, separate from the validator's FP013 code.
 
+## Controller Input and Remapping
+
+`sdk.input` gives your game zero-latency, remappable controller input that works with any USB or Bluetooth controller (Xbox, PlayStation, Nintendo Switch, 8BitDo, and non-standard pads). Players can remap physical buttons and sticks per controller, rebind individual game actions in the in-game Controller modal (or in Play Account), adjust deadzone and invert-Y, and sync their setup across devices when signed in.
+
+```ts
+type GamepadButtonId =
+  | "south" | "east" | "west" | "north"
+  | "lb" | "rb" | "lt" | "rt"
+  | "select" | "start" | "l3" | "r3"
+  | "dpad_up" | "dpad_down" | "dpad_left" | "dpad_right";
+
+type GamepadBindingTarget = GamepadButtonId | "left_stick" | "right_stick" | "dpad";
+
+interface GamepadActionDef {
+  id: string;
+  label: string;
+  kind?: "button" | "trigger" | "axis2d";
+  default: GamepadBindingTarget;
+  description?: string;
+}
+
+sdk.input.defineActions(actions: GamepadActionDef[]): void;
+sdk.input.getActions(): GamepadActionDef[];
+sdk.input.getConnected(): Array<{ index: number; id: string; glyphStyle: "xbox" | "playstation" | "nintendo" | "generic" }>;
+sdk.input.poll(slot?: number): GamepadSnapshot;
+sdk.input.getBinding(actionId: string): GamepadBinding | null;
+sdk.input.getActionLabel(actionId: string, slot?: number): string;
+sdk.input.getButtonLabel(target: GamepadBindingTarget, slot?: number): string;
+sdk.input.rumble(slot?: number, opts?: { durationMs?: number; strong?: number; weak?: number }): boolean;
+sdk.input.openRemapper(): void;
+sdk.input.onConfigChange(cb: () => void): Unsubscribe;
+sdk.input.onGamepadChange(cb: (pads) => void): Unsubscribe;
+```
+
+Declare actions in `foundry-play.json` under `inputs.gamepad.actions` (or call `sdk.input.defineActions` at startup), then poll once per frame:
+
+```ts
+sdk.input.defineActions([
+  { id: "move", label: "Move", kind: "axis2d", default: "left_stick" },
+  { id: "jump", label: "Jump", kind: "button", default: "south" },
+  { id: "boost", label: "Boost", kind: "trigger", default: "rt" },
+]);
+
+function update() {
+  const pad = sdk.input.poll(0); // Player 1 (use 0..3 for local multiplayer)
+  if (pad.connected) {
+    const move = pad.actionAxis("move"); // Radial deadzone & invert-Y applied
+    if (pad.justPressed("jump")) player.jump();
+    player.setBoost(pad.actionValue("boost")); // 0..1 analog trigger
+  }
+}
+
+// Show button prompts matching the player's actual controller and rebinds (e.g. "A", "Cross", "B")
+jumpHint.textContent = `Press ${sdk.input.getActionLabel("jump")} to jump`;
+```
+
+Call `sdk.input.openRemapper()` from your own Settings menu to open Play's built-in Controller remapper overlay, and subscribe to `sdk.input.onConfigChange(...)` to refresh on-screen button prompts live when the player changes a binding.
+
 ## Local Gamepads
 
 ```ts
@@ -658,5 +716,6 @@ interface FoundryPlaySdk {
     openInviteDialog(): Promise<{ code: string; url: string }>;
     readonly local: LocalMultiplayerHelper;
   };
+  readonly input: InputModule;
 }
 ```

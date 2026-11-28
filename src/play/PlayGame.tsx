@@ -25,6 +25,8 @@ import {
   type PlayXRay,
 } from "./api";
 import { AchievementToast, GameFrame, InviteDialog, MuteIcon, SessionEnded, StageLoader, useGameSession } from "./player";
+import { ControllerModal } from "./ControllerRemapper";
+import { formatBindingLabel, type PlayGamepadActionDef } from "./controller";
 import { PlayRoomRail } from "./PlayRoomRail";
 import { BuyPanel, PURCHASE_MESSAGES, usePurchaseReturn } from "./purchase";
 import { Cover, FollowButton, GameTile, PlayError, PresenceBadge, Proofline, Rating, SaleBadge, genreLabel, usePlayResource } from "./PlayPages";
@@ -75,6 +77,16 @@ function Player({ page, onBuy, inviteCode }: { page: GamePageData; onBuy?: () =>
     achievementToast,
     roomInvite,
     dismissInvite,
+    playerIdentity,
+    controllerOpen,
+    controllerSettings,
+    controllerSaving,
+    gamepadActions,
+    gamepadCount,
+    showControllerButton,
+    openController,
+    closeController,
+    updateControllerSettings,
   } = useGameSession(game.slug, { inviteCode, onBuy });
   const stage = useRef<HTMLDivElement>(null);
   const { account } = useApp(), signIn = useSignIn();
@@ -97,9 +109,31 @@ function Player({ page, onBuy, inviteCode }: { page: GamePageData; onBuy?: () =>
           <StageLoader progress={loadingProgress} visible={!gameReady} />
           <AchievementToast achievement={achievementToast} />
           <InviteDialog invite={roomInvite} onClose={dismissInvite} />
+          <ControllerModal
+            open={controllerOpen}
+            slug={game.slug}
+            gameTitle={game.title}
+            actions={gamepadActions}
+            settings={controllerSettings}
+            saving={controllerSaving}
+            signedIn={Boolean(playerIdentity?.isSignedIn || account)}
+            onChange={updateControllerSettings}
+            onClose={closeController}
+          />
           <div className="play-stage-bar">
             {meter?.kind === "demo" && <span className="play-timer play-num" aria-label="Demo time left">Demo {clockLabel(meter.remaining)}</span>}
             {meter?.kind === "free" && <span className="play-num play-muted" aria-label="Free time left">{durationLabel(meter.remaining)} free</span>}
+            {showControllerButton && (
+              <button
+                type="button"
+                className={`play-icon-button${gamepadCount > 0 ? " is-ctrl-connected" : ""}`}
+                aria-label="Controller settings and button mapping"
+                title="Controller mapping"
+                onClick={openController}
+              >
+                <GameController size={18} />
+              </button>
+            )}
             <button
               type="button"
               className="play-icon-button"
@@ -637,6 +671,28 @@ export function PlayGamePage() {
             {game.multiplayer ? " · Multiplayer" : ""}
             {game.advanced ? " · Opens full screen" : ""}
           </p>
+          {(() => {
+            const manifestInputs = (game.manifest as { inputs?: { gamepad?: { actions?: PlayGamepadActionDef[] } } } | undefined)?.inputs;
+            const actions = Array.isArray(manifestInputs?.gamepad?.actions) ? manifestInputs!.gamepad!.actions : [];
+            if (!game.controls.includes("gamepad") && !actions.length) return null;
+            return (
+              <div className="play-controls-gamepad">
+                {actions.length > 0 && (
+                  <ul className="play-controls-actions" aria-label="Default controller bindings">
+                    {actions.map(act => (
+                      <li key={act.id}>
+                        <span>{act.label}</span>
+                        <span className="play-ctrl-badge">{formatBindingLabel(act.default, "xbox")}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="play-muted">
+                  Use any USB or Bluetooth controller and remap buttons in-game or in <Link to={playPath("/account#controller")}>Account controller settings</Link>.
+                </p>
+              </div>
+            );
+          })()}
         </section>
         <GameLeaderboards slug={game.slug} boards={data.leaderboards || []} />
         <GameAchievements slug={game.slug} count={data.achievementCount || 0} />
@@ -761,6 +817,15 @@ export function PlayFullScreen() {
     voicePeers,
     sendRoomChat,
     sendVoiceStatus,
+    controllerOpen,
+    controllerSettings,
+    controllerSaving,
+    gamepadActions,
+    gamepadCount,
+    showControllerButton,
+    openController,
+    closeController,
+    updateControllerSettings,
   } = useGameSession(slug, {
     inviteCode,
     onBuy: () => window.location.assign(`${back}?buy=1`),
@@ -831,6 +896,17 @@ export function PlayFullScreen() {
               >
                 {copiedShare ? <Check size={18} /> : <ShareNetwork size={18} />}
               </button>
+              {showControllerButton && (
+                <button
+                  type="button"
+                  className={`play-fullscreen-mute${gamepadCount > 0 ? " is-ctrl-connected" : ""}`}
+                  aria-label="Controller settings and button mapping"
+                  title="Controller mapping"
+                  onClick={openController}
+                >
+                  <GameController size={18} />
+                </button>
+              )}
             </>
           )}
         </div>
@@ -853,6 +929,17 @@ export function PlayFullScreen() {
             <StageLoader progress={loadingProgress} visible={!gameReady} />
             <AchievementToast achievement={achievementToast} />
             <InviteDialog invite={roomInvite} onClose={dismissInvite} />
+            <ControllerModal
+              open={controllerOpen}
+              slug={slug}
+              gameTitle={launch.gameTitle}
+              actions={gamepadActions}
+              settings={controllerSettings}
+              saving={controllerSaving}
+              signedIn={Boolean(playerIdentity?.isSignedIn)}
+              onChange={updateControllerSettings}
+              onClose={closeController}
+            />
           </>
         ) : ended ? (
           <div className="play-fullscreen-message">

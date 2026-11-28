@@ -2676,3 +2676,301 @@
   border-radius: var(--play-radius);
   background: var(--play-bg);
 }
+
+/* ---------- Controller Remapper & Button Mapping ---------- */
+.play-fullscreen-mute.is-ctrl-connected,
+.play-icon-button.is-ctrl-connected {
+  color: var(--play-lime);
+}
+.play-ctrl-modal {
+  width: min(740px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.play-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.play-ctrl-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--play-radius);
+  background: var(--play-bg);
+  border: 1px solid var(--play-rule);
+}
+.play-ctrl-status-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+.play-ctrl-status-main > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.play-ctrl-sub {
+  font-size: 0.84rem;
+}
+.play-ctrl-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--play-rule);
+  flex: none;
+}
+.play-ctrl-dot.is-on {
+  background: var(--play-lime);
+  box-shadow: 0 0 10px rgb(198 255 46 / 55%);
+}
+.play-ctrl-device-select select {
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--play-rule);
+  background: var(--play-raised);
+  color: var(--play-text);
+  font: inherit;
+}
+.play-ctrl-capture {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--play-radius);
+  background: rgb(198 255 46 / 10%);
+  border: 1px solid var(--play-lime);
+}
+.play-ctrl-capture > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.play-ctrl-capture-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.play-ctrl-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.play-ctrl-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.play-ctrl-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.play-ctrl-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.play-ctrl-toggles {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.play-ctrl-sticks-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: var(--play-radius);
+  background: var(--play-bg);
+  border: 1px solid var(--play-rule);
+}
+.play-ctrl-stick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.play-ctrl-stick-pad {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  background: var(--play-raised);
+  border: 1px solid var(--play-rule);
+}
+.play-ctrl-stick-pad.is-active {
+  border-color: var(--play-lime);
+}
+.play-ctrl-stick-dz {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 1px dashed rgb(185 165 242 / 35%);
+}
+.play-ctrl-stick-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--play-lime);
+}
+.play-ctrl-stick-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.play-ctrl-stick-coords {
+  font-size: 0.74rem;
+}
+.play-ctrl-stick-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-left: auto;
+}
+.play-ctrl-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.play-ctrl-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.play-ctrl-group h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--play-lavender);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.play-ctrl-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.play-ctrl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--play-radius);
+  background: var(--play-bg);
+  border: 1px solid var(--play-rule);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+.play-ctrl-row.is-pressed {
+  border-color: var(--play-lime);
+  background: rgb(198 255 46 / 8%);
+}
+.play-ctrl-row.is-capturing {
+  border-color: var(--play-lime);
+}
+.play-ctrl-row-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.play-ctrl-row-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.play-ctrl-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--play-raised);
+  border: 1px solid var(--play-rule);
+  color: var(--play-title);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.play-ctrl-badge.is-custom {
+  border-color: var(--play-lavender);
+  color: var(--play-lavender);
+}
+.play-ctrl-badge.is-lit {
+  background: var(--play-lime);
+  border-color: var(--play-lime);
+  color: var(--play-bg);
+}
+.play-ctrl-raw {
+  font-size: 0.78rem;
+}
+.play-ctrl-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--play-rule);
+  font-size: 0.85rem;
+}
+.play-button-small {
+  padding: 5px 12px;
+  font-size: 0.82rem;
+}
+.play-controls-gamepad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+.play-controls-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.play-controls-actions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--play-radius);
+  background: var(--play-raised);
+  font-size: 0.88rem;
+}
+@media (max-width: 720px) {
+  .play-ctrl-settings-grid,
+  .play-ctrl-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .play-ctrl-stick-actions {
+    margin-left: 0;
+  }
+}

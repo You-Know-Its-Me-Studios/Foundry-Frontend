@@ -2,9 +2,9 @@
 
 The official Platform SDK, CLI validator, Local Emulator, Multi-Player Room Lab, and engine adapters for building browser games on **Foundry Play** (`https://play.joinfoundry.xyz`).
 
-- **Zero runtime dependencies** in the browser SDK (`< 5 KB` Brotli-11).
+- **Zero runtime dependencies** in the browser SDK (`< 7 KB` Brotli-11).
 - **Zero-network sandbox ready** (`games.joinfoundry.xyz` strict CSP & relative asset paths).
-- **Full v1 runtime:** Lifecycle (`ready`, `loadingProgress`, `onPause`/`onResume`), Meter & Demo hooks, Host Master Mute, Privacy-safe Player ID, Isolated Cloud Saves (4 slots / 1 MB), Achievements, Bounded Leaderboards, and Host-Bridged Online + Local Multiplayer (2-16 players + up to 32 spectators, binary `Uint8Array` frames, host migration, plus built-in Room Text & Voice Chat beside the game iframe).
+- **Full v1 runtime:** Lifecycle (`ready`, `loadingProgress`, `onPause`/`onResume`), Meter & Demo hooks, Host Master Mute, Privacy-safe Player ID, Isolated Cloud Saves (4 slots / 1 MB), Achievements, Bounded Leaderboards, Universal Controller & Remappable Button Input (`sdk.input`, with Play's in-game and Account remapper + Xbox/PlayStation/Nintendo prompt glyphs), and Host-Bridged Online + Local Multiplayer (2-16 players + up to 32 spectators, binary `Uint8Array` frames, host migration, plus built-in Room Text & Voice Chat beside the game iframe).
 - **First-class Engine Coverage:** Vanilla TypeScript, Phaser, Three.js, KAPLAY, Godot 4.3+ (`FoundryPlay.gd`), and Unity WebGL (`FoundryPlay.jslib` + `FoundryPlay.cs`).
 - **AI-Agent Native:** Live progressive-disclosure docs on `https://api.joinfoundry.xyz/mcp/public` + portable `SKILL.md`.
 
@@ -65,6 +65,18 @@ let muted = sdk.system.isMuted();
 sdk.system.onMuteChange(next => { muted = next; });
 sdk.lifecycle.onPause(() => { /* pause rAF, physics, and audio */ });
 sdk.lifecycle.onResume(() => { /* resume loop */ });
+
+sdk.input.defineActions([
+  { id: "move", label: "Move", kind: "axis2d", default: "left_stick" },
+  { id: "jump", label: "Jump", kind: "button", default: "south" },
+]);
+
+// Inside requestAnimationFrame:
+const pad = sdk.input.poll(0);
+if (pad.connected) {
+  const { x, y } = pad.actionAxis("move");
+  if (pad.justPressed("jump")) player.jump();
+}
 
 sdk.lifecycle.ready();
 ```

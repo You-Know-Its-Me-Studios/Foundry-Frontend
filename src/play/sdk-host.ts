@@ -6,6 +6,13 @@ import {
   type PlayRoomVoicePeer,
   type PlaySdkBoot,
 } from "./api";
+import {
+  loadLocalControllerSettings,
+  mergeControllerSettings,
+  type PlayControllerSettings,
+  type PlayGamepadActionDef,
+  type PlayManifestGamepadConfig,
+} from "./controller";
 
 export type SdkAchievementToast = { key: string; name: string; description: string; icon: string | null };
 export type SdkRoomInvite = { code: string; url: string };
@@ -35,6 +42,10 @@ export type PlaySdkHostCallbacks = {
   onRoomChatError?: (message: string) => void;
   onVoicePeersChange?: (peers: PlayRoomVoicePeer[]) => void;
   onVoiceStatusChange?: (status: { playerId: string; muted: boolean; speaking: boolean }) => void;
+  onControllerBoot?: (info: { settings: PlayControllerSettings; gamepadEnabled: boolean; actions: PlayGamepadActionDef[] }) => void;
+  onInputActions?: (actions: PlayGamepadActionDef[]) => void;
+  onOpenControllerRemapper?: () => void;
+  onActivity?: () => void;
 };
 
 export interface PlaySdkHostController {
@@ -42,6 +53,7 @@ export interface PlaySdkHostController {
   setPaused: (paused: boolean, reason?: "tab_hidden" | "host_overlay" | "demo" | "free-hours") => void;
   setMuted: (muted: boolean) => void;
   updateMeter: (meter: PlayMeterState) => void;
+  updateControllerConfig: (settings: PlayControllerSettings) => void;
   sendRoomChat: (text: string, quick?: boolean) => boolean;
   sendVoiceStatus: (muted: boolean, speaking: boolean) => void;
   hasConnectedSdk: () => boolean;
@@ -85,6 +97,8 @@ export function createPlaySdkHost(opts: {
   gamesOrigin: string;
   initialMeter: PlayMeterState;
   initialMuted: boolean;
+  initialGamepad?: PlayManifestGamepadConfig | null;
+  initialController?: PlayControllerSettings;
   inviteCode: string | null;
   getFrame: () => HTMLIFrameElement | null;
   callbacks: PlaySdkHostCallbacks;
@@ -93,6 +107,7 @@ export function createPlaySdkHost(opts: {
   let destroyed = false;
   let currentMeter: PlayMeterState = opts.initialMeter;
   let currentMuted = opts.initialMuted;
+  let currentController: PlayControllerSettings = opts.initialController || loadLocalControllerSettings();
   let roomSocket: WebSocket | null = null;
   let activeRoomCode: string | null = null;
   let currentRoom: HostRoomSnapshot | null = null;
@@ -102,6 +117,15 @@ export function createPlaySdkHost(opts: {
     .boot(opts.slug)
     .then(boot => {
       if (!destroyed && boot?.player) opts.callbacks.onPlayerReady?.(boot.player);
+      if (!destroyed && boot) {
+        currentController = mergeControllerSettings(currentController, boot.controller);
+        const actions = Array.isArray(boot.gamepad?.actions) ? boot.gamepad!.actions : Array.isArray(opts.initialGamepad?.actions) ? opts.initialGamepad!.actions : [];
+        opts.callbacks.onControllerBoot?.({
+          settings: currentController,
+          gamepadEnabled: Boolean(boot.gamepadEnabled),
+          actions,
+        });
+      }
       return boot;
     })
     .catch(() => null);
@@ -311,6 +335,12 @@ export function createPlaySdkHost(opts: {
         opts.callbacks.onGameplayChange?.(false);
       } else if (action === "demo:triggerEnd") {
         opts.callbacks.onDemoTriggerEnd();
+      } else if (action === "input:actions" && Array.isArray(payload.actions)) {
+        opts.callbacks.onInputActions?.(payload.actions as PlayGamepadActionDef[]);
+      } else if (action === "input:openRemapper") {
+        opts.callbacks.onOpenControllerRemapper?.();
+      } else if (action === "input:activity") {
+        opts.callbacks.onActivity?.();
       } else if (action === "mp:setRoomState" && roomSocket?.readyState === WebSocket.OPEN) {
         roomSocket.send(JSON.stringify({ type: "set_room_state", patch: payload.patch }));
       } else if (action === "mp:setPlayerState" && roomSocket?.readyState === WebSocket.OPEN) {
@@ -489,6 +519,8 @@ export function createPlaySdkHost(opts: {
           player: boot?.player || { isSignedIn: false, id: "fp_guest", displayName: "Guest", avatarUrl: null },
           unlockedAchievements: boot?.unlockedAchievements || [],
           pendingInviteCode: opts.inviteCode,
+          gamepad: boot?.gamepad || opts.initialGamepad || null,
+          controller: currentController,
         };
         frame.contentWindow.postMessage({ type: "foundry-play:init", protocol: 1, bootState }, opts.gamesOrigin, [channel.port2]);
       });
@@ -510,6 +542,10 @@ export function createPlaySdkHost(opts: {
         event: "meter:update",
         data: { kind: meter.kind, remainingSeconds: "remaining" in meter ? meter.remaining : null },
       });
+    },
+    updateControllerConfig(settings) {
+      currentController = settings;
+      post({ kind: "event", event: "input:config", data: settings as unknown as Record<string, unknown> });
     },
     sendRoomChat(text, quick = false) {
       if (!roomSocket || roomSocket.readyState !== WebSocket.OPEN) return false;

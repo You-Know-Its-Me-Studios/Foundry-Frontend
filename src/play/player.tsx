@@ -18,6 +18,13 @@ import {
   type SdkAchievementToast,
   type SdkRoomInvite,
 } from "./sdk-host";
+import {
+  getConnectedGamepads,
+  loadLocalControllerSettings,
+  saveLocalControllerSettings,
+  type PlayControllerSettings,
+  type PlayGamepadActionDef,
+} from "./controller";
 
 /** The game's frame: scripts and its own storage, pointer lock, and nothing that reaches Play. */
 const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock";
@@ -67,7 +74,17 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   const [chatMessages, setChatMessages] = useState<PlayRoomChatMessage[]>([]);
   const [chatError, setChatError] = useState<string | null>(null);
   const [voicePeers, setVoicePeers] = useState<PlayRoomVoicePeer[]>([]);
+  const [controllerOpen, setControllerOpen] = useState(false);
+  const [controllerSettings, setControllerSettings] = useState<PlayControllerSettings>(loadLocalControllerSettings);
+  const [controllerSaving, setControllerSaving] = useState(false);
+  const [gamepadActions, setGamepadActions] = useState<PlayGamepadActionDef[]>([]);
+  const [gamepadCount, setGamepadCount] = useState<number>(() => getConnectedGamepads().length);
   const chatErrorTimerRef = useRef<number>(0);
+  const controllerSaveTimerRef = useRef<number>(0);
+  const controllerSettingsRef = useRef<PlayControllerSettings>(controllerSettings);
+  const playerSignedInRef = useRef(false);
+  controllerSettingsRef.current = controllerSettings;
+  playerSignedInRef.current = Boolean(playerIdentity?.isSignedIn);
 
   const frame = useRef<HTMLIFrameElement>(null);
   const current = useRef<PlayLaunch | null>(null),
@@ -98,6 +115,8 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     setChatMessages([]);
     setChatError(null);
     setVoicePeers([]);
+    setControllerOpen(false);
+    setGamepadActions([]);
     setGameReady(false);
     setEnded(end);
   }, []);
@@ -167,6 +186,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
         current.current = next;
         setLaunch(next);
         setMeter(next.meter);
+        setGamepadActions(Array.isArray(next.gamepad?.actions) ? next.gamepad!.actions : []);
       } catch (error) {
         finish(ending(error));
       } finally {
@@ -225,6 +245,44 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     sdkHostRef.current?.sendVoiceStatus(micMuted, speaking);
   }, []);
 
+  const openController = useCallback(() => {
+    sdkHostRef.current?.setPaused(true, "host_overlay");
+    setControllerOpen(true);
+  }, []);
+
+  const closeController = useCallback(() => {
+    setControllerOpen(false);
+    sdkHostRef.current?.setPaused(false);
+    frame.current?.focus();
+  }, []);
+
+  const updateControllerSettings = useCallback((next: PlayControllerSettings) => {
+    setControllerSettings(next);
+    controllerSettingsRef.current = next;
+    saveLocalControllerSettings(next);
+    sdkHostRef.current?.updateControllerConfig(next);
+    if (!playerSignedInRef.current) return;
+    window.clearTimeout(controllerSaveTimerRef.current);
+    setControllerSaving(true);
+    controllerSaveTimerRef.current = window.setTimeout(() => {
+      void playApi
+        .saveController(next)
+        .catch(() => {})
+        .finally(() => setControllerSaving(false));
+    }, 350);
+  }, []);
+
+  useEffect(() => {
+    const syncPads = () => setGamepadCount(getConnectedGamepads().length);
+    syncPads();
+    window.addEventListener("gamepadconnected", syncPads);
+    window.addEventListener("gamepaddisconnected", syncPads);
+    return () => {
+      window.removeEventListener("gamepadconnected", syncPads);
+      window.removeEventListener("gamepaddisconnected", syncPads);
+    };
+  }, []);
+
   useEffect(() => {
     if (!launch) return;
     let renewal = 0, renewFailures = 0;
@@ -234,6 +292,8 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       gamesOrigin: launch.gamesOrigin,
       initialMeter: launch.meter,
       initialMuted: mutedRef.current,
+      initialGamepad: launch.gamepad || null,
+      initialController: controllerSettingsRef.current,
       inviteCode: inviteCodeRef.current,
       getFrame: () => frame.current,
       callbacks: {
@@ -263,6 +323,22 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
         },
         onOpenInvite: invite => setRoomInvite(invite),
         onPlayerReady: player => setPlayerIdentity(player),
+        onControllerBoot: info => {
+          setControllerSettings(info.settings);
+          controllerSettingsRef.current = info.settings;
+          saveLocalControllerSettings(info.settings);
+          if (info.actions.length) setGamepadActions(info.actions);
+        },
+        onInputActions: nextActions => {
+          setGamepadActions(nextActions);
+        },
+        onOpenControllerRemapper: () => {
+          sdkHostRef.current?.setPaused(true, "host_overlay");
+          setControllerOpen(true);
+        },
+        onActivity: () => {
+          input.current = Date.now();
+        },
         onRoomChange: nextRoom => {
           setRoomState(nextRoom);
           if (!nextRoom) {
@@ -370,10 +446,12 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       window.clearTimeout(readyTimerRef.current);
       window.clearTimeout(toastTimerRef.current);
       window.clearTimeout(chatErrorTimerRef.current);
+      window.clearTimeout(controllerSaveTimerRef.current);
       void report({ keepalive: true });
     },
     [report],
   );
+  const showControllerButton = Boolean(launch && (launch.gamepadEnabled || gamepadActions.length > 0 || gamepadCount > 0));
   return {
     launch,
     meter,
@@ -397,6 +475,15 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     voicePeers,
     sendRoomChat,
     sendVoiceStatus,
+    controllerOpen,
+    controllerSettings,
+    controllerSaving,
+    gamepadActions,
+    gamepadCount,
+    showControllerButton,
+    openController,
+    closeController,
+    updateControllerSettings,
   };
 }
 

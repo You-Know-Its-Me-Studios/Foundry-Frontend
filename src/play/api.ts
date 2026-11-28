@@ -1,6 +1,11 @@
 import { request } from "../services/api";
 import type { MediaAttachment } from "../domain/models";
 import type { ContentRatingView, RatingAnswersInput } from "../domain/content-rating";
+import type {
+  PlayControllerBinding,
+  PlayControllerSettings,
+  PlayManifestGamepadConfig,
+} from "./controller";
 
 export type PlayGenre = { value: string; label: string };
 export type PlayCreator = { id: string; name: string; handle: string; avatarMediaId?: string };
@@ -128,6 +133,8 @@ export type PlayLaunch = {
   advanced: boolean;
   onlineMultiplayer?: boolean;
   voiceAvailable?: boolean;
+  gamepadEnabled?: boolean;
+  gamepad?: PlayManifestGamepadConfig | null;
   meter: PlayMeterState;
   contentRating?: ContentRatingView | null;
   url: string;
@@ -248,6 +255,11 @@ export const playApi = {
   readNotifications: (notification?: string) => request<{ read: true }>("/play/notifications/read", "POST", notification ? { id: notification } : {}),
   preferences: () => request<PlayPreferences>("/play/preferences"),
   savePreferences: (email: Record<string, boolean>) => request<PlayPreferences>("/play/preferences", "PUT", { email }),
+  controller: () => request<{ signedIn: boolean; settings: PlayControllerSettings }>("/play/controller"),
+  saveController: (settings: PlayControllerSettings) =>
+    request<{ signedIn: boolean; settings: PlayControllerSettings }>("/play/controller", "PUT", settings),
+  saveGameController: (slug: string, input: { bindings?: Record<string, PlayControllerBinding>; reset?: boolean }) =>
+    request<{ signedIn: boolean; settings: PlayControllerSettings }>(`/play/games/${id(slug)}/controller`, "PUT", input),
 };
 
 export const priceLabel = (cents: number) => (cents ? `$${(cents / 100).toFixed(2)}` : "Free");
@@ -373,6 +385,9 @@ export type PlaySdkBoot = {
   unlockedAchievements: string[];
   achievements: { key: string; name: string; description: string; icon?: string; hidden: boolean }[];
   multiplayer: Record<string, unknown> | null;
+  gamepadEnabled?: boolean;
+  gamepad?: PlayManifestGamepadConfig | null;
+  controller?: PlayControllerSettings | null;
 };
 export type PlayPublicRoom = {
   code: string;

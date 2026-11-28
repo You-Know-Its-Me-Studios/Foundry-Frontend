@@ -109,6 +109,35 @@ No other top-level fields are allowed. `version` takes three numbers separated b
 | `supported` | array of strings | 1 to 4 of `keyboard`, `mouse`, `gamepad`, `touch` | `["keyboard"]` |
 | `primary` | string | One of `keyboard`, `mouse`, `gamepad`, `touch` | `"keyboard"` |
 | `touchPlayable` | boolean | `true` if the game is fully playable by touch | `false` |
+| `gamepad` | object | Optional controller setup and default remappable actions (see `inputs.gamepad` below) | None |
+
+### inputs.gamepad
+
+Declare named controller actions so Play displays your default controls on the game page and lets players rebind every action in-game or in their Play Account with any USB or Bluetooth controller.
+
+| Field | Type | Allowed values | Default |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` or `false` (automatically enables Controller on the game listing) | `true` |
+| `deadzone` | number | `0` to `0.5` | `0.15` |
+| `actions` | array of objects | Up to 32 unique actions (`id`, `label`, optional `kind`: `button` / `trigger` / `axis2d`, `default`, optional `description`) | `[]` |
+
+Valid `default` targets are `south`, `east`, `west`, `north`, `lb`, `rb`, `lt`, `rt`, `select`, `start`, `l3`, `r3`, `dpad_up`, `dpad_down`, `dpad_left`, `dpad_right`, `left_stick`, `right_stick`, and `dpad`.
+
+```json
+"inputs": {
+  "supported": ["keyboard", "gamepad"],
+  "primary": "gamepad",
+  "gamepad": {
+    "enabled": true,
+    "deadzone": 0.15,
+    "actions": [
+      { "id": "move", "label": "Move", "kind": "axis2d", "default": "left_stick" },
+      { "id": "jump", "label": "Jump", "kind": "button", "default": "south" },
+      { "id": "boost", "label": "Boost", "kind": "trigger", "default": "rt" }
+    ]
+  }
+}
+```
 
 ## multiplayer
 

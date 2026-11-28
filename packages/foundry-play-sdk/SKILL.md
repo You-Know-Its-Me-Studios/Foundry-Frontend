@@ -21,7 +21,7 @@ Foundry exposes complete, progressive-disclosure SDK docs on its **unauthenticat
 - **Public MCP URL:** `https://api.joinfoundry.xyz/mcp/public`
 - **Public Read-Only Tools:**
   1. `play_sdk_rules(section?)` (`all` | `limits` | `sandbox` | `manifest` | `multiplayer` | `cli` | `publishing`) - Hard constraints, performance budgets, Brotli repackaging tiers, Package X-Ray rules, CSP sandbox rules, multiplayer + built-in Room chat/voice rules, full CLI flags, and Play Studio publishing workflow.
-  2. `play_sdk_api(topic?)` (`all` | `overview` | `lifecycle` | `meter` | `demo` | `system` | `player` | `saves` | `achievements` | `leaderboards` | `multiplayer`) - Exact `@foundry-play/sdk` TypeScript signatures and snippets.
+  2. `play_sdk_api(topic?)` (`all` | `overview` | `lifecycle` | `meter` | `demo` | `system` | `player` | `saves` | `achievements` | `leaderboards` | `multiplayer` | `input`) - Exact `@foundry-play/sdk` TypeScript signatures and snippets.
   3. `play_sdk_engine_guide(engine)` (`vanilla` | `phaser` | `threejs` | `pixijs` | `kaplay` | `godot` | `unity` | `wasm`) - Step-by-step presets and export settings.
   4. `play_sdk_diagnose(code)` - Exact fixes for CLI validator codes (`FP001`-`FP014`, `FP101`-`FP104`) and runtime sandbox errors.
 - **Authenticated Play Studio MCP Tools** (`https://api.joinfoundry.xyz/mcp`, requires `marketplace:read` / `marketplace:write`):
@@ -53,6 +53,7 @@ Foundry exposes complete, progressive-disclosure SDK docs on its **unauthenticat
    - Always subscribe to `room.onHostChange((newHostId, isSelfHost) => ...)` so gameplay survives host disconnect or tab switch.
    - **Built-in Room Text & Voice Chat:** Foundry Play automatically renders a collapsible right-hand Room, Text Chat, and Voice Chat sidebar beside the game frame for games with `multiplayer.online.enabled: true`. Creators do NOT need to build in-game chat or voice UI; just ensure the game fills `100%` of its iframe cleanly on live resize when players collapse or expand the sidebar.
 8. **Threads / Advanced Mode:** Keep `capabilities.threads: false` (default) unless `SharedArrayBuffer` / multithreaded WASM is strictly required (Godot 4.3+ should use single-threaded Web export by default).
+9. **Universal Controller Support & Button Remapping:** Add `"gamepad"` to `inputs.supported` and declare `inputs.gamepad.actions` in `foundry-play.json` (or call `sdk.input.defineActions(...)`), then read remapped actions each frame via `sdk.input.poll(0)` (`pressed`, `justPressed`, `actionValue`, `actionAxis`, `getActionLabel`, `rumble`). Foundry Play renders an in-game Controller button and an Account controller hub where players can map any USB/Bluetooth controller and rebind actions live without page reload.
 
 ## 3. Build, Preview, and Validate Workflow
 1. Scaffold: `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]`

@@ -135,6 +135,106 @@ export interface LocalMultiplayerHelper {
   onGamepadChange(cb: (pads: Gamepad[]) => void): Unsubscribe;
 }
 
+export type GamepadButtonId =
+  | "south"
+  | "east"
+  | "west"
+  | "north"
+  | "lb"
+  | "rb"
+  | "lt"
+  | "rt"
+  | "select"
+  | "start"
+  | "l3"
+  | "r3"
+  | "dpad_up"
+  | "dpad_down"
+  | "dpad_left"
+  | "dpad_right";
+
+export type GamepadStickId = "left_stick" | "right_stick";
+export type GamepadBindingTarget = GamepadButtonId | GamepadStickId | "dpad";
+export type GamepadGlyphStyle = "auto" | "xbox" | "playstation" | "nintendo" | "generic";
+export type ResolvedGlyphStyle = Exclude<GamepadGlyphStyle, "auto">;
+
+export type GamepadRawSource =
+  | { type: "button"; index: number }
+  | { type: "axis"; index: number; dir: 1 | -1 }
+  | { type: "stick"; xAxis: number; yAxis: number; invertX?: boolean; invertY?: boolean };
+
+export type GamepadBinding = GamepadBindingTarget | GamepadRawSource;
+
+export interface GamepadActionDef {
+  id: string;
+  label: string;
+  kind?: "button" | "trigger" | "axis2d";
+  default: GamepadBindingTarget;
+  description?: string;
+}
+
+export interface GamepadDeviceMap {
+  label?: string;
+  glyphStyle?: GamepadGlyphStyle;
+  buttons?: Partial<Record<GamepadButtonId, { type: "button"; index: number } | { type: "axis"; index: number; dir: 1 | -1 }>>;
+  sticks?: Partial<Record<GamepadStickId, { xAxis: number; yAxis: number; invertX?: boolean; invertY?: boolean }>>;
+}
+
+export interface GamepadControllerConfig {
+  glyphStyle: GamepadGlyphStyle;
+  deadzone: number;
+  invertY: boolean;
+  rumble: boolean;
+  devices: Record<string, GamepadDeviceMap>;
+  games: Record<string, Record<string, GamepadBinding>>;
+}
+
+export interface GamepadButtonState {
+  pressed: boolean;
+  justPressed: boolean;
+  justReleased: boolean;
+  value: number;
+}
+
+export interface GamepadStickState {
+  x: number;
+  y: number;
+}
+
+export interface ConnectedGamepadInfo {
+  index: number;
+  id: string;
+  glyphStyle: ResolvedGlyphStyle;
+}
+
+export interface GamepadSnapshot {
+  readonly index: number;
+  readonly connected: boolean;
+  readonly id: string;
+  readonly glyphStyle: ResolvedGlyphStyle;
+  button(id: GamepadButtonId): GamepadButtonState;
+  stick(id: GamepadStickId): GamepadStickState;
+  pressed(actionId: string): boolean;
+  justPressed(actionId: string): boolean;
+  justReleased(actionId: string): boolean;
+  actionValue(actionId: string): number;
+  actionAxis(actionId: string): GamepadStickState;
+}
+
+export interface InputModule {
+  defineActions(actions: GamepadActionDef[]): void;
+  getActions(): GamepadActionDef[];
+  getConnected(): ConnectedGamepadInfo[];
+  poll(slot?: number): GamepadSnapshot;
+  getBinding(actionId: string): GamepadBinding | null;
+  getActionLabel(actionId: string, slot?: number): string;
+  getButtonLabel(target: GamepadBindingTarget, slot?: number): string;
+  rumble(slot?: number, opts?: { durationMs?: number; strong?: number; weak?: number }): boolean;
+  openRemapper(): void;
+  onConfigChange(cb: () => void): Unsubscribe;
+  onGamepadChange(cb: (pads: ConnectedGamepadInfo[]) => void): Unsubscribe;
+}
+
 export interface FoundryPlaySdk {
   readonly protocol: 1;
   readonly slug: string;
@@ -193,4 +293,5 @@ export interface FoundryPlaySdk {
     openInviteDialog(): Promise<{ code: string; url: string }>;
     readonly local: LocalMultiplayerHelper;
   };
+  readonly input: InputModule;
 }

@@ -1,9 +1,16 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import { PlayEmpty, PlayLoader } from "./brand";
+import { ControllerRemapper } from "./ControllerRemapper";
+import {
+  loadLocalControllerSettings,
+  mergeControllerSettings,
+  saveLocalControllerSettings,
+  type PlayControllerSettings,
+} from "./controller";
 import { RefundRequest } from "./support";
 import { authClient, request } from "../services/api";
 import { playPath } from "../domain/origins";
@@ -79,6 +86,59 @@ function ProfileForm() {
         {error && <p className="play-form-error" role="alert">{error}</p>}
         <button type="submit" className="play-button play-button-accent" disabled={busy || uploading || normalized.length < 2 || unchanged}>Save Play name</button>
       </form>
+    </section>
+  );
+}
+
+function ControllerSettingsCard() {
+  const { toast } = useApp();
+  const [settings, setSettings] = useState<PlayControllerSettings>(loadLocalControllerSettings);
+  const [saving, setSaving] = useState(false);
+  const saveTimerRef = useRef<number>(0);
+
+  useEffect(() => {
+    let alive = true;
+    void playApi
+      .controller()
+      .then(res => {
+        if (!alive) return;
+        const merged = mergeControllerSettings(loadLocalControllerSettings(), res.settings);
+        setSettings(merged);
+        saveLocalControllerSettings(merged);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      window.clearTimeout(saveTimerRef.current);
+    };
+  }, []);
+
+  const handleChange = (next: PlayControllerSettings) => {
+    setSettings(next);
+    saveLocalControllerSettings(next);
+    window.clearTimeout(saveTimerRef.current);
+    setSaving(true);
+    saveTimerRef.current = window.setTimeout(() => {
+      void playApi
+        .saveController(next)
+        .catch(error => toast(error instanceof Error ? error.message : "Controller settings didn't save. Try again."))
+        .finally(() => setSaving(false));
+    }, 350);
+  };
+
+  return (
+    <section className="play-card" id="controller" aria-label="Controller">
+      <h2>Controller</h2>
+      <p className="play-muted">
+        Connect any USB or Bluetooth controller, test sticks and triggers live, pick Xbox, PlayStation or Nintendo button prompts, and remap buttons for every game on Play.
+      </p>
+      <ControllerRemapper
+        mode="account"
+        settings={settings}
+        saving={saving}
+        signedIn
+        onChange={handleChange}
+      />
     </section>
   );
 }
@@ -256,6 +316,7 @@ export function PlayAccount() {
       <h1>Account</h1>
       <p className="play-muted">{account.email}</p>
       <ProfileForm />
+      <ControllerSettingsCard />
       <PassManagement />
       <Purchases />
       <PasswordForm />

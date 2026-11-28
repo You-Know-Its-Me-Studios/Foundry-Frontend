@@ -1,5 +1,16 @@
 import type {
   FoundryPlaySdk,
+  GamepadActionDef,
+  GamepadBinding,
+  GamepadBindingTarget,
+  GamepadButtonId,
+  GamepadButtonState,
+  GamepadControllerConfig,
+  GamepadDeviceMap,
+  GamepadSnapshot,
+  GamepadStickId,
+  GamepadStickState,
+  InputModule,
   LeaderboardEntry,
   LeaderboardScope,
   MeterState,
@@ -9,6 +20,7 @@ import type {
   PlayerIdentity,
   PublicRoomSummary,
   QuickJoinOptions,
+  ResolvedGlyphStyle,
   RoomCreateOptions,
   SaveSlotMeta,
   SystemHints,
@@ -26,6 +38,8 @@ interface BootState {
   player: PlayerIdentity;
   unlockedAchievements: string[];
   pendingInviteCode: string | null;
+  gamepad?: { enabled?: boolean; deadzone?: number; actions?: GamepadActionDef[] } | null;
+  controller?: GamepadControllerConfig | null;
 }
 
 const MAX_MSG_BYTES = 4096;
@@ -33,6 +47,251 @@ const MAX_MSG_PER_SEC = 20;
 const SAVE_COALESCE_MS = 2000;
 const HANDSHAKE_TIMEOUT_MS = 1500;
 const STANDALONE_PREFIX = "foundry-play:standalone:";
+const CONTROLLER_STORAGE_KEY = "foundry-play:controller:v1";
+
+const BTN_IDS = "south,east,west,north,lb,rb,lt,rt,select,start,l3,r3,dpad_up,dpad_down,dpad_left,dpad_right".split(",") as GamepadButtonId[];
+const DPAD_GLYPHS = ["D-Up", "D-Down", "D-Left", "D-Right"];
+const GLYPH_HEADS: Record<ResolvedGlyphStyle, string> = {
+  xbox: "A,B,X,Y,LB,RB,LT,RT,View,Menu,LS,RS",
+  playstation: "Cross,Circle,Square,Triangle,L1,R1,L2,R2,Create,Options,L3,R3",
+  nintendo: "B,A,Y,X,L,R,ZL,ZR,-,+,LS,RS",
+  generic: "Btn 1,Btn 2,Btn 3,Btn 4,L1,R1,L2,R2,Select,Start,L3,R3",
+};
+const EMPTY_BTN: GamepadButtonState = { pressed: false, justPressed: false, justReleased: false, value: 0 };
+const EMPTY_STICK: GamepadStickState = { x: 0, y: 0 };
+
+const detectGlyph = (id: string): ResolvedGlyphStyle =>
+  /dualsense|dualshock|playstation|sony|054c/i.test(id)
+    ? "playstation"
+    : /nintendo|switch|joy-con|pro controller|057e/i.test(id)
+      ? "nintendo"
+      : /xbox|xinput|microsoft|045e/i.test(id)
+        ? "xbox"
+        : "generic";
+
+const defaultCtrlConfig = (deadzone = 0.15): GamepadControllerConfig => ({
+  glyphStyle: "auto",
+  deadzone,
+  invertY: false,
+  rumble: true,
+  devices: {},
+  games: {},
+});
+
+function loadStandaloneCtrl(dz = 0.15): GamepadControllerConfig {
+  try {
+    const raw = typeof localStorage !== "undefined" && localStorage.getItem(CONTROLLER_STORAGE_KEY);
+    if (raw) return { ...defaultCtrlConfig(dz), ...(JSON.parse(raw) as Partial<GamepadControllerConfig>) };
+  } catch { /* ignore */ }
+  return defaultCtrlConfig(dz);
+}
+
+function readStickAxes(
+  pad: Gamepad,
+  xIdx: number,
+  yIdx: number,
+  dz: number,
+  invX?: boolean,
+  invY?: boolean,
+): GamepadStickState {
+  const x = (pad.axes?.[xIdx] || 0) * (invX ? -1 : 1);
+  const y = (pad.axes?.[yIdx] || 0) * (invY ? -1 : 1);
+  const m = Math.hypot(x, y);
+  if (m <= dz) return EMPTY_STICK;
+  const s = Math.min(1, (m - dz) / Math.max(0.01, 1 - dz)) / m;
+  return { x: x * s, y: y * s };
+}
+
+function readRawVal(pad: Gamepad, src: { type: "button"; index: number } | { type: "axis"; index: number; dir: 1 | -1 }): number {
+  if (src.type === "button") {
+    const b = pad.buttons?.[src.index];
+    return b ? (typeof b.value === "number" ? b.value : b.pressed ? 1 : 0) : 0;
+  }
+  const v = (pad.axes?.[src.index] || 0) * src.dir;
+  return v > 0 ? Math.min(1, v) : 0;
+}
+
+function createInputModule(
+  slug: string,
+  bootGamepad: BootState["gamepad"],
+  initialConfig: GamepadControllerConfig,
+  notify: (action: string, payload: Record<string, unknown>) => void,
+  configEmitter: { on: (cb: () => void) => Unsubscribe; emit: () => void },
+): { api: InputModule; applyConfig: (next: GamepadControllerConfig) => void } {
+  let cfg = initialConfig;
+  let actions: GamepadActionDef[] = Array.isArray(bootGamepad?.actions) ? [...bootGamepad!.actions] : [];
+  const prevBtn = new Map<number, Record<string, boolean>>();
+  const prevAct = new Map<number, Record<string, boolean>>();
+  let lastAct = 0;
+
+  const rawPads = (): Gamepad[] =>
+    typeof navigator !== "undefined" && typeof navigator.getGamepads === "function"
+      ? Array.from(navigator.getGamepads()).filter((g): g is Gamepad => !!g && g.connected !== false)
+      : [];
+
+  const resolveStyle = (pad?: Gamepad): ResolvedGlyphStyle => {
+    const p = (pad && cfg.devices?.[pad.id]?.glyphStyle) || cfg.glyphStyle;
+    return p && p !== "auto" ? p : pad ? detectGlyph(pad.id) : "xbox";
+  };
+
+  const vBtn = (pad: Gamepad, id: GamepadButtonId, dev?: GamepadDeviceMap) => {
+    const m = dev?.buttons?.[id];
+    if (m) return readRawVal(pad, m);
+    const b = pad.buttons?.[BTN_IDS.indexOf(id)];
+    return b ? (typeof b.value === "number" ? b.value : b.pressed ? 1 : 0) : 0;
+  };
+
+  const getBinding = (id: string): GamepadBinding | null =>
+    cfg.games?.[slug]?.[id] ?? actions.find(a => a.id === id)?.default ?? null;
+
+  const formatTarget = (t: GamepadBindingTarget, style: ResolvedGlyphStyle): string => {
+    if (t === "left_stick") return "Left Stick";
+    if (t === "right_stick") return "Right Stick";
+    if (t === "dpad") return "D-Pad";
+    const i = BTN_IDS.indexOf(t);
+    return i >= 12 ? DPAD_GLYPHS[i - 12] : i >= 0 ? GLYPH_HEADS[style].split(",")[i] : t;
+  };
+
+  const api: InputModule = {
+    defineActions(next) {
+      actions = next.slice(0, 32).map(a => ({ ...a, kind: a.kind || "button" }));
+      notify("input:actions", { actions });
+      configEmitter.emit();
+    },
+    getActions: () => actions.map(a => ({ ...a })),
+    getConnected: () => rawPads().map((p, index) => ({ index, id: p.id, glyphStyle: resolveStyle(p) })),
+    poll(slot = 0): GamepadSnapshot {
+      const pad = rawPads()[slot];
+      const style = resolveStyle(pad);
+      const btns: Record<string, GamepadButtonState> = {};
+      const acts: Record<string, GamepadButtonState> = {};
+      const axes: Record<string, GamepadStickState> = {};
+      let sticks: Record<GamepadStickId, GamepadStickState> = { left_stick: EMPTY_STICK, right_stick: EMPTY_STICK };
+
+      if (!pad) {
+        prevBtn.delete(slot);
+        prevAct.delete(slot);
+      } else {
+        const dev = cfg.devices?.[pad.id];
+        const dz = Math.max(0, Math.min(0.5, cfg.deadzone ?? 0.15));
+        const pB = prevBtn.get(slot) || {};
+        const nB: Record<string, boolean> = {};
+        let moved = false;
+
+        for (const id of BTN_IDS) {
+          const value = vBtn(pad, id, dev);
+          const pressed = value > 0.5;
+          if (pressed) moved = true;
+          nB[id] = pressed;
+          btns[id] = { pressed, justPressed: pressed && !pB[id], justReleased: !pressed && !!pB[id], value };
+        }
+        prevBtn.set(slot, nB);
+
+        const ls = dev?.sticks?.left_stick;
+        const rs = dev?.sticks?.right_stick;
+        sticks = {
+          left_stick: readStickAxes(pad, ls ? ls.xAxis : 0, ls ? ls.yAxis : 1, dz, ls?.invertX, Boolean(ls?.invertY) !== Boolean(cfg.invertY)),
+          right_stick: readStickAxes(pad, rs ? rs.xAxis : 2, rs ? rs.yAxis : 3, dz, rs?.invertX, Boolean(rs?.invertY) !== Boolean(cfg.invertY)),
+        };
+        if (Math.hypot(sticks.left_stick.x, sticks.left_stick.y) > 0.2 || Math.hypot(sticks.right_stick.x, sticks.right_stick.y) > 0.2) moved = true;
+
+        const pA = prevAct.get(slot) || {};
+        const nA: Record<string, boolean> = {};
+        for (const id of new Set([...actions.map(a => a.id), ...Object.keys(cfg.games?.[slug] || {})])) {
+          const b = getBinding(id);
+          let value = 0;
+          let ax = EMPTY_STICK;
+          if (typeof b === "string") {
+            if (b === "left_stick" || b === "right_stick") {
+              ax = sticks[b];
+              value = Math.min(1, Math.hypot(ax.x, ax.y));
+            } else if (b === "dpad") {
+              let x = (btns.dpad_right.pressed ? 1 : 0) - (btns.dpad_left.pressed ? 1 : 0);
+              let y = (btns.dpad_down.pressed ? 1 : 0) - (btns.dpad_up.pressed ? 1 : 0);
+              if (x && y) { x *= 0.7071; y *= 0.7071; }
+              ax = { x, y };
+              value = x || y ? 1 : 0;
+            } else {
+              value = btns[b]?.value || 0;
+            }
+          } else if (b) {
+            if (b.type === "stick") {
+              ax = readStickAxes(pad, b.xAxis, b.yAxis, dz, b.invertX, Boolean(b.invertY) !== Boolean(cfg.invertY));
+              value = Math.min(1, Math.hypot(ax.x, ax.y));
+            } else {
+              value = readRawVal(pad, b);
+            }
+          }
+          const pressed = value > 0.5;
+          if (pressed) moved = true;
+          nA[id] = pressed;
+          acts[id] = { pressed, justPressed: pressed && !pA[id], justReleased: !pressed && !!pA[id], value };
+          axes[id] = ax;
+        }
+        prevAct.set(slot, nA);
+
+        if (moved && Date.now() - lastAct > 15_000) {
+          lastAct = Date.now();
+          notify("input:activity", {});
+        }
+      }
+
+      return {
+        index: slot,
+        connected: !!pad,
+        id: pad?.id || "",
+        glyphStyle: style,
+        button: id => btns[id] || EMPTY_BTN,
+        stick: id => sticks[id] || EMPTY_STICK,
+        pressed: id => acts[id]?.pressed || false,
+        justPressed: id => acts[id]?.justPressed || false,
+        justReleased: id => acts[id]?.justReleased || false,
+        actionValue: id => acts[id]?.value || 0,
+        actionAxis: id => axes[id] || EMPTY_STICK,
+      };
+    },
+    getBinding,
+    getActionLabel(id, slot = 0) {
+      const b = getBinding(id);
+      if (!b) return "";
+      if (typeof b === "string") return formatTarget(b, resolveStyle(rawPads()[slot]));
+      return b.type === "button" ? `Btn ${b.index + 1}` : b.type === "axis" ? `Axis ${b.index}${b.dir > 0 ? "+" : "-"}` : `Axes ${b.xAxis}/${b.yAxis}`;
+    },
+    getButtonLabel: (t, slot = 0) => formatTarget(t, resolveStyle(rawPads()[slot])),
+    rumble(slot = 0, opts) {
+      if (cfg.rumble === false) return false;
+      const act = (rawPads()[slot] as (Gamepad & { vibrationActuator?: { playEffect?: (t: string, p: Record<string, number>) => Promise<unknown> } }) | undefined)?.vibrationActuator;
+      if (!act?.playEffect) return false;
+      void act.playEffect("dual-rumble", {
+        startDelay: 0,
+        duration: Math.max(10, Math.min(2000, opts?.durationMs ?? 120)),
+        strongMagnitude: Math.max(0, Math.min(1, opts?.strong ?? 0.6)),
+        weakMagnitude: Math.max(0, Math.min(1, opts?.weak ?? 0.3)),
+      }).catch(() => {});
+      return true;
+    },
+    openRemapper: () => notify("input:openRemapper", {}),
+    onConfigChange: cb => configEmitter.on(cb),
+    onGamepadChange(cb) {
+      if (typeof window === "undefined") return () => {};
+      const h = () => cb(api.getConnected());
+      window.addEventListener("gamepadconnected", h);
+      window.addEventListener("gamepaddisconnected", h);
+      return () => {
+        window.removeEventListener("gamepadconnected", h);
+        window.removeEventListener("gamepaddisconnected", h);
+      };
+    },
+  };
+
+  return {
+    api,
+    applyConfig(next) {
+      cfg = next;
+      configEmitter.emit();
+    },
+  };
+}
 
 function detectStandaloneHints(): SystemHints {
   const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
@@ -256,6 +515,7 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
   const resumeEmitter = createEmitter<[]>();
   const muteEmitter = createEmitter<[boolean]>();
   const meterEmitter = createEmitter<[MeterState]>();
+  const inputConfigEmitter = createEmitter<[]>();
 
   const mpRoomState = createEmitter<[Record<string, unknown>, Record<string, unknown> | undefined]>();
   const mpPlayerState = createEmitter<[string, Record<string, unknown>]>();
@@ -329,6 +589,9 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
     await Promise.all([...pendingSaves.keys()].map(slot => flushSlot(slot)));
   };
 
+  const initialCtrl = boot.controller || (port ? defaultCtrlConfig(boot.gamepad?.deadzone ?? 0.15) : loadStandaloneCtrl(boot.gamepad?.deadzone ?? 0.15));
+  const inputMod = createInputModule(boot.slug, boot.gamepad, initialCtrl, notify, inputConfigEmitter);
+
   if (port) {
     port.onmessage = event => {
       const msg = event.data as Record<string, unknown> | null;
@@ -359,6 +622,8 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
             remainingSeconds: typeof data.remainingSeconds === "number" ? data.remainingSeconds : null,
           };
           meterEmitter.emit(meter);
+        } else if (ev === "input:config") {
+          inputMod.applyConfig(data as unknown as GamepadControllerConfig);
         } else if (ev === "mp:room_state") {
           mpRoomState.emit((data.state as Record<string, unknown>) || {}, data.patch as Record<string, unknown> | undefined);
         } else if (ev === "mp:player_state") {
@@ -582,6 +847,7 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
       },
       local: createLocalGamepadHelper(),
     },
+    input: inputMod.api,
   };
 
   return sdk;

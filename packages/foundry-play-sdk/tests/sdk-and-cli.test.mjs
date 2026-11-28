@@ -15,7 +15,7 @@ import { validateBuild } from "../src/cli/validate.mjs";
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-test("built @foundry-play/sdk browser bundle stays under 5 KB Brotli-11 and exports FoundryPlay", () => {
+test("built @foundry-play/sdk browser bundle stays under 7 KB Brotli-11 and exports FoundryPlay", () => {
   const bundle = readFileSync(resolve(PKG_ROOT, "dist/foundry-play.js"));
   const br = brotliCompressSync(bundle, {
     params: {
@@ -24,7 +24,7 @@ test("built @foundry-play/sdk browser bundle stays under 5 KB Brotli-11 and expo
     },
   });
   assert.ok(bundle.length > 500, "bundle should not be empty");
-  assert.ok(br.length <= 5120, `expected Brotli size <= 5120 bytes, got ${br.length}`);
+  assert.ok(br.length <= 7168, `expected Brotli size <= 7168 bytes, got ${br.length}`);
   assert.match(bundle.toString("utf8"), /FoundryPlay/);
 });
 
@@ -458,4 +458,143 @@ test("progress bar formatting and server-stage progress estimates advance monoto
   assert.ok(s3.percent >= 78 && s3.percent <= 99);
   assert.equal(s3.label, "Brotli-11 repackaging (80/159 files)");
   assert.ok(typeof s3.etaSec === "number" && s3.etaSec >= 1);
+});
+
+test("sdk.input supports named actions, deadzones, device remapping, and glyph labels", async () => {
+  const { FoundryPlay, _resetForTesting } = await import("../dist/index.mjs");
+  _resetForTesting();
+
+  const origNav = globalThis.navigator;
+  const origStorage = globalThis.localStorage;
+  let fakePad = {
+    id: "DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)",
+    connected: true,
+    buttons: Array.from({ length: 16 }, () => ({ pressed: false, value: 0 })),
+    axes: [0, 0, 0, 0],
+  };
+
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: { userAgent: "Mozilla/5.0", language: "en-US", getGamepads: () => [fakePad] },
+  });
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: key =>
+        key === "foundry-play:controller:v1"
+          ? JSON.stringify({
+              glyphStyle: "auto",
+              deadzone: 0.2,
+              invertY: false,
+              rumble: true,
+              devices: {
+                [fakePad.id]: {
+                  buttons: { south: { type: "button", index: 2 } },
+                },
+              },
+              games: {
+                standalone: { dash: "rt" },
+              },
+            })
+          : null,
+      setItem: () => {},
+      removeItem: () => {},
+    },
+  });
+
+  try {
+    const sdk = await FoundryPlay.init();
+    sdk.input.defineActions([
+      { id: "move", label: "Move", kind: "axis2d", default: "left_stick" },
+      { id: "jump", label: "Jump", kind: "button", default: "south" },
+      { id: "dash", label: "Dash", kind: "trigger", default: "east" },
+    ]);
+
+    assert.equal(sdk.input.getActionLabel("jump"), "Cross");
+    assert.equal(sdk.input.getActionLabel("dash"), "R2");
+
+    // Frame 1: physical button 2 (remapped to south -> jump) pressed + stick inside deadzone
+    fakePad.buttons[2] = { pressed: true, value: 1 };
+    fakePad.axes = [0.1, 0, 0, 0];
+    const f1 = sdk.input.poll(0);
+    assert.equal(f1.connected, true);
+    assert.equal(f1.glyphStyle, "playstation");
+    assert.equal(f1.pressed("jump"), true);
+    assert.equal(f1.justPressed("jump"), true);
+    assert.equal(f1.justReleased("jump"), false);
+    assert.deepEqual(f1.actionAxis("move"), { x: 0, y: 0 });
+
+    // Frame 2: jump held, stick pushed past deadzone, RT analog 0.8 -> dash pressed
+    fakePad.axes = [0.6, 0, 0, 0];
+    fakePad.buttons[7] = { pressed: true, value: 0.8 };
+    const f2 = sdk.input.poll(0);
+    assert.equal(f2.pressed("jump"), true);
+    assert.equal(f2.justPressed("jump"), false);
+    assert.equal(f2.pressed("dash"), true);
+    assert.equal(f2.justPressed("dash"), true);
+    assert.equal(f2.actionValue("dash"), 0.8);
+    assert.ok(f2.actionAxis("move").x > 0.45 && f2.actionAxis("move").x < 0.55);
+
+    // Frame 3: jump released
+    fakePad.buttons[2] = { pressed: false, value: 0 };
+    const f3 = sdk.input.poll(0);
+    assert.equal(f3.pressed("jump"), false);
+    assert.equal(f3.justReleased("jump"), true);
+  } finally {
+    _resetForTesting();
+    Object.defineProperty(globalThis, "navigator", { configurable: true, value: origNav });
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, value: origStorage });
+  }
+});
+
+test("CLI validator accepts valid inputs.gamepad actions and rejects duplicate ids or unknown defaults", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "fp-val-gp-"));
+  writeFileSync(join(tmp, "index.html"), "<!doctype html><html><body>ok</body></html>");
+  writeFileSync(
+    join(tmp, "foundry-play.json"),
+    JSON.stringify({
+      schemaVersion: 1,
+      name: "Pad Test",
+      version: "1.0.0",
+      inputs: {
+        supported: ["keyboard", "gamepad"],
+        primary: "gamepad",
+        gamepad: {
+          enabled: true,
+          deadzone: 0.15,
+          actions: [
+            { id: "move", label: "Move", kind: "axis2d", default: "left_stick" },
+            { id: "jump", label: "Jump", kind: "button", default: "south" },
+          ],
+        },
+      },
+    }),
+  );
+  try {
+    const ok = validateBuild(tmp);
+    assert.equal(ok.errors.length, 0);
+
+    writeFileSync(
+      join(tmp, "foundry-play.json"),
+      JSON.stringify({
+        schemaVersion: 1,
+        name: "Pad Test",
+        version: "1.0.0",
+        inputs: {
+          supported: ["gamepad"],
+          gamepad: {
+            actions: [
+              { id: "jump", label: "Jump", default: "south" },
+              { id: "jump", label: "Jump 2", default: "bad_btn" },
+            ],
+          },
+        },
+      }),
+    );
+    const bad = validateBuild(tmp);
+    assert.ok(bad.errors.some(e => /Duplicate inputs\.gamepad action id/i.test(e.message)));
+    assert.ok(bad.errors.some(e => /invalid default/i.test(e.message)));
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

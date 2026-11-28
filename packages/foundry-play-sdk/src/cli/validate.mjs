@@ -130,6 +130,12 @@ const ALLOWED_ENGINES = new Set([
   "vanilla", "phaser", "threejs", "pixijs", "kaplay", "babylon",
   "unity", "godot", "gamemaker", "defold", "wasm", "other",
 ]);
+const ALLOWED_GAMEPAD_TARGETS = new Set([
+  "south", "east", "west", "north", "lb", "rb", "lt", "rt",
+  "select", "start", "l3", "r3", "dpad_up", "dpad_down", "dpad_left", "dpad_right",
+  "left_stick", "right_stick", "dpad",
+]);
+const ALLOWED_GAMEPAD_KINDS = new Set(["button", "trigger", "axis2d"]);
 
 function validateManifestObject(raw) {
   const errors = [];
@@ -159,6 +165,45 @@ function validateManifestObject(raw) {
   }
   if (raw.display?.aspectRatio !== undefined && !["16:9", "4:3", "9:16", "free"].includes(raw.display.aspectRatio)) {
     errors.push("display.aspectRatio must be 16:9, 4:3, 9:16, or free.");
+  }
+  if (raw.inputs?.gamepad !== undefined) {
+    const gp = raw.inputs.gamepad;
+    if (!gp || typeof gp !== "object" || Array.isArray(gp)) {
+      errors.push("inputs.gamepad must be an object.");
+    } else {
+      if (gp.deadzone !== undefined && (typeof gp.deadzone !== "number" || gp.deadzone < 0 || gp.deadzone > 0.5)) {
+        errors.push("inputs.gamepad.deadzone must be a number between 0 and 0.5.");
+      }
+      if (gp.actions !== undefined) {
+        if (!Array.isArray(gp.actions) || gp.actions.length > 32) {
+          errors.push("inputs.gamepad.actions must be an array of up to 32 actions.");
+        } else {
+          const seen = new Set();
+          for (const act of gp.actions) {
+            if (!act || typeof act !== "object" || Array.isArray(act)) {
+              errors.push("Each inputs.gamepad.actions entry must be an object.");
+              continue;
+            }
+            if (typeof act.id !== "string" || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(act.id)) {
+              errors.push(`Invalid inputs.gamepad action id "${act.id}".`);
+            } else if (seen.has(act.id)) {
+              errors.push(`Duplicate inputs.gamepad action id "${act.id}".`);
+            } else {
+              seen.add(act.id);
+            }
+            if (typeof act.label !== "string" || !act.label.trim() || act.label.length > 48) {
+              errors.push(`inputs.gamepad action "${act.id || "?"}" needs a label (1-48 chars).`);
+            }
+            if (act.kind !== undefined && !ALLOWED_GAMEPAD_KINDS.has(act.kind)) {
+              errors.push(`inputs.gamepad action "${act.id || "?"}" kind must be button, trigger, or axis2d.`);
+            }
+            if (!ALLOWED_GAMEPAD_TARGETS.has(act.default)) {
+              errors.push(`inputs.gamepad action "${act.id || "?"}" has invalid default "${act.default}".`);
+            }
+          }
+        }
+      }
+    }
   }
   if (raw.multiplayer?.online?.enabled) {
     const min = Number(raw.multiplayer.online.minPlayers ?? 2);
