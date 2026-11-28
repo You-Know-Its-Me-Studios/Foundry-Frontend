@@ -4463,9 +4463,13 @@
   --family-portrait-ground: var(--studio-strip-ink);
   --family-portrait-ink: var(--studio-strip);
 }
-.studio-context-strip .play-button {
+.play-studio-site .studio-context-strip .play-button {
   border-color: var(--studio-strip-ink);
   color: var(--studio-strip-ink);
+}
+.play-studio-site .studio-context-strip .play-button:hover:not(:disabled) {
+  background: var(--studio-strip-ink);
+  color: var(--studio-strip);
 }
 .play-studio-site .play-menu {
   border: 1px solid var(--play-text);
