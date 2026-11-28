@@ -96,6 +96,11 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
     }
   };
   const xray = (pending && pending.xray) || liveUpload?.xray;
+  const stalled =
+    !!pending &&
+    working(pending) &&
+    Number.isFinite(Date.parse(pending.updatedAt)) &&
+    Date.now() - Date.parse(pending.updatedAt) > 3 * 60_000;
   return (
     <div className="play-upload">
       {live ? (
@@ -143,7 +148,11 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
             </div>
           )}
           {pending.validationError && <p className="play-form-error">{pending.validationError}</p>}
-          {pending.state === "inspection_failed" && <button type="button" className="play-button" onClick={() => retry(pending)}>Retry inspection</button>}
+          {(pending.state === "inspection_failed" || stalled) && (
+            <button type="button" className="play-button" onClick={() => retry(pending)}>
+              Retry inspection
+            </button>
+          )}
           {working(pending) && <p className="play-muted">The current {slot} keeps playing until this one passes.</p>}
         </div>
       )}
