@@ -12,16 +12,26 @@ The Foundry Play SDK (`@foundry-play/sdk`) connects a browser game to Play: load
 - A Foundry account that can use Play Studio. Making games needs Foundry's account setup; playing doesn't. See [Create a Game](/help/play/create-a-game).
 - A game. You can start from one of the starters below or bring an existing browser build.
 
-## Install the CLI
+## Install and Update the CLI
 
-The CLI is the `foundry-play` command in the `@foundry-play/sdk` package.
+The CLI is the `foundry-play` command in the scoped `@foundry-play/sdk` package. Always make sure you have the latest version before starting a build or uploading, so you get current validation rules and upload improvements.
 
 ```bash
-npm install --global @foundry-play/sdk
+# Check the latest published version on npm
+npm view @foundry-play/sdk version
+
+# Install or update globally
+npm install --global @foundry-play/sdk@latest
 foundry-play help
 ```
 
-To run it without a global install, use `npx -p @foundry-play/sdk foundry-play <command>`. Inside a project that lists `@foundry-play/sdk` as a dependency (the Phaser, Three.js and KAPLAY starters do), `npx foundry-play <command>` runs the installed copy.
+To run the latest CLI from any folder without a global install (and bypass stale `npx` caches), pass `-p @foundry-play/sdk@latest`:
+
+```bash
+npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play <command>
+```
+
+Inside a project that already lists `@foundry-play/sdk` as a dependency (the Phaser, Three.js and KAPLAY starters do), update it with `npm install @foundry-play/sdk@latest` and then `npx foundry-play <command>` runs the installed copy. Bare `npx foundry-play` fails in folders where `@foundry-play/sdk` isn't installed.
 
 ## Create a Starter
 
@@ -98,13 +108,16 @@ Zip the contents of the build folder so that `index.html` and `foundry-play.json
 
 ## Upload and Publish
 
-1. Create the game in Play Studio. See [Create a Game](/help/play/create-a-game).
-2. Upload the ZIP as the game's build. Play inspects it, runs Package X-Ray and checks its structure before it goes live. The current build keeps playing until the new one passes. See [Upload a Build](/help/play/upload-a-build).
-3. If your game unlocks achievements or submits scores, define their keys in Play Studio first. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
-4. Rate the game's content and publish it. See [Ratings and Publishing](/help/play/ratings-and-publishing).
+You can upload from the command line or directly in Play Studio (`play.joinfoundry.xyz/studio`, under **Play Studio** in the sidebar and account menu):
 
-> [!NOTE]
-> The package also has a `foundry-play upload` command, but Play doesn't accept command line uploads yet. Upload the ZIP in Play Studio. See [upload](/help/developers/play-sdk-cli#upload).
+1. **From the CLI (fastest):** Create a Foundry personal token with **Marketplace write** (`marketplace:write`) access in [AI Agents settings](/workspace/agents), set `FOUNDRY_API_TOKEN`, and run:
+   ```bash
+   npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish my-game --interactive
+   ```
+   This creates or updates your Play Studio game, uploads your cover and screenshots, packages and uploads the build ZIP, waits for Package X-Ray and automatic Brotli repackaging, and prints your direct Play Studio link. For subsequent build updates, use `foundry-play upload my-game --game <id-or-slug>`.
+2. **Or in Play Studio:** Create the game in Play Studio ([Create a Game](/help/play/create-a-game)) and upload the ZIP in **Build** ([Upload a Build](/help/play/upload-a-build)). Drafts appear at the top of Play Studio under **Waiting to publish**.
+3. If your game unlocks achievements or submits scores, define their keys in Play Studio (or via the MCP tools `play_upsert_achievement` / `play_upsert_leaderboard`). See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
+4. Open your game in Play Studio to complete the Content Rating questionnaire, confirm your publishing rights, add seller details if paid, and click **Publish**. See [Ratings and Publishing](/help/play/ratings-and-publishing).
 
 ## Next Steps
 

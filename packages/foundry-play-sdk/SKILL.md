@@ -7,12 +7,21 @@ description: Build, optimize, test, certify, and upload browser games (single-pl
 
 Use this skill whenever building, porting, optimizing, debugging, or uploading a browser game targeting **Foundry Play** (`https://play.joinfoundry.xyz`).
 
+## 0. Always Ensure the Latest `@foundry-play/sdk` Package First
+Before scaffolding, validating, or uploading, make sure the developer has the latest `@foundry-play/sdk` release (Node.js 20+):
+- Check the latest version on npm: `npm view @foundry-play/sdk version`
+- Run the always-latest CLI from any folder (bypasses stale `npx` caches and works outside initialized projects):
+  `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play <command>`
+- Update a project's local dependency: `npm install @foundry-play/sdk@latest`
+- Update a global CLI install: `npm install --global @foundry-play/sdk@latest`
+- Never tell the user to run bare `npx foundry-play ...` in an uninitialized folder; `@foundry-play/sdk` is scoped, so bare `npx foundry-play` fails unless it is already in `node_modules`.
+
 ## 1. Pull Live Rules & API Docs via Foundry MCP First
-Foundry exposes progressive-disclosure SDK docs on its **unauthenticated public MCP server**:
+Foundry exposes complete, progressive-disclosure SDK docs on its **unauthenticated public MCP server**:
 - **Public MCP URL:** `https://api.joinfoundry.xyz/mcp/public`
 - **Public Read-Only Tools:**
-  1. `play_sdk_rules(section?)` (`all` | `limits` | `sandbox` | `manifest` | `multiplayer`) - Hard constraints, performance budgets, CSP sandbox rules, Brotli-11 repackaging, and multiplayer rules.
-  2. `play_sdk_api(topic?)` (`overview` | `lifecycle` | `meter` | `demo` | `system` | `player` | `saves` | `achievements` | `leaderboards` | `multiplayer`) - Exact `@foundry-play/sdk` TypeScript signatures and snippets.
+  1. `play_sdk_rules(section?)` (`all` | `limits` | `sandbox` | `manifest` | `multiplayer` | `cli` | `publishing`) - Hard constraints, performance budgets, Brotli repackaging tiers, Package X-Ray rules, CSP sandbox rules, multiplayer + built-in Room chat/voice rules, full CLI flags, and Play Studio publishing workflow.
+  2. `play_sdk_api(topic?)` (`all` | `overview` | `lifecycle` | `meter` | `demo` | `system` | `player` | `saves` | `achievements` | `leaderboards` | `multiplayer`) - Exact `@foundry-play/sdk` TypeScript signatures and snippets.
   3. `play_sdk_engine_guide(engine)` (`vanilla` | `phaser` | `threejs` | `pixijs` | `kaplay` | `godot` | `unity` | `wasm`) - Step-by-step presets and export settings.
   4. `play_sdk_diagnose(code)` - Exact fixes for CLI validator codes (`FP001`-`FP014`, `FP101`-`FP104`) and runtime sandbox errors.
 - **Authenticated Play Studio MCP Tools** (`https://api.joinfoundry.xyz/mcp`, requires `marketplace:read` / `marketplace:write`):
@@ -46,11 +55,11 @@ Foundry exposes progressive-disclosure SDK docs on its **unauthenticated public 
 8. **Threads / Advanced Mode:** Keep `capabilities.threads: false` (default) unless `SharedArrayBuffer` / multithreaded WASM is strictly required (Godot 4.3+ should use single-threaded Web export by default).
 
 ## 3. Build, Preview, and Validate Workflow
-1. Scaffold: `npx foundry-play init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity]`
+1. Scaffold: `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]`
 2. Test locally with exact production CSP & Multi-Player Room Lab:
-   `npx foundry-play preview [buildDir] --players 2`
+   `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play preview [buildDir] --players 2`
 3. Certify before shipping:
-   `npx foundry-play validate [buildDir] --json`
+   `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play validate [buildDir] --json`
 4. Fix all `FP001`-`FP014` errors until `ok: true` and aim for `loadsFast: true`.
 
 ## 4. Uploading & Publishing From Your Coding Agent ("Upload this to Foundry Play")
@@ -59,7 +68,7 @@ When the developer asks you to upload or publish their game to Foundry Play, fol
 ### Step 1: Inspect the Project & Account First
 Run:
 ```bash
-npx foundry-play publish [buildDir] --inspect --json
+npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish [buildDir] --inspect --json
 ```
 This returns:
 - Detected build output folder (`buildTarget`), `foundry-play.json`, suggested `title` and `version`, and local validation status.
@@ -85,10 +94,10 @@ Pre-fill everything you already discovered from `foundry-play.json`, `package.js
 
 ### Step 3: Build, Validate, and Upload
 1. Ensure the production build is up to date (run the project's build command if applicable) and that `foundry-play.json` has the confirmed name, version, controls, and orientation.
-2. Run `npx foundry-play validate <buildDir> --json` and fix any blocking `FP001`-`FP014` errors before uploading.
+2. Run `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play validate <buildDir> --json` and fix any blocking `FP001`-`FP014` errors before uploading.
 3. Run the non-interactive publisher command:
    ```bash
-   npx foundry-play publish <buildDir> \
+   npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish <buildDir> \
      --create \
      --title "My Game" \
      --version "1.0.0" \
@@ -107,4 +116,4 @@ Pre-fill everything you already discovered from `foundry-play.json`, `package.js
 Report:
 - Build validation & server inspection results (`performanceScore`, `loadsFast`, Brotli savings).
 - Whether cover/screenshots were uploaded or skipped for manual upload.
-- Direct Play Studio link (`studioUrl`) and any remaining items from `publishChecklist` (new games always require the developer to complete **content rating questions**, **rights confirmation**, any skipped cover art, paid seller setup if paid, and click **Publish** in Play Studio; updates to an already-published game go live automatically once inspection passes).
+- Direct Play Studio link (`https://play.joinfoundry.xyz/studio/games/<gameId>`, also listed under **Waiting to publish** at `https://play.joinfoundry.xyz/studio`) and any remaining items from `publishChecklist` (new games always require the developer to complete **content rating questions**, **rights confirmation**, any skipped cover art, paid seller setup if paid, and click **Publish** in Play Studio; updates to an already-published game go live automatically once inspection passes).

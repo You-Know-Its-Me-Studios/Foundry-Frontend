@@ -6,16 +6,26 @@ keywords: [foundry-play, cli, init, preview, validate, upload, local emulator, r
 
 The `foundry-play` command ships in the `@foundry-play/sdk` package. It scaffolds starters, runs your build in a Local Emulator with Play's exact sandbox, and checks a build against Play's rules before you upload it.
 
-## Install the CLI
+## Install and Update the CLI
 
-The CLI needs Node.js 20 or later.
+The CLI needs Node.js 20 or later. Always make sure you are on the latest `@foundry-play/sdk` release before starting or uploading:
 
 ```bash
-npm install --global @foundry-play/sdk
+# Check latest published version on npm
+npm view @foundry-play/sdk version
+
+# Install or update globally
+npm install --global @foundry-play/sdk@latest
 foundry-play help
 ```
 
-Without a global install, run `npx -p @foundry-play/sdk foundry-play <command>`. In a project that has `@foundry-play/sdk` as a dependency, `npx foundry-play <command>` runs that copy.
+Without a global install, run the always-latest release from any folder (bypassing stale `npx` caches):
+
+```bash
+npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play <command>
+```
+
+In a project that has `@foundry-play/sdk` as a dependency, update it with `npm install @foundry-play/sdk@latest`, after which `npx foundry-play <command>` runs that local copy. Because `@foundry-play/sdk` is scoped, bare `npx foundry-play` fails in folders where the package isn't installed.
 
 ```text
 foundry-play init [template] [dir]

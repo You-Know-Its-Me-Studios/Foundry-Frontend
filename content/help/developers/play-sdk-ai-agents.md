@@ -42,9 +42,9 @@ The public address offers four read-only tools. Each returns a short, focused an
 
 | Tool | What it returns | Input |
 | --- | --- | --- |
-| `play_sdk_rules` | Size and rate budgets, the zero-network sandbox and its content security policy, multiplayer rules, and the `foundry-play.json` v1 schema. | `section`: `all` (default), `limits`, `sandbox`, `manifest` or `multiplayer` |
-| `play_sdk_api` | A summary of one SDK module with an example. | `topic`: `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards` or `multiplayer` |
-| `play_sdk_engine_guide` | Setup, the starter template, export settings and common pitfalls for one engine. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` |
+| `play_sdk_rules` | Size and rate budgets, Performance Score & Brotli repackaging tiers, Package X-Ray behavior, the zero-network sandbox and CSP, multiplayer + built-in Room chat/voice rules, full CLI installation/update flags, Play Studio publishing workflow, and the `foundry-play.json` v1 schema. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` |
+| `play_sdk_api` | Exact TypeScript signatures, behavior contracts, and snippets for all modules or a single runtime module. | `topic`: `all`, `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards` or `multiplayer` |
+| `play_sdk_engine_guide` | Setup, the always-latest starter CLI template, export settings and common pitfalls for one engine. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` |
 | `play_sdk_diagnose` | The meaning and fix for any CLI validator code (`FP001`-`FP014`, `FP101`-`FP104`) or descriptive diagnostic key. An unknown code returns the list of known keys. | `code`: e.g. `FP003` or `FP002_INVALID_MANIFEST` |
 
 When you're signed in to the account address (`https://api.joinfoundry.xyz/mcp`) with Marketplace access, you also get the Play Studio tools:
@@ -88,17 +88,19 @@ Once you create a Foundry personal token with **Marketplace write** (`marketplac
 
 Following `SKILL.md`, your agent will:
 
-1. Run `npx foundry-play publish --inspect --json` to read `foundry-play.json`, find your build folder, check your existing Play Studio games, and scan your project for candidate cover and screenshot images (including checking whether each image matches Play's `16:10`, at least `640x400` cover requirement).
-2. Ask you concisely for anything missing: whether this is a new game or an update, Title, semver Version, short About text, 1 to 3 genres, controls, orientation, free vs. paid price, and **whether to use a project image for the cover/screenshots or skip and upload images manually on the site**.
-3. Update `foundry-play.json`, validate the build with `npx foundry-play validate --json` (fixing any blocking `FP001`-`FP014` errors), and run `npx foundry-play publish ... --json` to create/update the game, upload the chosen cover/screenshots, upload the build ZIP, and wait for Package X-Ray and Brotli-11 inspection.
-4. Give you a direct link to Play Studio (`https://play.joinfoundry.xyz/studio/<gameId>`) along with the exact `publishChecklist` of any remaining one-click items (such as content rating questions, rights confirmation, or manually uploading a cover image if you skipped it).
+1. Ensure you are running the latest `@foundry-play/sdk` package (`npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play ...`, or update with `npm install @foundry-play/sdk@latest` / `npm install --global @foundry-play/sdk@latest`).
+2. Run `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish --inspect --json` to read `foundry-play.json`, find your build folder, check your existing Play Studio games, and scan your project for candidate cover and screenshot images (including checking whether each image matches Play's `16:10`, at least `640x400` cover requirement).
+3. Ask you concisely for anything missing: whether this is a new game or an update, Title, semver Version, short About text, 1 to 3 genres, controls, orientation, free vs. paid price, and **whether to use a project image for the cover/screenshots or skip and upload images manually on the site**.
+4. Update `foundry-play.json`, validate the build with `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play validate --json` (fixing any blocking `FP001`-`FP014` errors), and run `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish ... --json` to create/update the game, upload the chosen cover/screenshots, upload the build ZIP, and wait for Package X-Ray and Brotli inspection.
+5. Give you a direct link to Play Studio (`https://play.joinfoundry.xyz/studio/games/<gameId>`, also listed under **Waiting to publish** at `https://play.joinfoundry.xyz/studio`) along with the exact `publishChecklist` of any remaining one-click items (such as content rating questions, rights confirmation, or manually uploading a cover image if you skipped it).
 
 ## A Workflow That Works
 
-1. Have the agent read the rules first: `play_sdk_rules` with `section` set to `limits`, then `sandbox`.
-2. Scaffold with the CLI for your engine and build the smallest playable version. The commands are in the [Play SDK Quickstart](/help/developers/play-sdk).
-3. Run the build in the local emulator, then run `npx foundry-play validate --json` and fix every error. The codes and fixes are in [CLI and Local Emulator](/help/developers/play-sdk-cli).
-4. Tell your agent to upload it to Foundry Play (`npx foundry-play publish`), answer its package and cover-image questions, and open the returned Play Studio link to complete content rating and click **Publish**.
-5. Use `play_upsert_achievement` / `play_upsert_leaderboard` and `play_studio_game_config` to keep your game's achievements and leaderboards in sync with Play Studio.
+1. Make sure you're on the latest `@foundry-play/sdk` (`npm view @foundry-play/sdk version`, `npm install @foundry-play/sdk@latest`, or use `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play ...`).
+2. Have the agent read the rules and API signatures first: `play_sdk_rules(section="all")` (or targeted sections `limits`, `sandbox`, `cli`, `publishing`) and `play_sdk_api(topic="all")`.
+3. Scaffold with the CLI for your engine and build the smallest playable version. The commands are in the [Play SDK Quickstart](/help/developers/play-sdk).
+4. Run the build in the local emulator, then run `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play validate --json` and fix every error. The codes and fixes are in [CLI and Local Emulator](/help/developers/play-sdk-cli).
+5. Tell your agent to upload it to Foundry Play (`npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish`), answer its package and cover-image questions, and open the returned Play Studio link to complete content rating and click **Publish**.
+6. Use `play_upsert_achievement` / `play_upsert_leaderboard` and `play_studio_game_config` to keep your game's achievements and leaderboards in sync with Play Studio.
 
 Keep the platform rules in your project's instruction file too, so a new session starts with them. [Platform Rules and Budgets](/help/developers/play-sdk-platform-rules) has the full list.

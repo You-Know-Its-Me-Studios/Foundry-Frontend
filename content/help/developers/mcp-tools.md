@@ -37,9 +37,9 @@ Reference for building a Foundry Play game, on both addresses with no sign-in. H
 
 | Tool | What it does | Inputs | Access |
 | --- | --- | --- | --- |
-| `play_sdk_rules` | The SDK's constraints: size and rate budgets, the zero-network sandbox and its content security policy, multiplayer rules, and the `foundry-play.json` v1 schema. Ask for one section to keep the answer short. | `section`: `all` (default), `limits`, `sandbox`, `manifest` or `multiplayer` | Read |
-| `play_sdk_api` | TypeScript signatures, behavior and a copy-paste snippet for one runtime module. | `topic`: `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards` or `multiplayer` | Read |
-| `play_sdk_engine_guide` | Engine setup, the starter `npx foundry-play init` template, export settings and pitfalls. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` | Read |
+| `play_sdk_rules` | The SDK's constraints: size and rate budgets, Performance Score & Brotli repackaging tiers, Package X-Ray rules, the zero-network sandbox and CSP, multiplayer + built-in Room chat/voice rules, CLI installation/update flags (`@foundry-play/sdk@latest`), Play Studio publishing workflow, and the `foundry-play.json` v1 schema. Ask for one section or `all`. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` | Read |
+| `play_sdk_api` | Complete TypeScript signatures, behavior and copy-paste snippets for all modules (`all`) or one runtime module. | `topic`: `all`, `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards` or `multiplayer` | Read |
+| `play_sdk_engine_guide` | Engine setup, the always-latest `@foundry-play/sdk@latest` starter template command, export settings and pitfalls. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` | Read |
 | `play_sdk_diagnose` | Explain a CLI validator code (`FP001`-`FP014`, `FP101`-`FP104`) or descriptive diagnostic key and return the fix. An unknown key returns the list of known keys. | `code`: e.g. `FP003` or `FP002_INVALID_MANIFEST` | Read |
 
 The authenticated Play Studio tools (`play_list_my_games`, `play_studio_game_config`, `play_create_game`, `play_update_game`, `play_upsert_achievement`, and `play_upsert_leaderboard`) use Marketplace scopes and are listed under [Marketplace and Stores](#marketplace-and-stores).

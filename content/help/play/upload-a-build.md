@@ -47,13 +47,18 @@ Your build also counts toward your Foundry storage. See [Memberships and Storage
 
 Export from your engine without its own Brotli or gzip compression. Play then compresses the files for you. If you do upload Unity's `.br` or `.gz` files, Play keeps them as they are and serves them with their encoding. Engine-specific steps are in [Godot](/help/developers/play-sdk-godot), [Unity](/help/developers/play-sdk-unity) and [Web Engines](/help/developers/play-sdk-web-engines).
 
-## Upload in Play Studio
+## Upload From the CLI or Play Studio
 
-1. Open the game in Play Studio. In **Build**, choose **Upload build**, or **Replace build** if one is live.
-2. If the game is rated and already has a live build, first answer "Did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/play/ratings-and-publishing#new-builds-and-the-rating).
-3. Pick the ZIP. **Cancel upload** stops it while it uploads.
-4. Play Studio says "Uploaded. Inspection and Package X-Ray are running." The upload shows **Checking…** and the page updates by itself.
-5. When the build passes, it goes live and the build it replaced is deleted.
+You can upload either from your terminal with the latest `@foundry-play/sdk` CLI or directly in the browser:
+
+- **From the CLI:** Set `FOUNDRY_API_TOKEN` using a personal token with `marketplace:write` access from [AI Agents settings](/workspace/agents), then run `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish <dir-or-zip> --interactive` (for a new or existing game with cover art and metadata) or `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play upload <dir-or-zip> --game <id-or-slug>` (for a build update). Always verify you are on the latest `@foundry-play/sdk` release (`npm view @foundry-play/sdk version`).
+- **In Play Studio:**
+  1. Open **Play Studio** (`play.joinfoundry.xyz/studio`) and select your game under **Waiting to publish** or **Published games**.
+  2. In **Build**, choose **Upload build**, or **Replace build** if one is live.
+  3. If the game is rated and already has a live build, first answer "Did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/play/ratings-and-publishing#new-builds-and-the-rating).
+  4. Pick the ZIP. **Cancel upload** stops it while it uploads.
+  5. Play Studio shows live inspection and Brotli repackaging progress and polls every 5 seconds until the build finishes. If an upload stalls for more than 3 minutes, choose **Retry inspection**.
+  6. When the build passes, it goes live and the build it replaced is deleted.
 
 The current build keeps playing until the new one passes. A game has one build, with no version history, so keep your own copies. Players who bought a published game get a notification when you replace its build.
 
@@ -61,14 +66,14 @@ Paid games also have an optional **Demo** section that works the same way. Playe
 
 ## Inspection and Package X-Ray
 
-Every upload passes Foundry's file inspection, which reads the files without running anything, and gets a Package X-Ray: file counts, readable source, whether obfuscated code was found, and the outside addresses the code names. Open **Package X-Ray** under the build to see it. Players see a summary on the game's page. A build goes live only when X-Ray could read every file. See [Package X-Ray](/help/foundry/package-xray).
+Every upload passes Foundry's bounded file inspection (which reads the files without running anything) and gets a Package X-Ray: file counts, readable source, whether obfuscated code was suspected, and active outside addresses referenced by the code. For Play builds, standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) are expected and not flagged as obfuscation, and URLs inside source code comments or Foundry's `$schema` URLs are ignored. Open **Package X-Ray** under the build to see it. Players see a summary on the game's page. A build goes live only when X-Ray could read every file. See [Package X-Ray](/help/foundry/package-xray).
 
 ## Automatic Brotli Repackaging
 
 After inspection, Play repackages the build once:
 
-- Code, text, data, WebAssembly, 3D model and TTF or OTF font files are compressed with Brotli at quality 11. Binary files over 4 MB use quality 6, so large files don't hold up the upload.
-- A compressed copy is kept only when it's at least 5% smaller. Files under 1 KB are left alone.
+- Text and code files (`js`, `mjs`, `css`, `json`, `svg`, `gltf`, shaders, etc.) up to 2 MB use Brotli quality 11 (larger text uses quality 6). Binary assets (`wasm`, `glb`, `pck`, `data`, `ttf`, `otf`, etc.) up to 256 KB use quality 9, and larger binary assets (> 256 KB) use quality 5 so multi-MB 3D builds optimize quickly.
+- A compressed copy is kept only when it's at least 5% smaller and saves at least 256 bytes. Files under 1 KB are left alone.
 - HTML pages, including `index.html`, stay as they are so Play can add its small bridge script.
 - Images other than SVG, audio, video, WOFF fonts and existing `.br` or `.gz` files are stored as uploaded.
 
@@ -76,18 +81,20 @@ When any files are compressed, the repackaged build replaces your upload, and Pl
 
 ## Loads Fast and the Performance Score
 
-The validator's Loads Fast check uses its startup estimate. On Play, the **Loads Fast** badge on the game's page goes to a build that is 5 MB or smaller before and after repackaging, has 250 files or fewer, and has no WAV files or PNG images over 1 MB.
+Both the CLI validator and Play measure **Loads Fast** and **Performance Score** from your build's initial boot payload (entry `index.html`, `.wasm`/`.pck`/`.unityweb`, and top-level or depth-2 `.js`/`.mjs`/`.css`/`.json`/`.data` bundles; lazy-loaded 3D `.glb` models, audio, and textures in subfolders do not count against initial boot).
 
-Each live build also gets a score out of 100:
+On Play, the **Loads Fast** badge goes to a build whose initial boot payload is 5 MB or less compressed, with 1,500 files or fewer and no `.wav` or `.bmp` files over 256 KB.
+
+Each live build gets a score out of 100:
 
 | What lowers the score | Points off |
 | --- | --- |
-| ZIP over 5 MB | 15 |
-| ZIP over 15 MB | 20 more |
-| ZIP over 30 MB | 25 more |
-| More than 250 files | 10 |
-| More than 1,500 files | 15 more |
-| Each WAV file or PNG over 1 MB | 5, up to 20 |
+| Initial boot payload over 5 MB | 5 |
+| Initial boot payload over 15 MB | 15 (instead of 5) |
+| Initial boot payload over 30 MB | 25 (instead of 15) |
+| More than 500 files | 5 |
+| More than 1,500 files | 15 (instead of 5) |
+| Each `.wav` or `.bmp` file over 256 KB | 5, up to 20 |
 
 ## When an Upload Doesn't Pass
 

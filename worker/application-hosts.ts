@@ -104,30 +104,40 @@ const PLAY_LLMS_TXT = `# Foundry Play SDK (llms.txt)
 Foundry Play (https://play.joinfoundry.xyz) hosts self-contained browser games on https://games.joinfoundry.xyz inside a strict zero-network sandbox.
 
 ## Live Documentation & Studio Tools via Foundry MCP (Recommended for AI Agents)
-Connect to Foundry's public MCP endpoint (no sign-in required) to pull exact rules, API signatures, engine guides, and error diagnostics on demand:
+Connect to Foundry's public MCP endpoint (no sign-in required) to pull complete rules, CLI usage, publishing requirements, full TypeScript API signatures, engine guides, and error diagnostics:
 - Public MCP URL: https://api.joinfoundry.xyz/mcp/public
-- Public tools: play_sdk_rules, play_sdk_api, play_sdk_engine_guide, play_sdk_diagnose
+- Public tools: play_sdk_rules (sections: all, limits, sandbox, manifest, multiplayer, cli, publishing), play_sdk_api (topic: all, overview, lifecycle, meter, demo, system, player, saves, achievements, leaderboards, multiplayer), play_sdk_engine_guide, play_sdk_diagnose
 - Authenticated Studio tools (https://api.joinfoundry.xyz/mcp, marketplace:read / marketplace:write): play_list_my_games, play_studio_game_config, play_create_game, play_update_game, play_upsert_achievement, play_upsert_leaderboard
+
+## Always Use the Latest @foundry-play/sdk Package First
+Before scaffolding, validating, or publishing, verify you have the newest @foundry-play/sdk release (Node.js 20+):
+- Check latest version: npm view @foundry-play/sdk version
+- Always-latest one-off CLI (works in any folder and bypasses stale npx caches): npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play <command>
+- Update project dependency: npm install @foundry-play/sdk@latest
+- Update global install: npm install -g @foundry-play/sdk@latest
+- Note: @foundry-play/sdk is a scoped package; bare "npx foundry-play ..." only works inside a project that already installed @foundry-play/sdk.
 
 ## Core Constraints
 1. Bundle everything locally with relative paths (./assets/...). Zero external URLs, CDN scripts, Google Fonts, raw WebSockets, or WebRTC.
 2. Put index.html and foundry-play.json (schema: https://play.joinfoundry.xyz/schemas/play-manifest-v1.json) at the ZIP root.
-3. Budgets: <= 5 MB initial boot ("Loads Fast" badge), <= 15 MB recommended, <= 30 MB hard initial boot cap, <= 250 MB total, <= 1,500 files, ready within 15s.
-4. Export uncompressed by default; Play repackages uploads with Brotli-11 automatically.
-5. Call await FoundryPlay.init(), report sdk.lifecycle.loadingProgress(0..1), call sdk.lifecycle.ready(), halt rendering/audio on onPause, and obey sdk.system.isMuted() / onMuteChange().
-6. Use sdk.saves (4 slots, 1 MB total) instead of localStorage for isolated cloud saves.
-7. Use sdk.multiplayer (2-16 players + spectators, 20 msg/s, 4 KB/msg, host-authoritative with onHostChange) for online multiplayer.
-8. Keep capabilities.threads: false unless SharedArrayBuffer / multithreaded WASM is strictly required.
+3. Budgets: <= 5 MB compressed initial boot ("Loads Fast" badge; excludes lazy-loaded 3D models/audio/textures), <= 15 MB recommended, <= 30 MB hard initial boot cap, <= 250 MB total, <= 30 MB per file, <= 1,500 files, ready within 15s.
+4. Export uncompressed by default; Play repackages uploads (<= 128 MB) with Brotli automatically (quality 11 for text/code <= 2 MB, quality 6 for larger text, quality 9 for binary <= 256 KB, quality 5 for binary > 256 KB).
+5. Package X-Ray inspects every build: normal minified web-game JS bundles are allowed (not flagged as obfuscation), and URLs inside source code comments and Foundry's $schema are ignored.
+6. Call await FoundryPlay.init(), report sdk.lifecycle.loadingProgress(0..1), call sdk.lifecycle.ready(), halt rendering/audio on onPause, clamp DPR with Math.min(window.devicePixelRatio || 1, sdk.system.getHints().maxDpr), and obey sdk.system.isMuted() / onMuteChange().
+7. Use sdk.saves (4 slots, 1 MB total) instead of localStorage for isolated cloud saves.
+8. Use sdk.multiplayer (2-16 players + up to 32 spectators, 20 msg/s, 4 KB/msg, host-authoritative with onHostChange) for online multiplayer. Play automatically renders a collapsible Room, Text Chat, and Voice Chat sidebar beside the game iframe when multiplayer.online.enabled=true; do not build duplicate chat/voice UI, just handle live iframe resize smoothly.
+9. Keep capabilities.threads: false unless SharedArrayBuffer / multithreaded WASM is strictly required.
 
 ## CLI Workflow (Build, Validate, and Agent-Assisted Publish)
-- Scaffold: npx foundry-play init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity]
-- Local Emulator & Multi-Player Room Lab: npx foundry-play preview [--players 2]
-- Certify build before upload: npx foundry-play validate --json
-- Inspect project & candidate cover images before asking the developer: npx foundry-play publish [dir] --inspect --json
-- List Studio games: npx foundry-play games --json
-- Create/update a game, upload cover/screenshots (or --skip-cover), and push a build: npx foundry-play publish [dir] --create --title "..." --version "1.0.0" --description "..." --genres "..." --cover ./cover.png --json
-- Upload a build to an existing game: npx foundry-play upload [dir|zip] --game <id-or-slug> [--notes "..."] [--content-changed false]
+- Scaffold: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]
+- Local Emulator & Multi-Player Room Lab: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play preview [dir] [--players 2]
+- Certify build before upload: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play validate [dir|zip] --json
+- Inspect project & candidate cover images before asking the developer: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish [dir] --inspect --json
+- List Studio games: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play games --json
+- Create/update a game, upload 16:10 (>= 640x400) cover & screenshots (or --skip-cover), and push a build: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish [dir] --create --title "..." --version "1.0.0" --description "..." --genres "..." --cover ./cover.png --json
+- Upload a build to an existing game: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play upload [dir|zip] --game <id-or-slug> [--notes "..."] [--content-changed false]
 - Create a personal token (marketplace:write): https://joinfoundry.xyz/workspace/agents
+- Draft & waiting-to-publish games live in Play Studio at https://play.joinfoundry.xyz/studio (direct game page: https://play.joinfoundry.xyz/studio/games/<gameId>). Content rating, rights confirmation, paid seller setup, and final Publish are completed in Play Studio.
 `;
 
 /** Play's host serves only its own app, open to search engines, under Play's own name, icons,

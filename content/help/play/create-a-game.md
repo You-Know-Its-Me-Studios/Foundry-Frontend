@@ -4,7 +4,7 @@ description: "Start a game in Play Studio and fill in its page: title, address, 
 keywords: [play studio, share a game, new game, cover image, screenshots, genres, price, paid game, ai disclosure, address, slug]
 ---
 
-Play Studio is where you make and manage games on Foundry Play. Open it from **Share a game** on Play, or at play.joinfoundry.xyz/studio. This article covers creating a game and filling in its page. Uploading the game itself is in [Upload a Build](/help/play/upload-a-build).
+Play Studio is where you make and manage games on Foundry Play. Open it from **Play Studio** in the sidebar or account menu on Play, or directly at `https://play.joinfoundry.xyz/studio`. Drafts and unpublished games appear right at the top under **Waiting to publish**, followed by **Published games** and the **New game** form. This article covers creating a game and filling in its page. Uploading the game itself is in [Upload a Build](/help/play/upload-a-build).
 
 ## Before You Start
 

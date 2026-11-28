@@ -118,7 +118,7 @@ The details of each are in the [JavaScript API Reference](/help/developers/play-
 Export your game uncompressed: no Brotli or Gzip build options in your engine, no `.br` or `.gz` files. Zip the export with standard ZIP compression. After the build passes inspection, Play repackages it once:
 
 - It strips OS junk files.
-- It pre-compresses code, data and text files of at least 1 KB with Brotli: `js`, `mjs`, `css`, `json`, `wasm`, `svg`, `data`, `bin`, `pck`, `unityweb`, `map`, `xml`, `csv`, `glb`, `gltf`, `txt`, `ttf`, `otf` and the shader, level and config formats above. Text formats and files up to 4 MB use quality 11; larger binary files use quality 6.
+- It pre-compresses code, data and text files of at least 1 KB with Brotli: `js`, `mjs`, `css`, `json`, `wasm`, `svg`, `data`, `bin`, `pck`, `unityweb`, `map`, `xml`, `csv`, `glb`, `gltf`, `txt`, `ttf`, `otf` and the shader, level and config formats above. Text and code files up to 2 MB use quality 11 (larger text uses quality 6); binary files up to 256 KB use quality 9 and larger binaries (> 256 KB, such as multi-MB `.glb` or `.wasm` assets) use quality 5.
 - It keeps a compressed copy only when it saves at least 5% and at least 256 bytes.
 - It leaves your entry `index.html` uncompressed, so Play can add its small bridge script to the page.
 - It skips media that is already compressed (PNG, JPEG, WebP, AVIF, GIF, MP3, OGG, M4A, MP4, WebM, WOFF2) and any `.br` or `.gz` file, so nothing is compressed twice.
@@ -128,14 +128,18 @@ Play Studio shows how many files were compressed and how much space that saved. 
 
 ## Loads Fast and Performance Score
 
-The validator and Play both report a Loads Fast result and a Performance Score, but they measure different things.
+The CLI validator and Play's upload server both evaluate **Loads Fast** and **Performance Score** using your build's initial boot payload (entry `index.html`, `.wasm`/`.pck`/`.unityweb`, and top-level or depth-2 `.js`/`.mjs`/`.css`/`.json`/`.data` bundles; lazy-loaded 3D `.glb` models, audio, and textures in deeper folders do not penalize your initial boot score).
 
 | | `foundry-play validate` | Play, on upload |
 | --- | --- | --- |
-| Loads Fast | No errors, and an estimated initial boot payload of 5 MB or less. | The uploaded ZIP and the repackaged build are both 5 MB or less, the build has 250 files or fewer, and it has no `.wav` files and no PNG images over 1 MB. |
-| Performance Score starts at 100 | Minus 20 per error and 5 per warning; minus 15 if the initial boot estimate is over 15 MB, or 5 if it's over 5 MB; minus 5 for more than 500 files. | Minus 15 if the ZIP is over 5 MB, a further 20 over 15 MB and a further 25 over 30 MB; minus 10 for more than 250 files and a further 15 for more than 1,500; minus 5 for each `.wav` file or PNG over 1 MB, up to 20. |
+| Loads Fast | No errors, and an estimated initial boot payload of 5 MB or less. | Initial boot payload of 5 MB or less compressed, 1,500 files or fewer, and no `.wav` or `.bmp` files over 256 KB. |
+| Performance Score starts at 100 | Minus 20 per error and 5 per warning; minus 15 if initial boot is over 15 MB (or 5 if over 5 MB); minus 5 for more than 500 files. | Minus 5 if initial boot is over 5 MB, 15 if over 15 MB, or 25 if over 30 MB; minus 5 for more than 500 files and 15 for more than 1,500 files; minus 5 per `.wav` or `.bmp` file over 256 KB, up to 20. |
 
-Play's result is the one players see: a game with the badge shows Loads Fast on its page, and Play Studio shows the badge and score for the live build. Because Play measures the uploaded ZIP, use standard ZIP compression rather than storing files uncompressed in the ZIP.
+Play's result is the one players see: a game with the badge shows **Loads Fast** on its page, and Play Studio shows the badge and score for the live build. Use standard ZIP compression rather than storing files uncompressed in the ZIP.
+
+## Built-In Room Text and Voice Chat
+
+When `multiplayer.online.enabled` is `true` in `foundry-play.json`, Play automatically displays a collapsible Room, Text Chat, and Voice Chat sidebar right beside the game frame. You don't need to build chat or voice UI inside your game; just ensure your canvas and UI resize cleanly to fill 100% of the iframe whenever players open or collapse the sidebar.
 
 ## Advanced Mode for Threads
 
@@ -158,4 +162,4 @@ For a game that hasn't been published yet, Play takes the advanced setting from 
 
 ## What Play Checks on Upload
 
-When you upload a build in Play Studio, Play runs file inspection and Package X-Ray, then checks the ZIP itself: `index.html` at the top level, supported file types only, standard compression, no encrypted files or links, no names that clash ignoring capitals, and the 500 MB and 10,000 file limits. It also rejects any file over 1 MB that expands to more than 1,000 times its compressed size. If `foundry-play.json` is present, it must be valid; Play is stricter than the validator and rejects unknown fields at every level. A build that fails shows the reason in Play Studio, and the current build keeps playing. See [Upload a Build](/help/play/upload-a-build).
+When you upload a build (via the CLI or Play Studio), Play runs bounded file inspection and Package X-Ray, then checks the ZIP itself: `index.html` at the top level, supported file types only, standard compression, no encrypted files or links, no names that clash ignoring capitals, and the 500 MB and 10,000 file limits. It also rejects any file over 1 MB that expands to more than 1,000 times its compressed size. For Play builds, Package X-Ray treats standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) as normal packaging rather than obfuscation, and ignores URLs inside source code comments and Foundry's `$schema` URLs. If `foundry-play.json` is present, it must be valid; Play is stricter than the validator and rejects unknown fields at every level. A build that fails shows the reason in Play Studio, and the current build keeps playing. See [Upload a Build](/help/play/upload-a-build).
