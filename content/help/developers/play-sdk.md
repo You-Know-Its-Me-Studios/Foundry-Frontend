@@ -4,7 +4,7 @@ description: "Go from an empty folder to a published Foundry Play game: install 
 keywords: ["@foundry-play/sdk", foundry-play, play sdk, browser game, html5 game, getting started, starter template, npx]
 ---
 
-The Foundry Play SDK (`@foundry-play/sdk`) connects a browser game to Play: loading progress, pause and mute, cloud saves, achievements, leaderboards and multiplayer rooms. The same package includes the `foundry-play` command line tool, which scaffolds starters, runs a Local Emulator with Play's exact sandbox, and checks a build before you upload it. This guide is the shortest path from nothing to a published game.
+The Foundry Play SDK (`@foundry-play/sdk`) connects a browser game to Play: loading progress, pause and mute, cloud saves, achievements, leaderboards, universal controller support with player button remapping (`sdk.input`), and multiplayer rooms. The same package includes the `foundry-play` command line tool, which scaffolds starters, runs a Local Emulator with Play's exact sandbox, and checks a build before you upload it. This guide is the shortest path from nothing to a published game.
 
 ## What You Need
 
@@ -123,7 +123,7 @@ You can upload from the command line or directly in Play Studio (`play.joinfound
 
 - [Platform Rules and Budgets](/help/developers/play-sdk-platform-rules): the sandbox, file layout and size limits.
 - [Manifest Reference](/help/developers/play-sdk-manifest): every field in `foundry-play.json`.
-- [JavaScript API Reference](/help/developers/play-sdk-api): saves, achievements, leaderboards and multiplayer.
+- [JavaScript API Reference](/help/developers/play-sdk-api): saves, achievements, leaderboards, controller remapping (`sdk.input`) and multiplayer.
 - [CLI and Local Emulator](/help/developers/play-sdk-cli): every command, flag and validator code.
 - [Building With an AI Agent](/help/developers/play-sdk-ai-agents): Foundry's MCP tools and the portable skill file.
 - If a published game doesn't load, see [Troubleshooting](/help/play/troubleshooting).

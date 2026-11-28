@@ -43,7 +43,7 @@ The public address offers four read-only tools. Each returns a short, focused an
 | Tool | What it returns | Input |
 | --- | --- | --- |
 | `play_sdk_rules` | Size and rate budgets, Performance Score & Brotli repackaging tiers, Package X-Ray behavior, the zero-network sandbox and CSP, multiplayer + built-in Room chat/voice rules, full CLI installation/update flags, Play Studio publishing workflow, and the `foundry-play.json` v1 schema. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` |
-| `play_sdk_api` | Exact TypeScript signatures, behavior contracts, and snippets for all modules or a single runtime module. | `topic`: `all`, `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards` or `multiplayer` |
+| `play_sdk_api` | Exact TypeScript signatures, behavior contracts, and snippets for all modules or a single runtime module. | `topic`: `all`, `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards`, `multiplayer` or `input` |
 | `play_sdk_engine_guide` | Setup, the always-latest starter CLI template, export settings and common pitfalls for one engine. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` |
 | `play_sdk_diagnose` | The meaning and fix for any CLI validator code (`FP001`-`FP014`, `FP101`-`FP104`) or descriptive diagnostic key. An unknown code returns the list of known keys. | `code`: e.g. `FP003` or `FP002_INVALID_MANIFEST` |
 

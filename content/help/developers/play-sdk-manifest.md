@@ -185,7 +185,7 @@ Keep `threads` set to `false` unless the game can't run without threads. The val
 
 | Field | Type | Allowed values | Default |
 | --- | --- | --- | --- |
-| `features` | array of strings | Up to 4 of `saves`, `achievements`, `leaderboards`, `multiplayer` | `[]` |
+| `features` | array of strings | Up to 5 of `saves`, `achievements`, `leaderboards`, `multiplayer`, `input` | `[]` |
 | `devMock` | object | See below | None |
 
 `devMock` lists the achievement and leaderboard keys you use during development:
@@ -212,7 +212,8 @@ Each key starts with a lowercase letter or digit and has up to 64 lowercase lett
 ## How Play Uses the Manifest
 
 - **On upload.** Play validates `foundry-play.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `foundry-play.json is invalid: ...`, and the current build keeps playing.
-- **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, and the advanced flag from `capabilities.threads`. After publishing, change these in Play Studio. A demo build's manifest doesn't change them.
+- **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, and the advanced flag from `capabilities.threads`. After publishing, change these in Play Studio. A demo build's manifest doesn't change them.
+- **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and populate Play's in-game Controller remapper so players can rebind every action with any USB or Bluetooth controller.
 - **Rooms.** `multiplayer.online.maxPlayers` and `allowSpectators` are the defaults for rooms your game creates.
 - **Everything else** is validated and stored with the build.
 
@@ -224,6 +225,7 @@ Play checks the whole manifest against the schema and rejects unknown fields at 
 - that every top-level field is a known one;
 - `schemaVersion`, `name`, `version`, `entry` and `engine`;
 - `display.orientation` and `display.aspectRatio`;
+- `inputs.gamepad` (`deadzone`, unique action IDs, labels, kinds, and valid default targets);
 - `multiplayer.online.minPlayers` and `maxPlayers` when online play is enabled.
 
 Problems show as [FP002](/help/developers/play-sdk-cli#fp002). A manifest can pass the validator and still fail on Play, for example with a misspelled field inside `display`, so keep `$schema` in the file and let your editor check the rest.

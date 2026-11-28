@@ -8,7 +8,7 @@ This is the reference for the browser SDK in `@foundry-play/sdk`, protocol versi
 
 ## Load the SDK
 
-The SDK has no runtime dependencies and is under 5 KB with Brotli. Use whichever fits your build.
+The SDK has no runtime dependencies and is under 7 KB with Brotli. Use whichever fits your build.
 
 ```ts tab="npm"
 // npm install @foundry-play/sdk
