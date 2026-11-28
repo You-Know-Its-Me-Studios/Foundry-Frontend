@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -393,9 +393,46 @@ test("CLI publish --inspect and full agent publish workflow upload cover, metada
     assert.deepEqual(state.patched[0].genres, ["action", "arcade"]);
     assert.equal(JSON.parse(readFileSync(join(gameDir, "foundry-play.json"), "utf8")).version, "1.2.0");
     assert.ok(state.uploadedBuildBytes > 100);
-    assert.deepEqual(state.completedParts, [{ number: 1, etag: "etag-part-1" }]);
+    assert.deepEqual(state.completedParts, [{ number: 1, etag: '"etag-part-1"' }]);
   } finally {
     await new Promise(resolveClose => server.close(resolveClose));
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("ZIP target inspection scans the ZIP's folder, ignores dot-directories, and reads title from ZIP manifest", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "foundry-play-zip-inspect-"));
+  const srcDir = join(tmp, "src-build");
+  const hiddenDir = join(tmp, ".claude", "tmp");
+  mkdirSync(srcDir, { recursive: true });
+  mkdirSync(hiddenDir, { recursive: true });
+  writeFileSync(join(srcDir, "index.html"), "<!doctype html><html><body>OK</body></html>");
+  writeFileSync(
+    join(srcDir, "foundry-play.json"),
+    JSON.stringify({
+      schemaVersion: 1,
+      name: "VoltBreach",
+      version: "2.1.0",
+      entry: "index.html",
+      display: { orientation: "landscape", aspect: "responsive", background: "#000000" },
+      inputs: { supported: ["keyboard"], primary: "keyboard", touchPlayable: false },
+      capabilities: { threads: false, webgl2: true, webgpu: false, audio: true, pointerLock: false },
+      sdk: { version: "1", features: ["lifecycle"] },
+    }),
+  );
+  // Put an image inside hidden .claude/ folder (should be skipped) and pack a ZIP
+  writeFileSync(join(hiddenDir, "secret.png"), makePngBuffer(640, 400));
+  const zipPath = join(tmp, "voltbreach-foundry-play.zip");
+  writeFileSync(zipPath, packCleanZip(srcDir));
+
+  try {
+    const inspected = await inspectProjectForPublish({ target: zipPath });
+    assert.equal(inspected.isZip, true);
+    assert.equal(inspected.projectDir, tmp);
+    assert.equal(inspected.suggestedTitle, "VoltBreach");
+    assert.equal(inspected.suggestedVersion, "2.1.0");
+    assert.equal(inspected.candidateImages.length, 0);
+  } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
 });

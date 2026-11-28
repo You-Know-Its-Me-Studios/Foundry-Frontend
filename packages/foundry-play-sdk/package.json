@@ -1,8 +1,12 @@
 {
   "name": "@foundry-play/sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Foundry Play Platform SDK, CLI validator, local emulator, Multi-Player Room Lab, and engine adapters for browser games on play.joinfoundry.xyz.",
+  "homepage": "https://play.joinfoundry.xyz",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",
@@ -33,6 +37,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "prepublishOnly": "npm run build",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs"
   },

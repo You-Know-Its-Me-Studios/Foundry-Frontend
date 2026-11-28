@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { scanProjectImages } from "./images.mjs";
@@ -94,12 +94,13 @@ function splitCsv(raw) {
  */
 export async function inspectProjectForPublish({
   target = ".",
-  projectDir = ".",
+  projectDir,
   token = "",
   apiBase = "https://api.joinfoundry.xyz",
 } = {}) {
-  const root = resolve(projectDir);
-  const detected = detectBuildTarget(target, root);
+  const initialRoot = resolve(projectDir || ".");
+  const detected = detectBuildTarget(target, initialRoot);
+  const root = projectDir ? resolve(projectDir) : detected.isZip ? dirname(detected.buildDir) : initialRoot;
   const manifestPath = findManifestPath(detected.buildDir, root, detected.isZip);
   const manifest = manifestPath ? readJsonSafe(manifestPath) : null;
   const packageJson = readJsonSafe(join(root, "package.json"));
@@ -114,6 +115,7 @@ export async function inspectProjectForPublish({
       validation = null;
     }
   }
+  const effectiveManifest = manifest || validation?.manifest || null;
 
   let existingGames = null;
   let tokenError = null;
@@ -141,9 +143,12 @@ export async function inspectProjectForPublish({
     isZip: detected.isZip,
     hasBuild: detected.hasBuild,
     manifestPath,
-    manifest,
-    suggestedTitle: manifest?.name || packageJson?.name || basename(root),
-    suggestedVersion: manifest?.version || packageJson?.version || "1.0.0",
+    manifest: effectiveManifest,
+    suggestedTitle:
+      effectiveManifest?.name ||
+      packageJson?.name ||
+      (detected.isZip ? basename(detected.buildDir).replace(/\.zip$/i, "") : basename(root)),
+    suggestedVersion: effectiveManifest?.version || packageJson?.version || "1.0.0",
     validation: validation
       ? {
           ok: validation.ok,
@@ -234,7 +239,7 @@ async function promptInteractive(options) {
   try {
     const inspection = await inspectProjectForPublish({
       target: options.target || ".",
-      projectDir: options.projectDir || ".",
+      projectDir: options.projectDir,
       token: options.token,
       apiBase: options.apiBase,
     });
@@ -367,7 +372,7 @@ export async function publishGame(rawOptions = {}) {
   if (options.inspect) {
     const inspection = await inspectProjectForPublish({
       target: options.target || ".",
-      projectDir: options.projectDir || ".",
+      projectDir: options.projectDir,
       token: options.token || "",
       apiBase: options.apiBase || "https://api.joinfoundry.xyz",
     });

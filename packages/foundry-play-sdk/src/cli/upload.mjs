@@ -103,7 +103,22 @@ export function packCleanZip(dirPath) {
   return Buffer.concat([...chunks, cd, end]);
 }
 
-async function apiJson(url, { method = "GET", token, body, headers = {} } = {}) {
+function summarizeErrorText(text, status) {
+  const raw = String(text || "").trim();
+  if (!raw) return `HTTP ${status}`;
+  if (/^<!doctype\s+html|^<html/i.test(raw)) {
+    const stripped = raw
+      .replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<script[\s\S]*?<\/script>/gi, " ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return stripped.slice(0, 220) || `Upstream gateway error (HTTP ${status})`;
+  }
+  return raw.slice(0, 400);
+}
+
+async function apiJson(url, { method = "GET", token, body, headers = {}, retryable = method === "GET" } = {}) {
   if (!token) {
     throw new Error(
       "Missing Foundry personal token. Pass --token <fdy_...> or set FOUNDRY_API_TOKEN. Create a token with Marketplace write access at https://joinfoundry.xyz/workspace/agents",
@@ -114,26 +129,41 @@ async function apiJson(url, { method = "GET", token, body, headers = {} } = {}) 
     ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
     ...headers,
   };
-  const res = await fetch(url, {
-    method,
-    headers: reqHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  let parsed = null;
-  try {
-    parsed = text ? JSON.parse(text) : null;
-  } catch {
-    parsed = null;
-  }
-  if (!res.ok) {
-    const msg = parsed?.error?.message || text || `HTTP ${res.status}`;
-    const err = new Error(`Foundry API error (${res.status}): ${msg}`);
+  const maxAttempts = retryable ? 3 : 1;
+  let lastError = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const res = await fetch(url, {
+      method,
+      headers: reqHeaders,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    let parsed = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+    if (res.ok) return parsed;
+
+    const msg = parsed?.error?.message || summarizeErrorText(text, res.status);
+    let pathLabel = "";
+    try {
+      pathLabel = ` [${method} ${new URL(url).pathname}]`;
+    } catch {
+      pathLabel = "";
+    }
+    const err = new Error(`Foundry API error (${res.status})${pathLabel}: ${msg}`);
     err.status = res.status;
     err.body = parsed;
+    lastError = err;
+    if (attempt < maxAttempts && [502, 503, 504].includes(res.status)) {
+      await delay(attempt * 1500);
+      continue;
+    }
     throw err;
   }
-  return parsed;
+  throw lastError;
 }
 
 const normalizeApiBase = (apiBase = "https://api.joinfoundry.xyz") => apiBase.replace(/\/+$/, "");
@@ -360,6 +390,7 @@ export async function uploadBuild({
     method: "POST",
     token,
     body: startBody,
+    retryable: true,
   });
   const completedParts = [...(start.parts || [])];
 
@@ -369,19 +400,30 @@ export async function uploadBuild({
       method: "POST",
       token,
       body: { part },
+      retryable: true,
     });
     const begin = (part - 1) * start.partSize;
     const slice = zipBuffer.subarray(begin, Math.min(zipBuffer.length, begin + start.partSize));
-    const put = await fetch(url, { method: "PUT", body: slice });
-    if (!put.ok) throw new Error(`Part ${part} PUT failed (${put.status})`);
-    const etag = (put.headers.get("etag") || "").replace(/"/g, "");
+    if (!quiet) {
+      console.log(`  Uploading part ${part}/${start.partCount} (${(slice.byteLength / (1024 * 1024)).toFixed(2)} MB)...`);
+    }
+    const put = await fetch(url, {
+      method: "PUT",
+      headers: { "Content-Length": String(slice.byteLength) },
+      body: slice,
+    });
+    if (!put.ok) throw new Error(`Part ${part}/${start.partCount} PUT failed (${put.status})`);
+    const etag = (put.headers.get("etag") || "").trim();
+    if (!etag) throw new Error(`Part ${part}/${start.partCount} did not return an ETag.`);
     completedParts.push({ number: part, etag });
   }
 
+  if (!quiet) console.log("Finalizing upload...");
   const done = await apiJson(`${base}/api/play/studio/uploads/${encodeURIComponent(start.id)}/complete`, {
     method: "POST",
     token,
     body: { parts: completedParts.sort((a, b) => a.number - b.number) },
+    retryable: true,
   });
 
   if (!wait) {

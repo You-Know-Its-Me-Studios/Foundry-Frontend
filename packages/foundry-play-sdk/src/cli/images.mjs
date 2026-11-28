@@ -160,6 +160,7 @@ export function scanProjectImages(projectDir, { maxDepth = 4, limit = 20 } = {})
     }
     for (const entry of entries) {
       if (SKIP_DIRS.has(entry.name) || entry.name.startsWith("._")) continue;
+      if (entry.isDirectory() && entry.name.startsWith(".")) continue;
       const full = join(dir, entry.name);
       if (entry.isDirectory()) {
         walk(full, depth + 1);
