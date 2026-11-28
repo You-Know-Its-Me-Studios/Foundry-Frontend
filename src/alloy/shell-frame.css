@@ -90,8 +90,7 @@ html[data-alloy-layout] body {
       "toolbar"
       "content";
   }
-  .alloy-app .alloy-spine,
-  .alloy-app .alloy-sidebar {
+  .alloy-app.alloy-layout:not([data-navigation="navigation"]) :is(.alloy-spine, .alloy-sidebar) {
     display: none;
   }
   /* Navigation as a full page: the spine runs across the top, the tree fills the rest. */
