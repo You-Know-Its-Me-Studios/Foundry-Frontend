@@ -1772,3 +1772,199 @@
     font-size: 16px;
   }
 }
+
+/* =========================================================================
+ * Product B · Alloy Precision Editing Bench Drafting Stream (Spec pp. 7–9)
+ * Eliminates social-feed pill chrome, frosted glass blur, and detached rounded cards.
+ * Full-viewport flush 2-pane bench: drafting log stream + docked 336px right inspector
+ * separated by a continuous 1px steel seam, 32px top-ruled tabs, 3px dense controls.
+ * ========================================================================= */
+.alloy-app .alloy-page.alloy-home-shell {
+  padding: 0;
+  max-width: none;
+  background: var(--alloy-bg);
+}
+
+.alloy-app .alloy-home-layout {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  gap: 0;
+  justify-content: stretch;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container alloy-home (min-width: 1040px) {
+  .alloy-app .alloy-home-layout {
+    grid-template-columns: minmax(0, 1fr) 336px;
+  }
+  .alloy-app .alloy-home-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border-left: 1px solid var(--alloy-border);
+    background: var(--alloy-sidebar);
+    min-height: 100%;
+    position: sticky;
+    top: 0;
+  }
+}
+
+.alloy-app .alloy-home-stream {
+  gap: 0;
+  padding: 0;
+  min-width: 0;
+  background: var(--alloy-bg);
+}
+
+/* Opaque 44px+ drafting toolbar header (zero frosted blur!) */
+.alloy-app .alloy-home-top {
+  padding: 10px 16px;
+  gap: 8px;
+  background: var(--alloy-sidebar);
+  border-bottom: 1px solid var(--alloy-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 32px Bench Instrument Tabs with 2px Active TOP Line (Spec p. 7) */
+.alloy-app .alloy-home-tabs {
+  border: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: var(--alloy-bg);
+}
+.alloy-app .alloy-home-tabs > button {
+  min-height: 32px;
+  border-radius: 0;
+  border-top: 2px solid transparent;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--alloy-secondary);
+}
+.alloy-app .alloy-home-tabs > button[aria-selected="true"] {
+  background: var(--alloy-surface);
+  color: var(--alloy-text);
+  border-top-color: var(--alloy-accent);
+}
+
+/* 3px Dense Filter Controls (zero 999px pills!) */
+.alloy-app .alloy-home-pills {
+  gap: 6px;
+}
+.alloy-app .alloy-home-pills > button {
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--alloy-border);
+  border-radius: 3px;
+  background: var(--alloy-bg);
+  color: var(--alloy-secondary);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 500;
+}
+.alloy-app .alloy-home-pills > button[aria-pressed="true"] {
+  border-color: var(--alloy-accent);
+  background: var(--alloy-accent);
+  color: var(--alloy-accent-ink);
+}
+
+/* 3px Dense Bench Search Field (zero 999px search pill!) */
+.alloy-app .alloy-home-search {
+  min-height: 32px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: 3px;
+  background: var(--alloy-input);
+}
+.alloy-app .alloy-home-search input {
+  min-height: 30px;
+  font-size: 13px;
+}
+.alloy-app .alloy-home-search > button {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+}
+
+.alloy-app .alloy-home-back {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: 3px;
+  background: var(--alloy-surface);
+  font-size: 13px;
+}
+
+/* Flush drafting log stream & composer (0px panes, 1px hairline dividers, zero floating rounded cards) */
+.alloy-app .alloy-home-list,
+.alloy-app .alloy-home-activity {
+  gap: 0;
+}
+.alloy-app .alloy-home-composer,
+.alloy-app .alloy-home-post,
+.alloy-app .alloy-home-profile,
+.alloy-app .alloy-home-rail-card,
+.alloy-app .alloy-home-activity-row {
+  border: 0;
+  border-bottom: 1px solid var(--alloy-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.alloy-app .alloy-home-composer {
+  background: var(--alloy-surface);
+  padding: 14px 16px;
+}
+.alloy-app .alloy-home-post {
+  padding: 14px 16px;
+  max-width: 100%;
+}
+.alloy-app .alloy-home-post-body {
+  max-width: 76ch;
+  font-size: 15px;
+  line-height: 23px;
+}
+.alloy-app .alloy-home-post-time,
+.alloy-app .alloy-home-post-handle {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+}
+.alloy-app .alloy-home-rail-card {
+  border: 1px solid var(--alloy-border);
+  background: var(--alloy-surface);
+  padding: 12px;
+}
+.alloy-app .alloy-home-rail-card h2,
+.alloy-app .alloy-home-rail-card h3 {
+  font-family: "Barlow Semi Condensed", "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.alloy-app .alloy-home-embed,
+.alloy-app .alloy-home-code,
+.alloy-app .alloy-home-media {
+  border-radius: 3px;
+  border: 1px solid var(--alloy-border);
+}
+.alloy-app .alloy-home-searching {
+  border-radius: 0;
+  border-bottom: 1px solid var(--alloy-border);
+  background: var(--alloy-sidebar);
+}
+
+/* Signed-out Alloy Public Bench Bar */
+.alloy-public-header {
+  height: 44px;
+  padding: 0 16px;
+  background: var(--alloy-sidebar);
+  border-bottom: 1px solid var(--alloy-border);
+}
+.alloy-public-header .alloy-primary,
+.alloy-public-header .alloy-secondary {
+  min-height: 32px;
+  border-radius: 3px;
+  font-size: 13px;
+}

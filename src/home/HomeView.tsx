@@ -22,6 +22,7 @@ import {
   Stack
 } from "@/components/icons";
 import { SectionLoader } from "../components/loading/Loaders";
+import { PLAY_ORIGIN } from "../domain/origins";
 
 const waveformBars = exampleWaveform.map((peak, index) => {
   const height = 8 + peak * 108;
@@ -31,14 +32,12 @@ const waveformBars = exampleWaveform.map((peak, index) => {
 });
 
 /** Owned sample audio and sample feedback, never a live member workspace. */
-function CollaborationExample() {
+function CollaborationExample({ compact = false }: { compact?: boolean }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [ready, setReady] = useState(false),
     [playing, setPlaying] = useState(false),
     [pending, setPending] = useState(false),
     [error, setError] = useState("");
-  // The played part of the waveform follows the audio each frame. It is drawn through refs, so
-  // the bars are not re-rendered sixty times a second.
   const played = useRef<SVGRectElement>(null),
     playhead = useRef<SVGLineElement>(null),
     seekTo = useRef<number | undefined>(undefined);
@@ -91,8 +90,6 @@ function CollaborationExample() {
     }
     await start();
   };
-  /** Clicking or tapping the waveform moves playback there. Before the audio has loaded, it
-   * starts playing from that point. */
   const seek = (clientX: number, target: SVGSVGElement) => {
     const player = audio.current;
     if (!player || !ready) return;
@@ -108,7 +105,7 @@ function CollaborationExample() {
     void start();
   };
   return (
-    <figure className="foundry-collaboration-example">
+    <figure className={`foundry-collaboration-example${compact ? " is-lead-plate" : ""}`}>
       <div
         className="foundry-example-frame"
         data-surface="alloy"
@@ -118,26 +115,28 @@ function CollaborationExample() {
       >
         <div className="foundry-example-toolbar">
           <span className="foundry-example-brand">
-            <img src="/media/alloy-mark.svg?v=copper" alt="" width="24" height="24" />
+            <img src="/media/alloy-mark.svg?v=copper" alt="" width="20" height="20" />
             Alloy
           </span>
           <span className="foundry-example-project">Night Signal / Workbench</span>
         </div>
         <div className="foundry-example-workspace">
-          <div className="foundry-example-sidebar">
-            <span>
-              <ChatCircle size={18} />
-              Discussion
-            </span>
-            <span className="is-current">
-              <Stack size={18} />
-              Workbench
-            </span>
-            <span>
-              <CheckCircle size={18} />
-              Tasks
-            </span>
-          </div>
+          {!compact && (
+            <div className="foundry-example-sidebar">
+              <span>
+                <ChatCircle size={16} />
+                Discussion
+              </span>
+              <span className="is-current">
+                <Stack size={16} />
+                Workbench
+              </span>
+              <span>
+                <CheckCircle size={16} />
+                Tasks
+              </span>
+            </div>
+          )}
           <div className="foundry-example-main">
             <div className="foundry-example-heading">
               <span>Audio contribution</span>
@@ -179,7 +178,7 @@ function CollaborationExample() {
                   aria-pressed={playing}
                   onClick={() => void toggle()}
                 >
-                  {playing ? <Pause size={20} weight="fill" /> : <Play size={20} weight="fill" />}
+                  {playing ? <Pause size={18} weight="fill" /> : <Play size={18} weight="fill" />}
                 </button>
                 <svg
                   viewBox="0 0 640 150"
@@ -217,9 +216,9 @@ function CollaborationExample() {
               )}
             </div>
             <div className="foundry-contribution-feedback">
-              <ChatCircle size={20} />
+              <ChatCircle size={18} />
               <div>
-                <small>Feedback</small>
+                <small>Anchored feedback</small>
                 <p>“Keep the dial clicks clear.”</p>
                 <span>The next iteration separates the dial layer from the room tone.</span>
               </div>
@@ -227,32 +226,38 @@ function CollaborationExample() {
           </div>
         </div>
       </div>
-      <figcaption>Sample workspace preview</figcaption>
+      <figcaption>
+        <strong>Plate I · Alloy Workbench.</strong> Playable audio iteration with pinned revision
+        feedback inside a private team bench.
+      </figcaption>
     </figure>
   );
 }
 
-const pillars = [
+const dispatches = [
   {
-    title: "Marketplace",
+    index: "02",
+    kicker: "Learning & Reference",
+    title: "Courses built around shipping work",
     summary:
-      "Sell and download dev tools, agent hooks and MCPs, game kits, and apps. Every download is inspected by Package X-Ray, and paid sales pay out directly through Stripe.",
+      "Structured lessons, inspectable code and asset files, and practical project checkpoints authored by working engineers and artists.",
+    links: [{ to: "/learning/courses", label: "Explore Courses" }]
+  },
+  {
+    index: "03",
+    kicker: "Marketplace & Package X-Ray",
+    title: "Inspectable dev tools, hooks, and game kits",
+    summary:
+      "Every download runs through Package X-Ray file inspection before delivery. Paid releases pay out directly to creators through Stripe.",
     links: [{ to: "/marketplace", label: "Browse Marketplace" }]
   },
   {
-    title: "Alloy Workspaces",
+    index: "04",
+    kicker: "Alloy Workspaces",
+    title: "One bench for rooms, boards, and reviews",
     summary:
-      "Team chat, Kanban with file scope locks, Workbench reviews, and session handoffs for coding agents over MCP.",
-    links: [{ to: "/help/foundry/how-it-works", label: "See How Foundry and Alloy Work" }]
-  },
-  {
-    title: "Learning & Projects",
-    summary:
-      "Practical, hands-on courses, build teams with open roles, and profiles that show a verifiable record of shipped work.",
-    links: [
-      { to: "/learning/courses", label: "Explore Courses" },
-      { to: "/projects", label: "Browse Projects" }
-    ]
+      "Move accepted teammates straight into a dedicated Alloy workspace with Kanban scope locks, revision diffs, and MCP session handoffs.",
+    links: [{ to: "/help/foundry/how-it-works", label: "How Foundry & Alloy Work" }]
   }
 ];
 
@@ -261,6 +266,7 @@ export type HomePeopleState =
   | { status: "empty" }
   | { status: "error"; retry?: () => void }
   | { status: "populated"; content: ReactNode };
+
 export function HomePeople({ state }: { state: HomePeopleState }) {
   if (state.status === "loading") return <SectionLoader label="Loading People…" />;
   if (state.status === "empty")
@@ -282,6 +288,8 @@ export function HomePeople({ state }: { state: HomePeopleState }) {
     );
   return <>{state.content}</>;
 }
+
+/** Product A · Foundry Front Page ("Composed like a front page", Spec pp. 4-5). */
 export function HomeView({
   start,
   hero,
@@ -295,11 +303,9 @@ export function HomeView({
 }: {
   start: string;
   hero: ReactNode;
-  /** A live recruiting project shown beside the hero on wide screens. */
   spotlight?: ReactNode;
   peopleState?: HomePeopleState;
   nextSteps?: ReactNode;
-  /** Recruiting projects beyond the spotlight; the project window is left out when there are none. */
   showcase?: ReactNode;
   query?: string;
   onQueryChange?: ChangeEventHandler<HTMLInputElement>;
@@ -307,39 +313,62 @@ export function HomeView({
 }) {
   return (
     <div className="foundry-home-page">
+      {/* Editorial Front-Page Folio Bar */}
+      <div className="foundry-folio-bar">
+        <div className="foundry-folio-inner">
+          <span>Edition · Public Evidence &amp; Role Index</span>
+          <nav aria-label="Jump to front-page sections">
+            <a href="#foundry-discovery-title">Open Roles</a>
+            <a href="#home-people">Creators</a>
+            <Link to="/marketplace">Shop</Link>
+            <a href={PLAY_ORIGIN}>Foundry Play</a>
+          </nav>
+        </div>
+      </div>
+
+      {/* 12-Column Asymmetric 7:5 Front-Page Lead Spread */}
       <div className="foundry-home-opening">
         <div className="foundry-home-opening-row">
           {hero}
-          {spotlight}
+          {spotlight ? (
+            spotlight
+          ) : (
+            <aside
+              className="foundry-home-spotlight foundry-home-lead-dossier"
+              aria-label="Featured Workbench Specimen"
+            >
+              <div className="foundry-dossier-head">
+                <span>Featured Specimen</span>
+                <Link to="/help/foundry/how-it-works">
+                  Inspect Alloy <ArrowUpRight size={14} />
+                </Link>
+              </div>
+              <CollaborationExample compact />
+            </aside>
+          )}
         </div>
       </div>
+
+      {/* Main 1440px Broadsheet Below the 3px+1px Double Rule */}
       <div className="foundry-home-shell">
+        {nextSteps && <div className="foundry-home-next-steps">{nextSteps}</div>}
+
+        {/* Asymmetric 7:5 Broadsheet Spread: Open-Role Index (7 cols) + Learning & Shop Column (5 cols) */}
         <section
-          className="foundry-home-resources"
-          aria-label="Marketplace, Alloy, Learning and Projects"
+          className="foundry-front-spread"
+          aria-labelledby="foundry-discovery-title"
         >
-          {pillars.map(pillar => (
-            <article className="foundry-home-pillar" key={pillar.title}>
-              <h2>{pillar.title}</h2>
-              <p>{pillar.summary}</p>
-              <div className="foundry-home-pillar-links">
-                {pillar.links.map(link => (
-                  <Link className="foundry-home-link" to={link.to} key={link.to}>
-                    {link.label} <ArrowRight size={18} />
-                  </Link>
-                ))}
+          <div className="foundry-front-roles">
+            <div className="foundry-window-heading">
+              <div>
+                <p className="foundry-home-kicker">01 · Open Roles &amp; Active Builds</p>
+                <h2 id="foundry-discovery-title">Clear roles, real work, direct collaboration.</h2>
               </div>
-            </article>
-          ))}
-        </section>
-        <section className="foundry-home-discovery" aria-labelledby="foundry-discovery-title">
-          <div className="foundry-section-copy">
-            <p className="foundry-home-kicker">Built Around Shipping</p>
-            <h2 id="foundry-discovery-title">
-              Clear roles, real work, <br />
-              direct collaboration.
-            </h2>
-            <p>
+              <Link to="/projects">
+                View All <ArrowUpRight size={16} />
+              </Link>
+            </div>
+            <p className="foundry-spread-lede">
               Publish a project brief with explicit scope and terms, inspect real portfolios before
               inviting collaborators, and move straight into a dedicated Alloy workspace.
             </p>
@@ -376,75 +405,108 @@ export function HomeView({
                 All Projects <ArrowRight size={14} />
               </Link>
             </nav>
-            <Link className="foundry-home-link" to="/people">
-              Discover People <ArrowRight size={18} />
-            </Link>
-          </div>
-          {showcase && (
-            <div className="foundry-discovery-window">
-              <div className="foundry-window-heading">
-                <h3>
-                  <Folder size={20} />
-                  Explore Projects
-                </h3>
-                <Link to="/projects">
-                  View All <ArrowUpRight size={16} />
-                </Link>
+            {showcase && (
+              <div className="foundry-home-featured">
+                <div className="foundry-subindex-head">
+                  <h3>
+                    <Folder size={18} />
+                    Recruiting Now
+                  </h3>
+                  <Link to="/projects">Browse Index</Link>
+                </div>
+                {showcase}
               </div>
-              <div className="foundry-home-featured">{showcase}</div>
-            </div>
-          )}
+            )}
+          </div>
+
+          <aside
+            className="foundry-front-sidebar"
+            aria-label="Learning, Marketplace and Alloy"
+          >
+            {dispatches.map(item => (
+              <article className="foundry-dispatch-item" key={item.index}>
+                <div className="foundry-dispatch-meta">
+                  <span className="foundry-dispatch-num">{item.index}</span>
+                  <span>{item.kicker}</span>
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.summary}</p>
+                <div className="foundry-dispatch-links">
+                  {item.links.map(link => (
+                    <Link className="foundry-home-link" to={link.to} key={link.to}>
+                      {link.label} <ArrowRight size={16} />
+                    </Link>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </aside>
         </section>
+
+        {/* Full-Width Broadsheet Contributor Directory: People Behind the Work */}
         {peopleState.status !== "empty" && (
           <section className="foundry-home-people" aria-labelledby="home-people">
             <div className="foundry-window-heading">
-              <h2 id="home-people">People Behind the Work</h2>
+              <div>
+                <p className="foundry-home-kicker">05 · Verified Portfolios &amp; Credits</p>
+                <h2 id="home-people">People Behind the Work</h2>
+              </div>
               <Link to="/people">
                 Explore People <ArrowRight size={18} />
               </Link>
             </div>
-            <div className="browse-grid">
+            <div className="foundry-home-people-columns">
               <HomePeople state={peopleState} />
             </div>
           </section>
         )}
-        <section
-          className="foundry-home-collaboration"
-          aria-labelledby="foundry-collaboration-heading"
-        >
-          <div className="foundry-section-copy">
-            <p className="foundry-home-kicker">Alloy · Shared Team Workspace</p>
-            <h2 id="foundry-collaboration-heading">
-              Discussions, files, and <br />
-              tasks in one place.
-            </h2>
-            <p>
-              Keep versioned builds, audio/image feedback, room threads, and task boards together in
-              Alloy without juggling five disconnected tools.
-            </p>
-          </div>
-          <CollaborationExample />
-        </section>
-        <div className="foundry-home-next-steps">{nextSteps}</div>
-        <section className="foundry-home-closing" aria-labelledby="foundry-closing-heading">
+
+        {/* Dedicated Alloy Workbench Feature (only when lead plate showed a project spotlight) */}
+        {spotlight && (
+          <section
+            className="foundry-home-collaboration"
+            aria-labelledby="foundry-collaboration-heading"
+          >
+            <div className="foundry-section-copy">
+              <p className="foundry-home-kicker">06 · Alloy Precision Bench</p>
+              <h2 id="foundry-collaboration-heading">
+                Discussions, files, and decisions on one continuous bench.
+              </h2>
+              <p>
+                Keep versioned builds, timestamped audio and image feedback, room threads, and
+                file-scoped task boards together inside Alloy without losing context across tools.
+              </p>
+              <Link className="foundry-home-link" to="/help/foundry/how-it-works">
+                See How Foundry and Alloy Work <ArrowRight size={16} />
+              </Link>
+            </div>
+            <CollaborationExample />
+          </section>
+        )}
+      </div>
+
+      {/* Full-Bleed Toned Closing Colophon Band */}
+      <section className="foundry-home-closing-band" aria-labelledby="foundry-closing-heading">
+        <div className="foundry-home-closing">
           <div className="foundry-home-closing-copy">
-            <p className="foundry-home-kicker">Start for Free</p>
-            <h2 id="foundry-closing-heading">Ready to build and ship?</h2>
+            <p className="foundry-home-kicker">Open for Independent Builders</p>
+            <h2 id="foundry-closing-heading">Publish your brief, ship your tool, or open a game.</h2>
             <p>
-              Start a project, open a free storefront, or browse developer tools and assets on
-              Foundry.
+              One account carries your profile across Foundry, your team workspace in Alloy, and
+              playable browser releases on Foundry Play.
             </p>
           </div>
           <div className="foundry-home-actions">
             <Link className="button large" to={start}>
               Start a Project <ArrowRight size={18} />
             </Link>
-            <Link className="button large subtle" to="/marketplace">
+            <Link className="text-link" to="/marketplace">
               Browse Marketplace <ArrowRight size={18} />
             </Link>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
+
       <FoundryFooter marketing />
     </div>
   );

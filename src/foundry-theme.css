@@ -617,3 +617,72 @@ td {
 img {
   transition: none;
 }
+
+/* Editorial flat ruled Foundry panels & shared primitives (zero rounded shadow cards) */
+.sidebar-box,
+.commerce-purchase-panel,
+.commerce-plan,
+.next-block,
+.attention-card,
+.application-panel,
+.authentication-card,
+.summary-card,
+.creator-analytics-card {
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--text);
+  border-radius: 0;
+  background: var(--foundry-nav);
+  box-shadow: none;
+}
+
+.evidence-card,
+.role-card,
+.dashboard-project,
+.commerce-library-card,
+.portfolio-item {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.tab-bar {
+  border-bottom: 1px solid var(--line);
+}
+.tab-bar a,
+.tab-bar button {
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+.tab-bar a.active,
+.tab-bar a[aria-current="page"],
+.tab-bar button[aria-selected="true"] {
+  border-bottom-color: var(--foundry-accent);
+  color: var(--text);
+  background: transparent;
+}
+
+.toast {
+  border: 1px solid var(--control-boundary);
+  border-top: 3px solid var(--text);
+  border-radius: 0;
+  background: var(--foundry-floating);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.empty {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.tags span,
+.choice-chip {
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}

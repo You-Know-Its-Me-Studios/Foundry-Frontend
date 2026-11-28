@@ -3812,11 +3812,12 @@
 }
 
 .play-dock-menu {
+  pointer-events: auto;
   position: fixed;
   bottom: 92px;
   right: max(16px, calc(50% - 280px));
   top: auto;
-  z-index: 60;
+  z-index: 65;
   width: min(320px, calc(100vw - 32px));
   padding: 0;
   border: 2px solid #a794b9;

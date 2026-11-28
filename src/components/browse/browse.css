@@ -480,15 +480,16 @@
   border-top: 1px solid var(--line);
 }
 
-/* Each catalog row: borderless on 3 sides, single 1px bottom baseline divider, 16px vertical padding */
-.browse-card:where(:not(.project-spotlight-card)) {
+/* Each catalog media row: borderless on 3 sides, single 1px bottom baseline divider, 18px vertical padding.
+ * Explicitly excludes .browse-person-card, .project-spotlight-card, and .browse-card-compact so they own their grids cleanly. */
+.browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) {
   min-width: 0;
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
   column-gap: 16px;
   row-gap: 6px;
   align-items: start;
-  padding: 16px 0;
+  padding: 18px 0;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
@@ -496,52 +497,59 @@
   box-shadow: none;
 }
 
-@media (min-width: 600px) {
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) {
-    grid-template-columns: 112px minmax(0, 1fr) 176px;
+@media (min-width: 720px) {
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) {
+    grid-template-columns: 140px minmax(0, 1fr) minmax(168px, 224px);
     column-gap: 24px;
     row-gap: 6px;
-    padding: 18px 0;
+    padding: 20px 0;
   }
 }
 
-/* Left specimen column (112x84 desktop / 72x72 mobile) */
-.browse-card:where(:not(.project-spotlight-card)) > .browse-media-frame,
-.browse-card:where(:not(.project-spotlight-card)) > .browse-media {
+/* Left specimen column (140x105 4:3 desktop / 72x72 mobile) */
+.browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-media-frame,
+.browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-media {
   grid-column: 1;
-  grid-row: 1 / span 6;
+  grid-row: 1 / span 7;
   margin: 0;
 }
 
-/* Center editorial column: title + description + secondary */
-.browse-card:where(:not(.project-spotlight-card)) > :not(.browse-media-frame):not(.browse-media) {
+/* Center editorial column: title, byline, description, metadata */
+.browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > :not(.browse-media-frame):not(.browse-media) {
   grid-column: 2;
+  min-width: 0;
 }
 
-/* Right metadata / price / action column at >=600px */
-@media (min-width: 600px) {
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) > .browse-card-price,
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) > .browse-project-roles,
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) > .browse-card-actions,
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) > .project-pulse,
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) > .browse-card-footer {
+/* Right metadata / price / roles / action column at >=720px */
+@media (min-width: 720px) {
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-card-price,
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-project-roles,
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-card-actions {
     grid-column: 3;
     justify-self: end;
     text-align: right;
   }
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) > .browse-card-title {
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-card-title {
     grid-row: 1;
   }
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) > .browse-card-price {
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-card-price {
     grid-row: 1;
     align-self: baseline;
+  }
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-project-roles {
+    grid-row: 1 / span 4;
+    align-self: start;
+  }
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) > .browse-card-actions {
+    grid-row: 2 / span 2;
+    align-self: start;
   }
 }
 
 .browse-media-frame {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .browse-media {
@@ -556,10 +564,10 @@
   margin: 0;
 }
 
-@media (min-width: 600px) {
-  .browse-card:where(:not(.project-spotlight-card, .browse-card-compact)) .browse-media {
-    width: 112px;
-    height: 84px;
+@media (min-width: 720px) {
+  .browse-card:where(:not(.project-spotlight-card, .browse-person-card, .browse-card-compact)) .browse-media {
+    width: 140px;
+    height: 105px;
     aspect-ratio: 4 / 3;
   }
 }
@@ -663,12 +671,12 @@
   background: transparent;
 }
 
-/* People directory rows — flat ruled broadsheet list */
+/* People directory rows — full-width flat ruled broadsheet ledger (zero column collision!) */
 .browse-person-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px 24px;
-  padding: 18px 0;
+  gap: 10px 32px;
+  padding: 20px 0;
   border: 0;
   border-bottom: 1px solid var(--line);
   border-radius: 0;
@@ -678,19 +686,37 @@
 }
 @media (min-width: 760px) {
   .browse-person-card {
-    grid-template-columns: minmax(0, 1fr) 220px;
+    grid-template-columns: minmax(0, 1fr) minmax(200px, auto);
     align-items: start;
   }
-  .browse-person-card > .browse-person-signals,
-  .browse-person-card > .browse-card-actions {
-    grid-column: 2;
-    justify-self: end;
-    text-align: right;
+  .browse-person-card > .browse-person-header {
+    grid-column: 1;
+    grid-row: 1;
   }
-  .browse-person-card > .browse-person-header,
-  .browse-person-card > .browse-card-description,
+  .browse-person-card > .browse-card-description {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: 66px;
+  }
   .browse-person-card > .browse-person-tags {
     grid-column: 1;
+    grid-row: 3;
+    padding-left: 66px;
+  }
+  .browse-person-card > .browse-person-signals {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    text-align: right;
+    align-self: center;
+  }
+  .browse-person-card > .browse-card-actions {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    justify-self: end;
+    justify-content: flex-end;
+    text-align: right;
+    align-self: start;
   }
 }
 
@@ -699,6 +725,7 @@
   grid-template-columns: 52px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
+  min-width: 0;
 }
 
 .browse-person-header .avatar.portrait {
@@ -715,7 +742,16 @@
   font-weight: 500;
   line-height: 30px;
   margin: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+.browse-person-header h2 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.browse-person-header h2 a:hover {
+  color: var(--foundry-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .browse-person-header .save-control {

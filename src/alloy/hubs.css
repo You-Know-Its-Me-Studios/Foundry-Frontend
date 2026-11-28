@@ -173,13 +173,15 @@
   align-items: center;
   justify-content: center;
   width: fit-content;
-  padding: 3px 13px;
-  border-radius: 999px;
-  background: var(--alloy-border, #ffffff);
-  color: var(--alloy-text);
-  font-size: var(--alloy-meta-size);
+  padding: 2px 8px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: 3px;
+  background: var(--alloy-bg);
+  color: var(--alloy-secondary);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 16px;
 }
 .alloy-app .alloy-hub-card-main p {
   margin: 6px 0 0;

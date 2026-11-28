@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
   type FormEvent
 } from "react";
@@ -187,6 +188,7 @@ function ArcadeBottomDock() {
     location = useLocation(),
     signIn = useSignIn();
   const [menuOpen, setMenuOpen] = useState(false);
+  const dockRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -197,8 +199,17 @@ function ArcadeBottomDock() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
     };
+    const onPointerDown = (event: PointerEvent) => {
+      if (dockRef.current && !dockRef.current.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [menuOpen]);
 
   const signOut = async () => {
@@ -219,7 +230,7 @@ function ArcadeBottomDock() {
     new URLSearchParams(location.search).get("multiplayer") === "1";
 
   return (
-    <div className="play-dock-wrap">
+    <div className="play-dock-wrap" ref={dockRef}>
       <nav className="play-dock" aria-label="Arcade navigation">
         <NavLink className="play-dock-item" to={playPath("/")} end>
           <GameController size={20} aria-hidden="true" />
@@ -239,49 +250,20 @@ function ArcadeBottomDock() {
         </NavLink>
         <div className="play-dock-account">
           {profile ? (
-            <>
-              <button
-                type="button"
-                className="play-dock-item play-dock-account-trigger"
-                aria-expanded={menuOpen}
-                aria-haspopup="menu"
-                aria-label={`Account, ${profile.name}`}
-                onClick={() => setMenuOpen(open => !open)}
-              >
-                <FamilyAccountPortrait
-                  name={profile.name}
-                  avatarMediaId={profile.avatarMediaId}
-                />
-                <span>Account</span>
-              </button>
-              {menuOpen && (
-                <div className="play-menu play-dock-menu" role="menu" aria-label="Account menu">
-                  <div className="play-menu-identity">
-                    <FamilyAccountPortrait
-                      name={profile.name}
-                      avatarMediaId={profile.avatarMediaId}
-                    />
-                    <div>
-                      <strong>{profile.name}</strong>
-                      {profile.handle && <small>@{profile.handle}</small>}
-                    </div>
-                  </div>
-                  <FamilySwitchProduct current="play" onSelect={() => setMenuOpen(false)} />
-                  <div className="play-menu-links">
-                    <Link role="menuitem" to={playPath("/account")}>
-                      Play Account &amp; Pass
-                    </Link>
-                    <Link role="menuitem" to={playPath("/notifications")}>
-                      Notifications{unread ? ` (${unread})` : ""}
-                    </Link>
-                    <button role="menuitem" type="button" onClick={signOut}>
-                      Sign Out
-                    </button>
-                  </div>
-                  <FamilyOwnershipLine onNavigate={() => setMenuOpen(false)} />
-                </div>
-              )}
-            </>
+            <button
+              type="button"
+              className="play-dock-item play-dock-account-trigger"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              aria-label={`Account, ${profile.name}`}
+              onClick={() => setMenuOpen(open => !open)}
+            >
+              <FamilyAccountPortrait
+                name={profile.name}
+                avatarMediaId={profile.avatarMediaId}
+              />
+              <span>Account</span>
+            </button>
           ) : (
             <button type="button" className="play-dock-item" onClick={signIn}>
               <FamilyAccountPortrait name="?" />
@@ -290,6 +272,34 @@ function ArcadeBottomDock() {
           )}
         </div>
       </nav>
+      {/* Sibling of .play-dock (outside clip-path) so the Account menu opens freely above the dock */}
+      {profile && menuOpen && (
+        <div className="play-menu play-dock-menu" role="menu" aria-label="Account menu">
+          <div className="play-menu-identity">
+            <FamilyAccountPortrait
+              name={profile.name}
+              avatarMediaId={profile.avatarMediaId}
+            />
+            <div>
+              <strong>{profile.name}</strong>
+              {profile.handle && <small>@{profile.handle}</small>}
+            </div>
+          </div>
+          <FamilySwitchProduct current="play" onSelect={() => setMenuOpen(false)} />
+          <div className="play-menu-links">
+            <Link role="menuitem" to={playPath("/account")}>
+              Play Account &amp; Pass
+            </Link>
+            <Link role="menuitem" to={playPath("/notifications")}>
+              Notifications{unread ? ` (${unread})` : ""}
+            </Link>
+            <button role="menuitem" type="button" onClick={signOut}>
+              Sign Out
+            </button>
+          </div>
+          <FamilyOwnershipLine onNavigate={() => setMenuOpen(false)} />
+        </div>
+      )}
     </div>
   );
 }
@@ -307,6 +317,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
     location = useLocation(),
     signIn = useSignIn();
   const [menu, setMenu] = useState(false);
+  const studioMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMenu(false);
@@ -317,8 +328,17 @@ function StudioShell({ children }: { children: React.ReactNode }) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenu(false);
     };
+    const onPointerDown = (event: PointerEvent) => {
+      if (studioMenuRef.current && !studioMenuRef.current.contains(event.target as Node)) {
+        setMenu(false);
+      }
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
   }, [menu]);
 
   const profile = me?.signedIn ? me.profile : null;
@@ -386,7 +406,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
             </Link>
 
             {profile ? (
-              <div className="play-account">
+              <div className="play-account" ref={studioMenuRef}>
                 <button
                   type="button"
                   className="studio-account-trigger"

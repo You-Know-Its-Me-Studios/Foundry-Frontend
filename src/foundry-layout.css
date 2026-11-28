@@ -1,102 +1,88 @@
-/* Product A · Foundry layout grid (Page 4):
- * Page max 1440px including margins.
- * 320-599: 16px margins, 1 column.
- * 600-959: 28px margins, 6 columns, 20px gaps.
- * 960-1599: 48px margins, 12 columns, 24px gaps.
- * 1600-2560: centered 1440px editorial sheet.
+/* Product A · Foundry Editorial Broadsheet Grid & Sheet Container (Page 4).
+ * Max 1440px centered sheet (including margins).
+ * 320-599: 16px margins, 1 col | 600-959: 28px margins, 6 cols | 960-1599: 48px margins, 12 cols | >=1600: centered 1440px sheet.
  */
-
-:root {
-  --foundry-layout-max: 1440px;
+.app-content[data-application="foundry"] {
+  --foundry-layout-width: 100%;
+  --foundry-layout-max-width: 1440px;
   --foundry-layout-gutter: 16px;
-  --foundry-grid-gap: 20px;
-  --foundry-section-gap: 40px;
-  --site-header-height: 104px;
+  --foundry-grid-gap: 16px;
+  min-width: 0;
 }
 
 @media (min-width: 600px) {
-  :root {
+  .app-content[data-application="foundry"] {
     --foundry-layout-gutter: 28px;
     --foundry-grid-gap: 20px;
-    --site-header-height: 128px;
   }
 }
 
 @media (min-width: 960px) {
-  :root {
+  .app-content[data-application="foundry"] {
     --foundry-layout-gutter: 48px;
     --foundry-grid-gap: 24px;
-    --foundry-section-gap: 64px;
   }
 }
 
-.container,
-.page-frame,
-.page-shell,
-.browse-page {
-  width: 100%;
-  max-width: var(--foundry-layout-max);
-  margin-inline: auto;
+/* The home page lays out its own full-bleed broadsheet bands (home.css). */
+.app-content[data-application="foundry"]:not(.foundry-home-content) {
   padding-inline: var(--foundry-layout-gutter);
 }
 
-.page-frame {
-  padding-top: 32px;
-  padding-bottom: 64px;
+.app-content[data-application="foundry"]:not(.foundry-home-content) > main,
+.page-frame[data-layout="discovery"] {
+  max-width: 1440px;
+  margin-inline: auto;
+  min-width: 0;
+  width: 100%;
 }
 
-.page-head {
+.app-content[data-application="foundry"][data-workspace] > main {
+  min-height: calc(100svh - var(--site-header-height, 128px));
+  max-width: 1440px;
+  margin-inline: 0;
+}
+
+.app-content[data-application="foundry"]:has(.workspace-frame) > main,
+.app-content[data-application="foundry"] .workspace-frame {
+  max-width: 1440px;
+  margin-inline: 0;
+}
+
+.app-content .container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.container.narrow {
+  max-width: 760px;
+}
+
+/* Catalog indices render as flat ruled vertical lists rather than boxed multi-column cards */
+.project-grid:not(.two),
+.course-catalog-grid,
+.learning-grid,
+.storefront-gallery,
+.market-library-grid {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 24px;
-  padding-bottom: 24px;
-  margin-bottom: 32px;
-  border-bottom: 3px solid var(--text);
-  position: relative;
-}
-.page-head::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -7px;
-  height: 1px;
-  background: var(--text);
-}
-.page-head p {
-  max-width: 66ch;
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 18px;
-  line-height: 28px;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--line);
 }
 
-/* Detail + Sticky Terms 8:4 editorial spread (4:2 at 760-959, stacked <760) */
-.foundry-detail-spread,
-.market-product-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-  align-items: start;
+.browse-results {
+  min-width: 0;
 }
-@media (min-width: 760px) {
-  .foundry-detail-spread,
-  .market-product-layout {
-    grid-template-columns: minmax(0, 4fr) minmax(260px, 2fr);
-    gap: 24px;
-  }
-  .foundry-detail-terms,
-  .market-product-purchase {
-    position: sticky;
-    top: calc(var(--site-header-height) + 24px);
-  }
-}
-@media (min-width: 960px) {
-  .foundry-detail-spread,
-  .market-product-layout {
-    grid-template-columns: minmax(0, 8fr) minmax(300px, 4fr);
-    gap: 40px;
-  }
+
+:is(
+    .project-grid:not(.two),
+    .course-catalog-grid,
+    .learning-grid,
+    .storefront-gallery,
+    .market-library-grid
+  )
+  > * {
+  max-width: none;
+  width: 100%;
 }

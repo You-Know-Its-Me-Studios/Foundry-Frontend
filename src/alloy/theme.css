@@ -330,3 +330,46 @@ html[data-surface="alloy"][data-theme="dark"] body,
   color: var(--alloy-secondary);
   cursor: not-allowed;
 }
+
+/* Account & security views inside Alloy follow Alloy's dense type & row scale */
+.alloy-app
+  .account-page
+  :is(
+    .account-settings-help,
+    .account-email,
+    .account-provider-row > strong,
+    .account-section-navigation a,
+    .account-section-chooser summary,
+    .account-section-chooser a
+  ) {
+  font-size: var(--alloy-body-size);
+}
+.alloy-app .account-page :is(.account-verification, .account-provider-status) {
+  font-size: var(--alloy-meta-size);
+}
+.alloy-app
+  .account-page
+  :is(.security-status p, .security-action-list p, .security-help, .recovery-codes code) {
+  font-size: var(--alloy-body-size);
+}
+.alloy-app .account-page :is(h2, .security-status strong) {
+  font-size: calc(20px * var(--alloy-font-scale, 1));
+}
+.alloy-app .account-page h3 {
+  font-size: calc(16px * var(--alloy-font-scale, 1));
+}
+.alloy-app .account-page .account-form-section {
+  padding-bottom: var(--alloy-panel-padding);
+  margin-bottom: var(--alloy-section-gap);
+}
+.alloy-app .account-page :is(.account-provider-row, .account-section-navigation a) {
+  min-height: var(--alloy-row-height);
+}
+.alloy-app .account-page .security-action-list > section {
+  padding-block: var(--alloy-panel-padding);
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .alloy-app .account-page :is(.text-link, .account-section-chooser a) {
+    min-height: 44px;
+  }
+}

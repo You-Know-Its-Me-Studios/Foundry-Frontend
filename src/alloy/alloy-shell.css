@@ -861,3 +861,18 @@
     display: none;
   }
 }
+
+/* Preserved avatar, DM row, and mobile navigation hooks */
+.alloy-app .alloy-sidebar-dms > a .alloy-conversation-avatar {
+  flex-shrink: 0;
+}
+.alloy-app .alloy-sidebar-profile .alloy-avatar {
+  width: var(--alloy-avatar-size);
+  height: var(--alloy-avatar-size);
+  min-width: var(--alloy-avatar-size);
+}
+@media (max-width: 719px) {
+  .alloy-app[data-navigation="navigation"] .alloy-content {
+    display: none;
+  }
+}
