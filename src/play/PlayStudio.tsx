@@ -206,6 +206,8 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
   const [notes, setNotes] = useState("");
   const asks = !!studio.game.contentRating?.answeredAt && !!live;
   const [changed, setChanged] = useState<"" | "yes" | "no">("");
+  // Replacing a rated build waits for this answer, so the page says so beside the button.
+  const needsAnswer = asks && !changed;
   const input = useRef<HTMLInputElement>(null), abort = useRef<AbortController>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
@@ -343,7 +345,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
 
       {asks && (
         <fieldset className="play-rating-check">
-          <legend>Did the content change in a way that affects the rating?</legend>
+          <legend>Before you replace this {slot}: did the content change in a way that affects the rating?</legend>
           <label className="play-check">
             <input type="radio" name={`rating-change-${slot}`} checked={changed === "no"} onChange={() => setChanged("no")} />
             <span>No</span>
@@ -369,14 +371,18 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
       )}
 
       <div className="play-actions">
-        <label className="play-button" aria-disabled={asks && !changed ? true : undefined}>
+        <label
+          className="play-button"
+          aria-disabled={needsAnswer ? true : undefined}
+          title={needsAnswer ? "Answer the rating question above first" : undefined}
+        >
           {live ? `Replace ${slot}` : `Upload ${slot}`}
           <input
             ref={input}
             type="file"
             accept=".zip,application/zip"
             className="sr-only"
-            disabled={progress !== null || (asks && !changed)}
+            disabled={progress !== null || needsAnswer}
             onChange={event => pick(event.target.files?.[0])}
           />
         </label>
@@ -386,6 +392,11 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
           </button>
         )}
       </div>
+      {needsAnswer && (
+        <p className="play-note" role="status">
+          Choose No or Yes in the rating question above to unlock Replace {slot}.
+        </p>
+      )}
 
       {xray && (
         <details className="play-xray">
