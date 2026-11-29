@@ -963,7 +963,6 @@ hr {
   box-shadow: none;
   outline: none;
 }
-.search-input:has(input:focus-visible),
 html[data-input-mode="keyboard"] .search-input:focus-within {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -1951,8 +1950,7 @@ dialog > .actions {
   margin-bottom: var(--foundry-section-gap, 28px);
 }
 .tab-bar > button,
-.tab-bar > a,
-.tab-bar .course-learning-group > a {
+.tab-bar > a {
   font-size: var(--foundry-control-font-size, 13px);
   color: var(--muted);
   min-height: var(--foundry-control-height);
@@ -1965,11 +1963,6 @@ dialog > .actions {
   max-width: 100%;
   text-align: left;
   overflow-wrap: anywhere;
-}
-/* Learning's grouped links sit inside the strip, where the shared strip rule does not reach. */
-.tab-bar .course-learning-group > a.active {
-  color: var(--foundry-selected-text);
-  border-bottom-color: var(--accent);
 }
 .tab-bar span {
   font-size: 13px;

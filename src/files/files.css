@@ -383,8 +383,10 @@ html[data-theme="dark"] .my-files-drop {
   font-size: var(--type-meta-size, 14px);
   cursor: pointer;
 }
-.file-delete-agree input[type="checkbox"] {
-  margin-top: 3px;
+/* Two classes so this outweighs the shared .checkbox-label margin; 1px lines the box up with the
+ * first line of text (3px left it hanging below the words). */
+.checkbox-label.file-delete-agree input[type="checkbox"] {
+  margin-top: 1px;
   flex: 0 0 auto;
 }
 .my-files-in-use-badge {

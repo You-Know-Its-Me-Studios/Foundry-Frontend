@@ -3,6 +3,8 @@ import { PARTNER_TOOLS_FEATURE, useFeature } from "../platform/state";
 
 type LearningView = "courses" | "sessions" | "challenges" | "sprints" | "resources" | "tools";
 
+/** The Learning sections. Every Learning page shows it under its heading, so it stays in view while
+ * moving between sections. */
 export function LearningNavigation({ active }: { active: LearningView }) {
   const tools = useFeature(PARTNER_TOOLS_FEATURE);
   const item = (key: LearningView, to: string, label: string) => (
@@ -19,16 +21,9 @@ export function LearningNavigation({ active }: { active: LearningView }) {
     <nav className="tab-bar course-learning-navigation" aria-label="Learning">
       {item("courses", "/learning", "Courses")}
       {item("resources", "/learning/resources", "Resources")}
-      {/* Smaller formats sit together below the two main views. */}
-      <div className="course-learning-group" role="group" aria-labelledby="learning-community-formats">
-        <span id="learning-community-formats" className="course-learning-group-label">
-          Community Formats
-        </span>
-        {item("sessions", "/learning/sessions", "Sessions")}
-        {item("challenges", "/learning/challenges", "Challenges")}
-        {item("sprints", "/learning/sprints", "Sprints")}
-      </div>
-      <Link to="/learning/hive-coding">What Is Hive-Coding?</Link>
+      {item("sessions", "/learning/sessions", "Sessions")}
+      {item("challenges", "/learning/challenges", "Challenges")}
+      {item("sprints", "/learning/sprints", "Sprints")}
       {tools && item("tools", "/learning/tools", "Tools")}
     </nav>
   );

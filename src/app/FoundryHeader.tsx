@@ -73,7 +73,14 @@ export const FoundryHeader = forwardRef<
   const alloyLabel = `Alloy, opens in a new tab${unreadError ? ", Unread Count Unavailable" : unread ? `, ${unread} unread messages` : ""}`;
   const products = (
     <>
-      <a href={playUrl("/")} suppressHydrationWarning>
+      <a
+        href={playUrl("/")}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Foundry Play, opens in a new tab"
+        title="Open Foundry Play in a New Tab"
+        suppressHydrationWarning
+      >
         <span>Foundry Play</span>
         <ArrowUpRight size={14} aria-hidden="true" />
       </a>
@@ -106,16 +113,21 @@ export const FoundryHeader = forwardRef<
     >
       <div className="site-nameplate" ref={nameplate}>
         <div className="site-nameplate-inner">
-          <Link className="brand" to="/" prefetch="intent" aria-label="Foundry Home">
-            <img
-              className="foundry-wordmark"
-              src="/media/foundry-wordmark.png"
-              alt="Foundry"
-              width="431"
-              height="144"
-              decoding="async"
-            />
-          </Link>
+          <div className="site-brand-group">
+            <Link className="brand" to="/" prefetch="intent" aria-label="Foundry Home">
+              <img
+                className="foundry-wordmark"
+                src="/media/foundry-wordmark.png"
+                alt="Foundry"
+                width="431"
+                height="144"
+                decoding="async"
+              />
+            </Link>
+            <Link className="site-hive-coding" to="/learning/hive-coding" title="What Is Hive-Coding?">
+              Hive-Coding
+            </Link>
+          </div>
           <SearchForm id="foundry-masthead-search" className="site-masthead-search" />
           <nav className="site-products" aria-label="More from Foundry">
             {products}

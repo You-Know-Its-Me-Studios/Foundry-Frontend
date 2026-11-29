@@ -1810,6 +1810,10 @@
   min-width: 0;
   background: var(--alloy-bg);
 }
+/* The feed keeps a gutter on both sides; the sticky bar above it still spans the column. */
+.alloy-app .alloy-home-stream > :not(.alloy-home-top) {
+  margin-inline: clamp(12px, 2.5cqi, 32px);
+}
 
 /* Opaque 44px+ drafting toolbar header (zero frosted blur!) */
 .alloy-app .alloy-home-top {

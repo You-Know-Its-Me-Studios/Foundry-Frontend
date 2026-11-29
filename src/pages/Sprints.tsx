@@ -4,7 +4,7 @@ import { ArrowLeft } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
-import { BrowseFilterToggle, BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
+import { BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
 import { DataState } from "../components/ExpansionUI";
 import { PageFrame } from "../components/PageFrame";
 import { ShareButton } from "../components/ShareButton";
@@ -74,7 +74,6 @@ function SprintCard({ sprint }: { sprint: Sprint }) {
 
 export function SprintsPage() {
   const person = usePerson();
-  const [navOpen, setNavOpen] = useState(false);
   const list = useExpansion("sprints", () => sprintsApi.list());
   const hosting = useExpansion("sprints-hosting", () => sprintsApi.hosting(), {
     enabled: !!person
@@ -93,19 +92,8 @@ export function SprintsPage() {
           ) : undefined
         }
       />
-      <BrowseLayout
-        open={navOpen}
-        onClose={() => setNavOpen(false)}
-        filterTitle="Explore Learning"
-        filters={<LearningNavigation active="sprints" />}
-      >
-        <div className={`browse-toolbar ${styles.navigationToggle}`}>
-          <BrowseFilterToggle
-            label="Explore Learning"
-            open={navOpen}
-            onClick={() => setNavOpen(true)}
-          />
-        </div>
+      <LearningNavigation active="sprints" />
+      <BrowseLayout>
         {drafts.length > 0 && (
           <section className={styles.section} aria-labelledby="your-drafts">
             <h2 id="your-drafts">Your Drafts</h2>

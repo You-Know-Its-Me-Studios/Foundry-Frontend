@@ -9,7 +9,6 @@ import {
   BrowseHeader,
   BrowseLayout,
   BrowseToolbar,
-  BrowseFilterToggle,
   FEW_RESULTS
 } from "../components/browse/BrowseLayout";
 import { BrowseQuickFilters, type QuickFilter } from "../components/browse/BrowseFilters";
@@ -117,7 +116,6 @@ export function CourseCatalog({
     },
     !mine
   );
-  const [navigationOpen, setNavigationOpen] = useState(false);
   const [status, setStatus] = useState<"all" | CourseCatalogueItem["state"]>("all");
   // The status filter runs on the loaded list, so it is offered only when every course fits on one page.
   const wholeList = mine && !!state.data?.items.length && page === 1 && !state.data.next;
@@ -175,13 +173,9 @@ export function CourseCatalog({
             </>
           }
         />
+        <LearningNavigation active="courses" />
         <ErrorBox error={error} />
-        <BrowseLayout
-          open={navigationOpen}
-          onClose={() => setNavigationOpen(false)}
-          filterTitle="Explore Learning"
-          filters={<LearningNavigation active="courses" />}
-        >
+        <BrowseLayout>
           <BrowseQuickFilters
             label="Course Topics"
             keys={["q"]}
@@ -246,11 +240,6 @@ export function CourseCatalog({
                 <option value="advanced">Advanced</option>
               </select>
             </label>
-            <BrowseFilterToggle
-              label="Explore Learning"
-              open={navigationOpen}
-              onClick={() => setNavigationOpen(true)}
-            />
             {state.data && (
               <p className="browse-result-count" role="status">
                 {state.data.total} {state.data.total === 1 ? "Course" : "Courses"}

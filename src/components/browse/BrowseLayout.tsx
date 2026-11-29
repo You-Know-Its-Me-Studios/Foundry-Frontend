@@ -86,25 +86,27 @@ const subscribeToMobile = (notify: () => void) => {
 const isMobile = () => matchMedia(MOBILE_QUERY).matches;
 const serverIsMobile = () => false;
 
-/** Public catalog layout: full-width centered grid with filters sitting above the grid
+/** Public catalog layout: full-width centered grid, with optional filters sitting above the grid
  * (anchored panel on wide viewports, bottom/modal sheet on narrow viewports). */
 export function BrowseLayout({
   children,
   filters,
-  open,
+  open = false,
   onClose,
   filterTitle = "Filters"
 }: {
   children: ReactNode;
-  filters: ReactNode;
-  open: boolean;
-  onClose: () => void;
+  filters?: ReactNode;
+  open?: boolean;
+  onClose?: () => void;
   filterTitle?: string;
 }) {
   const mobile = useSyncExternalStore(subscribeToMobile, isMobile, serverIsMobile);
   return (
     <div className="browse-layout browse-layout-above">
       {open &&
+        filters &&
+        onClose &&
         (mobile ? (
           <Modal title={filterTitle} onClose={onClose}>
             <div className="browse-filter-content" id="browse-filters">

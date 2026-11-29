@@ -439,8 +439,9 @@
   height: 100%;
   object-fit: cover;
 }
+/* Product art is shown whole: sellers design these images with text near the edges. */
 .browse-media-product > img {
-  object-fit: cover;
+  object-fit: contain;
 }
 .browse-media-fallback,
 .browse-media > [data-media-state="failed"] {
@@ -853,17 +854,9 @@
 }
 
 /* Learning's section tabs when they sit in a browse page. */
-.course-learning-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-}
-.course-learning-group-label {
-  color: var(--muted);
-  font: 600 13.5px/1.4 var(--body);
-}
+/* The Learning sections sit between a catalog's heading and its filters. */
 .browse-page .course-learning-navigation {
-  margin-bottom: 0;
+  margin: 24px 0 8px;
 }
 
 /* ---------- Home lead: the featured project as a plate with its facts ---------- */

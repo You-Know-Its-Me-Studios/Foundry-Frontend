@@ -389,6 +389,9 @@ export function Learning({
             ) : undefined
           }
         />
+        <LearningNavigation
+          active={kind === "partners" ? "tools" : kind === "sessions" ? (challenges ? "challenges" : "sessions") : "resources"}
+        />
         {!!state.data?.items.length && (
           <SponsoredSlot
             placement="learning"
@@ -396,20 +399,12 @@ export function Learning({
             disciplines={params.get("disciplines")?.split(",") || []}
           />
         )}
-        {!publicBrowse && <LearningNavigation active={kind === "partners" ? "tools" : "resources"} />}
 
         {publicBrowse ? (
           <BrowseLayout
             open={browseFiltersOpen}
             onClose={() => setBrowseFiltersOpen(false)}
-            filters={
-              <>
-                <LearningNavigation
-                  active={kind === "sessions" ? (challenges ? "challenges" : "sessions") : "resources"}
-                />
-                {filters}
-              </>
-            }
+            filters={filters}
           >
             <BrowseToolbar>
               <label className="browse-search">

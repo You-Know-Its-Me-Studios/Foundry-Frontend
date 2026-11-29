@@ -21,8 +21,11 @@
 }
 
 /* Cue 3. A white band against the control and a black band outside it (reversed on dark grounds),
- * so the ring reads on paper, on panes and over game art alike. */
-:where(a, button, input, select, textarea, summary, [tabindex], [contenteditable="true"]):focus-visible {
+ * so the ring reads on paper, on panes and over game art alike. It marks keyboard navigation only:
+ * browsers treat a click into a text field as focus-visible, so a click or tap (data-input-mode,
+ * app/keyboardFocus.ts) hides it. The :where() keeps the gate from adding specificity. */
+:where(:root:not([data-input-mode="pointer"]))
+  :where(a, button, input, select, textarea, summary, [tabindex], [contenteditable="true"]):focus-visible {
   outline: 2px solid var(--focus-outer);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--focus-inner);
@@ -118,7 +121,8 @@
   [data-surface] {
     forced-color-adjust: auto;
   }
-  :where(a, button, input, select, textarea, summary, [tabindex], [contenteditable="true"]):focus-visible {
+  :where(:root:not([data-input-mode="pointer"]))
+    :where(a, button, input, select, textarea, summary, [tabindex], [contenteditable="true"]):focus-visible {
     outline: 2px solid Highlight;
     outline-offset: 2px;
     box-shadow: none;

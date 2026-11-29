@@ -523,9 +523,11 @@ input[type="radio"] {
   outline: none;
   box-shadow: none;
 }
-.search-input:focus-within,
-.search-input:has(input:focus-visible) {
+.search-input:focus-within {
   border-color: var(--text);
+}
+/* The focus ring itself is for keyboard navigation; a click into the field only darkens its border. */
+:where(:root:not([data-input-mode="pointer"])) .search-input:focus-within {
   outline: 2px solid var(--focus-outer);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--focus-inner);
@@ -660,8 +662,7 @@ img {
 [role="tab"],
 .tab,
 .tab-bar > a,
-.tab-bar > button,
-.tab-bar .course-learning-group > a {
+.tab-bar > button {
   min-height: 46px;
   padding: 11px 0 10px;
   border: 0;
@@ -687,8 +688,7 @@ img {
 .tab-bar > a.active,
 .tab-bar > a[aria-current="page"],
 .tab-bar > button.active,
-.tab-bar > button[aria-selected="true"],
-.tab-bar .course-learning-group > a.active {
+.tab-bar > button[aria-selected="true"] {
   border-bottom-color: var(--foundry-accent);
   background: transparent;
   color: var(--text);
