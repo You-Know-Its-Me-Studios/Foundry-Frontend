@@ -370,9 +370,9 @@
   min-height: var(--alloy-button-height);
   font-size: var(--alloy-body-size);
 }
-.alloy-app .alloy-amity-heading h1 > .alloy-avatar {
-  margin-right: 10px;
-  vertical-align: -6px;
+/* On Amity's page the wordmark is twice the title size, so it follows the chosen text size. */
+.alloy-app .alloy-amity-heading .alloy-amity-heading-wordmark {
+  height: calc(var(--alloy-title-size) * 2);
 }
 .alloy-app .alloy-amity-intro {
   max-width: 880px;

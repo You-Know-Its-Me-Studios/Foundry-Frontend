@@ -7,7 +7,7 @@ import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
 import { useAction, useResource } from "./state";
-import { AMITY_PROFILE, Avatar, ErrorNotice, Loading } from "./ui";
+import { AMITY_PROFILE, AmityWordmark, Avatar, ErrorNotice, Loading } from "./ui";
 import { useAlloyAccess } from "./access";
 import { alloyApi } from "./api";
 import "./settings.css";
@@ -271,8 +271,7 @@ export function AmityScreen() {
       <header className="alloy-amity-heading">
         <div>
           <h1>
-            <Avatar person={AMITY_PROFILE} />
-            {AMITY_PROFILE.name}
+            <AmityWordmark className="alloy-amity-heading-wordmark" height={48} />
           </h1>
           <p>
             Alloy’s assistant for your conversations and for finding work and people on Foundry.

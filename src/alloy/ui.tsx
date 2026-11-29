@@ -349,6 +349,20 @@ export function TaskPage({
 }
 
 export const AMITY_AVATAR = "/media/amity-ai.png";
+/** Amity's wordmark (483 × 144) where the name stands as a brand: the sidebar entry and Amity's page.
+ * Avatars and the small Room badge keep the square mark, since a 3:1 wordmark can't read in them. */
+export function AmityWordmark({ className, height }: { className?: string; height: number }) {
+  return (
+    <img
+      src="/media/amity-wordmark.png"
+      className={className ? `alloy-amity-wordmark ${className}` : "alloy-amity-wordmark"}
+      alt={AMITY_PROFILE.name}
+      width={Math.round((483 / 144) * height)}
+      height={height}
+      decoding="async"
+    />
+  );
+}
 export const AMITY_PROFILE: Person = {
   id: "amity-ai",
   name: "Amity AI",

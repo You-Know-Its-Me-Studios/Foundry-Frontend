@@ -44,7 +44,7 @@ import { useApp, usePerson } from "../app/state";
 import { AlloyProvider, useAction, useAlloy } from "./state";
 import {
   AMITY_AVATAR,
-  AMITY_PROFILE,
+  AmityWordmark,
   ConversationAvatar,
   Empty,
   ErrorNotice,
@@ -1085,8 +1085,7 @@ function Shell() {
                       className={amityRoute ? "active" : undefined}
                       aria-current={amityRoute ? "page" : undefined}
                     >
-                      <img src={AMITY_AVATAR} alt="" width={16} height={16} />
-                      <span>{AMITY_PROFILE.name}</span>
+                      <AmityWordmark height={20} />
                     </Link>
                   </nav>
                 )}

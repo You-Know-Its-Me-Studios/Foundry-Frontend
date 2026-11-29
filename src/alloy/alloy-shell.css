@@ -321,6 +321,14 @@
 .alloy-app :is(.alloy-workspace-nav, .alloy-sidebar-space) :is(a, button) > :is(svg, img) {
   flex: none;
 }
+/* Amity's wordmark keeps its 483 × 144 shape; 20px tall it stands in for the sidebar entry's icon and name. */
+.alloy-app .alloy-amity-wordmark {
+  display: block;
+  flex: none;
+  width: auto;
+  max-width: 100%;
+  height: 20px;
+}
 .alloy-app .alloy-sidebar-section-label,
 .alloy-app .alloy-rooms-trigger.alloy-sidebar-section-label {
   display: flex;
