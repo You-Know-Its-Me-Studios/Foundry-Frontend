@@ -1485,7 +1485,7 @@ export function PassDetails({ founding, regular }: { founding: boolean; regular:
             <tr><th scope="row">Free games</th><td>15 min / month</td><td>5 hours / month</td><td>Unlimited</td></tr>
             <tr><th scope="row">Cloud saves &amp; leaderboards</th><td>Migrates on sign-in</td><td>Included</td><td>Included</td></tr>
             <tr><th scope="row">Demos of paid games</th><td>Sign in required</td><td>15 minutes each</td><td>15 minutes each</td></tr>
-            <tr><th scope="row">Paid games</th><td>Separate purchase</td><td>Separate purchase</td><td>Separate purchase</td></tr>
+            <tr><th scope="row">Paid games</th><td>Sign in required</td><td>Separate purchase</td><td>Separate purchase</td></tr>
           </tbody>
         </table>
       </div>
