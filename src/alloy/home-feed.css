@@ -1804,15 +1804,13 @@
   }
 }
 
+/* The tab bar and the feed share one width with gutters on both sides: up to 3in on wide screens,
+ * shrinking to keep about 940px for posts, and 12px on phones. */
 .alloy-app .alloy-home-stream {
   gap: 0;
-  padding: 0;
+  padding: 0 clamp(12px, calc((100% - 940px) / 2), 3in);
   min-width: 0;
   background: var(--alloy-bg);
-}
-/* The feed keeps a gutter on both sides; the sticky bar above it still spans the column. */
-.alloy-app .alloy-home-stream > :not(.alloy-home-top) {
-  margin-inline: clamp(12px, 2.5cqi, 32px);
 }
 
 /* Opaque 44px+ drafting toolbar header (zero frosted blur!) */
