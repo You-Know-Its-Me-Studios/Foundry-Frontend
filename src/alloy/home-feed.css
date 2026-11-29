@@ -1,10 +1,10 @@
-/* Alloy Home: the composer and each post are separate cards on the page, with a sticky rail beside.
+/* Pulse: the composer and the posts in one stream, with a sticky rail beside it.
  * Colors come from Alloy's theme tokens, so light and dark follow the member's theme. Alloy's base
  * rules style every link and button, so rules here that style those carry `.alloy-app`. */
 
 /* Layout. The shell's `.alloy-app .alloy-page` sets margin 0, full width and its own padding, so
- * the Home shell is sized at this weight. The layout answers to the room Home actually has (the
- * sidebar can be open), so it uses a container query rather than the window width. */
+ * the Pulse shell is sized at this weight. The layout answers to the room the page actually has,
+ * so it uses a container query rather than the window width. */
 .alloy-app .alloy-page.alloy-home-shell {
   width: 100%;
   max-width: none;
@@ -175,28 +175,28 @@
   }
 }
 
-/* Search: a pill in the right column, or above the feed below 1,000px where that column is hidden. */
+/* Search: a 32px field at the top of the right column, or above the feed below 1,000px where that
+ * column is hidden. The box shows focus; the field inside keeps one size and type in every state. */
 .alloy-home-search {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 6px 0 16px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--alloy-surface);
+  min-height: 32px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--alloy-border-hover);
+  border-radius: 3px;
+  background: var(--alloy-input);
   color: var(--alloy-muted);
 }
 .alloy-home-search:focus-within {
   border-color: var(--alloy-accent);
-  background: var(--alloy-bg);
   color: var(--alloy-accent);
 }
 .alloy-app .alloy-home-search input,
 .alloy-app .alloy-home-search input:is(:hover, :focus, :focus-visible) {
   flex: 1;
   min-width: 0;
-  min-height: 40px;
+  min-height: 30px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -204,7 +204,7 @@
   box-shadow: none;
   outline: none;
   color: var(--alloy-text);
-  font: 15px / 1.4 var(--body);
+  font: 13px / 1.4 var(--body);
 }
 .alloy-home-search input::-webkit-search-cancel-button {
   display: none;
@@ -212,10 +212,10 @@
 .alloy-app .alloy-home-search > button {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  border-radius: 50%;
+  border-radius: 3px;
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink, #fff);
 }
@@ -1861,24 +1861,6 @@
   border-color: var(--alloy-accent);
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
-}
-
-/* 3px Dense Bench Search Field (zero 999px search pill!) */
-.alloy-app .alloy-home-search {
-  min-height: 32px;
-  padding: 0 4px 0 10px;
-  border: 1px solid var(--alloy-border-hover);
-  border-radius: 3px;
-  background: var(--alloy-input);
-}
-.alloy-app .alloy-home-search input {
-  min-height: 30px;
-  font-size: 13px;
-}
-.alloy-app .alloy-home-search > button {
-  width: 24px;
-  height: 24px;
-  border-radius: 3px;
 }
 
 .alloy-app .alloy-home-back {

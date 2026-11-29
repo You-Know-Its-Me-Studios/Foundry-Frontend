@@ -122,7 +122,7 @@ export function HomeScreen() {
     target?.scrollIntoView({ block: "start" });
     target?.focus({ preventScroll: true });
   }, [requestedInvitation, loading]);
-  if (loading && !home) return <Loading page label="Opening Home…" />;
+  if (loading && !home) return <Loading page label="Opening Dashboard…" />;
   if (!home) return null;
   const alerts = conversations.flatMap(conversation =>
     conversation.alert && conversation.requestState !== "pending"

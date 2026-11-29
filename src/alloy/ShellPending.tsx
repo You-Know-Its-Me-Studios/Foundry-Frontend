@@ -1,12 +1,19 @@
 import type { ReactNode } from "react";
+import { useLocation } from "react-router-dom";
 import { PageLoader } from "../components/loading/Loaders";
 import { RootFlag } from "../app/rootFlags";
+import { treelessMode } from "./spineModes";
 import "./shell-frame.css";
 
-/** The same shell geometry before the lazy module or account is ready. No private content mounts. */
+/** The same shell geometry before the lazy module or account is ready, with the tree left out where
+ * the address has none (Pulse, Settings, Explore Hubs, Create a Hub). No private content mounts. */
 export function ShellPending({ label, children }: { label: string; children?: ReactNode }) {
+  const { pathname } = useLocation();
   return (
-    <div className="alloy-app alloy-layout alloy-layout-pending">
+    <div
+      className="alloy-app alloy-layout alloy-layout-pending"
+      data-tree={treelessMode(pathname) ? "none" : undefined}
+    >
       <RootFlag name="alloySurface" />
       <RootFlag name="alloyLayout" />
       <span className="alloy-shell-brand">

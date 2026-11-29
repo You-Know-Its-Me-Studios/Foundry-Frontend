@@ -44,19 +44,6 @@ import { shareDraft, shareValues } from "./homeShare";
 import { countPostSeen } from "../app/impressions";
 import "./home-feed.css";
 
-/** Home, a thread and an Alloy profile are public: they open without an account or Alloy access.
- * The share screen is Home with a draft, so members without Alloy access can share too. */
-export function isHomePath(pathname: string) {
-  const path = pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/";
-  return (
-    path === "/" ||
-    path === "/home" ||
-    path === "/share" ||
-    /^\/posts\/[^/]+$/.test(path) ||
-    /^\/people\/[^/]+$/.test(path)
-  );
-}
-
 /** Lists already shown in this tab, so Back returns to a list exactly as it was. */
 const shownLists = new Map<string, { items: unknown[]; next?: string; pages: number }>();
 function remember(key: string, items: unknown[], next: string | undefined, pages: number) {
@@ -363,10 +350,9 @@ const VIEWS = [
 type View = (typeof VIEWS)[number]["id"];
 const MEMBER_VIEWS: string[] = ["following", "activity", "bookmarks"];
 
-/** Alloy Home: For You and Following with tag filters and search, plus Activity and Bookmarks
- * for signed-in members. */
-/** Home's feed. As the share screen (`share`), its composer opens with the share link's text and
- * url; Cancel or Post returns to Home. */
+/** Pulse: For You and Following with tag filters and search, plus Activity and Bookmarks for
+ * signed-in members. As the share screen (`share`), its composer opens with the share link's text
+ * and url; Cancel or Post returns to the feed. */
 export function HomeFeedPage({ share = false }: { share?: boolean }) {
   const { data } = useApp(),
     signedIn = !!data.session.profileId;
@@ -449,9 +435,9 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
   return (
     <HomeShell>
       <div className="alloy-home-top">
-        <h1 className="sr-only">Home</h1>
+        <h1 className="sr-only">Pulse</h1>
         {signedIn && (
-          <div className="alloy-home-tabs" role="tablist" aria-label="Home">
+          <div className="alloy-home-tabs" role="tablist" aria-label="Pulse">
             {VIEWS.map(item => (
               <button
                 key={item.id}
@@ -509,7 +495,7 @@ export function HomeFeedPage({ share = false }: { share?: boolean }) {
             </p>
           )}
           <Composer
-            // Leaving the share screen for Home starts a fresh, empty composer.
+            // Leaving the share screen for the feed starts a fresh, empty composer.
             key={share ? "share" : "home"}
             initialText={shared}
             autoFocus={share}

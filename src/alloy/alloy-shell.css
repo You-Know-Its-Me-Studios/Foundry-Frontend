@@ -1,6 +1,9 @@
 /* Alloy's shell: the spine, the tree, the toolbar, and the bench's shared controls. */
 
-/* ---------- Spine ---------- */
+/* ---------- Spine ----------
+ * The brand mark fills the header row, over the header line; it is never a current entry. Under the
+ * line come the three modes (Pulse, Alloy, DMs), each named under its icon, then a divider and the
+ * Hubs: joined Hubs, Explore Hubs and Create a Hub. Settings and the account sit at the foot. */
 .alloy-app .alloy-spine {
   z-index: 35;
   display: flex;
@@ -26,9 +29,13 @@
   height: 26px;
   object-fit: contain;
 }
-.alloy-spine-brand:hover,
-.alloy-spine-brand[aria-current] {
-  background: var(--alloy-spine-hover);
+.alloy-spine-modes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  width: 100%;
 }
 .alloy-spine-hubs {
   display: flex;
@@ -63,17 +70,30 @@
   cursor: pointer;
   transition: background-color 100ms cubic-bezier(0.2, 0, 0, 1);
 }
+/* A mode is 48px square, its one-word name under the icon. */
+.alloy-app .alloy-spine-item.alloy-spine-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 48px;
+  height: 48px;
+}
+.alloy-spine-label {
+  font: 600 11px/1 var(--font-sans);
+  white-space: nowrap;
+}
 .alloy-app .alloy-spine-item:hover {
   background: var(--alloy-spine-hover);
   color: #ffffff;
 }
-/* The current workspace: a copper edge on the spine's outer side. */
-.alloy-app .alloy-spine-item[aria-current="page"] {
+/* The current entry: a copper edge on the spine's outer side. */
+.alloy-app .alloy-spine-item[aria-current] {
   background: var(--alloy-spine-hover);
   color: #ffffff;
 }
-.alloy-app .alloy-spine-item[aria-current="page"]::before,
-.alloy-spine-brand[aria-current]::before {
+.alloy-app .alloy-spine-item[aria-current]::before {
   content: "";
   position: absolute;
   top: 6px;
@@ -82,11 +102,8 @@
   width: 3px;
   background: var(--alloy-accent);
 }
-.alloy-spine-brand {
-  position: relative;
-}
-.alloy-spine-brand[aria-current]::before {
-  left: 0;
+.alloy-app .alloy-spine-item.alloy-spine-mode[aria-current]::before {
+  left: -4px;
 }
 .alloy-app .alloy-spine-hub > span:first-child {
   display: grid;
@@ -98,7 +115,7 @@
   font: 600 12px/1 var(--font-sans);
   letter-spacing: 0.02em;
 }
-.alloy-app .alloy-spine-hub[aria-current="page"] > span:first-child {
+.alloy-app .alloy-spine-hub[aria-current] > span:first-child {
   border-color: var(--alloy-accent);
   background: var(--alloy-accent);
   color: var(--alloy-accent-ink);
@@ -807,6 +824,12 @@
     border-bottom: 0;
     border-radius: 3px;
   }
+  .alloy-app[data-navigation="navigation"] .alloy-spine-modes {
+    flex-direction: row;
+    width: auto;
+    padding: 0 0 0 6px;
+    border-left: 1px solid color-mix(in srgb, var(--alloy-spine-ink) 18%, transparent);
+  }
   .alloy-app[data-navigation="navigation"] .alloy-spine-hubs {
     flex-direction: row;
     width: auto;
@@ -824,8 +847,7 @@
     border-top: 0;
     border-left: 1px solid color-mix(in srgb, var(--alloy-spine-ink) 18%, transparent);
   }
-  .alloy-app[data-navigation="navigation"] .alloy-spine-item[aria-current="page"]::before,
-  .alloy-app[data-navigation="navigation"] .alloy-spine-brand[aria-current]::before {
+  .alloy-app[data-navigation="navigation"] .alloy-spine-item[aria-current]::before {
     top: auto;
     right: 6px;
     bottom: -6px;

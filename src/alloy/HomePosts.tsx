@@ -1122,7 +1122,7 @@ export function Composer({
   if (account && !account.emailVerified)
     return (
       <div className="alloy-home-signin">
-        <p>Verify your email to post on Alloy Home.</p>
+        <p>Verify your email to post on Pulse.</p>
         <Link
           className="alloy-primary"
           to={authenticationPath("/verify-email", "alloy", location.pathname + location.search)}
@@ -1134,7 +1134,7 @@ export function Composer({
   if (me?.moderationHidden)
     return (
       <div className="alloy-home-signin">
-        <p>Your account cannot access Alloy Home.</p>
+        <p>Your account cannot access Pulse.</p>
       </div>
     );
 
@@ -1307,7 +1307,7 @@ export function Composer({
                 .upload(file, {
                   destination: {
                     key: destination,
-                    label: replyTo ? "Alloy Home Reply" : "Alloy Home Post",
+                    label: replyTo ? "Pulse Reply" : "Pulse Post",
                     href: location.pathname + location.search,
                     replace: true,
                     silent: true

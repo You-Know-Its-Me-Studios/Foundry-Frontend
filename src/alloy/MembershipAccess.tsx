@@ -17,7 +17,8 @@ import { RootFlag } from "../app/rootFlags";
 const HubBoard = lazy(() => import("./Board").then(module => ({ default: module.HubBoard })));
 import { AmityUsageScreen } from "./Amity";
 import { useLocation, useParams } from "react-router-dom";
-import { AlloyPublicHome, isHomePath } from "./AlloyHomeFeed";
+import { AlloyPublicHome } from "./AlloyHomeFeed";
+import { isHomePath } from "./spineModes";
 export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
   const {
     preferences: { appearance }
@@ -38,7 +39,7 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
       <MaintenanceNotice />
       <main className="alloy-page content-stack">
         <div className="actions">
-          <Link to={alloyPath("/alloy")}>Alloy Home</Link>
+          <Link to={alloyPath("/alloy")}>Pulse</Link>
           <Link to={alloyPath("/alloy/dashboard")}>Alloy · Project collaborations</Link>
           <Link to="/workspace/recruitment">Foundry recruitment</Link>
           <Link to="/workspace/marketplace-support">Buyer / seller support</Link>

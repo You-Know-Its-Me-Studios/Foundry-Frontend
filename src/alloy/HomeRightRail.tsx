@@ -14,7 +14,7 @@ import { useOptimisticToggle } from "./homeToggle";
 import { useProductImpression } from "../app/impressions";
 import { feedPath, isFeedPath, personPath } from "./HomePosts";
 
-/** Search for Home. It narrows the feed it is on, or opens the feed from a post or profile. */
+/** Search for Pulse. It narrows the feed it is on, or opens the feed from a post or profile. */
 export function HomeSearch({ className = "" }: { className?: string }) {
   const [params] = useSearchParams();
   const location = useLocation(),
@@ -42,8 +42,8 @@ export function HomeSearch({ className = "" }: { className?: string }) {
       <MagnifyingGlass size={18} aria-hidden="true" />
       <input
         type="search"
-        aria-label="Search Alloy Home"
-        placeholder="Search Alloy Home"
+        aria-label="Search Pulse"
+        placeholder="Search Pulse"
         enterKeyHint="search"
         maxLength={100}
         value={value}
