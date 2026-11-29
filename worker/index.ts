@@ -226,8 +226,13 @@ export default {
     if (isPlayHostname(url.hostname) || isAlloyHostname(url.hostname)) {
       const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
       const asset = await env.ASSETS.fetch(assetRequest);
-      // A 304 revalidation of a cached file must not become a 404 (it did for repeat page loads).
-      if ((asset.ok || asset.status === 304) && !asset.headers.get("Content-Type")?.includes("text/html")) {
+      // A 304 revalidation of a cached file must not become a 404 (it did for repeat page loads), and
+      // neither may a redirect: the asset server answers "@" in a file name (the @2x rating badges
+      // phones load) with a redirect to its %40 spelling.
+      if (
+        (asset.ok || (asset.status >= 300 && asset.status < 400)) &&
+        !asset.headers.get("Content-Type")?.includes("text/html")
+      ) {
         const secured = await withSecurityHeaders(asset, allowDevDelivery);
         return request.method === "HEAD" ? new Response(null, secured) : secured;
       }
