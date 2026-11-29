@@ -1714,84 +1714,111 @@ const DOCUMENT_STATUS: Record<StudioDocument["status"], string> = {
 function GameDocuments({ gameId }: { gameId: string }) {
   const { toast } = useApp();
   const studio = usePlayResource(() => studioApi.game(gameId), [gameId]);
-  const [busy, setBusy] = useState(false);
+  /** The newest copy of the game: a reply older than one already saved never replaces it. */
+  const [game, setGame] = useState<StudioGame>();
+  const latest = useRef<StudioGame | undefined>(undefined);
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const [saving, setSaving] = useState(0);
+  const [uploading, setUploading] = useState(false);
   const [titles, setTitles] = useState<Record<string, string>>({});
-  const value = studio.value;
-  const checking = !!value?.documents.some(item => item.status === "checking");
+  const checking = !!game?.documents.some(item => item.status === "checking");
   const retryStudio = studio.retry;
+  const fetched = studio.value;
 
-  // No refresh while a save is in flight, so an older reply can't replace the saved game.
   useEffect(() => {
-    if (!checking || busy) return;
+    if (!fetched || (latest.current && fetched.game.revision < latest.current.game.revision)) return;
+    latest.current = fetched;
+    setGame(fetched);
+  }, [fetched]);
+  useEffect(() => {
+    if (!checking || saving) return;
     const timer = window.setInterval(() => {
       if (!document.hidden) retryStudio();
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [checking, busy, retryStudio]);
+  }, [checking, saving, retryStudio]);
 
-  if (studio.loading && !value) return <PlayLoader label="Loading documents…" />;
-  if (!value) return <PlayError message={studio.error || "This game's documents couldn't load."} retry={studio.retry} />;
+  if (!game) {
+    if (studio.loading || fetched) return <PlayLoader label="Loading documents…" />;
+    return <PlayError message={studio.error || "This game's documents couldn't load."} retry={studio.retry} />;
+  }
 
-  const listed = value.documents.map(item => ({ mediaId: item.id, title: item.title }));
-  const save = async (documents: { mediaId: string; title: string }[], done: string) => {
-    setBusy(true);
-    try {
-      studio.set(await studioApi.update(gameId, { documents, revision: value.game.revision }));
-      // A refresh begun before the save would otherwise land after it with the old revision.
-      retryStudio();
-      toast(done);
-      return true;
-    } catch (error) {
-      toast(error instanceof Error ? error.message : "The documents couldn't be saved. Try again.");
-      retryStudio();
-      return false;
-    } finally {
-      setBusy(false);
-    }
+  type Listed = { mediaId: string; title: string };
+  /** Saves run one after another, each on the newest saved list, so an action taken while another
+   * is saving (Remove right after editing a title, say) waits its turn instead of being dropped. */
+  const save = (change: (documents: Listed[]) => Listed[], done: string) => {
+    setSaving(count => count + 1);
+    const run = queue.current.then(async () => {
+      try {
+        const current = latest.current!;
+        const before = current.documents.map(item => ({ mediaId: item.id, title: item.title }));
+        const documents = change(before);
+        if (JSON.stringify(documents) === JSON.stringify(before)) return true;
+        const saved = await studioApi.update(gameId, { documents, revision: current.game.revision });
+        latest.current = saved;
+        setGame(saved);
+        toast(done);
+        return true;
+      } catch (error) {
+        toast(error instanceof Error ? error.message : "The documents couldn't be saved. Try again.");
+        retryStudio();
+        return false;
+      } finally {
+        setSaving(count => count - 1);
+      }
+    });
+    queue.current = run;
+    return run;
   };
   const add = async (file: File | undefined) => {
     if (!file) return;
     if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) return toast("Choose a PDF file.");
     if (file.size > DOCUMENT_BYTES) return toast("Each PDF can be up to 10 MB.");
-    setBusy(true);
+    setUploading(true);
     try {
       const media = await services.media.upload(file, {
         destination: { key: `play-studio:documents:${gameId}`, label: "Game Documents", href: window.location.pathname, replace: true, silent: true },
       });
       const title = file.name.replace(/\.pdf$/i, "").trim().slice(0, 80) || "Document";
-      await save([...listed, { mediaId: media.id, title }], "PDF added. It shows on your game's page once it passes inspection.");
+      await save(documents => [...documents, { mediaId: media.id, title }], "PDF added. It shows on your game's page once it passes inspection.");
     } catch (error) {
       toast(error instanceof Error ? error.message : "The PDF didn't upload. Try again.");
-      setBusy(false);
+    } finally {
+      setUploading(false);
     }
   };
-  const dropDraft = (id: string) => setTitles(({ [id]: _, ...rest }) => rest);
+  /** Clears a typed title once it is handled, unless the box has changed again since. */
+  const dropDraft = (id: string, typed: string) =>
+    setTitles(current => {
+      if (current[id] !== typed) return current;
+      const { [id]: _, ...rest } = current;
+      return rest;
+    });
   const rename = async (id: string) => {
-    const title = (titles[id] ?? "").trim();
-    const current = listed.find(item => item.mediaId === id);
-    if (!current || titles[id] === undefined) return;
-    if (title === current.title) return dropDraft(id);
+    const typed = titles[id];
+    if (typed === undefined) return;
+    const title = typed.trim();
     if (!title) {
-      dropDraft(id);
+      dropDraft(id, typed);
       return toast("Give each document a title.");
     }
-    // The typed title stays in the box until it is saved, so a failed save doesn't lose it.
-    if (await save(listed.map(item => (item.mediaId === id ? { ...item, title } : item)), "Title saved.")) dropDraft(id);
+    // Compared with the newest saved list when the save runs (an unchanged title sends nothing), and
+    // the typed title stays in the box until then, so a failed save doesn't lose it.
+    if (await save(documents => documents.map(item => (item.mediaId === id ? { ...item, title } : item)), "Title saved.")) dropDraft(id, typed);
   };
-  const full = value.documents.length >= DOCUMENT_LIMIT;
+  const full = game.documents.length >= DOCUMENT_LIMIT;
 
   return (
     <div className="studio-sheet-body">
-      {value.documents.length ? (
+      {game.documents.length ? (
         <ul className="studio-docs-list">
-          {value.documents.map(item => (
+          {game.documents.map(item => (
             <li key={item.id} data-status={item.status}>
               <label className="play-field">
                 <span>Title</span>
                 <input
                   value={titles[item.id] ?? item.title}
                   maxLength={80}
-                  disabled={busy}
                   onChange={event => setTitles(current => ({ ...current, [item.id]: event.target.value }))}
                   onBlur={() => void rename(item.id)}
                 />
@@ -1804,10 +1831,9 @@ function GameDocuments({ gameId }: { gameId: string }) {
               <button
                 type="button"
                 className="play-button"
-                disabled={busy}
                 onClick={() =>
                   void save(
-                    listed.filter(entry => entry.mediaId !== item.id),
+                    documents => documents.filter(entry => entry.mediaId !== item.id),
                     "Removed from the game. The PDF stays in My Files.",
                   )
                 }
@@ -1820,13 +1846,13 @@ function GameDocuments({ gameId }: { gameId: string }) {
       ) : (
         <p className="play-muted">No documents yet. Add a manual, controls guide or terms as a PDF.</p>
       )}
-      <label className="play-button play-button-accent" aria-disabled={busy || full ? true : undefined}>
-        {busy ? "Saving…" : "Add PDF"}
+      <label className="play-button play-button-accent" aria-disabled={uploading || full ? true : undefined}>
+        {uploading ? "Uploading…" : "Add PDF"}
         <input
           type="file"
           accept="application/pdf,.pdf"
           className="sr-only"
-          disabled={busy || full}
+          disabled={uploading || full}
           onChange={event => {
             const file = event.target.files?.[0];
             event.target.value = "";
@@ -1834,6 +1860,10 @@ function GameDocuments({ gameId }: { gameId: string }) {
           }}
         />
       </label>
+      {/* Below the list, so it never moves a button under a click in progress. */}
+      <p className="play-muted" role="status">
+        {saving > 0 ? "Saving…" : ""}
+      </p>
       <p className="play-muted">
         {full ? "This game has the most documents it can list. Remove one to add another. " : ""}
         Up to {DOCUMENT_LIMIT} PDFs, 10 MB each. They count toward your storage, and anyone who can see the game can open them from its page.
