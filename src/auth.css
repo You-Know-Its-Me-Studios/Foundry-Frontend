@@ -227,6 +227,20 @@
   margin: 24px 0 0 !important;
   font-size: 13px !important;
 }
+/* The password link wait: its countdown keeps a steady width while the seconds change. */
+.authentication-wait-clock {
+  font-variant-numeric: tabular-nums;
+}
+.authentication-text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
 .authentication-sso {
   margin-bottom: 24px;
 }

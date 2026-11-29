@@ -580,6 +580,38 @@ export function EmailVerification() {
     </AuthenticationFrame>
   );
 }
+/** The server sends one password email per account every 10 minutes (Backend auth.ts, token()). This
+ * browser remembers when each address it asked for can ask again, so the wait and its countdown
+ * survive a refresh or a later visit. Every address gets the same wait whether or not it has an
+ * account, so the countdown reveals nothing about which addresses are registered. */
+const PASSWORD_LINK_WAIT = 10 * 60_000;
+const PASSWORD_LINK_REQUESTS = "foundry:password-link-requests";
+const normalEmail = (value: string) => value.trim().toLowerCase();
+/** Address → when it can ask again, keeping only waits still running. */
+function passwordLinkRequests(now = Date.now()): Record<string, number> {
+  try {
+    const stored = JSON.parse(localStorage.getItem(PASSWORD_LINK_REQUESTS) || "{}") as Record<string, unknown>;
+    return Object.fromEntries(
+      Object.entries(stored).filter((entry): entry is [string, number] => typeof entry[1] === "number" && entry[1] > now)
+    );
+  } catch {
+    return {};
+  }
+}
+function rememberPasswordLinkRequest(email: string) {
+  const until = Date.now() + PASSWORD_LINK_WAIT;
+  try {
+    localStorage.setItem(PASSWORD_LINK_REQUESTS, JSON.stringify({ ...passwordLinkRequests(), [normalEmail(email)]: until }));
+  } catch {
+    // Without storage the wait still shows until the page is left.
+  }
+  return until;
+}
+const waitClock = (milliseconds: number) => {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+};
+
 export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
   const { application, account } = useApp();
   const [params] = useSearchParams(),
@@ -591,10 +623,29 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
     [linkStatus, setLinkStatus] = useState<"checking" | "valid" | "invalid">(() =>
       reset ? (token ? "checking" : "invalid") : "valid"
     ),
+    /** The address a link was last requested for, with when it can ask again. */
+    [sent, setSent] = useState<{ email: string; until: number }>(),
+    [waits, setWaits] = useState<Record<string, number>>({}),
+    [now, setNow] = useState(() => Date.now()),
     task = useTask();
   useEffect(() => {
     if (account?.email) setEmail(account.email);
   }, [account?.email]);
+  // A request made earlier in this browser comes back with its countdown after a refresh or a later visit.
+  useEffect(() => {
+    if (reset) return;
+    const stored = passwordLinkRequests();
+    setWaits(stored);
+    const [latest] = Object.entries(stored).sort((a, b) => b[1] - a[1]);
+    if (latest) setSent({ email: latest[0], until: latest[1] });
+  }, [reset]);
+  const waitFor = (address: string) => Math.max(0, (waits[normalEmail(address)] || 0) - now);
+  const waiting = !reset && (Object.values(waits).some(until => until > now) || (!!sent && sent.until > now));
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [waiting]);
   useEffect(() => {
     if (!reset) {
       setLinkStatus("valid");
@@ -623,7 +674,52 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
   return (
     <AuthenticationFrame>
       <h1>{reset ? "Choose Your Password" : "Set or Reset Your Password"}</h1>
-      {message ? (
+      {!reset && sent ? (
+        <>
+          <p role="status">
+            If <strong>{sent.email}</strong> has a Foundry account, a link to set or reset its password is on its way. The
+            link works for one hour.
+          </p>
+          {sent.until > now ? (
+            <p className="authentication-wait">
+              To protect your inbox, Foundry sends one password email per account every 10 minutes. You can request another
+              link in <strong className="authentication-wait-clock">{waitClock(sent.until - now)}</strong>.
+            </p>
+          ) : (
+            <>
+              <p className="authentication-wait">Didn't get it? Check your spam folder, then request another link.</p>
+              <button
+                type="button"
+                className="button full"
+                onClick={() => {
+                  setEmail(sent.email);
+                  setSent(undefined);
+                }}
+              >
+                Request Another Link
+              </button>
+            </>
+          )}
+          <Link
+            className={`button full${sent.until > now ? "" : " subtle"}`}
+            to={authenticationPath("/sign-in", application, next)}
+          >
+            Sign In
+          </Link>
+          <p className="authentication-alternative">
+            <button
+              type="button"
+              className="authentication-text-button"
+              onClick={() => {
+                setEmail("");
+                setSent(undefined);
+              }}
+            >
+              Use a different email
+            </button>
+          </p>
+        </>
+      ) : message ? (
         <>
           <p role="status">{message}</p>
           <Link
@@ -671,7 +767,13 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
                     );
                   }
                   setMessage("Your password has been updated. Sign in again.");
-                } else setMessage((await authClient.forgot(email, next)).message);
+                } else {
+                  await authClient.forgot(email, next);
+                  const until = rememberPasswordLinkRequest(email);
+                  setWaits({ ...passwordLinkRequests(), [normalEmail(email)]: until });
+                  setNow(Date.now());
+                  setSent({ email: email.trim(), until });
+                }
               });
             }}
           >
@@ -694,8 +796,14 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
                 />
               </Field>
             )}
+            {!reset && waitFor(email) > 0 && (
+              <p className="authentication-wait">
+                A link was already sent for this email. Foundry sends one password email per account every 10 minutes, so you
+                can request another in <strong className="authentication-wait-clock">{waitClock(waitFor(email))}</strong>.
+              </p>
+            )}
             <ErrorBox error={task.error} />
-            <button className="button full" disabled={task.pending}>
+            <button className="button full" disabled={task.pending || (!reset && waitFor(email) > 0)}>
               {reset ? "Update Password" : "Email a Password Link"}
             </button>
           </form>
