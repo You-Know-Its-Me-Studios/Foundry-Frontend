@@ -73,7 +73,7 @@ buttons and in Connected Accounts.
 
 ## Amity AI mark
 
-`public/media/amity-ai.png` is the transparent 256 × 256 UI export of the owner's supplied triangular mark. Built-in ImageGen recolored the supplied composition using Alloy's copper, bronze, amber, ink, and parchment palette. Alloy uses it on Amity's avatars, Room command controls and the Room list's Amity badge.
+`public/media/amity-ai.png` is Amity's square mark: the "A" cut, with its glow, from the owner's supplied Amity wordmark, centered at about 70% on a transparent 256 × 256 canvas so it sits inside a round avatar. Alloy uses it where the full wordmark can't fit: Amity's avatars, Room command controls and the Room list's Amity badge. The backend's Amity profile points at the same path.
 
 `public/media/amity-wordmark.png` is the owner's supplied Amity wordmark (the word "Amity" with "Philo"), trimmed to its visible artwork and exported as a transparent 483 × 144 PNG. Alloy shows it where Amity's name stands as a brand: 20px tall as the sidebar entry, and twice the title size as the heading of Amity's page (`AmityWordmark` in `src/alloy/ui.tsx`).
 

@@ -238,7 +238,7 @@ Briefing content is cached by Hub and Room cursor. It loads independently of `st
 
 ## Amity AI branding
 
-The Alloy sidebar entry and the heading of Amity's page show the Amity wordmark (`public/media/amity-wordmark.png`). Amity's profile pictures use Alloy's circular avatar with the square copper-and-amber mark in `public/media/amity-ai.png`, which also marks Rooms with Amity enabled. The assistant home and usage pages are `/amity` and `/amity/usage` on the Alloy host, or `/alloy/amity` and `/alloy/amity/usage` on local Foundry. Existing links to the former paths redirect. Room commands show `/amity` and still accept `/amity` from saved prompts and older clients.
+The Alloy sidebar entry and the heading of Amity's page show the Amity wordmark (`public/media/amity-wordmark.png`). Amity's profile pictures use Alloy's circular avatar with the square mark in `public/media/amity-ai.png` (the wordmark's "A"), which also marks Rooms with Amity enabled. The assistant home and usage pages are `/amity` and `/amity/usage` on the Alloy host, or `/alloy/amity` and `/alloy/amity/usage` on local Foundry. Existing links to the former paths redirect. Room commands show `/amity` and still accept `/amity` from saved prompts and older clients.
 
 ## Room purpose
 
