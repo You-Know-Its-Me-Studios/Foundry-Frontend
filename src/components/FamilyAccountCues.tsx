@@ -1,5 +1,5 @@
 import { Check } from "@/components/icons";
-import { alloyPath, FOUNDRY_ORIGIN, playPath } from "../domain/origins";
+import { alloyPath, FOUNDRY_ORIGIN, playUrl } from "../domain/origins";
 import { ResponsiveMedia } from "./ResponsiveMedia";
 
 export type FamilySurface = "foundry" | "alloy" | "play" | "play-studio";
@@ -59,8 +59,10 @@ export function FamilySwitchProduct({
 }) {
   const foundryHref = `${FOUNDRY_ORIGIN}/`;
   const alloyHref = alloyPath("/alloy");
-  const playHref = playPath("/");
-  const studioHref = playPath("/studio");
+  // playUrl, not playPath: this menu also renders on Foundry and Alloy, where a same-host /play
+  // address doesn't exist.
+  const playHref = playUrl("/");
+  const studioHref = playUrl("/studio");
 
   const items: Array<{
     key: FamilySurface;
