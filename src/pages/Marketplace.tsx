@@ -375,7 +375,7 @@ export function Marketplace() {
                 }
               />
             ) : (
-              <div className="browse-grid">
+              <div className="browse-grid browse-grid-tiles">
                 {state.data?.items.map((p, index) => (
                   <MarketCard
                     variant="gallery"
