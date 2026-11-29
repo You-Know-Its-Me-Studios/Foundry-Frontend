@@ -185,9 +185,10 @@ function CommunityAppearanceForm({
             >
               Transfer Ownership
             </Link>
-            <DeleteCommunity community={community} />
           </div>
         </details>
+        {/* Deleting stays on the settings page itself rather than inside Advanced, so owners can find it. */}
+        <DeleteCommunity community={community} />
       </div>
     </div>
   );

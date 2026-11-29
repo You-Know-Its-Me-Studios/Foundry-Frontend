@@ -544,11 +544,6 @@ html[data-theme="dark"]
   gap: 16px;
   padding: 16px 0;
 }
-.alloy-app .alloy-hub-advanced .alloy-danger-zone {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
 .alloy-app .alloy-hub-rooms > .alloy-section-title,
 .alloy-app .alloy-hub-invitations .alloy-section-title,
 .alloy-app .alloy-hub-roles > .alloy-section-title,
