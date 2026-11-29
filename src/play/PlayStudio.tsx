@@ -5,6 +5,7 @@ import { useApp } from "../app/state";
 import { ServiceError, type MediaAttachment } from "../domain/models";
 import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { MediaImage } from "../components/ui/media";
+import { LoadingIcon } from "../components/loading/Loaders";
 import { PlayEmpty, PlayLoader } from "./brand";
 import { services } from "../services";
 import { authClient } from "../services/api";
@@ -174,7 +175,7 @@ function StudioSignedOut() {
   );
 }
 
-/** Uploads a ZIP in parts straight to private storage, then hands it to inspection. */
+/** Uploads a ZIP in parts straight to private storage, then hands it to inspection. Returns the upload's id. */
 async function uploadZip(
   gameId: string,
   slot: "build" | "demo",
@@ -195,6 +196,209 @@ async function uploadZip(
   }
   progress(1);
   await studioApi.completeUpload(start.id, parts.sort((a, b) => a.number - b.number));
+  return start.id;
+}
+
+/** The steps an upload goes through before players get it. The bar has a segment for every step
+ * except "ready", which is where the bar ends. */
+const PIPELINE_LABELS = {
+  upload: "Upload",
+  scan: "Scan & X-Ray",
+  rating: "Rating answers",
+  optimize: "Check & optimize",
+  ready: "Ready",
+} as const;
+type PipelineStep = keyof typeof PIPELINE_LABELS;
+type PipelineSegment = Exclude<PipelineStep, "ready">;
+type PipelineView = {
+  segments: PipelineSegment[];
+  /** null when it failed at a step the server doesn't report. */
+  current: PipelineStep | null;
+  /** How far the current step is (0 to 1), when the browser or the server reports it. */
+  fraction?: number;
+  /** Replaces the "Step N of M" headline. */
+  title?: string;
+  detail: string;
+  tone: "working" | "waiting" | "failed" | "done";
+};
+
+/** Where an upload stands between choosing the ZIP and players getting it. Server stages come from
+ * inspection ("queued", "scanning", "scan_passed") and the finalize job ("verifying",
+ * "repackaging" at 65 to 90 percent, "saving"). */
+function pipelineView({
+  progress,
+  upload,
+  submitted,
+  missing,
+  done,
+  rating,
+  ratingDue,
+}: {
+  progress: number | null;
+  upload?: StudioUpload;
+  /** This page finished sending the ZIP and is waiting for fresh data that includes it. */
+  submitted: boolean;
+  /** Fresh data lists this page's upload as neither pending nor live. */
+  missing: boolean;
+  done: boolean;
+  /** The upload waits for new rating answers between the scan and the optimization. */
+  rating: boolean;
+  ratingDue: boolean;
+}): PipelineView | null {
+  const segments: PipelineSegment[] = rating ? ["upload", "scan", "rating", "optimize"] : ["upload", "scan", "optimize"];
+  const view = (current: PipelineStep | null, detail: string, tone: PipelineView["tone"] = "working", fraction?: number): PipelineView => ({
+    segments,
+    current,
+    detail,
+    tone,
+    fraction,
+  });
+  if (done) return view("ready", "All checks passed", "done");
+  if (progress !== null)
+    return progress >= 1
+      ? view("upload", "Confirming the upload with storage", "working", 1)
+      : view("upload", `Sending the ZIP: ${Math.floor(progress * 100)}%`, "working", progress);
+  if (submitted) return view("scan", "Queued for security scan");
+  if (missing) return { ...view(null, "Upload the ZIP again if you still need it", "failed"), title: "This upload isn't pending or live anymore" };
+  if (!upload) return null;
+  if (upload.state === "uploading") return view("upload", "Waiting for the upload to finish. If it stopped, upload the ZIP again");
+  if (upload.state === "quarantined") return view("scan", upload.processing?.detail || "Queued for security scan");
+  if (["scanning", "inspecting"].includes(upload.state))
+    return view("scan", upload.processing?.detail || "Running security scan & Package X-Ray");
+  if (upload.state === "inspection_passed") {
+    if (rating && ratingDue) return view("rating", "Answer the rating questions again to continue", "waiting");
+    const stage = upload.processing?.stage, percent = upload.processing?.percent ?? 0;
+    const fraction =
+      stage === "repackaging" ? Math.min(0.9, Math.max(0, ((percent - 65) / 25) * 0.9)) : stage === "saving" ? 0.95 : undefined;
+    return view("optimize", upload.processing?.detail || "Waiting to check and optimize the build", "working", fraction);
+  }
+  if (upload.state === "threat_detected") return view("scan", "The security scan found a threat", "failed");
+  if (upload.state === "review_required") return view("scan", "Held for a support review", "failed");
+  // The scan and the finalize job both record a failure as inspection_failed without the step it stopped at.
+  return view(null, upload.state === "inspection_failed" ? "Didn't pass its checks" : `Stopped: ${upload.state.replace(/_/g, " ")}`, "failed");
+}
+
+/** One bar from choosing the ZIP to Ready: a segment per step, filled in the color of the step
+ * running now. It only turns green and says Ready once the upload is what players get. */
+function UploadPipeline({
+  view,
+  name,
+  slot,
+  studio,
+  error,
+  retry,
+}: {
+  view: PipelineView;
+  name?: string;
+  slot: "build" | "demo";
+  studio: StudioGame;
+  error?: string;
+  retry?: () => void;
+}) {
+  const { segments, current, tone, detail } = view;
+  const known = current !== null;
+  // A failure at an unreported step shows the upload as done and no step after it as current.
+  const at = current === null ? 1 : current === "ready" ? segments.length : segments.indexOf(current);
+  const percent = tone === "done" ? 100 : Math.round(((at + (known ? (view.fraction ?? 0) : 0)) / segments.length) * 100);
+  const published = studio.game.state === "published";
+  const hasLive = !!(slot === "build" ? studio.game.build : studio.game.demo);
+  const liveName = slot === "build" ? `Build ${studio.game.revision}` : "the current demo";
+  const step =
+    tone === "done"
+      ? ""
+      : (view.title ?? (known ? `Step ${at + 1} of ${segments.length}: ${PIPELINE_LABELS[current]}` : "Stopped after the upload"));
+  const headline =
+    tone !== "done"
+      ? step
+      : slot === "build"
+        ? published
+          ? `Build ${studio.game.revision} is live. Players get it now.`
+          : `Build ${studio.game.revision} is ready.`
+        : published
+          ? "The new demo is live. Players get it now."
+          : "The new demo is ready.";
+  const status = { working: "Not ready yet", waiting: "Waiting on you", failed: "Didn't pass", done: "Ready" }[tone];
+  return (
+    <div className="studio-pipeline" data-step={current ?? undefined} data-tone={tone}>
+      <p className="studio-pipeline-head" role="status">
+        <span className="play-neutral-pill studio-pipeline-status">
+          <span className="studio-status-square" aria-hidden="true" />
+          {status}
+        </span>
+        <span>{headline}</span>
+      </p>
+      <p className="studio-pipeline-detail">
+        {name && <span className="play-mono">{name} · </span>}
+        {detail}
+        {tone === "waiting" && (
+          <>
+            {" · "}
+            <a href="#rating">Go to Content rating</a>
+          </>
+        )}
+      </p>
+      <div
+        className="studio-pipeline-bar"
+        role="progressbar"
+        aria-label={`${slot === "build" ? "Build" : "Demo"} progress`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={tone === "done" ? "Ready" : `${step}. ${detail}`}
+      >
+        {segments.map((segment, index) => {
+          const isCurrent = known && index === at;
+          const fill =
+            tone === "done" || index < at ? 100 : isCurrent ? (tone === "failed" ? 100 : Math.round((view.fraction ?? 0) * 100)) : 0;
+          return (
+            <span key={segment} className={isCurrent ? "is-current" : undefined}>
+              <span style={{ width: `${fill}%` }} />
+            </span>
+          );
+        })}
+      </div>
+      <ol className="studio-pipeline-steps">
+        {[...segments, "ready" as const].map((item, index) => {
+          const state = tone === "done" || index < at ? "done" : known && index === at ? "current" : "next";
+          return (
+            <li key={item} data-step={item} className={`is-${state}`} aria-current={state === "current" ? "step" : undefined}>
+              <span className="studio-pipeline-mark" aria-hidden="true">
+                {state === "done" ? (
+                  <Check size={14} />
+                ) : state === "next" ? null : tone === "failed" ? (
+                  <Warning size={14} />
+                ) : tone === "waiting" ? (
+                  <Clock size={14} />
+                ) : (
+                  <LoadingIcon size={13} />
+                )}
+              </span>
+              {PIPELINE_LABELS[item]}
+            </li>
+          );
+        })}
+      </ol>
+      {tone !== "done" && (
+        <p className="play-muted">
+          {!hasLive
+            ? `This ${slot} isn't playable until it says Ready.`
+            : tone === "failed"
+              ? `Players keep getting ${liveName}.`
+              : `Players keep getting ${liveName} until this one says Ready.`}
+        </p>
+      )}
+      {error && (
+        <p className="play-form-error" role="alert">
+          {error}
+        </p>
+      )}
+      {retry && (
+        <button type="button" className="play-button" onClick={retry}>
+          Retry inspection
+        </button>
+      )}
+    </div>
+  );
 }
 
 function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "build" | "demo"; onChange: () => void }) {
@@ -203,6 +407,18 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
   const liveUpload = slot === "build" ? studio.uploads.build : studio.uploads.demo;
   const pending = slot === "build" ? studio.uploads.pendingBuild : studio.uploads.pendingDemo;
   const [progress, setProgress] = useState<number | null>(null);
+  /** The upload this bar follows until it says Ready: one started on this page (`own`), or a pending one
+   * found in the data. `before` is the Studio data from a moment the bar can't trust (when the upload
+   * finished sending, or when it seemed to vanish); the bar holds until newer data arrives. */
+  const [run, setRun] = useState<{
+    name: string;
+    rating: boolean;
+    id?: string;
+    before?: StudioGame;
+    own?: boolean;
+    rechecked?: boolean;
+  } | null>(null);
+  const latest = useRef(studio);
   const [notes, setNotes] = useState("");
   const asks = !!studio.game.contentRating?.answeredAt && !!live;
   const [changed, setChanged] = useState<"" | "yes" | "no">("");
@@ -211,13 +427,18 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
   const input = useRef<HTMLInputElement>(null), abort = useRef<AbortController>(null);
 
   useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    latest.current = studio;
+  }, [studio]);
 
   const pick = async (file: File | undefined) => {
     if (!file) return;
+    const rating = asks && changed === "yes";
     abort.current = new AbortController();
+    setRun({ name: file.name, rating, own: true });
     setProgress(0);
     try {
-      await uploadZip(
+      const id = await uploadZip(
         studio.game.id,
         slot,
         file,
@@ -226,14 +447,11 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
         asks ? changed === "yes" : undefined,
         slot === "build" ? notes : undefined,
       );
-      toast(
-        asks && changed === "yes"
-          ? "Uploaded. Answer the rating questions again to put it live."
-          : "Uploaded. Inspection and Package X-Ray are running.",
-      );
+      setRun({ name: file.name, rating, id, before: latest.current, own: true });
       setChanged("");
       setNotes("");
     } catch (error) {
+      setRun(null);
       toast(error instanceof Error ? error.message : "The upload failed. Try again.");
     } finally {
       setProgress(null);
@@ -252,11 +470,53 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
   };
 
   const xray = (pending && pending.xray) || liveUpload?.xray;
+  // Data from before this page's upload finished sending may show an older upload, or this one still
+  // sending, so the bar holds at Queued until fresh data arrives.
+  const awaitingRefresh = !!run?.id && studio === run.before;
+  const shown = progress === null && !awaitingRefresh ? pending : undefined;
   const stalled =
-    !!pending &&
-    working(pending) &&
-    Number.isFinite(Date.parse(pending.updatedAt)) &&
-    Date.now() - Date.parse(pending.updatedAt) > 3 * 60_000;
+    !!shown &&
+    working(shown) &&
+    Number.isFinite(Date.parse(shown.updatedAt)) &&
+    Date.now() - Date.parse(shown.updatedAt) > 3 * 60_000;
+  const ratingDue = studio.ratingDue.includes(slot);
+  const settled = !!run?.id && !awaitingRefresh && !pending;
+  const gone = settled && liveUpload?.id !== run?.id;
+  // Only this page's own upload is reported missing, and only once one more fetch confirms it.
+  const unconfirmed = gone && !!run?.own && !run.rechecked;
+  const view = pipelineView({
+    progress,
+    upload: shown,
+    submitted: awaitingRefresh || unconfirmed,
+    missing: gone && !!run?.own && !!run.rechecked,
+    done: settled && liveUpload?.id === run?.id,
+    // Only a published game's upload waits for new answers before it goes live.
+    rating: studio.game.state === "published" && (ratingDue || !!run?.rating),
+    ratingDue,
+  });
+  // Retrying rescans the upload, so it is never offered while the bar waits on rating answers, and
+  // the server can't retry an upload that never finished sending.
+  const canRetry = !!shown && view?.tone !== "waiting" && (shown.state === "inspection_failed" || (stalled && shown.state !== "uploading"));
+
+  useEffect(() => {
+    if (!awaitingRefresh) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) onChange();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [awaitingRefresh, onChange]);
+
+  useEffect(() => {
+    if (!unconfirmed) return;
+    setRun(current => current && { ...current, before: latest.current, rechecked: true });
+    onChange();
+  }, [unconfirmed, onChange]);
+
+  // A pending upload found on load (or started elsewhere) is followed too, so its bar also ends at Ready.
+  const shownId = shown?.id, shownName = shown?.name;
+  useEffect(() => {
+    if (shownId && shownName && shownId !== run?.id) setRun({ name: shownName, rating: ratingDue, id: shownId });
+  }, [shownId, shownName, run?.id, ratingDue]);
 
   return (
     <div className="play-upload">
@@ -292,54 +552,18 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
         </p>
       )}
 
-      {pending && (
-        <div className="play-upload-pending" role="status">
-          <p>
-            <strong className="play-mono">{pending.name}</strong> ·{" "}
-            {working(pending)
-              ? pending.processing?.detail
-                ? `${pending.processing.detail} (${Math.min(99, Math.max(0, Math.round(pending.processing.percent)))}%)`
-                : "Checking…"
-              : pending.state === "inspection_failed"
-                ? "Didn't pass"
-                : pending.state.replace(/_/g, " ")}
-          </p>
-          {working(pending) && pending.processing && (
-            <div
-              className="play-meter-bar"
-              role="progressbar"
-              aria-label="Build processing progress"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.min(99, Math.max(0, Math.round(pending.processing.percent)))}
-            >
-              <span style={{ width: `${Math.min(99, Math.max(2, Math.round(pending.processing.percent)))}%` }} />
-            </div>
-          )}
-          {pending.validationError && <p className="play-form-error">{pending.validationError}</p>}
-          {(pending.state === "inspection_failed" || stalled) && (
-            <button type="button" className="play-button" onClick={() => retry(pending)}>
-              Retry inspection
-            </button>
-          )}
-          {working(pending) && <p className="play-muted">The current {slot} keeps playing until this one passes.</p>}
-        </div>
+      {view && (
+        <UploadPipeline
+          view={view}
+          name={shown ? shown.name : run?.name}
+          slot={slot}
+          studio={studio}
+          error={shown?.validationError}
+          retry={canRetry && shown ? () => retry(shown) : undefined}
+        />
       )}
 
-      {progress !== null && (
-        <div
-          className="play-meter-bar"
-          role="progressbar"
-          aria-label="Upload progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress * 100)}
-        >
-          <span style={{ width: `${Math.round(progress * 100)}%` }} />
-        </div>
-      )}
-
-      {studio.ratingDue.includes(slot) && (
+      {ratingDue && !view?.segments.includes("rating") && (
         <p className="play-note" role="status">This {slot} goes live after you answer the rating questions again.</p>
       )}
 

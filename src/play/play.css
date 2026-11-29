@@ -4988,16 +4988,164 @@
 .play-upload > p {
   margin: 0;
 }
-.play-upload-pending {
+/* ---------- Upload pipeline: one bar from upload to Ready, filled in the color of the step running now ---------- */
+:root[data-surface="play-studio"],
+.play-studio-site {
+  --pipeline-upload: #2a5db0;
+  --pipeline-scan: #7440b0;
+  --pipeline-optimize: #00727a;
+}
+:root[data-surface="play-studio"][data-theme="dark"],
+.play-studio-site[data-theme="dark"] {
+  --pipeline-upload: #8fb8ff;
+  --pipeline-scan: #d2b0ff;
+  --pipeline-optimize: #6fdcd8;
+}
+.studio-pipeline {
+  --pipeline-color: var(--pipeline-upload);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 14px 16px;
+  border-left: 4px solid var(--pipeline-color);
   background: var(--play-panel);
 }
-.play-upload-pending p {
+.studio-pipeline[data-step="scan"] {
+  --pipeline-color: var(--pipeline-scan);
+}
+.studio-pipeline[data-step="optimize"] {
+  --pipeline-color: var(--pipeline-optimize);
+}
+.studio-pipeline[data-tone="waiting"] {
+  --pipeline-color: var(--play-warning);
+}
+.studio-pipeline[data-tone="failed"] {
+  --pipeline-color: var(--play-error);
+}
+.studio-pipeline[data-tone="done"] {
+  --pipeline-color: var(--play-success);
+}
+.studio-pipeline p {
   margin: 0;
+}
+.studio-pipeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font: 600 15px/1.35 var(--play-display);
+}
+.studio-pipeline .studio-pipeline-status {
+  color: var(--pipeline-color);
+}
+.studio-pipeline-detail {
+  color: var(--play-muted);
+  overflow-wrap: anywhere;
+}
+.studio-pipeline-bar {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+  height: 12px;
+}
+.studio-pipeline-bar > span {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  border: 1px solid var(--play-text);
+}
+.studio-pipeline-bar > span > span {
+  display: block;
+  height: 100%;
+  background: var(--pipeline-color);
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+/* Stripes mark the step running now; they move while it works and hold still while it waits. */
+.studio-pipeline-bar > .is-current::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    -45deg,
+    var(--pipeline-color) 25%,
+    transparent 25% 50%,
+    var(--pipeline-color) 50% 75%,
+    transparent 75%
+  );
+  background-size: 16px 16px;
+  opacity: 0.4;
+  animation: studio-pipeline-stripes 0.8s linear infinite;
+}
+.studio-pipeline:is([data-tone="waiting"], [data-tone="failed"]) .studio-pipeline-bar > .is-current::after {
+  animation: none;
+}
+@keyframes studio-pipeline-stripes {
+  to {
+    background-position: 16px 0;
+  }
+}
+.studio-pipeline-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.studio-pipeline-steps li {
+  --step-color: var(--pipeline-upload);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--play-muted);
+}
+.studio-pipeline-steps li[data-step="scan"] {
+  --step-color: var(--pipeline-scan);
+}
+.studio-pipeline-steps li[data-step="rating"] {
+  --step-color: var(--play-warning);
+}
+.studio-pipeline-steps li[data-step="optimize"] {
+  --step-color: var(--pipeline-optimize);
+}
+.studio-pipeline-steps li[data-step="ready"] {
+  --step-color: var(--play-success);
+}
+.studio-pipeline-steps .is-done {
+  color: var(--play-text);
+}
+.studio-pipeline-steps .is-current {
+  color: var(--play-text);
+  font-weight: 700;
+}
+.studio-pipeline-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  color: var(--step-color);
+}
+.studio-pipeline[data-tone="failed"] .is-current .studio-pipeline-mark {
+  color: var(--play-error);
+}
+.studio-pipeline-steps .is-next .studio-pipeline-mark::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--step-color);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-pipeline-bar > .is-current::after {
+    animation: none;
+  }
+  .studio-pipeline-bar > span > span {
+    transition: none;
+  }
 }
 
 /* ---------- Sign-off sheet ---------- */
@@ -5021,5 +5169,13 @@
   }
   .play-studio-site a.studio-utility-tab.is-active {
     box-shadow: inset 0 -3px 0 Highlight;
+  }
+  .studio-pipeline-bar > span > span {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .studio-pipeline-bar > .is-current::after {
+    forced-color-adjust: none;
+    background-image: linear-gradient(-45deg, Highlight 25%, transparent 25% 50%, Highlight 50% 75%, transparent 75%);
   }
 }
