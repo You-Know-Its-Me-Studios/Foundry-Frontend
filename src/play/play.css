@@ -4747,6 +4747,11 @@
 .play-studio-site .play-empty .play-signal {
   display: none;
 }
+/* Directly under a sheet heading the heading's own rule is enough. */
+.play-studio-site .studio-head + .play-empty {
+  padding-top: 4px;
+  border-top: 0;
+}
 .play-studio-site .play-facts li {
   min-height: 40px;
   padding: 8px 0;

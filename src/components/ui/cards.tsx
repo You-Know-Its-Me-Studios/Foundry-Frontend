@@ -303,10 +303,17 @@ function ProjectBrowseCard({
         />
         <div className="browse-card-actions">
           {roleLink ? (
-            <BrowseLink className="text-link" to={`/projects/${project.id}/roles/${roleLink.id}`}>
-              {matchedByFilter ? `View role: ${matchedByFilter.title}` : "View role"}
-              <ArrowRight size={16} aria-hidden="true" />
-            </BrowseLink>
+            <>
+              <BrowseLink className="text-link" to={`/projects/${project.id}/roles/${roleLink.id}`}>
+                {matchedByFilter ? `View role: ${matchedByFilter.title}` : "View role"}
+                <ArrowRight size={16} aria-hidden="true" />
+              </BrowseLink>
+              {matchedByFilter && openRoleCount > 1 && (
+                <BrowseLink className="text-link" to={`/projects/${project.id}?tab=roles`}>
+                  All {openRoleCount} roles
+                </BrowseLink>
+              )}
+            </>
           ) : openRoleCount > 1 ? (
             <BrowseLink className="text-link" to={`/projects/${project.id}?tab=roles`}>
               View {openRoleCount} roles

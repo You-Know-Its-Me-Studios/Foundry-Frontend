@@ -27,7 +27,7 @@
   object-fit: contain;
 }
 .alloy-spine-brand:hover,
-.alloy-spine-brand[aria-current="page"] {
+.alloy-spine-brand[aria-current] {
   background: var(--alloy-spine-hover);
 }
 .alloy-spine-hubs {
@@ -73,7 +73,7 @@
   color: #ffffff;
 }
 .alloy-app .alloy-spine-item[aria-current="page"]::before,
-.alloy-spine-brand[aria-current="page"]::before {
+.alloy-spine-brand[aria-current]::before {
   content: "";
   position: absolute;
   top: 6px;
@@ -85,7 +85,7 @@
 .alloy-spine-brand {
   position: relative;
 }
-.alloy-spine-brand[aria-current="page"]::before {
+.alloy-spine-brand[aria-current]::before {
   left: 0;
 }
 .alloy-app .alloy-spine-hub > span:first-child {
@@ -829,7 +829,7 @@
     border-left: 1px solid color-mix(in srgb, var(--alloy-spine-ink) 18%, transparent);
   }
   .alloy-app[data-navigation="navigation"] .alloy-spine-item[aria-current="page"]::before,
-  .alloy-app[data-navigation="navigation"] .alloy-spine-brand[aria-current="page"]::before {
+  .alloy-app[data-navigation="navigation"] .alloy-spine-brand[aria-current]::before {
     top: auto;
     right: 6px;
     bottom: -6px;

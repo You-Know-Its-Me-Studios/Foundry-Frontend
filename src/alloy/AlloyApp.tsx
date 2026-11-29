@@ -488,6 +488,12 @@ function Shell() {
   const community = home?.communities.find(c => c.id === communityId) || routeContext?.community;
   // The tree lists the contents of whatever the spine has selected: a Hub, Direct Messages, or Alloy itself.
   const treeContext = community ? "hub" : primaryDestination === "messages" ? "messages" : "home";
+  // Explore Hubs, Create a Hub and Settings have spine entries of their own.
+  const ownSpineEntry =
+    location.pathname.startsWith(alloyPath("/alloy/communities")) ||
+    location.pathname.startsWith(alloyPath("/alloy/settings"));
+  const alloyEntryCurrent =
+    primaryDestination === "home" ? "page" : treeContext === "home" && !ownSpineEntry ? "true" : undefined;
   const foldedRooms = useRef(new Set<string>());
   useEffect(() => {
     const query = new URLSearchParams(location.search);
@@ -686,7 +692,7 @@ function Shell() {
             to={alloyPath("/alloy")}
             aria-label="Alloy Home"
             data-tooltip="Alloy Home"
-            aria-current={treeContext === "home" ? "page" : undefined}
+            aria-current={alloyEntryCurrent}
           >
             <img src="/media/alloy-mark.svg?v=copper" alt="" width={26} height={26} />
           </Link>
@@ -736,6 +742,7 @@ function Shell() {
               className="alloy-spine-item"
               aria-label="Create a Hub"
               data-tooltip="Create a Hub"
+              aria-current={location.pathname === alloyPath("/alloy/communities/new") ? "page" : undefined}
             >
               <Plus size={20} aria-hidden="true" />
             </Link>

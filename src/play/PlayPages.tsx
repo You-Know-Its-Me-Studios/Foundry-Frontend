@@ -872,7 +872,9 @@ export function PlayRooms() {
     return <PlayError message={online.error || "Rooms couldn't load."} retry={online.retry} />;
 
   const games = online.value.items;
-  const live = games.filter(game => (game.openRooms || 0) > 0 || (game.waitingPlayers || 0) > 0);
+  const live = games
+    .filter(game => (game.openRooms || 0) > 0 || (game.waitingPlayers || 0) > 0)
+    .slice(0, 8);
   const quiet = games.filter(game => !live.includes(game));
   const onlineIds = new Set(games.map(game => game.id));
   const sameScreen = (local.value?.items || []).filter(game => !onlineIds.has(game.id));
@@ -893,7 +895,7 @@ export function PlayRooms() {
         <SectionHead title="Open now" />
         {live.length ? (
           <div className="play-room-boards">
-            {live.slice(0, 8).map(game => (
+            {live.map(game => (
               <RoomBoard key={game.id} game={game} genres={genres} />
             ))}
           </div>

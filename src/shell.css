@@ -525,8 +525,16 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.site-header[data-navigation="collapsed"] .header-mobile-overflow-item {
+/* Measured with the control in place (headerFit.ts) so the answer does not depend on the state. */
+.site-header[data-navigation="collapsed"]:not([data-measuring]) .header-mobile-overflow-item {
   display: none;
+}
+/* From 720px the nameplate still shows search and the sister products, so the drawer leaves
+ * its copies out. */
+@media (min-width: 720px) {
+  .site-header[data-navigation="collapsed"] .site-drawer-extras :is(.site-drawer-search, .site-products) {
+    display: none;
+  }
 }
 /* Without scripting the line cannot measure itself, so on a phone it simply scrolls sideways. */
 @media (max-width: 719px) {

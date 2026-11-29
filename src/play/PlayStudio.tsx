@@ -73,18 +73,22 @@ function useStudioAccess(error?: unknown) {
   return error instanceof ServiceError && error.code === "ONBOARDING_REQUIRED";
 }
 
-function SetupRequired() {
-  return (
-    <div className="play-page">
-      <PlayEmpty
-        heading="h1"
-        title="Finish your Foundry setup to publish games"
-        action={<a className="play-button play-button-accent" href={`${FOUNDRY_ORIGIN}/onboarding`}>Finish setup</a>}
-      >
-        <p>Playing needs only an account. Publishing games uses your Foundry creator profile, so complete Foundry setup first.</p>
-      </PlayEmpty>
-    </div>
+/** A Studio request refused because the account has not finished Foundry setup. */
+const needsSetup = (resource: { code?: string; error?: string }) =>
+  resource.code === "ONBOARDING_REQUIRED" || /setup/i.test(resource.error || "");
+
+/** `embedded` is for a page that already has its own heading above this notice. */
+function SetupRequired({ embedded = false }: { embedded?: boolean }) {
+  const notice = (
+    <PlayEmpty
+      heading={embedded ? "h2" : "h1"}
+      title="Finish your Foundry setup to publish games"
+      action={<a className="play-button play-button-accent" href={`${FOUNDRY_ORIGIN}/onboarding`}>Finish setup</a>}
+    >
+      <p>Playing needs only an account. Publishing games uses your Foundry creator profile, so complete Foundry setup first.</p>
+    </PlayEmpty>
   );
+  return embedded ? notice : <div className="play-page">{notice}</div>;
 }
 
 /** Unauthorized Studio deep-link screen: leaks zero private game titles or metadata. */
@@ -1172,6 +1176,7 @@ function Payouts() {
   const payouts = usePlayResource(() => studioApi.payouts(), []);
   const [country, setCountry] = useState("US"), [busy, setBusy] = useState(false);
   if (payouts.loading && !payouts.value) return <PlayLoader label="Loading payouts…" />;
+  if (needsSetup(payouts)) return <SetupRequired embedded />;
   if (payouts.error || !payouts.value)
     return <PlayError message={payouts.error || "Payouts couldn't load."} retry={payouts.retry} />;
   const { status, available, countries } = payouts.value;
@@ -1338,6 +1343,7 @@ function Orders() {
   }, [orders.value]);
 
   if (orders.loading && !orders.value) return <PlayLoader label="Loading orders…" />;
+  if (needsSetup(orders)) return <SetupRequired embedded />;
   if (orders.error || !orders.value)
     return <PlayError message={orders.error || "Orders couldn't load."} retry={orders.retry} />;
   const items = [...orders.value.items, ...extra];
@@ -1385,6 +1391,7 @@ function Orders() {
 function Storage() {
   const storage = usePlayResource(() => studioApi.storage(), []);
   if (storage.loading && !storage.value) return <PlayLoader label="Loading storage…" />;
+  if (needsSetup(storage)) return <SetupRequired embedded />;
   if (storage.error || !storage.value)
     return <PlayError message={storage.error || "Storage couldn't load."} retry={storage.retry} />;
   const { usedBytes, limitBytes } = storage.value;
@@ -1466,9 +1473,7 @@ export function StudioHome() {
   const setup = useStudioAccess(error);
 
   if (!account) return <StudioSignedOut />;
-  if (setup || list.code === "ONBOARDING_REQUIRED" || (list.error && /setup/i.test(list.error))) {
-    return <SetupRequired />;
-  }
+  if (setup || needsSetup(list)) return <SetupRequired />;
   // Payout setup returns here; its status lives on the Payouts page.
   if (params.get("payment") === "return") {
     return <Navigate to={`${playPath("/studio/payouts")}?payment=return`} replace />;
@@ -1730,9 +1735,7 @@ export function StudioGamePage() {
   if (studio.loading && !value) return <PlayLoader label="Loading Studio page…" />;
 
   if (!value) {
-    if (studio.code === "ONBOARDING_REQUIRED" || /setup/i.test(studio.error || "")) {
-      return <SetupRequired />;
-    }
+    if (needsSetup(studio)) return <SetupRequired />;
     const unauthorized =
       !account ||
       studio.code === "PERMISSION" ||

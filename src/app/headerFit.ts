@@ -22,8 +22,12 @@ export function headerNeedsCollapse(header: HTMLElement) {
   probe.setAttribute("aria-hidden", "true");
   probe.inert = true;
   inner.appendChild(probe);
+  // The Appearance control leaves the line while it is collapsed. Measure with it in place, or the
+  // answer would flip with the state being measured.
+  header.setAttribute("data-measuring", "");
   // 44px keeps room for the mark that appears beside the sections once the page scrolls.
   const required = probe.getBoundingClientRect().width + (account?.getBoundingClientRect().width || 0) + 44;
+  header.removeAttribute("data-measuring");
   const gap = parseFloat(style.columnGap || "24");
   probe.remove();
   return required + gap * 2 > available;
