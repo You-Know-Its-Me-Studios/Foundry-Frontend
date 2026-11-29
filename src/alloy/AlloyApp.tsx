@@ -691,9 +691,9 @@ function Shell() {
           Skip to content
         </a>
 
-        {/* Spine: the brand mark in the header row; under the header line the three modes, each
-            named under its icon; then the Hubs: joined Hubs, Explore Hubs and Create a Hub. Settings
-            and the account sit at its foot. Only the current mode's entry is marked. */}
+        {/* Spine: the brand mark in the header row; under the header line the three modes and Amity,
+            each named under its icon; then the Hubs: joined Hubs, Explore Hubs and Create a Hub.
+            Settings and the account sit at its foot. Only the current entry is marked. */}
         <aside className="alloy-spine" aria-label="Workspaces">
           <Link className="alloy-spine-brand" to={alloyPath("/alloy")} aria-label="Alloy">
             <img src="/media/alloy-mark.svg?v=copper" alt="" width={26} height={26} />
@@ -711,7 +711,7 @@ function Shell() {
               to={alloyPath("/alloy/dashboard")}
               className="alloy-spine-item alloy-spine-mode"
               aria-label="Alloy workspace"
-              aria-current={mode === "alloy" ? (dashboardRoute ? "page" : "true") : undefined}
+              aria-current={mode === "alloy" && !amityRoute ? (dashboardRoute ? "page" : "true") : undefined}
             >
               <SquaresFour size={20} aria-hidden="true" />
               <span className="alloy-spine-label" aria-hidden="true">
@@ -740,6 +740,17 @@ function Shell() {
               )}
               <span className="alloy-spine-label" aria-hidden="true">
                 DMs
+              </span>
+            </Link>
+            <Link
+              to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}
+              className="alloy-spine-item alloy-spine-mode"
+              aria-label="Amity AI"
+              aria-current={amityRoute ? "page" : undefined}
+            >
+              <img src={AMITY_AVATAR} alt="" width={20} height={20} />
+              <span className="alloy-spine-label" aria-hidden="true">
+                Amity
               </span>
             </Link>
           </div>
@@ -1085,6 +1096,7 @@ function Shell() {
                       className={amityRoute ? "active" : undefined}
                       aria-current={amityRoute ? "page" : undefined}
                     >
+                      <img src={AMITY_AVATAR} alt="" width={16} height={16} />
                       <AmityWordmark height={20} />
                     </Link>
                   </nav>
