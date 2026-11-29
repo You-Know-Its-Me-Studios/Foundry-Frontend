@@ -123,6 +123,8 @@ export interface MarketplaceServices {
   >;
   saveStore(input: StoreInput, id?: string): Promise<PublicMarketStore>;
   publishStore(id: string): Promise<void>;
+  /** Permanently deletes a storefront nobody has bought from, with its products and games. */
+  deleteStore(id: string): Promise<unknown>;
   products(storeId: string, options?: MarketReadOptions): Promise<MarketPage<MarketProduct>>;
   saveProduct(storeId: string, input: MarketProductInput, id?: string): Promise<MarketProduct>;
   productAction(id: string, action: string, input?: Record<string, unknown>): Promise<unknown>;
@@ -291,6 +293,7 @@ export class HttpMarketplace implements MarketplaceServices {
       input
     );
   publishStore = (id: string) => request<void>(`/marketplace/stores/${id}/publish`, "POST");
+  deleteStore = (id: string) => request<unknown>(`/marketplace/stores/${encodeURIComponent(id)}`, "DELETE");
   products = (id: string, options: MarketReadOptions = {}) =>
     request<MarketPage<MarketProduct>>(`/marketplace/stores/${id}/products?${readQuery(options)}`);
   saveProduct = (storeId: string, input: MarketProductInput, id?: string) =>

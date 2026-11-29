@@ -22,6 +22,7 @@ import { ActionPopover } from "./ActionPopover";
 import { AnchorList } from "./RoomSidebar";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import { RoomGitHubSetting } from "./GitHubConnection";
+import { isDirectConversation } from "./conversations";
 
 export function ConversationMenu({
   conversation,
@@ -46,6 +47,10 @@ export function ConversationMenu({
       ? conversation.permissions.manageRooms
       : conversation.permissions.owner;
   const room = conversation.kind === "room";
+  // Either person in a plain direct message can delete it; the server applies the same rule.
+  const canDelete =
+    canManage ||
+    (conversation.kind === "dm" && isDirectConversation(conversation) && !conversation.service);
   if (report)
     return (
       <ReportPanel
@@ -194,7 +199,7 @@ export function ConversationMenu({
               Leave Group
             </button>
           )}
-          {canManage && (
+          {canDelete && (
             <button className="alloy-danger-text" onClick={() => setRemove(true)}>
               {room ? "Delete Room" : "Delete Conversation"}
             </button>

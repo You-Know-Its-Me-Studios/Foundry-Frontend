@@ -4797,6 +4797,16 @@
 }
 
 /* ---------- A game's sheet ---------- */
+.studio-delete-confirm {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--play-text);
+}
+.studio-delete-confirm p {
+  margin: 0;
+}
 .studio-release-sequence {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));

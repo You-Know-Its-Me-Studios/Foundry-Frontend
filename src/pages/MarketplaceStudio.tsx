@@ -51,6 +51,53 @@ const LEGACY_TABS: Record<string, [StudioTab, SettingsSection?]> = {
   transactions: ["orders"]
 };
 
+/** The owner's storefront delete, on the Settings tab. The server refuses when anything has sold. */
+function DeleteStorefront({ store, onDeleted }: { store: PublicMarketStore; onDeleted: () => Promise<unknown> }) {
+  const task = useTask();
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <section className="panel">
+      <h2>Delete Storefront</h2>
+      <p className="muted">
+        Removes this storefront with all of its products and games for good. If anyone has bought or
+        claimed something from it, it keeps its record; delist its products instead.
+      </p>
+      <div className="actions">
+        {confirming ? (
+          <>
+            <button
+              type="button"
+              className="button danger"
+              disabled={task.pending}
+              onClick={() =>
+                void task.run(async () => {
+                  await market.deleteStore(store.id);
+                  await onDeleted();
+                })
+              }
+            >
+              Delete {store.name} for Good
+            </button>
+            <button
+              type="button"
+              className="button subtle"
+              disabled={task.pending}
+              onClick={() => setConfirming(false)}
+            >
+              Cancel
+            </button>
+          </>
+        ) : (
+          <button type="button" className="button danger" onClick={() => setConfirming(true)}>
+            Delete Storefront
+          </button>
+        )}
+      </div>
+      <ErrorBox error={task.error} />
+    </section>
+  );
+}
+
 export function MarketplaceStudio() {
   const identitySync = useIdentitySync();
   const person = usePerson()!,
@@ -319,6 +366,25 @@ export function MarketplaceStudio() {
                       </button>
                     )}
                   </div>
+                )}
+                {owner && (
+                  <DeleteStorefront
+                    store={selected}
+                    onDeleted={async () => {
+                      // A store chosen in the address would be read again and is gone, so the
+                      // address drops it (which loads fresh data); otherwise the list refreshes.
+                      if (params.get("store"))
+                        setParams(
+                          previous => {
+                            const next = new URLSearchParams(previous);
+                            for (const key of ["store", "tab", "section"]) next.delete(key);
+                            return next;
+                          },
+                          { replace: true }
+                        );
+                      else await state.refresh();
+                    }}
+                  />
                 )}
               </div>
             )}

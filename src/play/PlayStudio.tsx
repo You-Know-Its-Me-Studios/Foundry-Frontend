@@ -1715,6 +1715,8 @@ export function StudioGamePage() {
   const [busy, setBusy] = useState(false);
   const [publishError, setPublishError] = useState("");
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const navigate = useNavigate();
   const value = studio.value;
   const pending = !!value && (working(value.uploads.pendingBuild) || working(value.uploads.pendingDemo));
   const retryStudio = studio.retry;
@@ -1820,8 +1822,44 @@ export function StudioGamePage() {
               Publish
             </button>
           )}
+          <button type="button" className="play-button" disabled={busy} onClick={() => setConfirmDelete(true)}>
+            Delete game
+          </button>
         </div>
       </header>
+      {confirmDelete && (
+        <div className="studio-delete-confirm" role="alertdialog" aria-labelledby="studio-delete-title">
+          <p id="studio-delete-title">
+            Delete {game.title} for good? Its builds, achievements and leaderboards go with it. A game players have bought
+            or claimed can only be unpublished.
+          </p>
+          <div className="play-actions">
+            <button
+              type="button"
+              className="play-button play-button-accent"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true);
+                setPublishError("");
+                try {
+                  await studioApi.deleteGame(game.id);
+                  toast("Game deleted.");
+                  navigate(playPath("/studio"), { replace: true });
+                } catch (error) {
+                  setPublishError(error instanceof Error ? error.message : "The game couldn't be deleted. Try again.");
+                  setConfirmDelete(false);
+                  setBusy(false);
+                }
+              }}
+            >
+              Delete game
+            </button>
+            <button type="button" className="play-button" disabled={busy} onClick={() => setConfirmDelete(false)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       <ol className="studio-release-sequence" aria-label="Release sequence">
         <li className={game.build ? "is-done" : "is-current"}>

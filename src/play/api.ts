@@ -343,6 +343,8 @@ export const studioApi = {
   seller: (gameId: string, input: { supportEmail: string; sellerDisclosure: string }) => request<StudioGame>(studio(`/games/${id(gameId)}/seller`), "PUT", input),
   publish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/publish`), "POST", {}),
   unpublish: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}/unpublish`), "POST", {}),
+  /** Permanently deletes a game nobody has bought or claimed, with its builds. */
+  deleteGame: (gameId: string) => request<{ completed: true }>(studio(`/games/${id(gameId)}`), "DELETE"),
   analytics: (gameId: string, days: number) => request<StudioAnalytics>(studio(`/games/${id(gameId)}/analytics?days=${days}`)),
   storage: () => request<{ usedBytes: number; limitBytes: number | null; designation: string }>(studio("/storage")),
   payouts: () => request<{ status: string; available: boolean; countries: string[] }>(studio("/payouts")),

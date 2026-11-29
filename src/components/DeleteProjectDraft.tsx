@@ -3,8 +3,9 @@ import { useApp } from "../app/state";
 import { Confirm } from "./ui";
 import type { Project } from "../domain/models";
 
-/** Only an unpublished private draft can be deleted; published projects are archived. The
- * server also refuses a draft that others have joined or applied to. */
+/** The editor offers Delete Draft for an unpublished private draft; published and archived
+ * projects are deleted from Manage > Settings. The server refuses a project others have joined or
+ * applied to, or one that still has a Hub or a pending ownership transfer. */
 export const canDeleteDraft = (project: Pick<Project, "status" | "visibility">) =>
   project.status === "draft" && project.visibility === "private";
 

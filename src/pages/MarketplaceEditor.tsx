@@ -154,7 +154,7 @@ export function MarketplaceEditor() {
     task = useTask(),
     [form, setForm] = useState<MarketProductInput>(blankProduct),
     [dirty, setDirty] = useState(false),
-    [confirm, setConfirm] = useState<"publish" | "delist" | "abandon">(),
+    [confirm, setConfirm] = useState<"publish" | "delist" | "abandon" | "delete">(),
     // "publish" retries the publish after setup; "setup" only refreshes the checklist.
     [sellingOpen, setSellingOpen] = useState<false | "publish" | "setup">(false),
     [termsConfirmed, setTermsConfirmed] = useState(false),
@@ -1309,6 +1309,20 @@ export function MarketplaceEditor() {
                 )}
               </section>
             )}
+            {editorStage === "listing" && id !== "new" && state.data && (
+              <section className="panel">
+                <h2>Delete Product</h2>
+                <p className="muted">
+                  Removes the product, its releases and its files for good. If anyone has bought or
+                  claimed it, it keeps its record for them and can be delisted instead.
+                </p>
+                <div className="actions">
+                  <button className="button danger" onClick={() => setConfirm("delete")}>
+                    Delete Product
+                  </button>
+                </div>
+              </section>
+            )}
           </>
         )}
       </DataState>
@@ -1333,7 +1347,9 @@ export function MarketplaceEditor() {
               ? "Publish Product?"
               : confirm === "abandon"
                 ? "Abandon This Preorder?"
-                : "Delist Product?"
+                : confirm === "delete"
+                  ? "Delete Product?"
+                  : "Delist Product?"
           }
           body={
             confirm === "publish"
@@ -1342,19 +1358,31 @@ export function MarketplaceEditor() {
                     ? "Automated checks must pass. Your full access includes paid releases."
                     : "Automated checks must pass. Paid releases use the applicable annual allowance."
                 }`
-              : "New acquisitions stop. Existing acquired rights remain; uncharged preorder commitments are canceled."
+              : confirm === "delete"
+                ? "The product, its releases and its files are removed for good. This can't be undone."
+                : "New acquisitions stop. Existing acquired rights remain; uncharged preorder commitments are canceled."
           }
           confirmLabel={
             confirm === "publish"
               ? "Publish Product"
               : confirm === "abandon"
                 ? "Abandon Preorder"
-                : "Delist Product"
+                : confirm === "delete"
+                  ? "Delete Product"
+                  : "Delist Product"
           }
           onClose={() => setConfirm(undefined)}
           onConfirm={async () => {
             let navigated = false;
             try {
+              if (confirm === "delete") {
+                await market.productAction(id, "delete");
+                toast?.("Product Deleted.");
+                setConfirm(undefined);
+                navigated = true;
+                navigate("/workspace/store", { replace: true });
+                return;
+              }
               let targetId = id;
               if (confirm === "publish" && (id === "new" || dirty)) {
                 targetId = await ensureSaved();

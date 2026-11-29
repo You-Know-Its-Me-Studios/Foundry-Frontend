@@ -23,7 +23,7 @@ import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { Link } from "../components/ApplicationNavigation";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowLeft, ArrowRight, CheckCircle, Plus } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { CollaborationTerms, Milestone, ProgressUpdate } from "../domain/models";
@@ -60,7 +60,8 @@ function ProjectManagement() {
   const person = usePerson()!;
   const task = useTask();
   const p = data.projects.find(p => p.id === projectId);
-  const [confirm, setConfirm] = useState<"pause" | "archive">();
+  const [confirm, setConfirm] = useState<"pause" | "archive" | "delete">();
+  const navigate = useNavigate();
   if (!p) return <Unavailable label="Project Workspace" />;
   const owner = p.ownerId === person.id;
   const member = data.memberships.some(m => m.projectId === p.id && m.profileId === person.id);
@@ -495,6 +496,17 @@ function ProjectManagement() {
               Archive Project
             </button>
           </section>
+          <section className="panel">
+            <h2>Delete Project</h2>
+            <p className="muted">
+              Deleting removes the project with its roles, updates and milestones for good. A
+              project people have joined or applied to keeps its record and can be archived
+              instead.
+            </p>
+            <button className="button danger" onClick={() => setConfirm("delete")}>
+              Delete Project
+            </button>
+          </section>
           <ErrorBox error={task.error} />
         </div>
       ) : (
@@ -505,18 +517,36 @@ function ProjectManagement() {
       )}
       {confirm && (
         <Confirm
-          title={confirm === "pause" ? "Pause Recruitment?" : "Archive This Project?"}
+          title={
+            confirm === "pause"
+              ? "Pause Recruitment?"
+              : confirm === "delete"
+                ? "Delete This Project?"
+                : "Archive This Project?"
+          }
           body={
             confirm === "pause"
               ? "The project will show as paused. New applications, invitations, offers and offer acceptance will be disabled until you resume."
-              : "The project will leave discovery, recruitment will stop and open offers will be withdrawn. Its workspace remains accessible to the team."
+              : confirm === "delete"
+                ? "The project, its roles, updates and milestones will be removed for good. This can't be undone."
+                : "The project will leave discovery, recruitment will stop and open offers will be withdrawn. Its workspace remains accessible to the team."
           }
-          confirmLabel={confirm === "pause" ? "Pause recruitment" : "Archive project"}
+          confirmLabel={
+            confirm === "pause"
+              ? "Pause recruitment"
+              : confirm === "delete"
+                ? "Delete project"
+                : "Archive project"
+          }
           onClose={() => setConfirm(undefined)}
           onConfirm={() =>
             confirm === "pause"
               ? services.projects.setRecruitment(p.id, "paused")
-              : services.projects.archive(p.id)
+              : confirm === "delete"
+                ? services.projects
+                    .deleteDraft(p.id)
+                    .then(() => navigate("/workspace/projects", { replace: true }))
+                : services.projects.archive(p.id)
           }
         />
       )}
