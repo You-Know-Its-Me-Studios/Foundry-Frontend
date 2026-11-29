@@ -104,15 +104,15 @@
 :root[data-play][data-surface="play"],
 .play-site:not(.play-studio-site),
 .play-fullscreen {
-  --play-bg: #130a20;
-  --play-panel: #1d102d;
-  --play-raised: #2a183e;
-  --play-plate: #0c0614;
-  --play-rule: #4e3a66;
-  --play-control-edge: #a692bb;
+  --play-bg: #0a1224;
+  --play-panel: #111b31;
+  --play-raised: #1a2642;
+  --play-plate: #060a14;
+  --play-rule: #3c4968;
+  --play-control-edge: #93a0be;
   --play-title: #fbf5ff;
   --play-text: #fbf5ff;
-  --play-muted: #c8b8da;
+  --play-muted: #bdc6db;
   --play-lime: #c8ff2e;
   --play-lime-hover: #dbff73;
   --play-lime-pressed: #a6de10;
@@ -177,13 +177,13 @@
   --family-portrait-ink: var(--play-on-lime);
 }
 :root[data-play][data-surface="play"] {
-  background: #130a20;
+  background: #0a1224;
   color-scheme: dark;
-  scrollbar-color: #4e3a66 #130a20;
+  scrollbar-color: #3c4968 #0a1224;
 }
 :root[data-play][data-surface="play"] body {
   margin: 0;
-  background: #130a20;
+  background: #0a1224;
   color: #fbf5ff;
   font-family: "DM Sans", system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;

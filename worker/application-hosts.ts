@@ -84,7 +84,7 @@ function playHead(
       : [
           `<link rel="preload" href="/play/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
           `<link rel="preload" href="/play/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-          `<meta name="theme-color" content="#130a20" />`,
+          `<meta name="theme-color" content="#0a1224" />`,
         ]),
     `<meta name="description" content="${description}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
