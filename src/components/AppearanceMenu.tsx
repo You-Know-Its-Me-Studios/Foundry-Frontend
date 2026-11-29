@@ -33,7 +33,8 @@ export function AppearanceMenu({
   useEffect(() => setOpen(false), [location.key]);
   useLayoutEffect(() => {
     if (!open) return;
-    // Beneath the button, right-aligned to it, and always inside the visible viewport.
+    // Right-aligned to the button and always inside the visible viewport: beneath the button, or
+    // above it when it sits too low for the panel to fit below (the phone menu's last row).
     const place = () => {
       const anchor = trigger.current,
         panel = surface.current;
@@ -41,13 +42,23 @@ export function AppearanceMenu({
       const viewport = window.visualViewport;
       const minX = (viewport?.offsetLeft || 0) + 12;
       const maxX = minX + (viewport?.width || window.innerWidth) - 24;
+      const minY = (viewport?.offsetTop || 0) + 12;
+      const maxY = minY + (viewport?.height || window.innerHeight) - 24;
       const width = Math.min(320, maxX - minX);
       const box = anchor.getBoundingClientRect();
-      const top = box.bottom + 10;
       panel.style.width = `${width}px`;
       panel.style.left = `${Math.max(minX, Math.min(box.right - width, maxX - width))}px`;
-      panel.style.top = `${top}px`;
-      panel.style.maxHeight = `${Math.max(0, (viewport?.offsetTop || 0) + (viewport?.height || window.innerHeight) - top - 12)}px`;
+      panel.style.maxHeight = "none";
+      const height = panel.offsetHeight;
+      const below = maxY - (box.bottom + 10),
+        above = box.top - 10 - minY;
+      if (height > below && above > below) {
+        panel.style.top = `${Math.max(minY, box.top - 10 - height)}px`;
+        panel.style.maxHeight = `${Math.max(0, above)}px`;
+      } else {
+        panel.style.top = `${box.bottom + 10}px`;
+        panel.style.maxHeight = `${Math.max(0, below)}px`;
+      }
     };
     place();
     surface.current
