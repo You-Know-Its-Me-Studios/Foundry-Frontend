@@ -222,9 +222,9 @@ type PipelineView = {
   tone: "working" | "waiting" | "failed" | "done";
 };
 
-/** Where an upload stands between choosing the ZIP and players getting it. Server stages come from
- * inspection ("queued", "scanning", "scan_passed") and the finalize job ("verifying",
- * "repackaging" at 65 to 90 percent, "saving"). */
+/** Where an upload stands between choosing the ZIP and players getting it. The server reports one
+ * percent across its work: inspection runs to 55 ("queued" 5, "scanning" 20, "scan_passed" 55) and
+ * the finalize job continues to 94 ("verifying" 60, "repackaging" 65 to 90, "saving" 94). */
 function pipelineView({
   progress,
   upload,
@@ -257,20 +257,22 @@ function pipelineView({
   if (progress !== null)
     return progress >= 1
       ? view("upload", "Confirming the upload with storage", "working", 1)
-      : view("upload", `Sending the ZIP: ${Math.floor(progress * 100)}%`, "working", progress);
-  if (submitted) return view("scan", "Queued for security scan");
+      : view("upload", "Sending the ZIP", "working", progress);
+  if (submitted) return view("scan", "Queued for security scan", "working", 0);
   if (missing) return { ...view(null, "Upload the ZIP again if you still need it", "failed"), title: "This upload isn't pending or live anymore" };
   if (!upload) return null;
-  if (upload.state === "uploading") return view("upload", "Waiting for the upload to finish. If it stopped, upload the ZIP again");
-  if (upload.state === "quarantined") return view("scan", upload.processing?.detail || "Queued for security scan");
+  // How far the server's percent is through the scan (0 to 55) or through checking and optimizing (55 to 94).
+  const percent = upload.processing?.percent;
+  const scanned = percent === undefined ? 0 : Math.min(0.95, Math.max(0, percent / 55));
+  const optimized = percent === undefined ? 0 : Math.min(0.95, Math.max(0, (percent - 55) / 45));
+  if (upload.state === "uploading")
+    return view("upload", "Waiting for the upload to finish. If it stopped, upload the ZIP again", "working", 0);
+  if (upload.state === "quarantined") return view("scan", upload.processing?.detail || "Queued for security scan", "working", scanned);
   if (["scanning", "inspecting"].includes(upload.state))
-    return view("scan", upload.processing?.detail || "Running security scan & Package X-Ray");
+    return view("scan", upload.processing?.detail || "Running security scan & Package X-Ray", "working", scanned);
   if (upload.state === "inspection_passed") {
-    if (rating && ratingDue) return view("rating", "Answer the rating questions again to continue", "waiting");
-    const stage = upload.processing?.stage, percent = upload.processing?.percent ?? 0;
-    const fraction =
-      stage === "repackaging" ? Math.min(0.9, Math.max(0, ((percent - 65) / 25) * 0.9)) : stage === "saving" ? 0.95 : undefined;
-    return view("optimize", upload.processing?.detail || "Waiting to check and optimize the build", "working", fraction);
+    if (rating && ratingDue) return view("rating", "Answer the rating questions again to continue", "waiting", 0);
+    return view("optimize", upload.processing?.detail || "Waiting to check and optimize the build", "working", optimized);
   }
   if (upload.state === "threat_detected") return view("scan", "The security scan found a threat", "failed");
   if (upload.state === "review_required") return view("scan", "Held for a support review", "failed");
@@ -299,7 +301,8 @@ function UploadPipeline({
   const known = current !== null;
   // A failure at an unreported step shows the upload as done and no step after it as current.
   const at = current === null ? 1 : current === "ready" ? segments.length : segments.indexOf(current);
-  const percent = tone === "done" ? 100 : Math.round(((at + (known ? (view.fraction ?? 0) : 0)) / segments.length) * 100);
+  // The whole way to Ready; it stays below 100 until the upload is the live build.
+  const percent = tone === "done" ? 100 : Math.min(99, Math.round(((at + (known ? (view.fraction ?? 0) : 0)) / segments.length) * 100));
   const published = studio.game.state === "published";
   const hasLive = !!(slot === "build" ? studio.game.build : studio.game.demo);
   const liveName = slot === "build" ? `Build ${studio.game.revision}` : "the current demo";
@@ -330,6 +333,7 @@ function UploadPipeline({
       <p className="studio-pipeline-detail">
         {name && <span className="play-mono">{name} · </span>}
         {detail}
+        {tone !== "failed" && <span className="play-num"> ({percent}%)</span>}
         {tone === "waiting" && (
           <>
             {" · "}
