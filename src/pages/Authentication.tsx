@@ -580,10 +580,11 @@ export function EmailVerification() {
     </AuthenticationFrame>
   );
 }
-/** The server sends one password email per account every 10 minutes (Backend auth.ts, token()). This
- * browser remembers when each address it asked for can ask again, so the wait and its countdown
- * survive a refresh or a later visit. Every address gets the same wait whether or not it has an
- * account, so the countdown reveals nothing about which addresses are registered. */
+/** The server sends one password email per address every 10 minutes and reports when the next request
+ * is allowed (Backend auth.ts, /forgot-password), including to a browser that didn't make the first
+ * request. This browser remembers that time for each address it asked for, so the wait and its
+ * countdown survive a refresh or a later visit. Every address gets the same wait whether or not it
+ * has an account, so the countdown reveals nothing about which addresses are registered. */
 const PASSWORD_LINK_WAIT = 10 * 60_000;
 const PASSWORD_LINK_REQUESTS = "foundry:password-link-requests";
 const normalEmail = (value: string) => value.trim().toLowerCase();
@@ -598,8 +599,10 @@ function passwordLinkRequests(now = Date.now()): Record<string, number> {
     return {};
   }
 }
-function rememberPasswordLinkRequest(email: string) {
-  const until = Date.now() + PASSWORD_LINK_WAIT;
+/** Remembers when `email` can ask again: the server's time, or 10 minutes from now without one. */
+function rememberPasswordLinkRequest(email: string, nextRequestAt?: string) {
+  const reported = nextRequestAt ? Date.parse(nextRequestAt) : NaN;
+  const until = Number.isFinite(reported) && reported > Date.now() ? reported : Date.now() + PASSWORD_LINK_WAIT;
   try {
     localStorage.setItem(PASSWORD_LINK_REQUESTS, JSON.stringify({ ...passwordLinkRequests(), [normalEmail(email)]: until }));
   } catch {
@@ -623,8 +626,9 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
     [linkStatus, setLinkStatus] = useState<"checking" | "valid" | "invalid">(() =>
       reset ? (token ? "checking" : "invalid") : "valid"
     ),
-    /** The address a link was last requested for, with when it can ask again. */
-    [sent, setSent] = useState<{ email: string; until: number }>(),
+    /** The address a link was last requested for, when it can ask again, and whether an earlier
+     * request (from this or another browser) was still inside its 10 minutes. */
+    [sent, setSent] = useState<{ email: string; until: number; earlier?: boolean }>(),
     [waits, setWaits] = useState<Record<string, number>>({}),
     [now, setNow] = useState(() => Date.now()),
     task = useTask();
@@ -677,8 +681,17 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
       {!reset && sent ? (
         <>
           <p role="status">
-            If <strong>{sent.email}</strong> has a Foundry account, a link to set or reset its password is on its way. The
-            link works for one hour.
+            {sent.earlier ? (
+              <>
+                A link for <strong>{sent.email}</strong> was already requested in the last 10 minutes, on this or another
+                device. If it has a Foundry account, check that inbox, including spam. The link works for one hour.
+              </>
+            ) : (
+              <>
+                If <strong>{sent.email}</strong> has a Foundry account, a link to set or reset its password is on its way. The
+                link works for one hour.
+              </>
+            )}
           </p>
           {sent.until > now ? (
             <p className="authentication-wait">
@@ -768,11 +781,11 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
                   }
                   setMessage("Your password has been updated. Sign in again.");
                 } else {
-                  await authClient.forgot(email, next);
-                  const until = rememberPasswordLinkRequest(email);
+                  const result = await authClient.forgot(email, next);
+                  const until = rememberPasswordLinkRequest(email, result.nextRequestAt);
                   setWaits({ ...passwordLinkRequests(), [normalEmail(email)]: until });
                   setNow(Date.now());
-                  setSent({ email: email.trim(), until });
+                  setSent({ email: email.trim(), until, earlier: result.waiting });
                 }
               });
             }}

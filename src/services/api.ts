@@ -682,8 +682,10 @@ export const authClient = {
     request("/auth/verification", "POST", {
       ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {})
     }),
+  /** `nextRequestAt` is when this address can ask again; `waiting` means an earlier request (from
+   * any browser) is still inside its 10 minutes, so this one sent nothing. */
   forgot: (email: string, next?: string) =>
-    request<{ message: string }>("/auth/forgot-password", "POST", {
+    request<{ message: string; nextRequestAt: string; waiting: boolean }>("/auth/forgot-password", "POST", {
       email,
       ...(next ? { next: safeApplicationDestination(next, currentApplication()) } : {})
     }),
