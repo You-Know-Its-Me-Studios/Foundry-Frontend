@@ -1157,7 +1157,8 @@ function Shell() {
                   <Routes>
                     <Route index element={<HomeFeedPage />} />
                     <Route path="share" element={<HomeFeedPage share />} />
-                    {import.meta.env.DEV && !isAlloyHostname(browserHostname()) && (
+                    {/* Off Alloy's host (locally and on the dev preview) alloyPath("/alloy") links here. */}
+                    {!isAlloyHostname(browserHostname()) && (
                       <Route path="home" element={<HomeFeedPage />} />
                     )}
                     <Route path="dashboard" element={<HomeScreen />} />

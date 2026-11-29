@@ -111,7 +111,11 @@ export function MarketplaceStore() {
             {/* A store from before separate images shows its branding image in both slots. */}
             {(s.bannerMediaId || s.brandingMediaId) && (
               <div className="commerce-store-banner">
-                <MediaImage mediaId={(s.bannerMediaId || s.brandingMediaId)!} alt="" />
+                <MediaImage
+                  mediaId={(s.bannerMediaId || s.brandingMediaId)!}
+                  media={s.images?.find(image => image.id === (s.bannerMediaId || s.brandingMediaId))}
+                  alt=""
+                />
               </div>
             )}
             <header className="commerce-store-identity">
@@ -119,6 +123,7 @@ export function MarketplaceStore() {
                 {s.logoMediaId || s.brandingMediaId ? (
                   <MediaImage
                     mediaId={(s.logoMediaId || s.brandingMediaId)!}
+                    media={s.images?.find(image => image.id === (s.logoMediaId || s.brandingMediaId))}
                     alt={`${s.name} logo`}
                   />
                 ) : (

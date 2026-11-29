@@ -117,6 +117,8 @@ export interface MarketplaceServices {
       following: boolean;
       owner: { id: string; name: string; handle: string; avatar: string };
       alsoOnPlay: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
+      /** The store's logo and banner images, with their public presentation. */
+      images?: MediaAttachment[];
     }
   >;
   saveStore(input: StoreInput, id?: string): Promise<PublicMarketStore>;

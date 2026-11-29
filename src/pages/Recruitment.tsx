@@ -42,8 +42,9 @@ export function Recruitment() {
   const [params, setParams] = useSearchParams();
   const tab =
     params.get("tab") === "incoming" ? "applications" : params.get("tab") || "applications";
+  // All Activity by default, so an owner sees new applicants and their own applications together.
   const direction =
-    params.get("direction") || (params.get("tab") === "incoming" ? "incoming" : "outgoing");
+    params.get("direction") || (params.get("tab") === "incoming" ? "incoming" : "all");
   const project = params.get("project") || "";
   const set = (key: string, value: string) =>
     setParams(

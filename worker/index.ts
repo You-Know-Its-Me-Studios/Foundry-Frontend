@@ -193,7 +193,8 @@ export default {
     // A missing hashed asset (e.g. after a new deploy) returns 404 instead of the SPA HTML fallback.
     if (/^\/assets\/[^/]+$/.test(url.pathname) && ["GET", "HEAD"].includes(request.method)) {
       const asset = await env.ASSETS.fetch(request.method === "HEAD" ? new Request(request, { method: "GET" }) : request);
-      if (asset.ok && !asset.headers.get("Content-Type")?.includes("text/html")) {
+      // 304 answers a browser revalidating its cached copy; it is the file, not a missing one.
+      if ((asset.ok || asset.status === 304) && !asset.headers.get("Content-Type")?.includes("text/html")) {
         const response = await withSecurityHeaders(asset);
         response.headers.set("Cache-Control", "public, max-age=31536000, immutable");
         return request.method === "HEAD" ? new Response(null, response) : response;
@@ -225,7 +226,8 @@ export default {
     if (isPlayHostname(url.hostname) || isAlloyHostname(url.hostname)) {
       const assetRequest = request.method === "HEAD" ? new Request(request, { method: "GET" }) : request;
       const asset = await env.ASSETS.fetch(assetRequest);
-      if (asset.ok && !asset.headers.get("Content-Type")?.includes("text/html")) {
+      // A 304 revalidation of a cached file must not become a 404 (it did for repeat page loads).
+      if ((asset.ok || asset.status === 304) && !asset.headers.get("Content-Type")?.includes("text/html")) {
         const secured = await withSecurityHeaders(asset, allowDevDelivery);
         return request.method === "HEAD" ? new Response(null, secured) : secured;
       }

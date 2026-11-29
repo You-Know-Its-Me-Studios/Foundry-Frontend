@@ -301,7 +301,7 @@ function routeQuery(
               ? "applications"
               : params.get("tab") || "applications",
         direction:
-          params.get("direction") || (params.get("tab") === "incoming" ? "incoming" : "outgoing"),
+          params.get("direction") || (params.get("tab") === "incoming" ? "incoming" : "all"),
         projectId: params.get("project") || undefined
       }
     };

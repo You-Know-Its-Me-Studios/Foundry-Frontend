@@ -21,6 +21,12 @@ import {
 import { InlineLoader } from "../components/loading/Loaders";
 import { usePlaySurface } from "../play/surface";
 import { ConsentBox, ConsentStatement } from "../components/ConsentText";
+import { foundryUrl } from "../domain/origins";
+/** Legal pages live on Foundry's host; on Play's and Alloy's hosts they open there in a new tab. */
+const legalLink = (phrase: string, path: string) => {
+  const to = foundryUrl(path);
+  return { phrase, to, external: /^https?:\/\//.test(to) };
+};
 const providerErrors: Record<string, string> = {
   "oauth-state": "Your sign-in request expired. Please try again.",
   "oauth-cancelled": "Sign-in was canceled.",
@@ -421,14 +427,14 @@ export function Authentication({ register = false }: { register?: boolean }) {
                 <ConsentStatement
                   text={terms.statement}
                   links={[
-                    { phrase: "Terms of Service", to: terms.url },
-                    { phrase: "Community Guidelines", to: terms.guidelinesUrl }
+                    legalLink("Terms of Service", terms.url),
+                    legalLink("Community Guidelines", terms.guidelinesUrl)
                   ]}
                 />{" "}
                 See our{" "}
-                <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+                <a href={foundryUrl("/privacy")} target="_blank" rel="noopener noreferrer">
                   Privacy Policy
-                </Link>
+                </a>
                 . Accounts are for adults aged 18 and older.
               </p>
             ) : termsError ? (
