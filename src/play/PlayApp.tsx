@@ -87,6 +87,9 @@ const StudioPayoutsPage = lazy(() =>
 const StudioStoragePage = lazy(() =>
   import("./PlayStudio").then(module => ({ default: module.StudioStoragePage }))
 );
+const StudioDocsPage = lazy(() =>
+  import("./PlayStudio").then(module => ({ default: module.StudioDocsPage }))
+);
 const PlayAccount = lazy(() =>
   import("./PlayAccount").then(module => ({ default: module.PlayAccount }))
 );
@@ -113,7 +116,8 @@ const STUDIO_DESTINATIONS = [
   { to: "/studio", label: "Releases" },
   { to: "/studio/orders", label: "Orders" },
   { to: "/studio/payouts", label: "Payouts" },
-  { to: "/studio/storage", label: "Storage" }
+  { to: "/studio/storage", label: "Storage" },
+  { to: "/studio/docs", label: "Docs" }
 ] as const;
 
 /** The arcade's top edge: the mark, search, free time left and notices. Destinations live in the dock. */
@@ -456,9 +460,6 @@ function StudioShell({ children }: { children: React.ReactNode }) {
               {item.label}
             </Link>
           ))}
-          <Link className="studio-utility-docs" to={playPath("/help#make-games")}>
-            Docs
-          </Link>
         </div>
       </nav>
 
@@ -581,6 +582,7 @@ export function PlayApp() {
         <Route path="studio/orders" element={<StudioOrdersPage />} />
         <Route path="studio/payouts" element={<StudioPayoutsPage />} />
         <Route path="studio/storage" element={<StudioStoragePage />} />
+        <Route path="studio/docs" element={<StudioDocsPage />} />
         <Route path="studio/games/:id" element={<StudioGamePage />} />
         <Route path="studio/:id" element={<StudioGamePage />} />
         <Route path="sign-in" element={<Authentication />} />

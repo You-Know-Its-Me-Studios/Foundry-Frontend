@@ -3721,6 +3721,61 @@
   padding: 0;
   list-style: none;
 }
+/* A game's PDFs on its page: the title opens the file, with its size beside it. */
+.play-documents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.play-documents-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.play-documents-list a {
+  color: var(--play-title);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+/* Play Studio Docs: one row per PDF with its title, file, status and Remove. */
+.studio-docs-game {
+  max-width: 420px;
+  margin-bottom: 20px;
+}
+.studio-docs-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--play-rule);
+}
+.studio-docs-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--play-rule);
+}
+.studio-docs-list li > .play-field {
+  width: 100%;
+  max-width: 520px;
+}
+.studio-docs-list li > p {
+  margin: 0;
+}
+.studio-docs-list li[data-status="ready"] .studio-docs-status {
+  color: var(--play-success);
+}
+.studio-docs-list li[data-status="failed"] .studio-docs-status {
+  color: var(--play-error);
+}
 
 .play-danger-link {
   color: var(--play-error);
@@ -4295,7 +4350,7 @@
 .studio-utility-inner::-webkit-scrollbar {
   display: none;
 }
-.play-studio-site :is(a.studio-utility-tab, a.studio-utility-docs) {
+.play-studio-site a.studio-utility-tab {
   display: inline-flex;
   align-items: center;
   flex: none;
@@ -4303,15 +4358,12 @@
   font: 600 15px/1 var(--play-body);
   text-decoration: none;
 }
-.play-studio-site :is(a.studio-utility-tab, a.studio-utility-docs):hover {
+.play-studio-site a.studio-utility-tab:hover {
   color: var(--play-title);
 }
 .play-studio-site a.studio-utility-tab.is-active {
   box-shadow: inset 0 -3px 0 var(--play-lime);
   color: var(--play-title);
-}
-.play-studio-site a.studio-utility-docs {
-  margin-left: auto;
 }
 
 .studio-register-main {

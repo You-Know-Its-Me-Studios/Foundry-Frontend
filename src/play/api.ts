@@ -1,4 +1,4 @@
-import { request } from "../services/api";
+import { API_BASE, request } from "../services/api";
 import type { MediaAttachment } from "../domain/models";
 import type { ContentRatingView, RatingAnswersInput } from "../domain/content-rating";
 import type {
@@ -22,6 +22,11 @@ export type PlayBuildSummary = {
   notes?: string;
 };
 export type PlayChangelogEntry = { notes: string; at: string; version?: string };
+/** A game's PDF as its page lists it. */
+export type PlayDocumentLink = { id: string; title: string; size: number };
+/** The address that opens one of a game's PDFs. */
+export const playDocumentUrl = (gameId: string, mediaId: string) =>
+  `${API_BASE}/play/games/${encodeURIComponent(gameId)}/documents/${encodeURIComponent(mediaId)}`;
 export type PlayActiveSale = {
   id: string;
   percent: number;
@@ -57,6 +62,8 @@ export type PlayGame = {
   manifest?: Record<string, unknown>;
   cover?: MediaAttachment;
   screenshots: MediaAttachment[];
+  /** The creator's PDFs that passed inspection, in their order. */
+  documents?: PlayDocumentLink[];
   build?: PlayBuildSummary;
   demo?: PlayBuildSummary;
   buildNotes?: string;
@@ -295,9 +302,19 @@ export type StudioUpload = {
   xray?: PlayXRay;
   updatedAt: string;
 };
+/** A listed PDF in Play Studio: "checking" until inspection passes; only "ready" ones appear on the game page. */
+export type StudioDocument = {
+  id: string;
+  title: string;
+  name: string;
+  size: number;
+  status: "ready" | "checking" | "failed";
+  error?: string;
+};
 export type StudioGame = {
   game: PlayGame;
   sale?: PlayActiveSale | null;
+  documents: StudioDocument[];
   /** Slots whose new upload waits for the rating questions to be answered again. */
   ratingDue: ("build" | "demo")[];
   refundPolicies: { id: string; title: string; text: string }[];
@@ -315,6 +332,7 @@ export type StudioGameInput = Partial<{
   price: number;
   coverMediaId: string;
   screenshotMediaIds: string[];
+  documents: { mediaId: string; title: string }[];
   slug: string;
   rightsConfirmed: boolean;
   refundPolicyId: string;

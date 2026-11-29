@@ -29,6 +29,7 @@ import {
   dollars,
   durationLabel,
   playApi,
+  playDocumentUrl,
   playSdkApi,
   priceLabel,
   sizeLabel,
@@ -1253,6 +1254,22 @@ export function PlayGamePage() {
                   </ul>
                 </details>
               )}
+            </section>
+          )}
+
+          {!!game.documents?.length && (
+            <section className="play-section play-documents" aria-labelledby="play-documents-heading">
+              <h2 id="play-documents-heading">Documents</h2>
+              <ul className="play-documents-list">
+                {game.documents.map(item => (
+                  <li key={item.id}>
+                    <a href={playDocumentUrl(game.id, item.id)} rel="noopener">
+                      {item.title}
+                    </a>
+                    <span className="play-muted play-num">PDF · {sizeLabel(item.size)}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
 

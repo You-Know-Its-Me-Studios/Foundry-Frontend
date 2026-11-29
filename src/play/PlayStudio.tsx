@@ -24,6 +24,7 @@ import {
   type PlayLeaderboardDef,
   type PlayLeaderboardEntry,
   type StudioGame,
+  type StudioDocument,
   type StudioGameInput,
   type StudioOrder,
   type StudioUpload,
@@ -1693,8 +1694,199 @@ export function StudioStoragePage() {
   const { account } = useApp();
   if (!account) return <StudioSignedOut />;
   return (
-    <StudioSheet title="Storage" lede="The space your builds, covers and screenshots take up.">
+    <StudioSheet title="Storage" lede="The space your builds, covers, screenshots and documents take up.">
       <Storage />
+    </StudioSheet>
+  );
+}
+
+/** The general upload limit (Backend media router); a game document is a general upload. */
+const DOCUMENT_BYTES = 10 * 1024 * 1024;
+const DOCUMENT_LIMIT = 10;
+const DOCUMENT_STATUS: Record<StudioDocument["status"], string> = {
+  ready: "On the game page",
+  checking: "Checking. It shows on the game page once it passes",
+  failed: "Didn't pass inspection",
+};
+
+/** One game's PDFs: add, rename and remove them. Each change saves at once; a PDF shows on the game's
+ * page once it passes inspection, and stays in My Files when removed from the game. */
+function GameDocuments({ gameId }: { gameId: string }) {
+  const { toast } = useApp();
+  const studio = usePlayResource(() => studioApi.game(gameId), [gameId]);
+  const [busy, setBusy] = useState(false);
+  const [titles, setTitles] = useState<Record<string, string>>({});
+  const value = studio.value;
+  const checking = !!value?.documents.some(item => item.status === "checking");
+  const retryStudio = studio.retry;
+
+  // No refresh while a save is in flight, so an older reply can't replace the saved game.
+  useEffect(() => {
+    if (!checking || busy) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) retryStudio();
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [checking, busy, retryStudio]);
+
+  if (studio.loading && !value) return <PlayLoader label="Loading documents…" />;
+  if (!value) return <PlayError message={studio.error || "This game's documents couldn't load."} retry={studio.retry} />;
+
+  const listed = value.documents.map(item => ({ mediaId: item.id, title: item.title }));
+  const save = async (documents: { mediaId: string; title: string }[], done: string) => {
+    setBusy(true);
+    try {
+      studio.set(await studioApi.update(gameId, { documents, revision: value.game.revision }));
+      // A refresh begun before the save would otherwise land after it with the old revision.
+      retryStudio();
+      toast(done);
+      return true;
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "The documents couldn't be saved. Try again.");
+      retryStudio();
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+  const add = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) return toast("Choose a PDF file.");
+    if (file.size > DOCUMENT_BYTES) return toast("Each PDF can be up to 10 MB.");
+    setBusy(true);
+    try {
+      const media = await services.media.upload(file, {
+        destination: { key: `play-studio:documents:${gameId}`, label: "Game Documents", href: window.location.pathname, replace: true, silent: true },
+      });
+      const title = file.name.replace(/\.pdf$/i, "").trim().slice(0, 80) || "Document";
+      await save([...listed, { mediaId: media.id, title }], "PDF added. It shows on your game's page once it passes inspection.");
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "The PDF didn't upload. Try again.");
+      setBusy(false);
+    }
+  };
+  const dropDraft = (id: string) => setTitles(({ [id]: _, ...rest }) => rest);
+  const rename = async (id: string) => {
+    const title = (titles[id] ?? "").trim();
+    const current = listed.find(item => item.mediaId === id);
+    if (!current || titles[id] === undefined) return;
+    if (title === current.title) return dropDraft(id);
+    if (!title) {
+      dropDraft(id);
+      return toast("Give each document a title.");
+    }
+    // The typed title stays in the box until it is saved, so a failed save doesn't lose it.
+    if (await save(listed.map(item => (item.mediaId === id ? { ...item, title } : item)), "Title saved.")) dropDraft(id);
+  };
+  const full = value.documents.length >= DOCUMENT_LIMIT;
+
+  return (
+    <div className="studio-sheet-body">
+      {value.documents.length ? (
+        <ul className="studio-docs-list">
+          {value.documents.map(item => (
+            <li key={item.id} data-status={item.status}>
+              <label className="play-field">
+                <span>Title</span>
+                <input
+                  value={titles[item.id] ?? item.title}
+                  maxLength={80}
+                  disabled={busy}
+                  onChange={event => setTitles(current => ({ ...current, [item.id]: event.target.value }))}
+                  onBlur={() => void rename(item.id)}
+                />
+              </label>
+              <p className="play-muted">
+                <span className="play-mono">{item.name || "PDF"}</span> · <span className="play-num">{sizeLabel(item.size)}</span> ·{" "}
+                <span className="studio-docs-status">{DOCUMENT_STATUS[item.status]}</span>
+              </p>
+              {item.status === "failed" && item.error && <p className="play-form-error">{item.error}</p>}
+              <button
+                type="button"
+                className="play-button"
+                disabled={busy}
+                onClick={() =>
+                  void save(
+                    listed.filter(entry => entry.mediaId !== item.id),
+                    "Removed from the game. The PDF stays in My Files.",
+                  )
+                }
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="play-muted">No documents yet. Add a manual, controls guide or terms as a PDF.</p>
+      )}
+      <label className="play-button play-button-accent" aria-disabled={busy || full ? true : undefined}>
+        {busy ? "Saving…" : "Add PDF"}
+        <input
+          type="file"
+          accept="application/pdf,.pdf"
+          className="sr-only"
+          disabled={busy || full}
+          onChange={event => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            void add(file);
+          }}
+        />
+      </label>
+      <p className="play-muted">
+        {full ? "This game has the most documents it can list. Remove one to add another. " : ""}
+        Up to {DOCUMENT_LIMIT} PDFs, 10 MB each. They count toward your storage, and anyone who can see the game can open them from its page.
+      </p>
+    </div>
+  );
+}
+
+/** Play Studio Docs: the PDFs each game's page offers players. */
+export function StudioDocsPage() {
+  const { account } = useApp();
+  const [params, setParams] = useSearchParams();
+  const games = usePlayResource(
+    () => (account ? studioApi.games() : Promise.resolve({ items: [] as PlayGame[] })),
+    [account?.email],
+  );
+  if (!account) return <StudioSignedOut />;
+  const items = games.value?.items || [];
+  const selected = items.find(game => game.id === params.get("game")) || items[0];
+  return (
+    <StudioSheet title="Docs" lede="PDFs players can open from your game's page: manuals, controls guides, terms.">
+      {games.loading && !games.value ? (
+        <PlayLoader label="Loading your games…" />
+      ) : needsSetup(games) ? (
+        <SetupRequired embedded />
+      ) : !games.value ? (
+        <PlayError message={games.error || "Your games couldn't load."} retry={games.retry} />
+      ) : !selected ? (
+        <div className="studio-sheet-body">
+          <p className="play-muted">
+            Create a game in <Link to={playPath("/studio")}>Releases</Link> first, then add its documents here.
+          </p>
+        </div>
+      ) : (
+        <>
+          {items.length > 1 && (
+            <label className="play-field studio-docs-game">
+              <span>Game</span>
+              <select
+                value={selected.id}
+                onChange={event => setParams({ game: event.target.value }, { replace: true })}
+              >
+                {items.map(game => (
+                  <option key={game.id} value={game.id}>
+                    {game.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <GameDocuments key={selected.id} gameId={selected.id} />
+        </>
+      )}
     </StudioSheet>
   );
 }
