@@ -15,9 +15,7 @@
   max-width: 780px;
 }
 .agent-endpoint-label {
-  font: 600 11px / 1.4 var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 600 11px / 1.4 var(--body);
   color: var(--muted);
 }
 
@@ -53,8 +51,6 @@
 }
 .agent-snippet-caption {
   font: 600 11px / 1.3 var(--font-mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--muted);
 }
 .agent-snippet pre {
@@ -159,7 +155,7 @@
   border: 1px solid var(--line);
   background: var(--bg);
   color: var(--muted);
-  font: 600 12px / 1 var(--font-mono);
+  font: 600 12px / 1 var(--body);
 }
 .agent-step-body {
   display: grid;

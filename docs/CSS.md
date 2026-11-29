@@ -48,17 +48,34 @@ line.
 | Foundry Play (arcade) | `play` | `src/play/brand.css` | `src/play/play.css`, under `.play-arcade-site` |
 | Play Studio | `play-studio` | `src/play/brand.css` | `src/play/play.css`, under `.play-studio-site` |
 
-- **Foundry** is a publication: a nameplate and section line, a 12-column
-  1440px sheet, ruled index rows, square corners. Fraunces, Source Sans 3,
-  Source Code Pro. The spot colour is for commitments and link underlines only.
+- **Foundry** follows its wordmark: a cream ground, one terracotta and a dark
+  outline, in heavy rounded letters. A top bar (wordmark, search, sister
+  products) over a line of rounded section tabs, a 1440px sheet, catalog rows on
+  single hairlines, cream rounded insets instead of ruled boxes, and corners set
+  by role (`--radius-*`). Nunito for headings, buttons and section tabs, Source
+  Sans 3 for reading text. Terracotta is for the action a page asks for and for
+  link underlines.
 - **Alloy** is a workbench: a 56px spine, a tree for the selected spine entry,
-  flush panes on 1px seams. Barlow Semi Condensed, IBM Plex Sans, IBM Plex Mono.
+  flush panes on 1px seams. Barlow Semi Condensed and IBM Plex Sans.
 - **The arcade** is dark only. Cover art is shown whole at 16:10 and nothing sits
-  on it; plates and art lose their lower-right corner; the one primary action is
-  lime on a pink offset. Archivo (variable width), DM Sans, Space Mono.
+  on it; cover art and the primary action lose their lower-right corner, panels
+  do not; a page has one lime primary action. Archivo and DM Sans.
 - **Play Studio** is a release log: one 1160px column, ledger entries instead of
-  cards, baseline fields, capsule buttons. Archivo Narrow, Libre Franklin,
-  Inconsolata.
+  cards, baseline fields, capsule buttons. Archivo Narrow and Libre Franklin.
+
+Conventions that hold on all four:
+
+- Labels are sentence case in the surface's reading face. No stylesheet
+  uppercases text.
+- The monospace faces (Source Code Pro, IBM Plex Mono, Space Mono, Inconsolata)
+  are for code, key caps, addresses and codes a person copies. They are not a
+  label style.
+- A coloured left edge means status or selection (a blocked task, an unread row,
+  the current tree entry, a quotation, a reply thread, a diff). It is not
+  decoration on a notice or card.
+- Numbers appear where order or quantity matters (release steps, form steps,
+  ranks, prices). Sections of a page are not numbered.
+- No textures, hard offset shadows or coloured plates behind controls.
 
 Fonts are self-hosted. Foundry and Alloy declare theirs in `src/fonts.css`; Play
 and Play Studio declare theirs in `src/play/brand.css` from `public/play/fonts`,

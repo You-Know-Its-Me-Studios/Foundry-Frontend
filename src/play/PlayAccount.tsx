@@ -325,10 +325,7 @@ export function PlayAccount() {
   return (
     <div className="play-page play-account-page">
       <header className="play-page-head">
-        <div className="play-page-title">
-          <p className="play-eyebrow">Yours</p>
-          <h1>Account</h1>
-        </div>
+        <h1>Account</h1>
         <p className="play-muted">{account.email}</p>
       </header>
       <div className="play-index-layout">

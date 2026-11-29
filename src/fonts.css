@@ -1,37 +1,27 @@
 /* Self-hosted OFL type for Foundry and Alloy. Each surface loads only its own families:
- * - Foundry: Fraunces (display, variable: weight, optical size, softness, wonk), Source Sans 3 (reading and
- *   controls), Source Code Pro (prices, counts, labels).
+ * - Foundry: Nunito (headings and buttons, variable weight), Source Sans 3 (reading and controls),
+ *   Source Code Pro (code).
  * - Alloy: Barlow Semi Condensed (pane titles), IBM Plex Sans (controls and conversation), IBM Plex Mono
  *   (code, timestamps, identifiers).
  * Foundry Play and Play Studio load theirs in play/brand.css. */
 
 /* ---------- Foundry ---------- */
 @font-face {
-  font-family: "Fraunces";
-  src: url("../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2")
+  font-family: "Nunito";
+  src: url("../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2")
     format("woff2-variations");
-  font-weight: 100 900;
+  font-weight: 200 1000;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Fraunces";
-  src: url("../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2")
-    format("woff2-variations");
-  font-weight: 100 900;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Fraunces Fallback";
-  src: local("Georgia"), local("Times New Roman");
-  font-weight: 100 900;
-  size-adjust: 104%;
-  ascent-override: 96%;
+  font-family: "Nunito Fallback";
+  src: local("Arial Rounded MT Bold"), local("Arial");
+  font-weight: 200 1000;
+  size-adjust: 101%;
+  ascent-override: 99%;
   descent-override: 26%;
-  line-gap-override: 0%;
 }
-
 @font-face {
   font-family: "Source Sans 3";
   src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2")

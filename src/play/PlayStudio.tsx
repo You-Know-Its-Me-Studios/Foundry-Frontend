@@ -138,7 +138,7 @@ function StudioUnauthorized() {
 function Section({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
     <section className="studio-entry" id={id} aria-label={title}>
-      <h2 className="studio-entry-title">{title}</h2>
+      <h2>{title}</h2>
       <div className="studio-entry-body">{children}</div>
     </section>
   );
@@ -1825,23 +1825,23 @@ export function StudioGamePage() {
 
       <ol className="studio-release-sequence" aria-label="Release sequence">
         <li className={game.build ? "is-done" : "is-current"}>
-          <span className="studio-step-num play-mono">01</span>
+          <span className="studio-step-num play-num">1</span>
           <span>Build</span>
         </li>
         <li className={game.build && !pending ? "is-done" : pending ? "is-current" : ""}>
-          <span className="studio-step-num play-mono">02</span>
+          <span className="studio-step-num play-num">2</span>
           <span>Checks</span>
         </li>
         <li className={game.build ? "is-done" : ""}>
-          <span className="studio-step-num play-mono">03</span>
+          <span className="studio-step-num play-num">3</span>
           <span>Preview</span>
         </li>
         <li className={game.rightsConfirmed ? "is-done" : ""}>
-          <span className="studio-step-num play-mono">04</span>
+          <span className="studio-step-num play-num">4</span>
           <span>Offer</span>
         </li>
         <li className={game.state === "published" ? "is-done" : "is-current"}>
-          <span className="studio-step-num play-mono">05</span>
+          <span className="studio-step-num play-num">5</span>
           <span>Release</span>
         </li>
       </ol>

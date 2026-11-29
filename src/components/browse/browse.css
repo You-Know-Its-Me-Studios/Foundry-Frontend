@@ -1,7 +1,7 @@
-/* Foundry's catalog: a ruled index.
+/* Foundry's catalog: an index of rows.
  * One listing is one row a reader can compare against the next: the sample, the title and
  * summary, a column of facts, then one action. In a narrow column the same parts stack.
- * Rows are flat and square, divided by a single hairline. */
+ * Rows are flat, divided by a single hairline; only the sample has corners, and they are soft. */
 
 .browse-page {
   --foundry-control-height: 46px;
@@ -15,8 +15,7 @@
   flex-wrap: wrap;
   gap: 20px 32px;
   margin-bottom: 0;
-  padding-bottom: 26px;
-  border-bottom: var(--rule-heavy);
+  padding-bottom: 18px;
 }
 .browse-header > div:first-child {
   flex: 1 1 28rem;
@@ -26,20 +25,19 @@
   margin: 0;
   color: var(--text);
   font-family: var(--display);
-  font-size: clamp(46px, 7vw, 96px);
-  font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.04em;
-  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-size: clamp(36px, 5vw, 60px);
+  font-weight: 900;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
 }
 .browse-header p {
   max-width: 54ch;
   margin: 18px 0 0;
   color: var(--muted);
-  font-family: var(--display);
-  font-size: clamp(18px, 1.6vw, 22px);
+  font-family: var(--body);
+  font-size: clamp(18px, 1.4vw, 20px);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 .browse-actions {
   display: flex;
@@ -68,8 +66,7 @@
   gap: 12px 14px;
   min-height: 56px;
   margin: 0;
-  padding: 16px 0;
-  border-bottom: var(--rule-ink);
+  padding: 8px 0 16px;
 }
 .browse-toolbar > .browse-actions {
   margin-left: auto;
@@ -85,9 +82,9 @@
   align-items: center;
   gap: 10px;
   min-height: 46px;
-  padding: 0 14px;
-  border: 1px solid var(--control-boundary);
-  border-radius: 2px;
+  padding: 0 16px;
+  border: 1.5px solid var(--control-boundary);
+  border-radius: 999px;
   background: var(--foundry-panel);
   color: var(--muted);
 }
@@ -111,9 +108,7 @@
   align-items: center;
   gap: 10px;
   color: var(--muted);
-  font: 500 12px/1.4 var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: 500 14px/1.4 var(--body);
 }
 .browse-sort select {
   width: auto;
@@ -127,9 +122,7 @@
   min-height: 18px;
   margin: 0;
   color: var(--muted);
-  font: 500 12px/1.4 var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: 400 14px/1.4 var(--body);
 }
 .browse-toolbar .browse-result-count {
   display: flex;
@@ -147,10 +140,10 @@
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--foundry-text);
   color: var(--foundry-bg);
-  font: 600 11.5px/1 var(--font-mono);
+  font: 700 12px/1 var(--body);
 }
 .browse-filter-toggle.selected .browse-filter-badge {
   background: var(--foundry-bg);
@@ -203,7 +196,7 @@
   color: var(--text);
 }
 .browse-quick-filters a[aria-current="page"] {
-  border-bottom-color: var(--text);
+  border-bottom-color: var(--foundry-accent);
   color: var(--text);
 }
 .browse-page .live-active-filters {
@@ -213,11 +206,10 @@
 
 /* ---------- Filter panel ---------- */
 .browse-filter-panel {
-  margin: 0;
+  margin: 12px 0 0;
   padding: 22px 24px 26px;
   border: 0;
-  border-bottom: var(--rule-ink);
-  border-radius: 0;
+  border-radius: var(--radius-panel);
   background: var(--foundry-nav);
 }
 .browse-filter-panel-bar {
@@ -229,9 +221,7 @@
 }
 .browse-filter-panel-title {
   color: var(--muted);
-  font: 500 12px/1.4 var(--font-mono);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  font: 600 13.5px/1.4 var(--body);
 }
 .browse-filter-panel-body {
   display: grid;
@@ -287,10 +277,10 @@
 }
 .browse-filter-count {
   padding: 0 6px;
-  border-radius: 2px;
+  border-radius: 999px;
   background: var(--foundry-text);
   color: var(--foundry-bg);
-  font: 600 11.5px/1.6 var(--font-mono);
+  font: 700 12px/1.6 var(--body);
 }
 .browse-options {
   display: flex;
@@ -357,7 +347,7 @@
 }
 .browse-filter-heading h2 {
   margin: 0;
-  font: 600 22px/1.2 var(--display);
+  font: 800 21px/1.2 var(--display);
 }
 .browse-filter-heading span {
   color: var(--muted);
@@ -437,9 +427,10 @@
   display: block;
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  border: 1px solid var(--text);
+  border: 0;
   background: var(--foundry-nav);
   color: var(--muted);
+  border-radius: var(--radius-art-card);
 }
 .browse-media > img,
 .browse-media > [data-media-state] {
@@ -461,9 +452,8 @@
 }
 .browse-no-build {
   color: var(--text);
-  font: 800 34px/1 var(--display);
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
+  font: 800 22px/1.1 var(--display);
+  letter-spacing: 0;
 }
 .browse-media-caption {
   display: flex;
@@ -471,14 +461,12 @@
   justify-content: space-between;
   gap: 2px 10px;
   color: var(--muted);
-  font: 400 11.5px/1.4 var(--font-mono);
+  font: 400 13px/1.4 var(--body);
   letter-spacing: 0.03em;
 }
 .browse-media-flag {
   color: var(--foundry-accent);
   font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
 }
 .browse-course-thumbnail {
   display: block;
@@ -508,9 +496,7 @@
 }
 .browse-session-date span {
   margin-top: 6px;
-  font: 500 11px/1.2 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 13px/1.2 var(--body);
 }
 
 .browse-card-title {
@@ -525,9 +511,9 @@
   margin: 0;
   font-family: var(--display);
   font-size: clamp(22px, 2.1vw, 28px);
-  font-weight: 650;
+  font-weight: 800;
   line-height: 1.12;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.012em;
   overflow-wrap: anywhere;
 }
 .browse-card-title h2 a {
@@ -543,9 +529,7 @@
 }
 .browse-card-secondary {
   color: var(--muted);
-  font: 500 12px/1.5 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 400 14.5px/1.5 var(--body);
 }
 .browse-card-secondary a {
   color: var(--text);
@@ -572,14 +556,11 @@
 .browse-card-seeking > span {
   margin-right: 6px;
   color: var(--foundry-accent);
-  font: 600 11.5px/1 var(--font-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font: 600 13.5px/1 var(--body);
 }
 .browse-card-footer {
   color: var(--muted);
-  font: 500 12px/1.5 var(--font-mono);
-  letter-spacing: 0.05em;
+  font: 400 14px/1.5 var(--body);
 }
 
 /* The facts a reader compares from row to row. */
@@ -596,9 +577,7 @@
 }
 .browse-facts dt {
   color: var(--muted);
-  font: 500 11px/1.5 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 400 14px/1.5 var(--body);
 }
 .browse-facts dd {
   min-width: 0;
@@ -611,9 +590,9 @@
 }
 .browse-card-price {
   color: var(--text);
-  font: 600 20px/1.2 var(--font-mono);
+  font: 800 20px/1.2 var(--display);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
 }
 .browse-card-price s {
   color: var(--muted);
@@ -625,8 +604,7 @@
   flex-wrap: wrap;
   gap: 2px 14px;
   color: var(--muted);
-  font: 500 12px/1.5 var(--font-mono);
-  letter-spacing: 0.05em;
+  font: 400 14px/1.5 var(--body);
 }
 .browse-card-actions {
   display: flex;
@@ -692,11 +670,11 @@
   list-style: none;
 }
 .browse-person-tags li {
-  padding: 2px 9px;
-  border: 1px solid var(--control-boundary);
-  border-radius: 2px;
+  padding: 2px 10px;
+  border: 1px solid var(--foundry-line);
+  border-radius: 999px;
   color: var(--text);
-  font: 400 12.5px/1.5 var(--font-mono);
+  font: 400 14px/1.5 var(--body);
 }
 .browse-person-availability {
   display: inline-flex;
@@ -722,9 +700,7 @@
 }
 .browse-person-demo {
   color: var(--foundry-accent);
-  font: 600 11.5px/1.5 var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: 600 13.5px/1.5 var(--body);
 }
 
 /* A full row once the list has room: sample | title and summary | facts and action. */
@@ -774,7 +750,6 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 0 var(--foundry-grid-gap);
   container-type: normal;
-  border-top: var(--rule-ink);
 }
 .browse-card-gallery,
 .browse-card-compact,
@@ -817,11 +792,11 @@
 /* ---------- Sparse and empty ---------- */
 .browse-results .empty {
   max-width: none;
-  margin: 0;
-  padding: clamp(40px, 7vw, 88px) 0;
-  border-top: 0;
-  border-bottom: var(--rule-ink);
+  margin: 24px 0 0;
+  padding: clamp(24px, 4vw, 44px);
   text-align: left;
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
 }
 .browse-results .empty .empty-icon {
   justify-content: flex-start;
@@ -830,10 +805,6 @@
 }
 .browse-results .empty h2 {
   margin: 0 0 10px;
-  font-family: var(--display);
-  font-size: clamp(30px, 4vw, 48px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
 }
 .browse-results .empty p {
   max-width: 52ch;
@@ -854,8 +825,7 @@
   margin-top: 40px;
   padding: 26px 28px;
   border: 0;
-  border-top: var(--rule-heavy);
-  border-radius: 0;
+  border-radius: var(--radius-panel);
   background: var(--foundry-nav);
   box-shadow: none;
 }
@@ -865,7 +835,7 @@
 }
 .browse-creator-prompt h2 {
   margin: 0;
-  font: 650 clamp(22px, 2.2vw, 28px) / 1.15 var(--display);
+  font: 800 clamp(21px, 2vw, 26px) / 1.2 var(--display);
   letter-spacing: -0.015em;
 }
 .browse-creator-prompt p {
@@ -890,9 +860,7 @@
 }
 .course-learning-group-label {
   color: var(--muted);
-  font: 500 12px/1.4 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 13.5px/1.4 var(--body);
 }
 .browse-page .course-learning-navigation {
   margin-bottom: 0;
@@ -913,8 +881,8 @@
 }
 .project-spotlight-initials {
   color: var(--text);
-  font: 800 64px/1 var(--display);
-  letter-spacing: -0.04em;
+  font: 900 60px/1 var(--display);
+  letter-spacing: -0.03em;
 }
 .project-spotlight-body {
   display: grid;
@@ -936,9 +904,7 @@
 }
 .project-spotlight-facts dt {
   color: var(--muted);
-  font: 500 11px/1.6 var(--font-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 400 14px/1.6 var(--body);
 }
 .project-spotlight-facts dd {
   margin: 0;

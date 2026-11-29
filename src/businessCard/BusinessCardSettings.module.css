@@ -48,7 +48,7 @@
 }
 .design[data-selected] {
   border-color: var(--outline);
-  box-shadow: 3px 3px 0 var(--amber-fill);
+  background: var(--foundry-nav);
 }
 .design input {
   position: absolute;

@@ -1,8 +1,8 @@
 /* Foundry Play: two deliberately separate surfaces.
  * 1. The arcade ([data-surface="play"]): dark only. Night enamel, a lime action taken from the Play
- *    mark, and one hot-pink accent. Archivo (wide, black) for marquee type, DM Sans, Space Mono.
+ *    mark, and one hot-pink accent. Archivo for marquee type and DM Sans; Space Mono for codes.
  * 2. Play Studio ([data-surface="play-studio"]): a release log in celadon and deep green, or spruce
- *    and mint. Archivo Narrow, Libre Franklin, Inconsolata. */
+ *    and mint. Archivo Narrow and Libre Franklin; Inconsolata for code and addresses. */
 
 /* --- Arcade fonts --- */
 @font-face {
@@ -129,10 +129,8 @@
   --play-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
   --play-radius-control: 0px;
   --play-radius: 0px;
-  --play-radius-art: 0px;
   --play-cut: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
   --play-cut-small: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-  --play-cut-large: polygon(0 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%);
   --bg: var(--play-bg);
   --surface: var(--play-panel);
   --panel: var(--play-panel);
@@ -168,12 +166,11 @@
   --warning-bg: #33260f;
   --error-bg: #3a1620;
   --info-bg: #142a3a;
-  --rule-heavy: 3px solid var(--play-control-edge);
   --rule-ink: 2px solid var(--play-control-edge);
   --rule-hair: 1px solid var(--play-rule);
   --font-display: var(--play-display);
   --font-sans: var(--play-body);
-  --font-mono: var(--play-mono);
+  --font-mono: var(--play-body);
   --display: var(--play-display);
   --body: var(--play-body);
   --family-portrait-ground: var(--play-lime);
@@ -220,10 +217,8 @@
   --play-mono: "Inconsolata", ui-monospace, SFMono-Regular, monospace;
   --play-radius-control: 999px;
   --play-radius: 0px;
-  --play-radius-art: 0px;
   --play-cut: none;
   --play-cut-small: none;
-  --play-cut-large: none;
   --bg: var(--play-bg);
   --surface: var(--play-raised);
   --panel: var(--play-raised);
@@ -259,12 +254,11 @@
   --warning-bg: #f1e8d2;
   --error-bg: #f3e0e0;
   --info-bg: #dce9ee;
-  --rule-heavy: 3px solid var(--play-text);
   --rule-ink: 1px solid var(--play-text);
   --rule-hair: 1px solid var(--play-rule);
   --font-display: var(--play-display);
   --font-sans: var(--play-body);
-  --font-mono: var(--play-mono);
+  --font-mono: var(--play-body);
   --display: var(--play-display);
   --body: var(--play-body);
   --family-portrait-ground: var(--play-text);
@@ -320,7 +314,6 @@
 :root[data-play] .toast {
   padding: 12px 18px;
   border: 2px solid var(--play-control-edge);
-  border-left: 4px solid var(--play-lime);
   border-radius: 0;
   background: var(--play-raised);
   box-shadow: none;
@@ -387,7 +380,7 @@
   background: var(--play-bg);
 }
 
-/* A shelf heading: wide black capitals, a short pink bar, and a named way to see the rest. */
+/* A shelf heading: the title, a rule, and a named way to see the rest. */
 .play-section-head {
   display: flex;
   align-items: center;
@@ -412,14 +405,12 @@
   min-height: 44px;
   padding: 6px 2px;
   color: var(--play-title);
-  font-family: var(--play-mono);
+  font-family: var(--play-body);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.06em;
   text-decoration: underline;
   text-decoration-color: var(--play-pink);
   text-decoration-thickness: 2px;
-  text-transform: uppercase;
   text-underline-offset: 6px;
   white-space: nowrap;
 }

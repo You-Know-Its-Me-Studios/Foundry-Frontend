@@ -18,7 +18,7 @@ import { SectionLoader } from "../components/loading/Loaders";
 
 /** One open role as a row of the front page's index: the role, its project, and the terms a
  * reader weighs before opening it. Only facts the role's own record supplies are shown. */
-function RoleRow({ project, role, index }: { project: Project; role: Role; index: number }) {
+function RoleRow({ project, role }: { project: Project; role: Role }) {
   const commitment = role.terms ? weeklySummary(role.terms) : "";
   const compensation = role.compensation?.kinds?.length
     ? role.compensation.kinds.map(enumLabel).join(" · ")
@@ -26,9 +26,6 @@ function RoleRow({ project, role, index }: { project: Project; role: Role; index
   const to = `/projects/${project.id}/roles/${role.id}`;
   return (
     <li className="front-role">
-      <span className="front-role-number" aria-hidden="true">
-        {String(index + 1).padStart(2, "0")}
-      </span>
       <div className="front-role-copy">
         <h3>
           <Link to={to}>{role.title}</Link>
@@ -144,11 +141,11 @@ export function Home() {
         ) : route.loading && !featured.length ? (
           <SectionLoader className="front-loading" label="Loading Open Roles…" />
         ) : openRoles.length ? (
-          <ol className="front-role-index" aria-label="Open Roles">
-            {openRoles.map(({ project, role }, index) => (
-              <RoleRow key={role.id} project={project} role={role} index={index} />
+          <ul className="front-role-index" aria-label="Open Roles">
+            {openRoles.map(({ project, role }) => (
+              <RoleRow key={role.id} project={project} role={role} />
             ))}
-          </ol>
+          </ul>
         ) : undefined
       }
     />

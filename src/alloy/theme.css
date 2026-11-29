@@ -15,7 +15,7 @@ html[data-surface="alloy"] body,
 .app-dialog[data-application="alloy"] {
   --alloy-bg: #eef1f4;
   --alloy-canvas: #f7f9fa;
-  --alloy-surface: #ffffff;
+  --alloy-surface: #fbfcfd;
   --alloy-raised: #e3e8ed;
   --alloy-sidebar: #e3e8ed;
   --alloy-spine: #16202a;
@@ -23,7 +23,7 @@ html[data-surface="alloy"] body,
   --alloy-spine-hover: #26323e;
   --alloy-hover: #dbe2e9;
   --alloy-selected: #d2dbe4;
-  --alloy-input: #ffffff;
+  --alloy-input: #fdfeff;
   --alloy-border: #c2ccd6;
   --alloy-border-hover: #6b7c8d;
   --alloy-text: #16202a;
@@ -101,7 +101,6 @@ html[data-surface="alloy"] body,
   --wood: var(--alloy-link);
   --wood-dark: var(--alloy-link);
   --highlight-fill: var(--alloy-accent-soft);
-  --rule-heavy: 2px solid var(--alloy-border-hover);
   --rule-ink: 1px solid var(--alloy-border-hover);
   --rule-hair: 1px solid var(--alloy-border);
 
@@ -273,8 +272,11 @@ html[data-surface="alloy"][data-theme="dark"] body,
   font-size: var(--alloy-body-size);
   font-weight: 600;
 }
-.alloy-app :is(time, .alloy-num, .alloy-sidebar-unread, .alloy-hub-unread, code, pre, kbd) {
+/* The monospace face is for code. Times and counts line up with tabular figures instead. */
+.alloy-app :is(code, pre, kbd) {
   font-family: var(--font-mono);
+}
+.alloy-app :is(time, .alloy-num, .alloy-sidebar-unread, .alloy-hub-unread) {
   font-variant-numeric: tabular-nums;
 }
 .alloy-app a {
@@ -300,6 +302,10 @@ html[data-surface="alloy"][data-theme="dark"] body,
   padding: 4px 12px;
   border-width: 1px;
   font-weight: 500;
+}
+/* Foundry outlines its buttons in ink. In the bench a filled button's edge is its own fill. */
+:is(.alloy-app, .app-dialog[data-application="alloy"]) .button:not(.subtle, .secondary, .danger) {
+  border-color: var(--foundry-accent);
 }
 :is(.alloy-app, .app-dialog[data-application="alloy"]) .button.subtle {
   border-color: var(--alloy-border-hover);
@@ -409,9 +415,7 @@ html[data-surface="alloy"][data-theme="dark"] body,
 }
 :is(.alloy-app, .alloy-account-actions) .family-switch-heading {
   color: var(--alloy-secondary);
-  font: 500 11px/1.4 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 13px/1.4 var(--font-sans);
 }
 :is(.alloy-app, .alloy-account-actions) .family-switch-item {
   min-height: 40px;

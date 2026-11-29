@@ -63,12 +63,10 @@
 .play-eyebrow {
   margin: 0;
   color: var(--play-muted);
-  font-family: var(--play-mono);
-  font-size: 12.5px;
+  font-family: var(--play-body);
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.1em;
   line-height: 1.3;
-  text-transform: uppercase;
 }
 
 .play-lede {
@@ -209,7 +207,6 @@
   margin: 0;
   padding: 12px 14px;
   border: 1px solid var(--play-rule);
-  border-left: 3px solid var(--play-info);
   border-radius: var(--play-radius-control);
   background: var(--play-raised);
   color: var(--play-text);
@@ -428,16 +425,14 @@
  * 2. THE ARCADE
  * A dark hall of lit marquees. Cover art is shown whole at 16:10 and gets the largest area; titles,
  * prices and controls sit on opaque plates beside or under it, never on it. Art and plates lose
- * their lower-right corner. The one primary action on a screen is a lime plate on a hard pink
- * offset, the way a second ink lands slightly off the first. Nothing moves on its own.
+ * their lower-right corner. The one primary action on a screen is a lime plate with its corner
+ * cut. Nothing moves on its own.
  * ========================================================================= */
 .play-arcade-site {
   --arcade-edge: 16px;
   --arcade-card: 248px;
   --arcade-dock: 60px;
   --arcade-strip: 64px;
-  --cut: 14px;
-  --cut-edge: var(--play-control-edge);
   line-height: 1.55;
 }
 @media (min-width: 640px) {
@@ -460,21 +455,19 @@
   }
 }
 
-/* Marquee lettering: wide, black, capitals. */
+/* Marquee lettering: heavy and tight. */
 .play-arcade-site :is(h1, h2) {
-  font-stretch: 122%;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
 }
 .play-arcade-site h1 {
-  font-size: clamp(34px, 5vw, 72px);
-  line-height: 0.96;
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.05;
   overflow-wrap: anywhere;
 }
 .play-arcade-site h2 {
-  font-size: clamp(22px, 2.1vw, 30px);
-  line-height: 1.06;
+  font-size: clamp(21px, 1.9vw, 26px);
+  line-height: 1.15;
 }
 .play-arcade-site h3 {
   font-family: var(--play-body);
@@ -489,28 +482,6 @@
 }
 .play-arcade-site .play-eyebrow {
   color: var(--play-pink);
-}
-
-/* A plate with its lower-right corner cut. The cut is drawn over the corner, so popovers and focus
- * rings inside the plate are never clipped. It assumes the plate sits on the page ground. */
-.play-arcade-site :is(.play-search, .play-marquee, .play-game-side, .play-band, .play-meter, .play-pass-ticket, .play-opening, .play-empty, .play-room-board, .play-channel) {
-  position: relative;
-}
-.play-arcade-site :is(.play-search, .play-marquee, .play-game-side, .play-band, .play-meter, .play-pass-ticket, .play-opening, .play-empty, .play-room-board, .play-channel)::after {
-  content: "";
-  position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: var(--cut);
-  height: var(--cut);
-  background: linear-gradient(
-    135deg,
-    transparent calc(50% - 2px),
-    var(--cut-edge) calc(50% - 2px),
-    var(--cut-edge) 50%,
-    var(--play-bg) 50%
-  );
-  pointer-events: none;
 }
 
 /* ---------- Top edge ---------- */
@@ -541,7 +512,6 @@
   height: 38px;
 }
 .play-arcade-site .play-search {
-  --cut: 10px;
   display: flex;
   align-items: center;
   flex: 1 1 320px;
@@ -555,7 +525,6 @@
   color: var(--play-muted);
 }
 .play-arcade-site .play-search:focus-within {
-  --cut-edge: var(--play-lime);
   border-color: var(--play-lime);
   color: var(--play-lime);
 }
@@ -590,20 +559,18 @@
   min-height: 40px;
   padding: 4px 12px;
   border: 2px solid var(--play-control-edge);
-  border-left: 6px solid var(--play-pink);
   background: var(--play-plate);
   color: var(--play-title);
-  font: 700 13px/1.2 var(--play-mono);
+  font: 700 13px/1.2 var(--play-body);
   text-decoration: none;
   white-space: nowrap;
 }
 .play-arcade-site a.play-ticket-stub:hover {
   border-color: var(--play-title);
-  border-left-color: var(--play-pink);
 }
 .play-arcade-site a.play-ticket-stub.is-low {
-  border-left-color: var(--play-warning);
   color: var(--play-warning);
+  border-color: var(--play-warning);
 }
 .play-top-notices {
   position: relative;
@@ -619,7 +586,7 @@
   padding: 0 4px;
   background: var(--play-pink);
   color: var(--play-on-red);
-  font: 700 11px/1 var(--play-mono);
+  font: 700 11.5px/1 var(--play-body);
 }
 .play-account {
   position: relative;
@@ -677,7 +644,7 @@
   height: var(--arcade-dock);
   border: 2px solid var(--play-control-edge);
   background: var(--play-plate);
-  box-shadow: 6px 6px 0 rgb(0 0 0 / 55%);
+  box-shadow: none;
   pointer-events: auto;
 }
 .play-dock-account {
@@ -698,10 +665,8 @@
   border-radius: 0;
   background: transparent;
   color: var(--play-muted);
-  font: 700 11px/1 var(--play-mono);
-  letter-spacing: 0.1em;
+  font: 700 13.5px/1 var(--play-body);
   text-decoration: none;
-  text-transform: uppercase;
   cursor: pointer;
 }
 .play-arcade-site .play-dock > a.play-dock-item:first-child {
@@ -729,7 +694,7 @@
   width: min(100%, 340px);
   border: 2px solid var(--play-control-edge);
   background: var(--play-raised);
-  box-shadow: 6px 6px 0 rgb(0 0 0 / 55%);
+  box-shadow: none;
   pointer-events: auto;
 }
 .play-menu-identity {
@@ -752,7 +717,7 @@
 }
 .play-menu-identity small {
   color: var(--play-muted);
-  font: 400 12.5px/1.4 var(--play-mono);
+  font: 400 13px/1.4 var(--play-body);
 }
 .play-menu-links {
   display: grid;
@@ -783,9 +748,7 @@
 .play-site .family-switch-heading,
 .play-site .family-ownership-line {
   color: var(--play-muted);
-  font: 700 11px/1.4 var(--play-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 700 13.5px/1.4 var(--play-body);
 }
 .play-site a.family-switch-item {
   text-decoration: none;
@@ -871,10 +834,8 @@
   align-items: center;
   min-height: 40px;
   color: var(--play-title);
-  font: 700 12.5px/1.4 var(--play-mono);
-  letter-spacing: 0.08em;
+  font: 700 13.5px/1.4 var(--play-body);
   text-decoration: none;
-  text-transform: uppercase;
 }
 .play-arcade-site .play-footer nav a:hover {
   color: var(--play-lime);
@@ -903,38 +864,24 @@
   border-color: var(--play-pink);
   color: var(--play-pink);
 }
-/* Primary: a lime plate with its corner cut, printed over a pink one 4px down and right. */
+/* Primary: a lime plate with its corner cut. */
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle)),
 .play-fullscreen .play-button-accent {
   z-index: 0;
   min-height: 52px;
-  margin: 0 4px 4px 0;
   padding: 12px 24px;
   border: 0;
   background: transparent;
   color: var(--play-on-lime);
-  transition: transform 70ms linear;
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle))::before,
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle))::after,
-.play-fullscreen .play-button-accent::before,
-.play-fullscreen .play-button-accent::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle))::before,
-.play-fullscreen .play-button-accent::before {
-  z-index: -2;
-  background: var(--play-pink);
-  transform: translate(4px, 4px);
-  transition: transform 70ms linear;
 }
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle))::after,
 .play-fullscreen .play-button-accent::after {
   z-index: -1;
   background: var(--play-lime);
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
 }
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle)):hover:not(:disabled),
 .play-fullscreen .play-button-accent:hover:not(:disabled) {
@@ -943,15 +890,6 @@
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle)):hover:not(:disabled)::after,
 .play-fullscreen .play-button-accent:hover:not(:disabled)::after {
   background: var(--play-lime-hover);
-}
-/* Pressing drops the lime plate 2px onto the pink one. */
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)):active:not(:disabled),
-.play-fullscreen .play-button-accent:active:not(:disabled) {
-  transform: translate(2px, 2px);
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)):active:not(:disabled)::before,
-.play-fullscreen .play-button-accent:active:not(:disabled)::before {
-  transform: translate(2px, 2px);
 }
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle)):active:not(:disabled)::after,
 .play-fullscreen .play-button-accent:active:not(:disabled)::after {
@@ -963,13 +901,6 @@
 }
 .play-arcade-site :is(.play-button-accent, .button:not(.subtle)):disabled::after {
   background: var(--play-raised);
-}
-.play-arcade-site :is(.play-button-accent, .button:not(.subtle)):disabled::before {
-  background: var(--play-rule);
-}
-/* A full-width primary leaves room for its offset plate. */
-.play-arcade-site .button.full:not(.subtle) {
-  width: calc(100% - 4px);
 }
 .play-arcade-site .play-button-large {
   min-height: 58px;
@@ -1016,9 +947,7 @@
 }
 .play-arcade-site .play-select > span,
 .play-arcade-site .play-field > span {
-  font: 700 12.5px/1.3 var(--play-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 700 13.5px/1.3 var(--play-body);
 }
 .play-arcade-site .play-card {
   padding: clamp(18px, 2vw, 26px);
@@ -1030,12 +959,10 @@
 }
 .play-arcade-site .play-note {
   border: 2px solid var(--play-rule);
-  border-left: 6px solid var(--play-info);
   background: var(--play-plate);
 }
 .play-arcade-site .play-form-error {
   border-width: 2px;
-  border-left-width: 6px;
   background: var(--play-plate);
 }
 
@@ -1046,26 +973,16 @@
   gap: 6px;
   padding: 2px 8px;
   border: 1px solid var(--play-rule);
-  border-left: 4px solid var(--play-info);
   border-radius: 0;
   background: var(--play-plate);
   color: var(--play-title);
-  font: 700 11.5px/1.6 var(--play-mono);
+  font: 700 13.5px/1.6 var(--play-body);
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
 .play-arcade-site .play-sale-badge {
-  border-left-color: var(--play-pink);
   color: var(--play-pink);
-}
-.play-arcade-site .play-fast-badge {
-  border-left-color: var(--play-lime);
-}
-.play-arcade-site .play-live-badge {
-  border-left-color: var(--play-success);
-}
-.play-arcade-site .play-live-badge.is-waiting {
-  border-left-color: var(--play-pink);
+  border-color: var(--play-pink);
 }
 .play-live-dot {
   flex: none;
@@ -1104,10 +1021,8 @@
   border: 2px solid var(--play-rule);
   background: transparent;
   color: var(--play-title);
-  font: 700 12.5px/1 var(--play-mono);
-  letter-spacing: 0.06em;
+  font: 700 13.5px/1 var(--play-body);
   text-decoration: none;
-  text-transform: uppercase;
 }
 .play-arcade-site .play-chip:hover {
   border-color: var(--play-control-edge);
@@ -1130,9 +1045,7 @@
   border: 2px solid var(--play-rule);
   background: var(--play-plate);
   color: var(--play-muted);
-  font: 700 12.5px/1 var(--play-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 700 13.5px/1 var(--play-body);
 }
 .play-arcade-site .play-tabs button:hover {
   color: var(--play-title);
@@ -1161,9 +1074,7 @@
   min-height: 44px;
   padding: 0 16px;
   border-radius: 0;
-  font: 700 12.5px/1 var(--play-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 700 13.5px/1 var(--play-body);
 }
 .play-arcade-site .play-switch button:is(.is-active, [aria-checked="true"]) {
   background: var(--play-lime);
@@ -1174,18 +1085,6 @@
 .play-arcade-site .play-section-head {
   margin-bottom: 20px;
 }
-.play-arcade-site .play-section-head :is(h1, h2) {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.play-arcade-site .play-section-head :is(h1, h2)::before {
-  content: "";
-  flex: none;
-  width: 8px;
-  height: 0.86em;
-  background: var(--play-pink);
-}
 .play-page-head {
   display: flex;
   align-items: flex-end;
@@ -1195,11 +1094,6 @@
   padding-bottom: 22px;
   border-bottom: 2px solid var(--play-rule);
 }
-.play-page-title {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-}
 .play-page-head .play-lede {
   flex: 1 1 320px;
   max-width: 52ch;
@@ -1207,14 +1101,11 @@
 .play-page-count {
   margin: 0;
   color: var(--play-muted);
-  font: 700 13px/1.4 var(--play-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 700 13px/1.4 var(--play-body);
 }
 
 /* ---------- Marquee ---------- */
 .play-marquee {
-  --cut: 26px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   border: 2px solid var(--play-control-edge);
@@ -1240,19 +1131,13 @@
   gap: 14px;
   min-width: 0;
   padding: clamp(22px, 3vw, 44px);
-  /* A halftone screen fading in toward the cut corner. */
-  background:
-    linear-gradient(315deg, transparent, var(--play-raised) 46%),
-    radial-gradient(circle, rgb(255 112 204 / 34%) 1.6px, transparent 1.9px) 0 0 / 11px 11px,
-    var(--play-raised);
+  background: var(--play-raised);
 }
 .play-arcade-site .play-marquee-title {
   margin: 0;
-  font-size: clamp(32px, 3.5vw, 60px);
-  font-stretch: 125%;
-  line-height: 0.94;
-  letter-spacing: -0.03em;
-  text-shadow: 3px 3px 0 var(--play-pink);
+  font-size: clamp(30px, 3.2vw, 46px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
 }
 .play-arcade-site .play-marquee-title a {
   color: var(--play-title);
@@ -1339,7 +1224,7 @@
 }
 .play-continue-copy span {
   overflow: hidden;
-  font: 400 12.5px/1.4 var(--play-mono);
+  font: 400 13px/1.4 var(--play-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1372,13 +1257,13 @@
   text-decoration: none;
 }
 .play-chart-rank {
-  color: var(--play-control-edge);
-  font: 900 34px/1 var(--play-display);
-  letter-spacing: -0.03em;
+  color: var(--play-muted);
+  font: 700 20px/1 var(--play-body);
+  letter-spacing: 0;
   text-align: center;
 }
 .play-chart-list > li:nth-child(-n + 3) .play-chart-rank {
-  color: var(--play-pink);
+  color: var(--play-title);
 }
 .play-chart-art {
   display: block;
@@ -1414,7 +1299,7 @@
 }
 .play-chart-price {
   color: var(--play-title);
-  font: 700 14px/1 var(--play-mono);
+  font: 700 14px/1 var(--play-body);
 }
 .play-arcade-site a.play-chart-row:is(:hover, :focus-visible) {
   background: var(--play-panel);
@@ -1530,8 +1415,7 @@
   }
 }
 
-/* A marquee card. The cover is printed over a pink plate; hovering or focusing the card slides
- * the two apart by 6px. */
+/* A marquee card: the cover, then its title and facts. */
 .play-tile {
   display: flex;
   flex-direction: column;
@@ -1549,14 +1433,6 @@
   display: block;
   aspect-ratio: 16 / 10;
 }
-.play-tile-cover::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--play-pink);
-  clip-path: var(--play-cut);
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
-}
 .play-tile-cover > * {
   position: relative;
   display: block;
@@ -1565,13 +1441,6 @@
   background: var(--play-raised);
   clip-path: var(--play-cut);
   object-fit: cover;
-  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.play-tile-link:is(:hover, :focus-visible) .play-tile-cover > * {
-  transform: translate(-3px, -3px);
-}
-.play-tile-link:is(:hover, :focus-visible) .play-tile-cover::before {
-  transform: translate(3px, 3px);
 }
 .play-cover-image {
   display: block;
@@ -1589,7 +1458,6 @@
   gap: 10px;
   color: var(--play-muted);
   font: 900 54px/1 var(--play-display);
-  text-transform: uppercase;
 }
 .play-cover-blank .play-signal {
   width: 44px;
@@ -1616,7 +1484,7 @@
 }
 .play-tile-meta {
   color: var(--play-muted);
-  font: 400 13px/1.45 var(--play-mono);
+  font: 400 13px/1.45 var(--play-body);
 }
 .play-tile-bar {
   display: flex;
@@ -1634,7 +1502,7 @@
 }
 .play-rating-unrated {
   color: var(--play-muted);
-  font: 400 12px/1.4 var(--play-mono);
+  font: 400 13px/1.4 var(--play-body);
 }
 .play-tile-save {
   display: grid;
@@ -1655,15 +1523,9 @@
 .play-tile-save.is-saved {
   color: var(--play-pink);
 }
-.play-tile-lead .play-tile-cover::before,
-.play-tile-lead .play-tile-cover > * {
-  clip-path: var(--play-cut-large);
-}
 .play-tile-lead .play-tile-title {
-  font: 900 clamp(26px, 2.6vw, 38px) / 1 var(--play-display);
-  font-stretch: 122%;
+  font: 800 clamp(24px, 2.2vw, 30px) / 1.1 var(--play-display);
   letter-spacing: -0.02em;
-  text-transform: uppercase;
 }
 .play-tile-lead .play-tile-caption {
   gap: 8px;
@@ -1671,19 +1533,14 @@
 
 /* ---------- Play Pass band: an admission ticket ---------- */
 .play-arcade-site .play-band {
-  --cut: 22px;
-  --cut-edge: var(--play-pink);
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 20px 40px;
   padding: clamp(22px, 3vw, 40px);
-  border: 2px solid var(--play-pink);
-  background:
-    linear-gradient(90deg, var(--play-plate) 55%, transparent),
-    radial-gradient(circle, rgb(255 112 204 / 30%) 1.6px, transparent 1.9px) 0 0 / 11px 11px,
-    var(--play-plate);
+  border: 2px solid var(--play-rule);
+  background: var(--play-panel);
 }
 .play-band-copy {
   display: grid;
@@ -1691,7 +1548,7 @@
   max-width: 62ch;
 }
 .play-arcade-site .play-band h2 {
-  font-size: clamp(24px, 2.8vw, 42px);
+  font-size: clamp(22px, 2.2vw, 30px);
 }
 .play-band-copy p:not(.play-eyebrow) {
   margin: 0;
@@ -1707,11 +1564,10 @@
 
 /* ---------- The arcade before its first game ---------- */
 .play-opening {
-  --cut: 30px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-raised);
+  border: 2px solid var(--play-rule);
+  background: var(--play-panel);
 }
 .play-opening-copy {
   display: flex;
@@ -1721,91 +1577,64 @@
   gap: 18px;
   padding: clamp(24px, 4.4vw, 68px);
 }
-.play-arcade-site .play-opening h1 {
-  font-size: clamp(36px, 5.4vw, 84px);
-  font-stretch: 125%;
-  line-height: 0.92;
-  text-shadow: 4px 4px 0 var(--play-pink);
-}
 .play-opening .play-lede {
   color: var(--play-text);
-}
-/* Six empty frames where the first covers will hang. */
-.play-opening-wall {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: center;
-  gap: 14px;
-  padding: clamp(20px, 3vw, 44px);
-  border-top: 2px solid var(--play-control-edge);
-  background:
-    radial-gradient(circle, rgb(255 112 204 / 26%) 1.6px, transparent 1.9px) 0 0 / 11px 11px,
-    var(--play-plate);
-}
-.play-opening-wall > span {
-  aspect-ratio: 16 / 10;
-  border: 2px dashed var(--play-rule);
-  background: var(--play-bg);
-}
-.play-opening-wall > span:first-child {
-  border: 2px solid var(--play-lime);
 }
 @media (min-width: 900px) {
   .play-opening {
     grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
   }
-  .play-opening-wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 0;
-    border-left: 2px solid var(--play-control-edge);
-  }
 }
 .play-terms-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 0 40px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 14px 0 0;
 }
-.play-terms-list > li {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  padding: 22px 0 26px;
+
+.play-terms {
+  padding: clamp(24px, 4.4vw, 68px);
   border-top: 2px solid var(--play-rule);
 }
-.play-terms-figure {
-  color: var(--play-lime);
-  font: 900 clamp(34px, 3.6vw, 54px) / 1 var(--play-display);
-  font-stretch: 122%;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
+@media (min-width: 900px) {
+  .play-terms {
+    border-top: 0;
+    border-left: 2px solid var(--play-rule);
+  }
 }
-.play-terms-list strong {
+.play-terms-list > div {
+  display: grid;
+  gap: 2px;
+  padding: 14px 0;
+  border-top: 1px solid var(--play-rule);
+}
+.play-terms-list > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.play-terms-list dt {
   color: var(--play-title);
-  font: 700 12.5px/1.4 var(--play-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 16px;
+  font-weight: 700;
 }
-.play-terms-list p {
-  max-width: 40ch;
-  margin: 4px 0 0;
+.play-terms-list dd {
+  margin: 0;
   color: var(--play-muted);
+  font-size: 15.5px;
+  line-height: 1.5;
 }
 
 .play-arcade-site .play-empty {
-  --cut: 22px;
   align-items: flex-start;
   gap: 14px;
-  padding: clamp(26px, 4vw, 56px);
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-raised);
+  padding: clamp(22px, 3vw, 36px);
+  border: 2px solid var(--play-rule);
+  background: var(--play-panel);
   text-align: left;
 }
 .play-arcade-site .play-empty :is(h1, h2) {
-  font-size: clamp(26px, 3.4vw, 48px);
-  line-height: 0.98;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.1;
 }
 .play-arcade-site .play-empty p {
   color: var(--play-text);
@@ -1833,7 +1662,7 @@
   justify-content: center;
   gap: 16px;
   margin-top: 8px;
-  font-family: var(--play-mono);
+  font-family: var(--play-body);
 }
 
 /* ---------- Rooms ---------- */
@@ -1843,10 +1672,9 @@
   gap: 24px;
 }
 .play-room-board {
-  --cut: 18px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  border: 2px solid var(--play-control-edge);
+  border: 2px solid var(--play-rule);
   background: var(--play-panel);
 }
 .play-arcade-site a.play-room-board-game {
@@ -1880,7 +1708,7 @@
   letter-spacing: -0.015em;
 }
 .play-room-board-copy span {
-  font: 400 13px/1.4 var(--play-mono);
+  font: 400 13px/1.4 var(--play-body);
 }
 .play-room-board-game:is(:hover, :focus-visible) strong {
   color: var(--play-lime);
@@ -1915,9 +1743,9 @@
 }
 .play-room-seat-count {
   min-width: 52px;
-  color: var(--play-lime);
-  font: 900 24px/1 var(--play-display);
-  letter-spacing: -0.02em;
+  color: var(--play-title);
+  font: 700 17px/1 var(--play-body);
+  letter-spacing: 0;
 }
 .play-room-seat-copy {
   display: grid;
@@ -1925,8 +1753,7 @@
 }
 .play-room-seat-copy strong {
   color: var(--play-title);
-  font: 700 14px/1.4 var(--play-mono);
-  letter-spacing: 0.04em;
+  font: 700 14px/1.4 var(--play-body);
 }
 .play-room-seat-copy span {
   color: var(--play-muted);
@@ -1970,10 +1797,8 @@
   font-size: 11.5px;
 }
 .play-arcade-site .play-game-head h1 {
-  font-size: clamp(34px, 5.2vw, 78px);
-  font-stretch: 125%;
-  line-height: 0.92;
-  text-shadow: 3px 3px 0 var(--play-pink);
+  font-size: clamp(30px, 3.6vw, 50px);
+  line-height: 1.04;
 }
 .play-side-badges {
   display: flex;
@@ -1990,9 +1815,7 @@
 .play-creator::before {
   content: "Made by";
   color: var(--play-muted);
-  font: 700 11.5px/1 var(--play-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 700 13.5px/1 var(--play-body);
 }
 .play-arcade-site a.play-creator-link {
   display: inline-flex;
@@ -2036,10 +1859,9 @@
   border-top: 0;
 }
 .play-game-side {
-  --cut: 24px;
   gap: 18px;
   padding: 22px;
-  border: 2px solid var(--play-control-edge);
+  border: 2px solid var(--play-rule);
   background: var(--play-raised);
 }
 @media (min-width: 1100px) {
@@ -2074,15 +1896,10 @@
 .play-access-primary > .play-button {
   width: 100%;
 }
-.play-arcade-site .play-access-primary > .play-button-accent {
-  width: calc(100% - 4px);
-}
 .play-access-status {
   margin: 0;
   color: var(--play-success);
-  font: 700 13px/1.4 var(--play-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 700 13px/1.4 var(--play-body);
 }
 .play-access-skeleton {
   display: grid;
@@ -2108,7 +1925,7 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--play-rule);
   color: var(--play-title);
-  font: 700 14px/1.3 var(--play-mono);
+  font: 700 14px/1.3 var(--play-body);
 }
 .play-arcade-site .play-facts li > span:first-child {
   color: var(--play-muted);
@@ -2126,7 +1943,6 @@
   gap: 12px 16px;
   padding: 12px 16px;
   border: 2px solid var(--play-warning);
-  border-left-width: 6px;
   background: var(--play-plate);
 }
 .play-preview-banner-info {
@@ -2192,7 +2008,7 @@
 }
 .play-timer {
   color: var(--play-warning);
-  font: 700 14px/1 var(--play-mono);
+  font: 700 14px/1 var(--play-body);
 }
 .play-out {
   display: flex;
@@ -2303,8 +2119,8 @@
 }
 .play-game-plates {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
 }
 .play-game-plates > .play-card {
   align-content: start;
@@ -2312,23 +2128,20 @@
 
 /* ---------- Creator ---------- */
 .play-channel {
-  --cut: 24px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 20px 28px;
-  padding: clamp(20px, 3vw, 36px);
-  border: 2px solid var(--play-control-edge);
-  background: var(--play-raised);
+  padding: 0 0 24px;
+  border: 0;
+  background: transparent;
+  border-bottom: 2px solid var(--play-rule);
 }
 .play-channel-copy {
   display: grid;
   flex: 1 1 320px;
   gap: 10px;
   min-width: 0;
-}
-.play-arcade-site .play-channel h1 {
-  font-size: clamp(30px, 4vw, 56px);
 }
 .play-channel-counts {
   display: flex;
@@ -2341,15 +2154,13 @@
 }
 .play-channel-counts dt {
   color: var(--play-muted);
-  font: 700 11.5px/1.4 var(--play-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 700 13.5px/1.4 var(--play-body);
 }
 .play-channel-counts dd {
   margin: 0;
   color: var(--play-title);
-  font: 900 30px/1 var(--play-display);
-  letter-spacing: -0.02em;
+  font: 700 18px/1.2 var(--play-body);
+  letter-spacing: 0;
 }
 
 /* ---------- Library ---------- */
@@ -2368,16 +2179,14 @@
   }
 }
 .play-meter {
-  --cut: 18px;
   display: grid;
   gap: 10px;
   padding: 18px 20px 20px;
-  border: 2px solid var(--play-control-edge);
-  border-left: 8px solid var(--play-pink);
+  border: 2px solid var(--play-rule);
   background: var(--play-panel);
 }
 .play-arcade-site .play-meter-time {
-  font-size: clamp(26px, 2.6vw, 36px);
+  font-size: clamp(22px, 2.2vw, 28px);
 }
 .play-meter > p {
   margin: 0;
@@ -2420,9 +2229,7 @@
 .play-notices li a time {
   grid-row: span 2;
   padding-top: 3px;
-  font: 700 12.5px/1.4 var(--play-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 700 13.5px/1.4 var(--play-body);
 }
 .play-notices li a strong {
   color: var(--play-title);
@@ -2454,10 +2261,8 @@
   padding: 0 12px;
   border: 2px solid var(--play-rule);
   color: var(--play-title);
-  font: 700 12.5px/1.2 var(--play-mono);
-  letter-spacing: 0.06em;
+  font: 700 13.5px/1.2 var(--play-body);
   text-decoration: none;
-  text-transform: uppercase;
 }
 .play-arcade-site .play-index-nav a:hover {
   border-color: var(--play-lime);
@@ -2477,6 +2282,22 @@
 }
 .play-account-sections > .play-card {
   scroll-margin-top: calc(var(--arcade-strip) + 24px);
+}
+/* Account and game-page sections are parts of the page, not boxes on it. */
+.play-arcade-site .play-account-sections > .play-card {
+  padding: 0 0 28px;
+  border: 0;
+  border-bottom: 2px solid var(--play-rule);
+  background: transparent;
+}
+.play-arcade-site .play-account-sections > .play-card:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.play-arcade-site .play-game-plates > .play-card {
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 .play-arcade-site .play-card :is(h2, h3) {
   font-size: 20px;
@@ -2539,29 +2360,18 @@
   display: grid;
   gap: 16px;
 }
-.play-arcade-site .play-pass-head h1 {
-  font-size: clamp(48px, 9vw, 132px);
-  font-stretch: 125%;
-  line-height: 0.88;
-  text-shadow: 5px 5px 0 var(--play-pink);
-}
 .play-pass-head .play-lede {
   color: var(--play-text);
   font-size: 20px;
 }
 .play-pass-ticket {
-  --cut: 28px;
-  --cut-edge: var(--play-pink);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
   padding: clamp(22px, 3vw, 36px);
-  border: 2px solid var(--play-pink);
-  background:
-    linear-gradient(160deg, var(--play-raised) 52%, transparent),
-    radial-gradient(circle, rgb(255 112 204 / 30%) 1.6px, transparent 1.9px) 0 0 / 11px 11px,
-    var(--play-raised);
+  border: 2px solid var(--play-control-edge);
+  background: var(--play-raised);
 }
 .play-pass-ticket > p {
   margin: 0;
@@ -2569,15 +2379,15 @@
 .play-price {
   margin: 0;
   color: var(--play-title);
-  font: 900 clamp(44px, 5vw, 68px) / 1 var(--play-display);
-  letter-spacing: -0.03em;
+  font: 800 clamp(34px, 3.6vw, 46px) / 1 var(--play-display);
+  letter-spacing: -0.02em;
 }
 .play-price .play-muted {
   font: 500 18px/1 var(--play-body);
   letter-spacing: 0;
 }
 .play-arcade-site .play-pass-ticket > .play-button-accent {
-  width: calc(100% - 4px);
+  width: 100%;
 }
 @media (min-width: 1000px) {
   .play-pass-layout {
@@ -2589,29 +2399,6 @@
   gap: 8px;
   margin: 0;
   padding-left: 20px;
-}
-/* What a Pass includes: three plates under a lime edge. */
-.play-arcade-site .play-pass-included {
-  gap: 18px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.play-arcade-site .play-pass-included .play-list {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 16px;
-  padding: 0;
-  list-style: none;
-}
-.play-arcade-site .play-pass-included .play-list li {
-  padding: 18px 20px 20px;
-  border: 2px solid var(--play-rule);
-  border-top: 6px solid var(--play-lime);
-  background: var(--play-panel);
-  color: var(--play-title);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.3;
 }
 .play-table-wrap {
   width: 100%;
@@ -2639,9 +2426,7 @@
   word-break: normal;
 }
 .play-arcade-site .play-table thead th {
-  font: 700 12px/1.4 var(--play-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 700 13.5px/1.4 var(--play-body);
 }
 .play-table tbody th {
   color: var(--play-title);
@@ -2649,9 +2434,6 @@
 }
 .play-table tbody tr:last-child :is(th, td) {
   border-bottom: 0;
-}
-.play-arcade-site .play-pass .play-table :is(th, td):last-child {
-  color: var(--play-lime);
 }
 .play-fine-print {
   display: grid;
@@ -2908,9 +2690,7 @@
   border-radius: 0;
   background: var(--play-plate);
   color: var(--play-title);
-  font: 700 13px/1 var(--play-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font: 700 13px/1 var(--play-body);
   cursor: pointer;
 }
 .play-theater-menu-trigger:hover {
@@ -3128,10 +2908,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--play-muted);
   margin-bottom: 8px;
 }
@@ -3669,7 +3447,6 @@
   max-width: 340px;
   padding: 10px 14px;
   border: 1px solid var(--play-control-edge);
-  border-left: 3px solid var(--play-lime);
   border-radius: var(--play-radius);
   background: var(--play-panel);
   box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
@@ -3697,10 +3474,8 @@
 
 .play-ach-toast-eyebrow {
   color: var(--play-lime);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
 }
 
 .play-invite-backdrop {
@@ -3852,13 +3627,12 @@
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--play-rule);
-  border-left: 3px solid var(--play-rule);
   border-radius: var(--play-radius);
   background: var(--play-panel);
 }
 
 .play-ach-item.is-unlocked {
-  border-left-color: var(--play-lime);
+  border-color: var(--play-lime);
 }
 
 .play-ach-icon {
@@ -4183,8 +3957,6 @@
   margin: 0;
   font-size: 13px;
   color: var(--play-muted);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .play-ctrl-list {
@@ -4300,9 +4072,9 @@
 /* =========================================================================
  * 4. PLAY STUDIO
  * A release log. One 1160px column under a dark context strip and a utility line. Everything is a
- * row or a ledger entry printed on the page ground: no cards, no rail, no dock. Headings and labels
- * are narrow capitals, data is monospaced, fields sit on a baseline, buttons are capsules, and the
- * one filled button on a sheet is the step that moves a release forward.
+ * row or a ledger entry printed on the page ground: no cards, no rail, no dock. Headings are narrow
+ * and heavy, labels are sentence case, fields sit on a baseline, buttons are capsules, and the one
+ * filled button on a sheet is the step that moves a release forward.
  * ========================================================================= */
 .play-studio-site {
   --studio-column: 1160px;
@@ -4332,14 +4104,11 @@
   font-size: clamp(34px, 4.2vw, 50px);
   line-height: 1;
   letter-spacing: 0.005em;
-  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 .play-studio-site h2 {
   font-size: 20px;
   line-height: 1.2;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 .play-studio-site h3 {
   font-family: var(--play-body);
@@ -4349,9 +4118,7 @@
 .play-studio-site a {
   text-decoration-color: var(--play-lime);
 }
-.play-studio-site code,
-.play-studio-site .play-mono,
-.play-studio-site .play-num {
+.play-studio-site :is(code, .play-mono) {
   font-family: var(--play-mono);
 }
 .play-studio-site .play-page {
@@ -4396,14 +4163,12 @@
   padding-left: 10px;
   border-left: 1px solid var(--studio-strip-rule);
   font: 700 21px/1 var(--play-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .studio-publisher-name {
   overflow: hidden;
   min-width: 0;
   color: var(--studio-strip-muted);
-  font: 500 14px/1.3 var(--play-mono);
+  font: 500 14px/1.3 var(--play-body);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4646,8 +4411,6 @@
 .play-studio-site :is(.play-field > span, .play-select > span, legend) {
   color: var(--play-muted);
   font: 600 13px/1.3 var(--play-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .play-studio-site .play-select {
   align-items: baseline;
@@ -4719,14 +4482,12 @@
 .play-studio-site .play-note {
   padding: 10px 14px;
   border: 0;
-  border-left: 3px solid var(--play-info);
   border-radius: 0;
   background: var(--play-panel);
 }
 .play-studio-site .play-form-error {
   padding: 10px 14px;
   border: 0;
-  border-left: 3px solid var(--play-error);
   border-radius: 0;
   background: var(--error-bg);
 }
@@ -4755,12 +4516,10 @@
 .play-studio-site .play-facts li {
   min-height: 40px;
   padding: 8px 0;
-  font-family: var(--play-mono);
+  font-family: var(--play-body);
 }
 .play-studio-site .play-facts li > span:first-child {
   font: 600 13px/1.3 var(--play-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .play-studio-site .play-meter-bar {
   height: 10px;
@@ -4776,9 +4535,7 @@
 }
 .play-studio-site .play-table thead th {
   background: transparent;
-  font: 600 12.5px/1.3 var(--play-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 13.5px/1.3 var(--play-display);
 }
 
 /* A status stamp: a square dot, an icon and the word. */
@@ -4792,7 +4549,7 @@
   border-radius: 0;
   background: transparent;
   color: var(--play-muted);
-  font: 600 13px/1.5 var(--play-mono);
+  font: 600 13px/1.5 var(--play-body);
   white-space: nowrap;
 }
 .studio-status-square {
@@ -4839,9 +4596,7 @@
   min-height: 32px;
   color: var(--play-muted);
   font: 600 13px/1 var(--play-display);
-  letter-spacing: 0.1em;
   text-decoration: none;
-  text-transform: uppercase;
 }
 .play-studio-site a.studio-back:hover {
   color: var(--play-title);
@@ -4913,9 +4668,7 @@
   min-height: 40px;
   border-bottom: 1px solid var(--play-text);
   color: var(--play-muted);
-  font: 600 12.5px/1.3 var(--play-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 13.5px/1.3 var(--play-display);
 }
 .studio-register-head > span:last-child {
   min-width: 150px;
@@ -4940,7 +4693,6 @@
 .studio-register-date {
   color: var(--play-muted);
   font-size: 14px;
-  text-transform: uppercase;
 }
 .studio-register-build {
   display: grid;
@@ -5005,9 +4757,7 @@
 }
 .studio-register-meta dt {
   color: var(--play-muted);
-  font: 600 12.5px/1.3 var(--play-display);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font: 600 13.5px/1.3 var(--play-display);
 }
 .studio-register-meta dd {
   margin: 4px 0 0;
@@ -5039,9 +4789,7 @@
     content: attr(data-label);
     display: block;
     color: var(--play-muted);
-    font: 600 12px/1.4 var(--play-display);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font: 600 13.5px/1.4 var(--play-display);
   }
   .studio-register-drawer {
     padding-left: 0;
@@ -5067,8 +4815,6 @@
   border-left: 1px solid var(--play-text);
   color: var(--play-muted);
   font: 600 16px/1.2 var(--play-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .studio-release-sequence li:first-child {
   border-left: 0;
@@ -5157,9 +4903,7 @@
   min-height: 44px;
   color: var(--play-muted);
   font: 600 14px/1 var(--play-display);
-  letter-spacing: 0.08em;
   text-decoration: none;
-  text-transform: uppercase;
 }
 .play-studio-site .studio-sections a:hover {
   color: var(--play-title);
@@ -5167,28 +4911,18 @@
 }
 .studio-entries {
   display: grid;
-  counter-reset: studio-entry;
 }
 .play-studio-form {
   display: contents;
 }
-/* A ledger entry: its number and name in the margin column, its content beside it. */
+/* A ledger entry: its name in the margin column, its content beside it. */
 .studio-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px 48px;
   padding: 32px 0;
   border-bottom: 1px solid var(--play-rule);
-  counter-increment: studio-entry;
   scroll-margin-top: 60px;
-}
-.studio-entry-title::before {
-  content: counter(studio-entry, decimal-leading-zero);
-  display: block;
-  margin-bottom: 6px;
-  color: var(--play-muted);
-  font: 500 14px/1 var(--play-mono);
-  letter-spacing: 0;
 }
 .studio-entry-body {
   display: flex;
@@ -5221,7 +4955,7 @@
 }
 .play-studio-site .play-cover-blank {
   color: var(--play-muted);
-  font: 600 22px/1 var(--play-mono);
+  font: 600 22px/1 var(--play-body);
 }
 .play-studio-shot {
   display: flex;
@@ -5250,7 +4984,6 @@
   gap: 8px;
   width: 100%;
   padding: 12px 14px;
-  border-left: 3px solid var(--play-warning);
   background: var(--play-panel);
 }
 .play-upload-pending p {

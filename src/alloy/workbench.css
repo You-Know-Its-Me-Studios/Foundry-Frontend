@@ -2179,8 +2179,7 @@
 
 .alloy-app .alloy-contribution-columns {
   border-bottom: 1px solid var(--alloy-border);
-  font: 500 12px/1.5 var(--font-mono);
-  letter-spacing: 0.05em;
+  font: 600 13.5px/1.5 var(--font-sans);
 }
 .alloy-app .alloy-contribution-row {
   background: var(--alloy-surface);
@@ -2369,7 +2368,6 @@
   padding: 10px 14px;
   margin-bottom: 12px;
   border: 1px solid var(--alloy-border-hover);
-  border-left: 3px solid var(--alloy-accent);
   border-radius: var(--alloy-control-radius, 6px);
   background: var(--alloy-surface);
   font-size: var(--alloy-nav-size, 14px);

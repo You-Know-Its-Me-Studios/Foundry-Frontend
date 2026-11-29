@@ -237,7 +237,6 @@ function CollaborationExample({ compact = false }: { compact?: boolean }) {
 
 const dispatches = [
   {
-    kicker: "Learning",
     title: "Courses built around shipping work",
     summary:
       "Structured lessons, inspectable code and asset files, and practical project checkpoints authored by working engineers and artists.",
@@ -245,7 +244,6 @@ const dispatches = [
     label: "Explore Courses"
   },
   {
-    kicker: "Marketplace",
     title: "Inspectable dev tools, hooks and game kits",
     summary:
       "Every download runs through Package X-Ray file inspection before delivery. Paid releases pay out directly to creators through Stripe.",
@@ -283,28 +281,27 @@ export function HomePeople({ state }: { state: HomePeopleState }) {
 }
 
 const totals = [
-  ["projects", "Projects", "/projects"],
-  ["people", "People", "/people"],
-  ["products", "Products", "/marketplace"],
-  ["learning", "Courses & Resources", "/learning"]
+  ["projects", "projects", "/projects"],
+  ["people", "people", "/people"],
+  ["products", "products", "/marketplace"],
+  ["learning", "courses and resources", "/learning"]
 ] as const;
 const formatter = new Intl.NumberFormat("en-US");
 
-/** What the public index holds right now. Sections with nothing in them are left out, and the
- * line appears only once at least two have something to count. */
+/** What Foundry holds right now, as one line of links. Sections with nothing in them are left
+ * out, and the line appears only once at least two have something to count. */
 function IndexTotals() {
   const { data } = usePublicMetrics();
   const rows = data ? totals.filter(([key]) => data[key] > 0) : [];
   if (rows.length < 2 || !data) return null;
   return (
-    <nav className="front-totals" aria-label="In the index today">
-      <p className="foundry-kicker">In the index today</p>
+    <nav className="front-totals" aria-label="On Foundry today">
+      <span>On Foundry today</span>
       <ul>
         {rows.map(([key, label, to]) => (
           <li key={key}>
             <Link to={to}>
-              <strong>{formatter.format(data[key])}</strong>
-              <span>{label}</span>
+              {formatter.format(data[key])} {label}
             </Link>
           </li>
         ))}
@@ -357,10 +354,7 @@ export function HomeView({
         <section className="front-spread" aria-labelledby="foundry-discovery-title">
           <div className="front-roles">
             <header className="front-section-head">
-              <div>
-                <p className="foundry-kicker">Open roles</p>
-                <h2 id="foundry-discovery-title">Clear roles, real work, direct collaboration.</h2>
-              </div>
+              <h2 id="foundry-discovery-title">Clear roles, real work, direct collaboration.</h2>
               <Link className="text-link" to="/projects">
                 View All <ArrowRight size={16} aria-hidden="true" />
               </Link>
@@ -407,7 +401,6 @@ export function HomeView({
           <aside className="front-dispatches" aria-label="Learning and Marketplace">
             {dispatches.map(item => (
               <article key={item.to}>
-                <p className="foundry-kicker">{item.kicker}</p>
                 <h3>
                   <Link to={item.to}>{item.title}</Link>
                 </h3>
@@ -423,10 +416,7 @@ export function HomeView({
         {peopleState.status !== "empty" && (
           <section className="front-people" aria-labelledby="home-people">
             <header className="front-section-head">
-              <div>
-                <p className="foundry-kicker">Portfolios and credits</p>
-                <h2 id="home-people">People Behind the Work</h2>
-              </div>
+              <h2 id="home-people">People Behind the Work</h2>
               <Link className="text-link" to="/people">
                 Explore People <ArrowRight size={16} aria-hidden="true" />
               </Link>
@@ -441,7 +431,6 @@ export function HomeView({
         {spotlight && (
           <section className="front-workbench" aria-labelledby="foundry-collaboration-heading">
             <div className="front-workbench-copy">
-              <p className="foundry-kicker">After the offer</p>
               <h2 id="foundry-collaboration-heading">
                 Discussions, files and decisions stay with the work.
               </h2>
@@ -459,10 +448,7 @@ export function HomeView({
 
         <section className="front-family" aria-labelledby="front-family-title">
           <header className="front-section-head">
-            <div>
-              <p className="foundry-kicker">One account, three places</p>
-              <h2 id="front-family-title">The rest of Foundry</h2>
-            </div>
+            <h2 id="front-family-title">The rest of Foundry</h2>
           </header>
           <div className="front-family-set">
             <a className="front-family-play" href={playUrl("/")} suppressHydrationWarning>
@@ -493,7 +479,6 @@ export function HomeView({
 
       <section className="front-closing" aria-labelledby="foundry-closing-heading">
         <div className="front-sheet">
-          <p className="foundry-kicker">Open for independent builders</p>
           <h2 id="foundry-closing-heading">Publish your brief, ship your tool, or open a game.</h2>
           <p>
             One account carries your profile across Foundry, your team workspace in Alloy, and

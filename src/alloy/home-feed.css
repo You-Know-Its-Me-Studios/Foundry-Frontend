@@ -505,8 +505,6 @@
   margin: 4px 8px 6px;
   color: var(--alloy-muted);
   font: 600 12px / 1.4 var(--body);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .alloy-home-popover-search {
   display: flex;
@@ -564,8 +562,6 @@
 .alloy-home-attachable small {
   color: var(--alloy-muted);
   font: 600 11px / 1.3 var(--body);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 .alloy-home-attachable strong {
   overflow: hidden;
@@ -733,8 +729,6 @@
   background: color-mix(in srgb, var(--strip) 13%, var(--alloy-surface));
   color: color-mix(in srgb, var(--strip) 62%, var(--alloy-text));
   font: 700 11px / 1.3 var(--body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 @media (hover: hover) and (pointer: fine) {
   .alloy-app .alloy-home-post-strip:hover {
@@ -1028,7 +1022,7 @@
 }
 .alloy-home-link small {
   color: var(--alloy-muted);
-  font: 500 12px / 1.4 var(--font-mono);
+  font: 500 12px / 1.4 var(--font-sans);
 }
 .alloy-home-link strong {
   font-weight: 700;
@@ -1092,8 +1086,6 @@
 .alloy-home-embed-copy > small {
   color: var(--alloy-muted);
   font: 600 11px / 1.3 var(--body);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .alloy-home-embed-title {
   overflow: hidden;

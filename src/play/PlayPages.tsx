@@ -174,7 +174,7 @@ export function Cover({
     <MediaImage mediaId={game.cover.id} media={game.cover} alt="" className="play-cover-image" priority={priority} sizes={sizes} />
   ) : (
     <span className="play-cover-blank" aria-hidden="true">
-      {game.title.slice(0, 1)}
+      {game.title.slice(0, 1).toUpperCase()}
       <SignalIcon />
     </span>
   );
@@ -393,7 +393,7 @@ function GameChart({ title, items, more }: ShelfProps) {
           <li key={game.id}>
             <Link className="play-chart-row" to={playPath(`/games/${game.slug}`)}>
               <span className="play-chart-rank play-num" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
+                {index + 1}
               </span>
               <span className="play-chart-art">
                 <Cover game={game} sizes="150px" />
@@ -464,14 +464,14 @@ function FoundingBand() {
   return (
     <section className="play-band" aria-label="Play Pass">
       <div className="play-band-copy">
-        <p className="play-eyebrow">{offer.tier === "founding" ? "Founding Player" : "Play Pass"}</p>
+        {offer.tier === "founding" && <p className="play-eyebrow">Founding Player</p>}
         <h2>Unlimited time on free games</h2>
         <p>
           Play Pass is <span className="play-num">{dollars(offer.monthly)}/month</span>
           {offer.tier === "founding" ? " for Founding Players while you stay subscribed" : ""}. Paid games are separate purchases.
         </p>
       </div>
-      <Link className="play-button play-button-accent" to={playPath("/play-pass")}>
+      <Link className="play-button" to={playPath("/play-pass")}>
         See Play Pass
       </Link>
     </section>
@@ -527,21 +527,9 @@ function Marquee({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
 }
 
 const PLAY_TERMS = [
-  {
-    figure: "15 min",
-    title: "As a guest",
-    body: "Jump into any free game without an account for 15 minutes of guest play each month.",
-  },
-  {
-    figure: "5 hours",
-    title: "With a free account",
-    body: "A free verified Foundry account plays 5 hours every month, with cloud saves, achievements and leaderboards.",
-  },
-  {
-    figure: "No limit",
-    title: "With Play Pass",
-    body: "Play Pass removes the limit on every free game. Paid games are separate purchases.",
-  },
+  ["As a guest", "15 minutes of play each month on any free game, without an account."],
+  ["With a free account", "5 hours every month, with cloud saves, achievements and leaderboards."],
+  ["With Play Pass", "No limit on free games. Paid games are separate purchases."],
 ] as const;
 
 /** The arcade before its first game: what Play is, how play time works, and where a game comes from. */
@@ -550,7 +538,6 @@ function EmptyArcade() {
     <div className="play-page play-home">
       <section className="play-opening" aria-labelledby="play-opening-title">
         <div className="play-opening-copy">
-          <p className="play-eyebrow">Foundry Play</p>
           <h1 id="play-opening-title">No games published yet</h1>
           <p className="play-lede">
             Nobody has published a game on Foundry Play yet. Check back soon, or publish the first one from Play Studio.
@@ -564,23 +551,17 @@ function EmptyArcade() {
             </Link>
           </div>
         </div>
-        <div className="play-opening-wall" aria-hidden="true">
-          {Array.from({ length: 6 }, (_, index) => (
-            <span key={index} />
-          ))}
+        <div className="play-terms">
+          <h2>How play time works</h2>
+          <dl className="play-terms-list">
+            {PLAY_TERMS.map(([who, what]) => (
+              <div key={who}>
+                <dt>{who}</dt>
+                <dd>{what}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </section>
-      <section className="play-terms" aria-label="How play time works">
-        <SectionHead title="How play time works" action={{ to: playPath("/help"), label: "Help", ariaLabel: "Open Help" }} />
-        <ol className="play-terms-list">
-          {PLAY_TERMS.map(term => (
-            <li key={term.title}>
-              <span className="play-terms-figure play-num">{term.figure}</span>
-              <strong>{term.title}</strong>
-              <p>{term.body}</p>
-            </li>
-          ))}
-        </ol>
       </section>
       <FoundingBand />
     </div>
@@ -669,10 +650,7 @@ export function PlayBrowse() {
   return (
     <div className="play-page play-browse">
       <header className="play-page-head">
-        <div className="play-page-title">
-          <p className="play-eyebrow">{genre ? "Genre" : q ? "Search" : "Catalog"}</p>
-          <h1>{label}</h1>
-        </div>
+        <h1>{label}</h1>
         <p className="play-page-count play-num" role="status">
           {total === undefined ? "" : `${total.toLocaleString("en-US")} ${total === 1 ? "game" : "games"}`}
           {!q && !genre ? null : (
@@ -882,10 +860,7 @@ export function PlayRooms() {
   return (
     <div className="play-page play-rooms">
       <header className="play-page-head">
-        <div className="play-page-title">
-          <p className="play-eyebrow">Multiplayer</p>
-          <h1>Rooms</h1>
-        </div>
+        <h1>Rooms</h1>
         <p className="play-lede">
           Public rooms with a seat open right now. Join one, or open a game and start a room of your own.
         </p>
@@ -1007,7 +982,6 @@ export function PlayCreator() {
       <header className="play-channel">
         <Avatar person={creator} size="large" />
         <div className="play-channel-copy">
-          <p className="play-eyebrow">Creator</p>
           <h1>{creator.name}</h1>
           {creator.headline && <p className="play-lede">{creator.headline}</p>}
         </div>
@@ -1138,10 +1112,7 @@ export function PlayLibrary() {
   return (
     <div className="play-page play-library">
       <header className="play-library-head">
-        <div className="play-page-title">
-          <p className="play-eyebrow">Yours</p>
-          <h1>Library</h1>
-        </div>
+        <h1>Library</h1>
         {library.value?.meter && <FreeMeter meter={library.value.meter} onSignIn={signIn} />}
       </header>
       <div className="play-tabs" role="tablist" aria-label="Library">
@@ -1238,10 +1209,7 @@ export function PlayNotifications() {
   return (
     <div className="play-page play-narrow">
       <header className="play-page-head">
-        <div className="play-page-title">
-          <p className="play-eyebrow">Yours</p>
-          <h1>Notifications</h1>
-        </div>
+        <h1>Notifications</h1>
         {unread && (
           <button type="button" className="play-button" onClick={readAll}>
             <Check size={16} aria-hidden="true" /> Mark all read
@@ -1334,10 +1302,7 @@ export function PlayHelp() {
   return (
     <div className="play-page play-help">
       <header className="play-page-head">
-        <div className="play-page-title">
-          <p className="play-eyebrow">Foundry Play</p>
-          <h1>Help</h1>
-        </div>
+        <h1>Help</h1>
       </header>
       <div className="play-index-layout">
         <nav className="play-index-nav" aria-label="Help topics">
@@ -1433,7 +1398,7 @@ export function PlayPassPage() {
     <div className="play-page play-pass">
       <div className="play-pass-layout">
         <header className="play-pass-head">
-          <p className="play-eyebrow">{founding ? "Founding Player" : "Foundry Play"}</p>
+          {founding && <p className="play-eyebrow">Founding Player</p>}
           <h1>Play Pass</h1>
           <p className="play-lede">Unlimited time on free games. Paid games are separate purchases.</p>
         </header>
@@ -1497,7 +1462,7 @@ export function PlayPassPage() {
 export function PassDetails({ founding, regular }: { founding: boolean; regular: { monthly: number; annual: number } }) {
   return (
     <>
-      <section className="play-card play-pass-included">
+      <section className="play-card">
         <h2>What's included</h2>
         <ul className="play-list">
           <li>Unlimited time on every free game</li>

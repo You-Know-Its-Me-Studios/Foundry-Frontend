@@ -21,9 +21,7 @@ it("keeps the authored proposition and safe project destination consistent in se
       root.render(createElement(MemoryRouter, {}, createElement(HomeHero, { start })))
     );
     // The authored proposition in home/content.ts.
-    expect(host.querySelector("h1")?.textContent).toBe(
-      `${homeCopy.headlineLead} ${homeCopy.headlineHighlight}`
-    );
+    expect(host.querySelector("h1")?.textContent).toBe(homeCopy.headline);
     expect(host.textContent).toContain(homeCopy.introduction);
     expect(host.querySelector("a.button")?.getAttribute("href")).toBe(start);
     expect(host.querySelector("canvas,picture")).toBeNull();

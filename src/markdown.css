@@ -101,9 +101,8 @@
 /* Callouts: > [!NOTE], > [!TIP], > [!WARNING]. */
 .md-callout {
   padding: 12px 16px;
-  border: 1px solid var(--foundry-line);
-  border-left: 4px solid var(--md-callout-edge, var(--foundry-line));
-  border-radius: 8px;
+  border: 1px solid var(--md-callout-edge, var(--foundry-line));
+  border-radius: var(--radius-control, 10px);
   background: var(--foundry-panel-raised);
 }
 .md-callout > * {

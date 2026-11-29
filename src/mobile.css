@@ -394,9 +394,6 @@
   .role-detail .application-panel {
     inset: auto;
   }
-  .role-detail .application-panel > :is(.button, a.button) + * {
-    margin-top: 16px;
-  }
 }
 /* A button keeps its width in a crowded row and breaks between words, never into
  * two-letter columns. */

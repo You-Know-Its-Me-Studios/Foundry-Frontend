@@ -25,11 +25,8 @@ function policyContactLinks(text: string, recordedContact: string) {
 function SectionList({ sections }: { sections: Section[] }) {
   return (
     <div className="prose-sections">
-      {sections.map((s, i) => (
+      {sections.map(s => (
         <section key={s.id} id={s.id}>
-          <span className="section-number" aria-hidden="true">
-            {String(i + 1).padStart(2, "0")}
-          </span>
           <div>
             <h2>{s.title === "Foundry and These Terms" ? "About These Terms" : s.title}</h2>
             {s.body}

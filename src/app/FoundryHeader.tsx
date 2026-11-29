@@ -19,7 +19,7 @@ function SearchForm({ id, className }: { id: string; className: string }) {
   );
 }
 
-/** Foundry's masthead: a nameplate that scrolls with the page (search, wordmark, sister products)
+/** Foundry's header: a top bar that scrolls with the page (wordmark, search, sister products)
  * above the section line, which stays put and carries the sections and the account. */
 export const FoundryHeader = forwardRef<
   HTMLElement,
@@ -106,7 +106,6 @@ export const FoundryHeader = forwardRef<
     >
       <div className="site-nameplate" ref={nameplate}>
         <div className="site-nameplate-inner">
-          <SearchForm id="foundry-masthead-search" className="site-masthead-search" />
           <Link className="brand" to="/" prefetch="intent" aria-label="Foundry Home">
             <img
               className="foundry-wordmark"
@@ -116,8 +115,8 @@ export const FoundryHeader = forwardRef<
               height="144"
               decoding="async"
             />
-            <span className="site-motto">Projects, people and tools for independent builders</span>
           </Link>
+          <SearchForm id="foundry-masthead-search" className="site-masthead-search" />
           <nav className="site-products" aria-label="More from Foundry">
             {products}
           </nav>

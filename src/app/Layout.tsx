@@ -437,7 +437,7 @@ function revealCurrent(line: HTMLElement | null) {
   if (item.left < area.left) line.scrollLeft -= area.left - item.left + 16;
   else if (item.right > area.right) line.scrollLeft += item.right - area.right + 16;
 }
-/** The desk line: a member's own areas as a ruled strip under the masthead, with the current
+/** The desk line: a member's own areas as a cream strip under the header, with the current
  * area's sections on a second line. It scrolls sideways on narrow screens. */
 function WorkspaceNavigation({ pending: accountPending = false }: { pending?: boolean }) {
   const { workspace, workspaceLoading } = useWorkspaceSummary(),

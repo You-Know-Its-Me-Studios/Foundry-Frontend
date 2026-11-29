@@ -96,7 +96,7 @@ html[data-alloy-layout] {
   --accent-soft: var(--foundry-accent-soft, #f2ead8);
   --ink: var(--foundry-ink, #fff9ef);
   --body: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
-  --display: "Fraunces", "Fraunces Fallback", Georgia, serif;
+  --display: "Nunito", "Nunito Fallback", "Source Sans 3", system-ui, sans-serif;
   --heading-1: clamp(40px, 4.4vw, 54px);
   --heading-2: clamp(26px, 2.5vw, 36px);
   --heading-3: 24px;
@@ -1735,23 +1735,11 @@ dialog > .actions {
   margin: 5px 0 50px;
 }
 .prose-sections > section {
-  display: flex;
-  align-items: flex-start;
-  gap: 35px;
   border-bottom: 1px solid var(--line);
   padding: 33px 0;
 }
-.section-number {
-  font-size: 13px;
-  color: var(--accent);
-  margin-top: 9px;
-  font-weight: 600;
-}
 .prose-sections h2 {
   margin-bottom: 18px;
-}
-.prose-sections > section > div {
-  min-width: 0;
 }
 .prose-page p a {
   color: var(--text);
@@ -1992,7 +1980,7 @@ dialog > .actions {
   text-align: center;
 }
 .tab-bar .count {
-  font: 500 12px/1.4 var(--font-mono);
+  font: 600 13.5px/1.4 var(--body);
   background: var(--note-paper);
   color: var(--outline);
   border-radius: 6px;
@@ -2867,14 +2855,10 @@ dialog > .actions {
     padding-bottom: 28px;
   }
   .prose-sections > section {
-    gap: 20px;
     padding: 28px 0;
   }
   .prose-page > .actions {
     flex-wrap: wrap;
-  }
-  .section-number {
-    font-size: 13px;
   }
   .faq-list summary {
     font-size: 14px;
@@ -3309,9 +3293,6 @@ dialog > .actions {
   }
   .profile-body .detail-section {
     padding: 28px 0;
-  }
-  .prose-sections > section {
-    gap: 17px;
   }
   .prose-page .page-head .lede {
     font-size: 14px;

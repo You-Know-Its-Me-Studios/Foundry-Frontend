@@ -678,8 +678,8 @@ video.attachmentPlayer {
 }
 .acceptanceTerm {
   padding: 10px 12px;
-  border-left: 3px solid var(--alloy-accent);
   background: var(--alloy-surface);
+  border: 1px solid var(--alloy-border);
 }
 .acceptanceChoice {
   display: grid;

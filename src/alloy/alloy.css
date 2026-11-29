@@ -1736,7 +1736,6 @@ html[data-theme="dark"] .alloy-modal {
   margin: 12px 20px;
   padding: 12px 16px;
   border: 1px solid var(--alloy-border);
-  border-left: 3px solid var(--alloy-accent);
   border-radius: var(--alloy-control-radius);
   background: var(--alloy-raised);
 }
@@ -1995,7 +1994,6 @@ html[data-theme="dark"] .alloy-modal {
   max-width: min(100%, 76ch);
   padding: 12px 16px;
   border: 1px solid var(--p-steel-250, #2b3b44);
-  border-left: 3px solid var(--p-cyan-350, #23cfd1);
   border-radius: var(--alloy-panel-radius);
   background: var(--p-steel-100, #101a20);
   color: var(--p-steel-550, #e6f1f3);
@@ -2013,7 +2011,6 @@ html[data-theme="dark"] .alloy-modal {
 }
 :root[data-theme="light"] .alloy-app .alloy-amity-answer {
   border-color: var(--p-steel-500, #c7d5d8);
-  border-left-color: var(--p-cyan-250, #006775);
   background: var(--p-steel-650, #f8fcfd);
   color: var(--p-steel-150, #14262c);
 }
@@ -2030,7 +2027,7 @@ html[data-theme="dark"] .alloy-modal {
 .alloy-app .alloy-amity-page .amity-balance,
 .alloy-app .alloy-amity-page .amity-balance-breakdown dd,
 .alloy-app .alloy-amity-page .amity-credit-activity span {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 .alloy-app .alloy-amity-page .alloy-amity-section {

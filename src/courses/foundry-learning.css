@@ -45,9 +45,12 @@
 .foundry-course-catalog .browse-card .browse-media {
   margin-bottom: 0;
 }
-.foundry-course-catalog .course-catalog-results-heading {
-  font: 600 14px/1.4 var(--body);
-  margin: -8px 0 12px;
+/* A label for the results, not a section of the page. The selector is this long so that it outranks
+ * the reading-page heading scale in foundry-theme.css. */
+.app-content[data-application="foundry"][data-layout] .foundry-page .course-catalog-results-heading {
+  margin: 8px 0 12px;
+  font: 700 16px/1.4 var(--body);
+  letter-spacing: 0;
 }
 .course-status-filter {
   margin-bottom: 16px;
@@ -237,7 +240,6 @@
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 /* A 16:10 cover frame; a draft without a cover shows the frame, not a tall empty box. */
 .learning-course-overview .course-overview-cover {
@@ -497,7 +499,6 @@
 }
 .learning-lesson-kicker {
   font-size: 13px;
-  text-transform: uppercase;
   font-weight: 500;
   letter-spacing: 0.025em;
   margin: 0 0 7px;

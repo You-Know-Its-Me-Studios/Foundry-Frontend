@@ -208,8 +208,6 @@
 }
 .session-date > span:not(.sr-only) {
   font-size: 13px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .session-card-content {
   min-width: 0;

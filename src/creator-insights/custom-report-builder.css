@@ -17,8 +17,7 @@
   line-height: 1.15;
 }
 .custom-report-eyebrow {
-  font: 700 0.65rem/1.2 var(--mono, monospace);
-  letter-spacing: 0.15em;
+  font: 700 13.5px/1.2 var(--body);
   color: var(--accent);
 }
 .custom-report-top-actions,
@@ -113,7 +112,7 @@
 }
 .custom-report-fieldset-head > span {
   color: var(--muted);
-  font: 600 0.72rem var(--mono, monospace);
+  font: 600 13.5px var(--body);
 }
 .custom-report-metric-row {
   display: grid;
