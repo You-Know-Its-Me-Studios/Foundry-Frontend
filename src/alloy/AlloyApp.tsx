@@ -691,8 +691,8 @@ function Shell() {
           Skip to content
         </a>
 
-        {/* Spine: the brand mark in the header row; under the header line the three modes and Amity,
-            each named under its icon; then the Hubs: joined Hubs, Explore Hubs and Create a Hub.
+        {/* Spine: the brand mark in the header row; under the header line the three modes, each
+            named under its icon; then the Hubs: joined Hubs, Explore Hubs and Create a Hub. Amity,
             Settings and the account sit at its foot. Only the current entry is marked. */}
         <aside className="alloy-spine" aria-label="Workspaces">
           <Link className="alloy-spine-brand" to={alloyPath("/alloy")} aria-label="Alloy">
@@ -742,17 +742,6 @@ function Shell() {
                 DMs
               </span>
             </Link>
-            <Link
-              to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}
-              className="alloy-spine-item alloy-spine-mode"
-              aria-label="Amity AI"
-              aria-current={amityRoute ? "page" : undefined}
-            >
-              <img src={AMITY_AVATAR} alt="" width={20} height={20} />
-              <span className="alloy-spine-label" aria-hidden="true">
-                Amity
-              </span>
-            </Link>
           </div>
           <nav className="alloy-spine-hubs" aria-label="Your Hubs">
             {communities.slice(0, 8).map(hub => (
@@ -792,6 +781,15 @@ function Shell() {
             </Link>
           </nav>
           <div className="alloy-spine-foot">
+            <Link
+              to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}
+              className="alloy-spine-item"
+              aria-label="Amity AI"
+              data-tooltip="Amity AI"
+              aria-current={amityRoute ? "page" : undefined}
+            >
+              <img src={AMITY_AVATAR} alt="" width={20} height={20} />
+            </Link>
             <Link
               to={alloyPath("/alloy/settings")}
               className="alloy-spine-item"
