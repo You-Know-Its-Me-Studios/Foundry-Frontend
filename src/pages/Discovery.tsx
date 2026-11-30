@@ -157,7 +157,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
   const filterCount = searchSummary(params.toString()).filter(f => f.key !== "search").length;
   return (
     <RelatedData related={result?.related}>
-      <PageFrame className="browse-page">
+      <PageFrame className={`browse-page${people ? " browse-people-page" : ""}`}>
         <BrowseHeader
           title={people ? "People" : "Projects"}
           body={
