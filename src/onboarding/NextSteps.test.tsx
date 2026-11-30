@@ -87,3 +87,67 @@ it("retains actual completion and destination links during a failed refresh", as
   expect(container.querySelector("a")?.getAttribute("href")).toBe("/alloy/messages/new");
   expect(container.textContent).toContain("Refresh unavailable");
 });
+it("collapses mobileCollapsible next steps on phones without altering desktop", async () => {
+  mocked.state.data = {
+    total: 2,
+    completed: 1,
+    items: [
+      {
+        id: "one",
+        title: "Add a Profile Photo",
+        description: "Help collaborators recognize you.",
+        href: "/workspace/profile",
+        action: "Edit Profile",
+        complete: true
+      },
+      {
+        id: "two",
+        title: "Create Your Project",
+        description: "Describe what you are building.",
+        href: "/projects/new",
+        action: "Create Project",
+        complete: false
+      }
+    ]
+  };
+  const originalMatchMedia = window.matchMedia;
+  const mockMatch = (matches: boolean) => {
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn()
+    })) as unknown as typeof window.matchMedia;
+  };
+  try {
+    mockMatch(true);
+    await act(async () =>
+      root.render(
+        <MemoryRouter>
+          <NextSteps dismissible mobileCollapsible />
+        </MemoryRouter>
+      )
+    );
+    expect(container.querySelectorAll("li")).toHaveLength(0);
+    const toggle = container.querySelector(".setup-suggestions-toggle") as HTMLButtonElement;
+    expect(toggle?.textContent).toBe("Show");
+    await act(async () => toggle.click());
+    expect(container.querySelectorAll("li")).toHaveLength(2);
+    expect(toggle.textContent).toBe("Collapse");
+
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    mockMatch(false);
+    await act(async () =>
+      root.render(
+        <MemoryRouter>
+          <NextSteps dismissible mobileCollapsible />
+        </MemoryRouter>
+      )
+    );
+    expect(container.querySelectorAll("li")).toHaveLength(2);
+    expect(container.querySelector(".setup-suggestions-toggle")).toBeNull();
+  } finally {
+    window.matchMedia = originalMatchMedia;
+  }
+});

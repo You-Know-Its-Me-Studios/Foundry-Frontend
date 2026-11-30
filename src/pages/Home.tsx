@@ -123,7 +123,7 @@ export function Home() {
       hero={<HomeHero start={start} />}
       spotlight={lead ? <ProjectCard project={lead} variant="spotlight" /> : undefined}
       peopleState={peopleState}
-      nextSteps={<NextSteps key={data.session.profileId || "public"} dismissible />}
+      nextSteps={<NextSteps key={data.session.profileId || "public"} dismissible mobileCollapsible />}
       query={query}
       onQueryChange={event => setQuery(event.target.value)}
       onSearch={event => {

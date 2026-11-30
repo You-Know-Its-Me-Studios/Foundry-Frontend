@@ -340,7 +340,10 @@ export function HomeView({
       <div className="front-sheet">
         <div className="front-lead">
           {hero}
-          <aside className="front-plate" aria-label={spotlight ? "Recruiting Now" : "Workbench Example"}>
+          <aside
+            className={`front-plate${spotlight ? "" : " is-example"}`}
+            aria-label={spotlight ? "Recruiting Now" : "Workbench Example"}
+          >
             <p className="foundry-kicker">{spotlight ? "Recruiting now" : "Inside a team workspace"}</p>
             {spotlight || <CollaborationExample compact />}
           </aside>

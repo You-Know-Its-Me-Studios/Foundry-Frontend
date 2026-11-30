@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
@@ -26,7 +26,10 @@ type Suggestions = {
 };
 /** Mounted by the two home pages only. Completion comes from saved records. A dismissible list
  * can be hidden per profile and hides itself once every step is complete. */
-export function NextSteps({ dismissible = false }: { dismissible?: boolean } = {}) {
+export function NextSteps({
+  dismissible = false,
+  mobileCollapsible = false
+}: { dismissible?: boolean; mobileCollapsible?: boolean } = {}) {
   const person = usePerson(),
     { account } = useApp(),
     application = currentApplication();
@@ -40,6 +43,21 @@ export function NextSteps({ dismissible = false }: { dismissible?: boolean } = {
       return false;
     }
   });
+  const [mobileViewport, setMobileViewport] = useState(() =>
+    mobileCollapsible && typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 719px)").matches
+      : false
+  );
+  const [mobileExpanded, setMobileExpanded] = useState(false);
+  useEffect(() => {
+    if (!mobileCollapsible || typeof window === "undefined" || typeof window.matchMedia !== "function")
+      return;
+    const media = window.matchMedia("(max-width: 719px)");
+    const update = () => setMobileViewport(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [mobileCollapsible]);
   const state = useExpansion(
     `next-steps:${application}:${person?.id || "public"}`,
     () => request<Suggestions>("/workspace/next-steps"),
@@ -51,8 +69,12 @@ export function NextSteps({ dismissible = false }: { dismissible?: boolean } = {
     (hidden || (!!state.data?.total && state.data.completed >= state.data.total))
   )
     return null;
+  const collapsed = mobileCollapsible && mobileViewport && !mobileExpanded;
   return (
-    <section className="setup-suggestions" aria-labelledby="next-steps-heading">
+    <section
+      className={`setup-suggestions${collapsed ? " is-mobile-collapsed" : ""}`}
+      aria-labelledby="next-steps-heading"
+    >
       <header>
         <div>
           <h2 id="next-steps-heading">Suggested Next Steps</h2>
@@ -62,6 +84,16 @@ export function NextSteps({ dismissible = false }: { dismissible?: boolean } = {
           <span>
             {state.data.completed} of {state.data.total} complete
           </span>
+        )}
+        {mobileCollapsible && mobileViewport && !!state.data?.total && (
+          <button
+            type="button"
+            className="text-link setup-suggestions-toggle"
+            aria-expanded={!collapsed}
+            onClick={() => setMobileExpanded(value => !value)}
+          >
+            {collapsed ? "Show" : "Collapse"}
+          </button>
         )}
         {dismissible && (
           <button
@@ -97,27 +129,29 @@ export function NextSteps({ dismissible = false }: { dismissible?: boolean } = {
             value={state.data.completed}
             max={state.data.total}
           />
-          <ul>
-            {state.data.items.map(item => (
-              <li key={item.id} className={item.complete ? "is-complete" : undefined}>
-                <span
-                  className="setup-suggestion-check"
-                  role="img"
-                  aria-label={item.complete ? "Complete" : "Not completed"}
-                >
-                  {item.complete && <Check size={14} weight="bold" aria-hidden="true" />}
-                </span>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
-                </div>
-                <Link className="text-link" to={item.href}>
-                  {item.action}
-                  <span aria-hidden="true"> →</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {!collapsed && (
+            <ul>
+              {state.data.items.map(item => (
+                <li key={item.id} className={item.complete ? "is-complete" : undefined}>
+                  <span
+                    className="setup-suggestion-check"
+                    role="img"
+                    aria-label={item.complete ? "Complete" : "Not completed"}
+                  >
+                    {item.complete && <Check size={14} weight="bold" aria-hidden="true" />}
+                  </span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                  </div>
+                  <Link className="text-link" to={item.href}>
+                    {item.action}
+                    <span aria-hidden="true"> →</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </section>
