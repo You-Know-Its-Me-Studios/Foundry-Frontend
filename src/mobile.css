@@ -421,66 +421,19 @@
   }
 }
 
-/* Touch screens: no horizontal scrolling strip draws a scrollbar over its content; each still
- * scrolls by swipe. EVERY horizontal scroller (overflow-x: auto or scroll, or overflow: auto on a
- * row that can run wider than the screen) must be listed here, in Foundry and Alloy alike. Leave
- * out only boxes that also scroll vertically (a height limit, or a 2D pan area): scrollbar-width
- * hides both bars, and vertical scrolling stays as it is. With :root, the selector outweighs the
- * catch-all thin scrollbar in account-refinements.css and every strip's own scrollbar rule. A
- * mouse keeps its scrollbars. */
-@media (pointer: coarse) {
-  :root
-    :is(
-      /* Tabs, section strips and anchor navigation */
-      .tab-bar,
-      .section-navigation-strip,
-      .workspace-navigation nav,
-      .folder-anchor-nav,
-      .anchor-nav,
-      .creator-analytics-tabs,
-      .learning-dashboard-tabs,
-      .course-exercise-tabs,
-      .commerce-product-tabs,
-      .commerce-billing-tabs,
-      .portfolio-stepper,
-      .alloy-tabs,
-      .alloy-settings-nav,
-      .alloy-hub-settings-nav,
-      /* Chips, pills and breadcrumbs */
-      .browse-quick-filters,
-      .alloy-home-pills,
-      .alloy-context-path,
-      .market-support-layout > aside,
-      /* Toolbars and bulk-action bars */
-      .foundry-rich-text-toolbar,
-      .lesson-insert-bar,
-      .my-files-bulk,
-      /* Image strips and thumbnails */
-      .listing-carousel-thumbnails,
-      .image-lightbox-thumbnails,
-      .commerce-preview-thumbnails,
-      /* Tables, comparisons and boards */
-      .table-scroll,
-      .membership-table-scroll,
-      .course-table-scroll,
-      .recruitment-table-wrap,
-      .candidate-comparison,
-      .alloy-worktable.alloy-iteration-editor,
-      .alloy-board-columns,
-      :is(.prose-page, .resource-body, .course-instruction) table,
-      /* Code blocks without a height limit */
-      .foundry-rich-text pre,
-      .foundry-rich-text-input pre,
-      .learning-code pre,
-      .lesson-pop-out pre,
-      .course-instruction pre,
-      :is(.prose-page, .resource-body) pre,
-      .alloy-amity-answer pre
-    ) {
-    scrollbar-width: none;
-    /* Older engines without scrollbar-width; each of them supports nesting. */
-    &::-webkit-scrollbar {
-      display: none;
-    }
+/* Mobile & touch screens: hide scrollbars everywhere while keeping swipe scrolling intact.
+ * Desktop (>=720px with a mouse / fine pointer) keeps its themed scrollbars unchanged. */
+@media (max-width: 719px), (pointer: coarse) {
+  html,
+  body,
+  * {
+    scrollbar-width: none !important;
+  }
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 }

@@ -1,6 +1,8 @@
-:root {
-  scrollbar-width: thin;
-  scrollbar-color: var(--muted, #b5472e) var(--panel, #ffffff);
+@media (min-width: 720px) and (pointer: fine) {
+  :root {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted, #b5472e) var(--panel, #ffffff);
+  }
 }
 .app-content[data-application="foundry"] input[type="checkbox"] {
   appearance: none;
@@ -127,13 +129,15 @@
   overflow-wrap: anywhere;
 }
 
-:is(.app-content[data-application="foundry"], .alloy-app) {
-  scrollbar-width: thin;
-  scrollbar-color: var(--muted) var(--panel);
-}
-:is(.app-content[data-application="foundry"], .alloy-app) * {
-  scrollbar-width: thin;
-  scrollbar-color: var(--muted) var(--panel);
+@media (min-width: 720px) and (pointer: fine) {
+  :is(.app-content[data-application="foundry"], .alloy-app) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) var(--panel);
+  }
+  :is(.app-content[data-application="foundry"], .alloy-app) * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted) var(--panel);
+  }
 }
 .app-content[data-application="foundry"] .multi-select-options {
   display: grid;
