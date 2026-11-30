@@ -225,3 +225,32 @@ it("keeps project and store subsections under their workspace parents", () => {
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
     expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/projects")(?=[^>]*aria-current="page")[^>]*>/);
 });
+it("marks primary vs desktop-tier workspace tabs without omitting desktop links", () => {
+  state.person = { id: "member", name: "Member", avatar: "" };
+  state.workspace = {
+    areas: ["projects", "learning", "storefront", "library"],
+    stores: []
+  };
+  const html = render("/workspace/notifications");
+  for (const path of [
+    "/workspace/notifications",
+    "/workspace/projects",
+    "/workspace/saved",
+    "/workspace/learning"
+  ]) {
+    expect(html).toMatch(
+      new RegExp(`<a(?=[^>]*href="${path.replace(/\//g, "\\/")}")(?=[^>]*data-mobile-nav="primary")[^>]*>`)
+    );
+  }
+  for (const path of [
+    "/workspace/store",
+    "/workspace/library",
+    "/workspace/files",
+    "/workspace/analytics",
+    "/workspace/settings"
+  ]) {
+    expect(html).toMatch(
+      new RegExp(`<a(?=[^>]*href="${path.replace(/\//g, "\\/")}")(?=[^>]*data-mobile-nav="desktop")[^>]*>`)
+    );
+  }
+});

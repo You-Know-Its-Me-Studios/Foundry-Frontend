@@ -726,9 +726,55 @@
   .workspace-label {
     display: none;
   }
+  .workspace-navigation-inner {
+    min-height: 42px;
+  }
+  .workspace-navigation nav {
+    gap: 16px;
+  }
+  .workspace-navigation nav a {
+    min-height: 42px;
+    font-size: 13.5px;
+    gap: 0;
+  }
+  .workspace-navigation nav a svg {
+    display: none;
+  }
+  .workspace-navigation nav a[data-mobile-nav="desktop"]:not(.active) {
+    display: none;
+  }
+  .workspace-navigation nav a[data-workspace-tab="notifications"] {
+    order: -2;
+  }
+  .workspace-navigation nav a[data-workspace-tab="projects"] {
+    order: -1;
+  }
+  .workspace-navigation nav a[data-workspace-tab="saved"] {
+    order: 0;
+  }
+  .workspace-navigation nav a[data-workspace-tab="learning"] {
+    order: 1;
+  }
+  .workspace-navigation nav a[data-mobile-nav="desktop"].active {
+    order: 2;
+  }
   .workspace-navigation nav a[data-group="activity"] + a[data-group="account"] {
     margin-left: 0;
-    border-left: var(--rule-hair);
+    padding-left: 0;
+    border-left: 0;
+  }
+  .workspace-navigation nav a[data-group="activity"] + a[data-group="account"].active::after {
+    left: 0;
+  }
+  .workspace-navigation .workspace-subnavigation {
+    gap: 16px;
+  }
+  .workspace-navigation .workspace-subnavigation a {
+    min-height: 38px;
+    font-size: 13.5px;
+  }
+  .app-content .page-frame.workspace-main.workspace-frame {
+    margin-top: 16px;
   }
 }
 

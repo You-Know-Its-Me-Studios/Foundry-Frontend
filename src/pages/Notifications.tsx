@@ -110,7 +110,7 @@ export function Notifications() {
     setParams(next);
   };
   return (
-    <>
+    <div className="notifications-page">
       <PageHead
         variant="operational"
         title="Notifications"
@@ -280,6 +280,6 @@ export function Notifications() {
           </button>
         </nav>
       )}
-    </>
+    </div>
   );
 }

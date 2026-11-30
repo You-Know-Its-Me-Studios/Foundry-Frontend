@@ -446,18 +446,18 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
   const areas = useRef<HTMLElement>(null),
     sections = useRef<HTMLElement>(null);
   const core = [
-    ["/workspace/notifications", "Notifications", Bell],
-    ["/workspace/saved", "Bookmarks", BookmarkSimple],
-    ["/workspace/files", "My Files", Folder],
-    ["/workspace/analytics", "Analytics", ChartLine],
-    ["/workspace/settings", "Profile & Account", Gear]
+    ["/workspace/notifications", "Notifications", Bell, "notifications", "primary"],
+    ["/workspace/saved", "Bookmarks", BookmarkSimple, "saved", "primary"],
+    ["/workspace/files", "My Files", Folder, "files", "desktop"],
+    ["/workspace/analytics", "Analytics", ChartLine, "analytics", "desktop"],
+    ["/workspace/settings", "Profile & Account", Gear, "settings", "desktop"]
   ] as const;
   const activity = [
-    ["projects", "/workspace/projects", "Projects", Folder],
-    ["learning", "/workspace/learning", "Learning Activity", GraduationCap],
-    ["content", "/workspace/creator", "Your Content", FolderOpen],
-    ["storefront", "/workspace/store", "My Store", Storefront],
-    ["library", "/workspace/library", "Library", BookmarkSimple]
+    ["projects", "/workspace/projects", "Projects", Folder, "primary"],
+    ["learning", "/workspace/learning", "Learning Activity", GraduationCap, "primary"],
+    ["content", "/workspace/creator", "Your Content", FolderOpen, "desktop"],
+    ["storefront", "/workspace/store", "My Store", Storefront, "desktop"],
+    ["library", "/workspace/library", "Library", BookmarkSimple, "desktop"]
   ] as const;
   const context = workspaceContext(location.pathname);
   const activeActivity = activity.filter(
@@ -468,8 +468,14 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
       context === path
   );
   const links = [
-    ...activeActivity.map(([, path, title, icon]) => [path, title, icon, "activity"] as const),
-    ...core.map(([path, title, icon]) => [path, title, icon, "account"] as const)
+    ...activeActivity.map(
+      ([area, path, title, icon, mobileTier]) =>
+        [path, title, icon, "activity", area, mobileTier] as const
+    ),
+    ...core.map(
+      ([path, title, icon, tabId, mobileTier]) =>
+        [path, title, icon, "account", tabId, mobileTier] as const
+    )
   ];
   const selected = isAccountDestination(location.pathname)
     ? "/workspace/settings"
@@ -522,12 +528,14 @@ function WorkspaceNavigation({ pending: accountPending = false }: { pending?: bo
           aria-label="Workspace"
           aria-hidden={pending || undefined}
         >
-          {links.map(([path, title, LinkIcon, group]) => (
+          {links.map(([path, title, LinkIcon, group, tabId, mobileTier]) => (
             <Link
               key={path}
               to={path}
               prefetch="intent"
               data-group={group}
+              data-workspace-tab={tabId}
+              data-mobile-nav={mobileTier}
               className={selected === path ? "active" : undefined}
               aria-current={selected === path ? "page" : undefined}
               aria-disabled={pending || undefined}
