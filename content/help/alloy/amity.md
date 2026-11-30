@@ -6,12 +6,9 @@ keywords: [amity, amity ai, ai assistant, credits, credit pack, fast mode, deep 
 
 Amity AI is Alloy's assistant. It's built to answer questions about your conversations and work, find people and projects on Foundry, and draft handoffs for coding agents. It runs on Amity AI credits, which come with your membership.
 
-> [!NOTE]
-> Amity AI isn't available yet. You can open its pages, see your credits and turn it on for Rooms, but requests can't be sent until its AI provider is connected, and nothing is charged until then. Foundry Billing shows when credits start.
-
 ## What You Can Ask
 
-Once requests are available, Amity AI handles four kinds of request:
+Amity AI handles four kinds of request:
 
 - **Recall what was decided.** Ask about earlier discussions and get an answer linked to the messages and Contributions it came from. It separates suggestions, decisions, conflicts and open questions.
 - **Find people, projects and listings.** Describe who or what you need. Amity AI searches eligible Foundry profiles, projects, assets and learning resources, and applies the filters you give it, such as skills, availability, compensation or interests.
