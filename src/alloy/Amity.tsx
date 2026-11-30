@@ -11,7 +11,7 @@ import { watchAmityRequest, type AmityActivity, type AmityProgress } from "./ami
 import type { TimelineMessage } from "./delivery";
 import { AMITY_PROFILE, AmityWordmark, Avatar, ErrorNotice, Loading } from "./ui";
 import { useAlloyAccess } from "./access";
-import { alloyApi } from "./api";
+import { alloyApi, type AmityChange, type Message } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
@@ -66,7 +66,12 @@ export const amityApi = {
       signal
     }),
   cancel: (id: string) =>
-    request<AmityStatus>(`/alloy/amity/requests/${encodeURIComponent(id)}`, "DELETE")
+    request<AmityStatus>(`/alloy/amity/requests/${encodeURIComponent(id)}`, "DELETE"),
+  /** Confirms or cancels the change proposed in a request's reply. */
+  decide: (id: string, decision: "confirm" | "cancel") =>
+    request<AmityChange>(`/alloy/amity/requests/${encodeURIComponent(id)}/change`, "POST", {
+      decision
+    })
 };
 /** Credits to two decimal places; an amount too small to show that way reads as under 0.01. */
 const creditAmount = (credits: number) =>
@@ -254,11 +259,67 @@ export function AmityReply({
   );
 }
 
+/** A change Amity AI proposed, under its reply: what it is, the exact data, and Confirm or
+ * Cancel. Nothing is changed until the member confirms, and the outcome then shows here. */
+export function AmityChangeCard({ message }: { message: Message }) {
+  const action = useAction();
+  // The member's answer shows at once; the saved state follows from the server.
+  const [answered, setAnswered] = useState<AmityChange>();
+  const saved = message.amityChange,
+    requestId = message.amityRequestId;
+  if (!saved || !requestId) return null;
+  const change = saved.state === "pending" && answered ? answered : saved;
+  const decide = (decision: "confirm" | "cancel") => {
+    setAnswered({ ...saved, state: decision === "confirm" ? "running" : "cancelled" });
+    void action
+      .run(() => amityApi.decide(requestId, decision))
+      .then(result => setAnswered(result));
+  };
+  return (
+    <section className="alloy-amity-change" aria-label="Proposed Change">
+      <strong>{change.title}</strong>
+      {change.summary && <p>{change.summary}</p>}
+      {/* The exact data, always in view: it is what the member is agreeing to, not the summary. */}
+      <small className="alloy-muted">What Will Be Sent</small>
+      <pre>{change.details}</pre>
+      {change.state === "pending" ? (
+        <>
+          {change.destructive && <p className="alloy-error-text">This cannot be undone.</p>}
+          <div className="alloy-actions">
+            <button type="button" className="alloy-primary" onClick={() => decide("confirm")}>
+              Confirm
+            </button>
+            <button type="button" className="alloy-secondary" onClick={() => decide("cancel")}>
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : (
+        <p role="status">
+          {change.state === "running" ? (
+            <InlineLoader size={16} label="Making This Change…" />
+          ) : change.state === "done" ? (
+            "Done"
+          ) : change.state === "cancelled" ? (
+            "Cancelled"
+          ) : (
+            "Not Made"
+          )}
+        </p>
+      )}
+      {change.outcome && <p className="alloy-muted">{change.outcome}</p>}
+      <ErrorNotice error={action.error} />
+    </section>
+  );
+}
+
+/** Foundry's own sites: the only places an answer may link to. */
+const FOUNDRY_SITES = ["https://joinfoundry.xyz", "https://alloy.joinfoundry.xyz", "https://play.joinfoundry.xyz"];
 /** Assistant output is a small text-markup vocabulary, never HTML or arbitrary URLs. */
 function amityInline(text: string) {
   return text
     .split(
-      /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]{1,160}\]\((?:https:\/\/joinfoundry\.xyz)?\/(?:alloy|projects|people|marketplace|learning|profiles)\/[^\s)]+\))/g
+      /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]{1,160}\]\((?:https:\/\/joinfoundry\.xyz)?\/(?:alloy|projects|people|marketplace|learning|profiles)\/[^\s)]+\)|\[[^\]\n]{1,160}\]\(https:\/\/(?:alloy\.|play\.)?joinfoundry\.xyz\/[^\s)]*\))/g
     )
     .map((piece, index) => {
       if (/^`[^`]+`$/.test(piece)) return <code key={index}>{piece.slice(1, -1)}</code>;
@@ -277,6 +338,22 @@ function amityInline(text: string) {
             <Link key={index} to={`${target.pathname}${target.search}${target.hash}`}>
               {link[1]}
             </Link>
+          );
+      }
+      // Any other page on Foundry's own sites, such as a game's Play Studio page, opens in a new tab.
+      const site = piece.match(/^\[([^\]\n]{1,160})\]\((https:\/\/[^\s)]+)\)$/);
+      if (site && URL.canParse(site[2])) {
+        const target = new URL(site[2]);
+        if (
+          FOUNDRY_SITES.includes(target.origin) &&
+          !target.username &&
+          !target.password &&
+          !/%(?:2f|5c)/i.test(target.pathname)
+        )
+          return (
+            <a key={index} href={target.href} target="_blank" rel="noopener noreferrer">
+              {site[1]}
+            </a>
           );
       }
       return piece;
@@ -334,6 +411,14 @@ const AMITY_USES = [
   {
     title: "Work Through a Development Problem",
     body: "Get an explanation that separates what was observed from what is still a guess."
+  },
+  {
+    title: "Ask About Your Own Account",
+    body: "In your private Amity AI chat, ask about your games, listings, stores, projects, courses, purchases, sales and inbox across Foundry, Learning and Play."
+  },
+  {
+    title: "Make Changes With Your OK",
+    body: "Ask Amity AI to update a listing, a game’s details, a post or a Kanban card. It shows you the change first and makes it only when you press Confirm."
   }
 ] as const;
 
@@ -409,7 +494,9 @@ export function AmityScreen() {
         <h2 id="amity-limits-heading">What Amity AI Does Not Do</h2>
         <p>
           Amity AI does not browse the web, run code, generate images or edit files and
-          repositories.
+          repositories. It never changes anything without your confirmation, and it cannot make
+          payments or change your security or account settings. In a shared Room it uses only that
+          Room and public listings.
         </p>
       </section>
     </div>

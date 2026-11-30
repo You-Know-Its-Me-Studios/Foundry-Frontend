@@ -37,7 +37,7 @@ import {
 import { messageIdentity, type TimelineMessage } from "./delivery";
 import { revealMessage } from "./useTimelineScroll";
 import { submitMessageOnEnter } from "./messageKeyboard";
-import { AmityAnswer } from "./Amity";
+import { AmityAnswer, AmityChangeCard } from "./Amity";
 import { CapsuleMessage } from "./Hive";
 import { EmojiPicker } from "./EmojiPicker";
 import { ActionPopover } from "./ActionPopover";
@@ -634,6 +634,9 @@ export const MessageRow = memo(function MessageRow({
                 </button>
               )}
           </>
+        )}
+        {message.senderId === "amity-ai" && !message.deletedAt && message.amityChange && (
+          <AmityChangeCard message={message} />
         )}
         {message.senderId === "amity-ai" && !message.deletedAt && (
           <div className="alloy-amity-copy">

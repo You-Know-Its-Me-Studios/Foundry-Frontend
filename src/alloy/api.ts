@@ -87,6 +87,18 @@ export type Conversation = {
   ownerId?: string;
 };
 export type AttachmentSummary = { name: string; mime: string; size: number };
+export type AmityChange = {
+  /** What the site calls the action, such as "Update Foundry Play Game Metadata". */
+  title: string;
+  /** Amity AI's own sentence about the change. */
+  summary: string;
+  /** The exact data that will be sent. */
+  details: string;
+  /** It deletes, unpublishes, declines or closes something. */
+  destructive: boolean;
+  state: "pending" | "running" | "done" | "failed" | "cancelled";
+  outcome?: string;
+};
 export type Message = {
   author?: Person;
   /** What each attached file is, so the page can show a player for a voice note or a clip. */
@@ -102,6 +114,8 @@ export type Message = {
   submissionId?: string;
   /** The Amity AI request this message asked for, or answers. */
   amityRequestId?: string;
+  /** A change Amity AI proposed in this reply. It is made only when the member confirms it. */
+  amityChange?: AmityChange;
   automated?: boolean;
   /** A Room message that shares a Session Capsule; its body is the capsule's plain-text summary. */
   capsule?: { id: string; taskId?: string };
