@@ -128,16 +128,218 @@
 .messages-request p {
   margin: 0;
 }
-@media (max-width: 560px) {
-  .messages-dock.ink {
-    top: auto;
-    right: 8px;
-    bottom: 8px;
-    left: 8px;
-    width: auto;
-    height: min(560px, calc(100dvh - var(--site-header-height, 68px) - 16px));
-  }
+.messages-thread-head .icon-button.messages-mobile-close {
+  display: none;
 }
 .messages-dock .messages-empty-actions {
   margin-top: 12px;
+}
+
+/* Mobile-only Messages optimization (<720px):
+ * Opaque full-viewport overlay with single header per view, touch-friendly inbox rows,
+ * clean full-height thread transcript, and non-zooming sticky bottom composer. */
+@media (max-width: 719px) {
+  .messages-dock.ink,
+  .messages-dock.ink:has(> .messages-empty) {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg);
+    box-shadow: none;
+    overscroll-behavior: contain;
+  }
+  .messages-dock.ink:has(.messages-thread) .messages-dock-head {
+    display: none;
+  }
+  .messages-dock-head {
+    flex: 0 0 auto;
+    min-height: 54px;
+    padding: 8px 10px 8px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    gap: 10px;
+  }
+  .messages-dock-head h2 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .messages-dock-head .icon-button,
+  .messages-thread-head .icon-button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .messages-dock-head .messages-in-alloy,
+  .messages-thread-head .messages-in-alloy {
+    font-size: 13px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .messages-dock.ink > .foundry-loader-inline,
+  .messages-thread > .foundry-loader-inline {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+  .messages-dock.ink > .messages-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .messages-dock.ink > .messages-empty p {
+    margin: 0;
+    max-width: 30ch;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .messages-dock.ink > .messages-empty .messages-empty-actions {
+    margin-top: 4px;
+  }
+  .messages-dock.ink > .messages-empty .button {
+    min-height: 44px;
+    padding: 8px 18px;
+  }
+  .messages-inbox {
+    -webkit-overflow-scrolling: touch;
+  }
+  .messages-inbox button {
+    min-height: 62px;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  .messages-inbox-text strong {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .messages-inbox-text span {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .messages-unread.notification-count {
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--foundry-ink);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .messages-thread {
+    gap: 0;
+  }
+  .messages-thread-head {
+    flex: 0 0 auto;
+    min-height: 54px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    gap: 8px;
+  }
+  .messages-thread-head > .avatar {
+    flex: 0 0 auto;
+  }
+  .messages-thread-head > a:not(.messages-in-alloy),
+  .messages-thread-head > span:not(.avatar) {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 15px;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .messages-thread-head .icon-button.messages-mobile-close {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+  .messages-transcript {
+    padding: 12px 14px;
+    gap: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .messages-transcript .foundry-transcript {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .messages-transcript .foundry-transcript > li {
+    padding-top: 14px;
+  }
+  .messages-transcript .foundry-transcript > li:first-child {
+    padding-top: 0;
+  }
+  .messages-transcript .foundry-transcript header {
+    gap: 4px 10px;
+  }
+  .messages-transcript .foundry-transcript time {
+    font-size: 12px;
+  }
+  .messages-transcript .foundry-transcript p {
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .messages-transcript .messages-empty {
+    margin: 0;
+    padding: 28px 16px;
+    text-align: center;
+  }
+  .messages-request {
+    margin: 12px 14px;
+    border-radius: 10px;
+    background: var(--panel);
+  }
+  .messages-request .actions {
+    display: flex;
+    gap: 8px;
+  }
+  .messages-request .actions .button {
+    flex: 1;
+    min-height: 44px;
+  }
+  .messages-composer {
+    flex: 0 0 auto;
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+    gap: 8px;
+  }
+  .messages-composer textarea {
+    min-height: 42px;
+    max-height: 120px;
+    padding: 9px 12px;
+    border-radius: 18px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  .messages-composer > .button {
+    flex-shrink: 0;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+  }
+  .messages-thread > .error-box {
+    margin: 8px 14px;
+  }
 }

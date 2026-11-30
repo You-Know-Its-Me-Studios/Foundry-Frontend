@@ -24,6 +24,14 @@ export function MessagesDialog({ initial }: { initial: MessageTarget }) {
     opener.current = document.activeElement as HTMLElement | null;
     return () => opener.current?.focus?.();
   }, []);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia?.("(max-width: 719px)").matches) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
   return createPortal(
     <section
       className="messages-dock ink"
@@ -99,7 +107,13 @@ function InboxView({ onOpen }: { onOpen: (id: string) => void }) {
         <p className="muted">No messages yet. Open someone’s profile and choose Message.</p>
         {/* Open in Alloy is already in the popover header. */}
         <div className="actions messages-empty-actions">
-          <Link className="button subtle" to="/people">
+          <Link
+            className="button subtle"
+            to="/people"
+            onClick={() => {
+              if (window.matchMedia?.("(max-width: 719px)").matches) closeMessages();
+            }}
+          >
             Browse People
           </Link>
         </div>
@@ -254,7 +268,18 @@ function ThreadView({
           <ArrowLeft size={18} />
         </button>
         {peer && <Avatar person={peer} size="small" />}
-        {peer ? <Link to={profilePath(peer)}>{peer.name}</Link> : <span />}
+        {peer ? (
+          <Link
+            to={profilePath(peer)}
+            onClick={() => {
+              if (window.matchMedia?.("(max-width: 719px)").matches) closeMessages();
+            }}
+          >
+            {peer.name}
+          </Link>
+        ) : (
+          <span />
+        )}
         {conversationId && hasAlloyWorkspace(access.data) && (
           <Link
             className="text-link small messages-in-alloy"
@@ -265,6 +290,14 @@ function ThreadView({
             Open in Alloy <ArrowUpRight size={14} />
           </Link>
         )}
+        <button
+          type="button"
+          className="icon-button messages-mobile-close"
+          aria-label="Close messages"
+          onClick={closeMessages}
+        >
+          <X size={20} />
+        </button>
       </div>
       {resolving || (conversationId && !thread && !error) ? (
         <InlineLoader label="Loading conversation…" />
