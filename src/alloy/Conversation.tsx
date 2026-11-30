@@ -72,7 +72,7 @@ import { submitMessageOnEnter } from "./messageKeyboard";
 // The Worktable opens from a contribution or the share action; its code loads then.
 const Worktable = lazy(() => import("./Worktable").then(module => ({ default: module.Worktable })));
 const ArtifactCreator = lazy(() => import("./Worktable").then(module => ({ default: module.ArtifactCreator })));
-import { AmityModeSelect, AmityRequestActivity, AmityMembershipNotice, type AmityMode } from "./Amity";
+import { AmityCostNote, AmityModeSelect, AmityRequestActivity, AmityMembershipNotice, type AmityMode } from "./Amity";
 import {
   isIncompleteSlashCommand,
   parseSlashCommand,
@@ -1717,6 +1717,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                 </div>
               </div>
               {amityInvocation && <AmityModeSelect value={amityMode} onChange={setAmityMode} />}
+              {amityInvocation && <AmityCostNote mode={amityMode} />}
               {upload.pending && (
                 <small className="alloy-composer-status" role="status">
                   Uploading…

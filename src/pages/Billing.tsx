@@ -886,6 +886,13 @@ function AmityCredits() {
     >
       <ErrorBox error={usage.error} retry={() => void usage.refresh()} />
       {u && !u.enabled && <p className="small muted">Amity AI is not available right now.</p>}
+      {u?.enabled && !u.fullAccess && u.eligible && (
+        <p className="small muted">
+          Each Amity AI reply is charged for what it actually uses, at Anthropic’s per-token prices:
+          one credit covers $0.01 of processing. Credits set aside while a reply is written come back
+          if it doesn’t use them, and replies that fail cost nothing.
+        </p>
+      )}
       {u?.fullAccess ? (
         <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
       ) : u && !u.eligible ? (

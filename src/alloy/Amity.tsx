@@ -199,7 +199,8 @@ type UsageView = {
   eligible: boolean;
   upgradeHref: string;
   membership?: { tier: string; monthlyCredits: number; resetAt: string };
-  maximumRequestCredits: number;
+  /** What a typical request usually costs in each mode, and the most it can cost, in credits. */
+  requestCredits?: Record<AmityMode, { usual: number; most: number }>;
   enabled: boolean;
   fullAccess: boolean;
   balanceMicroUsd: number;
@@ -433,10 +434,36 @@ export function AmityUsageScreen() {
               </p>
             )}
             {!usage.enabled && <p role="status">Amity AI requests are currently unavailable.</p>}
-            {usage.enabled && !usage.fullAccess && (
-              <p>Maximum per request: {creditAmount(usage.maximumRequestCredits)} credits</p>
-            )}
           </section>
+          {usage.enabled && !usage.fullAccess && usage.requestCredits && (
+            <section className="alloy-amity-section" aria-labelledby="amity-charges-heading">
+              <h2 id="amity-charges-heading">How Credits Are Charged</h2>
+              <p>
+                Each reply is charged for what it actually uses, at Anthropic’s per-token prices.
+                One credit covers $0.01 of processing.
+              </p>
+              <ul>
+                {(usage.allowedModes || ["fast"]).map(mode => (
+                  <li key={mode}>
+                    {mode === "deep" ? "Deep" : "Fast"}: usually about{" "}
+                    {creditAmount(usage.requestCredits![mode].usual)} credits, never more than{" "}
+                    {creditAmount(usage.requestCredits![mode].most)}.
+                  </li>
+                ))}
+              </ul>
+              <p>Replies that look things up in Alloy or Foundry cost more than replies that don’t.</p>
+              <p>
+                To send a request, your available credits need to cover its likely cost. Its
+                maximum, or your available credits if that’s less, is set aside while the reply is
+                written, and whatever the reply doesn’t use comes back as soon as it finishes.
+              </p>
+              <p>
+                If a reply uses everything set aside before it finishes, it stops and you’re charged
+                for what it used. If Amity AI fails or can’t confirm what a reply used, you’re not
+                charged.
+              </p>
+            </section>
+          )}
           {!usage.fullAccess && usage.eligible && (
             <section className="alloy-amity-section">
               <h2>Buy Credit Pack</h2>
@@ -509,6 +536,24 @@ export function AmityUsageScreen() {
         </Link>
       </div>
     </div>
+  );
+}
+
+/** What the next Amity AI request in this mode usually costs and the most it can cost, shown in
+ * the composer before sending. Complimentary access is not charged, so it shows nothing. */
+export function AmityCostNote({ mode }: { mode: AmityMode }) {
+  const usage = useResource(
+    signal => request<UsageView>("/alloy/amity/usage", "GET", undefined, { signal }),
+    "amity-usage",
+    { maxAge: 15_000 }
+  );
+  const cost = usage.data?.requestCredits?.[mode];
+  if (!usage.data?.enabled || usage.data.fullAccess || !cost) return null;
+  return (
+    <small className="alloy-composer-status">
+      Usually about {creditAmount(cost.usual)} credits, never more than {creditAmount(cost.most)}.
+      You’re charged only for what the reply uses.
+    </small>
   );
 }
 

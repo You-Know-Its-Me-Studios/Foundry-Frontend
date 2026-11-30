@@ -571,7 +571,7 @@ export function Pricing() {
                     proposal. Monthly applications refresh each billing period and do not roll over.
                     {amityPending
                       ? " Alloy's Amity AI assistant is currently in development and is not billed until live."
-                      : ` Monthly Amity AI credits refresh each billing period and do not roll over. One-time Amity AI credit packs${packs.length > 0 ? ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}`).join(" or ")})` : ""} never expire.`}
+                      : ` Each Amity AI reply is charged credits for what it actually uses, at Anthropic’s per-token prices: one credit covers $0.01 of processing, and replies that fail cost nothing. Monthly Amity AI credits refresh each billing period and do not roll over. One-time Amity AI credit packs${packs.length > 0 ? ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}`).join(" or ")})` : ""} never expire.`}
                   </p>
                 </details>
               </div>
