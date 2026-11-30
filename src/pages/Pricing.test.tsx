@@ -94,3 +94,15 @@ it("shows the sale to visitors and complimentary full-access accounts, not to pa
   await render();
   expect(host.querySelector(".commerce-membership-sale")).toBeNull();
 });
+
+it("keeps desktop comparison table rendered while collapsing mobile comparison behind a toggle", async () => {
+  pricing.value = data(null);
+  await render();
+  expect(host.querySelector(".commerce-wide-compare table")).not.toBeNull();
+  expect(host.querySelector(".commerce-mobile-compare")).toBeNull();
+  const toggle = host.querySelector(".commerce-mobile-compare-toggle") as HTMLButtonElement;
+  expect(toggle?.textContent).toBe("Compare plans");
+  await act(async () => toggle.click());
+  expect(host.querySelector(".commerce-mobile-compare table")).not.toBeNull();
+  expect(toggle.textContent).toBe("Hide table");
+});

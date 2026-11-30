@@ -46,6 +46,7 @@ export function Pricing() {
   const [selectedTier, setSelectedTier] = useState<TierId | null>(null);
   const [mobileLeft, setMobileLeft] = useState<TierId>("free");
   const [mobileRight, setMobileRight] = useState<TierId>("plus");
+  const [mobileCompareOpen, setMobileCompareOpen] = useState(false);
   const person = usePerson();
   const [params] = useSearchParams();
   const location = useLocation();
@@ -346,12 +347,25 @@ export function Pricing() {
               <span>Free products are always free to list</span>
               <span>Cancel anytime</span>
             </p>
-            <section className="commerce-comparison" aria-labelledby="compare-memberships-heading">
+            <section
+              className={`commerce-comparison${mobileCompareOpen ? " is-mobile-open" : ""}`}
+              aria-labelledby="compare-memberships-heading"
+            >
               <div className="commerce-comparison-head">
                 <h2 id="compare-memberships-heading">Compare Memberships</h2>
+                {leftPlan && rightPlan && (
+                  <button
+                    type="button"
+                    className="button subtle small commerce-mobile-compare-toggle"
+                    aria-expanded={mobileCompareOpen}
+                    onClick={() => setMobileCompareOpen(value => !value)}
+                  >
+                    {mobileCompareOpen ? "Hide table" : "Compare plans"}
+                  </button>
+                )}
               </div>
               {/* Narrow (<768px) 2-column plan comparator with explicit Compare Plus and Pro shortcut */}
-              {leftPlan && rightPlan && (
+              {leftPlan && rightPlan && mobileCompareOpen && (
                 <div className="commerce-mobile-compare" aria-label="Compare two memberships">
                   <div className="commerce-mobile-compare-bar">
                     <label className="field">
