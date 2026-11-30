@@ -73,6 +73,8 @@ export type Conversation = {
   participantPreview?: Person[];
   service?: "amity";
   amityEnabled?: boolean;
+  /** When the member last started a new conversation with Amity AI in this thread. */
+  amityContextFrom?: string;
   unread: number;
   requestState?: string;
   permissions: Permissions;

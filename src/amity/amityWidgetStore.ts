@@ -58,6 +58,8 @@ export type AmityThreadResponse = {
   messages: Message[];
   nextBefore: string | null;
   requests: AmityStatus[];
+  /** Whether a question may be sent as a support request. Off until support is set up. */
+  support?: { enabled: boolean };
 };
 
 const DOCK_OPEN_EVENT = "foundry:dock-open";
@@ -157,8 +159,16 @@ export const amityWidgetApi = {
   },
   quote: (body: string, mode: AmityMode, signal?: AbortSignal) =>
     request<AmityQuote>("/amity/quote", "POST", { body, mode }, { signal, application: "foundry" }),
-  submit: (input: { body: string; clientId: string; maxChargeUnits: number; mode: AmityMode }) =>
-    request<AmityStatus>("/amity/requests", "POST", input, { application: "foundry" }),
+  submit: (input: {
+    body: string;
+    clientId: string;
+    maxChargeUnits: number;
+    mode: AmityMode;
+    purpose?: "support";
+  }) => request<AmityStatus>("/amity/requests", "POST", input, { application: "foundry" }),
+  /** Starts a new conversation: Amity AI is no longer given the earlier messages. */
+  newConversation: () =>
+    request<Conversation>("/amity/conversation/new", "POST", undefined, { application: "foundry" }),
   requests: (signal?: AbortSignal) =>
     request<{ requests: AmityStatus[] }>("/amity/requests", "GET", undefined, {
       signal,

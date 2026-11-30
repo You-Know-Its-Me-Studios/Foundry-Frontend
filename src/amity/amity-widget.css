@@ -249,6 +249,36 @@
   border-color: var(--amity-accent);
   color: var(--amity-accent);
 }
+/* New Chat is a button in the same dress as the Alloy link beside it. */
+.amity-widget-panel .amity-widget-new {
+  font-family: var(--amity-font);
+  line-height: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.amity-widget-panel .amity-widget-new:disabled {
+  border-color: var(--amity-border);
+  color: var(--amity-muted);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* Marks where the current conversation begins when earlier messages are showing. */
+.amity-widget-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 12px;
+  color: var(--amity-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.amity-widget-divider::before,
+.amity-widget-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--amity-border);
+}
 .amity-widget-close {
   display: grid;
   place-items: center;

@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight, Stop, X } from "@/components/icons";
+import { ArrowUp, ArrowUpRight, Plus, Stop, X } from "@/components/icons";
 import {
   useCallback,
   useEffect,
@@ -301,6 +301,11 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
   const [quoting, setQuoting] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState("");
+  const [starting, setStarting] = useState(false);
+  const [showEarlier, setShowEarlier] = useState(false);
+  // First-line support: the server says whether a question may be sent as a support request.
+  const [supportEnabled, setSupportEnabled] = useState(false);
+  const [support, setSupport] = useState(false);
 
   const verified = Boolean(account?.emailVerified);
   const resolvedTheme = surface === "play" ? "dark" : theme.value === 1 ? "dark" : "light";
@@ -346,6 +351,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       setMessages(Array.isArray(thread.messages) ? thread.messages : []);
       setNextBefore(thread.nextBefore ?? null);
       setRequests(Array.isArray(thread.requests) ? thread.requests : []);
+      setSupportEnabled(Boolean(thread.support?.enabled));
       setUsage(usageData);
     } catch (failure) {
       if (signal?.aborted) return;
@@ -365,6 +371,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       setConversation(thread.conversation);
       setMessages(prev => mergeMessages(prev, Array.isArray(thread.messages) ? thread.messages : []));
       setRequests(Array.isArray(thread.requests) ? thread.requests : []);
+      setSupportEnabled(Boolean(thread.support?.enabled));
       setUsage(usageData);
     } catch {
       // Silent background refresh.
@@ -483,7 +490,8 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
         body: trimmed,
         clientId: crypto.randomUUID(),
         maxChargeUnits: activeQuote.maximumUnits,
-        mode
+        mode,
+        ...(supportEnabled && support ? { purpose: "support" as const } : {})
       });
       setDraft("");
       setQuote(null);
@@ -497,6 +505,37 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       setSendError(errorMessage(failure, "Your question could not be sent. Try again."));
     } finally {
       setSending(false);
+    }
+  };
+
+  // A new conversation starts where the member says: earlier messages stay in the thread, out of
+  // sight unless asked for, and Amity AI is no longer given them.
+  const contextFrom = conversation?.amityContextFrom;
+  const currentMessages = useMemo(
+    () => (contextFrom ? messages.filter(item => item.createdAt > contextFrom) : messages),
+    [messages, contextFrom]
+  );
+  const listed = showEarlier ? messages : currentMessages;
+  const earlierHidden =
+    Boolean(contextFrom) &&
+    !showEarlier &&
+    (messages.length > currentMessages.length || Boolean(nextBefore));
+  const replying = requests.some(item => !item.responseMessageId && !ENDED_STATES.has(item.state));
+  const startNew = async () => {
+    if (starting || replying) return;
+    setStarting(true);
+    setSendError("");
+    try {
+      setConversation(await amityWidgetApi.newConversation());
+      setShowEarlier(false);
+      setDraft("");
+      setQuote(null);
+      setQuoteError("");
+      inputRef.current?.focus();
+    } catch (failure) {
+      setSendError(errorMessage(failure, "Could not start a new conversation. Try again."));
+    } finally {
+      setStarting(false);
     }
   };
 
@@ -601,6 +640,17 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
         </div>
 
         <div className="amity-widget-head-actions">
+          {verified && currentMessages.length > 0 && (
+            <button
+              type="button"
+              className="amity-widget-open-alloy amity-widget-new"
+              disabled={starting || replying}
+              title={replying ? "Wait for the reply, or stop it, first" : undefined}
+              onClick={() => void startNew()}
+            >
+              <Plus size={13} aria-hidden="true" /> New Chat
+            </button>
+          )}
           {hasAlloy && (
             <a
               className="amity-widget-open-alloy"
@@ -686,7 +736,18 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
       ) : (
         <>
           <div className="amity-widget-messages" ref={listRef}>
-            {nextBefore && (
+            {earlierHidden && (
+              <div className="amity-widget-older">
+                <button
+                  type="button"
+                  className="amity-widget-btn amity-widget-btn-secondary"
+                  onClick={() => setShowEarlier(true)}
+                >
+                  Show Earlier Messages
+                </button>
+              </div>
+            )}
+            {nextBefore && !earlierHidden && (
               <div className="amity-widget-older">
                 <button
                   type="button"
@@ -699,7 +760,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
               </div>
             )}
 
-            {messages.length === 0 ? (
+            {listed.length === 0 ? (
               <div className="amity-widget-welcome">
                 <p className="amity-widget-welcome-copy">
                   Ask Amity AI about your projects, Play games, library, sales, or account. Your
@@ -722,8 +783,14 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                 </div>
               </div>
             ) : (
-              messages.map(msg => {
+              listed.map((msg, index) => {
                 if (msg.deletedAt && msg.senderId === AMITY_SENDER_ID) return null;
+                // Where the current conversation begins, when earlier messages are showing.
+                const begins =
+                  Boolean(contextFrom) &&
+                  msg.createdAt > contextFrom! &&
+                  index > 0 &&
+                  listed[index - 1].createdAt <= contextFrom!;
                 const isAmity = msg.senderId === AMITY_SENDER_ID;
                 const reqStatus = !isAmity ? requestsByMessage.get(msg.id) : undefined;
                 const answered = Boolean(
@@ -731,6 +798,11 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                 );
                 return (
                   <div key={msg.id} className="amity-widget-turn">
+                    {begins && (
+                      <p className="amity-widget-divider" role="separator">
+                        New Conversation
+                      </p>
+                    )}
                     <article className={`amity-widget-msg ${isAmity ? "is-amity" : "is-self"}`}>
                       {isAmity && (
                         <img
@@ -795,6 +867,28 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
             )}
 
             <div className="amity-widget-composer-meta">
+              {supportEnabled && (
+                <div className="amity-widget-modes" role="radiogroup" aria-label="What you are sending">
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={!support}
+                    className={!support ? "is-active" : undefined}
+                    onClick={() => setSupport(false)}
+                  >
+                    Ask
+                  </button>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={support}
+                    className={support ? "is-active" : undefined}
+                    onClick={() => setSupport(true)}
+                  >
+                    Support
+                  </button>
+                </div>
+              )}
               <div className="amity-widget-modes" role="radiogroup" aria-label="Amity AI mode">
                 <button
                   type="button"
@@ -843,7 +937,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                 rows={1}
                 value={draft}
                 maxLength={10000}
-                placeholder="Ask Amity AI…"
+                placeholder={supportEnabled && support ? "Describe what you need help with…" : "Ask Amity AI…"}
                 aria-label="Ask Amity AI"
                 disabled={sending || (usage ? !usage.eligible : false)}
                 onKeyDown={onComposerKeyDown}
