@@ -158,7 +158,7 @@ export function CourseCatalog({
   };
   if (!mine)
     return (
-      <PageFrame className="browse-page foundry-course-catalog">
+      <PageFrame className="browse-page browse-learning-page foundry-course-catalog">
         <BrowseHeader
           title="Courses"
           body="Self-paced instruction with practical work."
@@ -167,7 +167,11 @@ export function CourseCatalog({
               <Link className="button subtle" to="/workspace/learning/courses">
                 My Learning
               </Link>
-              <button className="button" disabled={pending} onClick={() => void create()}>
+              <button
+                className="button browse-mobile-hide-create"
+                disabled={pending}
+                onClick={() => void create()}
+              >
                 {pending ? "Creating…" : "+ Create Course"}
               </button>
             </>

@@ -80,13 +80,13 @@ export function SprintsPage() {
   });
   const drafts = (hosting.data?.items || []).filter(item => item.state === "draft");
   return (
-    <PageFrame className="browse-page">
+    <PageFrame className="browse-page browse-learning-page">
       <BrowseHeader
         title={SPRINTS_TITLE}
         body={SPRINTS_INTRO}
         actions={
           person ? (
-            <Link className="button" to="/learning/sprints/new">
+            <Link className="button browse-mobile-hide-create" to="/learning/sprints/new">
               + Host a Sprint
             </Link>
           ) : undefined

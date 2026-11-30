@@ -366,7 +366,11 @@ export function Learning({
   return (
     <RelatedData related={state.data?.related}>
       <Container
-        className={publicBrowse ? "browse-page" : "container section expansion-page learning-page"}
+        className={
+          publicBrowse
+            ? "browse-page browse-learning-page"
+            : "container section expansion-page learning-page"
+        }
       >
         <Header
           {...(!publicBrowse ? { eyebrow: "Community" } : {})}
@@ -381,7 +385,7 @@ export function Learning({
           actions={
             canCreate ? (
               <>
-                <Link className="button subtle" to={entry(challenges)}>
+                <Link className="button subtle browse-mobile-hide-create" to={entry(challenges)}>
                   {createLabel}
                   <Plus size={17} />
                 </Link>
