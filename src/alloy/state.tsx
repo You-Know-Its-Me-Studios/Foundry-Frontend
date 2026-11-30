@@ -17,6 +17,7 @@ import {
 import { useApp } from "../app/state";
 
 import { currentApplication, dispatchAccountEvent } from "../services/application";
+import { connectionRecovery } from "../services/connection";
 import { useLocation } from "react-router-dom";
 import { alloyApi, type Bootstrap, type Community, type Conversation, type Home } from "./api";
 import { connectAlloyLive, type LiveBatch } from "./live";
@@ -326,6 +327,16 @@ export function AlloyProvider({ children }: { children: ReactNode }) {
     await summaryReload.current();
     if (activeRef.current) await navigationReload.current();
   }, []);
+  // When Foundry answers again after it could not be reached, Alloy and its open conversations
+  // load again on their own instead of staying on the error until the page is reloaded.
+  useEffect(
+    () =>
+      connectionRecovery.subscribeRetry(() => {
+        void refresh().catch(() => undefined);
+        void messaging.conversations.revalidate().catch(() => undefined);
+      }),
+    [refresh, messaging]
+  );
   useEffect(() => {
     generation.current++;
     const resourceGeneration = generation;

@@ -137,7 +137,19 @@ function useAmityProgress(id: string | undefined, follow: boolean) {
   useEffect(() => {
     if (!id) return;
     const stream = follow
-      ? watchAmityRequest(id, value => setProgress({ id, value }))
+      ? watchAmityRequest(id, value => {
+          // The delivered answer goes into the conversation in the same step that the reply
+          // being written ends, so the page never shows a moment with neither. The conversation's
+          // own update brings the same message later and changes nothing.
+          if (value.message)
+            messaging.receive({
+              seq: 0,
+              type: "message.created",
+              conversationId: value.message.conversationId,
+              message: value.message
+            });
+          setProgress({ id, value });
+        })
       : undefined;
     const unsubscribe = messaging.onEvent(event => {
       if (!["sources.changed", "access.changed", "access.recheck"].includes(event.type)) return;

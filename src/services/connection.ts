@@ -127,6 +127,8 @@ export const connectionRecovery = {
   getSnapshot: () => snapshot,
   retry() {
     if (snapshot.status !== "failed") return false;
+    clearTimeout(healing);
+    healing = undefined;
     if (cycle) stop(cycle);
     cycle = undefined;
     setStatus("idle");
@@ -138,6 +140,47 @@ function expire(active: Cycle) {
   if (cycle !== active) return;
   setStatus("failed");
   active.controller.abort(new ConnectionUnavailableError());
+  heal();
+}
+/** A read that was answered proves Foundry is reachable, so the limit starts again from now. It
+ * measures time without any answer. Measured from the first read instead, two minutes of slow
+ * but successful reads that overlapped ended with every read refused as unreachable. */
+function answered(active: Cycle) {
+  if (cycle !== active || snapshot.status === "failed") return;
+  clearTimeout(active.expiry);
+  active.deadline = Date.now() + RECOVERY_LIMIT;
+  active.expiry = setTimeout(() => expire(active), RECOVERY_LIMIT);
+}
+let healing: ReturnType<typeof setTimeout> | undefined;
+/** While reads are refused, Foundry is asked every ten seconds whether it is back. When it
+ * answers, the pages that were waiting load again on their own, as if Retry had been pressed,
+ * so nobody has to reload the page. */
+function heal() {
+  clearTimeout(healing);
+  healing = setTimeout(async () => {
+    healing = undefined;
+    if (snapshot.status !== "failed") return;
+    try {
+      const { response, data } = await fetchJson<{ status?: string }>(
+        `${API_ROOT}/ready`,
+        {
+          credentials: "omit",
+          cache: "no-store",
+          redirect: "error",
+          headers: { Accept: "application/json" }
+        },
+        [],
+        10_000
+      );
+      if (response.ok && data?.status === "ready") {
+        connectionRecovery.retry();
+        return;
+      }
+    } catch {
+      // Still unreachable: ask again below.
+    }
+    if (snapshot.status === "failed") heal();
+  }, 10_000);
 }
 function acquire(scope?: ReadScope) {
   if (snapshot.status === "failed") throw new ConnectionUnavailableError();
@@ -351,7 +394,10 @@ export async function fetchJsonWithRecovery<T>(
           [signal, active.controller.signal],
           Math.min(REQUEST_LIMIT, remaining(active))
         );
-        if (!transientStatuses.has(result.response.status)) return result;
+        if (!transientStatuses.has(result.response.status)) {
+          answered(active);
+          return result;
+        }
         active.retryAfterAt = Math.max(
           active.retryAfterAt,
           Date.now() + retryAfter(result.response)

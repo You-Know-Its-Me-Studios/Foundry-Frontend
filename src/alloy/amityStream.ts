@@ -1,5 +1,6 @@
 import { API_BASE } from "../services/api";
 import { applicationHeaders, applicationRequestScope } from "../services/application";
+import type { Message } from "./api";
 
 export type AmityActivity = "starting" | "thinking" | "alloy" | "foundry" | "writing" | "finishing";
 /** One Amity AI request as its live stream reports it. `ended` means the stream has said all it
@@ -10,6 +11,8 @@ export type AmityProgress = {
   text: string;
   error?: string;
   responseMessageId?: string;
+  /** The delivered answer as the conversation shows it, sent with the stream's last frame. */
+  message?: Message;
   ended: boolean;
 };
 
@@ -105,7 +108,13 @@ export function watchAmityRequest(id: string, receive: (progress: AmityProgress)
           );
           attempt = 0;
           if (name === "progress") {
-            current = { ...data, text: String(data.text || ""), ended: false };
+            // A frame without text (the delivered answer's last frame) leaves the text on the page
+            // as it is; the saved message it carries takes its place.
+            current = {
+              ...data,
+              text: typeof data.text === "string" ? data.text : current?.text || "",
+              ended: false
+            };
             emit();
           } else if (name === "delta" && current) {
             current = { ...current, text: current.text + String(data.text || "") };

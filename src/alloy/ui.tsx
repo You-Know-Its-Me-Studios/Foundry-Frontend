@@ -27,6 +27,7 @@ import { useState } from "react";
 import type { Community, Conversation, Home, Person } from "./api";
 import { humanDate } from "./state";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
+import { connectionRecovery } from "../services/connection";
 import { PageLoader, SectionLoader } from "../components/loading/Loaders";
 import { hasCommandModifier } from "../app/keyboardShortcuts";
 
@@ -486,7 +487,14 @@ export function ErrorNotice({ error, retry }: { error?: string; retry?: () => vo
     <div className="alloy-error" role="alert">
       <span>{error}</span>
       {retry && (
-        <button className="alloy-text-action" onClick={retry}>
+        <button
+          className="alloy-text-action"
+          onClick={() => {
+            // After Foundry could not be reached, reads are refused until this clears it.
+            connectionRecovery.retry();
+            retry();
+          }}
+        >
           <ArrowClockwise size={16} /> Retry
         </button>
       )}
