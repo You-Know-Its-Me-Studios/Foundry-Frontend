@@ -21,9 +21,10 @@
     "GAMES_HOST": "games.joinfoundry.xyz",
   },
   "env": {
-    // Delivery for the dev branch (foundry-delivery-dev): the dev backend issues its links, and
-    // Workbench builds and Play games may be embedded on the dev preview. Same uploads bucket and
-    // secret. Without GAMES_HOST its workers.dev host serves downloads and games together.
+    // Delivery for the dev branch (foundry-delivery-dev): Workbench builds and Play games may be
+    // embedded on the dev preview. It reports to the production backend; there is no separate dev
+    // backend. Same uploads bucket and secret. Without GAMES_HOST its workers.dev host serves
+    // downloads and games together.
     "dev": {
       "name": "foundry-delivery-dev",
       "workers_dev": true,
@@ -31,7 +32,7 @@
       "routes": [],
       "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "foundry-uploads" }],
       "vars": {
-        "API_URL": "https://foundry-backend-dev-hci68.ondigitalocean.app",
+        "API_URL": "https://api.joinfoundry.xyz",
         "LIVE_ORIGIN": "https://joinfoundry.xyz",
         "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://play.joinfoundry.xyz,https://dev-foundry-frontend.youknowitsmestudios.workers.dev",
       },
