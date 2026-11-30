@@ -127,38 +127,27 @@ export function useAmityRequests(conversationId: string, enabled: boolean) {
   return { byMessage, refresh: state.refresh };
 }
 
-/** The live view of one request: followed while `follow` is set, and what was last shown is kept
- * after that, so the page holds the text until the delivered answer replaces it. A change to what
- * the member may read reopens a running stream, so the server decides again what to show, and
- * drops text kept from a stream that is over. */
+/** The live view of one request, followed while `follow` is set: what Amity AI is doing, and how
+ * the request ended. The last view stays after the stream is over. */
 function useAmityProgress(id: string | undefined, follow: boolean) {
   const { messaging } = useAlloy();
   const [progress, setProgress] = useState<{ id: string; value: AmityProgress }>();
   useEffect(() => {
-    if (!id) return;
-    const stream = follow
-      ? watchAmityRequest(id, value => {
-          // The delivered answer goes into the conversation in the same step that the reply
-          // being written ends, so the page never shows a moment with neither. The conversation's
-          // own update brings the same message later and changes nothing.
-          if (value.message)
-            messaging.receive({
-              seq: 0,
-              type: "message.created",
-              conversationId: value.message.conversationId,
-              message: value.message
-            });
-          setProgress({ id, value });
-        })
-      : undefined;
-    const unsubscribe = messaging.onEvent(event => {
-      if (!["sources.changed", "access.changed", "access.recheck"].includes(event.type)) return;
-      if (!stream?.restart()) setProgress(undefined);
+    if (!id || !follow) return;
+    const stream = watchAmityRequest(id, value => {
+      // The delivered answer goes into the conversation in the same step that the status row
+      // ends, so the page shows the answer once, the moment it exists. The conversation's own
+      // update brings the same message later and changes nothing.
+      if (value.message)
+        messaging.receive({
+          seq: 0,
+          type: "message.created",
+          conversationId: value.message.conversationId,
+          message: value.message
+        });
+      setProgress({ id, value });
     });
-    return () => {
-      unsubscribe();
-      stream?.stop();
-    };
+    return () => stream.stop();
   }, [id, follow, messaging]);
   return progress && progress.id === id ? progress.value : undefined;
 }
@@ -169,15 +158,16 @@ const ACTIVITY_LABELS: Record<AmityActivity, string> = {
   alloy: "Searching Alloy…",
   foundry: "Searching Foundry…",
   writing: "Writing…",
-  finishing: ""
+  finishing: "Writing…"
 };
 const ENDED_STATES = ["completed", "cancelled", "failed", "unavailable"];
 /** A request sent this recently may be running before the request list has caught up with it. */
 const JUST_SENT_MS = 5 * 60_000;
 
-/** Amity AI's side of one request, shown under the message that asked: it appears the moment the
- * message is sent, says what Amity AI is doing, and shows the answer as it is written. The
- * delivered answer takes its place. A request that failed says why until its message is deleted. */
+/** Amity AI's side of one request while it runs, shown under the message that asked: it appears
+ * the moment the message is sent and says what Amity AI is doing. It never shows the answer: the
+ * answer appears once, as the delivered message, which takes this row's place. A request that
+ * failed says why until its message is deleted. */
 export function AmityReply({
   message,
   status,
@@ -216,9 +206,7 @@ export function AmityReply({
   const delivered = state === "completed" || !!(shown?.responseMessageId || status?.responseMessageId);
   const failed = state === "failed";
   const running = !delivered && !ENDED_STATES.includes(state);
-  // The finished text stays in place for the moment between the end of writing and delivery.
-  const text = running || delivered ? shown?.text || "" : "";
-  if ((!running && !failed && !text) || (failed && message.deletedAt)) return null;
+  if ((!running && !failed) || (failed && message.deletedAt)) return null;
   const notice = shown?.error || status?.error;
   const label = running ? notice || ACTIVITY_LABELS[shown?.activity || "starting"] : "";
   return (
@@ -240,7 +228,6 @@ export function AmityReply({
             )
           )}
         </div>
-        {text && <AmityAnswer body={text} />}
         {failed && notice && (
           <p className="alloy-error-text" role="status">
             {notice}

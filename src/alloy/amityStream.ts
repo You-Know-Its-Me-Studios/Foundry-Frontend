@@ -8,41 +8,34 @@ export type AmityActivity = "starting" | "thinking" | "alloy" | "foundry" | "wri
 export type AmityProgress = {
   state: string;
   activity?: AmityActivity;
-  text: string;
   error?: string;
   responseMessageId?: string;
-  /** The delivered answer as the conversation shows it, sent with the stream's last frame. */
+  /** The delivered answer as the conversation shows it, sent once with the stream's last frame. */
   message?: Message;
   ended: boolean;
 };
 
 /** Follows one Amity AI request as it runs. `receive` gets the whole view each time it changes:
- * what Amity AI is doing and the answer as it is written. A dropped connection is reopened, and
- * the view on screen stays until the new connection sends its own. */
+ * what Amity AI is doing, and at the end the delivered answer. The answer is not sent while it is
+ * being written. A dropped connection is reopened, and the view on screen stays until the new
+ * connection sends its own. */
 export function watchAmityRequest(id: string, receive: (progress: AmityProgress) => void) {
   const scope = applicationRequestScope("alloy");
   let current: AmityProgress | undefined,
     stopped = false,
     attempt = 0,
     controller: AbortController | undefined;
-  let retry: ReturnType<typeof setTimeout> | undefined,
-    flush: ReturnType<typeof setTimeout> | undefined;
-  const emit = () => {
-    clearTimeout(flush);
-    flush = undefined;
-    if (!stopped && current) receive(current);
-  };
+  let retry: ReturnType<typeof setTimeout> | undefined;
   function finish(progress?: AmityProgress) {
     if (stopped) return;
     if (progress) current = progress;
     else if (current) current = { ...current, ended: true };
-    emit();
+    if (current) receive(current);
     stop();
   }
   function stop() {
     stopped = true;
     clearTimeout(retry);
-    clearTimeout(flush);
     controller?.abort();
     scope.dispose();
   }
@@ -77,7 +70,7 @@ export function watchAmityRequest(id: string, receive: (progress: AmityProgress)
       );
       // Signed out, no access or no such request: nothing more to follow.
       if ([401, 403, 404].includes(response.status))
-        return finish({ state: "unavailable", text: "", ended: true });
+        return finish({ state: "unavailable", ended: true });
       if (
         !response.ok ||
         !response.headers.get("Content-Type")?.includes("text/event-stream") ||
@@ -108,18 +101,8 @@ export function watchAmityRequest(id: string, receive: (progress: AmityProgress)
           );
           attempt = 0;
           if (name === "progress") {
-            // A frame without text (the delivered answer's last frame) leaves the text on the page
-            // as it is; the saved message it carries takes its place.
-            current = {
-              ...data,
-              text: typeof data.text === "string" ? data.text : current?.text || "",
-              ended: false
-            };
-            emit();
-          } else if (name === "delta" && current) {
-            current = { ...current, text: current.text + String(data.text || "") };
-            // Fragments arrive many times a second; the page is told once per frame.
-            flush ??= setTimeout(emit, 30);
+            current = { ...data, ended: false };
+            if (current) receive(current);
           } else if (name === "end") {
             ended = true;
             return finish();
@@ -135,19 +118,5 @@ export function watchAmityRequest(id: string, receive: (progress: AmityProgress)
     }
   }
   void open();
-  return {
-    stop,
-    /** Opens a new connection now, so the server checks again what this member may be shown.
-     * False when the stream is already over and there is nothing to ask again. */
-    restart() {
-      if (stopped) return false;
-      clearTimeout(retry);
-      retry = undefined;
-      const previous = controller;
-      controller = undefined;
-      previous?.abort();
-      void open();
-      return true;
-    }
-  };
+  return { stop };
 }
