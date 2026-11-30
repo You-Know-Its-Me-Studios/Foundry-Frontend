@@ -308,9 +308,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-27-play-deletion-1",
-    "publicVersion": "3.25",
-    "effectiveAt": "2026-11-27T04:00:00.000Z",
+    "version": "2026-11-30-amity-account-1",
+    "publicVersion": "3.26",
+    "effectiveAt": "2026-11-30T04:45:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -354,7 +354,7 @@
         "title": "How We Use Information",
         "paragraphs": [
           "We use this information to operate accounts, display the material you choose to share, support discovery and recruitment, deliver conversations and notifications, preserve collaboration records, and respond to support requests. We also use account and activity records to enforce permissions, prevent duplicates and abuse, investigate reports, and maintain the service.",
-          "Foundry does not send your uploads, messages or profile to an AI model unless Amity AI is asked to answer. Amity AI is an optional assistant in Alloy for eligible memberships. When a member asks it something, Foundry sends Anthropic that request together with a limited selection of text the member is authorized to see at that moment: relevant Alloy messages and shared-work records from the conversation or Room, and eligible public Foundry listings such as projects, roles, learning resources, products and storefronts. That text can include the names of the people who wrote it. A request made in a Room uses only that Room’s records and public listings. The contents of uploaded files are not sent. Foundry stores the request, the sources it used and the answer, and records usage for credit accounting. Anthropic processes this information under its own terms. AI tools you or another member use outside Foundry have their own data practices; do not send another person’s private work to those tools without permission.",
+          "Foundry does not send your uploads, messages or profile to an AI model unless Amity AI is asked to answer. Amity AI is an optional assistant in Alloy for eligible memberships. When a member asks it something, Foundry sends Anthropic that request together with a limited selection of text the member is authorized to see at that moment: relevant Alloy messages and shared-work records from the conversation or Room, and eligible public Foundry listings such as projects, roles, learning resources, products, storefronts and Foundry Play games. In a member’s private Amity AI conversation, when their request calls for it, that selection can also include the member’s own account records: their games, listings, stores, projects, courses, purchases, library, enrollments, orders and earnings for what they sell, inbox conversations and notifications. Orders and earnings are sent without buyers’ names, email addresses, postal addresses or payment details. That text can include the names of the people who wrote it. A request made in a Room uses only that Room’s records and public listings, never the member’s own account records. The contents of uploaded files are not sent. When a member asks Amity AI to change something of theirs, it prepares the change and shows it to them; nothing is changed until the member confirms it, and the change is then made as that member and recorded in their AI agent activity. Foundry stores the request, the sources it used, the answer and any change it prepared, and records usage for credit accounting. Anthropic processes this information under its own terms. AI tools you or another member use outside Foundry have their own data practices; do not send another person’s private work to those tools without permission.",
           "We do not sell your personal information, and we do not share it with other companies for their advertising. We use Microsoft Clarity with its advertising storage switched off."
         ]
       },
