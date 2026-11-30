@@ -178,7 +178,9 @@ export function AmityReply({
   const listedRunning = status
     ? !status.responseMessageId && !ENDED_STATES.includes(status.state)
     : Date.now() - Date.parse(message.createdAt) < JUST_SENT_MS;
-  const follow = !!requestId && !answered && listedRunning;
+  // Stop takes the row away at once; the request is ended behind it.
+  const [stopped, setStopped] = useState(false);
+  const follow = !!requestId && !answered && listedRunning && !stopped;
   const shown = useAmityProgress(requestId, follow);
   const ended = shown?.ended;
   useEffect(() => {
@@ -193,7 +195,7 @@ export function AmityReply({
     sending || (follow && !shown && !status)
       ? "queued"
       : over?.state || shown?.state || status?.state;
-  if (answered || (message.delivery && !sending) || !state) return null;
+  if (answered || stopped || (message.delivery && !sending) || !state) return null;
   const delivered = state === "completed" || !!(shown?.responseMessageId || status?.responseMessageId);
   const failed = state === "failed";
   const running = !delivered && !ENDED_STATES.includes(state);
@@ -233,8 +235,15 @@ export function AmityReply({
             <button
               type="button"
               className="alloy-secondary"
-              disabled={action.pending}
-              onClick={() => void action.run(() => amityApi.cancel(requestId))}
+              onClick={() => {
+                setStopped(true);
+                // If the request could not be stopped, the row comes back and says so.
+                void action
+                  .run(() => amityApi.cancel(requestId))
+                  .then(result => {
+                    if (!result) setStopped(false);
+                  });
+              }}
             >
               Stop
             </button>

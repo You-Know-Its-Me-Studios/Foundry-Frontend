@@ -281,7 +281,8 @@ export const MessageRow = memo(function MessageRow({
                   : "Open"}
             </small>
           )}
-          {message.delivery && (
+          {/* A message to Amity AI shows as sent at once: the reply row under it shows the progress. */}
+          {message.delivery && !(message.delivery === "pending" && message.amity) && (
             <small role="status">
               {message.delivery === "pending" ? (
                 <InlineLoader size={18} label="Sending…" />
