@@ -338,7 +338,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
       return;
     const timer = setTimeout(() => {
       void persist("draft", step).catch(() => undefined);
-    }, 800);
+    }, 400);
     return () => clearTimeout(timer);
   }, [input, dirty, blocked, autosavePaused, saving, submitting, error, step, persist]);
   useEffect(() => {

@@ -7,6 +7,8 @@ import "./member-tools.css";
 type ResponseData = {
   enough: boolean;
   eligible: number;
+  respondedWithin48Hours?: number;
+  stillWaiting?: number;
   rate: number | null;
   medianHours: number | null;
   periodStart: string;
@@ -21,9 +23,14 @@ export function OwnerResponsiveness({ ownerId }: { ownerId: string }) {
   const value = state.data;
   if (!value?.enough || value.rate === null) return null;
   const tone = value.rate >= 80 ? "green" : value.rate >= 50 ? "yellow" : "red";
+  const responded = value.respondedWithin48Hours ?? Math.round((value.rate * value.eligible) / 100);
+  const medianPart = value.medianHours !== null ? ` · median ${Math.round(value.medianHours)}h` : "";
+  const waitingPart = value.stillWaiting ? ` · ${value.stillWaiting} waiting` : "";
   return (
-    <span className={`responsiveness-badge responsiveness-${tone}`}>
-      {value.rate}% Application Response Rate
+    <span className={`responsiveness-badge responsiveness-${tone}`} title={value.explanation}>
+      {value.rate}% responded within 48h ({responded} of {value.eligible}
+      {medianPart}
+      {waitingPart})
     </span>
   );
 }

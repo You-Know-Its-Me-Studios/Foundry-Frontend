@@ -162,17 +162,16 @@ export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
   if (!p.aiTools.trim() || !p.aiResponsibilities.trim() || !p.humanReview.trim())
     missing.push("AI tools, responsibilities and human review process");
   if (
-    !p.imageMediaIds?.length &&
     !p.evidence.some(
       e =>
         e.kind !== "cover" &&
         e.visibility === "public" &&
         e.title.trim() &&
-        (e.url || e.mediaId)
+        (e.url || e.mediaId || e.description.trim().length >= 40)
     )
   )
     missing.push(
-      "A public evidence artifact is required. Upload an image or video, or add a link or attachment."
+      "A public evidence artifact is required (decorative cover images alone do not count). Write a technical note, upload a demo clip, or add a public link or attachment."
     );
   if (!roles.some(r => r.status === "open"))
     missing.push("At least one open role with work expectations and structured compensation");

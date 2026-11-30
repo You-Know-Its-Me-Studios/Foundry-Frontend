@@ -33,6 +33,7 @@ import { requestState, SupportThread } from "./support";
 import { PlayError, usePlayResource } from "./PlayPages";
 import { usePlayMe, useSignIn } from "./PlayApp";
 import { RatingQuestions } from "../components/RatingQuestions";
+import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../components/AiDisclosure";
 
 const CONTROLS = [["keyboard", "Keyboard"], ["gamepad", "Controller"], ["touch", "Touch"]] as const;
 const ORIENTATIONS = [["landscape", "Landscape"], ["portrait", "Portrait"], ["any", "Any orientation"]] as const;
@@ -640,7 +641,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
       )}
 
       <p className="play-muted">
-        Up to 250 MB compressed (500 MB unzipped) and 1,500 files. Export uncompressed so Play applies Brotli-11 automatically; Unity .br and .gz files stay as-is.
+        Up to 500 MB and 10,000 files ("Loads Fast" badge at &le; 2.0 MB compressed initial boot). Export uncompressed so Play applies Brotli-11 automatically; Unity .br and .gz files stay as-is.
       </p>
     </div>
   );
@@ -1182,6 +1183,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
     slug: game.slug,
     rightsConfirmed: game.rightsConfirmed,
     refundPolicyId: validRefundPolicyId,
+    aiDisclosure: game.aiDisclosure || DEFAULT_AI_DISCLOSURE,
   }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
@@ -1208,6 +1210,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
       coverMediaId: cover?.id || "",
       screenshotMediaIds: shots.map(shot => shot.id),
       rightsConfirmed: draft.rightsConfirmed,
+      aiDisclosure: draft.aiDisclosure,
       ...(draft.paid && draft.refundPolicyId ? { refundPolicyId: draft.refundPolicyId } : {}),
       revision: game.revision,
       ...(!game.publishedAt && draft.slug !== game.slug ? { slug: draft.slug } : {}),
@@ -1357,6 +1360,14 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
 
       <Section title="Content rating" id="rating">
         <RatingQuestions title="Rate your game" value={game.contentRating} onApply={async input => onSaved(await studioApi.rate(game.id, input))} />
+      </Section>
+
+      <Section title="AI authorship disclosure" id="ai-disclosure">
+        <AiDisclosureEditor
+          variant="play"
+          value={draft.aiDisclosure}
+          onChange={next => set("aiDisclosure", next)}
+        />
       </Section>
 
       <Section title="Price" id="price">

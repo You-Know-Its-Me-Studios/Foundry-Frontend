@@ -124,9 +124,6 @@ export const FoundryHeader = forwardRef<
                 decoding="async"
               />
             </Link>
-            <Link className="site-hive-coding" to="/learning/hive-coding" title="What Is Hive-Coding?">
-              Hive-Coding
-            </Link>
           </div>
           <SearchForm id="foundry-masthead-search" className="site-masthead-search" />
           <nav className="site-products" aria-label="More from Foundry">

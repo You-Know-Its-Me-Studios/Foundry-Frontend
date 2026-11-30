@@ -42,6 +42,7 @@ interface LaunchGrant {
   hash: string;
   entry: string;
   advanced: boolean;
+  public?: boolean;
   exp: number;
   origin: string;
 }
@@ -49,8 +50,8 @@ interface LaunchGrant {
 const buildTypes: Record<string, string> = {
   html: "text/html",
   htm: "text/html",
-  js: "application/javascript",
-  mjs: "application/javascript",
+  js: "text/javascript; charset=utf-8",
+  mjs: "text/javascript; charset=utf-8",
   css: "text/css",
   json: "application/json",
   wasm: "application/wasm",
@@ -126,10 +127,12 @@ function gameType(path: string) {
   return type ? { type, encoding } : undefined;
 }
 const playPolicy =
-  "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
-type ZipEntry = { offset: number; compressed: number; size: number; method: number };
+  "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
+type ZipEntry = { offset: number; dataOffset?: number; compressed: number; size: number; method: number };
 /** Index written inside repackaged Play builds listing entries pre-compressed with Brotli-11. */
 const PLAY_BROTLI_INDEX = ".foundry-play-br.json";
+/** Precomputed payload byte offsets inside repackaged Play builds to eliminate local-header R2 reads. */
+const PLAY_OFFSET_INDEX = ".foundry-play-index.json";
 /** Each archive's file list, kept while this instance lives and dropped when the object changes. */
 const directories = new Map<string, { etag: string; entries: Map<string, ZipEntry>; brotli: Set<string> }>();
 const u16 = (bytes: Uint8Array, at: number) => bytes[at] | (bytes[at + 1] << 8);
@@ -175,8 +178,30 @@ async function buildDirectory(bucket: R2Bucket, key: string) {
     at += 46 + nameLength + u16(list, at + 30) + u16(list, at + 32);
   }
   const brotli = new Set<string>();
+  const offsetIndex = entries.get(PLAY_OFFSET_INDEX);
+  if (offsetIndex && [0, 8].includes(offsetIndex.method) && offsetIndex.size > 0 && offsetIndex.size <= 2 * 1024 * 1024) {
+    try {
+      const body = await entryBody(bucket, key, offsetIndex);
+      const parsed = JSON.parse(await new Response(body).text()) as {
+        v?: number;
+        entries?: Record<string, { dataOffset?: number; br?: boolean }>;
+      };
+      if (parsed?.v === 1 && parsed.entries && typeof parsed.entries === "object") {
+        for (const [name, meta] of Object.entries(parsed.entries)) {
+          const normalized = name.normalize("NFC");
+          const existing = entries.get(normalized);
+          if (existing && typeof meta?.dataOffset === "number" && Number.isSafeInteger(meta.dataOffset) && meta.dataOffset >= 30) {
+            existing.dataOffset = meta.dataOffset;
+          }
+          if (meta?.br === true) brotli.add(normalized);
+        }
+      }
+    } catch {
+      // Fall back to .foundry-play-br.json and on-demand local-header reads.
+    }
+  }
   const brIndex = entries.get(PLAY_BROTLI_INDEX);
-  if (brIndex && [0, 8].includes(brIndex.method) && brIndex.size > 0 && brIndex.size <= 512 * 1024) {
+  if (brotli.size === 0 && brIndex && [0, 8].includes(brIndex.method) && brIndex.size > 0 && brIndex.size <= 512 * 1024) {
     try {
       const body = await entryBody(bucket, key, brIndex);
       const parsed = JSON.parse(await new Response(body).text()) as { v?: number; br?: unknown };
@@ -214,14 +239,22 @@ async function playBuild(
   if (request.method === "HEAD") return new Response(null, { status: 200, headers });
   return new Response(await entryBody(env.UPLOADS, grant.key, entry), { status: 200, headers });
 }
-/** One file of a stored ZIP, inflated if needed. A file never grows past the size its archive declares. */
-async function entryBody(bucket: R2Bucket, key: string, entry: ZipEntry) {
+/** Resolve the exact byte offset where an entry's payload begins (0 extra reads when indexed). */
+async function entryDataOffset(bucket: R2Bucket, key: string, entry: ZipEntry): Promise<number> {
+  if (typeof entry.dataOffset === "number") return entry.dataOffset;
   const local = await bytesOf(bucket, key, { offset: entry.offset, length: 30 });
   if (u32(local, 0) !== 0x04034b50) throw Error("This build's ZIP could not be read.");
+  const dataOffset = entry.offset + 30 + u16(local, 26) + u16(local, 28);
+  entry.dataOffset = dataOffset;
+  return dataOffset;
+}
+/** One file of a stored ZIP, inflated if needed. A file never grows past the size its archive declares. */
+async function entryBody(bucket: R2Bucket, key: string, entry: ZipEntry) {
   if (!entry.compressed) return new Uint8Array();
+  const dataOffset = await entryDataOffset(bucket, key, entry);
   const object = await bucket.get(key, {
     range: {
-      offset: entry.offset + 30 + u16(local, 26) + u16(local, 28),
+      offset: dataOffset,
       length: entry.compressed,
     },
   });
@@ -239,6 +272,26 @@ async function entryBody(bucket: R2Bucket, key: string, entry: ZipEntry) {
       ? object.body.pipeThrough(new DecompressionStream("deflate-raw"))
       : object.body;
   return body.pipeThrough(bounded);
+}
+function parseSingleRange(header: string | null, total: number): { start: number; end: number } | "invalid" | null {
+  if (!header) return null;
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(header.trim());
+  if (!match) return "invalid";
+  const [, rawStart, rawEnd] = match;
+  if (!rawStart && !rawEnd) return "invalid";
+  if (total <= 0) return "invalid";
+  if (!rawStart) {
+    const suffix = Number(rawEnd);
+    if (!Number.isSafeInteger(suffix) || suffix <= 0) return "invalid";
+    const start = Math.max(0, total - suffix);
+    return { start, end: total - 1 };
+  }
+  const start = Number(rawStart);
+  const end = rawEnd ? Math.min(total - 1, Number(rawEnd)) : total - 1;
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= total || start > end) {
+    return "invalid";
+  }
+  return { start, end };
 }
 const ACCESS_COOKIE = "__Secure-foundry-play";
 /** The access cookie for one game: its own path, so each game's cookie only travels with it. */
@@ -269,45 +322,95 @@ async function launchGrant(token: string, env: DeliveryEnv, allowed: string[], s
 }
 /** Foundry Play games on their own host: /<slug>/launch sets the game's access cookie and opens its
  * build at a stable path, whose files browsers keep, so a second launch downloads nothing again. */
-async function playGame(request: Request, env: DeliveryEnv, url: URL, baseHeaders: Record<string, string>, allowed: string[]) {
+async function playGame(
+  request: Request,
+  env: DeliveryEnv,
+  url: URL,
+  baseHeaders: Record<string, string>,
+  allowed: string[],
+  context: ExecutionContext,
+) {
+  const playBase = { ...baseHeaders, "X-Robots-Tag": "noindex" };
   const access = /^\/([a-z0-9-]{3,48})\/(launch|renew)$/.exec(url.pathname);
   if (access) {
     const [, slug, action] = access,
       grant = await launchGrant(url.searchParams.get("t") || "", env, allowed, slug);
-    const headers = new Headers(baseHeaders);
+    const headers = new Headers(playBase);
     headers.append("Set-Cookie", accessCookie(grant));
     if (action === "renew") return new Response(null, { status: 204, headers });
-    headers.set("Location", `/${slug}/${grant.advanced ? "x" : "b"}/${grant.hash}/${grant.entry.split("/").map(encodeURIComponent).join("/")}`);
+    const mode = grant.advanced ? "x" : "b";
+    const prefix = grant.public ? `/${slug}/r/${mode}` : `/${slug}/${mode}`;
+    headers.set("Location", `${prefix}/${grant.hash}/${grant.entry.split("/").map(encodeURIComponent).join("/")}`);
     return new Response(null, { status: 302, headers });
   }
-  const file = /^\/([a-z0-9-]{3,48})\/(b|x)\/([a-f0-9]{24})\/(.*)$/.exec(url.pathname);
-  if (!file) return new Response("Not Found", { status: 404, headers: baseHeaders });
-  const [, slug, mode, hash, rest] = file;
+  const file = /^\/([a-z0-9-]{3,48})\/(r\/)?(b|x)\/([a-f0-9]{24})\/(.*)$/.exec(url.pathname);
+  if (!file) return new Response("Not Found", { status: 404, headers: playBase });
+  const [, slug, publicPrefix, mode, hash, rest] = file;
+  const isPublicRoute = !!publicPrefix;
+  const rangeHeader = request.headers.get("Range");
+  const cacheablePublicAsset = isPublicRoute && !rangeHeader && request.method === "GET";
+  const edgeCache = typeof caches !== "undefined" ? (caches as unknown as { default?: Cache }).default : undefined;
+  const cacheKey = cacheablePublicAsset ? new Request(url.toString(), { method: "GET" }) : null;
+  if (cacheKey && edgeCache) {
+    const hit = await edgeCache.match(cacheKey);
+    if (hit) return hit;
+  }
   const grant = await launchGrant(cookieValue(request, ACCESS_COOKIE), env, allowed, slug).catch(() => {
     throw Error("Open this game from Foundry Play.");
   });
-  if (grant.hash !== hash || (mode === "x") !== grant.advanced)
+  if (grant.hash !== hash || (mode === "x") !== grant.advanced || (isPublicRoute && !grant.public))
     throw Error("This game was updated. Open it again from Foundry Play.");
   const path = rest ? safePath(rest) : grant.entry,
     normalized = path.normalize("NFC"),
-    kind = normalized === PLAY_BROTLI_INDEX ? undefined : gameType(path),
+    kind = normalized === PLAY_BROTLI_INDEX || normalized === PLAY_OFFSET_INDEX ? undefined : gameType(path),
     dir = kind ? await buildDirectory(env.UPLOADS, grant.key) : null,
     entry = dir?.entries.get(normalized);
   if (!kind || !entry || ![0, 8].includes(entry.method))
-    return new Response("This file is not in the game.", { status: 404, headers: baseHeaders });
+    return new Response("This file is not in the game.", { status: 404, headers: playBase });
   const encoding = kind.encoding || (entry.method === 0 && dir?.brotli.has(normalized) ? "br" : undefined);
   const page = kind.type === "text/html" && !encoding,
-    headers = new Headers(baseHeaders);
+    headers = new Headers(playBase);
   headers.set("Content-Type", page ? "text/html; charset=utf-8" : kind.type);
+  headers.set("Cross-Origin-Resource-Policy", page ? "same-site" : "same-origin");
   if (encoding) headers.set("Content-Encoding", encoding);
-  // Files live at a path that changes with every build; keep private so shared caches never hold cookie-gated builds.
-  headers.set("Cache-Control", page ? "no-cache" : "private, max-age=31536000, immutable");
+  // Public free/demo builds use public immutable edge caching on /r/; paid/draft builds stay private.
+  headers.set(
+    "Cache-Control",
+    page
+      ? "no-cache, no-transform"
+      : isPublicRoute
+        ? "public, max-age=31536000, immutable, no-transform"
+        : "private, max-age=31536000, immutable, no-transform",
+  );
   headers.set("Content-Security-Policy", `${playPolicy}; frame-ancestors ${grant.origin}`);
   if (grant.advanced) {
     headers.set("Cross-Origin-Opener-Policy", "same-origin");
     headers.set("Cross-Origin-Embedder-Policy", "require-corp");
   }
-  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
+  const supportsRanges = !encoding && !page && entry.method === 0;
+  if (supportsRanges) headers.set("Accept-Ranges", "bytes");
+  const wireLength = entry.method === 0 ? entry.compressed : entry.size;
+  if (request.method === "HEAD") {
+    if (!page) headers.set("Content-Length", String(wireLength));
+    return new Response(null, { status: 200, headers, ...(encoding ? { encodeBody: "manual" as const } : {}) });
+  }
+  // Member-relative HTTP 206 Partial Content for identity-coded stored assets (audio/video seeking, .pck streaming).
+  if (supportsRanges && rangeHeader) {
+    const parsed = parseSingleRange(rangeHeader, entry.compressed);
+    if (parsed === "invalid") {
+      headers.set("Content-Range", `bytes */${entry.compressed}`);
+      return new Response("Range Not Satisfiable", { status: 416, headers });
+    }
+    if (parsed) {
+      const dataOffset = await entryDataOffset(env.UPLOADS, grant.key, entry);
+      const length = parsed.end - parsed.start + 1;
+      const object = await env.UPLOADS.get(grant.key, { range: { offset: dataOffset + parsed.start, length } });
+      if (!object) throw Error("Build Unavailable.");
+      headers.set("Content-Range", `bytes ${parsed.start}-${parsed.end}/${entry.compressed}`);
+      headers.set("Content-Length", String(length));
+      return new Response(object.body, { status: 206, headers });
+    }
+  }
   const body = await entryBody(env.UPLOADS, grant.key, entry);
   if (path === grant.entry && page) {
     let added = false;
@@ -317,7 +420,12 @@ async function playGame(request: Request, env: DeliveryEnv, url: URL, baseHeader
       .onDocument({ end(end) { if (!added) end.append(tag, { html: true }); } })
       .transform(new Response(body, { status: 200, headers }));
   }
-  return new Response(body, { status: 200, headers, ...(encoding ? { encodeBody: "manual" as const } : {}) });
+  if (!page) headers.set("Content-Length", String(wireLength));
+  const response = new Response(body, { status: 200, headers, ...(encoding ? { encodeBody: "manual" as const } : {}) });
+  if (cacheKey && edgeCache && !page) {
+    context.waitUntil(edgeCache.put(cacheKey, response.clone()));
+  }
+  return response;
 }
 const encoder = new TextEncoder();
 function decode(value: string) {
@@ -449,7 +557,7 @@ export default {
       const match = /^\/(play|download)\/([^/]+)\/(.+)$/.exec(url.pathname);
       // Games never share an origin with downloads or Workbench builds.
       if (env.GAMES_HOST ? url.hostname === env.GAMES_HOST : !match)
-        return await playGame(request, env, url, baseHeaders, allowed);
+        return await playGame(request, env, url, baseHeaders, allowed, context);
       if (!match)
         return new Response("Not Found", { status: 404, headers: baseHeaders });
       const [, placement, token, path] = match,

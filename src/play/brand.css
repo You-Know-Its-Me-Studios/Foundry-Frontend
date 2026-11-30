@@ -118,7 +118,7 @@
   --play-lime-pressed: #a6de10;
   --play-on-lime: #130f1e;
   --play-pink: #ff70cc;
-  --play-red: #ff70cc;
+  --play-red: #ff665e;
   --play-on-red: #130f1e;
   --play-success: #7eecb9;
   --play-warning: #ffc470;
@@ -170,7 +170,7 @@
   --rule-hair: 1px solid var(--play-rule);
   --font-display: var(--play-display);
   --font-sans: var(--play-body);
-  --font-mono: var(--play-body);
+  --font-mono: var(--play-mono);
   --display: var(--play-display);
   --body: var(--play-body);
   --family-portrait-ground: var(--play-lime);
@@ -258,7 +258,7 @@
   --rule-hair: 1px solid var(--play-rule);
   --font-display: var(--play-display);
   --font-sans: var(--play-body);
-  --font-mono: var(--play-body);
+  --font-mono: var(--play-mono);
   --display: var(--play-display);
   --body: var(--play-body);
   --family-portrait-ground: var(--play-text);

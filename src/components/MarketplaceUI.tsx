@@ -531,9 +531,9 @@ export function MarketCheckout({
               "Checkout Unavailable"
             )
           ) : preorder ? (
-            "Confirm Preorder"
+            `Confirm Preorder · ${money(quote.total)}`
           ) : quote.total ? (
-            "Continue to Stripe"
+            `Pay ${money(quote.total)}`
           ) : (
             "Add to Library"
           )}

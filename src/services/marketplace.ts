@@ -91,7 +91,7 @@ export interface CheckoutInput {
   preorderConsent: string;
   purchaseConfirmation?: {
     intentAccepted: true;
-    typedConfirmation: string;
+    typedConfirmation?: string;
     renewalAccepted?: boolean;
     digitalDeliveryAccepted?: boolean;
     deviceFingerprint?: string;

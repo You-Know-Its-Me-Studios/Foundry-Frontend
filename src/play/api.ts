@@ -72,6 +72,8 @@ export type PlayGame = {
   refundPolicyId?: string;
   /** Foundry's content rating; null until the creator picks one. */
   contentRating: ContentRatingView | null;
+  /** Component-level creator-declared AI authorship disclosure. */
+  aiDisclosure?: import("../domain/marketplace").AiAuthorshipDisclosure | null;
 };
 export type PlayCard = PlayGame & {
   creator: PlayCreator;
@@ -88,6 +90,9 @@ export type PlayHome = {
   multiplayer?: PlayCard[];
   onSale?: PlayCard[];
   trending: PlayCard[];
+  trendingStale?: boolean;
+  rising?: PlayCard[];
+  topRated?: PlayCard[];
   newest: PlayCard[];
   genres: PlayGenre[];
   rows: { genre: string; items: PlayCard[] }[];
@@ -138,6 +143,10 @@ export type PlayMeterState =
 export type PlayLaunch = {
   mode: "game" | "demo";
   gameTitle?: string;
+  pricing?: "free" | "paid";
+  price?: number;
+  regularPrice?: number;
+  leaseId?: string;
   advanced: boolean;
   onlineMultiplayer?: boolean;
   voiceAvailable?: boolean;
@@ -228,7 +237,9 @@ export type PlayBrowseQuery = {
   control?: "keyboard" | "gamepad" | "touch";
   loadsFast?: "1";
   mobileOptimized?: "1";
+  aiFilter?: "no-ai" | "no-shipped-generated" | "includes-ai";
   sort?: PlaySort;
+  cursor?: string;
   page?: number;
 };
 
@@ -239,15 +250,20 @@ export const playApi = {
   home: () => request<PlayHome>("/play/home"),
   list: (query: PlayBrowseQuery) => {
     const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== "").map(([key, value]) => [key, String(value)]));
-    return request<{ items: PlayCard[]; page: number; pageSize: number; total: number }>(`/play/games?${params}`);
+    return request<{ items: PlayCard[]; page: number; pageSize: number; total: number; nextCursor?: string | null; trendingStale?: boolean }>(`/play/games?${params}`);
   },
   game: (slug: string) => request<PlayGamePage>(`/play/games/${id(slug)}`),
   achievements: (slug: string) => request<{ total: number; unlockedCount: number; items: PlayPublicAchievement[] }>(`/play/games/${id(slug)}/achievements`),
   leaderboards: (slug: string) => request<{ items: PlayPublicLeaderboardDef[] }>(`/play/games/${id(slug)}/leaderboards`),
   launch: (slug: string, mode: "game" | "demo") => request<PlayLaunch>(`/play/games/${id(slug)}/launch`, "POST", { mode }),
   /** Reports up to a minute of active play; the reply says how much time is left. */
-  heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string, keepalive = false) =>
-    request<{ meter: PlayMeterState }>(`/play/games/${id(slug)}/heartbeat`, "POST", { mode, seconds, session }, keepalive ? { keepalive: true } : {}),
+  heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string, keepalive = false, leaseId?: string) =>
+    request<{ meter: PlayMeterState; superseded?: boolean }>(
+      `/play/games/${id(slug)}/heartbeat`,
+      "POST",
+      { mode, seconds, session, ...(leaseId ? { leaseId } : {}) },
+      keepalive ? { keepalive: true } : {},
+    ),
   /** Lightweight 15s presence ping keeping the 45s live-player clock accurate without metering writes. */
   presence: (slug: string, mode: "game" | "demo" = "game") =>
     request<{ live: boolean }>(`/play/games/${id(slug)}/presence`, "POST", { mode }),
@@ -264,7 +280,7 @@ export const playApi = {
       accepted: true;
       purchaseConfirmation: {
         intentAccepted: true;
-        typedConfirmation: string;
+        typedConfirmation?: string;
         digitalDeliveryAccepted?: boolean;
         deviceFingerprint?: string;
       };
@@ -277,7 +293,7 @@ export const playApi = {
     requestId: string,
     purchaseConfirmation: {
       intentAccepted: true;
-      typedConfirmation: string;
+      typedConfirmation?: string;
       renewalAccepted: true;
       deviceFingerprint?: string;
     }
@@ -285,7 +301,7 @@ export const playApi = {
   cancelPass: () => request<PlayPassStatus>("/play/pass/cancel", "POST", {}),
   resumePass: (purchaseConfirmation: {
     intentAccepted: true;
-    typedConfirmation: string;
+    typedConfirmation?: string;
     renewalAccepted: true;
     deviceFingerprint?: string;
   }) => request<PlayPassStatus>("/play/pass/resume", "POST", { purchaseConfirmation }),
@@ -366,6 +382,7 @@ export type StudioGameInput = Partial<{
   rightsConfirmed: boolean;
   refundPolicyId: string;
   buildNotes: string;
+  aiDisclosure: import("../domain/marketplace").AiAuthorshipDisclosure;
   revision: number;
 }>;
 export type StudioAnalytics = {
@@ -441,11 +458,18 @@ export const supportApi = {
     return request<{ items: StudioOrder[]; nextCursor: string | null }>(`/play/studio/orders?${qs.toString()}`);
   },
 };
+export type PlaySaveConflict = {
+  slot: string;
+  detectedAt: number;
+  guestSave: { bytes: number; updatedAt: number; label: string | null; summary: string | null };
+  accountSave: { bytes: number; updatedAt: number; label: string | null; summary: string | null };
+};
 export type PlaySdkBoot = {
   gameId: string;
   slug: string;
   player: { isSignedIn: boolean; id: string; displayName: string; avatarUrl: string | null };
-  saves: { slot: string; bytes: number; updatedAt: number }[];
+  saves: { slot: string; bytes: number; updatedAt: number; label?: string; summary?: string; revision?: number }[];
+  saveConflicts?: PlaySaveConflict[];
   unlockedAchievements: string[];
   achievements: { key: string; name: string; description: string; icon?: string; hidden: boolean }[];
   multiplayer: Record<string, unknown> | null;
@@ -499,8 +523,18 @@ export const playSdkApi = {
   boot: (slug: string) => request<PlaySdkBoot>(`/play/games/${id(slug)}/sdk/boot`),
   listSaves: (slug: string) => request<{ slots: PlaySaveMeta[] }>(`/play/games/${id(slug)}/sdk/saves`),
   loadSave: (slug: string, slot: string) => request<{ save: PlaySaveRecord | null }>(`/play/games/${id(slug)}/sdk/saves/${id(slot)}`),
-  writeSave: (slug: string, slot: string, data: unknown) =>
-    request<{ ok: boolean; slot: string; bytes: number; bytesUsed: number; updatedAt: number }>(`/play/games/${id(slug)}/sdk/saves/${id(slot)}`, "PUT", { data }),
+  writeSave: (slug: string, slot: string, data: unknown, meta?: { label?: string; summary?: string }) =>
+    request<{ ok: boolean; slot: string; bytes: number; bytesUsed: number; updatedAt: number; revision?: number }>(
+      `/play/games/${id(slug)}/sdk/saves/${id(slot)}`,
+      "PUT",
+      { data, ...(meta?.label ? { label: meta.label } : {}), ...(meta?.summary ? { summary: meta.summary } : {}) },
+    ),
+  resolveSaveConflict: (slug: string, slot: string, choice: "guest" | "account") =>
+    request<{ resolved: boolean; slot: string; choice?: string }>(
+      `/play/games/${id(slug)}/sdk/saves/${id(slot)}/resolve`,
+      "POST",
+      { choice },
+    ),
   deleteSave: (slug: string, slot: string) => request<{ deleted: boolean }>(`/play/games/${id(slug)}/sdk/saves/${id(slot)}`, "DELETE"),
   listUnlocked: (slug: string) => request<{ keys: string[] }>(`/play/games/${id(slug)}/sdk/achievements`),
   unlockAchievement: (slug: string, key: string) =>

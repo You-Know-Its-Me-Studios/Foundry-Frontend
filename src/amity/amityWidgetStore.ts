@@ -47,6 +47,9 @@ export type AmityUsageSummary = {
   packCredits?: number;
   reservedCredits: number;
   reversalDebtCredits: number;
+  monthlyCapCredits?: number | null;
+  monthSpentCredits?: number;
+  capWarning80?: boolean;
   renewalAt?: string;
 };
 
@@ -122,6 +125,19 @@ export function formatCreditBalance(credits: number) {
     return `<${(0.01).toLocaleString(undefined, { minimumFractionDigits: 2 })}`;
   }
   return credits.toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
+
+/** Converts Amity microUSD units (10,000 units = 1 credit = $0.01 processing) to a clear USD display. */
+export function formatAmityUsd(units: number) {
+  const usd = Math.abs(units) / 1_000_000;
+  if (usd > 0 && usd < 0.01) return "<$0.01";
+  return `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function formatCreditsUsd(credits: number) {
+  const usd = Math.abs(credits) * 0.01;
+  if (usd > 0 && usd < 0.01) return "<$0.01";
+  return `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export const amityWidgetApi = {

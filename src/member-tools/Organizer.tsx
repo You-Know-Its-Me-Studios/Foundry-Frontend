@@ -112,46 +112,102 @@ export function OpportunityForm({
 }
 export function SaveOpportunity({ projectId, roleId }: { projectId: string; roleId?: string }) {
   const person = usePerson(),
+    { resources } = useApp(),
     task = useTask();
   const [value, setValue] = useState<Opportunity>();
+  const [savedRecord, setSavedRecord] = useState<Opportunity | null>(null);
   const destination = roleId ? `/projects/${projectId}/roles/${roleId}` : `/projects/${projectId}`;
+  const queryUrl = `${base}/opportunities?project=${encodeURIComponent(projectId)}${roleId ? `&role=${encodeURIComponent(roleId)}` : "&projectOnly=true"}`;
+  const existing = useExpansion(
+    `saved-opportunity:${person?.id || ""}:${projectId}:${roleId || ""}`,
+    () => request<Page>(queryUrl),
+    { enabled: !!person }
+  );
+  const current =
+    savedRecord !== null
+      ? savedRecord.id
+        ? savedRecord
+        : undefined
+      : existing.data?.items.find(row => row.roleId === roleId);
   if (!person)
     return (
       <Link className="button subtle" to={`/sign-in?next=${encodeURIComponent(destination)}`}>
-        Organize Opportunity
+        {roleId ? "Save role" : "Save project"}
       </Link>
     );
+  const toggleSave = () =>
+    void task.run(async () => {
+      if (current) {
+        await request(`${base}/opportunities`, "DELETE", {
+          projectId,
+          ...(roleId ? { roleId } : {})
+        });
+        setSavedRecord({
+          id: "",
+          projectId,
+          roleId,
+          folderId: null,
+          note: "",
+          followUp: null,
+          title: "",
+          available: true,
+          member: false
+        });
+      } else {
+        const res = await request<{ saved: true; id: string }>(`${base}/opportunities`, "PUT", {
+          projectId,
+          ...(roleId ? { roleId } : {}),
+          folderId: null,
+          note: "",
+          followUp: null
+        });
+        setSavedRecord({
+          id: res.id,
+          projectId,
+          roleId,
+          folderId: null,
+          note: "",
+          followUp: null,
+          title: "",
+          available: true,
+          member: false
+        });
+      }
+      resources.invalidate(key => key.includes("opportunities"));
+    });
   return (
     <>
-      <button
-        className="button subtle"
-        type="button"
-        disabled={task.pending}
-        onClick={() =>
-          void task.run(async () => {
-            const result = await request<Page>(
-              `${base}/opportunities?project=${encodeURIComponent(projectId)}${roleId ? `&role=${encodeURIComponent(roleId)}` : "&projectOnly=true"}`
-            );
-            setValue(
-              result.items.find(row => row.roleId === roleId) || {
-                id: "",
-                projectId,
-                roleId,
-                folderId: null,
-                note: "",
-                followUp: null,
-                title: "",
-                available: true,
-                member: false
-              }
-            );
-          })
-        }
-      >
-        Organize Opportunity
-      </button>
+      <div className="actions">
+        <button
+          className="button subtle"
+          type="button"
+          aria-pressed={!!current}
+          disabled={task.pending}
+          onClick={toggleSave}
+        >
+          {current ? "Saved" : roleId ? "Save role" : "Save project"}
+        </button>
+        {current && (
+          <button
+            className="text-link small"
+            type="button"
+            disabled={task.pending}
+            onClick={() => setValue(current)}
+          >
+            Folder &amp; notes
+          </button>
+        )}
+      </div>
       <ErrorBox error={task.error} />
-      {value && <OpportunityForm value={value} onClose={() => setValue(undefined)} />}
+      {value && (
+        <OpportunityForm
+          value={value}
+          onClose={() => {
+            setValue(undefined);
+            void existing.refresh();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -336,9 +392,11 @@ export function OpportunityOrganizer() {
                 <p>
                   {row.member
                     ? "Project Member"
-                    : row.application
-                      ? `Application: ${row.application.status}`
-                      : "No application submitted"}
+                    : !row.available
+                      ? "Filled since you saved it."
+                      : row.application
+                        ? `Application: ${row.application.status}`
+                        : "No application submitted"}
                   {row.invitation ? ` · Invitation: ${row.invitation.status}` : ""}
                   {row.offer ? ` · Offer: ${row.offer.status}` : ""}
                 </p>

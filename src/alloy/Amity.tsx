@@ -377,12 +377,24 @@ type UsageView = {
   packCredits?: number;
   reservedCredits: number;
   reversalDebtCredits: number;
+  monthlyCapCredits?: number | null;
+  monthSpentCredits?: number;
+  capWarning80?: boolean;
   renewalAt?: string;
   ledger?: {
     id: string;
+    requestId?: string;
+    operationId?: string;
     kind: "grant" | "reserve" | "spend" | "release" | "payment-adjustment";
     amountMicroUsd: number;
     releasedMicroUsd?: number;
+    balanceAfterMicroUsd?: number;
+    model?: string;
+    rateCardVersion?: string;
+    inputTokens?: number;
+    outputTokens?: number;
+    conversationId?: string;
+    audience?: string;
     createdAt: string;
   }[];
 };
@@ -514,6 +526,36 @@ export function AmityUsageScreen() {
     { maxAge: 15_000 }
   );
   const usage = state.data;
+  const [capInput, setCapInput] = useState("");
+  const [capBusy, setCapBusy] = useState(false);
+  const [capMessage, setCapMessage] = useState("");
+  useEffect(() => {
+    if (usage?.monthlyCapCredits !== undefined) {
+      setCapInput(usage.monthlyCapCredits === null ? "" : String(usage.monthlyCapCredits));
+    }
+  }, [usage?.monthlyCapCredits]);
+  const saveCap = async (clear = false) => {
+    setCapBusy(true);
+    setCapMessage("");
+    try {
+      const value = clear || !capInput.trim() ? null : Number(capInput.trim());
+      if (value !== null && (!Number.isFinite(value) || value < 1 || value > 100_000)) {
+        setCapMessage("Enter a cap between 1 and 100,000 credits, or leave empty for no cap.");
+        return;
+      }
+      await request<UsageView>("/alloy/amity/spending-cap", "PUT", { monthlyCapCredits: value });
+      await state.refresh();
+      setCapMessage(value === null ? "Monthly spending cap removed." : `Monthly cap saved (${creditAmount(value)} credits / $${(value * 0.01).toFixed(2)}).`);
+    } catch (error) {
+      setCapMessage(error instanceof Error ? error.message : "Could not update spending cap.");
+    } finally {
+      setCapBusy(false);
+    }
+  };
+  const usdLabel = (microUsd: number) => {
+    const usd = Math.abs(microUsd) / 1_000_000;
+    return usd > 0 && usd < 0.01 ? "<$0.01" : `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  };
   return (
     <div className="alloy-amity-page" data-surface="amity">
       <header className="alloy-amity-heading">
@@ -537,7 +579,18 @@ export function AmityUsageScreen() {
               <p>No credits required.</p>
             ) : (
               <>
-                <strong className="amity-balance">{creditAmount(usage.balanceCredits)}</strong>
+                <strong className="amity-balance">
+                  {creditAmount(usage.balanceCredits)}{" "}
+                  <small>({usdLabel(usage.balanceMicroUsd)} processing value)</small>
+                </strong>
+                {usage.capWarning80 && usage.monthlyCapCredits && (
+                  <p role="status">
+                    Monthly spending cap notice: {creditAmount(usage.monthSpentCredits || 0)} of{" "}
+                    {creditAmount(usage.monthlyCapCredits)} credits ($
+                    {((usage.monthSpentCredits || 0) * 0.01).toFixed(2)} of $
+                    {(usage.monthlyCapCredits * 0.01).toFixed(2)}) used this month.
+                  </p>
+                )}
                 <dl className="amity-balance-breakdown">
                   <div>
                     <dt>Included Balance</dt>
@@ -655,6 +708,41 @@ export function AmityUsageScreen() {
               </Link>
             </section>
           )}
+          {!usage.fullAccess && usage.eligible && (
+            <section className="alloy-amity-section" aria-labelledby="amity-cap-heading">
+              <h2 id="amity-cap-heading">Monthly Spending Cap</h2>
+              <p>
+                Set a hard monthly limit on your Amity AI usage. You receive an 80% notice and requests
+                pause at 100% while keeping your draft intact. Spent this month:{" "}
+                <strong>
+                  {creditAmount(usage.monthSpentCredits || 0)} credits ($
+                  {((usage.monthSpentCredits || 0) * 0.01).toFixed(2)})
+                </strong>
+                .
+              </p>
+              <div className="actions">
+                <input
+                  type="number"
+                  min={1}
+                  max={100000}
+                  step={1}
+                  value={capInput}
+                  placeholder="No monthly cap"
+                  aria-label="Monthly spending cap in credits"
+                  onChange={e => setCapInput(e.target.value)}
+                />
+                <button type="button" className="alloy-secondary" disabled={capBusy} onClick={() => void saveCap(false)}>
+                  Save Cap
+                </button>
+                {usage.monthlyCapCredits !== null && usage.monthlyCapCredits !== undefined && (
+                  <button type="button" className="alloy-text-action" disabled={capBusy} onClick={() => void saveCap(true)}>
+                    Remove Cap
+                  </button>
+                )}
+              </div>
+              {capMessage && <p role="status">{capMessage}</p>}
+            </section>
+          )}
           <section className="alloy-amity-section" aria-labelledby="amity-usage-heading">
             <h2 id="amity-usage-heading">Recent Credit Activity</h2>
             {usage.ledger === undefined ? (
@@ -664,8 +752,8 @@ export function AmityUsageScreen() {
             ) : (
               <>
                 <p>
-                  Your latest {usage.ledger.length} credit changes. Credits set aside for a reply
-                  are not spent until the reply uses them.
+                  Your latest {usage.ledger.length} credit changes with reproducible receipt fields
+                  (operation ID, model, tokens, rate card, USD charge, and remaining balance).
                 </p>
                 <ol className="amity-credit-activity">
                   {usage.ledger.map(entry => (
@@ -675,9 +763,26 @@ export function AmityUsageScreen() {
                         <time dateTime={entry.createdAt}>
                           {new Date(entry.createdAt).toLocaleString()}
                         </time>
+                        {entry.kind === "spend" && (
+                          <small>
+                            {[
+                              entry.operationId || entry.requestId ? `Op ${entry.operationId || entry.requestId}` : null,
+                              entry.model ? `Model ${entry.model}` : null,
+                              typeof entry.inputTokens === "number" || typeof entry.outputTokens === "number"
+                                ? `${entry.inputTokens ?? 0} in / ${entry.outputTokens ?? 0} out tokens`
+                                : null,
+                              entry.rateCardVersion ? `Rate ${entry.rateCardVersion}` : null,
+                              typeof entry.balanceAfterMicroUsd === "number"
+                                ? `Remaining ${amityCredits(entry.balanceAfterMicroUsd)} cr (${usdLabel(entry.balanceAfterMicroUsd)})`
+                                : null
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
+                        )}
                       </div>
                       <span>
-                        {amityCredits(entry.amountMicroUsd)} credits
+                        {amityCredits(entry.amountMicroUsd)} credits ({usdLabel(entry.amountMicroUsd)})
                         {entry.kind === "spend" && !!entry.releasedMicroUsd && (
                           <small>
                             {amityCredits(entry.releasedMicroUsd)} unused credits returned

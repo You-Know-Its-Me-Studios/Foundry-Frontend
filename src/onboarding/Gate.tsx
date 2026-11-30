@@ -27,15 +27,31 @@ const permitted = new Set([
   "/marketplace/seller-agreement"
 ]);
 
+const permittedPrefixes = [
+  "/projects",
+  "/people",
+  "/marketplace",
+  "/learning",
+  "/blog",
+  "/help",
+  "/pricing",
+  "/about",
+  "/workspace/projects/new"
+];
+
 export function OnboardingGate({ children }: { children: ReactNode }) {
   const { account, application } = useApp(),
     location = useLocation();
   const path = location.pathname.replace(/\/+$/, "") || "/";
   // Layout and AlloyContent keep their frames mounted while guarding private
-  // outlets during bootstrap. This gate owns only the onboarding redirect.
+  // outlets during bootstrap. Never block first-180s starter lanes (browsing
+  // roles/projects or drafting a private project) behind the multi-step wizard.
+  const isStarterLane =
+    application === "foundry" &&
+    (path === "/" || permittedPrefixes.some(prefix => path === prefix || path.startsWith(`${prefix}/`)));
   if (
     account?.onboardingRequired &&
-    !(application === "foundry" && path === "/") &&
+    !isStarterLane &&
     !permitted.has(path)
   )
     return (

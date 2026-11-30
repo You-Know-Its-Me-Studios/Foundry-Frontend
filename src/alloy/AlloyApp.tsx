@@ -179,7 +179,7 @@ function AlloyContent() {
         <RootFlag name="alloySurface" />
         <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
-          Alloy<span>by Foundry</span>
+          Alloy
         </Link>
         <Empty
           icon={SignIn}

@@ -83,7 +83,7 @@ it("opens from the avatar without navigating and exposes approved identity, prod
   );
   // Family Cue #04: single account ownership line
   expect(menu()?.querySelector(".family-ownership-line")?.textContent).toContain(
-    "One account across all three products"
+    "One account across Foundry, Alloy, Foundry Play & Amity AI"
   );
   expect(
     [...menu()!.querySelectorAll("a:not(.family-switch-item):not(.family-ownership-line a)")].map(

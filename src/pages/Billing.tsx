@@ -863,9 +863,29 @@ type AmityUsageView = {
   includedCredits: number;
   packCredits?: number;
   reservedCredits: number;
+  monthlyCapCredits?: number | null;
+  monthSpentCredits?: number;
+  capWarning80?: boolean;
   membership?: { tier: string; monthlyCredits: number; resetAt: string };
+  ledger?: {
+    id: string;
+    operationId?: string;
+    requestId?: string;
+    kind: string;
+    amountMicroUsd: number;
+    balanceAfterMicroUsd?: number;
+    model?: string;
+    rateCardVersion?: string;
+    inputTokens?: number;
+    outputTokens?: number;
+    createdAt: string;
+  }[];
 };
 const credits = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+const creditsUsd = (value: number) => {
+  const usd = Math.abs(value) * 0.01;
+  return usd > 0 && usd < 0.01 ? "<$0.01" : `$${usd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 /** The member's Amity AI credits, read from the same usage view Alloy shows. */
 function AmityCredits() {
   const person = usePerson();
@@ -875,6 +895,32 @@ function AmityCredits() {
     { enabled: !!person }
   );
   const u = usage.data;
+  const [capInput, setCapInput] = useState("");
+  const [capBusy, setCapBusy] = useState(false);
+  const [capNotice, setCapNotice] = useState("");
+  useEffect(() => {
+    if (u?.monthlyCapCredits !== undefined) {
+      setCapInput(u.monthlyCapCredits === null ? "" : String(u.monthlyCapCredits));
+    }
+  }, [u?.monthlyCapCredits]);
+  const saveCap = async (clear = false) => {
+    setCapBusy(true);
+    setCapNotice("");
+    try {
+      const value = clear || !capInput.trim() ? null : Number(capInput.trim());
+      if (value !== null && (!Number.isFinite(value) || value < 1 || value > 100_000)) {
+        setCapNotice("Enter a cap between 1 and 100,000 credits, or leave blank for no cap.");
+        return;
+      }
+      await request<AmityUsageView>("/alloy/amity/spending-cap", "PUT", { monthlyCapCredits: value });
+      await usage.refresh();
+      setCapNotice(value === null ? "Monthly spending cap removed." : `Monthly cap set to ${credits(value)} credits (${creditsUsd(value)}).`);
+    } catch (error) {
+      setCapNotice(error instanceof Error ? error.message : "Could not save spending cap.");
+    } finally {
+      setCapBusy(false);
+    }
+  };
   return (
     <PricingCard
       titleBadge="Amity AI Credits"
@@ -882,10 +928,16 @@ function AmityCredits() {
       priceLabel={
         !u ? (usage.error ? "Unavailable" : "…") : u.fullAccess ? "Included" : u.eligible ? credits(u.balanceCredits) : "0"
       }
-      priceSuffix={u && !u.fullAccess && u.eligible ? "available" : undefined}
+      priceSuffix={u && !u.fullAccess && u.eligible ? `credits (${creditsUsd(u.balanceCredits)}) available` : undefined}
     >
       <ErrorBox error={usage.error} retry={() => void usage.refresh()} />
       {u && !u.enabled && <p className="small muted">Amity AI is not available right now.</p>}
+      {u?.capWarning80 && u.monthlyCapCredits && (
+        <p className="info-box" role="status">
+          Monthly spending cap notice: {credits(u.monthSpentCredits || 0)} of {credits(u.monthlyCapCredits)} credits (
+          {creditsUsd(u.monthSpentCredits || 0)} / {creditsUsd(u.monthlyCapCredits)}) used this month.
+        </p>
+      )}
       {u?.enabled && !u.fullAccess && u.eligible && (
         <p className="small muted">
           Each Amity AI reply is charged for what it actually uses, at Anthropic’s per-token prices:
@@ -894,36 +946,35 @@ function AmityCredits() {
         </p>
       )}
       {u?.fullAccess ? (
-        <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
+        <p>Your existing full access includes Amity AI without a monthly credit limit.</p>
       ) : u && !u.eligible ? (
-        <>
-          <p>Verify your account email to get 25 free credits each month (Fast mode).</p>
-          <Link className="text-link" to="/pricing">
-            Compare Memberships
-          </Link>
-        </>
+        <p>Verify your account email to unlock 25 free monthly Amity AI credits on Fast mode.</p>
       ) : u?.membership ? (
         <dl className="compact-definition">
           <div>
-            <dt>Monthly Allowance</dt>
-            <dd>{credits(u.membership.monthlyCredits)}</dd>
+            <dt>Included Monthly Credits</dt>
+            <dd>{credits(u.membership.monthlyCredits)} ({creditsUsd(u.membership.monthlyCredits)})</dd>
           </div>
           <div>
             <dt>Included Remaining</dt>
-            <dd>{credits(u.includedCredits)}</dd>
+            <dd>{credits(u.includedCredits)} ({creditsUsd(u.includedCredits)})</dd>
           </div>
           {!!u.packCredits && (
             <div>
-              <dt>Pack Credits (Never Expire)</dt>
-              <dd>{credits(u.packCredits)}</dd>
+              <dt>Purchased Pack Credits</dt>
+              <dd>{credits(u.packCredits)} ({creditsUsd(u.packCredits)})</dd>
             </div>
           )}
           {u.reservedCredits > 0 && (
             <div>
               <dt>Reserved for Requests</dt>
-              <dd>{credits(u.reservedCredits)}</dd>
+              <dd>{credits(u.reservedCredits)} ({creditsUsd(u.reservedCredits)})</dd>
             </div>
           )}
+          <div>
+            <dt>Spent This Month</dt>
+            <dd>{credits(u.monthSpentCredits || 0)} ({creditsUsd(u.monthSpentCredits || 0)})</dd>
+          </div>
           <div>
             <dt>Resets</dt>
             <dd>
@@ -934,27 +985,80 @@ function AmityCredits() {
       ) : null}
       {u && !u.fullAccess && u.eligible && (
         <div className="billing-amity-packs">
+          <h3>Monthly Spending Cap</h3>
+          <p className="small muted">
+            Hard monthly ceiling in credits (1 credit = $0.01 processing). Alerts at 80% and pauses at 100%.
+          </p>
+          <div className="actions">
+            <input
+              type="number"
+              min={1}
+              max={100000}
+              step={1}
+              value={capInput}
+              placeholder="No monthly cap"
+              aria-label="Monthly Amity AI spending cap in credits"
+              onChange={e => setCapInput(e.target.value)}
+            />
+            <button type="button" className="button subtle small" disabled={capBusy} onClick={() => void saveCap(false)}>
+              Save Cap
+            </button>
+            {u.monthlyCapCredits !== null && u.monthlyCapCredits !== undefined && (
+              <button type="button" className="button subtle small" disabled={capBusy} onClick={() => void saveCap(true)}>
+                Remove Cap
+              </button>
+            )}
+          </div>
+          {capNotice && <p className="small" role="status">{capNotice}</p>}
           <h3>Buy Credit Pack</h3>
-          <p className="small muted">One-time purchase. Pack credits never expire and are used after your monthly credits.</p>
+          <p className="small muted">
+            One-time purchase (250 credits for $5 = $0.02/credit; 600 credits for $10 = $0.0167/credit,
+            covering $0.01/credit provider processing plus platform overhead). Credits never expire while
+            operating; unused paid pack credits are refundable if Amity AI winds down.
+          </p>
           <div className="actions">
             <PurchaseButton
               kind="amity-pack-5"
-              title="250 Credits · $5"
+              title="Buy 250 Credits · $5"
               className="button subtle small"
               onComplete={() => void usage.refresh()}
             />
             <PurchaseButton
               kind="amity-pack-10"
-              title="600 Credits · $10"
+              title="Buy 600 Credits · $10"
               className="button subtle small"
               onComplete={() => void usage.refresh()}
             />
           </div>
         </div>
       )}
+      {u?.ledger && u.ledger.filter(row => row.kind === "spend").length > 0 && (
+        <details className="billing-amity-receipts">
+          <summary>Recent Amity AI Run Receipts ({u.ledger.filter(row => row.kind === "spend").length})</summary>
+          <ul className="small">
+            {u.ledger.filter(row => row.kind === "spend").slice(0, 10).map(row => (
+              <li key={row.id}>
+                <strong>{credits(Math.abs(row.amountMicroUsd) / 10_000)} cr ({creditsUsd(Math.abs(row.amountMicroUsd) / 10_000)})</strong>
+                {" · "}
+                {[
+                  row.operationId || row.requestId ? `Op ${row.operationId || row.requestId}` : null,
+                  row.model || null,
+                  typeof row.inputTokens === "number" || typeof row.outputTokens === "number"
+                    ? `${row.inputTokens ?? 0} in / ${row.outputTokens ?? 0} out`
+                    : null,
+                  row.rateCardVersion || null,
+                  typeof row.balanceAfterMicroUsd === "number"
+                    ? `Bal ${credits(row.balanceAfterMicroUsd / 10_000)} cr`
+                    : null
+                ].filter(Boolean).join(" · ")}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       {u && (u.fullAccess || u.eligible) && (
-        <Link className="text-link" to="/alloy/amity/usage" target="_blank">
-          Open Amity AI in Alloy ↗
+        <Link className="text-link" to="/alloy/amity/usage">
+          Open Amity AI Usage in Alloy
         </Link>
       )}
     </PricingCard>

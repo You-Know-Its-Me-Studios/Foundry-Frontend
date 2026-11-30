@@ -292,7 +292,6 @@ function PassManagement() {
                       () =>
                         playApi.resumePass({
                           intentAccepted: true,
-                          typedConfirmation: payload.typedConfirmation,
                           renewalAccepted: true,
                           ...(payload.deviceFingerprint ? { deviceFingerprint: payload.deviceFingerprint } : {})
                         }),

@@ -40,6 +40,7 @@ import { useSearchParams } from "react-router-dom";
 import { MagnifyingGlass, X } from "@/components/icons";
 import { useApp } from "../app/state";
 import { useExpansion } from "../app/expansion";
+import { request } from "../services/api";
 import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
 import { COMPENSATION_KINDS } from "../domain/validation";
@@ -155,6 +156,58 @@ export function Discovery({ people = false }: { people?: boolean }) {
     </Field>
   );
   const filterCount = searchSummary(params.toString()).filter(f => f.key !== "search").length;
+  const matchMode = !people && params.get("mode") === "match";
+  const matchDiscipline = params.get("discipline") || params.get("disciplines")?.split(",")[0] || "";
+  const matchCompensation = params.get("compensation") || "";
+  const matchMaxHoursRaw = params.get("hours") || "";
+  const matchMaxHours = /^\d+$/.test(matchMaxHoursRaw) ? Number(matchMaxHoursRaw) : undefined;
+  const roleMatchQuery = useExpansion(
+    `role-matches:${matchDiscipline}:${matchCompensation}:${matchMaxHours || ""}`,
+    () => {
+      const sp = new URLSearchParams();
+      if (matchDiscipline) sp.set("discipline", matchDiscipline);
+      if (matchCompensation) sp.set("compensation", matchCompensation);
+      if (matchMaxHours) sp.set("maxHours", String(matchMaxHours));
+      return request<{
+        items: {
+          roleId: string;
+          roleTitle: string;
+          discipline: string;
+          projectId: string;
+          projectName: string;
+          projectTagline: string;
+          stage: string;
+          reasons: string[];
+          href: string;
+        }[];
+        counterfactuals: {
+          totalOpenRoles: number;
+          ifBroadenedHours: number;
+          ifAnyCompensation: number;
+          ifAnyDiscipline: number;
+        };
+      }>(`/discovery/role-matches${sp.toString() ? `?${sp.toString()}` : ""}`);
+    },
+    { enabled: !people && (matchMode || (!pending && !!result && result.items.length === 0)) }
+  );
+  const counterfactualHint = (() => {
+    const cf = roleMatchQuery.data?.counterfactuals;
+    if (!cf) return null;
+    const hints: string[] = [];
+    if (matchMaxHours && cf.ifBroadenedHours > 0) {
+      hints.push(`Widening weekly hours shows ${cf.ifBroadenedHours} open ${cf.ifBroadenedHours === 1 ? "role" : "roles"}.`);
+    }
+    if (matchCompensation && cf.ifAnyCompensation > 0) {
+      hints.push(`Including all compensation types shows ${cf.ifAnyCompensation} open ${cf.ifAnyCompensation === 1 ? "role" : "roles"}.`);
+    }
+    if (matchDiscipline && cf.ifAnyDiscipline > 0) {
+      hints.push(`Broadening discipline shows ${cf.ifAnyDiscipline} open ${cf.ifAnyDiscipline === 1 ? "role" : "roles"}.`);
+    }
+    if (!hints.length && cf.totalOpenRoles > 0) {
+      hints.push(`${cf.totalOpenRoles} open ${cf.totalOpenRoles === 1 ? "role is" : "roles are"} recruiting across Foundry right now.`);
+    }
+    return hints.join(" ");
+  })();
   return (
     <RelatedData related={result?.related}>
       <PageFrame className={`browse-page${people ? " browse-people-page" : ""}`}>
@@ -494,6 +547,45 @@ export function Discovery({ people = false }: { people?: boolean }) {
           </span>
 
           <div>
+            {matchMode && (
+              <section className="panel" aria-label="Matched open roles" style={{ marginBottom: "1rem" }}>
+                <div className="section-heading">
+                  <h2>Recommended Open Roles</h2>
+                  <button type="button" className="text-link small" onClick={() => set("mode", "")}>
+                    Exit role match view
+                  </button>
+                </div>
+                {roleMatchQuery.loading && !roleMatchQuery.data ? (
+                  <p className="small muted">Finding open roles that fit your filters…</p>
+                ) : roleMatchQuery.data?.items.length ? (
+                  <ul className="plain-list">
+                    {roleMatchQuery.data.items.map(match => (
+                      <li key={match.roleId} className="row-between" style={{ paddingBlock: "0.5rem", borderBottom: "1px solid var(--border-subtle, rgba(255,255,255,0.08))" }}>
+                        <div>
+                          <strong>
+                            <Link to={match.href}>{match.roleTitle}</Link>
+                          </strong>{" "}
+                          <span className="muted">on {match.projectName}</span>
+                          {match.reasons.length > 0 && (
+                            <p className="small muted" style={{ margin: "0.2rem 0 0" }}>
+                              {match.reasons.join(" · ")}
+                            </p>
+                          )}
+                        </div>
+                        <Link className="button subtle small" to={match.href}>
+                          Inspect role
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="small muted">
+                    No open roles match your current discipline, hours, and compensation filters.{" "}
+                    {counterfactualHint || "Adjust any filter to expand matches."}
+                  </p>
+                )}
+              </section>
+            )}
             {error && (
               <>
                 <ErrorBox error={error} />
@@ -522,7 +614,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                       : "Try another skill or a wider weekly commitment."
                     : !filterCount && !params.get("search")
                       ? "Share what you're building in 30 seconds, or open roles when you're ready for collaborators."
-                      : "Try fewer filters or a broader search."
+                      : counterfactualHint || "Try fewer filters or a broader search."
                 }
                 action={
                   !filterCount && !params.get("search") ? (

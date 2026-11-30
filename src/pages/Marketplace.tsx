@@ -237,6 +237,14 @@ export function Marketplace() {
                 ))}
               </select>
             </Field>
+            <Field label="AI Authorship (Creator-declared)">
+              <select value={params.get("aiFilter") || ""} onChange={e => set("aiFilter", e.target.value)}>
+                <option value="">All Listings</option>
+                <option value="no-ai">No AI Declared</option>
+                <option value="no-shipped-generated">No Shipped AI-Generated Assets</option>
+                <option value="includes-ai">Includes AI Involvement</option>
+              </select>
+            </Field>
             {codingFilters && (
               <BrowseFilterSection
                 label="Coding Assistant Tools"

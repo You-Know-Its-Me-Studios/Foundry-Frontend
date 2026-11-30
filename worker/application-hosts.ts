@@ -15,8 +15,11 @@ interface PlayPublicMeta {
   imagePath?: string | null;
   imageWidth?: number | null;
   imageHeight?: number | null;
+  imageType?: string | null;
+  imageAlt?: string | null;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | null;
+  ssrHtml?: string | null;
 }
 
 const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password|onboarding)\/?$/;
@@ -42,6 +45,9 @@ async function fetchPlayMeta(request: Request, url: URL, env?: ApplicationShellE
   try {
     const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/play/public/meta`);
     endpoint.searchParams.set("path", url.pathname);
+    if (url.pathname === "/search" && [...url.searchParams.keys()].length > 0) {
+      endpoint.searchParams.set("hasFilters", "1");
+    }
     const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
     const res = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(2500) });
     if (!res.ok) return null;
@@ -62,6 +68,8 @@ function playHead(
     image: string;
     imageWidth: number;
     imageHeight: number;
+    imageType: string;
+    imageAlt: string;
     noindex: boolean;
     jsonLd: Record<string, unknown> | null;
   },
@@ -70,6 +78,8 @@ function playHead(
   const description = escapeAttribute(resolved.description);
   const page = escapeAttribute(resolved.canonical);
   const card = escapeAttribute(resolved.image);
+  const imageType = escapeAttribute(resolved.imageType);
+  const imageAlt = escapeAttribute(resolved.imageAlt);
   const isStudio = /^\/(?:play\/)?studio(?:\/|$)/i.test(url.pathname);
   const parts = [
     `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg" />`,
@@ -94,6 +104,8 @@ function playHead(
     `<meta property="og:type" content="website" />`,
     `<meta property="og:url" content="${page}" />`,
     `<meta property="og:image" content="${card}" />`,
+    `<meta property="og:image:type" content="${imageType}" />`,
+    `<meta property="og:image:alt" content="${imageAlt}" />`,
     `<meta property="og:image:width" content="${resolved.imageWidth}" />`,
     `<meta property="og:image:height" content="${resolved.imageHeight}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
@@ -129,7 +141,7 @@ Before scaffolding, validating, or publishing, verify you have the newest @found
 ## Core Constraints
 1. Bundle everything locally with relative paths (./assets/...). Zero external URLs, CDN scripts, Google Fonts, raw WebSockets, or WebRTC.
 2. Put index.html and foundry-play.json (schema: https://play.joinfoundry.xyz/schemas/play-manifest-v1.json) at the ZIP root.
-3. Budgets: <= 5 MB compressed initial boot ("Loads Fast" badge; excludes lazy-loaded 3D models/audio/textures), <= 15 MB recommended, <= 30 MB hard initial boot cap, <= 250 MB total, <= 30 MB per file, <= 1,500 files, ready within 15s.
+3. Budgets: <= 2.0 MB compressed initial boot ("Loads Fast" badge; warning at 1.6 MB; excludes lazy-loaded 3D models/audio/textures), <= 30 MB hard initial boot cap, <= 500 MB total, <= 30 MB per file, <= 10,000 files, ready within 15s.
 4. Export uncompressed by default; Play repackages uploads (<= 128 MB) with Brotli automatically (quality 11 for text/code <= 2 MB, quality 6 for larger text, quality 9 for binary <= 256 KB, quality 5 for binary > 256 KB).
 5. Package X-Ray inspects every build: normal minified web-game JS bundles are allowed (not flagged as obfuscation), and URLs inside source code comments and Foundry's $schema are ignored.
 6. Call await FoundryPlay.init(), report sdk.lifecycle.loadingProgress(0..1), call sdk.lifecycle.ready(), halt rendering/audio on onPause, clamp DPR with Math.min(window.devicePixelRatio || 1, sdk.system.getHints().maxDpr), and obey sdk.system.isMuted() / onMuteChange().
@@ -160,16 +172,19 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
       { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } },
     );
   }
-  if (url.pathname === "/sitemap.xml") {
+  const sitemapShard = /^\/sitemap(?:-([1-9]\d*))?\.xml$/.exec(url.pathname);
+  if (sitemapShard) {
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
     if (!env?.API_BASE_URL) {
       return new Response("Sitemap temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
     }
     try {
-      const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/play/public/sitemap.xml`);
+      const shardSuffix = sitemapShard[1] ? `-${sitemapShard[1]}` : "";
+      const endpoint = new URL(`${env.API_BASE_URL.replace(/\/+$/, "")}/play/public/sitemap${shardSuffix}.xml`);
       const headers = await publicReadHeaders(endpoint, request, env.PAYMENT_JOB_SECRET);
       headers.set("Accept", "application/xml");
       const upstream = await fetch(endpoint, { headers, redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(5000) });
+      if (upstream.status === 404) return new Response("Not Found\n", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
       if (!upstream.ok) {
         return new Response("Sitemap temporarily unavailable.\n", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "60" } });
       }
@@ -195,9 +210,16 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   ]);
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
-  if (/^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname) && url.searchParams.get("isolated") !== "0") {
-    response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
-    response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+  const isPlayLaunchPage = /^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname);
+  if (isPlayLaunchPage) {
+    response.headers.set(
+      "Permissions-Policy",
+      'cross-origin-isolated=(self "https://games.joinfoundry.xyz"), fullscreen=(self "https://games.joinfoundry.xyz"), gamepad=(self "https://games.joinfoundry.xyz"), autoplay=(self "https://games.joinfoundry.xyz")',
+    );
+    if (url.searchParams.get("isolated") !== "0") {
+      response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
+      response.headers.set("Cross-Origin-Embedder-Policy", "require-corp");
+    }
   }
 
   const roomCode = (url.searchParams.get("room") || "").trim().toUpperCase();
@@ -215,7 +237,10 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/play/share-card.png`;
   const imageWidth = validCover && meta?.imageWidth ? meta.imageWidth : 1200;
   const imageHeight = validCover && meta?.imageHeight ? meta.imageHeight : 630;
-  const noindex = !!meta?.noindex || hasRoomInvite || /^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname);
+  const imageType = meta?.imageType || (validCover ? "image/webp" : "image/png");
+  const imageAlt = meta?.imageAlt || title;
+  const filteredSearch = url.pathname === "/search" && [...url.searchParams.keys()].length > 0;
+  const noindex = !!meta?.noindex || hasRoomInvite || isPlayLaunchPage || filteredSearch;
   if (hasRoomInvite) {
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
@@ -239,9 +264,16 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
     .on("head", {
       element: element => {
         element.append(
-          playHead(url, { title, description, canonical, image, imageWidth, imageHeight, noindex, jsonLd: meta?.jsonLd || null }),
+          playHead(url, { title, description, canonical, image, imageWidth, imageHeight, imageType, imageAlt, noindex, jsonLd: meta?.jsonLd || null }),
           { html: true },
         );
+      },
+    })
+    .on("#root", {
+      element: element => {
+        if (meta?.ssrHtml && !isPlayLaunchPage) {
+          element.setInnerContent(meta.ssrHtml, { html: true });
+        }
       },
     })
     .transform(response);

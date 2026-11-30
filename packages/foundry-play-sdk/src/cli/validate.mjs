@@ -3,12 +3,12 @@ import { extname, join, posix, resolve } from "node:path";
 import { brotliCompressSync, constants as zlibConstants, inflateRawSync } from "node:zlib";
 
 export const LIMITS = {
-  fastBootBytes: 5 * 1024 * 1024,
-  warnBootBytes: 15 * 1024 * 1024,
-  maxBootBytes: 30 * 1024 * 1024,
-  maxTotalBytes: 250 * 1024 * 1024,
-  maxSingleFileBytes: 30 * 1024 * 1024,
-  maxFileCount: 1500,
+  fastBootBytes: 2_000_000,
+  warnBootBytes: 1_600_000,
+  maxBootBytes: 30_000_000,
+  maxTotalBytes: 500_000_000,
+  maxSingleFileBytes: 30_000_000,
+  maxFileCount: 10_000,
 };
 
 export const ALLOWED_EXTENSIONS = new Set([

@@ -1,8 +1,6 @@
-export const PURCHASE_CONFIRMATION_PHRASE = "CONFIRM";
-
 export type PurchaseConfirmationPayload = {
   intentAccepted: true;
-  typedConfirmation: string;
+  typedConfirmation?: string;
   renewalAccepted?: boolean;
   digitalDeliveryAccepted?: boolean;
   deviceFingerprint?: string;
@@ -49,8 +47,4 @@ export function collectBrowserDeviceFingerprint(): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-export function isTypedConfirmationValid(value: string): boolean {
-  return value.trim().toUpperCase() === PURCHASE_CONFIRMATION_PHRASE;
 }

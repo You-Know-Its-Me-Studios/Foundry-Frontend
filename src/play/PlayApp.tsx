@@ -20,7 +20,7 @@ import {
   UsersThree
 } from "@/components/icons";
 import { useApp } from "../app/state";
-import { setThemePreference, useTheme, type ThemePreference } from "../app/theme";
+import { useTheme, type ThemePreference } from "../app/theme";
 import {
   FamilyAccountPortrait,
   FamilyOwnershipLine,
@@ -143,7 +143,7 @@ function ArcadeSearchStrip() {
   return (
     <header className="play-arcade-strip">
       <div className="play-arcade-strip-inner">
-        <Link className="play-top-brand" to={playPath("/")} aria-label="Foundry Play Arcade">
+        <Link className="play-top-brand" to={playPath("/")} aria-label="Foundry Play">
           <PlayWordmark decorative />
         </Link>
 
@@ -168,7 +168,6 @@ function ArcadeSearchStrip() {
               <span className="play-num">{durationLabel(free.remaining)}</span> free
             </Link>
           )}
-          <AmityHeaderButton surface="play" />
           {profile ? (
             <Link
               className="play-icon-button play-top-notices"
@@ -242,10 +241,10 @@ function ArcadeBottomDock() {
 
   return (
     <div className="play-dock-wrap" ref={dockRef}>
-      <nav className="play-dock" aria-label="Arcade navigation">
+      <nav className="play-dock" aria-label="Foundry Play navigation">
         <NavLink className="play-dock-item" to={playPath("/")} end>
           <GameController size={20} aria-hidden="true" />
-          <span>Arcade</span>
+          <span>Games</span>
         </NavLink>
         <NavLink className="play-dock-item" to={playPath("/rooms")}>
           <UsersThree size={20} aria-hidden="true" />
@@ -348,7 +347,26 @@ function StudioShell({ children }: { children: React.ReactNode }) {
 
   const profile = me?.signedIn ? me.profile : null;
   const publisherName = profile?.foundryName || profile?.name || account?.email || null;
-  const resolvedTheme = theme.value === 1 ? "dark" : "light";
+  // Isolate Play Studio's theme switch from Foundry/Alloy's account theme preference.
+  const [studioPref, setStudioPref] = useState<ThemePreference>(() => {
+    try {
+      const saved = window.localStorage.getItem("foundry.play-studio-theme");
+      return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
+    } catch {
+      return "system";
+    }
+  });
+  const updateStudioPref = (next: ThemePreference) => {
+    setStudioPref(next);
+    try {
+      window.localStorage.setItem("foundry.play-studio-theme", next);
+    } catch {
+      // Ignore storage errors in private browsing.
+    }
+  };
+  const systemDark = typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+  const resolvedTheme =
+    studioPref === "dark" ? "dark" : studioPref === "light" ? "light" : systemDark || theme.value === 1 ? "dark" : "light";
   const studioPath = location.pathname.replace(/^\/play(?=\/)/, "");
   const current =
     STUDIO_DESTINATIONS.find(item => item.to !== "/studio" && studioPath.startsWith(item.to))?.to || "/studio";
@@ -373,7 +391,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
     >
       <header className="studio-context-strip">
         <div className="studio-context-inner">
-          <Link className="studio-brand" to={playPath("/studio")} aria-label="Play Studio">
+          <Link className="studio-brand" to={playPath("/studio")} aria-label="Foundry Play Studio">
             <PlayWordmark decorative />
             <span className="studio-brand-title">Studio</span>
           </Link>
@@ -389,9 +407,9 @@ function StudioShell({ children }: { children: React.ReactNode }) {
                 <button
                   key={pref}
                   type="button"
-                  aria-pressed={theme.preference === pref}
-                  className={theme.preference === pref ? "is-active" : undefined}
-                  onClick={() => setThemePreference(pref)}
+                  aria-pressed={studioPref === pref}
+                  className={studioPref === pref ? "is-active" : undefined}
+                  onClick={() => updateStudioPref(pref)}
                 >
                   {pref[0].toUpperCase() + pref.slice(1)}
                 </button>
@@ -399,7 +417,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <Link className="studio-live-link" to={playPath("/")}>
-              Arcade <ArrowUpRight size={15} aria-hidden="true" />
+              Foundry Play <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
 
             <AmityHeaderButton surface="play-studio" />
@@ -481,13 +499,15 @@ function Footer() {
       <div className="play-footer-inner">
         <div className="play-footer-brand">
           <PlayWordmark decorative />
-          <span className="play-footer-parent">Browser games that start in seconds. Nothing to install.</span>
+          <span className="play-footer-parent">
+            Browser games that start in seconds. Nothing to install. · A product of You Know Its Me Studios.
+          </span>
         </div>
         <nav aria-label="About Foundry Play">
           <Link to={playPath("/search")}>All Games</Link>
           <Link to={playPath("/rooms")}>Rooms</Link>
           <Link to={playPath("/play-pass")}>Play Pass</Link>
-          <Link to={playPath("/studio")}>Play Studio</Link>
+          <Link to={playPath("/studio")}>Publish a game</Link>
           <Link to={playPath("/help")}>Help</Link>
           <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
           <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
@@ -505,7 +525,7 @@ function NotFound() {
         title="Page not found"
         action={
           <Link className="play-button play-button-accent" to={playPath("/")}>
-            Back to Arcade
+            Back to Foundry Play
           </Link>
         }
       >
@@ -549,7 +569,7 @@ export function PlayApp() {
   useEffect(() => {
     if (isFullscreenPlayer) return;
     if (isStudioRoute) {
-      document.title = "Play Studio";
+      document.title = "Foundry Play Studio";
     } else if (!/^\/(?:play\/)?games\/[^/]+/i.test(location.pathname)) {
       document.title = "Foundry Play";
     }
@@ -622,7 +642,6 @@ export function PlayApp() {
           </main>
           <Footer />
           <ArcadeBottomDock />
-          <AmityWidgetHost surface="play" />
         </div>
       </MeContext.Provider>
     </PlaySurface.Provider>

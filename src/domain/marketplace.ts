@@ -93,6 +93,18 @@ export interface UpdatePolicy {
   kind: "purchased-release" | "one-year" | "all-updates" | "major-version";
   majorVersion: string;
 }
+export type AiComponentLevel = "none" | "assisted" | "generated";
+export type AiCatalogFilter = "all" | "no-ai" | "no-shipped-generated" | "includes-ai";
+export interface AiAuthorshipDisclosure {
+  visuals: AiComponentLevel;
+  audioVoice: AiComponentLevel;
+  textCode: AiComponentLevel;
+  liveGeneration: boolean;
+  devAssistanceOnly: boolean;
+  humanReviewScope?: string;
+  provenance: "creator-declared";
+  updatedAt?: string;
+}
 export interface MarketProduct {
   id: string;
   marketplace: true;
@@ -145,6 +157,8 @@ export interface MarketProduct {
   rating?: MarketRating;
   /** Foundry's content rating; absent until the creator picks one. */
   contentRating?: ContentRatingView | null;
+  /** Component-level creator-declared AI authorship disclosure. */
+  aiDisclosure?: AiAuthorshipDisclosure | null;
 }
 export type MarketProductInput = Omit<
   MarketProduct,
@@ -422,6 +436,7 @@ export interface MarketSearch {
   minimumRating?: number;
   agents?: CodingAgent[];
   windows?: WindowsVersion[];
+  aiFilter?: AiCatalogFilter;
   sort?: "recent" | "price-low" | "title" | "rating";
 }
 export interface MarketPage<T> {

@@ -139,7 +139,7 @@ describe("Foundry Play edge & delivery fixes", () => {
     );
     expect(shader.status).toBe(200);
     expect(shader.headers.get("Content-Type")).toBe("text/plain");
-    expect(shader.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable");
+    expect(shader.headers.get("Cache-Control")).toBe("private, max-age=31536000, immutable, no-transform");
     expect(await shader.text()).toBe("void main() {}");
 
     const atlas = await deliveryWorker.fetch(
@@ -192,7 +192,7 @@ describe("Foundry Play edge & delivery fixes", () => {
       ctx,
     );
     expect(jsRes.status).toBe(200);
-    expect(jsRes.headers.get("Content-Type")).toBe("application/javascript");
+    expect(jsRes.headers.get("Content-Type")).toBe("text/javascript; charset=utf-8");
     expect(jsRes.headers.get("Content-Encoding")).toBe("br");
     const bodyBuf = Buffer.from(await jsRes.arrayBuffer());
     expect(brotliDecompressSync(bodyBuf).toString("utf8")).toBe(rawJs);
@@ -218,5 +218,46 @@ describe("Foundry Play edge & delivery fixes", () => {
     const body = await llms.text();
     expect(body).toContain("Foundry Play SDK");
     expect(body).toContain("https://api.joinfoundry.xyz/mcp/public");
+  });
+
+  it("supports HTTP 206 byte ranges on stored assets, worker-src self CSP, X-Robots-Tag noindex, and HEAD Content-Length", async () => {
+    const token = launchToken();
+    const cookie = `__Secure-foundry-play=${token}`;
+    const ctx: any = { waitUntil: vi.fn() };
+
+    const partial = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/sprites/hero.atlas`, {
+        headers: { Cookie: cookie, Range: "bytes=0-3" },
+      }),
+      deliveryEnv,
+      ctx,
+    );
+    expect(partial.status).toBe(206);
+    expect(partial.headers.get("Accept-Ranges")).toBe("bytes");
+    expect(partial.headers.get("Content-Range")).toBe("bytes 0-3/8");
+    expect(partial.headers.get("X-Robots-Tag")).toBe("noindex");
+    expect(partial.headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
+    expect(partial.headers.get("Content-Security-Policy")).toContain("worker-src 'self' blob:");
+    expect(await partial.text()).toBe("hero");
+
+    const oob = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/sprites/hero.atlas`, {
+        headers: { Cookie: cookie, Range: "bytes=999-1000" },
+      }),
+      deliveryEnv,
+      ctx,
+    );
+    expect(oob.status).toBe(416);
+
+    const headRes = await deliveryWorker.fetch(
+      new Request(`https://games.joinfoundry.xyz/neon-drift/b/${hash}/sprites/hero.atlas`, {
+        method: "HEAD",
+        headers: { Cookie: cookie },
+      }),
+      deliveryEnv,
+      ctx,
+    );
+    expect(headRes.status).toBe(200);
+    expect(headRes.headers.get("Content-Length")).toBe("8");
   });
 });

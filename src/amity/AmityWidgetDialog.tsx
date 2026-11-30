@@ -24,7 +24,9 @@ import {
   amityWidgetApi,
   closeAmityWidget,
   formatAmityCredits,
+  formatAmityUsd,
   formatCreditBalance,
+  formatCreditsUsd,
   type AmityMode,
   type AmityQuote,
   type AmityStatus,
@@ -778,16 +780,17 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
           <form className="amity-widget-composer" onSubmit={e => void submit(e)}>
             {usage && !usage.eligible && (
               <div className="amity-widget-notice" role="status">
-                <span>Amity AI credits are unavailable on this account.</span>{" "}
-                {pricingHref.startsWith("http") ? (
-                  <a href={pricingHref} target="_blank" rel="noopener noreferrer">
-                    Compare Plans
-                  </a>
-                ) : (
-                  <Link to={pricingHref} onClick={closeAmityWidget}>
-                    Compare Plans
-                  </Link>
-                )}
+                <span>Amity AI credits are unavailable on this account.</span>
+              </div>
+            )}
+            {usage?.capWarning80 && usage.monthlyCapCredits && (
+              <div className="amity-widget-notice" role="status">
+                <span>
+                  Monthly spending cap notice: {formatCreditBalance(usage.monthSpentCredits || 0)} of{" "}
+                  {formatCreditBalance(usage.monthlyCapCredits)} cr (
+                  {formatCreditsUsd(usage.monthSpentCredits || 0)} /{" "}
+                  {formatCreditsUsd(usage.monthlyCapCredits)}) used this month.
+                </span>
               </div>
             )}
 
@@ -808,7 +811,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                   aria-checked={mode === "deep"}
                   className={mode === "deep" ? "is-active" : undefined}
                   disabled={!deepAllowed}
-                  title={deepAllowed ? "Deep reasoning mode" : "Deep mode requires Plus or Pro"}
+                  title={deepAllowed ? "Deep reasoning mode" : "Deep mode requires Foundry Plus or Foundry Pro"}
                   onClick={() => deepAllowed && setMode("deep")}
                 >
                   Deep{!deepAllowed ? " (Plus)" : ""}
@@ -820,10 +823,10 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
                   ? "Estimating…"
                   : currentQuote
                     ? currentQuote.chargingMode === "complimentary"
-                      ? "Complimentary"
-                      : `Est. ~${formatAmityCredits(currentQuote.estimateUnits)} cr`
+                      ? `Complimentary · ${currentQuote.model}`
+                      : `Up to ${formatAmityCredits(currentQuote.maximumUnits)} cr (${formatAmityUsd(currentQuote.maximumUnits)}) · est. ~${formatAmityCredits(currentQuote.estimateUnits)} cr · ${currentQuote.model}${usage && !usage.fullAccess ? ` · ${formatCreditBalance(usage.balanceCredits)} cr (${formatCreditsUsd(usage.balanceCredits)}) left` : ""}`
                     : usage?.requestCredits?.[mode]
-                      ? `~${formatCreditBalance(usage.requestCredits[mode].usual)} cr typical`
+                      ? `Up to ${formatCreditBalance(usage.requestCredits[mode].most)} cr (${formatCreditsUsd(usage.requestCredits[mode].most)}) · ~${formatCreditBalance(usage.requestCredits[mode].usual)} cr typical`
                       : ""}
               </span>
             </div>

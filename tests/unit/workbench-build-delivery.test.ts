@@ -104,7 +104,7 @@ describe("Playing a Workbench Build", () => {
       `frame-ancestors ${origin} https://alloy.joinfoundry.xyz`
     );
     const script = await play("Build/game.js");
-    expect(script.headers.get("Content-Type")).toBe("application/javascript");
+    expect(script.headers.get("Content-Type")).toBe("text/javascript; charset=utf-8");
     expect(await script.text()).toBe("console.log('play');".repeat(200));
     expect(fetcher).not.toHaveBeenCalled();
   });

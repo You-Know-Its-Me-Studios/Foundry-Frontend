@@ -20,6 +20,7 @@ import {
 } from "@/components/icons";
 import { useApp } from "../app/state";
 import { Avatar } from "../components/ui/cards";
+import { AiDisclosureSummary } from "../components/AiDisclosure";
 import { MediaImage } from "../components/ui/media";
 import type { MediaAttachment } from "../domain/models";
 import { PlayLoader, SectionHead } from "./brand";
@@ -720,6 +721,7 @@ function AccessActionBox({
   isPreview,
   inviteCode,
   roomFullNotice,
+  purchasePending,
   buying,
   setBuying,
   onLaunch,
@@ -730,6 +732,7 @@ function AccessActionBox({
   isPreview: boolean;
   inviteCode: string | null;
   roomFullNotice: boolean;
+  purchasePending: boolean;
   buying: boolean;
   setBuying: (value: boolean) => void;
   onLaunch: (mode: "game" | "demo", withRoom?: boolean) => void;
@@ -798,40 +801,33 @@ function AccessActionBox({
             </button>
           )}
         </div>
-        {viewer.owned && <p className="play-access-status">Owned · Yours to keep</p>}
+        {viewer.owned && <p className="play-access-status">Owned · Online-only browser game in your Library</p>}
         {isPreview && <p className="play-muted">Preview plays without using free hours or counting toward analytics.</p>}
       </div>
     );
   }
 
-  // 2. Paid game with available demo
+  // 2. Paid game with available demo (playable immediately for guests & signed-in players)
   if (paid && game.demo && data.meter.demoRemaining !== 0) {
     const remaining = data.meter.demoRemaining;
     const hasStartedDemo = remaining !== null && remaining > 0 && remaining < 900;
     return (
       <div className="play-access-box">
         <div className="play-access-primary">
-          {!account ? (
-            <button type="button" className="play-button play-button-accent play-button-large" onClick={signIn}>
-              <Play size={18} weight="fill" aria-hidden="true" />
-              Try 15-minute demo
+          <button
+            type="button"
+            className="play-button play-button-accent play-button-large"
+            disabled={busy}
+            onClick={() => onLaunch("demo", false)}
+          >
+            <Play size={18} weight="fill" aria-hidden="true" />
+            {hasStartedDemo ? `Resume demo · ${clockLabel(remaining)} left` : "Play 15-minute demo"}
+          </button>
+          {purchasePending ? (
+            <button type="button" className="play-button" disabled>
+              Checking your payment…
             </button>
-          ) : !account.emailVerified ? (
-            <Link className="play-button play-button-accent play-button-large" to={playPath("/verify-email")}>
-              Verify email to try 15-minute demo
-            </Link>
-          ) : (
-            <button
-              type="button"
-              className="play-button play-button-accent play-button-large"
-              disabled={busy}
-              onClick={() => onLaunch("demo", false)}
-            >
-              <Play size={18} weight="fill" aria-hidden="true" />
-              {hasStartedDemo ? `Resume demo · ${clockLabel(remaining)} left` : "Try 15-minute demo"}
-            </button>
-          )}
-          {!isPreview && !buying && (
+          ) : !isPreview && !buying ? (
             <button
               type="button"
               className="play-button"
@@ -839,20 +835,24 @@ function AccessActionBox({
             >
               Buy game · <span className="play-num">{priceLabel(activePrice)}</span> once
             </button>
-          )}
+          ) : null}
           {isPreview && (
             <button type="button" className="play-button" disabled>
               Purchases disabled in preview
             </button>
           )}
         </div>
-        {!game.advanced && account?.emailVerified && (
+        {!game.advanced && (
           <button type="button" className="play-link-button" disabled={busy} onClick={() => onInlineLaunch("demo")}>
             Play demo on this page
           </button>
         )}
-        <p className="play-muted">15-minute demo, once per account. Paid games are separate purchases.</p>
-        {buying && !isPreview && <BuyPanel slug={game.slug} onClose={() => setBuying(false)} />}
+        <p className="play-muted">
+          15-minute demo, playable without signing in. Paid games are separate online-only browser purchases.
+        </p>
+        {buying && !isPreview && !purchasePending && (
+          <BuyPanel slug={game.slug} gameTitle={game.title} onClose={() => setBuying(false)} />
+        )}
       </div>
     );
   }
@@ -862,7 +862,13 @@ function AccessActionBox({
     const demoUsed = Boolean(game.demo && data.meter.demoRemaining === 0);
     return (
       <div className="play-access-box">
-        {!buying ? (
+        {purchasePending ? (
+          <div className="play-access-primary">
+            <button type="button" className="play-button" disabled>
+              Checking your payment…
+            </button>
+          </div>
+        ) : !buying ? (
           <div className="play-access-primary">
             {isPreview ? (
               <button type="button" className="play-button" disabled>
@@ -879,12 +885,12 @@ function AccessActionBox({
             )}
           </div>
         ) : (
-          <BuyPanel slug={game.slug} onClose={() => setBuying(false)} />
+          <BuyPanel slug={game.slug} gameTitle={game.title} onClose={() => setBuying(false)} />
         )}
         <p className="play-muted">
           {demoUsed
-            ? "You've used this game's 15-minute demo. Paid games are separate purchases."
-            : "One-time purchase. Paid games are separate purchases."}
+            ? "You've used this game's 15-minute demo. Paid games are separate online-only browser purchases."
+            : "One-time online-only browser purchase. Paid games are separate from Play Pass."}
         </p>
       </div>
     );
@@ -897,7 +903,7 @@ function AccessActionBox({
       day: "numeric",
       year: "numeric",
     });
-    const monthlyLabel = passOffer ? dollars(passOffer.monthly) : "$2.99";
+    const monthlyLabel = passOffer ? `${dollars(passOffer.monthly)}/month` : null;
     return (
       <div className="play-access-box">
         <p className="play-note" role="status">
@@ -915,7 +921,7 @@ function AccessActionBox({
                 Sign in for 5 free hours/month
               </button>
               <Link className="play-button" to={playPath("/play-pass")}>
-                Get Play Pass · {monthlyLabel}/month
+                {monthlyLabel ? `Get Play Pass · ${monthlyLabel}` : "See Play Pass"}
               </Link>
             </>
           ) : freeMeter.needsVerification ? (
@@ -924,7 +930,7 @@ function AccessActionBox({
             </Link>
           ) : (
             <Link className="play-button play-button-accent play-button-large" to={playPath("/play-pass")}>
-              Get Play Pass · {monthlyLabel}/month
+              {monthlyLabel ? `Get Play Pass · ${monthlyLabel}` : "See Play Pass"}
             </Link>
           )}
         </div>
@@ -1161,6 +1167,7 @@ export function PlayGamePage() {
             isPreview={isPreview}
             inviteCode={inviteCode}
             roomFullNotice={roomFullNotice}
+            purchasePending={purchase === "finishing" || purchase === "slow"}
             buying={buying}
             setBuying={setBuying}
             onLaunch={openInPlayerTab}
@@ -1233,6 +1240,8 @@ export function PlayGamePage() {
             <h2>About</h2>
             <p className="play-about">{game.description || "The creator hasn't written about this game yet."}</p>
           </section>
+
+          <AiDisclosureSummary variant="play" value={game.aiDisclosure} />
 
           {latestNote && (
             <section className="play-section play-changelog" aria-label="What's new">
@@ -1418,10 +1427,44 @@ export function PlayFullScreen() {
     openController,
     closeController,
     updateControllerSettings,
+    saveConflicts,
+    resolveSaveConflict,
+    saveRetryState,
+    retrySaveFlush,
+    forceFinishWithoutSave,
+    superseded,
   } = useGameSession(slug, {
     inviteCode,
     onBuy: isPreview ? undefined : () => window.location.assign(`${back}?buy=1`),
   });
+  const [refillOpen, setRefillOpen] = useState(false);
+  const [wishlisted, setWishlisted] = useState(false);
+  const [conflictBusy, setConflictBusy] = useState(false);
+  const lastTitleRef = useRef<string>("");
+  const lastPriceRef = useRef<number | undefined>(undefined);
+  if (launch?.gameTitle) lastTitleRef.current = launch.gameTitle;
+  if (typeof launch?.price === "number" && launch.price > 0) lastPriceRef.current = launch.price;
+  const thresholdNotice = (() => {
+    if (!launch || !meter) return null;
+    if (meter.kind === "demo") {
+      if (meter.remaining <= 60) return "Under 1 minute left in this demo · saving checkpoint soon";
+      if (meter.remaining <= 180) return `${Math.ceil(meter.remaining / 60)} minutes left in this demo`;
+    }
+    if (meter.kind === "free") {
+      if (meter.remaining <= 60) return "Under 1 minute of free play left · saving checkpoint soon";
+      if (meter.remaining <= 1800) return `${Math.ceil(meter.remaining / 60)} minutes of free play left this month`;
+    }
+    return null;
+  })();
+  const toggleWishlistInPlayer = useCallback(async () => {
+    try {
+      const next = !wishlisted;
+      await playApi.wishlist(slug, next);
+      setWishlisted(next);
+    } catch {
+      // Guest or offline: ignore gracefully
+    }
+  }, [slug, wishlisted]);
 
   useEffect(() => {
     void start(mode);
@@ -1576,13 +1619,62 @@ export function PlayFullScreen() {
               </a>
               {launch?.gameTitle && <span className="play-player-title">{launch.gameTitle}</span>}
               {meter?.kind === "demo" && (
-                <span className="play-timer play-num" aria-label="Demo time left">
-                  Demo {clockLabel(meter.remaining)}
-                </span>
+                <>
+                  <span className="play-timer play-num" aria-label="Demo time left">
+                    Demo {clockLabel(meter.remaining)}
+                  </span>
+                  {!isPreview && (
+                    <button
+                      type="button"
+                      className="play-button play-button-small play-button-accent"
+                      onClick={() => window.location.assign(`${back}?buy=1`)}
+                    >
+                      {launch?.price && launch.price > 0 ? `Buy · ${dollars(launch.price)} once` : "Buy full game"}
+                    </button>
+                  )}
+                </>
               )}
               {meter?.kind === "free" && (
-                <span className="play-num play-muted" aria-label="Free time left">
-                  {durationLabel(meter.remaining)} free
+                <span style={{ position: "relative", display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+                  <span className="play-num play-muted" aria-label="Free time left">
+                    {durationLabel(meter.remaining)} free
+                  </span>
+                  <button
+                    type="button"
+                    className="play-text-link"
+                    style={{ fontSize: "0.75rem" }}
+                    aria-expanded={refillOpen}
+                    onClick={() => setRefillOpen(v => !v)}
+                  >
+                    When does this refill?
+                  </button>
+                  {refillOpen && (
+                    <div
+                      role="status"
+                      style={{
+                        position: "absolute",
+                        top: "100%",
+                        left: 0,
+                        marginTop: "0.4rem",
+                        padding: "0.65rem 0.85rem",
+                        background: "var(--play-surface, #121a2f)",
+                        border: "1px solid var(--play-border, rgba(255,255,255,0.16))",
+                        borderRadius: "6px",
+                        width: "16rem",
+                        zIndex: 20,
+                        fontSize: "0.8rem",
+                      }}
+                    >
+                      {meter.guest
+                        ? "Guests get 15 minutes free. Sign in with a free verified account for 5 hours every month."
+                        : `Refills ${new Date(meter.resetsAt).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })} (1st of each month UTC).`}
+                    </div>
+                  )}
+                </span>
+              )}
+              {thresholdNotice && (
+                <span className="play-timer" role="status" aria-live="polite" style={{ fontSize: "0.78rem" }}>
+                  {thresholdNotice}
                 </span>
               )}
             </div>
@@ -1690,11 +1782,81 @@ export function PlayFullScreen() {
                   onChange={updateControllerSettings}
                   onClose={closeController}
                 />
+                {superseded && (
+                  <div className="play-invite-backdrop" role="dialog" aria-modal="true" aria-label="Session paused">
+                    <div className="play-invite-modal">
+                      <h3>Session active in another tab</h3>
+                      <p className="play-muted">
+                        This game was opened in another tab or device, so this tab was paused to prevent double-counting your time.
+                      </p>
+                      <div className="play-actions">
+                        <button type="button" className="play-button play-button-accent" onClick={() => void start(mode)}>
+                          Resume here
+                        </button>
+                        <a className="play-button" href={back}>Return to game page</a>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {saveRetryState && (
+                  <div className="play-invite-backdrop" role="dialog" aria-modal="true" aria-label="Save failed">
+                    <div className="play-invite-modal">
+                      <h3>Could not confirm cloud save</h3>
+                      <p className="play-muted">{saveRetryState.error}</p>
+                      <div className="play-actions">
+                        <button type="button" className="play-button play-button-accent" onClick={() => void retrySaveFlush()}>
+                          Retry save
+                        </button>
+                        <button type="button" className="play-button" onClick={forceFinishWithoutSave}>
+                          Finish without saving
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                {saveConflicts.length > 0 && (
+                  <div className="play-invite-backdrop" role="dialog" aria-modal="true" aria-label="Choose cloud save">
+                    <div className="play-invite-modal">
+                      <h3>Choose which progress to keep</h3>
+                      <p className="play-muted">
+                        Slot <strong>{saveConflicts[0].slot}</strong> has different guest and account progress. Pick the checkpoint you want to keep.
+                      </p>
+                      <div className="play-actions">
+                        <button
+                          type="button"
+                          className="play-button play-button-accent"
+                          disabled={conflictBusy}
+                          onClick={() => {
+                            setConflictBusy(true);
+                            void resolveSaveConflict(saveConflicts[0].slot, "guest").finally(() => setConflictBusy(false));
+                          }}
+                        >
+                          Keep guest save ({new Date(saveConflicts[0].guestSave.updatedAt).toLocaleString()})
+                        </button>
+                        <button
+                          type="button"
+                          className="play-button"
+                          disabled={conflictBusy}
+                          onClick={() => {
+                            setConflictBusy(true);
+                            void resolveSaveConflict(saveConflicts[0].slot, "account").finally(() => setConflictBusy(false));
+                          }}
+                        >
+                          Keep account save ({new Date(saveConflicts[0].accountSave.updatedAt).toLocaleString()})
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </>
             ) : ended ? (
               <div className="play-fullscreen-message">
                 <SessionEnded
                   end={ended}
+                  gameTitle={lastTitleRef.current || undefined}
+                  price={lastPriceRef.current}
+                  wishlisted={wishlisted}
+                  onToggleWishlist={playerIdentity?.isSignedIn ? () => void toggleWishlistInPlayer() : undefined}
                   onBuy={isPreview ? undefined : () => window.location.assign(`${back}?buy=1`)}
                   onSignIn={signIn}
                   onPlayWithoutRoom={() => window.location.assign(`${playPath(`/games/${slug}/play`)}?mode=${mode}`)}

@@ -53,7 +53,7 @@ const securityHeaders = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "X-Frame-Options": "DENY",
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-  "Permissions-Policy": 'camera=(self "https://verify.didit.me"), microphone=(self "https://verify.didit.me"), geolocation=(self "https://verify.didit.me")',
+  "Permissions-Policy": 'camera=(self "https://verify.didit.me"), microphone=(self "https://verify.didit.me"), geolocation=(self "https://verify.didit.me"), cross-origin-isolated=(self "https://games.joinfoundry.xyz"), fullscreen=(self "https://games.joinfoundry.xyz"), gamepad=(self "https://games.joinfoundry.xyz"), autoplay=(self "https://games.joinfoundry.xyz")',
   "Content-Security-Policy": buildContentSecurityPolicy(false),
 };
 
@@ -62,6 +62,7 @@ async function withSecurityHeaders(response: Response, allowDevDelivery = false)
   const copy = new Response(response.body, response);
   for (const [name, value] of Object.entries(securityHeaders)) {
     if (name === "Referrer-Policy" && ["no-referrer", "strict-origin", "same-origin"].includes(copy.headers.get(name) || "")) continue;
+    if (name === "Permissions-Policy" && copy.headers.has(name)) continue;
     copy.headers.set(name, name === "Content-Security-Policy" ? buildContentSecurityPolicy(allowDevDelivery) : value);
   }
   // Hash the exact emitted script after bundling, so formatting changes cannot

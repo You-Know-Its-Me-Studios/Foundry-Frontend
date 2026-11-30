@@ -7,7 +7,7 @@ import "./foundry-workspace.css";
 import { readData } from "../services/data";
 import { skillOptions, toolOptions } from "../domain/profile-options";
 import { DisciplineSelect } from "../components/CollaborationFields";
-import { roleDisciplines } from "../domain/collaboration";
+import { roleDisciplines, weeklySummary } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { ServiceError } from "../domain/models";
 import { categoryOptions, OpportunityEditor } from "../components/ProfileFeatures";
@@ -19,7 +19,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { Plus, Trash } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Evidence, Project, ProjectInput, RoleInput, Role as ProjectRole } from "../domain/models";
-import { defaultTerms, publicationChecklist } from "../domain/validation";
+import { compensationLabel, defaultTerms, publicationChecklist } from "../domain/validation";
 import {
   Badge,
   ErrorBox,
@@ -358,12 +358,13 @@ function Editor() {
   // The same checks the server applies on publish: basics for a showcase, everything for recruiting.
   const missing = publicationChecklist(model, modeledRoles);
   const openRoles = roles.filter(role => role.status === "open");
-  const hasEvidence =
-    projectListingImageIds(input).length > 0 ||
-    input.evidence.some(
-      item =>
-        item.kind !== "cover" && item.visibility === "public" && item.title.trim() && (item.url || item.mediaId)
-    );
+  const hasEvidence = input.evidence.some(
+    item =>
+      item.kind !== "cover" &&
+      item.visibility === "public" &&
+      item.title.trim() &&
+      (item.url || item.mediaId || item.description.trim().length >= 40)
+  );
   const readiness = [
     { label: "Name & Pitch", complete: input.name.trim().length >= 3 && input.tagline.trim().length >= 15 },
     { label: "Overview", complete: input.overview.trim().length >= 80 },
@@ -599,6 +600,62 @@ function Editor() {
             />
           </div>
           <fieldset disabled={task.pending} className="project-editor-fields">
+            {!existing && !savedId && (
+              <section className="project-editor-section" aria-label="Starter structure templates">
+                <h2>Start From a Structure</h2>
+                <p className="small muted">
+                  Pick a starter structure (copies section framing only, never fake evidence) or start blank.
+                </p>
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    onClick={() =>
+                      set({
+                        category: "game",
+                        stage: "prototype",
+                        platforms: input.platforms || "Web / PC",
+                        nextMilestone:
+                          input.nextMilestone ||
+                          "Playable vertical slice with core loop, controls, and test build."
+                      })
+                    }
+                  >
+                    Use structure: Game feature
+                  </button>
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    onClick={() =>
+                      set({
+                        category: "software",
+                        stage: "active development",
+                        platforms: input.platforms || "Web / CLI",
+                        nextMilestone:
+                          input.nextMilestone ||
+                          "Working end-to-end milestone with test suite and usage notes."
+                      })
+                    }
+                  >
+                    Use structure: Software milestone
+                  </button>
+                  <button
+                    type="button"
+                    className="button subtle small"
+                    onClick={() =>
+                      set({
+                        name: "",
+                        tagline: "",
+                        overview: "",
+                        nextMilestone: ""
+                      })
+                    }
+                  >
+                    Start blank
+                  </button>
+                </div>
+              </section>
+            )}
             <section className="project-editor-section">
               <h2>What Are You Building?</h2>
               <div className="form-row">
@@ -758,14 +815,63 @@ function Editor() {
                       </button>
                     </div>
                   ))}
-                  <button
-                    type="button"
-                    className="button subtle small"
-                    disabled={input.evidence.length >= evidenceLimit}
-                    onClick={() => addEvidence(undefined, "GitHub Repo")}
-                  >
-                    <Plus size={15} /> Add Link
-                  </button>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="button subtle small"
+                      disabled={input.evidence.length >= evidenceLimit}
+                      onClick={() => addEvidence(undefined, "GitHub Repo")}
+                    >
+                      <Plus size={15} /> Add Link
+                    </button>
+                    <button
+                      type="button"
+                      className="button subtle small"
+                      disabled={input.evidence.length >= evidenceLimit}
+                      onClick={() =>
+                        set({
+                          evidence: [
+                            ...input.evidence,
+                            {
+                              id: `evidence-${crypto.randomUUID()}`,
+                              title: "Technical Note",
+                              description: "",
+                              kind: "technical / design work",
+                              visibility: "public"
+                            }
+                          ]
+                        })
+                      }
+                    >
+                      <Plus size={15} /> Write a Technical Note
+                    </button>
+                  </div>
+                  {input.evidence
+                    .filter(item => item.kind === "technical / design work" && !item.url && !item.mediaId)
+                    .map(note => (
+                      <div className="project-technical-note" key={note.id}>
+                        <Field
+                          label="Inline Technical Note (Public Evidence)"
+                          hint="At least 40 characters describing architecture, current progress, or what an applicant can inspect."
+                        >
+                          <textarea
+                            rows={4}
+                            value={note.description}
+                            placeholder="Describe what already works, key technical decisions, and how a collaborator will test their contribution…"
+                            onChange={e => setEvidence(note.id, { description: e.target.value })}
+                          />
+                        </Field>
+                        <button
+                          type="button"
+                          className="text-link small"
+                          onClick={() =>
+                            set({ evidence: input.evidence.filter(item => item.id !== note.id) })
+                          }
+                        >
+                          Remove note
+                        </button>
+                      </div>
+                    ))}
                 </div>
               </div>
               <BuiltWithEditor
@@ -1164,10 +1270,10 @@ function Editor() {
         </span>
         <div className="actions">
           <button form="foundry-project-editor" className="button subtle" disabled={task.pending}>
-            {published ? "Save Changes" : "Save Draft"}
+            {published ? "Save Changes" : "Keep Private"}
           </button>
           <button className="button subtle" type="button" onClick={() => setPreview(true)}>
-            Full Preview
+            Preview as an Applicant
           </button>
           {!published && (
             <button
@@ -1187,8 +1293,12 @@ function Editor() {
         </div>
       </div>
       {preview && (
-        <Modal title="Project Preview" onClose={() => setPreview(false)}>
+        <Modal title="Applicant Preview" onClose={() => setPreview(false)}>
           <div className="project-draft-preview">
+            <p className="info-box" role="status">
+              Private preview · visible only to you. This shows what an external applicant can
+              inspect under public sharing rules.
+            </p>
             <ProjectMedia project={model} />
             <h2>{model.name || "Untitled Project"}</h2>
             <p className="lede">{model.tagline}</p>
@@ -1199,17 +1309,39 @@ function Editor() {
                 <p className="preserve-lines">{model.nextMilestone}</p>
               </>
             )}
-            {links.some(link => link.url) && (
-              <>
-                <h3>Links</h3>
-                {links
-                  .filter(link => link.url)
-                  .map(link => (
-                    <p key={link.id}>
-                      {link.title}: {link.url}
-                    </p>
+            <h3>Applicant-Inspectable Evidence</h3>
+            {model.evidence.filter(item => item.kind !== "cover").length === 0 ? (
+              <p className="small muted">
+                No evidence added yet. Decorative cover images alone are not inspectable project
+                evidence; write a technical note, upload a demo clip, or add a public link.
+              </p>
+            ) : (
+              <ul>
+                {model.evidence
+                  .filter(item => item.kind !== "cover")
+                  .map(item => (
+                    <li key={item.id}>
+                      <strong>{item.title || "Untitled evidence"}</strong>
+                      {item.visibility !== "public" ? (
+                        <p className="small">
+                          Team-only. Choose different evidence or change its sharing settings to
+                          public so applicants can inspect it.
+                        </p>
+                      ) : item.url ? (
+                        <p className="small">
+                          Public link:{" "}
+                          <a href={item.url} target="_blank" rel="noopener noreferrer">
+                            {item.url}
+                          </a>
+                        </p>
+                      ) : item.description ? (
+                        <p className="small preserve-lines">{item.description}</p>
+                      ) : (
+                        <p className="small muted">Public media attachment</p>
+                      )}
+                    </li>
                   ))}
-              </>
+              </ul>
             )}
             {recruiting &&
               modeledRoles
@@ -1218,8 +1350,36 @@ function Editor() {
                   <section key={role.id}>
                     <h3>{role.title || "Untitled Role"}</h3>
                     <p>{role.description}</p>
+                    <p className="small muted">
+                      Commitment: {weeklySummary(role.terms) || "Flexible"} · Compensation: {compensationLabel(role.compensation) || "Not specified"}
+                    </p>
                   </section>
                 ))}
+            <div className="actions">
+              <button
+                type="button"
+                className="button subtle"
+                onClick={() => setPreview(false)}
+              >
+                Keep Private
+              </button>
+              {!published && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={task.pending || missing.length > 0}
+                  onClick={() => {
+                    setPreview(false);
+                    void task.run(
+                      () => save(true),
+                      recruiting ? "Project published and recruiting." : "Showcase published."
+                    );
+                  }}
+                >
+                  {missing.length > 0 ? "Review for Publication" : "Publish Now"}
+                </button>
+              )}
+            </div>
           </div>
         </Modal>
       )}

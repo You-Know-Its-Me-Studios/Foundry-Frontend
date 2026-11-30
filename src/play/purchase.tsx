@@ -2,15 +2,23 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useApp } from "../app/state";
 import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
+import { foundryUrl } from "../domain/origins";
 import { PlayLoader } from "./brand";
 import { dollars, playApi, type PlayQuote } from "./api";
 
 /** Buying a game: the Marketplace's quote and checkout, with the exact consent wording the quote
  * carries. Payment opens on the provider's page and returns to the game, ready to play. */
-export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void }) {
+export function BuyPanel({
+  slug,
+  gameTitle,
+  onClose
+}: {
+  slug: string;
+  gameTitle: string;
+  onClose: () => void;
+}) {
   const { account } = useApp();
   const [quote, setQuote] = useState<PlayQuote | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false);
-  const [delivery, setDelivery] = useState(false), [accepted, setAccepted] = useState(false);
   const confirmation = usePurchaseConfirmationState();
   const resetConfirmation = confirmation.reset;
   const requestId = useRef(crypto.randomUUID());
@@ -20,16 +28,22 @@ export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void 
     resetConfirmation();
     playApi.quote(slug).then(setQuote, failure => setError(failure instanceof Error ? failure.message : "The price couldn't load. Try again."));
   }, [slug, resetConfirmation]);
+  const ready = confirmation.isReady({ requireDigitalDelivery: true });
+  const totalLabel = quote
+    ? quote.tax > 0
+      ? `${dollars(quote.total)} (includes ${dollars(quote.tax)} tax)`
+      : `${dollars(quote.total)} plus applicable tax`
+    : "";
   const pay = async () => {
-    if (!quote || !delivery || !accepted || !confirmation.isReady()) return;
+    if (!quote || !ready) return;
     setBusy(true);
     setError("");
     try {
       const result = await playApi.checkout(slug, {
         quoteId: quote.id,
         requestId: requestId.current,
-        immediateDelivery: delivery,
-        withdrawalAcknowledged: delivery,
+        immediateDelivery: true,
+        withdrawalAcknowledged: true,
         accepted: true,
         purchaseConfirmation: confirmation.buildPayload({ digitalDelivery: true })
       });
@@ -41,8 +55,8 @@ export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void 
     }
   };
   return (
-    <div className="play-card play-buy" ref={panel} role="region" aria-label="Buy this game">
-      <h2>Buy this game</h2>
+    <div className="play-card play-buy" ref={panel} role="region" aria-label={`Buy ${gameTitle}`}>
+      <h2>Buy {gameTitle}</h2>
       {!quote && !error && <PlayLoader label="Getting the price…" />}
       {quote && (
         <>
@@ -53,7 +67,10 @@ export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void 
           ) : null}
           <p className="play-price-line"><span>Total</span><span className="play-num">{dollars(quote.total)}</span></p>
           {quote.tax > 0 && <p className="play-muted">Includes {dollars(quote.tax)} tax.</p>}
-          <p className="play-muted">Yours to keep in your Library, with updates from the creator.</p>
+          <p className="play-muted">
+            Online-only browser game hosted on Foundry Play. Stays in your Library with creator updates;{" "}
+            <a href={foundryUrl("/terms")} target="_blank" rel="noopener noreferrer">Terms</a> cover our 90-day wind-down and refund commitment if hosted play ends without an offline build.
+          </p>
           {quote.refundPolicy && (
             <details className="play-policy" open>
               <summary>Refund policy: {quote.refundPolicy.title}</summary>
@@ -61,26 +78,23 @@ export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void 
               <p className="play-muted">Refunds are handled by the game's creator, like other sales on Foundry. Ask from Purchases in your account.</p>
             </details>
           )}
-          <label className="play-check">
-            <input type="checkbox" checked={delivery} onChange={event => setDelivery(event.target.checked)} />
-            <span>{quote.immediateConsent}</span>
-          </label>
-          <label className="play-check">
-            <input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />
-            <span>{quote.acceptanceText}</span>
-          </label>
           <PurchaseConfirmationBox
             state={confirmation}
             variant="play"
-            itemTitle="this Foundry Play game"
-            priceLabel={`${dollars(quote.total)} before tax`}
+            itemTitle={gameTitle}
+            priceLabel={totalLabel}
             accountEmail={account?.email}
+            intentSuffix={quote.acceptanceText}
+            requireDigitalDelivery
+            digitalDeliveryLabel={quote.immediateConsent}
           />
         </>
       )}
       {error && <p className="play-form-error" role="alert">{error}</p>}
       <div className="play-actions">
-        <button type="button" className="play-button play-button-accent" disabled={busy || !quote || !delivery || !accepted || !confirmation.isReady()} onClick={pay}>Continue to payment</button>
+        <button type="button" className="play-button play-button-accent" disabled={busy || !quote || !ready} onClick={pay}>
+          {quote ? `Pay ${dollars(quote.total)}` : "Continue to payment"}
+        </button>
         <button type="button" className="play-button" onClick={onClose}>Cancel</button>
       </div>
     </div>

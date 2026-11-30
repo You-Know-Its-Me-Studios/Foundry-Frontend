@@ -10,6 +10,7 @@ import { DataState } from "../components/ExpansionUI";
 import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
 import { marketLabel } from "../components/MarketplaceUI";
 import { RatingQuestions } from "../components/RatingQuestions";
+import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../components/AiDisclosure";
 import { contentRatingApi } from "../services/content-rating";
 import {
   UpgradeLink,
@@ -983,6 +984,12 @@ export function MarketplaceEditor() {
                     />
                   </Field>
                 </div>
+                <Field label="AI Authorship Disclosure">
+                  <AiDisclosureEditor
+                    value={form.aiDisclosure || DEFAULT_AI_DISCLOSURE}
+                    onChange={aiDisclosure => change({ aiDisclosure })}
+                  />
+                </Field>
                 <details className="market-more-details">
                   <summary>More Details (Optional)</summary>
                   <div className="market-more-details-body">

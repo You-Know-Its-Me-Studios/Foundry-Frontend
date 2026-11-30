@@ -200,8 +200,8 @@ export function Pricing() {
   return (
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
-        title="Foundry + Alloy memberships"
-        body="Participate and publish free work on Free. Add Plus or Pro when your team or storefront grows."
+        title="Foundry memberships"
+        body="Participate and publish free work on Free. Add Foundry Plus or Foundry Pro when your team, Alloy workspace, or storefront grows."
       />
       <DataState
         variant="page"
@@ -227,7 +227,7 @@ export function Pricing() {
               <p className="info-box">
                 {current.tier === "legacy"
                   ? "Your existing subscription keeps its agreed price and benefits."
-                  : `Your ${current.tier.toUpperCase()} membership includes both apps.`}{" "}
+                  : `Your Foundry ${current.tier === "pro" ? "Pro" : "Plus"} membership includes both Foundry and Alloy.`}{" "}
                 <Link to="/workspace/billing">Manage your membership</Link>. Tier changes keep your
                 current billing interval and begin at the next confirmed renewal.
               </p>
@@ -514,7 +514,8 @@ export function Pricing() {
                         <small>one time</small>
                       </div>
                       <p className="commerce-plan-purpose">
-                        One-time purchase. Credits never expire.
+                        One-time purchase ({`$${(pack.amount / 100 / pack.credits).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}/credit`}
+                        {" "}· covers {dollars(pack.credits)} of Anthropic API token processing plus platform overhead). Credits never expire while operating; unused paid pack credits are refundable if Amity AI winds down.
                       </p>
                       <ul>
                         {[
@@ -530,7 +531,7 @@ export function Pricing() {
                       </ul>
                       <PurchaseButton
                         kind={pack.kind}
-                        title="Buy"
+                        title={`Buy ${pack.credits.toLocaleString("en-US")} credits · ${dollars(pack.amount)}`}
                         className={pack.kind === selectedPack ? "button" : "button subtle"}
                         next={packReturn(pack.kind)}
                       />
@@ -573,9 +574,12 @@ export function Pricing() {
                   <summary>What happens if I downgrade or cancel?</summary>
                   <p>
                     You keep your current plan until the end of your paid billing period. If your
-                    stored files exceed the lower tier, existing files stay readable and exportable
-                    while new uploads pause until you free space or upgrade. Foundry never deletes
-                    your uploads automatically, and existing buyer deliveries stay safe.
+                    stored files exceed the lower storage limit when that plan ends, a 30-day grace
+                    period begins: new uploads pause while existing files stay readable and
+                    exportable, and you can choose which files to keep in My Files, download them,
+                    or upgrade. After the 30-day grace period, excess personal uploads are removed
+                    oldest first until storage fits your limit (as detailed in the Terms of
+                    Service). Completed buyer deliveries and contract records are always protected.
                   </p>
                 </details>
                 <details>
@@ -584,8 +588,8 @@ export function Pricing() {
                     A project application is only used when you submit a new project or role
                     proposal. Monthly applications refresh each billing period and do not roll over.
                     {amityPending
-                      ? " Alloy's Amity AI assistant is currently in development and is not billed until live."
-                      : ` Each Amity AI reply is charged credits for what it actually uses, at Anthropic’s per-token prices: one credit covers $0.01 of processing, and replies that fail cost nothing. Monthly Amity AI credits refresh each billing period and do not roll over. One-time Amity AI credit packs${packs.length > 0 ? ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}`).join(" or ")})` : ""} never expire.`}
+                      ? " Amity AI is currently in development and is not billed until live."
+                      : ` Each Amity AI reply deducts credits for actual token usage at Anthropic's published API rates (1 credit = $0.01 of provider token processing), and failed replies cost nothing. Monthly included credits refresh each billing period and do not roll over. One-time credit packs${packs.length > 0 ? ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}, covering ${dollars(pack.credits)} of API processing plus platform overhead`).join(" or ")})` : ""} never expire while operating and are refundable for unused balances if Amity AI winds down.`}
                   </p>
                 </details>
               </div>

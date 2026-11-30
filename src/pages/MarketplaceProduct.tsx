@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ContentRatingSummary } from "../components/RatingBadge";
+import { AiDisclosureSummary } from "../components/AiDisclosure";
 import { IdentityGate } from "../components/IdentityGate";
 import { isRestrictedRating } from "../domain/content-rating";
 import {
@@ -683,6 +684,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                         </section>
                       </div>
                     </div>
+                    <AiDisclosureSummary value={p.aiDisclosure} />
                     {(!!p.dependencies.length || !!p.documentationUrl || !!p.portfolioId) && (
                       <details className="commerce-product-notices">
                         <summary>Dependencies & Attribution</summary>

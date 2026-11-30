@@ -582,14 +582,33 @@ export function PlayHome() {
   const home = usePlayResource(() => playApi.home(), []);
   if (home.loading && !home.value) return <PlayLoader label="Loading games…" />;
   if (home.error || !home.value) return <PlayError message={home.error || "Games couldn't load."} retry={home.retry} />;
-  const { featured, activeNow = [], continuing, multiplayer = [], onSale = [], trending, newest, genres, rows } = home.value;
+  const {
+    featured,
+    activeNow = [],
+    continuing,
+    multiplayer = [],
+    onSale = [],
+    trending,
+    trendingStale = false,
+    rising = [],
+    topRated = [],
+    newest,
+    genres,
+    rows,
+  } = home.value;
   if (!featured && !newest.length) return <EmptyArcade />;
   return (
     <div className="play-page play-home">
       {featured && <Marquee game={featured} genres={genres} />}
       <ContinueStrip items={continuing} genres={genres} />
       <GameRow title="Live Right Now" items={activeNow} more={`${playPath("/search")}?sort=playing`} genres={genres} />
-      <GameChart title="Trending This Week" items={trending} more={`${playPath("/search")}?sort=trending`} />
+      <GameChart
+        title={trendingStale ? "Popular" : "Trending Now"}
+        items={trending}
+        more={`${playPath("/search")}?sort=trending`}
+      />
+      <GameRow title="Rising Indie Releases" items={rising} more={`${playPath("/search")}?sort=new`} genres={genres} />
+      <GameRow title="Top Rated" items={topRated} more={`${playPath("/search")}?sort=rating`} genres={genres} />
       <GameWall title="New on Foundry Play" items={newest} more={playPath("/search")} genres={genres} />
       <GameRow title="Multiplayer" items={multiplayer} more={playPath("/rooms")} genres={genres} />
       <GameRow title="On Sale" items={onSale} more={`${playPath("/search")}?price=sale`} genres={genres} />
@@ -632,29 +651,40 @@ export function PlayBrowse() {
     rawControl === "keyboard" || rawControl === "gamepad" || rawControl === "touch" ? rawControl : undefined;
   const loadsFast = params.get("loadsFast") === "1" ? ("1" as const) : undefined;
   const mobileOptimized = params.get("mobileOptimized") === "1" ? ("1" as const) : undefined;
+  const rawAi = params.get("aiFilter");
+  const aiFilter =
+    rawAi === "no-ai" || rawAi === "no-shipped-generated" || rawAi === "includes-ai" ? rawAi : undefined;
   const page = Math.max(1, Number(params.get("page")) || 1);
+  const cursor = params.get("cursor") || undefined;
   const genres = useGenres();
   const results = usePlayResource(
-    () => playApi.list({ q, genre, price, multiplayer, control, loadsFast, mobileOptimized, sort, page }),
-    [q, genre, price, multiplayer, control, loadsFast, mobileOptimized, sort, page],
+    () => playApi.list({ q, genre, price, multiplayer, control, loadsFast, mobileOptimized, aiFilter, sort, page, cursor }),
+    [q, genre, price, multiplayer, control, loadsFast, mobileOptimized, aiFilter, sort, page, cursor],
   );
-  const hasFilters = !!(price || multiplayer || control || loadsFast || mobileOptimized);
+  const hasFilters = !!(price || multiplayer || control || loadsFast || mobileOptimized || aiFilter);
   const isTouchDevice = typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)").matches);
   const label = genre ? genreLabel(genres, genre) : q ? `Results for "${q}"` : "Browse games";
   const pages = results.value ? Math.max(1, Math.ceil(results.value.total / results.value.pageSize)) : 1;
   const total = results.value?.total;
 
-  const set = (key: string, value: string) => {
+  const set = (key: string, value: string, nextCursor?: string | null) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
-    if (key !== "page") next.delete("page");
+    if (key !== "page") {
+      next.delete("page");
+      next.delete("cursor");
+    } else if (nextCursor) {
+      next.set("cursor", nextCursor);
+    } else {
+      next.delete("cursor");
+    }
     setParams(next);
   };
 
   const clearFilters = () => {
     const next = new URLSearchParams(params);
-    for (const key of ["price", "multiplayer", "control", "loadsFast", "mobileOptimized", "page"]) next.delete(key);
+    for (const key of ["price", "multiplayer", "control", "loadsFast", "mobileOptimized", "aiFilter", "page", "cursor"]) next.delete(key);
     setParams(next);
   };
 
@@ -724,6 +754,15 @@ export function PlayBrowse() {
         >
           Controller
         </button>
+        <label className="play-select">
+          <span>AI disclosure</span>
+          <select value={aiFilter || ""} onChange={event => set("aiFilter", event.target.value)}>
+            <option value="">All games</option>
+            <option value="no-ai">No AI declared</option>
+            <option value="no-shipped-generated">No shipped AI assets</option>
+            <option value="includes-ai">Includes AI</option>
+          </select>
+        </label>
         {hasFilters && (
           <button type="button" className="play-link-button" onClick={clearFilters}>
             Clear filters
@@ -777,7 +816,12 @@ export function PlayBrowse() {
           <span className="play-num">
             {page} / {pages}
           </span>
-          <button type="button" className="play-button" disabled={page >= pages} onClick={() => set("page", String(page + 1))}>
+          <button
+            type="button"
+            className="play-button"
+            disabled={page >= pages}
+            onClick={() => set("page", String(page + 1), results.value?.nextCursor)}
+          >
             Next
           </button>
         </nav>
@@ -1168,7 +1212,7 @@ export function PlayLibrary() {
           action={
             account ? (
               <Link className="play-button play-button-accent" to={playPath("/")}>
-                Browse the Arcade
+                Browse Foundry Play
               </Link>
             ) : (
               <button type="button" className="play-button play-button-accent" onClick={signIn}>
@@ -1411,7 +1455,6 @@ export function PlayPassPage() {
       const payload = confirmation.buildPayload({ recurring: true });
       const { url } = await playApi.subscribe(annual ? "annual" : "monthly", requestId.current, {
         intentAccepted: true,
-        typedConfirmation: payload.typedConfirmation,
         renewalAccepted: true,
         ...(payload.deviceFingerprint ? { deviceFingerprint: payload.deviceFingerprint } : {})
       });
@@ -1525,7 +1568,7 @@ export function PlayPassPage() {
                     disabled={busy || !offer.available || !confirmation.isReady({ recurring: true })}
                     onClick={subscribe}
                   >
-                    Continue to Stripe Checkout
+                    Subscribe · {dollars(amount)}/{interval}
                   </button>
                   <button
                     type="button"

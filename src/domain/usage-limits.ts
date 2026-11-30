@@ -2,6 +2,7 @@ export type UsageLimitId =
   | "project-bids"
   | "introductions"
   | "amity-credits"
+  | "amity-monthly-cap"
   | "paid-releases"
   | "portfolio-publishing"
   | "matching-alerts"

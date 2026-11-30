@@ -1,8 +1,6 @@
-import { useCallback, useId, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   collectBrowserDeviceFingerprint,
-  isTypedConfirmationValid,
-  PURCHASE_CONFIRMATION_PHRASE,
   type PurchaseConfirmationPayload
 } from "../services/purchaseConfirmation";
 import "./purchase-confirmation.css";
@@ -11,13 +9,11 @@ export function usePurchaseConfirmationState() {
   const [intentAccepted, setIntentAccepted] = useState(false);
   const [renewalAccepted, setRenewalAccepted] = useState(false);
   const [digitalDeliveryAccepted, setDigitalDeliveryAccepted] = useState(false);
-  const [typedConfirmation, setTypedConfirmation] = useState("");
 
   const reset = useCallback(() => {
     setIntentAccepted(false);
     setRenewalAccepted(false);
     setDigitalDeliveryAccepted(false);
-    setTypedConfirmation("");
   }, []);
 
   const isReady = useCallback(
@@ -25,9 +21,21 @@ export function usePurchaseConfirmationState() {
       if (!intentAccepted) return false;
       if (options.recurring && !renewalAccepted) return false;
       if (options.requireDigitalDelivery && !digitalDeliveryAccepted) return false;
-      return isTypedConfirmationValid(typedConfirmation);
+      return true;
     },
-    [intentAccepted, renewalAccepted, digitalDeliveryAccepted, typedConfirmation]
+    [intentAccepted, renewalAccepted, digitalDeliveryAccepted]
+  );
+
+  const missingReason = useCallback(
+    (options: { recurring?: boolean; requireDigitalDelivery?: boolean } = {}): string | null => {
+      const missing: string[] = [];
+      if (!intentAccepted) missing.push("purchase authorization");
+      if (options.recurring && !renewalAccepted) missing.push("automatic renewal");
+      if (options.requireDigitalDelivery && !digitalDeliveryAccepted) missing.push("digital delivery terms");
+      if (!missing.length) return null;
+      return `Check ${missing.join(" and ")} above to continue.`;
+    },
+    [intentAccepted, renewalAccepted, digitalDeliveryAccepted]
   );
 
   const buildPayload = useCallback(
@@ -35,13 +43,12 @@ export function usePurchaseConfirmationState() {
       const fp = collectBrowserDeviceFingerprint();
       return {
         intentAccepted: true,
-        typedConfirmation: typedConfirmation.trim().toUpperCase(),
         ...(options.recurring ? { renewalAccepted: true } : {}),
         ...(options.digitalDelivery ? { digitalDeliveryAccepted: true } : {}),
         ...(fp ? { deviceFingerprint: fp } : {})
       };
     },
-    [typedConfirmation]
+    []
   );
 
   return {
@@ -51,9 +58,8 @@ export function usePurchaseConfirmationState() {
     setRenewalAccepted,
     digitalDeliveryAccepted,
     setDigitalDeliveryAccepted,
-    typedConfirmation,
-    setTypedConfirmation,
     isReady,
+    missingReason,
     buildPayload,
     reset
   };
@@ -67,6 +73,7 @@ export function PurchaseConfirmationBox({
   itemTitle,
   priceLabel,
   accountEmail,
+  intentSuffix,
   recurring = false,
   renewalLabel,
   requireDigitalDelivery = false,
@@ -78,27 +85,24 @@ export function PurchaseConfirmationBox({
   itemTitle: string;
   priceLabel: string;
   accountEmail?: string | null;
+  intentSuffix?: string;
   recurring?: boolean;
   renewalLabel?: string;
   requireDigitalDelivery?: boolean;
   digitalDeliveryLabel?: string;
   isPreorder?: boolean;
 }) {
-  const inputId = useId();
-  const matched = isTypedConfirmationValid(state.typedConfirmation);
   const actionKind = recurring ? "subscription" : isPreorder ? "preorder" : "purchase";
   const accountText = accountEmail ? ` on my account (${accountEmail})` : " on my Foundry account";
+  const hint = state.missingReason({ recurring, requireDigitalDelivery });
 
   return (
     <section
       className={`purchase-safeguard-box${variant === "play" ? " is-play" : ""}`}
       aria-label="Purchase Authorization Confirmation"
     >
-      <p className="purchase-safeguard-heading">Confirm Intentional {recurring ? "Subscription" : isPreorder ? "Preorder" : "Purchase"}</p>
-      <p className="purchase-safeguard-note">
-        Review the exact amount and terms before continuing. To prevent accidental charges, check
-        the box{recurring || requireDigitalDelivery ? "es" : ""} below and type{" "}
-        <strong>{PURCHASE_CONFIRMATION_PHRASE}</strong>.
+      <p className="purchase-safeguard-heading">
+        Confirm {recurring ? "Subscription" : isPreorder ? "Preorder" : "Purchase"}
       </p>
 
       <label className="purchase-safeguard-check">
@@ -108,9 +112,9 @@ export function PurchaseConfirmationBox({
           onChange={e => state.setIntentAccepted(e.target.checked)}
         />
         <span>
-          I intentionally authorize this {actionKind} of <strong>{itemTitle}</strong> for{" "}
+          I authorize this {actionKind} of <strong>{itemTitle}</strong> for{" "}
           <strong>{priceLabel}</strong>
-          {accountText}.
+          {accountText}.{intentSuffix ? ` ${intentSuffix}` : ""}
         </span>
       </label>
 
@@ -123,7 +127,7 @@ export function PurchaseConfirmationBox({
           />
           <span>
             {renewalLabel ||
-              `I understand this subscription renews automatically at ${priceLabel} until I cancel anytime in my account billing settings.`}
+              `I agree this subscription renews automatically at ${priceLabel} until I cancel anytime in my account billing settings.`}
           </span>
         </label>
       )}
@@ -142,24 +146,7 @@ export function PurchaseConfirmationBox({
         </label>
       )}
 
-      <div className="purchase-safeguard-type">
-        <label htmlFor={inputId}>
-          Type <code>{PURCHASE_CONFIRMATION_PHRASE}</code> to unlock checkout
-        </label>
-        <input
-          id={inputId}
-          type="text"
-          value={state.typedConfirmation}
-          onChange={e => state.setTypedConfirmation(e.target.value)}
-          placeholder={PURCHASE_CONFIRMATION_PHRASE}
-          autoComplete="off"
-          autoCapitalize="characters"
-          spellCheck={false}
-          maxLength={20}
-          aria-invalid={state.typedConfirmation.length > 0 && !matched}
-          className={matched ? "is-matched" : undefined}
-        />
-      </div>
+      {hint && <p className="purchase-safeguard-note">{hint}</p>}
     </section>
   );
 }

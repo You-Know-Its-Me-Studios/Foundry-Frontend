@@ -842,7 +842,7 @@ export function AlloyPublicHome({ signedIn }: { signedIn: boolean }) {
       <header className="alloy-public-head">
         <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={28} height={28} />
-          Alloy<span>by Foundry</span>
+          Alloy
         </Link>
         {signedIn ? (
           <Link className="alloy-secondary" to={alloyPath("/alloy/dashboard")}>

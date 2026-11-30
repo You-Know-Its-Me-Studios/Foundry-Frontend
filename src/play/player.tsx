@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { Link } from "react-router-dom";
 import { Check, Copy, Trophy, Users, X } from "@/components/icons";
 import { ServiceError } from "../domain/models";
 import { playPath } from "../domain/origins";
 import {
+  dollars,
   playApi,
+  playSdkApi,
   type PlayLaunch,
   type PlayMeterState,
   type PlayRoomChatMessage,
   type PlayRoomVoicePeer,
+  type PlaySaveConflict,
 } from "./api";
 import {
   createPlaySdkHost,
@@ -40,6 +42,7 @@ export type SessionEnd = {
   reason: "free-hours" | "guest-hours" | "verify-hours" | "demo" | "sign-in" | "verify-email" | "room-full" | "error";
   message: string;
   resetsAt?: string;
+  checkpointSavedAt?: number | null;
 };
 
 const metered = (meter: PlayMeterState | null): meter is Extract<PlayMeterState, { remaining: number }> =>
@@ -100,6 +103,10 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   const [controllerSaving, setControllerSaving] = useState(false);
   const [gamepadActions, setGamepadActions] = useState<PlayGamepadActionDef[]>([]);
   const [gamepadCount, setGamepadCount] = useState<number>(() => getConnectedGamepads().length);
+  const [saveConflicts, setSaveConflicts] = useState<PlaySaveConflict[]>([]);
+  const [saveRetryState, setSaveRetryState] = useState<{ end: SessionEnd; error: string } | null>(null);
+  const [superseded, setSuperseded] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const chatErrorTimerRef = useRef<number>(0);
   const controllerSaveTimerRef = useRef<number>(0);
   const controllerSettingsRef = useRef<PlayControllerSettings>(controllerSettings);
@@ -110,9 +117,11 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   const frame = useRef<HTMLIFrameElement>(null);
   const current = useRef<PlayLaunch | null>(null),
     session = useRef(""),
+    leaseRef = useRef<string | undefined>(undefined),
     active = useRef(0),
     input = useRef(0),
-    reporting = useRef(false);
+    reporting = useRef(false),
+    finishingRef = useRef(false);
   const sdkHostRef = useRef<PlaySdkHostController | null>(null);
   const mutedRef = useRef(muted);
   const gameReadyRef = useRef(false);
@@ -129,6 +138,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
   const finish = useCallback((end: SessionEnd | null) => {
     window.clearTimeout(endTimerRef.current);
     endTimerRef.current = 0;
+    finishingRef.current = false;
     window.clearTimeout(readyTimerRef.current);
     readyTimerRef.current = 0;
     try {
@@ -137,6 +147,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       // Ignore browser pointer lock exit errors.
     }
     current.current = null;
+    leaseRef.current = undefined;
     setLaunch(null);
     setRoomInvite(null);
     setRoomState(null);
@@ -146,13 +157,17 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     setControllerOpen(false);
     setGamepadActions([]);
     setGameReady(false);
+    setSaveRetryState(null);
+    setSuperseded(false);
     setEnded(end);
   }, []);
 
-  /** Gives SDK-connected games ~1.2s after receiving pause to flush their final cloud save. */
+  /** Pauses SDK-connected games and awaits explicit cloud-save flush ACK before unmounting.
+   * If a save write fails, keeps the game paused so the player can retry saving instead of losing progress. */
   const finishWithSaveGrace = useCallback(
     (end: SessionEnd) => {
-      if (endTimerRef.current) return;
+      if (finishingRef.current) return;
+      finishingRef.current = true;
       try {
         if (typeof document !== "undefined" && document.pointerLockElement) document.exitPointerLock?.();
       } catch {
@@ -164,15 +179,47 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
         (end.reason === "demo" || end.reason === "free-hours" || end.reason === "guest-hours" || end.reason === "verify-hours")
       ) {
         host.setPaused(true, end.reason === "demo" ? "demo" : "free-hours");
-        endTimerRef.current = window.setTimeout(() => {
-          endTimerRef.current = 0;
-          finish(end);
-        }, 1200);
+        void host.awaitSaveFlush(3500).then(result => {
+          if (result.error) {
+            setSaveRetryState({ end, error: result.error });
+            return;
+          }
+          finish({ ...end, checkpointSavedAt: result.savedAt });
+        });
       } else {
-        finish(end);
+        finish({ ...end, checkpointSavedAt: lastSavedAt });
       }
     },
-    [finish],
+    [finish, lastSavedAt],
+  );
+
+  const retrySaveFlush = useCallback(async () => {
+    const pending = saveRetryState;
+    if (!pending) return;
+    const host = sdkHostRef.current;
+    if (!host) {
+      finish(pending.end);
+      return;
+    }
+    const result = await host.retryLastSave();
+    if (result.error) {
+      setSaveRetryState({ end: pending.end, error: result.error });
+      return;
+    }
+    finish({ ...pending.end, checkpointSavedAt: result.savedAt });
+  }, [saveRetryState, finish]);
+
+  const forceFinishWithoutSave = useCallback(() => {
+    const pending = saveRetryState;
+    if (pending) finish(pending.end);
+  }, [saveRetryState, finish]);
+
+  const resolveSaveConflict = useCallback(
+    async (slot: string, choice: "guest" | "account") => {
+      await playSdkApi.resolveSaveConflict(slug, slot, choice);
+      setSaveConflicts(prev => prev.filter(item => item.slot !== slot));
+    },
+    [slug],
   );
 
   const report = useCallback(
@@ -184,8 +231,13 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       active.current -= seconds;
       reporting.current = true;
       try {
-        const reply = await playApi.heartbeat(slug, running.mode, seconds, session.current, !!opts?.keepalive);
+        const reply = await playApi.heartbeat(slug, running.mode, seconds, session.current, !!opts?.keepalive, leaseRef.current);
         if (current.current !== running) return;
+        if (reply.superseded) {
+          setSuperseded(true);
+          sdkHostRef.current?.setPaused(true, "host_overlay");
+          return;
+        }
         const nextMeter = metered(reply.meter)
           ? { ...reply.meter, remaining: Math.max(0, reply.meter.remaining - active.current) }
           : reply.meter;
@@ -220,12 +272,15 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     async (mode: "game" | "demo") => {
       setBusy(true);
       setEnded(null);
+      setSuperseded(false);
+      setSaveRetryState(null);
       setLoadingProgress(0);
       setGameReady(false);
       setRoomInvite(null);
       try {
         const next = await playApi.launch(slug, mode);
         session.current = crypto.randomUUID();
+        leaseRef.current = next.leaseId;
         active.current = 0;
         input.current = Date.now();
         current.current = next;
@@ -367,6 +422,10 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
         },
         onOpenInvite: invite => setRoomInvite(invite),
         onPlayerReady: player => setPlayerIdentity(player),
+        onSaveStatus: status => {
+          if (status.savedAt) setLastSavedAt(status.savedAt);
+        },
+        onSaveConflicts: conflicts => setSaveConflicts(conflicts),
         onControllerBoot: info => {
           setControllerSettings(info.settings);
           controllerSettingsRef.current = info.settings;
@@ -415,6 +474,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       try {
         const next = await playApi.launch(slug, launch.mode);
         if (current.current !== launch) return;
+        if (next.leaseId) leaseRef.current = next.leaseId;
         frame.current?.contentWindow?.postMessage({ type: "foundry-play:renew", url: next.renewUrl }, launch.gamesOrigin);
         const nextMeter = metered(next.meter)
           ? { ...next.meter, remaining: Math.max(0, next.meter.remaining - active.current) }
@@ -541,6 +601,13 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
     openController,
     closeController,
     updateControllerSettings,
+    saveConflicts,
+    resolveSaveConflict,
+    saveRetryState,
+    retrySaveFlush,
+    forceFinishWithoutSave,
+    superseded,
+    lastSavedAt,
   };
 }
 
@@ -671,28 +738,71 @@ export function GameFrame({
 
 /**
  * Shown when play time ends, a room fills, or launch fails.
- * Keeps a 1.5s neutral-input cooldown before commerce actions activate so rapid game clicks never trigger checkout.
+ * Focuses the boundary heading and requires a 1.5s neutral-input cooldown PLUS zero held keys/gamepad buttons
+ * before commerce actions activate so rapid game inputs never trigger checkout.
  */
 export function SessionEnded({
   end,
+  gameTitle,
+  price,
+  wishlisted,
+  onToggleWishlist,
   onBuy,
   onSignIn,
   onPlayWithoutRoom,
 }: {
   end: SessionEnd;
+  gameTitle?: string;
+  price?: number;
+  wishlisted?: boolean;
+  onToggleWishlist?: () => void;
   onBuy?: () => void;
   onSignIn?: () => void;
   onPlayWithoutRoom?: () => void;
 }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [armed, setArmed] = useState(end.reason === "error" || end.reason === "room-full");
   useEffect(() => {
+    headingRef.current?.focus();
     if (end.reason === "error" || end.reason === "room-full") {
       setArmed(true);
       return;
     }
     setArmed(false);
-    const timer = window.setTimeout(() => setArmed(true), 1500);
-    return () => window.clearTimeout(timer);
+    let cooldownDone = false;
+    const heldKeys = new Set<string>();
+    const onKeyDown = (e: KeyboardEvent) => heldKeys.add(e.code);
+    const onKeyUp = (e: KeyboardEvent) => {
+      heldKeys.delete(e.code);
+      tryArm();
+    };
+    const anyGamepadPressed = () => {
+      if (typeof navigator === "undefined" || typeof navigator.getGamepads !== "function") return false;
+      for (const pad of navigator.getGamepads()) {
+        if (!pad) continue;
+        if (pad.buttons.some(btn => btn.pressed)) return true;
+      }
+      return false;
+    };
+    const tryArm = () => {
+      if (!cooldownDone) return;
+      if (heldKeys.size === 0 && !anyGamepadPressed()) {
+        setArmed(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keyup", onKeyUp, true);
+    const poll = window.setInterval(tryArm, 150);
+    const timer = window.setTimeout(() => {
+      cooldownDone = true;
+      tryArm();
+    }, 1500);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(poll);
+      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keyup", onKeyUp, true);
+    };
   }, [end.reason, end.message]);
 
   if (end.reason === "error") return <p className="play-stage-error" role="alert">{end.message}</p>;
@@ -700,7 +810,7 @@ export function SessionEnded({
   if (end.reason === "room-full") {
     return (
       <div className="play-out" role="status">
-        <p>{end.message}</p>
+        <h2 ref={headingRef} tabIndex={-1}>{end.message}</h2>
         <p className="play-muted">Start a new session or join another open room from the game page.</p>
         {onPlayWithoutRoom && (
           <div className="play-actions">
@@ -716,10 +826,23 @@ export function SessionEnded({
   const refillLabel = end.resetsAt
     ? `Free hours refill on ${new Date(end.resetsAt).toLocaleString(undefined, { month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })}.`
     : "Free hours reset on the 1st of each month (UTC).";
+  const buyLabel =
+    gameTitle && price && price > 0
+      ? `Buy ${gameTitle} · ${dollars(price)} once`
+      : price && price > 0
+        ? `Buy full game · ${dollars(price)} once`
+        : gameTitle
+          ? `Buy ${gameTitle}`
+          : "Buy the full game";
 
   return (
     <div className="play-out" role="status">
-      <p>{end.message}</p>
+      <h2 ref={headingRef} tabIndex={-1}>{gameTitle ? `${gameTitle}: ${end.message}` : end.message}</h2>
+      {end.checkpointSavedAt && (
+        <p className="play-muted">
+          Progress checkpoint saved at {new Date(end.checkpointSavedAt).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}.
+        </p>
+      )}
       {end.reason === "guest-hours" || end.reason === "sign-in" ? (
         <>
           <div className="play-actions">
@@ -728,61 +851,84 @@ export function SessionEnded({
                 Sign in for free (5h/month)
               </button>
             ) : (
-              <Link
+              <a
                 className="play-button play-button-accent play-button-large"
-                to={playPath("/sign-in")}
+                href={playPath("/sign-in")}
                 aria-disabled={!armed}
                 onClick={event => !armed && event.preventDefault()}
               >
                 Sign in for free (5h/month)
-              </Link>
+              </a>
             )}
-            <Link
+            <a
               className="play-button"
-              to={playPath("/play-pass")}
+              href={playPath("/play-pass")}
               aria-disabled={!armed}
               onClick={event => !armed && event.preventDefault()}
             >
               See Play Pass
-            </Link>
+            </a>
+            <a className="play-button" href={playPath("/library")}>
+              Back to library
+            </a>
           </div>
           <p className="play-muted">
-            Free verified accounts unlock 5 hours total every month, persistent cloud saves, achievements, leaderboards and paid-game demos.
+            Free verified accounts unlock 5 hours total every month, persistent cloud saves, achievements, and leaderboards.
           </p>
         </>
       ) : end.reason === "verify-hours" || end.reason === "verify-email" ? (
         <>
-          <Link
-            className="play-button play-button-accent play-button-large"
-            to={playPath("/verify-email")}
-            aria-disabled={!armed}
-            onClick={event => !armed && event.preventDefault()}
-          >
-            Verify email to unlock 5h/month
-          </Link>
-          <p className="play-muted">Verifying your email unlocks 5 free hours every month, leaderboards and paid-game demos.</p>
+          <div className="play-actions">
+            <a
+              className="play-button play-button-accent play-button-large"
+              href={playPath("/verify-email")}
+              aria-disabled={!armed}
+              onClick={event => !armed && event.preventDefault()}
+            >
+              Verify email to unlock 5h/month
+            </a>
+            <a className="play-button" href={playPath("/library")}>
+              Back to library
+            </a>
+          </div>
+          <p className="play-muted">Verifying your email unlocks 5 free hours every month and leaderboards.</p>
         </>
       ) : end.reason === "free-hours" ? (
         <>
-          <Link
-            className="play-button play-button-accent play-button-large"
-            to={playPath("/play-pass")}
-            aria-disabled={!armed}
-            onClick={event => !armed && event.preventDefault()}
-          >
-            Get Play Pass
-          </Link>
+          <div className="play-actions">
+            <a
+              className="play-button play-button-accent play-button-large"
+              href={playPath("/play-pass")}
+              aria-disabled={!armed}
+              onClick={event => !armed && event.preventDefault()}
+            >
+              Get Play Pass
+            </a>
+            <a className="play-button" href={playPath("/library")}>
+              Back to library
+            </a>
+          </div>
           <p className="play-muted">{refillLabel} Unlimited time on free games. Paid games are separate purchases.</p>
         </>
       ) : (
-        onBuy && (
-          <>
-            <button type="button" className="play-button play-button-accent play-button-large" disabled={!armed} onClick={onBuy}>
-              Buy the full game
-            </button>
-            <p className="play-muted">Paid games are separate purchases and are yours to keep.</p>
-          </>
-        )
+        <>
+          <div className="play-actions">
+            {onBuy && (
+              <button type="button" className="play-button play-button-accent play-button-large" disabled={!armed} onClick={onBuy}>
+                {buyLabel}
+              </button>
+            )}
+            {onToggleWishlist && (
+              <button type="button" className="play-button" onClick={onToggleWishlist}>
+                {wishlisted ? "Wishlisted" : "Add to wishlist"}
+              </button>
+            )}
+            <a className="play-button" href={playPath("/library")}>
+              Back to library
+            </a>
+          </div>
+          <p className="play-muted">Paid games are one-time purchases in your Library. Online-only browser games.</p>
+        </>
       )}
     </div>
   );

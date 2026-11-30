@@ -293,11 +293,11 @@ export function MembershipChangeButton({
             <>
               <PurchaseConfirmationBox
                 state={confirmation}
-                itemTitle={`Foundry + Alloy ${tier.toUpperCase()} (${preview.plan})`}
+                itemTitle={`Foundry ${tier === "pro" ? "Pro" : "Plus"} (${preview.plan})`}
                 priceLabel={`${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax`}
                 accountEmail={account?.email}
                 recurring
-                renewalLabel={`I agree that my membership will automatically renew as Foundry + Alloy ${tier.toUpperCase()} at ${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax after ${new Date(preview.effectiveAt).toLocaleDateString()} until I cancel in Billing.`}
+                renewalLabel={`I agree that my membership will automatically renew as Foundry ${tier === "pro" ? "Pro" : "Plus"} at ${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax after ${new Date(preview.effectiveAt).toLocaleDateString()} until I cancel in Billing.`}
               />
               <button
                 className="button"

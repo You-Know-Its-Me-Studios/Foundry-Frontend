@@ -213,22 +213,6 @@ function ApplicationFields({ role }: { role: Role }) {
       event.returnValue = "";
     }
   });
-  if (!person.portfolio.length)
-    return (
-      <section className="form-stack">
-        <h3>Add a Work Sample Before Applying</h3>
-        <p>
-          Applications need an example of your work. Add a work sample to your profile, then return
-          to this role to write your application.
-        </p>
-        <Link
-          className="button"
-          to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(location.pathname + location.search + (location.hash || "#application"))}`}
-        >
-          Add a Work Sample
-        </Link>
-      </section>
-    );
   return (
     <>
       {blocker.state === "blocked" && (
@@ -263,10 +247,11 @@ function ApplicationFields({ role }: { role: Role }) {
           }, "Project application submitted.");
         }}
       >
+        <ProjectBidCost />
         <Field
-          label="Why This Role?"
+          label="Your Written Approach"
           required
-          hint="At least 40 characters. Refer to the existing work and the part you could take on."
+          hint="At least 40 characters. Refer to the existing work and explain how you would tackle this role."
         >
           <textarea
             value={message}
@@ -275,31 +260,42 @@ function ApplicationFields({ role }: { role: Role }) {
             required
             minLength={40}
             maxLength={5000}
-            placeholder="I can help with…"
+            placeholder="Describe how you would approach this milestone…"
           />
         </Field>
-        <fieldset>
-          <legend>
-            Relevant Portfolio Evidence <span className="required">*</span>
-          </legend>
-          {person.portfolio.map(p => (
-            <label className="check-row" key={p.id}>
-              <input
-                type="checkbox"
-                checked={portfolioIds.includes(p.id)}
-                onChange={e =>
-                  setPortfolioIds(ids =>
-                    e.target.checked ? [...ids, p.id] : ids.filter(id => id !== p.id)
-                  )
-                }
-              />
-              <span>
-                {p.title}
-                <small>{p.description}</small>
-              </span>
-            </label>
-          ))}
-        </fieldset>
+        {person.portfolio.length > 0 ? (
+          <fieldset>
+            <legend>Relevant Work Samples (Optional)</legend>
+            {person.portfolio.map(p => (
+              <label className="check-row" key={p.id}>
+                <input
+                  type="checkbox"
+                  checked={portfolioIds.includes(p.id)}
+                  onChange={e =>
+                    setPortfolioIds(ids =>
+                      e.target.checked ? [...ids, p.id] : ids.filter(id => id !== p.id)
+                    )
+                  }
+                />
+                <span>
+                  {p.title}
+                  <small>{p.description}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        ) : (
+          <p className="small muted">
+            No public portfolio work sample is required to apply with a written approach. You can{" "}
+            <Link
+              className="text-link"
+              to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(location.pathname + location.search + (location.hash || "#application"))}`}
+            >
+              add a work sample later
+            </Link>{" "}
+            if you want to attach one.
+          </p>
+        )}
         <Field label="Working Availability" required>
           <textarea
             value={availability}
@@ -309,9 +305,8 @@ function ApplicationFields({ role }: { role: Role }) {
             required
           />
         </Field>
-        <ProjectBidCost />
         <ErrorBox error={task.error} />
-        <button className="button full" disabled={task.pending || !person.portfolio.length}>
+        <button className="button full" disabled={task.pending}>
           {controlLabel(
             <>
               Submit Application <ArrowRight size={18} />

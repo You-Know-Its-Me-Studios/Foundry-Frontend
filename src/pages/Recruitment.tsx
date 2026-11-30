@@ -1,4 +1,6 @@
 import { useRouteData } from "../app/data";
+import { useExpansion } from "../app/expansion";
+import { request } from "../services/api";
 import { PageNavigation } from "../components/PageNavigation";
 import "./foundry-workspace.css";
 import { openAlloyConversation } from "../alloy/navigation";
@@ -714,13 +716,32 @@ export function OfferDetail() {
   const [revision, setRevision] = useState<number>();
   const [reviewed, setReviewed] = useState(false);
   const [edit, setEdit] = useState(false);
-  const [request, setRequest] = useState(false);
+  const [requestChanges, setRequest] = useState(false);
   const [note, setNote] = useState("");
   const [confirm, setConfirm] = useState<"decline" | "withdraw">();
+  const handoffQuery = useExpansion(
+    `offer-handoff:${o?.id || ""}:${o?.status || ""}`,
+    () =>
+      request<{
+        handoff: {
+          id: string;
+          hubId: string;
+          hubName: string;
+          roomId: string;
+          taskId: string;
+          contributionId: string;
+          state: string;
+        } | null;
+        destinationHub: { id: string; name: string } | null;
+      }>(`/offers/${encodeURIComponent(o!.id)}/handoff`),
+    { enabled: !!o?.id }
+  );
   useEffect(() => {
     setReviewed(false);
   }, [o?.revisions.length]);
   if (!o) return <Unavailable label="Offer" />;
+  const handoff = handoffQuery.data?.handoff || null;
+  const destinationHub = handoffQuery.data?.destinationHub || null;
   const selected =
     o.revisions.find(r => r.revision === (revision || o.revisions.length)) || o.revisions.at(-1)!;
   const latest = selected.revision === o.revisions.length;
@@ -763,14 +784,26 @@ export function OfferDetail() {
                 </>
               ) : null}
             </p>
+            {handoff && (
+              <p className="small muted">
+                Your Alloy workspace is ready in <strong>{handoff.hubName}</strong> with an onboarding Backlog card and a private draft contribution.
+              </p>
+            )}
             <div className="actions">
-              {p && (
+              {handoff ? (
+                <Link
+                  className="button"
+                  to={`/alloy/communities/${encodeURIComponent(handoff.hubId)}`}
+                >
+                  Continue to Alloy <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              ) : p ? (
                 <ProjectHubLink
                   projectId={p.id}
                   primary
                   label={`Open ${p.name} in Alloy`}
                 />
-              )}
+              ) : null}
               <Link className="text-link" to={`/manage/${o.projectId}/team`}>
                 View Project Team
               </Link>
@@ -829,7 +862,13 @@ export function OfferDetail() {
                 </div>
                 <div>
                   <dt>Destination Hub</dt>
-                  <dd>{p?.name ? `${p.name} in Alloy` : "Not specified"}</dd>
+                  <dd>
+                    {handoff
+                      ? `${handoff.hubName} (ready in Alloy)`
+                      : destinationHub
+                        ? `${destinationHub.name} in Alloy`
+                        : "Private Team Hub provisioned automatically in Alloy upon acceptance"}
+                  </dd>
                 </div>
               </dl>
             </div>
@@ -932,14 +971,14 @@ export function OfferDetail() {
                 {controlLabel(`Accept revision ${selected.revision}`)}
               </button>
               <div className="actions wrap">
-                <button className="text-link" onClick={() => setRequest(!request)}>
+                <button className="text-link" onClick={() => setRequest(!requestChanges)}>
                   Request Changes
                 </button>
                 <button className="text-link muted" onClick={() => setConfirm("decline")}>
                   Decline Offer
                 </button>
               </div>
-              {request && (
+              {requestChanges && (
                 <form
                   className="form-stack"
                   onSubmit={e => {
@@ -999,6 +1038,25 @@ export function OfferDetail() {
             </button>
           )}
           <ErrorBox error={task.error} />
+          {task.error && /revision|changed|conflict|updated/i.test(task.error.message) && (
+            <div className="info-box">
+              <strong>A newer offer revision is available.</strong>
+              <p className="small muted">
+                Reload the latest terms before accepting so you review every change.
+              </p>
+              <button
+                type="button"
+                className="button subtle small"
+                onClick={() => {
+                  setRevision(undefined);
+                  setReviewed(false);
+                  window.location.reload();
+                }}
+              >
+                Reload latest revision
+              </button>
+            </div>
+          )}
           {p && (
             <Link className="text-link" to={`/projects/${p.id}`}>
               View Project <ArrowRight size={16} />

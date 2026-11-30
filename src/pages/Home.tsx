@@ -117,10 +117,14 @@ export function Home() {
         .map(role => ({ project, role }))
     )
     .slice(0, 6);
+  const resumeDraft =
+    person && !mfaChallenge
+      ? data.projects.find(project => project.ownerId === person.id && project.status === "draft") || null
+      : null;
   return (
     <HomeView
       start={start}
-      hero={<HomeHero start={start} />}
+      hero={<HomeHero start={start} resumeDraft={resumeDraft ? { id: resumeDraft.id, name: resumeDraft.name } : null} />}
       spotlight={lead ? <ProjectCard project={lead} variant="spotlight" /> : undefined}
       peopleState={peopleState}
       nextSteps={<NextSteps key={data.session.profileId || "public"} dismissible mobileCollapsible />}

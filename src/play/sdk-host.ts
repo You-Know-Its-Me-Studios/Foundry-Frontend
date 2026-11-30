@@ -4,6 +4,7 @@ import {
   type PlayRoomChatMessage,
   type PlayRoomPlayer,
   type PlayRoomVoicePeer,
+  type PlaySaveConflict,
   type PlaySdkBoot,
 } from "./api";
 import {
@@ -46,6 +47,8 @@ export type PlaySdkHostCallbacks = {
   onInputActions?: (actions: PlayGamepadActionDef[]) => void;
   onOpenControllerRemapper?: () => void;
   onActivity?: () => void;
+  onSaveStatus?: (status: { saving: boolean; savedAt: number | null; error: string | null }) => void;
+  onSaveConflicts?: (conflicts: PlaySaveConflict[]) => void;
 };
 
 export interface PlaySdkHostController {
@@ -57,6 +60,8 @@ export interface PlaySdkHostController {
   sendRoomChat: (text: string, quick?: boolean) => boolean;
   sendVoiceStatus: (muted: boolean, speaking: boolean) => void;
   hasConnectedSdk: () => boolean;
+  awaitSaveFlush: (timeoutMs?: number) => Promise<{ saved: boolean; savedAt: number | null; error: string | null }>;
+  retryLastSave: () => Promise<{ saved: boolean; savedAt: number | null; error: string | null }>;
   destroy: () => void;
 }
 
@@ -111,12 +116,23 @@ export function createPlaySdkHost(opts: {
   let roomSocket: WebSocket | null = null;
   let activeRoomCode: string | null = null;
   let currentRoom: HostRoomSnapshot | null = null;
+  const inFlightSaves = new Set<Promise<void>>();
+  let lastSaveAt: number | null = null;
+  let lastSaveError: string | null = null;
+  let lastFailedSave: { slot: string; data: unknown; meta?: { label?: string; summary?: string } } | null = null;
+  let saveFlushWaiters: Array<() => void> = [];
+  const notifySaveWaiters = () => {
+    const list = saveFlushWaiters;
+    saveFlushWaiters = [];
+    for (const resolve of list) resolve();
+  };
 
   // Start fetching boot state immediately alongside iframe load.
   const bootPromise: Promise<PlaySdkBoot | null> = playSdkApi
     .boot(opts.slug)
     .then(boot => {
       if (!destroyed && boot?.player) opts.callbacks.onPlayerReady?.(boot.player);
+      if (!destroyed && boot?.saveConflicts?.length) opts.callbacks.onSaveConflicts?.(boot.saveConflicts);
       if (!destroyed && boot) {
         currentController = mergeControllerSettings(currentController, boot.controller);
         const actions = Array.isArray(boot.gamepad?.actions) ? boot.gamepad!.actions : Array.isArray(opts.initialGamepad?.actions) ? opts.initialGamepad!.actions : [];
@@ -393,8 +409,38 @@ export function createPlaySdkHost(opts: {
             break;
           }
           case "saves:save": {
-            const res = await playSdkApi.writeSave(opts.slug, String(payload.slot || "main"), payload.data);
-            reply(reqId, true, { ok: res.ok, bytesUsed: res.bytesUsed });
+            const slot = String(payload.slot || "main");
+            const meta =
+              typeof payload.label === "string" || typeof payload.summary === "string"
+                ? {
+                    ...(typeof payload.label === "string" ? { label: payload.label } : {}),
+                    ...(typeof payload.summary === "string" ? { summary: payload.summary } : {}),
+                  }
+                : undefined;
+            opts.callbacks.onSaveStatus?.({ saving: true, savedAt: lastSaveAt, error: null });
+            const op = (async () => {
+              try {
+                const res = meta
+                  ? await playSdkApi.writeSave(opts.slug, slot, payload.data, meta)
+                  : await playSdkApi.writeSave(opts.slug, slot, payload.data);
+                lastSaveAt = res.updatedAt || Date.now();
+                lastSaveError = null;
+                lastFailedSave = null;
+                opts.callbacks.onSaveStatus?.({ saving: false, savedAt: lastSaveAt, error: null });
+                reply(reqId, true, { ok: res.ok, bytesUsed: res.bytesUsed, updatedAt: res.updatedAt });
+              } catch (saveErr) {
+                const message = saveErr instanceof Error ? saveErr.message : "Could not save progress.";
+                lastSaveError = message;
+                lastFailedSave = { slot, data: payload.data, meta };
+                opts.callbacks.onSaveStatus?.({ saving: false, savedAt: lastSaveAt, error: message });
+                reply(reqId, false, undefined, message);
+              } finally {
+                notifySaveWaiters();
+              }
+            })();
+            inFlightSaves.add(op);
+            void op.finally(() => inFlightSaves.delete(op));
+            await op;
             break;
           }
           case "saves:delete": {
@@ -561,8 +607,42 @@ export function createPlaySdkHost(opts: {
     hasConnectedSdk() {
       return port !== null;
     },
+    async awaitSaveFlush(timeoutMs = 3500) {
+      if (inFlightSaves.size === 0) {
+        // Give the game ~400ms after receiving lifecycle:pause to initiate a checkpoint save if it wants to.
+        await new Promise<void>(resolve => window.setTimeout(resolve, 400));
+      }
+      if (inFlightSaves.size > 0) {
+        await Promise.race([
+          Promise.allSettled([...inFlightSaves]),
+          new Promise<void>(resolve => window.setTimeout(resolve, Math.max(500, timeoutMs - 400))),
+        ]);
+      }
+      return { saved: !lastSaveError, savedAt: lastSaveAt, error: lastSaveError };
+    },
+    async retryLastSave() {
+      if (!lastFailedSave) {
+        return { saved: !lastSaveError, savedAt: lastSaveAt, error: lastSaveError };
+      }
+      const { slot, data, meta } = lastFailedSave;
+      opts.callbacks.onSaveStatus?.({ saving: true, savedAt: lastSaveAt, error: null });
+      try {
+        const res = await playSdkApi.writeSave(opts.slug, slot, data, meta);
+        lastSaveAt = res.updatedAt || Date.now();
+        lastSaveError = null;
+        lastFailedSave = null;
+        opts.callbacks.onSaveStatus?.({ saving: false, savedAt: lastSaveAt, error: null });
+        return { saved: true, savedAt: lastSaveAt, error: null };
+      } catch (saveErr) {
+        const message = saveErr instanceof Error ? saveErr.message : "Could not save progress.";
+        lastSaveError = message;
+        opts.callbacks.onSaveStatus?.({ saving: false, savedAt: lastSaveAt, error: message });
+        return { saved: false, savedAt: lastSaveAt, error: message };
+      }
+    },
     destroy() {
       destroyed = true;
+      notifySaveWaiters();
       closeRoom();
       port?.close();
       port = null;

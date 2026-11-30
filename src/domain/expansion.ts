@@ -824,7 +824,7 @@ export interface ExpansionServices {
       renewalConsent?: boolean,
       purchaseConfirmation?: {
         intentAccepted: true;
-        typedConfirmation: string;
+        typedConfirmation?: string;
         renewalAccepted?: boolean;
         digitalDeliveryAccepted?: boolean;
         deviceFingerprint?: string;
