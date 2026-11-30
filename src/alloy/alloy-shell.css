@@ -993,12 +993,19 @@
 /* ---------- Wide spine ----------
  * From 1200px the spine is 216px (shell-frame.css) and names everything in it: the brand with
  * "Powered by Foundry" after it, then each mode, Hub and utility as an icon and its name on one
- * row. Under that width it stays the strip of icons above. */
+ * row. Its last utility collapses it back to the strip of icons above, and expands it again; the
+ * choice is the member's and is kept (data-spine="collapsed"). Under 1200px it is always the strip. */
+.alloy-app .alloy-spine-item.alloy-spine-toggle {
+  display: none;
+}
 @media (min-width: 1200px) {
-  .alloy-app .alloy-spine {
+  .alloy-app .alloy-spine-item.alloy-spine-toggle {
+    display: grid;
+  }
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine {
     align-items: stretch;
   }
-  .alloy-spine-brand {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1009,23 +1016,22 @@
     text-decoration: none;
     white-space: nowrap;
   }
-  .alloy-spine-brand img {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand img {
     flex: none;
   }
-  .alloy-app .alloy-spine-brand .alloy-wordmark-powered {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand .alloy-wordmark-powered {
+    top: -0.65em;
     color: var(--alloy-spine-ink);
-    font-size: 11px;
+    font-size: 9px;
   }
-  .alloy-spine-modes,
-  .alloy-spine-hubs,
-  .alloy-spine-foot {
+  .alloy-app:not([data-spine="collapsed"]) :is(.alloy-spine-modes, .alloy-spine-hubs, .alloy-spine-foot) {
     align-items: stretch;
     gap: 2px;
     padding-inline: 8px;
   }
-  .alloy-app .alloy-spine-item,
-  .alloy-app .alloy-spine-item.alloy-spine-mode,
-  .alloy-app .alloy-spine .alloy-spine-account-trigger {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item,
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item.alloy-spine-mode,
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine .alloy-spine-account-trigger {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -1038,18 +1044,18 @@
     font: 500 13px/1.2 var(--font-sans);
     text-align: left;
   }
-  .alloy-app .alloy-spine-item:hover,
-  .alloy-app .alloy-spine-item[aria-current],
-  .alloy-app .alloy-spine .alloy-spine-account-trigger:hover,
-  .alloy-app .alloy-spine .alloy-spine-account-trigger[aria-expanded="true"] {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item:hover,
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item[aria-current],
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine .alloy-spine-account-trigger:hover,
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine .alloy-spine-account-trigger[aria-expanded="true"] {
     color: #ffffff;
   }
-  .alloy-spine-item > :is(svg, img),
-  .alloy-spine-hub > span:first-child,
-  .alloy-spine .family-account-portrait {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item > :is(svg, img),
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-hub > span:first-child,
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine .family-account-portrait {
     flex: none;
   }
-  .alloy-spine-name {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-name {
     display: block;
     flex: 1 1 auto;
     min-width: 0;
@@ -1057,38 +1063,38 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .alloy-spine-brand .alloy-spine-name {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand .alloy-spine-name {
     overflow: visible;
   }
   /* Pulse and Alloy keep their one word, set as the row's name; DMs gives way to its full name. */
-  .alloy-spine-label {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-label {
     flex: 1 1 auto;
     min-width: 0;
     font: inherit;
   }
-  .alloy-spine-short {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-short {
     display: none;
   }
-  .alloy-spine-badge {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-badge {
     position: static;
     flex: none;
     order: 2;
   }
-  .alloy-app .alloy-spine-hub > span:first-child {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-hub > span:first-child {
     width: 24px;
     height: 24px;
     font-size: 10.5px;
   }
   /* Rows are inset 8px, so the current entry's copper edge sits on the spine's outer side. */
-  .alloy-app .alloy-spine-item[aria-current]::before,
-  .alloy-app .alloy-spine-item.alloy-spine-mode[aria-current]::before {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item[aria-current]::before,
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item.alloy-spine-mode[aria-current]::before {
     left: -8px;
   }
 }
 @media (min-width: 1200px) and (pointer: coarse) {
-  .alloy-app .alloy-spine-item,
-  .alloy-app .alloy-spine-item.alloy-spine-mode,
-  .alloy-app .alloy-spine .alloy-spine-account-trigger {
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item,
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-item.alloy-spine-mode,
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine .alloy-spine-account-trigger {
     height: 44px;
   }
 }

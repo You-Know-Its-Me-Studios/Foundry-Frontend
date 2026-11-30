@@ -245,26 +245,27 @@
   height: 32px;
   object-fit: contain;
 }
-/* "Powered by Foundry" follows the name as a subscript: small, and set below the name's baseline. */
+/* "Powered by Foundry" follows the name as a superscript: very small, and raised to the top of
+ * the name's capitals. */
 .alloy-app .alloy-wordmark-powered {
   position: relative;
-  bottom: -0.4em;
+  top: -0.7em;
   color: var(--alloy-muted);
-  font-size: var(--alloy-meta-size);
+  font-size: calc(10px * var(--alloy-font-scale, 1));
   font-weight: 400;
   letter-spacing: 0;
   line-height: 0;
   white-space: nowrap;
 }
 /* No room beside the name at this width, so the line goes under it. */
-@media (max-width: 419px) {
+@media (max-width: 359px) {
   .alloy-app .alloy-wordmark-name {
     display: flex;
     flex-direction: column;
     line-height: 1.1;
   }
   .alloy-app .alloy-wordmark-powered {
-    bottom: 0;
+    top: 0;
     line-height: 1.2;
   }
 }

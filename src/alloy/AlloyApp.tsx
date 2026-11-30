@@ -36,6 +36,8 @@ import {
   Stack,
   Kanban,
   CaretDown,
+  CaretLeft,
+  CaretRight,
   LinkBreak,
   SidebarSimple,
   SignIn
@@ -401,6 +403,24 @@ function Shell() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+  // The spine is wide from 1200px. Collapsing it back to its strip of icons is the member's choice
+  // and is kept the same way as the tree's.
+  const spineKey = `foundry:alloy:spine-collapsed:${person.id}`;
+  const [spineCollapsed, setSpineCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem(spineKey) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const collapseSpine = (collapsed: boolean) => {
+    setSpineCollapsed(collapsed);
+    try {
+      localStorage.setItem(spineKey, String(collapsed));
+    } catch {
+      // Storage unavailable
+    }
+  };
   // Alloy's tree is how Dashboard, People and Amity are reached, so it follows the same saved choice.
   const sidebarCollapsed = collapsedPreference && wideViewport;
   const collapseSidebar = (collapsed: boolean) => {
@@ -678,6 +698,7 @@ function Shell() {
         data-font-scale={appearance.textSize}
         data-density={appearance.density}
         data-sidebar={sidebarCollapsed ? "collapsed" : "expanded"}
+        data-spine={spineCollapsed ? "collapsed" : undefined}
         data-tree={treeShown ? undefined : "none"}
         data-navigation={navigationOpen ? "navigation" : "content"}
         onKeyDown={event => {
@@ -696,8 +717,9 @@ function Shell() {
         {/* Spine: the brand in the header row; under the header line the three modes; then the
             Hubs: joined Hubs, Explore Hubs and Create a Hub. Amity, Settings and the account sit at
             its foot. Only the current entry is marked. From 1200px it is wide enough to name every
-            entry beside its icon and to carry "Powered by Foundry" after the brand; under that it
-            is a strip of icons, and the names (alloy-spine-name) are left to the tooltips. */}
+            entry beside its icon and to carry "Powered by Foundry" after the brand, and the member
+            can collapse it; collapsed, or under that width, it is a strip of icons and the names
+            (alloy-spine-name) are left to the tooltips. */}
         <aside className="alloy-spine" aria-label="Workspaces">
           <Link className="alloy-spine-brand" to={alloyPath("/alloy")} aria-label="Alloy">
             <img src="/media/alloy-mark.svg?v=copper" alt="" width={26} height={26} />
@@ -800,6 +822,23 @@ function Shell() {
             </Link>
           </nav>
           <div className="alloy-spine-foot">
+            <button
+              type="button"
+              className="alloy-spine-item alloy-spine-toggle"
+              aria-label={spineCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+              aria-expanded={!spineCollapsed}
+              data-tooltip={spineCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+              onClick={() => collapseSpine(!spineCollapsed)}
+            >
+              {spineCollapsed ? (
+                <CaretRight size={20} aria-hidden="true" />
+              ) : (
+                <CaretLeft size={20} aria-hidden="true" />
+              )}
+              <span className="alloy-spine-name" aria-hidden="true">
+                Collapse
+              </span>
+            </button>
             <Link
               to={alloyPath("/alloy/amity")}
               className="alloy-spine-item"
