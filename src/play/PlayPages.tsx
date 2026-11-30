@@ -1144,7 +1144,7 @@ export function PlayLibrary() {
       ) : library.error ? (
         <PlayError message={library.error} retry={library.retry} />
       ) : items.length ? (
-        <div className="play-grid">
+        <div className="play-grid" data-single={items.length === 1 ? "true" : undefined}>
           {items.map(item => (
             <GameTile
               key={item.game.id}

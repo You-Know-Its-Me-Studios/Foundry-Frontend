@@ -2868,38 +2868,110 @@
     padding: 4px 12px;
     font-size: 13px;
   }
-  .play-rooms .play-grid {
+  /* Library page (/library) */
+  .play-arcade-site .play-library {
+    gap: 16px;
+  }
+  .play-library-head {
+    gap: 10px;
+  }
+  .play-arcade-site .play-library-head h1 {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .play-library .play-meter {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px 12px;
+    padding: 12px 14px;
+  }
+  .play-library .play-meter .play-eyebrow {
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+  .play-arcade-site .play-library .play-meter-time {
+    font-size: 16px;
+    line-height: 1.2;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .play-library .play-meter-bar {
+    grid-column: 1 / -1;
+    height: 8px;
+  }
+  .play-library .play-meter > p:not(.play-eyebrow) {
+    grid-column: 1 / -1;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .play-arcade-site .play-library .play-tabs {
+    flex-wrap: nowrap;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .play-arcade-site .play-library .play-tabs button {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 9px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .play-arcade-site .play-library .play-empty {
+    gap: 10px;
+    padding: 16px;
+  }
+  .play-arcade-site .play-library .play-empty .play-signal {
+    width: 34px;
+    height: 22px;
+  }
+  .play-arcade-site .play-library .play-empty h2 {
+    font-size: 18px;
+  }
+  .play-arcade-site .play-library .play-empty p {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .play-arcade-site .play-library .play-empty .play-button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 15px;
+  }
+
+  /* Shared mobile 2-column / single-card game grids for Rooms and Library */
+  :is(.play-rooms, .play-library) .play-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 12px;
   }
-  .play-rooms .play-tile {
+  :is(.play-rooms, .play-library) .play-tile {
     gap: 8px;
   }
-  .play-rooms .play-tile-body {
+  :is(.play-rooms, .play-library) .play-tile-body {
     gap: 6px;
   }
-  .play-rooms .play-tile-head {
+  :is(.play-rooms, .play-library) .play-tile-head {
     gap: 6px;
   }
-  .play-arcade-site .play-rooms a.play-tile-link {
+  .play-arcade-site :is(.play-rooms, .play-library) a.play-tile-link {
     gap: 2px;
   }
-  .play-rooms .play-tile-title {
+  :is(.play-rooms, .play-library) .play-tile-title {
     font-size: 14.5px;
     line-height: 1.2;
   }
-  .play-rooms .play-tile-meta {
+  :is(.play-rooms, .play-library) .play-tile-meta {
     font-size: 12px;
     line-height: 1.35;
   }
-  .play-rooms .play-tile-indicators {
+  :is(.play-rooms, .play-library) .play-tile-indicators {
     gap: 4px 6px;
   }
-  .play-rooms .play-tile-save {
+  :is(.play-rooms, .play-library) .play-tile-save {
     width: 32px;
     height: 32px;
   }
-  .play-arcade-site .play-rooms :is(.play-sale-badge, .play-mobile-badge, .play-fast-badge) {
+  .play-arcade-site :is(.play-rooms, .play-library) :is(.play-sale-badge, .play-mobile-badge, .play-fast-badge, .play-live-badge) {
     max-width: 100%;
     overflow: hidden;
     padding: 1px 6px;
@@ -2907,10 +2979,10 @@
     line-height: 1.5;
     text-overflow: ellipsis;
   }
-  .play-rooms .play-grid[data-single="true"] {
+  :is(.play-rooms, .play-library) .play-grid[data-single="true"] {
     grid-template-columns: minmax(0, 1fr);
   }
-  .play-rooms .play-grid[data-single="true"] > .play-tile {
+  :is(.play-rooms, .play-library) .play-grid[data-single="true"] > .play-tile {
     display: grid;
     grid-template-columns: 118px minmax(0, 1fr);
     align-items: center;
@@ -2919,13 +2991,13 @@
     border: 2px solid var(--play-rule);
     background: var(--play-panel);
   }
-  .play-rooms .play-grid[data-single="true"] .play-tile-cover > * {
+  :is(.play-rooms, .play-library) .play-grid[data-single="true"] .play-tile-cover > * {
     clip-path: var(--play-cut-small);
   }
-  .play-rooms .play-grid[data-single="true"] .play-tile-title {
+  :is(.play-rooms, .play-library) .play-grid[data-single="true"] .play-tile-title {
     font-size: 15.5px;
   }
-  .play-rooms .play-grid[data-single="true"] .play-tile-meta {
+  :is(.play-rooms, .play-library) .play-grid[data-single="true"] .play-tile-meta {
     font-size: 12.5px;
   }
 
