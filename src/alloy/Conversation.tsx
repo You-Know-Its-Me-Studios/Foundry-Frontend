@@ -27,10 +27,12 @@ import {
   type FormEvent,
   type RefObject
 } from "react";
+import { createPortal } from "react-dom";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import {
   ArrowLeft,
+  ChartBar,
   ChatCircle,
   Check,
   Copy,
@@ -87,6 +89,7 @@ import {
   RoomSidebar,
   RoomSidebarProvider,
   RoomSidebarWorkspace,
+  useMedia,
   useRoomSidebar,
   type RoomSidebarView
 } from "./RoomSidebar";
@@ -658,6 +661,15 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
     messages = detail?.messages || [],
     selectedArtifact = params.get("artifact");
   const messageInput = useRef<HTMLTextAreaElement>(null);
+  const mobileViewport = useMedia("(max-width: 719px)");
+  const [mobileToolbarSlot, setMobileToolbarSlot] = useState<HTMLElement | null>(null);
+  const mergeMobileAmityHeader =
+    conversation?.service === "amity" && !threadOnly && !panel && mobileViewport;
+  useLayoutEffect(() => {
+    setMobileToolbarSlot(
+      mergeMobileAmityHeader ? document.getElementById("alloy-mobile-toolbar-actions") : null
+    );
+  }, [mergeMobileAmityHeader]);
   const commands = useSlashCommands(
     messageInput,
     draft.draft.body,
@@ -1178,12 +1190,54 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
       </button>
     </ActionPopover>
   );
+  const searchButton = (
+    <button
+      type="button"
+      className="alloy-icon"
+      aria-label="Search This Conversation"
+      aria-expanded={searchOpen}
+      aria-controls={searchOpen ? "alloy-conversation-search" : undefined}
+      data-tooltip="Search"
+      onClick={toggleSearch}
+    >
+      <MagnifyingGlass size={20} />
+    </button>
+  );
+  const moreToolsButton = (
+    <button
+      ref={headerActions}
+      type="button"
+      className="alloy-icon alloy-chat-more"
+      aria-label="Conversation Tools"
+      data-tooltip="Conversation Tools"
+      aria-haspopup="menu"
+      aria-expanded={!!headerMenu}
+      onClick={event => {
+        const anchor = event.currentTarget;
+        setComposePopover(null);
+        setComposerMenu(null);
+        setEmojiAnchor(null);
+        setHeaderMenu(current => (current ? null : anchor));
+      }}
+    >
+      <DotsThree size={19} />
+    </button>
+  );
   return (
     <div
       data-kind={conversation.kind}
       data-surface={conversation.service === "amity" ? "amity" : undefined}
+      data-mobile-header={mobileToolbarSlot ? "merged" : undefined}
       className={`alloy-conversation${threadOnly ? " alloy-thread-panel" : ""}${conversation.service === "amity" ? " alloy-amity-conversation" : ""}`}
     >
+      {mobileToolbarSlot &&
+        createPortal(
+          <>
+            {searchButton}
+            {moreToolsButton}
+          </>,
+          mobileToolbarSlot
+        )}
       {threadDraftMenu}
       {threadDraft && thread && (
         <ThreadDraftDialog
@@ -1317,17 +1371,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   <span className="alloy-room-tool-label">Members</span>
                 </button>
               )}
-              <button
-                type="button"
-                className="alloy-icon"
-                aria-label="Search This Conversation"
-                aria-expanded={searchOpen}
-                aria-controls={searchOpen ? "alloy-conversation-search" : undefined}
-                data-tooltip="Search"
-                onClick={toggleSearch}
-              >
-                <MagnifyingGlass size={20} />
-              </button>
+              {!mobileToolbarSlot && searchButton}
               {!railHas("members") && !amity && (
                 <button
                   type="button"
@@ -1345,24 +1389,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   {memberCount !== undefined && <span className="sr-only">{memberCount}</span>}
                 </button>
               )}
-              <button
-                ref={headerActions}
-                type="button"
-                className="alloy-icon alloy-chat-more"
-                aria-label="Conversation Tools"
-                data-tooltip="Conversation Tools"
-                aria-haspopup="menu"
-                aria-expanded={!!headerMenu}
-                onClick={event => {
-                  const anchor = event.currentTarget;
-                  setComposePopover(null);
-                  setComposerMenu(null);
-                  setEmojiAnchor(null);
-                  setHeaderMenu(current => (current ? null : anchor));
-                }}
-              >
-                <DotsThree size={19} />
-              </button>
+              {!mobileToolbarSlot && moreToolsButton}
             </div>
           </>
         )}
@@ -1762,6 +1789,17 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         close={() => setHeaderMenu(null)}
         menu
       >
+        {amity && mobileViewport && (
+          <Link
+            role="menuitem"
+            tabIndex={-1}
+            to={alloyPath("/alloy/amity/usage")}
+            onClick={() => setHeaderMenu(null)}
+          >
+            <ChartBar size={18} />
+            Credits &amp; Usage
+          </Link>
+        )}
         <button
           type="button"
           role="menuitem"

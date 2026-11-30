@@ -460,7 +460,8 @@
 .alloy-app .alloy-navigation-toggle,
 .alloy-app .alloy-navigation-back,
 .alloy-app .alloy-drawer-actions,
-.alloy-app .alloy-sidebar-search-trigger {
+.alloy-app .alloy-sidebar-search-trigger,
+.alloy-app .alloy-mobile-toolbar-actions {
   display: none;
 }
 
@@ -815,6 +816,25 @@
   }
   .alloy-app .alloy-context-actions {
     display: none;
+  }
+  .alloy-app .alloy-mobile-toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .alloy-app .alloy-mobile-toolbar-actions:empty {
+    display: none;
+  }
+  .alloy-app .alloy-mobile-toolbar-actions > .alloy-icon {
+    min-width: 44px;
+    width: 44px;
+    min-height: 44px;
+    height: 44px;
+    border: 1px solid var(--alloy-border);
+    border-radius: var(--alloy-control-radius, 3px);
+    background: transparent;
   }
   /* Navigation page: the spine becomes a strip of workspaces across the top. */
   .alloy-app[data-navigation="navigation"] .alloy-spine {

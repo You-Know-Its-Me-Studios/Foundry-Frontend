@@ -1187,3 +1187,138 @@ html[data-theme="dark"] .alloy-app .alloy-room-sidebar-backdrop {
 .alloy-app .alloy-room-sidebar {
   width: var(--alloy-inspector-width, 336px);
 }
+
+/* Mobile-only Amity AI conversation optimization (<720px):
+ * - Merge header controls into the single top toolbar (no duplicate Amity AI header or Credits row).
+ * - Inline small avatar with sender meta so replies span full width with zero URL overflow.
+ * - Compact two-row composer: textarea on row 1, Fast/Deep + Send aligned on row 2. */
+@media (max-width: 719px) {
+  .alloy-app .alloy-amity-conversation[data-mobile-header="merged"] > .alloy-conversation-heading {
+    display: none;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-conversation-heading {
+    margin: 0;
+    padding: 6px 12px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-conversation-heading .alloy-status,
+  .alloy-app .alloy-amity-conversation .alloy-conversation-tools > a.alloy-secondary {
+    display: none;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-history {
+    padding: 12px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-channel-search {
+    margin: 8px 12px 4px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 6px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message > .alloy-avatar {
+    grid-column: 1;
+    grid-row: 1;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    flex-basis: 22px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-continuation > .alloy-avatar,
+  .alloy-app .alloy-amity-conversation .alloy-message-continuation > .alloy-message-gutter-time {
+    display: none;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-content {
+    display: contents;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-content > .alloy-message-meta {
+    grid-column: 2;
+    grid-row: 1;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-content > :not(.alloy-message-meta) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-answer {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-answer :is(p, li, a, :not(pre) > code) {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-answer :is(ul, ol) {
+    padding-left: 18px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-answer pre {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-message-text {
+    max-width: 100%;
+    padding: 10px 12px;
+  }
+  .alloy-app.alloy-layout .alloy-amity-conversation .alloy-composer,
+  .alloy-app .alloy-amity-conversation .alloy-composer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-height: 0;
+    margin: 0;
+    padding: 8px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer > * {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 0;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer-input {
+    display: contents;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer-input > textarea {
+    order: 10;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    max-height: 120px;
+    padding: 4px 2px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-mode {
+    order: 20;
+    flex: 0 0 auto;
+    width: fit-content;
+    margin: 0;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-amity-mode button {
+    min-height: 32px;
+    padding: 4px 12px;
+    font-size: 12.5px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer-controls {
+    order: 21;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-send {
+    min-height: 36px;
+    padding: 6px 16px;
+  }
+  .alloy-app .alloy-amity-conversation .alloy-composer-status {
+    order: 30;
+    flex: 1 1 100%;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+}

@@ -1140,6 +1140,7 @@ function Shell() {
               </span>
             ))}
           </nav>
+          <div id="alloy-mobile-toolbar-actions" className="alloy-mobile-toolbar-actions" />
           <div className="alloy-context-actions">
             <FeedbackButton className="alloy-icon" size={16} />
             {foundryLink}
