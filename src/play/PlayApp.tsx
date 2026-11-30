@@ -31,6 +31,7 @@ import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { durationLabel, playApi, type PlayMe } from "./api";
 import { PlayEmpty, PlayLoader, PlayWordmark } from "./brand";
+import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { PlaySurface } from "./surface";
 import "./play.css";
 
@@ -167,6 +168,7 @@ function ArcadeSearchStrip() {
               <span className="play-num">{durationLabel(free.remaining)}</span> free
             </Link>
           )}
+          <AmityHeaderButton surface="play" />
           {profile ? (
             <Link
               className="play-icon-button play-top-notices"
@@ -400,6 +402,8 @@ function StudioShell({ children }: { children: React.ReactNode }) {
               Arcade <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
 
+            <AmityHeaderButton surface="play-studio" />
+
             {profile ? (
               <div className="play-account" ref={studioMenuRef}>
                 <button
@@ -466,6 +470,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
       <main className="studio-register-main" id="main">
         {children}
       </main>
+      <AmityWidgetHost surface="play-studio" />
     </div>
   );
 }
@@ -617,6 +622,7 @@ export function PlayApp() {
           </main>
           <Footer />
           <ArcadeBottomDock />
+          <AmityWidgetHost surface="play" />
         </div>
       </MeContext.Provider>
     </PlaySurface.Provider>

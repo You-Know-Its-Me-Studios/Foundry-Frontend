@@ -57,6 +57,7 @@ import { alloyPath } from "../domain/origins";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { isListingPath } from "../domain/seo";
 import { MessagesHost } from "../messaging/Messages";
+import { AmityWidgetHost } from "../amity/AmityWidget";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
 import { accountDestinations, isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
@@ -312,6 +313,7 @@ function FoundryLayout() {
       </a>
       <MaintenanceNotice />
       {application === "foundry" && <MessagesHost />}
+      {application === "foundry" && !standalonePage && <AmityWidgetHost surface="foundry" />}
       {!standalonePage && (
         <FoundryHeader
           ref={header}

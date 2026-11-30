@@ -18,6 +18,7 @@ import { HeaderSignedOut } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { MessagesButton } from "../messaging/Messages";
+import { AmityHeaderButton } from "../amity/AmityWidget";
 import { ErrorBox } from "../components/ui";
 import {
   FamilyAccountPortrait,
@@ -153,6 +154,7 @@ function AccountMenu({ person }: { person: Profile }) {
         </span>
       ) : (
         <>
+          {application === "foundry" && <AmityHeaderButton surface="foundry" />}
           {application === "foundry" && <MessagesButton />}
           <NotificationMenu />
         </>

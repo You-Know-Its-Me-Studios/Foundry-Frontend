@@ -1,5 +1,5 @@
 import { API_BASE } from "../services/api";
-import { applicationHeaders, applicationRequestScope } from "../services/application";
+import { applicationHeaders, applicationRequestScope, type Application } from "../services/application";
 import type { Message } from "./api";
 
 export type AmityActivity = "starting" | "thinking" | "alloy" | "foundry" | "writing" | "finishing";
@@ -19,8 +19,14 @@ export type AmityProgress = {
  * what Amity AI is doing, and at the end the delivered answer. The answer is not sent while it is
  * being written. A dropped connection is reopened, and the view on screen stays until the new
  * connection sends its own. */
-export function watchAmityRequest(id: string, receive: (progress: AmityProgress) => void) {
-  const scope = applicationRequestScope("alloy");
+export function watchAmityRequest(
+  id: string,
+  receive: (progress: AmityProgress) => void,
+  options?: { application?: Application; basePath?: string }
+) {
+  const application: Application = options?.application ?? "alloy";
+  const basePath = options?.basePath ?? "/alloy/amity";
+  const scope = applicationRequestScope(application);
   let current: AmityProgress | undefined,
     stopped = false,
     attempt = 0,
@@ -60,10 +66,10 @@ export function watchAmityRequest(id: string, receive: (progress: AmityProgress)
     let ended = false;
     try {
       const response = await fetch(
-        `${API_BASE}/alloy/amity/requests/${encodeURIComponent(id)}/stream`,
+        `${API_BASE}${basePath}/requests/${encodeURIComponent(id)}/stream`,
         {
           credentials: "include",
-          headers: { ...applicationHeaders("alloy"), Accept: "text/event-stream" },
+          headers: { ...applicationHeaders(application), Accept: "text/event-stream" },
           signal: connection.signal,
           cache: "no-store"
         }

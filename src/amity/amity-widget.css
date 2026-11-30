@@ -1,0 +1,730 @@
+/* Amity AI chat widget for Foundry, Play Arcade, and Play Studio.
+ * Desktop (>=720px): bottom-right floating launcher and docked panel.
+ * Mobile (<720px): top-bar icon trigger and full-screen opaque sheet. */
+
+.amity-launcher-avatar {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex: none;
+}
+
+/* Mobile-only top-bar triggers: hidden on desktop (>=720px). High specificity ensures they stay
+ * hidden against surface button classes like .play-icon-button and .icon-button. */
+.amity-mobile-header-slot,
+.header-account .amity-mobile-header-slot,
+.amity-mobile-header-btn,
+.play-arcade-site .play-top-actions .amity-mobile-header-btn,
+.play-studio-site .studio-context-right .amity-mobile-header-btn {
+  display: none;
+}
+
+/* Desktop floating launcher: visible on >=720px, hidden on mobile (<720px). */
+.amity-floating-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px 8px 10px;
+  border: 1px solid var(--control-boundary, var(--line, #d0c8bd));
+  border-radius: 999px;
+  background: var(--popover-bg, var(--panel, #fff));
+  color: var(--text, #1c1917);
+  font-family: var(--font-sans, inherit);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease;
+}
+.amity-floating-launcher:hover,
+.amity-floating-launcher:focus-visible {
+  border-color: var(--accent, #ff8d63);
+  transform: translateY(-1px);
+}
+
+/* Play Arcade desktop launcher: crisp 0px arcade plate, clear of the centered bottom dock. */
+.amity-floating-launcher[data-surface="play"] {
+  border: 2px solid var(--play-control-edge, #93a0be);
+  border-radius: 0;
+  background: var(--play-plate, #060a14);
+  color: var(--play-title, #fbf5ff);
+  font-family: var(--play-body, inherit);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.amity-floating-launcher[data-surface="play"]:hover,
+.amity-floating-launcher[data-surface="play"]:focus-visible {
+  border-color: var(--play-lime, #c8ff2e);
+  background: var(--play-raised, #1a2642);
+  color: var(--play-lime, #c8ff2e);
+}
+@media (min-width: 720px) and (max-width: 1019px) {
+  .amity-floating-launcher[data-surface="play"] {
+    bottom: 92px;
+    right: 16px;
+  }
+}
+
+/* Play Studio desktop launcher: matches Play Studio capsule buttons and celadon/spruce tokens. */
+.amity-floating-launcher[data-surface="play-studio"] {
+  border: 1px solid var(--play-control-edge, #586f60);
+  border-radius: 999px;
+  background: var(--play-raised, #f8fcf7);
+  color: var(--play-title, #162b23);
+  font-family: var(--play-body, inherit);
+}
+.amity-floating-launcher[data-surface="play-studio"]:hover,
+.amity-floating-launcher[data-surface="play-studio"]:focus-visible {
+  border-color: var(--play-lime, #14593d);
+  color: var(--play-lime, #14593d);
+}
+
+/* ---------- Docked Panel (Desktop) ---------- */
+.amity-widget-panel {
+  --amity-bg: var(--popover-bg, var(--bg, #ffffff));
+  --amity-surface: var(--panel, #f5f2ed);
+  --amity-raised: var(--foundry-nav, var(--panel, #ece7df));
+  --amity-border: var(--line, #d8d0c5);
+  --amity-control: var(--control-boundary, var(--line, #b8afa2));
+  --amity-text: var(--text, #1c1917);
+  --amity-muted: var(--muted, #665f56);
+  --amity-accent: var(--accent, #e06a3f);
+  --amity-on-accent: var(--ink, #171412);
+  --amity-error: var(--error, #c83e4d);
+  --amity-radius: var(--foundry-radius, 12px);
+  --amity-card-radius: 8px;
+  --amity-control-radius: 8px;
+  --amity-font: var(--font-sans, system-ui, sans-serif);
+
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100vw - 32px));
+  height: min(640px, calc(100dvh - 48px));
+  overflow: hidden;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-radius);
+  background: var(--amity-bg);
+  color: var(--amity-text);
+  font-family: var(--amity-font);
+  font-size: 14px;
+  line-height: 1.45;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+}
+
+.amity-widget-panel * {
+  box-sizing: border-box;
+}
+
+.amity-widget-panel[data-surface="play"] {
+  --amity-bg: #0a1224;
+  --amity-surface: #111b31;
+  --amity-raised: #1a2642;
+  --amity-border: #3c4968;
+  --amity-control: #93a0be;
+  --amity-text: #fbf5ff;
+  --amity-muted: #bdc6db;
+  --amity-accent: #c8ff2e;
+  --amity-on-accent: #130f1e;
+  --amity-error: #ff96a8;
+  --amity-radius: 0px;
+  --amity-card-radius: 0px;
+  --amity-control-radius: 0px;
+  --amity-font: "DM Sans", system-ui, sans-serif;
+  bottom: 92px;
+  height: min(600px, calc(100dvh - 116px));
+  border-width: 2px;
+  border-color: var(--amity-control);
+}
+
+.amity-widget-panel[data-surface="play-studio"] {
+  --amity-bg: #edf4ee;
+  --amity-surface: #e0ebe2;
+  --amity-raised: #f8fcf7;
+  --amity-border: #b5c8ba;
+  --amity-control: #586f60;
+  --amity-text: #162b23;
+  --amity-muted: #3e594a;
+  --amity-accent: #14593d;
+  --amity-on-accent: #f6fff7;
+  --amity-error: #963940;
+  --amity-radius: 0px;
+  --amity-card-radius: 4px;
+  --amity-control-radius: 999px;
+  --amity-font: "Libre Franklin", system-ui, sans-serif;
+}
+
+.amity-widget-panel[data-surface="play-studio"][data-theme="dark"] {
+  --amity-bg: #0f1b16;
+  --amity-surface: #162820;
+  --amity-raised: #1f352a;
+  --amity-border: #2c4336;
+  --amity-control: #95b29e;
+  --amity-text: #e5f5e9;
+  --amity-muted: #b2cbba;
+  --amity-accent: #82d8a5;
+  --amity-on-accent: #0b2518;
+  --amity-error: #f4a4a1;
+}
+
+/* Header */
+.amity-widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--amity-border);
+  background: var(--amity-surface);
+}
+.amity-widget-head-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.amity-widget-head-avatar {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex: none;
+}
+.amity-widget-head-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.amity-widget-head h2 {
+  margin: 0;
+  color: var(--amity-text);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.amity-widget-credits-link {
+  color: var(--amity-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+}
+.amity-widget-credits-link:hover {
+  color: var(--amity-accent);
+  text-decoration: underline;
+}
+.amity-widget-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.amity-widget-open-alloy {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-control-radius);
+  background: var(--amity-bg);
+  color: var(--amity-text);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.amity-widget-open-alloy:hover {
+  border-color: var(--amity-accent);
+  color: var(--amity-accent);
+}
+.amity-widget-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-control-radius);
+  background: transparent;
+  color: var(--amity-text);
+  cursor: pointer;
+}
+.amity-widget-close:hover {
+  border-color: var(--amity-accent);
+  color: var(--amity-accent);
+}
+
+/* Loading & Gate states */
+.amity-widget-loading {
+  flex: 1 1 auto;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.amity-widget-gate {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 20px;
+}
+.amity-widget-gate-avatar {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+}
+.amity-widget-gate h3 {
+  margin: 0;
+  color: var(--amity-text);
+  font-size: 17px;
+  line-height: 1.25;
+}
+.amity-widget-gate p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.amity-widget-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* Shared widget buttons */
+.amity-widget-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--amity-control);
+  border-radius: var(--amity-control-radius);
+  background: var(--amity-surface);
+  color: var(--amity-text);
+  font: 700 13.5px/1.2 var(--amity-font);
+  text-decoration: none;
+  cursor: pointer;
+}
+.amity-widget-btn-primary {
+  border-color: var(--amity-accent);
+  background: var(--amity-accent);
+  color: var(--amity-on-accent);
+}
+.amity-widget-btn-secondary:hover {
+  border-color: var(--amity-accent);
+  color: var(--amity-accent);
+}
+.amity-widget-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.amity-widget-muted {
+  color: var(--amity-muted);
+}
+.amity-widget-error-text {
+  margin: 0;
+  color: var(--amity-error);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Timeline */
+.amity-widget-messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+}
+.amity-widget-older {
+  display: flex;
+  justify-content: center;
+}
+.amity-widget-welcome {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 2px;
+}
+.amity-widget-welcome-copy {
+  margin: 0;
+  color: var(--amity-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.amity-widget-starters {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.amity-widget-starter {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-card-radius);
+  background: var(--amity-surface);
+  color: var(--amity-text);
+  font: 600 13px/1.35 var(--amity-font);
+  text-align: left;
+  cursor: pointer;
+}
+.amity-widget-starter:hover {
+  border-color: var(--amity-accent);
+  background: var(--amity-raised);
+}
+
+.amity-widget-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.amity-widget-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.amity-widget-msg.is-self {
+  justify-content: flex-end;
+}
+.amity-widget-msg-avatar {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: 999px;
+  object-fit: cover;
+  flex: none;
+}
+.amity-widget-msg-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.amity-widget-msg.is-self .amity-widget-msg-body {
+  max-width: 86%;
+  padding: 9px 12px;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-card-radius);
+  background: var(--amity-surface);
+}
+.amity-widget-msg.is-amity .amity-widget-msg-body {
+  flex: 1 1 auto;
+}
+.amity-widget-msg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.amity-widget-msg-head strong {
+  color: var(--amity-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.amity-widget-msg-head small {
+  font-size: 11.5px;
+}
+.amity-widget-self-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.amity-widget-answer {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.amity-widget-answer > :first-child {
+  margin-top: 0;
+}
+.amity-widget-answer > :last-child {
+  margin-bottom: 0;
+}
+.amity-widget-answer p,
+.amity-widget-answer ul,
+.amity-widget-answer ol {
+  margin: 0 0 8px;
+}
+.amity-widget-answer a {
+  color: var(--amity-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.amity-widget-answer code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--amity-surface);
+  font-size: 0.9em;
+}
+.amity-widget-answer pre {
+  margin: 6px 0;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-card-radius);
+  background: var(--amity-surface);
+  font-size: 12.5px;
+}
+.amity-widget-stop {
+  align-self: flex-start;
+  min-height: 30px;
+  padding: 4px 10px;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+/* Proposed change card */
+.amity-widget-change {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--amity-control);
+  border-radius: var(--amity-card-radius);
+  background: var(--amity-surface);
+}
+.amity-widget-change strong {
+  color: var(--amity-text);
+  font-size: 13.5px;
+}
+.amity-widget-change p {
+  margin: 0;
+  font-size: 13px;
+}
+.amity-widget-change pre {
+  margin: 0;
+  padding: 8px;
+  overflow-x: auto;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-card-radius);
+  background: var(--amity-bg);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.amity-widget-change-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.amity-widget-change-state {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Composer */
+.amity-widget-composer {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--amity-border);
+  background: var(--amity-surface);
+}
+.amity-widget-notice {
+  padding: 8px 10px;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-card-radius);
+  background: var(--amity-bg);
+  color: var(--amity-muted);
+  font-size: 12.5px;
+}
+.amity-widget-notice a {
+  color: var(--amity-accent);
+  font-weight: 700;
+}
+.amity-widget-composer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.amity-widget-modes {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--amity-border);
+  border-radius: var(--amity-control-radius);
+  background: var(--amity-bg);
+  gap: 2px;
+}
+.amity-widget-modes button {
+  min-height: 28px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: calc(var(--amity-control-radius) - 2px);
+  background: transparent;
+  color: var(--amity-muted);
+  font: 700 12px/1 var(--amity-font);
+  cursor: pointer;
+}
+.amity-widget-modes button.is-active {
+  background: var(--amity-accent);
+  color: var(--amity-on-accent);
+}
+.amity-widget-panel .amity-widget-composer .amity-widget-modes button:disabled {
+  border: 0;
+  background: transparent;
+  color: var(--amity-muted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.amity-widget-estimate {
+  color: var(--amity-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.amity-widget-composer-error {
+  font-size: 12.5px;
+}
+.amity-widget-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.amity-widget-input-row textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 120px;
+  padding: 9px 12px;
+  border: 1px solid var(--amity-control);
+  border-radius: var(--amity-card-radius);
+  background: var(--amity-bg);
+  color: var(--amity-text);
+  font: 400 16px/1.35 var(--amity-font);
+  resize: none;
+  outline: none;
+}
+.amity-widget-input-row textarea:focus {
+  border-color: var(--amity-accent);
+}
+.amity-widget-input-row textarea::placeholder {
+  color: var(--amity-muted);
+}
+.amity-widget-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--amity-accent);
+  border-radius: var(--amity-control-radius);
+  background: var(--amity-accent);
+  color: var(--amity-on-accent);
+  cursor: pointer;
+}
+.amity-widget-panel .amity-widget-input-row button.amity-widget-send:disabled {
+  border: 1px solid var(--amity-border);
+  background: var(--amity-raised);
+  color: var(--amity-muted);
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ---------- Mobile (<720px): Top-bar icon trigger + Full-screen sheet ---------- */
+@media (max-width: 719px) {
+  .amity-floating-launcher {
+    display: none;
+  }
+
+  .amity-mobile-header-slot,
+  .header-account .amity-mobile-header-slot {
+    display: inline-flex;
+    align-items: center;
+  }
+  .amity-mobile-header-btn,
+  .play-arcade-site .play-top-actions .amity-mobile-header-btn,
+  .play-studio-site .studio-context-right .amity-mobile-header-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .play-amity-header-btn {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+    border: 2px solid var(--play-control-edge, #93a0be);
+    border-radius: var(--play-radius-control, 0);
+    background: var(--play-plate, #060a14);
+    color: var(--play-title, #fbf5ff);
+    flex: none;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .play-amity-header-btn:hover,
+  .play-amity-header-btn.is-open {
+    border-color: var(--play-lime, #c8ff2e);
+    color: var(--play-lime, #c8ff2e);
+  }
+  .studio-amity-header-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--studio-strip-rule, #3c5a4a);
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .studio-amity-header-btn.is-open {
+    border-color: var(--studio-strip-mark, #9fe6ba);
+  }
+
+  .amity-widget-panel,
+  .amity-widget-panel[data-surface="play"] {
+    inset: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    width: 100%;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .amity-widget-head {
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  }
+  .amity-widget-close {
+    width: 40px;
+    height: 40px;
+  }
+  .amity-widget-composer {
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+  }
+}

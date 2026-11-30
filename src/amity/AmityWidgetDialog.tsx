@@ -1,0 +1,867 @@
+import { ArrowUp, ArrowUpRight, Stop, X } from "@/components/icons";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent
+} from "react";
+import { createPortal } from "react-dom";
+import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
+import { watchAmityRequest, type AmityActivity, type AmityProgress } from "../alloy/amityStream";
+import type { AmityChange, Conversation, Message } from "../alloy/api";
+import { useApp } from "../app/state";
+import { useTheme } from "../app/theme";
+import { Link } from "../components/ApplicationNavigation";
+import { InlineLoader } from "../components/loading/Loaders";
+import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, alloyPath, playPath } from "../domain/origins";
+import { ServiceError } from "../domain/models";
+import { AmityAnswerText } from "./AmityAnswerText";
+import {
+  amityWidgetApi,
+  closeAmityWidget,
+  formatAmityCredits,
+  formatCreditBalance,
+  type AmityMode,
+  type AmityQuote,
+  type AmityStatus,
+  type AmityUsageSummary,
+  type AmityWidgetSurface
+} from "./amityWidgetStore";
+
+const AMITY_SENDER_ID = "amity-ai";
+const ENDED_STATES = new Set(["completed", "cancelled", "failed", "unavailable"]);
+const JUST_SENT_MS = 5 * 60_000;
+
+const ACTIVITY_LABELS: Record<AmityActivity, string> = {
+  starting: "Thinking…",
+  thinking: "Thinking…",
+  alloy: "Searching Alloy…",
+  foundry: "Searching Foundry…",
+  writing: "Writing…",
+  finishing: "Writing…"
+};
+
+const STARTERS: Record<AmityWidgetSurface, readonly string[]> = {
+  foundry: [
+    "Summarize my active projects and roles",
+    "What listings or products do I have?",
+    "Check my recent inbox and activity"
+  ],
+  play: [
+    "Recommend a free multiplayer browser game",
+    "What games are in my Play library?",
+    "Show me top trending games on Play"
+  ],
+  "play-studio": [
+    "Summarize my Play game stats and sales",
+    "List my recent Play game orders",
+    "Help me improve my game listing copy"
+  ]
+};
+
+function shortTime(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+}
+
+function errorMessage(error: unknown, fallback: string) {
+  if (error instanceof ServiceError) return error.message;
+  if (error instanceof Error && error.message) return error.message;
+  return fallback;
+}
+
+function mergeMessages(existing: Message[], incoming: Message[]) {
+  const byId = new Map<string, Message>();
+  for (const item of existing) byId.set(item.id, item);
+  for (const item of incoming) byId.set(item.id, item);
+  return [...byId.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+function WidgetChangeCard({
+  message,
+  onUpdated
+}: {
+  message: Message;
+  onUpdated: () => void;
+}) {
+  const saved = message.amityChange;
+  const requestId = message.amityRequestId;
+  const [local, setLocal] = useState<AmityChange>();
+  const [error, setError] = useState("");
+  if (!saved || !requestId) return null;
+  const change = saved.state === "pending" && local ? local : saved;
+
+  const decide = async (decision: "confirm" | "cancel") => {
+    setError("");
+    setLocal({ ...saved, state: decision === "confirm" ? "running" : "cancelled" });
+    try {
+      const next = await amityWidgetApi.decide(requestId, decision);
+      setLocal(next);
+      onUpdated();
+    } catch (failure) {
+      setLocal(undefined);
+      setError(errorMessage(failure, "Could not apply that decision. Try again."));
+    }
+  };
+
+  return (
+    <section className="amity-widget-change" aria-label="Proposed Change">
+      <strong>{change.title}</strong>
+      {change.summary && <p>{change.summary}</p>}
+      <small className="amity-widget-muted">What Will Be Sent</small>
+      <pre>{change.details}</pre>
+      {change.state === "pending" ? (
+        <>
+          {change.destructive && (
+            <p className="amity-widget-error-text">This cannot be undone.</p>
+          )}
+          <div className="amity-widget-change-actions">
+            <button
+              type="button"
+              className="amity-widget-btn amity-widget-btn-primary"
+              onClick={() => void decide("confirm")}
+            >
+              Confirm
+            </button>
+            <button
+              type="button"
+              className="amity-widget-btn amity-widget-btn-secondary"
+              onClick={() => void decide("cancel")}
+            >
+              Cancel
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="amity-widget-change-state" role="status">
+          {change.state === "running" ? (
+            <InlineLoader size={14} label="Making This Change…" />
+          ) : change.state === "done" ? (
+            "Done"
+          ) : change.state === "cancelled" ? (
+            "Cancelled"
+          ) : (
+            "Not Made"
+          )}
+        </p>
+      )}
+      {change.outcome && <p className="amity-widget-muted">{change.outcome}</p>}
+      {error && (
+        <p className="amity-widget-error-text" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function WidgetReplyRow({
+  message,
+  status,
+  answered,
+  onDelivered,
+  onRefresh
+}: {
+  message: Message;
+  status?: AmityStatus;
+  answered: boolean;
+  onDelivered: (reply: Message) => void;
+  onRefresh: () => void;
+}) {
+  const requestId = message.amityRequestId;
+  const listedRunning = status
+    ? !status.responseMessageId && !ENDED_STATES.has(status.state)
+    : Date.now() - Date.parse(message.createdAt) < JUST_SENT_MS;
+
+  const [stopped, setStopped] = useState(false);
+  const [progress, setProgress] = useState<AmityProgress>();
+  const [cancelError, setCancelError] = useState("");
+  const follow = Boolean(requestId && !answered && listedRunning && !stopped);
+
+  useEffect(() => {
+    if (!requestId || !follow) return;
+    const stream = watchAmityRequest(
+      requestId,
+      value => {
+        if (value.message) onDelivered(value.message);
+        setProgress(value);
+      },
+      { application: "foundry", basePath: "/amity" }
+    );
+    return () => stream.stop();
+  }, [requestId, follow, onDelivered]);
+
+  const ended = progress?.ended;
+  useEffect(() => {
+    if (ended) onRefresh();
+  }, [ended, onRefresh]);
+
+  const over =
+    status && (ENDED_STATES.has(status.state) || status.responseMessageId) ? status : undefined;
+  const state =
+    follow && !progress && !status
+      ? "queued"
+      : over?.state || progress?.state || status?.state;
+
+  if (answered || stopped || !state) return null;
+  const delivered =
+    state === "completed" || Boolean(progress?.responseMessageId || status?.responseMessageId);
+  const failed = state === "failed";
+  const running = !delivered && !ENDED_STATES.has(state);
+  if ((!running && !failed) || (failed && message.deletedAt)) return null;
+
+  const notice = progress?.error || status?.error;
+  const label = running ? notice || ACTIVITY_LABELS[progress?.activity || "starting"] : "";
+
+  const stopRequest = async () => {
+    if (!requestId) return;
+    setCancelError("");
+    setStopped(true);
+    try {
+      await amityWidgetApi.cancel(requestId);
+      onRefresh();
+    } catch (failure) {
+      setStopped(false);
+      setCancelError(errorMessage(failure, "Could not stop this reply."));
+    }
+  };
+
+  return (
+    <article className="amity-widget-msg is-amity is-status" aria-busy={running || undefined}>
+      <img src="/media/amity-ai.png" alt="" aria-hidden="true" className="amity-widget-msg-avatar" />
+      <div className="amity-widget-msg-body">
+        <div className="amity-widget-msg-head">
+          <strong>Amity AI</strong>
+          {failed ? (
+            <small className="amity-widget-error-text">Could not reply</small>
+          ) : (
+            label && (
+              <small role="status">
+                <InlineLoader size={14} label={label} />
+              </small>
+            )
+          )}
+        </div>
+        {failed && notice && (
+          <p className="amity-widget-error-text" role="status">
+            {notice}
+          </p>
+        )}
+        {cancelError && (
+          <p className="amity-widget-error-text" role="alert">
+            {cancelError}
+          </p>
+        )}
+        {running && requestId && progress?.activity !== "finishing" && (
+          <button
+            type="button"
+            className="amity-widget-btn amity-widget-btn-secondary amity-widget-stop"
+            onClick={() => void stopRequest()}
+          >
+            <Stop size={13} weight="fill" aria-hidden="true" />
+            Stop
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** Floating desktop panel / full-screen mobile sheet for Amity AI on Foundry and Play. */
+export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) {
+  const { account } = useApp();
+  const theme = useTheme();
+  const alloyAccess = useAlloyAccess();
+  const hasAlloy = hasAlloyWorkspace(alloyAccess.data);
+  const titleId = useId();
+  const opener = useRef<HTMLElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const [conversation, setConversation] = useState<Conversation>();
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [requests, setRequests] = useState<AmityStatus[]>([]);
+  const [usage, setUsage] = useState<AmityUsageSummary>();
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState("");
+
+  const [draft, setDraft] = useState("");
+  const [mode, setMode] = useState<AmityMode>("fast");
+  const [quote, setQuote] = useState<{ key: string; data: AmityQuote } | null>(null);
+  const [quoteError, setQuoteError] = useState("");
+  const [quoting, setQuoting] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+
+  const verified = Boolean(account?.emailVerified);
+  const resolvedTheme = surface === "play" ? "dark" : theme.value === 1 ? "dark" : "light";
+
+  // Restore focus on close and lock background scroll on mobile full-screen sheet.
+  useEffect(() => {
+    opener.current = document.activeElement as HTMLElement | null;
+    return () => opener.current?.focus?.();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia?.("(max-width: 719px)").matches) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  const refreshUsage = useCallback(async (signal?: AbortSignal) => {
+    if (!verified) return;
+    try {
+      const next = await amityWidgetApi.usage(signal);
+      setUsage(next);
+    } catch {
+      // Usage badge refreshes opportunistically without disrupting chat.
+    }
+  }, [verified]);
+
+  const loadThread = useCallback(async (signal?: AbortSignal) => {
+    if (!verified) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setLoadError("");
+    try {
+      const [thread, usageData] = await Promise.all([
+        amityWidgetApi.messages({ limit: 40 }, signal),
+        amityWidgetApi.usage(signal)
+      ]);
+      setConversation(thread.conversation);
+      setMessages(Array.isArray(thread.messages) ? thread.messages : []);
+      setNextBefore(thread.nextBefore ?? null);
+      setRequests(Array.isArray(thread.requests) ? thread.requests : []);
+      setUsage(usageData);
+    } catch (failure) {
+      if (signal?.aborted) return;
+      setLoadError(errorMessage(failure, "Amity AI could not load right now."));
+    } finally {
+      if (!signal?.aborted) setLoading(false);
+    }
+  }, [verified]);
+
+  const refreshState = useCallback(async () => {
+    if (!verified) return;
+    try {
+      const [thread, usageData] = await Promise.all([
+        amityWidgetApi.messages({ limit: 40 }),
+        amityWidgetApi.usage()
+      ]);
+      setConversation(thread.conversation);
+      setMessages(prev => mergeMessages(prev, Array.isArray(thread.messages) ? thread.messages : []));
+      setRequests(Array.isArray(thread.requests) ? thread.requests : []);
+      setUsage(usageData);
+    } catch {
+      // Silent background refresh.
+    }
+  }, [verified]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadThread(controller.signal);
+    return () => controller.abort();
+  }, [loadThread]);
+
+  // Keep Deep mode aligned with server-reported allowed modes.
+  const allowedModes = usage?.allowedModes ?? ["fast"];
+  const deepAllowed = allowedModes.includes("deep");
+  useEffect(() => {
+    if (mode === "deep" && !deepAllowed) setMode("fast");
+  }, [mode, deepAllowed]);
+
+  // Auto-scroll to bottom on initial load and when new messages arrive.
+  const messageCount = messages.length;
+  const requestCount = requests.length;
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || loadingMore) return;
+    el.scrollTop = el.scrollHeight;
+  }, [messageCount, requestCount, loading, loadingMore]);
+
+  // Debounced credit quote while typing.
+  const trimmed = draft.trim();
+  const quoteKey = `${mode}:${trimmed}`;
+  const usageIneligible = usage ? !usage.eligible : false;
+  useEffect(() => {
+    if (!verified || !trimmed || usageIneligible) {
+      setQuote(null);
+      setQuoteError("");
+      setQuoting(false);
+      return;
+    }
+    const controller = new AbortController();
+    setQuoting(true);
+    setQuoteError("");
+    const timer = window.setTimeout(() => {
+      void amityWidgetApi
+        .quote(trimmed, mode, controller.signal)
+        .then(
+          data => {
+            if (controller.signal.aborted) return;
+            setQuote({ key: quoteKey, data });
+            setQuoteError(data.enabled ? "" : data.reason || "Amity AI is temporarily unavailable.");
+          },
+          failure => {
+            if (controller.signal.aborted) return;
+            setQuote(null);
+            setQuoteError(errorMessage(failure, "Could not estimate credits."));
+          }
+        )
+        .finally(() => {
+          if (!controller.signal.aborted) setQuoting(false);
+        });
+    }, 320);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [verified, trimmed, mode, quoteKey, usageIneligible]);
+
+  const loadOlder = async () => {
+    if (!nextBefore || loadingMore) return;
+    setLoadingMore(true);
+    const el = listRef.current;
+    const prevHeight = el?.scrollHeight ?? 0;
+    try {
+      const older = await amityWidgetApi.messages({ before: nextBefore, limit: 40 });
+      setMessages(prev => mergeMessages(older.messages, prev));
+      setNextBefore(older.nextBefore);
+      requestAnimationFrame(() => {
+        if (el) el.scrollTop = el.scrollHeight - prevHeight;
+      });
+    } catch (failure) {
+      setSendError(errorMessage(failure, "Could not load earlier messages."));
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const handleDelivered = useCallback(
+    (reply: Message) => {
+      setMessages(prev => mergeMessages(prev, [reply]));
+      void refreshUsage();
+    },
+    [refreshUsage]
+  );
+
+  const handleNavigate = useCallback(() => {
+    if (typeof window !== "undefined" && window.matchMedia?.("(max-width: 719px)").matches) {
+      closeAmityWidget();
+    }
+  }, []);
+
+  const submit = async (event?: FormEvent) => {
+    event?.preventDefault();
+    if (!trimmed || sending || !verified) return;
+    setSending(true);
+    setSendError("");
+    try {
+      const activeQuote =
+        quote && quote.key === quoteKey
+          ? quote.data
+          : await amityWidgetApi.quote(trimmed, mode);
+      if (!activeQuote.enabled) {
+        setSendError(activeQuote.reason || "Amity AI is temporarily unavailable.");
+        return;
+      }
+      const status = await amityWidgetApi.submit({
+        body: trimmed,
+        clientId: crypto.randomUUID(),
+        maxChargeUnits: activeQuote.maximumUnits,
+        mode
+      });
+      setDraft("");
+      setQuote(null);
+      setQuoteError("");
+      setRequests(prev => [status, ...prev.filter(item => item.id !== status.id)]);
+      if (status.message) {
+        setMessages(prev => mergeMessages(prev, [status.message!]));
+      }
+      void refreshUsage();
+    } catch (failure) {
+      setSendError(errorMessage(failure, "Your question could not be sent. Try again."));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const onComposerKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing &&
+      !window.matchMedia?.("(pointer: coarse)").matches
+    ) {
+      event.preventDefault();
+      void submit();
+    }
+  };
+
+  const requestsByMessage = useMemo(() => {
+    const map = new Map<string, AmityStatus>();
+    for (const req of requests) {
+      if (req.message) map.set(req.message.id, req);
+    }
+    return map;
+  }, [requests]);
+
+  const answeredRequestIds = useMemo(() => {
+    const set = new Set<string>();
+    for (const msg of messages) {
+      if (msg.senderId === AMITY_SENDER_ID && msg.amityRequestId) {
+        set.add(msg.amityRequestId);
+      }
+    }
+    return set;
+  }, [messages]);
+
+  const verifyHref = surface === "foundry" ? "/verify-email" : playPath("/verify-email");
+  const pricingHref = surface === "foundry" ? "/pricing" : `${FOUNDRY_ORIGIN}/pricing`;
+  const usageHref = hasAlloy
+    ? surface === "foundry"
+      ? alloyPath("/alloy/amity/usage")
+      : `${ALLOY_ORIGIN}/amity/usage`
+    : surface === "foundry"
+      ? "/workspace/membership"
+      : `${FOUNDRY_ORIGIN}/workspace/membership`;
+  const alloyThreadHref = conversation
+    ? surface === "foundry"
+      ? alloyPath(`/alloy/messages/${conversation.id}`)
+      : `${ALLOY_ORIGIN}/messages/${conversation.id}`
+    : surface === "foundry"
+      ? alloyPath("/alloy/amity")
+      : `${ALLOY_ORIGIN}/amity`;
+
+  const currentQuote = quote && quote.key === quoteKey ? quote.data : null;
+
+  return createPortal(
+    <section
+      id="amity-widget-dialog"
+      className="amity-widget-panel"
+      data-surface={surface}
+      data-theme={resolvedTheme}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={titleId}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.stopPropagation();
+          closeAmityWidget();
+        }
+      }}
+    >
+      <header className="amity-widget-head">
+        <div className="amity-widget-head-brand">
+          <img
+            src="/media/amity-ai.png"
+            alt=""
+            aria-hidden="true"
+            className="amity-widget-head-avatar"
+            width={28}
+            height={28}
+          />
+          <div className="amity-widget-head-titles">
+            <h2 id={titleId}>Amity AI</h2>
+            {verified && usage && (
+              usageHref.startsWith("http") ? (
+                <a
+                  className="amity-widget-credits-link"
+                  href={usageHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {usage.fullAccess
+                    ? "Unlimited credits"
+                    : `${formatCreditBalance(usage.balanceCredits)} credits`}
+                </a>
+              ) : (
+                <Link className="amity-widget-credits-link" to={usageHref} onClick={handleNavigate}>
+                  {usage.fullAccess
+                    ? "Unlimited credits"
+                    : `${formatCreditBalance(usage.balanceCredits)} credits`}
+                </Link>
+              )
+            )}
+          </div>
+        </div>
+
+        <div className="amity-widget-head-actions">
+          {hasAlloy && (
+            <a
+              className="amity-widget-open-alloy"
+              href={alloyThreadHref}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Alloy <ArrowUpRight size={13} aria-hidden="true" />
+            </a>
+          )}
+          <button
+            type="button"
+            className="amity-widget-close"
+            aria-label="Close Amity AI"
+            onClick={closeAmityWidget}
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      {!verified ? (
+        <div className="amity-widget-gate">
+          <img
+            src="/media/amity-ai.png"
+            alt=""
+            aria-hidden="true"
+            className="amity-widget-gate-avatar"
+            width={44}
+            height={44}
+          />
+          <h3>Verify your email to use Amity AI</h3>
+          <p className="amity-widget-muted">
+            Verify your account email to unlock 25 free Amity AI credits every month (Fast mode).
+            Plus includes 400 and Pro includes 1,000 monthly credits with Fast and Deep modes.
+          </p>
+          <div className="amity-widget-gate-actions">
+            <Link
+              className="amity-widget-btn amity-widget-btn-primary"
+              to={verifyHref}
+              onClick={closeAmityWidget}
+            >
+              Verify Email
+            </Link>
+            {pricingHref.startsWith("http") ? (
+              <a
+                className="amity-widget-btn amity-widget-btn-secondary"
+                href={pricingHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Compare Plans
+              </a>
+            ) : (
+              <Link
+                className="amity-widget-btn amity-widget-btn-secondary"
+                to={pricingHref}
+                onClick={closeAmityWidget}
+              >
+                Compare Plans
+              </Link>
+            )}
+          </div>
+        </div>
+      ) : loading ? (
+        <div className="amity-widget-loading">
+          <InlineLoader label="Loading Amity AI…" />
+        </div>
+      ) : loadError ? (
+        <div className="amity-widget-gate">
+          <h3>Could not open Amity AI</h3>
+          <p className="amity-widget-error-text" role="alert">
+            {loadError}
+          </p>
+          <button
+            type="button"
+            className="amity-widget-btn amity-widget-btn-secondary"
+            onClick={() => void loadThread()}
+          >
+            Try Again
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="amity-widget-messages" ref={listRef}>
+            {nextBefore && (
+              <div className="amity-widget-older">
+                <button
+                  type="button"
+                  className="amity-widget-btn amity-widget-btn-secondary"
+                  disabled={loadingMore}
+                  onClick={() => void loadOlder()}
+                >
+                  {loadingMore ? "Loading…" : "Load earlier messages"}
+                </button>
+              </div>
+            )}
+
+            {messages.length === 0 ? (
+              <div className="amity-widget-welcome">
+                <p className="amity-widget-welcome-copy">
+                  Ask Amity AI about your projects, Play games, library, sales, or account. Your
+                  conversation stays synced with Alloy.
+                </p>
+                <div className="amity-widget-starters">
+                  {STARTERS[surface].map(starter => (
+                    <button
+                      key={starter}
+                      type="button"
+                      className="amity-widget-starter"
+                      onClick={() => {
+                        setDraft(starter);
+                        inputRef.current?.focus();
+                      }}
+                    >
+                      {starter}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              messages.map(msg => {
+                if (msg.deletedAt && msg.senderId === AMITY_SENDER_ID) return null;
+                const isAmity = msg.senderId === AMITY_SENDER_ID;
+                const reqStatus = !isAmity ? requestsByMessage.get(msg.id) : undefined;
+                const answered = Boolean(
+                  msg.amityRequestId && answeredRequestIds.has(msg.amityRequestId)
+                );
+                return (
+                  <div key={msg.id} className="amity-widget-turn">
+                    <article className={`amity-widget-msg ${isAmity ? "is-amity" : "is-self"}`}>
+                      {isAmity && (
+                        <img
+                          src="/media/amity-ai.png"
+                          alt=""
+                          aria-hidden="true"
+                          className="amity-widget-msg-avatar"
+                        />
+                      )}
+                      <div className="amity-widget-msg-body">
+                        <div className="amity-widget-msg-head">
+                          <strong>{isAmity ? "Amity AI" : "You"}</strong>
+                          <small className="amity-widget-muted">{shortTime(msg.createdAt)}</small>
+                        </div>
+                        {isAmity ? (
+                          <AmityAnswerText
+                            body={msg.body}
+                            surface={surface}
+                            onNavigate={handleNavigate}
+                          />
+                        ) : (
+                          <p className="amity-widget-self-text">{msg.body}</p>
+                        )}
+                        {isAmity && msg.amityChange && (
+                          <WidgetChangeCard
+                            message={msg}
+                            onUpdated={() => void refreshState()}
+                          />
+                        )}
+                      </div>
+                    </article>
+                    {!isAmity && msg.amityRequestId && (
+                      <WidgetReplyRow
+                        message={msg}
+                        status={reqStatus}
+                        answered={answered}
+                        onDelivered={handleDelivered}
+                        onRefresh={() => void refreshState()}
+                      />
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <form className="amity-widget-composer" onSubmit={e => void submit(e)}>
+            {usage && !usage.eligible && (
+              <div className="amity-widget-notice" role="status">
+                <span>Amity AI credits are unavailable on this account.</span>{" "}
+                {pricingHref.startsWith("http") ? (
+                  <a href={pricingHref} target="_blank" rel="noopener noreferrer">
+                    Compare Plans
+                  </a>
+                ) : (
+                  <Link to={pricingHref} onClick={closeAmityWidget}>
+                    Compare Plans
+                  </Link>
+                )}
+              </div>
+            )}
+
+            <div className="amity-widget-composer-meta">
+              <div className="amity-widget-modes" role="radiogroup" aria-label="Amity AI mode">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === "fast"}
+                  className={mode === "fast" ? "is-active" : undefined}
+                  onClick={() => setMode("fast")}
+                >
+                  Fast
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={mode === "deep"}
+                  className={mode === "deep" ? "is-active" : undefined}
+                  disabled={!deepAllowed}
+                  title={deepAllowed ? "Deep reasoning mode" : "Deep mode requires Plus or Pro"}
+                  onClick={() => deepAllowed && setMode("deep")}
+                >
+                  Deep{!deepAllowed ? " (Plus)" : ""}
+                </button>
+              </div>
+
+              <span className="amity-widget-estimate" role="status">
+                {quoting
+                  ? "Estimating…"
+                  : currentQuote
+                    ? currentQuote.chargingMode === "complimentary"
+                      ? "Complimentary"
+                      : `Est. ~${formatAmityCredits(currentQuote.estimateUnits)} cr`
+                    : usage?.requestCredits?.[mode]
+                      ? `~${formatCreditBalance(usage.requestCredits[mode].usual)} cr typical`
+                      : ""}
+              </span>
+            </div>
+
+            {(sendError || quoteError) && (
+              <p className="amity-widget-error-text amity-widget-composer-error" role="alert">
+                {sendError || quoteError}
+              </p>
+            )}
+
+            <div className="amity-widget-input-row">
+              <textarea
+                ref={inputRef}
+                rows={1}
+                value={draft}
+                maxLength={10000}
+                placeholder="Ask Amity AI…"
+                aria-label="Ask Amity AI"
+                disabled={sending || (usage ? !usage.eligible : false)}
+                onKeyDown={onComposerKeyDown}
+                onChange={event => {
+                  setDraft(event.target.value);
+                  setSendError("");
+                }}
+              />
+              <button
+                type="submit"
+                className="amity-widget-send"
+                aria-label="Send to Amity AI"
+                disabled={!trimmed || sending || (usage ? !usage.eligible : false)}
+              >
+                <ArrowUp size={18} weight="bold" aria-hidden="true" />
+              </button>
+            </div>
+          </form>
+        </>
+      )}
+    </section>,
+    document.body
+  );
+}

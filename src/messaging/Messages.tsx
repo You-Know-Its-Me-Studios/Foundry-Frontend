@@ -12,6 +12,8 @@ export type Inbox = { conversations: Conversation[]; next?: string };
 export type Thread = { conversation: Conversation; messages: Message[]; nextBefore: string | null };
 export type MessageTarget = { conversationId: string } | { person: Person } | "inbox";
 
+const DOCK_OPEN_EVENT = "foundry:dock-open";
+
 let target: MessageTarget | null = null;
 const listeners = new Set<() => void>();
 const publish = (next: MessageTarget | null) => {
@@ -22,7 +24,18 @@ const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 };
-export const openMessages = (next: MessageTarget) => publish(next);
+if (typeof window !== "undefined") {
+  window.addEventListener(DOCK_OPEN_EVENT, event => {
+    const detail = (event as CustomEvent<string>).detail;
+    if (detail !== "messages" && target !== null) publish(null);
+  });
+}
+export const openMessages = (next: MessageTarget) => {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(DOCK_OPEN_EVENT, { detail: "messages" }));
+  }
+  publish(next);
+};
 export const closeMessages = () => publish(null);
 
 let unreadTotal: number | undefined;
