@@ -20,6 +20,8 @@ export type OutgoingMessage = Readonly<{
 export type TimelineMessage = Message & {
   delivery?: "pending" | "failed" | "rejected";
   deliveryError?: string;
+  /** A message still being sent that asks Amity AI. */
+  amity?: boolean;
 };
 export const messageIdentity = (message: Message) =>
   `${message.conversationId}:${message.senderId}:${message.submissionId || message.clientId || message.id}`;

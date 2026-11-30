@@ -1725,8 +1725,8 @@ html[data-theme="dark"] .alloy-modal {
 }
 
 /* Amity AI uses the existing Alloy surfaces, density and account-scoped shell. A reply still
-   being written sits at the end of the timeline, where the finished reply will appear. */
-.alloy-app .alloy-amity-pending-reply .alloy-actions {
+   being written sits under the message that asked for it, laid out like the finished reply. */
+.alloy-app .alloy-amity-reply .alloy-actions {
   margin-top: 8px;
 }
 .alloy-app .alloy-callout {

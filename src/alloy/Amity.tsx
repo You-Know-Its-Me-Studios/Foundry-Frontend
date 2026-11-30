@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { alloyPath } from "../domain/origins";
 import { UsageWarnings } from "../components/MembershipTools";
 import { CourseInstruction } from "../courses/CourseInstruction";
@@ -6,7 +6,9 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { usePerson } from "../app/state";
 import { request } from "../services/api";
-import { useAction, useResource } from "./state";
+import { useAction, useAlloy, useResource } from "./state";
+import { watchAmityRequest, type AmityActivity, type AmityProgress } from "./amityStream";
+import type { TimelineMessage } from "./delivery";
 import { AMITY_PROFILE, AmityWordmark, Avatar, ErrorNotice, Loading } from "./ui";
 import { useAlloyAccess } from "./access";
 import { alloyApi } from "./api";
@@ -99,66 +101,147 @@ export function AmityMembershipNotice() {
   );
 }
 
-/** Amity AI replies still being written in this timeline (the main one, or one thread), shown
- * where the finished reply will appear. */
-export function AmityRequestActivity({
-  conversationId,
-  threadId
-}: {
-  conversationId: string;
-  threadId?: string;
-}) {
+/** The member's own Amity AI requests in a conversation, by the message that asked. The last list
+ * read stays in use while a newer one loads, so a reply being written never drops off the page. */
+export function useAmityRequests(conversationId: string, enabled: boolean) {
   const state = useResource(
     signal => amityApi.requests(conversationId, signal),
     `amity-requests:${conversationId}`,
-    { roomId: conversationId }
+    { roomId: conversationId, enabled }
   );
-  const action = useAction(state.refresh);
-  const requests = (state.data?.requests || []).filter(
-    item =>
-      !item.responseMessageId &&
-      item.state !== "completed" &&
-      item.state !== "cancelled" &&
-      (item.message?.threadId || undefined) === threadId
+  const [kept, setKept] = useState<{ conversationId: string; requests: AmityStatus[] }>();
+  const loaded = state.data?.requests;
+  useEffect(() => {
+    if (loaded) setKept({ conversationId, requests: loaded });
+  }, [conversationId, loaded]);
+  const requests = loaded || (kept?.conversationId === conversationId ? kept.requests : undefined);
+  const byMessage = useMemo(
+    () => new Map((requests || []).flatMap(item => (item.message ? [[item.message.id, item]] : []))),
+    [requests]
   );
-  if (!requests.length && !state.error) return null;
+  return { byMessage, refresh: state.refresh };
+}
+
+/** The live view of one request: followed while `follow` is set, and what was last shown is kept
+ * after that, so the page holds the text until the delivered answer replaces it. A change to what
+ * the member may read reopens a running stream, so the server decides again what to show, and
+ * drops text kept from a stream that is over. */
+function useAmityProgress(id: string | undefined, follow: boolean) {
+  const { messaging } = useAlloy();
+  const [progress, setProgress] = useState<{ id: string; value: AmityProgress }>();
+  useEffect(() => {
+    if (!id) return;
+    const stream = follow
+      ? watchAmityRequest(id, value => setProgress({ id, value }))
+      : undefined;
+    const unsubscribe = messaging.onEvent(event => {
+      if (!["sources.changed", "access.changed", "access.recheck"].includes(event.type)) return;
+      if (!stream?.restart()) setProgress(undefined);
+    });
+    return () => {
+      unsubscribe();
+      stream?.stop();
+    };
+  }, [id, follow, messaging]);
+  return progress && progress.id === id ? progress.value : undefined;
+}
+
+const ACTIVITY_LABELS: Record<AmityActivity, string> = {
+  starting: "Thinking…",
+  thinking: "Thinking…",
+  alloy: "Searching Alloy…",
+  foundry: "Searching Foundry…",
+  writing: "Writing…",
+  finishing: ""
+};
+const ENDED_STATES = ["completed", "cancelled", "failed", "unavailable"];
+/** A request sent this recently may be running before the request list has caught up with it. */
+const JUST_SENT_MS = 5 * 60_000;
+
+/** Amity AI's side of one request, shown under the message that asked: it appears the moment the
+ * message is sent, says what Amity AI is doing, and shows the answer as it is written. The
+ * delivered answer takes its place. A request that failed says why until its message is deleted. */
+export function AmityReply({
+  message,
+  status,
+  answered,
+  refresh
+}: {
+  message: TimelineMessage;
+  status?: AmityStatus;
+  /** The delivered answer is already in the timeline. */
+  answered: boolean;
+  refresh: () => Promise<unknown>;
+}) {
+  const sending = message.delivery === "pending";
+  const requestId = message.delivery ? undefined : message.amityRequestId;
+  const listedRunning = status
+    ? !status.responseMessageId && !ENDED_STATES.includes(status.state)
+    : Date.now() - Date.parse(message.createdAt) < JUST_SENT_MS;
+  const follow = !!requestId && !answered && listedRunning;
+  const shown = useAmityProgress(requestId, follow);
+  const ended = shown?.ended;
+  useEffect(() => {
+    if (ended) void refresh();
+  }, [ended, refresh]);
+  const action = useAction(() => void refresh());
+  // Once the request list says the request is over, that is the final word. A request being
+  // followed counts as started before its stream has said anything.
+  const over =
+    status && (ENDED_STATES.includes(status.state) || status.responseMessageId) ? status : undefined;
+  const state =
+    sending || (follow && !shown && !status)
+      ? "queued"
+      : over?.state || shown?.state || status?.state;
+  if (answered || (message.delivery && !sending) || !state) return null;
+  const delivered = state === "completed" || !!(shown?.responseMessageId || status?.responseMessageId);
+  const failed = state === "failed";
+  const running = !delivered && !ENDED_STATES.includes(state);
+  // The finished text stays in place for the moment between the end of writing and delivery.
+  const text = running || delivered ? shown?.text || "" : "";
+  if ((!running && !failed && !text) || (failed && message.deletedAt)) return null;
+  const notice = shown?.error || status?.error;
+  const label = running ? notice || ACTIVITY_LABELS[shown?.activity || "starting"] : "";
   return (
-    <>
-      <ErrorNotice error={state.error || action.error} retry={() => void state.refresh()} />
-      {requests.slice(0, 3).map(item => (
-        <article className="alloy-message alloy-amity-pending-reply" data-surface="amity" key={item.id}>
-          <Avatar person={AMITY_PROFILE} />
-          <div className="alloy-message-content">
-            <div className="alloy-message-meta">
-              <strong>{AMITY_PROFILE.name}</strong>
-              {item.state === "failed" ? (
-                <small>Could not reply</small>
-              ) : (
-                <InlineLoader size={16} label="Writing a reply…" />
-              )}
-            </div>
-            {item.partialText && <AmityAnswer body={item.partialText} />}
-            {item.error && (
-              <p className="alloy-error-text" role="status">
-                {item.error}
-              </p>
-            )}
-            {item.state !== "failed" && (
-              <div className="alloy-actions">
-                <button
-                  type="button"
-                  className="alloy-secondary"
-                  disabled={action.pending}
-                  onClick={() => void action.run(() => amityApi.cancel(item.id))}
-                >
-                  Cancel Request
-                </button>
-              </div>
-            )}
+    <article
+      className="alloy-message alloy-message-group-start alloy-amity-reply"
+      aria-busy={running || undefined}
+    >
+      <Avatar person={AMITY_PROFILE} initials />
+      <div className="alloy-message-content">
+        <div className="alloy-message-meta">
+          <strong>{AMITY_PROFILE.name}</strong>
+          {failed ? (
+            <small>Could not reply</small>
+          ) : (
+            label && (
+              <small role="status">
+                <InlineLoader size={16} label={label} />
+              </small>
+            )
+          )}
+        </div>
+        {text && <AmityAnswer body={text} />}
+        {failed && notice && (
+          <p className="alloy-error-text" role="status">
+            {notice}
+          </p>
+        )}
+        <ErrorNotice error={action.error} />
+        {running && requestId && shown?.activity !== "finishing" && (
+          <div className="alloy-actions">
+            <button
+              type="button"
+              className="alloy-secondary"
+              disabled={action.pending}
+              onClick={() => void action.run(() => amityApi.cancel(requestId))}
+            >
+              Stop
+            </button>
           </div>
-        </article>
-      ))}
-    </>
+        )}
+      </div>
+    </article>
   );
 }
 

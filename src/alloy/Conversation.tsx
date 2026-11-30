@@ -12,6 +12,7 @@ import { uploadManager } from "../uploads/manager";
 import { ExistingFilePicker } from "../files/MyFiles";
 import type { MediaAttachment } from "../domain/models";
 import {
+  Fragment,
   lazy,
   memo,
   Suspense,
@@ -72,7 +73,7 @@ import { submitMessageOnEnter } from "./messageKeyboard";
 // The Worktable opens from a contribution or the share action; its code loads then.
 const Worktable = lazy(() => import("./Worktable").then(module => ({ default: module.Worktable })));
 const ArtifactCreator = lazy(() => import("./Worktable").then(module => ({ default: module.ArtifactCreator })));
-import { AmityCostNote, AmityModeSelect, AmityRequestActivity, AmityMembershipNotice, type AmityMode } from "./Amity";
+import { AmityCostNote, AmityModeSelect, AmityReply, AmityMembershipNotice, useAmityRequests, type AmityMode } from "./Amity";
 import {
   isIncompleteSlashCommand,
   parseSlashCommand,
@@ -725,6 +726,17 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           : !message.threadId)
   );
   const visible = mergeMessages<TimelineMessage>(baseVisible, liveVisible);
+  // Amity AI's side of the member's own requests, shown under the message that asked.
+  const amityReplies =
+    (conversation?.service === "amity" || conversation?.kind === "room") &&
+    !matches &&
+    !targetMessage;
+  const amityRequests = useAmityRequests(id, !!amityReplies);
+  const amityAnswered = new Set(
+    visible.flatMap(message =>
+      message.senderId === "amity-ai" && message.amityRequestId ? [message.amityRequestId] : []
+    )
+  );
   const selectedThread = params.get("thread");
   // Message rows call through this, so their callbacks stay the same between renders.
   const rowActions = useRef<RowActions>(null!);
@@ -1525,17 +1537,30 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
               )}
               {visible.length ? (
                 visible.map((message, index) => (
-                  <TimelineEntry
-                    key={messageIdentity(message)}
-                    message={message}
-                    previous={visible[index - 1]}
-                    searching={!!matches}
-                    threadOnly={threadOnly}
-                    detail={detail}
-                    actionsOpen={actionMessage === message.id}
-                    selected={!threadOnly && message.id === selectedThread}
-                    actions={rowActions}
-                  />
+                  <Fragment key={messageIdentity(message)}>
+                    <TimelineEntry
+                      message={message}
+                      previous={visible[index - 1]}
+                      searching={!!matches}
+                      threadOnly={threadOnly}
+                      detail={detail}
+                      actionsOpen={actionMessage === message.id}
+                      selected={!threadOnly && message.id === selectedThread}
+                      actions={rowActions}
+                    />
+                    {amityReplies &&
+                      message.senderId === person.id &&
+                      (message.amity || message.amityRequestId) && (
+                        <AmityReply
+                          message={message}
+                          status={amityRequests.byMessage.get(message.id)}
+                          answered={
+                            !!message.amityRequestId && amityAnswered.has(message.amityRequestId)
+                          }
+                          refresh={amityRequests.refresh}
+                        />
+                      )}
+                  </Fragment>
                 ))
               ) : history.data && !history.loading ? (
                 <Empty
@@ -1557,9 +1582,6 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                   </p>
                 </Empty>
               ) : null}
-              {(conversation.service === "amity" || conversation.kind === "room") &&
-                !matches &&
-                !targetMessage && <AmityRequestActivity conversationId={id} threadId={thread} />}
             </div>
           </div>
           {scroll.newMessages && (

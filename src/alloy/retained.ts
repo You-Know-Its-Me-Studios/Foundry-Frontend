@@ -32,6 +32,13 @@ export type RetainedSnapshot<T> = {
 };
 const errorCode = (error: unknown) =>
   error && typeof error === "object" && "code" in error ? String(error.code) : "";
+/** An Amity AI answer whose sources could not be checked again: kept in its place without its text. */
+const withheld = (message: Message): Message =>
+  message.senderId === "amity-ai" && !message.deletedAt
+    ? { ...message, body: "This answer could not be refreshed. Reload the page to see it.", mediaIds: [] }
+    : message;
+/** Earlier pages read again, at most, to check the answers held from them (50 messages a page). */
+const RECHECK_PAGES = 10;
 const ordered = (messages: Message[]) =>
   [...new Map(messages.map(message => [message.id, message])).values()].sort(
     (a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id)
@@ -53,6 +60,9 @@ export class RetainedResource<T extends RetainedData> {
   };
   private generation = 0;
   private stopped = false;
+  /** Set when what this member may read has changed: the next successful refresh decides again
+   * which Amity AI answers they can still see. */
+  private recheck = false;
   private loader?: (signal: AbortSignal) => Promise<T>;
   constructor(
     private revoke: () => void,
@@ -110,10 +120,16 @@ export class RetainedResource<T extends RetainedData> {
           loading: !this.value.data,
           refreshing: true
         });
+        // A change that arrives during this load raises the flag again and runs another pass.
+        const rechecking = this.recheck;
+        this.recheck = false;
         try {
           const boundary = this.value.data?.messages?.at(-1);
           const next = await load(run.controller.signal);
-          if (!current()) return;
+          if (!current()) {
+            this.recheck ||= rechecking;
+            return;
+          }
           // Bridge a newly fetched tail back to the retained history. Keeping an
           // older pagination cursor alone would hide missed messages in between.
           let page: RetainedData = next;
@@ -127,13 +143,44 @@ export class RetainedResource<T extends RetainedData> {
             )
           ) {
             page = await this.history(page.nextBefore, run.controller.signal);
-            if (!current()) return;
+            if (!current()) {
+              this.recheck ||= rechecking;
+              return;
+            }
             next.messages = ordered([...(page.messages || []), ...(next.messages || [])]);
+          }
+          // Answers held from earlier pages are read again too, so they are checked, not withheld.
+          if (rechecking && this.history) {
+            const answers = (this.value.data?.messages || []).filter(
+              message => message.senderId === "amity-ai" && !message.deletedAt
+            );
+            for (let pages = 0; pages < RECHECK_PAGES; pages++) {
+              const oldest = next.messages?.[0];
+              if (
+                !oldest ||
+                !page.nextBefore ||
+                !answers.some(answer => answer.createdAt < oldest.createdAt)
+              )
+                break;
+              page = await this.history(page.nextBefore, run.controller.signal);
+              if (!current()) {
+                this.recheck ||= rechecking;
+                return;
+              }
+              if (!page.messages?.length) break;
+              next.messages = ordered([...page.messages, ...(next.messages || [])]);
+            }
           }
           const previous = this.value.data;
           let merged: T | undefined = next;
           if (previous?.messages && next.messages) {
-            const messages = ordered([...previous.messages, ...next.messages]);
+            // The server has just decided again on every answer in this read. An answer held here
+            // from further back than the read reached was not part of it, so its text is withheld.
+            const read = new Set(next.messages.map(message => message.id));
+            const held = rechecking
+              ? previous.messages.map(message => (read.has(message.id) ? message : withheld(message)))
+              : previous.messages;
+            const messages = ordered([...held, ...next.messages]);
             merged = {
               ...next,
               messages,
@@ -155,7 +202,17 @@ export class RetainedResource<T extends RetainedData> {
           });
           if (merged && current()) this.loaded(merged);
         } catch (error) {
-          if (!current()) return;
+          if (!current()) {
+            this.recheck ||= rechecking;
+            return;
+          }
+          // Answers that could not be checked again are withheld until a refresh succeeds.
+          if (rechecking) {
+            this.recheck = true;
+            const data = this.value.data;
+            if (data?.messages)
+              this.value = { ...this.value, data: { ...data, messages: data.messages.map(withheld) } };
+          }
           const code = errorCode(error);
           if (
             code === "NOT_FOUND" &&
@@ -203,22 +260,16 @@ export class RetainedResource<T extends RetainedData> {
     this.invalidate();
     this.stopped = true;
   }
-  redactSources() {
+  /** What this member may read has changed. Amity AI answers stay on the page while the next
+   * refresh asks the server which of them the member can still see; each is then replaced by
+   * what the server returns. An answer that cannot be checked again is withheld. */
+  recheckSources() {
+    if (this.stopped) return;
+    this.recheck = true;
+    if (this.run) this.run.again = true;
     this.setData(previous =>
-      previous?.messages
-        ? {
-            ...previous,
-            ...(previous.conversation
-              ? {
-                  conversation: redactConversationPreview(previous.conversation)
-                }
-              : {}),
-            messages: previous.messages.map(message =>
-              message.senderId === "amity-ai"
-                ? { ...message, body: "Refreshing…", mediaIds: [] }
-                : message
-            )
-          }
+      previous?.messages && previous.conversation
+        ? { ...previous, conversation: redactConversationPreview(previous.conversation) }
         : previous
     );
   }
@@ -382,7 +433,7 @@ export class ConversationCache {
   receive(event: LiveEvent) {
     if (["sources.changed", "access.changed", "access.recheck"].includes(event.type)) {
       for (const entry of this.entries.values())
-        for (const { value: resource } of entry.resources.values()) resource.redactSources();
+        for (const { value: resource } of entry.resources.values()) resource.recheckSources();
     }
     const id = event.conversationId || event.conversation?.id;
     if (!id) return;

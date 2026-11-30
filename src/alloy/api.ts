@@ -100,6 +100,8 @@ export type Message = {
   };
   work?: WorkMarker;
   submissionId?: string;
+  /** The Amity AI request this message asked for, or answers. */
+  amityRequestId?: string;
   automated?: boolean;
   /** A Room message that shares a Session Capsule; its body is the capsule's plain-text summary. */
   capsule?: { id: string; taskId?: string };
