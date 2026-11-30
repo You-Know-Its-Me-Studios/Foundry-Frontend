@@ -89,6 +89,13 @@ export interface CheckoutInput {
   immediateDelivery: boolean;
   withdrawalAcknowledged: boolean;
   preorderConsent: string;
+  purchaseConfirmation?: {
+    intentAccepted: true;
+    typedConfirmation: string;
+    renewalAccepted?: boolean;
+    digitalDeliveryAccepted?: boolean;
+    deviceFingerprint?: string;
+  };
 }
 export interface MarketplaceServices {
   sellerReadiness(): Promise<{

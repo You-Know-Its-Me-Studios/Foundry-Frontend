@@ -821,7 +821,14 @@ export interface ExpansionServices {
       quoteId: string,
       requestId: string,
       anonymous?: boolean,
-      renewalConsent?: boolean
+      renewalConsent?: boolean,
+      purchaseConfirmation?: {
+        intentAccepted: true;
+        typedConfirmation: string;
+        renewalAccepted?: boolean;
+        digitalDeliveryAccepted?: boolean;
+        deviceFingerprint?: string;
+      }
     ): Promise<{ order: Order; url: string }>;
     portal(): Promise<{ url: string }>;
     cancel(): Promise<void>;

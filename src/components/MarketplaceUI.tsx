@@ -14,7 +14,8 @@ import { Deliverables } from "./Deliverables";
 import { useProductImpression } from "../app/impressions";
 import type { MarketProduct, MarketQuote } from "../domain/marketplace";
 import { marketplaceServices as market } from "../services/marketplace";
-import { usePerson, useTask } from "../app/state";
+import { useApp, usePerson, useTask } from "../app/state";
+import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "./PurchaseConfirmation";
 import { authenticationPath } from "../domain/application";
 import "../foundry-commerce.css";
 
@@ -360,13 +361,16 @@ export function MarketCheckout({
   onClose: () => void;
   onComplete?: () => Promise<void>;
 }) {
-  const task = useTask(),
+  const { account } = useApp(),
+    task = useTask(),
     navigate = useNavigate(),
     requestId = useRef(crypto.randomUUID()),
     [accepted, setAccepted] = useState(false),
     [delivery, setDelivery] = useState(false),
     [future, setFuture] = useState(false);
+  const confirmation = usePurchaseConfirmationState();
   const preorder = quote.kind === "preorder",
+    requiresSafeguard = quote.total > 0 || preorder,
     unavailable = quote.total > 0 && (paidAvailable !== true || !!availabilityError);
   return (
     <Modal title={preorder ? "Review Preorder" : "Review Your Cart"} onClose={onClose} wide>
@@ -458,6 +462,19 @@ export function MarketCheckout({
         <input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} />
         {quote.acceptanceText}
       </label>
+      {requiresSafeguard && (
+        <PurchaseConfirmationBox
+          state={confirmation}
+          itemTitle={quote.lines.map(line => line.title).join(", ")}
+          priceLabel={
+            preorder
+              ? `${money(quote.total)} before tax (charged at release)`
+              : `${money(quote.total)} before tax`
+          }
+          accountEmail={account?.email}
+          isPreorder={preorder}
+        />
+      )}
       <ErrorBox error={task.error} />
       {quote.total > 0 && (
         <MarketCapability
@@ -476,7 +493,8 @@ export function MarketCheckout({
             unavailable ||
             !accepted ||
             (preorder && !future) ||
-            (!preorder && quote.total > 0 && !delivery)
+            (!preorder && quote.total > 0 && !delivery) ||
+            (requiresSafeguard && !confirmation.isReady())
           }
           onClick={() =>
             void task.run(async () => {
@@ -486,7 +504,14 @@ export function MarketCheckout({
                 accepted: true,
                 immediateDelivery: delivery,
                 withdrawalAcknowledged: delivery,
-                preorderConsent: future ? quote.preorderConsent : ""
+                preorderConsent: future ? quote.preorderConsent : "",
+                ...(requiresSafeguard
+                  ? {
+                      purchaseConfirmation: confirmation.buildPayload({
+                        digitalDelivery: !preorder && quote.total > 0
+                      })
+                    }
+                  : {})
               });
               await onComplete?.();
               if (result.checkoutUrl) window.location.assign(result.checkoutUrl);

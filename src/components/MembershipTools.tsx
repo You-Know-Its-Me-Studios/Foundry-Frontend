@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
-import { usePerson } from "../app/state";
+import { useApp, usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
 import { DataState } from "./ExpansionUI";
+import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "./PurchaseConfirmation";
 import { ErrorBox, Modal } from "./ui";
 import "./membership-tools.css";
 export type FeatureId =
@@ -228,7 +229,9 @@ export function MembershipChangeButton({
     [error, setError] = useState<Error>(),
     [busy, setBusy] = useState(false),
     client = useRef(crypto.randomUUID()),
-    person = usePerson();
+    { account } = useApp(),
+    person = usePerson(),
+    confirmation = usePurchaseConfirmationState();
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
     setError(undefined);
@@ -254,6 +257,7 @@ export function MembershipChangeButton({
             const value = await request<NonNullable<typeof preview>>(
               `/commerce/membership-change?tier=${tier}`
             );
+            confirmation.reset();
             setPreview(value);
           })
         }
@@ -286,32 +290,43 @@ export function MembershipChangeButton({
               <Link to="/workspace/billing?tab=plan">Billing and cancellation</Link>
             </p>
           ) : (
-            <button
-              className="button"
-              disabled={busy}
-              onClick={() =>
-                void run(async () => {
-                  const value = await request<NonNullable<typeof preview>>(
-                    "/commerce/membership-change",
-                    "POST",
-                    {
-                      tier,
-                      clientId: client.current,
-                      amount: preview.amount,
-                      through: preview.effectiveAt
-                    }
-                  );
-                  sessionStorage.setItem(
-                    `membership-return:${person?.id}`,
-                    JSON.stringify({ path: safeTaskReturn(returnTo), tier })
-                  );
-                  setPreview(value);
-                })
-              }
-            >
-              Confirm {money(preview.amount)} {preview.plan === "annual" ? "annual" : "monthly"}{" "}
-              renewal
-            </button>
+            <>
+              <PurchaseConfirmationBox
+                state={confirmation}
+                itemTitle={`Foundry + Alloy ${tier.toUpperCase()} (${preview.plan})`}
+                priceLabel={`${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax`}
+                accountEmail={account?.email}
+                recurring
+                renewalLabel={`I agree that my membership will automatically renew as Foundry + Alloy ${tier.toUpperCase()} at ${money(preview.amount)}/${preview.plan === "annual" ? "year" : "month"} before tax after ${new Date(preview.effectiveAt).toLocaleDateString()} until I cancel in Billing.`}
+              />
+              <button
+                className="button"
+                disabled={busy || !confirmation.isReady({ recurring: true })}
+                onClick={() =>
+                  void run(async () => {
+                    const value = await request<NonNullable<typeof preview>>(
+                      "/commerce/membership-change",
+                      "POST",
+                      {
+                        tier,
+                        clientId: client.current,
+                        amount: preview.amount,
+                        through: preview.effectiveAt,
+                        purchaseConfirmation: confirmation.buildPayload({ recurring: true })
+                      }
+                    );
+                    sessionStorage.setItem(
+                      `membership-return:${person?.id}`,
+                      JSON.stringify({ path: safeTaskReturn(returnTo), tier })
+                    );
+                    setPreview(value);
+                  })
+                }
+              >
+                Confirm {money(preview.amount)} {preview.plan === "annual" ? "annual" : "monthly"}{" "}
+                renewal
+              </button>
+            </>
           )}
           <ErrorBox error={error} />
         </Modal>

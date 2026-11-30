@@ -23,6 +23,7 @@ import {
 } from "./api";
 import { useSignIn, usePlayMe } from "./PlayApp";
 import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
+import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
 import { RatingBadge } from "../components/RatingBadge";
 import { supportContactEmail } from "../content/legal-contact";
 
@@ -1358,12 +1359,14 @@ export function PlayHelp() {
   );
 }
 
-/** Play Pass: what it includes, exact billing toggle, price disclosure, and checkout. */
+/** Play Pass: what it includes, exact billing toggle, price disclosure, and deliberate review before checkout. */
 export function PlayPassPage() {
   const { account, toast } = useApp(), signIn = useSignIn(), { reload } = usePlayMe();
   const [params] = useSearchParams();
   const [annual, setAnnual] = useState(false), [busy, setBusy] = useState(false);
-  const requestId = useMemo(() => crypto.randomUUID(), []);
+  const [reviewing, setReviewing] = useState(false);
+  const requestId = useRef(crypto.randomUUID());
+  const confirmation = usePurchaseConfirmationState();
   const pass = usePlayResource(() => playApi.pass(), [account?.email]);
   const subscribed = params.get("subscribed") === "1";
   const [waited, setWaited] = useState(0);
@@ -1390,13 +1393,28 @@ export function PlayPassPage() {
   const { offer, status } = pass.value;
   const founding = offer.tier === "founding";
   const amount = annual ? offer.annual : offer.monthly;
+  const interval = annual ? "year" : "month";
   const annualSavings = Math.max(0, offer.monthly * 12 - offer.annual);
+
+  const openReview = () => {
+    if (!account) return signIn();
+    requestId.current = crypto.randomUUID();
+    confirmation.reset();
+    setReviewing(true);
+  };
 
   const subscribe = async () => {
     if (!account) return signIn();
+    if (!confirmation.isReady({ recurring: true })) return;
     setBusy(true);
     try {
-      const { url } = await playApi.subscribe(annual ? "annual" : "monthly", requestId);
+      const payload = confirmation.buildPayload({ recurring: true });
+      const { url } = await playApi.subscribe(annual ? "annual" : "monthly", requestId.current, {
+        intentAccepted: true,
+        typedConfirmation: payload.typedConfirmation,
+        renewalAccepted: true,
+        ...(payload.deviceFingerprint ? { deviceFingerprint: payload.deviceFingerprint } : {})
+      });
       window.location.assign(url);
     } catch (error) {
       toast(error instanceof Error ? error.message : "Checkout couldn't open. Try again.");
@@ -1434,16 +1452,36 @@ export function PlayPassPage() {
               <p className="play-note" role="status">Checkout was cancelled. You weren't charged.</p>
             )}
             <div className="play-switch" role="radiogroup" aria-label="Billing">
-              <button type="button" role="radio" aria-checked={!annual} className={!annual ? "is-active" : ""} onClick={() => setAnnual(false)}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={!annual}
+                className={!annual ? "is-active" : ""}
+                onClick={() => {
+                  setAnnual(false);
+                  setReviewing(false);
+                  confirmation.reset();
+                }}
+              >
                 Monthly
               </button>
-              <button type="button" role="radio" aria-checked={annual} className={annual ? "is-active" : ""} onClick={() => setAnnual(true)}>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={annual}
+                className={annual ? "is-active" : ""}
+                onClick={() => {
+                  setAnnual(true);
+                  setReviewing(false);
+                  confirmation.reset();
+                }}
+              >
                 Annual{annualSavings > 0 ? ` (save ${dollars(annualSavings)})` : ""}
               </button>
             </div>
             <p className="play-price">
               <span className="play-num">{dollars(amount)}</span>{" "}
-              <span className="play-muted">/ {annual ? "year" : "month"}</span>
+              <span className="play-muted">/ {interval}</span>
             </p>
             {annual && (
               <p className="play-muted play-num">
@@ -1451,16 +1489,58 @@ export function PlayPassPage() {
               </p>
             )}
             {offer.returning && <p className="play-muted">Welcome back. Returning subscribers pay the regular price.</p>}
-            <button
-              type="button"
-              className="play-button play-button-accent play-button-large"
-              disabled={busy || !offer.available}
-              onClick={subscribe}
-            >
-              {offer.available
-                ? `Get Play Pass · ${dollars(amount)}/${annual ? "year" : "month"}`
-                : "Play Pass isn't available right now"}
-            </button>
+            {!reviewing ? (
+              <button
+                type="button"
+                className="play-button play-button-accent play-button-large"
+                disabled={busy || !offer.available}
+                onClick={openReview}
+              >
+                {offer.available
+                  ? `Review Play Pass · ${dollars(amount)}/${interval}`
+                  : "Play Pass isn't available right now"}
+              </button>
+            ) : (
+              <div className="play-pass-confirm" role="region" aria-label="Confirm Play Pass subscription">
+                <p className="play-muted">
+                  Unlimited free-game access begins immediately upon payment confirmation. Paid games
+                  are separate purchases. Applicable tax is calculated at Stripe checkout. Review the{" "}
+                  <a href={foundryUrl("/terms")} target="_blank" rel="noopener noreferrer">Terms of Service</a>{" "}
+                  and{" "}
+                  <a href={foundryUrl("/privacy")} target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+                </p>
+                <PurchaseConfirmationBox
+                  state={confirmation}
+                  variant="play"
+                  itemTitle={`Foundry Play Pass (${annual ? "Annual" : "Monthly"})`}
+                  priceLabel={`${dollars(amount)}/${interval} plus tax`}
+                  accountEmail={account?.email}
+                  recurring
+                  renewalLabel={`I agree that Play Pass renews automatically at ${dollars(amount)} plus applicable tax every ${interval} until I cancel anytime in Foundry Play > Account > Cancel Play Pass.`}
+                />
+                <div className="play-actions">
+                  <button
+                    type="button"
+                    className="play-button play-button-accent play-button-large"
+                    disabled={busy || !offer.available || !confirmation.isReady({ recurring: true })}
+                    onClick={subscribe}
+                  >
+                    Continue to Stripe Checkout
+                  </button>
+                  <button
+                    type="button"
+                    className="play-button"
+                    disabled={busy}
+                    onClick={() => {
+                      setReviewing(false);
+                      confirmation.reset();
+                    }}
+                  >
+                    Back
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         )}
       </div>

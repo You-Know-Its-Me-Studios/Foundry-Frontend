@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ReactNode, type InputHTMLAttributes }
 import { useLocation } from "react-router-dom";
 import { Link } from "./ApplicationNavigation";
 import { ConsentBox, ConsentStatement } from "./ConsentText";
+import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "./PurchaseConfirmation";
 import { resourceTypeLabel } from "../domain/learning";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -393,13 +394,15 @@ export function PurchaseButton({
   next?: string;
   onComplete?: () => void;
 }) {
-  const person = usePerson(),
+  const { account } = useApp(),
+    person = usePerson(),
     location = useLocation(),
     task = useTask(),
     requestId = useRef(crypto.randomUUID());
   const [quote, setQuote] = useState<Quote>(),
     [open, setOpen] = useState(false),
     [discount, setDiscount] = useState("");
+  const confirmation = usePurchaseConfirmationState();
   const config = useExpansion("purchase-pricing", () => expansionServices.commerce.pricing());
   const load = async () => {
     if (kind === "plus-monthly" || kind === "plus-annual") {
@@ -420,6 +423,7 @@ export function PurchaseButton({
     });
     setQuote(q);
     requestId.current = crypto.randomUUID();
+    confirmation.reset();
     setOpen(true);
   };
   // A visitor choosing a membership has no account yet, so they start at sign-up.
@@ -450,13 +454,29 @@ export function PurchaseButton({
             className="form-stack"
             onSubmit={e => {
               e.preventDefault();
+              const requiresSafeguard = quote.total > 0 || Boolean(quote.recurring);
+              if (
+                requiresSafeguard &&
+                !confirmation.isReady({
+                  recurring: Boolean(quote.recurring),
+                  requireDigitalDelivery: !quote.recurring
+                })
+              ) {
+                return;
+              }
               void task.run(async () => {
-                // Selecting the button under the renewal statement is the agreement to it.
+                const payload = requiresSafeguard
+                  ? confirmation.buildPayload({
+                      recurring: Boolean(quote.recurring),
+                      digitalDelivery: !quote.recurring
+                    })
+                  : undefined;
                 const result = await expansionServices.commerce.checkout(
                   quote.id,
                   requestId.current,
                   false,
-                  quote.renewal ? true : undefined
+                  quote.renewal ? true : undefined,
+                  payload
                 );
                 window.location.assign(result.url);
                 onComplete?.();
@@ -571,10 +591,30 @@ export function PurchaseButton({
                 </p>
               )}
             </ConsentBox>
+            {(quote.total > 0 || Boolean(quote.recurring)) && (
+              <PurchaseConfirmationBox
+                state={confirmation}
+                itemTitle={quote.title}
+                priceLabel={
+                  quote.recurring
+                    ? `${dollars(quote.total)}/${quote.recurring} before tax`
+                    : `${dollars(quote.total)} before tax`
+                }
+                accountEmail={account?.email}
+                recurring={Boolean(quote.recurring)}
+                renewalLabel={quote.renewal?.consent}
+                requireDigitalDelivery={!quote.recurring}
+              />
+            )}
             <button
               className="button full"
               disabled={
                 task.pending ||
+                ((quote.total > 0 || Boolean(quote.recurring)) &&
+                  !confirmation.isReady({
+                    recurring: Boolean(quote.recurring),
+                    requireDigitalDelivery: !quote.recurring
+                  })) ||
                 (quote.total > 0 &&
                   (config.loading ||
                     !!config.error ||

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useApp, usePerson } from "../app/state";
 import { ServiceError } from "../domain/models";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
+import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
 import { PlayEmpty, PlayLoader } from "./brand";
 import { ControllerRemapper } from "./ControllerRemapper";
 import {
@@ -210,9 +211,11 @@ function EmailSettings() {
 const longDate = (value: string) => new Date(value).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 /** Play Pass status, renewal date, the card it bills, and cancelling or keeping it. */
 function PassManagement() {
-  const { toast } = useApp(), { reload } = usePlayMe();
+  const { account, toast } = useApp(), { reload } = usePlayMe();
   const pass = usePlayResource(() => playApi.pass(), []);
   const [busy, setBusy] = useState(false);
+  const [confirmResume, setConfirmResume] = useState(false);
+  const confirmation = usePurchaseConfirmationState();
   if (pass.loading && !pass.value) return <PlayLoader label="Loading Play Pass…" />;
   if (pass.error || !pass.value) return <PlayError message={pass.error || "Play Pass couldn't load."} retry={pass.retry} />;
   const { status } = pass.value;
@@ -220,6 +223,8 @@ function PassManagement() {
     setBusy(true);
     try {
       await work();
+      setConfirmResume(false);
+      confirmation.reset();
       pass.retry();
       reload();
       if (done) toast(done);
@@ -244,11 +249,73 @@ function PassManagement() {
           <div className="play-actions">
             <button type="button" className="play-button play-button-lavender" disabled={busy} onClick={card}>Change card</button>
             {status.cancelAtPeriodEnd ? (
-              <button type="button" className="play-button play-button-accent" disabled={busy} onClick={() => act(() => playApi.resumePass(), "Play Pass will keep renewing.")}>Keep Play Pass</button>
+              !confirmResume && (
+                <button
+                  type="button"
+                  className="play-button play-button-accent"
+                  disabled={busy}
+                  onClick={() => {
+                    confirmation.reset();
+                    setConfirmResume(true);
+                  }}
+                >
+                  Keep Play Pass
+                </button>
+              )
             ) : (
               <button type="button" className="play-button" disabled={busy} onClick={() => act(() => playApi.cancelPass(), "Play Pass will end at the close of this period.")}>Cancel Play Pass</button>
             )}
           </div>
+          {status.cancelAtPeriodEnd && confirmResume && (
+            <div className="play-pass-confirm">
+              <PurchaseConfirmationBox
+                state={confirmation}
+                variant="play"
+                itemTitle={`Foundry Play Pass (${status.plan === "annual" ? "Annual" : "Monthly"})`}
+                priceLabel={
+                  status.amount !== null
+                    ? `${dollars(status.amount)}/${status.plan === "annual" ? "year" : "month"} plus tax`
+                    : `recurring ${status.plan}`
+                }
+                accountEmail={account?.email}
+                recurring
+                renewalLabel={`I agree to resume automatic billing after ${longDate(status.periodEnd)} until I cancel in Account settings.`}
+              />
+              <div className="play-actions">
+                <button
+                  type="button"
+                  className="play-button play-button-accent"
+                  disabled={busy || !confirmation.isReady({ recurring: true })}
+                  onClick={() => {
+                    const payload = confirmation.buildPayload({ recurring: true });
+                    void act(
+                      () =>
+                        playApi.resumePass({
+                          intentAccepted: true,
+                          typedConfirmation: payload.typedConfirmation,
+                          renewalAccepted: true,
+                          ...(payload.deviceFingerprint ? { deviceFingerprint: payload.deviceFingerprint } : {})
+                        }),
+                      "Play Pass will keep renewing."
+                    );
+                  }}
+                >
+                  Confirm Automatic Renewal
+                </button>
+                <button
+                  type="button"
+                  className="play-button"
+                  disabled={busy}
+                  onClick={() => {
+                    setConfirmResume(false);
+                    confirmation.reset();
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
           {!status.cancelAtPeriodEnd && status.tier === "founding" && <p className="play-muted">Cancelling ends your Founding Player price. Subscribing again later costs the regular price.</p>}
         </>
       ) : (

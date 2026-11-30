@@ -1,25 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useApp } from "../app/state";
+import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
 import { PlayLoader } from "./brand";
 import { dollars, playApi, type PlayQuote } from "./api";
 
 /** Buying a game: the Marketplace's quote and checkout, with the exact consent wording the quote
  * carries. Payment opens on the provider's page and returns to the game, ready to play. */
 export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void }) {
+  const { account } = useApp();
   const [quote, setQuote] = useState<PlayQuote | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const [delivery, setDelivery] = useState(false), [accepted, setAccepted] = useState(false);
+  const confirmation = usePurchaseConfirmationState();
+  const resetConfirmation = confirmation.reset;
   const requestId = useRef(crypto.randomUUID());
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    resetConfirmation();
     playApi.quote(slug).then(setQuote, failure => setError(failure instanceof Error ? failure.message : "The price couldn't load. Try again."));
-  }, [slug]);
+  }, [slug, resetConfirmation]);
   const pay = async () => {
-    if (!quote) return;
+    if (!quote || !delivery || !accepted || !confirmation.isReady()) return;
     setBusy(true);
     setError("");
     try {
-      const result = await playApi.checkout(slug, { quoteId: quote.id, requestId: requestId.current, immediateDelivery: delivery, withdrawalAcknowledged: delivery });
+      const result = await playApi.checkout(slug, {
+        quoteId: quote.id,
+        requestId: requestId.current,
+        immediateDelivery: delivery,
+        withdrawalAcknowledged: delivery,
+        accepted: true,
+        purchaseConfirmation: confirmation.buildPayload({ digitalDelivery: true })
+      });
       if (result.checkoutUrl) window.location.assign(result.checkoutUrl);
       else window.location.reload();
     } catch (failure) {
@@ -56,11 +69,18 @@ export function BuyPanel({ slug, onClose }: { slug: string; onClose: () => void 
             <input type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />
             <span>{quote.acceptanceText}</span>
           </label>
+          <PurchaseConfirmationBox
+            state={confirmation}
+            variant="play"
+            itemTitle="this Foundry Play game"
+            priceLabel={`${dollars(quote.total)} before tax`}
+            accountEmail={account?.email}
+          />
         </>
       )}
       {error && <p className="play-form-error" role="alert">{error}</p>}
       <div className="play-actions">
-        <button type="button" className="play-button play-button-accent" disabled={busy || !quote || !delivery || !accepted} onClick={pay}>Continue to payment</button>
+        <button type="button" className="play-button play-button-accent" disabled={busy || !quote || !delivery || !accepted || !confirmation.isReady()} onClick={pay}>Continue to payment</button>
         <button type="button" className="play-button" onClick={onClose}>Cancel</button>
       </div>
     </div>

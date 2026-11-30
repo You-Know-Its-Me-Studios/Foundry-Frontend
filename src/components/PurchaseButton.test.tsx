@@ -159,14 +159,34 @@ it("states the renewal agreement next to the checkout button and records it when
     ["Terms of Service", "/terms"],
     ["Privacy Policy", "/privacy"]
   ]);
-  expect(container.querySelector('input[type="checkbox"]')).toBeNull();
+  const checkboxes = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+  expect(checkboxes).toHaveLength(2);
+  expect(button.disabled).toBe(true);
+  for (const box of checkboxes) {
+    await act(async () => {
+      box.click();
+    });
+  }
+  // Still disabled until CONFIRM is typed.
+  expect(button.disabled).toBe(true);
+  const confirmInput = container.querySelector<HTMLInputElement>('.purchase-safeguard-type input')!;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  await act(async () => {
+    setter.call(confirmInput, "CONFIRM");
+    confirmInput.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   expect(button.disabled).toBe(false);
   await act(async () => button.click());
   expect(service.checkout).toHaveBeenCalledWith(
     "membership-quote",
     expect.any(String),
     false,
-    true
+    true,
+    expect.objectContaining({
+      intentAccepted: true,
+      renewalAccepted: true,
+      typedConfirmation: "CONFIRM"
+    })
   );
 });
 

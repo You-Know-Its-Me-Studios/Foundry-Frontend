@@ -254,12 +254,41 @@ export const playApi = {
   leave: (slug: string, keepalive = true) =>
     request<{ left: boolean }>(`/play/games/${id(slug)}/leave`, "POST", {}, keepalive ? { keepalive: true } : {}),
   quote: (slug: string) => request<PlayQuote>(`/play/games/${id(slug)}/quote`, "POST", {}),
-  checkout: (slug: string, input: { quoteId: string; requestId: string; immediateDelivery: boolean; withdrawalAcknowledged: boolean }) => request<{ id?: string; state?: string; checkoutUrl?: string }>(`/play/games/${id(slug)}/checkout`, "POST", input),
+  checkout: (
+    slug: string,
+    input: {
+      quoteId: string;
+      requestId: string;
+      immediateDelivery: boolean;
+      withdrawalAcknowledged: boolean;
+      accepted: true;
+      purchaseConfirmation: {
+        intentAccepted: true;
+        typedConfirmation: string;
+        digitalDeliveryAccepted?: boolean;
+        deviceFingerprint?: string;
+      };
+    }
+  ) => request<{ id?: string; state?: string; checkoutUrl?: string }>(`/play/games/${id(slug)}/checkout`, "POST", input),
   purchases: () => request<{ items: PlayPurchase[] }>("/play/purchases"),
   pass: () => request<{ offer: PlayPassOffer; status: PlayPassStatus }>("/play/pass"),
-  subscribe: (plan: "monthly" | "annual", requestId: string) => request<{ url: string }>("/play/pass/subscribe", "POST", { plan, requestId }),
+  subscribe: (
+    plan: "monthly" | "annual",
+    requestId: string,
+    purchaseConfirmation: {
+      intentAccepted: true;
+      typedConfirmation: string;
+      renewalAccepted: true;
+      deviceFingerprint?: string;
+    }
+  ) => request<{ url: string }>("/play/pass/subscribe", "POST", { plan, requestId, purchaseConfirmation }),
   cancelPass: () => request<PlayPassStatus>("/play/pass/cancel", "POST", {}),
-  resumePass: () => request<PlayPassStatus>("/play/pass/resume", "POST", {}),
+  resumePass: (purchaseConfirmation: {
+    intentAccepted: true;
+    typedConfirmation: string;
+    renewalAccepted: true;
+    deviceFingerprint?: string;
+  }) => request<PlayPassStatus>("/play/pass/resume", "POST", { purchaseConfirmation }),
   passCard: () => request<{ url: string }>("/play/pass/card", "POST", {}),
   reviews: (slug: string, page = 1) => request<{ items: PlayReview[]; page: number }>(`/play/games/${id(slug)}/reviews?page=${page}`),
   review: (slug: string, rating: number, text: string) => request<PlayReview>(`/play/games/${id(slug)}/review`, "PUT", { rating, text }),
