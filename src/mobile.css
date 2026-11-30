@@ -149,6 +149,17 @@
   .app-content :is(.button, .icon-button, .text-link, summary) {
     min-height: 44px;
   }
+  /* A disclosure heading is a list item: in a minimum height its text sat at the top with the
+     spare space under it. Its line is centred in that height instead. */
+  .app-content summary {
+    align-content: center;
+  }
+  /* Dependencies & Attribution on a product page: the same tap height from equal space above and
+     below the text, which holds in browsers that do not centre a list item's line. */
+  .app-content .commerce-product-notices > summary {
+    min-height: 0;
+    padding-block: max(8px, calc((44px - 1lh) / 2)) !important;
+  }
   .app-content :is(.button, .icon-button) {
     white-space: normal;
   }

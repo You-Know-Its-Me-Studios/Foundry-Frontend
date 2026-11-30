@@ -439,8 +439,10 @@
   height: 100%;
   object-fit: cover;
 }
-/* Product art is shown whole: sellers design these images with text near the edges. */
-.browse-media-product > img {
+/* Product art is shown whole at every width: sellers design these images with text near the
+   edges. Both classes are named so this outranks the cover rule above, which also matches the
+   image through its data-media-state attribute and used to win, cropping the art. */
+.browse-media.browse-media-product > img {
   object-fit: contain;
 }
 .browse-media-fallback,
