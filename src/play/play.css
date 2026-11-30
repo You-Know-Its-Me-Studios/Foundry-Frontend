@@ -3001,6 +3001,123 @@
     font-size: 12.5px;
   }
 
+  /* Account page (/account) */
+  .play-arcade-site .play-account-page {
+    gap: 14px;
+  }
+  .play-arcade-site .play-account-page .play-page-head {
+    align-items: baseline;
+    gap: 4px 12px;
+    padding-bottom: 12px;
+  }
+  .play-arcade-site .play-account-page .play-page-head h1 {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .play-arcade-site .play-account-page .play-page-head > p {
+    margin: 0;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .play-account-page .play-index-layout {
+    gap: 14px;
+  }
+  .play-arcade-site .play-account-page .play-index-nav {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-inline: calc(-1 * var(--arcade-edge));
+    padding: 0 var(--arcade-edge) 2px;
+    overflow-x: auto;
+  }
+  .play-arcade-site .play-account-page .play-index-nav a {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .play-account-sections {
+    gap: 18px;
+  }
+  .play-arcade-site .play-account-sections > .play-card {
+    gap: 12px;
+    padding: 0 0 18px;
+    scroll-margin-top: 112px;
+  }
+  .play-arcade-site .play-account-sections > .play-card:last-child {
+    padding-bottom: 0;
+  }
+  .play-arcade-site .play-account-sections .play-card h2 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .play-arcade-site .play-account-sections .play-card h3 {
+    font-size: 15.5px;
+    line-height: 1.25;
+  }
+  .play-arcade-site .play-account-sections .play-card > p,
+  .play-arcade-site .play-account-sections .play-card > form > p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .play-arcade-site .play-profile-form > form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .play-arcade-site .play-account-sections .play-field input:not([type="range"]),
+  .play-arcade-site .play-account-sections .play-field select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .play-arcade-site .play-account-sections .play-card > :is(.play-button, .button),
+  .play-arcade-site .play-account-sections .play-card > form > .play-button {
+    width: 100%;
+    align-self: stretch;
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 15px;
+  }
+  .play-arcade-site .play-account-sections .play-card .play-actions {
+    width: 100%;
+  }
+  .play-arcade-site .play-account-sections .play-card .play-actions > .play-button {
+    flex: 1 1 140px;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 14.5px;
+  }
+  .play-arcade-site .play-account-sections .profile-photo-field {
+    gap: 12px;
+  }
+  .play-arcade-site .play-account-sections .profile-photo-field .button {
+    min-height: 40px;
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+  .play-arcade-site .play-account-sections .play-check {
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .play-arcade-site .play-account-sections .play-check input {
+    margin-top: 0;
+  }
+  .play-arcade-site .play-security .form-stack {
+    gap: 10px;
+  }
+  .play-arcade-site .play-security .form-stack p {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .play-arcade-site .play-security .actions > .button {
+    width: 100%;
+    min-height: 44px;
+    font-size: 14.5px;
+  }
+
   /* Compact arcade footer sitting cleanly above the fixed mobile bottom dock */
   .play-arcade-site .play-footer {
     padding-bottom: calc(var(--arcade-dock) + env(safe-area-inset-bottom) + 12px);
@@ -4677,6 +4794,127 @@
   padding-top: 8px;
   border-top: 1px solid var(--play-rule);
   font-size: 13px;
+}
+
+.play-arcade-site .play-ctrl .play-ctrl-groups-toggle,
+.play-ctrl .play-ctrl-groups-toggle {
+  display: none;
+}
+
+@media (max-width: 719px) {
+  .play-ctrl {
+    gap: 12px;
+  }
+  .play-ctrl-status {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .play-ctrl-status-main {
+    flex: 1 1 100%;
+  }
+  .play-ctrl-sub {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .play-ctrl-section {
+    gap: 12px;
+  }
+  .play-ctrl-settings-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .play-ctrl-toggles {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .play-ctrl-sticks-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+    padding: 12px;
+  }
+  .play-ctrl-stick-pad {
+    width: 58px;
+    height: 58px;
+  }
+  .play-ctrl-stick-actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    margin-left: 0;
+  }
+  .play-arcade-site .play-ctrl-stick-actions .play-button-small {
+    flex: 1 1 130px;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+  /* Override foundry-theme.css's transparent border/background rule on disabled non-.button buttons. */
+  .play-arcade-site .play-ctrl button.play-button:disabled {
+    border: 2px solid var(--play-rule);
+    background: var(--play-panel);
+    color: var(--play-muted);
+    opacity: 0.72;
+  }
+  .play-arcade-site .play-ctrl .play-ctrl-groups-toggle,
+  .play-ctrl .play-ctrl-groups-toggle {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .play-ctrl-groups {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .play-ctrl-groups[data-mobile-collapsed="true"] {
+    display: none;
+  }
+  .play-ctrl-row {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+  .play-ctrl-row-info {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .play-ctrl-row-info > .play-muted {
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .play-ctrl-row-right {
+    gap: 6px;
+  }
+  .play-ctrl-badge {
+    min-width: 34px;
+    padding: 2px 7px;
+    font-size: 12px;
+  }
+  .play-ctrl-raw {
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .play-arcade-site .play-ctrl-row .play-button-small {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+  .play-ctrl-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 12.5px;
+  }
 }
 
 .play-controls-gamepad {

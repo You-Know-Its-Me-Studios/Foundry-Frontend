@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { GameController, X } from "@/components/icons";
+import { CaretDown, CaretUp, GameController, X } from "@/components/icons";
 import {
   cleanDeviceName,
   defaultControllerSettings,
@@ -91,6 +91,7 @@ export function ControllerRemapper({
 }: ControllerRemapperProps) {
   const hasActions = mode === "game" && actions.length > 0;
   const [tab, setTab] = useState<"actions" | "controller">(hasActions ? "actions" : "controller");
+  const [mobileMapOpen, setMobileMapOpen] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState(0);
   const [capturing, setCapturing] = useState<CaptureTarget | null>(null);
   const [captureNote, setCaptureNote] = useState("");
@@ -545,7 +546,23 @@ export function ControllerRemapper({
             </div>
           </div>
 
-          <div className="play-ctrl-groups">
+          {mode === "account" && (
+            <button
+              type="button"
+              className="play-button play-button-small play-ctrl-groups-toggle"
+              aria-expanded={mobileMapOpen}
+              aria-controls="play-ctrl-button-groups"
+              onClick={() => setMobileMapOpen(open => !open)}
+            >
+              <span>Button remapping ({GAMEPAD_BUTTON_IDS.length} buttons)</span>
+              {mobileMapOpen ? <CaretUp size={16} aria-hidden="true" /> : <CaretDown size={16} aria-hidden="true" />}
+            </button>
+          )}
+          <div
+            id="play-ctrl-button-groups"
+            className="play-ctrl-groups"
+            data-mobile-collapsed={mode === "account" && !mobileMapOpen ? "true" : undefined}
+          >
             {GAMEPAD_BUTTON_GROUPS.map(group => (
               <div key={group.title} className="play-ctrl-group">
                 <h3>{group.title}</h3>
