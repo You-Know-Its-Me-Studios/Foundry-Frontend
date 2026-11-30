@@ -2185,14 +2185,8 @@
 .membership-pricing-grid .commerce-plan-price {
   font-size: clamp(30px, 3vw, 44px);
 }
-/* Amity AI credit packs use the plan cards, with one column per pack (--pack-columns, set by
- * Pricing.tsx), so the row spans the same edges and gap as the plans above it. */
-.commerce-amity-packs .membership-pricing-grid {
-  grid-template-columns: repeat(var(--pack-columns, 2), minmax(0, 1fr));
-}
 @media (max-width: 960px) {
-  .membership-pricing-grid,
-  .commerce-amity-packs .membership-pricing-grid {
+  .membership-pricing-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -2943,8 +2937,14 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
+/* Amity AI credit packs use the plan cards, with one column per pack (--pack-columns, set by
+ * Pricing.tsx), so the row spans the same edges and gap as the plans above it. */
+.commerce-amity-packs .commerce-pricing-grid.membership-pricing-grid {
+  grid-template-columns: repeat(var(--pack-columns, 2), minmax(0, 1fr));
+}
 @media (max-width: 960px) {
-  .commerce-pricing-grid.membership-pricing-grid {
+  .commerce-pricing-grid.membership-pricing-grid,
+  .commerce-amity-packs .commerce-pricing-grid.membership-pricing-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
