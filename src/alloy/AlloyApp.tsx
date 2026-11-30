@@ -782,7 +782,7 @@ function Shell() {
           </nav>
           <div className="alloy-spine-foot">
             <Link
-              to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}
+              to={alloyPath("/alloy/amity")}
               className="alloy-spine-item"
               aria-label="Amity AI"
               data-tooltip="Amity AI"
