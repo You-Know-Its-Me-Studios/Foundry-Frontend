@@ -329,7 +329,7 @@ export async function request<T = void>(
     }
     if (
       method !== "GET" &&
-      /^\/auth\/(?:login|sso|register|logout|logout-all|reset-password|password|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
+      /^\/auth\/(?:login|sso|register|logout|reset-password|password|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
         path
       )
     )
@@ -647,15 +647,10 @@ export const authClient = {
     await reinitialize(application);
     return value;
   },
+  /** Signs this browser out of Foundry, Alloy and Play together: one sign-in covers all three. */
   async logout() {
     const application = currentApplication();
     await request("/auth/logout", "POST", undefined, { application });
-    clearPendingSave();
-    broadcastLogout([application]);
-  },
-  async logoutAll() {
-    const application = currentApplication();
-    await request("/auth/logout-all", "POST", undefined, { application });
     clearPendingSave();
     broadcastLogout(["foundry", "alloy"]);
   },

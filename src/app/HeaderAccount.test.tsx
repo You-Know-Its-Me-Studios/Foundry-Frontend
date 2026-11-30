@@ -14,7 +14,7 @@ vi.mock("../components/NotificationMenu", () => ({
 }));
 vi.mock("../services/api", async original => {
   const actual = await original<typeof import("../services/api")>();
-  return { ...actual, authClient: { ...actual.authClient, logout: vi.fn(), logoutAll: vi.fn() } };
+  return { ...actual, authClient: { ...actual.authClient, logout: vi.fn() } };
 });
 
 let root: Root, host: HTMLDivElement, app: AppState;
@@ -44,7 +44,6 @@ async function click(node: HTMLElement) {
 beforeEach(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   vi.mocked(authClient.logout).mockReset().mockResolvedValue(undefined);
-  vi.mocked(authClient.logoutAll).mockReset().mockResolvedValue(undefined);
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -143,42 +142,37 @@ it("supports ArrowDown opening, Escape focus return, outside dismissal and remov
   expect(host.querySelectorAll(".header-profile a")).toHaveLength(0);
 });
 
-it.each([false, true])(
-  "preserves sign-out scope (both apps: %s), blocks duplicate submission and reports failure before retry",
-  async bothApps => {
-    let reject!: (error: Error) => void;
-    const operation = bothApps ? authClient.logoutAll : authClient.logout;
-    vi.mocked(operation).mockImplementationOnce(
-      () =>
-        new Promise((_, fail) => {
-          reject = fail;
-        })
-    );
-    await render();
-    await click(avatar());
-    const buttons = [...menu()!.querySelectorAll<HTMLButtonElement>("button")];
-    const index = bothApps ? 1 : 0;
-    await act(async () => {
-      buttons[index].click();
-      buttons[index].click();
-      buttons[1 - index].click();
-    });
-    expect(operation).toHaveBeenCalledTimes(1);
-    expect(bothApps ? authClient.logout : authClient.logoutAll).not.toHaveBeenCalled();
-    expect(buttons.every(button => button.disabled)).toBe(true);
-    expect(menu()?.querySelector('[role="status"]')?.textContent).toContain("Signing out");
-    await act(async () => reject(new Error("Sign-out could not complete. Retry.")));
-    expect(host.querySelector("output")?.textContent).toBe("/projects");
-    expect(menu()?.querySelector('[role="alert"]')?.textContent).toContain(
-      "Sign-out could not complete. Retry."
-    );
-    expect(buttons.every(button => !button.disabled)).toBe(true);
-    await click(buttons[index]);
-    expect(operation).toHaveBeenCalledTimes(2);
-    expect(host.querySelector("output")?.textContent).toBe("/sign-in?app=foundry");
-    expect(menu()).toBeNull();
-  }
-);
+it("signs out once, blocks duplicate submission and reports failure before retry", async () => {
+  let reject!: (error: Error) => void;
+  const operation = authClient.logout;
+  vi.mocked(operation).mockImplementationOnce(
+    () =>
+      new Promise((_, fail) => {
+        reject = fail;
+      })
+  );
+  await render();
+  await click(avatar());
+  const buttons = [...menu()!.querySelectorAll<HTMLButtonElement>("button")];
+  await act(async () => {
+    buttons[0].click();
+    buttons[0].click();
+  });
+  expect(operation).toHaveBeenCalledTimes(1);
+  expect(buttons).toHaveLength(1);
+  expect(buttons.every(button => button.disabled)).toBe(true);
+  expect(menu()?.querySelector('[role="status"]')?.textContent).toContain("Signing out");
+  await act(async () => reject(new Error("Sign-out could not complete. Retry.")));
+  expect(host.querySelector("output")?.textContent).toBe("/projects");
+  expect(menu()?.querySelector('[role="alert"]')?.textContent).toContain(
+    "Sign-out could not complete. Retry."
+  );
+  expect(buttons.every(button => !button.disabled)).toBe(true);
+  await click(buttons[0]);
+  expect(operation).toHaveBeenCalledTimes(2);
+  expect(host.querySelector("output")?.textContent).toBe("/sign-in?app=foundry");
+  expect(menu()).toBeNull();
+});
 
 it("clears an open account menu through initialization, MFA and account changes", async () => {
   await render();

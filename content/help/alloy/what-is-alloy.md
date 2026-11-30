@@ -23,7 +23,7 @@ Alloy has no separate sign-up. You sign in with your Foundry account, and Alloy 
 
 Anyone can read Alloy Home, its posts and member profiles without signing in. Everything else needs a signed-in Foundry account.
 
-The **Account Menu** at the bottom of Alloy's sidebar has **Settings**, **Sign Out** and **Sign Out of Both Apps**. Sign Out ends your Alloy session only; Sign Out of Both Apps also signs you out of Foundry.
+The **Account Menu** at the bottom of Alloy's sidebar has **Settings** and **Sign Out**. One sign-in covers Alloy, Foundry and Play, so Sign Out signs this browser out of all three.
 
 ## What's in Alloy
 

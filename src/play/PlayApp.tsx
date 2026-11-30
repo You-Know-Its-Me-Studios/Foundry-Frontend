@@ -145,6 +145,7 @@ function ArcadeSearchStrip() {
       <div className="play-arcade-strip-inner">
         <Link className="play-top-brand" to={playPath("/")} aria-label="Foundry Play">
           <PlayWordmark decorative />
+          <span className="play-brand-powered">Powered by Foundry</span>
         </Link>
 
         <form className="play-search" role="search" onSubmit={search}>
@@ -394,6 +395,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
           <Link className="studio-brand" to={playPath("/studio")} aria-label="Foundry Play Studio">
             <PlayWordmark decorative />
             <span className="studio-brand-title">Studio</span>
+            <span className="play-brand-powered">Powered by Foundry</span>
           </Link>
           {publisherName && (
             <span className="studio-publisher-name" aria-label="Publisher">

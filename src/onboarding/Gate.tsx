@@ -79,12 +79,12 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
     setupPath = application === "alloy" ? alloyPath("/alloy/onboarding") : "/onboarding";
   const setupReturn =
     setupReturnDestination(location.state, application, data.session.profileId) || setupPath;
-  const logout = async (both = false) => {
+  const logout = async () => {
     if (pending) return;
     setPending(true);
     setError(undefined);
     try {
-      await (both ? authClient.logoutAll() : authClient.logout());
+      await authClient.logout();
       await refresh();
       navigate(authenticationPath("/sign-in", application), { replace: true });
     } catch (cause) {
@@ -109,9 +109,6 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
         <div className="actions">
           <button className="button subtle" disabled={pending} onClick={() => void logout()}>
             {pending ? "Signing Out…" : "Sign Out"}
-          </button>
-          <button className="text-link" disabled={pending} onClick={() => void logout(true)}>
-            Sign Out of Both Apps
           </button>
         </div>
       </header>

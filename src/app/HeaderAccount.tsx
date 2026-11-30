@@ -6,7 +6,6 @@ import {
   Bell,
   BookmarkSimple,
   Books,
-  Browsers,
   CreditCard,
   Folder,
   Gear,
@@ -130,10 +129,9 @@ function AccountMenu({ person }: { person: Profile }) {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
-  const signOut = (bothApps: boolean) =>
+  const signOut = () =>
     void task.run(async () => {
-      if (bothApps) await authClient.logoutAll();
-      else await authClient.logout();
+      await authClient.logout();
       navigate(authenticationPath("/sign-in", application), { replace: true });
     });
   return (
@@ -237,13 +235,9 @@ function AccountMenu({ person }: { person: Profile }) {
               aria-label="Sign out"
               aria-busy={task.pending}
             >
-              <button type="button" disabled={task.pending} onClick={() => signOut(false)}>
+              <button type="button" disabled={task.pending} onClick={signOut}>
                 <SignOut size={18} aria-hidden="true" />
                 <span>Sign Out</span>
-              </button>
-              <button type="button" disabled={task.pending} onClick={() => signOut(true)}>
-                <Browsers size={18} aria-hidden="true" />
-                <span>Sign Out of Both Apps</span>
               </button>
             </div>
             {(task.pending || task.error) && (

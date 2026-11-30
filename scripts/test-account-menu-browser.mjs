@@ -33,12 +33,12 @@ export async function checkAccountMenuBrowser({ port, fixturePort, publicData })
             if (state.holdSession) await new Promise(resolve => { state.releaseSession = resolve; });
             return send({ application, providers: [], profileId: actor, account: actor ? { id: `fixture-${actor}`, emailVerified: true, onboardingRequired: false } : null, csrfToken: "isolated-account-menu-fixture" });
           }
-          if (path === "/auth/logout" || path === "/auth/logout-all") {
+          if (path === "/auth/logout") {
             state.calls.push({ path, application, method: request.method() });
             if (state.holdLogout) await new Promise(resolve => { state.releaseLogout = resolve; });
             if (state.failLogout) return send({ error: { code: "STORAGE", message: "Sign-out could not complete. Please retry." } }, 400);
             state.actors.foundry = null;
-            if (path === "/auth/logout-all") state.actors.alloy = null;
+            state.actors.alloy = null;
             return send({ signedOut: true });
           }
           if (path === "/view") return send(data);
@@ -112,8 +112,7 @@ export async function checkAccountMenuBrowser({ port, fixturePort, publicData })
         await expect(page.locator(`.header-account-menu a[href="${path}"]`)).toBeFocused();
       }
       await page.keyboard.press("Tab"); await expect(page.getByRole("button", { name: "Sign Out", exact: true })).toBeFocused();
-      await page.keyboard.press("Tab"); await expect(page.getByRole("button", { name: "Sign Out of Both Apps", exact: true })).toBeFocused();
-      assert.equal(await page.getByRole("button", { name: "Sign Out of Both Apps", exact: true }).evaluate(node => getComputedStyle(node).outlineStyle === "solid" && parseFloat(getComputedStyle(node).outlineWidth) >= 2), true, "Keyboard focus ring is not visible");
+      assert.equal(await page.getByRole("button", { name: "Sign Out", exact: true }).evaluate(node => getComputedStyle(node).outlineStyle === "solid" && parseFloat(getComputedStyle(node).outlineWidth) >= 2), true, "Keyboard focus ring is not visible");
       await page.screenshot({ path: `${artifacts}/${width}-keyboard.png` });
       await page.keyboard.press("Escape");
       await open(page); await page.mouse.click(width / 2, 2);
@@ -132,7 +131,7 @@ export async function checkAccountMenuBrowser({ port, fixturePort, publicData })
       await expect.poll(async () => (await fit(page)).fits).toBe(true);
       geometry = await fit(page);
       assert.equal(geometry.fits && geometry.scrolls && !geometry.overflowX, true, `Short viewport: ${JSON.stringify(geometry)}`);
-      await page.getByRole("button", { name: "Sign Out of Both Apps", exact: true }).focus();
+      await page.getByRole("button", { name: "Sign Out", exact: true }).focus();
       await page.screenshot({ path: `${artifacts}/${width}-short.png` });
       await page.keyboard.press("Escape");
       await page.setViewportSize({ width, height: 700 });
@@ -144,31 +143,30 @@ export async function checkAccountMenuBrowser({ port, fixturePort, publicData })
       assert.deepEqual(check.errors, [], `Page exceptions at ${width}px`);
       await check.close();
     }
-    for (const bothApps of [false, true]) {
+    {
       const check = await setup(1280), { page, state } = check;
       await page.goto("https://joinfoundry.xyz/projects", { waitUntil: "networkidle" });
       await page.getByRole("button", { name: "Account menu for Avery Studio" }).waitFor();
       await open(page);
       state.failLogout = true; state.holdLogout = true;
-      const action = page.getByRole("button", { name: bothApps ? "Sign Out of Both Apps" : "Sign Out", exact: true });
+      const action = page.getByRole("button", { name: "Sign Out", exact: true });
       await action.click();
       await expect.poll(() => Boolean(state.releaseLogout)).toBe(true);
       await expect(page.getByRole("button", { name: "Sign Out", exact: true })).toBeDisabled();
-      await expect(page.getByRole("button", { name: "Sign Out of Both Apps", exact: true })).toBeDisabled();
       assert.equal(state.calls.length, 1);
-      await page.screenshot({ path: `${artifacts}/${bothApps ? "all" : "app"}-pending.png` });
+      await page.screenshot({ path: `${artifacts}/sign-out-pending.png` });
       state.holdLogout = false; state.releaseLogout();
       await page.getByRole("alert").filter({ hasText: "Sign-out could not complete" }).waitFor();
       assert.equal(new URL(page.url()).pathname, "/projects", "Failed sign-out claimed success");
       assert.deepEqual(await page.evaluate(() => window.__accountEvents), []);
-      await page.screenshot({ path: `${artifacts}/${bothApps ? "all" : "app"}-error.png` });
+      await page.screenshot({ path: `${artifacts}/sign-out-error.png` });
       state.failLogout = false;
       await action.click();
       await page.waitForURL("https://joinfoundry.xyz/sign-in?app=foundry");
-      assert.deepEqual(state.calls, Array(2).fill({ path: bothApps ? "/auth/logout-all" : "/auth/logout", application: "foundry", method: "POST" }));
+      assert.deepEqual(state.calls, Array(2).fill({ path: "/auth/logout", application: "foundry", method: "POST" }));
       const applications = await page.evaluate(() => [...new Set(window.__accountEvents)].sort());
-      assert.deepEqual(applications, bothApps ? ["alloy", "foundry"] : ["foundry"]);
-      assert.equal(state.actors.alloy, bothApps ? null : "public");
+      assert.deepEqual(applications, ["alloy", "foundry"]);
+      assert.equal(state.actors.alloy, null);
       assert.deepEqual(check.errors, []);
       await check.close();
     }

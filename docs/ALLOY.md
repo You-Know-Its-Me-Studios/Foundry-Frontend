@@ -26,7 +26,7 @@ No local execution, build, browser/visual check, screenshot or QA was performed 
 
 ## Application Session Candidate
 
-Alloy retains the same account/profile IDs and owned content while authenticating through its independent application session. App-branded authentication preserves safe Alloy destinations through configured providers, MFA, verification and recovery. Required new-account setup uses Alloy-specific goals and reuses common valid profile details; it does not require Foundry seller setup. Home Base shows optional record-backed next steps. The desktop/mobile account menu exposes Sign Out and Sign Out of Both Apps. Explicit shared sign-in is required to reopen a signed-out app.
+Alloy retains the same account/profile IDs and owned content while authenticating through its independent application session. App-branded authentication preserves safe Alloy destinations through configured providers, MFA, verification and recovery. Required new-account setup uses Alloy-specific goals and reuses common valid profile details; it does not require Foundry seller setup. Home Base shows optional record-backed next steps. The desktop/mobile account menu exposes Sign Out, which signs the browser out of Foundry, Alloy and Play together. Alloy opens signed in when the member is signed in to Foundry or Play in the same browser.
 
 The owner subsequently authorized release through both established main branches. No local tests, builds, browser checks or screenshots were performed for this pass; configured pipeline checks remain intact, and provider deployment status is recorded separately. The earlier visual/QA evidence in this document does not establish the new authentication or session behavior. The root bridge/router mount was repaired in source; the blocked analytics script was not changed.
 
@@ -64,7 +64,7 @@ The five-step creation flow with independent joining and discovery choices passe
 
 The hub navigation correction passed its production build and releases through the existing main-branch Cloudflare pipeline. Provider receipts establish the deployed revision. No local tests, browser automation or screenshots were run for this correction. Historical verification below does not validate these navigation changes.
 
-The account footer occupies the bottom of the sidebar, outside scrolling navigation. Its identity link opens personal settings; the account menu provides Settings, Sign Out and Sign Out of Both Apps with the existing application scopes and pending/error handling. The footer remains available in narrow navigation.
+The account footer occupies the bottom of the sidebar, outside scrolling navigation. Its identity link opens personal settings; the account menu provides Settings and Sign Out with pending/error handling. The footer remains available in narrow navigation.
 
 Header Hub context uses the current conversation's authorized communityId, so `/alloy/messages/:id` Room deep links resolve their owning Hub. The Hub selector preserves all joined Hubs through bounded More Hubs loading and server-returned unread values rather than summing loaded Rooms. Personal routes do not display an expanded unrelated Hub. Internal cards use React navigation in the same application.
 

@@ -145,8 +145,8 @@ export function SignedInDevices() {
         Sign Out of All Devices
       </button>
       <p className="small muted">
-        Sign Out of Both Apps affects this browser only. Sign Out of All Devices affects this
-        account everywhere.
+        Sign Out affects this browser only. Sign Out of All Devices affects this account
+        everywhere.
       </p>
       {confirm && (
         <Modal

@@ -67,7 +67,7 @@ If Account & Sign-In shows your email as **Unverified**, choose **Verify Email**
 
 - Choose **Sign Out** next to a device to end that session.
 - Choose **Sign Out of All Devices** to sign the account out of Foundry, Alloy and shared sign-in on every device, including this one. Your content and purchases remain available after you sign in again.
-- **Sign Out of Both Apps** signs out of Foundry and Alloy in the current browser only.
+- **Sign Out** in the account menu signs the current browser out of Foundry, Alloy and Play together. Other devices stay signed in.
 
 > [!WARNING]
 > If you see a device you don't recognize, sign it out, change your password and turn on [two-factor authentication](/help/foundry/two-factor-authentication).

@@ -1,6 +1,7 @@
 /* Alloy's frame: fixed tool panes over the whole viewport, with no page maximum.
  * - 720px and up: 56px spine, 232px tree, flexible centre. The tree can be hidden, and Pulse,
  *   Explore Hubs, Create a Hub and Settings have none, so their page takes its place.
+ * - 1200px and up: the spine is 216px, wide enough to name its entries and carry the brand line.
  * - Under 720px: one pane fills the viewport; Navigation opens the spine and tree as a full page.
  * Panes are flush and square, divided by 1px seams. */
 
@@ -74,6 +75,11 @@ html[data-alloy-layout] body {
   scrollbar-color: var(--alloy-border-hover) transparent;
 }
 
+@media (min-width: 1200px) {
+  .alloy-app.alloy-layout {
+    --alloy-spine-width: 216px;
+  }
+}
 @media (min-width: 720px) {
   .alloy-app.alloy-layout:is([data-sidebar="collapsed"], [data-tree="none"]) {
     grid-template-columns: var(--alloy-spine-width) minmax(0, 1fr);

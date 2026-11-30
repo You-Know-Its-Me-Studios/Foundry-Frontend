@@ -12,7 +12,7 @@ vi.mock("../app/state", () => ({ useApp: () => ({ ...state, refresh: vi.fn() }) 
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<typeof import("../services/api")>()),
 
-  authClient: { logout: vi.fn(), logoutAll: vi.fn() }
+  authClient: { logout: vi.fn() }
 }));
 import { OnboardingGate } from "./Gate";
 let element: HTMLDivElement, root: ReturnType<typeof createRoot>;

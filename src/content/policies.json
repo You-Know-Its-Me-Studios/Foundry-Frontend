@@ -308,9 +308,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-30-amity-account-1",
-    "publicVersion": "3.26",
-    "effectiveAt": "2026-11-30T04:45:00.000Z",
+    "version": "2026-11-30-shared-sign-in-1",
+    "publicVersion": "3.27",
+    "effectiveAt": "2026-11-30T21:56:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -408,7 +408,7 @@
         "id": "cookies",
         "title": "Cookies and Browser Storage",
         "paragraphs": [
-          "Foundry and Alloy use separate HTTP-only application-session cookies and shared sign-in authorization on the API host. Sessions have a rolling seven-day lifetime. Signed-In Devices shows the browser and operating system reported by the client, its last observed IP address, sign-in time when recorded, and last activity. Activity metadata updates about every five minutes and is used for account security, not device identification by IP. Sign Out of Both Apps affects this browser; Sign Out of All Devices revokes this account across browsers. Blocking essential cookies prevents signed-in features from working.",
+          "Foundry and Alloy use separate HTTP-only application-session cookies and shared sign-in authorization on the API host, and Foundry Play uses Foundry's. One sign-in covers Foundry, Alloy and Foundry Play in the same browser: while you are signed in to one of them, the others sign you in when you open them. Sessions have a rolling seven-day lifetime. Signed-In Devices shows the browser and operating system reported by the client, its last observed IP address, sign-in time when recorded, and last activity. Activity metadata updates about every five minutes and is used for account security, not device identification by IP. Sign Out signs this browser out of Foundry, Alloy and Foundry Play together; Sign Out of All Devices revokes this account across browsers. Blocking essential cookies prevents signed-in features from working.",
           "The website uses the backend for persistent records. Browser preferences and temporary interface state may be kept locally. We do not use advertising cookies. Foundry uses Microsoft Clarity to see how visitors use public pages, through session replays and heatmaps. Text and inputs are masked, and private areas, including the workspace, messages, Alloy, billing, identity verification and account pages, are never recorded. Until you accept analytics, or after you decline, Clarity still records public-page sessions but sets no cookies, so separate visits are not connected. If you accept, Clarity may set cookies that connect your visits. Clarity data is processed by Microsoft under the Microsoft Privacy Statement (https://privacy.microsoft.com/privacystatement). You can accept, decline or withdraw consent at any time through Cookie & analytics settings in the site footer. The usage measurement described under Activity, Security, and Analytics keeps a random visitor identifier in your browser’s local storage and a visit identifier in its session storage.",
           "Foundry Play sets the Play visitor cookie for players who aren’t signed in, described in Foundry Play below. When you open a game, games.joinfoundry.xyz sets a short-lived access cookie, for that game only, that lets the game load its files."
         ]

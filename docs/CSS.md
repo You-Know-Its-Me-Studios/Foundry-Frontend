@@ -55,8 +55,9 @@ line.
   by role (`--radius-*`). Nunito for headings, buttons and section tabs, Source
   Sans 3 for reading text. Terracotta is for the action a page asks for and for
   link underlines.
-- **Alloy** is a workbench: a 56px spine, a tree for the selected spine entry,
-  flush panes on 1px seams. Barlow Semi Condensed and IBM Plex Sans.
+- **Alloy** is a workbench: a spine (56px of icons, or 216px from 1200px wide,
+  where every entry is named and the brand carries "Powered by Foundry"), a tree
+  for the selected spine entry, flush panes on 1px seams. Barlow Semi Condensed and IBM Plex Sans.
 - **The arcade** is dark only. Cover art is shown whole at 16:10 and nothing sits
   on it; cover art and the primary action lose their lower-right corner, panels
   do not; a page has one lime primary action. Archivo and DM Sans.

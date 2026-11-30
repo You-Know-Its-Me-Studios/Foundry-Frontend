@@ -179,7 +179,9 @@ function AlloyContent() {
         <RootFlag name="alloySurface" />
         <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
           <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
-          Alloy
+          <span className="alloy-wordmark-name">
+            Alloy <span className="alloy-wordmark-powered">Powered by Foundry</span>
+          </span>
         </Link>
         <Empty
           icon={SignIn}
@@ -691,12 +693,17 @@ function Shell() {
           Skip to content
         </a>
 
-        {/* Spine: the brand mark in the header row; under the header line the three modes, each
-            named under its icon; then the Hubs: joined Hubs, Explore Hubs and Create a Hub. Amity,
-            Settings and the account sit at its foot. Only the current entry is marked. */}
+        {/* Spine: the brand in the header row; under the header line the three modes; then the
+            Hubs: joined Hubs, Explore Hubs and Create a Hub. Amity, Settings and the account sit at
+            its foot. Only the current entry is marked. From 1200px it is wide enough to name every
+            entry beside its icon and to carry "Powered by Foundry" after the brand; under that it
+            is a strip of icons, and the names (alloy-spine-name) are left to the tooltips. */}
         <aside className="alloy-spine" aria-label="Workspaces">
           <Link className="alloy-spine-brand" to={alloyPath("/alloy")} aria-label="Alloy">
             <img src="/media/alloy-mark.svg?v=copper" alt="" width={26} height={26} />
+            <span className="alloy-spine-name" aria-hidden="true">
+              Alloy <span className="alloy-wordmark-powered">Powered by Foundry</span>
+            </span>
           </Link>
           <div className="alloy-spine-modes">
             <Link
@@ -738,8 +745,11 @@ function Shell() {
                   {unread > 99 ? "99+" : unread}
                 </span>
               )}
-              <span className="alloy-spine-label" aria-hidden="true">
+              <span className="alloy-spine-label alloy-spine-short" aria-hidden="true">
                 DMs
+              </span>
+              <span className="alloy-spine-name" aria-hidden="true">
+                Direct Messages
               </span>
             </Link>
           </div>
@@ -759,6 +769,9 @@ function Shell() {
                     {hub.unread > 99 ? "99+" : hub.unread}
                   </span>
                 )}
+                <span className="alloy-spine-name" aria-hidden="true">
+                  {hub.name}
+                </span>
               </Link>
             ))}
             <Link
@@ -769,6 +782,9 @@ function Shell() {
               aria-current={mode === "explore" ? "page" : undefined}
             >
               <Compass size={20} aria-hidden="true" />
+              <span className="alloy-spine-name" aria-hidden="true">
+                Explore Hubs
+              </span>
             </Link>
             <Link
               to={alloyPath("/alloy/communities/new")}
@@ -778,6 +794,9 @@ function Shell() {
               aria-current={mode === "create" ? "page" : undefined}
             >
               <Plus size={20} aria-hidden="true" />
+              <span className="alloy-spine-name" aria-hidden="true">
+                Create a Hub
+              </span>
             </Link>
           </nav>
           <div className="alloy-spine-foot">
@@ -789,6 +808,9 @@ function Shell() {
               aria-current={amityRoute ? "page" : undefined}
             >
               <img src={AMITY_AVATAR} alt="" width={20} height={20} />
+              <span className="alloy-spine-name" aria-hidden="true">
+                Amity AI
+              </span>
             </Link>
             <Link
               to={alloyPath("/alloy/settings")}
@@ -798,6 +820,9 @@ function Shell() {
               aria-current={mode === "settings" ? "page" : undefined}
             >
               <GearSix size={20} aria-hidden="true" />
+              <span className="alloy-spine-name" aria-hidden="true">
+                Settings
+              </span>
             </Link>
             <AlloyAccountMenu person={person} />
           </div>
@@ -1236,12 +1261,12 @@ function AlloyAccountMenu({ person }: { person: Profile }) {
   useEffect(() => {
     setAnchor(null);
   }, [location.key]);
-  const logout = async (both: boolean) => {
+  const logout = async () => {
     if (pending) return;
     setPending(true);
     setError(undefined);
     try {
-      await (both ? authClient.logoutAll() : authClient.logout());
+      await authClient.logout();
       setAnchor(null);
       navigate(authenticationPath("/sign-in", "alloy"), { replace: true });
     } catch (cause) {
@@ -1277,6 +1302,9 @@ function AlloyAccountMenu({ person }: { person: Profile }) {
           avatarUrl={person.avatar}
           avatarMediaId={person.avatarMediaId}
         />
+        <span className="alloy-spine-name" aria-hidden="true">
+          {person.name}
+        </span>
       </button>
       <ActionPopover
         anchor={anchor}
@@ -1315,19 +1343,9 @@ function AlloyAccountMenu({ person }: { person: Profile }) {
             tabIndex={-1}
             className="is-danger"
             disabled={pending}
-            onClick={() => void logout(false)}
+            onClick={() => void logout()}
           >
             {pending ? "Signing Out…" : "Sign Out"}
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            tabIndex={-1}
-            className="is-danger"
-            disabled={pending}
-            onClick={() => void logout(true)}
-          >
-            Sign Out of Both Apps
           </button>
           {error && <p role="alert">{error}</p>}
         </div>
