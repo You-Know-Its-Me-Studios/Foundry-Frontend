@@ -192,9 +192,9 @@ function priceText(game: PlayCard) {
 }
 
 /**
- * A marquee card: the cover, the title, and one plain availability line. Nothing sits on the artwork.
- * The rating, live activity and the wishlist control share one row under the caption. `lead` is the
- * large card that opens a wall and adds the game's first sentence.
+ * A marquee card: the 16:10 cover, then the title row with the framed wishlist control flush-right,
+ * followed by the availability line and rating/presence badges. Nothing sits on the artwork. `lead`
+ * is the large card that opens a wall and adds the game's first sentence.
  */
 export function GameTile({
   game,
@@ -239,35 +239,50 @@ export function GameTile({
 
   return (
     <article className={`play-tile${lead ? " play-tile-lead" : ""}`}>
-      <Link className="play-tile-link" to={playPath(`/games/${game.slug}`)}>
-        <span className="play-tile-cover">
-          <Cover
-            game={game}
-            priority={lead}
-            sizes={lead ? "(max-width: 1099px) 92vw, 680px" : undefined}
-          />
-        </span>
-        <span className="play-tile-caption">
-          <span className="play-tile-title">{game.title}</span>
-          {summary && <span className="play-tile-summary">{summary}</span>}
-          <span className="play-tile-meta play-num">
-            {game.sale ? (
-              <>
-                <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
-                <strong className="play-price-sale">{dollars(game.sale.price)}</strong>{" "}
-                <span className="play-price-sale">(-{game.sale.percent}%)</span>
-                {game.demo ? " · 15-min demo" : ""}
-              </>
-            ) : (
-              <>
-                {gameMeta(game, genres)}
-                {tag && typeof tag === "string" ? ` · ${tag}` : null}
-              </>
-            )}
-          </span>
-        </span>
+      <Link
+        className="play-tile-cover"
+        to={playPath(`/games/${game.slug}`)}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        <Cover
+          game={game}
+          priority={lead}
+          sizes={lead ? "(max-width: 1099px) 92vw, 680px" : undefined}
+        />
       </Link>
-      <div className="play-tile-bar">
+      <div className="play-tile-body">
+        <div className="play-tile-head">
+          <Link className="play-tile-link" to={playPath(`/games/${game.slug}`)}>
+            <span className="play-tile-title">{game.title}</span>
+            {summary && <span className="play-tile-summary">{summary}</span>}
+            <span className="play-tile-meta play-num">
+              {game.sale ? (
+                <>
+                  <s className="play-price-was">{dollars(game.sale.originalPrice)}</s>{" "}
+                  <strong className="play-price-sale">{dollars(game.sale.price)}</strong>{" "}
+                  <span className="play-price-sale">(-{game.sale.percent}%)</span>
+                  {game.demo ? " · 15-min demo" : ""}
+                </>
+              ) : (
+                <>
+                  {gameMeta(game, genres)}
+                  {tag && typeof tag === "string" ? ` · ${tag}` : null}
+                </>
+              )}
+            </span>
+          </Link>
+          <button
+            type="button"
+            className={`play-tile-save${saved ? " is-saved" : ""}`}
+            aria-pressed={saved}
+            aria-label={saved ? `Remove ${game.title} from wishlist` : `Save ${game.title} to wishlist`}
+            disabled={saving}
+            onClick={() => void toggleSave()}
+          >
+            <Heart size={16} weight={saved ? "fill" : "regular"} aria-hidden="true" />
+          </button>
+        </div>
         <div className="play-tile-indicators">
           {ratingLabel ? (
             <RatingBadge rating={ratingLabel} tags={game.contentRating?.tags} size="small" />
@@ -285,16 +300,6 @@ export function GameTile({
             <span className="play-mobile-badge">Optimized for Mobile</span>
           ) : null}
         </div>
-        <button
-          type="button"
-          className={`play-tile-save${saved ? " is-saved" : ""}`}
-          aria-pressed={saved}
-          aria-label={saved ? `Remove ${game.title} from wishlist` : `Save ${game.title} to wishlist`}
-          disabled={saving}
-          onClick={() => void toggleSave()}
-        >
-          <Heart size={18} weight={saved ? "fill" : "regular"} aria-hidden="true" />
-        </button>
       </div>
     </article>
   );

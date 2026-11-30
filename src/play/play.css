@@ -1415,23 +1415,18 @@
   }
 }
 
-/* A marquee card: the cover, then its title and facts. */
+/* A marquee card: the cover, then its title row with the framed wishlist control, and badges. */
 .play-tile {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   min-width: 0;
 }
-.play-arcade-site a.play-tile-link {
-  display: grid;
-  gap: 14px;
-  color: inherit;
-  text-decoration: none;
-}
-.play-tile-cover {
+.play-arcade-site a.play-tile-cover {
   position: relative;
   display: block;
   aspect-ratio: 16 / 10;
+  text-decoration: none;
 }
 .play-tile-cover > * {
   position: relative;
@@ -1463,10 +1458,26 @@
   width: 44px;
   height: 28px;
 }
-.play-tile-caption {
+.play-tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.play-tile-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.play-arcade-site a.play-tile-link {
   display: grid;
+  flex: 1 1 auto;
   gap: 4px;
   min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
 .play-tile-title {
   color: var(--play-title);
@@ -1474,6 +1485,7 @@
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
+.play-tile:has(> .play-tile-cover:hover) .play-tile-title,
 .play-tile-link:is(:hover, :focus-visible) .play-tile-title {
   color: var(--play-lime);
 }
@@ -1485,13 +1497,6 @@
 .play-tile-meta {
   color: var(--play-muted);
   font: 400 13px/1.45 var(--play-body);
-}
-.play-tile-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 40px;
 }
 .play-tile-indicators {
   display: flex;
@@ -1508,26 +1513,32 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 40px;
-  height: 40px;
-  border: 2px solid transparent;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid var(--play-rule);
   border-radius: 0;
-  background: transparent;
+  background: var(--play-plate);
   color: var(--play-muted);
   cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
 }
-.play-tile-save:hover {
+.play-tile-save:hover,
+.play-tile-save:focus-visible {
   border-color: var(--play-pink);
+  background: var(--play-raised);
   color: var(--play-pink);
 }
 .play-tile-save.is-saved {
+  border-color: var(--play-pink);
+  background: var(--play-raised);
   color: var(--play-pink);
 }
 .play-tile-lead .play-tile-title {
   font: 800 clamp(24px, 2.2vw, 30px) / 1.1 var(--play-display);
   letter-spacing: -0.02em;
 }
-.play-tile-lead .play-tile-caption {
+.play-tile-lead a.play-tile-link {
   gap: 8px;
 }
 
@@ -2617,12 +2628,15 @@
     padding: 4px var(--arcade-edge) 6px;
   }
   .play-home .play-tile {
-    gap: 6px;
-  }
-  .play-arcade-site .play-home a.play-tile-link {
     gap: 8px;
   }
-  .play-home .play-tile-caption {
+  .play-home .play-tile-body {
+    gap: 6px;
+  }
+  .play-home .play-tile-head {
+    gap: 8px;
+  }
+  .play-arcade-site .play-home a.play-tile-link {
     gap: 2px;
   }
   .play-home .play-tile-title {
@@ -2641,10 +2655,6 @@
     font-size: 12.5px;
     line-height: 1.35;
   }
-  .play-home .play-tile-bar {
-    min-height: 34px;
-    gap: 6px;
-  }
   .play-home .play-tile-indicators {
     gap: 4px 6px;
   }
@@ -2660,11 +2670,6 @@
     line-height: 1.5;
     text-overflow: ellipsis;
   }
-  .play-arcade-site .play-home .play-wall-grid > .play-tile:not(.play-tile-lead) .play-mobile-badge {
-    display: inline-block;
-    padding: 1px 5px;
-    font-size: 10.5px;
-  }
 
   /* Single-item shelves render as a full-width compact horizontal card instead of leaving empty gutter space. */
   .play-home .play-shelf-track[data-single="true"] {
@@ -2674,23 +2679,19 @@
     overflow-x: visible;
   }
   .play-home .play-shelf-track[data-single="true"] > .play-tile {
-    gap: 8px;
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
     padding: 10px 12px;
     border: 2px solid var(--play-rule);
     background: var(--play-panel);
   }
-  .play-arcade-site .play-home .play-shelf-track[data-single="true"] a.play-tile-link {
-    grid-template-columns: 116px minmax(0, 1fr);
-    align-items: center;
-    gap: 12px;
-  }
   .play-home .play-shelf-track[data-single="true"] .play-tile-cover > * {
     clip-path: var(--play-cut-small);
   }
-  .play-home .play-shelf-track[data-single="true"] .play-tile-bar {
-    min-height: 32px;
-    padding-top: 6px;
-    border-top: 1px solid var(--play-rule);
+  .play-home .play-shelf-track[data-single="true"] .play-tile-body {
+    gap: 6px;
   }
 
   /* Wall layout (5+ games): 1 lead card over a balanced 2x2 grid. */
@@ -2791,6 +2792,7 @@
 @media (prefers-reduced-motion: reduce) {
   .play-tile-cover > *,
   .play-tile-cover::before,
+  .play-tile-save,
   .play-arcade-site .play-button-accent,
   .play-arcade-site .play-button-accent::before {
     transition: none;
