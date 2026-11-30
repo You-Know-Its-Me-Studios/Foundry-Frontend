@@ -23,21 +23,21 @@ export const roadmapStageLabels: Record<RoadmapStage, string> = {
 export const roadmap: RoadmapItem[] = [
   {
     id: "foundry-play",
-    stage: "building",
+    stage: "shipped",
     title: "Foundry Play",
     summary:
-      "Browser game hosting and distribution for Foundry creators, with free and paid games, live room chat and voice, cloud saves, achievements, leaderboards, an SDK and CLI, and MCP docs for coding agents. Currently in final testing and optimization ahead of launch.",
+      "Browser game hosting and distribution for Foundry creators, with free and paid games, live room chat and voice, cloud saves, achievements, leaderboards, an SDK and CLI, and MCP docs for coding agents.",
     area: "Play",
     date: "2026-11-29"
   },
   {
     id: "amity-ai",
-    stage: "building",
+    stage: "shipped",
     title: "Amity AI",
     summary:
-      "The AI assistant in Alloy for Plus and Pro members. Monthly credits start November 27, 2026.",
+      "The AI assistant in Alloy for answering questions about your conversations and work, finding people and projects on Foundry, and drafting coding-agent handoffs. Included with monthly credits across Free (Fast mode) and Plus and Pro (Fast & Deep modes), plus one-time credit packs.",
     area: "Alloy",
-    date: "2026-11-27"
+    date: "2026-11-29"
   },
   {
     id: "help-center",
