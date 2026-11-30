@@ -300,13 +300,13 @@ export function GameTile({
   );
 }
 
-type ShelfProps = { title: string; items: PlayCard[]; more?: string; genres?: PlayGenre[] };
+type ShelfProps = { title: string; items: PlayCard[]; more?: string; genres?: PlayGenre[]; className?: string };
 
 const shelfAction = (title: string, more?: string) =>
   more ? { to: more, label: "View all", ariaLabel: `View all ${title}` } : undefined;
 
 /** A shelf: one row of marquee cards that scrolls sideways, with buttons to move a group at a time. */
-function GameRow({ title, items, more, genres }: ShelfProps) {
+function GameRow({ title, items, more, genres, className }: ShelfProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
   const count = Math.min(items.length, 12);
@@ -330,7 +330,11 @@ function GameRow({ title, items, more, genres }: ShelfProps) {
     el.scrollBy({ left: delta, behavior: "smooth" });
   };
   return (
-    <section className="play-row" aria-label={title} data-scrolls={scrolls || undefined}>
+    <section
+      className={`play-row${className ? ` ${className}` : ""}`}
+      aria-label={title}
+      data-scrolls={scrolls || undefined}
+    >
       <div className="play-shelf-header">
         <SectionHead title={title} action={shelfAction(title, more)} />
         <div className="play-shelf-arrows" aria-label={`${title} shelf controls`}>
@@ -352,7 +356,7 @@ function GameRow({ title, items, more, genres }: ShelfProps) {
           </button>
         </div>
       </div>
-      <div ref={trackRef} className="play-shelf-track">
+      <div ref={trackRef} className="play-shelf-track" data-single={count === 1 ? "true" : undefined}>
         {items.slice(0, 12).map(game => (
           <GameTile key={game.id} game={game} genres={genres} />
         ))}
@@ -597,6 +601,7 @@ export function PlayHome() {
           items={row.items}
           more={playPath(`/genres/${row.genre}`)}
           genres={genres}
+          className="play-genre-row"
         />
       ))}
     </div>

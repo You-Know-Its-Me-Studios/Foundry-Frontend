@@ -2446,6 +2446,348 @@
   margin: 0;
 }
 
+/* Mobile-only (<720px) refinements for the Foundry Play arcade shell and homepage.
+ * Desktop (>=720px) arcade layouts stay untouched. */
+@media (max-width: 719px) {
+  .play-arcade-site {
+    --arcade-edge: 16px;
+    --arcade-card: clamp(192px, 56vw, 224px);
+    --arcade-strip: 50px;
+  }
+
+  .play-arcade-strip-inner {
+    min-height: 0;
+    gap: 8px 12px;
+    padding: 6px var(--arcade-edge) 8px;
+  }
+  .play-top-brand {
+    min-height: 36px;
+  }
+  .play-top-brand .play-wordmark {
+    height: 30px;
+  }
+  .play-top-actions {
+    gap: 8px;
+  }
+  .play-ticket-stub,
+  .play-arcade-site a.play-ticket-stub {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+  }
+  .play-arcade-site .play-top-actions .play-icon-button {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+  }
+  .play-arcade-site .play-search {
+    min-height: 40px;
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .play-arcade-site .play-search input {
+    min-height: 36px;
+    padding: 6px 0;
+    font-size: 16px;
+  }
+
+  .play-arcade-site .play-main {
+    padding: 12px var(--arcade-edge) 24px;
+  }
+  .play-arcade-site .play-home {
+    gap: 20px;
+  }
+  /* Pick a genre chips sit directly above these per-genre shelves; hide the duplicate rows on mobile. */
+  .play-arcade-site .play-home .play-genre-row {
+    display: none;
+  }
+
+  /* Featured marquee: tighter plate and full-width primary CTA so content below surfaces above the fold. */
+  .play-marquee-plate {
+    align-items: stretch;
+    gap: 8px;
+    padding: 14px 16px 16px;
+  }
+  .play-marquee-plate .play-eyebrow {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .play-arcade-site .play-marquee-title {
+    font-size: 24px;
+    line-height: 1.08;
+  }
+  .play-marquee-by {
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .play-marquee-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .play-marquee-flags {
+    gap: 6px;
+  }
+  .play-marquee-plate .play-actions {
+    width: 100%;
+    margin-top: 4px;
+  }
+  .play-arcade-site .play-marquee-plate .play-actions .play-button {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 16px;
+    font-size: 15.5px;
+  }
+
+  /* Homepage section headings */
+  .play-arcade-site .play-home h2 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .play-arcade-site .play-home .play-section-head {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .play-arcade-site .play-home .play-shelf-header {
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .play-arcade-site .play-home .play-shelf-header .play-section-head {
+    margin-bottom: 0;
+  }
+  .play-arcade-site .play-home .play-section-more {
+    min-height: 36px;
+    padding: 4px 2px;
+    font-size: 13px;
+    text-underline-offset: 4px;
+  }
+  .play-home .play-shelf-arrows {
+    display: none;
+  }
+
+  /* Continue Playing: compact tickets, capped to 3 on mobile (Library link opens full list). */
+  .play-continue-list {
+    gap: 8px;
+  }
+  .play-continue-list > li:nth-child(n + 4) {
+    display: none;
+  }
+  .play-arcade-site a.play-continue-item {
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    gap: 12px;
+    min-height: 56px;
+    padding-right: 12px;
+  }
+  .play-continue-copy strong {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .play-continue-copy span {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  /* Ranked chart (Trending This Week) */
+  .play-arcade-site a.play-chart-row {
+    grid-template-columns: 28px 76px minmax(0, 1fr) auto;
+    gap: 10px;
+    min-height: 62px;
+    padding: 8px 4px 8px 0;
+  }
+  .play-chart-rank {
+    font-size: 16px;
+  }
+  .play-chart-copy strong {
+    font-size: 15px;
+  }
+  .play-chart-copy span {
+    font-size: 12.5px;
+  }
+  .play-chart-price {
+    font-size: 13px;
+  }
+
+  /* Shelves, tiles and wall grid */
+  .play-home .play-shelf-track {
+    gap: 12px;
+    padding: 4px var(--arcade-edge) 6px;
+  }
+  .play-home .play-tile {
+    gap: 6px;
+  }
+  .play-arcade-site .play-home a.play-tile-link {
+    gap: 8px;
+  }
+  .play-home .play-tile-caption {
+    gap: 2px;
+  }
+  .play-home .play-tile-title {
+    font-size: 15.5px;
+    line-height: 1.2;
+  }
+  .play-home .play-tile-summary {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .play-home .play-tile-meta {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .play-home .play-tile-bar {
+    min-height: 34px;
+    gap: 6px;
+  }
+  .play-home .play-tile-indicators {
+    gap: 4px 6px;
+  }
+  .play-home .play-tile-save {
+    width: 32px;
+    height: 32px;
+  }
+  .play-arcade-site .play-home :is(.play-sale-badge, .play-mobile-badge, .play-fast-badge, .play-live-badge) {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 1px 6px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+  }
+  .play-arcade-site .play-home .play-wall-grid > .play-tile:not(.play-tile-lead) .play-mobile-badge {
+    display: inline-block;
+    padding: 1px 5px;
+    font-size: 10.5px;
+  }
+
+  /* Single-item shelves render as a full-width compact horizontal card instead of leaving empty gutter space. */
+  .play-home .play-shelf-track[data-single="true"] {
+    grid-auto-columns: minmax(0, 1fr);
+    margin-inline: 0;
+    padding: 0;
+    overflow-x: visible;
+  }
+  .play-home .play-shelf-track[data-single="true"] > .play-tile {
+    gap: 8px;
+    padding: 10px 12px;
+    border: 2px solid var(--play-rule);
+    background: var(--play-panel);
+  }
+  .play-arcade-site .play-home .play-shelf-track[data-single="true"] a.play-tile-link {
+    grid-template-columns: 116px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+  }
+  .play-home .play-shelf-track[data-single="true"] .play-tile-cover > * {
+    clip-path: var(--play-cut-small);
+  }
+  .play-home .play-shelf-track[data-single="true"] .play-tile-bar {
+    min-height: 32px;
+    padding-top: 6px;
+    border-top: 1px solid var(--play-rule);
+  }
+
+  /* Wall layout (5+ games): 1 lead card over a balanced 2x2 grid. */
+  .play-home .play-wall-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+  .play-home .play-wall-grid > .play-tile-lead {
+    grid-column: span 2;
+  }
+  .play-home .play-wall-grid > .play-tile-lead .play-tile-title {
+    font-size: 20px;
+    line-height: 1.15;
+  }
+  .play-home .play-wall-grid > .play-tile:not(.play-tile-lead) .play-tile-title {
+    font-size: 14.5px;
+  }
+
+  /* Play Pass / Founding Player banner */
+  .play-arcade-site .play-band {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+  .play-band-copy {
+    gap: 6px;
+  }
+  .play-arcade-site .play-band .play-eyebrow {
+    font-size: 12px;
+  }
+  .play-arcade-site .play-band h2 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .play-band-copy p:not(.play-eyebrow) {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .play-arcade-site .play-band > .play-button {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 16px;
+    font-size: 14.5px;
+  }
+
+  /* Pick a genre chips */
+  .play-arcade-site .play-genre-index .play-chips {
+    gap: 8px;
+  }
+  .play-arcade-site .play-genre-index .play-chip {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 13.5px;
+  }
+
+  /* Empty arcade fallback */
+  .play-opening-copy,
+  .play-terms {
+    gap: 12px;
+    padding: 16px;
+  }
+  .play-opening .play-actions {
+    width: 100%;
+  }
+  .play-arcade-site .play-opening .play-actions .play-button {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 15px;
+  }
+
+  /* Compact arcade footer sitting cleanly above the fixed mobile bottom dock */
+  .play-arcade-site .play-footer {
+    padding-bottom: calc(var(--arcade-dock) + env(safe-area-inset-bottom) + 12px);
+  }
+  .play-arcade-site .play-footer-inner {
+    gap: 10px 16px;
+    padding: 16px var(--arcade-edge) 14px;
+  }
+  .play-arcade-site .play-footer-brand {
+    gap: 6px 12px;
+  }
+  .play-arcade-site .play-footer-brand .play-wordmark {
+    height: 24px;
+  }
+  .play-arcade-site .play-footer-parent {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .play-arcade-site .play-footer nav {
+    gap: 2px 16px;
+  }
+  .play-arcade-site .play-footer nav a {
+    min-height: 34px;
+    font-size: 13px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .play-tile-cover > *,
   .play-tile-cover::before,
