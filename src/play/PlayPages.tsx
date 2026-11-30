@@ -901,7 +901,7 @@ export function PlayRooms() {
             title="Start a room"
             action={{ to: `${playPath("/search")}?multiplayer=online`, label: "View all", ariaLabel: "View all online multiplayer games" }}
           />
-          <div className="play-grid">
+          <div className="play-grid" data-single={quiet.length === 1 ? "true" : undefined}>
             {quiet.slice(0, 12).map(game => (
               <GameTile key={game.id} game={game} genres={genres} />
             ))}
@@ -915,7 +915,7 @@ export function PlayRooms() {
             title="On one screen"
             action={{ to: `${playPath("/search")}?multiplayer=local`, label: "View all", ariaLabel: "View all same-screen multiplayer games" }}
           />
-          <div className="play-grid">
+          <div className="play-grid" data-single={sameScreen.length === 1 ? "true" : undefined}>
             {sameScreen.slice(0, 8).map(game => (
               <GameTile key={game.id} game={game} genres={genres} />
             ))}

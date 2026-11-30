@@ -2762,6 +2762,173 @@
     font-size: 15px;
   }
 
+  /* Rooms page (/rooms) */
+  .play-arcade-site .play-rooms {
+    gap: 18px;
+  }
+  .play-arcade-site .play-rooms .play-page-head {
+    gap: 6px;
+    padding-bottom: 12px;
+  }
+  .play-arcade-site .play-rooms .play-page-head h1 {
+    font-size: 24px;
+    line-height: 1.1;
+  }
+  .play-arcade-site .play-rooms .play-page-head .play-lede {
+    flex: 1 1 100%;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .play-arcade-site .play-rooms h2 {
+    font-size: 18px;
+    line-height: 1.2;
+  }
+  .play-arcade-site .play-rooms .play-section-head {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .play-arcade-site .play-rooms .play-section-more {
+    min-height: 36px;
+    padding: 4px 2px;
+    font-size: 13px;
+    text-underline-offset: 4px;
+  }
+  .play-arcade-site .play-rooms-live .play-empty {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 12px;
+    padding: 12px 14px;
+  }
+  .play-arcade-site .play-rooms-live .play-empty .play-signal {
+    grid-row: span 2;
+    width: 28px;
+    height: 18px;
+    margin-top: 2px;
+  }
+  .play-arcade-site .play-rooms-live .play-empty h2 {
+    font-size: 15.5px;
+    line-height: 1.25;
+  }
+  .play-arcade-site .play-rooms-live .play-empty p {
+    color: var(--play-muted);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .play-rooms .play-room-boards {
+    gap: 14px;
+  }
+  .play-rooms .play-room-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .play-arcade-site .play-rooms a.play-room-board-game {
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+  .play-rooms .play-room-board-art {
+    clip-path: var(--play-cut-small);
+  }
+  .play-rooms .play-room-board-copy strong {
+    font-size: 16px;
+    line-height: 1.2;
+  }
+  .play-rooms .play-room-board-copy span {
+    font-size: 12.5px;
+  }
+  .play-rooms .play-room-board-rooms {
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 2px solid var(--play-rule);
+    border-left: 0;
+  }
+  .play-arcade-site .play-rooms .play-live-badge {
+    padding: 1px 6px;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .play-rooms .play-room-seats > li {
+    gap: 10px;
+    min-height: 50px;
+    padding: 6px 0;
+  }
+  .play-rooms .play-room-seat-count {
+    min-width: 40px;
+    font-size: 15px;
+  }
+  .play-rooms .play-room-seat-copy strong {
+    font-size: 13.5px;
+  }
+  .play-rooms .play-room-seat-copy span {
+    font-size: 12.5px;
+  }
+  .play-arcade-site .play-rooms .play-room-seats .play-button-small {
+    min-height: 36px;
+    padding: 4px 12px;
+    font-size: 13px;
+  }
+  .play-rooms .play-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+  .play-rooms .play-tile {
+    gap: 8px;
+  }
+  .play-rooms .play-tile-body {
+    gap: 6px;
+  }
+  .play-rooms .play-tile-head {
+    gap: 6px;
+  }
+  .play-arcade-site .play-rooms a.play-tile-link {
+    gap: 2px;
+  }
+  .play-rooms .play-tile-title {
+    font-size: 14.5px;
+    line-height: 1.2;
+  }
+  .play-rooms .play-tile-meta {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .play-rooms .play-tile-indicators {
+    gap: 4px 6px;
+  }
+  .play-rooms .play-tile-save {
+    width: 32px;
+    height: 32px;
+  }
+  .play-arcade-site .play-rooms :is(.play-sale-badge, .play-mobile-badge, .play-fast-badge) {
+    max-width: 100%;
+    overflow: hidden;
+    padding: 1px 6px;
+    font-size: 11.5px;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+  }
+  .play-rooms .play-grid[data-single="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .play-rooms .play-grid[data-single="true"] > .play-tile {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 2px solid var(--play-rule);
+    background: var(--play-panel);
+  }
+  .play-rooms .play-grid[data-single="true"] .play-tile-cover > * {
+    clip-path: var(--play-cut-small);
+  }
+  .play-rooms .play-grid[data-single="true"] .play-tile-title {
+    font-size: 15.5px;
+  }
+  .play-rooms .play-grid[data-single="true"] .play-tile-meta {
+    font-size: 12.5px;
+  }
+
   /* Compact arcade footer sitting cleanly above the fixed mobile bottom dock */
   .play-arcade-site .play-footer {
     padding-bottom: calc(var(--arcade-dock) + env(safe-area-inset-bottom) + 12px);
