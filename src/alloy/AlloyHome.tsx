@@ -249,7 +249,10 @@ export function HomeScreen() {
             retry={() => void activity.refresh()}
           />
           {activity.loading && !activity.data && <Loading label="Loading Activity…" />}
-          <section className="alloy-section alloy-home-attention">
+          <section
+            className="alloy-section alloy-home-attention"
+            data-empty={(!radarCount && !activity.loading && !activity.error) || undefined}
+          >
             <div className="alloy-section-title">
               <h2>On Your Radar</h2>
               {radarCount > 0 && (
@@ -310,11 +313,14 @@ export function HomeScreen() {
               )}
             </div>
           </section>
-          <NextSteps key={person.id} dismissible />
+          <NextSteps key={person.id} dismissible mobileCollapsible />
         </div>
         <aside className="alloy-home-supporting">
           {/* Joined Hubs are in the sidebar; here are the Hub Rooms that want attention. */}
-          <section className="alloy-section alloy-home-rooms">
+          <section
+            className="alloy-section alloy-home-rooms"
+            data-empty={!activeRooms.length || undefined}
+          >
             <div className="alloy-section-title">
               <h2>{unreadRooms.length ? "Unread Hub Rooms" : "Active Hub Rooms"}</h2>
             </div>
