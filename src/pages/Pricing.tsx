@@ -240,19 +240,8 @@ export function Pricing() {
             {person && <UsageWarnings />}
             {sale && (
               <p className="commerce-membership-sale" role="note">
-                {sale.firstMonthOnly ? (
-                  <>
-                    <strong>Early-bird launch offer:</strong> {sale.percent}% off the first month of{" "}
-                    {saleScope(sale)}. On an annual plan, that is{" "}
-                    {sale.percent}% off one month’s share of the yearly price. Renewals are at the
-                    regular price.
-                  </>
-                ) : (
-                  <>
-                    <strong>Membership sale:</strong> {sale.percent}% off the first payment of{" "}
-                    {saleScope(sale)}. Renewals are at the regular price.
-                  </>
-                )}
+                <strong>Membership sale:</strong> {sale.percent}% off the first payment of{" "}
+                {saleScope(sale)}. Renewals are at the regular price.
               </p>
             )}
             <div className="commerce-pricing-period">

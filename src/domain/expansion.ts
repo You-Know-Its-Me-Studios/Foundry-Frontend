@@ -801,15 +801,10 @@ export interface ExpansionServices {
         percent: number;
         tiers: ("plus" | "pro")[];
         periods: ("monthly" | "annual")[];
-        /** The percentage comes off one month of the membership: a monthly plan's first payment,
-         * or one twelfth of an annual plan's. */
-        firstMonthOnly?: boolean;
         firstPayment: Partial<Record<"plus" | "pro", Partial<Record<"monthly" | "annual", number>>>>;
       } | null;
       /** Whether Alloy's Amity AI provider is currently connected and billable. */
       amityAvailable?: boolean;
-      /** The calendar day ("2026-11-27") Amity AI credits start, while Amity is not yet available. */
-      amityAvailableOn?: string;
       /** The one-time Amity AI credit packs: amount in cents and the credits each adds. */
       amityPacks: { kind: Extract<OrderKind, `amity-pack-${string}`>; amount: number; credits: number }[];
       /** The credit pack refund rule, as a pack's purchase terms state it. */

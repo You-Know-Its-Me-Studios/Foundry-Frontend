@@ -864,7 +864,6 @@ type AmityUsageView = {
   packCredits?: number;
   reservedCredits: number;
   membership?: { tier: string; monthlyCredits: number; resetAt: string };
-  availableOn?: string;
 };
 const credits = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 /** The member's Amity AI credits, read from the same usage view Alloy shows. */
@@ -886,17 +885,7 @@ function AmityCredits() {
       priceSuffix={u && !u.fullAccess && u.eligible ? "available" : undefined}
     >
       <ErrorBox error={usage.error} retry={() => void usage.refresh()} />
-      {u && !u.enabled && (
-        <p className="small muted">
-          Amity AI is not available yet
-          {u.availableOn && (
-            <>
-              . Credits start on <DateLabel value={`${u.availableOn}T00:00:00Z`} />
-            </>
-          )}
-          .
-        </p>
-      )}
+      {u && !u.enabled && <p className="small muted">Amity AI is not available right now.</p>}
       {u?.fullAccess ? (
         <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
       ) : u && !u.eligible ? (
