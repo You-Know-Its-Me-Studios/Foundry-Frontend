@@ -212,3 +212,18 @@ it("refreshes bootstrap on an unscoped route without invoking its disabled scope
   ).toBe(true);
   await act(async () => root.unmount());
 });
+
+it("includes the compact F logo home link inside the section bar for the single-line mobile header", () => {
+  const host = document.createElement("div");
+  host.innerHTML = renderToStaticMarkup(
+    <MemoryRouter initialEntries={["/projects"]}>
+      <FoundryHeader pathname="/projects" collapsed open={false} />
+    </MemoryRouter>
+  );
+  const mobileMark = host.querySelector(".site-header-inner > .site-mobile-mark");
+  expect(mobileMark?.getAttribute("href")).toBe("/");
+  expect(mobileMark?.getAttribute("aria-label")).toBe("Foundry Home");
+  expect(mobileMark?.querySelector("img")?.getAttribute("src")).toBe("/media/foundry-f.png");
+  const toggle = host.querySelector(".site-header-inner > .site-navigation-toggle");
+  expect(mobileMark?.nextElementSibling).toBe(toggle);
+});

@@ -133,6 +133,14 @@ export const FoundryHeader = forwardRef<
       </div>
       <div className="site-section-line">
         <div className="site-header-inner">
+          <Link
+            className="site-mobile-mark"
+            to="/"
+            prefetch="intent"
+            aria-label="Foundry Home"
+          >
+            <img src="/media/foundry-f.png" alt="" width="139" height="144" decoding="async" />
+          </Link>
           <button
             ref={toggleRef}
             className="site-navigation-toggle"
