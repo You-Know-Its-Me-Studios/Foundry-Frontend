@@ -41,10 +41,13 @@ Images can be PNG, JPEG, WebP or GIF. Each one passes Foundry's file inspection 
 - **Genres**: choose up to 3 from Action, Adventure, Arcade, Platformer, Puzzle, Strategy, Simulation, RPG, Racing, Sports, Shooter, Horror, Card & Board, Rhythm & Music, Idle & Clicker, Casual, Educational and Sandbox. Publishing needs at least one.
 - **Controls**: Keyboard, Controller and Touch. Choose every one the game supports.
 - **Orientation**: Landscape, Portrait or Any orientation.
-- **Optimized for Mobile**: all games on Foundry Play stay playable on desktop. Tick this if your game also runs great on mobile screens and touch controls so mobile players can spot and filter for it.
+- **Where It Plays**: choose one.
+  - **Desktop**: built for desktop browsers. It still opens on phones and tablets.
+  - **Desktop and Mobile**: also runs great on mobile screens and touch controls. The game gets the **Optimized for Mobile** tag, so mobile players can spot and filter for it.
+  - **Mobile Only**: built for phones and tablets. Players find it in Play's lists and search only on a phone or tablet-size screen (up to 1024 pixels wide), and can play and buy it only there. On a larger screen its page still opens from a link, with a note to open it on a phone or tablet. You and your store's team can still play it on any screen to test it.
 - **Advanced browser features**: tick this if the game needs threads or SharedArrayBuffer, as Godot 4 and some Unity builds do. The game then opens in Play's full-screen player.
 
-If your build includes a foundry-play.json manifest, Play fills in the controls, orientation, Optimized for Mobile tag and advanced setting from it while the game is still a draft. See [Manifest](/help/developers/play-sdk-manifest).
+If your build includes a foundry-play.json manifest, Play fills in the controls, orientation, Optimized for Mobile tag and advanced setting from it while the game is still a draft. Mobile Only is chosen here in Play Studio and a manifest never changes it. See [Manifest](/help/developers/play-sdk-manifest).
 
 ## Free or Paid
 

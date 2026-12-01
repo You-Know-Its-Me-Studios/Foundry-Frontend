@@ -216,7 +216,7 @@ Creates a new Play Studio draft or updates an existing game, optionally uploads 
 | `--genres <g1,g2>` | None | Comma-separated list of 1 to 3 Play genres. |
 | `--controls <c1,c2>` | Manifest inputs | Comma-separated subset of `keyboard`, `gamepad`, `touch`. |
 | `--orientation <mode>` | Manifest display | `landscape`, `portrait`, or `any`. |
-| `--mobile-optimized <bool>` | `false` | Set `true` to add the **Optimized for Mobile** tag (all games remain playable on desktop). Also synced to `inputs.mobileOptimized` in `foundry-play.json`. |
+| `--mobile-optimized <bool>` | `false` | Set `true` to add the **Optimized for Mobile** tag (the game stays playable on desktop). Also synced to `inputs.mobileOptimized` in `foundry-play.json`. |
 | `--price <value>` | `free` | `free`, a dollar price such as `4.99` (minimum `$0.50`), or integer cents. |
 | `--cover <file>` | None | Local PNG, JPEG, WebP, or GIF image (must be 16:10, at least `640x400`, up to 10 MB). Checked locally before uploading. |
 | `--skip-cover` | Off | Skips uploading a cover image so you can upload it manually in Play Studio. |

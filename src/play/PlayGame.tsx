@@ -44,6 +44,7 @@ import {
   type PlaySaveMeta,
   type PlayXRay,
 } from "./api";
+import { usePlayMobileScreen } from "./surface";
 import { AchievementToast, GameFrame, InviteDialog, MuteIcon, SessionEnded, StageLoader, useGameSession } from "./player";
 import { ControllerModal } from "./ControllerRemapper";
 import { formatBindingLabel, type PlayGamepadActionDef } from "./controller";
@@ -740,6 +741,7 @@ function AccessActionBox({
   busy: boolean;
 }) {
   const { account } = useApp(), signIn = useSignIn(), { me } = usePlayMe();
+  const mobileScreen = usePlayMobileScreen();
   const [passOffer, setPassOffer] = useState<PlayPassOffer | null>(null);
   const { game, viewer } = data;
   const paid = game.price > 0;
@@ -763,6 +765,21 @@ function AccessActionBox({
 
   if (gated) {
     return <IdentityGate rating={game.contentRating!} action="play" onSignIn={signIn} className="identity-gate play-gate" />;
+  }
+
+  // Mobile Only: nothing to play or buy from a desktop-size screen. The creator's team can still test it anywhere.
+  if (game.mobileOnly && !mobileScreen && !viewer.manager) {
+    return (
+      <div className="play-access-box" role="status">
+        <p>
+          <strong>Mobile Only</strong>
+        </p>
+        <p className="play-note">
+          This game is built for phones and tablets. Open this page on a phone or tablet to{" "}
+          {paid && !owned ? "buy and play it" : "play it"}.
+        </p>
+      </div>
+    );
   }
 
   if (!owned && !paid && me === null) {
@@ -982,7 +999,8 @@ export function PlayGamePage() {
   const { slug = "" } = useParams();
   const [params, setParams] = useSearchParams();
   const { account, toast } = useApp(), signIn = useSignIn();
-  const page = usePlayResource(() => playApi.game(slug), [slug, account?.email]);
+  const mobileScreen = usePlayMobileScreen();
+  const page = usePlayResource(() => playApi.game(slug, mobileScreen), [slug, account?.email, mobileScreen]);
   const genres = usePlayResource(() => playApi.genres(), []);
   const [buying, setBuying] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -1091,7 +1109,9 @@ export function PlayGamePage() {
           <h1>{game.title}</h1>
           {(playingNow > 0 || waitingPlayers > 0 || openRooms > 0 || game.sale || game.mobileOptimized) && (
             <div className="play-side-badges">
-              {game.mobileOptimized && <span className="play-mobile-badge">Optimized for Mobile</span>}
+              {game.mobileOptimized && (
+                <span className="play-mobile-badge">{game.mobileOnly ? "Mobile Only" : "Optimized for Mobile"}</span>
+              )}
               {waitingPlayers > 0 && <PresenceBadge waitingPlayers={waitingPlayers} />}
               {openRooms > 0 && <PresenceBadge openRooms={openRooms} />}
               {playingNow > 0 && <PresenceBadge playingNow={playingNow} />}
@@ -1223,7 +1243,10 @@ export function PlayGamePage() {
               <li><span>Startup</span><span className="play-fast-badge">Loads Fast</span></li>
             )}
             {game.mobileOptimized && (
-              <li><span>Mobile</span><span className="play-mobile-badge">Optimized for Mobile</span></li>
+              <li>
+                <span>Mobile</span>
+                <span className="play-mobile-badge">{game.mobileOnly ? "Mobile Only" : "Optimized for Mobile"}</span>
+              </li>
             )}
           </ul>
 
@@ -1287,14 +1310,16 @@ export function PlayGamePage() {
             <p>
               <GameController size={18} aria-hidden="true" />{" "}
               {game.controls.map(control => CONTROL_LABELS[control]).join(", ")} · {ORIENTATION_LABELS[game.orientation]}
-              {game.mobileOptimized ? " · Optimized for Mobile" : ""}
+              {game.mobileOnly ? " · Mobile Only" : game.mobileOptimized ? " · Optimized for Mobile" : ""}
               {game.multiplayer ? " · Multiplayer" : ""}
               {game.advanced ? " · Opens full screen" : ""}
             </p>
             <p className="play-muted">
-              {game.mobileOptimized
-                ? "Playable on desktop browsers and optimized for mobile screens."
-                : "Playable on desktop browsers."}
+              {game.mobileOnly
+                ? "Built for phones and tablets. It can't be played on a desktop-size screen."
+                : game.mobileOptimized
+                  ? "Playable on desktop browsers and optimized for mobile screens."
+                  : "Playable on desktop browsers."}
             </p>
             {(() => {
               const manifestInputs = (game.manifest as { inputs?: { gamepad?: { actions?: PlayGamepadActionDef[] } } } | undefined)?.inputs;

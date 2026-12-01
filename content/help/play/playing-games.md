@@ -62,6 +62,10 @@ A paid game can have a demo. Sign in with a free verified Foundry account and ch
 
 To buy a game after trying it, see [Buying a Game](/help/play/play-pass-and-buying#buying-a-game).
 
+## Mobile Only Games
+
+Some games are built for phones and tablets alone and are marked **Mobile Only**. They appear in Play's lists and search only on a phone or tablet-size screen (up to 1024 pixels wide). On a larger screen, a Mobile Only game's page still opens from a link or from your Library, but you can't play or buy it there. Open the page on a phone or tablet instead.
+
 ## Your Library
 
 Your Library has four views: **All**, **Owned**, **Recently Played** and **Wishlist**. Games you played recently also appear in **Continue Playing** on Play's home page. Sign in to keep the games you buy and wishlist.

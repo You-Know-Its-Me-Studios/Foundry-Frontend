@@ -12,6 +12,7 @@ import {
   type PlayRoomVoicePeer,
   type PlaySaveConflict,
 } from "./api";
+import { isPlayMobileScreen } from "./surface";
 import {
   createPlaySdkHost,
   type HostPlayerIdentity,
@@ -85,6 +86,7 @@ export type GameSessionOptions = {
  */
 export function useGameSession(slug: string, options?: GameSessionOptions) {
   const [launch, setLaunch] = useState<PlayLaunch | null>(null);
+  const mobileScreen = useRef(false);
   const [meter, setMeter] = useState<PlayMeterState | null>(null);
   const [ended, setEnded] = useState<SessionEnd | null>(null);
   const [busy, setBusy] = useState(false);
@@ -278,7 +280,9 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
       setGameReady(false);
       setRoomInvite(null);
       try {
-        const next = await playApi.launch(slug, mode);
+        // The screen is read once, at the start: a session already running keeps going if the window is resized.
+        mobileScreen.current = isPlayMobileScreen();
+        const next = await playApi.launch(slug, mode, mobileScreen.current);
         session.current = crypto.randomUUID();
         leaseRef.current = next.leaseId;
         active.current = 0;
@@ -472,7 +476,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
 
     const renew = async () => {
       try {
-        const next = await playApi.launch(slug, launch.mode);
+        const next = await playApi.launch(slug, launch.mode, mobileScreen.current);
         if (current.current !== launch) return;
         if (next.leaseId) leaseRef.current = next.leaseId;
         frame.current?.contentWindow?.postMessage({ type: "foundry-play:renew", url: next.renewUrl }, launch.gamesOrigin);

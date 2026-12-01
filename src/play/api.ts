@@ -57,6 +57,8 @@ export type PlayGame = {
   orientation: "landscape" | "portrait" | "any";
   advanced: boolean;
   mobileOptimized?: boolean;
+  /** Built for phones and tablets alone: listed, played and bought only on a mobile-size screen. */
+  mobileOnly?: boolean;
   multiplayer?: boolean;
   onlineMultiplayer?: boolean;
   manifest?: Record<string, unknown>;
@@ -237,6 +239,8 @@ export type PlayBrowseQuery = {
   control?: "keyboard" | "gamepad" | "touch";
   loadsFast?: "1";
   mobileOptimized?: "1";
+  /** Sent from a phone or tablet-size screen, which is also shown Mobile Only games. */
+  screen?: "mobile";
   aiFilter?: "no-ai" | "no-shipped-generated" | "includes-ai";
   sort?: PlaySort;
   cursor?: string;
@@ -244,18 +248,20 @@ export type PlayBrowseQuery = {
 };
 
 const id = (value: string) => encodeURIComponent(value);
+const screenQuery = (mobile: boolean) => (mobile ? "?screen=mobile" : "");
 export const playApi = {
   genres: () => request<{ items: PlayGenre[] }>("/play/genres"),
   me: (signal?: AbortSignal) => request<PlayMe>("/play/me", "GET", undefined, { signal }),
-  home: () => request<PlayHome>("/play/home"),
+  home: (mobile: boolean) => request<PlayHome>(`/play/home${screenQuery(mobile)}`),
   list: (query: PlayBrowseQuery) => {
     const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== undefined && value !== "").map(([key, value]) => [key, String(value)]));
     return request<{ items: PlayCard[]; page: number; pageSize: number; total: number; nextCursor?: string | null; trendingStale?: boolean }>(`/play/games?${params}`);
   },
-  game: (slug: string) => request<PlayGamePage>(`/play/games/${id(slug)}`),
+  game: (slug: string, mobile: boolean) => request<PlayGamePage>(`/play/games/${id(slug)}${screenQuery(mobile)}`),
   achievements: (slug: string) => request<{ total: number; unlockedCount: number; items: PlayPublicAchievement[] }>(`/play/games/${id(slug)}/achievements`),
   leaderboards: (slug: string) => request<{ items: PlayPublicLeaderboardDef[] }>(`/play/games/${id(slug)}/leaderboards`),
-  launch: (slug: string, mode: "game" | "demo") => request<PlayLaunch>(`/play/games/${id(slug)}/launch`, "POST", { mode }),
+  launch: (slug: string, mode: "game" | "demo", mobile: boolean) =>
+    request<PlayLaunch>(`/play/games/${id(slug)}/launch`, "POST", { mode, ...(mobile ? { screen: "mobile" } : {}) }),
   /** Reports up to a minute of active play; the reply says how much time is left. */
   heartbeat: (slug: string, mode: "game" | "demo", seconds: number, session: string, keepalive = false, leaseId?: string) =>
     request<{ meter: PlayMeterState; superseded?: boolean }>(
@@ -310,7 +316,10 @@ export const playApi = {
   review: (slug: string, rating: number, text: string) => request<PlayReview>(`/play/games/${id(slug)}/review`, "PUT", { rating, text }),
   report: (slug: string, details: string, reason: "broken" | "rating" = "broken") => request<{ reported: true }>(`/play/games/${id(slug)}/report`, "POST", { reason, details }),
   wishlist: (slug: string, active: boolean) => request<{ active: boolean }>(`/play/games/${id(slug)}/wishlist`, "PUT", { active }),
-  creator: (handle: string) => request<{ creator: PlayGamePage["creator"] & { headline: string }; games: PlayCard[] }>(`/play/creators/${id(handle)}`),
+  creator: (handle: string, mobile: boolean) =>
+    request<{ creator: PlayGamePage["creator"] & { headline: string }; games: PlayCard[]; mobileOnlyGames: number }>(
+      `/play/creators/${id(handle)}${screenQuery(mobile)}`,
+    ),
   follow: (creatorId: string, on: boolean) => request<{ on: boolean }>(`/play/creators/${id(creatorId)}/follow`, "PUT", { on }),
   library: () => request<{ items: PlayLibraryItem[]; meter: PlayFreeMeter }>("/play/library"),
   notifications: () => request<{ items: PlayNotification[] }>("/play/notifications"),
@@ -374,6 +383,7 @@ export type StudioGameInput = Partial<{
   orientation: PlayGame["orientation"];
   advanced: boolean;
   mobileOptimized: boolean;
+  mobileOnly: boolean;
   price: number;
   coverMediaId: string;
   screenshotMediaIds: string[];

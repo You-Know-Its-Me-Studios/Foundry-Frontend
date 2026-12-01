@@ -38,6 +38,16 @@ import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../components/AiDiscl
 
 const CONTROLS = [["keyboard", "Keyboard"], ["gamepad", "Controller"], ["touch", "Touch"]] as const;
 const ORIENTATIONS = [["landscape", "Landscape"], ["portrait", "Portrait"], ["any", "Any orientation"]] as const;
+/** Where a game plays. Mobile Only games are listed, played and bought only on screens up to 1024px wide. */
+const SCREENS = [
+  ["desktop", "Desktop", "built for desktop browsers. It still opens on phones and tablets."],
+  ["both", "Desktop and Mobile", "also runs great on mobile screens and touch controls. Adds the Optimized for Mobile tag."],
+  [
+    "mobile",
+    "Mobile Only",
+    "built for phones and tablets. Players find, play and buy it only on a phone or tablet-size screen. On a larger screen its page says to open it on one.",
+  ],
+] as const;
 const STATE_LABELS: Record<PlayGame["state"], string> = {
   draft: "Private draft",
   published: "Public",
@@ -1181,6 +1191,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
     orientation: game.orientation,
     advanced: game.advanced,
     mobileOptimized: Boolean(game.mobileOptimized),
+    mobileOnly: Boolean(game.mobileOnly),
     paid: game.price > 0,
     price: game.price ? (game.price / 100).toFixed(2) : "4.99",
     slug: game.slug,
@@ -1211,6 +1222,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
       orientation: draft.orientation,
       advanced: draft.advanced,
       mobileOptimized: draft.mobileOptimized,
+      mobileOnly: draft.mobileOnly,
       price: Number.isFinite(cents) ? cents : 0,
       coverMediaId: cover?.id || "",
       screenshotMediaIds: shots.map(shot => shot.id),
@@ -1345,16 +1357,24 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
             ))}
           </select>
         </label>
-        <label className="play-check">
-          <input
-            type="checkbox"
-            checked={draft.mobileOptimized}
-            onChange={event => set("mobileOptimized", event.target.checked)}
-          />
-          <span>
-            <strong>Optimized for Mobile</strong>: all games on Foundry Play stay playable on desktop. Turn this on if your game also runs great on mobile screens and touch controls.
-          </span>
-        </label>
+        <fieldset>
+          <legend>Where It Plays</legend>
+          {SCREENS.map(([value, label, detail]) => (
+            <label key={value} className="play-check">
+              <input
+                type="radio"
+                name={`play-screens-${game.id}`}
+                checked={(draft.mobileOnly ? "mobile" : draft.mobileOptimized ? "both" : "desktop") === value}
+                onChange={() =>
+                  setDraft(current => ({ ...current, mobileOptimized: value !== "desktop", mobileOnly: value === "mobile" }))
+                }
+              />
+              <span>
+                <strong>{label}</strong>: {detail}
+              </span>
+            </label>
+          ))}
+        </fieldset>
         <label className="play-check">
           <input type="checkbox" checked={draft.advanced} onChange={event => set("advanced", event.target.checked)} />
           <span>

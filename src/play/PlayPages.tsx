@@ -21,6 +21,7 @@ import {
   type PlayNotification,
   type PlaySort,
 } from "./api";
+import { usePlayMobileScreen } from "./surface";
 import { useSignIn, usePlayMe } from "./PlayApp";
 import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
 import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
@@ -298,7 +299,7 @@ export function GameTile({
               compact
             />
           ) : game.mobileOptimized ? (
-            <span className="play-mobile-badge">Optimized for Mobile</span>
+            <span className="play-mobile-badge">{game.mobileOnly ? "Mobile Only" : "Optimized for Mobile"}</span>
           ) : null}
         </div>
       </div>
@@ -514,7 +515,9 @@ function Marquee({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
           {game.contentRating?.rating && (
             <RatingBadge rating={game.contentRating.rating} tags={game.contentRating.tags} size="small" />
           )}
-          {game.mobileOptimized && <span className="play-mobile-badge">Optimized for Mobile</span>}
+          {game.mobileOptimized && (
+            <span className="play-mobile-badge">{game.mobileOnly ? "Mobile Only" : "Optimized for Mobile"}</span>
+          )}
           <PresenceBadge
             playingNow={game.playingNow}
             waitingPlayers={game.waitingPlayers}
@@ -577,7 +580,8 @@ function EmptyArcade() {
 }
 
 export function PlayHome() {
-  const home = usePlayResource(() => playApi.home(), []);
+  const mobileScreen = usePlayMobileScreen();
+  const home = usePlayResource(() => playApi.home(mobileScreen), [mobileScreen]);
   if (home.loading && !home.value) return <PlayLoader label="Loading games…" />;
   if (home.error || !home.value) return <PlayError message={home.error || "Games couldn't load."} retry={home.retry} />;
   const {
@@ -649,6 +653,7 @@ export function PlayBrowse() {
     rawControl === "keyboard" || rawControl === "gamepad" || rawControl === "touch" ? rawControl : undefined;
   const loadsFast = params.get("loadsFast") === "1" ? ("1" as const) : undefined;
   const mobileOptimized = params.get("mobileOptimized") === "1" ? ("1" as const) : undefined;
+  const screen = usePlayMobileScreen() ? ("mobile" as const) : undefined;
   const rawAi = params.get("aiFilter");
   const aiFilter =
     rawAi === "no-ai" || rawAi === "no-shipped-generated" || rawAi === "includes-ai" ? rawAi : undefined;
@@ -656,8 +661,8 @@ export function PlayBrowse() {
   const cursor = params.get("cursor") || undefined;
   const genres = useGenres();
   const results = usePlayResource(
-    () => playApi.list({ q, genre, price, multiplayer, control, loadsFast, mobileOptimized, aiFilter, sort, page, cursor }),
-    [q, genre, price, multiplayer, control, loadsFast, mobileOptimized, aiFilter, sort, page, cursor],
+    () => playApi.list({ q, genre, price, multiplayer, control, loadsFast, mobileOptimized, aiFilter, sort, page, cursor, screen }),
+    [q, genre, price, multiplayer, control, loadsFast, mobileOptimized, aiFilter, sort, page, cursor, screen],
   );
   const hasFilters = !!(price || multiplayer || control || loadsFast || mobileOptimized || aiFilter);
   const isTouchDevice = typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)").matches);
@@ -895,8 +900,9 @@ function RoomBoard({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
 /** Rooms: online games with seats open right now, then every other game you can play with people. */
 export function PlayRooms() {
   const genres = useGenres();
-  const online = usePlayResource(() => playApi.list({ multiplayer: "online", sort: "playing" }), []);
-  const local = usePlayResource(() => playApi.list({ multiplayer: "local", sort: "playing" }), []);
+  const screen = usePlayMobileScreen() ? ("mobile" as const) : undefined;
+  const online = usePlayResource(() => playApi.list({ multiplayer: "online", sort: "playing", screen }), [screen]);
+  const local = usePlayResource(() => playApi.list({ multiplayer: "local", sort: "playing", screen }), [screen]);
 
   if (online.loading && !online.value) return <PlayLoader label="Finding rooms…" />;
   if (online.error || !online.value)
@@ -1024,12 +1030,13 @@ export function Proofline({ proofline }: { proofline: { earned: boolean; identit
 
 export function PlayCreator() {
   const { handle = "" } = useParams();
-  const channel = usePlayResource(() => playApi.creator(handle), [handle]);
+  const mobileScreen = usePlayMobileScreen();
+  const channel = usePlayResource(() => playApi.creator(handle, mobileScreen), [handle, mobileScreen]);
   const genres = useGenres();
   if (channel.loading && !channel.value) return <PlayLoader label="Loading creator…" />;
   if (channel.error || !channel.value)
     return <PlayError message={channel.error || "This creator couldn't load."} retry={channel.retry} />;
-  const { creator, games } = channel.value;
+  const { creator, games, mobileOnlyGames } = channel.value;
   return (
     <div className="play-page play-creator-page">
       <header className="play-channel">
@@ -1069,8 +1076,15 @@ export function PlayCreator() {
             ))}
           </div>
         </section>
-      ) : (
+      ) : mobileOnlyGames ? null : (
         <PlayEmpty title="No games on Foundry Play yet" />
+      )}
+      {mobileOnlyGames > 0 && (
+        <p className="play-note" role="status">
+          {mobileOnlyGames === 1
+            ? `${creator.name} has 1 Mobile Only game. Open Foundry Play on a phone or tablet to see it.`
+            : `${creator.name} has ${mobileOnlyGames} Mobile Only games. Open Foundry Play on a phone or tablet to see them.`}
+        </p>
       )}
       <Proofline proofline={creator.proofline} />
     </div>
