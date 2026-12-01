@@ -65,6 +65,9 @@ export function UploadField({
   archive = false,
   imageOnly = false,
   videoOnly = false,
+  customMimes,
+  customExtensions,
+  customFormatsLabel,
   label = "Upload Supporting Material",
   name: fieldName,
   error,
@@ -84,6 +87,9 @@ export function UploadField({
   archive?: boolean;
   imageOnly?: boolean;
   videoOnly?: boolean;
+  customMimes?: readonly string[];
+  customExtensions?: readonly string[];
+  customFormatsLabel?: string;
   label?: string;
   name?: string;
   error?: string;
@@ -239,36 +245,42 @@ export function UploadField({
       ).length;
     return Math.max(0, (capacity.current ?? Infinity) - outstanding);
   };
-  const types = imageOnly
-    ? ["image/png", "image/jpeg", "image/webp"]
-    : videoOnly
-      ? ["video/mp4", "video/webm"]
-      : [
-          "image/png",
-          "image/jpeg",
-          "image/webp",
-          "image/gif",
-          "application/pdf",
-          "text/plain",
-          "text/markdown",
-          ...(archive ? ["application/zip"] : [])
-        ];
-  const formats = imageOnly
-    ? "PNG, JPEG or WebP"
-    : videoOnly
-      ? "MP4 or WebM"
-      : archive
-        ? "ZIP, images, PDF, text or Markdown"
-        : "Images, PDF, text or Markdown";
+  const types = customMimes?.length
+    ? [...customMimes]
+    : imageOnly
+      ? ["image/png", "image/jpeg", "image/webp"]
+      : videoOnly
+        ? ["video/mp4", "video/webm"]
+        : [
+            "image/png",
+            "image/jpeg",
+            "image/webp",
+            "image/gif",
+            "application/pdf",
+            "text/plain",
+            "text/markdown",
+            ...(archive ? ["application/zip"] : [])
+          ];
+  const formats = customFormatsLabel
+    ? customFormatsLabel
+    : imageOnly
+      ? "PNG, JPEG or WebP"
+      : videoOnly
+        ? "MP4 or WebM"
+        : archive
+          ? "ZIP, images, PDF, text or Markdown"
+          : "Images, PDF, text or Markdown";
   const hint = `${formats} · up to 10 MB${single ? "." : ` per file.${multiple ? " Files attach here after inspection." : " The first file attaches here; additional files are saved in My Files."}`}`;
   const failed = !!media && inspectionFailed(media),
     blocked = !!media && inspectionBlocked(media),
     review = !!media && inspectionNeedsReview(media);
   const pickerConfig = () => ({
     destination: label,
-    accept: (imageOnly || videoOnly
-      ? types
-      : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]
+    accept: (customMimes?.length
+      ? [...types, ...(customExtensions || [])]
+      : imageOnly || videoOnly
+        ? types
+        : [...types, ".md", ".txt", ...(archive ? [".zip"] : [])]
     ).join(","),
     hint,
     choose: async (files: File[]) => {

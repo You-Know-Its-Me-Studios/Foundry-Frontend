@@ -142,6 +142,7 @@ it("surfaces tier unlocks on plan cards, feature descriptions in comparison, and
   expect(card("PLUS").textContent).toContain("Full Alloy workspace");
   expect(card("PLUS").textContent).toContain("Dedicated portfolio publishing with custom domain");
   expect(card("PLUS").textContent).toContain("Auto-generated live project presskit");
+  expect(card("PLUS").textContent).toContain("Try-in-Browser asset previews");
   expect(card("PLUS").textContent).toContain("$0 per extra seat");
   expect(card("PRO").textContent).toContain("Team chemistry, 24-hour timezone overlap, and skill bus-factor radar");
   expect(card("PRO").textContent).toContain("Provenance, Built With license clearance, and signed Studio Credit Roll exports");

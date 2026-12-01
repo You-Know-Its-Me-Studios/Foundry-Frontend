@@ -52,6 +52,7 @@ import { TeamPurchaseChoice } from "../components/TeamLicense";
 import { PackageXRay, useProductXRay } from "../components/PackageXRay";
 import { LightboxImage } from "../components/ImageLightbox";
 import { PackageXRayMark } from "../components/BrandMarks";
+import { InteractiveAssetPreview } from "../components/InteractiveAssetPreview";
 import { marketProductResource } from "../app/pageResources";
 import { ShareToAlloyAfterPublish } from "../components/ShareToAlloyModal";
 
@@ -686,6 +687,9 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     </div>
                   )}
                 </div>
+                {!ageGated && p.interactivePreviews && p.interactivePreviews.length > 0 && (
+                  <InteractiveAssetPreview items={p.interactivePreviews} />
+                )}
                 <nav className="tab-bar commerce-product-tabs" aria-label="Product Information">
                   {informationTabs.map(([key, label]) => (
                     <button

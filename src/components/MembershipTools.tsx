@@ -15,6 +15,7 @@ export type FeatureId =
   | "basic-analytics"
   | "portfolio-publishing"
   | "project-presskit"
+  | "interactive-previews"
   | "premium-learning"
   | "recruiting-shortlists"
   | "team-radar"

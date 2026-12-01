@@ -9,6 +9,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { shareState } from "../components/ShareToAlloyModal";
 import { DataState } from "../components/ExpansionUI";
 import { MarketplacePreviewEditor } from "../components/MarketplacePreviewEditor";
+import { InteractivePreviewEditor } from "../components/InteractivePreviewEditor";
 import { marketLabel } from "../components/MarketplaceUI";
 import { RatingQuestions } from "../components/RatingQuestions";
 import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../components/AiDisclosure";
@@ -94,7 +95,8 @@ const blankProduct = (): MarketProductInput => ({
   ecosystem: "standalone",
   releaseDate: null,
   bundleProductIds: [],
-  completeCollection: false
+  completeCollection: false,
+  interactivePreviews: []
 });
 /** The license templates the server accepts for each category. The first is the standard
  * personal license a free product starts with. */
@@ -291,6 +293,9 @@ export function MarketplaceEditor() {
         compatibility: p.compatibility,
         platforms: p.platforms,
         previews: p.previews.map(({ media: _media, ...preview }) => preview),
+        interactivePreviews: (p.interactivePreviews || []).map(
+          ({ media: _media, ...preview }) => preview
+        ),
         documentationUrl: p.documentationUrl,
         dependencies: p.dependencies,
         rightsConfirmed: p.rightsConfirmed,
@@ -383,6 +388,9 @@ export function MarketplaceEditor() {
     const submittedRevision = editRevision.current;
     const nextPayload: MarketProductInput = {
       ...form,
+      interactivePreviews: (form.interactivePreviews || []).map(
+        ({ media: _media, ...preview }) => preview
+      ),
       completeCollection:
         form.bundleProductIds.length > 0 &&
         form.pricing === "fixed" &&
@@ -437,6 +445,8 @@ export function MarketplaceEditor() {
         preview => !((preview.kind === "image" && preview.mediaId) || preview.url) || !preview.alt
       )) &&
       "A preview with alt text",
+    (form.interactivePreviews || []).some(item => !item.title.trim()) &&
+      "A label for every interactive preview",
     !form.rightsConfirmed && "Rights confirmed",
     !state.data?.product.contentRating?.answeredAt && (form.category === "small-games" ? "Rate your game" : "Rate your product"),
     !packageReady && "A deliverable package",
@@ -751,6 +761,16 @@ export function MarketplaceEditor() {
                       value={form.previews}
                       onChange={previews => change({ previews })}
                       destinationKey={galleryUpload.current.key}
+                    />
+                    <InteractivePreviewEditor
+                      value={form.interactivePreviews || []}
+                      onChange={interactivePreviews => change({ interactivePreviews })}
+                      destinationKey={galleryUpload.current.key}
+                      enabled={
+                        shop?.permission === "manager"
+                          ? true
+                          : Boolean(promotionMembership.data?.features["interactive-previews"])
+                      }
                     />
                   </div>
                   <FirstPackage

@@ -7,6 +7,9 @@ it("uses credentials only for the configured protected image delivery origin", (
   expect(mediaCrossOrigin(`${API_ROOT}/alloy/media/file/content?app=alloy`)).toBe(
     "use-credentials"
   );
+  expect(mediaCrossOrigin(`${API_ROOT}/media/file/content?app=foundry`)).toBe(
+    "use-credentials"
+  );
   expect(mediaCrossOrigin(`${API_ROOT}/files/media/file/content?app=alloy`)).toBe(
     "use-credentials"
   );

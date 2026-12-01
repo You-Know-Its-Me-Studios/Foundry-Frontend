@@ -262,6 +262,7 @@ export function Pricing() {
           "Full Alloy workspace (Hubs, Rooms, Kanban Boards, Workbench review, and Anchors)",
           "Dedicated portfolio publishing with custom domain and SSL",
           "Auto-generated live project presskit and Markdown fact sheet",
+          "Try-in-Browser asset previews (3D turntable, audio loop waveform, texture & sprite inspector)",
           "Hired collaborators work in your Project Hub at $0 per extra seat",
           partnerLearningIncluded
             ? "Matching alerts, basic analytics, and included partner learning"

@@ -12,7 +12,7 @@ export function mediaCrossOrigin(source: string): "use-credentials" | undefined 
     const prefix = api.pathname.replace(/\/$/, "");
     return url.origin === api.origin &&
       url.pathname.startsWith(`${prefix}/`) &&
-      /^(?:\/(?:alloy\/media|files\/(?:media|course|market)|courses\/[^/]+\/files)\/[^/]+\/content|\/media\/[^/]+\/image\/(?:\d+|original))$/.test(
+      /^(?:\/(?:alloy\/media|media|files\/(?:media|course|market)|courses\/[^/]+\/files)\/[^/]+\/content|\/media\/[^/]+\/image\/(?:\d+|original))$/.test(
         url.pathname.slice(prefix.length)
       )
       ? "use-credentials"

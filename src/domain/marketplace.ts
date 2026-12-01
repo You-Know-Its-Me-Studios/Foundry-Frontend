@@ -105,6 +105,20 @@ export interface AiAuthorshipDisclosure {
   provenance: "creator-declared";
   updatedAt?: string;
 }
+export type InteractivePreviewKind = "model" | "audio" | "texture";
+export interface MarketInteractivePreview {
+  id: string;
+  kind: InteractivePreviewKind;
+  mediaId: string;
+  title: string;
+  tileMode?: "tile" | "sprite";
+  pixelated?: boolean;
+  spriteCols?: number;
+  spriteRows?: number;
+  spriteFps?: number;
+  loop?: boolean;
+  media?: import("./models").MediaAttachment;
+}
 export interface MarketProduct {
   id: string;
   marketplace: true;
@@ -134,6 +148,7 @@ export interface MarketProduct {
     mediaId?: string;
     media?: import("./models").MediaAttachment;
   }[];
+  interactivePreviews?: MarketInteractivePreview[];
   documentationUrl: string;
   dependencies: { name: string; url: string; license: string }[];
   rightsConfirmed: boolean;
