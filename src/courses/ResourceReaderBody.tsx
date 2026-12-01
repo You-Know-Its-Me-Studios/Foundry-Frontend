@@ -1,4 +1,4 @@
-import { openResult } from "../services/open-result";
+import { downloadResult } from "../services/open-result";
 import { Link } from "../components/ApplicationNavigation";
 import { FileText, ArrowUpRight, ArrowRight, Sparkle, Stack, CaretDown } from "@/components/icons";
 import { PricingCard } from "../components/ui/bento-pricing";
@@ -85,7 +85,10 @@ export function ResourceBody({
               disabled={task.pending}
               onClick={() =>
                 void task.run(() =>
-                  openResult(() => expansionServices.community.download("resources", r.id, file.id))
+                  downloadResult(
+                    () => expansionServices.community.download("resources", r.id, file.id),
+                    file.name
+                  )
                 )
               }
             >

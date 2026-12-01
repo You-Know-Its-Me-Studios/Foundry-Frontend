@@ -9,7 +9,7 @@ import { PageFrame } from "../components/PageFrame";
 import { DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
 import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import { profilePath } from "../domain/profile-path";
-import { openResult } from "../services/open-result";
+import { downloadResult } from "../services/open-result";
 import {
   challengeSolutionsApi,
   solutionPath,
@@ -42,7 +42,10 @@ function SolutionFiles({ solution }: { solution: Solution }) {
             disabled={task.pending}
             onClick={() =>
               void task.run(() =>
-                openResult(() => challengeSolutionsApi.file(solution.id, file.mediaId))
+                downloadResult(
+                  () => challengeSolutionsApi.file(solution.id, file.mediaId),
+                  file.name
+                )
               )
             }
           >

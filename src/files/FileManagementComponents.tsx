@@ -356,7 +356,7 @@ export function FileDetails({
         <a
           className="button my-files-detail-download"
           href={fileApi.content(row, true)}
-          target="_blank"
+          download={row.name}
           rel="noopener noreferrer"
         >
           <DownloadSimple size={20} />
@@ -446,7 +446,7 @@ export function FileActions({
         {row.kind === "file" && readyFile(row) && (
           <a
             href={fileApi.content(row, true)}
-            target="_blank"
+            download={row.name}
             rel="noopener noreferrer"
             onClick={() => close(true)}
           >
@@ -967,7 +967,7 @@ export function Preview({ row, close }: { row: FileRow; close: () => void }) {
         <a
           className="button subtle"
           href={fileApi.content(row, true)}
-          target="_blank"
+          download={row.name}
           rel="noopener noreferrer"
         >
           <DownloadSimple size={17} />

@@ -1,4 +1,4 @@
-import { openResult } from "../services/open-result";
+import { downloadResult } from "../services/open-result";
 import { FileText } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { expansionServices } from "../app/expansion";
@@ -33,8 +33,9 @@ export function ChallengeBody({
                 disabled={task.pending}
                 onClick={() =>
                   void task.run(() =>
-                    openResult(() =>
-                      expansionServices.community.download("sessions", challenge.id, file.id)
+                    downloadResult(
+                      () => expansionServices.community.download("sessions", challenge.id, file.id),
+                      file.name
                     )
                   )
                 }

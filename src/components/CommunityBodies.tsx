@@ -1,4 +1,4 @@
-import { openResult } from "../services/open-result";
+import { downloadResult, openResult } from "../services/open-result";
 import { ChallengeBody } from "../courses/ChallengeBody";
 import { LearningInstruction } from "../courses/LearningInstruction";
 import { FoundryRichText } from "./FoundryRichText";
@@ -106,7 +106,7 @@ export function CommunityBody({
               disabled={pending}
               onClick={() =>
                 void task.run(() =>
-                  openResult(() => expansionServices.community.download("products", r.id, f.id))
+                  downloadResult(() => expansionServices.community.download("products", r.id, f.id))
                 )
               }
             >

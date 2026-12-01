@@ -40,21 +40,42 @@ export function MediaLink({ mediaId, label }: { mediaId: string; label: string }
         if (generation === state.generation) setError(e.message);
       });
   };
+  const isInlineImageUrl = (href: string) => {
+    try {
+      return new URL(href, window.location.href).pathname.includes("/image/");
+    } catch {
+      return false;
+    }
+  };
+  const activate = (href: string) => {
+    const inlineImage = isInlineImageUrl(href);
+    const target = new URL(href, window.location.href);
+    if (!inlineImage && !target.searchParams.has("download")) {
+      target.searchParams.set("download", "1");
+    }
+    const link = document.createElement("a");
+    link.href = target.href;
+    link.rel = "noopener noreferrer";
+    link.referrerPolicy = "no-referrer";
+    if (inlineImage) link.target = "_blank";
+    else link.setAttribute("download", "");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
   const open = () => {
     const generation = prepared.current.generation;
-    const popup = window.open("about:blank", "_blank");
-    if (popup) popup.opener = null;
     void services.media
       .url(mediaId)
       .then(fresh => {
         if (generation === prepared.current.generation) setUrl(fresh);
-        if (popup) popup.location.href = fresh;
+        activate(fresh);
       })
       .catch(e => {
-        popup?.close();
         if (generation === prepared.current.generation) setError(e.message);
       });
   };
+  const inlineImage = !!url && isInlineImageUrl(url);
   return error ? (
     <span role="alert" className="inline-error">
       {error}
@@ -62,20 +83,24 @@ export function MediaLink({ mediaId, label }: { mediaId: string; label: string }
   ) : (
     <a
       href={url || "#"}
-      target="_blank"
-      rel="noreferrer"
+      target={inlineImage ? "_blank" : undefined}
+      rel="noopener noreferrer"
       className="text-link"
       onPointerEnter={prepare}
       onFocus={prepare}
       onClick={event => {
+        if (url && inlineImage) return;
         event.preventDefault();
-        open();
+        if (url) activate(url);
+        else open();
       }}
       // A middle click opens the attachment too, never the placeholder address.
       onAuxClick={event => {
         if (event.button !== 1) return;
+        if (url && inlineImage) return;
         event.preventDefault();
-        open();
+        if (url) activate(url);
+        else open();
       }}
     >
       {label}
