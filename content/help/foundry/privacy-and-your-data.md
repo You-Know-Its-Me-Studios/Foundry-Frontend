@@ -114,7 +114,7 @@ What's never in it:
 - Other people's messages and files in Hubs, and files other people sent you
 - Deleted messages and posts, and files that didn't pass Foundry's file checks
 
-A Hub's owner can also export the whole Hub. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads#export-a-hub).
+If you own a Hub, the same place lists it under **Hubs You Own**, where you can export the whole Hub on any plan. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads#export-a-hub).
 
 ## Other Requests
 

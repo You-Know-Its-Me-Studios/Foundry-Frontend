@@ -421,7 +421,7 @@
         "id": "payments",
         "title": "Payments and Financial Information",
         "paragraphs": [
-          "Stripe hosts payment, billing-management, and seller-onboarding forms. Foundry stores provider references, purchase and subscription states, accepted terms, entitlements, and accounting records rather than full card or bank credentials. Do not put payment credentials in messages or uploads.",
+          "Stripe hosts payment, billing-management, and seller-onboarding forms. Foundry stores provider references, purchase and subscription states, accepted terms, entitlements, and accounting records rather than full card or bank credentials. When a payment is confirmed, Foundry also keeps the billing country and state or region from your payment details in an internal sales record, used only to count sales by place for sales tax purposes. Do not put payment credentials in messages or uploads.",
           "When you buy from a seller on Foundry, the seller is the merchant of record and your payment is processed in the seller’s own Stripe account. Through Stripe, the seller receives the payment details needed to complete, support, refund and account for the sale, such as your name, email address, billing location and the type and last four digits of your card. Plus and Pro memberships are billed by Foundry through its own Stripe account. Foundry’s financial records include prices, discounts, separately accounted taxes, Foundry platform fees, refunds and disputes as applicable. Stripe processes the information you supply under its own Privacy Policy at stripe.com/privacy. Demo payment records are simulations and do not represent charges or earnings."
         ]
       },

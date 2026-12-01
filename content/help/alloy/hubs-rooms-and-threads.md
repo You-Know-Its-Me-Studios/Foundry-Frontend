@@ -71,7 +71,9 @@ An invitation is a link that expires after 1 hour, 24 hours or 7 days, with a ma
 
 ## Export a Hub
 
-The Hub's owner can export the whole Hub. Open **Hub Settings**, choose **Export**, then **Start Export**. Alloy prepares it in the background and sends a notification and an email when it's ready. Come back to the same place and choose **Download Export**.
+The Hub's owner can export the whole Hub. Open **Hub Settings**, choose **Export**, then **Start Export**. Foundry prepares it in the background and sends a notification and an email when it's ready. Then choose **Download Export**.
+
+You can do the same from Foundry on any plan, including after a membership has ended: open [Account & Sign-In](/workspace/account), go to **Export Your Data** and find the Hub under **Hubs You Own**.
 
 The export is a ZIP file with the Hub's details, its members and their roles, every Room with its messages and threads, the board and its tasks, decisions and pins, the Workbench with every version and annotation, and the files uploaded to the Hub. It holds the records as JSON, the original files, a copy you can read in a browser, and a manifest with a checksum for everything. Direct messages are never included, and neither are members' email addresses, invite links, deleted messages or files that didn't pass Foundry's file checks.
 

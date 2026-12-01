@@ -48,7 +48,7 @@ import { RoomAccessFields, validateRoomAccess, type RoomAccess } from "./RoomAcc
 import { ActionPopover } from "./ActionPopover";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
-import { exportContents, exportDay, exportsClient, useDataExport } from "../services/exports";
+import { exportContents, exportDay, exportPreparing, useDataExports } from "../services/exports";
 import "./hubs.css";
 
 import {
@@ -61,8 +61,8 @@ import {
 /** The Hub owner's export of the whole Hub: start it, see it being prepared, and download it
  * until it expires. */
 function HubExport({ community }: { community: Community }) {
-  const state = useDataExport("hub", community.id, () => exportsClient.hub(community.id));
-  const latest = state.latest;
+  const state = useDataExports();
+  const latest = state.latest("hub", community.id);
   return (
     <section aria-labelledby="hub-export-title">
       <h2 id="hub-export-title">Export This Hub</h2>
@@ -75,7 +75,7 @@ function HubExport({ community }: { community: Community }) {
       <ErrorNotice error={state.error?.message} retry={state.retry} />
       {state.loading ? (
         <InlineLoader label="Checking for an export…" />
-      ) : state.preparing ? (
+      ) : exportPreparing(latest) ? (
         <p role="status" className="alloy-form-feedback">
           The export is being prepared. A large Hub can take a while. We'll notify you and email
           you when it's ready.
@@ -105,7 +105,7 @@ function HubExport({ community }: { community: Community }) {
               type="button"
               className={latest?.state === "ready" ? "alloy-secondary" : "alloy-primary"}
               disabled={state.busy}
-              onClick={state.begin}
+              onClick={() => state.beginHub(community.id)}
             >
               {latest ? "Make a New Export" : "Start Export"}
             </button>

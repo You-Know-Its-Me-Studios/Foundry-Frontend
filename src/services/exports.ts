@@ -14,9 +14,10 @@ export type DataExport = {
   bytes?: number;
   counts?: { records: number; files: number };
 };
+type ExportList = { items: DataExport[]; hubs: { id: string; name: string }[]; linkDays: number };
 
 export const exportsClient = {
-  list: () => request<{ items: DataExport[]; linkDays: number }>("/exports"),
+  list: () => request<ExportList>("/exports"),
   account: () => request<DataExport>("/exports/account", "POST"),
   hub: (id: string) => request<DataExport>(`/exports/hubs/${encodeURIComponent(id)}`, "POST"),
   link: (id: string) => request<{ url: string }>(`/exports/${encodeURIComponent(id)}/link`)
@@ -29,25 +30,22 @@ export function exportSize(bytes: number) {
   while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
   return `${unit ? value.toFixed(value < 10 ? 1 : 0) : value} ${units[unit]}`;
 }
-/** What a finished export holds, in one sentence. */
+/** What a finished export holds, in a few words. */
 export const exportContents = (row: DataExport) =>
   [
     row.counts && `${row.counts.records.toLocaleString("en-US")} ${row.counts.records === 1 ? "record" : "records"}`,
     row.counts && `${row.counts.files.toLocaleString("en-US")} ${row.counts.files === 1 ? "file" : "files"}`,
     row.bytes !== undefined && exportSize(row.bytes)
   ].filter(Boolean).join(", ");
+export const exportPreparing = (row?: DataExport) => row?.state === "queued" || row?.state === "building";
 
-/** The latest export of one account or Hub: its status, starting a new one and downloading it.
- * While one is being prepared, its status is checked again every ten seconds. */
-export function useDataExport(kind: DataExport["kind"], subjectId: string | undefined, start: () => Promise<DataExport>) {
-  const [loaded, setLoaded] = useState<{ latest?: DataExport; linkDays?: number }>();
+/** The member's exports and the Hubs they own: each one's status, starting a new one and
+ * downloading it. While any export is being prepared, the list is read again every ten seconds. */
+export function useDataExports() {
+  const [data, setData] = useState<ExportList>();
   const [error, setError] = useState<Error>();
   const [busy, setBusy] = useState(false);
-  const load = useCallback(async () => {
-    const data = await exportsClient.list();
-    // The account's own export is the only one of its kind; a Hub's is found by the Hub.
-    setLoaded({ latest: data.items.find(row => row.kind === kind && (!subjectId || row.subjectId === subjectId)), linkDays: data.linkDays });
-  }, [kind, subjectId]);
+  const load = useCallback(async () => setData(await exportsClient.list()), []);
   const guarded = useCallback(async (work: () => Promise<unknown>) => {
     try {
       await work();
@@ -57,7 +55,7 @@ export function useDataExport(kind: DataExport["kind"], subjectId: string | unde
     }
   }, []);
   useEffect(() => { void guarded(load); }, [guarded, load]);
-  const preparing = loaded?.latest?.state === "queued" || loaded?.latest?.state === "building";
+  const preparing = !!data?.items.some(exportPreparing);
   useEffect(() => {
     if (!preparing) return;
     const timer = window.setInterval(() => void guarded(load), 10_000);
@@ -69,14 +67,18 @@ export function useDataExport(kind: DataExport["kind"], subjectId: string | unde
     void guarded(work).finally(() => setBusy(false));
   };
   return {
-    loading: !loaded && !error,
-    latest: loaded?.latest,
-    linkDays: loaded?.linkDays,
-    preparing,
+    loading: !data && !error,
+    /** The Hubs this member owns, each of which they can export. */
+    hubs: data?.hubs || [],
+    linkDays: data?.linkDays,
     busy,
     error,
     retry: () => void guarded(load),
-    begin: () => run(async () => { await start(); await load(); }),
+    /** The newest export of the member's account, or of one Hub. Exports arrive newest first. */
+    latest: (kind: DataExport["kind"], hubId?: string) =>
+      data?.items.find(row => row.kind === kind && (kind === "account" || row.subjectId === hubId)),
+    beginAccount: () => run(async () => { await exportsClient.account(); await load(); }),
+    beginHub: (hubId: string) => run(async () => { await exportsClient.hub(hubId); await load(); }),
     download: (id: string) => run(async () => { window.location.assign((await exportsClient.link(id)).url); })
   };
 }
