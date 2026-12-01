@@ -1,4 +1,4 @@
-import { BookOpen, FileText, Package, ShieldCheck, UsersThree, X } from "@/components/icons";
+import { BookOpen, FileText, Package, UsersThree, X } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { PackageXRayMark } from "../components/BrandMarks";
@@ -55,13 +55,6 @@ function EmbedFacts({ embed }: { embed: FoundryEmbed }) {
         <strong>{embed.priceLabel}</strong>
         {embed.hasXRay && (
           <span className="alloy-home-embed-trust">
-            <span
-              title="Automated file inspection"
-              aria-label="Automated file inspection"
-              role="img"
-            >
-              <ShieldCheck size={18} weight="bold" aria-hidden="true" />
-            </span>
             <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
               <PackageXRayMark size={18} />
             </span>

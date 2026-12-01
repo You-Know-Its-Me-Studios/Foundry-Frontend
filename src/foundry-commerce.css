@@ -38,9 +38,6 @@
   display: inline-flex;
   align-items: center;
 }
-.market-card-scanned {
-  color: var(--success, var(--accent));
-}
 .market-wishlist {
   flex: none;
 }

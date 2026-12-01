@@ -1117,8 +1117,7 @@
   gap: 6px;
   margin-left: auto;
 }
-/* Each mark sits in an 18px box centered in the row, so the shield and Package X-Ray share one
- * vertical center whatever their own display. */
+/* Package X-Ray mark sits in an 18px box centered in the row. */
 .alloy-home-embed-trust > * {
   display: inline-flex;
   align-items: center;
@@ -1126,10 +1125,6 @@
   width: 18px;
   height: 18px;
   line-height: 0;
-}
-.alloy-home-embed-trust svg {
-  display: block;
-  color: var(--success, #2fa36b);
 }
 .alloy-home-pulse {
   display: inline-flex;

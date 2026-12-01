@@ -6,8 +6,7 @@ import {
   ArrowRight,
   ShoppingCart,
   DownloadSimple,
-  BookmarkSimple,
-  ShieldCheck
+  BookmarkSimple
 } from "@/components/icons";
 import { PackageXRayMark } from "./BrandMarks";
 import { Deliverables } from "./Deliverables";
@@ -223,18 +222,10 @@ export function MarketCard({
           facts={[
             ["Release", marketLabel(product.releaseState)],
             product.platforms.length > 0 && ["Platform", product.platforms.slice(0, 3).join(" · ")],
-            // A preorder has no files yet; anything else downloads through inspection.
+            // A preorder has no files yet; anything else downloads through Package X-Ray inspection.
             product.releaseState !== "preorder" && [
               "Files",
               <span key="trust" className="market-card-trust">
-                <span
-                  className="market-card-scanned"
-                  title="Automated file inspection"
-                  aria-label="Automated file inspection"
-                  role="img"
-                >
-                  <ShieldCheck size={18} weight="bold" aria-hidden="true" />
-                </span>
                 <span title="Package X-Ray inspected" aria-label="Package X-Ray inspected" role="img">
                   <PackageXRayMark size={18} />
                 </span>

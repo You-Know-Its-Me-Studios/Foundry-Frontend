@@ -315,6 +315,7 @@ describe("Foundry work in a post", () => {
       ["project", "/projects/project", "Project", "Active today · 3 tasks closed this week2 Open Roles · Prototype"]
     ]);
     expect(host.querySelector('[aria-label="Package X-Ray inspected"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Automated file inspection"]')).toBeNull();
     expect(host.textContent).toContain("A radio mystery.");
   });
 

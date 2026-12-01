@@ -554,23 +554,23 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                 )}
                 <ErrorBox error={task.error} />
                 <ul className="market-trust-list" aria-label="Safety and Delivery">
-                  {/* File inspection is part of Package X-Ray; with a summary, the line opens it. */}
+                  {/* Package X-Ray is Foundry's automated file inspection; with a summary, the line opens it. */}
                   <li>
                     {!preview && !!xray.data?.files.length ? (
                       <button
                         type="button"
                         className="market-xray-trigger"
-                        aria-label="Automated file inspection: view the Package X-Ray summary"
+                        aria-label="Package X-Ray inspected: view the inspection summary"
                         title="Package X-Ray: View inspection summary"
                         onClick={openPackageXRay}
                       >
                         <PackageXRayMark size={20} />
-                        <span>Automated file inspection</span>
+                        <span>Package X-Ray inspected</span>
                       </button>
                     ) : (
                       <>
                         <PackageXRayMark size={20} />
-                        <span>Automated file inspection</span>
+                        <span>Package X-Ray inspected</span>
                       </>
                     )}
                   </li>
