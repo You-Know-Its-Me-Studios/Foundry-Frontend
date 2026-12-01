@@ -1,5 +1,5 @@
 export const homeCopy = {
-  headline: "Find a teammate for the project you're already building.",
+  headline: "Find a teammate for the project you're building.",
   introduction:
     "Review live builds, open roles, and clear terms before you join. Work together in Alloy, publish browser builds on Foundry Play, and get verified credit on your profile when you ship.",
   description:
