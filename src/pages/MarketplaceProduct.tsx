@@ -423,8 +423,45 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       reason={d.paymentReason}
                     />
                   )}
+                {p.completeCollection && p.bundleProductIds.length > 0 && teamProject === null && (
+                  (() => {
+                    const cc = d.completeCollectionPreview;
+                    const licPreview = option ? cc?.byLicense[option.id] : undefined;
+                    if (cc?.allOwned) {
+                      return (
+                        <p className="info-box" role="status">
+                          Complete-the-Collection: You already own all {cc.totalCount} products in
+                          this bundle.
+                        </p>
+                      );
+                    }
+                    if (cc && licPreview && cc.ownedProducts.length > 0) {
+                      return (
+                        <p className="info-box" role="status">
+                          <strong>Complete Your Collection:</strong> You already own{" "}
+                          {cc.ownedProducts.length} of {cc.totalCount} items (
+                          {cc.ownedProducts.map(item => item.title).join(", ")}). Your price:{" "}
+                          <strong>{money(licPreview.remainingAmount)}</strong>
+                          {licPreview.ownedCredit > 0
+                            ? ` (saves ${money(licPreview.ownedCredit)} off ${money(licPreview.originalAmount)})`
+                            : ""}
+                          .
+                          {licPreview.remainingAmount > 0 && licPreview.remainingAmount < 50
+                            ? " Below the $0.50 Stripe checkout minimum unless combined with another item in your cart."
+                            : ""}
+                        </p>
+                      );
+                    }
+                    return (
+                      <p className="small muted">
+                        Complete-the-Collection enabled: any bundle products you already own are
+                        automatically deducted at checkout.
+                      </p>
+                    );
+                  })()
+                )}
                 {/* A free product already in the library needs no second claim. */}
-                {!(free && d.acquired) && !ageGated && (
+                {!(free && d.acquired) && !(d.completeCollectionPreview?.allOwned && teamProject === null) && !ageGated && (
                   <div className="commerce-purchase-actions">
                     {!free && (
                       <button

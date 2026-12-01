@@ -93,7 +93,8 @@ const blankProduct = (): MarketProductInput => ({
   rightsConfirmed: false,
   ecosystem: "standalone",
   releaseDate: null,
-  bundleProductIds: []
+  bundleProductIds: [],
+  completeCollection: false
 });
 /** The license templates the server accepts for each category. The first is the standard
  * personal license a free product starts with. */
@@ -297,6 +298,7 @@ export function MarketplaceEditor() {
         taxCode: p.taxCode || "",
         releaseDate: p.releaseDate,
         bundleProductIds: p.bundleProductIds,
+        completeCollection: Boolean(p.completeCollection),
         relatedCourseIds: p.relatedCourseIds,
         portfolioId: p.portfolioId
       });
@@ -368,11 +370,27 @@ export function MarketplaceEditor() {
   const releasedFirst = useRef<string | undefined>(undefined);
   const latestState = useRef(state);
   latestState.current = state;
+  const releases = state.data?.releases || [];
+  const liveRelease = releases.find(release => release.state === "published");
+  const hasReleaseFiles = releases.some(
+    release =>
+      (release.state === "published" || release.state === "scheduled") &&
+      (release.files?.length || 0) > 0
+  );
   /** Saves the draft and returns its id; a new product gets its address here. */
   const saveDraft = async () => {
     if (!shop) throw new Error("Create a storefront first.");
     const submittedRevision = editRevision.current;
-    const p = await market.saveProduct(shop.id, form, id === "new" ? undefined : id);
+    const nextPayload: MarketProductInput = {
+      ...form,
+      completeCollection:
+        form.bundleProductIds.length > 0 &&
+        form.pricing === "fixed" &&
+        form.releaseState !== "preorder" &&
+        !hasReleaseFiles &&
+        Boolean(form.completeCollection)
+    };
+    const p = await market.saveProduct(shop.id, nextPayload, id === "new" ? undefined : id);
     acknowledgedRevision.current = { id: p.id, revision: p.revision };
     const changedDuringSave = editRevision.current !== submittedRevision;
     setDirty(changedDuringSave);
@@ -391,8 +409,6 @@ export function MarketplaceEditor() {
       throw new Error("Add the required product details before uploading the package.");
     return saveDraft();
   };
-  const releases = state.data?.releases || [];
-  const liveRelease = releases.find(release => release.state === "published");
   // A listing's first publish, in a store people can see, offers a post on Alloy Home from its page.
   const shareOnLaunch = (productId: string) =>
     !published && shop?.visibility !== "private"
@@ -1131,17 +1147,47 @@ export function MarketplaceEditor() {
                             type="checkbox"
                             disabled={!promotionMembership.data?.features["storefront-promotions"]}
                             checked={form.bundleProductIds.includes(p.id)}
-                            onChange={e =>
+                            onChange={e => {
+                              const nextIds = e.target.checked
+                                ? [...form.bundleProductIds, p.id]
+                                : form.bundleProductIds.filter(v => v !== p.id);
                               change({
-                                bundleProductIds: e.target.checked
-                                  ? [...form.bundleProductIds, p.id]
-                                  : form.bundleProductIds.filter(v => v !== p.id)
-                              })
-                            }
+                                bundleProductIds: nextIds,
+                                ...(!nextIds.length ? { completeCollection: false } : {})
+                              });
+                            }}
                           />
                           {p.title}
                         </label>
                       ))}
+                    {form.bundleProductIds.length > 0 && (
+                      <div className="field">
+                        <label className="checkbox-label market-consent">
+                          <input
+                            type="checkbox"
+                            disabled={
+                              !promotionMembership.data?.features["storefront-promotions"] ||
+                              form.pricing !== "fixed" ||
+                              form.releaseState === "preorder" ||
+                              hasReleaseFiles
+                            }
+                            checked={Boolean(form.completeCollection)}
+                            onChange={e => change({ completeCollection: e.target.checked })}
+                          />
+                          Complete-the-Collection: automatically credit items a buyer already owns at
+                          checkout
+                        </label>
+                        <p className="small muted">
+                          {form.pricing !== "fixed"
+                            ? "Switch pricing to Fixed Price to enable Complete-the-Collection."
+                            : form.releaseState === "preorder"
+                              ? "Available once the bundle is released (not on preorders)."
+                              : hasReleaseFiles
+                                ? "Available for collection bundles without separate release files."
+                                : "Buyers who already hold an active personal license for included products skip those items and pay only the proportional bundle share for what remains."}
+                        </p>
+                      </div>
+                    )}
                     <ErrorBox error={all.error} />
                     {all.data && (
                       <PageNavigation

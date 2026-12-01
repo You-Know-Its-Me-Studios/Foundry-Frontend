@@ -144,6 +144,7 @@ export interface MarketProduct {
   latestVersion?: string;
   releaseDateHistory: { date: string; changedAt: string; reason: string }[];
   bundleProductIds: string[];
+  completeCollection?: boolean;
   /** Published Foundry courses shown on the product page as Related Courses. */
   relatedCourseIds?: string[];
   portfolioId?: string;
@@ -349,6 +350,8 @@ export interface MarketOrder {
   lines: MarketOrderLine[];
   subtotal: number;
   discount: number;
+  ownedCredit?: number;
+  ownedBundleCredits?: MarketOwnedBundleCredit[];
   productAmount: number;
   tax: number;
   total: number;
@@ -456,6 +459,26 @@ export interface MarketAllowance {
   remaining: number | null;
   paidThrough: string | null;
 }
+export interface MarketOwnedBundleCredit {
+  bundleId: string;
+  bundleTitle: string;
+  originalBundleAmount: number;
+  ownedCredit: number;
+  remainingAmount: number;
+  ownedProducts: {
+    productId: string;
+    title: string;
+    licenseId?: string;
+    creditAmount: number;
+  }[];
+}
+export interface MarketCompleteCollectionPreview {
+  allOwned: boolean;
+  totalCount: number;
+  remainingCount: number;
+  ownedProducts: { productId: string; title: string }[];
+  byLicense: Record<string, { originalAmount: number; ownedCredit: number; remainingAmount: number }>;
+}
 export interface MarketQuote {
   id: string;
   storefrontId: string;
@@ -466,6 +489,8 @@ export interface MarketQuote {
   tax: "calculated-at-checkout" | 0;
   subtotal: number;
   discount: number;
+  ownedCredit?: number;
+  ownedBundleCredits?: MarketOwnedBundleCredit[];
   commission: number;
   commissionRate: number;
   total: number;
@@ -567,6 +592,7 @@ export interface MarketAccount extends MarketConfiguration {
   agreementSigned: boolean;
 }
 export interface MarketProductDetail extends MarketConfiguration {
+  completeCollectionPreview?: MarketCompleteCollectionPreview;
   ownReview?: MarketReview | null;
   selectedPolicies?: Pick<MarketConfiguration, "licenses" | "refunds">;
   pages?: Record<string, { page: number; pageSize: number; total: number }>;

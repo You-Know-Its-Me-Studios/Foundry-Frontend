@@ -275,7 +275,7 @@ export function Pricing() {
         "Team chemistry, 24-hour timezone overlap, and skill bus-factor radar",
         "Provenance, Built With license clearance, and signed Studio Credit Roll exports",
         "Recruiting shortlists with 3-way candidate comparison and private notes",
-        "Storefront bundles, discount codes, and scheduled sales",
+        "Storefront bundles with Complete-the-Collection owned-item credit, discount codes, and scheduled sales",
         "366-day trend reporting, cohorts, repeat buyers, and CSV exports"
       ]
     };

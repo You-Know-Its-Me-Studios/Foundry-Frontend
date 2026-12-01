@@ -412,7 +412,25 @@ export function MarketCheckout({
         </section>
       ))}
 
+      {quote.ownedBundleCredits && quote.ownedBundleCredits.length > 0 && (
+        <div className="info-box" role="note">
+          {quote.ownedBundleCredits.map(credit => (
+            <p key={credit.bundleId}>
+              <strong>Complete-the-Collection ({credit.bundleTitle}):</strong> Skipped{" "}
+              {credit.ownedProducts.map(item => item.title).join(", ")} (already in your library)
+              {credit.ownedCredit > 0 ? ` · Credited ${money(credit.ownedCredit)}` : ""}.
+            </p>
+          ))}
+        </div>
+      )}
+
       <dl className="compact-definition">
+        {!!quote.ownedCredit && quote.ownedCredit > 0 && (
+          <div>
+            <dt>Already-Owned Bundle Credit</dt>
+            <dd>-{money(quote.ownedCredit)}</dd>
+          </div>
+        )}
         <div>
           <dt>Product Amount</dt>
           <dd>{money(quote.productAmount)}</dd>
