@@ -59,8 +59,6 @@ export function foundryPageLabel(path: string, search = ""): string {
   if (parts[0] === "people") return "Profile";
   if (path === "/marketplace/cart") return "Your Cart";
   if (path === "/marketplace/sell") return "Start Selling";
-  if (path === "/founding-creators") return "Founding Creators";
-  if (path === "/creators/invitation") return "Founding Creators Invitation";
   if (parts[0] === "marketplace") return parts[1] === "products" ? "Product" : "Marketplace";
   if (parts[0] === "stores") return "Storefront";
   if (parts[0] === "portfolio") return "Portfolio";

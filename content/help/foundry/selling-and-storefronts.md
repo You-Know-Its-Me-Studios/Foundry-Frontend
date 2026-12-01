@@ -1,7 +1,7 @@
 ---
 title: "Selling and Storefronts"
 description: "Create a storefront, publish free or paid products, upload releases, and manage your storefront team, promotions and listings."
-keywords: [storefront, sell, publish, seller, release, preorder, license, discount, bundle, founding creators, seller agreement, stripe]
+keywords: [storefront, sell, publish, seller, release, preorder, license, discount, bundle, seller agreement, stripe]
 ---
 
 Your storefront is where your Marketplace products live. Free products need only an eligible Foundry account; paid products need a few more steps, covered below.
@@ -10,7 +10,6 @@ Your storefront is where your Marketplace products live. Free products need only
 
 - You need a Foundry account with a verified email that isn't suspended or restricted.
 - Each account owns one storefront.
-- During Foundry's controlled creator rollout, publishing Marketplace products is open to approved creators in the [Founding Creators](/founding-creators) program. Browsing, buying and downloading aren't affected.
 
 ## Create Your Storefront
 

@@ -16,7 +16,7 @@ import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
 
 export type SellingScope = "marketplace" | "learning";
 type Requirement = {
-  id: "account" | "identity" | "agreement" | "payments" | "creatorProgram";
+  id: "account" | "identity" | "agreement" | "payments";
   complete: boolean;
   message?: string;
 };
@@ -30,8 +30,7 @@ const titles: Record<Requirement["id"], string> = {
   account: "Account in Good Standing",
   identity: "Verify Your Identity",
   agreement: "Accept the Marketplace Seller Agreement",
-  payments: "Set Up Payments",
-  creatorProgram: "Creator Publishing Access"
+  payments: "Set Up Payments"
 };
 
 /** A paid-publishing rejection names what is missing; everything else is an ordinary error. */
@@ -117,7 +116,6 @@ export function SellingRequirements({
         {current && current.id !== "identity" && (
           <section className="selling-requirements-current" aria-label={titles[current.id]}>
             {current.id === "account" && <p role="status">{current.message}</p>}
-            {current.id === "creatorProgram" && <p role="status">{current.message}</p>}
             {current.id === "payments" &&
               (scope === "marketplace" ? (
                 <MarketplacePayments done={refresh} />

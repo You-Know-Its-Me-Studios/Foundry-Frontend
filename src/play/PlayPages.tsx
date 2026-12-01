@@ -467,18 +467,16 @@ function GenreChips({ genres, active }: { genres: PlayGenre[]; active?: string }
   );
 }
 
-function FoundingBand() {
+function PassBand() {
   const pass = usePlayResource(() => playApi.pass(), []);
   if (!pass.value || pass.value.status.active) return null;
   const { offer } = pass.value;
   return (
     <section className="play-band" aria-label="Play Pass">
       <div className="play-band-copy">
-        {offer.tier === "founding" && <p className="play-eyebrow">Founding Player</p>}
         <h2>Unlimited time on free games</h2>
         <p>
-          Play Pass is <span className="play-num">{dollars(offer.monthly)}/month</span>
-          {offer.tier === "founding" ? " for Founding Players while you stay subscribed" : ""}. Paid games are separate purchases.
+          Play Pass is <span className="play-num">{dollars(offer.monthly)}/month</span>. Paid games are separate purchases.
         </p>
       </div>
       <Link className="play-button" to={playPath("/play-pass")}>
@@ -573,7 +571,7 @@ function EmptyArcade() {
           </dl>
         </div>
       </section>
-      <FoundingBand />
+      <PassBand />
     </div>
   );
 }
@@ -612,7 +610,7 @@ export function PlayHome() {
       <GameWall title="New on Foundry Play" items={newest} more={playPath("/search")} genres={genres} />
       <GameRow title="Multiplayer" items={multiplayer} more={playPath("/rooms")} genres={genres} />
       <GameRow title="On Sale" items={onSale} more={`${playPath("/search")}?price=sale`} genres={genres} />
-      <FoundingBand />
+      <PassBand />
       {genres.length > 0 && (
         <section className="play-genre-index" aria-label="Genres">
           <SectionHead title="Pick a genre" />
@@ -1339,7 +1337,6 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     guide: "/help/play/play-pass-and-buying",
     body: [
       "Play Pass gives you unlimited time on every free game. It's separate from Foundry Plus and Pro, and you can have it alongside either.",
-      "Founding Players keep their price while they stay subscribed. If you cancel and subscribe again later, you pay the regular price.",
     ],
   },
   {
@@ -1435,7 +1432,6 @@ export function PlayPassPage() {
     return <PlayError message={pass.error || "Play Pass couldn't load."} retry={pass.retry} />;
 
   const { offer, status } = pass.value;
-  const founding = offer.tier === "founding";
   const amount = annual ? offer.annual : offer.monthly;
   const interval = annual ? "year" : "month";
   const annualSavings = Math.max(0, offer.monthly * 12 - offer.annual);
@@ -1469,7 +1465,6 @@ export function PlayPassPage() {
     <div className="play-page play-pass">
       <div className="play-pass-layout">
         <header className="play-pass-head">
-          {founding && <p className="play-eyebrow">Founding Player</p>}
           <h1>Play Pass</h1>
           <p className="play-lede">Unlimited time on free games. Paid games are separate purchases.</p>
         </header>
@@ -1531,7 +1526,6 @@ export function PlayPassPage() {
                 Equivalent to {dollars(Math.round(offer.annual / 12))}/month, billed annually.
               </p>
             )}
-            {offer.returning && <p className="play-muted">Welcome back. Returning subscribers pay the regular price.</p>}
             {!reviewing ? (
               <button
                 type="button"
@@ -1587,12 +1581,12 @@ export function PlayPassPage() {
           </section>
         )}
       </div>
-      <PassDetails founding={founding} regular={offer.regular} />
+      <PassDetails />
     </div>
   );
 }
 
-export function PassDetails({ founding, regular }: { founding: boolean; regular: { monthly: number; annual: number } }) {
+export function PassDetails() {
   return (
     <>
       <section className="play-card">
@@ -1623,13 +1617,6 @@ export function PassDetails({ founding, regular }: { founding: boolean; regular:
         </table>
       </div>
       <section className="play-fine-print">
-        <p>{founding ? "The Founding Player price is locked in while you stay subscribed." : "Your price is locked in while you stay subscribed."}</p>
-        <p>
-          {founding
-            ? `The regular price will be ${dollars(regular.monthly)} a month or ${dollars(regular.annual)} a year. `
-            : ""}
-          If you cancel and subscribe again later, you pay the regular price.
-        </p>
         <p>Unlimited time on free games. Paid games are separate purchases. Taxes are calculated at checkout.</p>
       </section>
     </>

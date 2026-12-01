@@ -5,7 +5,6 @@ export type MaintenanceLevel = "info" | "warning" | "critical";
 export type PlatformState = {
   maintenance: { active: boolean; message: string; level: MaintenanceLevel };
   registrationOpen: boolean;
-  creatorApplicationsOpen: boolean;
   /** Feature keys enabled for the current viewer. */
   features: string[];
 };

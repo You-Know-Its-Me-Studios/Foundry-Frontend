@@ -65,8 +65,6 @@ A paid game also needs:
 - **Seller details**: a support email and a seller disclosure saying who is selling, entered by the store owner in **Seller details**. Saving them makes your store public so buyers can check out. It still lists no games in the Marketplace.
 - **The paid-selling requirements**, the same as for the Marketplace: a verified identity, acceptance of the [Marketplace Seller Agreement](/marketplace/seller-agreement) and finished payout setup. See [Identity Verification](/help/foundry/identity-verification) and [Set Up Payouts](/help/play/analytics-and-payouts#set-up-payouts).
 
-If Foundry is limiting publishing to approved creators, Publish says so and points you to the Founding Creators program.
-
 ## Preview and Publish
 
 **Preview** opens the game's own page. You and your staff can play an unpublished game there without using hours or counting toward its stats.

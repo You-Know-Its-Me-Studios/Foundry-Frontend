@@ -2,54 +2,12 @@ import { PageFrame } from "../components/PageFrame";
 import { Link } from "../components/ApplicationNavigation";
 import { usePerson, useWorkspaceSummary } from "../app/state";
 import { PageHead } from "../components/ui";
-import { useEffect, useState } from "react";
-import { request } from "../services/api";
-import { SectionLoader } from "../components/loading/Loaders";
-import "./creator-program.css";
-
-type ProgramStatus = {
-  rolloutControlled: boolean;
-  canPublish: boolean;
-  application: { status: string; createdAt: string } | null;
-  creator: { status: string; promotion: { startsAt: string; endsAt: string } | null } | null;
-};
 
 export function StartSelling() {
   const person = usePerson(),
     { workspace } = useWorkspaceSummary();
-  const personId = person?.id;
   const owned = !!workspace?.ownedStoreCount,
     managed = !!workspace?.managedStoreCount;
-  const [program, setProgram] = useState<ProgramStatus | null>(null);
-  const [programError, setProgramError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!personId) return;
-    let active = true;
-    setLoading(true);
-    request<ProgramStatus>("/creator-program/me")
-      .then(value => {
-        if (active) {
-          setProgram(value);
-          setProgramError("");
-        }
-      })
-      .catch(error => {
-        if (active)
-          setProgramError(
-            error instanceof Error ? error.message : "Your selling options could not be loaded."
-          );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [personId]);
-
-  const mayOpenStorefront = owned || (person && program?.canPublish);
   return (
     <PageFrame className="seller-start">
       <PageHead
@@ -91,71 +49,19 @@ export function StartSelling() {
           </div>
         </li>
       </ol>
-      {loading && <SectionLoader label="Loading your selling options…" />}
-      {programError && (
-        <p role="alert">
-          {programError}{" "}
-          <button
-            type="button"
-            className="button subtle"
-            onClick={() => {
-              setProgramError("");
-              setLoading(true);
-              void request<ProgramStatus>("/creator-program/me")
-                .then(setProgram)
-                .catch(error =>
-                  setProgramError(
-                    error instanceof Error
-                      ? error.message
-                      : "Your selling options could not be loaded."
-                  )
-                )
-                .finally(() => setLoading(false));
-            }}
-          >
-            Retry
-          </button>
-        </p>
-      )}
-      {/* Founding Creators is by invitation, so only someone already in it sees it here. */}
-      {program?.creator || program?.application ? (
-        <section className="panel seller-creator-program" aria-labelledby="seller-program-title">
-          <h2 id="seller-program-title">Founding Creators</h2>
-          {program.creator ? (
-            <p>
-              Your creator status is <strong>{program.creator.status}</strong>
-              {program.creator.promotion?.endsAt
-                ? ` · your Pro membership runs through ${new Date(program.creator.promotion.endsAt).toLocaleDateString()}`
-                : ""}
-              .
-            </p>
-          ) : (
-            <p>
-              Your application status is <strong>{program.application!.status}</strong>.
-            </p>
-          )}
-        </section>
-      ) : (
-        program?.rolloutControlled &&
-        !program.canPublish && (
-          <p>Publishing Marketplace products is limited to invited creators for now.</p>
-        )
-      )}
       <div className="actions">
-        {mayOpenStorefront && (
-          <Link
-            className="button"
-            to={
-              owned
-                ? "/workspace/storefront"
-                : person
-                  ? "/workspace/storefront?create=true"
-                  : "/sign-in?next=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue"
-            }
-          >
-            {owned ? "Your Storefront" : "Create Your Storefront"}
-          </Link>
-        )}
+        <Link
+          className="button"
+          to={
+            owned
+              ? "/workspace/storefront"
+              : person
+                ? "/workspace/storefront?create=true"
+                : "/sign-in?next=%2Fworkspace%2Fstorefront%3Fcreate%3Dtrue"
+          }
+        >
+          {owned ? "Your Storefront" : "Create Your Storefront"}
+        </Link>
         {managed && !owned && (
           <Link className="text-link" to="/workspace/storefront">
             Manage Another Storefront

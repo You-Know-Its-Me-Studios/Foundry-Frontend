@@ -34,8 +34,6 @@ import {
   type MarketCategory
 } from "../domain/marketplace";
 import { marketSearchFilters, marketSearchResource } from "../app/pageResources";
-import { request } from "../services/api";
-import type { CreatorProgram } from "./FoundingCreators";
 
 const category = (value: MarketCategory, label: string): QuickFilter => ({
   label,
@@ -52,43 +50,16 @@ const QUICK_FILTERS: QuickFilter[] = [
   { label: "Free", params: { pricing: "free" } }
 ];
 
-/** During a controlled creator rollout only active Founding Creators can publish, so anyone else
- * is pointed there instead of being offered a free listing. A member's own publishing permission
- * comes from `/creator-program/me`; a visitor's from the public rollout status. Nothing shows
- * until that answer and, for a member, their storefront count are known. */
+/** Invites builders to list a product. Nothing shows for a member until their storefront count is
+ * known, so the link goes to the right place. */
 function MarketplaceCreatorPrompt() {
   const person = usePerson(),
     { workspace, workspaceLoading } = useWorkspaceSummary();
-  const status = useExpansion(
-    "creator-program:status",
-    () => request<CreatorProgram>("/creator-program/status"),
-    { enabled: !person }
-  );
-  const mine = useExpansion(
-    `creator-program:me:${person?.id}`,
-    () => request<{ canPublish: boolean }>("/creator-program/me"),
-    { enabled: !!person }
-  );
-  const canPublish = person
-    ? mine.data?.canPublish
-    : status.data && !status.data.rolloutControlled;
-  if (canPublish === undefined || (person && (workspaceLoading || !workspace))) return null;
+  if (person && (workspaceLoading || !workspace)) return null;
   const ownsStore = !!workspace?.ownedStoreCount;
   const title = "Have a dev tool, agent hook, or game kit ready?";
   const trust =
     "Package X-Ray inspects every download, and paid sales pay out directly through Stripe.";
-  if (!canPublish)
-    return (
-      <BrowseCreatorPrompt
-        title={title}
-        body={`During the rollout, publishing is open to Founding Creators. ${trust}`}
-        action={
-          <Link className="button subtle" to="/founding-creators">
-            Founding Creators
-          </Link>
-        }
-      />
-    );
   return (
     <BrowseCreatorPrompt
       title={title}

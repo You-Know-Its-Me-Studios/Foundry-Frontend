@@ -260,7 +260,6 @@ it("shows the operator's maintenance notice above the page content and removes i
   const state = (maintenance: object) => ({
     maintenance,
     registrationOpen: true,
-    creatorApplicationsOpen: true,
     features: []
   });
   mocks.platform = state({ active: true, message: "Scheduled maintenance tonight.", level: "warning" });

@@ -265,15 +265,6 @@
         ]
       },
       {
-        "id": "promotional-memberships",
-        "title": "Promotional Memberships",
-        "paragraphs": [
-          "Foundry may grant a membership for a stated period without payment. The Founding Creators program is one example: an invited creator who accepts receives the Pro membership’s features and limits, and the program’s stated monthly Amity AI credits, until the end date shown to them. A promotional membership does not start a subscription, store a payment method or create a charge.",
-          "During a promotional membership, your paid sales carry that membership’s Foundry platform fee: a Founding Creator on the promotional Pro membership pays the Pro fee shown on the Pricing page. Each sale keeps the fee recorded when it was made. When the promotion ends, your own membership’s fee and allowances apply again to later sales, and the storage and listing rules in Storage and Plan Downgrades apply to anything above those allowances. Completed sales and buyers’ delivery access are preserved as described there.",
-          "Invitation-only programs are offered at Foundry’s discretion and have limited places. Applying does not guarantee an invitation. An invitation is for the email address it was sent to, can be used once and expires on the date it states."
-        ]
-      },
-      {
         "id": "project-bids",
         "title": "Project Bids",
         "paragraphs": [
@@ -488,15 +479,6 @@
           "Paid games on Foundry Play are online-only hosted browser games unless a creator separately provides a downloadable offline build. If Foundry ever permanently shuts down Foundry Play hosting without providing an equivalent standalone or offline build for a paid game, Foundry will give at least 90 days' advance notice and refund buyers who purchased that hosted-only game within the 90 days prior to the shutdown notice.",
           "Play Pass and game purchases are paid through Stripe like other Foundry payments, as described in Payments and Financial Information. Play notifications appear on Foundry Play; we email them only for the kinds you turn on in your Play account, and you can turn each one off from the link in the email. We keep these records for as long as they are needed for these purposes, as described in Retention and Removal.",
           "When you delete your account, we delete your Play records: your playtime, free-hour and demo records, your Play notifications and settings, your Play Pass record, and the stat rows counted under your one-way code. A Play Pass that is still billing is cancelled, and payments already made aren’t refunded. While a deletion is scheduled, Play Pass doesn’t renew, and stopping the deletion turns renewal back on. Creators’ statistics keep only daily totals, which don’t identify you. Orders and receipts for games you bought are kept like other purchase records."
-        ]
-      },
-      {
-        "id": "creator-program",
-        "title": "Founding Creators Applications and Invitations",
-        "paragraphs": [
-          "You can apply to the Founding Creators program without an account. We store the name, email address, description of what you plan to make, links and categories you submit, when you applied and the decision recorded for your application. If you are signed in when you apply, the application is also linked to your account.",
-          "We use that information to review the application and to email an invitation to the address you gave. Invitation records hold that address, the delivery status our email provider reports, such as delivered or bounced, the expiry date, and when and by which account the invitation was accepted. Accepting starts the promotional membership described in the Terms of Service, and its start and end dates are stored with your creator record.",
-          "Application and invitation records are kept while the program runs and afterwards as needed for the purposes described under Retention and Removal. To withdraw an application or ask for its deletion, email {{FOUNDRY_LEGAL_CONTACT_EMAIL}} from the address you applied with."
         ]
       },
       {

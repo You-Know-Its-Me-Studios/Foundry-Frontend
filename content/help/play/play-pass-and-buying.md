@@ -1,7 +1,7 @@
 ---
 title: "Play Pass, Demos and Buying"
 description: "Try a paid game with its 15-minute demo, buy it to keep, ask the creator for a refund, and get unlimited time on free games with Play Pass."
-keywords: [play pass, subscription, buy, purchase, checkout, refund, receipt, demo, founding player, cancel, owned]
+keywords: [play pass, subscription, buy, purchase, checkout, refund, receipt, demo, cancel, owned]
 ---
 
 Paid games on Foundry Play are bought once and kept. Many have a 15-minute demo you can try first. Play Pass is a separate subscription that removes the monthly limit on free games.
@@ -77,14 +77,14 @@ Back on Play, the page says "Finishing your subscription…" until the payment i
 
 ### Your Price
 
-Play Pass renews automatically each month or year at the price you subscribed at, and that price stays the same while your subscription continues. When Play offers a Founding Player price, it's locked in the same way. If you cancel and subscribe again later, you pay the regular price.
+Play Pass is $3.99 a month or $29.99 a year, the same for everyone, plus any tax. It renews automatically each month or year until you cancel.
 
 ### Managing or Cancelling
 
 Open **Play Pass** in your Play account to see your plan and renewal date.
 
 - **Change card** opens Stripe's billing page and brings you back to your account.
-- **Cancel Play Pass** ends it at the close of the period you've paid for. You keep unlimited free games until then. Cancelling a Founding Player subscription ends that price.
+- **Cancel Play Pass** ends it at the close of the period you've paid for. You keep unlimited free games until then.
 - **Keep Play Pass** turns renewal back on if you change your mind before it ends.
 
 Payments already made aren't refunded unless the law requires it. If a payment fails, your account shows "Your last payment didn't go through." Update your card to keep Play Pass. If you delete your Foundry account, a Play Pass that's still billing is cancelled.

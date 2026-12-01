@@ -3,7 +3,7 @@ export type LayoutFamily =
 export function layoutFamily(path: string, search = ""): LayoutFamily {
   const route = path.replace(/^\/alloy(?=\/|$)/, "") || "/";
   if (/^\/stores\/[^/]+$/.test(route)) return "discovery";
-  if (["/marketplace/cart", "/marketplace/sell", "/founding-creators"].includes(route)) return "detail";
+  if (["/marketplace/cart", "/marketplace/sell"].includes(route)) return "detail";
   if (/^\/workspace\/marketplace\/products\/[^/]+\/preview$/.test(route)) return "detail";
   if (
     /\/lessons\/|\/(?:terms|privacy|commercial-access-agreement|seller-agreement|guidelines|about)(?:\/|$)/.test(

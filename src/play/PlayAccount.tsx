@@ -241,7 +241,7 @@ function PassManagement() {
       {"plan" in status && status.active ? (
         <>
           <p>
-            <strong>{status.tier === "founding" ? "Founding Player" : "Play Pass"}</strong>
+            <strong>Play Pass</strong>
             {status.amount !== null && <> · <span className="play-num">{dollars(status.amount)}</span> a {status.plan === "annual" ? "year" : "month"}</>}
           </p>
           <p className="play-muted">{status.cancelAtPeriodEnd ? `Ends ${longDate(status.periodEnd)}. You keep unlimited free games until then.` : `Renews ${longDate(status.periodEnd)}.`}</p>
@@ -315,7 +315,6 @@ function PassManagement() {
               </div>
             </div>
           )}
-          {!status.cancelAtPeriodEnd && status.tier === "founding" && <p className="play-muted">Cancelling ends your Founding Player price. Subscribing again later costs the regular price.</p>}
         </>
       ) : (
         <>

@@ -62,7 +62,6 @@ export function ReadyToSellChecklist({
   const requirements = readiness.data?.requirements || [];
   const complete = (ids: string[]) =>
     ids.every(id => requirements.find(item => item.id === id)?.complete !== false);
-  const creator = requirements.find(item => item.id === "creatorProgram" && !item.complete);
   const rows: ReadyItem[] = [
     ...(readiness.data
       ? accountItems[scope].map(item => ({
@@ -70,9 +69,6 @@ export function ReadyToSellChecklist({
           label: item.label,
           complete: complete(item.requires)
         }))
-      : []),
-    ...(creator
-      ? [{ id: "creator", label: "Creator Publishing Access", complete: false, detail: creator.message }]
       : []),
     ...items
   ];

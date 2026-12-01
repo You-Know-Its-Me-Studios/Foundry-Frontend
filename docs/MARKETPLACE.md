@@ -8,7 +8,7 @@ Marketplace extends the existing React/TypeScript frontend and typed API service
 
 ## Route Checklist
 
-- `/marketplace`: published catalog and URL filters. A quick-category row above the results links to real `categories` values and `pricing=free`; each link replaces only those two parameters. When fewer than three products match, a creator prompt follows the results: it links to Start Selling (or New Product for a storefront owner), or to Founding Creators when the person cannot publish during a controlled rollout (`/creator-program/me` `canPublish` for members, `/creator-program/status` for visitors).
+- `/marketplace`: published catalog and URL filters. A quick-category row above the results links to real `categories` values and `pricing=free`; each link replaces only those two parameters. When fewer than three products match, a creator prompt follows the results: it links to Start Selling (or New Product for a storefront owner).
 - `/marketplace/products/:id`: previews, license/price choices, builds, rights, policies, reviews and support.
 - `/stores/:id`: creator storefront, catalog and follows.
 - `/marketplace/cart`: seller groups, immediate purchases and later-charge commitments.
