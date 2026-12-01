@@ -5347,6 +5347,11 @@
   padding: 0;
   border: 0;
 }
+.play-studio-site fieldset.play-radio-stack {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
 .play-studio-site fieldset > legend {
   width: 100%;
   margin-bottom: 8px;
@@ -5856,7 +5861,7 @@
   min-width: 0;
   max-width: 760px;
 }
-.studio-entry-body > :is(p, ul, ol, form, fieldset, details, .play-field, .play-upload, .play-shots, .play-facts, .play-table-wrap, .play-sdk-list, .play-meter-bar, .play-note, .play-form-error, .rating-questions) {
+.studio-entry-body > :is(p, ul, ol, form, fieldset, details, .play-field, .play-upload, .play-shots, .play-facts, .play-table-wrap, .play-sdk-list, .play-meter-bar, .play-note, .play-form-error, .rating-questions, .play-ai-disclosure-editor) {
   width: 100%;
   margin: 0;
 }

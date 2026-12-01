@@ -1,0 +1,110 @@
+/* Structured layout and visual hierarchy for AiDisclosureEditor on both
+ * Play Studio (variant="play") and Foundry Marketplace (variant="foundry"). */
+.ai-disclosure-editor {
+  --ai-rule: var(--line);
+  --ai-heading: var(--text);
+  --ai-muted: var(--muted);
+  --ai-font-display: var(--display, inherit);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ai-disclosure-editor:not(.play-ai-disclosure-editor) {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control, 8px);
+  background: var(--panel);
+}
+
+.play-ai-disclosure-editor {
+  --ai-rule: var(--play-rule);
+  --ai-heading: var(--play-title);
+  --ai-muted: var(--play-muted);
+  --ai-font-display: var(--play-display, inherit);
+  gap: 22px;
+}
+
+.ai-disclosure-intro {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.ai-disclosure-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ai-disclosure-block + .ai-disclosure-block {
+  padding-top: 20px;
+  border-top: 1px solid var(--ai-rule);
+}
+
+.ai-disclosure-heading,
+.ai-disclosure-editor .ai-disclosure-note :is(.field, .play-field) > .ai-disclosure-heading {
+  margin: 0;
+  color: var(--ai-heading);
+  font: 700 12px/1.3 var(--ai-font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ai-disclosure-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 20px;
+  width: 100%;
+}
+
+.ai-disclosure-grid > .field,
+.ai-disclosure-grid > .play-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.ai-disclosure-note > .field,
+.ai-disclosure-note > .play-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.ai-disclosure-grid select,
+.ai-disclosure-note input {
+  width: 100%;
+  min-width: 0;
+}
+
+.ai-disclosure-checks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.ai-disclosure-checks > .checkbox-label,
+.ai-disclosure-checks > .play-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  line-height: 1.45;
+}
+
+@media (max-width: 639px) {
+  .ai-disclosure-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}

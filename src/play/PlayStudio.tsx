@@ -40,13 +40,9 @@ const CONTROLS = [["keyboard", "Keyboard"], ["gamepad", "Controller"], ["touch",
 const ORIENTATIONS = [["landscape", "Landscape"], ["portrait", "Portrait"], ["any", "Any orientation"]] as const;
 /** Where a game plays. Mobile Only games are listed, played and bought only on screens up to 1024px wide. */
 const SCREENS = [
-  ["desktop", "Desktop", "built for desktop browsers. It still opens on phones and tablets."],
-  ["both", "Desktop and Mobile", "also runs great on mobile screens and touch controls. Adds the Optimized for Mobile tag."],
-  [
-    "mobile",
-    "Mobile Only",
-    "built for phones and tablets. Players find, play and buy it only on a phone or tablet-size screen. On a larger screen its page says to open it on one.",
-  ],
+  ["desktop", "Desktop", "Built for desktop. Still opens on mobile."],
+  ["both", "Desktop and Mobile", "Works on desktop and touch devices. Adds the Optimized for Mobile tag."],
+  ["mobile", "Mobile Only", "Phones and tablets only. Hidden on desktop."],
 ] as const;
 const STATE_LABELS: Record<PlayGame["state"], string> = {
   draft: "Private draft",
@@ -1357,7 +1353,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
             ))}
           </select>
         </label>
-        <fieldset>
+        <fieldset className="play-radio-stack">
           <legend>Where It Plays</legend>
           {SCREENS.map(([value, label, detail]) => (
             <label key={value} className="play-check">

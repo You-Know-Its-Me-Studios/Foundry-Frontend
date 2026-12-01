@@ -1,4 +1,6 @@
+import { useId } from "react";
 import type { AiAuthorshipDisclosure, AiComponentLevel } from "../domain/marketplace";
+import "./ai-disclosure.css";
 
 export const DEFAULT_AI_DISCLOSURE: AiAuthorshipDisclosure = {
   visuals: "none",
@@ -25,79 +27,100 @@ export function AiDisclosureEditor({
   onChange: (next: AiAuthorshipDisclosure) => void;
   variant?: "foundry" | "play";
 }) {
+  const id = useId();
   const current: AiAuthorshipDisclosure = { ...DEFAULT_AI_DISCLOSURE, ...(value || {}) };
   const update = (patch: Partial<AiAuthorshipDisclosure>) =>
     onChange({ ...current, ...patch, provenance: "creator-declared" });
   const fieldClass = variant === "play" ? "play-field" : "field";
   const checkClass = variant === "play" ? "play-check" : "checkbox-label";
+  const componentsHeadingId = `${id}-components`;
+  const otherHeadingId = `${id}-other`;
 
   return (
-    <div className={variant === "play" ? "play-ai-disclosure-editor" : "ai-disclosure-editor"}>
-      <p className={variant === "play" ? "play-muted" : "small muted"}>
-        Disclose AI involvement by shipped component. Displayed on your listing as{" "}
-        <strong>Creator-declared</strong> so buyers can filter and evaluate accurately.
+    <div
+      className={
+        variant === "play" ? "ai-disclosure-editor play-ai-disclosure-editor" : "ai-disclosure-editor"
+      }
+    >
+      <p className={`ai-disclosure-intro ${variant === "play" ? "play-muted" : "small muted"}`}>
+        Declare how AI was used in what you ship. Shown on your listing as{" "}
+        <strong>Creator-declared</strong>.
       </p>
-      <div className={variant === "play" ? "play-grid-3" : "grid three"}>
+      <div className="ai-disclosure-block" role="group" aria-labelledby={componentsHeadingId}>
+        <p id={componentsHeadingId} className="ai-disclosure-heading">
+          Shipped components
+        </p>
+        <div className="ai-disclosure-grid">
+          <label className={fieldClass}>
+            <span>Visuals / Art</span>
+            <select
+              value={current.visuals}
+              onChange={e => update({ visuals: e.target.value as AiComponentLevel })}
+            >
+              <option value="none">{LEVEL_LABELS.none}</option>
+              <option value="assisted">{LEVEL_LABELS.assisted}</option>
+              <option value="generated">{LEVEL_LABELS.generated}</option>
+            </select>
+          </label>
+          <label className={fieldClass}>
+            <span>Audio / Voice</span>
+            <select
+              value={current.audioVoice}
+              onChange={e => update({ audioVoice: e.target.value as AiComponentLevel })}
+            >
+              <option value="none">{LEVEL_LABELS.none}</option>
+              <option value="assisted">{LEVEL_LABELS.assisted}</option>
+              <option value="generated">{LEVEL_LABELS.generated}</option>
+            </select>
+          </label>
+          <label className={fieldClass}>
+            <span>Text / Code</span>
+            <select
+              value={current.textCode}
+              onChange={e => update({ textCode: e.target.value as AiComponentLevel })}
+            >
+              <option value="none">{LEVEL_LABELS.none}</option>
+              <option value="assisted">{LEVEL_LABELS.assisted}</option>
+              <option value="generated">{LEVEL_LABELS.generated}</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div className="ai-disclosure-block" role="group" aria-labelledby={otherHeadingId}>
+        <p id={otherHeadingId} className="ai-disclosure-heading">
+          Other AI use
+        </p>
+        <div className="ai-disclosure-checks">
+          <label className={checkClass}>
+            <input
+              type="checkbox"
+              checked={current.liveGeneration}
+              onChange={e => update({ liveGeneration: e.target.checked })}
+            />
+            <span>Generates AI content live at runtime (text, art, audio, or agent output)</span>
+          </label>
+          <label className={checkClass}>
+            <input
+              type="checkbox"
+              checked={current.devAssistanceOnly}
+              onChange={e => update({ devAssistanceOnly: e.target.checked })}
+            />
+            <span>Used AI for development tooling or brainstorming only (not shipped)</span>
+          </label>
+        </div>
+      </div>
+      <div className="ai-disclosure-block ai-disclosure-note">
         <label className={fieldClass}>
-          <span>Shipped Visuals / Art</span>
-          <select
-            value={current.visuals}
-            onChange={e => update({ visuals: e.target.value as AiComponentLevel })}
-          >
-            <option value="none">{LEVEL_LABELS.none}</option>
-            <option value="assisted">{LEVEL_LABELS.assisted}</option>
-            <option value="generated">{LEVEL_LABELS.generated}</option>
-          </select>
-        </label>
-        <label className={fieldClass}>
-          <span>Shipped Audio / Voice</span>
-          <select
-            value={current.audioVoice}
-            onChange={e => update({ audioVoice: e.target.value as AiComponentLevel })}
-          >
-            <option value="none">{LEVEL_LABELS.none}</option>
-            <option value="assisted">{LEVEL_LABELS.assisted}</option>
-            <option value="generated">{LEVEL_LABELS.generated}</option>
-          </select>
-        </label>
-        <label className={fieldClass}>
-          <span>Shipped Text / Code</span>
-          <select
-            value={current.textCode}
-            onChange={e => update({ textCode: e.target.value as AiComponentLevel })}
-          >
-            <option value="none">{LEVEL_LABELS.none}</option>
-            <option value="assisted">{LEVEL_LABELS.assisted}</option>
-            <option value="generated">{LEVEL_LABELS.generated}</option>
-          </select>
+          <span className="ai-disclosure-heading">Human review (optional)</span>
+          <input
+            type="text"
+            maxLength={500}
+            value={current.humanReviewScope || ""}
+            placeholder="e.g., All code reviewed and tested by creator; all art hand-drawn."
+            onChange={e => update({ humanReviewScope: e.target.value })}
+          />
         </label>
       </div>
-      <label className={checkClass}>
-        <input
-          type="checkbox"
-          checked={current.liveGeneration}
-          onChange={e => update({ liveGeneration: e.target.checked })}
-        />
-        <span>Generates AI content live at runtime (live text, art, audio, or agent output)</span>
-      </label>
-      <label className={checkClass}>
-        <input
-          type="checkbox"
-          checked={current.devAssistanceOnly}
-          onChange={e => update({ devAssistanceOnly: e.target.checked })}
-        />
-        <span>Used AI for development-only tooling/brainstorming (not shipped as generated assets)</span>
-      </label>
-      <label className={fieldClass}>
-        <span>Human Editing &amp; Review Scope (optional)</span>
-        <input
-          type="text"
-          maxLength={500}
-          value={current.humanReviewScope || ""}
-          placeholder="e.g., All code reviewed and tested by creator; all art hand-drawn."
-          onChange={e => update({ humanReviewScope: e.target.value })}
-        />
-      </label>
     </div>
   );
 }
