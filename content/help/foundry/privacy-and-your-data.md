@@ -1,6 +1,6 @@
 ---
 title: "Privacy and Your Data"
-description: "Control who can see your profile, block people, manage cookies, devices and notifications, delete your account from the Danger Zone, and request a copy or correction of your data."
+description: "Control who can see your profile, block people, manage cookies, devices and notifications, export your data, delete your account from the Danger Zone, and ask for a correction."
 keywords: [privacy, profile visibility, private profile, block, cookies, analytics, signed-in devices, delete account, danger zone, data export, data request, gdpr, personal data]
 ---
 
@@ -82,10 +82,42 @@ What is kept:
 Your Foundry Play records are deleted too. A Play Pass that is still billing is cancelled, and payments already made aren't refunded. See [Playing Games](/help/play/playing-games).
 
 > [!WARNING]
-> Once the scheduled time passes, the deletion can't be stopped or undone. Download anything you want to keep first.
+> Once the scheduled time passes, the deletion can't be stopped or undone. Export your data first if you want to keep it.
 
-## Request Your Data
+## Export Your Data
 
-Foundry has no self-service data export. For a copy of your data, a correction, another deletion request or a privacy concern, email [legal@joinfoundry.xyz](mailto:legal@joinfoundry.xyz) from your account address if you can. Include your handle and the type of request. Foundry may ask for information to confirm the account is yours. Never email a password or identity documents you weren't asked for.
+You can export your account yourself, on any plan, including after a membership has ended.
+
+1. Open [Account & Sign-In](/workspace/account) and go to **Export Your Data**.
+2. Choose **Start Export**. Foundry prepares the export in the background, so you can leave the page.
+3. When it's ready, you get a notification and an email. Come back to the same place and choose **Download Export**.
+
+The export is a ZIP file. It holds your records as JSON, your original uploaded files, a copy you can read in a browser, and a manifest that lists everything in it with a checksum. A finished export can be downloaded for 7 days. After that the file is deleted, and you can make a new one at any time. One export can be in progress at a time. Exports don't count toward your storage.
+
+What's in it:
+
+- Your profile, settings, portfolio and the projects you own
+- Your Alloy Home posts, replies, reposts and bookmarks
+- Your conversations, including direct messages, and your Amity AI history
+- What you wrote or uploaded yourself in any Hub
+- Your purchases, with receipts and the license terms you accepted
+- What you sell: stores, products, games, courses, and their orders as you see them
+- Your enrollments and progress, your applications and roles
+- Your Amity AI and project application credit activity
+- The files you uploaded
+
+What's never in it:
+
+- Passwords, sign-in codes, passkeys, recovery codes and session records
+- Identity documents. Only whether your identity is verified is included.
+- Card and bank details, which your payment provider holds
+- Other people's messages and files in Hubs, and files other people sent you
+- Deleted messages and posts, and files that didn't pass Foundry's file checks
+
+A Hub's owner can also export the whole Hub. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads#export-a-hub).
+
+## Other Requests
+
+For a correction, another deletion request or a privacy concern, email [legal@joinfoundry.xyz](mailto:legal@joinfoundry.xyz) from your account address if you can. Include your handle and the type of request. Foundry may ask for information to confirm the account is yours. Never email a password or identity documents you weren't asked for.
 
 For identity verification data, see [Identity Verification](/help/foundry/identity-verification). For help with your account, email [support@joinfoundry.xyz](mailto:support@joinfoundry.xyz).

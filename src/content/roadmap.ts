@@ -40,6 +40,15 @@ export const roadmap: RoadmapItem[] = [
     date: "2026-11-29"
   },
   {
+    id: "data-export",
+    stage: "shipped",
+    title: "Export Your Data",
+    summary:
+      "Download a ZIP of your account from Account & Sign-In, on any plan: your profile, posts, conversations, purchases, what you sell, your learning and your files. A Hub's owner can export the whole Hub from Hub Settings. Each export has your records, the original files, a copy you can read and a manifest, and stays available for 7 days.",
+    area: "Foundry",
+    date: "2026-12-01"
+  },
+  {
     id: "passkeys",
     stage: "shipped",
     title: "Passkeys",

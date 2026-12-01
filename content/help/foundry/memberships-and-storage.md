@@ -57,6 +57,8 @@ When you publish a new Marketplace release, Replace Previous Release stops the o
 
 Check your usage in Billing & Usage and in [My Files](/workspace/files).
 
+An export of your account or of a Hub you own doesn't count toward your storage. You can make one on any plan, and after a membership has ended. See [Export Your Data](/help/foundry/privacy-and-your-data#export-your-data).
+
 ## Near or Over Your Limit
 
 At 80% of an included allowance, you see a notice with links to view your usage and compare memberships. At 100%, new uploads are blocked until you remove files or choose a plan with more storage.

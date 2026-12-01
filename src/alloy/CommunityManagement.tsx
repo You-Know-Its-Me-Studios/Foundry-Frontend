@@ -48,6 +48,7 @@ import { RoomAccessFields, validateRoomAccess, type RoomAccess } from "./RoomAcc
 import { ActionPopover } from "./ActionPopover";
 import { useAlloyBreadcrumbs } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
+import { exportContents, exportDay, exportsClient, useDataExport } from "../services/exports";
 import "./hubs.css";
 
 import {
@@ -57,6 +58,70 @@ import {
   detailsErrors,
   DetailsFields
 } from "./communityShared";
+/** The Hub owner's export of the whole Hub: start it, see it being prepared, and download it
+ * until it expires. */
+function HubExport({ community }: { community: Community }) {
+  const state = useDataExport("hub", community.id, () => exportsClient.hub(community.id));
+  const latest = state.latest;
+  return (
+    <section aria-labelledby="hub-export-title">
+      <h2 id="hub-export-title">Export This Hub</h2>
+      <p>
+        Get a ZIP of the whole Hub: its details, its members and their roles, every Room with its
+        messages and threads, the board and its tasks, decisions and pins, the Workbench with every
+        version and annotation, and the files uploaded to the Hub. Direct messages are never
+        included. Only the Hub's owner can export it.
+      </p>
+      <ErrorNotice error={state.error?.message} retry={state.retry} />
+      {state.loading ? (
+        <InlineLoader label="Checking for an export…" />
+      ) : state.preparing ? (
+        <p role="status" className="alloy-form-feedback">
+          The export is being prepared. A large Hub can take a while. We'll notify you and email
+          you when it's ready.
+        </p>
+      ) : (
+        <>
+          {latest?.state === "ready" && latest.expiresAt && (
+            <p role="status" className="alloy-form-feedback">
+              The export from {exportDay(latest.completedAt || latest.requestedAt)} is ready
+              {exportContents(latest) ? `: ${exportContents(latest)}` : ""}. You can download it until{" "}
+              {exportDay(latest.expiresAt)}. After that the file is deleted.
+            </p>
+          )}
+          {latest?.state === "failed" && (
+            <p role="status" className="alloy-form-feedback">
+              The last export could not be finished. Nothing was lost. Start it again.
+            </p>
+          )}
+          {latest?.state === "expired" && <p>The last export has expired. You can make a new one.</p>}
+          <div className="alloy-actions">
+            {latest?.state === "ready" && (
+              <button type="button" className="alloy-primary" disabled={state.busy} onClick={() => state.download(latest.id)}>
+                Download Export
+              </button>
+            )}
+            <button
+              type="button"
+              className={latest?.state === "ready" ? "alloy-secondary" : "alloy-primary"}
+              disabled={state.busy}
+              onClick={state.begin}
+            >
+              {latest ? "Make a New Export" : "Start Export"}
+            </button>
+          </div>
+          {state.linkDays !== undefined && (
+            <p className="alloy-muted">
+              A finished export can be downloaded for {state.linkDays} days. It doesn't count
+              toward anyone's storage.
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 function CommunityAppearanceForm({
   community,
   done
@@ -520,7 +585,8 @@ export function CommunitySettings() {
       label: "Invitations",
       allowed: permissions.manageInvites
     },
-    { id: "rooms", label: "Rooms", allowed: permissions.manageRooms }
+    { id: "rooms", label: "Rooms", allowed: permissions.manageRooms },
+    { id: "export", label: "Export", allowed: permissions.owner }
   ];
   const active =
     section === "ownership"
@@ -615,6 +681,7 @@ export function CommunitySettings() {
                   />
                 )}
                 {section === "roles" && <RolesPanel community={community} done={done} />}
+                {section === "export" && <HubExport community={community} />}
                 {section === "invitations" && (
                   <Invitations
                     community={community}

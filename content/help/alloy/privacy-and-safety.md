@@ -58,6 +58,8 @@ Reports go to Foundry's moderators with a copy of the content as it was when you
 
 Access is checked on every request. When someone leaves a Hub, is removed from it, or loses a role, they stop seeing its Rooms, messages and files right away. A removed member needs a new invitation to come back. See [Hubs, Rooms and Threads](/help/alloy/hubs-rooms-and-threads) for Hub and Room settings.
 
+A Hub's owner can export the whole Hub as a file. That export includes what members wrote and uploaded in the Hub's Rooms, board and Workbench. It never includes direct messages. See [Export a Hub](/help/alloy/hubs-rooms-and-threads#export-a-hub).
+
 ## Files, Links and Builds
 
 - Uploaded files are inspected before they can be used. A file that fails inspection, such as one marked Threat Detected, can't be attached.

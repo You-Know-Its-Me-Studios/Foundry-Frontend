@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { SignedInDevices } from "../components/SignedInDevices";
 import { DangerZone } from "../components/DangerZone";
+import { AccountExport } from "../components/DataExport";
 import { AccountEmailChange } from "../components/AccountEmailChange";
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
@@ -178,6 +179,7 @@ export function AccountSettings() {
             </section>
             <ErrorBox error={task.error} />
             <SignedInDevices />
+            <AccountExport />
             <DangerZone />
             <p className="small muted account-help-line">
               Authenticator and recovery options are in{" "}

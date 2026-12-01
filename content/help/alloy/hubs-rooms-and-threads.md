@@ -69,6 +69,14 @@ Owners and managers open **Hub Settings**; other members see **Members & Info**.
 
 An invitation is a link that expires after 1 hour, 24 hours or 7 days, with a maximum number of uses and the roles new members get. Revoking it stops anyone from using it. Someone removed from a Hub needs a new invitation to return. Only the owner can transfer ownership or delete the Hub.
 
+## Export a Hub
+
+The Hub's owner can export the whole Hub. Open **Hub Settings**, choose **Export**, then **Start Export**. Alloy prepares it in the background and sends a notification and an email when it's ready. Come back to the same place and choose **Download Export**.
+
+The export is a ZIP file with the Hub's details, its members and their roles, every Room with its messages and threads, the board and its tasks, decisions and pins, the Workbench with every version and annotation, and the files uploaded to the Hub. It holds the records as JSON, the original files, a copy you can read in a browser, and a manifest with a checksum for everything. Direct messages are never included, and neither are members' email addresses, invite links, deleted messages or files that didn't pass Foundry's file checks.
+
+A finished export can be downloaded for 7 days and doesn't count toward anyone's storage. Only one export of a Hub can be in progress at a time. If the Hub gets a new owner, only the new owner can export it or download an export.
+
 ## GitHub in a Room
 
 A Hub owner can connect a Room to a GitHub repository webhook from the Room's settings, so pushes, pull requests and releases post in the Room. Writing a card's number, such as ALLOY-12, in a branch, commit message or pull request links that event to the card. Foundry never holds a GitHub token, so it can't change the repository.
