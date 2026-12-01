@@ -2270,3 +2270,59 @@
     min-height: 44px;
   }
 }
+
+/* Lessons are meant to use a 1240px frame (above), but the Foundry layout's rule for reading
+ * pages has the same weight and loads later, so the reader was held to 760px with the outline
+ * inside it: on a laptop the lesson text got a 470px column between two empty margins. */
+@media (min-width: 720px) {
+  .app-content .page-frame.learning-reader-page[data-layout="reading"],
+  .app-content .page-frame[data-layout="reading"]:has(> .learning-reader-page) {
+    max-width: 1240px;
+  }
+  /* In that wider frame the lesson's text keeps a reading measure. Pictures, video, code and
+   * exercises use the full column. */
+  .learning-reader-page
+    .course-reader-content
+    > .course-content
+    > :is(p, ul, ol, h2, h3, h4, blockquote) {
+    max-width: 76ch;
+  }
+}
+/* The outline toggle exists from 801px. It keeps its label on one line instead of being
+ * squeezed by the course title and progress beside it. */
+@media (min-width: 801px) {
+  .learning-reader-heading > .learning-outline-toggle {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+/* The enrol card's facts: a label ("AI Disclosure") keeps to one line and its value wraps beside
+ * it, instead of both being squeezed. */
+@media (min-width: 720px) {
+  .course-buy-specs dt {
+    flex: none;
+  }
+}
+
+/* Session, challenge and resource pages. Their body holds a gallery, a two-column outline and file
+ * lists, and is meant to fill its column (max-width: none above). The site's reading rule for
+ * .resource-body outranks that and held the whole body to 66 characters, so on a laptop the page
+ * used under half its width, with the outline squeezed beside a strip of text and an empty band
+ * next to the side card. From tablet width up the body fills its column again. */
+@media (min-width: 720px) {
+  .app-content[data-application="foundry"]
+    .foundry-page.learning-record-page
+    :is(.learning-session-composition, .learning-resource-composition)
+    > .resource-body {
+    max-width: none;
+  }
+}
+
+/* Learning Activity rows: a session's or challenge's summary keeps a reading measure on wide
+ * screens instead of running the length of the row in small text. */
+@media (min-width: 720px) {
+  .learning-activity-records p {
+    max-width: 76ch;
+  }
+}

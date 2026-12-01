@@ -682,6 +682,93 @@
   cursor: not-allowed;
 }
 
+/* Foundry's pinned action bars (course, product and project editors, store settings, account
+ * forms) sit at the bottom of the window, where the launcher floats, so the launcher covered their
+ * last button (Publish). While the launcher is on the page, a pinned bar keeps its right end clear
+ * for it. Past 1620px the bars end short of the launcher and need no room. */
+@media (min-width: 720px) and (max-width: 1619px) {
+  :root:has(.amity-floating-launcher[data-surface="foundry"])
+    :is(
+      .course-editor-footer,
+      .market-publish-bar,
+      .project-editor-footer,
+      .commerce-editor-footer,
+      .store-settings-bar,
+      .account-page-footer:has(> .account-save-footer[data-dirty])
+    ) {
+    padding-right: 94px;
+  }
+}
+/* Under 1024px that room would push a bar's buttons onto another line. There the launcher shows
+ * its mark alone beside a pinned bar, and the bar's buttons are a little narrower. */
+@media (min-width: 720px) and (max-width: 1023px) {
+  :root:has(
+      :is(
+        .course-editor-footer,
+        .market-publish-bar,
+        .project-editor-footer,
+        .commerce-editor-footer,
+        .store-settings-bar,
+        .account-save-footer[data-dirty]
+      )
+    )
+    .amity-floating-launcher[data-surface="foundry"] {
+    gap: 0;
+    padding: 8px 10px;
+  }
+  :root:has(
+      :is(
+        .course-editor-footer,
+        .market-publish-bar,
+        .project-editor-footer,
+        .commerce-editor-footer,
+        .store-settings-bar,
+        .account-save-footer[data-dirty]
+      )
+    )
+    .amity-floating-launcher[data-surface="foundry"]
+    > span {
+    display: none;
+  }
+  :root:has(.amity-floating-launcher[data-surface="foundry"])
+    :is(
+      .course-editor-footer,
+      .market-publish-bar,
+      .project-editor-footer,
+      .commerce-editor-footer,
+      .store-settings-bar,
+      .account-page-footer:has(> .account-save-footer[data-dirty])
+    ) {
+    padding-right: 28px;
+  }
+  :root:has(.amity-floating-launcher[data-surface="foundry"])
+    :is(
+      .course-editor-footer,
+      .market-publish-bar,
+      .project-editor-footer,
+      .commerce-editor-footer,
+      .store-settings-bar,
+      .account-page-footer:has(> .account-save-footer[data-dirty])
+    )
+    .button:not(.small, .large) {
+    padding-inline: 16px;
+  }
+}
+/* Under 960px the page margins are narrower, so the mark reaches further into the bar. */
+@media (min-width: 720px) and (max-width: 959px) {
+  :root:has(.amity-floating-launcher[data-surface="foundry"])
+    :is(
+      .course-editor-footer,
+      .market-publish-bar,
+      .project-editor-footer,
+      .commerce-editor-footer,
+      .store-settings-bar,
+      .account-page-footer:has(> .account-save-footer[data-dirty])
+    ) {
+    padding-right: 48px;
+  }
+}
+
 /* ---------- Mobile (<720px): Top-bar icon trigger + Full-screen sheet ---------- */
 @media (max-width: 719px) {
   .amity-floating-launcher {

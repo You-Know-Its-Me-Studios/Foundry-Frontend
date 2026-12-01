@@ -600,3 +600,21 @@
     transition: none;
   }
 }
+
+/* Browse by Product: four cards. From tablet width to small laptops they sit two by two, instead
+ * of three narrow cards with the fourth alone underneath. */
+@media (min-width: 720px) and (max-width: 1099px) {
+  .help-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The Browse button opens the article list as a drawer, which exists only under 861px. Wider than
+ * that the list is always on screen, so the button and the drawer's close button stay hidden: the
+ * shared button styles outranked the rule above that hides them. */
+@media (min-width: 861px) {
+  .help-docs .help-toolbar > .button.help-drawer-open,
+  .help-docs .help-sidebar .icon-button.help-drawer-close {
+    display: none;
+  }
+}

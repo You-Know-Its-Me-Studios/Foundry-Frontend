@@ -760,3 +760,25 @@
 .detail-jump-row {
   margin-top: 8px;
 }
+
+/* Save and Organize sit side by side only when both labels fit on one line. Where the sidebar
+ * column is narrower than that (tablet widths, and small laptops up to about 1130px) they stack
+ * instead of breaking "Save project" over two lines. */
+@media (min-width: 720px) {
+  .project-save-actions {
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  }
+}
+
+/* At tablet widths the profile's side boxes sit in a row of narrow columns under the page. The
+ * availability list puts each answer under its label there, instead of squeezing the answer into
+ * a 90px column beside it (eight lines, with words split). */
+@media (min-width: 720px) and (max-width: 1000px) {
+  .person-detail .profile-availability dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .person-detail .profile-availability dd + dt {
+    margin-top: 10px;
+  }
+}

@@ -823,3 +823,11 @@
     min-height: 44px;
   }
 }
+
+/* Wider than 900px the header is one row. The title keeps a readable share of it; when the row is
+ * short of room the action buttons wrap onto a second line instead of squeezing the title away. */
+@media (min-width: 901px) {
+  .course-workspace-identity {
+    min-width: min(100%, 320px);
+  }
+}

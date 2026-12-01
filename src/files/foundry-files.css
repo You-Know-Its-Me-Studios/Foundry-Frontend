@@ -292,3 +292,50 @@
     min-height: 44px;
   }
 }
+
+/* The file list as a table (wider than 760px). A long file name ran underneath the "In Use" label
+ * and the Keep button beside it instead of ending in an ellipsis. Under 1100px the Name column is
+ * too narrow to hold the name, the label and Keep on one line: the name was cut to three letters
+ * and Keep sat on top of the Type column. There the label and Keep take a second line under the
+ * name. */
+@media (min-width: 761px) {
+  .my-files[data-application="foundry"]
+    .my-files-table:not(.my-files-grid-table)
+    .file-name-action {
+    overflow: hidden;
+  }
+  .my-files[data-application="foundry"]
+    .my-files-table:not(.my-files-grid-table)
+    .file-name-action
+    > span {
+    display: block;
+  }
+}
+@media (min-width: 761px) and (max-width: 1099px) {
+  .my-files[data-application="foundry"] .my-files-table:not(.my-files-grid-table) .my-files-name {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .my-files[data-application="foundry"]
+    .my-files-table:not(.my-files-grid-table)
+    .my-files-name
+    > .file-name-action {
+    flex: 1 1 calc(100% - 48px);
+  }
+  .my-files[data-application="foundry"]
+    .my-files-table:not(.my-files-grid-table)
+    .my-files-name
+    > .file-name-action
+    + * {
+    margin-left: 48px;
+  }
+}
+/* Under 900px the Type column steps aside (as it does on phones) so the label and Keep fit one
+ * line under the name. */
+@media (min-width: 761px) and (max-width: 899px) {
+  .my-files[data-application="foundry"]
+    .my-files-table:not(.my-files-grid-table)
+    :is(th, td):nth-child(3) {
+    display: none;
+  }
+}

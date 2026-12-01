@@ -745,6 +745,79 @@
   }
 }
 
+/* Row facts: the labels are short ("Format", "Open roles", "Availability"), so their column was
+ * wider than it needs to be and values such as "Self-Paced Course", "Active Development" and
+ * "Limited Availability" broke onto two lines beside it. The column gives that room to the value. */
+@media (min-width: 720px) {
+  @container browse (min-width: 760px) {
+    .browse-facts > div {
+      grid-template-columns: minmax(76px, max-content) minmax(0, 1fr);
+    }
+  }
+  @container browse (min-width: 1100px) {
+    .browse-facts > div {
+      grid-template-columns: minmax(96px, max-content) minmax(0, 1fr);
+    }
+  }
+}
+
+/* Tablet widths (720px to 800px), where the filter line is a two-column grid. A list with no
+ * Filters button (Courses) left its menu indented beside an empty column: there the search, the
+ * menu and the count share one line, as they do on wider screens. With a Filters button, the
+ * button lines up with the menu itself when the menu carries its label above it. */
+@media (min-width: 720px) and (max-width: 800px) {
+  .app-content .browse-toolbar:has(.browse-search):not(:has(.browse-filter-toggle)) {
+    display: flex;
+  }
+  .app-content .browse-toolbar:has(.browse-search):not(:has(.browse-filter-toggle)) .browse-search {
+    width: auto;
+  }
+  .app-content .browse-toolbar:has(.browse-search):not(:has(.browse-filter-toggle)) .browse-sort {
+    flex-wrap: nowrap;
+  }
+  .app-content
+    .browse-toolbar:has(.browse-search):not(:has(.browse-filter-toggle))
+    .browse-sort
+    > span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .app-content
+    .browse-toolbar:has(.browse-search):not(:has(.browse-filter-toggle))
+    .browse-sort
+    select {
+    width: auto;
+    max-width: 230px;
+  }
+  .app-content
+    .browse-toolbar:has(.browse-search):not(:has(.browse-filter-toggle))
+    .browse-result-count {
+    width: auto;
+  }
+  .app-content .browse-toolbar:has(.browse-search) .browse-filter-toggle {
+    align-self: end;
+  }
+}
+
+/* Quick filters from tablet width up: the line no longer scrolls sideways with its last entries
+ * out of view. It is a little tighter under 900px, and wraps if a list ever outgrows one line. */
+@media (min-width: 720px) {
+  .browse-quick-filters {
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 720px) and (max-width: 899px) {
+  .browse-quick-filters {
+    column-gap: 16px;
+  }
+  .browse-quick-filters a {
+    font-size: 14px;
+  }
+}
+
 /* Tiles: the same listing as a card in a multi-column set (store pages, bookmarks, home). */
 .saved-gallery,
 .storefront-gallery,

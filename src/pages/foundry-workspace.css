@@ -2017,3 +2017,33 @@ body:has(.foundry-public-portfolio) {
   font-weight: 600;
   color: var(--text);
 }
+
+/* Long passages a member wrote (a project's scope on its management page, the message of an
+ * application or invitation) keep a reading measure from tablet width up, instead of running the
+ * whole width of the page in small text. */
+@media (min-width: 720px) {
+  .foundry-management .panel > p,
+  .recruitment-detail .panel p {
+    max-width: 76ch;
+  }
+}
+
+/* Recruitment filters: at tablet widths the two menus share one line instead of each taking its
+ * own, by giving up a little of their fixed width. */
+@media (min-width: 720px) and (max-width: 1099px) {
+  .recruitment-page .recruitment-filters,
+  .recruitment-page .recruitment-filters > .field {
+    display: flex;
+  }
+  .recruitment-page .recruitment-filters select {
+    width: clamp(180px, 28vw, 295px);
+  }
+}
+
+/* Portfolio Publishing: its one menu and button keep the 780px column the other account forms
+ * use, instead of a menu stretched across the whole page. */
+@media (min-width: 720px) {
+  .portfolio-publishing .panel > form.form-stack {
+    max-width: 780px;
+  }
+}

@@ -3203,3 +3203,78 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
     line-height: 1.45;
   }
 }
+
+/* Store headers from tablet width up: the buttons beside the store's name and description keep
+ * their size and their label on one line. They used to be squeezed until "Follow Creator" and
+ * "View Public Storefront" broke onto two lines. */
+@media (min-width: 720px) {
+  .commerce-store-identity > .button,
+  .commerce-studio-page .commerce-store-identity > .actions > .button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+/* My Store product rows. A later rule gave every width the six-column table, so between 901px and
+ * 1100px the row's parts were placed for three columns inside a six-column grid: the row sat in
+ * the left half and "New Release" broke over three lines. Under 1280px there is no room for six
+ * columns, so that range uses the three-part row (picture, details, actions). From 1280px the
+ * table's last column is wide enough for its three controls. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  .commerce-studio-product-labels {
+    display: none;
+  }
+  .commerce-studio-product {
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    gap: 6px 16px;
+  }
+  .commerce-studio-product > :is(.commerce-release-label, .badge) {
+    grid-column: 2;
+    grid-row: auto;
+  }
+  .commerce-studio-product > div:nth-child(3) {
+    grid-column: 2;
+  }
+  .commerce-studio-product > .actions {
+    grid-column: 3;
+    grid-row: 1 / 4;
+  }
+}
+@media (min-width: 1280px) {
+  .commerce-studio-product {
+    grid-template-columns: 112px minmax(220px, 1fr) 110px 110px 120px 320px;
+  }
+  .commerce-studio-product-labels {
+    grid-template-columns: minmax(0, 1fr) 110px 110px 120px 320px;
+  }
+}
+@media (min-width: 901px) {
+  .commerce-studio-product > .actions > .button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+/* Billing sections: explanatory paragraphs keep a reading measure instead of the full page width. */
+@media (min-width: 720px) {
+  .commerce-billing-page .billing-section > p {
+    max-width: 76ch;
+  }
+}
+
+/* Billing: the three plan cards. From 960px they share one row. From tablet width up to there two
+ * share a row and the third runs the full width beneath them, instead of sitting alone beside an
+ * empty slot. */
+@media (min-width: 720px) and (max-width: 959px) {
+  .commerce-billing-page .billing-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .commerce-billing-page .billing-summary > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 960px) {
+  .commerce-billing-page .billing-summary:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

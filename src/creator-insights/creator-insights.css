@@ -646,3 +646,20 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
     min-height: 44px;
   }
 }
+
+/* Analytics tabs from tablet width up: all seven fit one line down to 720px (tighter under 900px)
+ * instead of scrolling sideways with the last ones out of view; they wrap if they ever cannot. */
+@media (min-width: 720px) {
+  .creator-analytics-tabs {
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 720px) and (max-width: 899px) {
+  .creator-analytics-tabs {
+    gap: 2px;
+  }
+  .creator-analytics-tabs button {
+    padding-inline: 9px;
+    font-size: 0.86rem;
+  }
+}

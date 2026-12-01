@@ -269,3 +269,12 @@
     min-height: 44px;
   }
 }
+
+/* Personal Tokens: the sign-in confirmation is a password box and a button. From tablet width up
+ * it keeps the width of a sign-in form instead of stretching a password box across the page. The
+ * form that creates a token (the one with the "What It May Do" choices) keeps its own width. */
+@media (min-width: 720px) {
+  .agent-settings .panel > form.form-stack:not(:has(.agent-areas)) {
+    max-width: 420px;
+  }
+}
