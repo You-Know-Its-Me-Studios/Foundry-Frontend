@@ -8,12 +8,23 @@ import {
   type PlaySdkBoot,
 } from "./api";
 import {
+  kidsApi,
+  type KidProfileContext,
+  type WindDownState,
+} from "./kids/api";
+import {
   loadLocalControllerSettings,
   mergeControllerSettings,
   type PlayControllerSettings,
   type PlayGamepadActionDef,
   type PlayManifestGamepadConfig,
 } from "./controller";
+
+export type HostKidContext = {
+  sessionId: string;
+  profile: KidProfileContext;
+  initialWindDown: WindDownState;
+};
 
 export type SdkAchievementToast = { key: string; name: string; description: string; icon: string | null };
 export type SdkRoomInvite = { code: string; url: string };
@@ -49,6 +60,8 @@ export type PlaySdkHostCallbacks = {
   onActivity?: () => void;
   onSaveStatus?: (status: { saving: boolean; savedAt: number | null; error: string | null }) => void;
   onSaveConflicts?: (conflicts: PlaySaveConflict[]) => void;
+  onWindDownTuckIn?: () => void;
+  onFieldPanelPublished?: (info: { panelIndex: number }) => void;
 };
 
 export interface PlaySdkHostController {
@@ -56,6 +69,7 @@ export interface PlaySdkHostController {
   setPaused: (paused: boolean, reason?: "tab_hidden" | "host_overlay" | "demo" | "free-hours") => void;
   setMuted: (muted: boolean) => void;
   updateMeter: (meter: PlayMeterState) => void;
+  updateWindDown: (windDown: WindDownState) => void;
   updateControllerConfig: (settings: PlayControllerSettings) => void;
   sendRoomChat: (text: string, quick?: boolean) => boolean;
   sendVoiceStatus: (muted: boolean, speaking: boolean) => void;
@@ -105,12 +119,15 @@ export function createPlaySdkHost(opts: {
   initialGamepad?: PlayManifestGamepadConfig | null;
   initialController?: PlayControllerSettings;
   inviteCode: string | null;
+  kidContext?: HostKidContext | null;
   getFrame: () => HTMLIFrameElement | null;
   callbacks: PlaySdkHostCallbacks;
 }): PlaySdkHostController {
   let port: MessagePort | null = null;
   let destroyed = false;
   let currentMeter: PlayMeterState = opts.initialMeter;
+  let currentKidProfile: KidProfileContext | null = opts.kidContext?.profile || null;
+  let currentWindDown: WindDownState | null = opts.kidContext?.initialWindDown || null;
   let currentMuted = opts.initialMuted;
   let currentController: PlayControllerSettings = opts.initialController || loadLocalControllerSettings();
   let roomSocket: WebSocket | null = null;
@@ -118,6 +135,8 @@ export function createPlaySdkHost(opts: {
   let currentRoom: HostRoomSnapshot | null = null;
   const inFlightSaves = new Set<Promise<void>>();
   let lastSaveAt: number | null = null;
+  let ecdWindowStart = 0;
+  let ecdWindowCount = 0;
   let lastSaveError: string | null = null;
   let lastFailedSave: { slot: string; data: unknown; meta?: { label?: string; summary?: string } } | null = null;
   let saveFlushWaiters: Array<() => void> = [];
@@ -357,6 +376,24 @@ export function createPlaySdkHost(opts: {
         opts.callbacks.onOpenControllerRemapper?.();
       } else if (action === "input:activity") {
         opts.callbacks.onActivity?.();
+      } else if (action === "metrics:emitEvidence" && opts.kidContext) {
+        const now = Date.now();
+        if (now - ecdWindowStart >= 60_000) {
+          ecdWindowStart = now;
+          ecdWindowCount = 0;
+        }
+        if (ecdWindowCount < 60) {
+          ecdWindowCount++;
+          void kidsApi
+            .emitEvidence(opts.slug, { ...payload, sessionId: opts.kidContext.sessionId })
+            .then(res => {
+              if (currentKidProfile && res?.skillHints) {
+                currentKidProfile = { ...currentKidProfile, skillHints: res.skillHints };
+                post({ kind: "event", event: "kids:profile", data: { profile: currentKidProfile } });
+              }
+            })
+            .catch(() => {});
+        }
       } else if (action === "mp:setRoomState" && roomSocket?.readyState === WebSocket.OPEN) {
         roomSocket.send(JSON.stringify({ type: "set_room_state", patch: payload.patch }));
       } else if (action === "mp:setPlayerState" && roomSocket?.readyState === WebSocket.OPEN) {
@@ -460,6 +497,7 @@ export function createPlaySdkHost(opts: {
             break;
           }
           case "leaderboards:submit": {
+            if (opts.kidContext) throw new Error("Leaderboards are disabled in Kids Mode.");
             const res = await playSdkApi.submitScore(
               opts.slug,
               String(payload.boardKey || ""),
@@ -470,6 +508,7 @@ export function createPlaySdkHost(opts: {
             break;
           }
           case "leaderboards:top": {
+            if (opts.kidContext) throw new Error("Leaderboards are disabled in Kids Mode.");
             const res = await playSdkApi.topScores(
               opts.slug,
               String(payload.boardKey || ""),
@@ -480,6 +519,7 @@ export function createPlaySdkHost(opts: {
             break;
           }
           case "leaderboards:me": {
+            if (opts.kidContext) throw new Error("Leaderboards are disabled in Kids Mode.");
             const res = await playSdkApi.myRank(
               opts.slug,
               String(payload.boardKey || ""),
@@ -489,29 +529,37 @@ export function createPlaySdkHost(opts: {
             break;
           }
           case "demo:openPurchase": {
+            if (opts.kidContext) {
+              reply(reqId, true, { purchased: false, blockedByKidGuard: true });
+              break;
+            }
             const purchased = await opts.callbacks.onOpenPurchase();
             reply(reqId, true, { purchased });
             break;
           }
           case "mp:listRooms": {
+            if (opts.kidContext) throw new Error("Public multiplayer is disabled in Kids Mode. Use sdk.coPlay.");
             const mode = typeof payload.mode === "string" ? payload.mode : typeof payload.bucket === "string" ? payload.bucket : undefined;
             const res = await playSdkApi.listRooms(opts.slug, mode);
             reply(reqId, true, res);
             break;
           }
           case "mp:createRoom": {
+            if (opts.kidContext) throw new Error("Public multiplayer is disabled in Kids Mode. Use sdk.coPlay.");
             const created = await playSdkApi.createRoom(opts.slug, payload);
             const welcome = await connectRoom(created.wsUrl, created.code);
             reply(reqId, true, welcome);
             break;
           }
           case "mp:joinRoom": {
+            if (opts.kidContext) throw new Error("Public multiplayer is disabled in Kids Mode. Use sdk.coPlay.");
             const joined = await playSdkApi.joinRoom(opts.slug, String(payload.code || ""), !!payload.asSpectator);
             const welcome = await connectRoom(joined.wsUrl, joined.code);
             reply(reqId, true, welcome);
             break;
           }
           case "mp:quickJoin": {
+            if (opts.kidContext) throw new Error("Public multiplayer is disabled in Kids Mode. Use sdk.coPlay.");
             const joined = await playSdkApi.quickJoin(opts.slug, payload);
             const welcome = await connectRoom(joined.wsUrl, joined.code);
             reply(reqId, true, welcome);
@@ -523,11 +571,74 @@ export function createPlaySdkHost(opts: {
             break;
           }
           case "mp:openInviteDialog": {
+            if (opts.kidContext) throw new Error("Public invite dialogs are disabled in Kids Mode.");
             if (!activeRoomCode) throw new Error("Join or create a room before inviting players.");
             const basePath = window.location.pathname.replace(/\/play\/?$/, "");
             const url = `${window.location.origin}${basePath}?room=${encodeURIComponent(activeRoomCode)}`;
             opts.callbacks.onOpenInvite({ code: activeRoomCode, url });
             reply(reqId, true, { code: activeRoomCode, url });
+            break;
+          }
+          case "kids:getProfile": {
+            reply(reqId, true, currentKidProfile);
+            break;
+          }
+          case "windDown:completeTuckIn": {
+            if (!opts.kidContext) {
+              reply(reqId, true, { saved: true });
+              break;
+            }
+            if (inFlightSaves.size > 0) await Promise.allSettled([...inFlightSaves]);
+            await kidsApi.heartbeat(opts.slug, {
+              sessionId: opts.kidContext.sessionId,
+              seconds: 0,
+              tuckInCompleted: true,
+            });
+            opts.callbacks.onWindDownTuckIn?.();
+            reply(reqId, true, { saved: !lastSaveError });
+            break;
+          }
+          case "artifacts:publishPanel": {
+            if (!opts.kidContext) throw new Error("Field Comic panels are available only in Kids Mode.");
+            const res = await kidsApi.publishPanel(opts.slug, {
+              ...payload,
+              sessionId: opts.kidContext.sessionId,
+            });
+            opts.callbacks.onFieldPanelPublished?.({ panelIndex: res.panelIndex });
+            reply(reqId, true, { ok: res.ok, panelIndex: res.panelIndex });
+            break;
+          }
+          case "coPlay:createRoom": {
+            if (!opts.kidContext) throw new Error("Household Co-Play is available only in Kids Mode.");
+            const created = await kidsApi.kidCreateCoPlayRoom(
+              opts.slug,
+              payload.initialState as Record<string, unknown> | undefined,
+            );
+            const welcome = await connectRoom(created.wsUrl, created.code);
+            reply(reqId, true, welcome);
+            break;
+          }
+          case "coPlay:joinRoom": {
+            if (!opts.kidContext) throw new Error("Household Co-Play is available only in Kids Mode.");
+            const joined = await kidsApi.kidJoinCoPlayRoom(opts.slug, String(payload.code || ""));
+            const welcome = await connectRoom(joined.wsUrl, joined.code);
+            reply(reqId, true, welcome);
+            break;
+          }
+          case "coPlay:getBreadcrumbs": {
+            if (!opts.kidContext) {
+              reply(reqId, true, []);
+              break;
+            }
+            const res = await kidsApi.kidBreadcrumbs(opts.slug);
+            reply(reqId, true, res.items);
+            break;
+          }
+          case "coPlay:ackBreadcrumb": {
+            if (opts.kidContext) {
+              await kidsApi.ackKidBreadcrumb(String(payload.id || ""));
+            }
+            reply(reqId, true, { acknowledged: true });
             break;
           }
           default:
@@ -559,14 +670,18 @@ export function createPlaySdkHost(opts: {
         const bootState = {
           protocol: 1,
           slug: opts.slug,
-          isDemo: opts.mode === "demo",
+          isDemo: opts.kidContext ? false : opts.mode === "demo",
           meter: meterSnapshot,
           system: detectSystemHints(currentMuted),
-          player: boot?.player || { isSignedIn: false, id: "fp_guest", displayName: "Guest", avatarUrl: null },
+          player: boot?.player || { isSignedIn: false, id: "fp_guest", displayName: currentKidProfile?.nickname || "Guest", avatarUrl: null },
           unlockedAchievements: boot?.unlockedAchievements || [],
-          pendingInviteCode: opts.inviteCode,
+          pendingInviteCode: opts.kidContext ? null : opts.inviteCode,
           gamepad: boot?.gamepad || opts.initialGamepad || null,
           controller: currentController,
+          kidProfile: currentKidProfile,
+          windDown: currentWindDown
+            ? { phase: currentWindDown.phase, remainingSeconds: currentWindDown.remainingSeconds }
+            : null,
         };
         frame.contentWindow.postMessage({ type: "foundry-play:init", protocol: 1, bootState }, opts.gamesOrigin, [channel.port2]);
       });
@@ -587,6 +702,14 @@ export function createPlaySdkHost(opts: {
         kind: "event",
         event: "meter:update",
         data: { kind: meter.kind, remainingSeconds: "remaining" in meter ? meter.remaining : null },
+      });
+    },
+    updateWindDown(windDown) {
+      currentWindDown = windDown;
+      post({
+        kind: "event",
+        event: "windDown:phase",
+        data: { phase: windDown.phase, remainingSeconds: windDown.remainingSeconds },
       });
     },
     updateControllerConfig(settings) {

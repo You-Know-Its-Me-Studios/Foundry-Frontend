@@ -43,6 +43,7 @@ interface LaunchGrant {
   entry: string;
   advanced: boolean;
   public?: boolean;
+  sensors?: { mic?: boolean; cam?: boolean; motion?: boolean };
   exp: number;
   origin: string;
 }
@@ -383,6 +384,12 @@ async function playGame(
         : "private, max-age=31536000, immutable, no-transform",
   );
   headers.set("Content-Security-Policy", `${playPolicy}; frame-ancestors ${grant.origin}`);
+  if (page && grant.sensors) {
+    headers.set(
+      "Permissions-Policy",
+      `camera=${grant.sensors.cam ? "(self)" : "()"}, microphone=${grant.sensors.mic ? "(self)" : "()"}, accelerometer=${grant.sensors.motion ? "(self)" : "()"}, gyroscope=${grant.sensors.motion ? "(self)" : "()"}, geolocation=(), payment=(), usb=()`,
+    );
+  }
   if (grant.advanced) {
     headers.set("Cross-Origin-Opener-Policy", "same-origin");
     headers.set("Cross-Origin-Embedder-Policy", "require-corp");
@@ -536,7 +543,7 @@ export default {
       "Cross-Origin-Resource-Policy": "cross-origin",
       "Origin-Agent-Cluster": "?1",
       "Permissions-Policy":
-        "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        "camera=(), microphone=(), accelerometer=(), gyroscope=(), geolocation=(), payment=(), usb=()",
     };
     if (!["GET", "HEAD"].includes(request.method))
       return new Response("Method Not Allowed", {

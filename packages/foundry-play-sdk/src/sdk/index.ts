@@ -1,4 +1,6 @@
 import type {
+  EcdEvidenceEvent,
+  FieldComicPanelInput,
   FoundryPlaySdk,
   GamepadActionDef,
   GamepadBinding,
@@ -11,11 +13,13 @@ import type {
   GamepadStickId,
   GamepadStickState,
   InputModule,
+  KidProfileContext,
   LeaderboardEntry,
   LeaderboardScope,
   MeterState,
   MultiplayerPlayer,
   MultiplayerRoom,
+  ParentBreadcrumb,
   PauseReason,
   PlayerIdentity,
   PublicRoomSummary,
@@ -25,6 +29,7 @@ import type {
   SaveSlotMeta,
   SystemHints,
   Unsubscribe,
+  WindDownState,
 } from "./types";
 
 export * from "./types";
@@ -40,6 +45,8 @@ interface BootState {
   pendingInviteCode: string | null;
   gamepad?: { enabled?: boolean; deadzone?: number; actions?: GamepadActionDef[] } | null;
   controller?: GamepadControllerConfig | null;
+  kidProfile?: KidProfileContext | null;
+  windDown?: WindDownState | null;
 }
 
 const MAX_MSG_BYTES = 4096;
@@ -591,6 +598,11 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
 
   const initialCtrl = boot.controller || (port ? defaultCtrlConfig(boot.gamepad?.deadzone ?? 0.15) : loadStandaloneCtrl(boot.gamepad?.deadzone ?? 0.15));
   const inputMod = createInputModule(boot.slug, boot.gamepad, initialCtrl, notify, inputConfigEmitter);
+  let kidProfile: KidProfileContext | null = boot.kidProfile || null;
+  let windDown: WindDownState = boot.windDown || { phase: "active", remainingSeconds: null };
+  const windDownEmitter = createEmitter<[WindDownState]>();
+  let ecdWindow = 0;
+  let ecdCount = 0;
 
   if (port) {
     port.onmessage = event => {
@@ -622,6 +634,14 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
             remainingSeconds: typeof data.remainingSeconds === "number" ? data.remainingSeconds : null,
           };
           meterEmitter.emit(meter);
+        } else if (ev === "windDown:phase") {
+          windDown = {
+            phase: (data.phase as WindDownState["phase"]) || windDown.phase,
+            remainingSeconds: typeof data.remainingSeconds === "number" ? data.remainingSeconds : null,
+          };
+          windDownEmitter.emit(windDown);
+        } else if (ev === "kids:profile" && data.profile) {
+          kidProfile = data.profile as KidProfileContext;
         } else if (ev === "input:config") {
           inputMod.applyConfig(data as unknown as GamepadControllerConfig);
         } else if (ev === "mp:room_state") {
@@ -675,6 +695,7 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
 
   const sdk: FoundryPlaySdk = {
     protocol: 1,
+    protocolVersion: 2,
     slug: boot.slug,
     lifecycle: {
       loadingProgress(progress) {
@@ -703,8 +724,9 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
         notify("demo:triggerEnd", {});
       },
       async openPurchaseModal() {
+        if (kidProfile) return { purchased: false, blockedByKidGuard: true };
         if (!port) return { purchased: false };
-        return rpc<{ purchased: boolean }>("demo:openPurchase", {});
+        return rpc<{ purchased: boolean; blockedByKidGuard?: boolean }>("demo:openPurchase", {});
       },
     },
     system: {
@@ -846,6 +868,64 @@ function buildSdk(boot: BootState, port: MessagePort | null): FoundryPlaySdk {
         return rpc<{ code: string; url: string }>("mp:openInviteDialog", {});
       },
       local: createLocalGamepadHelper(),
+    },
+    kids: {
+      isKidSession: () => Boolean(kidProfile),
+      getProfile: () =>
+        kidProfile
+          ? {
+              ...kidProfile,
+              approvedAgeBands: [...kidProfile.approvedAgeBands],
+              skillHints: { ...kidProfile.skillHints },
+              allowedSensors: { ...kidProfile.allowedSensors },
+            }
+          : null,
+    },
+    windDown: {
+      getPhase: () => ({ ...windDown }),
+      onPhase: cb => windDownEmitter.on(cb),
+      async completeTuckIn() {
+        await flushAllSaves();
+        if (!port) return { saved: true };
+        return rpc<{ saved: boolean }>("windDown:completeTuckIn", {});
+      },
+    },
+    metrics: {
+      emitEvidence(evt: EcdEvidenceEvent) {
+        if (!port) return;
+        const now = Date.now();
+        if (now - ecdWindow >= 60_000) {
+          ecdWindow = now;
+          ecdCount = 0;
+        }
+        if (ecdCount >= 60) return;
+        ecdCount++;
+        notify("metrics:emitEvidence", evt as unknown as Record<string, unknown>);
+      },
+    },
+    artifacts: {
+      async publishPanel(panel: FieldComicPanelInput) {
+        if (!port) return { ok: true, panelIndex: panel.panelIndex };
+        return rpc<{ ok: boolean; panelIndex: number }>("artifacts:publishPanel", panel as unknown as Record<string, unknown>);
+      },
+    },
+    coPlay: {
+      async createHouseholdRoom(opts?: { initialState?: Record<string, unknown> }) {
+        const snap = await rpc<Record<string, unknown>>("coPlay:createRoom", (opts || {}) as Record<string, unknown>);
+        return createRoomHandle(snap, notify, rpc, mpBus);
+      },
+      async joinHouseholdRoom(code: string) {
+        const snap = await rpc<Record<string, unknown>>("coPlay:joinRoom", { code });
+        return createRoomHandle(snap, notify, rpc, mpBus);
+      },
+      async getBreadcrumbs() {
+        if (!port) return [] as ParentBreadcrumb[];
+        return rpc<ParentBreadcrumb[]>("coPlay:getBreadcrumbs", {});
+      },
+      async ackBreadcrumb(id: string) {
+        if (!port) return;
+        await rpc("coPlay:ackBreadcrumb", { id });
+      },
     },
     input: inputMod.api,
   };

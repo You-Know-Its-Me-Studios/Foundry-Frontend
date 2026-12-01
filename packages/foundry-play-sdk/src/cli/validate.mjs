@@ -120,12 +120,15 @@ const ALLOWED_MANIFEST_TOP_KEYS = new Set([
   "version",
   "entry",
   "engine",
+  "audience",
+  "learningDomains",
   "display",
   "inputs",
   "multiplayer",
   "capabilities",
   "sdk",
 ]);
+const ALLOWED_KIDS_AGE_BANDS = new Set(["2-4", "4-6", "6-8"]);
 const ALLOWED_ENGINES = new Set([
   "vanilla", "phaser", "threejs", "pixijs", "kaplay", "babylon",
   "unity", "godot", "gamemaker", "defold", "wasm", "other",
@@ -144,10 +147,25 @@ function validateManifestObject(raw) {
   }
   for (const key of Object.keys(raw)) {
     if (!ALLOWED_MANIFEST_TOP_KEYS.has(key)) {
-      errors.push(`Unknown manifest property "${key}" (see https://play.joinfoundry.xyz/schemas/play-manifest-v1.json).`);
+      errors.push(`Unknown manifest property "${key}" (see https://play.joinfoundry.xyz/schemas/play-manifest-v2.json).`);
     }
   }
-  if (raw.schemaVersion !== 1) errors.push("schemaVersion must be 1.");
+  if (raw.schemaVersion !== 1 && raw.schemaVersion !== 2) errors.push("schemaVersion must be 1 or 2.");
+  if (raw.audience?.branch === "kids") {
+    if (raw.schemaVersion !== 2) errors.push("Kids-branch manifests require schemaVersion 2.");
+    if (!Array.isArray(raw.audience.ageBands) || raw.audience.ageBands.length === 0 || !raw.audience.ageBands.every(b => ALLOWED_KIDS_AGE_BANDS.has(b))) {
+      errors.push("audience.ageBands must include at least one valid band (2-4, 4-6, 6-8).");
+    }
+    if (Array.isArray(raw.sdk?.features) && raw.sdk.features.includes("leaderboards")) {
+      errors.push("Kids-branch manifests cannot include leaderboards in sdk.features.");
+    }
+    if (raw.capabilities?.localMicDSP && !raw.inputs?.sensorFallbacks?.local_mic_dsp) {
+      errors.push("Kids-branch manifests with capabilities.localMicDSP must specify inputs.sensorFallbacks.local_mic_dsp.");
+    }
+    if (raw.capabilities?.localVision && !raw.inputs?.sensorFallbacks?.local_vision) {
+      errors.push("Kids-branch manifests with capabilities.localVision must specify inputs.sensorFallbacks.local_vision.");
+    }
+  }
   if (typeof raw.name !== "string" || raw.name.trim().length < 2 || raw.name.length > 120) {
     errors.push("name must be 2-120 characters.");
   }

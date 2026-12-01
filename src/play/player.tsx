@@ -31,7 +31,22 @@ import {
 
 /** The game's frame: scripts and its own storage, pointer lock, and nothing that reaches Play. */
 const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock";
-const allowFor = (advanced: boolean) => `fullscreen; gamepad; autoplay${advanced ? "; cross-origin-isolated" : ""}`;
+const allowFor = (
+  advanced: boolean,
+  allowedSensors?: { localMicDSP?: boolean; localVision?: boolean; motionSensors?: boolean },
+) => {
+  const parts = [
+    "fullscreen",
+    "gamepad",
+    "autoplay",
+    ...(advanced ? ["cross-origin-isolated"] : []),
+    allowedSensors?.localMicDSP ? "microphone" : "microphone 'none'",
+    allowedSensors?.localVision ? "camera" : "camera 'none'",
+    allowedSensors?.motionSensors ? "accelerometer" : "accelerometer 'none'",
+    allowedSensors?.motionSensors ? "gyroscope" : "gyroscope 'none'",
+  ];
+  return parts.join("; ");
+};
 /** Input counts as play for this long. */
 const ACTIVE_MS = 60_000;
 const BEAT_MS = 60_000;
@@ -715,11 +730,13 @@ export function GameFrame({
   launch,
   title,
   frame,
+  allowedSensors,
   onLoad,
 }: {
-  launch: PlayLaunch;
+  launch: Pick<PlayLaunch, "url" | "advanced">;
   title: string;
   frame: RefObject<HTMLIFrameElement | null>;
+  allowedSensors?: { localMicDSP?: boolean; localVision?: boolean; motionSensors?: boolean };
   onLoad?: () => void;
 }) {
   return (
@@ -729,7 +746,7 @@ export function GameFrame({
       src={launch.url}
       title={title}
       sandbox={SANDBOX}
-      allow={allowFor(launch.advanced)}
+      allow={allowFor(launch.advanced, allowedSensors)}
       allowFullScreen
       referrerPolicy="no-referrer"
       onLoad={() => {

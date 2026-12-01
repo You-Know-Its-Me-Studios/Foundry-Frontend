@@ -30,6 +30,7 @@ import { authClient } from "../services/api";
 import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { durationLabel, playApi, type PlayMe } from "./api";
+import { kidsApi } from "./kids/api";
 import { PlayEmpty, PlayLoader, PlayWordmark } from "./brand";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { PlaySurface } from "./surface";
@@ -48,6 +49,7 @@ const MfaChallenge = lazy(() =>
   import("../pages/Security").then(module => ({ default: module.MfaChallenge }))
 );
 const PlayHome = lazy(() => import("./PlayPages").then(module => ({ default: module.PlayHome })));
+const PlayKids = lazy(() => import("./kids/KidsApp").then(module => ({ default: module.KidsApp })));
 const PlayBrowse = lazy(() =>
   import("./PlayPages").then(module => ({ default: module.PlayBrowse }))
 );
@@ -293,6 +295,9 @@ function ArcadeBottomDock() {
           </div>
           <FamilySwitchProduct current="play" onSelect={() => setMenuOpen(false)} />
           <div className="play-menu-links">
+            <Link role="menuitem" to={playPath("/kids/parent")}>
+              Foundry Play Kids (Parents)
+            </Link>
             <Link role="menuitem" to={playPath("/account")}>
               Play Account &amp; Pass
             </Link>
@@ -543,7 +548,30 @@ export function PlayApp() {
   const [me, setMe] = useState<PlayMe | null>(null);
   const [version, setVersion] = useState(0);
   const location = useLocation();
+  const navigate = useNavigate();
   const reload = useCallback(() => setVersion(value => value + 1), []);
+
+  const isFullscreenPlayer = /\/games\/[^/]+\/play$/.test(location.pathname);
+  const isKidsRoute = /^\/(?:play\/)?kids(?:\/|$)/i.test(location.pathname);
+  const isStudioRoute = /^\/(?:play\/)?studio(?:\/|$)/i.test(location.pathname);
+
+  // Enforce Kids Mode boundary in the browser: if an active or paused Kid Session is present,
+  // redirect out of adult Play back into /kids so children cannot browse adult storefronts (H1).
+  useEffect(() => {
+    if (isKidsRoute) return;
+    let cancelled = false;
+    void kidsApi
+      .session()
+      .then(s => {
+        if (!cancelled && (s.state === "active" || s.state === "paused")) {
+          navigate(playPath("/kids"), { replace: true });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isKidsRoute, location.pathname, navigate]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -556,9 +584,6 @@ export function PlayApp() {
     return () => controller.abort();
   }, [account?.email, version]);
 
-  const isFullscreenPlayer = /\/games\/[^/]+\/play$/.test(location.pathname);
-  const isStudioRoute = /^\/(?:play\/)?studio(?:\/|$)/i.test(location.pathname);
-
   // The document's surface (arcade or Studio) and theme follow the route before paint.
   useLayoutEffect(() => {
     (
@@ -570,12 +595,28 @@ export function PlayApp() {
 
   useEffect(() => {
     if (isFullscreenPlayer) return;
-    if (isStudioRoute) {
+    if (isKidsRoute) {
+      document.title = "Foundry Play Kids";
+    } else if (isStudioRoute) {
       document.title = "Foundry Play Studio";
     } else if (!/^\/(?:play\/)?games\/[^/]+/i.test(location.pathname)) {
       document.title = "Foundry Play";
     }
-  }, [isFullscreenPlayer, isStudioRoute, location.pathname]);
+  }, [isFullscreenPlayer, isKidsRoute, isStudioRoute, location.pathname]);
+
+  if (isKidsRoute) {
+    return (
+      <PlaySurface.Provider value>
+        <MeContext.Provider value={{ me, reload }}>
+          <Suspense fallback={<PlayLoader page label="Loading Foundry Play Kids…" />}>
+            <Routes>
+              <Route path="kids/*" element={<PlayKids />} />
+            </Routes>
+          </Suspense>
+        </MeContext.Provider>
+      </PlaySurface.Provider>
+    );
+  }
 
   if (isFullscreenPlayer) {
     return (

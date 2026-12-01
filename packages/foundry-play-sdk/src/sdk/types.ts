@@ -235,8 +235,83 @@ export interface InputModule {
   onGamepadChange(cb: (pads: ConnectedGamepadInfo[]) => void): Unsubscribe;
 }
 
+export type KidAgeBand = "2-4" | "4-6" | "6-8";
+export type WindDownPhase = "active" | "golden_hour" | "twilight" | "tuck_in";
+
+export interface KidSkillHints {
+  subitizingMax: number;
+  readingStage: "pre_alphabetic" | "partial_alphabetic" | "full_alphabetic" | "consolidated";
+  causalLevel: number;
+  inhibitionLevel: number;
+  empathyLevel: number;
+  logicLevel: number;
+}
+
+export interface KidAllowedSensors {
+  localMicDSP: boolean;
+  localVision: boolean;
+  motionSensors: boolean;
+}
+
+export interface KidProfileContext {
+  kidId: string;
+  nickname: string;
+  avatarId: string;
+  ageBand: KidAgeBand;
+  approvedAgeBands: KidAgeBand[];
+  skillHints: KidSkillHints;
+  allowedSensors: KidAllowedSensors;
+}
+
+export interface WindDownState {
+  phase: WindDownPhase;
+  remainingSeconds: number | null;
+}
+
+export interface EcdEvidenceEvent {
+  domain: string;
+  construct: string;
+  outcome: string;
+  difficulty: number;
+  latencyMs: number;
+  scaffoldingLevel: 0 | 1 | 2 | 3;
+  strategyTag:
+    | "systematic"
+    | "exploratory"
+    | "impulsive"
+    | "persistent_retry"
+    | "reflective_pause"
+    | "collaborative"
+    | "creative_remix";
+  channel?:
+    | "voice"
+    | "music"
+    | "physics_building"
+    | "storytelling"
+    | "pet_teaching"
+    | "embodied_motion"
+    | "social_coplay";
+}
+
+export interface FieldComicPanelInput {
+  panelIndex: 0 | 1 | 2 | 3;
+  imageDataUrl: string;
+  momentTag: "breakthrough" | "surprise_clue" | "creation" | "teamwork" | "calm_tuck_in" | "discovery" | "counterexample";
+  domain: string;
+  subjectTag: string;
+}
+
+export interface ParentBreadcrumb {
+  id: string;
+  clueKind: "treasure" | "riddle" | "cheer" | "challenge";
+  clueIcon: string;
+  clueText: string;
+  createdAt: string;
+}
+
 export interface FoundryPlaySdk {
   readonly protocol: 1;
+  readonly protocolVersion: 2;
   readonly slug: string;
   readonly lifecycle: {
     loadingProgress(progress: number): void;
@@ -254,7 +329,7 @@ export interface FoundryPlaySdk {
     isDemo(): boolean;
     getRemainingSeconds(): number | null;
     triggerDemoEnd(): void;
-    openPurchaseModal(): Promise<{ purchased: boolean }>;
+    openPurchaseModal(): Promise<{ purchased: boolean; blockedByKidGuard?: boolean }>;
   };
   readonly system: {
     getHints(): SystemHints;
@@ -292,6 +367,27 @@ export interface FoundryPlaySdk {
     quickJoin(opts?: QuickJoinOptions): Promise<MultiplayerRoom>;
     openInviteDialog(): Promise<{ code: string; url: string }>;
     readonly local: LocalMultiplayerHelper;
+  };
+  readonly kids: {
+    isKidSession(): boolean;
+    getProfile(): KidProfileContext | null;
+  };
+  readonly windDown: {
+    getPhase(): WindDownState;
+    onPhase(cb: (state: WindDownState) => void): Unsubscribe;
+    completeTuckIn(): Promise<{ saved: boolean }>;
+  };
+  readonly metrics: {
+    emitEvidence(evt: EcdEvidenceEvent): void;
+  };
+  readonly artifacts: {
+    publishPanel(panel: FieldComicPanelInput): Promise<{ ok: boolean; panelIndex: number }>;
+  };
+  readonly coPlay: {
+    createHouseholdRoom(opts?: { initialState?: Record<string, unknown> }): Promise<MultiplayerRoom>;
+    joinHouseholdRoom(code: string): Promise<MultiplayerRoom>;
+    getBreadcrumbs(): Promise<ParentBreadcrumb[]>;
+    ackBreadcrumb(id: string): Promise<void>;
   };
   readonly input: InputModule;
 }
