@@ -6,7 +6,7 @@
       "description": "Accounts, profiles, projects, learning, the Marketplace and memberships.",
       "groups": [
         { "title": "Getting Started", "articles": ["how-it-works", "create-an-account"] },
-        { "title": "Account and Security", "articles": ["account-and-sign-in", "two-factor-authentication", "identity-verification", "security-and-trust"] },
+        { "title": "Account and Security", "articles": ["account-and-sign-in", "two-factor-authentication", "passkeys", "identity-verification", "security-and-trust"] },
         { "title": "Profiles", "articles": ["profiles-and-proofline"] },
         { "title": "Projects and Collaboration", "articles": ["projects-and-collaboration", "openings-applications-and-offers"] },
         { "title": "Learning", "articles": ["courses", "sessions-and-challenges"] },

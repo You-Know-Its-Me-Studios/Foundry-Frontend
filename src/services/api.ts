@@ -21,6 +21,12 @@ import type { AccountDeletionStatus } from "../domain/account-deletion";
 import type { FoundryServices } from "./contracts";
 import type { AccountIdentity } from "../domain/identity";
 import {
+  requestPasskey,
+  type PublicKeyCredentialCreationOptionsJSON,
+  type PublicKeyCredentialRequestOptionsJSON,
+  type RegistrationResponseJSON
+} from "./webauthn";
+import {
   API_ROOT,
   captureReadOptions,
   fetchJsonWithRecovery,
@@ -77,6 +83,15 @@ export type MfaEnrollment = {
   replacing: boolean;
 };
 export type MfaEnrollmentStart = MfaEnrollment | { confirmationRequired: true };
+export type Passkey = { id: string; name: string; createdAt: string; lastUsedAt?: string };
+/** Adding a passkey, or removing the one named. */
+export type PasskeyChange = { action: "add" } | { action: "remove"; id: string };
+export type PasskeyStatus = {
+  passkeys: Passkey[];
+  limit: number;
+  /** A change waiting for the member to confirm their sign-in. */
+  pending?: PasskeyChange;
+};
 export type PendingRegistration = { registrationId: string; email: string; expiresAt: string };
 export type LoginResult =
   | { profileId: string; emailVerified: boolean; next?: string; mfaRequired?: false }
@@ -329,7 +344,7 @@ export async function request<T = void>(
     }
     if (
       method !== "GET" &&
-      /^\/auth\/(?:login|sso|register|logout|reset-password|password|registration|alloy\/email\/confirm|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
+      /^\/auth\/(?:login|sso|register|logout|reset-password|password|registration|alloy\/email\/confirm|passkeys\/authentication\/verify|mfa\/(?:enrollment\/confirm|recovery-codes|disable|challenge|cancel))$/.test(
         path
       )
     )
@@ -720,6 +735,61 @@ export const authClient = {
     next: "/workspace/security" | "/workspace/account" | "/workspace/agents" = "/workspace/security"
   ) =>
     `${API_BASE}/auth/${provider}?${new URLSearchParams({ app: currentApplication(), reauth: "true", next: safeApplicationDestination(next, currentApplication()) })}`,
+  passkeys: {
+    status: () => request<PasskeyStatus>("/auth/passkeys"),
+    /** States the change wanted. `confirmationRequired` means the sign-in must be confirmed first;
+     * the change then waits with this session. */
+    change: (change: PasskeyChange) =>
+      request<{ confirmationRequired: boolean }>("/auth/passkeys/change", "POST", change),
+    cancelChange: () => request("/auth/passkeys/change/cancel", "POST"),
+    /** What the browser needs to create a passkey. An account with an authenticator sends a
+     * code from it, or a recovery code. */
+    async registrationOptions(code?: string) {
+      const result = await request<{ options: PublicKeyCredentialCreationOptionsJSON }>(
+        "/auth/passkeys/registration/options",
+        "POST",
+        { code }
+      );
+      return result.options;
+    },
+    async register(name: string, response: RegistrationResponseJSON) {
+      const result = await request<{ passkey: Passkey }>(
+        "/auth/passkeys/registration/verify",
+        "POST",
+        { name, response }
+      );
+      return result.passkey;
+    },
+    async rename(id: string, name: string) {
+      const result = await request<{ passkey: Passkey }>(
+        `/auth/passkeys/${encodeURIComponent(id)}`,
+        "PATCH",
+        { name }
+      );
+      return result.passkey;
+    },
+    remove: (id: string) => request(`/auth/passkeys/${encodeURIComponent(id)}`, "DELETE"),
+    /** Signs in with a passkey this device holds: the same result as `login`. */
+    async signIn(next?: string) {
+      const application = currentApplication();
+      const { options } = await request<{ options: PublicKeyCredentialRequestOptionsJSON }>(
+        "/auth/passkeys/authentication/options",
+        "POST",
+        undefined,
+        { application }
+      );
+      const response = await requestPasskey(options);
+      const value = await request<LoginResult>(
+        "/auth/passkeys/authentication/verify",
+        "POST",
+        { response, ...(next ? { next: safeApplicationDestination(next, application) } : {}) },
+        { application }
+      );
+      clearPendingSave();
+      await reinitialize(application);
+      return value;
+    }
+  },
   mfa: {
     status: () => request<MfaStatus>("/auth/mfa"),
     enrollment: (code?: string) =>

@@ -40,11 +40,13 @@ After you sign in with your password, Google or GitHub, the **Verify Your Sign-I
 1. Enter the 6-digit code from your authenticator app.
 2. Choose **Verify Sign-In**.
 
+A [passkey](/help/foundry/passkeys) sign-in skips this screen: your device already verified you, so Foundry does not ask for a code.
+
 To use a recovery code instead, choose **Use a recovery code**. Choose **Cancel Sign-In** to stop. The sign-in request expires after five minutes. If it does, choose **Return to Sign In** and sign in again.
 
 ## Confirming It's You
 
-Turning two-factor authentication on or off, replacing your authenticator and generating new recovery codes all need a recent sign-in, within the last five minutes. If yours is older, Foundry shows **Confirm Your Sign-In**:
+Turning two-factor authentication on or off, replacing your authenticator, generating new recovery codes, and adding or removing a [passkey](/help/foundry/passkeys) all need a recent sign-in, within the last five minutes. If yours is older, Foundry shows **Confirm Your Sign-In**:
 
 - If your account has a password, enter your **Current Password** and choose **Confirm Password**.
 - If it doesn't, choose **Confirm with Google** or **Confirm with GitHub**. Foundry may then email you a 6-digit code to enter with **Confirm Code**.

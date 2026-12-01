@@ -51,7 +51,7 @@ Paid Marketplace sales run as direct charges on the seller's own Stripe Connecte
 
 ## Account Protection & Abuse Prevention
 
-Passwords are stored as salted hashes, and application sessions use HTTP-only cookies. Members can turn on time-based (TOTP) multi-factor authentication on the [Security](/workspace/security) page, and review or sign out signed-in devices in [Account & Sign-In](/workspace/account). See [Two-Factor Authentication](/help/foundry/two-factor-authentication) and [Your Account and Sign-In](/help/foundry/account-and-sign-in).
+Passwords are stored as salted hashes, and application sessions use HTTP-only cookies. Members can turn on time-based (TOTP) multi-factor authentication and add passkeys on the [Security](/workspace/security) page, and review or sign out signed-in devices in [Account & Sign-In](/workspace/account). See [Two-Factor Authentication](/help/foundry/two-factor-authentication), [Passkeys](/help/foundry/passkeys) and [Your Account and Sign-In](/help/foundry/account-and-sign-in).
 
 Authentication endpoints and anonymous free downloads are protected by Cloudflare Turnstile and rate limiting to block automated credential stuffing and download abuse.
 

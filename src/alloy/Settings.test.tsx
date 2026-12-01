@@ -23,7 +23,8 @@ vi.mock("../services/api", async importOriginal => ({
 
   authClient: {
     logout: mocks.logout,
-    mfa: { status: vi.fn(async () => ({ enabled: false, recentPrimaryAuthentication: false })) }
+    mfa: { status: vi.fn(async () => ({ enabled: false, recentPrimaryAuthentication: false })) },
+    passkeys: { status: vi.fn(async () => ({ passkeys: [], limit: 10 })) }
   },
   request: vi.fn((path: string, _method?: string, body?: unknown) =>
     path === "/alloy/profile"

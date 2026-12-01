@@ -362,7 +362,7 @@ const ACCOUNT_SECTIONS = [
   ["play-pass", "Play Pass"],
   ["purchases", "Purchases"],
   ["password", "Password"],
-  ["security", "Two-step verification"],
+  ["security", "Sign-in security"],
   ["notifications", "Email notifications"],
   ["sign-out", "Sign out"],
 ] as const;
@@ -408,7 +408,7 @@ export function PlayAccount() {
           <PassManagement />
           <Purchases />
           <PasswordForm />
-          <section className="play-card play-security" id="security" aria-label="Two-step verification">
+          <section className="play-card play-security" id="security" aria-label="Sign-in security">
             <Suspense fallback={<PlayLoader label="Loading security settings…" />}>
               <SecurityControls />
             </Suspense>

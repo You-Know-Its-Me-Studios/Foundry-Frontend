@@ -308,9 +308,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-11-30-shared-sign-in-1",
-    "publicVersion": "3.27",
-    "effectiveAt": "2026-11-30T21:56:00.000Z",
+    "version": "2026-12-01-passkeys-1",
+    "publicVersion": "3.28",
+    "effectiveAt": "2026-12-01T05:00:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
@@ -337,6 +337,7 @@
         "paragraphs": [
           "We store your email address, account identifiers, verification status, account settings, and security-related account records. Email/password registration stores a password hash rather than a readable password. Verification and password recovery use expiring tokens.",
           "If you choose Google or GitHub, we process the provider identifier and identity information needed for sign-in, including the email information the provider supplies. Provider access and refresh tokens for these sign-in methods are discarded after the identity flow; Foundry uses its own session. Linking another sign-in method requires the existing account’s authorization.",
+          "If you add a passkey, we store its public key, an identifier for the passkey, the name you give it, when it was added and last used, and the technical details your device reports about it: how it connects, a counter that helps detect a copied key, whether it can be synced or backed up, and the site it was created for. The private key stays on your device or with your password manager and is never sent to Foundry. Your fingerprint, face or device PIN is checked by your device; Foundry never receives it. Removing a passkey or deleting your account deletes these records.",
           "When you create an account, we record your acceptance of the Terms of Service and Community Guidelines: the document versions, their exact content and the time you agreed."
         ]
       },

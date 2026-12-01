@@ -1,18 +1,19 @@
 ---
 title: "Your Account and Sign-In"
-description: "Sign in with email, Google or GitHub, connect providers, reset or change your password, change your email, and sign out of devices."
+description: "Sign in with email, Google, GitHub or a passkey, connect providers, reset or change your password, change your email, and sign out of devices."
 keywords: [login, log in, sign in, forgot password, reset password, change email, google, github, sessions, devices, sign out]
 ---
 
-One account signs you in to Foundry, Alloy and Foundry Play. You manage it in [Account & Sign-In](/workspace/account), which holds your email, connected accounts, password, signed-in devices and account deletion. Authenticator and recovery options are on the separate [Security](/workspace/security) page.
+One account signs you in to Foundry, Alloy and Foundry Play. You manage it in [Account & Sign-In](/workspace/account), which holds your email, connected accounts, password, signed-in devices and account deletion. Authenticator, recovery and passkey options are on the separate [Security](/workspace/security) page.
 
 ## Ways to Sign In
 
 - **Email and password.** Enter both and choose **Sign In**.
 - **Continue with Google** or **Continue with GitHub.** These open the same account once the provider is connected.
+- **Sign In with a Passkey.** Use your fingerprint, face or device PIN once you have added a passkey. See [Passkeys](/help/foundry/passkeys).
 - **Already signed in to Alloy?** On Foundry's sign-in page, open **Already Signed In to Alloy?** and choose **Continue with Your Signed-In Account**. Alloy's sign-in page offers the same button when you're already signed in to Foundry.
 
-If you turned on an authenticator app, Foundry asks for a code after you sign in. See [Two-Factor Authentication](/help/foundry/two-factor-authentication).
+If you turned on an authenticator app, Foundry asks for a code after you sign in, except when you sign in with a passkey. See [Two-Factor Authentication](/help/foundry/two-factor-authentication).
 
 After too many failed sign-in attempts for one email address, wait 15 minutes or reset your password.
 

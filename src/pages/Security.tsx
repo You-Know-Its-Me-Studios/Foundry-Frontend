@@ -13,12 +13,18 @@ import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation
 import QRCode from "qrcode";
 import { useApp } from "../app/state";
 import { ErrorBox, Field, PageHead } from "../components/ui";
-import { authClient, type MfaEnrollment, type MfaStatus } from "../services/api";
+import {
+  authClient,
+  type MfaEnrollment,
+  type MfaStatus,
+  type PasskeyStatus
+} from "../services/api";
 import { SectionLoader } from "../components/loading/Loaders";
 import { supportContactEmail } from "../content/legal-contact";
 import { FactorField } from "../components/ui/code-input";
 import { VerificationCode, VerificationDialog } from "../components/ui/verification";
 import { AccountIdentity } from "../components/AccountIdentity";
+import { PasskeySettings } from "./SecurityPasskeys";
 import "./security.css";
 
 const actionTitle = {
@@ -345,8 +351,8 @@ export function Security() {
   const { data } = useApp();
   return <SecuritySettings key={data.session.profileId} />;
 }
-/** Two-step verification and recovery on its own, for the account pages of Foundry Play and
- * Alloy: the same account settings, without Foundry's account layout. */
+/** Two-step verification, recovery and passkeys on their own, for the account pages of Foundry
+ * Play and Alloy: the same account settings, without Foundry's account layout. */
 export function SecurityControls() {
   const { data } = useApp();
   return <SecuritySettings key={data.session.profileId} embedded />;
@@ -356,6 +362,8 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
   const { account, refreshAccount, providers } = useApp();
   const [params] = useSearchParams();
   const [status, setStatus] = useState<MfaStatus>();
+  // `null` when the passkeys could not be loaded; the rest of the page does not depend on them.
+  const [passkeys, setPasskeys] = useState<PasskeyStatus | null>(null);
   const [error, setError] = useState<Error>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -371,8 +379,14 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
     mounted = useRef(true);
   const load = useCallback(async () => {
     const epoch = ++generation.current;
-    const value = await authClient.mfa.status();
-    if (mounted.current && epoch === generation.current) setStatus(value);
+    const [value, keys] = await Promise.all([
+      authClient.mfa.status(),
+      authClient.passkeys.status().catch(() => null)
+    ]);
+    if (mounted.current && epoch === generation.current) {
+      setStatus(value);
+      setPasskeys(keys);
+    }
   }, []);
   useEffect(() => {
     mounted.current = true;
@@ -503,6 +517,11 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
     void run(startEnrollment);
   }, [status, enrollment, recoveryCodes, busy, error, run, startEnrollment]);
 
+  // One change waits on a sign-in confirmation at a time. An authenticator change under way keeps
+  // it; otherwise a passkey change that is waiting has it, and asks for it in its own section.
+  const authenticatorChange = !!(status?.setupPending || action || enrollment || recoveryCodes);
+  const passkeyConfirmation = !!passkeys?.pending && !authenticatorChange;
+
   const controls = (
       <div className="security-settings security-columns">
         <div className="security-primary">
@@ -557,6 +576,7 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                   !recoveryCodes && (
                     <>
                       {!status.recentPrimaryAuthentication &&
+                        !passkeyConfirmation &&
                         (status.setupPending ||
                           action ||
                           status.emailConfirmation ||
@@ -889,6 +909,19 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                   }
                 />
               )}
+              <PasskeySettings
+                state={passkeys}
+                onState={update => setPasskeys(current => (current ? update(current) : current))}
+                status={status}
+                blocked={authenticatorChange}
+                busy={busy}
+                run={run}
+                reload={load}
+                onConfirmationSettled={() => {
+                  setEmailConfirmationStarted(false);
+                  setEmailDialog(true);
+                }}
+              />
               {!embedded && <AccountIdentity />}
               <p className="small">
                 <Link to="/help">Account Help</Link> ·{" "}
@@ -905,7 +938,7 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
   return (
     <AccountPage
       title="Security"
-      body="Manage two-step verification, identity verification, and account recovery."
+      body="Manage two-step verification, passkeys, identity verification, and account recovery."
       className="foundry-security"
     >
       {controls}

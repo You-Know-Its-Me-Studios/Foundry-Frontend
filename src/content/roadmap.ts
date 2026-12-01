@@ -40,6 +40,15 @@ export const roadmap: RoadmapItem[] = [
     date: "2026-11-29"
   },
   {
+    id: "passkeys",
+    stage: "shipped",
+    title: "Passkeys",
+    summary:
+      "Sign in to Foundry, Alloy and Foundry Play with a passkey: your fingerprint, face or device PIN instead of your password. Add up to 10 on the Security page, name each one, and remove any you no longer use. One passkey works on all three.",
+    area: "Foundry",
+    date: "2026-11-30"
+  },
+  {
     id: "help-center",
     stage: "shipped",
     title: "Help Center and Developer Docs",

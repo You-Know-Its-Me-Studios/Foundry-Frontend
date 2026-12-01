@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   app: {} as any,
   status: vi.fn(),
+  passkeys: vi.fn(),
   enrollment: vi.fn(),
   cancelEnrollment: vi.fn(),
   confirmEmail: vi.fn(),
@@ -30,6 +31,7 @@ vi.mock("../services/api", async importOriginal => ({
     reauthenticate: mocks.reauthenticate,
     reauthenticationURL: (provider: string) =>
       `/api/auth/${provider}?reauth=true&next=%2Fworkspace%2Fsecurity`,
+    passkeys: { status: mocks.passkeys },
     mfa: {
       status: mocks.status,
       enrollment: mocks.enrollment,
@@ -131,6 +133,7 @@ beforeEach(() => {
     };
   });
   mocks.status.mockResolvedValue({ ...configured });
+  mocks.passkeys.mockResolvedValue({ passkeys: [], limit: 10 });
   mocks.enrollment.mockResolvedValue(pending);
   mocks.cancelEnrollment.mockResolvedValue({ cancelled: true });
   mocks.confirmEmail.mockResolvedValue({ confirmed: true });

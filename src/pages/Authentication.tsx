@@ -22,6 +22,7 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { usePlaySurface } from "../play/surface";
 import { ConsentBox, ConsentStatement } from "../components/ConsentText";
 import { foundryUrl } from "../domain/origins";
+import { passkeysSupported } from "../services/webauthn";
 /** Legal pages live on Foundry's host; on Play's and Alloy's hosts they open there in a new tab. */
 const legalLink = (phrase: string, path: string) => {
   const to = foundryUrl(path);
@@ -420,6 +421,22 @@ export function Authentication({ register = false }: { register?: boolean }) {
         >
           {register ? "Create Account" : "Sign In"}
         </button>
+        {!register && passkeysSupported() && (
+          <button
+            type="button"
+            className="button subtle full"
+            disabled={task.pending || appLoading}
+            onClick={() =>
+              void task.run(async () =>
+                finish(
+                  await authClient.passkeys.signIn(application === "foundry" ? requestedNext : next)
+                )
+              )
+            }
+          >
+            Sign In with a Passkey
+          </button>
+        )}
         {register && (
           <ConsentBox>
             {terms ? (
