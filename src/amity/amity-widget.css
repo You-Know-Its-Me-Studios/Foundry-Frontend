@@ -769,6 +769,23 @@
   }
 }
 
+/* Product pages wider than 1000px pin the purchase panel down the right-hand column, as tall as
+ * the window, so the launcher in the corner sat on the panel's last links. There the launcher
+ * moves to just left of that column (the column is 330px wide up to 1200px and a third of the
+ * page after that). Past 1620px the page ends short of the corner and the launcher stays put. */
+@media (min-width: 1001px) and (max-width: 1200px) {
+  :root:has(.market-product-layout > .market-purchase)
+    .amity-floating-launcher[data-surface="foundry"] {
+    right: calc(48px + 330px + 16px);
+  }
+}
+@media (min-width: 1201px) and (max-width: 1619px) {
+  :root:has(.market-product-layout > .market-purchase)
+    .amity-floating-launcher[data-surface="foundry"] {
+    right: calc(max(48px, (100% - 1344px) / 2) + (min(100% - 96px, 1344px) - 36px) / 3 + 16px);
+  }
+}
+
 /* ---------- Mobile (<720px): Top-bar icon trigger + Full-screen sheet ---------- */
 @media (max-width: 719px) {
   .amity-floating-launcher {
