@@ -2,8 +2,8 @@
   {
     "kind": "terms",
     "title": "Terms of Service",
-    "version": "2026-12-27-free-hours-1",
-    "publicVersion": "3.22",
+    "version": "2026-12-27-pricing-1",
+    "publicVersion": "3.24",
     "effectiveAt": "2026-12-27T05:00:00.000Z",
     "revision": {
       "kind": "routine",
@@ -299,9 +299,9 @@
   {
     "kind": "privacy",
     "title": "Privacy Policy",
-    "version": "2026-12-01-passkeys-1",
-    "publicVersion": "3.28",
-    "effectiveAt": "2026-12-01T05:00:00.000Z",
+    "version": "2026-12-01-export-1",
+    "publicVersion": "3.29",
+    "effectiveAt": "2026-12-01T15:00:00.000Z",
     "revision": {
       "kind": "routine",
       "previousId": "$latest"
