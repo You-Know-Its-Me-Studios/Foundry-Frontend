@@ -1546,3 +1546,31 @@ html[data-theme="dark"]
     padding-inline: 5px;
   }
 }
+
+/* Hub settings, Rooms in the narrowest tablet pane: a Room is its name over who can use it, with
+   Open Room and its menu beside them, instead of three stacked lines. */
+@media (min-width: 720px) and (max-width: 768px) {
+  .alloy-app .alloy-hub-room-row {
+    grid-template-columns: 24px minmax(0, 1fr) auto 44px;
+    gap: 2px 10px;
+  }
+  .alloy-app .alloy-hub-room-row > svg:first-child {
+    grid-row: 1 / span 2;
+  }
+  .alloy-app .alloy-hub-room-row > strong {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .alloy-app .alloy-hub-room-row > span {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .alloy-app .alloy-hub-room-row > a {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+  }
+  .alloy-app .alloy-hub-room-row > .alloy-icon {
+    grid-column: 4;
+    grid-row: 1 / span 2;
+  }
+}

@@ -2430,9 +2430,10 @@
 
 /* Tablet, laptop and desktop (720px and wider). Phones keep every rule above. */
 
-/* Workbench list in a tablet-width pane: four columns left the name a sliver. Each contribution
-   reads as a card instead: its name across the top, then purpose, Room and iteration. */
-@media (min-width: 720px) and (max-width: 1023px) {
+/* Workbench list in a tablet or small-laptop pane: columns left the name a sliver, three lines
+   deep. Each contribution reads as a card instead: its name across the top, then purpose, Room
+   and iteration, then the date. */
+@media (min-width: 720px) and (max-width: 1279px) {
   .alloy-app .alloy-contribution-columns {
     display: none;
   }
@@ -2440,7 +2441,8 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px 16px;
   }
-  .alloy-app .alloy-contribution-identity {
+  .alloy-app .alloy-contribution-identity,
+  .alloy-app .alloy-contribution-row > :last-child {
     grid-column: 1 / -1;
   }
 }
@@ -2501,13 +2503,13 @@
   }
 }
 
-/* Workbench list from 1251px to 1359px, where the wide navigation leaves the pane too narrow for
-   five columns: the date sits under each contribution, as it does just below this range. */
-@media (min-width: 1251px) and (max-width: 1359px) {
+/* Workbench list from 1280px to 1599px, where the wide navigation leaves the pane too narrow for
+   five columns: the date sits under each contribution and the name gets the widest column. */
+@media (min-width: 1280px) and (max-width: 1599px) {
   .alloy-app .alloy-contribution-columns,
   .alloy-app .alloy-contribution-row {
     grid-template-columns:
-      minmax(240px, 1.6fr) minmax(150px, 1fr) minmax(110px, 0.75fr) minmax(110px, 0.7fr);
+      minmax(240px, 2.2fr) minmax(160px, 1fr) minmax(110px, 0.8fr) minmax(100px, 0.6fr);
   }
   .alloy-app .alloy-contribution-columns > :last-child,
   .alloy-app .alloy-contribution-row > :last-child {

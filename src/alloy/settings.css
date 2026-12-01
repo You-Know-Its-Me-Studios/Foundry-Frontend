@@ -686,3 +686,10 @@
     max-width: 80ch;
   }
 }
+
+/* The sign-in cards sit apart from the account note above them. */
+@media (min-width: 720px) {
+  .alloy-app .alloy-settings-security {
+    margin-top: 20px;
+  }
+}
