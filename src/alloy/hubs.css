@@ -1513,3 +1513,36 @@ html[data-theme="dark"]
     flex-shrink: 0;
   }
 }
+
+/* Tablet, laptop and desktop (720px and wider). Phones keep every rule above. */
+@media (min-width: 720px) {
+  /* A long handle is cut with an ellipsis, not broken mid-word. */
+  .alloy-app .alloy-hub-member-row .alloy-person p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Hub type cards start their text at the top, so the three names line up. */
+  .alloy-app .alloy-space-type-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+}
+@media (min-width: 720px) and (max-width: 899px) {
+  /* Member rows: fixed 200px and 180px columns were wider than a tablet pane. */
+  .alloy-app .alloy-hub-member-row {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  }
+  /* Six settings tabs fit without a sideways scroll bar. */
+  .alloy-app .alloy-hub-settings .alloy-hub-settings-nav > :is(a, button) {
+    padding-inline: 8px;
+  }
+}
+
+/* The narrowest tablet pane: six settings tabs fit without a sideways scroll bar. */
+@media (min-width: 720px) and (max-width: 767px) {
+  .alloy-app .alloy-hub-settings .alloy-hub-settings-nav > :is(a, button) {
+    padding-inline: 5px;
+  }
+}

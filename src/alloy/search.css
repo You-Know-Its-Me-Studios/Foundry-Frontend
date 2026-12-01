@@ -94,3 +94,36 @@
 .alloy-global-search-field input::-webkit-search-cancel-button {
   -webkit-appearance: none;
 }
+
+/* Tablet, laptop and desktop (720px and wider). A result group is a grid item: without this it
+   grew to its longest line and pushed Go to Message past the pane's edge. */
+@media (min-width: 720px) {
+  .alloy-app .alloy-search-results > section {
+    min-width: 0;
+  }
+}
+/* Six tabs fit a tablet pane without a sideways scroll bar. */
+@media (min-width: 720px) and (max-width: 859px) {
+  .alloy-app .alloy-global-search .alloy-tabs > :is(a, button) {
+    padding-inline: 6px;
+  }
+}
+
+/* A result in a tablet pane: the message uses the row's width and Go to Message sits under it. */
+@media (min-width: 720px) and (max-width: 899px) {
+  .alloy-app .alloy-search-message-row {
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-search-message-row > div {
+    flex-basis: calc(100% - var(--alloy-avatar-size) - 12px);
+  }
+  .alloy-app .alloy-search-message-row > a {
+    margin-left: calc(var(--alloy-avatar-size) + 12px);
+  }
+}
+/* Excerpts stay readable on very wide screens. */
+@media (min-width: 720px) {
+  .alloy-app .alloy-search-excerpt {
+    max-width: 90ch;
+  }
+}

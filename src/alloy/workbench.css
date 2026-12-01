@@ -2427,3 +2427,146 @@
     gap: 16px;
   }
 }
+
+/* Tablet, laptop and desktop (720px and wider). Phones keep every rule above. */
+
+/* Workbench list in a tablet-width pane: four columns left the name a sliver. Each contribution
+   reads as a card instead: its name across the top, then purpose, Room and iteration. */
+@media (min-width: 720px) and (max-width: 1023px) {
+  .alloy-app .alloy-contribution-columns {
+    display: none;
+  }
+  .alloy-app .alloy-contribution-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 16px;
+  }
+  .alloy-app .alloy-contribution-identity {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A contribution beside its inspector: from 900px to 1279px the stage was a strip, at worst
+   under 300px wide. The inspector sits under the stage there, as it does on narrower screens. */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .alloy-app .alloy-worktable {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .alloy-app .alloy-contribution-main {
+    overflow: visible;
+  }
+  .alloy-app .alloy-inspector {
+    min-height: 300px;
+    border-top: 1px solid var(--alloy-border);
+    border-left: 0;
+  }
+  .alloy-app .alloy-worktable-bar {
+    position: static;
+  }
+  .alloy-app .alloy-observation-list {
+    max-height: 420px;
+  }
+}
+
+/* The bar keeps the contribution's name: when the actions do not fit beside it they move to the
+   next line, and the byline moves under a long name. */
+@media (min-width: 769px) {
+  .alloy-app .alloy-worktable-bar {
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-worktable-heading {
+    flex: 1 1 300px;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .alloy-app .alloy-worktable-heading h1 {
+    max-width: 100%;
+  }
+  .alloy-app .alloy-worktable-bar-actions {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* One lane at a time (a board pane under 768px wide): the lane uses the pane's width instead of
+   a 272px strip beside empty space. */
+@media (min-width: 720px) {
+  @container alloy-work (width < 768px) {
+    .alloy-app.alloy-layout .alloy-board-columns {
+      grid-auto-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+/* Workbench list from 1251px to 1359px, where the wide navigation leaves the pane too narrow for
+   five columns: the date sits under each contribution, as it does just below this range. */
+@media (min-width: 1251px) and (max-width: 1359px) {
+  .alloy-app .alloy-contribution-columns,
+  .alloy-app .alloy-contribution-row {
+    grid-template-columns:
+      minmax(240px, 1.6fr) minmax(150px, 1fr) minmax(110px, 0.75fr) minmax(110px, 0.7fr);
+  }
+  .alloy-app .alloy-contribution-columns > :last-child,
+  .alloy-app .alloy-contribution-row > :last-child {
+    grid-column: 1 / -1;
+  }
+  .alloy-app .alloy-contribution-columns > :last-child {
+    display: none;
+  }
+}
+
+/* Briefing rows from 1200px to 1535px: the wide navigation leaves the pane as narrow as it is on
+   a small laptop, so problems and work stack into two lines there too. */
+@media (min-width: 1200px) and (max-width: 1535px) {
+  .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item {
+    grid-template-columns: minmax(0, 1fr) 22px;
+    gap: 4px 12px;
+  }
+  .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item-heading {
+    grid-column: 1;
+  }
+  .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-owner {
+    grid-column: 1;
+  }
+  .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-item > p,
+  .alloy-app .alloy-briefing-room,
+  .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-meta {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .alloy-app .alloy-briefing-section:is(.problems, .work) .alloy-briefing-open {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* Briefing heading from 769px to 1199px: when the actions need most of the row they move under
+   the title instead of crushing it. */
+@media (min-width: 769px) and (max-width: 1199px) {
+  .alloy-app .alloy-briefing-heading {
+    flex-wrap: wrap;
+  }
+  .alloy-app .alloy-briefing-heading > div:first-child {
+    flex: 1 1 220px;
+  }
+}
+
+@media (min-width: 720px) {
+  /* The inspector is as wide as the space it sits in: the full pane under the stage, or its
+     column beside it. */
+  .alloy-app .alloy-worktable .alloy-inspector {
+    width: auto;
+  }
+  /* A notice in place of a contribution keeps its own height. */
+  .alloy-app .alloy-worktable > .alloy-error {
+    grid-column: 1 / -1;
+    align-self: start;
+  }
+  /* Briefing rows stay readable on very wide screens. */
+  .alloy-app .alloy-briefing-item > p {
+    max-width: 90ch;
+  }
+}

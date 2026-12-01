@@ -671,3 +671,18 @@
     word-break: break-word;
   }
 }
+
+/* Tablet, laptop and desktop (720px and wider). Every Hub's notification choice is the same
+   width: a long Hub name wraps instead of squeezing its own choice. */
+@media (min-width: 720px) {
+  .alloy-app .alloy-hub-notification-row > .alloy-select {
+    flex-shrink: 0;
+  }
+}
+
+/* The AI Agents explanation stays readable on wide screens. */
+@media (min-width: 720px) {
+  .alloy-app .alloy-settings-agents .alloy-settings-section > p {
+    max-width: 80ch;
+  }
+}

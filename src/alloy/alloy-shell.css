@@ -1098,3 +1098,18 @@
     height: 44px;
   }
 }
+
+/* Tablet, laptop and desktop (720px and wider). A page title's action keeps its label on one line. */
+@media (min-width: 720px) {
+  .alloy-app .alloy-page-title > :is(a, button) {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* The first breadcrumb keeps its whole name; the longer ones after it give way. */
+@media (min-width: 720px) {
+  .alloy-app .alloy-context-path > .alloy-breadcrumb:first-child {
+    flex-shrink: 0;
+  }
+}

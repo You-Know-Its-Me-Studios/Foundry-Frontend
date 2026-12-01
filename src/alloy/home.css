@@ -358,3 +358,12 @@
     gap: 14px;
   }
 }
+
+/* Tablet, laptop and desktop (720px and wider). Hide stays one word: the text beside it gives
+   way instead. */
+@media (min-width: 720px) {
+  .alloy-app .setup-suggestions > header > button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
