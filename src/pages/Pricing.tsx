@@ -261,6 +261,7 @@ export function Pricing() {
         items: [
           "Full Alloy workspace (Hubs, Rooms, Kanban Boards, Workbench review, and Anchors)",
           "Dedicated portfolio publishing with custom domain and SSL",
+          "Auto-generated live project presskit and Markdown fact sheet",
           "Hired collaborators work in your Project Hub at $0 per extra seat",
           partnerLearningIncluded
             ? "Matching alerts, basic analytics, and included partner learning"
@@ -271,8 +272,10 @@ export function Pricing() {
     return {
       heading: "Everything in Plus, plus",
       items: [
-        "Storefront bundles, discount codes, and scheduled sales",
+        "Team chemistry, 24-hour timezone overlap, and skill bus-factor radar",
+        "Provenance, Built With license clearance, and signed Studio Credit Roll exports",
         "Recruiting shortlists with 3-way candidate comparison and private notes",
+        "Storefront bundles, discount codes, and scheduled sales",
         "366-day trend reporting, cohorts, repeat buyers, and CSV exports"
       ]
     };

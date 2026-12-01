@@ -357,6 +357,9 @@ const OfferDetail = lazyPage(() =>
 const Manage = lazyPage(() =>
   import("./pages/Manage").then(module => ({ default: module.Manage }))
 );
+const ProjectPresskit = lazyPage(() =>
+  import("./pages/ProjectPresskit").then(module => ({ default: module.ProjectPresskit }))
+);
 const Billing = lazyPage(() =>
   import("./pages/Billing").then(module => ({ default: module.Billing }))
 );
@@ -560,6 +563,7 @@ const routes: RouteObject[] = [
             element: <ProjectEditor />
           },
           { path: "projects/:projectId", element: <ProjectDetail /> },
+          { path: "projects/:projectId/presskit", element: <ProjectPresskit /> },
           { path: "projects/:projectId/roles/:roleId", element: <RoleDetail /> },
           { path: "people/:personId", element: <PersonDetail /> },
           { path: "learning", element: <LearningHome /> },

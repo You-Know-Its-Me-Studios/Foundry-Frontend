@@ -14,8 +14,11 @@ export type FeatureId =
   | "matching-alerts"
   | "basic-analytics"
   | "portfolio-publishing"
+  | "project-presskit"
   | "premium-learning"
   | "recruiting-shortlists"
+  | "team-radar"
+  | "project-clearance"
   | "advanced-reporting"
   | "storefront-promotions";
 export type FeatureDefinition = {
@@ -72,6 +75,8 @@ export function UpgradeLink({
     [error, setError] = useState("");
   const tier = [
     "recruiting-shortlists",
+    "team-radar",
+    "project-clearance",
     "advanced-reporting",
     "storefront-promotions"
   ].includes(feature)

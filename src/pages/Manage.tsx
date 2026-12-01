@@ -21,8 +21,9 @@ import {
 } from "../domain/collaboration";
 import { enumLabel } from "../domain/labels";
 import { controlLabel } from "../components/ui";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useParams } from "react-router-dom";
+import { PageLoader } from "../components/loading/Loaders";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowLeft, ArrowRight, CheckCircle, Plus } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
@@ -46,6 +47,11 @@ import { profilePath } from "../domain/profile-path";
 import { endOfLocalDay } from "../domain/working-time";
 import { ProjectHubLink } from "../components/ProjectHubLink";
 import { recordPath } from "../components/ExpansionUI";
+
+const ProjectStudioTools = lazy(() =>
+  import("./ProjectStudioTools").then(module => ({ default: module.ProjectStudioTools }))
+);
+
 export function Manage() {
   return (
     <RequireSession>
@@ -129,6 +135,7 @@ function ProjectManagement() {
           "overview",
           "recruitment",
           "team",
+          ...(owner ? ["studio"] : []),
           "updates",
           "milestones",
           "terms",
@@ -137,7 +144,12 @@ function ProjectManagement() {
         ].map(value => ({
           value,
           href: `/manage/${p.id}/${value}`,
-          label: value === "work" ? "Project Activity" : enumLabel(value)
+          label:
+            value === "work"
+              ? "Project Activity"
+              : value === "studio"
+                ? "Studio Tools"
+                : enumLabel(value)
         }))}
       />
       {tab === "work" ? (
@@ -438,6 +450,10 @@ function ProjectManagement() {
           </section>
           <ProjectMembershipHistory projectId={p.id} />
         </div>
+      ) : tab === "studio" && owner ? (
+        <Suspense fallback={<PageLoader label="Loading Studio Tools..." />}>
+          <ProjectStudioTools projectId={p.id} />
+        </Suspense>
       ) : tab === "updates" ? (
         <UpdateManager projectId={p.id} owner={owner} />
       ) : tab === "milestones" ? (

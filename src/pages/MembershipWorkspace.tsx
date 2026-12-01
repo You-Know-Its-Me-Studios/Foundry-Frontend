@@ -12,6 +12,10 @@ import type { Profile } from "../domain/models";
 import "../foundry-commerce.css";
 import { profilePath } from "../domain/profile-path";
 
+const TeamRadarPanel = lazy(() =>
+  import("./ProjectStudioTools").then(module => ({ default: module.TeamRadarPanel }))
+);
+
 type ShortlistStatus = { id: string; status: string };
 type ShortlistRow = {
   id: string;
@@ -336,6 +340,9 @@ function ShortlistManager() {
               <p>No people saved for this project and role yet.</p>
             )}
           </DataState>
+          <Suspense fallback={<PageLoader label="Loading Team Radar..." />}>
+            <TeamRadarPanel projectId={project} />
+          </Suspense>
         </>
       )}
     </div>

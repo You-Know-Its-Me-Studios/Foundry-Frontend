@@ -16,6 +16,7 @@ export const PUBLIC_PAGES: PublicPage[] = [
   { path: "/projects", load: () => import("../pages/Discovery").then(module => module.Discovery) },
   { path: "/people", load: () => import("../pages/Discovery").then(module => module.Discovery), props: { people: true } },
   { path: "/projects/:projectId", load: () => import("../pages/ProjectDetail").then(module => module.ProjectDetail) },
+  { path: "/projects/:projectId/presskit", load: () => import("../pages/ProjectPresskit").then(module => module.ProjectPresskit) },
   { path: "/projects/:projectId/roles/:roleId", load: () => import("../pages/RoleDetail").then(module => module.RoleDetail) },
   { path: "/people/:personId", load: () => import("../pages/PersonDetail").then(module => module.PersonDetail) },
   { path: "/learning", load: () => import("../courses/CourseCatalog").then(module => module.LearningHome) },
