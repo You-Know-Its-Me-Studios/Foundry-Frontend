@@ -27,13 +27,13 @@ const plan = (id: string, monthly: number, annual: number) => ({
   id, name: id.toUpperCase(), purpose: `${id} purpose`, monthly, annual, introductions: 10, amityCredits: 0, storageBytes: 5e9, paidProducts: 5, productCommissionBps: 500
 });
 const data = (sale: unknown, extra: object = {}) => ({
-  pricing: { memberships: { free: plan("free", 0, 0), plus: plan("plus", 1900, 21600), pro: plan("pro", 3900, 44400) }, marketplaceFeeBps: 1000, featureMatrix: [] },
+  pricing: { memberships: { free: plan("free", 0, 0), plus: plan("plus", 1900, 19000), pro: plan("pro", 3900, 39000) }, marketplaceFeeBps: 1000, featureMatrix: [] },
   membership: null,
   fullAccess: false,
   membershipSale: sale,
   ...extra
 });
-const proAnnual = { percent: 20, tiers: ["pro"], periods: ["annual"], firstPayment: { pro: { annual: 35520 } } };
+const proAnnual = { percent: 20, tiers: ["pro"], periods: ["annual"], firstPayment: { pro: { annual: 31200 } } };
 
 let root: Root, host: HTMLDivElement;
 beforeEach(() => {
@@ -78,8 +78,8 @@ it("discounts only the plans and billing periods the sale covers", async () => {
   expect(host.querySelector(".commerce-membership-sale")?.textContent).toContain("20% off the first payment of a new Pro annual membership");
   expect(card("PRO").querySelector("s")).toBeNull();
   await act(async () => annualToggle().click());
-  expect(card("PRO").querySelector("s")?.textContent).toContain("$444.00");
-  expect(card("PRO").textContent).toContain("$355.20");
+  expect(card("PRO").querySelector("s")?.textContent).toContain("$390.00");
+  expect(card("PRO").textContent).toContain("$312.00");
   expect(card("PLUS").querySelector("s")).toBeNull();
 });
 
