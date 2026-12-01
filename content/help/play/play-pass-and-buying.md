@@ -67,6 +67,10 @@ Play Pass is a subscription that gives you unlimited time on every free game on 
 
 The current monthly and annual prices are shown on the [Play Pass page](https://play.joinfoundry.xyz/play-pass). Taxes are calculated at checkout.
 
+### For Game Creators
+
+Free games don't earn money from Play Pass. Play Pass pays for hosting free games and the tools behind Play. To earn from a game, sell it.
+
 ### Subscribing
 
 1. Sign in and open **Play Pass**.

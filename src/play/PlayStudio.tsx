@@ -31,7 +31,7 @@ import {
   type StudioUpload,
 } from "./api";
 import { requestState, SupportThread } from "./support";
-import { PlayError, usePlayResource } from "./PlayPages";
+import { PLAY_PASS_CREATOR_NOTE, PlayError, usePlayResource } from "./PlayPages";
 import { usePlayMe, useSignIn } from "./PlayApp";
 import { RatingQuestions } from "../components/RatingQuestions";
 import { AiDisclosureEditor, DEFAULT_AI_DISCLOSURE } from "../components/AiDisclosure";
@@ -1385,6 +1385,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
           </button>
         </div>
         {game.state === "published" && <p className="play-muted">Unpublish the game to switch between free and paid.</p>}
+        {!draft.paid && <p className="play-muted">{PLAY_PASS_CREATOR_NOTE}</p>}
         {draft.paid && (
           <label className="play-field">
             <span>Price (USD)</span>

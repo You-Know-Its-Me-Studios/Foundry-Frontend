@@ -1586,6 +1586,10 @@ export function PlayPassPage() {
   );
 }
 
+/** What Play Pass means for a creator's free game, said the same way wherever it appears. */
+export const PLAY_PASS_CREATOR_NOTE =
+  "Free games don't earn money from Play Pass. Play Pass pays for hosting free games and the tools behind Play. To earn from a game, sell it.";
+
 export function PassDetails() {
   return (
     <>
@@ -1616,6 +1620,10 @@ export function PassDetails() {
           </tbody>
         </table>
       </div>
+      <section className="play-card">
+        <h2>For game creators</h2>
+        <p>{PLAY_PASS_CREATOR_NOTE}</p>
+      </section>
       <section className="play-fine-print">
         <p>Unlimited time on free games. Paid games are separate purchases. Taxes are calculated at checkout.</p>
       </section>
