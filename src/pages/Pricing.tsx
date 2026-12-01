@@ -33,7 +33,158 @@ export function saleScope(sale: { tiers: ("plus" | "pro")[]; periods: ("monthly"
 }
 
 function wholeDollars(cents: number) {
-  return cents % 100 === 0 ? `$${cents / 100}` : dollars(cents);
+  return cents % 100 === 0 ? `$${(cents / 100).toLocaleString("en-US")}` : dollars(cents);
+}
+
+/** Monthly sales in cents where upgrading from `from` to `to` breaks even purely on platform fee savings. */
+export function feeBreakEvenCents(
+  from: Pick<MembershipBenefits, "monthly" | "annual" | "productCommissionBps">,
+  to: Pick<MembershipBenefits, "monthly" | "annual" | "productCommissionBps">,
+  annual: boolean
+): number | null {
+  const spreadBps = from.productCommissionBps - to.productCommissionBps;
+  if (spreadBps <= 0) return null;
+  const deltaCostCents = annual ? to.annual - from.annual : to.monthly - from.monthly;
+  if (deltaCostCents <= 0) return 0;
+  return annual
+    ? Math.ceil((deltaCostCents * 10000) / (12 * spreadBps))
+    : Math.ceil((deltaCostCents * 10000) / spreadBps);
+}
+
+function SellerFeeCalculator({
+  tiers,
+  annual
+}: {
+  tiers: Record<TierId, MembershipBenefits>;
+  annual: boolean;
+}) {
+  const [monthlySalesDollars, setMonthlySalesDollars] = useState(500);
+  const salesCents = Math.max(0, Math.round(monthlySalesDollars * 100));
+  const plusBreakEven = feeBreakEvenCents(tiers.free, tiers.plus, annual);
+  const proVsPlusBreakEven = feeBreakEvenCents(tiers.plus, tiers.pro, annual);
+
+  const plans = [tiers.free, tiers.plus, tiers.pro] as const;
+  const freeFeeCents = Math.round((salesCents * tiers.free.productCommissionBps) / 10000);
+  const rows = plans.map(plan => {
+    const monthlyPlanCents =
+      plan.id === "free" ? 0 : annual ? Math.round(plan.annual / 12) : plan.monthly;
+    const feeCents = Math.round((salesCents * plan.productCommissionBps) / 10000);
+    const totalCents = monthlyPlanCents + feeCents;
+    const savingsVsFreeCents = freeFeeCents - totalCents;
+    return {
+      plan,
+      monthlyPlanCents,
+      feeCents,
+      totalCents,
+      savingsVsFreeCents
+    };
+  });
+  const lowestTotal = Math.min(...rows.map(row => row.totalCents));
+
+  return (
+    <section className="commerce-fee-calculator" aria-labelledby="fee-calculator-heading">
+      <div className="commerce-fee-calculator-head">
+        <div>
+          <h2 id="fee-calculator-heading">See when Plus or Pro pays for itself</h2>
+          <p className="muted">
+            Estimate monthly paid sales across Marketplace products, courses, sessions, and Foundry
+            Play games. Excludes standard Stripe card processing fees.
+          </p>
+        </div>
+        {(plusBreakEven !== null || proVsPlusBreakEven !== null) && (
+          <p className="commerce-fee-breakeven" role="note">
+            {plusBreakEven !== null && (
+              <>
+                <strong>Plus</strong> pays for itself at{" "}
+                <strong>{wholeDollars(plusBreakEven)}/mo</strong> in sales
+                {proVsPlusBreakEven !== null ? " · " : "."}
+              </>
+            )}
+            {proVsPlusBreakEven !== null && (
+              <>
+                <strong>Pro</strong> costs less than Plus above{" "}
+                <strong>{wholeDollars(proVsPlusBreakEven)}/mo</strong>.
+              </>
+            )}
+          </p>
+        )}
+      </div>
+
+      <div className="commerce-fee-controls">
+        <label className="commerce-fee-slider-label" htmlFor="pricing-sales-range">
+          <span>Estimated monthly sales</span>
+          <strong>${monthlySalesDollars.toLocaleString("en-US")}/mo</strong>
+        </label>
+        <div className="commerce-fee-inputs">
+          <input
+            id="pricing-sales-range"
+            type="range"
+            min={0}
+            max={3000}
+            step={20}
+            value={Math.min(3000, monthlySalesDollars)}
+            aria-label="Estimated monthly sales slider"
+            onChange={event => setMonthlySalesDollars(Number(event.target.value))}
+          />
+          <label className="commerce-fee-number">
+            <span className="sr-only">Estimated monthly sales in USD</span>
+            <span aria-hidden="true">$</span>
+            <input
+              type="number"
+              min={0}
+              max={100000}
+              step={10}
+              value={monthlySalesDollars}
+              onChange={event => {
+                const parsed = Number(event.target.value);
+                setMonthlySalesDollars(
+                  Number.isFinite(parsed) ? Math.max(0, Math.min(100000, Math.round(parsed))) : 0
+                );
+              }}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="commerce-fee-results">
+        {rows.map(({ plan, monthlyPlanCents, feeCents, totalCents, savingsVsFreeCents }) => {
+          const isLowest = totalCents === lowestTotal;
+          return (
+            <article
+              key={plan.id}
+              className={`commerce-fee-card${isLowest ? " is-best" : ""}`}
+            >
+              <div className="commerce-fee-card-head">
+                <h3>{plan.name}</h3>
+                {isLowest && <span className="commerce-plan-badge">Lowest total cost</span>}
+              </div>
+              <dl className="commerce-fee-breakdown">
+                <div>
+                  <dt>Platform fee ({plan.productCommissionBps / 100}%)</dt>
+                  <dd>{dollars(feeCents)}/mo</dd>
+                </div>
+                <div>
+                  <dt>{annual && plan.id !== "free" ? "Membership (annual eq.)" : "Membership"}</dt>
+                  <dd>{dollars(monthlyPlanCents)}/mo</dd>
+                </div>
+                <div className="commerce-fee-total">
+                  <dt>Total Foundry cost</dt>
+                  <dd>{dollars(totalCents)}/mo</dd>
+                </div>
+              </dl>
+              {plan.id !== "free" && (
+                <p className="commerce-fee-net">
+                  {savingsVsFreeCents > 0
+                    ? `Saves ${dollars(savingsVsFreeCents)}/mo vs Free in fees alone.`
+                    : `Net ${dollars(Math.abs(savingsVsFreeCents))}/mo after fee savings.`}
+                </p>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 export function Pricing() {
@@ -79,17 +230,53 @@ export function Pricing() {
             : `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast & Deep modes${amityPending ? ", coming soon" : ""})`
         ]
       : []),
-    `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses and marketplace`,
+    `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses, Marketplace, and Play`,
     plan.paidProducts === null
-      ? "Unlimited active paid marketplace products"
-      : `${plan.paidProducts} active paid marketplace products`,
-    `${plan.productCommissionBps / 100}% Foundry platform fee`
+      ? "Unlimited active paid products (free items always unlimited)"
+      : `${plan.paidProducts} active paid products (free items always unlimited)`,
+    `${plan.productCommissionBps / 100}% Foundry fee on paid products, courses, sessions, and Play games`
   ];
 
   const comparison =
     p?.featureMatrix?.filter(
       feature => feature.id !== "premium-learning" || partnerLearning.data?.available === true
     ) || [];
+
+  const partnerLearningIncluded = comparison.some(feature => feature.id === "premium-learning");
+
+  const tierHighlights = (plan: MembershipBenefits): { heading: string; items: string[] } => {
+    if (plan.id === "free") {
+      return {
+        heading: "Included on Free",
+        items: [
+          "Profiles, work samples, PDF/Word resume export, and digital business card",
+          "MCP server access for Claude Code, Cursor, and Codex",
+          "Scoped Alloy access for accepted projects, Scoped Trials, and Sprints"
+        ]
+      };
+    }
+    if (plan.id === "plus") {
+      return {
+        heading: "Everything in Free, plus",
+        items: [
+          "Full Alloy workspace (Hubs, Rooms, Kanban Boards, Workbench review, and Anchors)",
+          "Dedicated portfolio publishing with custom domain and SSL",
+          "Hired collaborators work in your Project Hub at $0 per extra seat",
+          partnerLearningIncluded
+            ? "Matching alerts, basic analytics, and included partner learning"
+            : "Matching alerts and basic analytics"
+        ]
+      };
+    }
+    return {
+      heading: "Everything in Plus, plus",
+      items: [
+        "Storefront bundles, discount codes, and scheduled sales",
+        "Recruiting shortlists with 3-way candidate comparison and private notes",
+        "366-day trend reporting, cohorts, repeat buyers, and CSV exports"
+      ]
+    };
+  };
 
   const plusSavingsCents = tiers ? Math.max(0, tiers.plus.monthly * 12 - tiers.plus.annual) : 0;
   const proSavingsCents = tiers ? Math.max(0, tiers.pro.monthly * 12 - tiers.pro.annual) : 0;
@@ -106,7 +293,12 @@ export function Pricing() {
   const tierById = (id: TierId) =>
     tiers ? (id === "free" ? tiers.free : id === "plus" ? tiers.plus : tiers.pro) : undefined;
 
-  const coreRows = tiers
+  const coreRows: {
+    id: string;
+    label: string;
+    note?: string;
+    value: (plan: MembershipBenefits) => string;
+  }[] = tiers
     ? [
         {
           id: "billing-rate",
@@ -134,17 +326,20 @@ export function Pricing() {
         {
           id: "storage",
           label: "Shared storage",
+          note: "Foundry, Alloy, courses, Marketplace, and Play",
           value: (plan: MembershipBenefits) => `${plan.storageBytes / 1e9} GB`
         },
         {
           id: "paid-products",
           label: "Active paid products",
+          note: "Free products are always unlimited",
           value: (plan: MembershipBenefits) =>
             plan.paidProducts === null ? "Unlimited" : `${plan.paidProducts} active`
         },
         {
           id: "platform-fee",
           label: "Foundry platform fee",
+          note: "Marketplace products, courses, sessions, and Play games",
           value: (plan: MembershipBenefits) => `${plan.productCommissionBps / 100}%`
         }
       ]
@@ -201,7 +396,7 @@ export function Pricing() {
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
         title="Foundry memberships"
-        body="Collaborate and publish free projects on the Free plan. Upgrade to Plus or Pro as your team, workspace, or storefront grows."
+        body="One membership for Foundry, Alloy, courses, Marketplace, and Play. Start free, and invite hired collaborators into your Project Hub at $0 per extra seat."
       />
       <DataState
         variant="page"
@@ -328,14 +523,29 @@ export function Pricing() {
                       </>
                     )}
                     <p className="commerce-plan-purpose">{plan.purpose}</p>
-                    <ul>
-                      {allowance(plan).map(feature => (
-                        <li key={feature}>
-                          <Check size={17} aria-hidden="true" />
-                          <span>{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="commerce-plan-features">
+                      <ul>
+                        {allowance(plan).map(feature => (
+                          <li key={feature}>
+                            <Check size={17} aria-hidden="true" />
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="commerce-plan-unlocks">
+                        <p className="commerce-plan-section-label">
+                          {tierHighlights(plan).heading}
+                        </p>
+                        <ul>
+                          {tierHighlights(plan).items.map(item => (
+                            <li key={item}>
+                              <Check size={17} aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
                     {renderPlanAction(plan)}
                   </section>
                 );
@@ -344,6 +554,7 @@ export function Pricing() {
             <p className="commerce-pricing-trust" role="note">
               <span>Powered by Stripe</span>
               <span>Direct payouts with no Foundry holds</span>
+              <span>$0 per-seat fee for hired project collaborators</span>
               <span>Free products are always free to list</span>
               <span>Cancel anytime</span>
             </p>
@@ -414,14 +625,26 @@ export function Pricing() {
                     <tbody>
                       {coreRows.map(row => (
                         <tr key={row.id}>
-                          <th scope="row">{row.label}</th>
+                          <th scope="row">
+                            <span className="commerce-compare-feature-title">{row.label}</span>
+                            {row.note && (
+                              <span className="commerce-compare-feature-desc">{row.note}</span>
+                            )}
+                          </th>
                           <td>{row.value(leftPlan)}</td>
                           <td>{row.value(rightPlan)}</td>
                         </tr>
                       ))}
                       {comparison.map(feature => (
                         <tr key={feature.id}>
-                          <th scope="row">{feature.title}</th>
+                          <th scope="row">
+                            <span className="commerce-compare-feature-title">{feature.title}</span>
+                            {feature.description && (
+                              <span className="commerce-compare-feature-desc">
+                                {feature.description}
+                              </span>
+                            )}
+                          </th>
                           {[leftPlan, rightPlan].map(plan => (
                             <td key={plan.id}>
                               {["free", "plus", "pro"].indexOf(plan.id) >=
@@ -462,7 +685,12 @@ export function Pricing() {
                   <tbody>
                     {coreRows.map(row => (
                       <tr key={row.id}>
-                        <th scope="row">{row.label}</th>
+                        <th scope="row">
+                          <span className="commerce-compare-feature-title">{row.label}</span>
+                          {row.note && (
+                            <span className="commerce-compare-feature-desc">{row.note}</span>
+                          )}
+                        </th>
                         {tierList.map(plan => (
                           <td key={plan.id}>{row.value(plan)}</td>
                         ))}
@@ -470,7 +698,14 @@ export function Pricing() {
                     ))}
                     {comparison.map(feature => (
                       <tr key={feature.id}>
-                        <th scope="row">{feature.title}</th>
+                        <th scope="row">
+                          <span className="commerce-compare-feature-title">{feature.title}</span>
+                          {feature.description && (
+                            <span className="commerce-compare-feature-desc">
+                              {feature.description}
+                            </span>
+                          )}
+                        </th>
                         {tierList.map(plan => (
                           <td key={plan.id}>
                             {["free", "plus", "pro"].indexOf(plan.id) >=
@@ -490,6 +725,8 @@ export function Pricing() {
                 </table>
               </div>
             </section>
+            <SellerFeeCalculator tiers={tiers} annual={annual} />
+            {person && <SellerSavings annual={annual} />}
             {packs.length > 0 && (
               <section className="commerce-amity-packs" aria-labelledby="amity-packs-title">
                 <h2 id="amity-packs-title">Amity AI credit packs</h2>
@@ -514,8 +751,10 @@ export function Pricing() {
                         <small>one time</small>
                       </div>
                       <p className="commerce-plan-purpose">
-                        One-time purchase ({`$${(pack.amount / 100 / pack.credits).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}/credit`}
-                        {" "}· covers {dollars(pack.credits)} of Anthropic API token processing plus platform overhead). Credits never expire while operating; unused paid pack credits are refundable if Amity AI winds down.
+                        One-time top-up for extra Amity AI replies across Alloy, Foundry, and Play
+                        Studio ({`$${(pack.amount / 100 / pack.credits).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}/credit`}).
+                        Credits never expire while Amity AI is active and are refunded pro-rata if
+                        the service winds down.
                       </p>
                       <ul>
                         {[
@@ -540,7 +779,6 @@ export function Pricing() {
                 </div>
               </section>
             )}
-            {person && <SellerSavings annual={annual} />}
             <section className="commerce-commercial-copy" id="marketplace-plans">
               <h2>Pricing &amp; Billing FAQ</h2>
               <div className="commerce-pricing-faq">
@@ -549,6 +787,14 @@ export function Pricing() {
                   <p>
                     Yes. Free storefronts and free products don't count toward your paid product
                     limit, and they don't require Stripe setup or identity verification.
+                  </p>
+                </details>
+                <details>
+                  <summary>Do collaborators I recruit need a paid plan?</summary>
+                  <p>
+                    No. When someone accepts an offer on your project, joins an active Scoped
+                    Trial, or joins a Sprint team, they can collaborate inside that Project Hub in
+                    Alloy on the Free plan at $0 per extra seat.
                   </p>
                 </details>
                 <details>
@@ -565,9 +811,9 @@ export function Pricing() {
                 <details>
                   <summary>How does shared storage work?</summary>
                   <p>
-                    Storage is shared across Foundry, Alloy, Courses, and the Marketplace. When you
-                    publish a newer version of a Marketplace product and choose Replace Previous
-                    Release, old files stop counting toward your storage limit.
+                    Storage is shared across Foundry, Alloy, courses, Marketplace, and Foundry
+                    Play. When you publish a newer version of a Marketplace product and choose
+                    Replace Previous Release, old files stop counting toward your storage limit.
                   </p>
                 </details>
                 <details>

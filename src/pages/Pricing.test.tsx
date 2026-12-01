@@ -21,13 +21,21 @@ vi.mock("../components/ExpansionUI", () => ({
 vi.mock("../components/MembershipTools", () => ({ MembershipChangeButton: () => null, UsageWarnings: () => null, safeTaskReturn: () => "/" }));
 vi.mock("./MembershipWorkspace", () => ({ SellerSavings: () => null }));
 
-import { Pricing, saleScope } from "./Pricing";
+import { Pricing, feeBreakEvenCents, saleScope } from "./Pricing";
 
-const plan = (id: string, monthly: number, annual: number) => ({
-  id, name: id.toUpperCase(), purpose: `${id} purpose`, monthly, annual, introductions: 10, amityCredits: 0, storageBytes: 5e9, paidProducts: 5, productCommissionBps: 500
+const plan = (id: string, monthly: number, annual: number, productCommissionBps = 500) => ({
+  id, name: id.toUpperCase(), purpose: `${id} purpose`, monthly, annual, introductions: 10, amityCredits: 0, storageBytes: 5e9, paidProducts: 5, productCommissionBps
 });
 const data = (sale: unknown, extra: object = {}) => ({
-  pricing: { memberships: { free: plan("free", 0, 0), plus: plan("plus", 1900, 19000), pro: plan("pro", 3900, 39000) }, marketplaceFeeBps: 1000, featureMatrix: [] },
+  pricing: {
+    memberships: {
+      free: plan("free", 0, 0, 1000),
+      plus: plan("plus", 1900, 19000, 500),
+      pro: plan("pro", 3900, 39000, 300)
+    },
+    marketplaceFeeBps: 1000,
+    featureMatrix: []
+  },
   membership: null,
   fullAccess: false,
   membershipSale: sale,
@@ -105,4 +113,64 @@ it("keeps desktop comparison table rendered while collapsing mobile comparison b
   await act(async () => toggle.click());
   expect(host.querySelector(".commerce-mobile-compare table")).not.toBeNull();
   expect(toggle.textContent).toBe("Hide table");
+});
+
+it("computes exact monthly and annual seller fee break-even sales volumes", () => {
+  const free = { monthly: 0, annual: 0, productCommissionBps: 1000 };
+  const plus = { monthly: 1900, annual: 19000, productCommissionBps: 500 };
+  const pro = { monthly: 3900, annual: 39000, productCommissionBps: 300 };
+  expect(feeBreakEvenCents(free, plus, false)).toBe(38000);
+  expect(feeBreakEvenCents(free, plus, true)).toBe(31667);
+  expect(feeBreakEvenCents(plus, pro, false)).toBe(100000);
+  expect(feeBreakEvenCents(plus, pro, true)).toBe(83334);
+});
+
+it("surfaces tier unlocks on plan cards, feature descriptions in comparison, and public break-even calculator", async () => {
+  const base = data(null);
+  base.pricing.featureMatrix = [
+    {
+      id: "alloy",
+      minimum: "plus",
+      title: "Alloy workspace access",
+      description: "Full Hubs, Kanban Boards, and Workbench review with $0 per-seat collaborator access."
+    }
+  ] as never;
+  pricing.value = base;
+  await render();
+
+  expect(card("FREE").textContent).toContain("MCP server access for Claude Code, Cursor, and Codex");
+  expect(card("PLUS").textContent).toContain("Full Alloy workspace");
+  expect(card("PLUS").textContent).toContain("Dedicated portfolio publishing with custom domain");
+  expect(card("PLUS").textContent).toContain("$0 per extra seat");
+  expect(card("PRO").textContent).toContain("Storefront bundles, discount codes, and scheduled sales");
+
+  const desktopTable = host.querySelector(".commerce-wide-compare table")!;
+  expect(desktopTable.textContent).toContain(
+    "Full Hubs, Kanban Boards, and Workbench review with $0 per-seat collaborator access."
+  );
+
+  const calculator = host.querySelector(".commerce-fee-calculator")!;
+  expect(calculator.textContent).toContain("$380/mo");
+  expect(calculator.textContent).toContain("$1,000/mo");
+  // Default $500/mo sales: Free=$50, Plus=$44 ($19 + $25), Pro=$54 ($39 + $15) => Plus is lowest.
+  const bestMonthly = calculator.querySelector(".commerce-fee-card.is-best")!;
+  expect(bestMonthly.textContent).toContain("PLUS");
+
+  await act(async () => annualToggle().click());
+  expect(calculator.textContent).toContain("$316.67/mo");
+  expect(calculator.textContent).toContain("$833.34/mo");
+});
+
+it("uses outcome-focused copy on Amity credit pack cards without wholesale API cost phrasing", async () => {
+  pricing.value = data(null, {
+    amityAvailable: true,
+    amityPacks: [{ kind: "amity-pack-5", amount: 500, credits: 250 }]
+  });
+  await render();
+  const packCard = host.querySelector("#amity-amity-pack-5")!;
+  expect(packCard.textContent).toContain("One-time top-up for extra Amity AI replies");
+  expect(packCard.textContent).toContain("$0.02/credit");
+  expect(packCard.textContent).toContain("refunded pro-rata");
+  expect(packCard.textContent).not.toContain("Anthropic API token processing");
+  expect(packCard.textContent).not.toContain("platform overhead");
 });
