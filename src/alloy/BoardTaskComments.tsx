@@ -4,6 +4,7 @@ import { ServiceError } from "../domain/models";
 import { boardApi, type BoardPerson, type TaskComment } from "./boardApi";
 import { errorText, useAlloy, useResource } from "./state";
 import { Avatar, Loading, messageClock } from "./ui";
+import "./alloy.css";
 
 const COMMENT_LIMIT = 4000;
 /** After posting, later pages are loaded up to this many so the new comment shows. */

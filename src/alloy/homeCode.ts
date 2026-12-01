@@ -169,17 +169,19 @@ export async function formatCode(code: string, language: CodeLanguage) {
     let formatted: string | undefined;
     const parser = prettierParsers[language];
     if (parser) {
-      const [prettier, babel, estree, typescript, postcss, html] = await Promise.all([
+      const [prettier, plugins] = await Promise.all([
         import("prettier/standalone"),
-        import("prettier/plugins/babel"),
-        import("prettier/plugins/estree"),
-        import("prettier/plugins/typescript"),
-        import("prettier/plugins/postcss"),
-        import("prettier/plugins/html")
+        parser === "babel" || parser === "json"
+          ? Promise.all([import("prettier/plugins/babel"), import("prettier/plugins/estree")])
+          : parser === "typescript"
+            ? Promise.all([import("prettier/plugins/typescript"), import("prettier/plugins/estree")])
+            : parser === "css"
+              ? Promise.all([import("prettier/plugins/postcss")])
+              : Promise.all([import("prettier/plugins/html")])
       ]);
       formatted = await prettier.format(code, {
         parser,
-        plugins: [babel, estree, typescript, postcss, html],
+        plugins,
         printWidth: 100
       });
     }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy } from "@/components/icons";
 import { CODE_LANGUAGE_LABELS, type CodeLanguage } from "./homeText";
+import "./home-feed.css";
 
 /** A posted code block's top bar: its language and a one-click Copy. */
 export function HomeCodeCaption({ code, language }: { code: string; language: CodeLanguage }) {

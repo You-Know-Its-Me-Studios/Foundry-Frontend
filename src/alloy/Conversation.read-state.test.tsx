@@ -56,6 +56,19 @@ vi.mock("./api", async original => ({
   ...(await original<object>()),
   alloyApi: { conversationAction: mocks.read }
 }));
+const EMPTY_HISTORY = { messages: [] };
+const WORK_REQUEST = {
+  id: "request",
+  title: "Review the Contribution",
+  conversationId: "room",
+  kind: "review",
+  state: "open",
+  authorId: "other",
+  volunteerIds: []
+};
+const EMPTY_SECTION = { artifacts: [], requests: [], members: [], pins: [] };
+const noop = vi.fn();
+
 vi.mock("./state", async original => ({
   ...(await original<object>()),
   useAlloy: () => ({
@@ -67,16 +80,16 @@ vi.mock("./state", async original => ({
     },
     messaging: mocks.messaging,
     refresh: mocks.refresh,
-    loadPage: vi.fn()
+    loadPage: noop
   }),
   useConversationDetail: () => ({
     data: mocks.detail,
     loading: false,
     refresh: mocks.refresh,
-    setData: vi.fn()
+    setData: noop
   }),
   useConversationHistory: () => ({
-    data: { messages: [] },
+    data: EMPTY_HISTORY,
     loading: false,
     refresh: mocks.refresh
   }),
@@ -85,22 +98,14 @@ vi.mock("./state", async original => ({
       options.enabled === false
         ? undefined
         : key.startsWith("work-request:")
-          ? {
-              id: "request",
-              title: "Review the Contribution",
-              conversationId: "room",
-              kind: "review",
-              state: "open",
-              authorId: "other",
-              volunteerIds: []
-            }
-          : { artifacts: [], requests: [], members: [], pins: [] },
+          ? WORK_REQUEST
+          : EMPTY_SECTION,
     loaded: true,
     loading: false,
     refresh: mocks.refresh,
-    setData: vi.fn(),
-    invalidate: vi.fn(),
-    loadMore: vi.fn()
+    setData: noop,
+    invalidate: noop,
+    loadMore: noop
   })
 }));
 import { MessagingSession } from "./delivery";

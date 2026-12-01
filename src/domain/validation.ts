@@ -200,8 +200,42 @@ export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
         `Role “${r.title || "Untitled"}”: ${detail ? detail.replace(/\.$/, "") : "valid compensation and complete collaboration terms"}`
       );
     }
+    const trialIssue = roleTrialChecklistIssue(r);
+    if (trialIssue) missing.push(`Role “${r.title || "Untitled"}”: ${trialIssue}`);
   }
   return missing;
+}
+function roleTrialChecklistIssue(role: Pick<Role, "trial">) {
+  const trial = role.trial;
+  if (!trial) return undefined;
+  const deliverable = (trial.deliverable || "").trim();
+  const rights = (trial.rights || "").trim();
+  const c = trial.compensation;
+  const isFixed = c && Array.isArray(c.kinds) && c.kinds.length === 1 && c.kinds[0] === "cash";
+  const isCredit = c && Array.isArray(c.kinds) && c.kinds.length === 1 && c.kinds[0] === "unpaid";
+  if (
+    deliverable.length < 10 ||
+    deliverable.length > 1000 ||
+    !Number.isInteger(trial.hours) ||
+    trial.hours < 1 ||
+    trial.hours > 200 ||
+    !Number.isInteger(trial.windowDays) ||
+    trial.windowDays < 1 ||
+    trial.windowDays > 30 ||
+    rights.length < 20 ||
+    rights.length > 2000 ||
+    (!isFixed && !isCredit) ||
+    c.negotiable
+  )
+    return "complete the Scoped Trial or remove it";
+  try {
+    validateCompensation(c);
+  } catch {
+    return "complete the Scoped Trial or remove it";
+  }
+  if (isFixed && (c.cashBasis !== "fixed fee" || c.cashMin !== c.cashMax))
+    return "complete the Scoped Trial or remove it";
+  return undefined;
 }
 export function assertText(value: string, min: number, label: string, max = 10000) {
   const issue = textIssue(value || "", min, max, label);

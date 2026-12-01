@@ -976,22 +976,19 @@ function Shell() {
                         <Kanban size={16} aria-hidden="true" />
                         <span>Kanban Board</span>
                       </Link>
-                      <Link
-                        to={alloyPath(`/alloy/communities/${community.id}?view=work`)}
-                        className={
-                          params.get("view") === "work" || params.has("artifact")
-                            ? "active"
-                            : undefined
-                        }
-                        aria-current={
-                          params.get("view") === "work" || params.has("artifact")
-                            ? "page"
-                            : undefined
-                        }
-                      >
-                        <Cube size={16} aria-hidden="true" />
-                        <span>Workbench</span>
-                      </Link>
+                      {(() => {
+                        const workbenchActive = params.get("view") === "work" || params.has("artifact");
+                        return (
+                          <Link
+                            to={alloyPath(`/alloy/communities/${community.id}?view=work`)}
+                            className={workbenchActive ? "active" : undefined}
+                            aria-current={workbenchActive ? "page" : undefined}
+                          >
+                            <Cube size={16} aria-hidden="true" />
+                            <span>Workbench</span>
+                          </Link>
+                        );
+                      })()}
                       <button
                         type="button"
                         className="alloy-rooms-trigger alloy-sidebar-section-label"

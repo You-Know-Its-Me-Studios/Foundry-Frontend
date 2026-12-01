@@ -11,6 +11,8 @@ import {
 import { classHighlighter } from "@lezer/highlight";
 import { CODE_LANGUAGES, CODE_LANGUAGE_LABELS, normalizeCode, type CodeLanguage } from "./homeText";
 import { canFormat, codeLanguage, detectLanguage, formatCode } from "./homeCode";
+import "./alloy.css";
+import "./home-feed.css";
 
 /** Typing may not add a second space after text or a second blank line. Deleting is never
  * refused; publish normalizes whatever deleting leaves. */

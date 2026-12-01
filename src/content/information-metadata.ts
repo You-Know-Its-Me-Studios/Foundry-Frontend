@@ -1,5 +1,5 @@
 import { homeCopy } from "../home/content";
-import { editorialGuides } from "./editorial-guides";
+import { editorialGuideMetadata } from "./editorial-guide-metadata";
 import { paths as startingGuides } from "./learning-start";
 import { listingMetadata } from "./listing-metadata";
 import { HELP_DESCRIPTION, HELP_TITLE } from "../domain/help";
@@ -56,5 +56,5 @@ export const informationMetadata: Record<string, { title: string; description: s
   },
   ...listingMetadata,
   ...Object.fromEntries(Object.entries(startingGuides).map(([id, guide]) => [`/learning/start/${id}`, { title: guide.title, description: guide.intro }])),
-  ...Object.fromEntries(Object.entries(editorialGuides).map(([path, guide]) => [path, { title: guide.title, description: guide.description }]))
+  ...editorialGuideMetadata
 };

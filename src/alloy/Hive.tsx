@@ -16,6 +16,8 @@ import { ErrorNotice, Field, Loading, Modal } from "./ui";
 import { ServiceError } from "../domain/models";
 import { Link } from "../components/ApplicationNavigation";
 import styles from "./Hive.module.css";
+import "./alloy.css";
+import "./conversations.css";
 
 const CONTEXT_FILE = "HUB_CONTEXT.md";
 /** The Team Context Pack for one Hub: what the viewer can read there, ready to give a coding agent. */

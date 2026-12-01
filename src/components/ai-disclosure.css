@@ -32,6 +32,23 @@
   line-height: 1.5;
 }
 
+.ai-disclosure-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ai-disclosure-muted {
+  color: var(--play-muted, var(--muted));
+}
+
+.ai-disclosure-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
 .ai-disclosure-block {
   display: flex;
   flex-direction: column;

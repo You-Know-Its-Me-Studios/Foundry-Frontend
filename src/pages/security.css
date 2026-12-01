@@ -1,3 +1,6 @@
+.security-settings {
+  min-width: 0;
+}
 .security-reauth,
 .security-change {
   border-top: 1px solid var(--line);

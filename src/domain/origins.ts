@@ -47,7 +47,8 @@ export function canonicalDestination(value: string, hostname = browserHostname()
     ![
       "joinfoundry.xyz",
       "www.joinfoundry.xyz",
-      "alloy.joinfoundry.xyz"
+      "alloy.joinfoundry.xyz",
+      "play.joinfoundry.xyz"
     ].includes(hostname.toLowerCase())
   )
     return value;
@@ -61,6 +62,7 @@ export function canonicalDestination(value: string, hostname = browserHostname()
     ![
       FOUNDRY_ORIGIN,
       ALLOY_ORIGIN,
+      PLAY_ORIGIN,
       "https://www.joinfoundry.xyz"
     ].includes(url.origin) ||
     url.username ||

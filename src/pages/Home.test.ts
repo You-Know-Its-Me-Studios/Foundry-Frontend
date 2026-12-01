@@ -153,7 +153,7 @@ it("shows the project's own recruitment facts and omits details it does not supp
   expect(sparse).not.toHaveProperty("Commitment");
 });
 
-it("puts the first recruiting project beside the hero and the next three in one row", async () => {
+it("puts the first recruiting project beside the hero and lists open roles below", async () => {
   const ids = ["first", "second", "third", "fourth", "fifth"];
   mocks.app.data.projects = ids.map(id => ({ ...project, id, name: `Project ${id}` }));
   mocks.app.data.saved = [];
@@ -168,16 +168,22 @@ it("puts the first recruiting project beside the hero and the next three in one 
     compensation: { kinds: [] }
   }));
   await render();
-  const spotlight = container.querySelector(".foundry-home-opening .project-spotlight-card");
+  const spotlight = container.querySelector(".front-lead .project-spotlight-card");
   expect(spotlight?.querySelector("h2")?.textContent).toBe("Project first");
-  const row = [...container.querySelectorAll(".foundry-project-row li")].map(item =>
+  const row = [...container.querySelectorAll(".front-role-index li")].map(item =>
     item.querySelector('a[href^="/projects/"]')?.getAttribute("href")
   );
-  expect(row).toEqual(["/projects/second", "/projects/third", "/projects/fourth"]);
+  expect(row).toEqual([
+    "/projects/first/roles/first-role",
+    "/projects/second/roles/second-role",
+    "/projects/third/roles/third-role",
+    "/projects/fourth/roles/fourth-role",
+    "/projects/fifth/roles/fifth-role"
+  ]);
   expect(container.querySelectorAll(".project-spotlight-card")).toHaveLength(1);
   // The way to every project is with the project topics.
   expect(
-    container.querySelector('.foundry-discovery-topics a[href="/projects"]')?.textContent
+    container.querySelector('.front-topics a[href="/projects"]')?.textContent
   ).toContain("All Projects");
 });
 
@@ -200,7 +206,7 @@ it("preserves the project destination through registration and MFA", async () =>
 it("keeps the homepage usable while the project request loads or fails", async () => {
   mocks.route.loading = true;
   await render();
-  expect(container.querySelector('[role="status"]')?.textContent).toContain("Loading Projects");
+  expect(container.querySelector('[role="status"]')?.textContent).toContain("Loading Open Roles");
   mocks.route.loading = false;
   mocks.route.error = new Error("Projects unavailable.");
   await render();
@@ -254,7 +260,7 @@ it("does not confuse spotlight owner data with the homepage people request", asy
     { id: "spotlight-owner", name: "Spotlight Owner", visibility: "public" }
   ];
   await render();
-  const section = () => container.querySelector(".foundry-home-people");
+  const section = () => container.querySelector(".front-people");
   expect(section()?.textContent).toContain("Loading People");
   expect(section()?.textContent).not.toContain("Spotlight Owner");
   mocks.people.data = { items: [], total: 0 };
@@ -292,10 +298,10 @@ it("keeps the actual server people markup identical to the initial client state"
         /style="([^"]*)"/g,
         (_, style: string) => `style="${style.replace(/\s+/g, "").replace(/;$/, "")}"`
       );
-  expect(markup(container.querySelector(".foundry-home-people")?.innerHTML)).toBe(
-    markup(server.querySelector(".foundry-home-people")?.innerHTML)
+  expect(markup(container.querySelector(".front-people")?.innerHTML)).toBe(
+    markup(server.querySelector(".front-people")?.innerHTML)
   );
-  expect(container.querySelector(".foundry-home-people [role=status]")?.textContent).toBe(
+  expect(container.querySelector(".front-people [role=status]")?.textContent).toBe(
     "Loading People…"
   );
 });

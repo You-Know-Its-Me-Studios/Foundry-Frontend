@@ -22,12 +22,8 @@ import {
   Minus
 } from "@/components/icons";
 import { ErrorBox, Field, Modal, useFieldControl } from "./ui";
-import {
-  foundryTextLink,
-  pastesAsFoundryText,
-  readFoundryText,
-  sanitizeFoundryPaste
-} from "./foundry-rich-text-format";
+import { foundryTextLink, readFoundryText } from "./foundry-rich-text-format";
+import { pastesAsFoundryText, sanitizeFoundryPaste } from "./foundry-rich-text-paste";
 import "./foundry-rich-text.css";
 import "../courses/course-lesson-editor.css";
 

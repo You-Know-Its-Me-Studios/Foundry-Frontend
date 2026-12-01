@@ -123,6 +123,7 @@ export interface NotificationPreferences {
   updates?: boolean;
   recruitment: boolean;
   messages: boolean;
+  home?: boolean;
 }
 export interface Profile extends DemoMetadata {
   shippedWorkCount?: number;

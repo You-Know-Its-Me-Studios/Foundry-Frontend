@@ -26,6 +26,9 @@ import {
 import { useAction, useResource } from "./state";
 import { Avatar, ErrorNotice, Loading } from "./ui";
 import { profilePath } from "../domain/profile-path";
+import "./alloy.css";
+import "./alloy-shell.css";
+import "./conversations.css";
 
 export type RoomSidebarView = "thread" | "anchors" | "workbench" | "members";
 type RailView = Exclude<RoomSidebarView, "thread">;

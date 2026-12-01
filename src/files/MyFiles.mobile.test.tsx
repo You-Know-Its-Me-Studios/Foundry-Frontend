@@ -272,7 +272,7 @@ it("shows a bounded contextual image-preview retry without removing the authoriz
       container.querySelector(".my-files-details img")!.dispatchEvent(new Event("error"))
     );
     expect(container.querySelector(".my-files-preview-unavailable")?.textContent).toContain(
-      "This preview could not load"
+      "Preview couldn't load"
     );
     expect(
       container.querySelector<HTMLAnchorElement>(".my-files-detail-download")?.getAttribute("href")

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { CodeLanguage } from "./homeText";
 import { HomeCodeCaption } from "./HomeCodeCaption";
 import { highlightPieces } from "./homeCode";
+import "./home-feed.css";
 
 /** A posted code block. It shows as plain text until its language support loads. */
 export default function HomeCodeView({ code, language }: { code: string; language: CodeLanguage }) {

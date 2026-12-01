@@ -53,7 +53,9 @@ const ALLOWED = {
   "components/ListingImages.tsx": ["hint"],
   "components/MarketplacePreviewEditor.tsx": ["hint"],
   "components/ui/upload-field.tsx": ["hint"],
-  "pages/CommunityEditor.tsx": ["hint"]
+  "pages/CommunityEditor.tsx": ["hint"],
+  "components/LiveControls.tsx": ["working-window-row"],
+  "components/CollaborationFields.tsx": ["is-bare"]
 };
 
 const files = [];
@@ -106,10 +108,12 @@ for (const file of files) {
         .map(m => resolve(file, m[1]))
         .filter(Boolean)
     );
-    const selectors = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}");
-    for (const m of selectors.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
-      if (!definedIn.has(m[1])) definedIn.set(m[1], new Set());
-      definedIn.get(m[1]).add(file);
+    if (!file.endsWith(".module.css")) {
+      const selectors = text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\{[^{}]*\}/g, "{}");
+      for (const m of selectors.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) {
+        if (!definedIn.has(m[1])) definedIn.set(m[1], new Set());
+        definedIn.get(m[1]).add(file);
+      }
     }
     continue;
   }

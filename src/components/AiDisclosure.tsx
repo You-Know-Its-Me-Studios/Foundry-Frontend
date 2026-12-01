@@ -42,7 +42,7 @@ export function AiDisclosureEditor({
         variant === "play" ? "ai-disclosure-editor play-ai-disclosure-editor" : "ai-disclosure-editor"
       }
     >
-      <p className={`ai-disclosure-intro ${variant === "play" ? "play-muted" : "small muted"}`}>
+      <p className={`ai-disclosure-intro ${variant === "play" ? "ai-disclosure-muted" : "small muted"}`}>
         Declare how AI was used in what you ship. Shown on your listing as{" "}
         <strong>Creator-declared</strong>.
       </p>
@@ -134,9 +134,9 @@ export function AiDisclosureSummary({
 }) {
   if (!value) {
     return (
-      <section className={variant === "play" ? "play-section" : "commerce-product-notices"}>
+      <section className={variant === "play" ? "ai-disclosure-summary" : "commerce-product-notices"}>
         <h3>AI Authorship Disclosure</h3>
-        <p className={variant === "play" ? "play-muted" : "small muted"}>
+        <p className={variant === "play" ? "ai-disclosure-muted" : "small muted"}>
           The creator hasn't added an AI disclosure yet.
         </p>
       </section>
@@ -150,19 +150,19 @@ export function AiDisclosureSummary({
 
   return (
     <section
-      className={variant === "play" ? "play-section" : "commerce-product-notices"}
+      className={variant === "play" ? "ai-disclosure-summary" : "commerce-product-notices"}
       aria-label="AI Authorship Disclosure"
     >
       <h3>
         AI Authorship Disclosure{" "}
-        <small className={variant === "play" ? "play-muted" : "small muted"}>
+        <small className={variant === "play" ? "ai-disclosure-muted" : "small muted"}>
           (Creator-declared)
         </small>
       </h3>
       {allNone && !value.devAssistanceOnly ? (
         <p>The creator reported no AI was used in the shipped work.</p>
       ) : (
-        <ul className={variant === "play" ? "play-list" : undefined}>
+        <ul className={variant === "play" ? "ai-disclosure-list" : undefined}>
           <li>
             <strong>Visuals / Art:</strong> {LEVEL_LABELS[value.visuals]}
           </li>
@@ -183,7 +183,7 @@ export function AiDisclosureSummary({
         </ul>
       )}
       {value.humanReviewScope && (
-        <p className={variant === "play" ? "play-muted" : "small muted"}>
+        <p className={variant === "play" ? "ai-disclosure-muted" : "small muted"}>
           <strong>Human review:</strong> {value.humanReviewScope}
         </p>
       )}

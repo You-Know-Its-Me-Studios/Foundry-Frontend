@@ -13,24 +13,7 @@ html[data-alloy-layout] {
   visibility: hidden;
 }
 :root {
-  /* Verified Product A · Foundry Ivory & Oxblood Editorial defaults (Pages 4-6). */
-  --foundry-bg: #faf5e9;
-  --foundry-nav: #f2ead8;
-  --foundry-panel: #fffcf5;
-  --foundry-panel-raised: #f2ead8;
-  --foundry-floating: #fffcf5;
-  --foundry-text: #291f1a;
-  --foundry-muted: #625046;
-  --foundry-line: #91816d;
-  --foundry-accent: #882c31;
-  --foundry-accent-hover: #75232a;
-  --foundry-accent-pressed: #601c23;
-  --foundry-secondary-accent: #305e51;
-  --foundry-accent-soft: #f2ead8;
-  --foundry-selected: #f2ead8;
-  --foundry-selected-text: #291f1a;
-  --foundry-ink: #fff9ef;
-  --foundry-radius: 2px;
+  /* Theme colors, fonts, radii, and shadows live in foundry-theme.css. */
   --alloy-hover: #e7edf2;
   --alloy-input: #ffffff;
   /* Light values; application-branding.js sets both themes. */
@@ -38,42 +21,6 @@ html[data-alloy-layout] {
   --alloy-meter-warn: #805214;
   --alloy-meter-hot: #a12f43;
   --alloy-meter-over: var(--error);
-  --control-boundary: #796653;
-  --strong-line: #796653;
-  --success-bg: #eef5f0;
-  --warning-bg: #faf2e2;
-  --error-bg: #f9ecee;
-  --info: #355b77;
-  --info-bg: #edf3f8;
-  --live-signal: #942f38;
-
-  /* Neutral paper & ink aliases */
-  --outline: #291f1a;
-  --graphite: #625046;
-  --pencil: #796653;
-  --paper-alt: #f2ead8;
-  --card-warm: #f2ead8;
-  --note-paper: #f2ead8;
-  --amber-light: var(--highlight-fill, #f2ead8);
-  --amber-fill: #882c31;
-  --wood: #305e51;
-  --wood-dark: #305e51;
-  --swatch-gray: #796653;
-  --pin-blue: var(--info);
-  --on-amber: var(--text);
-  --grid-line: transparent;
-  --rail-dots: #91816d;
-  --font-mono: "Source Code Pro", ui-monospace, monospace;
-  --radius-art-card: 0px;
-  --radius-card: 0px;
-  --radius-panel: 0px;
-  --radius-button: 2px;
-  --radius-control: 2px;
-  --radius-small: 2px;
-  --shadow-sm: none;
-  --shadow: none;
-  --shadow-lg: none;
-  --shadow-xl: none;
 
   font-family: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
   color: var(--text);
@@ -81,35 +28,14 @@ html[data-alloy-layout] {
   font-synthesis: none;
   font-size: 100%;
   font-weight: 400;
-  --bg: var(--foundry-bg, #faf5e9);
-  --nav: var(--foundry-nav, #f2ead8);
-  --panel: var(--foundry-panel, #fffcf5);
-  --panel2: var(--foundry-panel-raised, #f2ead8);
-  --surface: var(--panel);
-  --text: var(--foundry-text, #291f1a);
-  --line: var(--foundry-line, #91816d);
-  --border: var(--line);
-  --muted: var(--foundry-muted, #625046);
-  --accent: var(--foundry-accent, #882c31);
-  --accent-hover: var(--foundry-accent-hover, #75232a);
-  --accent-pressed: var(--foundry-accent-pressed, #601c23);
-  --accent-soft: var(--foundry-accent-soft, #f2ead8);
-  --ink: var(--foundry-ink, #fff9ef);
-  --body: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
-  --display: "Nunito", "Nunito Fallback", "Source Sans 3", system-ui, sans-serif;
   --heading-1: clamp(40px, 4.4vw, 54px);
   --heading-2: clamp(26px, 2.5vw, 36px);
   --heading-3: 24px;
   --heading-4: 18px;
   --page-gutter: 16px;
   --section-space: 32px;
-  --success: #315d40;
   --amber: var(--warning);
   --danger: var(--error);
-  --error: #942f38;
-  --error-border: var(--error);
-  --warning: #7b4f12;
-  --warning-border: var(--warning);
   --site-header-height: 133px;
   color-scheme: light;
   --foundry-label-size: 15px;
@@ -5299,4 +5225,14 @@ dialog > .actions {
 :is(.card-clickable, .browse-card):has(.card-link:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+.multi-select-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.multi-select-summary .multi-select-toggle {
+  margin-left: auto;
 }

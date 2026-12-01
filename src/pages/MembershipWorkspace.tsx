@@ -1,4 +1,5 @@
 import "../components/collection-editors.css";
+import "./foundry-workspace.css";
 import { lazy, Suspense, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
