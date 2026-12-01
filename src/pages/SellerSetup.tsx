@@ -279,7 +279,7 @@ export function StorefrontForm({
                   )}
                   <button
                     type="button"
-                    className="button subtle small store-header-banner-change"
+                    className="button small store-header-media-action store-header-banner-change"
                     onClick={() => openUpload(bannerField)}
                   >
                     Change Banner
@@ -294,7 +294,8 @@ export function StorefrontForm({
                     )}
                     <button
                       type="button"
-                      className="button subtle small"
+                      className="button small store-header-media-action store-header-logo-change"
+                      aria-label="Edit Store Logo"
                       onClick={() => openUpload(logoField)}
                     >
                       Edit

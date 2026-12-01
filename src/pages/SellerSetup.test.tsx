@@ -53,18 +53,24 @@ vi.mock("../app/expansion", () => ({
           error: fixture.countryError,
           refresh: fixture.refresh
         }
-      : {
-          data: {
-            ready: fixture.ready,
-            identityReady: true,
-            agreementReady: true,
-            available: true,
-            country: "",
-            paymentStatus: "not-started"
-          },
-          loading: false,
-          refresh: fixture.refresh
-        }
+      : key.startsWith("market-editor-account:")
+        ? {
+            data: { licenses: [], refunds: [] },
+            loading: false,
+            refresh: fixture.refresh
+          }
+        : {
+            data: {
+              ready: fixture.ready,
+              identityReady: true,
+              agreementReady: true,
+              available: true,
+              country: "",
+              paymentStatus: "not-started"
+            },
+            loading: false,
+            refresh: fixture.refresh
+          }
 }));
 vi.mock("../services/marketplace", () => ({
   marketplaceServices: {
@@ -72,6 +78,30 @@ vi.mock("../services/marketplace", () => ({
     account: () => fixture.account()
   }
 }));
+vi.mock("../components/ui/upload-field", () => ({
+  UploadField: ({
+    actionLabel,
+    destinationKey
+  }: {
+    actionLabel?: string;
+    destinationKey: string;
+  }) => (
+    <div className="upload-field" data-destination={destinationKey}>
+      <button type="button" className="button">
+        {actionLabel || "Upload"}
+      </button>
+    </div>
+  )
+}));
+vi.mock("../components/ui/media", async importOriginal => {
+  const actual = await importOriginal<typeof import("../components/ui/media")>();
+  return {
+    ...actual,
+    MediaImage: ({ mediaId, alt }: { mediaId: string; alt: string }) => (
+      <img src={`https://cdn.example/${mediaId}`} alt={alt} />
+    )
+  };
+});
 import { StorefrontForm } from "./SellerSetup";
 let host: HTMLDivElement, root: Root;
 beforeEach(() => {
@@ -163,4 +193,51 @@ it("focuses the invalid storefront field, preserves values, and waits for comple
   });
   expect(order).toEqual(["draft", "draft", "store", "finish"]);
   expect(host.textContent).not.toContain("already in use");
+});
+it("renders opaque media action controls over uploaded banner and logo images and opens their uploaders", async () => {
+  await render({
+    onboarding: false,
+    section: "branding",
+    store: {
+      id: "store-1",
+      handle: "you-know-its-me-studios",
+      name: "You Know Its Me Studios",
+      description: "Games, tools, content and more for indie builders.",
+      logoMediaId: "media-logo-1",
+      bannerMediaId: "media-banner-1",
+      website: "",
+      supportEmail: "support@example.com",
+      supportText: "Email us anytime for help.",
+      sellerDisclosure: "Independent studio based in the US.",
+      ownerId: "seller",
+      state: "active",
+      revision: 3,
+      createdAt: "2026-11-01T00:00:00Z",
+      updatedAt: "2026-11-24T00:00:00Z",
+      permission: "owner"
+    }
+  });
+  const bannerBtn = host.querySelector<HTMLButtonElement>(".store-header-banner-change")!;
+  const logoBtn = host.querySelector<HTMLButtonElement>(".store-header-logo-change")!;
+  expect(bannerBtn).not.toBeNull();
+  expect(logoBtn).not.toBeNull();
+  expect(bannerBtn.classList.contains("store-header-media-action")).toBe(true);
+  expect(logoBtn.classList.contains("store-header-media-action")).toBe(true);
+  expect(bannerBtn.classList.contains("subtle")).toBe(false);
+  expect(logoBtn.classList.contains("subtle")).toBe(false);
+  expect(logoBtn.getAttribute("aria-label")).toBe("Edit Store Logo");
+
+  const clicked: string[] = [];
+  host
+    .querySelector('[data-destination="storefront-banner:store-1"] .button')!
+    .addEventListener("click", () => clicked.push("banner"));
+  host
+    .querySelector('[data-destination="storefront-logo:store-1"] .button')!
+    .addEventListener("click", () => clicked.push("logo"));
+
+  await act(async () => {
+    bannerBtn.click();
+    logoBtn.click();
+  });
+  expect(clicked).toEqual(["banner", "logo"]);
 });
