@@ -350,13 +350,25 @@ export function UploadField({
       )}
       {jobs
         .filter(job => !job.consumed)
-        .map(job => (
-          <p key={job.id} className="hint" role="status">
-            {job.name} ·{" "}
-            {job.status === "Processing" ? "Inspecting file…" : uploadStatusLabel(job.status)}
-            {job.error && ` · ${job.error}`}
-          </p>
-        ))}
+        .map(job => {
+          const jobBlocked = [
+            "Failed",
+            "Inspection Failed",
+            "Review Required",
+            "Threat Detected"
+          ].includes(job.status);
+          return (
+            <p
+              key={job.id}
+              className={jobBlocked ? "inline-error" : "hint"}
+              role={jobBlocked ? "alert" : "status"}
+            >
+              {job.name} ·{" "}
+              {job.status === "Processing" ? "Inspecting file…" : uploadStatusLabel(job.status)}
+              {job.error && ` · ${job.error}`}
+            </p>
+          );
+        })}
       {(media || statusError) && (
         <p
           className={blocked || statusError ? "inline-error" : "hint"}

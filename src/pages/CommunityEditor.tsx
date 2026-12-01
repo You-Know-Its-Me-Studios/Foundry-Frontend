@@ -746,7 +746,7 @@ function CommunityEditorContent() {
       return (
         <div
           key={f.key}
-          className={`field array-field${error ? " field-invalid" : ""}`}
+          className="field array-field"
           data-field={f.key}
         >
           <h3>
