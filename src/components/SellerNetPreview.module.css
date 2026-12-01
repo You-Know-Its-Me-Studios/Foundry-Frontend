@@ -1,0 +1,40 @@
+/* The seller's price breakdown: plain rows under a price field, with no panel behind them. It
+ * uses the shared muted and line tokens, which Foundry and Play each set for their own theme. */
+.net {
+  display: grid;
+  gap: 4px;
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.net dl {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 4px;
+}
+.net dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.net dt,
+.net dd {
+  margin: 0;
+  font-weight: inherit;
+}
+.net dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.net dl > .total {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.net p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}

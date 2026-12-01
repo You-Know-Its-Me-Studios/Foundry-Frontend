@@ -1,7 +1,7 @@
 import { Link } from "../components/ApplicationNavigation";
 import { Field } from "../components/ui";
 import { MoneyInput } from "../components/ExpansionUI";
-import { expansionServices, useExpansion } from "../app/expansion";
+import { SellerNetPreview, useSellerFeeTerms } from "../components/SellerNetPreview";
 import type { Course } from "../domain/courses";
 import type { EditorFields } from "./CourseEditorFields";
 
@@ -14,9 +14,7 @@ export function CoursePricingFields({
 }: EditorFields & { course: Course }) {
   const license = options.reuse.find(item => item.id === data.reuse);
   const paid = data.pricing.mode === "paid";
-  const feeBps = useExpansion("pricing", () => expansionServices.commerce.pricing(), {
-    enabled: paid
-  }).data?.membership?.platformFeeBps;
+  const sellerTerms = useSellerFeeTerms(paid);
   return (
     <section className="course-publish-access" aria-labelledby="course-access-heading">
       <h2 id="course-access-heading">Pricing, License &amp; Confirmations</h2>
@@ -71,15 +69,14 @@ export function CoursePricingFields({
                 }
               />
             </Field>
+            <SellerNetPreview price={data.pricing.amount} terms={sellerTerms} />
           </div>
         )}
       </div>
       <p className="small muted">
         {paid ? (
           <>
-            Learners purchase access before opening the course.
-            {feeBps !== undefined &&
-              ` Your current membership's ${feeBps / 100}% Foundry platform fee is deducted from each sale; payment processing and applicable taxes are separate.`}{" "}
+            Learners purchase access before opening the course.{" "}
             <Link className="text-link" to="/workspace/billing?tab=creator">
               Creator Payments setup
             </Link>

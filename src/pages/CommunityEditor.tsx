@@ -24,6 +24,7 @@ import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
 import { useApp, usePerson, useTask } from "../app/state";
 import { useExpansion, expansionServices } from "../app/expansion";
+import { SellerNetPreview, useSellerFeeTerms } from "../components/SellerNetPreview";
 import type {
   CommunityKind,
   CommunityInput,
@@ -158,6 +159,8 @@ function CommunityEditorContent() {
     [challenge, kind]
   );
   const materialEditor = kind === "resources" || challenge;
+  // Resources, sessions and challenges are sold at the member's own fee; other kinds are not.
+  const sellerTerms = useSellerFeeTerms(kind === "resources" || kind === "sessions");
   const formErrors = challenge ? challengeFormErrors : resourceFormErrors;
   const thumbnailUpload = useRef({
     record: editorIdentity,
@@ -879,7 +882,16 @@ function CommunityEditorContent() {
             onChange={e => update(f.key, e.target.checked)}
           />
         ) : f.type === "money" ? (
-          <MoneyInput value={moneyValue(value)} onChange={v => update(f.key, v)} />
+          <>
+            <MoneyInput value={moneyValue(value)} onChange={v => update(f.key, v)} />
+            {f.key === "price" && (
+              <SellerNetPreview
+                priceLabel={kind === "sessions" && !challenge ? "Price per place" : "Price"}
+                price={moneyValue(value)?.amount || 0}
+                terms={sellerTerms}
+              />
+            )}
+          </>
         ) : ["budget", "target", "unitPrice"].includes(f.key) ? (
           <MoneyInput
             value={typeof value === "number" ? { amount: value, currency: "usd" } : undefined}

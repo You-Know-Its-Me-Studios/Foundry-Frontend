@@ -1,3 +1,4 @@
+import { SellerNetPreview, useSellerFeeTerms } from "../components/SellerNetPreview";
 import { useEffect, useRef, useState } from "react";
 import { dollars, MoneyInput } from "../components/ExpansionUI";
 import { ErrorBox, Field } from "../components/ui";
@@ -60,6 +61,7 @@ export function CourseSale({ course, refresh }: { course: Course; refresh: () =>
       setPending(false);
     }
   };
+  const sellerTerms = useSellerFeeTerms(true);
   return (
     <section className="course-secondary-actions">
       <h2>Temporary Sale</h2>
@@ -99,6 +101,7 @@ export function CourseSale({ course, refresh }: { course: Course; refresh: () =>
             />
           </Field>
         </div>
+        <SellerNetPreview priceLabel="Sale price" price={amount} terms={sellerTerms} />
         <ErrorBox error={error} />
         {saved && <p role="status">Sale Updated</p>}
         <div className="actions">

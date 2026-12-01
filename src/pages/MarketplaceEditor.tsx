@@ -1,3 +1,4 @@
+import { SellerNetPreview, useSellerFeeTerms } from "../components/SellerNetPreview";
 import { useEffect, useRef, useState } from "react";
 import { CaretDown, CaretUp } from "@/components/icons";
 import { useParams, useSearchParams } from "react-router-dom";
@@ -438,6 +439,8 @@ export function MarketplaceEditor() {
         ? { licenses: form.licenses.map(l => ({ ...l, price: 0, minimum: 0 })) }
         : {})
     });
+  // The store's fee comes with its allowance, which only the store's owner is given.
+  const sellerTerms = useSellerFeeTerms(paid && !!shop?.allowance, shop?.allowance?.commissionBps);
   const licenseEditor = (l: MarketProductInput["licenses"][number], i: number) => (
     <section className="market-license-editor" key={l.id}>
       <div className="form-grid">
@@ -512,6 +515,13 @@ export function MarketplaceEditor() {
           </Field>
         )}
       </div>
+      {paid && (
+        <SellerNetPreview
+          priceLabel={form.pricing === "fixed" ? "Price" : "Suggested price"}
+          price={l.price}
+          terms={sellerTerms}
+        />
+      )}
       {editTerms && l.kind === "upstream" && (
         <>
           <Field label="Upstream License Name">
@@ -574,6 +584,9 @@ export function MarketplaceEditor() {
             })
           }
         />
+      )}
+      {form.pricing === "fixed" && l.team && (
+        <SellerNetPreview priceLabel="Team price" price={l.team.price} terms={sellerTerms} />
       )}
     </section>
   );

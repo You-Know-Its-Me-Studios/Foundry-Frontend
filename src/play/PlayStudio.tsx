@@ -1,3 +1,4 @@
+import { SellerNetPreview, sellerNet, useSellerFeeTerms } from "../components/SellerNetPreview";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Check, Clock, LockSimple, Warning, X } from "@/components/icons";
@@ -1078,9 +1079,10 @@ function StudioSale({ studio, onChange }: { studio: StudioGame; onChange: () => 
 
   const pct = Math.max(5, Math.min(90, Math.round(Number(percent) || 0)));
   const previewPrice = Math.max(0, studio.game.price - Math.floor((studio.game.price * pct) / 100));
-  const netAfterFees = (cents: number) => cents - Math.round(cents * 0.05) - Math.round(cents * 0.029 + 30);
-  const regularNet = netAfterFees(studio.game.price);
-  const saleNet = netAfterFees(previewPrice);
+  // The game's seller is its store's owner, and the fee shown is the owner's own.
+  const sellerTerms = useSellerFeeTerms(studio.store.owner);
+  const regularNet = sellerTerms ? sellerNet(studio.game.price, sellerTerms).keeps : 0;
+  const saleNet = sellerTerms ? sellerNet(previewPrice, sellerTerms).keeps : 0;
   const breakEvenLift = regularNet > 0 && saleNet > 0 ? Math.ceil(((regularNet / saleNet) - 1) * 100) : null;
 
   const save = async (event: FormEvent) => {
@@ -1141,9 +1143,10 @@ function StudioSale({ studio, onChange }: { studio: StudioGame; onChange: () => 
           {previewPrice < 50
             ? " · Must be at least $0.50"
             : breakEvenLift !== null && breakEvenLift > 0
-              ? ` · Break-even lift: +${breakEvenLift}% more units (at 5% Free fee + Stripe 2.9%+$0.30)`
+              ? ` · Break-even lift: +${breakEvenLift}% more units`
               : ""}
         </p>
+        {previewPrice >= 50 && <SellerNetPreview priceLabel="Sale price" price={previewPrice} terms={sellerTerms} />}
         <div className="play-sdk-inline">
           <label className="play-field">
             <span>Starts</span>
@@ -1187,6 +1190,8 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
   }));
   const [cover, setCover] = useState(game.cover), [shots, setShots] = useState(game.screenshots);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  // The game's seller is its store's owner, and the fee shown is the owner's own.
+  const sellerTerms = useSellerFeeTerms(studio.store.owner && draft.paid);
   const set = <K extends keyof typeof draft>(key: K, value: (typeof draft)[K]) =>
     setDraft(current => ({ ...current, [key]: value }));
   const toggle = <T extends string>(list: T[], value: T, max: number) =>
@@ -1386,6 +1391,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
             <input type="number" min={0.5} step={0.01} value={draft.price} onChange={event => set("price", event.target.value)} />
           </label>
         )}
+        {draft.paid && <SellerNetPreview price={Math.round(Number(draft.price) * 100)} terms={sellerTerms} />}
         {draft.paid && studio.refundPolicies.length > 0 && (
           <>
             <label className="play-field">
