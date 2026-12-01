@@ -83,14 +83,14 @@ export function CustomPortfolio() {
               <h1>Portfolio Destination</h1>
               {target ? (
                 <>
-                  <p>Continue to the current portfolio destination.</p>
+                  <p>Continue to the current portfolio.</p>
                   <a className="button" href={target}>
-                    Open Portfolio Destination
+                    Open Portfolio
                   </a>
                 </>
               ) : (
                 <>
-                  <p>This portfolio destination is unavailable.</p>
+                  <p>This portfolio is unavailable.</p>
                   <a className="button" href="https://joinfoundry.xyz">
                     Foundry Home
                   </a>

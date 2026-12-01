@@ -81,7 +81,7 @@ export function PeopleDirectory() {
   );
   return (
     <div className="alloy-page alloy-people-page">
-      <PageTitle title="People" description="Find people and system assistants available to you." />
+      <PageTitle title="People" description="Find people and assistants in your directory." />
       <form
         role="search"
         aria-label="People directory"
@@ -134,7 +134,7 @@ export function PeopleDirectory() {
           <p>
             {query
               ? "Try another name or handle, or clear the search to browse."
-              : "There are no people or system assistants available to this account right now."}
+              : "No people or assistants are available right now."}
           </p>
         </Empty>
       ) : null}
@@ -152,7 +152,7 @@ export function PeopleDirectory() {
               <p className="alloy-muted">
                 {query
                   ? "No people match this search."
-                  : "No other people are currently discoverable by this account."}
+                  : "No other people are available right now."}
               </p>
             )}
           </section>

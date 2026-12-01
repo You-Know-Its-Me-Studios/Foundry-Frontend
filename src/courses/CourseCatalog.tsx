@@ -161,7 +161,7 @@ export function CourseCatalog({
       <PageFrame className="browse-page browse-learning-page foundry-course-catalog">
         <BrowseHeader
           title="Courses"
-          body="Self-paced instruction with practical work."
+          body="Self-paced courses with hands-on exercises."
           actions={
             <>
               <Link className="button subtle" to="/workspace/learning/courses">

@@ -26,9 +26,9 @@ export function ArrayEditor({
   > = {
     questions: [
       { key: "question", title: "Question", type: "area" },
-      { key: "rationale", title: "Why It Matters", type: "area" },
+      { key: "rationale", title: "Rationale", type: "area" },
       { key: "evidence", title: "Evidence to Request", type: "area" },
-      { key: "strongAnswer", title: "Strong Answer Indicators", type: "area" },
+      { key: "strongAnswer", title: "What a Strong Answer Looks Like", type: "area" },
       { key: "followUp", title: "Follow-Up Questions", type: "area" },
       {
         key: "qualification",

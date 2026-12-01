@@ -558,8 +558,8 @@ export function CourseEnrollment({
       {paid &&
         (data.subscriptionIncluded ? (
           <p className="small muted">
-            Included with your Plus or Pro membership while your membership is active and this
-            course remains in the partner catalog.
+            Included with an active Plus or Pro membership while this course is in the partner
+            catalog.
           </p>
         ) : (
           <p className="small muted">One-time purchase · Includes future published updates</p>

@@ -66,7 +66,7 @@ export function CourseDeleteDialog({
       {managed && !managed.deletion.canDelete && (
         <p className="notice" role="status">
           {managed.deletion.reason ||
-            "This course cannot be deleted because its learner or purchase history must be retained."}
+            "This course can't be deleted because it has enrollment or purchase history."}
         </p>
       )}
       <ErrorBox error={error} />

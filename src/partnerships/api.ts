@@ -195,7 +195,7 @@ export const approvalLabels: Record<ApprovalStatus, string> = {
 };
 export const payoutLabels: Record<string, string> = {
   pending: "Awaiting Transfer",
-  "awaiting-payout-setup": "Complete Creator Payments Setup to Receive",
+  "awaiting-payout-setup": "Payout setup required",
   "needs-attention": "Transfer Needs Attention",
   paid: "Paid"
 };

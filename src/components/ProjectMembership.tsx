@@ -12,7 +12,7 @@ import { SellingRequirements } from "./SellingRequirements";
 import { ServiceError } from "../domain/models";
 
 const preserved =
-  "Contributions, credits, accepted agreements and membership history are preserved. This does not cancel paid commitments or erase obligations.";
+  "Past contributions, credits, agreements, and membership history stay on record. Paid commitments still apply.";
 
 export function ProjectTeamLifecycle({ project }: { project: Project }) {
   const person = usePerson()!,
@@ -71,8 +71,8 @@ export function ProjectTeamLifecycle({ project }: { project: Project }) {
             }}
           >
             <p>
-              Ownership stays with you until the selected person accepts the current proposal.
-              Proposing a transfer does not grant project access.
+              You stay the owner until they accept. Sending a proposal does not grant project
+              access.
             </p>
             <p className="small muted">{preserved}</p>
             <Field label="Proposed New Owner" required>
@@ -111,7 +111,7 @@ export function RemoveProjectMember({
       {confirmation && (
         <Confirm
           title="Remove This Project Member?"
-          body={`Their current project membership will end. ${preserved}`}
+          body={`They will be removed from this project. ${preserved}`}
           confirmLabel="Remove Member"
           onClose={() => setConfirmation(undefined)}
           onConfirm={() => projectMembership.remove(projectId, membershipId, confirmation)}
@@ -170,7 +170,7 @@ export function OwnershipTransfers() {
                 })
               }
             >
-              Review Ownership Acceptance
+              Review Transfer
             </button>
           )}
           {item.status === "pending" && item.fromProfileId === person.id && (
@@ -211,8 +211,8 @@ export function OwnershipTransfers() {
           }
           body={
             confirmation.action === "withdraw"
-              ? `This withdraws only the unaccepted proposal. It does not reverse an accepted transfer. ${preserved}`
-              : `This transfers ownership only if the proposal and current owner's authority are still valid. ${preserved}`
+              ? `This cancels your pending ownership proposal. ${preserved}`
+              : `You will become the project owner if this proposal is still open. ${preserved}`
           }
           intent={confirmation.action === "withdraw" ? "neutral" : "primary"}
           confirmLabel={
@@ -263,7 +263,7 @@ export function ProjectMembershipHistory({ projectId }: { projectId?: string }) 
   if (!state.loading && !state.error && !state.data?.items.length) return null;
   const labels = {
     leave: "Left Project",
-    remove: "Membership Ended by Owner",
+    remove: "Removed by Owner",
     "ownership-proposed": "Ownership Proposed",
     "ownership-transferred": "Ownership Transferred",
     "ownership-withdrawn": "Ownership Proposal Withdrawn"
@@ -272,8 +272,7 @@ export function ProjectMembershipHistory({ projectId }: { projectId?: string }) 
     <section className="panel form-stack project-membership-panel">
       <h2>{projectId ? "Membership & Ownership History" : "Previous Project Memberships"}</h2>
       <p className="small muted">
-        This records previous participation. It does not restore unavailable project access or
-        change accepted commitments.
+        A record of projects you left or were removed from. Past agreements still apply.
       </p>
       <ErrorBox error={state.error} retry={() => void state.refresh()} />
       {state.loading && !state.data && <SectionLoader label="Loading Membership History…" />}

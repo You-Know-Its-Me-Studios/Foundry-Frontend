@@ -101,14 +101,14 @@ export function fileInspectionMessage(file: InspectedFile): string {
   if (inspectionNeedsReview(file))
     return `This file needs review before it can be used or downloaded. Contact ${supportContactEmail} with the file name.`;
   if (inspectionFailed(file))
-    return "Inspection could not complete. Your upload is saved; retry inspection.";
+    return "File inspection couldn't finish. Your upload is saved, so try inspecting it again.";
   if (file.state === "rejected" || file.scanState === "rejected")
-    return "This file did not pass validation. Choose a corrected file.";
+    return "This file isn't valid. Choose a different file.";
   if (inspectionPending(file))
     return "Your upload is saved and private while inspection completes.";
   if (fileReady(file))
     return file.inspectionState === "passed"
-      ? "The defined file checks passed. This is not a guarantee that the file is safe."
+      ? "Automated file checks passed, though this doesn't guarantee the file is safe."
       : "This file is ready to use.";
   return "This file is not ready for preview or download.";
 }

@@ -52,7 +52,7 @@ export function validateCompensation(c: Compensation) {
     errors.kinds = "Choose valid, distinct compensation categories.";
   if (c.kinds.includes("unpaid") && c.kinds.some(k => k !== "unpaid"))
     errors.kinds =
-      "Unpaid collaboration must be a standalone category. Remove the other compensation categories.";
+      "Unpaid collaboration can't be combined with other compensation types. Remove the other selections.";
   const required = (key: keyof Compensation, label: string) => {
     if (typeof c[key] !== "string" || !String(c[key]).trim()) errors[key] = `${label} is required.`;
   };
@@ -117,7 +117,7 @@ export function validateTerms(t: CollaborationTerms) {
     validateWeekly(weeklyOf(t));
   } catch {
     errors.hours =
-      "Use a valid weekly range up to 168 whole hours, or choose Flexible / Negotiable.";
+      "Enter a weekly range in whole hours (up to 168), or choose Flexible / Negotiable.";
   }
   for (const key of [
     "duration",
@@ -171,10 +171,10 @@ export function recruitmentChecklist(p: Project, roles: Role[]): string[] {
     )
   )
     missing.push(
-      "A public evidence artifact is required (decorative cover images alone do not count). Write a technical note, upload a demo clip, or add a public link or attachment."
+      "Add at least one public work sample (a cover image alone doesn't count), such as a technical note, demo clip, link, or attachment."
     );
   if (!roles.some(r => r.status === "open"))
-    missing.push("At least one open role with work expectations and structured compensation");
+    missing.push("At least one open role with work expectations and compensation details");
   for (const r of roles.filter(r => r.status === "open")) {
     if (
       r.title.trim().length < 3 ||

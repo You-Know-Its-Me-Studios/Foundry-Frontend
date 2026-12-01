@@ -45,7 +45,7 @@ export function CourseAssessmentFields({
           <p>
             {assessment.kind === "quiz"
               ? "A practice quiz gives learners immediate feedback. It does not block course completion."
-              : "A test lets learners check their understanding. Completion and a passing threshold are optional."}
+              : "A test checks learner understanding. Requiring it for completion and setting a passing score are optional."}
           </p>
         </div>
         <button
@@ -112,7 +112,7 @@ export function CourseAssessmentFields({
           <p className="small muted">
             {assessment.requiredForCompletion
               ? assessment.passingScore === undefined
-                ? "Learners must submit this test to complete the course. There is no passing threshold."
+                ? "Learners must submit this test to finish the course. No passing score is required."
                 : "Learners must reach the passing score to complete the course."
               : "Learners may complete the course without taking this test."}
           </p>
@@ -131,7 +131,7 @@ export function CourseAssessmentFields({
         </legend>
         {!assessment.questions.length && (
           <p className="small muted">
-            Add a question to use this assessment, or remove the assessment if you do not need it.
+            Add at least one question, or remove this assessment.
           </p>
         )}
         {error(`${path}.questions`) && (
@@ -197,8 +197,8 @@ export function CourseAssessmentFields({
                 </legend>
                 <p className="small muted">
                   {item.kind === "multiple"
-                    ? "Label each answer and select every correct answer; at least one is required."
-                    : "Label each answer and select the one correct answer."}
+                    ? "Enter each option and check at least one correct answer."
+                    : "Enter each option and select the correct answer."}
                 </p>
                 <div data-course-path={`${qPath}.correctIds`}>
                   {item.choices.map((choice, choiceIndex) => (

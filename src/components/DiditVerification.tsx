@@ -43,7 +43,7 @@ export function DiditVerification({
   const source = useMemo(() => {
     const url = new URL(session.verification_url);
     if (url.origin !== "https://verify.didit.me")
-      throw Error("The verification destination is unavailable.");
+      throw Error("Identity verification is unavailable right now.");
     url.searchParams.set("sdk_presentation", "embedded");
     return url.href;
   }, [session.verification_url]);

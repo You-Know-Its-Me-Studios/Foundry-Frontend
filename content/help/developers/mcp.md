@@ -4,7 +4,7 @@ description: "What Foundry's MCP server lets AI apps and coding agents do, the p
 keywords: [mcp, model context protocol, ai agents, connector, oauth, personal token, claude, chatgpt, cursor, codex, api]
 ---
 
-Foundry runs one Model Context Protocol (MCP) server for the whole site. Connect Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client: agents search and read Foundry for anyone, and, once you connect them, work in the areas you choose, as you and within your own permissions.
+Foundry runs one Model Context Protocol (MCP) server for the whole site. Connect Claude, ChatGPT, Claude Code, Codex, Cursor, or any other MCP client to read public Foundry data without signing in, or sign in to act within the areas and permissions you grant.
 
 ## What the Server Does
 

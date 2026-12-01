@@ -8,8 +8,7 @@ This guide shows the privacy controls in your Foundry account and what happens t
 
 ## The Policies
 
-- The [Privacy Policy](/privacy) covers sign-in information, profiles, projects and collaboration records, who can see your content, service providers, identity verification and signing, cookies, analytics, payments, retention and your privacy choices.
-- The [Terms of Service](/terms) and [Community Guidelines](/guidelines) cover what you agree to and how to behave on Foundry.
+- Read the [Privacy Policy](/privacy) for full details on data collection, third-party providers, retention, and privacy rights, and the [Terms of Service](/terms) and [Community Guidelines](/guidelines) for platform rules.
 
 When a policy changes in a way that needs your attention, Foundry shows you a notice while you're signed in.
 
@@ -17,19 +16,15 @@ When a policy changes in a way that needs your attention, Foundry shows you a no
 
 Open **Your Profile**, then **Privacy & Visibility** ([Profile Settings](/workspace/settings?tab=privacy)). Under **Who Can Discover Your Profile?**, choose one:
 
-| Option | Who can see your profile |
-| --- | --- |
-| Private (Only Visible to You) | Only you |
-| Signed-In Users (Foundry Accounts Only) | People signed in to a Foundry account |
-| Public (Anyone, Including Visitors Without an Account) | Anyone, including visitors and search engines |
+Choose **Private** (only you), **Signed-In Users** (Foundry accounts only), or **Public** (anyone, including visitors and search engines).
 
-New profiles start as Private. When you first make a profile visible, you review it before it appears in People. **Show Time Zone** controls whether your time zone is shown. See [Profiles and Proofline](/help/foundry/profiles-and-proofline).
+New profiles start as Private, and you can preview yours before it appears in People. You can also toggle **Show Time Zone** here. See [Profiles and Proofline](/help/foundry/profiles-and-proofline).
 
 ## Who Sees Your Activity
 
 - Published public projects and their public evidence can be viewed by anyone and may be indexed by search engines.
 - Project owners see the applications you send them and the material you include.
-- People in a conversation can read it. An attachment follows the permissions of the place you shared it.
+- Attachments inherit the visibility permissions of the conversation or channel where you share them.
 - Lesson problem reports and exercise submissions stay between you and the course creator.
 - Reports and moderation records are seen only by authorized Foundry staff.
 
@@ -37,7 +32,7 @@ A visibility setting can't take back a copy someone already downloaded or a scre
 
 ## Blocking People
 
-On someone's profile, choose **Block Person**. Blocking removes their profile from your discovery and prevents invitations and conversations between you. To undo it, open **Blocked People** in Privacy & Visibility and choose **Unblock**. Alloy has its own safety controls, covered in [Alloy Privacy and Safety](/help/alloy/privacy-and-safety).
+On someone's profile, choose **Block Person** to hide them from your search and browse results and block invitations and messages between you. To undo it, open **Blocked People** in Privacy & Visibility and choose **Unblock**. Alloy has its own safety controls; see [Alloy Privacy and Safety](/help/alloy/privacy-and-safety).
 
 ## Cookies and Analytics
 
@@ -56,11 +51,11 @@ On public pages, Foundry uses Microsoft Clarity to see how visitors use the site
 Open [Account & Sign-In](/workspace/account) and go to the **Danger Zone**. Before you can choose **Delete Account**, settle anything it lists:
 
 - A Hub or project you own that other members have joined
-- Money still moving: an open checkout, a refund in progress, a payment dispute, a preorder waiting for release, paid work in progress, or an upcoming paid session you host that has registrations
+- Pending payments or orders: an open checkout, a refund in progress, a payment dispute, an unreleased preorder, active paid work, or an upcoming paid session you host with registrations
 
 A suspended account can't be deleted from the Danger Zone; contact support instead.
 
-When you confirm with **Delete My Account**, the deletion is scheduled for 11:59 pm in your time zone on your last day. That is the last paid day of your membership, or the day you ask if you have no paid time left. Your membership won't renew, and Foundry emails you the details. Until then everything works as usual, and you can choose **Stop Deletion**, or **Stop Deletion and Keep My Membership** to turn renewal back on.
+When you confirm **Delete My Account**, deletion is scheduled for 11:59 pm in your time zone on the final day of your paid membership, or the same day if you don't have an active paid plan. Your membership won't renew, and Foundry emails you confirmation details. Until deletion runs, your account works normally and you can choose **Stop Deletion** (or **Stop Deletion and Keep My Membership** to restore renewal).
 
 What is deleted:
 

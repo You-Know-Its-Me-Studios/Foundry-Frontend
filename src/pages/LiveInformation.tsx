@@ -78,9 +78,9 @@ function PolicyPage({ kind }: { kind: PolicyKind }) {
             </p>
             {(p.contactDisplayCorrected || (p.operator.contact !== legalContactEmail && p.operator.contact !== supportContactEmail)) && (
               <p className="small">
-                Contact details below use Foundry’s current inboxes. This contact-corrected
-                display does not record a new acceptance. Downloaded agreement copies identify
-                any administrative corrections.
+                Contact addresses below reflect Foundry's current email inboxes. Viewing this
+                updated contact information does not count as a new agreement acceptance, and
+                downloaded copies note any administrative updates.
               </p>
             )}
             <Contents sections={orderedPolicySections(kind, p.sections)} />

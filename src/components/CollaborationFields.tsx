@@ -183,7 +183,7 @@ export function RecruitmentFields({
     <div className="recruitment-settings-fields">
       <Field
         label="Recruitment Status"
-        hint="Public discovery requires an available role and active recruitment or interest-only status. Closing recruitment keeps the project available to its owner and team."
+        hint="To appear in public search, add an open role and set recruitment to open or interest-only. Closing recruitment hides the project from search while you and your team keep access."
       >
         <select
           value={value.recruitment}

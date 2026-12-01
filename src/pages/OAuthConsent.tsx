@@ -78,12 +78,13 @@ export function OAuthConsent() {
             </dl>
             {app.loopback && (
               <p className={styles.warning} role="note">
-                This app returns to a program on your own computer. Connect it only if you started this from an app you trust.
+                This app runs on your computer. Only connect it if you started this request from an app you trust.
               </p>
             )}
             <p>
-              Choose what {app.name} may read and change, area by area. It acts as you, only within your own permissions, and can never buy,
-              pay, refund, change your sign-in or security settings, or delete your account.
+              Choose what {app.name} can access below. It uses your permissions and can never make
+              purchases, issue refunds, change your sign-in or security settings, or delete your
+              account.
             </p>
             <fieldset className={styles.areas}>
               <legend>Areas</legend>

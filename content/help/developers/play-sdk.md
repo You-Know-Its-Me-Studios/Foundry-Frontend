@@ -4,7 +4,7 @@ description: "Go from an empty folder to a published Foundry Play game: install 
 keywords: ["@foundry-play/sdk", foundry-play, play sdk, browser game, html5 game, getting started, starter template, npx]
 ---
 
-The Foundry Play SDK (`@foundry-play/sdk`) connects a browser game to Play: loading progress, pause and mute, cloud saves, achievements, leaderboards, universal controller support with player button remapping (`sdk.input`), and multiplayer rooms. The same package includes the `foundry-play` command line tool, which scaffolds starters, runs a Local Emulator with Play's exact sandbox, and checks a build before you upload it. This guide is the shortest path from nothing to a published game.
+The Foundry Play SDK (`@foundry-play/sdk`) connects a browser game to Play: loading progress, pause and mute, cloud saves, achievements, leaderboards, controller remapping (`sdk.input`), and multiplayer rooms. The same package includes the `foundry-play` CLI, which scaffolds starters, runs a Local Emulator with Play's sandbox, and validates builds before upload.
 
 ## What You Need
 

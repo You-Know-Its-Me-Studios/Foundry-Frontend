@@ -178,7 +178,7 @@ export function SpriteFields({
   const fields = (
     <>
       <p className="alloy-muted">
-        If this image is a spritesheet, enter its grid so reviewers can step through the frames.
+        Enter the grid dimensions and frame rate to enable frame-by-frame playback.
       </p>
       <div className={styles.spriteGrid}>
         <Field label="Columns">
@@ -425,7 +425,7 @@ export function VersionCreator({
           </Field>
           <p className="alloy-muted">
             Earlier iterations and their observations remain available.
-            {!written && ` This contribution holds ${contributionTypeLabel(artifact.kind)} files.`}
+            {!written && ` This contribution accepts ${contributionTypeLabel(artifact.kind)} files.`}
           </p>
           <div className="alloy-popover-actions">
             <button type="button" className="alloy-secondary" onClick={close}>

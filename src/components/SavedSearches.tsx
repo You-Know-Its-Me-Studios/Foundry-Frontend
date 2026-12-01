@@ -106,7 +106,7 @@ export function SavedSearchList({
     return (
       <Empty
         title="No Saved Searches"
-        body="Save a discovery search to revisit its filters."
+        body="Save a search to come back to your filters later."
         action={
           <Link className="button" to="/projects">
             Explore Projects

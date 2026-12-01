@@ -1,6 +1,6 @@
 ---
 title: "Course SDK"
-description: "What you can build with Foundry courses today: the course editor on Foundry, and the Foundry MCP tools that let an AI agent search, read, write and publish courses for you."
+description: "Build Foundry courses in the course editor or connect an AI agent through Foundry MCP to search, read, edit, and publish courses."
 keywords: [course api, courses, course editor, learning, lessons, foundry_create_course, foundry_save_course_draft, authoring]
 ---
 
@@ -28,4 +28,4 @@ A typical authoring session:
 3. `foundry_save_course_draft` saves the whole data object back with the agent's changes and the current revision. Foundry validates it exactly as the course editor does.
 4. `foundry_publish_course` publishes the draft as the course's next version, with a message telling learners what changed. The publishing checklist applies, and publishing needs your agreement to the current Terms of Service.
 
-The course is an ordinary Foundry course: you own it, and you can keep editing it in the course editor. Inputs and details for each tool are in the [Tool Reference](/help/developers/mcp-tools#learning), and connecting an agent is in [Connect an AI Client](/help/developers/mcp-clients).
+Courses created through MCP can also be edited in the course editor at any time. Inputs and details for each tool are in the [Tool Reference](/help/developers/mcp-tools#learning), and connecting an agent is in [Connect an AI Client](/help/developers/mcp-clients).

@@ -38,7 +38,7 @@ function init(opts?: { timeoutMs?: number }): Promise<FoundryPlaySdk>;
 const FoundryPlay: { init: typeof init };
 ```
 
-Call it once at startup. It says hello to the Play page around your game's frame and resolves with the SDK once Play answers. Later calls return the same promise, so calling it from several modules is safe.
+Call it once at startup to connect to the Play host page and resolve the SDK instance. Later calls return the same promise, so calling it from multiple modules is safe.
 
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
@@ -579,7 +579,7 @@ A room closes 60 seconds after its last member leaves or times out.
 
 ## Controller Input and Remapping
 
-`sdk.input` gives your game zero-latency, remappable controller input that works with any USB or Bluetooth controller (Xbox, PlayStation, Nintendo Switch, 8BitDo, and non-standard pads). Players can remap physical buttons and sticks per controller, rebind individual game actions in the in-game Controller modal (or in Play Account), adjust deadzone and invert-Y, and sync their setup across devices when signed in.
+`sdk.input` provides synchronous, remappable controller input for USB and Bluetooth controllers (Xbox, PlayStation, Nintendo Switch, 8BitDo, and generic pads). Players can remap physical buttons and sticks per controller, rebind game actions in the in-game Controller modal or Play Account, adjust deadzone and invert-Y, and sync settings across devices when signed in.
 
 ```ts
 type GamepadButtonId =

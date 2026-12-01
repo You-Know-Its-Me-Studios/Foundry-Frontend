@@ -292,7 +292,7 @@ export function FileDetails({
         ) : failed ? (
           <div className="my-files-preview-unavailable" role="status">
             <FileImage size={36} />
-            <p>This preview could not load. You can still try Download if you have access.</p>
+            <p>Preview couldn't load. Try downloading the file instead.</p>
             <button
               type="button"
               className="button subtle"
@@ -718,7 +718,7 @@ export function DestructiveDialog({
       <div className="content-stack">
         <p>
           {deleting
-            ? "Do you agree to permanently delete these files? They are not recoverable after this point."
+            ? "Permanently delete these files? You won't be able to recover them."
             : "Files in Bin stay available to existing attachments and published content. You can restore them later."}
         </p>
         {deleting && inUseList.length > 1 && (
@@ -732,8 +732,8 @@ export function DestructiveDialog({
               }
             />
             <span>
-              Acknowledge all {inUseList.length} in-use files (will need to be replaced with new
-              files)
+              Confirm deleting all {inUseList.length} files currently in use (you'll need to replace
+              them)
             </span>
           </label>
         )}
@@ -766,8 +766,7 @@ export function DestructiveDialog({
                         </small>
                       ))}
                       <small className="file-reference-replace-note">
-                        In use: deleting this file means it will need to be replaced with a new
-                        file.
+                        In use: if you delete this file, you'll need to replace it.
                       </small>
                     </span>
                   </label>
@@ -917,7 +916,7 @@ export function Preview({ row, close }: { row: FileRow; close: () => void }) {
         )}
         {unavailable ? (
           <ErrorBox
-            error="This preview could not load. Try again, or use Download if you still have access to the file."
+            error="Preview couldn't load. Try again or download the file."
             retry={() => {
               setAttempt(value => value + 1);
               setFailed(undefined);

@@ -567,7 +567,7 @@ export class HttpMarketplace implements MarketplaceServices {
                 reject(
                   new Error(
                     navigator.onLine
-                      ? "Storage refused the upload from this site. Retry the file, and contact support if it fails again."
+                      ? "The upload was blocked by file storage. Try again, and contact support if it keeps failing."
                       : "The upload was interrupted because you are offline. Reconnect and retry the file."
                   )
                 );
@@ -579,7 +579,7 @@ export class HttpMarketplace implements MarketplaceServices {
                   ? resolve(value)
                   : reject(
                       new Error(
-                        "The upload part could not be confirmed. Check storage access and retry."
+                        "Part of the upload couldn't be confirmed. Please try uploading again."
                       )
                     );
               };

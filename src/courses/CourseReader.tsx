@@ -644,7 +644,7 @@ function CourseCompletion({
           disabled={pending}
           onChange={event => update(event.target.checked)}
         />
-        Show Course Completed on My Profile
+        Show this completed course on my profile
       </label>
     </section>
   );

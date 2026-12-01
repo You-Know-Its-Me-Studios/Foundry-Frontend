@@ -379,7 +379,7 @@ export function Learning({
             kind === "sessions"
               ? challenges
                 ? "Learning materials for practicing at your own pace."
-                : "Hosted, participatory learning."
+                : "Live, interactive sessions."
               : directory?.intro
           }
           actions={

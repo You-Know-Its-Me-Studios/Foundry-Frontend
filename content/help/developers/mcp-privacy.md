@@ -4,7 +4,7 @@ description: "What AI agents connected to Foundry can see, what Foundry keeps ab
 keywords: [privacy, revoke, disconnect, activity log, agent activity, security, never, untrusted content, userContent]
 ---
 
-An agent acts as you, only within the areas you allowed and your own permissions. This article covers what agents can see, what Foundry keeps, how to end access, and what no agent can ever do.
+An agent acts as you, limited to the areas you allow and your current Foundry permissions.
 
 ## What Agents Can See
 
@@ -35,7 +35,7 @@ Every write call is recorded before it runs, so no change an agent makes goes un
 - When it happened.
 - "Did not complete" when the call was refused or failed, so nothing it asked for was changed.
 
-The newest entries show first; select Show More for older ones. Read calls aren't logged.
+Entries appear newest first. Read calls aren't logged.
 
 ## Revoking Access
 

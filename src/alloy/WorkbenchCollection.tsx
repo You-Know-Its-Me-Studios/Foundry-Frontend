@@ -49,8 +49,8 @@ import {
 
 export const intentLabels = {
   "just-sharing": "Take a Look",
-  feedback: "Help Shape This",
-  "ready-review": "Ready for a Closer Look"
+  feedback: "Feedback Wanted",
+  "ready-review": "Ready for Review"
 };
 type CollectionArtifact = Artifact & {
   updatedAt?: string;

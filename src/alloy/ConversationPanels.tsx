@@ -659,7 +659,7 @@ export function RequestCard({
           <h2>Review Target Unavailable</h2>
           <p>
             {item.artifactId
-              ? "The linked contribution or iteration was removed, withdrawn, or is not available to your account. Private work remains protected."
+              ? "The linked contribution or iteration was removed, withdrawn, or isn't accessible to your account."
               : "This older review request has no linked contribution."}
           </p>
           <Link

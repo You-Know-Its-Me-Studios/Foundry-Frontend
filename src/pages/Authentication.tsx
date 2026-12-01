@@ -275,7 +275,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
       {application === "foundry" && params.has("next") && (
         <p className="authentication-return-context">
           <BookmarkSimple size={19} aria-hidden="true" />
-          Continue to your selected destination after signing in.
+          Sign in to return to the page you requested.
         </p>
       )}
       <h1>
@@ -574,7 +574,7 @@ export function EmailVerification() {
                     setDone(true);
                   } else await authClient.resend(application === "foundry" ? requestedNext : next);
                 },
-                token ? undefined : "Verification email accepted for delivery."
+                token ? undefined : "Verification email sent. Check your inbox."
               )
             }
           >
@@ -700,8 +700,8 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
           <p role="status">
             {sent.earlier ? (
               <>
-                A link for <strong>{sent.email}</strong> was already requested in the last 10 minutes, on this or another
-                device. If it has a Foundry account, check that inbox, including spam. The link works for one hour.
+                A password link for <strong>{sent.email}</strong> was already sent in the last 10 minutes. Check your inbox and
+                spam folder if this email has a Foundry account. The link expires in one hour.
               </>
             ) : (
               <>
@@ -712,8 +712,8 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
           </p>
           {sent.until > now ? (
             <p className="authentication-wait">
-              To protect your inbox, Foundry sends one password email per account every 10 minutes. You can request another
-              link in <strong className="authentication-wait-clock">{waitClock(sent.until - now)}</strong>.
+              You can request another password link in{" "}
+              <strong className="authentication-wait-clock">{waitClock(sent.until - now)}</strong>.
             </p>
           ) : (
             <>
@@ -780,7 +780,7 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
           <p>
             {reset
               ? "Choose a password with at least 12 characters."
-              : "Use your existing account email to set your first password or reset it. Google, GitHub and email sign in to the same account when enabled."}
+              : "Enter your account email to set a password or reset an existing one. Google, GitHub, and email all sign in to the same account."}
           </p>
           <p>{account ? `Your account email: ${account.email}` : ""}</p>
           <form
@@ -828,8 +828,8 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
             )}
             {!reset && waitFor(email) > 0 && (
               <p className="authentication-wait">
-                A link was already sent for this email. Foundry sends one password email per account every 10 minutes, so you
-                can request another in <strong className="authentication-wait-clock">{waitClock(waitFor(email))}</strong>.
+                A password link was already sent to this email. You can request another in{" "}
+                <strong className="authentication-wait-clock">{waitClock(waitFor(email))}</strong>.
               </p>
             )}
             <ErrorBox error={task.error} />

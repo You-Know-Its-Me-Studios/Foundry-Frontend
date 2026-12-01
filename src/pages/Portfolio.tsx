@@ -85,15 +85,15 @@ export function PublicPortfolio({ custom = false }: { custom?: boolean }) {
             <p>
               {destination.mode === "external"
                 ? "This portfolio opens on an external website."
-                : "Continue to the current Foundry destination."}
+                : "Continue to this Foundry portfolio."}
             </p>
             <a className="button" href={destinationTarget}>
-              Open Portfolio Destination <ArrowUpRight size={16} />
+              Open Portfolio <ArrowUpRight size={16} />
             </a>
           </>
         ) : (
           <>
-            <p>This portfolio destination is unavailable.</p>
+            <p>This portfolio is unavailable.</p>
             <Link className="button" to={profilePath(profile!)}>
               View Foundry Profile
             </Link>
@@ -220,7 +220,7 @@ function PortfolioPublishing() {
   return (
     <AccountPage
       title="Portfolio Publishing"
-      body="Choose one active portfolio destination."
+      body="Choose where your portfolio link points."
       className="portfolio-publishing"
     >
       <PortfolioDestination
@@ -250,7 +250,7 @@ function PortfolioPublishing() {
           <>
             {sites.data.total > 0 && (
               <section className="panel">
-                <Field label="Saved Foundry Presentation">
+                <Field label="Saved Foundry Portfolio">
                   <select
                     value={selected}
                     onChange={e => {
@@ -258,7 +258,7 @@ function PortfolioPublishing() {
                       setDns(undefined);
                     }}
                   >
-                    <option value="">Choose a Saved Presentation to Manage</option>
+                    <option value="">Choose a saved portfolio</option>
                     {site && !sites.data.items.some(item => item.id === site.id) && (
                       <option value={site.id}>{site.title}</option>
                     )}
@@ -271,8 +271,8 @@ function PortfolioPublishing() {
                 </Field>
                 {!selected && (
                   <p className="small muted">
-                    Saved drafts and previous presentations remain available here. Selecting one to
-                    manage does not change your active portfolio destination.
+                    Your saved drafts and past portfolios stay here. Selecting one to edit won't
+                    change your live portfolio.
                   </p>
                 )}
               </section>
@@ -280,7 +280,7 @@ function PortfolioPublishing() {
             {site && (
               <>
                 <section className="portfolio-preview panel">
-                  <p className="eyebrow">Saved Presentation Preview</p>
+                  <p className="eyebrow">Portfolio Preview</p>
                   <h2>{site.title}</h2>
                   {site.summary && <p>{site.summary}</p>}
                   {site.description && <p className="preserve-lines">{site.description}</p>}
@@ -296,21 +296,20 @@ function PortfolioPublishing() {
                       </article>
                     ))}
                   {!site.selectedWorkIds.length && (
-                    <p className="small muted">This saved presentation has no selected work.</p>
+                    <p className="small muted">No work selected for this portfolio yet.</p>
                   )}
                 </section>
                 <section className="panel">
                   {site.historical && (
                     <p className="info-box">
-                      This saved presentation is part of your history. It is not your active
-                      portfolio destination. Use the destination selector above to make an explicit
-                      choice.
+                      This is an older saved portfolio and isn't currently live. Choose it above to
+                      make it your active portfolio.
                     </p>
                   )}
                   {site.demo && <Badge>Sample</Badge>}
                   <div className="actions">
                     <Link className="button subtle" to={`/workspace/portfolio/${site.id}`}>
-                      Edit Presentation & Work
+                      Edit Portfolio & Work
                     </Link>
                     <Link
                       className="text-link"
@@ -322,16 +321,15 @@ function PortfolioPublishing() {
                     >
                       {site.isActiveDestination
                         ? "Open Active Portfolio"
-                        : "Open Saved Presentation"}
+                        : "Open Saved Portfolio"}
                       <ArrowUpRight size={15} />
                     </Link>
                   </div>
                   <h2>Custom Domain</h2>
                   {!site.isActiveDestination && (
                     <p className="small muted">
-                      Select this Foundry presentation as your active destination before starting or
-                      verifying a domain. Existing domain records remain available to inspect or
-                      disconnect.
+                      Set this portfolio as active before connecting or verifying a domain. You can
+                      still view or disconnect existing domains below.
                     </p>
                   )}
 
@@ -373,7 +371,7 @@ function PortfolioPublishing() {
                           <code>{dns?.txtValue || `foundry-verification=${site.domainToken}`}</code>
                         </dd>
                         <dt>CNAME Target</dt>
-                        <dd>{dns?.cname || "Hosting target awaiting configuration"}</dd>
+                        <dd>{dns?.cname || "Not configured yet"}</dd>
                       </dl>
                       <button
                         className="button"
@@ -409,14 +407,14 @@ function PortfolioPublishing() {
               </>
             )}
             <ErrorBox error={selectedSite.error} retry={() => void selectedSite.refresh()} />
-            {selectedSite.loading && <InlineLoader label="Loading Saved Presentation…" />}
+            {selectedSite.loading && <InlineLoader label="Loading saved portfolio…" />}
             <PageNavigation
               page={sites.data.page}
               pageSize={sites.data.pageSize}
               total={sites.data.total}
               pending={sites.loading}
               onPage={setSitePage}
-              label="Saved Foundry Presentation Pages"
+              label="Saved Portfolio Pages"
             />
           </>
         )}

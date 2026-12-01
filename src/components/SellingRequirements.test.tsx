@@ -116,11 +116,11 @@ it("recognizes only a paid-publishing rejection that lists missing requirements"
 it("presents seller acceptance before identity and blocks continuing until all requirements are complete", async () => {
   mocks.requirements = requirement(["identity", "agreement", "payments"]);
   await render(<SellingRequirements scope="marketplace" close={() => {}} resume={mocks.resume} />);
-  expect(text()).toContain("Drafts and genuinely free products do not require paid-selling setup.");
+  expect(text()).toContain("Drafts and free products do not need paid seller setup.");
   expect(document.querySelector('[data-testid="identity"]')).not.toBeNull();
   expect(text()).toContain("Seller Agreement Acceptance");
   expect(document.querySelector('a[href*="/workspace/security"]')).toBeNull();
-  expect(button("Continue Original Action").disabled).toBe(true);
+  expect(button("Continue").disabled).toBe(true);
   mocks.requirements = requirement(["agreement", "payments"]);
   await render(<SellingRequirements scope="marketplace" close={() => {}} resume={mocks.resume} />);
   expect(text()).toContain("Seller Agreement Acceptance");
@@ -133,8 +133,8 @@ it("returns to the original publish action once every requirement is complete", 
   mocks.requirements = requirement([]);
   const close = vi.fn();
   await render(<SellingRequirements scope="marketplace" close={close} resume={mocks.resume} />);
-  expect(text()).toContain("All requested capability requirements are complete.");
-  await act(async () => button("Continue Original Action").click());
+  expect(text()).toContain("All requirements are complete.");
+  await act(async () => button("Continue").click());
   expect(mocks.resume).toHaveBeenCalledTimes(1);
   expect(close).toHaveBeenCalled();
 });

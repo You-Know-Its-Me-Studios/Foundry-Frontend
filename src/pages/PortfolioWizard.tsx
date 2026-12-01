@@ -227,7 +227,7 @@ function PortfolioEditor() {
   return (
     <AccountPage
       title={id === "new" ? "Create Your Portfolio" : "Edit Your Portfolio"}
-      body="Build and refine your public portfolio, then review and choose when to publish."
+      body="Choose what to include in your public portfolio and publish when you're ready."
       className="portfolio-editor"
       actions={
         <Badge>
@@ -447,7 +447,7 @@ function PortfolioEditor() {
                 <div className="portfolio-arrangement">
                   <section>
                     <h2>Arrange Work</h2>
-                    <p className="muted">Set the order in which your selected work appears.</p>
+                    <p className="muted">Choose the order your work appears in.</p>
                     {ordered.length ? (
                       ordered.map((w, i) => (
                         <article className="portfolio-order-row" key={w.id}>

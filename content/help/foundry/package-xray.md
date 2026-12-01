@@ -61,6 +61,6 @@ There's no way to bypass a review or threat result. Choose Remove from Draft on 
 
 Your Package X-Ray appears on your product page once the release is published. Hostnames, system touchpoints and the obfuscation note describe your package; they aren't failures and don't block publishing. If one appears that you don't expect, check the files you packaged, remove anything that shouldn't ship, and publish a new release. Each new release file gets its own summary.
 
-To show a ZIP package's file list and README before purchase, tick Show files & README in Package X-Ray before download on that file once it has passed inspection. Untick it to hide them again. A README at the top of the package, or inside its single top folder, is shown, up to 64 KB of text.
+To show a ZIP package's file list and README before purchase, check **Show files & README in Package X-Ray before download** on the file after it passes inspection. Foundry shows up to 64 KB from a README in the archive root or its single top-level folder.
 
 See [Selling and Storefronts](/help/foundry/selling-and-storefronts#upload-releases) for the rest of the release steps.

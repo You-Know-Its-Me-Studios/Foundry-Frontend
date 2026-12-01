@@ -370,7 +370,7 @@ export function Worktable({
     return (
       <section className="alloy-worktable">
         <ErrorNotice
-          error={state.error || "This contribution has no available iteration."}
+          error={state.error || "No iterations are available for this contribution."}
           retry={() => void state.refresh()}
         />
         <button className="alloy-secondary" onClick={close}>
@@ -523,7 +523,7 @@ export function Worktable({
             <button
               type="button"
               className="alloy-icon"
-              aria-label="Focus on the Contribution (Fullscreen)"
+              aria-label="View fullscreen"
               data-tooltip="Focus"
               onClick={fullscreen.toggle}
             >
@@ -548,7 +548,7 @@ export function Worktable({
         {versions.at(-1) && version && versions.at(-1)!.version > version.version && (
           <div className="alloy-iteration-notice" role="status">
             <span>
-              Iteration {versions.at(-1)!.version} available. You are inspecting Iteration{" "}
+              Iteration {versions.at(-1)!.version} is available. You are viewing Iteration{" "}
               {version.version}.
             </span>
             <button
@@ -979,7 +979,7 @@ export function Worktable({
         </figure>
         <p id={`contribution-guidance-${id}`} className="sr-only">
           {!canComment
-            ? "Viewing this iteration. Observations require permission to send in this conversation."
+            ? "Read-only view. You need permission to post in this conversation to add observations."
             : artifact.kind === "image"
               ? "Select a spot on the image to add an observation."
               : artifact.kind === "text" || artifact.kind === "code"
@@ -987,9 +987,9 @@ export function Worktable({
                 : artifact.kind === "build"
                   ? "Play the build, then use Pin an Observation to choose a spot."
                   : artifact.kind === "model"
-                    ? "Orbit the model, then add an observation from the view you are looking at."
+                    ? "Orbit the model, then add an observation from the current view."
                     : artifact.kind === "audio" || artifact.kind === "video"
-                      ? "Play to a moment, then add an observation at the current time."
+                      ? "Play to any timestamp, then add an observation at the current time."
                       : "Observations stay attached to this iteration."}
         </p>
       </div>

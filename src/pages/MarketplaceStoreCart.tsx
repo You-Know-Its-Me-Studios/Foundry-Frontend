@@ -177,7 +177,7 @@ export function MarketplaceStore() {
             </header>
             {s.visibility === "private" && (
               <p className="info-box">
-                Draft Storefront · This preview is limited to authorized storefront members.
+                Draft Storefront · Only storefront team members can see this preview.
               </p>
             )}
             <nav className="tab-bar commerce-store-tabs" aria-label="Storefront Sections">
@@ -541,7 +541,7 @@ export function MarketplaceCart() {
                           }
                         >
                           {group.preorder ? (
-                            "Review Preorder Commitment"
+                            "Review Preorder"
                           ) : (
                             "Review Checkout"
                           )}

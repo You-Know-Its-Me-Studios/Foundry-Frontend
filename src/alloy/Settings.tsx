@@ -455,7 +455,7 @@ function SettingsView({ section }: { section: SettingsSection }) {
                     <Avatar person={person} />
                     <div>
                       <strong>{person.name}</strong>
-                      <p>Here’s the latest build. The menu now keeps its place when it opens.</p>
+                      <p>Here’s the latest build. Fixed the menu shifting when it opens.</p>
                     </div>
                   </div>
                   <div className="alloy-preview-message">

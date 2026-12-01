@@ -125,7 +125,7 @@ function FileXRay({
       </p>
       {!x && (
         <div className={styles.pending}>
-          <p role="status">Static inspection summary is generating. Refresh in a moment.</p>
+          <p role="status">Package X-Ray is still generating. Refresh in a moment.</p>
           <button type="button" className={`button subtle small ${styles.refresh}`} disabled={refreshing} onClick={refresh}>
             <ArrowClockwise size={15} aria-hidden="true" />
             {refreshing ? "Refreshing…" : "Refresh"}
@@ -134,8 +134,8 @@ function FileXRay({
       )}
       {x?.textTruncated && (
         <p className={styles.partial}>
-          Partial scan: large text files were read only in part (the first 512 KB of each file, up to 20 MB in all), so outbound URLs,
-          system touchpoints and obfuscation cover only the scanned text.
+          Partial scan: only the first 512 KB of each text file (up to 20 MB total) was scanned, so
+          URLs, system touchpoints, and obfuscation checks only cover that portion.
         </p>
       )}
       <dl className={styles.pillars}>

@@ -13,7 +13,7 @@ A passkey is an extra way to sign in. Your password, Google and GitHub sign-in k
 - A browser and a device that support passkeys, such as a phone, a computer with a fingerprint reader or PIN, a password manager, or a hardware security key.
 - Your current password, or for accounts without a password, your connected Google or GitHub account.
 
-If your browser can't use passkeys, the Security page says so and the sign-in page doesn't show the passkey button.
+Passkey controls only appear in browsers that support them.
 
 ## Add a Passkey
 
@@ -36,7 +36,7 @@ If you turned on [two-factor authentication](/help/foundry/two-factor-authentica
 
 Security lists each passkey with its name, the date you added it and the date you last used it.
 
-- Choose **Rename**, change the name and choose **Save Name**.
+- Choose **Rename** to change a passkey's label.
 - Choose **Remove**, confirm your sign-in if asked, then choose **Remove Passkey**.
 
 > [!NOTE]

@@ -414,7 +414,7 @@ export function CoursePageFields({
         <TextField
           path="description"
           label="Course Overview"
-          hint="Explain what the course covers and what learners can expect on its public page."
+          hint="Explain what the course covers and what learners can expect."
           value={data.description}
           area
           required

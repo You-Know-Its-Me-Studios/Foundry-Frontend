@@ -153,7 +153,7 @@ export function useCourseDraft(id: string) {
     } catch {
       publish({
         recoveryError:
-          "Browser recovery is unavailable. Keep this page open until your changes are saved."
+          "Local draft backup is unavailable in this browser. Keep this page open until your changes save."
       });
     }
   }, [id, key, profileId, publish]);
@@ -193,13 +193,13 @@ export function useCourseDraft(id: string) {
             invalidRecovery = true;
             publish({
               recoveryError:
-                "A browser recovery copy could not be opened. The server-saved draft is available; the recovery copy has been kept on this device."
+                "Couldn't open your local draft backup. Your last saved draft is still available, and the local copy wasn't deleted."
             });
           }
         } catch {
           publish({
             recoveryError:
-              "This browser could not read its recovery copy. The saved draft is still available."
+              "Couldn't read your local backup in this browser. Your last saved draft is still available."
           });
         }
         const dirtyRecovery = !!record && encode(record.data) !== encode(form);
@@ -218,7 +218,7 @@ export function useCourseDraft(id: string) {
           lastSavedAt: managed.draft.updatedAt,
           recoveryNotice: dirtyRecovery
             ? conflict
-              ? "Recovered work differs from a newer saved draft. Review it before saving."
+              ? "Your recovered edits conflict with a newer saved draft. Review both before saving."
               : "Your unsaved work was recovered on this device."
             : undefined
         });
@@ -258,7 +258,7 @@ export function useCourseDraft(id: string) {
       run = generation.current;
     if (!snapshot.draft || !snapshot.form) throw new Error("Open the course draft before saving.");
     if (snapshot.conflict)
-      throw new Error("Review the newer saved draft before saving recovered work.");
+      throw new Error("Review the newer saved draft before saving your local changes.");
     const pending = uncertain.current || {
       requestId: crypto.randomUUID(),
       revision: snapshot.draft.revision,
@@ -338,7 +338,7 @@ export function useCourseDraft(id: string) {
         return saved;
     }
     throw new Error(
-      "Your latest edits are still waiting to save. Keep editing or choose Save Draft again."
+      "Your latest changes haven't saved yet. Try Save Draft again."
     );
   }, [save]);
   const persist = useCallback(
@@ -364,7 +364,7 @@ export function useCourseDraft(id: string) {
       error: undefined,
       recoveryNotice:
         choice === "local"
-          ? "Recovered work is ready to save over the reviewed revision."
+          ? "Your local changes are ready to replace the newer draft."
           : "The saved draft is open."
     });
     retain();

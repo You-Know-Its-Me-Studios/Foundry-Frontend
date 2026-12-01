@@ -29,7 +29,7 @@ export function MarketDemoDownload({ detail }: { detail: MarketProductDetail }) 
       try {
         const result = await market.access(file.id, "demo", false, false, needsCheck ? token! : undefined);
         if (new URL(result.url).origin === window.location.origin)
-          throw new Error("Product delivery must use an isolated origin.");
+          throw new Error("This download was blocked for security reasons. Please try again later.");
         // The delivery origin answers with Content-Disposition: attachment, so the file saves in place.
         const anchor = document.createElement("a");
         anchor.href = result.url;

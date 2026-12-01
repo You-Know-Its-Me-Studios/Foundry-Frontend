@@ -160,7 +160,7 @@ export async function enableNotificationSound() {
   alertAudio ||= new AudioContext();
   await alertAudio.resume();
   if (alertAudio.state !== "running")
-    throw new Error("Interact with this tab to enable notification sounds.");
+    throw new Error("Click anywhere on this page to enable notification sounds.");
 }
 export function playNotificationSound() {
   if (!alertAudio || alertAudio.state !== "running") return false;

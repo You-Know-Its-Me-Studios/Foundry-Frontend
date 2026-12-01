@@ -96,7 +96,7 @@ export function CourseImageGalleryEditor({
                 error:
                   cause instanceof Error
                     ? cause.message
-                    : "The image could not be attached. Retry without uploading it again."
+                    : "Couldn't add the image. Try again without re-uploading."
               }
             }));
         }
@@ -145,7 +145,7 @@ export function CourseImageGalleryEditor({
       setMessage(
         cause instanceof Error
           ? cause.message
-          : "The image could not be attached. Retry without uploading it again."
+          : "Couldn't add the image. Try again without re-uploading."
       );
     } finally {
       setSelecting(false);

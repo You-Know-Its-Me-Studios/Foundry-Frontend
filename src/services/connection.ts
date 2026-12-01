@@ -379,7 +379,7 @@ export async function fetchJsonWithRecovery<T>(
         ? error
         : new ServiceError(
             "STORAGE",
-            "The request outcome could not be confirmed. Check whether it completed before trying again."
+            "We couldn't confirm whether this went through. Check before trying again."
           );
     }
   }

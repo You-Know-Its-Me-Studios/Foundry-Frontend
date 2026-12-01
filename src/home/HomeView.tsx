@@ -228,8 +228,8 @@ function CollaborationExample({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
       <figcaption>
-        <strong>Example.</strong> An audio contribution in an Alloy Workbench, with feedback
-        anchored to the iteration it is about. Illustrative, with sample audio.
+        <strong>Example.</strong> Audio review in an Alloy Workbench, with feedback tied to a
+        specific iteration (sample audio).
       </figcaption>
     </figure>
   );
@@ -239,7 +239,7 @@ const dispatches = [
   {
     title: "Courses built around shipping work",
     summary:
-      "Structured lessons, inspectable code and asset files, and practical project checkpoints authored by working engineers and artists.",
+      "Lessons with real code, asset files, and project checkpoints from working engineers and artists.",
     to: "/learning/courses",
     label: "Explore Courses"
   },
@@ -357,15 +357,14 @@ export function HomeView({
         <section className="front-spread" aria-labelledby="foundry-discovery-title">
           <div className="front-roles">
             <header className="front-section-head">
-              <h2 id="foundry-discovery-title">Clear roles, real work, direct collaboration.</h2>
+              <h2 id="foundry-discovery-title">Open project roles</h2>
               <Link className="text-link" to="/projects">
                 View All <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </header>
             {roles || (
               <p className="front-sparse">
-                No open roles are listed right now. Publish a project brief with explicit scope and
-                terms and yours is the first one here.
+                No open roles yet. Post a project to list the first role here.
               </p>
             )}
             <form
@@ -419,7 +418,7 @@ export function HomeView({
         {peopleState.status !== "empty" && (
           <section className="front-people" aria-labelledby="home-people">
             <header className="front-section-head">
-              <h2 id="home-people">People Behind the Work</h2>
+              <h2 id="home-people">People on Foundry</h2>
               <Link className="text-link" to="/people">
                 Explore People <ArrowRight size={16} aria-hidden="true" />
               </Link>
@@ -435,7 +434,7 @@ export function HomeView({
           <section className="front-workbench" aria-labelledby="foundry-collaboration-heading">
             <div className="front-workbench-copy">
               <h2 id="foundry-collaboration-heading">
-                Discussions, files and decisions stay with the work.
+                Keep discussions, files, and decisions in one workspace.
               </h2>
               <p>
                 Keep versioned builds, timestamped audio and image feedback, room threads and task
@@ -467,10 +466,10 @@ export function HomeView({
                 <img src="/media/alloy-mark.svg?v=copper" alt="" width="34" height="34" />
                 Alloy
               </span>
-              <h3>The workspace for the team you form here.</h3>
+              <h3>A shared workspace for your project team.</h3>
               <p>
-                Hubs with Rooms, a Kanban board and the Workbench, where discussions, reviews and
-                decisions stay attached to the work.
+                Project Hubs with Rooms, a Kanban board, and the Workbench so team feedback stays
+                with your files.
               </p>
               <span className="front-family-link">
                 How Foundry and Alloy Work <ArrowRight size={16} aria-hidden="true" />
@@ -482,11 +481,8 @@ export function HomeView({
 
       <section className="front-closing" aria-labelledby="foundry-closing-heading">
         <div className="front-sheet">
-          <h2 id="foundry-closing-heading">Publish your brief, ship your tool, or open a game.</h2>
-          <p>
-            One account carries your profile across Foundry, your team workspace in Alloy, and
-            playable browser releases on Foundry Play.
-          </p>
+          <h2 id="foundry-closing-heading">Start a project or browse the marketplace.</h2>
+          <p>Use one account across Foundry, Alloy workspaces, and Foundry Play.</p>
           <div className="front-actions">
             <Link className="button large" to={start}>
               Start a Project <ArrowRight size={18} aria-hidden="true" />

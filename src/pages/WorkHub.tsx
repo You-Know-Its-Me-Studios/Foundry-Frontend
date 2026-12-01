@@ -258,7 +258,7 @@ function LegacyWorkHub({
                     ? kind === "references"
                       ? "Collaborators can write references about the project owner."
                       : "This activity is managed by the project owner."
-                    : "Your saved drafts and previous activity stay here."
+                    : "Saved drafts and past items will appear here."
                 }
                 action={
                   <Link className="button" to={!canCreate ? `/manage/${projectId}/team` : create}>

@@ -12,10 +12,10 @@ Choose **Add to Workbench** from a conversation's tools, from the composer's **A
 
 - **Title** and **Contribution Type** (see the table below).
 - **Sharing Purpose**: **Take a Look** when you're just sharing, **Help Shape This** when you want feedback, or **Ready for a Closer Look** when it's ready for review.
-- The work itself: write text or code in Alloy, upload a file, or use **Choose From My Files**.
+- **Content**: write text or code in Alloy, upload a file, or pick one with **Choose From My Files**.
 - **Context** that helps people know what to look at.
 
-Everyone who can read the Room or conversation can see the Contribution. Ordinary message attachments stay attachments.
+Everyone who can read the Room or conversation can see the Contribution. Regular chat attachments aren't added to the Workbench.
 
 ## Contribution Types
 
@@ -32,11 +32,11 @@ Every upload can be up to 10 MB.
 | Playable Build | A ZIP of a web build |
 | Plain Text File | UTF-8 plain text or Markdown |
 
-3D models open in a viewer you can orbit, with a choice of animation when the model has any. The viewer can't open models that use Draco compression or KTX2 textures, or a .gltf that points to separate files; download those instead. Any Contribution can be downloaded with **Download**.
+3D models open in a viewer you can orbit, with a choice of animation when the model has any. The viewer can't open models that use Draco compression or KTX2 textures, or a .gltf that points to separate files; download those instead. You can download any Contribution.
 
 ## Iterations
 
-When the work changes, the Contribution's author chooses **Add an Iteration**, adds the new version and describes **What Changed?**. Every Iteration is kept as it was, so earlier versions stay available.
+To post an update, the Contribution's author chooses **Add an Iteration**, uploads the new version, and fills in **What Changed?**. Earlier Iterations are preserved.
 
 Choose **Compare** to see two Iterations together. Images can be compared **Side by Side**, as a **Wipe** or as an **Onion Skin**. Writing and code show what changed line by line, and audio has **Play Both Iterations**.
 
@@ -62,7 +62,7 @@ Upload a ZIP of a web build with `index.html` at the top, or inside the ZIP's on
 | Files once unzipped | 2,000 |
 | Size once unzipped | 250 MB |
 
-Encrypted files and links inside the ZIP aren't accepted. Anyone who can read the Room can choose **Play Build** to run it in the browser, and **Fullscreen** to fill the screen. Builds run on a separate, isolated site, so a build can't reach your Foundry or Alloy session. A play link lasts one hour; choose **Play Build** again for a fresh one, or download the ZIP.
+Encrypted files and symlinks inside the ZIP aren't accepted. Anyone who can read the Room can run the build in the browser with **Play Build** (with a fullscreen option). Builds run on an isolated origin with no access to your Foundry or Alloy session. Play links expire after one hour; choose **Play Build** again for a new one, or download the ZIP.
 
 ## Asking for Help or a Review
 
@@ -74,7 +74,7 @@ Other members choose **Offer to Help**, or **Stop Helping** to withdraw. The aut
 
 When a Contribution is shared in a project's conversation or in a Hub linked to a Foundry project, the project owner can accept one exact Iteration of it from a current member of the project team. The owner chooses **Accept Iteration**, reviews the **Agreed Portfolio Use** term from the accepted offer, and says whether that term allows showing the Iteration publicly. Accepting records the Iteration, the contributor, their role and their disclosed AI workflow in a receipt.
 
-If public showing is allowed, the contributor can choose **Add to Profile** to show it on their profile, portfolio and resume as a Project-Confirmed Contribution, and **View Receipt** opens its public verification page. The owner can **Withdraw Acceptance** with a reason: the contributor is told, it stops showing on their profile, and the record is kept. If anything recorded in a receipt is changed later, the receipt shows that it no longer verifies. See [Projects and Collaboration](/help/foundry/projects-and-collaboration) and [Profiles and Proofline](/help/foundry/profiles-and-proofline).
+If public display is allowed, the contributor can choose **Add to Profile** to list it on their profile, portfolio, and resume as a Project-Confirmed Contribution, and **View Receipt** opens its public verification page. The owner can **Withdraw Acceptance** with a reason: the contributor is notified, the item is removed from their profile, and the record stays logged. If anything in a receipt changes later, verification fails. See [Projects and Collaboration](/help/foundry/projects-and-collaboration) and [Profiles and Proofline](/help/foundry/profiles-and-proofline).
 
 ## Files and Storage
 

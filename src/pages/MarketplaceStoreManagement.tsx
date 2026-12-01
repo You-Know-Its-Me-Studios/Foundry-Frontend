@@ -481,7 +481,7 @@ function PromotionWithdrawal({ storeId }: { storeId: string }) {
                   {}
                 );
                 await state.refresh();
-              }, "Promotion paused. Existing orders are preserved.")
+              }, "Promotion paused. Existing orders aren't affected.")
             }
           >
             Pause promotion
@@ -673,8 +673,8 @@ function PremiumStoreDiscounts({ store }: { store: PublicMarketStore }) {
           Active
         </label>
         <p className="small muted">
-          Codes and sales do not stack. The greatest eligible single discount applies. Times are
-          stored in UTC.
+          Codes and sales don&apos;t stack. The largest discount applies automatically. Times are
+          in UTC.
         </p>
         <ErrorBox error={products.error} />
         {products.data && (

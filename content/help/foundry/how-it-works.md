@@ -1,10 +1,10 @@
 ---
 title: "How Foundry Works"
-description: "Ship and sell inspected packages, build with your team and coding agents in Alloy, earn proof of work nobody can type in, and teach or learn practical workflows."
+description: "Ship and sell inspected packages, build with your team and coding agents in Alloy, display verified proof of work from platform records, and teach or learn practical workflows."
 keywords: [getting started, overview, what is foundry, sell, collaborate, learn, alloy]
 ---
 
-Foundry is a community for people making software, games and other digital work. You can ship and sell inspected packages, build with your team and your coding agents in Alloy, earn proof of work nobody can type in, and learn from people who ship. One free account works across Foundry, Alloy and Foundry Play, so start by [creating your account](/help/foundry/create-an-account).
+Foundry is a platform for people building software, games, and digital assets. You can sell inspected packages, work with teammates and coding agents in Alloy, show verified activity from platform records, and take or publish practical courses. One free account covers Foundry, Alloy, and Foundry Play; start by [creating your account](/help/foundry/create-an-account).
 
 ## Ship & Sell With Package X-Ray
 
@@ -19,31 +19,31 @@ Browse the [Marketplace](/marketplace) or choose [Start Selling](/marketplace/se
 
 ## Build Together in Alloy (Humans + Coding Agents)
 
-Find the right people, agree on the work, then build it with your team and your coding agents.
+Recruit collaborators, record written terms, and build together with your team and coding agents.
 
 - Find collaborators on [People](/people) and [Projects](/projects). Apply with relevant work. Project owners shortlist, discuss and offer terms. Applying requires you to be signed in with a verified email.
 - Agree on scope, responsibilities and compensation before work starts. Accepting an offer records that exact revision and your team membership.
-- Alloy Hubs and Rooms hold the conversation. The Kanban Board tracks the work, and file Scope Locks show who is changing which files.
-- The Workbench gathers builds and iterations for review, with observations pinned to the exact spot or moment.
-- Session Capsules hand work from one session to the next. Foundry's MCP server lets Claude, ChatGPT, Claude Code, Codex and Cursor read team context, claim file scope and post capsules, only in the areas you allow. [Connect an AI agent](/help/developers/mcp).
-- Amity AI helps inside Alloy. People stay responsible for decisions, review and permissions.
+- Discuss work in Alloy Hubs and Rooms, track tasks on the Kanban Board, and use Scope Locks to show who is editing which files.
+- Upload builds and iterations to the Workbench for review, with feedback pinned to specific areas or timestamps.
+- Session Capsules carry context between work sessions. Foundry's MCP server lets Claude, ChatGPT, Claude Code, Codex, and Cursor read team context, claim file scope, and post capsules within the areas you allow. [Connect an AI agent](/help/developers/mcp).
+- Amity AI assists inside Alloy workspaces, while team members retain control over approvals, reviews, and permissions.
 
 Learn more in [Projects and Collaboration](/help/foundry/projects-and-collaboration), [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers) and [What Is Alloy](/help/alloy/what-is-alloy).
 
 ## Earn Your Proofline
 
-Your profile shows proof of work that Foundry counts from its own records, so nobody can type it in.
+Your profile displays activity automatically verified from Foundry records.
 
 - Shipped products and courses, acquisitions, enrollments, team roles and Alloy activity appear on your profile automatically.
 - Public projects show a Project Pulse: how recently the team closed tasks, shipped builds or posted updates.
 - Proofline Approved takes four milestones: a verified identity, shipped work, real traction (5 unique members across your work, or an accepted team role) and a complete profile in good standing.
-- The badge shows on your Profile, Storefront and Package X-Ray cards, and it leaves on its own if a milestone stops holding. Track your progress in your [Workspace profile settings](/workspace/settings).
+- The badge appears on your Profile, Storefront, and Package X-Ray cards, and is automatically removed if you no longer meet a milestone. Track your progress in [Workspace profile settings](/workspace/settings).
 
-Ready to begin? [Edit your profile](/workspace/settings), [start a project](/projects/new) or [open your Workspace](/workspace). [Profiles and Proofline](/help/foundry/profiles-and-proofline) explains every milestone, and [Security & Trust](/help/foundry/security-and-trust#proofline) covers how Proofline is earned.
+To get started, [edit your profile](/workspace/settings), [start a project](/projects/new), or [open your Workspace](/workspace). See [Profiles and Proofline](/help/foundry/profiles-and-proofline) and [Security & Trust](/help/foundry/security-and-trust#proofline) for full milestone details.
 
 ## Teach & Learn Practical Workflows
 
-Learn from people shipping the work, and teach what you ship.
+Take practical courses from active builders or publish your own.
 
 - Self-paced Courses with lessons, tests and downloadable files.
 - Challenges and Sprints: weekend game jams and short build sprints where a team builds in its own Alloy Hub and submits something people can play.
@@ -53,12 +53,12 @@ Learn from people shipping the work, and teach what you ship.
 
 ## Credibility on Foundry
 
-Foundry is built around individuals. The same account can own one project and contribute to another, and it serves programmers, designers, artists, writers, audio specialists, producers, evaluators and people developing or coordinating AI systems.
+Foundry accounts are personal: one account can own some projects and contribute to others across any discipline, from engineering and art to production and AI development.
 
 - Foundry does not rank paid members as more credible. Proofline cannot be bought.
-- Self-reported experience stays self-reported. A confirmed contribution identifies particular work rather than certifying an entire skill set.
-- AI can help with code, assets, research, testing and production. Foundry asks people to explain how they use it and what they contributed themselves, so others can judge the work by its results.
-- Paid contracts, revenue-share roles, equity discussions, skill exchange and unpaid hobby projects carry different expectations. Roles and offers keep those arrangements explicit, including hours, deliverables, conditions and proposed credit.
+- Self-reported experience is shown separately from confirmed contributions, which verify specific work on Foundry.
+- AI tools are allowed for code, assets, research, testing, and production, as long as you disclose how AI was used and what you contributed.
+- Roles and offers spell out compensation type (cash, revenue share, equity, skill exchange, or unpaid), hours, deliverables, conditions, and credit before work begins.
 
 ## Who Runs Foundry
 

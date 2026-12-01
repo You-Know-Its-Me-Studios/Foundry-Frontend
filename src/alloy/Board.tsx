@@ -293,7 +293,7 @@ export function HubBoard({ communityId }: { communityId: string }) {
     } catch (cause) {
       if (isCurrent() && origin === currentKey.current) {
         if (epoch === generation.current) state.setData(snapshot, optimisticRevision);
-        setError(`${errorText(cause)} The saved Kanban Board will be reloaded.`);
+        setError(`${errorText(cause)} Reloading the saved Kanban Board.`);
         await state.refresh();
       }
     } finally {

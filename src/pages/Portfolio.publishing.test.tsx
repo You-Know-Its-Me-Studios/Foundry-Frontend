@@ -125,7 +125,7 @@ it("does not generate a Foundry preview from profile content when the active des
   expect(host.textContent).not.toContain("Presentation Preview");
   expect(host.textContent).not.toContain("Selected Actual Work");
   expect(host.textContent).not.toContain("Preview your own work below");
-  expect(host.textContent).toContain("Choose one active portfolio destination.");
+  expect(host.textContent).toContain("Choose where your portfolio link points.");
 });
 it("previews only an actual explicitly selected Foundry draft and its selected work, even while its public destination remains the profile", async () => {
   calls.list.mockResolvedValue({

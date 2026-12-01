@@ -119,9 +119,9 @@ async function render(path = "/workspace/billing") {
 
 it("keeps established monthly allowance resets inside a funded annual period without calling them successful renewal", async () => {
   await render();
-  expect(host.textContent).toContain("Current Funded Period Ends");
-  expect(host.textContent).toContain("Next Allowance Within This Paid Period");
-  expect(host.textContent).toContain("depends on successful renewal");
+  expect(host.textContent).toContain("Current billing period ends");
+  expect(host.textContent).toContain("Next monthly refresh");
+  expect(host.textContent).toContain("Your subscription is set to renew automatically.");
 });
 
 it("uses the funded receipt rather than an unpaid provider period when payment needs attention", async () => {
@@ -138,12 +138,12 @@ it("uses the funded receipt rather than an unpaid provider period when payment n
   mocks.account.entitlements.plus = false;
   await render();
   const period = Array.from(host.querySelectorAll("p")).find(row =>
-    row.textContent?.includes("Last Funded Period Ended")
+    row.textContent?.includes("Last billing period ended")
   )!;
   expect(period.querySelector("time")?.dateTime).toBe("2026-11-01T12:00:00Z");
   expect(host.textContent).toContain("in the recorded funded period");
-  expect(host.textContent).toContain("Next Free Allowance");
-  expect(host.textContent).not.toContain("Next Allowance Within This Paid Period");
+  expect(host.textContent).toContain("Next free refresh");
+  expect(host.textContent).not.toContain("Next monthly refresh");
 });
 
 it("does not call an attention-state date funded without a receipt or promise a future benefit grant", async () => {
@@ -153,9 +153,9 @@ it("does not call an attention-state date funded without a receipt or promise a 
     fundedTerms: undefined
   });
   await render();
-  expect(host.textContent).toContain("Recorded Subscription Period Ends");
+  expect(host.textContent).toContain("Billing period ends");
   expect(host.textContent).toContain("Not Established");
-  expect(host.textContent).not.toContain("Current Funded Period Ends");
+  expect(host.textContent).not.toContain("Current billing period ends");
 });
 
 it("does not promise current funded benefits from a cancellation flag without a funded receipt", async () => {
@@ -166,9 +166,9 @@ it("does not promise current funded benefits from a cancellation flag without a 
   });
   await render();
   expect(host.textContent).toContain(
-    "Renewal is canceled. No current funded period is established"
+    "Auto-renewal is off. You don't have an active paid period right now."
   );
-  expect(host.textContent).not.toContain("current funded benefits continue");
+  expect(host.textContent).not.toContain("plan benefits continue");
 });
 
 const tabs = () =>
@@ -187,7 +187,7 @@ it("opens Your Plan first and keeps the whole plan summary in that one tab", asy
     "Your Plan",
     "Purchase History",
     "Refund Requests",
-    "Application Allowance Ledger",
+    "Application History",
     "Creator Payments"
   ]);
   expect(selected()).toBe("Your Plan");
@@ -203,7 +203,7 @@ it("opens Your Plan first and keeps the whole plan summary in that one tab", asy
     "Compare Memberships",
     "Application Allowance",
     "Included",
-    "Next Allowance Within This Paid Period"
+    "Next monthly refresh"
   ])
     expect(plan.textContent, text).toContain(text);
   // The retired overview and expandable section are gone, so nothing repeats the plan elsewhere.
@@ -255,7 +255,7 @@ it("shows a Free plan without the retired explanatory sentence", async () => {
   const plan = panel("plan");
   expect(plan.textContent).toContain("Free");
   expect(plan.textContent).toContain("Compare Memberships");
-  expect(plan.textContent).toContain("Next Free Allowance");
+  expect(plan.textContent).toContain("Next free refresh");
   expect(host.textContent).not.toContain("remain available on Free");
   expect(plan.querySelector('a[href="/pricing"]')?.textContent).toBe("Compare Memberships");
 });
@@ -268,6 +268,6 @@ it("does not label an unfunded cancellation date as the end of paid access", asy
   });
   await render();
   const plan = panel("plan");
-  expect(plan.textContent).toContain("Recorded Subscription Period Ends");
+  expect(plan.textContent).toContain("Billing period ends");
   expect(plan.textContent).not.toContain("Access Ends");
 });

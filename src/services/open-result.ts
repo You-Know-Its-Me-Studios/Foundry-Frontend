@@ -8,7 +8,7 @@ export async function openResult(destination: () => Promise<{ url: string }>) {
     const result = await destination();
     const url = new URL(result.url, window.location.href);
     if (!["http:", "https:"].includes(url.protocol) || url.username || url.password)
-      throw new Error("This destination is unavailable.");
+      throw new Error("This link isn't available.");
     if (tab.closed) return;
     const link = tab.document.createElement("a");
     link.href = url.href;

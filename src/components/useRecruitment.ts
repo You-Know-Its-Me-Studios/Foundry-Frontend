@@ -78,7 +78,7 @@ export function useRecruitment(project: Project, role?: Role) {
       state: roleCount ? "roles" : "unavailable",
       action: roleCount ? "View Recruiting Roles" : "No Roles Accepting Applications",
       href: roleCount ? `/projects/${project.id}?tab=roles` : undefined,
-      reason: roleCount ? result.reason : "No role currently has an available place for a new application.",
+      reason: roleCount ? result.reason : "No roles are open for applications right now.",
       openRoles,
       roleCount
     };

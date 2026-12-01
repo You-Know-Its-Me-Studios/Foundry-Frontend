@@ -124,8 +124,8 @@ export function DangerZone() {
               <strong>Your account will be deleted at 11:59 pm on {fullDay(lastDay)}.</strong>{" "}
               {membership
                 ? membership.renews
-                  ? `Your membership will not renew. It ends on ${fullDay(lastDay)}, and your account is deleted at the end of that day.`
-                  : `Your membership ends on ${fullDay(lastDay)}, and your account is deleted at the end of that day.`
+                  ? `Your membership ends on ${fullDay(lastDay)} and won't renew.`
+                  : `Your membership ends on ${fullDay(lastDay)}.`
                 : "Until then, everything works as usual."}
             </p>
             <h3>Deleted</h3>

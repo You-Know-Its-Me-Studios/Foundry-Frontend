@@ -24,7 +24,7 @@ export function OpportunityComparison() {
     .slice(0, 3);
   return (
     <>
-      <PageHead eyebrow="Saved Opportunities" title="Compare the Actual Work" />
+      <PageHead eyebrow="Saved Opportunities" title="Compare Saved Projects" />
       <MultiSelect
         label="Projects to Compare (Up to 3)"
         options={saved.map(p => ({ value: p.id, label: p.name }))}

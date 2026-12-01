@@ -160,7 +160,7 @@ export function HubBriefing({
                     )}
                     {key === "decisions" && (
                       <p className="alloy-briefing-description">
-                        Recent decisions that guide current work.
+                        Recent decisions in this Hub.
                       </p>
                     )}
                     {key === "catchUp" && (
@@ -218,13 +218,13 @@ export function HubBriefing({
               <section className="alloy-briefing-starter" aria-label="Getting started">
                 <h2>
                   {canManage
-                    ? "What should this room finish first?"
+                    ? "No work tracked yet"
                     : "No task assigned yet"}
                 </h2>
                 <p className="alloy-briefing-prose">
                   {canManage
-                    ? "Write the first objective on the Kanban Board or share an initial build in Workbench so teammates can inspect and contribute."
-                    : "Check the Hub objective above, inspect open tasks on the Kanban Board, or open a room thread."}
+                    ? "Add a task to the Kanban Board or upload a build in Workbench."
+                    : "Browse open tasks on the Kanban Board or start a conversation in a Room."}
                 </p>
                 <div className="alloy-actions">
                   <Link
@@ -245,7 +245,7 @@ export function HubBriefing({
               <footer className="alloy-briefing-quiet">
                 {quietSections.length > 0 && (
                   <p>
-                    <strong>Quiet right now:</strong>{" "}
+                    <strong>No activity:</strong>{" "}
                     {quietSections.map(([, , empty]) => empty).join(" · ")}
                   </p>
                 )}

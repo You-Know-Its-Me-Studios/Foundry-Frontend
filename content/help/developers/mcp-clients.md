@@ -4,7 +4,7 @@ description: "Set up Claude, ChatGPT, Claude Code, Codex or Cursor with Foundry'
 keywords: [connector, custom connector, mcp.json, claude mcp add, codex mcp add, bearer token, setup, install, fdy_]
 ---
 
-Every app connects to the same address and signs in with your Foundry account. You choose, area by area, what the app may read and change. This article has the setup for each app, and for any other MCP client with a personal token.
+Every app connects to the same address and signs in with your Foundry account, where you choose which areas it can read and change.
 
 ## The Address
 

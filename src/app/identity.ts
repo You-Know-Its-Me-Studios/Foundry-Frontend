@@ -19,7 +19,7 @@ export function useIdentitySync(enabled = true) {
         setError(undefined);
       } catch (e) {
         setError(
-          e instanceof Error ? e.message : "Identity status could not be updated. Retry shortly."
+          e instanceof Error ? e.message : "Couldn't update your identity status. Try again in a moment."
         );
       } finally {
         inFlight.current = false;

@@ -6,9 +6,9 @@ tags: [ai-agents, claude-code, workflow, testing, vibe-coding]
 author: leviathanisi
 ---
 
-If you've built anything real with an AI agent, you've seen this. It fixes a bug, then two sessions later "cleans up" the code and puts the bug right back. Or it forgets a feature you agreed on and starts building something you never asked for. Or it says "fixed!" and nothing changed.
+AI coding agents often reintroduce fixed bugs during later refactors, drift away from agreed requirements, or report a bug as fixed when nothing changed.
 
-None of that means the agent is useless. It means it has no memory and no way to know what matters unless you give it one. Here's how.
+This happens because agents do not keep memory across sessions, so you have to supply persistent constraints and verification steps yourself.
 
 ## Write decisions down where the agent will read them
 
@@ -33,7 +33,7 @@ The most reliable way to stop an agent from undoing a fix is a test that fails w
 
 - When a bug gets fixed, ask the agent to write a test that reproduces it first, then fix it so the test passes.
 - Tell it to run all tests before it says it's done.
-- A broken test is something the agent can see. A comment saying "don't change this" is something it can talk itself past.
+- A failing test forces the agent to address a regression, whereas a "don't change this" comment is easy for it to ignore.
 
 Even a few tests on the stuff that keeps breaking makes a huge difference.
 
@@ -77,4 +77,4 @@ Long sessions get worse over time. The agent is juggling too much and starts mix
 6. Commit.
 7. Update the decisions file if anything new was decided.
 
-It feels slower at first. It's a lot faster than fixing the same bug three times.
+This routine adds a couple of minutes per task, but it saves time over repeatedly fixing the same regressions.

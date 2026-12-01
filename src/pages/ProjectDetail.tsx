@@ -95,7 +95,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
           <nav className="anchor-nav folder-anchor-nav" aria-label="Project Sections">
             {[
               ["overview", "Overview"],
-              ["evidence", "Work You Can Inspect"],
+              ["evidence", "Work Samples"],
               [
                 "roles",
                 `${p.recruitment === "interest" ? "Planned Roles" : "Roles"} (${recruitment.roleCount})`
@@ -179,7 +179,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             {(selectedSection === "evidence" ||
               (selectedSection === "overview" && p.evidence.length > 0)) && (
               <section id="evidence" className="detail-section">
-                <h2>Work You Can Inspect</h2>
+                <h2>Work Samples</h2>
                 {p.evidence.length ? (
                   <div className="project-evidence-layout">
                     <div className="evidence-list">
@@ -190,13 +190,13 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                             <div className="tags">
                               <Badge>{enumLabel(e.kind)}</Badge>
                               {e.visibility === "private" && (
-                                <Badge>Private supporting material</Badge>
+                                <Badge>Private file</Badge>
                               )}
                             </div>
                             <h3>{e.title}</h3>
                             {e.description && <p>{e.description}</p>}
                             {e.mediaId ? (
-                              <MediaLink mediaId={e.mediaId} label="Open Stored Artifact" />
+                              <MediaLink mediaId={e.mediaId} label="Open File" />
                             ) : (
                               e.url && (
                                 <a
@@ -228,7 +228,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             {selectedSection === "roles" && (
               <section id="roles" className="detail-section">
                 <div className="section-heading">
-                  <h2>Where You Could Contribute</h2>
+                  <h2>Open Roles</h2>
                   <Badge>
                     {p.recruitment === "interest"
                       ? `${recruitment.roleCount} planned`
@@ -265,7 +265,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
                 ) : (
                   <Empty
                     title="No Roles Listed Yet"
-                    body="The owner is still defining the next contribution. Check back when another role opens."
+                    body="No open roles yet. Check back later for openings."
                   />
                 )}
                 <DataPagination collection="roles" selectCollection />
@@ -273,7 +273,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             )}
             {["overview", "evidence"].includes(selectedSection) && (
               <details className="detail-section project-ai-disclosure" open>
-                <summary>How AI Fits into the Work</summary>
+                <summary>How AI Is Used</summary>
                 <dl className="editorial-dl">
                   <dt>Tools</dt>
                   <dd>{p.aiTools}</dd>
@@ -308,7 +308,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
             )}
             {selectedSection === "team" && (
               <section id="team" className="detail-section">
-                <h2>The People Responsible</h2>
+                <h2>Project Team</h2>
                 <div className="team-grid">
                   {team.map(m => {
                     const profile = data.profiles.find(p => p.id === m.profileId);
@@ -362,7 +362,7 @@ function ProjectDetailBody({ projectId }: { projectId: string }) {
         </PassageLinks>
         <aside className="project-sidebar">
           <section className="sidebar-box project-contribution-summary">
-            <h2>{p.recruitment === "interest" ? "Interest Before Recruitment" : "Recruitment"}</h2>
+            <h2>{p.recruitment === "interest" ? "Early Interest" : "Recruitment"}</h2>
             <p>{recruitment.reason}</p>
             {recruitment.openRoles.slice(0, 3).map(role => (
               <div className="project-role-preview" key={role.id}>

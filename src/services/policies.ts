@@ -11,7 +11,7 @@ export const policyClient = {
     if (!r.ok)
       throw new ServiceError(
         r.status === 404 ? "NOT_FOUND" : "STORAGE",
-        "The published policy is unavailable. Please retry shortly."
+        "This policy isn't available right now. Please try again in a moment."
       );
     return data;
   }

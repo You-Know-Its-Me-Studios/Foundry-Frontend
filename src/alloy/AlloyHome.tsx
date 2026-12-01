@@ -309,7 +309,7 @@ export function HomeScreen() {
                   />
                 ))}
               {!recentConversations.length && (
-                <p className="alloy-muted">Start a conversation when you’re ready.</p>
+                <p className="alloy-muted">No direct messages yet.</p>
               )}
             </div>
           </section>
@@ -379,10 +379,7 @@ export function LiveScreen() {
   return (
     <div className="alloy-page">
       <PageTitle title="Live" />
-      <p className="alloy-lede">
-        Voice, video, and screen sharing are not available yet. Your conversations and Workbench are
-        ready to use.
-      </p>
+      <p className="alloy-lede">Voice, video, and screen sharing are not available yet.</p>
       {home?.conversations.length ? (
         <div className="alloy-card-grid">
           {home.conversations.map(c => (

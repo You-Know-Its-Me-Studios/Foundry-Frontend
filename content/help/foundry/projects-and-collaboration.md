@@ -4,7 +4,7 @@ description: "Start a project draft, publish it as a showcase or open it for rec
 keywords: [project, draft, showcase, recruiting, project workspace, milestones, project updates, archive project, ownership transfer, leave project, collaboration history, github import]
 ---
 
-A project page shows what you are building, the work someone can inspect and the roles you need. The same Foundry account can own projects and join other people's teams, and [Projects](/workspace/projects) in your workspace keeps owned projects, joined projects and drafts apart.
+A project page shows what you're building, shareable work samples, and any open roles. You can own projects and join other teams from the same Foundry account, with owned projects, joined projects, and drafts organized separately under [Projects](/workspace/projects).
 
 ## Start a Project
 
@@ -15,13 +15,13 @@ Choose **Create Project** in Projects, or open [New Project](/projects/new). You
 3. Add your **Tech Stack / Engine**, **AI Tools Used** and **Platforms**.
 4. Under **Looking for Collaborators?**, choose **Showcase Only** or **Recruiting**.
 
-Have a public GitHub repository? **Already have a repo?** at the top of the editor fills in the name, pitch, overview and repository link, or you can paste Markdown. Importing doesn't verify that you own the repository.
+To import from a public GitHub repository, select **Already have a repo?** at the top of the editor to prefill the name, pitch, overview, and repository link, or paste Markdown directly. Importing doesn't verify that you own the repository.
 
-**Live Card Preview** and **Full Preview** show the project before anyone else can see it. Drafts stay private until you publish, and you can resume them from the **Drafts** tab. **Delete Draft** removes an unpublished private draft; a published project is archived instead.
+Drafts stay private under the **Drafts** tab until published, and you can check them using **Live Card Preview** or **Full Preview**. Unpublished drafts can be removed with **Delete Draft**; published projects must be archived instead.
 
 ## Showcase or Recruiting
 
-The editor footer counts the items left and lists what is missing. You can publish once nothing is missing.
+The editor footer lists any remaining required fields you must complete before publishing.
 
 | Mode | What it needs | Publish button |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ The editor footer counts the items left and lists what is missing. You can publi
 
 A complete role has a title, disciplines, skills, scope, responsibilities, structured compensation and work terms. Roles are covered in [Openings, Applications and Offers](/help/foundry/openings-applications-and-offers).
 
-Good evidence is something another person can inspect, such as a prototype, a walkthrough, an implemented interface or finished assets. Public evidence is visible with the public project, so keep private supporting material separate.
+Include inspectable public evidence such as a prototype, walkthrough, working interface, or finished assets. Because anyone viewing the project can see this material, keep private files out of it.
 
 If any role offers paid work, publishing needs a signed Commercial Access Agreement. See [Paid Roles and the Commercial Access Agreement](/help/foundry/openings-applications-and-offers#paid-roles-and-the-commercial-access-agreement).
 
@@ -63,7 +63,7 @@ Choose **Manage Project** on the project page, or **Open Workspace** in Projects
 
 If your project has a Hub in Alloy, its members also see **Open Project Hub in Alloy**. See [What Is Alloy?](/help/alloy/what-is-alloy)
 
-Team members can **Submit a Contribution**, the owner can **Write a Project Wrap-Up**, and other members can **Write an Owner Reference**. A confirmed contribution means a collaborator confirmed that particular piece of work, not every skill on someone's profile.
+Team members can **Submit a Contribution**, the owner can **Write a Project Wrap-Up**, and other members can **Write an Owner Reference**. Confirmed contributions verify only that specific project work, not other skills on a member's profile.
 
 ### Recruitment Settings
 
@@ -76,7 +76,7 @@ From the Recruitment tab, owners can copy a **Live Recruitment Card**, a Markdow
 ## Team Changes and Archiving
 
 - A team member can **Leave Project** from the Team tab, and may lose access to the workspace.
-- The owner can **Remove Member**, which ends that person's current membership.
+- The owner can select **Remove Member** to revoke a member's active workspace access.
 - The owner can **Propose Ownership Transfer**. Ownership stays with you until the person you chose accepts, and proposing doesn't give them project access.
 
 In each case, contributions, credits, accepted agreements and membership history are kept, and paid commitments are not cancelled.

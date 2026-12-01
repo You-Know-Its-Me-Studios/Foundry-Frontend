@@ -67,10 +67,8 @@ function HubExport({ community }: { community: Community }) {
     <section aria-labelledby="hub-export-title">
       <h2 id="hub-export-title">Export This Hub</h2>
       <p>
-        Get a ZIP of the whole Hub: its details, its members and their roles, every Room with its
-        messages and threads, the board and its tasks, decisions and pins, the Workbench with every
-        version and annotation, and the files uploaded to the Hub. Direct messages are never
-        included. Only the Hub's owner can export it.
+        Download a ZIP archive of this Hub, including settings, members, Rooms, tasks, pins,
+        Workbench versions, and uploaded files. Direct messages are not included.
       </p>
       <ErrorNotice error={state.error?.message} retry={state.retry} />
       {state.loading ? (
@@ -386,7 +384,7 @@ function CommunityWorkspace() {
   const membershipControls = !joined ? (
     community.visibility === "private" ? (
       <p className="alloy-muted">
-        Invite only. Ask someone authorized to invite members for an invitation.
+        Invite only. Ask a Hub member with invite access to send you an invite.
       </p>
     ) : (
       <button
@@ -1067,7 +1065,7 @@ function DeleteCommunity({ community }: { community: Community }) {
           >
             <p>
               {community.permanentCommunity &&
-                "This is the permanent Community Hub. Delete it only if you intend to remove this shared community. "}
+                "This is the main Community Hub. Only delete it if you want to remove the shared community. "}
               This removes the hub and access to its rooms. Type <strong>{community.name}</strong>{" "}
               to confirm.
             </p>

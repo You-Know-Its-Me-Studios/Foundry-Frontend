@@ -83,7 +83,7 @@ export function Recruitment() {
       <PageHead
         variant="operational"
         title="Recruitment"
-        body="Submit a project application or send interest, discuss the work, then review and accept an offer to join."
+        body="Manage applications, invitations, offers, and interest messages."
       />
       <div className="actions recruitment-actions">
         {membership?.features["recruiting-shortlists"] && (
@@ -110,7 +110,7 @@ export function Recruitment() {
             ? "An offer sets the actual work and terms. Accept the current revision to join."
             : tab === "interest"
               ? "Express interest before a specific opening exists. This is not a role application."
-              : "Applications are requests to join a published role."}
+              : "Applications you sent or received for open roles."}
       </p>
       <div className="recruitment-filters">
         <Field label="Direction">
@@ -312,7 +312,7 @@ function OfferEditorForm({
               onClose();
               navigate(`/workspace/offers/${o.id}`);
             },
-            offer ? "New offer revision sent." : "Offer created for the recipient to review."
+            offer ? "New offer revision sent." : "Offer sent for review."
           );
         }}
       >
@@ -622,7 +622,7 @@ export function InvitationDetail() {
           {recipient && i.status === "pending" && (
             <div className="stack-actions">
               <button
-                aria-label="Accept a Conversation (Opens Alloy in a New Tab)"
+                aria-label="Accept Invitation and Chat in Alloy (Opens in a New Tab)"
                 className="button"
                 disabled={task.pending || p?.status !== "published" || p.hidden}
                 onClick={() => {
@@ -630,10 +630,10 @@ export function InvitationDetail() {
                     await openAlloyConversation(() =>
                       services.recruitment.respondInvitation(i.id, true)
                     );
-                  }, "Conversation invitation accepted.");
+                  }, "Invitation accepted.");
                 }}
               >
-                Accept a Conversation <ArrowRight size={17} />
+                Accept and Chat <ArrowRight size={17} />
               </button>
               <button
                 className="button subtle"
@@ -824,8 +824,8 @@ export function OfferDetail() {
       )}
       {!available && o.status === "pending" && (
         <div className="info-box">
-          The project is not currently accepting this role. Acceptance stays disabled until
-          recruitment and the role are open.
+          This role is currently closed. You can accept the offer once the project reopens
+          recruitment and this role.
         </div>
       )}
       <div className="recruitment-detail">
@@ -867,7 +867,7 @@ export function OfferDetail() {
                       ? `${handoff.hubName} (ready in Alloy)`
                       : destinationHub
                         ? `${destinationHub.name} in Alloy`
-                        : "Private Team Hub provisioned automatically in Alloy upon acceptance"}
+                        : "A private Alloy Team Hub is created automatically when you accept"}
                   </dd>
                 </div>
               </dl>
@@ -964,7 +964,7 @@ export function OfferDetail() {
                 onClick={() => {
                   void task.run(
                     () => services.recruitment.respondOffer(o.id, selected.revision, "accept"),
-                    "Offer accepted. Your team membership is recorded."
+                    "Offer accepted. You're on the team."
                   );
                 }}
               >
@@ -991,7 +991,7 @@ export function OfferDetail() {
                           "changes",
                           note
                         ),
-                      "Change request recorded."
+                      "Change request sent."
                     );
                   }}
                 >
@@ -1042,7 +1042,7 @@ export function OfferDetail() {
             <div className="info-box">
               <strong>A newer offer revision is available.</strong>
               <p className="small muted">
-                Reload the latest terms before accepting so you review every change.
+                Reload to review the latest terms before accepting.
               </p>
               <button
                 type="button"
@@ -1068,7 +1068,7 @@ export function OfferDetail() {
       {confirm && (
         <Confirm
           title={confirm === "decline" ? "Decline This Offer?" : "Withdraw This Offer?"}
-          body="The offer will close and the other persona will receive a notification. No team membership will be created."
+          body="This closes the offer and notifies the other person. No one will be added to the team."
           confirmLabel={confirm === "decline" ? "Decline offer" : "Withdraw offer"}
           onClose={() => setConfirm(undefined)}
           onConfirm={() =>

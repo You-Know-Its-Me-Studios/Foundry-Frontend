@@ -41,7 +41,7 @@ describe("evergreen challenge editing", () => {
   it("points to an empty file entry rather than claiming it is attached", () => {
     expect(challengeFormErrors({ ...challenge, files: [{ version: "1" }] }, false)).toMatchObject({
       "files.0.mediaId":
-        "Attach a file to this file version or remove the empty file-version entry."
+        "Attach a file to this version, or remove the empty entry."
     });
   });
 });

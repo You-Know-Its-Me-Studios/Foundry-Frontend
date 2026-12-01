@@ -432,7 +432,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
     setPublishing(true);
     try {
       if (uploading)
-        throw new Error("Wait for the current files to finish uploading and attaching.");
+        throw new Error("Wait for files to finish uploading.");
       const saved = await editor.flush();
       const result = await validateForm(saved.data, latest.current || saved.data);
       setChecklist(result);
@@ -551,7 +551,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
   // A published course with nothing unpublished has nothing to publish, so What Changed is not asked for.
   const upToDate = course.state === "published" && !editor.hasDraft && !editor.dirty;
   const blockedReason = uploading
-    ? "Wait for files to finish uploading and attaching."
+    ? "Wait for files to finish uploading."
     : editor.conflict
       ? "Resolve the draft conflict before publishing."
       : undefined;
@@ -800,7 +800,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
             )}
             {editor.conflict && (
               <div className="notice" role="alert">
-                A newer revision was saved in another session. Your work is kept on this device.{" "}
+                A newer draft was saved elsewhere. Your unsaved edits are still on this device.{" "}
                 <button type="button" className="text-link" onClick={() => setRecoveryOpen(true)}>
                   Review Saved and Local Work
                 </button>
@@ -1145,7 +1145,7 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
                 void run(async () => {
                   if (uploading)
                     throw new Error(
-                      "Wait for files to finish attaching before discarding changes."
+                      "Wait for file uploads to finish before discarding changes."
                     );
                   setReplacing(true);
                   try {
@@ -1231,8 +1231,8 @@ function CourseEditorBody({ id, profileId }: { id: string; profileId: string }) 
         <Modal title="Save Before Leaving?" onClose={() => blocker.reset()} dismissible={!pending}>
           <p>
             {uploading
-              ? "Files are still uploading or attaching. Stay here until they finish."
-              : "Your latest work has not been saved to the server. A recovery copy is kept on this device when available."}
+              ? "Files are still uploading. Stay on this page until they finish."
+              : "You have unsaved changes. A local copy is kept in this browser when possible."}
           </p>
           <ErrorBox error={failure} hideFields />
           <div className="actions">

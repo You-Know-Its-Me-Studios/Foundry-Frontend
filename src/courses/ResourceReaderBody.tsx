@@ -56,7 +56,7 @@ export function ResourceBody({
   const files = r.accessGranted && r.files.length > 0 && (
     <aside className="learning-resource-files">
       <h2>Related Files</h2>
-      <p>Provided by the author for this resource.</p>
+      <p>Downloads included with this resource.</p>
       <ul>
         {r.files.map(file => (
           <li key={file.id}>

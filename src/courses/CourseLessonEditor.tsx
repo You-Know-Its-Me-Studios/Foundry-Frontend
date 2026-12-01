@@ -379,8 +379,7 @@ export function CourseExerciseFields({
   return (
     <div className="course-exercise-editor" data-course-path={path}>
       <p className="small muted course-exercise-intro">
-        Exercises are optional. When you add one, give it a title and clear instructions. Add only
-        the supporting guidance learners need.
+        Exercises are optional. Add a title, instructions, and any optional guidance below.
       </p>
       <div className="course-exercise-columns">
         <div className="course-exercise-primary">

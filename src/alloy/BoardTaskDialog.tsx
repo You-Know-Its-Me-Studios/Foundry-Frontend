@@ -877,9 +877,9 @@ export function TaskDialog({
                     </button>
                   </div>
                   <small className="alloy-task-hint" id={`${fieldId}-scope-hint`}>
-                    Paths are relative to the repository root and cover everything beneath them.
-                    While the card is {titles["in-progress"]} or {titles["in-review"]}, they are
-                    locked for its assignees, or its creator when it has none.
+                    Paths are relative to the repository root and include nested files. While the
+                    card is {titles["in-progress"]} or {titles["in-review"]}, they are locked to its
+                    assignees, or its creator if unassigned.
                   </small>
                   {scopeError && <small className="alloy-task-error">{scopeError}</small>}
                   <ScopeWarnings conflicts={scopeCheck.conflicts} selfId={self?.id} />

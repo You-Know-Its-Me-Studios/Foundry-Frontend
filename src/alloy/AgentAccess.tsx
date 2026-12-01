@@ -46,9 +46,8 @@ export function AgentAccessSettings() {
         AI Agents
       </h2>
       <p>
-        Connect Claude, ChatGPT, Claude Code, Codex, Cursor or another AI app so it can work with your Hubs, Kanban cards and the rest of
-        Foundry, only within the areas you choose. Connected apps, personal tokens and what agents did for you are all in Foundry account
-        settings.
+        Connect an AI app such as Claude, ChatGPT, Codex, or Cursor to work with your Hubs and Kanban cards within the areas you choose.
+        Manage connected apps, personal tokens, and agent activity in Foundry account settings.
       </p>
       <Link className="alloy-primary" to="/workspace/agents">
         Open AI Agents Settings

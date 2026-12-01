@@ -33,8 +33,8 @@ function loadCharts(): Promise<ECharts> {
     script.onload = () =>
       window.echarts
         ? resolve(window.echarts)
-        : reject(new Error("The chart library did not initialize."));
-    script.onerror = () => reject(new Error("The chart library could not be loaded."));
+        : reject(new Error("Couldn't load the chart."));
+    script.onerror = () => reject(new Error("Couldn't load the chart."));
     document.head.appendChild(script);
   }).catch(error => {
     loading = undefined;
@@ -86,7 +86,7 @@ export function AnalyticsChart({
       chart = window.echarts.init(host.current, undefined, { renderer: "canvas" });
     } catch {
       setReady(false);
-      setFailure("The chart could not be initialized.");
+      setFailure("Couldn't display the chart.");
       return;
     }
     const resize = () => {
@@ -105,7 +105,7 @@ export function AnalyticsChart({
       } else window.addEventListener("resize", resize);
     } catch {
       setReady(false);
-      setFailure("The chart could not be sized.");
+      setFailure("Couldn't fit the chart to this view.");
     }
     return () => {
       observer?.disconnect();
@@ -164,7 +164,7 @@ export function AnalyticsChart({
       );
     } catch {
       setReady(false);
-      setFailure("The chart could not render this data.");
+      setFailure("Couldn't display this chart data.");
       return;
     }
     const select = (event: { name?: string; dataIndex?: number }) => {
@@ -174,7 +174,7 @@ export function AnalyticsChart({
       chart.on("click", select);
     } catch {
       setReady(false);
-      setFailure("The chart could not enable selection.");
+      setFailure("Couldn't make this chart interactive.");
       return;
     }
     return () => {

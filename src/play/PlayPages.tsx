@@ -1020,7 +1020,7 @@ export function Proofline({ proofline }: { proofline: { earned: boolean; identit
       <h2>Proofline</h2>
       <p>
         {proofline.earned
-          ? "This creator has earned Proofline: a verified identity, shipped work, real community traction and good standing."
+          ? "This creator has earned Proofline: a verified identity, published work, an active community, and good standing."
           : "This creator hasn't earned Proofline yet."}
       </p>
       <p className="play-muted">{proofline.identityVerified ? "Identity verified" : "Identity not verified"}</p>
@@ -1140,13 +1140,13 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
           <button type="button" className="play-link-button" onClick={onSignIn}>
             Sign in for free
           </button>{" "}
-          to unlock 5 hours every month, cloud saves, achievements, leaderboards and demos, or{" "}
+          to get 5 hours every month, cloud saves, achievements, leaderboards, and demos, or{" "}
           <Link to={playPath("/play-pass")}>see Play Pass</Link>.
         </p>
       ) : meter.needsVerification ? (
         <p className="play-muted">
           {durationLabel(limit)} each month until your email is verified.{" "}
-          <Link to={playPath("/verify-email")}>Verify your email</Link> to unlock 5 hours every month and paid-game demos.
+          <Link to={playPath("/verify-email")}>Verify your email</Link> to get 5 hours every month and paid-game demos.
         </p>
       ) : (
         <p className="play-muted">
@@ -1322,7 +1322,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     title: "Free hours",
     guide: "/help/play/playing-games",
     body: [
-      "Jump into any free game without an account for 15 minutes of guest play each month. Sign in with a free verified Foundry account to unlock 5 hours total every month, persistent cloud saves, achievements, leaderboards and a custom Play display name. Hours reset on the 1st of the month (UTC).",
+      "Play any free game without an account for 15 minutes each month. Sign in with a free verified Foundry account for 5 hours every month, cloud saves, achievements, leaderboards, and a custom Play display name. Hours reset on the 1st of the month (UTC).",
       "Only real play counts: time while the game's tab is open, the game is focused and you have used the keyboard, mouse, touch or a controller in the last minute.",
       "Play Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
     ],
@@ -1359,7 +1359,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     guide: "/help/play/troubleshooting",
     body: [
       "Games run in your browser. Use a current version of Chrome, Edge, Firefox or Safari, and allow the page to use full screen.",
-      "If a game is broken, use Report a problem on its page so the team can look into it.",
+      "If a game is broken, click Report a problem on its page.",
     ],
   },
 ];
@@ -1397,7 +1397,7 @@ export function PlayHelp() {
           ))}
           <section id="make-games" className="play-help-topic">
             <h2>Make games for Foundry Play</h2>
-            <p>Publish your own browser game with Play Studio. The Help Center covers the whole path, from your first build to payouts.</p>
+            <p>Publish your browser game with Play Studio. The Help Center covers everything from uploading your first build to payouts.</p>
             <ul>
               <li><a href={foundryUrl("/help/play/create-a-game")}>Create a game in Play Studio</a></li>
               <li><a href={foundryUrl("/help/play/upload-a-build")}>Upload a build</a></li>
@@ -1554,7 +1554,7 @@ export function PlayPassPage() {
             ) : (
               <div className="play-pass-confirm" role="region" aria-label="Confirm Play Pass subscription">
                 <p className="play-muted">
-                  Unlimited free-game access begins immediately upon payment confirmation. Paid games
+                  Unlimited free-game access starts as soon as your payment is confirmed. Paid games
                   are separate purchases. Applicable tax is calculated at Stripe checkout. Review the{" "}
                   <a href={foundryUrl("/terms")} target="_blank" rel="noopener noreferrer">Terms of Service</a>{" "}
                   and{" "}

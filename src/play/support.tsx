@@ -144,7 +144,7 @@ export function RefundRequest({ order, onChange }: { order: PlayPurchase; onChan
     <form className="play-request" onSubmit={submit}>
       <p className="play-muted">
         {isAppeal
-          ? "Your appeal goes directly to Foundry support for review alongside the original order and prior messages."
+          ? "Your appeal goes straight to Foundry support with your order details and past messages."
           : "Your request goes to the game's creator, under the refund policy shown when you bought it."}
       </p>
       <label className="play-field">

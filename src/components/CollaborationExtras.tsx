@@ -35,16 +35,16 @@ export function ProjectBidCost() {
       <UsageWarnings metric="project-bids" />
       <strong>
         {state.data.unlimited
-          ? "Project applications included with your existing full access"
+          ? "Unlimited project applications are included with your plan"
           : "1 project application on successful submission"}
       </strong>
       {!state.data.unlimited && <span>{state.data.remaining} applications remaining</span>}
       <p>
-        Failed submissions and retries are not charged. Editing, replies, negotiation and messages
-        use no additional project applications.
+        Failed submissions and retries don't count against your limit. Edits, replies, negotiations,
+        and messages don't use extra applications.
       </p>
       {!state.data.unlimited && state.data.remaining < 1 && (
-        <Link to="/workspace/billing">Review application allowance and memberships</Link>
+        <Link to="/workspace/billing">Check your application limit and plans</Link>
       )}
     </div>
   );
@@ -166,21 +166,21 @@ export function FitPanel({ roleId, personId }: { roleId: string; personId?: stri
   const f = state.data;
   return (
     <details className="fit-panel">
-      <summary>Declared Fit & Open Questions</summary>
+      <summary>Role Fit & Open Questions</summary>
       <dl>
-        <dt>Relevant Declared Skills</dt>
+        <dt>Matching Skills</dt>
         <dd>
           {f.skills
             .filter(s => s.declared)
             .map(s => s.skill)
-            .join(", ") || "No Exact Skill Matches Stated"}
+            .join(", ") || "No matching skills listed"}
         </dd>
         <dt>Skills to Discuss</dt>
         <dd>
           {f.skills
             .filter(s => !s.declared)
             .map(s => s.skill)
-            .join(", ") || "None From This Role's Skill List"}
+            .join(", ") || "None"}
         </dd>
         <dt>Weekly Commitment</dt>
         <dd>
@@ -189,7 +189,7 @@ export function FitPanel({ roleId, personId }: { roleId: string; personId?: stri
             {" "}
             ·{" "}
             {f.weeklyOverlap === null
-              ? "Confirm the Working Range"
+              ? "Confirm weekly hours"
               : f.weeklyOverlap
                 ? "Ranges Overlap"
                 : "Ranges Differ"}
@@ -199,7 +199,7 @@ export function FitPanel({ roleId, personId }: { roleId: string; personId?: stri
         <dd>
           {f.compensation.map(c => (
             <span className="fit-term" key={c.kind}>
-              {enumLabel(c.kind)} · {c.acceptable ? "Listed as Acceptable" : "Discuss Terms"}
+              {enumLabel(c.kind)} · {c.acceptable ? "Matches preferences" : "Discuss Terms"}
             </span>
           ))}
         </dd>
@@ -287,7 +287,7 @@ export function ApplicationFeedback({
           ))}
         </>
       ) : !owner ? (
-        <p>No feedback has been shared.</p>
+        <p>No feedback yet.</p>
       ) : null}
       {owner && (
         <form

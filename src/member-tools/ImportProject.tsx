@@ -49,9 +49,8 @@ export function ImportExistingProject({
             }}
           >
             <p>
-              Import a public GitHub description and README, or paste Markdown. This uses no AI and
-              copies no repository files. Imported content is text; source links retain attribution.
-              Ownership and rights are not verified.
+              Import a public GitHub README or paste Markdown. Only text and source links are
+              imported, without AI or repository files. Foundry doesn't verify ownership or rights.
             </p>
             <Field label="Import Source">
               <select

@@ -235,7 +235,7 @@ export function PreferencesForm({
         <div className="notification-preferences-summary">
           <div>
             <strong>
-              {enabled} of {events.length * 2} optional deliveries enabled
+              {enabled} of {events.length * 2} optional notifications enabled
             </strong>
           </div>
           <div className="notification-email-control">
@@ -342,7 +342,7 @@ export function PreferencesForm({
           <div className="notification-save-error">
             <ErrorBox error={error} />
             <p>
-              Your changes are kept. Try Save preferences again, or Reset to the last saved values.
+              Your changes are still here. Try saving again, or reset to your saved preferences.
             </p>
           </div>
         )}

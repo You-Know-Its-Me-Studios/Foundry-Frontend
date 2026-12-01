@@ -74,7 +74,7 @@ const blank = (): ProjectInput => ({
   aiResponsibilities: "",
   humanReview: "",
   expectations:
-    "Weekly asynchronous progress notes, a written review of deliverables and advance notice for changes in scope.",
+    "Weekly async updates, written deliverable reviews, and advance notice before scope changes.",
   evidence: [],
   terms: defaultTerms()
 });
@@ -398,7 +398,7 @@ function Editor() {
     if (!savedProject || (savedProject.editingRevision ?? 0) !== expectedRevision.current)
       throw new ServiceError(
         "CONFLICT",
-        "The project changed again after saving. Your input is preserved; reload the saved project to continue."
+        "The project changed again after saving. Your edits are still here, so reload the saved version before continuing."
       );
     const savedRoles = savedView.roles.filter(r => r.projectId === p.id);
     if (!alive.current) return p;
@@ -423,7 +423,7 @@ function Editor() {
       if (inputRevision.current !== submittedRevision)
         throw new ServiceError(
           "CONFLICT",
-          "New changes arrived while saving. Save those changes before publishing; your input has been preserved."
+          "More changes happened while saving. Your edits are still here, so save once more before publishing."
         );
       await services.projects.publish(p.id);
       await refresh();
@@ -493,8 +493,7 @@ function Editor() {
       {reloadConfirmation && (
         <Modal title="Reload the Saved Project?" onClose={() => setReloadConfirmation(false)}>
           <p>
-            This replaces your unsaved project and role edits with the current saved version. Your
-            entered text stays here until the saved version loads successfully.
+            This replaces your unsaved project and role edits with the last saved version.
           </p>
           <ErrorBox error={task.error} />
           <div className="actions">
@@ -541,8 +540,7 @@ function Editor() {
       {task.error instanceof ServiceError && task.error.code === "CONFLICT" && (
         <section className="info-box">
           <p>
-            Your edits have been preserved. Reload the saved project to use its current project and
-            role state.
+            Your edits are still here. Reload the saved project to get the latest version.
           </p>
           <button
             className="button subtle"
@@ -604,7 +602,7 @@ function Editor() {
               <section className="project-editor-section" aria-label="Starter structure templates">
                 <h2>Start From a Structure</h2>
                 <p className="small muted">
-                  Pick a starter structure (copies section framing only, never fake evidence) or start blank.
+                  Pick a starter template to pre-fill basic fields, or start blank.
                 </p>
                 <div className="actions">
                   <button
@@ -851,7 +849,7 @@ function Editor() {
                     .map(note => (
                       <div className="project-technical-note" key={note.id}>
                         <Field
-                          label="Inline Technical Note (Public Evidence)"
+                          label="Technical Note (Public)"
                           hint="At least 40 characters describing architecture, current progress, or what an applicant can inspect."
                         >
                           <textarea
@@ -1296,8 +1294,7 @@ function Editor() {
         <Modal title="Applicant Preview" onClose={() => setPreview(false)}>
           <div className="project-draft-preview">
             <p className="info-box" role="status">
-              Private preview · visible only to you. This shows what an external applicant can
-              inspect under public sharing rules.
+              Private preview (only visible to you). This is what applicants will see.
             </p>
             <ProjectMedia project={model} />
             <h2>{model.name || "Untitled Project"}</h2>
@@ -1312,8 +1309,8 @@ function Editor() {
             <h3>Applicant-Inspectable Evidence</h3>
             {model.evidence.filter(item => item.kind !== "cover").length === 0 ? (
               <p className="small muted">
-                No evidence added yet. Decorative cover images alone are not inspectable project
-                evidence; write a technical note, upload a demo clip, or add a public link.
+                No evidence added yet. Cover images don't count on their own, so add a technical
+                note, demo clip, or public link.
               </p>
             ) : (
               <ul>
@@ -1324,8 +1321,7 @@ function Editor() {
                       <strong>{item.title || "Untitled evidence"}</strong>
                       {item.visibility !== "public" ? (
                         <p className="small">
-                          Team-only. Choose different evidence or change its sharing settings to
-                          public so applicants can inspect it.
+                          Team-only. Set this to public or pick another item for applicants to see.
                         </p>
                       ) : item.url ? (
                         <p className="small">

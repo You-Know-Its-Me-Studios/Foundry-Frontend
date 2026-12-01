@@ -80,7 +80,7 @@ export function UploadManagerHost() {
     if (!files.length) return;
     if (selectionBusy.current) {
       setError(
-        new Error("Wait for the current selection to finish before adding more files here.")
+        new Error("Wait for these files to finish being added before selecting more.")
       );
       return;
     }
@@ -97,7 +97,7 @@ export function UploadManagerHost() {
           )
       )
     ) {
-      setError(new Error("Choose a supported file type for this destination."));
+      setError(new Error("This file type isn't supported here."));
       return;
     }
     const current = ++selection.current;
@@ -240,7 +240,7 @@ export function UploadManagerHost() {
                     </Link>
                   )}
                   {job.status === "Cancelled" && (
-                    <small>The transfer stopped. A finalized file may remain in My Files.</small>
+                    <small>Upload canceled. If the file finished uploading, it may still appear in My Files.</small>
                   )}
                 </div>
                 <div className="upload-queue-controls">

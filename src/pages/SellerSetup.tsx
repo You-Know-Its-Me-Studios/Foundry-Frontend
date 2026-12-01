@@ -678,14 +678,14 @@ export function SellerPaymentSetup({
             </li>
           </ul>
           {!value.agreementReady && (
-            <p>Review and accept the current Marketplace Seller Agreement. Acceptance does not require identity verification.</p>
+            <p>Review and accept the current Marketplace Seller Agreement. You can accept it before verifying your identity.</p>
           )}
           {!value.ready && (
             <>
               {!value.available && (
                 <p className="info-box">
-                  Seller payment setup is currently unavailable. Your identity and agreement state
-                  are preserved; retry status later.
+                  Payment setup is unavailable right now. Your identity verification and seller
+                  agreement are saved, so check back later.
                 </p>
               )}
               {!value.country && (

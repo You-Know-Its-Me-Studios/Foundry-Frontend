@@ -12,12 +12,12 @@ export function CommercialAgreement({ value, done }: {
   const [consent, setConsent] = useState(false), task = useTask();
   const policy = value.policy, signing = value.signing;
   useEffect(() => setConsent(false), [policy?.digest, signing.attemptId, signing.authorization]);
-  if (!policy) return <p role="status">The Commercial Access Agreement is unavailable. Retry status before continuing.</p>;
+  if (!policy) return <p role="status">Couldn't load the Commercial Access Agreement. Refresh and try again.</p>;
   const accepted = ["signed-current", "signed-valid"].includes(signing.agreement.state);
   return (
     <section className="panel market-form">
       <h3 id="commercial-access-title">Commercial Access Agreement</h3>
-      <p>For the commercial capabilities you requested. Marketplace selling has a separate agreement.</p>
+      <p>Required for the paid features you requested. Marketplace selling uses a separate agreement.</p>
       <p>Version {policy.publicVersion || policy.version} · Effective <DateLabel value={policy.effectiveAt} /></p>
       <a className="text-link" href={policy.url} target="_blank" rel="noopener noreferrer">Read the Commercial Access Agreement</a>
       {accepted ? <p role="status">Commercial Access Agreement signed.</p> : (
@@ -37,7 +37,7 @@ export function CommercialAgreement({ value, done }: {
           <button className="button" type="submit" disabled={task.pending || !signing.canSign}>
             {"Sign Commercial Access Agreement"}
           </button>
-          {!signing.canSign && <p className="small">{signing.verification !== "verified" ? "Complete the single account identity check below before signing." : signing.reason || "Refresh status to confirm signing is available."}</p>}
+          {!signing.canSign && <p className="small">{signing.verification !== "verified" ? "Verify your identity below before signing." : signing.reason || "Refresh to check if you can sign."}</p>}
         </form>
       )}
       <ErrorBox error={task.error} />

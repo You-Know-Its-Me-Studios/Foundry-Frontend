@@ -287,7 +287,7 @@ export function InviteCreator({
             </div>
           </fieldset>
           <p className="alloy-hub-role-explanation">
-            People accepting this link receive these roles and their permissions.
+            Anyone who joins with this link gets these roles.
           </p>
         </fieldset>
       )}

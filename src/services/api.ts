@@ -243,7 +243,7 @@ async function session(signal?: AbortSignal, supplied?: RequestOptions): Promise
       }
       if (error) reject(error);
       else if (value) resolve(value);
-      else reject(new Error("The authentication session could not be initialized."));
+      else reject(new Error("Couldn't start your session. Please try again."));
     };
     const abort = () => finish(undefined, options.signal?.reason || abortSession());
     options.signal?.addEventListener("abort", abort, { once: true });
@@ -336,7 +336,7 @@ export async function request<T = void>(
         (error?.code || "STORAGE") as ErrorCode,
         error?.message ||
           (uncertain
-            ? "The request outcome could not be confirmed. Check whether it completed before trying again."
+            ? "We couldn't confirm whether this went through. Check before trying again."
             : "The request failed. Please retry."),
         error?.fields || {},
         usageLimit
@@ -446,7 +446,7 @@ async function resolveMediaUrl(id: string): Promise<string> {
       if (error) reject(error);
       else if (!valid()) reject(abortSession());
       else if (url) resolve(url);
-      else reject(new Error("The requested media URL is unavailable."));
+      else reject(new Error("This file isn't available right now."));
     };
     const abort = () => finish(undefined, options.signal?.reason || abortSession());
     options.signal?.addEventListener("abort", abort, { once: true });
@@ -520,7 +520,7 @@ export async function uploadBody<T>(
         try {
           data = JSON.parse(xhr.responseText);
         } catch {
-          reject(new Error("Upload confirmation could not be read. Retry to recover the result."));
+          reject(new Error("We couldn't confirm your upload. Try again to check its status."));
           return;
         }
         if (xhr.status >= 200 && xhr.status < 300) resolve(data as T);

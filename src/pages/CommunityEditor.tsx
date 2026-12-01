@@ -760,10 +760,7 @@ function CommunityEditorContent() {
           </h3>
           {resourceHints[f.key] && <p className="small muted">{resourceHints[f.key]}</p>}
           {kind === "resources" && form?.format === "video" && f.key === "files" && (
-            <p className="hint">
-              Provide at least one video source link or a downloadable file. Either option meets
-              this requirement.
-            </p>
+            <p className="hint">Add a video link or upload a downloadable file.</p>
           )}
           <ArrayEditor
             type={f.type!}
@@ -1073,7 +1070,7 @@ function CommunityEditorContent() {
           related.data.pages.inventory?.total === 0 ? (
           <Prerequisite
             title="Choose an Available Placement"
-            body="A promotion needs a published listing you manage and available placement inventory."
+            body="To run a promotion, you need a published listing you manage and an available placement."
             to={backPath}
             action="Return to Your Listings"
           />
@@ -1252,9 +1249,8 @@ function CommunityEditorContent() {
                     <section className="panel form-stack">
                       <h2>Creator Payment Setup</h2>
                       <p>
-                        Before publishing this paid offer or accepting the paid agreement, its
-                        seller must have current payment readiness. The server checks the actual
-                        seller and offer when you proceed.
+                        The seller must finish payout setup before this paid offer can be published
+                        or accepted.
                       </p>
                       <Link className="text-link" to="/workspace/billing?tab=creator">
                         Review Creator Payments in Billing & Usage

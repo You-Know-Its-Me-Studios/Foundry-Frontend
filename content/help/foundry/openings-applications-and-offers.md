@@ -4,7 +4,7 @@ description: "How a project's roles work, how to apply or send an interest messa
 keywords: [roles, openings, apply, project application, project bids, application allowance, interest message, invitation, offer, offer revision, scoped trial, recruitment, paid role]
 ---
 
-A project's openings are its roles. You can apply for a role, send an interest message, or respond to an owner's invitation, and you join a team by accepting an offer.
+Projects recruit through listed roles. You can apply directly, send an interest message, or respond to an invitation, and you join a team by accepting a written offer.
 
 ## Roles and Openings
 
@@ -37,7 +37,7 @@ You need a verified email and at least one work sample on your profile. If you h
 3. Select your **Relevant Portfolio Evidence** and check your **Working Availability**.
 4. Choose **Submit Application**.
 
-The application appears in [Recruitment](/workspace/recruitment). You can't apply if the role is closed or filled, the project isn't accepting applications, you already belong to it or have an active application, or a block is in place.
+Your application appears in [Recruitment](/workspace/recruitment). You can't apply if the role is closed or filled, the project isn't accepting applications, you're already a member or have an open application, or either person has blocked the other.
 
 ## Your Application Allowance
 
@@ -49,7 +49,7 @@ These never use one:
 - Editing, replying, negotiating or messaging about an application
 - Interest messages, invitations and offers
 
-Free allowances reset each UTC calendar month. Plus and Pro allowances reset each subscription month, including on annual memberships. Unused applications don't roll over, and an existing relationship with the project owner doesn't waive the charge for a new application.
+Free allowances reset each UTC calendar month, and Plus and Pro allowances reset each subscription month (including on annual memberships). Unused applications don't roll over, and new applications still use one of your monthly applications even if you already know the project owner.
 
 The application form shows how many you have left, and Billing & Usage shows your allowance and its ledger. How many each membership includes is on [Pricing](/pricing).
 
@@ -80,10 +80,10 @@ An offer sets out compensation, opportunities, work and collaboration terms and 
 As the recipient:
 
 - Read any revision from **Offer Revision**. Only the current revision can be accepted.
-- Tick the box confirming you reviewed its compensation conditions and contribution terms, then choose **Accept Revision** (the button shows the revision number). Accepting records your team membership.
+- Check the box confirming you reviewed the compensation conditions and contribution terms, then choose **Accept Revision** to join the team.
 - Or choose **Request Changes** and say what needs changing, or **Decline Offer**.
 
-As the owner, you can **Edit and Send New Revision** or **Withdraw Offer**. A new revision needs fresh acceptance, and an accepted offer can't be overwritten with new terms. Acceptance stays off while the project isn't accepting that role, for example while recruitment is paused.
+As the owner, you can **Edit and Send New Revision** or **Withdraw Offer**. Each new revision must be accepted again, and an accepted offer can't be overwritten. Recipients can't accept an offer while the role is closed or recruitment is paused.
 
 Before accepting, agree on deliverables, hours, review, required tools and their costs, access, compensation conditions, ownership, credit, portfolio use and what happens if someone leaves.
 

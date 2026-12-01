@@ -26,7 +26,7 @@ export function portfolioWorkflowIssues(
   if (value.summary.trim().length < 30)
     issues[1].summary = "Add an introduction of at least 30 characters.";
   if (!["editorial", "compact", "gallery"].includes(value.theme))
-    issues[1].theme = "Choose a presentation.";
+    issues[1].theme = "Choose a layout.";
   if (value.contactUrl) {
     try {
       if (!["https:", "http:"].includes(new URL(value.contactUrl).protocol))

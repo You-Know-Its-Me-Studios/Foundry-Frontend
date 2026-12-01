@@ -309,7 +309,7 @@ export function HomeRightRail() {
             </ul>
           ) : (
             <div className="alloy-home-rail-empty">
-              <p>Find people to build with: projects list the roles they need.</p>
+              <p>No active projects yet. Start a project and list the roles you need.</p>
               <Link className="alloy-secondary" to="/projects/new">
                 Start a Project on Foundry
               </Link>

@@ -54,8 +54,7 @@ export function OwnVisitsSwitch() {
         </button>
       </div>
       <p id={hintId}>
-        Applies to this browser only. Your own visits to your items here won't be counted, even
-        when you're signed out.
+        Excludes visits to your items on this browser only, even when you're signed out.
       </p>
       <ErrorBox error={error} />
     </div>

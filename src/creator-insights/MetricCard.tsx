@@ -338,7 +338,7 @@ export function MetricCard({
                 description={
                   canDonut
                     ? `${show(current)} total. ${categories.map(row => `${row.label}: ${show(row.value)}`).join("; ")}`
-                    : `${show(current)} total; no complete category breakdown recorded.`
+                    : `${show(current)} total. No category breakdown available.`
                 }
                 option={chartOption}
                 height={DONUT + DONUT_LEGEND}
@@ -354,7 +354,7 @@ export function MetricCard({
                 title={`${label} ${style === "line" ? "trend" : "breakdown"}`}
                 description={
                   emptyChart
-                    ? "No time-series or category values recorded for this view."
+                    ? "No chart data for this view."
                     : `${show(current)} total. Values by ${style === "bar" && completeCategories ? "category" : "time"}.`
                 }
                 option={chartOption}

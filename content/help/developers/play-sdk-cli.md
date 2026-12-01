@@ -229,7 +229,7 @@ Creates a new Play Studio draft or updates an existing game, optionally uploads 
 | `--api <url>` | `https://api.joinfoundry.xyz` | API base URL. |
 | `--json` | Off | Prints structured JSON output including `studioUrl` and `publishChecklist`. |
 
-New games always land as a ready-to-review draft so you complete rights confirmation, the content rating questionnaire, any skipped cover art, and paid seller setup directly in Play Studio. When updating an already-published game (with `--content-changed false`), the new build goes live automatically once inspection and Brotli-11 repackaging pass.
+New games are created as drafts. Finish rights confirmation, the content rating questionnaire, any missing cover art, and paid seller setup in Play Studio. When updating an already-published game (with `--content-changed false`), the new build goes live automatically once inspection and Brotli-11 repackaging pass.
 
 ## `upload`
 

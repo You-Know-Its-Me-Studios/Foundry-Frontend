@@ -72,7 +72,7 @@ export class PlayVoiceClient {
     const track = stream.getAudioTracks()[0];
     if (!track) {
       stream.getTracks().forEach(t => t.stop());
-      throw new Error("No microphone audio track was found.");
+      throw new Error("No microphone was found.");
     }
     track.enabled = !this.micMuted;
     this.localStream = stream;

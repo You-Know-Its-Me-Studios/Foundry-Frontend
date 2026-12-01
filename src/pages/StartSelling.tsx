@@ -42,9 +42,9 @@ export function StartSelling() {
           <div>
             <h2>Sell Paid Products</h2>
             <p>
-              Before paid publication, accept the Marketplace Seller Agreement, verify your identity
-              if needed, and set up payments. Drafts and genuinely free products do not require
-              these paid-selling steps.
+              Before publishing a paid product, accept the Marketplace Seller Agreement, verify your
+              identity if needed, and set up payouts. Drafts and free products don't need any of
+              these steps.
             </p>
           </div>
         </li>

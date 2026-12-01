@@ -65,6 +65,6 @@ it("does not request or show a fee for free enrollment", () => {
 it("omits the fee sentence until the server value is available", () => {
   pricing.fee = undefined;
   const html = render("paid");
-  expect(html).toContain("Learners purchase access before opening the course.");
+  expect(html).toContain("Learners pay before accessing the course.");
   expect(html).not.toContain("platform fee");
 });

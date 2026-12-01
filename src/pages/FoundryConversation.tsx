@@ -140,9 +140,9 @@ export function FoundryConversation() {
               </button>
             </form>
             <p>
-              Alloy is included with Plus and Pro. Free members receive active project collaboration
-              access once an offer is accepted and the resulting project membership is active. Buyer
-              and seller support stays in its existing support flow.
+              Alloy is included with Plus and Pro. Free members get project collaboration access
+              once an offer is accepted and they join the project. Buyer and seller support stays in
+              its own support thread.
             </p>
             <Link
               to={alloyPath("/alloy")}
@@ -190,7 +190,7 @@ export function CollaborationHistory() {
       <PageHead
         variant="operational"
         title="Collaboration history"
-        body="Read-only history from collaborations whose membership has ended."
+        body="Read-only history from past collaborations."
       />
       <Link to="/workspace/recruitment">Recruitment</Link>
       <DataState
@@ -216,8 +216,8 @@ export function CollaborationHistory() {
           ))
         ) : (
           <p>
-            No recorded collaboration history is available. Existing records are preserved; older
-            departures may lack a recorded room-access scope.
+            No collaboration history available. Earlier collaborations may not appear if you left
+            before history tracking was added.
           </p>
         )}
         {list.data?.next && <button onClick={() => setAfter(list.data?.next)}>More history</button>}
@@ -277,7 +277,7 @@ export function SupportConversation({ caseId }: { caseId: string }) {
   return (
     <section className="content-stack">
       <h3>Case conversation</h3>
-      <p>Buyer and seller support communication is included on Free.</p>
+      <p>Buyer and seller support messaging is included on the Free plan.</p>
       <DataState
         loading={state.loading}
         hasData={!!state.data}

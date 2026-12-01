@@ -85,7 +85,7 @@ async function render() {
 it("allows a server-confirmed zero-price acquisition without enabling unavailable payment collection", async () => {
   await render();
   const button = Array.from(container.querySelectorAll("button")).find(item =>
-    item.textContent?.includes("Confirm No-Charge Acquisition")
+    item.textContent?.includes("Confirm Free Order")
   )!;
   expect(button.disabled).toBe(false);
   expect(container.textContent).toContain("No Charge");
@@ -116,7 +116,7 @@ it("uses the actual server quote when a client-requested amount differs and keep
   )!;
   expect(button.disabled).toBe(true);
   expect(container.textContent).toContain("$1.00");
-  expect(container.textContent).toContain("No payment has been requested");
+  expect(container.textContent).toContain("You haven't been charged.");
   expect(service.checkout).not.toHaveBeenCalled();
 });
 

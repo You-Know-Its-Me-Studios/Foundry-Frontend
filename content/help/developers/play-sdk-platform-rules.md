@@ -128,7 +128,7 @@ Play Studio shows how many files were compressed and how much space that saved. 
 
 ## Loads Fast and Performance Score
 
-The CLI validator and Play's upload server both evaluate **Loads Fast** and **Performance Score** using your build's initial boot payload (entry `index.html`, `.wasm`/`.pck`/`.unityweb`, and top-level or depth-2 `.js`/`.mjs`/`.css`/`.json`/`.data` bundles; lazy-loaded 3D `.glb` models, audio, and textures in deeper folders do not penalize your initial boot score).
+The CLI validator and Play's upload server both evaluate **Loads Fast** and **Performance Score** using your build's [initial boot payload](#build-budgets). Lazy-loaded assets in deeper folders do not count against it.
 
 | | `foundry-play validate` | Play, on upload |
 | --- | --- | --- |

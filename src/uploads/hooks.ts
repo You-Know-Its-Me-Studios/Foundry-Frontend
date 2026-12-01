@@ -26,7 +26,7 @@ export async function selectUploadFiles(
   });
   if (!completed)
     throw new Error(
-      "The upload could not complete. Review the queue, or select the file again if it was not queued."
+      "The upload didn't finish. Check the upload queue, or choose the file again if it isn't listed."
     );
 }
 export async function uploadFiles<T>(

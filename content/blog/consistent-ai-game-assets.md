@@ -6,11 +6,7 @@ tags: [ai-art, game-assets, sprites, consistency, workflow]
 author: leviathanisi
 ---
 
-This is the question I see more than any other in AI game dev communities. You generate a great idle pose for your hero, ask for a second pose, and suddenly the sword is different, the armor changed color and the face belongs to someone else.
-
-That's not you doing it wrong. Image models don't remember anything between generations. Every image starts from scratch, so "the same character" only stays the same if you give the model the same information every single time.
-
-Here's the workflow that actually holds up.
+When you generate a second pose for an AI-made character, the face, armor, and gear often shift because image models start from scratch on every generation. They carry no memory between outputs, so keeping a character consistent requires passing the same visual and text references every time.
 
 ## Lock the character before you make anything else
 
@@ -50,7 +46,7 @@ Generating every frame of a walk cycle separately is where most people lose cons
 - Generate the key poses (contact, passing, etc.) and fill in-betweens by hand or with a frame interpolation tool.
 - Keep the camera angle, scale and lighting identical in every prompt.
 - Put all frames on the same canvas size and line them up on a grid before you judge them. Jitter you can't see in a single image shows up immediately when it plays.
-- Always preview at real game speed in your engine. That's the only test that counts.
+- Always preview animations at real game speed in your engine, since static frames hide timing and jitter issues.
 
 ## Rigging characters with odd proportions
 
@@ -62,14 +58,14 @@ Auto-riggers expect a normal humanoid. If your character is chibi, has huge hand
 
 ## Make UI and environments match the characters
 
-The other version of this question is "my menus don't look like they belong in my game." Same fix: decide the style first.
+If your menus and environments clash with your characters, define the visual style before generating UI assets:
 
 - Make a one-page style sheet: palette, outline thickness, texture level, a couple of example assets.
 - Generate UI using that sheet as the reference, not just "sci-fi menu."
 - Keep a fixed palette and snap everything to it afterwards. Palette mapping alone fixes a lot of mismatched AI art.
 
-## The honest part
+## Expect manual cleanup
 
-You will still clean things up by hand. AI gets you 80% of the way fast, and the last 20% is you making sure every frame lines up and every asset uses the same palette. The people shipping good-looking AI games aren't skipping that step. They're just doing way less of everything else.
+You will still clean things up by hand. AI gets you 80% of the way fast, and the last 20% is you making sure every frame lines up and every asset uses the same palette. Developers shipping polished AI-assisted games still do this cleanup pass; generation mainly saves time on the earlier drafts.
 
-If you don't want to fight consistency at all for some assets, buying a consistent pack and building around it is a totally valid shortcut too.
+If you want to avoid maintaining consistency for certain asset types, buy a matching asset pack and build around it.

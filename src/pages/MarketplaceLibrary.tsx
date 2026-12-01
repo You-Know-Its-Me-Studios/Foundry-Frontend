@@ -113,7 +113,7 @@ export function MarketplaceLibrary() {
               (!state.data.items.length ? (
                 <Empty
                   icon="products"
-                  title="No Products Acquired Yet"
+                  title="No Products Yet"
                   body="Free claims and completed purchases appear here. Unfulfilled preorders stay in your order list."
                   action={
                     <Link className="button" to="/marketplace">
@@ -273,9 +273,8 @@ export function MarketplaceLibrary() {
                       </p>
                       {order.kind === "preorder" && order.canCancel && (
                         <p className="info-box">
-                          Cancellation is available before the full release. Any payment already
-                          collected is refunded through the recorded cancellation operation; an
-                          uncollected commitment is voided.
+                          You can cancel any time before full release. Any amount already charged
+                          will be refunded, and uncharged preorders won't be billed.
                         </p>
                       )}
                       {order.cancellationStatus && (
@@ -285,8 +284,8 @@ export function MarketplaceLibrary() {
                             : order.cancellationStatus === "failed"
                               ? "Preorder cancellation needs attention. Check the current order status before retrying."
                               : order.cancellationStatus === "refunding"
-                                ? "Preorder cancellation recorded. Its refund is awaiting confirmation."
-                                : "Preorder cancellation requested. Payment and cancellation are still being reconciled."}
+                                ? "Preorder canceled. Your refund is waiting for confirmation."
+                                : "Preorder cancellation requested. We're still finalizing the payment and cancellation status."}
                         </p>
                       )}
                       {order.error && <p className="error-box">{order.error}</p>}
@@ -426,7 +425,7 @@ export function MarketplaceLibrary() {
       {cancel && (
         <Confirm
           title="Cancel This Preorder?"
-          body="Cancel this preorder before the full release. Foundry will void an uncollected commitment or request a refund for payment actually collected. Provider work can remain pending until confirmed."
+          body="If you haven't been charged yet, your preorder will be canceled with no charge. If you've already paid, we'll request a refund, which may take a moment for the payment provider to confirm."
           confirmLabel="Cancel Preorder"
           onClose={() => setCancel(undefined)}
           onConfirm={async () => {

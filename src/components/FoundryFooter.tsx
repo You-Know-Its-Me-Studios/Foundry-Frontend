@@ -22,7 +22,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         >
           <img className="foundry-wordmark" src="/media/foundry-wordmark.png" alt="Foundry" width="431" height="144" decoding="async" />
         </Link>
-        <p>Build, collaborate, and ship digital products.</p>
+        <p>Build and sell digital products with a team.</p>
       </div>
       <nav aria-label="Explore Foundry">
         <strong>Explore</strong>

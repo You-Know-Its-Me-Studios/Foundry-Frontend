@@ -72,7 +72,7 @@ export function OverlapBar({
   const weeklyFact = !viewer
     ? `${capitalize(otherLabel)} works ${weeklyLabel(other.weekly).toLowerCase()}.`
     : weekly === "unknown"
-      ? "Weekly hours are not stated by both sides yet."
+      ? "Both sides haven't listed weekly hours yet."
       : `Weekly hours ${weekly === "match" ? "match" : "differ"}: you offer ${weeklyLabel(viewer).toLowerCase()}, ${mode === "role" ? "the role asks for" : `${otherLabel} offers`} ${weeklyLabel(other.weekly).toLowerCase()}.`;
   const common = viewer
     ? mode === "role"

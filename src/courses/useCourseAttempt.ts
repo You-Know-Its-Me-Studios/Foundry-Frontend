@@ -63,7 +63,7 @@ export function useCourseAttempt(
     } catch {
       publish({
         recoveryError:
-          "This browser could not keep unsent test answers. Keep this page open until they are saved."
+          "Your browser couldn't back up unsaved answers locally. Keep this page open until they finish saving."
       });
     }
   }, [profileId, publish]);

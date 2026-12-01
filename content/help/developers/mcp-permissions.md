@@ -23,7 +23,7 @@ There are ten scopes, a Read and a Write for each of five areas. The consent pag
 | Inbox | `inbox:read` | Read your direct, recruitment and support conversations. |
 | Inbox | `inbox:write` | Send messages and replies, and start a direct message. |
 
-The inbox covers direct, recruitment and support conversations. Hub Rooms belong to Projects and Hubs. Public tools need no scope. The [Tool Reference](/help/developers/mcp-tools) lists the scope each tool needs.
+Hub Rooms belong to Projects and Hubs, not Inbox. Public tools need no scope. The [Tool Reference](/help/developers/mcp-tools) lists the scope each tool needs.
 
 ## Read and Write Are Separate
 

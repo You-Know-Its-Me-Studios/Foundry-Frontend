@@ -107,7 +107,7 @@ export function CourseRefund({ orderId }: { orderId: string }) {
               </article>
             ))}
             {!data.requests.length && !data.mayRequest && (
-              <p>No refund request is available for this order.</p>
+              <p>This order isn't eligible for a refund.</p>
             )}
           </>
         )}

@@ -97,7 +97,7 @@ function SetupInstructions({ endpoint }: { endpoint: string }) {
       <div className="agent-setup-head">
         <h2 id="agents-setup">Connect an AI App</h2>
         <p className="muted">
-          Every supported app connects to the same MCP endpoint. Sign in with your Foundry account and choose, area by area, what it may read or change.
+          All supported apps use the same MCP endpoint. Sign in with your Foundry account to choose what each app can read or edit.
         </p>
       </div>
 
@@ -359,7 +359,7 @@ function ConnectedApps({ areas }: { areas: AgentArea[] }) {
       {ending && (
         <Confirm
           title="Disconnect App"
-          body={`Disconnect ${ending.name}? It loses access to your Foundry account at once.`}
+          body={`Disconnect ${ending.name}? It will immediately lose access to your Foundry account.`}
           confirmLabel="Disconnect"
           onClose={() => setEnding(undefined)}
           onConfirm={async () => {
@@ -477,7 +477,7 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
             <input value={name} maxLength={60} required disabled={full || task.pending} onChange={event => setName(event.target.value)} />
           </Field>
           <fieldset className="agent-areas">
-            <legend>What It May Do</legend>
+            <legend>Permissions</legend>
             {areas.map(area => (
               <div key={area.id} className="agent-area">
                 <strong>{area.label}</strong>
@@ -540,7 +540,7 @@ function PersonalTokens({ endpoint }: { endpoint: string }) {
       {revoking && (
         <Confirm
           title="Revoke Token"
-          body={`Revoke ${revoking.name}? Apps using it lose access to your Foundry account at once.`}
+          body={`Revoke ${revoking.name}? Apps using this token will immediately lose access to your Foundry account.`}
           confirmLabel="Revoke Token"
           onClose={() => setRevoking(undefined)}
           onConfirm={async () => {
@@ -618,7 +618,7 @@ export function AgentSettings() {
   return (
     <AccountPage
       title="AI Agents"
-      body="Let AI apps and coding agents use Foundry for you, only within the areas you choose. They can never buy, pay, refund, or change your sign-in or security settings."
+      body="Connect AI apps and coding agents with permissions you choose. They can never make purchases, issue refunds, or change your sign-in or security settings."
       className="agent-settings"
     >
       <SetupInstructions endpoint={endpoint} />

@@ -1,6 +1,6 @@
 ---
 title: "Hubs, Rooms and Threads"
-description: "Create or join a Hub, choose who can join and find it, talk in Rooms and Threads, anchor what matters, and catch up with the Briefing and Kanban Board."
+description: "Create or join a Hub, set joining and visibility options, talk in Rooms and Threads, anchor key messages and decisions, and track work with the Briefing and Kanban Board."
 keywords: [hub, hubs, rooms, threads, anchors, briefing, kanban board, team, community, study group, invitation, roles, permissions, explore hubs, github]
 ---
 
@@ -43,11 +43,11 @@ Rooms are a Hub's conversations. Open one from **Rooms** in the Hub's sidebar. I
 - Edit or delete your own messages. A deleted message shows as "Message removed".
 - Use commands: `/search` to search the Room, `/mute` and `/unmute`, and `/amity` where Amity AI is turned on.
 
-People who can manage Rooms create them from **Manage Rooms** and set each Room's **Read Access** and **Send Access** to the Hub default or to selected roles. A role can also be denied a Room entirely. If you can read a Room but not send, its composer tells you.
+Members with Manage Rooms permission create Rooms from **Manage Rooms** and set each Room's **Read Access** and **Send Access** to the Hub default or specific roles, or block a role entirely.
 
 ## Threads
 
-Choose **Thread** on a message to start a side conversation about it. Replies stay together in the thread instead of filling the main timeline, which keeps long discussions easy to follow.
+Choose **Thread** on a message to start a side conversation without cluttering the main Room timeline.
 
 ## Anchors
 
@@ -55,7 +55,7 @@ Anchors keep important messages and work easy to find. Choose **Anchor Message**
 
 ## Briefing
 
-A Hub opens on its **Briefing**, a summary of the Rooms you can read: **Catch Up** (updates since your last visit), **Active Discussions**, **Problems and Blockers**, **Current Work** and **Decisions**. It's built from what people mark, not from guesses. In a message's **More** menu, choose **Mark as Action Item** or **Mark as Blocker**, then **Take Ownership** or **Resolve Work** as it moves along. Open and blocked Kanban cards appear too. Opening the Briefing doesn't mark messages as read.
+A Hub opens on its **Briefing**, a summary of the Rooms you can read: **Catch Up** (updates since your last visit), **Active Discussions**, **Problems and Blockers**, **Current Work**, and **Decisions**. Items come from marked messages and open or blocked Kanban cards. From a message's **More** menu, choose **Mark as Action Item** or **Mark as Blocker**, then update status with **Take Ownership** or **Resolve Work**. Opening the Briefing doesn't mark messages as read.
 
 ## Kanban Board
 

@@ -29,7 +29,7 @@ export function IdentityComplete() {
     if (!receipt) {
       setError(
         new Error(
-          "This verification receipt is unavailable. Return to your original browser to check verification."
+          "This verification link isn't available. Return to your original browser to check your status."
         )
       );
       return;
@@ -50,7 +50,7 @@ export function IdentityComplete() {
         if (!response.ok)
           throw new Error(
             response.status === 404
-              ? "This verification receipt is unavailable or has expired. Return to your original browser."
+              ? "This verification link is unavailable or has expired. Return to your original browser."
               : "Couldn’t confirm verification. Try again."
           );
         const value: Confirmation = await response.json();
@@ -92,7 +92,7 @@ export function IdentityComplete() {
               ? "Verification status is unavailable. Return to your original browser to continue."
               : result.message ||
                 "Verification was not approved. Return to your original browser to continue."
-        : "Waiting for secure verification confirmation.";
+        : "Waiting for verification to finish.";
   return (
     <main className="container section narrow">
       <section className="panel form-stack" aria-labelledby="identity-complete-title">

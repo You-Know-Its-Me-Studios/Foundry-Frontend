@@ -154,7 +154,7 @@ export function CompensationEditor({
       {c.kinds.includes("unpaid") && (
         <section className="form-subsection">
           <h4>Unpaid Collaboration</h4>
-          <p className="small muted">No cash, share or equity is included in this category.</p>
+          <p className="small muted">Unpaid roles do not include cash, revenue share, or equity.</p>
           {text("unpaidCredit", "Proposed credit and portfolio permission")}
         </section>
       )}

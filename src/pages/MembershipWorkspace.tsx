@@ -43,7 +43,7 @@ export function Shortlists() {
       <PageHead
         variant="operational"
         title="Recruiting Shortlists"
-        body="Compare published information and keep your own private recruiting notes."
+        body="Compare public profiles and keep private recruiting notes."
       />
       <Link to="/workspace/recruitment">Back to Recruitment</Link>
       <FeatureGate feature="recruiting-shortlists">
@@ -215,7 +215,7 @@ function ShortlistManager() {
           >
             {state.data?.items.length ? (
               <>
-                <p>Select up to three people to compare their published information.</p>
+                <p>Select up to three people to compare their profiles.</p>
                 {state.data.items.map(row => (
                   <div className="activity-row" key={row.id}>
                     <label>
@@ -258,7 +258,7 @@ function ShortlistManager() {
                         const fresh = next.items.find(item => item.id === row.id);
                         if (!fresh)
                           throw new Error(
-                            "This saved note is no longer available. Your edit is retained."
+                            "This saved note is no longer available. Your unsaved edits are still here."
                           );
                         state.update(next);
                         return fresh;
@@ -483,7 +483,7 @@ export function SellerSavings({ annual }: { annual: boolean }) {
   return (
     <section className="commerce-commercial-copy">
       <h2>Your platform fee comparison</h2>
-      <p>Last 30 days: {dollars(state.data.productSales)} in recorded paid product sales.</p>
+      <p>Last 30 days: {dollars(state.data.productSales)} in paid product sales.</p>
       {state.data.comparisons.map(row => (
         <p key={row.tier}>
           {row.tier.toUpperCase()}: {dollars(row.feeReduction)} less in platform fees on that sales

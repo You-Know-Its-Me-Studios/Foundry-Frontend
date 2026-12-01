@@ -351,7 +351,7 @@ export function CreatorAnalytics({ actionsTarget }: { actionsTarget?: HTMLElemen
       last > new Date() ||
       last.getTime() - first.getTime() > 365 * 86400000
     ) {
-      setValidation("Choose an ordered UTC range of up to 366 days ending today or earlier.");
+      setValidation("Pick a date range of up to 366 days ending today or earlier, with the start date before the end date.");
       return;
     }
     setValidation("");
@@ -529,7 +529,7 @@ function AnalyticsContent({ tab, visual }: { tab: Tab; visual: Visual }) {
         <div className="creator-analytics-period">
           {visual.period.from.slice(0, 10)} to{" "}
           {new Date(Date.parse(visual.period.to) - 1).toISOString().slice(0, 10)} · Compared with
-          the preceding equal period
+          previous period
         </div>
         {tab === "overview" && (
           <>
@@ -602,8 +602,8 @@ function AudienceTrend({ visual }: { visual: Visual }) {
     <ChartCard>
       {rows.length && series.length && hasRecorded(series.flatMap(row => row.values)) ? (
         <AnalyticsChart
-          title="Where attention is growing"
-          description={`Recorded views by ${visual.interval}. Hover to inspect each period.`}
+          title="Views over time"
+          description={`Views by ${visual.interval}.`}
           option={lineOption(
             rows.map(row => row.bucket),
             series
@@ -611,11 +611,11 @@ function AudienceTrend({ visual }: { visual: Visual }) {
         />
       ) : (
         <>
-          <h3>Where attention is growing</h3>
+          <h3>Views over time</h3>
           {sectionEmpty(
             unavailable
               ? "View history is unavailable for this range."
-              : "No views were recorded for this range."
+              : "No views in this date range."
           )}
         </>
       )}
@@ -669,7 +669,7 @@ function AudienceSection({ visual }: { visual: Visual }) {
           <div className="creator-analytics-split">
             <AnalyticsChart
               title="Traffic sources"
-              description="Recorded source categories for tracked visits."
+              description="Where your visits came from."
               height={275}
               option={{
                 color: palette,
@@ -697,8 +697,8 @@ function AudienceSection({ visual }: { visual: Visual }) {
         ) : (
           sectionEmpty(
             visual.coverage.measures.trafficSources?.status === "unavailable"
-              ? "Traffic source attribution is not available from the recorded content views."
-              : "No attributable traffic sources were recorded for this range."
+              ? "Traffic source data isn't available for these views."
+              : "No traffic sources found for this date range."
           )
         )}
       </ChartCard>
@@ -762,17 +762,17 @@ function AudienceComparison({ visual }: { visual: Visual }) {
       previousTotal !== null &&
       hasRecorded([currentTotal, previousTotal]) ? (
         <AnalyticsChart
-          title={`${selected.label}: current versus previous`}
+          title={`${selected.label}: current vs. previous`}
           description={
             dailyPair
-              ? "Hover for both dates and recorded values."
-              : "Recorded period totals; hover for exact counts."
+              ? "Daily totals across both periods."
+              : "Total counts for each period."
           }
           option={option}
         />
       ) : (
         sectionEmpty(
-          "Comparable history is unavailable or no activity was recorded for this measure."
+          "No comparison data for this metric in this range."
         )
       )}
     </ChartCard>
@@ -818,7 +818,7 @@ function ContentSection({ visual }: { visual: Visual }) {
             {ranked.length && hasRecorded(ranked.map(item => item[metric])) ? (
               <AnalyticsChart
                 title={`Most ${metric} by content`}
-                description="Recorded counts; views are not unique people. Select a bar or title to open the item."
+                description="Total counts (views include repeat visits). Click a bar to open the item."
                 height={Math.max(280, ranked.length * 42)}
                 option={barOption(
                   ranked.map(item => `${item.title} · ${contentKind(item)}`),
@@ -834,7 +834,7 @@ function ContentSection({ visual }: { visual: Visual }) {
                 }}
               />
             ) : (
-              sectionEmpty(`No ${metric} were recorded for your content in this range.`)
+              sectionEmpty(`No ${metric} in this date range.`)
             )}
           </ChartCard>
           <ChartCard>
@@ -864,12 +864,12 @@ function ContentSection({ visual }: { visual: Visual }) {
                 ))}
               </div>
             ) : (
-              sectionEmpty("You have no owned content to compare yet.")
+              sectionEmpty("You don't have any content to compare yet.")
             )}
           </ChartCard>
         </>
       ) : (
-        sectionEmpty("No published or draft content is available to compare yet.")
+        sectionEmpty("No content to compare yet.")
       )}
       <FunnelSection visual={visual} />
       {visual.content.truncated && <p className="small muted">Showing the first 100 items.</p>}
@@ -883,7 +883,7 @@ function FunnelSection({ visual }: { visual: Visual }) {
     return (
       <ChartCard>
         <h3>Conversion paths</h3>
-        {sectionEmpty("No conversion paths are measurable for this range.")}
+        {sectionEmpty("No conversion data for this date range.")}
       </ChartCard>
     );
   const steps = funnel.steps.filter(step => step.count !== null);
@@ -905,7 +905,7 @@ function FunnelSection({ visual }: { visual: Visual }) {
       {steps.length > 1 && hasRecorded(steps.map(step => step.count)) ? (
         <AnalyticsChart
           title={funnel.label}
-          description="Recorded step totals. Steps may represent different groups of people; this is not a matched-person conversion rate."
+          description="Total counts per stage. Stages aren't tracked per individual visitor."
           // The legend sits below the funnel in its own space, so it never covers the last stage.
           height={Math.max(270, steps.length * 72) + 36}
           option={{
@@ -930,7 +930,7 @@ function FunnelSection({ visual }: { visual: Visual }) {
           }}
         />
       ) : (
-        sectionEmpty("Insufficient recorded steps for this path.")
+        sectionEmpty("Not enough data to show this funnel yet.")
       )}
       <ol className="creator-analytics-steps">
         {funnel.steps.map(step => (
@@ -1010,7 +1010,7 @@ function MarketplaceSection({ visual }: { visual: Visual }) {
         {rows.length && hasRecorded(rows.map(row => row.grossCents)) ? (
           <AnalyticsChart
             title="Sales and proceeds over time"
-            description={`Paid product orders grouped by order date and ${visual.interval}. Refund values are current amounts refunded on those orders, not refunds processed on that date. USD.`}
+            description={`Paid orders in USD, grouped by order date (${visual.interval}). Refunds are tied to the original order date.`}
             option={lineOption(
               rows.map(row => row.bucket),
               [
@@ -1041,7 +1041,7 @@ function MarketplaceSection({ visual }: { visual: Visual }) {
         ) : (
           <>
             <h3>Sales and proceeds over time</h3>
-            {sectionEmpty("No paid product sales were recorded in this range.")}
+            {sectionEmpty("No paid sales in this date range.")}
           </>
         )}
       </ChartCard>
@@ -1058,7 +1058,7 @@ function MarketplaceSection({ visual }: { visual: Visual }) {
         ) : (
           <>
             <h3>Paid orders</h3>
-            {sectionEmpty("No paid orders were recorded in this range.")}
+            {sectionEmpty("No paid orders in this date range.")}
           </>
         )}
       </ChartCard>
@@ -1068,7 +1068,7 @@ function MarketplaceSection({ visual }: { visual: Visual }) {
           <div className="creator-analytics-split">
             <AnalyticsChart
               title="Download mix"
-              description="Completed, non-preview product downloads classified by acquisition records."
+              description="Full product downloads, split by free and paid orders."
               height={280}
               option={{
                 color: palette,
@@ -1089,7 +1089,7 @@ function MarketplaceSection({ visual }: { visual: Visual }) {
             />
             <AnalyticsChart
               title="Downloads over time"
-              description={`Free and paid deliveries grouped by ${visual.interval}.`}
+              description={`Free and paid downloads by ${visual.interval}.`}
               height={280}
               option={barOption(
                 rows.map(row => row.bucket),
@@ -1105,8 +1105,8 @@ function MarketplaceSection({ visual }: { visual: Visual }) {
         ) : (
           sectionEmpty(
             canClassify
-              ? "No completed product downloads were recorded in this range."
-              : "Free and paid download totals are unavailable because acquisition history is incomplete."
+              ? "No product downloads in this date range."
+              : "Free and paid download totals aren't available because order history is incomplete."
           )
         )}
       </ChartCard>
@@ -1170,7 +1170,7 @@ function RecruitmentSection({ visual }: { visual: Visual }) {
           </div>
         </>
       ) : (
-        sectionEmpty("No recruiting projects have recorded activity in this period.")
+        sectionEmpty("No recruiting activity in this period.")
       )}
     </>
   );
@@ -1243,7 +1243,7 @@ function LearningSection({ visual }: { visual: Visual }) {
             {course.lessons.length ? (
               <AnalyticsChart
                 title="Lesson progression"
-                description="Recorded lesson completions, in course order."
+                description="Lesson completions in course order."
                 height={Math.max(270, course.lessons.length * 38)}
                 option={barOption(
                   course.lessons.map(row => row.title),
@@ -1255,7 +1255,7 @@ function LearningSection({ visual }: { visual: Visual }) {
                 )}
               />
             ) : (
-              sectionEmpty("No lesson progress is recorded for this course.")
+              sectionEmpty("No lesson progress for this course yet.")
             )}
             {course.tests.length && hasRecorded(course.tests.map(test => test.attempts)) ? (
               <AnalyticsChart
@@ -1276,13 +1276,13 @@ function LearningSection({ visual }: { visual: Visual }) {
                 )}
               />
             ) : (
-              <p className="small muted">No test attempts recorded.</p>
+              <p className="small muted">No test attempts yet.</p>
             )}
             {versions.length > 1 &&
             hasRecorded(versions.flatMap(row => [row.enrollments, row.completions])) ? (
               <AnalyticsChart
                 title="Course versions"
-                description="Enrollments and completions dated in this range, grouped by the version on each record. These are not one linked learner cohort."
+                description="Enrollments and completions in this range by course version. Learners may appear under different versions."
                 option={barOption(
                   versions.map(row => `Version ${row.version}`),
                   [
@@ -1294,14 +1294,14 @@ function LearningSection({ visual }: { visual: Visual }) {
             ) : (
               <p className="small muted">
                 {versions.length > 1
-                  ? "No version activity was recorded in this range."
+                  ? "No version activity in this date range."
                   : "Publish another course version to compare version activity."}
               </p>
             )}
           </ChartCard>
         </>
       ) : (
-        sectionEmpty("No course learning records are available in this range.")
+        sectionEmpty("No course activity in this date range.")
       )}
     </>
   );
@@ -1341,7 +1341,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
                 ? {
                     numerator: repeatCustomers,
                     denominator: paidCustomers,
-                    label: "Repeat paid customers out of paid customers"
+                    label: "Share of paid customers who bought again"
                   }
                 : undefined
             }
@@ -1381,7 +1381,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
             }}
           />
         ) : (
-          sectionEmpty("No recorded values are available for this outcome in the selected range.")
+          sectionEmpty("No data for this metric in the selected range.")
         )}
       </ChartCard>
       <ChartCard>
@@ -1389,8 +1389,8 @@ function AdvancedSection({ visual }: { visual: Visual }) {
         {revenuePairs.length > 1 &&
         revenuePairs.some(item => (item.views || 0) > 0 || (item.grossCents || 0) > 0) ? (
           <AnalyticsChart
-            title="Product engagement versus gross sales"
-            description="Each point is an owned product. This comparison does not establish why sales changed. Select a point to open the product."
+            title="Product views vs. gross sales"
+            description="Each point is one of your products. Click a point to open it."
             option={{
               color: palette,
               tooltip: {
@@ -1422,7 +1422,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
           />
         ) : (
           sectionEmpty(
-            "At least two products with recorded views and sales are needed for this comparison."
+            "You need at least two products with views and sales to compare them."
           )
         )}
       </ChartCard>
@@ -1432,7 +1432,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
           {paidCustomers > 0 ? (
             <AnalyticsChart
               title="One-time and repeat paid buyers"
-              description="Distinct paid product buyers within the selected period. Repeat means two or more paid orders in that same period."
+              description="Unique buyers in this period. Repeat buyers placed two or more paid orders."
               height={275}
               option={{
                 color: palette,
@@ -1452,7 +1452,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
               }}
             />
           ) : (
-            sectionEmpty("No paid product buyers were recorded in this period.")
+            sectionEmpty("No paid buyers in this period.")
           )}
         </ChartCard>
       )}
@@ -1461,7 +1461,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
         {advanced.retention.available && cohorts.length && weeks ? (
           <AnalyticsChart
             title="Visitor retention cohorts"
-            description="Rows are first-observed weeks; week 0 is the starting cohort, and later cells show returning visitors."
+            description="Each row groups visitors by their first week. Later columns show how many returned."
             height={Math.max(290, cohorts.length * 34 + 120)}
             option={{
               tooltip: {
@@ -1498,7 +1498,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
             }}
           />
         ) : (
-          sectionEmpty("A matched visitor history is not available yet for retention cohorts.")
+          sectionEmpty("Not enough repeat-visitor data to show retention cohorts yet.")
         )}
       </ChartCard>
       <ChartCard>
@@ -1506,7 +1506,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
         {advanced.segment.available && segmentItems.length ? (
           <AnalyticsChart
             title="Product views by visitor type"
-            description="Recorded signed-in and anonymous pageviews. Select a bar to open a product."
+            description="Signed-in vs. anonymous views. Click a bar to open a product."
             height={Math.max(290, segmentItems.length * 44)}
             option={barOption(
               segmentItems.map(item => item.title),
@@ -1540,7 +1540,7 @@ function AdvancedSection({ visual }: { visual: Visual }) {
             }}
           />
         ) : (
-          sectionEmpty("Visitor type segmentation is unavailable for this range.")
+          sectionEmpty("Signed-in vs. anonymous view data isn't available for this range.")
         )}
       </ChartCard>
     </>

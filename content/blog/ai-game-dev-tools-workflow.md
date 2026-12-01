@@ -6,7 +6,7 @@ tags: [workflow, ai-tools, game-engines, claude-code, getting-started]
 author: leviathanisi
 ---
 
-"What's your stack?" gets asked constantly, and most answers are just a list of tool names. The list matters less than the order you use them in. Here's a workflow that works for most small AI-assisted games.
+Most "what's your stack?" answers just list tool names, when the order you bring tools into a project matters more. This sequence works for most small AI-assisted games.
 
 ## Step 1: Pick an engine your coding agent can actually read
 
@@ -29,7 +29,7 @@ Whatever agent you use (Claude Code, Codex, Cursor and so on), give it a project
 
 ## Step 3: Build the game with placeholders first
 
-This is the step people skip, and it's why they burn time. Before any real art:
+Skipping placeholders wastes time on art you later throw away. Before making real assets:
 
 - Use colored boxes, circles and free placeholder packs.
 - Get the core loop working: move, do the main action, win or lose.
@@ -73,8 +73,8 @@ Music and sound effects make a game feel finished more than almost anything else
 
 ## Plugins people ask about
 
-If you're using Blender or a game engine with a coding agent, look for MCP servers for that tool. They let the agent run actions in the program instead of you copying code back and forth. Install one at a time and test it. Too many tools at once makes agents slower and more confused, not smarter.
+If you're using Blender or a game engine with a coding agent, look for MCP servers for that tool. They let the agent run actions in the program instead of you copying code back and forth. Install one at a time and test it. Connecting too many tools at once slows agents down and makes them pick the wrong one more often.
 
-## The short version
+## Summary
 
-Engine your agent can read, a project context file, placeholders until it's fun, lock the style, then replace art in the order players see it. The tool names will keep changing. That order won't.
+Pick an engine your agent can read, add a project context file, get the game playable with placeholders, lock the art style, and replace assets in the order players see them. Specific tools will change over time, while this build order stays reliable.

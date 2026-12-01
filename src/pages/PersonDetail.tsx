@@ -103,8 +103,8 @@ function InviteForm({
     <Modal title={`Invite ${person.name.split(" ")[0]} to a Project`} onClose={onClose} wide>
       {!roles.length ? (
         <Empty
-          title="Prepare an Opening Before Inviting"
-          body="An invitation needs an open role on a published project you own. Complete a project’s evidence and role details, then return here."
+          title="Add an Open Role First"
+          body="To invite someone, publish a project you own with an open role. Add project samples and role details, then come back here."
           action={
             <Link
               className="button"
@@ -130,7 +130,7 @@ function InviteForm({
               });
               onClose();
               navigate(`/workspace/invitations/${i.id}`);
-            }, "Invitation added to the recipient’s workspace.");
+            }, "Invitation sent.");
           }}
         >
           <Field label="Project and Role">
@@ -424,8 +424,8 @@ export function PersonDetail() {
                 </div>
               ) : (
                 <p className="muted">
-                  No current Foundry project memberships. Portfolio examples above can include work
-                  outside Foundry.
+                  Not part of any Foundry projects yet. Portfolio work above may include outside
+                  projects.
                 </p>
               )}
             </section>
@@ -450,7 +450,7 @@ export function PersonDetail() {
           body={
             blocked
               ? "The block will be removed. You can block this person again in Settings."
-              : "Blocking removes this profile from your discovery and prevents invitations and conversations. You can undo it in Settings."
+              : "Blocking hides this profile from discovery and prevents invitations and messages. You can unblock them anytime in Settings."
           }
           confirmLabel={blocked ? "Unblock person" : "Block person"}
           onClose={() => setBlock(false)}

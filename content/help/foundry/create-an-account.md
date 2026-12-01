@@ -4,11 +4,11 @@ description: "Sign up for Foundry with email, Google or GitHub, confirm your sig
 keywords: [sign up, register, join, new account, onboarding, account setup, username]
 ---
 
-One Foundry account works across Foundry, Alloy and Foundry Play. Signing up is free and needs no card. This article covers the sign-up form, the emailed sign-up code and the short account setup that follows.
+One free Foundry account works across Foundry, Alloy, and Foundry Play, with no credit card required.
 
 ## Before You Start
 
-- You must be 18 or older. Sign-up stays closed until you check **I am 18 or older**.
+- You must be 18 or older and confirm your age when signing up.
 - Use a permanent email address. Disposable addresses are refused.
 - Each email address can have one account. If you already have one, choose **Sign In** instead.
 
@@ -52,16 +52,7 @@ Account Setup opens as soon as your account exists. Your progress is saved as yo
 
 ### Choose Your Goals
 
-**What Would You Like to Do?** Choose all that apply:
-
-| Goal | What it means |
-| --- | --- |
-| Find Collaborators | Meet people and work together. |
-| Recruit for a Project | Describe a project and the roles you need. |
-| Learn | Explore courses, sessions and challenges. |
-| Publish Learning Material | Create a course or share learning material. |
-| Find Products | Discover free and paid assets, tools and products. |
-| Distribute or Sell Products | Share free products from a storefront. Selling paid products adds identity verification and payment setup. |
+Under **What Would You Like to Do?**, select all goals that match how you plan to use Foundry (collaborating, recruiting, learning, teaching, buying, or selling). Sharing free products uses a storefront; paid selling adds identity verification and payment setup later.
 
 Your goals decide where setup takes you when you finish, and whether setup includes a storefront step.
 

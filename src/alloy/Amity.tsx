@@ -96,7 +96,7 @@ export function AmityMembershipNotice() {
     <div className="alloy-callout" role="status">
       <strong>Verify your email to use Amity AI.</strong>
       <p>
-        Verify your account email to get 25 free Amity AI credits each month (Fast mode). Plus includes 400 and Pro 1,000 credits a month, with Fast and Deep modes. Your existing messages are preserved.
+        Get 25 free credits a month (Fast mode) once your email is verified. Plus includes 400 and Pro includes 1,000 monthly credits with Fast and Deep modes. You won't lose your existing messages.
       </p>
       <Link className="alloy-text-action" to={access.data.upgradeHref}>
         Compare Plus and Pro
@@ -413,15 +413,15 @@ const AMITY_USES = [
   },
   {
     title: "Find People, Projects and Listings",
-    body: "Describe who or what you need. Amity AI searches eligible Foundry profiles, projects and listings and applies the filters you give it."
+    body: "Describe who or what you need to search Foundry profiles, projects, and listings with any filters you specify."
   },
   {
     title: "Prepare a Coding-Agent Handoff",
-    body: "Turn a discussion into a brief you can paste into your coding assistant. Amity AI writes the brief; it does not run code or change a repository."
+    body: "Turn a discussion into a brief you can paste into your coding assistant. Amity AI only writes the brief and won't run code or edit repositories."
   },
   {
     title: "Work Through a Development Problem",
-    body: "Get an explanation that separates what was observed from what is still a guess."
+    body: "Get troubleshooting help that clearly separates confirmed facts from best guesses."
   },
   {
     title: "Ask About Your Own Account",
@@ -429,7 +429,7 @@ const AMITY_USES = [
   },
   {
     title: "Make Changes With Your OK",
-    body: "Ask Amity AI to update a listing, a game’s details, a post or a Kanban card. It shows you the change first and makes it only when you press Confirm."
+    body: "Ask Amity AI to update a listing, game details, a post, or a Kanban card. You review and confirm every change before it is applied."
   }
 ] as const;
 
@@ -504,10 +504,9 @@ export function AmityScreen() {
       <section className="alloy-amity-section" aria-labelledby="amity-limits-heading">
         <h2 id="amity-limits-heading">What Amity AI Does Not Do</h2>
         <p>
-          Amity AI does not browse the web, run code, generate images or edit files and
-          repositories. It never changes anything without your confirmation, and it cannot make
-          payments or change your security or account settings. In a shared Room it uses only that
-          Room and public listings.
+          Amity AI cannot browse the web, run code, generate images, edit repositories, make
+          payments, or change security and account settings. Any account edit requires your
+          confirmation, and shared Rooms only access that Room and public listings.
         </p>
       </section>
     </div>
@@ -626,7 +625,7 @@ export function AmityUsageScreen() {
           <section className="alloy-amity-section">
             <h2>Membership & Allowance</h2>
             {usage.fullAccess ? (
-              <p>Your existing full access includes Amity AI without a monthly credit allowance.</p>
+              <p>Your full access plan includes Amity AI with no credit limits.</p>
             ) : !usage.eligible ? (
               <>
                 <p>
@@ -637,7 +636,7 @@ export function AmityUsageScreen() {
                 </Link>
               </>
             ) : usage.membership?.tier === "legacy" ? (
-              <p>Your previous access keeps its original terms.</p>
+              <p>Your legacy plan remains on its original Amity AI terms.</p>
             ) : usage.membership ? (
               <>
                 <p>
@@ -654,7 +653,7 @@ export function AmityUsageScreen() {
                 <p>Included monthly credits do not roll over.</p>
               </>
             ) : (
-              <p>No current monthly allowance is recorded.</p>
+              <p>You don't have a monthly credit allowance.</p>
             )}
             {usage.renewalAt && (
               <p>
@@ -684,14 +683,12 @@ export function AmityUsageScreen() {
               </ul>
               <p>Replies that look things up in Alloy or Foundry cost more than replies that don’t.</p>
               <p>
-                To send a request, your available credits need to cover its likely cost. Its
-                maximum, or your available credits if that’s less, is set aside while the reply is
-                written, and whatever the reply doesn’t use comes back as soon as it finishes.
+                You need enough credits to cover a request's estimated cost. We hold up to the
+                request's maximum while Amity AI replies and immediately return any unused credits.
               </p>
               <p>
-                If a reply uses everything set aside before it finishes, it stops and you’re charged
-                for what it used. If Amity AI fails or can’t confirm what a reply used, you’re not
-                charged.
+                If a reply hits its credit hold before finishing, it stops and you pay only for what
+                was used. You aren't charged if Amity AI fails or usage can't be verified.
               </p>
             </section>
           )}
@@ -699,8 +696,8 @@ export function AmityUsageScreen() {
             <section className="alloy-amity-section">
               <h2>Buy Credit Pack</h2>
               <p>
-                250 credits for $5 or 600 credits for $10, one-time. Pack credits never expire and
-                are used after your monthly credits. Checkout runs in Foundry Billing.
+                250 credits for $5 or 600 credits for $10 (one-time purchase). Pack credits never
+                expire and are spent after your monthly allowance.
               </p>
               <Link className="alloy-text-action" to="/workspace/billing" target="_blank">
                 Buy in Foundry Billing
@@ -712,8 +709,8 @@ export function AmityUsageScreen() {
             <section className="alloy-amity-section" aria-labelledby="amity-cap-heading">
               <h2 id="amity-cap-heading">Monthly Spending Cap</h2>
               <p>
-                Set a hard monthly limit on your Amity AI usage. You receive an 80% notice and requests
-                pause at 100% while keeping your draft intact. Spent this month:{" "}
+                Set a monthly credit limit for Amity AI. We'll alert you at 80% and pause new
+                requests at 100% without losing your unsent draft. Spent this month:{" "}
                 <strong>
                   {creditAmount(usage.monthSpentCredits || 0)} credits ($
                   {((usage.monthSpentCredits || 0) * 0.01).toFixed(2)})
@@ -748,13 +745,10 @@ export function AmityUsageScreen() {
             {usage.ledger === undefined ? (
               <p>Credit activity is unavailable.</p>
             ) : usage.ledger.length === 0 ? (
-              <p>No credit activity is recorded yet.</p>
+              <p>No credit activity yet.</p>
             ) : (
               <>
-                <p>
-                  Your latest {usage.ledger.length} credit changes with reproducible receipt fields
-                  (operation ID, model, tokens, rate card, USD charge, and remaining balance).
-                </p>
+                <p>Your latest {usage.ledger.length} credit transactions.</p>
                 <ol className="amity-credit-activity">
                   {usage.ledger.map(entry => (
                     <li key={entry.id}>

@@ -456,7 +456,7 @@ function RouteError() {
   if (reloading) return null;
   return (
     <div className="container narrow section content-stack">
-      <h1>This View Couldn't Open</h1>
+      <h1>This Page Couldn't Load</h1>
       <p role="alert">
         Something interrupted this page. Changes already saved will remain available. Reload to try
         again, or return home.

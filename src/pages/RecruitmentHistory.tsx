@@ -40,7 +40,7 @@ export function RecruitmentHistory({ projectId, roleId }: { projectId?: string; 
     <PageFrame>
       <Empty
         title="Recruitment Unavailable"
-        body="This project or role is no longer publicly recruiting. Your existing recruitment record remains available."
+        body="This project or role is no longer recruiting, but you can still view your past activity below."
         action={
           <Link className="button" to={action.href}>
             {action.label}

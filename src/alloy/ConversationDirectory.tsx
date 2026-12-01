@@ -354,7 +354,7 @@ function NewConversation({ initialPerson }: { initialPerson?: string }) {
             <p className="alloy-muted">
               {search
                 ? "No people match this search."
-                : "No other people are discoverable right now."}
+                : "No one else is available to message right now."}
             </p>
           )}
           {nextCursor && (

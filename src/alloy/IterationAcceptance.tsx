@@ -62,7 +62,7 @@ export function IterationAcceptance({
           <span>
             <strong>Accepted by {status.projectName}</strong> · Iteration {version} ·{" "}
             <time dateTime={receipt.acceptedAt}>{humanDate(receipt.acceptedAt)}</time>
-            {!receipt.verified && " · This receipt no longer verifies"}
+            {!receipt.verified && " · Receipt verification failed"}
           </span>
         </p>
         <ErrorNotice error={action.error} />
@@ -87,8 +87,8 @@ export function IterationAcceptance({
             </div>
           ) : (
             <p className="alloy-muted">
-              The project owner did not confirm that the agreed Portfolio Use term allows showing
-              this Iteration publicly, so it stays private.
+              This Iteration stays private because the project owner did not approve public sharing
+              under the agreed Portfolio Use term.
             </p>
           ))}
         {receipt.promotedAt && (
@@ -124,7 +124,7 @@ export function IterationAcceptance({
                 />
               </Field>
               <p className="alloy-muted">
-                The contributor is told, and it stops showing on their profile. The record is kept.
+                We'll notify the contributor and remove this Iteration from their profile, while keeping the acceptance record.
               </p>
               <div className={styles.acceptanceActions}>
                 <button className="alloy-primary" disabled={action.pending}>
@@ -177,7 +177,7 @@ export function IterationAcceptance({
           </p>
           <div className={styles.acceptanceTerm}>
             <strong>Agreed Portfolio Use</strong>
-            <p>{status.portfolioUse || "No Portfolio Use term was agreed."}</p>
+            <p>{status.portfolioUse || "No Portfolio Use term was set."}</p>
           </div>
           <fieldset className={styles.acceptanceChoice}>
             <legend>Does this term allow the contributor to show this Iteration publicly?</legend>

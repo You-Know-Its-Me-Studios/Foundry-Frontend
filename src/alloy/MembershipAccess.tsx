@@ -63,9 +63,9 @@ export function AlloyMembershipBoundary({ children }: { children: ReactNode }) {
                     : "Alloy is included with Plus and Pro"}
                 </h1>
                 <p>
-                  Free members receive access to authorized conversations, rooms, work and files for
-                  an accepted offer with its resulting active project membership. Recruitment
-                  replies and support remain available through Foundry.
+                  On a free plan, you can access the conversations, rooms, work, and files for
+                  active projects from an accepted offer. Recruitment replies and support stay
+                  available in Foundry.
                 </p>
                 {state.data.amityConversationId && (
                   <Link to={alloyPath(`/alloy/messages/${state.data.amityConversationId}`)}>
@@ -120,7 +120,7 @@ function ScopedList({ active }: { active: boolean }) {
   if (!active)
     return (
       <p>
-        You have no active project collaboration access.{" "}
+        You don't have any active project collaborations.{" "}
         <Link to="/workspace/recruitment">
           Continue applications and offer conversations in Foundry
         </Link>
@@ -134,7 +134,7 @@ function ScopedList({ active }: { active: boolean }) {
       error={state.error}
       retry={() => void state.refresh()}
     >
-      <h2>Authorized conversations and rooms</h2>
+      <h2>Project conversations and rooms</h2>
       {state.data?.items.length ? (
         state.data.items.map(row => (
           <div className="activity-row" key={row.id}>
@@ -145,7 +145,7 @@ function ScopedList({ active }: { active: boolean }) {
         ))
       ) : (
         <p>
-          No conversations or rooms are available in this page of your active collaboration scope.
+          No project conversations or rooms are available here.
         </p>
       )}
       {next && (

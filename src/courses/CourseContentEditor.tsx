@@ -380,8 +380,7 @@ function MediaProperties({
               This image is decorative
             </label>
             <p className="muted small">
-              Describe the information conveyed by the image. Decorative images are skipped by
-              screen readers.
+              Describe what the image shows. Screen readers skip decorative images.
             </p>
           </>
         )}

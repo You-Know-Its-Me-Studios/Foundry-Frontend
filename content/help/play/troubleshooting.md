@@ -16,14 +16,14 @@ Use a current version of Chrome, Edge, Firefox or Safari, and allow the page to 
 | --- | --- | --- |
 | "No build yet" | The creator hasn't uploaded a playable version. | Check back later. |
 | "This game is unavailable." | The game isn't published right now, or the address is wrong. | Search for it on Play. |
-| "Buy this game to play it." | It's a paid game. | Try its demo, or buy it. Signed out, sign in first. |
+| "Buy this game to play it." | You haven't bought this paid game yet. | Sign in to buy it or try its demo. |
 | A Rated Mature or Rated Adult panel | The game needs a verified identity. | See [Content Ratings and Identity Checks](/help/play/content-ratings-and-identity). |
-| "Your 30 minutes of guest play are used up." | You've used this month's 30-minute signed-out guest allowance. | Sign in with a free verified account for 5 hours every month, or get Play Pass for unlimited play. |
+| "Your 30 minutes of guest play are used up." | You reached this month's 30-minute guest limit. | Sign in with a free verified account for 5 hours a month, or get Play Pass for unlimited play. |
 | "Your free hours for this month are used up." | You've used this month's 5 hours on free games. | Get Play Pass, or wait for the reset on the 1st. |
 | "Sign in with a free account to play this 15-minute demo." | Paid-game demos require a free verified Foundry account. | Sign in (and verify your email if needed) to play the demo. |
-| "You've played this demo's 15 minutes." or "Demo time used" | The demo's time is used. | Buy the full game. |
+| "You've played this demo's 15 minutes." or "Demo time used" | Your one-time 15-minute demo limit is over and does not reset. | Buy the full game to keep playing. |
 | "Lost the signal" | Play couldn't load the page. | Choose **Try again** and check your connection. |
-| "Your game session couldn't be renewed. Press Play to continue." | Play couldn't keep your session going. | Press **Play** again. |
+| "Your game session couldn't be renewed. Press Play to continue." | Your play session expired or lost its connection. | Press **Play** to start a new session, or check your connection if it repeats. |
 
 ## The Game Doesn't Respond to Controls
 
@@ -33,13 +33,13 @@ Touch and controller support depends on the game. Its page lists the controls it
 
 ## Loading Takes a Long Time
 
-While a game loads, a **Loading game** bar shows its progress. Large games take longer the first time. After that, your browser keeps the game's files, so later launches start faster. Games marked **Loads Fast** on their page download very little before they start.
+Large games take longer on the first launch while your browser downloads their files. After that, your browser caches them so later launches start faster. Games marked **Loads Fast** have a small initial download.
 
 ## Full Screen, Sound and Stopping
 
 The bar under a running game has a mute button, a full screen button and a stop button. Play remembers whether you muted games on this browser.
 
-Some games need advanced browser features and show "Opens full screen" on their page. They open in Play's full-screen player instead of on the page. Choose **Exit** to go back to the game's page.
+Games marked **Opens full screen** need browser features that only work in Play's full-screen player. Choose **Exit** to return to the game's page.
 
 ## Saves and Progress
 
@@ -57,7 +57,7 @@ For buying, refunds and cancelling, see [Play Pass, Demos and Buying](/help/play
 
 ## Multiplayer Invites
 
-If a friend sent you an invite link, open it to go to the game's page. It shows "Room invite" with the room code. Press **Join Room** to join their match.
+Open your friend's invite link and choose **Join Room** on the game page to enter their match.
 
 ## Report a Broken Game
 

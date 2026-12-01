@@ -124,7 +124,7 @@ export function BuiltWithEditor({
               checked
               onChange={() => onChange(value.filter(item => item !== id))}
             />
-            A listed product you sell or no longer hold
+            A product you sell or no longer own
           </label>
         ))}
       </div>

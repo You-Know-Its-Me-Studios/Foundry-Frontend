@@ -113,7 +113,7 @@ export function RolesPanel({
           </div>
           <p className="alloy-hub-owner-note">
             <LockSimple size={22} />
-            Owner permissions are managed through ownership.
+            Owner permissions cannot be edited. Transfer ownership to change the Hub owner.
           </p>
         </div>
         <div className="alloy-hub-role-editor">

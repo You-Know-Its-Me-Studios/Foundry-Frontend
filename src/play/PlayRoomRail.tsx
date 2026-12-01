@@ -403,7 +403,7 @@ export function PlayRoomRail({
               )}
             </div>
             {voiceState === "connecting" && <p className="play-room-voice-note">Connecting to voice...</p>}
-            {!voiceAvailable && <p className="play-room-voice-note">Voice chat activates once Cloudflare Realtime is configured.</p>}
+            {!voiceAvailable && <p className="play-room-voice-note">Voice chat isn't available right now.</p>}
             {voiceError && <p className="play-room-voice-error">{voiceError}</p>}
           </div>
 

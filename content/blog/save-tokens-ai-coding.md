@@ -6,7 +6,7 @@ tags: [tokens, claude-code, usage-limits, workflow, vibe-coding]
 author: leviathanisi
 ---
 
-You're 18 hours into a project, it's finally coming together, and you hit your limit. Or you burn a whole week's allowance in two days on one repo. This is one of the most common complaints in AI coding communities, and most of it comes from how the agent is being used, not from the project being too big.
+Burning through a weekly usage allowance in a couple of days on a single repo is usually caused by session habits rather than project size.
 
 ## Why tokens disappear so fast
 
@@ -63,6 +63,6 @@ Every connected MCP server adds something to each request. Claude Code now loads
 
 Upgrading buys more room, but if your sessions are long and unfocused, a bigger plan just runs out a little later. Try the habits above for a few days first. If you're still running out with short, focused sessions, then the project really does need more, and upgrading is worth it.
 
-## The short version
+## Summary
 
-Fresh session per task, a short project file, specific prompts, small pastes, plan before code. That alone stretches most people's limits a lot further.
+Start a fresh session per task, keep a short project context file, point prompts at specific files, paste only relevant error lines, and review a plan before generating code.

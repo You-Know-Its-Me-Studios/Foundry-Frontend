@@ -141,7 +141,7 @@ function TestBody({
                   : "Optional for course completion. "}
                 {status.attempt
                   ? `${status.attemptsRemaining} ${status.attemptsRemaining === 1 ? "attempt" : "attempts"} available.`
-                  : "Three submitted attempts, followed by a 24-hour cooldown."}
+                  : "Up to 3 attempts, then a 24-hour cooldown."}
               </p>
               {status.cooldownUntil ? (
                 <p>
@@ -319,7 +319,7 @@ function Questions({
           </div>
         </dl>
         <p>Your answers save automatically. You can return to any question before submitting.</p>
-        <p>Submit when you have finished. Your result is calculated after submission.</p>
+        <p>Submit when you're done to see your score.</p>
       </aside>
     </div>
   );
@@ -444,7 +444,7 @@ function AttemptForm({
       {attempt.recoveryError && <p role="alert">{attempt.recoveryError}</p>}
       {attempt.conflict ? (
         <div className="course-test-conflict">
-          <p>This attempt changed in another view. Choose which answers to continue with.</p>
+          <p>This attempt was updated in another tab or device. Choose which answers to keep.</p>
           <div className="actions">
             <button
               type="button"

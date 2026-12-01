@@ -141,7 +141,7 @@ export function useCourseUpload(courseId: string, refresh: () => Promise<void>, 
           if (prepared.state === "preparing")
             throw new Error("This upload is still being prepared. Retry shortly.");
           if (inspectionBlocked(prepared) && prepared.inspectionState !== "failed")
-            throw new Error("This file could not be resumed. Select a corrected file.");
+            throw new Error("This upload can't be resumed. Choose a different or fixed file.");
           if (prepared.state !== "uploading") {
             transfer.progress(selected.size, selected.size);
             return retain(prepared);

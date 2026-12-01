@@ -197,7 +197,7 @@ export function CommunityBody({
         {person && r.ownerId !== person.id && button("respond", "Give Feedback")}
         {own && (
           <div className="actions">
-            {button("complete", "Mark Self-Reported Completion")}
+            {button("complete", "Mark as Completed")}
             {!r.portfolioId && button("publish-portfolio", "Publish to Portfolio")}
           </div>
         )}
@@ -309,7 +309,7 @@ function ExtendedBody(props: ExtendedBodyProps) {
   if (kind === "rolePlans")
     return (
       <>
-        <TextSection title="First Useful Deliverable" text={r.firstDeliverable} />
+        <TextSection title="First Deliverable" text={r.firstDeliverable} />
         <TextSection title="Responsibilities" text={r.responsibilities} />
         {r.mentoring && (
           <section>
@@ -318,7 +318,7 @@ function ExtendedBody(props: ExtendedBodyProps) {
               {memberName(r.mentorId)} ·{" "}
               {r.mentorConfirmed ? "Confirmed Mentor" : "Awaiting Mentor Confirmation"}
             </p>
-            <TextSection title="Expected Starting Ability" text={r.startingAbility} />
+            <TextSection title="Starting Level" text={r.startingAbility} />
             <ul>
               {r.objectives.map((o: string, i: number) => (
                 <li key={i}>{o}</li>
@@ -355,7 +355,7 @@ function ExtendedBody(props: ExtendedBodyProps) {
               <Badge>{label(q.qualification)}</Badge>
             </summary>
             <dl>
-              <dt>Why It Matters</dt>
+              <dt>Why Ask This</dt>
               <dd>
                 <FoundryRichText text={q.rationale || ""} />
               </dd>
@@ -363,7 +363,7 @@ function ExtendedBody(props: ExtendedBodyProps) {
               <dd>
                 <FoundryRichText text={q.evidence || ""} />
               </dd>
-              <dt>Strong Answer Indicators</dt>
+              <dt>What a Strong Answer Looks Like</dt>
               <dd>
                 <FoundryRichText text={q.strongAnswer || ""} />
               </dd>
@@ -551,8 +551,8 @@ function SessionBody({
         )}
         {r.cancelledAt ? (
           <p>
-            Bookings are closed because the host canceled this event. Existing participation and
-            payment history are preserved.
+            The host canceled this event, so bookings are closed. Your past registration and payment
+            records are still saved.
           </p>
         ) : r.viewerRegistration && r.viewerRegistration.status !== "cancelled" ? (
           <>
@@ -573,15 +573,15 @@ function SessionBody({
               <p>
                 {r.booking.reason ||
                   (r.booking.state === "full"
-                    ? "All places are currently registered or reserved."
+                    ? "All spots are taken."
                     : "Registration is closed.")}
               </p>
             ) : (
               <>
-                <p role="status">Booking availability has not been confirmed.</p>
+                <p role="status">Couldn't check open spots right now.</p>
                 {retry && (
                   <button className="button subtle" type="button" onClick={retry}>
-                    Retry Availability Check
+                    Check Again
                   </button>
                 )}
               </>
@@ -623,7 +623,7 @@ function SessionBody({
           {
             {
               "not-eligible":
-                "Your registration is canceled. This cancellation does not qualify for an automatic refund under the 24-hour rule. Other refund grounds and administrative remedies remain available.",
+                "Your registration is canceled. It doesn't qualify for an automatic refund under the 24-hour rule, though you can still request a refund for other reasons or contact support.",
               pending:
                 "Your registration is canceled. Your automatic full refund is pending confirmation.",
               completed: "Your registration is canceled and your full refund is confirmed.",
@@ -768,8 +768,8 @@ function EngagementBody({
       ))}
       <TextSection title="Review Notes" text={r.reviewNotes} />
       <p className="small muted">
-        Payments use the provider's collection and payout flow. Delivery review is separate; this is
-        not escrow.
+        Payments are processed and paid out by our payment provider, separate from delivery review.
+        Funds are not held in escrow.
       </p>
     </>
   );

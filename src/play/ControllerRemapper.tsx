@@ -197,7 +197,7 @@ export function ControllerRemapper({
       | (Gamepad & { vibrationActuator?: { playEffect?: (type: string, params: Record<string, number>) => Promise<unknown> } })
       | undefined;
     if (!pad?.vibrationActuator?.playEffect) {
-      setCaptureNote("This browser or controller does not expose rumble.");
+      setCaptureNote("This browser or controller doesn't support rumble.");
       return;
     }
     setCaptureNote("");
@@ -470,7 +470,7 @@ export function ControllerRemapper({
         <div className="play-ctrl-section">
           {mode === "game" && !hasActions && (
             <p className="play-muted">
-              Remap buttons or sticks below to customize how your controller maps into this game. Changes apply live immediately.
+              Remap buttons or sticks below for this game. Changes apply right away.
             </p>
           )}
           <div className="play-ctrl-settings-grid">

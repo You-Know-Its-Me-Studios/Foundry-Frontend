@@ -26,7 +26,7 @@ The price is shown on the game's page, on its **Buy** button. To buy:
 4. Tick both boxes: one requests immediate digital delivery, and one accepts the product, license, update and refund terms shown. Where the law allows, starting delivery after your consent ends the change-of-mind withdrawal right. It doesn't affect your rights for faults, nondelivery or misrepresentation.
 5. Choose **Continue to payment**. Payment opens on Stripe's checkout page.
 
-When you come back, the game's page says "Finishing your purchase…" and then "It's yours. Press Play to start." If the payment takes longer to confirm, the page keeps checking, and you can refresh it. If you cancel checkout, you see "Checkout was cancelled. You weren't charged."
+When you return from Stripe, the game's page confirms your purchase automatically (refresh if it takes a moment) and unlocks the Play button. If you cancel checkout, you aren't charged.
 
 Games rated Mature or Adult need a verified identity before you can buy them. See [Content Ratings and Identity Checks](/help/play/content-ratings-and-identity).
 
@@ -45,12 +45,7 @@ Refunds for games are handled by the game's creator, under the refund policy sho
 2. Say why you're asking, in at least 10 characters, and send it. It goes to the creator.
 3. Open **Messages** on the request to read and reply to the creator.
 
-| Status | What it means |
-| --- | --- |
-| Waiting for the creator | The creator hasn't replied yet. |
-| The creator replied | There's a new message from the creator. |
-| With Foundry support | You asked Foundry support to step in. |
-| Resolved | The request is closed. |
+Your request moves through four statuses: **Waiting for the creator**, **The creator replied**, **With Foundry support**, and **Resolved**.
 
 If the creator hasn't answered seven days after your last message, **Ask Foundry support** appears on the request. Refunds go back through Stripe, and the order then shows Refunded or Partly refunded. If the full price is refunded, you no longer own the game. For more, see [Payouts and Refunds](/help/foundry/payouts-and-refunds).
 
@@ -77,7 +72,7 @@ Free games don't earn money from Play Pass. Play Pass pays for hosting free game
 2. Choose **Monthly** or **Annual**.
 3. Choose **Get Play Pass** and pay on Stripe's checkout page.
 
-Back on Play, the page says "Finishing your subscription…" until the payment is confirmed, then "You have Play Pass."
+Once Stripe confirms payment, Play activates your Play Pass automatically.
 
 ### Your Price
 
@@ -88,7 +83,7 @@ Play Pass is $3.99 a month or $29.99 a year, the same for everyone, plus any tax
 Open **Play Pass** in your Play account to see your plan and renewal date.
 
 - **Change card** opens Stripe's billing page and brings you back to your account.
-- **Cancel Play Pass** ends it at the close of the period you've paid for. You keep unlimited free games until then.
+- **Cancel Play Pass** stops renewal at the end of your current billing period. You keep unlimited free games until then.
 - **Keep Play Pass** turns renewal back on if you change your mind before it ends.
 
-Payments already made aren't refunded unless the law requires it. If a payment fails, your account shows "Your last payment didn't go through." Update your card to keep Play Pass. If you delete your Foundry account, a Play Pass that's still billing is cancelled.
+Payments already made aren't refunded unless required by law. If a payment fails, update your card in your account to keep Play Pass. Deleting your Foundry account cancels any active Play Pass subscription.

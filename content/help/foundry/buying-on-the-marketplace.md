@@ -4,24 +4,24 @@ description: "Find games, tools and assets, check what you get before you pay, c
 keywords: [cart, checkout, library, download, preorder, wishlist, license, pay what you want, demo, reviews, team license, free download]
 ---
 
-The [Marketplace](/marketplace) sells games, tools and creative assets made by Foundry members. This article covers finding a product, checking what you get, checking out and downloading.
+The [Marketplace](/marketplace) sells games, tools, and creative assets made by Foundry members.
 
 ## Find Products
 
-Search by product, platform or compatibility, or open Filters to narrow results by Categories, Price (free, fixed price or pay what you want), Release State (Finished, Early Access or Preorder), Platform / Compatibility, Minimum Rating and Price Range. Sort by Newest Releases, Title, Price: Low to High or Highest Rated. For Coding Assistant Tools you can also filter by coding agent and Windows version.
+Search by product, platform, or compatibility, or use Filters and Sort to narrow results. For Coding Assistant Tools, you can also filter by coding agent and Windows version.
 
 The Marketplace delivers downloads only. Browser games are on Foundry Play; see [Play Pass and Buying](/help/play/play-pass-and-buying).
 
 ## Check a Product Before You Buy
 
-A product page shows its star rating from buyer reviews and its [content rating](/help/foundry/content-ratings). Its tabs hold the details:
+A product page shows its buyer star rating, [content rating](/help/foundry/content-ratings), and four detail tabs:
 
 - **Overview**: what you receive, compatibility and platforms, and any dependencies and attribution the seller lists.
 - **Deliverables**: the items included in your download, the latest release, platforms, update coverage and the [Package X-Ray](/help/foundry/package-xray) summary of each release file. When the seller turns it on, you can also read a package's file list and README before you buy.
 - **Releases**: each version and its changelog.
 - **Reviews**: ratings and reviews from people who have the product.
 
-The purchase panel shows the price, any license options, View License, and the refund policy for paid products. When the latest release has a demo, Download Demo lets you try it without buying.
+Check the purchase panel for license options, full license terms, and the refund policy. If the latest release includes a demo, you can download it before buying.
 
 The update coverage tells you which releases you get:
 
@@ -59,7 +59,7 @@ A preorder isn't charged when you place it. Your saved payment method is charged
 
 For a ZIP package, Explore Contents lets you browse its files, read text files and view images before downloading. Exploring doesn't count as a download, and a session lasts two hours.
 
-If a seller delists a product, you keep the files your purchase covers. Use Save to Wishlist and Follow Creator on product pages to keep track of products and creators.
+If a seller delists a product, you keep the files your purchase covers. You can also wishlist products and follow creators from any product page.
 
 ## Mature and Adult Products
 

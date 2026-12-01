@@ -15,7 +15,7 @@ Every game on Foundry Play has a Foundry content rating and content tags that de
 | Mature | Intense or graphic violence, gore, strong language, drug use, nudity, or sexual themes that aren't explicit. | Yes |
 | Adult | Sexually explicit content, or gambling with real money or prizes. | Yes |
 
-These are Foundry's own ratings, not ESRB, PEGI or other official ratings. Foundry works each rating out from the creator's answers to its rating questions. Creators don't choose a rating, and Foundry doesn't review every game before it's rated. A rating describes content. It doesn't guarantee that a game is right for you.
+These are Foundry's own ratings, not official ESRB or PEGI ratings. Foundry calculates each rating from the creator's questionnaire answers rather than letting creators choose a rating directly, and Foundry doesn't pre-review every game. Ratings describe content only and don't guarantee a game is suitable for you.
 
 ## Content Tags
 
@@ -24,7 +24,7 @@ Tags say what earned the rating, and flag a few things worth knowing even in an 
 | Tag | What it means |
 | --- | --- |
 | Violence | Violence of any kind, from cartoon to graphic. |
-| Blood and gore | Blood, or gore. |
+| Blood and gore | Depictions of blood or graphic violence. |
 | Sexual content | Suggestive, sexual or sexually explicit content. |
 | Nudity | Partial or full nudity. |
 | Language | Mild or strong language. |

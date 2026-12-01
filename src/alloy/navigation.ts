@@ -32,7 +32,7 @@ export async function openAlloyTab(destination: () => Promise<string>) {
   try {
     const href = await destination();
     if (!/^\/alloy(?:\/|\?|#|$)/.test(href))
-      throw new Error("This Alloy destination is unavailable.");
+      throw new Error("This Alloy page is unavailable.");
     if (!tab.closed) {
       const link = tab.document.createElement("a");
       link.href = canonicalDestination(href);

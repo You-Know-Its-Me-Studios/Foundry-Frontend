@@ -41,7 +41,7 @@ export const RESOURCE_TYPES: {
   {
     value: "guide",
     label: "Guides",
-    description: "Instructions for accomplishing a specific task."
+    description: "Step-by-step instructions for a specific task."
   },
   {
     value: "example",

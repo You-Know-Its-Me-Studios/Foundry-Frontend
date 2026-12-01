@@ -83,7 +83,7 @@ export function SellingRequirements({
     <Modal title={commercial ? "Commercial Onboarding" : "Selling Requirements"} onClose={close}>
       <div className="selling-requirements form-stack">
         <p>
-          Complete only the requirements for your requested capabilities. Drafts and genuinely free products do not require paid-selling setup. Each agreement is accepted separately.
+          Finish the steps below to continue. Drafts and free products do not need paid seller setup.
         </p>
         <ErrorBox error={state.error} retry={() => void state.refresh()} />
         {commercial && <ErrorBox error={commercialState.error} retry={() => void commercialState.refresh()} />}
@@ -124,7 +124,7 @@ export function SellingRequirements({
               ))}
           </section>
         )}
-        {ready && <p role="status">All requested capability requirements are complete.</p>}
+        {ready && <p role="status">All requirements are complete.</p>}
         <ErrorBox error={task.error} />
         <div className="actions">
           <button
@@ -138,7 +138,7 @@ export function SellingRequirements({
               })
             }
           >
-            {"Continue Original Action"}
+            {"Continue"}
           </button>
           <button
             type="button"

@@ -124,7 +124,7 @@ export function Recorder({
           streams.current.push(voice);
           tracks.push(...voice.getAudioTracks());
         } catch {
-          setNote("Recording without your microphone, because it is not available.");
+          setNote("Microphone unavailable. Recording without audio.");
         }
       } else {
         const voice = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -195,7 +195,7 @@ export function Recorder({
           <span className="alloy-muted">
             Up to{" "}
             {option.seconds >= 120 ? `${option.seconds / 60} minutes` : `${option.seconds} seconds`}
-            {kind === "screen" ? ". Your browser asks which window to share." : "."}
+            {kind === "screen" ? ". Choose a window or screen when prompted." : "."}
           </span>
         </div>
       )}

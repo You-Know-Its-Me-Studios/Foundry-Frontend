@@ -1451,10 +1451,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
         <div className="alloy-request-banner">
           <div>
             <strong>Conversation request</strong>
-            <p>
-              Accept to continue the conversation. You decide who can continue the conversation with
-              you.
-            </p>
+            <p>Accept this request to reply, or decline to ignore it.</p>
           </div>
           <div className="alloy-actions">
             <button
@@ -1597,15 +1594,15 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
                       ? "No Matching Messages"
                       : thread
                         ? "Continue This Thread"
-                        : "The Conversation Is Open"
+                        : "No Messages Yet"
                   }
                 >
                   <p>
                     {matches
                       ? "Try different words to search this conversation."
                       : thread
-                        ? "Replies stay together here."
-                        : "Share a thought, ask a question, or put something on the table."}
+                        ? "No replies yet."
+                        : "Send the first message to start the conversation."}
                   </p>
                 </Empty>
               ) : null}
@@ -1776,8 +1773,7 @@ function ConversationContent({ id, threadOnly = false }: { id: string; threadOnl
           ) : (
             <div className="alloy-quiet">
               <p>
-                You can read this conversation. Sending is unavailable with your current
-                permissions.
+                You can read this conversation, but you don't have permission to send messages.
               </p>
             </div>
           )}

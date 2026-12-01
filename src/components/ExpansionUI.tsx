@@ -559,7 +559,7 @@ export function PurchaseButton({
             <ErrorBox error={task.error} />
             {quote.total > 0 && config.data?.mode === "disabled" && (
               <p className="info-box">
-                Paid checkout is currently unavailable. No payment has been requested.
+                Paid checkout is unavailable right now. You haven't been charged.
               </p>
             )}
             {quote.total > 0 && (
@@ -623,7 +623,7 @@ export function PurchaseButton({
               }
             >
               {quote.total === 0 && !quote.renewal ? (
-                "Confirm No-Charge Acquisition"
+                "Confirm Free Order"
               ) : (
                 // The renewal statement names this label; keep the two the same.
                 "Continue to Checkout"

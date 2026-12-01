@@ -6,7 +6,7 @@ import type { ServiceError } from "../../domain/models";
 
 const CODE_LENGTH = 6;
 const asError = (error: unknown) =>
-  error instanceof Error ? error : new Error("That code could not be checked. Please retry.");
+  error instanceof Error ? error : new Error("Could not verify that code. Try again.");
 
 export type VerificationProps = {
   title: string;

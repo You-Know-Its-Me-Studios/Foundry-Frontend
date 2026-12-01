@@ -174,7 +174,7 @@ export class PageResource {
         )
           return;
         const error =
-          cause instanceof Error ? cause : new Error("This view could not load. Retry.");
+          cause instanceof Error ? cause : new Error("This page couldn't load. Try again.");
         this.dirty = true;
         if (accessFailure(error)) {
           this.invalidate(true, error);

@@ -61,7 +61,7 @@ function MemberNotices({ onboarding }: { onboarding: boolean }) {
             setDeliveryError(
               error instanceof Error
                 ? error
-                : new Error("Your policy notice could not be saved. Retry.")
+                : new Error("Couldn't update your policy notice status. Try again.")
             );
         });
     };
@@ -94,7 +94,7 @@ function MemberNotices({ onboarding }: { onboarding: boolean }) {
             Effective for your account from <DateLabel value={n.effectiveAt} />.
             {n.kind === "express" &&
               Date.parse(n.effectiveAt) <= Date.now() &&
-              " Separate agreement is required before the change applies to your access."}
+              " You need to accept this update separately before it applies to your account."}
           </p>
           {n.kind === "express" && n.policyKind === "commercial-access" && (
             <p>

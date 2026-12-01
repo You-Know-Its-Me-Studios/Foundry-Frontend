@@ -389,7 +389,7 @@ export function Unavailable({ label = "Page" }: { label?: string }) {
     >
       <Empty
         title={`${label} is unavailable`}
-        body="The record may be private, archived, removed, or unavailable to your account."
+        body="It may be private, archived, or removed."
         action={
           <Link className="button" to="/projects">
             Browse Projects <Arrow />
@@ -432,7 +432,7 @@ export function ReportButton({ kind, targetId }: { kind: "project" | "person"; t
           title={kind === "project" ? "Report Listing" : "Report Profile"}
           onClose={() => setOpen(false)}
         >
-          <p className="muted">Describe the specific concern.</p>
+          <p className="muted">Tell us what is wrong.</p>
           <form
             className="form-stack"
             onSubmit={(e: FormEvent) => {
@@ -466,7 +466,7 @@ export function ReportButton({ kind, targetId }: { kind: "project" | "person"; t
             <Field
               label="Details"
               required
-              hint="At least 20 characters. Include what a moderator should inspect."
+              hint="At least 20 characters. Include details to help our team review it."
             >
               <textarea
                 value={details}

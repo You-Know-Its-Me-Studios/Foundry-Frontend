@@ -4,7 +4,7 @@ description: "Create a storefront, publish free or paid products, upload release
 keywords: [storefront, sell, publish, seller, release, preorder, license, discount, bundle, seller agreement, stripe]
 ---
 
-Your storefront is where your Marketplace products live. Free products need only an eligible Foundry account; paid products need a few more steps, covered below.
+You publish and manage Marketplace products from your storefront. Any eligible Foundry account can publish free products, while paid products require seller verification and Stripe setup.
 
 ## Before You Start
 
@@ -19,7 +19,7 @@ Choose [Start Selling](/marketplace/sell), then Create Your Storefront. Add a St
 - **Public Support Email** and **Support Details**: how and when buyers can reach you.
 - **Public Seller Disclosures**: the business or trader information required for your selling status. Your identity verification data stays private.
 
-A new storefront is a private draft. The Publish Your Storefront checklist shows what's left; choose Save & Publish Storefront when it's complete. Your storefront must be published before you can publish a product. Store Settings also lets you set a default license, refund policy and update coverage for new products.
+A new storefront is a private draft. Finish the Publish Your Storefront checklist and select Save & Publish Storefront to make it live. Your storefront must be published before you can publish a product. Store Settings also lets you set a default license, refund policy and update coverage for new products.
 
 ## Create a Product
 
@@ -29,7 +29,7 @@ From your storefront's Products tab, start a new product. The editor has three p
 2. **Pricing & Licensing**: Free, Fixed Price or Pay What You Want. Each license option uses a Foundry license suited to the category, or the exact upstream license your product ships under. Paid products also need an update entitlement, one of Foundry's refund policies and a Product Tax Classification.
 3. **Details & Rights**: a Description of at least 120 characters, what buyers receive (at least one included item with a name and a description), Compatibility & Requirements, Platforms, optional details such as documentation and dependencies, the [rating questions](/help/foundry/content-ratings#rate-your-product), and Rights Confirmed.
 
-The bar at the bottom lists any required items left. Use Preview to see the page as buyers will, then choose Publish Free Product or Publish Paid Product.
+Complete any remaining required fields shown in the footer, check the listing with **Preview**, and select **Publish Free Product** or **Publish Paid Product**.
 
 A fixed-price product can also offer a Project Team License: a team price above the single price, for 2 to 100 seats on one Foundry project.
 

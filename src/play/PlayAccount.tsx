@@ -54,7 +54,7 @@ function ProfileForm() {
   return (
     <section className="play-card play-profile-form" id="profile" aria-label="Profile">
       <h2>Profile</h2>
-      <p className="play-muted">Your Play display name is shown in games, multiplayer rooms, chat, leaderboards and reviews, separate from your Foundry and Alloy name. Your profile photo is shared across Play, Foundry and Alloy.</p>
+      <p className="play-muted">Your Play display name appears across Play, separate from your Foundry and Alloy name. Your profile photo is shared across Play, Foundry, and Alloy.</p>
       <ProfilePhotoField
         profile={{ ...person, name: currentPlayName }}
         actionLabel="Change Photo"
@@ -131,7 +131,7 @@ function ControllerSettingsCard() {
     <section className="play-card" id="controller" aria-label="Controller">
       <h2>Controller</h2>
       <p className="play-muted">
-        Connect any USB or Bluetooth controller, test sticks and triggers live, pick Xbox, PlayStation or Nintendo button prompts, and remap buttons for every game on Play.
+        Set your button prompts and controller mappings for all games on Play.
       </p>
       <ControllerRemapper
         mode="account"
@@ -263,7 +263,7 @@ function PassManagement() {
                 </button>
               )
             ) : (
-              <button type="button" className="play-button" disabled={busy} onClick={() => act(() => playApi.cancelPass(), "Play Pass will end at the close of this period.")}>Cancel Play Pass</button>
+              <button type="button" className="play-button" disabled={busy} onClick={() => act(() => playApi.cancelPass(), "Play Pass will end at the end of this billing period.")}>Cancel Play Pass</button>
             )}
           </div>
           {status.cancelAtPeriodEnd && confirmResume && (

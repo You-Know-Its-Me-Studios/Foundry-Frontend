@@ -741,8 +741,8 @@ function SecuritySettings({ embedded = false }: { embedded?: boolean }) {
                             <div>
                               <h3>Replace Authenticator</h3>
                               <p>
-                                Set up a different authenticator app. Confirm your sign-in and
-                                existing factor before replacing it.
+                                Set up a different authenticator app. You'll need to confirm your
+                                sign-in and current authenticator first.
                               </p>
                             </div>
                             <button

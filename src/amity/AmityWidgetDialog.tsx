@@ -107,7 +107,7 @@ function WidgetChangeCard({
       onUpdated();
     } catch (failure) {
       setLocal(undefined);
-      setError(errorMessage(failure, "Could not apply that decision. Try again."));
+      setError(errorMessage(failure, "Could not complete that action. Try again."));
     }
   };
 
@@ -684,8 +684,8 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
           />
           <h3>Verify your email to use Amity AI</h3>
           <p className="amity-widget-muted">
-            Verify your account email to unlock 25 free Amity AI credits every month (Fast mode).
-            Plus includes 400 and Pro includes 1,000 monthly credits with Fast and Deep modes.
+            Get 25 free Amity AI credits every month (Fast mode) once your email is verified. Plus
+            includes 400 and Pro includes 1,000 monthly credits with Fast and Deep modes.
           </p>
           <div className="amity-widget-gate-actions">
             <Link

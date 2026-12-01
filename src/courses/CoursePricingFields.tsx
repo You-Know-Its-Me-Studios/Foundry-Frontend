@@ -76,16 +76,16 @@ export function CoursePricingFields({
       <p className="small muted">
         {paid ? (
           <>
-            Learners purchase access before opening the course.{" "}
+            Learners pay before accessing the course.{" "}
             <Link className="text-link" to="/workspace/billing?tab=creator">
               Creator Payments setup
             </Link>
           </>
         ) : (
-          "Eligible learners can enroll without a purchase."
+          "Anyone can enroll for free."
         )}
         {course.firstPublishedAt &&
-          " Access type and regular price are fixed after first publication."}
+          " Free/paid access and regular price can't be changed after publishing."}
       </p>
       <div data-course-path="reuse">
         <Field required label="Permissions for Supplied Code & Assets" error={error("reuse")}>

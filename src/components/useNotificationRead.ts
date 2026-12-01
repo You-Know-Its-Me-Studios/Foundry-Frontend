@@ -37,7 +37,7 @@ export function useNotificationRead() {
     } catch (error) {
       if (identity.current === owner && !isRequestCancelled(error)) {
         failed.current = { id };
-        toast?.("Could not update notification read status. You can retry from Notifications.");
+        toast?.("Could not mark this notification as read. Try again from Notifications.");
         setError(
           error instanceof Error
             ? error

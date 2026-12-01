@@ -137,7 +137,7 @@ export function validateWeekly(c: WeeklyCommitment, allowZero = false) {
   )
     throw new ServiceError(
       "VALIDATION",
-      "Use whole weekly hours from 0 to 168, with the minimum no greater than the maximum. Provide a positive range or choose Flexible / Negotiable.",
+      "Enter whole hours per week from 0 to 168 (minimum can't exceed maximum) with a positive range, or choose Flexible / Negotiable.",
       { weeklyCommitment: "Review the weekly hours." }
     );
 }
@@ -194,26 +194,26 @@ export function recruitmentPolicy(p: Project, r?: Role, members = 0) {
     reason = "This project is not open for recruitment.";
   } else if (!roleOpen) {
     label = r?.status === "closed" ? "Role closed" : "Role filled";
-    reason = r?.status === "closed" ? "This role is closed." : "This role has no remaining places.";
+    reason = r?.status === "closed" ? "This role is closed." : "This role has no open seats left.";
   } else {
     const state = {
       interest: [
         "Interest only · applications not open",
-        "Project applications are not open yet. You can send a free interest message to the owner."
+        "Applications aren't open yet, but you can let the owner know you're interested."
       ],
       active:
         p.applicationAccess === "invite-only"
           ? [
               "Invite only",
-              "The owner is recruiting by invitation. You cannot submit an unsolicited application."
+              "This project is invite-only, so open applications aren't accepted."
             ]
           : ["Accepting applications", "Submit a project application for an available role."],
       reviewing: [
         "Reviewing existing applications",
-        "The owner is reviewing existing applications; new applications are not open."
+        "The owner is reviewing current applications and isn't accepting new ones."
       ],
-      paused: ["Recruitment paused", "Recruitment is paused; new applications are not open."],
-      filled: ["Recruitment filled", "The advertised positions are filled."],
+      paused: ["Recruitment paused", "Recruitment is paused, so new applications aren't open right now."],
+      filled: ["Recruitment filled", "All open roles are filled."],
       closed: ["Not Recruiting", "This project is not recruiting right now."]
     }[p.recruitment];
     [label, reason] = state;
@@ -264,14 +264,14 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
     return result(
       "member",
       "Open Project Workspace",
-      "You already belong to this project.",
+      "You're already on this project.",
       `/manage/${p.id}`
     );
   if (viewer.application && !["withdrawn", "declined"].includes(viewer.application.status))
     return result(
       "application",
       "View Your Application",
-      "Your existing application is available in Recruitment.",
+      "You already applied. View your application in Recruitment.",
       `/workspace/applications/${viewer.application.id}`
     );
   if (viewer.offer && ["pending", "changes requested", "accepted"].includes(viewer.offer.status))
@@ -292,7 +292,7 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
     return result(
       "unavailable",
       "Recruitment unavailable",
-      "This project is unavailable for new applications or interest messages."
+      "You can't apply or express interest in this project."
     );
   if (viewer.participationRestriction)
     return result("restricted", "Participation unavailable", viewer.participationRestriction);
@@ -301,14 +301,14 @@ export function recruitmentAvailability(p: Project, r?: Role, viewer: Recruitmen
       return result(
         "interest-sent",
         "View Your Interest",
-        "Your free interest message has been sent. Project applications are not open yet.",
+        "Your interest message was sent. Applications aren't open yet.",
         `/workspace/recruitment?tab=interest&project=${encodeURIComponent(p.id)}`
       );
     if (viewer.viewerId && viewer.verified === false)
       return result(
         "verify",
         "Verify Email to Send Interest",
-        "Verify your email before sending a free interest message.",
+        "Verify your email before expressing interest.",
         `/verify-email?next=${encodeURIComponent(rolePath)}`
       );
     return result("interest", "Express Interest", policy.reason);

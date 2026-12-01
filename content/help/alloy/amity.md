@@ -42,13 +42,13 @@ If a source it relied on is deleted, or you lose access to it, while an answer i
 
 - Your membership adds included credits each month. Unused included credits don't roll over, and the Usage page shows when your current ones expire.
 - When you send a request, Amity AI sets credits aside, up to that request's maximum. When the reply is finished, it keeps only what the reply used and returns the rest.
-- If a request fails for a technical reason, or you cancel it before Amity AI starts working, the credits set aside come back. A request that can't run, because you have no credits or aren't allowed to ask there, uses none.
+- If a request fails due to a technical error or you cancel it before Amity AI starts, your reserved credits are returned. Blocked requests use no credits.
 - **Credit packs** are one-time purchases from [Pricing](/pricing) or Foundry Billing. Pack credits never expire and are used after your monthly credits. Packs are non-refundable, except where the law requires it, or if you were charged twice or your credits never arrived.
 - If a membership payment is refunded, the credits it paid for are reduced. Credits you had already used beyond that show as owed on the Usage page.
 
 ## Fast and Deep Modes
 
-**Fast** runs on a smaller model and sets aside fewer credits per request. **Deep** runs on a larger model and sets aside more. If your membership includes both, choose one in the composer before you send. With only Fast, there's no choice to make.
+**Fast** runs on a smaller model and sets aside fewer credits per request. **Deep** runs on a larger model and sets aside more. If your membership includes both, choose one in the composer before sending.
 
 ## Which Memberships Include It
 

@@ -21,9 +21,8 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              Finding someone interested in an idea is only a start. A useful collaboration also
-              needs evidence of ability, a manageable scope, time to do the work, and terms both
-              people understand.
+              Good collaborations need more than shared interest in an idea. Both sides need proof
+              of skill, a realistic scope, enough weekly hours, and clear terms.
             </p>
             <p>
               Foundry brings those details together. Project pages show what exists and what needs
@@ -31,8 +30,8 @@ export const pages: Record<string, PageCopy> = {
               history, and examples someone else can inspect.
             </p>
             <p>
-              Learning, collaboration, forming teams, hiring, finding paid work, and distributing
-              free or paid products are all legitimate reasons to use Foundry.
+              People use Foundry to learn, collaborate, form teams, hire, find paid work, and
+              release free or paid products.
             </p>
           </>
         )
@@ -43,14 +42,14 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <>
             <p>
-              You can own one project and contribute to another with the same account. Foundry
-              serves programmers, designers, artists, writers, audio specialists, producers,
-              evaluators, and people developing or coordinating AI systems.
+              You can run one project and contribute to another from the same account. Foundry is
+              built for programmers, designers, artists, writers, audio creators, producers,
+              testers, and AI builders.
             </p>
             <p>
-              Solo creators can find a first collaborator. Contributors can look for a clearly
-              defined role. Potential cofounders can discuss a longer commitment. Hubs can bring
-              people together across projects without making organization membership a requirement.
+              Solo creators can find their first teammate, contributors can join specific roles, and
+              cofounders can team up for the long haul. Hubs group projects and people together
+              without forcing everyone into a formal organization.
             </p>
           </>
         )
@@ -84,9 +83,9 @@ export const pages: Record<string, PageCopy> = {
               arrangements explicit, including hours, deliverables, conditions, and proposed credit.
             </p>
             <p>
-              Foundry does not rank paid members as more credible. Self-reported experience stays
-              self-reported, and a confirmed contribution identifies particular work rather than
-              certifying an entire skill set.
+              Paid memberships do not boost credibility rankings. Self-reported skills are clearly
+              labeled as self-reported, and a confirmed contribution verifies that specific piece of
+              work rather than someone&apos;s whole resume.
             </p>
             <p>
               <Link to="/help/foundry/security-and-trust#proofline">Proofline</Link>, Foundry&apos;s green approval mark,
@@ -102,9 +101,9 @@ export const pages: Record<string, PageCopy> = {
         body: (
           <p>
             <Link to="/learning">Learning</Link> connects practical resources, screening templates,
-            practice briefs, and build breakdowns with the people and projects involved. Members
-            choose what to publish; private applications and conversations do not become public
-            lessons automatically.
+            practice briefs, and build breakdowns with the people and projects involved. Only
+            content you choose to publish appears publicly; your applications and messages stay
+            private.
           </p>
         )
       },
@@ -293,10 +292,10 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Do I Earn the Proofline Badge?",
         <p>
-          Proofline is earned automatically while four milestones hold: a verified identity, shipped
-          work, real traction (5 unique members across your work, or an accepted team role on a
-          public project) and a complete profile in good standing. It cannot be bought, and it leaves
-          on its own if a milestone stops holding. Track your progress in{" "}
+          Proofline is awarded automatically once you meet four requirements: a verified identity,
+          shipped work, real traction (5 unique members across your work, or an accepted team role
+          on a public project), and a complete profile in good standing. It cannot be bought, and it
+          is removed automatically if you no longer meet those requirements. Track your progress in{" "}
           <Link to="/workspace/settings?tab=profile">Profile Settings</Link>.{" "}
           <Link to="/help/foundry/security-and-trust#proofline">About Proofline</Link>
         </p>
@@ -320,10 +319,10 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Do Filters Match?",
         <p>
-          Selections within a filter match any chosen value; different filter groups apply together.
-          Numeric weekly-hour filters match overlapping ranges. Flexible availability is separate
-          from an unspecified or numeric commitment. Project discipline and workload filters must
-          match the same role.
+          Picking multiple options inside one filter matches any of them, while different filters
+          narrow results together. Weekly-hour filters match overlapping hour ranges, and flexible
+          availability is filtered separately from set hours. Discipline and workload filters must
+          match the same project role.
         </p>
       ],
       [
@@ -349,12 +348,12 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
     title: "Publishing and Recruitment",
     items: [
       [
-        "What Counts as Meaningful Groundwork?",
+        "What Early Work Do I Need Before Publishing?",
         <p>
-          Provide a concrete brief, a next milestone, and evidence someone can inspect: a prototype,
-          walkthrough, implemented interface, completed assets, or technical/design preparation. A
-          cover image alone does not qualify. Research and planning projects still need preparation
-          and a specific contributor need.
+          Include a clear brief, a next milestone, and something people can inspect, such as a
+          prototype, walkthrough, working UI, finished assets, or design docs. A cover image alone
+          is not enough, and research or planning projects still need initial notes and a specific
+          role to fill.
         </p>
       ],
       [
@@ -369,11 +368,11 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "Why Can’t I Apply?",
         <p>
-          Check the role and recruitment status. Invite Only projects do not accept unsolicited
-          applications. Reviewing Applications, Paused, Filled, and Closed recruitment stop new
-          ordinary applications. Open to Interest accepts free interest messages before role
-          applications open. Existing membership, an active duplicate application, a block, or an unverified
-          email can also prevent submission.
+          Check the role and recruitment status. Invite Only projects do not accept open
+          applications, and projects set to Reviewing Applications, Paused, Filled, or Closed are
+          not taking new applications. Open to Interest projects accept free interest messages
+          before formal applications open. You also cannot apply if you are already on the team,
+          have an open application for that role, are blocked, or have not verified your email.
         </p>
       ],
       [
@@ -388,17 +387,18 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "What if an Offer Changes?",
         <p>
-          Review the actual revision, including hybrid compensation and any conditions. A
-          replacement revision needs fresh acceptance. Accepting the current revision records team
-          membership. An accepted offer cannot be silently overwritten with new terms.
+          Review the latest offer terms, including any mixed pay or conditions. If the owner sends a
+          revised offer, you have to accept the new version before it takes effect. Once you accept
+          an offer, you are added to the team and the terms cannot be changed without your
+          agreement.
         </p>
       ],
       [
         "How Do I Pause Recruitment?",
         <p>
-          Open the project’s management settings and change Recruitment Status. Existing
-          applications, invitations, offers, and memberships remain. Pausing closes new ordinary
-          applications and updates the public listing and role controls.
+          Open your project&apos;s management settings and change Recruitment Status. Existing
+          applications, invites, offers, and team members stay intact, while new applications are
+          paused on the public project page.
         </p>
       ]
     ]
@@ -435,17 +435,18 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "Can I Share Private Attachments?",
         <p>
-          Use the attachment control in the relevant workflow. Access follows that record’s
-          permissions. Public evidence is visible with the public project. Remove references before
-          deleting an attachment that is still in use; a downloaded copy cannot be recalled.
+          Attach files directly inside the project, application, or message where you want to share
+          them. Only people who can view that item can open the file, while public project files are
+          visible to everyone. Unlink an attachment before deleting it, and keep in mind that anyone
+          who already downloaded a file keeps their copy.
         </p>
       ],
       [
         "What Does a Confirmed Contribution Mean?",
         <p>
-          A collaborator confirms the particular contribution recorded against a project or
-          deliverable. It does not verify every skill on the person’s profile. Use corrections or
-          moderation if the record misrepresents the work.
+          A collaborator confirms the specific work listed on a project or deliverable, not every
+          skill on someone&apos;s profile. Request a correction or report the entry if it
+          misrepresents the work.
         </p>
       ]
     ]
@@ -533,38 +534,40 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
       [
         "How Does Marketplace Membership Work?",
         <p>
-          Foundry and Alloy share one membership, including paid-product capacity and Foundry
-          platform fee. Free products do not count toward the paid-product limit. Existing seller
-          subscriptions and published catalogs are preserved under their legacy terms.{" "}
+          One membership covers both Foundry and Alloy, including how many paid products you can
+          list and your Foundry platform fee. Free products do not count toward your paid-product
+          limit. Earlier seller plans and published catalogs keep their original terms.{" "}
           <Link to="/pricing#marketplace-plans">Compare memberships and fees</Link>.
         </p>
       ],
       [
         "How Do Updates and Preorders Work?",
         <p>
-          Your order preserves its license, update policy and refund terms. The library offers the
-          latest covered release. A preorder is not charged until its promised usable product is
-          available; cancel before charging from your order. Delays keep the agreed price and
-          rights. A demo does not fulfil the full product.
+          Your order keeps the license, update policy, and refund terms you bought under, and your
+          Library always shows the latest included release. Preorders are not charged until the full
+          product is ready, and you can cancel from your order page before you are charged. If a
+          release is delayed, your original price and rights still apply, and a demo does not count
+          as the finished product.
         </p>
       ],
       [
         "Where Do I Request Product Help or a Refund?",
         <p>
           Open the product or its order in <Link to="/workspace/library">Your Library</Link>, then
-          choose Product Support to contact the seller. An unanswered ordinary request can escalate
-          after seven calendar days. Fraud, safety, security and rights reports can go directly to
-          Foundry. For copyright or other legal reports, email {legalContact}. For account or billing
-          help, email {contact}. The selected refund policy and mandatory consumer rights apply; provider-pending
-          refunds are not completed refunds.
+          choose Product Support to contact the seller. If the seller does not reply within seven
+          days, you can escalate the request to Foundry. Report fraud, safety, security, or rights
+          issues directly to Foundry. For copyright or legal issues, email {legalContact}; for
+          account or billing help, email {contact}. Refunds follow the product&apos;s refund policy
+          and applicable consumer laws, and a refund is not finished while it is still pending with
+          the payment provider.
         </p>
       ],
       [
         "Who Can Manage a Storefront?",
         <p>
-          One member owns the storefront and its payment recipient. Verified invited staff may
-          manage products and support. Payment accounts, subscriptions, billing and financial refund
-          decisions remain owner-only. Foundry does not split collaborator payouts.
+          One member owns each storefront and receives its payouts. Invited verified staff can
+          manage products and customer support, while payment accounts, plans, billing, and refund
+          approvals stay owner-only. Foundry does not split payouts between collaborators.
         </p>
       ]
     ]
@@ -594,8 +597,8 @@ export const faq: { id: string; title: string; items: [string, ReactNode][] }[] 
         <p>
           Use <Link to="/workspace/settings">Profile Settings</Link> for profile visibility and
           availability, and <Link to="/workspace/account">Account Settings</Link> for email
-          notifications. Your content’s workflow also determines who can see an attachment,
-          application, or conversation.
+          notifications. Who can see an attachment, application, or conversation also depends on the
+          project or message it belongs to.
         </p>
       ],
       [

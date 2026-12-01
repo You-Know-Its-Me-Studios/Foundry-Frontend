@@ -20,7 +20,7 @@ export function LearningCodeBlock({ code, language }: { code: string; language: 
       setCopied(true);
       setError("");
     } catch {
-      setError("Copy was unavailable. Select and copy the code below.");
+      setError("Couldn't copy automatically. Select and copy the code below.");
     }
   }
   const [name, ...rest] = language.split(/\s+/),

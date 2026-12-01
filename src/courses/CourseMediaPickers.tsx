@@ -142,7 +142,7 @@ export function CourseMediaPicker({
         ? local.url
         : courseFileUrl(courseId, value, undefined, true)
       : undefined;
-  const hint = `The first file becomes the ${kind === "image" ? "thumbnail" : "introductory video"}; additional files remain in Course Uploads until you attach them. ${kind === "video" ? "MP4 or WebM." : "PNG, JPEG, WebP, or GIF."}`;
+  const hint = `The first file becomes the ${kind === "image" ? "thumbnail" : "introductory video"}. Extra files stay in Course Uploads until you use them. ${kind === "video" ? "MP4 or WebM." : "PNG, JPEG, WebP, or GIF."}`;
   const choose = async (selectedFiles: File[]) => {
     const selectedScope = scope.current,
       current = () => alive.current && scope.current === selectedScope;

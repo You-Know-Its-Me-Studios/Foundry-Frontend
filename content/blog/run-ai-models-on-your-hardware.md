@@ -6,11 +6,11 @@ tags: [local-ai, hardware, vram, local-llm, stable-diffusion]
 author: leviathanisi
 ---
 
-"I have X GB of VRAM, what can I run?" shows up every day. The answer comes down to one thing: whether the model fits in memory. Here's how to figure that out yourself, plus rough starting points.
+Whether a local AI model runs well on your machine mostly depends on whether it fits in memory. Use the sizing formula and hardware ranges below to pick a model.
 
 These are ballpark numbers. Exact fit depends on the model, the runtime and how much context you use, so treat them as a starting point and test.
 
-## The one rule: model size has to fit in memory
+## Estimating how much memory a model needs
 
 A model's memory use is mostly its parameter count times how many bits each parameter uses.
 
@@ -36,7 +36,7 @@ Quantizing shrinks a model by storing its numbers with fewer bits. A 4-bit versi
 
 If the model doesn't fully fit in VRAM, most runtimes will split it between GPU and system RAM. It works, but it gets a lot slower. With 32 GB RAM and 16 GB VRAM, you can run bigger models that spill into RAM, just expect noticeably slower responses.
 
-Honest expectation: local models are great for privacy, offline work and simple tasks. For big multi-file changes, the large hosted models are still noticeably better. A lot of people use both: local for quick stuff, hosted for the heavy lifting.
+Local models work well for privacy, offline work, and small edits, while large hosted models are still noticeably better for multi-file changes. Many developers use local models for quick tasks and hosted models for larger refactors.
 
 ## Image models
 

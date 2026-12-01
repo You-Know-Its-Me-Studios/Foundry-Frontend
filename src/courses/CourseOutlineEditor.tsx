@@ -358,9 +358,9 @@ function EntryActions({
             <p>
               Remove the section “{entryLabel(item)}”?{" "}
               {contents.length === 1
-                ? "Its item stays in the course, outside any section."
+                ? "Its item will stay in the course as ungrouped."
                 : contents.length
-                  ? `Its ${contents.length} items stay in the course, outside any section.`
+                  ? `Its ${contents.length} items will stay in the course as ungrouped.`
                   : "It has no items."}
             </p>
           ) : (
@@ -864,8 +864,8 @@ export function CourseOutlineEditor({
           </p>
           {selectedItems.some(item => item.kind === "section") && (
             <p>
-              Selected sections are removed on their own. Their lessons and assessments stay in the
-              course, outside any section.
+              Only the section headers will be removed. Their lessons and assessments will stay in
+              the course as ungrouped.
             </p>
           )}
           <div className="actions">

@@ -256,7 +256,7 @@ export function MarketplaceSupport() {
                       await market.resolve(
                         selected.id,
                         resolutionNote.trim() ||
-                          "The requester or support team marked this request resolved."
+                          "Marked as resolved."
                       );
                       setResolutionNote("");
                       await Promise.all([state.refresh(), caseState.refresh()]);
@@ -302,8 +302,8 @@ export function MarketplaceSupport() {
               </div>
               {selected.buyerId === person.id && selected.state === "open" && (
                 <p className="small muted">
-                  Unanswered ordinary requests can escalate after seven calendar days. Fraud,
-                  safety, security and rights reports can reach Foundry immediately.
+                  If the seller doesn't reply within 7 days, you can escalate your request to
+                  Foundry. Fraud, safety, security, and rights reports go straight to Foundry.
                 </p>
               )}
               {selected.decisions.map((d, i) => (
@@ -315,11 +315,11 @@ export function MarketplaceSupport() {
           ) : state.data?.items.length ? (
             <Empty
               title="Select a Request or Contact a Seller"
-              body="Start with the seller for ordinary product issues. Foundry receives escalated and direct safety or rights reports."
+              body="Contact the seller first for general product questions or issues. Escalated requests and safety or rights reports go to Foundry."
             />
           ) : null}
           {library.loading || (productId && productContext.loading) ? (
-            <SectionLoader label="Loading Product Context…" />
+            <SectionLoader label="Loading product details…" />
           ) : library.error ||
             (productId && productContext.error && !productChoices.has(productId)) ? (
             <DataState
@@ -336,7 +336,7 @@ export function MarketplaceSupport() {
             !selected && state.data?.items.length ? null : (
               <Empty
                 title="Choose the Product You Need Help With"
-                body="Open a product for a pre-purchase question, or start from an order in your Library. Start with the seller for ordinary product issues; Foundry receives escalated and direct fraud, safety, security or rights reports."
+                body="Open a product page for a pre-purchase question, or start from an order in your Library. Contact the seller first for product issues; fraud, safety, security, and rights reports go straight to Foundry."
                 action={
                   <Link className="button" to="/marketplace">
                     Browse Products
@@ -367,8 +367,8 @@ export function MarketplaceSupport() {
             >
               <h2>{kind === "refund" ? "Request a Refund" : "Contact Product Support"}</h2>
               <p className="small muted">
-                Product questions go to the seller. Unanswered support requests can be escalated
-                after seven calendar days; fraud, safety, security and rights reports go directly to
+                Product questions go to the seller. If you don't get a reply within 7 days, you can
+                escalate to Foundry. Fraud, safety, security, and rights reports go straight to
                 Foundry.
               </p>
               <Field label="Product" required>
@@ -464,8 +464,9 @@ export function MarketplaceSupport() {
       {refund && (
         <Modal title="Review Product Refund" onClose={() => setRefund(undefined)} wide>
           <p>
-            Choose product amounts. The server adds the corresponding tax adjustment and returns the
-            Foundry platform fee proportionally. Processing fees may not be returned.
+            Enter the product amount to refund. Tax adjustments and a proportional share of the
+            Foundry platform fee are calculated automatically. Payment processing fees may not be
+            refunded.
           </p>
           {refund.order.lines.map(line => (
             <Field
@@ -498,19 +499,19 @@ export function MarketplaceSupport() {
             />
           </Field>
           {!config.data?.paidAvailable && (
-            <p className="info-box">Refund execution requires the configured payment provider.</p>
+            <p className="info-box">Refunds are unavailable because the payment provider isn't configured.</p>
           )}
           <ErrorBox error={task.error} />
           {refundIntent && (
             <p role="status">
-              This refund's identity, amounts and reason are preserved. Continuing resumes this same
-              operation rather than creating another refund.
+              Your refund amounts and reason are saved. Continuing will retry this refund without
+              issuing a duplicate.
             </p>
           )}
           {!intentDurable && (
             <p role="alert">
-              Browser session storage is unavailable. The refund has not been submitted because its
-              retry identity could not be preserved. Your edits are still here.
+              Browser session storage is disabled, so we didn't submit the refund to avoid
+              duplicates. Enable session storage and try again. Your entries are still here.
             </p>
           )}
           <button
@@ -532,7 +533,7 @@ export function MarketplaceSupport() {
                 if (!saveRefundIntent(refundScope(refund.order.id), input)) {
                   setIntentDurable(false);
                   throw new Error(
-                    "The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry."
+                    "Couldn't save duplicate-protection data in this browser session, so no refund was sent. Enable session storage and try again."
                   );
                 }
                 setRefundIntent(input);
@@ -552,14 +553,14 @@ export function MarketplaceSupport() {
                 clearRefundIntent(refundScope(refund.order.id));
                 setRefundIntent(undefined);
                 toast(
-                  "Refund operation recorded. Its status remains subject to provider confirmation."
+                  "Refund submitted. It will finish once the payment provider confirms it."
                 );
                 setRefund(undefined);
                 await state.refresh();
               })
             }
           >
-            {refundIntent ? "Continue This Refund Operation" : "Request Provider Refund"}
+            {refundIntent ? "Retry Refund" : "Submit Refund"}
           </button>
         </Modal>
       )}

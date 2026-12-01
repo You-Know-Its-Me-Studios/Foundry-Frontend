@@ -50,7 +50,7 @@ export function Billing() {
     { value: "plan", label: "Your Plan" },
     { value: "orders", label: "Purchase History" },
     { value: "refunds", label: "Refund Requests" },
-    { value: "credits", label: "Application Allowance Ledger" },
+    { value: "credits", label: "Application History" },
     { value: "creator", label: "Creator Payments" }
   ] as const;
   type BillingTab = (typeof tabs)[number]["value"];
@@ -115,26 +115,26 @@ export function Billing() {
     Date.parse(a.entitlements.resetAt) > Date.now();
   const renewalExplanation = sub?.cancelAtPeriodEnd
     ? fundedPeriodCurrent
-      ? "Renewal is canceled. Your current funded benefits continue until the recorded period ends."
-      : "Renewal is canceled. No current funded period is established by this record."
+      ? "Auto-renewal is off. Your plan benefits continue until your current billing period ends."
+      : "Auto-renewal is off. You don't have an active paid period right now."
     : sub?.status === "past_due" || sub?.status === "unpaid" || sub?.status === "incomplete"
-      ? `Payment or setup needs attention. Another paid period has not been confirmed.${fundedPeriodCurrent ? " Your current funded period is preserved." : ""}`
+      ? `Payment or setup needs attention before your next billing period can start.${fundedPeriodCurrent ? " Your current billing period is unaffected." : ""}`
       : sub?.status === "cancelled"
         ? fundedPeriodCurrent
-          ? "This subscription is canceled. Funded benefits continue until the recorded funded period ends."
-          : "This subscription has ended. Recorded purchases and historical funded periods are preserved."
+          ? "This subscription is canceled. Your benefits continue until your current billing period ends."
+          : "This subscription has ended. Your past purchases and billing history are still available."
         : sub?.status === "active"
           ? fundedPeriodCurrent
-            ? "Renewal is scheduled. The next paid period depends on successful renewal."
-            : "This subscription is recorded as active, but another funded period has not been confirmed."
-          : "Subscription payment or setup is pending. Future renewal and benefit grants have not been confirmed.";
+            ? "Your subscription is set to renew automatically."
+            : "Your subscription is active, but payment for the next billing period hasn't been confirmed yet."
+          : "Subscription payment or setup is pending. Your benefits will activate once payment goes through.";
   const periodLabel = fundedThrough
     ? fundedPeriodCurrent
       ? sub?.cancelAtPeriodEnd || sub?.status === "cancelled"
-        ? "Funded Access Ends"
-        : "Current Funded Period Ends"
-      : "Last Funded Period Ended"
-    : "Recorded Subscription Period Ends";
+        ? "Access ends"
+        : "Current billing period ends"
+      : "Last billing period ended"
+    : "Billing period ends";
   return (
     <AccountPage
       className="commerce-billing-page"
@@ -213,26 +213,26 @@ export function Billing() {
                       <p>
                         <strong>
                           {sub.pendingTerms.transitionState === "prepared"
-                            ? "Next-Renewal Settings Prepared"
-                            : "Upcoming Renewal Proposal"}
+                            ? "Next renewal scheduled"
+                            : "Upcoming plan change"}
                         </strong>
                         : {sub.pendingTerms.introductionsPerMonth} included project applications per
                         subscription month
                         {sub.pendingTerms.renewalPrice !== undefined && (
                           <>, {dollars(sub.pendingTerms.renewalPrice)} before tax</>
                         )}
-                        , for the applicable renewal after{" "}
-                        <DateLabel value={sub.pendingTerms.effectiveAfter} />. Your current funded
-                        period is preserved.
+                        , taking effect on your next renewal after{" "}
+                        <DateLabel value={sub.pendingTerms.effectiveAfter} />. Your current billing
+                        period won't change.
                       </p>
                       <p>
                         {sub.pendingTerms.transitionState === "prepared"
-                          ? "The provider has accepted the renewal settings. Future payment, renewal and benefit grants still require confirmation."
+                          ? "Your updated renewal settings are saved and will apply once your next payment goes through."
                           : sub.pendingTerms.transitionState === "awaiting-acceptance"
-                            ? "The new terms still require your acceptance before they can apply."
+                            ? "You need to accept the new terms before they take effect."
                             : sub.pendingTerms.transitionState === "needs-review"
-                              ? "These proposed terms need review before they can apply."
-                              : "These terms are proposed for a later renewal; another paid period has not been confirmed."}
+                              ? "These updated terms need review before they take effect."
+                              : "These terms apply to a future renewal, which hasn't been confirmed yet."}
                         {sub.cancelAtPeriodEnd || sub.status === "cancelled"
                           ? " Your current cancellation remains in effect."
                           : ""}
@@ -286,7 +286,7 @@ export function Billing() {
                 <div>
                   <dt>
                     {a.entitlements.introductionsUnlimited
-                      ? "Stored Application Allowance"
+                      ? "Monthly allowance"
                       : "Included"}
                   </dt>
                   <dd>{a.entitlements.included}</dd>
@@ -296,11 +296,11 @@ export function Billing() {
                     <dt>
                       {a.entitlements.plus
                         ? anotherFundedAllowance
-                          ? "Next Allowance Within This Paid Period"
+                          ? "Next monthly refresh"
                           : fundedThrough
-                            ? "Funded Period Ends"
-                            : "Next Paid Allowance"
-                        : "Next Free Allowance"}
+                            ? "Billing period ends"
+                            : "Next paid refresh"
+                        : "Next free refresh"}
                     </dt>
                     <dd>
                       {a.entitlements.plus && !anotherFundedAllowance && !fundedThrough ? (
@@ -404,8 +404,7 @@ export function Billing() {
                       </Badge>
                       {o.membershipFulfillmentHeld && (
                         <p className="info-box">
-                          Membership fulfillment needs review. Your current membership remains
-                          unchanged.
+                          We're reviewing your membership update. Your current plan hasn't changed.
                         </p>
                       )}
                       <strong>{dollars(o.totalPaid || o.quote.total)}</strong>
@@ -502,7 +501,7 @@ export function Billing() {
                 <Empty
                   icon="products"
                   title="No Refund Requests"
-                  body="Your refund requests and their current outcomes appear here."
+                  body="Your refund requests and their status appear here."
                 />
               ) : (
                 a.refunds.map(r => {
@@ -556,7 +555,7 @@ export function Billing() {
               keepMounted
               className="billing-section"
             >
-              <h2>Application Allowance Ledger</h2>
+              <h2>Application History</h2>
               {!a.credits.length ? (
                 <p>No project application activity yet.</p>
               ) : (
@@ -612,7 +611,7 @@ export function Billing() {
         </TabPanel>
       )}
       <footer className="commerce-billing-help">
-        <p>Access and refunds follow each order's current status.</p>
+        <p>Check an order's status above for current access and refund eligibility.</p>
         <Link className="text-link" to="/help">
           Help & Billing Questions <ArrowUpRight size={17} />
         </Link>
@@ -650,7 +649,7 @@ export function Billing() {
                   if (!saveRefundIntent(refundScope(refund.id), input)) {
                     setIntentDurable(false);
                     throw new Error(
-                      "The retry identity could not be stored in this browser session. No refund request was sent. Allow session storage and retry."
+                      "Couldn't save a temporary session key in your browser, so no refund request was sent. Enable session storage and try again."
                     );
                   }
                   setRefundIntent(input);
@@ -671,7 +670,7 @@ export function Billing() {
                   }
                   clearRefundIntent(refundScope(refund.id));
                   setRefundIntent(undefined);
-                  toast("Refund request recorded. Check its current status in Refund Requests.");
+                  toast("Refund request sent. Check its status in Refund Requests.");
                 }
                 setRefund(undefined);
                 await state.refresh();
@@ -704,14 +703,14 @@ export function Billing() {
             )}
             {!decline && refundIntent && (
               <p role="status">
-                This request's identity and reason are preserved. Continuing resumes the same
-                request rather than creating another refund.
+                Your previous refund request is still saved. Submitting again will continue that
+                request instead of creating a duplicate.
               </p>
             )}
             {!intentDurable && (
               <p role="alert">
-                Browser session storage is unavailable. The refund has not been submitted because
-                its retry identity could not be preserved. Your edits are still here.
+                Browser session storage is unavailable, so your refund request wasn't sent. Your
+                notes are still here. Enable session storage to try again.
               </p>
             )}
             <ErrorBox error={task.error} />
@@ -781,14 +780,14 @@ function CreatorPayments({
         </Badge>
       </div>
       <p>
-        Set up payments before publishing a seller-backed paid Resource or Session, or agreeing to
-        paid work through Foundry. Marketplace store payments are managed separately.
+        Set up payments before publishing a paid Resource or Session, or accepting paid work on
+        Foundry. Marketplace store payments are managed separately.
       </p>
       <p>{DIRECT_PAYMENTS_NOTE}</p>
       {!ready && (
         <p className="small muted">
-          The current provider status must permit charges and payouts before paid offers can
-          proceed. Free and valid no-charge access remain available under their normal requirements.
+          Stripe must enable charges and payouts on your account before you can accept payments. You
+          can still publish free items in the meantime.
         </p>
       )}
       <div className="actions">
@@ -948,7 +947,7 @@ function AmityCredits() {
       {u?.fullAccess ? (
         <p>Your existing full access includes Amity AI without a monthly credit limit.</p>
       ) : u && !u.eligible ? (
-        <p>Verify your account email to unlock 25 free monthly Amity AI credits on Fast mode.</p>
+        <p>Verify your email to get 25 free monthly Amity AI credits on Fast mode.</p>
       ) : u?.membership ? (
         <dl className="compact-definition">
           <div>
@@ -1012,9 +1011,9 @@ function AmityCredits() {
           {capNotice && <p className="small" role="status">{capNotice}</p>}
           <h3>Buy Credit Pack</h3>
           <p className="small muted">
-            One-time purchase (250 credits for $5 = $0.02/credit; 600 credits for $10 = $0.0167/credit,
-            covering $0.01/credit provider processing plus platform overhead). Credits never expire while
-            operating; unused paid pack credits are refundable if Amity AI winds down.
+            One-time purchase (250 credits for $5, or 600 for $10, covering token processing and
+            platform costs). Credits don't expire while Amity AI is active, and unused pack credits
+            are refundable if the service shuts down.
           </p>
           <div className="actions">
             <PurchaseButton

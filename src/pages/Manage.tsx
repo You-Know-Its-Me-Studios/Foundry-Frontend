@@ -147,7 +147,7 @@ function ProjectManagement() {
           <div className="management-overview">
             <section className="panel">
               <p className="eyebrow">Next Milestone</p>
-              <h2>{p.nextMilestone || "Define the Next Scope"}</h2>
+              <h2>{p.nextMilestone || "Set Your Next Milestone"}</h2>
               <div className="actions">
                 {owner && (
                   <Link className="button" to={`/projects/${p.id}/edit`}>
@@ -499,9 +499,8 @@ function ProjectManagement() {
           <section className="panel">
             <h2>Delete Project</h2>
             <p className="muted">
-              Deleting removes the project with its roles, updates and milestones for good. A
-              project people have joined or applied to keeps its record and can be archived
-              instead.
+              Deleting permanently removes the project and its roles, updates, and milestones.
+              Projects with members or applicants can't be deleted, so archive them instead.
             </p>
             <button className="button danger" onClick={() => setConfirm("delete")}>
               Delete Project
@@ -526,10 +525,10 @@ function ProjectManagement() {
           }
           body={
             confirm === "pause"
-              ? "The project will show as paused. New applications, invitations, offers and offer acceptance will be disabled until you resume."
+              ? "The project will show as paused. Applications, invitations, and offers can't be sent or accepted until you resume."
               : confirm === "delete"
                 ? "The project, its roles, updates and milestones will be removed for good. This can't be undone."
-                : "The project will leave discovery, recruitment will stop and open offers will be withdrawn. Its workspace remains accessible to the team."
+                : "The project will be removed from discovery, recruitment will stop, and open offers will be withdrawn. The team keeps workspace access."
           }
           confirmLabel={
             confirm === "pause"
@@ -594,7 +593,7 @@ function UpdateManager({ projectId, owner }: { projectId: string; owner: boolean
             <Field
               label="Progress and Next Steps"
               required
-              hint="At least 30 characters. Describe what changed and what it means for the next contribution."
+              hint="At least 30 characters. Share what changed and what's next."
             >
               <textarea
                 rows={7}
@@ -729,8 +728,8 @@ function MilestoneManager({ projectId, owner }: { projectId: string; owner: bool
         ))}
         {!milestones.length && (
           <Empty
-            title="No Milestones Recorded"
-            body="The owner can add a specific target and keep its state up to date."
+            title="No Milestones Yet"
+            body="Project owners can add milestones and update their status here."
           />
         )}
         <ErrorBox error={task.error} />

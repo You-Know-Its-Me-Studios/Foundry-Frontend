@@ -4,7 +4,7 @@ description: "What Foundry's Everyone, Teen, Mature and Adult ratings mean on Ma
 keywords: [rating, age rating, mature, adult, teen, everyone, content tags, rating questions, wrong rating, age verification, not rated]
 ---
 
-Every Marketplace product carries Foundry's own content rating, worked out from the seller's answers to a short set of questions. It isn't an ESRB or IARC rating. Foundry Play games use the same ratings; see [Content Ratings and Identity on Play](/help/play/content-ratings-and-identity) for games.
+Every Marketplace product has a Foundry content rating based on the seller's answers to a short questionnaire. It isn't an ESRB or IARC rating. Foundry Play games use the same ratings; see [Content Ratings and Identity on Play](/help/play/content-ratings-and-identity).
 
 ## The Ratings
 
@@ -19,11 +19,11 @@ A product published before ratings existed shows Not Rated until its seller answ
 
 A rating can also carry content tags: Violence, Blood and gore, Sexual content, Nudity, Language, Drugs, alcohol and tobacco, Gambling, Horror, Players interact, In-game purchases and AI-generated.
 
-Product cards show a small badge. Product pages show a larger badge with the tags beside it; hover over it or tap it to see what the rating means.
+Hover over or tap any rating badge to view what the rating and its content tags mean.
 
 ## Rate Your Product
 
-Sellers never choose a rating. In the product editor, save your draft, then find Rate your product (Rate your game for Small Games) under Details & Rights. Answer each question; each one has examples. Foundry gives the product the highest rating any answer leads to and every tag your answers add, such as "This rates Teen" with Violence and Language. Choose Apply Rating to save it. You can't edit the result, but you can choose Retake questions at any time.
+Sellers never choose a rating. In the product editor, save your draft, then find Rate your product (Rate your game for Small Games) under Details & Rights. Answer each question, and Foundry assigns the highest rating triggered by your answers along with every matching content tag (for example, Teen with Violence and Language). Choose Apply Rating to save it. You can't edit the result, but you can choose Retake questions at any time.
 
 | Question | Answers that raise the rating |
 | --- | --- |
@@ -55,7 +55,7 @@ A moderator can change a product's rating, with a reason, and the seller is noti
 
 ## Mature and Adult Products
 
-Anyone can see the pages, covers and descriptions of Mature and Adult products. To get or buy one, or download its files or demos, you need a [verified identity](/help/foundry/identity-verification): an approved ID check on an ID that hasn't expired. The check only approves adult IDs. Until you verify, a Rated Mature or Rated Adult panel takes the place of the buy and download buttons, with Verify My Identity right on the page. You only verify once. A bundle is checked against every product in it.
+Anyone can view Mature and Adult product pages, but getting, buying, or downloading them (including demos) requires a [verified adult identity](/help/foundry/identity-verification) using an unexpired government ID. You can verify once right from the product page. Bundles apply the highest rating of any product they include.
 
 The storefront's own team doesn't need to verify to work on its products.
 

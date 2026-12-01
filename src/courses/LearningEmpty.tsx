@@ -31,7 +31,7 @@ export function LearningEmpty({
       }
       body={
         pageEmpty
-          ? "Choose another page using the pagination controls."
+          ? "Try another page."
           : filtered
             ? "Try adjusting your search or filters."
             : ""

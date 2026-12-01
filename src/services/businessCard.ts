@@ -51,7 +51,7 @@ export const businessCards = {
       { signal }
     );
     if (response.status === 404) throw new ServiceError("NOT_FOUND", "This business card is unavailable. Ask its owner for a current link.");
-    if (!response.ok) throw new ServiceError("STORAGE", "This business card could not be loaded. Retry shortly.");
+    if (!response.ok) throw new ServiceError("STORAGE", "Couldn't load this business card. Try again in a moment.");
     return data;
   }
 };

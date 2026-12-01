@@ -37,11 +37,11 @@ export function OwnerReliability({ ownerId }: { ownerId: string }) {
           <dt>Application Decisions</dt>
           <dd>
             {decisions.enough
-              ? `A clear decision on ${decisions.decided} of ${decisions.counted} applications`
+              ? `Decided on ${decisions.decided} of ${decisions.counted} applications`
               : "Not enough applications yet to show a decision record"}
             <small>
-              Applications from the last {decisions.windowDays} days. An application still without a
-              decision after {decisions.dueDays} days counts as undecided.
+              From the last {decisions.windowDays} days. Applications left open past{" "}
+              {decisions.dueDays} days count as undecided.
             </small>
           </dd>
         </>

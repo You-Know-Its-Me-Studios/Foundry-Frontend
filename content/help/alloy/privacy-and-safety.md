@@ -4,11 +4,11 @@ description: "Control who can message you in Alloy, block and report people and 
 keywords: [privacy, safety, block, unblock, report, message request, moderation, permissions, hidden profile, delete account, files]
 ---
 
-Alloy gives you control over who can reach you and what others can see, and lets you report anything that breaks the rules. This article covers message requests, blocking, reporting, who can see what, and what happens to your content when you leave.
+Use Alloy's privacy and safety settings to manage message requests, block or report accounts, and see who can view your Hubs, Rooms, and files.
 
 ## Message Requests
 
-If you haven't talked with someone before, and you haven't worked together on a Foundry project or exchanged a project application or invitation, your first direct message to them arrives as a request. You can send that one message, and you'll see "Your message request is awaiting a response." The conversation continues only after they choose **Accept**.
+If you haven't messaged someone before and haven't shared a Foundry project, application, or invitation with them, your first direct message arrives as a request. You can send one message, and the conversation continues only after they choose **Accept**.
 
 When someone sends you a request, it appears under On Your Radar on the Dashboard and at the top of the conversation, with **Accept** and **Decline**. A declined request can't be continued.
 
@@ -72,6 +72,6 @@ A Hub's owner can export the whole Hub as a file. That export includes what memb
 
 - Leave a Hub from **More Hub Actions** on its Briefing. An owner transfers ownership first, from **Hub Settings > Transfer Ownership**.
 - Deleting a Home post removes its text, image and preview. Other people's replies stay under a placeholder.
-- If you delete your Foundry account, messages and shared work in other people's conversations and Hubs stay, shown as Deleted member. Your Home posts become placeholders, and your sparks, reposts, bookmarks and follows are removed. Hubs you own that nobody else has joined are removed, and Hubs that others have joined have to be settled before the account can be deleted.
+- If you delete your Foundry account, your messages and shared work in other people's conversations and Hubs remain under "Deleted member." Your Home posts become placeholders, and your sparks, reposts, bookmarks, and follows are removed. Solo Hubs you own are deleted, and Hubs with other members must be transferred or deleted before you can delete your account.
 
 See [Privacy and Your Data](/help/foundry/privacy-and-your-data) for how Foundry handles your account data.

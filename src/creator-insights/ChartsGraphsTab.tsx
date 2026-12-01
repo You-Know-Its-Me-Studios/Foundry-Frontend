@@ -194,14 +194,14 @@ function SavedChart({
       >
         {error && <ErrorBox error={error} retry={() => void chart.refresh()} />}
         {loading && !result && (
-          <SectionLoader className="charts-dashboard-chart-state" label="Loading recorded data…" />
+          <SectionLoader className="charts-dashboard-chart-state" label="Loading chart data…" />
         )}
         {result && !containsValues && (
           <div className="charts-dashboard-chart-state">
-            <strong>No recorded results for this report</strong>
+            <strong>No data for this report</strong>
             <span>
               {result.coverage.note ||
-                "Change the selected dates or report fields to inspect another period."}
+                "Try a different date range or adjust the report filters."}
             </span>
           </div>
         )}
@@ -219,7 +219,7 @@ function SavedChart({
       <footer className="charts-dashboard-card-foot">
         <span>
           {refreshing && result
-            ? "Updating recorded data…"
+            ? "Updating…"
             : result?.coverage.status === "partial"
               ? result.coverage.note
               : `${config.from} to ${config.to} · ${config.interval}`}
@@ -544,8 +544,8 @@ export function ChartsGraphsTab({
             ) : (
               <div className="charts-graphs-empty">
                 <LayoutGrid size={27} />
-                <h4>Your dashboard is ready for your first chart</h4>
-                <p>Create a report from real Foundry data, then arrange it here.</p>
+                <h4>No charts on your dashboard yet</h4>
+                <p>Create a report from your Foundry analytics, then pin it here.</p>
                 <button
                   type="button"
                   className="button"
@@ -621,7 +621,7 @@ export function ChartsGraphsTab({
               </div>
             ) : (
               <p className="charts-graphs-library-empty">
-                No saved reports yet. Choose Create Chart to build one.
+                No saved reports yet.
               </p>
             )}
           </section>

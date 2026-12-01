@@ -5,7 +5,7 @@ export const paths = {
     steps: [
       [
         "Start with the Work",
-        "Open the evidence before applying. Look for an implemented interface, playable build, completed assets or substantive design. Compare the current work with the next milestone."
+        "Check the linked work before applying. Look for a working UI, playable build, finished assets, or detailed design docs, and compare what exists with the next milestone."
       ],
       [
         "Check the Opening",
@@ -33,8 +33,8 @@ export const paths = {
         "Start with a name. Describe what you are making, who it serves and what already exists as you develop the draft."
       ],
       [
-        "Show Meaningful Groundwork",
-        "Link a prototype, walkthrough, implemented interface, asset set or substantive technical design. Explain what the artifact demonstrates. A decorative cover or an idea alone is insufficient for recruitment."
+        "Show Real Early Work",
+        "Link a prototype, walkthrough, working UI, asset pack, or technical design doc, and explain what it shows. A cover image or pitch alone is not enough to start recruiting."
       ],
       [
         "Define a First Contribution",
@@ -62,11 +62,11 @@ export const paths = {
       ],
       [
         "Distinguish Samples from Releases",
-        "A case study explains one contribution. A shipped release records a product that was released and your role in it. Technology experience describes how you use a tool; link the work that supports your self-assessment."
+        "A case study walks through one contribution, while a shipped release lists a launched project and your role on it. Under Tools & Tech, describe how you use each tool and link samples that back it up."
       ],
       [
         "Preview Before Sharing",
-        "Choose your profile visibility and review it before appearing in People. Free work samples live on your profile. Optional portfolio publishing curates those same samples into a separate presentation."
+        "Pick your profile visibility and preview it before listing yourself in People. Work samples live on your profile for free, and you can also publish selected samples as a standalone portfolio page."
       ]
     ],
     action: "Add a Work Sample",

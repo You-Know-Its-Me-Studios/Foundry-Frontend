@@ -118,7 +118,7 @@ export function UsageLimitNotice() {
     )
       .then(value => {
         const notice = parseUsageLimit(value);
-        if (!notice) throw new Error("Usage information could not be read. Try again.");
+        if (!notice) throw new Error("Couldn't load your usage details. Try again.");
         if (!controller.signal.aborted && generation === epoch.current) setCurrent(notice);
       })
       .catch(cause => {
@@ -170,11 +170,11 @@ export function UsageLimitNotice() {
   const emptyOptions = checking
     ? "Checking available options…"
     : error
-      ? "Available options could not be refreshed. Check again when your connection is available."
+      ? "Couldn't load your options. Check again once you're back online."
       : optionsKnown
         ? current.resetAt
-          ? "You can retry after the allowance becomes available."
-          : "There is no applicable upgrade or top-up for this limit."
+          ? "You can try again once your limit resets."
+          : "No upgrade or top-up is available for this limit."
         : "Checking available options…";
   return (
     <Modal title={current.blocked ? entry.notice.title : "Allowance Available"} onClose={close}>
@@ -184,7 +184,7 @@ export function UsageLimitNotice() {
           <p>
             {current.blocked
               ? current.description
-              : "This allowance is available. Close this notice and retry when you are ready."}
+              : "Your limit has reset. You can try again now."}
           </p>
         </div>
         <section className="usage-limit-card" aria-label="Current Usage">
@@ -207,7 +207,7 @@ export function UsageLimitNotice() {
           <h3>{current.blocked ? "Available Options" : "Ready to Retry"}</h3>
           {current.actions.length > 0 && (
             <>
-              <p>Billing and management open in another tab. Your work stays here.</p>
+              <p>Billing and account settings open in a new tab so you won't lose your work.</p>
               <div className="usage-limit-actions">
                 {current.actions.map(action => {
                   const destination = safeApplicationDestination(action.href, application);

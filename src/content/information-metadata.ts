@@ -13,12 +13,12 @@ export const informationMetadata: Record<string, { title: string; description: s
   },
   "/marketplace/seller-agreement": {
     title: "Marketplace Seller Agreement",
-    description: "Review Foundry’s separate Marketplace Seller Agreement before requesting paid selling capabilities, including seller responsibilities, verification, payments, and publishing requirements."
+    description: "Read Foundry's Marketplace Seller Agreement before selling paid products, including seller rules, ID verification, payments, and publishing requirements."
   },
   "/commercial-access-agreement": {
     title: "Foundry Commercial Access Agreement",
     description:
-      "Commercial-access commitments for Foundry-originated opportunities, applicable workflows and fees, moderation, and civil remedies."
+      "Rules for paid opportunities started on Foundry, including platform workflows, fees, moderation, and legal remedies."
   },
   "/biometric-data-policy": {
     title: "Biometric Data Policy",

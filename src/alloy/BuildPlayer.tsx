@@ -177,7 +177,7 @@ export function BuildPlayer({
       {!controlsInside && controls}
       {link && canObserve && (
         <p className="alloy-muted">
-          Pin an Observation pauses your clicks from reaching the build until you choose a spot.
+          Pin an Observation pauses build input while you pick a spot.
         </p>
       )}
     </div>

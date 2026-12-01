@@ -137,7 +137,7 @@ export function AiDisclosureSummary({
       <section className={variant === "play" ? "play-section" : "commerce-product-notices"}>
         <h3>AI Authorship Disclosure</h3>
         <p className={variant === "play" ? "play-muted" : "small muted"}>
-          No component-level AI authorship declaration has been submitted by the creator yet.
+          The creator hasn't added an AI disclosure yet.
         </p>
       </section>
     );
@@ -160,7 +160,7 @@ export function AiDisclosureSummary({
         </small>
       </h3>
       {allNone && !value.devAssistanceOnly ? (
-        <p>Creator declared no AI generation or assistance in the shipped work.</p>
+        <p>The creator reported no AI was used in the shipped work.</p>
       ) : (
         <ul className={variant === "play" ? "play-list" : undefined}>
           <li>
@@ -177,7 +177,7 @@ export function AiDisclosureSummary({
           </li>
           {value.devAssistanceOnly && (
             <li>
-              <strong>Dev-only tooling assistance:</strong> Used during development only
+              <strong>AI in development:</strong> Used during development only
             </li>
           )}
         </ul>

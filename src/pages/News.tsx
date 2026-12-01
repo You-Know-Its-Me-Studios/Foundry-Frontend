@@ -34,7 +34,7 @@ export function News() {
     <PageFrame className="news-directory">
       <BrowseHeader
         title="Latest News"
-        body="Curated industry news for game and software developers."
+        body="Industry news for game and software developers."
       />
       <div className="news-topics" role="group" aria-label="News Topics">
         <button

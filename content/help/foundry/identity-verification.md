@@ -4,7 +4,7 @@ description: "When Foundry needs a verified identity, how to verify with a gover
 keywords: [id verification, kyc, didit, government id, selfie, liveness, verify identity, biometric]
 ---
 
-Some Foundry features need a verified identity. Foundry's verification partner, Didit, checks a government-issued photo ID and a quick live selfie to confirm you are the person on the ID. Verification is optional: without it you can still use everything that doesn't require a verified identity.
+Some Foundry features require a verified identity. Foundry's verification partner, Didit, checks a government-issued photo ID and a live selfie to confirm your identity. Verification is optional if you only use features that don't require it.
 
 ## When You Need a Verified Identity
 
@@ -21,7 +21,7 @@ Free storefronts, free products and free courses don't need a verified identity.
 ## What You Need
 
 - A valid government-issued photo ID. Only adult government IDs are approved.
-- A device camera that is uncovered and working.
+- A working device camera.
 - A few minutes to take photos of your ID and a quick live selfie check.
 - A verified email and a finished account setup.
 
@@ -30,8 +30,7 @@ You don't type in your legal name. Didit reads what it needs from the ID.
 ## Verify Your Identity
 
 1. Open [Security](/workspace/security#identity) and find **ID Verification**.
-2. Review **What You Will Need**.
-3. Read the consent statement. It explains what Didit collects, why, and when it is destroyed. **Learn More** opens the [Biometric Data Policy](/biometric-data-policy), and **Didit Privacy Policy** opens Didit's own policy.
+2. Read the consent statement, which explains what Didit collects and when it is deleted, with links to the [Biometric Data Policy](/biometric-data-policy) and Didit's privacy policy.
 4. Check the box to agree, then choose **Continue**.
 5. Didit's verification opens inside the page. Follow its prompts to photograph your ID and take the live selfie.
 
@@ -52,8 +51,6 @@ Verification usually takes a few minutes. When it is approved, the card shows **
 | Verification Expired | The verification ran out of time before it finished. | Start a new verification. |
 | Verification Revoked | Foundry withdrew the verification. | Contact [support@joinfoundry.xyz](mailto:support@joinfoundry.xyz). |
 
-If the card says identity verification is temporarily unavailable, try again later.
-
 ## What Foundry Keeps
 
 - Didit collects and processes the ID images, the selfie, the liveness check data and the face data for Foundry.
@@ -71,4 +68,4 @@ Your accepted and signed agreements are listed on the [Agreements](/workspace/ag
 
 ## Verification and Your Profile
 
-Once you're verified, your public profile's Proofline strip shows **ID-Verified**, and your Marketplace products' Package X-Ray cards show **Verified Creator**. Read [Security & Trust](/help/foundry/security-and-trust#privacy-first-identity-verification) for how verification fits into Foundry's wider protections.
+Once you're verified, your public profile's Proofline strip shows **ID-Verified**, and your Marketplace Package X-Ray cards show **Verified Creator**. See [Security & Trust](/help/foundry/security-and-trust#privacy-first-identity-verification) for more on how Foundry handles verification and privacy.

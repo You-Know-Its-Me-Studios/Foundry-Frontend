@@ -210,7 +210,7 @@ export function UploadField({
       } catch {
         if (!controller.signal.aborted && selectionRevision.current === selection) {
           setStatusError(
-            "Could not check inspection. Your upload is saved; check its status again."
+            "Could not check inspection status. Your upload is saved, so try again in a moment."
           );
           return;
         }
@@ -218,7 +218,7 @@ export function UploadField({
       if (controller.signal.aborted) return;
       if (Date.now() - started >= 300000) {
         setStatusError(
-          "Inspection has not completed. Your upload is saved; check its status again."
+          "Inspection is still running. Your upload is saved, so check back in a moment."
         );
         return;
       }
@@ -419,7 +419,7 @@ export function UploadField({
             void task.run(async () => {
               if (multiple && remainingFiles() < 1)
                 throw new Error(
-                  "Existing and uploading files fill this destination. Remove an attachment before adding another."
+                  "This field is full, including files still uploading. Remove an attachment before adding another."
                 );
               const result = await services.media.status(row.id);
               if (latestScope.current !== scope || selectionRevision.current !== selection) return;

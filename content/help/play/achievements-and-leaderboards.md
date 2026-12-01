@@ -4,7 +4,7 @@ description: "Define achievements and leaderboards for your game in Play Studio,
 keywords: [achievements, leaderboards, high score, scores, unlock, trophy, ranking, weekly, daily, sdk]
 ---
 
-Achievements and leaderboards are defined in Play Studio and used by your game through the Foundry Play SDK. Play Studio holds the list of what exists. Your game unlocks achievements and submits scores while people play.
+Define achievements and leaderboards in Play Studio, then unlock achievements and submit scores from your game through the Foundry Play SDK.
 
 ## Before You Start
 

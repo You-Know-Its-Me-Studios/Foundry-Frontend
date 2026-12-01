@@ -1,6 +1,6 @@
 ---
 title: "Rate and Publish Your Game"
-description: "Answer the rating questions in Play Studio, disclose AI use, keep the rating current when you upload a new build, check what publishing needs, and publish, preview or unpublish your game."
+description: "Complete your game's content rating and AI disclosure in Play Studio, meet publishing requirements, and preview, publish, or unpublish your game."
 keywords: [content rating, rating questions, rate your game, publish, unpublish, preview, ai disclosure, ai-generated, seller details, checklist, removed by foundry]
 ---
 
@@ -10,11 +10,11 @@ Every game needs a content rating before it can be published. In Play Studio you
 
 Open your game in Play Studio and find **Rate your game** in the **Content rating** section.
 
-1. Answer each question. They come one at a time, each with an example, and **Back** returns to the previous one.
-2. After the last question, Play Studio shows the result, such as "This rates Teen", with the badge, the content tags and what the rating means.
+1. Answer each rating question using the provided examples.
+2. Review the calculated rating, badge, and content tags.
 3. Choose **Apply Rating**, or **Change answers** to go back.
 
-You can't choose or edit the rating itself, only your answers. To change them later, choose **Retake questions**. **Your saved answers** shows what you answered.
+You can't edit the rating directly, only your answers. View them under **Your saved answers**, or choose **Retake questions** to update them.
 
 | Question | What it decides |
 | --- | --- |
@@ -38,18 +38,18 @@ Games rated Mature or Adult need players to verify their identity before playing
 
 ## Disclose AI Use
 
-The AI question is how you disclose AI involvement on Play. Answer **Yes** if AI generated any part of the game, such as art, music, voices, text or code made with an AI tool. Foundry adds the **AI-generated** tag from your answer. The Community Guidelines require this, and also say that a disclosure is never a reason for anyone to attack or downrate you.
+Answer **Yes** to the AI question if you used an AI tool to generate any part of the game, such as art, music, voices, text, or code. Foundry then adds the **AI-generated** tag. Disclosure is required by the Community Guidelines, which also prohibit attacking or downrating creators for disclosing AI use.
 
 ## New Builds and the Rating
 
 When you replace the build or demo of a rated game, Play Studio first asks "Did the content change in a way that affects the rating?"
 
 - **No:** the upload goes live once it passes inspection.
-- **Yes:** for a published game, the upload waits after inspection and Play Studio says "This build goes live after you answer the rating questions again." Retake the questions, and it goes live. For an unpublished game, you can't publish until you've answered again.
+- **Yes:** for a published game, the build passes inspection but waits to go live until you retake the rating questions. For an unpublished game, you must retake them before publishing.
 
 ## Before You Publish
 
-**Publish** checks everything below and lists anything missing, for example "Add a cover image, a genre before publishing."
+**Publish** checks the requirements below and lists anything still missing.
 
 | Every game needs | Where |
 | --- | --- |
@@ -62,22 +62,22 @@ When you replace the build or demo of a rated game, Play Studio first asks "Did 
 
 A paid game also needs:
 
-- **Seller details**: a support email and a seller disclosure saying who is selling, entered by the store owner in **Seller details**. Saving them makes your store public so buyers can check out. It still lists no games in the Marketplace.
-- **The paid-selling requirements**, the same as for the Marketplace: a verified identity, acceptance of the [Marketplace Seller Agreement](/marketplace/seller-agreement) and finished payout setup. See [Identity Verification](/help/foundry/identity-verification) and [Set Up Payouts](/help/play/analytics-and-payouts#set-up-payouts).
+- **Seller details:** a support email and seller disclosure entered by the store owner. Saving these makes your store public for checkout without listing your Play games in the Marketplace.
+- **Seller requirements** (same as the Marketplace): a verified identity, an accepted [Marketplace Seller Agreement](/marketplace/seller-agreement), and completed payout setup. See [Identity Verification](/help/foundry/identity-verification) and [Set Up Payouts](/help/play/analytics-and-payouts#set-up-payouts).
 
 ## Preview and Publish
 
 **Preview** opens the game's own page. You and your staff can play an unpublished game there without using hours or counting toward its stats.
 
-Choose **Publish** when you're ready. Play Studio says "Published on Play." The game appears on Play's home page under New on Play, in search, on its genre pages and on your creator page. The first time you publish, people who follow you get a notification.
+Choose **Publish** when you're ready. Your game then appears under New on Play, in search, on its genre pages, and on your creator page, and your followers are notified the first time you publish.
 
 ## After Publishing
 
 - The game's address can't change.
-- Saving changes needs answered rating questions.
+- You must complete the content rating questions before saving changes.
 - To switch between free and paid, unpublish first.
 
 > [!WARNING]
 > **Unpublish** hides the game from everyone except you and your staff, including players who bought it, until you publish it again.
 
-Play Studio shows **Removed by Foundry** when Foundry has taken a game down, and **Publish** is then unavailable. Foundry can unpublish or remove a game that breaks the Terms or Community Guidelines, or that doesn't work. Don't publish a game that's broken on purpose, a placeholder with nothing to play, or a page that only sends players elsewhere, and don't build a game to get around free hours or demo time. See [Reporting and Moderation](/help/foundry/reporting-and-moderation) for how to ask for a review.
+If Foundry takes a game down, Play Studio marks it **Removed by Foundry** and disables **Publish**. Foundry can unpublish or remove a game that breaks the Terms or Community Guidelines, or that doesn't work. Don't publish a game that's broken on purpose, a placeholder with nothing to play, or a page that only sends players elsewhere, and don't build a game to get around free hours or demo time. See [Reporting and Moderation](/help/foundry/reporting-and-moderation) for how to ask for a review.

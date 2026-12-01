@@ -114,7 +114,7 @@ No other top-level fields are allowed. `version` takes three numbers separated b
 
 ### inputs.gamepad
 
-Declare named controller actions so Play displays your default controls on the game page and lets players rebind every action in-game or in their Play Account with any USB or Bluetooth controller.
+Declare named controller actions to show your default controls on the game page and let players rebind them in-game or in their Play Account.
 
 | Field | Type | Allowed values | Default |
 | --- | --- | --- | --- |
@@ -214,7 +214,7 @@ Each key starts with a lowercase letter or digit and has up to 64 lowercase lett
 
 - **On upload.** Play validates `foundry-play.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `foundry-play.json is invalid: ...`, and the current build keeps playing.
 - **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, its **Optimized for Mobile** tag from `inputs.mobileOptimized` (falling back to `touchPlayable`), and the advanced flag from `capabilities.threads`. After publishing, change these in Play Studio. A demo build's manifest doesn't change them. **Mobile Only** isn't part of the manifest: choose it under Where It Plays in Play Studio.
-- **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and populate Play's in-game Controller remapper so players can rebind every action with any USB or Bluetooth controller.
+- **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and populate Play's in-game Controller remapper.
 - **Rooms.** `multiplayer.online.maxPlayers` and `allowSpectators` are the defaults for rooms your game creates.
 - **Everything else** is validated and stored with the build.
 

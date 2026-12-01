@@ -33,7 +33,7 @@ export function HomeHeroView({
           Browse Foundry <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
-      <p className="small muted">Draft privately. See what an applicant could inspect before publishing.</p>
+      <p className="small muted">Save a private draft and preview what applicants will see before you publish.</p>
     </section>
   );
 }

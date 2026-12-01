@@ -95,7 +95,7 @@ function SetupRequired({ embedded = false }: { embedded?: boolean }) {
       title="Finish your Foundry setup to publish games"
       action={<a className="play-button play-button-accent" href={`${FOUNDRY_ORIGIN}/onboarding`}>Finish setup</a>}
     >
-      <p>Playing needs only an account. Publishing games uses your Foundry creator profile, so complete Foundry setup first.</p>
+      <p>Publishing games uses your Foundry creator profile. Finish Foundry setup first.</p>
     </PlayEmpty>
   );
   return embedded ? notice : <div className="play-page">{notice}</div>;
@@ -178,7 +178,7 @@ function StudioSignedOut() {
         title="Play Studio"
         action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}
       >
-        <p>Manage your uploaded games, drafts waiting to publish, and builds on Foundry Play.</p>
+        <p>Upload builds and manage your games on Foundry Play.</p>
       </PlayEmpty>
     </div>
   );
@@ -268,7 +268,7 @@ function pipelineView({
       ? view("upload", "Confirming the upload with storage", "working", 1)
       : view("upload", "Sending the ZIP", "working", progress);
   if (submitted) return view("scan", "Queued for security scan", "working", 0);
-  if (missing) return { ...view(null, "Upload the ZIP again if you still need it", "failed"), title: "This upload isn't pending or live anymore" };
+  if (missing) return { ...view(null, "Upload the ZIP again if you still need it", "failed"), title: "This upload is no longer active" };
   if (!upload) return null;
   // How far the server's percent is through the scan (0 to 55) or through checking and optimizing (55 to 94).
   const percent = upload.processing?.percent;
@@ -324,10 +324,10 @@ function UploadPipeline({
       ? step
       : slot === "build"
         ? published
-          ? `Build ${studio.game.revision} is live. Players get it now.`
+          ? `Build ${studio.game.revision} is live.`
           : `Build ${studio.game.revision} is ready.`
         : published
-          ? "The new demo is live. Players get it now."
+          ? "The new demo is live."
           : "The new demo is ready.";
   const status = { working: "Not ready yet", waiting: "Waiting on you", failed: "Didn't pass", done: "Ready" }[tone];
   return (
@@ -394,10 +394,10 @@ function UploadPipeline({
       {tone !== "done" && (
         <p className="play-muted">
           {!hasLive
-            ? `This ${slot} isn't playable until it says Ready.`
+            ? `This ${slot} isn't playable until checks finish.`
             : tone === "failed"
               ? `Players keep getting ${liveName}.`
-              : `Players keep getting ${liveName} until this one says Ready.`}
+              : `Players will stay on ${liveName} until this one is ready.`}
         </p>
       )}
       {error && (
@@ -631,7 +631,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
       </div>
       {needsAnswer && (
         <p className="play-note" role="status">
-          Choose No or Yes in the rating question above to unlock Replace {slot}.
+          Answer the rating question above before replacing this {slot}.
         </p>
       )}
 
@@ -774,7 +774,7 @@ function Analytics({ gameId }: { gameId: string }) {
           </li>
         </ul>
       )}
-      <p className="play-muted">Only real play counts: never you or your staff, never automated visits.</p>
+      <p className="play-muted">Excludes your own plays, staff plays, and automated traffic.</p>
     </Section>
   );
 }
@@ -1899,7 +1899,7 @@ function GameDocuments({ gameId }: { gameId: string }) {
         {saving > 0 ? "Saving…" : ""}
       </p>
       <p className="play-muted">
-        {full ? "This game has the most documents it can list. Remove one to add another. " : ""}
+        {full ? "You've reached the document limit for this game. Remove one to add another. " : ""}
         Up to {DOCUMENT_LIMIT} PDFs, 10 MB each. They count toward your storage, and anyone who can see the game can open them from its page.
       </p>
     </div>
@@ -2074,7 +2074,7 @@ export function StudioHome() {
         <div className="studio-head-copy">
           <h1>Releases</h1>
           <p className="play-muted">
-            Upload builds, inspect Package X-Ray checks, verify private previews, and sign off releases to Foundry Play.
+            Upload builds, preview drafts, and publish games to Foundry Play.
           </p>
         </div>
         <form className="studio-new-entry" onSubmit={create}>
@@ -2165,7 +2165,7 @@ function PublishReviewModal({
           </button>
         </div>
         <p className="play-muted">
-          Confirm the target game, build version, and public listing visibility before publishing to Foundry Play.
+          Check the details below before publishing to Foundry Play.
         </p>
         <ul className="play-facts">
           <li><span>Target game</span><strong>{game.title}</strong></li>
@@ -2401,7 +2401,7 @@ export function StudioGamePage() {
             </>
           ) : (
             <p className="play-muted">
-              Not published on Foundry Play yet. Review your build and metadata before publishing.
+              Not published yet. Check your build and game details before publishing.
             </p>
           )}
         </div>
@@ -2430,11 +2430,11 @@ export function StudioGamePage() {
                 {new Date(game.build.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
               </p>
               <p className="play-muted">
-                Preview plays in a private frame without using hours, purchases, or analytics.
+                Preview mode doesn't use free hours, allow purchases, or count toward analytics.
               </p>
             </>
           ) : (
-            <p className="play-muted">No draft build uploaded yet. Upload a ZIP build in the Build entry below.</p>
+            <p className="play-muted">No draft build uploaded yet. Upload a ZIP file in the Build section below.</p>
           )}
           <div className="play-actions">
             <Link className="play-link-button" to={previewHref}>
@@ -2447,7 +2447,7 @@ export function StudioGamePage() {
       {publishError && <p className="play-form-error" role="alert">{publishError}</p>}
       {studio.error && <p className="play-form-error" role="alert">Live status refresh paused: {studio.error}</p>}
 
-      <nav className="studio-sections" aria-label="Entries on this sheet">
+      <nav className="studio-sections" aria-label="Game sections">
         {sections.map(([anchor, label]) => (
           <a key={anchor} href={`#${anchor}`}>
             {label}

@@ -59,7 +59,7 @@ export function CoursePublish({
         />
         <CheckField
           path="outcomeCompleteAttested"
-          label="The promised instruction and learning outcomes are complete."
+          label="All lessons and listed learning outcomes are complete."
           required
           checked={data.outcomeCompleteAttested}
           change={outcomeCompleteAttested =>

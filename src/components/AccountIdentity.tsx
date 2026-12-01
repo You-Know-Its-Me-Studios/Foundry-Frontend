@@ -14,7 +14,7 @@ import styles from "./AccountIdentity.module.css";
 /** What a member needs ready before the camera opens. */
 const NEEDS = [
   "A valid government-issued photo ID",
-  "A device camera that is uncovered and working",
+  "A working, uncovered camera",
   "To take photos of your ID and a quick live selfie check"
 ];
 interface Verification {

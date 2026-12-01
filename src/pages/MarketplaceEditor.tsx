@@ -1116,8 +1116,9 @@ export function MarketplaceEditor() {
                     <UsageWarnings metric="products" />
                     {!promotionMembership.data?.features["storefront-promotions"] && (
                       <p>
-                        Create and edit product bundles with Pro. Published bundles and buyer rights
-                        are preserved. <UpgradeLink feature="storefront-promotions" />
+                        Upgrade to Pro to create and edit product bundles. Existing published
+                        bundles and buyer access stay intact.{" "}
+                        <UpgradeLink feature="storefront-promotions" />
                       </p>
                     )}
                     {all.data?.items
@@ -1333,8 +1334,9 @@ export function MarketplaceEditor() {
               <section className="panel">
                 <h2>Delete Product</h2>
                 <p className="muted">
-                  Removes the product, its releases and its files for good. If anyone has bought or
-                  claimed it, it keeps its record for them and can be delisted instead.
+                  Permanently deletes this product, its releases, and its files. If anyone has
+                  bought or claimed it, you can't delete it; delist it instead so existing buyers
+                  keep access.
                 </p>
                 <div className="actions">
                   <button className="button danger" onClick={() => setConfirm("delete")}>
@@ -1349,7 +1351,7 @@ export function MarketplaceEditor() {
       {discard && (
         <Confirm
           title="Discard Product Changes?"
-          body="Unsaved product details will return to the current saved revision. Uploaded release files and saved changes remain."
+          body="Unsaved edits will revert to your last saved draft. Uploaded release files and saved changes won't be affected."
           confirmLabel="Discard Changes"
           onClose={() => setDiscard(false)}
           onConfirm={async () => {
@@ -1380,7 +1382,7 @@ export function MarketplaceEditor() {
                 }`
               : confirm === "delete"
                 ? "The product, its releases and its files are removed for good. This can't be undone."
-                : "New acquisitions stop. Existing acquired rights remain; uncharged preorder commitments are canceled."
+                : "New purchases and free claims will stop. Existing buyers keep their access, and uncharged preorders will be canceled."
           }
           confirmLabel={
             confirm === "publish"

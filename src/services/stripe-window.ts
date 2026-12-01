@@ -50,7 +50,7 @@ export async function openStripeWindow(
       url.password ||
       !(url.hostname === "stripe.com" || url.hostname.endsWith(".stripe.com"))
     )
-      throw new Error("The Stripe destination is unavailable. Please try again.");
+      throw new Error("The Stripe setup link isn't available. Please try again.");
     tab.location.replace(url.href);
   } catch (error) {
     if (!tab.closed) {

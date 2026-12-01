@@ -90,7 +90,7 @@ export function UpgradeLink({
               )
             )
               throw new Error(
-                "Draft storage is unavailable. Save your work before opening pricing."
+                "We couldn't auto-save your draft. Save your work before opening pricing."
               );
             preserve?.();
           } catch (cause) {
@@ -124,7 +124,7 @@ export function FeatureGate({ feature, children }: { feature: FeatureId; childre
     <section className="panel membership-lock">
       <h2>{definition?.title}</h2>
       <p>{definition?.description}</p>
-      <p>Your saved work stays in place.</p>
+      <p>Your saved work won't be lost.</p>
       <UpgradeLink feature={feature} />
     </section>
   );
@@ -280,13 +280,13 @@ export function MembershipChangeButton({
               : "Allowances are issued monthly."}
           </p>
           <p>
-            No immediate charge or second subscription. New benefits begin only after the next
-            renewal payment is confirmed.
+            You won't be charged today or billed twice. Your new plan starts after your next
+            renewal payment goes through.
           </p>
           {preview.prepared ? (
             <p role="status">
-              Your requested change is prepared for renewal.{" "}
-              <Link to={safeTaskReturn(returnTo)}>Return to your task</Link> ·{" "}
+              Your plan change is scheduled for your next renewal.{" "}
+              <Link to={safeTaskReturn(returnTo)}>Go back</Link> ·{" "}
               <Link to="/workspace/billing?tab=plan">Billing and cancellation</Link>
             </p>
           ) : (

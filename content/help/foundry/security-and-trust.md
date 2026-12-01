@@ -4,24 +4,24 @@ description: "How Package X-Ray inspects uploaded files, how Proofline is earned
 keywords: [security, trust, safety, malware, file inspection, scanning, stripe, payments, status, vulnerability, proofline, package x-ray]
 ---
 
-This page explains how Package X-Ray inspects uploaded files, how Proofline is earned, and how Foundry isolates downloads, processes payments, and protects member accounts and identity verification data.
+Foundry inspects uploaded files with Package X-Ray, verifies creator activity through Proofline, isolates downloads, processes payments through Stripe, and protects accounts and identity verification data.
 
 ## Automated File Inspection & Isolated Delivery
 
 Every file uploaded to Foundry, Alloy, Courses or the Marketplace passes automated file inspection and a known-threat check before it becomes downloadable, and each Marketplace release file gets a [Package X-Ray](#package-xray) summary. Files that fail inspection or trigger a threat detection are quarantined and blocked from distribution.
 
-Approved downloads are served from isolated Cloudflare R2 delivery origins using short-lived, signed access links. For ZIP packages where the creator turns on the preview, buyers can inspect the file list and README in the browser, in the product page's **Package X-Ray: Files & README** section, before downloading anything to their machine.
+Approved downloads are served from isolated Cloudflare R2 delivery origins using short-lived, signed access links. When a seller enables previews on a ZIP package, buyers can view its file list and README in the product page's **Package X-Ray: Files & README** section before downloading.
 
 ## Package X-Ray {#package-xray}
 
-Package X-Ray inspects every Marketplace release file before anyone can download it. It reads files without running them: archives are opened within fixed size and file-count limits, and binaries and PDFs are examined as data. Nothing in a package is executed.
+Package X-Ray inspects every Marketplace release file before anyone can download it. It inspects files statically without executing them: archives are opened within fixed size and file-count limits, and binaries and PDFs are read only as data.
 
 Each file's Package X-Ray card shows buyers:
 
 - **Source Readability**: whether it holds readable source or compiled binaries, broken down by file extension, and whether obfuscated or heavily minified code was found.
-- **Network Footprint**: the public hostnames the package names, so you can see where it may connect.
+- **Network Footprint**: public hostnames referenced in the package.
 - **System Touchpoints**: the kinds of system access its code refers to: shell execution, filesystem writes, system or registry configuration, and environment or credential paths.
-- **Cryptographic Integrity**: its SHA-256 checksum, so a download can be checked against it.
+- **Cryptographic Integrity**: the file's SHA-256 checksum for download verification.
 - **Publisher Trust**: whether the seller has earned Proofline or verified their identity, and how many products they have shipped on Foundry.
 - A **Files & README** preview of the package, when the seller turns it on.
 
@@ -41,7 +41,7 @@ The green Proofline mark appears on a member's Profile, Storefront and Package X
 3. **Real traction.** 5 unique members across your work through purchases, free claims, downloads or course enrollments, or 1 accepted team role on a public project.
 4. **Complete profile in good standing.** A profile photo and bio, and no active restriction on the account.
 
-Proofline is computed automatically from platform activity each time it is shown. It cannot be bought, requested or edited by hand, and it is removed on its own if a milestone stops holding, such as when an account's standing changes. Track your progress in [Profile Settings](/workspace/settings?tab=profile), and read [Profiles and Proofline](/help/foundry/profiles-and-proofline) for exactly what counts toward each milestone.
+Proofline is computed automatically from platform activity each time it is shown. It cannot be bought, requested, or edited manually, and it is removed automatically if you no longer meet any requirement, such as after an account restriction. Track your progress in [Profile Settings](/workspace/settings?tab=profile), and read [Profiles and Proofline](/help/foundry/profiles-and-proofline) for exactly what counts toward each milestone.
 
 ## Direct Stripe Payments & Zero Payout Holds
 
@@ -55,7 +55,7 @@ Passwords are stored as salted hashes, and application sessions use HTTP-only co
 
 Authentication endpoints and anonymous free downloads are protected by Cloudflare Turnstile and rate limiting to block automated credential stuffing and download abuse.
 
-## Privacy-First Identity Verification
+## Identity Verification Privacy {#privacy-first-identity-verification}
 
 Paid selling requires government-ID verification handled by Didit. Foundry receives only the verification decision and check references, never your ID images, selfie or face data. Didit destroys captured verification images and biometric data within 30 days. See the [Biometric Data Policy](/biometric-data-policy) for full details, and [Identity Verification](/help/foundry/identity-verification) for how to verify. A verified identity is also the first [Proofline](#proofline) milestone.
 

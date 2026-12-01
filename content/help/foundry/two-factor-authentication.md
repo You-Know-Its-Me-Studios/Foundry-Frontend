@@ -42,7 +42,7 @@ After you sign in with your password, Google or GitHub, the **Verify Your Sign-I
 
 A [passkey](/help/foundry/passkeys) sign-in skips this screen: your device already verified you, so Foundry does not ask for a code.
 
-To use a recovery code instead, choose **Use a recovery code**. Choose **Cancel Sign-In** to stop. The sign-in request expires after five minutes. If it does, choose **Return to Sign In** and sign in again.
+Select **Use a recovery code** if you don't have your authenticator handy. Sign-in requests expire after five minutes; if yours times out, select **Return to Sign In** and try again.
 
 ## Confirming It's You
 

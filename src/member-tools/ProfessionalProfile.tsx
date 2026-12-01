@@ -109,8 +109,7 @@ export function ProfessionalProfile({ profile }: { profile: Profile }) {
         onClose={() => setOpen(false)}
       >
         <p>
-          Choose what to include. The preview shows what your files will contain. Files are created
-          on this device and are not uploaded.
+          Choose what to include. Resume files are generated on your device and never uploaded.
         </p>
         <div className="resume-converter" data-clarity-mask="true">
           <div className="resume-options">

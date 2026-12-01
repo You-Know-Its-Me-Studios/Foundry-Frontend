@@ -34,7 +34,7 @@ export const listingMetadata: Record<string, { title: string; description: strin
   "/learning/challenges": {
     title: "Coding & Game Dev Practice Challenges",
     description:
-      "Self-paced practice challenges for game and software developers. Fix, harden and ship real code on your own schedule. No deadlines."
+      "Self-paced coding and game dev challenges. Work through real bugs and features on your own schedule, with no deadlines."
   }
 };
 export const LISTING_PATHS = Object.keys(listingMetadata);

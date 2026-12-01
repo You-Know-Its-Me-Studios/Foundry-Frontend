@@ -4,7 +4,7 @@ description: "Edit your Foundry profile, choose who can see it, add work samples
 keywords: [profile, visibility, portfolio, work samples, availability, badge, proofline approved, verified, block]
 ---
 
-Your profile is how people on Foundry and Alloy see you: your work, skills, experience and availability. Its Proofline section adds proof that Foundry counts from its own records, so nobody can type it in. You edit everything in [Profile Settings](/workspace/settings).
+Your profile displays your work, skills, experience, and availability across Foundry and Alloy. The Proofline section lists milestones verified directly from Foundry's records. You edit everything in [Profile Settings](/workspace/settings).
 
 ## Edit Your Profile
 
@@ -18,9 +18,9 @@ Profile Settings is split into five sections:
 | Availability | Availability, weekly hours, working days and calls, time zone, project interests and What I'm Open To |
 | Privacy & Visibility | Who can discover your profile, whether to show your time zone, and blocked people |
 
-Choose **Save Changes** when you're done, or **Reset** to discard your edits. **View Profile** opens your profile as others see it. If you try to leave with unsaved changes, Foundry asks whether to save first.
+Use **View Profile** to preview your page, **Save Changes** to save, or **Reset** to discard edits. Foundry warns you before leaving with unsaved changes.
 
-Self-reported details stay self-reported. Tool proficiency is self-assessed, and a contribution a collaborator confirms identifies that particular work rather than certifying every skill on your profile.
+Tool proficiency is self-assessed. Confirmed contributions verify only that specific project work, not every skill listed on your profile.
 
 ## Who Can See Your Profile
 
@@ -36,17 +36,17 @@ When you change a private profile to Signed-In Users or Public, Foundry asks for
 - A bio of 20 to 12,000 characters.
 - At least one discipline, or a work sample.
 
-Choose **Preview & Publish Profile**, review the preview, then choose **Publish Profile**, or **Continue Editing** to make changes. If something needs fixing, **Edit Highlighted Fields** takes you back to it.
+Select **Preview & Publish Profile** to review your page before selecting **Publish Profile**. If required fields are missing, use **Edit Highlighted Fields** to return and fix them.
 
 ## Availability and What I'm Open To
 
 Set your **Availability** to Open to Projects, Limited Availability or Unavailable, and add your weekly hours. **Working Days & Calls** and working hours tell people when you're reachable. A listed time zone does not promise call availability.
 
-**What I'm Open To** lists the compensation and professional opportunities you'll consider, so project owners know which arrangements to offer.
+Use **What I'm Open To** to list the compensation models and professional opportunities you'll consider.
 
 ## Proofline on Your Profile
 
-The Proofline section at the top of your profile lists milestones Foundry counted from its own records. Only milestones you've reached are listed, so a new profile shows nothing rather than zeros.
+The Proofline section at the top of your profile displays milestones verified by Foundry. Unreached milestones stay hidden, so new profiles don't show zero counts.
 
 | Fact | What it counts |
 | --- | --- |
@@ -65,7 +65,7 @@ Below it, **Shipped on Foundry** lists your most recent live products and course
 
 ## Earn Proofline Approved
 
-Proofline Approved is Foundry's green approval mark. You earn it automatically while all four milestones hold:
+Proofline Approved is Foundry's green verification badge. You earn it automatically once you meet all four requirements:
 
 | Milestone | What counts |
 | --- | --- |
@@ -76,11 +76,11 @@ Proofline Approved is Foundry's green approval mark. You earn it automatically w
 
 For traction, your own account never counts, each member counts once however many of your things they get, and downloads without an account, previews and demos don't count.
 
-Proofline can't be bought, requested or edited by hand. It is removed on its own if a milestone stops holding, for example if you unpublish all your work or your account's standing changes. [Security & Trust](/help/foundry/security-and-trust#proofline) has the official summary.
+Proofline can't be bought, requested, or edited manually. The badge is removed automatically if you no longer meet a requirement, such as unpublishing all your work or receiving an account restriction. [Security & Trust](/help/foundry/security-and-trust#proofline) has the official summary.
 
 ## Track Your Progress
 
-The **Proofline Progress** card sits at the top of the Profile section of Profile Settings. It shows how many of the four milestones are complete and what's missing, with a link to fix each one: **Verify Identity**, **Publish Work** or **Edit Profile**. Once you've earned it, the card reads **Proofline Approved**.
+Track your milestones in the **Proofline Progress** card at the top of Profile Settings. It links directly to incomplete steps (**Verify Identity**, **Publish Work**, or **Edit Profile**) and updates to **Proofline Approved** once all four are met.
 
 Your progress is private. Other people only ever see whether you've earned Proofline, never your milestones or your account standing.
 

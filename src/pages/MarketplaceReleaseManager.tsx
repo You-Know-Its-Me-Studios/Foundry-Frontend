@@ -180,8 +180,8 @@ export function ReleaseManager({
         {publicationConflict && (
           <div className="notice" role="status">
             <p>
-              The saved release changed before publication. Your editor text is preserved. Reload
-              its current saved files and revision, review them, and choose Publish or Schedule
+              This release was updated elsewhere before you published. Your unsaved edits are still
+              here. Reload the latest version, review the files, and try publishing or scheduling
               again.
             </p>
             <button
@@ -219,7 +219,7 @@ export function ReleaseManager({
             ))}
           </select>
         </Field>
-        <p className="small muted">Published releases retain their recorded files and version.</p>
+        <p className="small muted">Published releases can't be edited.</p>
         {detail.pages?.releases && (
           <PageNavigation
             {...detail.pages.releases}
@@ -245,8 +245,8 @@ export function ReleaseManager({
         >
           {selected && selected.state !== "draft" && (
             <p className="info-box">
-              This published release retains its recorded version and files. Select New Draft
-              Release to prepare another version.
+              This release is already published and can't be edited. Select New Draft Release to
+              create a new version.
             </p>
           )}
           <fieldset
@@ -521,8 +521,8 @@ export function ReleaseManager({
                     />
                     <strong>Replace Previous Release</strong>
                     <span>
-                      Frees old release files from your storage limit. Existing buyers keep any
-                      contractually required downloads.
+                      Frees old release files from your storage limit. Existing buyers keep access
+                      to any downloads included with their purchase.
                     </span>
                   </label>
                   <label className="market-pricing-card" data-selected={!replacePrevious}>
@@ -595,8 +595,8 @@ export function ReleaseManager({
         )}
         {selected && selected.state !== "draft" && (
           <section className="commerce-published-files">
-            <h3>Recorded Release Files</h3>
-            {details.loading && <SectionLoader label="Loading recorded files…" />}
+            <h3>Release Files</h3>
+            {details.loading && <SectionLoader label="Loading release files…" />}
             {!details.loading &&
               !details.error &&
               details.data &&
@@ -632,7 +632,7 @@ export function ReleaseManager({
                   </article>
                 ))
               ) : (
-                <p>No recorded files are available.</p>
+                <p>No files in this release.</p>
               ))}
           </section>
         )}
@@ -689,8 +689,8 @@ export function ReleaseManager({
             title={confirm.scheduled ? "Schedule This Release?" : "Publish This Full Release?"}
             body={
               product.releaseState === "preorder"
-                ? "This must fulfil the promised product. Publishing the full release begins eligible preorder charging; demos and placeholders cannot fulfil commitments."
-                : "Validated files become available to eligible buyers under their purchased update policy."
+                ? "This release must include the full product you promised, not a demo or placeholder. Publishing it will start charging preorder buyers."
+                : "Approved files will become available to buyers whose purchase includes this update."
             }
             confirmLabel={confirm.scheduled ? "Schedule Release" : "Publish Full Release"}
             onClose={() => setConfirm(undefined)}

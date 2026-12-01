@@ -1,7 +1,7 @@
 export const homeCopy = {
   headline: "Find a teammate for the project you're already building.",
   introduction:
-    "Inspect real builds, scoped roles, and explicit contribution terms before you commit. Collaborate in Alloy workspaces with shared context and decision anchors, publish instant browser builds on Foundry Play, and keep verifiable release credit on your profile.",
+    "Review live builds, open roles, and clear terms before you join. Work together in Alloy, publish browser builds on Foundry Play, and get verified credit on your profile when you ship.",
   description:
-    "Find teammates for indie games, dev tools, and software projects on Foundry. Inspect real work before committing, collaborate in Alloy, and publish playable browser builds on Foundry Play."
+    "Find teammates for indie games, dev tools, and software on Foundry. Work together in Alloy and publish browser builds on Foundry Play."
 };

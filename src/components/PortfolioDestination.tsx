@@ -73,13 +73,13 @@ export function PortfolioDestination({
         )}
       </div>
       <p>
-        Choose one active destination: a Foundry-created presentation or a link to your existing
-        portfolio. Saved drafts and previous presentations stay available to manage.
+        Choose where your portfolio link goes: a Foundry portfolio page or your own website. Your
+        drafts and older pages stay saved.
       </p>
       {value?.selectionRequired && (
         <p className="info-box">
-          More than one previous destination is available. Choose explicitly which one should be
-          active; Foundry will not choose a winner or delete the others.
+          You have more than one saved portfolio. Pick which one to make active. Nothing else will
+          be deleted.
         </p>
       )}
       {state.loading && !value && <SectionLoader label="Loading Portfolio Destination…" />}
@@ -121,7 +121,7 @@ export function PortfolioDestination({
             <Field
               label="External Portfolio URL"
               required
-              hint="Foundry opens this website as a link. It does not copy or host the website."
+              hint="Visitors will be sent directly to this URL."
             >
               <input
                 type="url"
@@ -161,8 +161,8 @@ export function PortfolioDestination({
                 </select>
               </Field>
               <p className="small muted">
-                A selected draft uses your Foundry profile publicly until the presentation is
-                eligible and published. Choosing it does not publish it or grant a paid benefit.
+                Until you publish this draft, visitors will see your Foundry profile instead.
+                Selecting a draft won't publish it or add paid benefits.
               </p>
             </>
           )}
@@ -181,8 +181,8 @@ export function PortfolioDestination({
           {task.error?.code === "CONFLICT" && (
             <div className="info-box">
               <p>
-                Your choice and URL are preserved. Review the latest saved destination before
-                replacing it.
+                Your unsaved changes are still here. Check the latest saved setting before replacing
+                it.
               </p>
               <button type="button" className="button subtle" onClick={() => setReload(true)}>
                 Review Saved Destination
@@ -204,7 +204,7 @@ export function PortfolioDestination({
       {reload && (
         <Confirm
           title="Reload the Saved Portfolio Destination?"
-          body="This replaces your unsaved destination choice and URL with the current saved values. Your saved presentations and accepted history are preserved."
+          body="This replaces your unsaved changes with your currently saved setting. Your saved portfolio pages and history won't be affected."
           intent="neutral"
           confirmLabel="Reload Saved Destination"
           onClose={() => setReload(false)}
@@ -219,7 +219,7 @@ export function PortfolioDestination({
       {blocker.state === "blocked" && (
         <Confirm
           title="Leave Unsaved Portfolio Changes?"
-          body="Your new destination choice or URL has not been saved. The saved destination remains active."
+          body="Your changes haven't been saved, so your current portfolio link will stay active."
           confirmLabel="Leave Without Saving"
           onClose={() => blocker.reset()}
           onConfirm={async () => {

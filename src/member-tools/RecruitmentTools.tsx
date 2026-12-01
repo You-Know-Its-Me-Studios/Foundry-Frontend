@@ -58,9 +58,8 @@ export function RecruitmentCardTools({ projectId }: { projectId: string }) {
     <details className="member-tools">
       <summary>Live Recruitment Card</summary>
       <p>
-        Use this public card on a README or website. Private, hidden, closed or unavailable projects
-        show an unavailable card. External image proxies, including GitHub, can delay image
-        refreshes.
+        Embed this card on a README or website. Private or closed projects display an unavailable
+        card, and sites like GitHub may cache updates briefly.
       </p>
       <DataState
         loading={state.loading}
@@ -96,7 +95,7 @@ export function RecruitmentCardTools({ projectId }: { projectId: string }) {
                 </button>
               </div>
             ))}
-            <a href={state.data.destination}>View Recruitment Destination</a>
+            <a href={state.data.destination}>View Recruitment Page</a>
           </>
         )}
       </DataState>

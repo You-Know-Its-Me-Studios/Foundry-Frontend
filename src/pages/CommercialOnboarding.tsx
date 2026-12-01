@@ -13,7 +13,7 @@ export function CommercialOnboardingPage() {
   if (!commercial && !scope) return (
     <div className="container narrow section form-stack">
       <h1>Commercial Onboarding</h1>
-      <p>Choose the capability you want. Free collaboration and genuinely free product publishing do not require this setup.</p>
+      <p>Choose what you want to set up. Free collaboration and free products don't need this.</p>
       <Link className="button" to="?capabilities=commercial">Commercial Access</Link>
       <Link className="button" to="?capabilities=marketplace">Paid Marketplace Selling</Link>
       <Link className="button" to="?capabilities=commercial,marketplace">Commercial Access and Paid Selling</Link>

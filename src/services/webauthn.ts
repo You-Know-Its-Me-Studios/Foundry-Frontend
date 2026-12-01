@@ -27,7 +27,7 @@ function promptError(error: unknown, creating: boolean) {
         ? "No passkey was created. The request was canceled or timed out."
         : "Passkey sign-in was canceled or timed out."
     );
-  if (name === "SecurityError") return new Error("Passkeys are not available at this address.");
+  if (name === "SecurityError") return new Error("Passkeys aren't available on this site.");
   return new Error(
     creating
       ? "Your device could not create a passkey. Try again or use another device."

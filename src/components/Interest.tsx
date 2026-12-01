@@ -88,7 +88,7 @@ export function InterestAction({
             </Field>
             <ErrorBox error={task.error} />
             <p className="small muted">
-              Interest messages are free. Project applications are not open in this recruitment state.
+              Interest messages are free. This project isn't accepting formal applications right now.
             </p>
             <button className="button" disabled={task.pending}>
               {"Express Interest"}
@@ -138,13 +138,13 @@ function InterestListBody({
       (direction === "all" ||
         (direction === "outgoing" ? e.personId === person.id : e.personId !== person.id))
   );
-  if (state.loading) return <SectionLoader label="Loading Expressions of Interest…" />;
+  if (state.loading) return <SectionLoader label="Loading interest messages…" />;
   if (state.error && !items.length)
     return (
       <>
         <ErrorBox error={state.error} />
         <button type="button" className="button subtle" onClick={() => void state.refresh()}>
-          Retry Expressions of Interest
+          Reload interest messages
         </button>
       </>
     );
@@ -152,7 +152,7 @@ function InterestListBody({
     return (
       <Empty
         title="No Interest Messages Yet"
-        body="Free interest messages to interest-only projects will appear here."
+        body="Your interest messages will appear here."
         action={
           (
             <Link className="button" to="/projects?recruitments=interest">

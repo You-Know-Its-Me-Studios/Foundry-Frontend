@@ -38,8 +38,8 @@ export function SuggestedPrepEditor({
     <div className={styles.prepPicker}>
       <span className="field-label">Suggested Prep (Optional)</span>
       <p className="small muted">
-        Recommend up to three published Challenges that prepare someone for this role. Applying
-        never requires them.
+        Recommend up to three published Challenges to help candidates prepare. They're never
+        required to apply.
       </p>
       {value.length > 0 && (
         <ul className={styles.prep}>
@@ -150,7 +150,7 @@ export function ApplicantPrep({ applicantId, ids }: { applicantId: string; ids?:
           </ul>
         ) : (
           <p className="small muted">
-            No showcased solutions to this role's Suggested Prep. Applying never requires them.
+            No showcased Suggested Prep solutions yet. Completing them isn't required to apply.
           </p>
         ))}
     </>

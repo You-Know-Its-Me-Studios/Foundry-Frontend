@@ -80,8 +80,8 @@ export function ContributionTarget({
       </div>
       {required && (
         <p>
-          The request will link the contribution's current iteration. Later iterations will not
-          change the requested review target.
+          This links the current iteration. Newer iterations won't change what you asked people to
+          review.
         </p>
       )}
     </>

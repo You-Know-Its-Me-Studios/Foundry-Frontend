@@ -84,9 +84,8 @@ export function ReceiptVerification() {
               <dd className={styles.digest}>{receipt.digest}</dd>
             </dl>
             <p className="muted small">
-              Foundry signs each receipt when a project owner accepts an Iteration. The content
-              fingerprint identifies the exact Iteration that was accepted. The work itself stays
-              private to the project.
+              Foundry signs a receipt when a project owner accepts an Iteration, with a content
+              fingerprint for that exact version. Project files remain private.
             </p>
           </section>
         )}

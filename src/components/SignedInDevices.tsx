@@ -110,7 +110,7 @@ export function SignedInDevices() {
               ))}
             </ul>
           ) : (
-            <p>No active browser sessions are available on this page.</p>
+            <p>No active sessions on this page.</p>
           )}
           <div className="actions">
             {page > 1 && (
@@ -144,10 +144,7 @@ export function SignedInDevices() {
       >
         Sign Out of All Devices
       </button>
-      <p className="small muted">
-        Sign Out affects this browser only. Sign Out of All Devices affects this account
-        everywhere.
-      </p>
+      <p className="small muted">Signs you out on every browser and device.</p>
       {confirm && (
         <Modal
           title="Sign Out of All Devices?"
@@ -155,11 +152,7 @@ export function SignedInDevices() {
             if (!task.pending) setConfirm(false);
           }}
         >
-          <p>
-            This signs this account out of Foundry, Alloy and shared sign-in on
-            every device, including this one. Your content and purchases remain available after
-            signing in again.
-          </p>
+          <p>This signs you out of Foundry and Alloy on every device, including this one.</p>
           <ErrorBox error={task.error} />
           <div className="actions">
             <button

@@ -222,7 +222,7 @@ class UploadManager {
         job.entry.error =
           error instanceof Error
             ? error.message
-            : "The file uploaded, but could not be added to its destination. Reopen the destination to try again.";
+            : "The file uploaded, but couldn't be attached here. Reopen the page and try again.";
         this.publish();
       }
     }
@@ -285,7 +285,7 @@ class UploadManager {
           "rejected"
         ].includes(record?.state || "")
       )
-        throw new Error("The server has not finalized this upload. Retry to recover its result.");
+        throw new Error("This upload didn't finish processing. Try again to check its status.");
       job.entry.result = value;
       job.resolve(value);
       if (inspectionBlocked(record)) {
@@ -304,7 +304,7 @@ class UploadManager {
       } else {
         job.entry.status = "Failed";
         job.entry.error =
-          "The file status could not be confirmed. Your upload is saved; check its status again.";
+          "We couldn't confirm the file's status. Your upload is saved, so try checking again.";
         this.publish();
       }
       window.dispatchEvent(
@@ -373,8 +373,8 @@ class UploadManager {
         job.entry.status = "Failed";
         job.entry.error =
           result.processingAvailable === false
-            ? "Inspection is unavailable. Your upload is saved; check its status again later."
-            : "Inspection has not completed. Your upload is saved; check its status again.";
+            ? "File inspection is unavailable right now. Your upload is saved, so check back later."
+            : "File inspection is still running. Your upload is saved, so check again in a moment.";
         this.publish();
         return;
       }

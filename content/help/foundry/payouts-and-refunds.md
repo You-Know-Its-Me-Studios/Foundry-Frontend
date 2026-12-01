@@ -4,7 +4,7 @@ description: "How paid Marketplace sales reach the seller's Stripe account, what
 keywords: [payout, stripe, refund, dispute, chargeback, platform fee, tax, merchant of record, escalate, refund policy, preorder cancellation]
 ---
 
-Paid Marketplace sales are charged directly on the seller's own Stripe account. This article explains how the money moves, how refund policies work, and how buyers request and sellers issue refunds.
+Paid Marketplace sales are charged directly through the seller's Stripe account, where payouts, taxes, and refunds are processed.
 
 ## How Paid Sales Work
 
@@ -29,7 +29,7 @@ Every paid product uses one of two Foundry refund policies, shown on the product
 
 | Policy | Change-of-mind refunds |
 | --- | --- |
-| 14-day window, before download or play | Within 14 calendar days after the full product becomes available to you, as long as you haven't requested and received full-product access. Not offered after access. |
+| 14-day window, before download or play | Available within 14 calendar days after the full product is released, as long as you haven't downloaded or played it yet. |
 | 14 Days With Reviewed Exceptions | The same 14-day window. After access, the seller may review an individual request; an exception isn't guaranteed. |
 
 Under both policies, waiting for a preorder doesn't use up the window, and a preview or demo isn't full-product delivery. Remedies for nondelivery, faults, material misrepresentation, duplicate charges and mandatory consumer rights are separate from either policy.
@@ -41,7 +41,7 @@ Before you download a paid file, you confirm that you're requesting immediate di
 1. In [Your Library](/workspace/library), open Orders & Preorders and choose Support or Refund Request on the order.
 2. Choose Refund Request as the Request Type, add a subject and details, and choose Submit Request.
 
-The request goes to the seller. If an ordinary request still has no substantive reply seven calendar days after your last message, you can choose Escalate to Foundry. Fraud, safety, security, rights and wrong rating reports can go to Foundry straight away; see [Reporting and Moderation](/help/foundry/reporting-and-moderation).
+The request goes to the seller. If the seller hasn't given a real reply within 7 calendar days of your last message, choose **Escalate to Foundry**. Fraud, safety, security, rights, and wrong-rating reports can go straight to Foundry; see [Reporting and Moderation](/help/foundry/reporting-and-moderation).
 
 A refund is complete only when Stripe confirms it. A full refund of a product removes your access to it; a partial refund leaves your access in place.
 
@@ -61,4 +61,4 @@ Your responsibilities for refunds, disputes and chargebacks are set out in the [
 
 ## Disputes
 
-Disputes and chargebacks are handled in your Stripe Dashboard. While a dispute is reviewed, Foundry may suspend access to the products involved. There's no promised outcome.
+Disputes and chargebacks are handled in your Stripe Dashboard. While a dispute is under review, Foundry may suspend access to the affected products, and dispute outcomes aren't guaranteed.

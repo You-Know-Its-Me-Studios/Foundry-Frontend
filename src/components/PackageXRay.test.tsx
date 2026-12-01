@@ -129,7 +129,7 @@ it("limits a clean result to the scanned text when large files were read only in
     )
   );
   await render();
-  expect(host.textContent).toContain("Partial scan: large text files were read only in part");
+  expect(host.textContent).toContain("Partial scan: only the first 512 KB of each text file");
   expect(host.textContent).toContain("No outbound URLs detected in scanned text");
   expect(host.textContent).toContain("No system touchpoints detected in scanned text");
   expect(host.textContent).toContain("100% readable source");
@@ -140,7 +140,7 @@ it("waits for a summary still being generated and reads it again on request", as
   mocks.getProductXRay.mockResolvedValue(product([file({ xray: undefined, sha256: undefined })]));
   await render();
   expect(host.querySelector('[role="status"]')?.textContent).toBe(
-    "Static inspection summary is generating. Refresh in a moment."
+    "Package X-Ray is still generating. Refresh in a moment."
   );
   expect(host.textContent).not.toContain("Source Readability");
   expect(host.textContent).toContain("No SHA-256 checksum is recorded for this file.");

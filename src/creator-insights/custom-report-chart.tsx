@@ -505,7 +505,7 @@ export function ReportChart({
     try {
       chart.current = lib.init(host.current, undefined, { renderer: "canvas" });
     } catch {
-      setError("Chart could not initialize.");
+      setError("Couldn't load the chart.");
       return;
     }
     const resize = () => chart.current?.resize();
@@ -526,7 +526,7 @@ export function ReportChart({
     try {
       chart.current.setOption(option, true);
     } catch {
-      setError("Chart could not render.");
+      setError("Couldn't display the chart.");
     }
   }, [option, ready]);
   const exportImage = () => {
@@ -600,7 +600,7 @@ export function ReportChart({
         </div>
       ) : preview.coverage.status === "unavailable" || !hasValues ? (
         <p className="custom-report-chart-message" style={{ height, minHeight: height }}>
-          {preview.coverage.note || "No recorded results for this report."}
+          {preview.coverage.note || "No results for this report."}
         </p>
       ) : (
         <div className="foundry-loader-overlay-host">

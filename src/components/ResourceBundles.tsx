@@ -57,7 +57,7 @@ export function ResourceBundles() {
                   })
                 }
               >
-                Withdraw Bundle Inclusion
+                Remove from Bundle
               </button>
             )}
           </article>

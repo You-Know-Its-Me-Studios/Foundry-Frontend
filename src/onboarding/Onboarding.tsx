@@ -557,7 +557,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
         body="A few details to help you get started."
         actions={
           <Link className="text-link" to={next}>
-            Return to Your Destination
+            Back to previous page
           </Link>
         }
       />
@@ -643,7 +643,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
                     void authClient
                       .resend(next)
                       .then(
-                        () => setFeedback("Verification email accepted for delivery."),
+                        () => setFeedback("Verification email sent. Check your inbox."),
                         cause => setError(cause)
                       )
                       .finally(() => setSaving(false));
@@ -690,12 +690,7 @@ function SetupForm({ initialState }: { initialState: SetupState }) {
               refresh={() => setup.refresh({ background: true, reportError: true })}
             />
           )}
-          {step === "finish" && (
-            <p>
-              Your details are ready. Finish setup to get started. Your home page has optional
-              suggestions based on your goals.
-            </p>
-          )}
+          {step === "finish" && <p>You're all set. Finish setup to head to your home page.</p>}
           <ErrorBox error={error || setup.error} />
         </section>
       </div>

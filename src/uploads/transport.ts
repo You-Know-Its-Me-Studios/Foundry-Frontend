@@ -29,7 +29,7 @@ export function putUploadPart(
       if (xhr.status >= 200 && xhr.status < 300 && etag) {
         progress(data.size);
         resolve(etag);
-      } else reject(new Error("The file part could not be confirmed. Retry the upload."));
+      } else reject(new Error("Part of the upload couldn't be confirmed. Please retry the upload."));
     };
     if (signal.aborted) {
       finish();

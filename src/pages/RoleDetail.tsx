@@ -119,11 +119,11 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
                 <li>
                   {r.trial
                     ? "The owner may offer this role's Scoped Trial first. Its work, hours and compensation are stated above."
-                    : "You can discuss the scope in a project conversation. A trial needs its own stated work and compensation."}
+                    : "You can discuss the scope in chat first. Any trial must list its own tasks and pay."}
                 </li>
                 <li>
-                  If there’s a fit, you’ll receive an offer with explicit terms. Joining the team
-                  requires acceptance of the current revision.
+                  If it's a fit, you'll get a written offer. Accept the latest version to join the
+                  team.
                 </li>
               </ol>
             </section>
@@ -147,7 +147,7 @@ function RoleDetailBody({ project: p, role: r }: { project: Project; role: Role 
             {p.demo && (
               <p className="small muted">
                 {
-                  "Example project: participation follows the recruitment state and account permissions shown here."
+                  "Example project. Whether you can apply depends on this role's status and your account permissions."
                 }
               </p>
             )}
@@ -286,14 +286,14 @@ function ApplicationFields({ role }: { role: Role }) {
           </fieldset>
         ) : (
           <p className="small muted">
-            No public portfolio work sample is required to apply with a written approach. You can{" "}
+            Work samples are optional. You can{" "}
             <Link
               className="text-link"
               to={`/workspace/settings?tab=portfolio&returnTo=${encodeURIComponent(location.pathname + location.search + (location.hash || "#application"))}`}
             >
               add a work sample later
             </Link>{" "}
-            if you want to attach one.
+            if you want.
           </p>
         )}
         <Field label="Working Availability" required>

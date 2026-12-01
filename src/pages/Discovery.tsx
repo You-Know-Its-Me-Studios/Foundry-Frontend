@@ -294,7 +294,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                       PROFICIENCIES.map(([value, label]) => ({ value, label }))
                     )}
                     <MultiSelect
-                      label="Accepted Collaboration Arrangements"
+                      label="Collaboration Types"
                       options={OPENNESS_OPTIONS.map(([value, label]) => ({
                         value,
                         label
@@ -312,7 +312,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
                     </Field>
                     {select(
                       "compensation",
-                      "Preferred Payment Arrangements",
+                      "Preferred Compensation",
                       [...COMPENSATION_KINDS],
                       "Any Arrangement"
                     )}
@@ -660,7 +660,7 @@ export function Discovery({ people = false }: { people?: boolean }) {
               (result.total > 0 || filterCount > 0 || !!params.get("search")) && (
                 <BrowseCreatorPrompt
                   title="Building a dev tool, agent hook, or game?"
-                  body="Start a project to show what exists, then open roles when you're ready for collaborators."
+                  body="Start a project to share what you're building, then open roles when you're ready for collaborators."
                   action={
                     <Link className="button subtle" to="/projects/new">
                       + Start a Project

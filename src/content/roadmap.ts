@@ -78,9 +78,9 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "site-overhaul",
     stage: "shipped",
-    title: "A Calmer Foundry and Alloy That Fit Your Phone",
+    title: "Visual Refresh and Mobile Layout for Foundry and Alloy",
     summary:
-      "A calmer look with distinct light and dark themes, Foundry’s own icon set everywhere, and Google and GitHub sign-in buttons that follow their brand guidelines. Every page fits a phone with larger touch targets, images open full screen with a tap, and cards open from anywhere you click.",
+      "Refreshed light and dark themes, a unified Foundry icon set, and updated Google and GitHub sign-in buttons. Every page now works cleanly on mobile with larger tap targets, tap-to-zoom images, and full-card click targets.",
     area: "Foundry",
     date: "2026-11-25"
   },
@@ -114,9 +114,9 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "foundry-layout",
     stage: "shipped",
-    title: "More Room for Your Work in Foundry",
+    title: "Wider Layouts and Cleaner Workspace Navigation in Foundry",
     summary:
-      "A slimmer header, a workspace sidebar that folds to icons, wider editors and browse pages, calmer cards so projects and products stand out, and clearer agreement and ID verification screens.",
+      "A slimmer header, a collapsible icon sidebar, wider editors and browse pages, simpler project and product cards, and clearer agreement and ID verification screens.",
     area: "Foundry",
     date: "2026-11-22"
   },
@@ -132,9 +132,9 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "alloy-workbench",
     stage: "shipped",
-    title: "A Calmer Alloy With a Stronger Workbench",
+    title: "Cleaner Alloy Layout and Upgraded Workbench",
     summary:
-      "Quieter headers, a collapsible sidebar and a tighter Kanban board. The Workbench compares text, images, audio, spritesheets and 3D models, GitHub activity posts into Rooms, and coding agents can read a Hub’s context with personal read-only tokens.",
+      "Simpler headers, a collapsible sidebar, and a tighter Kanban board. The Workbench compares text, images, audio, spritesheets, and 3D models, GitHub activity posts into Rooms, and coding agents can read Hub context using personal read-only tokens.",
     area: "Alloy",
     date: "2026-11-22"
   },

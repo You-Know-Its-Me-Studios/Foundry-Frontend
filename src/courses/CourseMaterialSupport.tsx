@@ -51,7 +51,7 @@ export function removeBodyFile(body: CourseDocument, id: string): CourseDocument
 export function materialError(cause: unknown) {
   return cause instanceof Error
     ? cause
-    : new Error("The file could not be attached. Your upload is kept; retry the attachment.");
+    : new Error("Couldn't add the file to the course. Your upload is saved, so you can try again.");
 }
 export function useMaterialUploads({
   courseId,
@@ -179,7 +179,7 @@ export function useMaterialUploads({
             : kind === "audio"
               ? ".mp3,.wav,.ogg,.flac"
               : ".png,.jpg,.jpeg,.webp,.gif,.pdf,.zip,.txt,.md,.js,.ts,.py,.json,.csv,.yaml,.yml,.toml,.html,.css,.mp4,.webm,.mp3,.wav,.ogg,.flac",
-      hint: "Each selected file is uploaded, inspected and then attached to this course. Existing uploads are retained if attachment fails.",
+      hint: "Files are scanned after upload before being added to this course. If adding fails, your upload stays saved.",
       ...(initialFiles?.length ? { initialFiles } : {}),
       choose: async files => {
         const id = crypto.randomUUID(),

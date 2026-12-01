@@ -590,7 +590,7 @@ function XRayCard({ xray }: { xray: PlayXRay | null }) {
           <li><span>Readable source</span><span className="play-num">{xray.readableSourceFiles.toLocaleString("en-US")}</span></li>
           <li><span>Binary files</span><span className="play-num">{xray.binaryFiles.toLocaleString("en-US")}</span></li>
           <li><span>Obfuscation</span><span>{xray.obfuscationSuspected ? "Suspected" : "None found"}</span></li>
-          <li><span>Outside addresses named</span><span className="play-num">{xray.outboundHostCount}</span></li>
+          <li><span>External hosts</span><span className="play-num">{xray.outboundHostCount}</span></li>
         </ul>
       ) : (
         <p className="play-muted">No X-Ray summary yet.</p>
@@ -865,7 +865,7 @@ function AccessActionBox({
           </button>
         )}
         <p className="play-muted">
-          15-minute demo, playable without signing in. Paid games are separate online-only browser purchases.
+          Play the 15-minute demo without signing in. Paid games are separate purchases for online-only browser play.
         </p>
         {buying && !isPreview && !purchasePending && (
           <BuyPanel slug={game.slug} gameTitle={game.title} onClose={() => setBuying(false)} />
@@ -906,8 +906,8 @@ function AccessActionBox({
         )}
         <p className="play-muted">
           {demoUsed
-            ? "You've used this game's 15-minute demo. Paid games are separate online-only browser purchases."
-            : "One-time online-only browser purchase. Paid games are separate from Play Pass."}
+            ? "You've used this game's 15-minute demo. Paid games are separate purchases for online-only browser play."
+            : "One-time purchase for online-only browser play. Paid games are separate from Play Pass."}
         </p>
       </div>
     );
@@ -925,10 +925,10 @@ function AccessActionBox({
       <div className="play-access-box">
         <p className="play-note" role="status">
           {freeMeter.guest
-            ? "Your 15 minutes of guest play for this month are used."
+            ? "You've used your 15 minutes of guest play for this month."
             : freeMeter.needsVerification
-              ? "Your unverified monthly play time is used."
-              : "Your monthly free play hours are used."}{" "}
+              ? "You've used this month's play time for unverified accounts."
+              : "You've used your free play hours for this month."}{" "}
           Resets {resetDate}.
         </p>
         <div className="play-access-primary">
@@ -1316,7 +1316,7 @@ export function PlayGamePage() {
             </p>
             <p className="play-muted">
               {game.mobileOnly
-                ? "Built for phones and tablets. It can't be played on a desktop-size screen."
+                ? "Built for phones and tablets. Not playable on desktop."
                 : game.mobileOptimized
                   ? "Playable on desktop browsers and optimized for mobile screens."
                   : "Playable on desktop browsers."}

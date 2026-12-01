@@ -14,7 +14,7 @@ type Share =
       badge: { image: string; width: number; height: number; markdown: string; html: string };
     };
 const reasons = {
-  unpublished: "Publish the project with public visibility to share its badge.",
+  unpublished: "Publish this project publicly to share its badge.",
   "not-recruiting":
     "The badge appears while the project is recruiting publicly. Open a role to share it.",
   sample: "Sample projects do not have a badge."

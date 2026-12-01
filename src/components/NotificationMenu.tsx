@@ -202,7 +202,7 @@ export function NotificationMenu() {
                 disabled={read.markingAll}
                 onClick={() => void read.retry()}
               >
-                Retry read update
+                Retry marking as read
               </button>
             </div>
           )}

@@ -16,7 +16,7 @@ vi.mock("./SellingRequirements", async () => {
   return {
     SellingRequirements: ({ commercial, resume }: { commercial?: boolean; resume: () => Promise<unknown> }) =>
       h("div", { role: "dialog", "data-commercial": String(!!commercial) },
-        h("button", { onClick: () => void resume() }, "Continue Original Action"))
+        h("button", { onClick: () => void resume() }, "Continue"))
   };
 });
 
@@ -98,8 +98,8 @@ it("requires deliberate acceptance and preserves the same attempt after a failed
     });
   const app = await render(createElement(OwnershipTransfers));
   expect(accept).not.toHaveBeenCalled();
-  await act(async () => button("Review Ownership Acceptance").click());
-  expect(host.querySelector("dialog")?.textContent).toContain("does not cancel paid commitments");
+  await act(async () => button("Review Transfer").click());
+  expect(host.querySelector("dialog")?.textContent).toContain("Paid commitments still apply.");
   await act(async () => button("Accept Project Ownership").click());
   expect(host.textContent).toContain("The current proposal changed.");
   expect(host.textContent).toContain("Awaiting Acceptance");
@@ -129,12 +129,12 @@ it("shows the Commercial Access Agreement inline for a paid project, then comple
       return { id: "receipt", projectId: "project", kind: "ownership-transferred", status: "completed", at: incoming.createdAt };
     });
   await render(createElement(OwnershipTransfers));
-  await act(async () => button("Review Ownership Acceptance").click());
+  await act(async () => button("Review Transfer").click());
   await act(async () => button("Accept Project Ownership").click());
   // The confirmation closes and the agreement opens in its place, with no error shown.
   expect(host.querySelector('[data-commercial="true"]')).not.toBeNull();
   expect(host.textContent).not.toContain("Sign the Commercial Access Agreement to take over");
-  await act(async () => button("Continue Original Action").click());
+  await act(async () => button("Continue").click());
   expect(accept).toHaveBeenCalledTimes(2);
   expect(host.textContent).toContain("Accepted");
 });
@@ -150,7 +150,7 @@ it("offers withdrawal only for the actor's pending outgoing proposal and never a
     total: 2
   });
   await render(createElement(OwnershipTransfers), "owner");
-  expect(button("Review Ownership Acceptance")).toBeUndefined();
+  expect(button("Review Transfer")).toBeUndefined();
   expect(
     Array.from(host.querySelectorAll("button")).filter(
       item => item.textContent === "Withdraw Ownership Proposal"
@@ -158,7 +158,7 @@ it("offers withdrawal only for the actor's pending outgoing proposal and never a
   ).toHaveLength(1);
   await act(async () => button("Withdraw Ownership Proposal").click());
   expect(host.querySelector("dialog")?.textContent).toContain(
-    "does not reverse an accepted transfer"
+    "This cancels your pending ownership proposal."
   );
 });
 
@@ -190,7 +190,7 @@ it("keeps departed membership evidence visible without treating it as access to 
     total: 1
   });
   await render(createElement(ProjectMembershipHistory));
-  expect(host.textContent).toContain("does not restore unavailable project access");
+  expect(host.textContent).toContain("A record of projects you left or were removed from.");
   expect(host.textContent).toContain("Historical Project Name");
   expect(host.querySelector('a[href="/workspace/offers/accepted-offer"]')).not.toBeNull();
   expect(host.querySelector('a[href^="/manage/"]')).toBeNull();

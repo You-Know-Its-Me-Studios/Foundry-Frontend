@@ -116,8 +116,8 @@ export function CourseMaterialPicker({
       wide
     >
       <p>
-        Select a previously uploaded file, or upload a new one. Files are added to the course only
-        after inspection and a confirmed save.
+        Pick an existing upload or add a new file. New files are added after scanning finishes and
+        you save.
       </p>
       <UploadDropZone
         compact
@@ -346,7 +346,7 @@ export function CourseOwnedFilePicker({
         if (!active()) return;
         if (Date.now() >= deadline)
           throw new Error(
-            "Inspection is still running. Your file is kept; choose Check File Status to continue waiting."
+            "Still scanning your file. Your upload is saved. Select Check File Status to check again."
           );
         setPhase("Inspecting");
         await new Promise<void>((resolve, reject) => {
@@ -399,8 +399,8 @@ export function CourseOwnedFilePicker({
       feedback={
         <>
           <p className="small muted">
-            Choose a file you own. Files from elsewhere are copied into this course and inspected
-            before attachment; the originals are preserved.
+            Choose a file from your account. Files from outside this course are copied and scanned
+            first, leaving the originals untouched.
           </p>
           {phase && (
             <p role="status">

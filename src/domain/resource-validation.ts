@@ -1,5 +1,5 @@
 export const RESOURCE_FILE_REQUIRED =
-  "Attach a file to this file version or remove the empty file-version entry.";
+  "Attach a file to this version, or remove the empty entry.";
 
 export type ResourceValidationInput = {
   title?: string;
@@ -25,7 +25,7 @@ export function resourceFormErrors(input: ResourceValidationInput, publish: bool
       ? "Describe the resource in at least 30 characters (up to 2,000)."
       : "Keep the summary within 2,000 characters.";
   if (publish && !input.contents?.some((item: string) => item.trim()))
-    fields.contents = "List what downloaders receive in What’s Included.";
+    fields.contents = "List what people get in What's Included.";
   if (publish && !input.thumbnailMediaId)
     fields.thumbnailMediaId = "Add a thumbnail before publishing this resource.";
   if (

@@ -20,7 +20,7 @@ In Alloy, open **Settings**, then **Notifications**. Under **Messages and Mentio
 - **Messages** alerts you to new messages in your direct and group conversations.
 - **Mentions** alerts you when someone mentions you with `@` and your handle.
 
-If the in-app Messages notifications are turned off in Foundry's Notification Preferences, Alloy shows "Message alerts are turned off in your shared Foundry preferences" and sends no message alerts.
+If in-app Messages notifications are turned off in Foundry's Notification Preferences, Alloy sends no message alerts.
 
 ## Hub Alerts
 
@@ -37,16 +37,16 @@ Messages and Mentions still respects the **Messages** and **Mentions** switches 
 
 ## Muting a Conversation or Room
 
-Open a conversation's or Room's settings and choose **Mute Conversation** or **Mute Room**, or type `/mute` in its composer. A muted conversation doesn't alert you. Choose **Unmute Conversation** or **Unmute Room**, or type `/unmute`, to turn alerts back on.
+Open a conversation's or Room's settings and choose **Mute Conversation** or **Mute Room** (or type `/mute`) to silence alerts. Choose **Unmute Conversation** or **Unmute Room** (or type `/unmute`) to turn them back on.
 
 ## Browser Notifications and Sounds
 
 Under **This Browser**:
 
 - **Browser Notifications** shows a desktop notification for new alerting messages while Alloy is open in a tab you aren't looking at. Your browser asks for permission the first time you turn it on. Selecting a notification opens the conversation.
-- **Notification Sounds** plays a sound for the same alerts. **Play Notification Sound** lets you hear it.
+- **Notification Sounds** plays a sound for those alerts (use **Play Notification Sound** to preview it).
 
-These two choices apply only to the browser and device where you set them. With Alloy open in several tabs, you get one notification, not one per tab. If your browser doesn't support them, Alloy says so.
+These settings apply only to the current browser and device. If you have Alloy open in multiple tabs, you'll still receive only one notification per alert.
 
 ## Email and the Foundry Bell
 

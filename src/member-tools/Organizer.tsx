@@ -67,10 +67,7 @@ export function OpportunityForm({
           }, "Personal opportunity saved.");
         }}
       >
-        <p>
-          Private notes and dates for your own search. These never change application, invitation or offer
-          status.
-        </p>
+        <p>Private notes and follow-up dates, visible only to you.</p>
         <Field label="Folder">
           <select
             value={folderId}
@@ -95,7 +92,7 @@ export function OpportunityForm({
         </Field>
         <Field
           label="Follow-up Date"
-          hint="Dates use UTC. Clear the date when no follow-up is needed."
+          hint="Dates use UTC. Leave blank if no follow-up is needed."
         >
           <input type="date" value={followUp} onChange={event => setFollowUp(event.target.value)} />
         </Field>
@@ -242,10 +239,7 @@ export function OpportunityOrganizer() {
   return (
     <section className="member-tools">
       <h2>Personal Opportunity Organizer</h2>
-      <p>
-        Keep your own folders, notes and follow-up dates. Recruitment status comes from your actual
-        applications, invitations, offers and membership.
-      </p>
+      <p>Organize saved opportunities with folders, private notes, and follow-up dates.</p>
       <div className="member-tool-controls">
         <Field label="Folder">
           <select
@@ -453,7 +447,7 @@ export function OpportunityOrganizer() {
         ) : (
           <Empty
             title={due ? "No Follow-ups Due" : "No Saved Opportunities Here"}
-            body="Save a project or organize a role from its recruitment page. Existing project bookmarks are also available here."
+            body="Save a project or role from its recruitment page to track it here."
             action={
               <Link to="/projects" className="button subtle">
                 Find Projects

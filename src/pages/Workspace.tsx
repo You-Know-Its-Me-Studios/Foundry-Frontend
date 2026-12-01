@@ -63,7 +63,7 @@ export function WorkspaceProjects() {
         <section className="info-box">
           <strong>Choose a Project</strong>
           <p>
-            Open the project this work belongs to. Previous work and drafts remain attached to it.
+            Pick the project this work belongs to.
           </p>
         </section>
       )}
@@ -109,7 +109,7 @@ export function WorkspaceProjects() {
               {(p.tagline || (p.ownerId === person.id && p.status === "draft")) && (
                 <p className="muted">
                   {p.tagline ||
-                    "Add a pitch and describe what already exists to prepare this draft for recruitment."}
+                    "Add a pitch and overview to get this draft ready for recruiting."}
                 </p>
               )}
               <TagsSummary stack={p.stack} />
@@ -155,7 +155,7 @@ export function WorkspaceProjects() {
           body={
             tab === "joined"
               ? "Explore a role that fits your skills."
-              : "Start with a project name and save a draft. You can return to the evidence, scope and recruitment details later."
+              : "Start a draft with just a project name and fill in the rest later."
           }
           action={
             <Link className="button" to={tab === "joined" ? "/projects" : "/projects/new"}>

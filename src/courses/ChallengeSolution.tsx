@@ -295,7 +295,7 @@ export function ChallengeSolutionPanel({
             <>
               {solution?.withdrawnAt && (
                 <p className="small muted">
-                  You withdrew your earlier solution. Submitting again records a new time.
+                  You withdrew your previous solution. Submitting again sets a new submission time.
                 </p>
               )}
               {form}

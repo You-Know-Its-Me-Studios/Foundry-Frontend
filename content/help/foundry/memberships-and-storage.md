@@ -4,7 +4,7 @@ description: "What the Free, Plus and Pro memberships include, how billing and p
 keywords: [membership, plus, pro, free plan, billing, cancel, downgrade, upgrade, storage, quota, my files, paid products, allowance, annual]
 ---
 
-Foundry and Alloy share one membership: Free, Plus or Pro. This article covers what differs between them, how billing works, and how your shared storage is counted. See [Pricing](/pricing) for current prices, fees and limits.
+Foundry and Alloy share one membership: Free, Plus, or Pro. See [Pricing](/pricing) for current prices, fees, and limits.
 
 ## What Differs Between Plans
 
@@ -41,7 +41,7 @@ Plus and Pro bill monthly or annually. On an annual plan you pay once a year, an
 - **Change tier**: a change between Plus and Pro keeps your billing interval and starts at your next confirmed renewal.
 - **Cancel**: choose Cancel Membership. Your benefits continue through the paid period, and your profile, projects, messages and purchases are kept.
 
-If a renewal payment fails, paid benefits end with the paid period, and the same things are kept. An earlier Foundry Plus subscription keeps its agreed price and benefits.
+If a renewal payment fails, paid benefits stop when your billing period ends, while your profile, projects, messages, and purchases remain intact. Existing Foundry Plus subscriptions retain their original price and benefits.
 
 ## What Counts Toward Storage
 

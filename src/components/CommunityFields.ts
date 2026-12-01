@@ -124,12 +124,12 @@ export const communityFields: Partial<Record<CommunityKind, FieldDefinition[]>> 
   rolePlans: [
     ...context,
     field("roleId", "Opening", "role"),
-    field("firstDeliverable", "First Useful Deliverable", "area"),
+    field("firstDeliverable", "First Deliverable", "area"),
     field("responsibilities", "Responsibilities", "area"),
     field("learningIds", "Onboarding Resource IDs", "list"),
     field("mentoring", "Offer Mentoring", "boolean", undefined, "Mentoring"),
     field("mentorId", "Named Mentor", "person", undefined, "Mentoring"),
-    field("startingAbility", "Expected Starting Ability", "area", undefined, "Mentoring"),
+    field("startingAbility", "Starting Level", "area", undefined, "Mentoring"),
     field("objectives", "Learning Objectives", "list", undefined, "Mentoring"),
     field("supportAvailability", "Support & Review Availability", "area", undefined, "Mentoring"),
     field("requirements", "Working Setup", "requirements", undefined, "Working Setup"),
@@ -167,7 +167,7 @@ export const communityFields: Partial<Record<CommunityKind, FieldDefinition[]>> 
     field("expiresAt", "Expires At (UTC)", "date"),
     field("plusOnly", "Plus Eligibility Required", "boolean"),
     field("resourceIds", "Related Resource IDs", "list"),
-    field("agreementReference", "Actual Agreement Reference")
+    field("agreementReference", "Agreement Reference")
   ],
   inventory: [
     field("placement", "Placement", "select", ["project-discovery", "learning", "people"]),

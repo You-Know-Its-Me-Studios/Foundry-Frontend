@@ -458,7 +458,7 @@ export function AppProvider({
       } catch (error) {
         if (epoch === scope.current && !isRequestCancelled(error))
           reportError(
-            error instanceof Error ? error.message : "Your account could not refresh. Please retry."
+            error instanceof Error ? error.message : "Couldn't refresh your account. Please try again."
           );
       } finally {
         focusing = false;
@@ -501,7 +501,7 @@ export function AppProvider({
         .catch(error => {
           if (epoch === scope.current && !isRequestCancelled(error))
             reportError(
-              error instanceof Error ? error.message : "Account setup could not be checked. Retry."
+              error instanceof Error ? error.message : "Couldn't check your account setup. Try again."
             );
         })
         .finally(() => {

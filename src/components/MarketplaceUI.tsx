@@ -319,10 +319,10 @@ export function MarketCapability({
   if (error)
     return (
       <div className="info-box" role="alert">
-        <p>{subject} could not be checked. Retry the check before continuing.</p>
+        <p>{subject} couldn't be checked right now. Try again to continue.</p>
         {retry && (
           <button className="button subtle" type="button" onClick={retry}>
-            Retry Availability Check
+            Check Again
           </button>
         )}
       </div>
@@ -339,7 +339,7 @@ export function MarketCapability({
     <p className="info-box">
       {kind === "payment"
         ? paymentReason
-        : "File delivery is currently unavailable. Your purchase remains in your library; try opening the file again later."}
+        : "Downloads are unavailable right now. Your purchase is still in your library, so try opening it again later."}
     </p>
   );
 }
@@ -434,9 +434,9 @@ export function MarketCheckout({
       </dl>
       {(quote.kind === "purchase" || quote.kind === "preorder") && quote.productAmount > 0 && (
         <p>
-          The {quote.commissionRate / 100}% Foundry platform fee is deducted from the seller’s paid
-          product sale for platform operation and current hosting and delivery services.
-          Payment-processing costs and applicable taxes are separate.
+          Foundry takes a {quote.commissionRate / 100}% fee from the seller's sale to cover
+          platform operations, hosting, and file delivery. Payment processing fees and taxes are
+          separate.
         </p>
       )}
 
@@ -569,7 +569,7 @@ export function MarketAccess({
     void task.run(async () => {
       const result = await market.access(file.id, "download", consent, preview);
       if (new URL(result.url).origin === window.location.origin)
-        throw new Error("Product delivery must use an isolated origin.");
+        throw new Error("This download was blocked for security reasons. Please try again later.");
       // The delivery origin answers with Content-Disposition: attachment, so this
       // saves the file without leaving the page.
       const anchor = document.createElement("a");

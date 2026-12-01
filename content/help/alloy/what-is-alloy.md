@@ -42,7 +42,7 @@ The sidebar holds Alloy's main areas:
 
 ## Who Can Use What
 
-Taking part in Foundry is free, and part of Alloy is open to every member. Full Alloy access comes with the **Plus** and **Pro** memberships, and with earlier paid memberships that included it. [Pricing](/pricing) shows what each membership costs and includes.
+Foundry is free to join, and every member can use core Alloy features. Full Alloy access comes with **Plus**, **Pro**, and earlier paid memberships that included it. See [Pricing](/pricing) for current rates and plan details.
 
 | | Free | Plus and Pro |
 | --- | --- | --- |

@@ -478,7 +478,7 @@ export function SessionCapsuleDialog({
       <form className={`${styles.stack} ${styles.wide}`} onSubmit={event => void submit(event)}>
         <p>
           {taskId
-            ? "Hand this card off in a structured way. The capsule joins the card's Session Capsules, and a teammate can copy it into their coding agent in one click."
+            ? "Save a handoff summary on this card so a teammate can copy it into their coding agent in one click."
             : "Share a structured handoff in this Room. A teammate can copy it into their coding agent in one click."}
         </p>
         <Field label="Summary" required hint="What this session did. Up to 1,000 characters.">

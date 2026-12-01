@@ -689,8 +689,8 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               {dialog === "withdraw" && (
                 <p>
                   {kind === "sessions" && !challenge
-                    ? "This hides the listing and stops new bookings. It does not cancel the event or start refunds. Use the event cancellation action to cancel the Session."
-                    : "The listing stops accepting new purchases or participation. Existing purchased access is preserved."}
+                    ? "This hides the listing and stops new bookings without canceling the Session or issuing refunds. To cancel and refund attendees, use Cancel Session instead."
+                    : "New signups and purchases will stop. People who already bought access will keep it."}
                 </p>
               )}
               {dialog === "cancel-registration" && (
@@ -701,9 +701,8 @@ export function RecordDetail({ kind: fixedKind }: { kind?: CommunityKind }) {
               )}
               {dialog === "cancel-session" && (
                 <p>
-                  This cancels the event and stops new bookings. Full refunds will be requested
-                  automatically for all paid attendees. Refund processing remains pending until
-                  confirmed.
+                  This cancels the Session and stops new bookings. Paid attendees will receive
+                  automatic full refunds once processing finishes.
                 </p>
               )}
               <ErrorBox error={task.error} />

@@ -16,7 +16,7 @@ Open a game in Play Studio and find **Analytics**. Choose a period: the last 7, 
 | Active playtime | Active seconds of play, including demos, counted the same way as free hours. |
 | Unique players | Different players in the period. |
 | Demo plays | Times someone started the demo and actually played. |
-| Demo to purchase | Of the signed-in players who played the demo in the period, the share who own the game. It shows "None yet" until a signed-in player has tried the demo. |
+| Demo to purchase | The share of signed-in demo players in the period who own the game. |
 | Sales | Orders paid in the period, their gross amount, and how many were refunded in full. |
 
 The game's public page also shows its total plays, and Play's **Trending This Week** row ranks games by real playtime over the last seven days.
@@ -39,7 +39,7 @@ You need payouts set up before you can publish a paid game. Free games don't nee
 2. Choose your country if Play Studio asks, then choose **Set up payouts**.
 3. Complete Stripe's setup, the same one Marketplace sellers use. It returns you to Play Studio.
 
-Back in Play Studio, the Payouts page says "Back from payout setup. Your status below updates once Stripe confirms it." If Stripe still needs something, the button reads **Finish payout setup**. When everything is done, Payouts says "Payouts are set up. Paid games can be published." If it says "Payouts aren't available right now", paid selling is turned off for the moment.
+Once Stripe confirms your account, the Payouts page updates to show you can publish paid games. If Stripe needs more details, choose **Finish payout setup**. If paid selling is temporarily paused, the page notes that payouts are unavailable.
 
 Publishing a paid game also needs a verified identity and acceptance of the Seller Agreement. See [Rate and Publish Your Game](/help/play/ratings-and-publishing#before-you-publish).
 

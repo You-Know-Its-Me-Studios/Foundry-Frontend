@@ -184,9 +184,9 @@ function ApplicationForm({
             reviewed before Plus and Pro members can use it.
           </p>
           <p>
-            Inclusion is nonexclusive: you keep ownership and your ordinary sales continue under
-            your existing marketplace terms. Subscription revenue sharing details are part of the
-            agreement you would review before signing.
+            The partnership is nonexclusive. You keep ownership and can keep selling your items
+            under standard marketplace terms. Full revenue-sharing details are in the agreement
+            you'll review before signing.
           </p>
         </div>
       )}
@@ -322,7 +322,7 @@ function PartnershipStatus({ data, refresh }: { data: CreatorOverview; refresh: 
           <div className="actions">
             <button className="button subtle" onClick={() => setEditing(true)}>
               {record.approvalStatus === "declined"
-                ? "Update and Request Reconsideration"
+                ? "Update and Reapply"
                 : "Add Information and Resubmit"}
             </button>
           </div>
@@ -565,7 +565,7 @@ function SubmitContent({ consent, onSubmitted }: { consent: string; onSubmitted:
           (!available.length && page === 1 && items.data.total <= items.data.pageSize ? (
             <p className="muted">
               {items.data.total
-                ? "Every published paid item of this type has already been submitted."
+                ? "You've already submitted all of your paid items in this category."
                 : `Publish a paid ${kind} to offer it here. Free content is already available to everyone.`}
             </p>
           ) : (
@@ -757,14 +757,13 @@ function RoyaltyStatements() {
     >
       {state.data && !state.data.operational && !state.data.items.length && (
         <p>
-          Subscription revenue sharing has not started yet. Foundry does not calculate or estimate
-          earnings before the program begins; finalized monthly statements will appear here once it
-          does.
+          Subscription revenue sharing hasn't started yet. Monthly statements will appear here once
+          the program launches.
         </p>
       )}
       {state.data && state.data.operational && !state.data.items.length && (
         <p className="muted">
-          No finalized statements yet. Statements appear after each month is finalized.
+          No statements yet. Monthly statements appear after each month closes.
         </p>
       )}
       {state.data && state.data.items.length > 0 && (

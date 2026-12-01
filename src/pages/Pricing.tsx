@@ -201,7 +201,7 @@ export function Pricing() {
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
         title="Foundry memberships"
-        body="Participate and publish free work on Free. Add Foundry Plus or Foundry Pro when your team, Alloy workspace, or storefront grows."
+        body="Collaborate and publish free projects on the Free plan. Upgrade to Plus or Pro as your team, workspace, or storefront grows."
       />
       <DataState
         variant="page"
@@ -226,10 +226,10 @@ export function Pricing() {
             {current && current.tier !== "free" && (
               <p className="info-box">
                 {current.tier === "legacy"
-                  ? "Your existing subscription keeps its agreed price and benefits."
+                  ? "Your current plan stays at the same price with the same benefits."
                   : `Your Foundry ${current.tier === "pro" ? "Pro" : "Plus"} membership includes both Foundry and Alloy.`}{" "}
-                <Link to="/workspace/billing">Manage your membership</Link>. Tier changes keep your
-                current billing interval and begin at the next confirmed renewal.
+                <Link to="/workspace/billing">Manage your membership</Link>. Plan changes keep your
+                current billing cycle and take effect at your next renewal.
               </p>
             )}
             {requestedFeature && p.featureMatrix?.find(row => row.id === requestedFeature) && (
@@ -547,8 +547,8 @@ export function Pricing() {
                 <details>
                   <summary>Can I publish free products on the Free plan?</summary>
                   <p>
-                    Yes. Free storefronts and genuinely free products do not count toward your paid
-                    product limit and do not require Stripe onboarding or identity verification.
+                    Yes. Free storefronts and free products don't count toward your paid product
+                    limit, and they don't require Stripe setup or identity verification.
                   </p>
                 </details>
                 <details>
@@ -573,13 +573,12 @@ export function Pricing() {
                 <details>
                   <summary>What happens if I downgrade or cancel?</summary>
                   <p>
-                    You keep your current plan until the end of your paid billing period. If your
-                    stored files exceed the lower storage limit when that plan ends, a 30-day grace
-                    period begins: new uploads pause while existing files stay readable and
-                    exportable, and you can choose which files to keep in My Files, download them,
-                    or upgrade. After the 30-day grace period, excess personal uploads are removed
-                    oldest first until storage fits your limit (as detailed in the Terms of
-                    Service). Completed buyer deliveries and contract records are always protected.
+                    You keep your current plan until the end of your billing period. If your files
+                    exceed the lower storage limit after that, a 30-day grace period starts: new
+                    uploads pause while you can still view and download existing files, delete files
+                    in My Files, or upgrade. After 30 days, older personal uploads are removed until
+                    you're within your limit, as outlined in the Terms of Service. Completed buyer
+                    deliveries and contract records are never removed.
                   </p>
                 </details>
                 <details>
@@ -589,7 +588,7 @@ export function Pricing() {
                     proposal. Monthly applications refresh each billing period and do not roll over.
                     {amityPending
                       ? " Amity AI is currently in development and is not billed until live."
-                      : ` Each Amity AI reply deducts credits for actual token usage at Anthropic's published API rates (1 credit = $0.01 of provider token processing), and failed replies cost nothing. Monthly included credits refresh each billing period and do not roll over. One-time credit packs${packs.length > 0 ? ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}, covering ${dollars(pack.credits)} of API processing plus platform overhead`).join(" or ")})` : ""} never expire while operating and are refundable for unused balances if Amity AI winds down.`}
+                      : ` Each Amity AI reply uses credits based on actual token usage at Anthropic's published API rates (1 credit = $0.01 of token usage), and failed replies cost nothing. Monthly credits reset each billing period and don't roll over. One-time credit packs${packs.length > 0 ? ` (${packs.map(pack => `${pack.credits.toLocaleString("en-US")} credits for ${dollars(pack.amount)}, covering ${dollars(pack.credits)} in API usage plus platform costs`).join(" or ")})` : ""} don't expire while Amity AI is active, and unused pack credits are refundable if the service shuts down.`}
                   </p>
                 </details>
               </div>

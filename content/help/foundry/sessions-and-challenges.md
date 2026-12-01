@@ -4,7 +4,7 @@ description: "Register for live online Sessions and what happens when you or the
 keywords: [session, workshop, demonstration, troubleshooting, register, cancel registration, session refund, challenge, challenge solution, suggested prep, sprints, game jam]
 ---
 
-Sessions are scheduled, hosted online events. Challenges are practice materials you work through at your own pace. Both sit under Community Formats in [Learning](/learning), next to Sprints.
+Sessions are scheduled, hosted online events. Challenges are practice materials you work through at your own pace. Find both alongside Sprints under Community Formats in [Learning](/learning).
 
 ## Sessions
 
@@ -16,20 +16,20 @@ Sessions are scheduled, hosted online events. Challenges are practice materials 
 - **Agenda / Deliverables**, **Eligibility** and **Cancellation & Refunds**
 - A related project or resource, when the host linked one
 
-Use **Save Session** to keep it in your saved items.
+Select **Save Session** to bookmark an event for later.
 
 ### Register
 
 Sign in, then choose **Register Free**, or **Review Place** for a paid session to go to checkout. Places held by checkouts in progress count as taken, so a session can show that all places are registered or reserved. Registration closes when the session starts.
 
-Once you're registered, the page shows **Registered** and an **Open Meeting** button that opens the host's meeting link. **Cancel Registration** shows the cancellation rules before you confirm.
+Once registered, select **Open Meeting** on the session page to join the call, or **Cancel Registration** to review the refund rules and cancel your spot.
 
 ### Cancellations and Refunds
 
 | What happens | Refund for a paid place |
 | --- | --- |
 | You cancel at least 24 hours before the session starts | Automatic full refund |
-| You cancel less than 24 hours before it starts | No automatic refund. Other refund grounds and administrative remedies remain available. |
+| You cancel less than 24 hours before it starts | No automatic refund. You can still request a refund under other eligible grounds or contact support for review. |
 | The host cancels the session | Full refund for every paid attendee |
 
 An automatic refund shows as pending until it is confirmed. If it needs attention, check your order or email [support@joinfoundry.xyz](mailto:support@joinfoundry.xyz). See [Payouts and Refunds](/help/foundry/payouts-and-refunds).
@@ -51,7 +51,7 @@ While you host an upcoming paid session that has registrations, you can't delete
 
 [Challenges](/learning/challenges) are evergreen practice materials you can work through whenever you like. They have no dates, registration, prizes or grading. Filter by Access to see free or paid ones.
 
-On a free Challenge, the materials are open to you. A paid Challenge is a one-time purchase: choose **Review Challenge Purchase**, and buying it gives you access to its materials.
+Free Challenge materials are available right away. Paid Challenges require a one-time purchase via **Review Challenge Purchase**.
 
 To publish one, choose **Create a Challenge** and set its Access, Price and File Versions. A paid Challenge needs at least one material file, plus **Verify Your Identity** and **Set Up Payments**. Every file passes Foundry's file inspection before anyone can download it.
 
@@ -66,7 +66,7 @@ The **Your Solution** panel on a Challenge lets you submit your own answer:
 
 You can submit one solution per Challenge. You can't answer a Challenge you published, and a paid Challenge must be bought first. After submitting, you can **Edit Solution**, **Show on Profile** or **Remove From Profile**, **Withdraw Solution**, or **Open Solution Page**. Submitting again after withdrawing records a new time.
 
-A solution carries one claim: **Submitted on Foundry** with the date. Nobody grades it. Solutions you show appear under Challenge Solutions on your profile while your profile isn't private and the Challenge is still published.
+Submitted solutions are ungraded and display a **Submitted on Foundry** label with your submission date. Solutions you show appear under Challenge Solutions on your profile while your profile isn't private and the Challenge is still published.
 
 Other members can choose **Report This Solution**. If a moderator hides your solution, you're notified, other people can no longer see it, and it can't be shown on your profile. See [Reporting and Moderation](/help/foundry/reporting-and-moderation).
 

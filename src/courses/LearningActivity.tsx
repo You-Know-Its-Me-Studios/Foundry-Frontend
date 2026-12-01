@@ -53,7 +53,7 @@ export function LearningActivity() {
       <PageHead
         variant="operational"
         title="Learning Activity"
-        body="Continue learning and keep track of the work you take part in."
+        body="Track your courses, sessions, and practice work."
         actions={
           kind === "sessions" ? (
             <Link className="button subtle" to="/learning/sessions">
@@ -140,7 +140,7 @@ export function LearningActivity() {
                 <>
                   {rows.length > 0 && (
                     <p className="small muted">
-                      Practice submissions and feedback stay attached to the original brief.
+                      Submissions and feedback stay linked to their practice brief.
                     </p>
                   )}
                   {rows.length ? (

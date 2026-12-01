@@ -339,7 +339,7 @@ export function FoundrySetupView({
                   Check Verification
                 </button>
               </div>
-              {emailSent && <p role="status">Verification email requested.</p>}
+              {emailSent && <p role="status">Verification email sent.</p>}
               {emailError && (
                 <div className="setup-inline-error" role="alert">
                   Couldn’t check email verification.{" "}

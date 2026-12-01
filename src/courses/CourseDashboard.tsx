@@ -235,10 +235,10 @@ export function CourseDashboard() {
                 </dl>
                 <p>
                   {tab === "problems"
-                    ? "Reports help you improve instructions, files and accuracy. Resolve a report with a clear response when the correction is complete."
+                    ? "Once you fix an issue, mark the report resolved and explain what changed."
                     : tab === "submissions"
-                      ? "Respond to the learner within the feedback terms accepted at enrollment."
-                      : "Test results show submitted answers in the selected published version."}
+                      ? "Reply within the response window promised at enrollment."
+                      : "Test results reflect the selected course version."}
                 </p>
               </aside>
             </div>

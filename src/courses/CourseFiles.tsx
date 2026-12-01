@@ -177,7 +177,7 @@ export function CourseFiles({
         if (control.signal.aborted) return;
         if (Date.now() >= deadline)
           throw new Error(
-            "Inspection is still running. Your file is kept; check its status again shortly."
+            "Still scanning your file. Your upload is saved, so check its status again shortly."
           );
         await new Promise<void>((resolve, reject) => {
           const abort = () => {
@@ -384,7 +384,7 @@ export function CourseFiles({
                           }),
                           checked
                             ? "Course download enabled."
-                            : "Course-wide download removed; lesson uses are unchanged."
+                            : "Removed from course downloads. It stays in your lessons."
                         );
                       }}
                     />
@@ -517,10 +517,7 @@ export function CourseFiles({
               </>
             )}
           </p>
-          <p>
-            The uploaded file and existing published versions are preserved. Listing artwork is
-            unchanged.
-          </p>
+          <p>The uploaded file and published course versions won't be affected.</p>
           <ErrorBox error={failure} />
           <div className="actions end">
             <button

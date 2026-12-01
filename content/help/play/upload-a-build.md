@@ -1,10 +1,10 @@
 ---
 title: "Upload a Build"
-description: "Package your game as a ZIP, stay within Foundry Play's size and file budgets, upload it in Play Studio, read its Package X-Ray, and see what automatic Brotli repackaging and the Loads Fast badge do."
+description: "Package your game as a ZIP within Foundry Play's size limits, upload it in Play Studio, and understand Package X-Ray, Brotli repackaging, and the Loads Fast badge."
 keywords: [zip, build, upload, index.html, file size, budget, limits, brotli, compression, loads fast, performance score, package x-ray, demo build, inspection]
 ---
 
-A build is the playable version of your game: one ZIP that Play serves straight to players' browsers. This article covers packaging it, the size budgets, and what happens after you upload it in Play Studio.
+A build is a single ZIP containing your playable game that Foundry Play serves directly to players' browsers.
 
 ## Package Your Build
 
@@ -56,8 +56,8 @@ You can upload either from your terminal with the latest `@foundry-play/sdk` CLI
   1. Open **Play Studio** (`play.joinfoundry.xyz/studio`) and select your game under **Waiting to publish** or **Published games**.
   2. In **Build**, choose **Upload build**, or **Replace build** if one is live.
   3. If the game is rated and already has a live build, first answer "Did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/play/ratings-and-publishing#new-builds-and-the-rating).
-  4. Pick the ZIP. **Cancel upload** stops it while it uploads.
-  5. Play Studio shows live inspection and Brotli repackaging progress and polls every 5 seconds until the build finishes. If an upload stalls for more than 3 minutes, choose **Retry inspection**.
+  4. Select your ZIP file (choose **Cancel upload** to stop it early).
+  5. Wait for inspection and Brotli repackaging to finish. If progress stalls for more than 3 minutes, choose **Retry inspection**.
   6. When the build passes, it goes live and the build it replaced is deleted.
 
 The current build keeps playing until the new one passes. A game has one build, with no version history, so keep your own copies. Players who bought a published game get a notification when you replace its build.
@@ -66,7 +66,7 @@ Paid games also have an optional **Demo** section that works the same way. Playe
 
 ## Inspection and Package X-Ray
 
-Every upload passes Foundry's bounded file inspection (which reads the files without running anything) and gets a Package X-Ray: file counts, readable source, whether obfuscated code was suspected, and active outside addresses referenced by the code. For Play builds, standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) are expected and not flagged as obfuscation, and URLs inside source code comments or Foundry's `$schema` URLs are ignored. Open **Package X-Ray** under the build to see it. Players see a summary on the game's page. A build goes live only when X-Ray could read every file. See [Package X-Ray](/help/foundry/package-xray).
+Every upload goes through static file inspection (reading files without running them) and generates a Package X-Ray showing file counts, readable source, suspected obfuscation, and external URLs referenced in the code. For Play builds, standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) are expected and not flagged as obfuscation, and URLs inside source code comments or Foundry's `$schema` URLs are ignored. Open **Package X-Ray** under the build to see it. Players see a summary on the game's page. A build goes live only when X-Ray could read every file. See [Package X-Ray](/help/foundry/package-xray).
 
 ## Automatic Brotli Repackaging
 
@@ -106,7 +106,7 @@ The upload shows **Didn't pass** with the reason. Fix the build and upload it ag
 | Game builds cannot include (file name): its file type is not supported. | Remove it or convert it to a supported type. |
 | Game builds cannot include files without an extension (file name). | Rename or remove the file. |
 | A game build can hold up to 10,000 files and 500 MB once unzipped. | Make the build smaller. |
-| Zip the build with standard compression. | Zip it again with a standard ZIP tool. |
+| Zip the build with standard compression. | Re-zip the files using your OS's built-in ZIP tool or standard ZIP settings. |
 | Game builds cannot contain encrypted files or links. | Remove the password, and replace links with real files. |
 | Each file in the ZIP needs its own name, whatever its capital letters. | Rename files such as Logo.png and logo.png. |
 | foundry-play.json is invalid | Fix the manifest field the message names. |

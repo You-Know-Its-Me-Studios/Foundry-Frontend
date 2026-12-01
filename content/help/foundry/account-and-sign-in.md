@@ -4,7 +4,7 @@ description: "Sign in with email, Google, GitHub or a passkey, connect providers
 keywords: [login, log in, sign in, forgot password, reset password, change email, google, github, sessions, devices, sign out]
 ---
 
-One account signs you in to Foundry, Alloy and Foundry Play. You manage it in [Account & Sign-In](/workspace/account), which holds your email, connected accounts, password, signed-in devices and account deletion. Authenticator, recovery and passkey options are on the separate [Security](/workspace/security) page.
+One account signs you in to Foundry, Alloy, and Foundry Play. Manage your email, connected accounts, password, signed-in devices, and account deletion in [Account & Sign-In](/workspace/account). Authenticator, recovery, and passkey options are on the [Security](/workspace/security) page.
 
 ## Ways to Sign In
 
@@ -75,7 +75,7 @@ If Account & Sign-In shows your email as **Unverified**, choose **Verify Email**
 
 ## Delete Your Account
 
-The **Danger Zone** at the bottom of Account & Sign-In deletes your account, your profile and the uploads that go with it. Deletion is scheduled for 11:59 pm on your last day: the day you ask, or the last paid day of your membership. Until then everything works as usual, and you can choose **Stop Deletion**. Some items must be settled first, such as projects or Hubs other people have joined and open checkouts, refunds or disputes, and the page lists them. Read [Privacy and Your Data](/help/foundry/privacy-and-your-data) for what is deleted and what is kept.
+Use the **Danger Zone** at the bottom of Account & Sign-In to delete your account, profile, and uploads. Deletion runs at 11:59 pm on the final day of your paid membership, or the same day if you don't have a paid plan. Your account works normally until then, and you can cancel with **Stop Deletion**. The page lists any blockers you must resolve first, such as shared projects or Hubs, open checkouts, refunds, or disputes. Read [Privacy and Your Data](/help/foundry/privacy-and-your-data) for what is deleted and what is kept.
 
 ## Get Help
 

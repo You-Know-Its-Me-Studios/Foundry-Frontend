@@ -251,7 +251,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
     if (cents !== undefined && (!Number.isFinite(cents) || cents < (option?.minimum || 0)))
       throw new Error(
         option?.minimum
-          ? `Enter at least the creator's stated ${money(option.minimum)}.`
+          ? `Enter at least ${money(option.minimum)}.`
           : "Enter a valid amount, including zero."
       );
     return {
@@ -400,7 +400,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                     label="Your Price (USD)"
                     hint={
                       option?.minimum
-                        ? `Creator's stated minimum: ${money(option.minimum)}.`
+                        ? `Minimum price: ${money(option.minimum)}.`
                         : "Choose the amount you want to pay, including zero."
                     }
                     required
@@ -502,7 +502,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                   <p className="info-box">
                     Not Charged Yet · Announced <DateLabel value={p.releaseDate!} />
                     <br />
-                    Your payment is collected when the promised product is available.
+                    You won't be charged until the product releases.
                   </p>
                 )}
                 {pendingSave?.profileId === person?.id && !d.acquired && account?.emailVerified !== true && (
@@ -569,7 +569,7 @@ export function MarketplaceProduct({ preview = false }: { preview?: boolean }) {
                       <Empty
                         icon="products"
                         title="No Preview Available"
-                        body="See the product details and purchase options for available information."
+                        body="The creator hasn't added preview images or videos yet."
                       />
                     ) : media.kind === "image" ? (
                       failedPreview ? (

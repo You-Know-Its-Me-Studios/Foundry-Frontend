@@ -59,8 +59,8 @@ function DeleteStorefront({ store, onDeleted }: { store: PublicMarketStore; onDe
     <section className="panel">
       <h2>Delete Storefront</h2>
       <p className="muted">
-        Removes this storefront with all of its products and games for good. If anyone has bought or
-        claimed something from it, it keeps its record; delist its products instead.
+        Permanently deletes this storefront along with all its products and games. If anyone has
+        bought or claimed an item, this storefront can't be deleted; delist its products instead.
       </p>
       <div className="actions">
         {confirming ? (
@@ -501,9 +501,9 @@ function PaidSelling() {
     <section className="panel market-form">
       <h2>Paid Selling</h2>
       <p>
-        Before your first paid product: accept the Marketplace Seller Agreement, verify your
-        identity if needed, and set up payments. You can save drafts and publish genuinely free
-        products without these paid-selling steps.
+        Before publishing a paid product, accept the Marketplace Seller Agreement, verify your
+        identity if needed, and set up payouts. Drafts and free products don't need any of these
+        steps.
       </p>
       <button type="button" className="button subtle" onClick={() => setOpen(true)}>
         Review Selling Requirements

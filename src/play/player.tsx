@@ -256,7 +256,7 @@ export function useGameSession(slug: string, options?: GameSessionOptions) {
               : isGuest
                 ? "Your 15 minutes of guest play are used up."
                 : needsVerify
-                  ? "Your 15 minutes are used up. Verify your email to unlock 5 free hours every month."
+                  ? "Your 15 minutes are used up. Verify your email to get 5 free hours every month."
                   : "Your free hours for this month are used up.",
             ...(reply.meter.kind === "free" && reply.meter.resetsAt ? { resetsAt: reply.meter.resetsAt } : {}),
           });
@@ -877,7 +877,7 @@ export function SessionEnded({
             </a>
           </div>
           <p className="play-muted">
-            Free verified accounts unlock 5 hours total every month, persistent cloud saves, achievements, and leaderboards.
+            Free verified accounts include 5 hours every month, cloud saves, achievements, and leaderboards.
           </p>
         </>
       ) : end.reason === "verify-hours" || end.reason === "verify-email" ? (
@@ -889,13 +889,13 @@ export function SessionEnded({
               aria-disabled={!armed}
               onClick={event => !armed && event.preventDefault()}
             >
-              Verify email to unlock 5h/month
+              Verify email for 5h/month
             </a>
             <a className="play-button" href={playPath("/library")}>
               Back to library
             </a>
           </div>
-          <p className="play-muted">Verifying your email unlocks 5 free hours every month and leaderboards.</p>
+          <p className="play-muted">Verifying your email gives you 5 free hours every month and access to leaderboards.</p>
         </>
       ) : end.reason === "free-hours" ? (
         <>
@@ -931,7 +931,7 @@ export function SessionEnded({
               Back to library
             </a>
           </div>
-          <p className="play-muted">Paid games are one-time purchases in your Library. Online-only browser games.</p>
+          <p className="play-muted">Paid games are one-time purchases for online-only browser play and stay in your Library.</p>
         </>
       )}
     </div>

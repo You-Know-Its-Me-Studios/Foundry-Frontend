@@ -4,19 +4,11 @@ description: "Find and enroll in self-paced Foundry courses, work through lesson
 keywords: [course, enroll, lesson, quiz, test, exercise feedback, course completion, course review, refund, create course, publish course, course dashboard, learning]
 ---
 
-Courses are self-paced instruction with practical work. This guide covers taking a course and publishing your own.
+Foundry Courses are self-paced lessons with hands-on work, quizzes, and tests.
 
 ## Find a Course
 
-Open [Learning](/learning) to browse Courses by topic or search. A course page shows:
-
-- **About This Course**, **What You'll Learn** and the **Lesson Outline**
-- **Before You Start**: prerequisites and the software and tools you need
-- **Finished Result** and **Validation & Recovery** when the course includes them
-- **Exercise Feedback**: how soon the creator promises to respond, and how many rounds
-- **Code & Asset Reuse**: the license for code and assets you take from the course
-- **AI Disclosure**: whether the course teaches an AI workflow and where AI was used to make it
-- The price, the number of lessons and tests, reviews, and the version and update history
+Open [Learning](/learning) to browse Courses by topic or search. Before enrolling, check the course page for prerequisites, required software, any finished-result or validation guidance, the creator's exercise feedback turnaround and rounds, the code and asset reuse license, and the AI disclosure.
 
 Anyone can choose **Read the Free Lesson** to open the first lesson. Later lessons, and the downloads in any lesson, need enrollment.
 
@@ -24,11 +16,11 @@ Anyone can choose **Read the Free Lesson** to open the first lesson. Later lesso
 
 Sign in, then choose **Start Free Course** or, for a paid course, **Buy Course**. A paid course is a one-time purchase that includes future published updates; review the [Purchase & Refund Terms](/terms) before paying. If a course page says **New enrollments are paused**, you can't enroll for now, but people already enrolled keep their access.
 
-Your courses are in [My Learning](/workspace/learning/courses). Choose **Start Learning** or **Continue Learning** to pick up where you left off.
+Find your enrolled courses in [My Learning](/workspace/learning/courses).
 
 ## Lessons, Quizzes and Tests
 
-Lessons can be labelled Lesson, Lab, Exercise, Exam, Capstone or Reference. Supported videos play in the lesson. Choose **Mark Lesson Complete** or **Mark Complete & Continue** as you go, and **Mark Incomplete** to undo it.
+Lessons are labelled Lesson, Lab, Exercise, Exam, Capstone, or Reference, and you can mark lessons complete or incomplete as you go.
 
 | Activity | How it works |
 | --- | --- |
@@ -69,7 +61,7 @@ There is no required transcript, word count or duration.
 
 ### Pricing
 
-A free course needs only an account in good standing with a verified email. A paid course also needs **Verify Your Identity** and **Set Up Payments**, which connects a payment account through Stripe so learners can pay you. Foundry's platform fee depends on your membership; see [Pricing](/pricing) and [Identity Verification](/help/foundry/identity-verification).
+A free course needs only an account in good standing with a verified email. A paid course also requires [identity verification](/help/foundry/identity-verification) and a connected Stripe account via **Set Up Payments**. Foundry's platform fee depends on your membership; see [Pricing](/pricing).
 
 The access type and regular price are fixed after first publication. You can run a **Temporary Sale** with a sale price, start and end.
 

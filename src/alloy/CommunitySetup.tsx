@@ -32,13 +32,13 @@ const joiningOptions = [
   {
     value: "invite-only",
     label: "Invite Only",
-    description: "People join through an invitation from someone authorized to invite members."
+    description: "People can join only when invited by a member with invite access."
   },
   {
     value: "request",
     label: "Request to Join",
     description:
-      "People request membership, and someone authorized to manage membership approves or declines."
+      "People request to join, and a member with approval access approves or declines."
   },
   {
     value: "open",

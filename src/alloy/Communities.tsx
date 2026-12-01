@@ -294,7 +294,7 @@ export function Communities() {
                   <p>
                     {community.description ||
                       spacePurposeLabel(community, home?.templates) ||
-                      "A place to share the conversation and the work."}
+                      "No description yet."}
                   </p>
                 </div>
               </Link>
@@ -362,10 +362,10 @@ export function Communities() {
         ) : (
           <Empty
             icon={Stack}
-            title={scope === "joined" ? "You Haven’t Joined a Hub Yet" : "Your Next Hub Starts Here"}
+            title={scope === "joined" ? "You Haven’t Joined a Hub Yet" : "No Hubs Yet"}
           >
             <p>
-              Create a team, community, or study group. You can shape its rooms and roles as you go.
+              Create a Hub for a team, community, or study group. You can add rooms and edit roles later.
             </p>
             <Link className="alloy-secondary" to={alloyPath("/alloy/communities/new")}>
               Create Your First Hub

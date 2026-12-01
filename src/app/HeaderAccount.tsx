@@ -213,7 +213,7 @@ function AccountMenu({ person }: { person: Profile }) {
             <FamilySwitchProduct current="foundry" onSelect={() => close(true)} />
             {[
               { label: "Workspace navigation", links: workspaceLinks },
-              { label: "Account and assistance", links: accountLinks }
+              { label: "Account and help", links: accountLinks }
             ].map(group => (
               <div
                 className="header-account-group"

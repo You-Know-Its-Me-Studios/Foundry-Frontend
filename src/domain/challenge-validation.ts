@@ -18,7 +18,7 @@ export function challengeFormErrors(
   if (input.access === "paid" && publish) {
     const amount = input.price?.amount;
     if (amount === undefined || !Number.isInteger(amount) || amount < 0)
-      fields.price = "Enter a nonnegative one-time purchase price.";
+      fields.price = "Enter a one-time price of 0 or more.";
     if (!input.files?.some((file: { mediaId?: string }) => file.mediaId))
       fields.files = "Attach the learning materials before publishing a paid challenge.";
   }
