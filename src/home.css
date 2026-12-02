@@ -634,6 +634,7 @@
   font-weight: 700;
 }
 .front-family-play {
+  --play-lime: #c8ff2e;
   background: #130a20;
   color: #fbf5ff;
 }

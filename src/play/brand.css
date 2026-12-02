@@ -336,7 +336,7 @@
 }
 .play-wordmark-lines,
 .play-wordmark-letters {
-  stroke: var(--play-lime);
+  stroke: var(--play-lime, #c8ff2e);
 }
 .play-studio-site .play-wordmark-lines,
 .play-studio-site .play-wordmark-letters {
