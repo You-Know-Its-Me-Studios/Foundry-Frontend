@@ -385,6 +385,7 @@
   border-radius: 4px;
 }
 .rating-badge-tip {
+  display: none;
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
@@ -410,12 +411,14 @@
 }
 @media (hover: hover) {
   .rating-badge:hover .rating-badge-tip {
+    display: block;
     opacity: 1;
     visibility: visible;
   }
 }
 .rating-badge:focus .rating-badge-tip,
 .rating-badge:focus-visible .rating-badge-tip {
+  display: block;
   opacity: 1;
   visibility: visible;
 }
