@@ -996,9 +996,8 @@
   }
 }
 
-/* Mobile-only People directory optimization (<720px):
- * Compact header/controls, hide desktop-only Saved Searches toolbar button,
- * slim 48px avatars with inline facts so rows stay dense and scannable on phones. */
+/* Mobile-only People directory header/toolbar optimization (<720px):
+ * Compact header/controls and hide desktop-only Saved Searches toolbar button. */
 @media (max-width: 719px) {
   .browse-people-page .browse-header {
     gap: 8px;
@@ -1036,74 +1035,6 @@
     grid-column: 1 / -1;
     flex: 1 1 100%;
     font-size: 13px;
-  }
-  .browse-people-page .browse-person-card {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 8px 12px;
-    padding: 14px 0;
-  }
-  .browse-people-page .browse-person-portrait .avatar.portrait {
-    width: 48px;
-    height: 48px;
-    font-size: 17px;
-  }
-  .browse-people-page .browse-card-main {
-    gap: 4px;
-  }
-  .browse-people-page .browse-card-title h2 {
-    font-size: 17px;
-    line-height: 1.2;
-  }
-  .browse-people-page .browse-card-title a {
-    min-height: 0;
-  }
-  .browse-people-page .browse-card-description {
-    font-size: 13.5px;
-    line-height: 1.4;
-    -webkit-line-clamp: 2;
-  }
-  .browse-people-page .browse-person-tags {
-    gap: 5px;
-    margin-top: 2px;
-  }
-  .browse-people-page .browse-person-tags li {
-    padding: 1px 8px;
-    font-size: 11.5px;
-  }
-  .browse-people-page .browse-card-aside {
-    gap: 6px;
-  }
-  .browse-people-page .browse-facts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 12px;
-  }
-  .browse-people-page .browse-facts > div {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .browse-people-page .browse-facts dt {
-    display: none;
-  }
-  .browse-people-page .browse-facts dd {
-    font-size: 12.5px;
-    line-height: 1.3;
-  }
-  .browse-people-page .browse-person-demo {
-    font-size: 12px;
-  }
-  .browse-people-page .browse-card-actions {
-    gap: 4px 16px;
-  }
-  .browse-people-page .browse-card-actions .text-link {
-    min-height: 36px;
-    font-size: 14px;
-  }
-  .browse-people-page .browse-card .icon-button {
-    min-width: 36px;
-    min-height: 36px;
   }
 }
 

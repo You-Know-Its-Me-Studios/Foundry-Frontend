@@ -44,7 +44,8 @@ import { request } from "../services/api";
 import { usePublicApiBase } from "../app/publicPresentation";
 import type { Page, Profile, Project } from "../domain/models";
 import { COMPENSATION_KINDS } from "../domain/validation";
-import { Empty, ErrorBox, Field, Loading, PersonCard, ProjectCard } from "../components/ui";
+import { Empty, ErrorBox, Field, Loading, ProjectCard } from "../components/ui";
+import { PeopleDirectory } from "../components/PeopleDirectory";
 import { catalogResource } from "../app/pageResources";
 export function Discovery({ people = false }: { people?: boolean }) {
   const { services, data } = useApp();
@@ -630,11 +631,11 @@ export function Discovery({ people = false }: { people?: boolean }) {
               />
             ) : (
               <>
-                <div className="browse-grid">
-                  {result.items.map((item, index) =>
-                    people ? (
-                      <PersonCard browse key={item.id} person={item as Profile} />
-                    ) : (
+                {people ? (
+                  <PeopleDirectory people={result.items as Profile[]} />
+                ) : (
+                  <div className="browse-grid">
+                    {result.items.map((item, index) => (
                       <ProjectCard
                         browse
                         key={item.id}
@@ -642,9 +643,9 @@ export function Discovery({ people = false }: { people?: boolean }) {
                         loading={index < 4 ? "eager" : "lazy"}
                         priority={index < 2}
                       />
-                    )
-                  )}
-                </div>
+                    ))}
+                  </div>
+                )}
                 <PageNavigation
                   {...result}
                   pending={pending || refreshing}
