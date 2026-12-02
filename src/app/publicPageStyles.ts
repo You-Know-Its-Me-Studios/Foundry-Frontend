@@ -8,7 +8,7 @@ import "../components/OverlapBar.module.css";
 import "../courses/ChallengeSolution.module.css";
 import "../components/ScopedTrial.module.css";
 import "../components/listing-images.css";
-import "../components/PeopleDirectory.css";
+import "../components/SplitDirectory.css";
 import "../pages/foundry-details.css";
 import "../components/ConfirmedContributions.module.css";
 import "../components/foundry-transcript.css";

@@ -1,5 +1,6 @@
-import { CourseListingCard } from "./CourseListingCard";
 import { LearningEmpty } from "./LearningEmpty";
+import { CoursesDirectory } from "../components/LearningDirectory";
+import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useRef, useState } from "react";
 import { BookmarkSimple, MagnifyingGlass, ArrowLeft, ArrowRight, X } from "@/components/icons";
 import { useRelatedData } from "../app/data";
@@ -262,37 +263,26 @@ export function CourseCatalog({
             {state.data && <h2 className="course-catalog-results-heading">Published Courses</h2>}
             {state.data &&
               (state.data.items.length ? (
-                <div className="browse-grid learning-catalog-grid">
-                  {state.data.items.map((course, index) => {
-                    const creator = creators.data?.profiles.find(
-                      profile => profile.id === course.ownerId
-                    );
-                    return (
-                      <CourseListingCard
-                        key={course.id}
-                        course={course}
-                        priority={index < 2}
-                        creator={creator}
-                        action={
-                          <CourseBookmarkButton
-                            course={course}
-                            onChange={active =>
-                              state.update(
-                                current =>
-                                  current && {
-                                    ...current,
-                                    items: current.items.map(item =>
-                                      item.id === course.id ? { ...item, saved: active } : item
-                                    )
-                                  }
+                <CoursesDirectory
+                  courses={state.data.items}
+                  creators={creators.data?.profiles || []}
+                  renderBookmark={course => (
+                    <CourseBookmarkButton
+                      course={course}
+                      onChange={active =>
+                        state.update(
+                          current =>
+                            current && {
+                              ...current,
+                              items: current.items.map(item =>
+                                item.id === course.id ? { ...item, saved: active } : item
                               )
                             }
-                          />
-                        }
-                      />
-                    );
-                  })}
-                </div>
+                        )
+                      }
+                    />
+                  )}
+                />
               ) : (
                 <LearningEmpty
                   title="No courses available yet."
@@ -325,18 +315,20 @@ export function CourseCatalog({
                   }
                 />
               )}
-            <CoursePagination
-              page={page}
-              next={state.data?.next}
-              pending={state.loading}
-              total={state.data?.total}
-              pageSize={state.data?.pageSize}
-              onPage={value => {
-                const next = new URLSearchParams(params);
-                value > 1 ? next.set("page", String(value)) : next.delete("page");
-                setParams(next);
-              }}
-            />
+            {state.data && (
+              <PageNavigation
+                page={page}
+                pageSize={state.data.pageSize}
+                total={state.data.total}
+                pending={state.loading}
+                label="Course Pages"
+                onPage={value => {
+                  const next = new URLSearchParams(params);
+                  value > 1 ? next.set("page", String(value)) : next.delete("page");
+                  setParams(next);
+                }}
+              />
+            )}
           </DataState>
         </BrowseLayout>
       </PageFrame>
@@ -499,7 +491,7 @@ export function CoursePagination({
   pending,
   onPage,
   total,
-  pageSize = 12
+  pageSize = 15
 }: {
   page: number;
   next?: number;

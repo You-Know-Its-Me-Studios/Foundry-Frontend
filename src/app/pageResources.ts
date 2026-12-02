@@ -14,6 +14,8 @@ import { courseVersion } from "../courses/coursePaths";
  * warming (`warmRouteData`) build them here, so a warmed entry is the one the page reads. */
 export type PageResource<T> = { key: string; load: () => Promise<T>; options?: ResourceOptions };
 
+export const DIRECTORY_PAGE_SIZE = 15;
+
 export function marketSearchFilters(params: URLSearchParams): MarketSearch {
   const get = (key: string) => params.get(key)?.split(",").filter(Boolean) || [];
   return {
@@ -30,7 +32,7 @@ export function marketSearchFilters(params: URLSearchParams): MarketSearch {
     aiFilter: (["no-ai", "no-shipped-generated", "includes-ai"].find(v => v === params.get("aiFilter")) as MarketSearch["aiFilter"]) || undefined,
     sort: (params.get("sort") || "recent") as MarketSearch["sort"],
     page: Number(params.get("page") || 1),
-    pageSize: 12
+    pageSize: DIRECTORY_PAGE_SIZE
   };
 }
 export const marketSearchResource = (params: URLSearchParams, profileId: string | undefined) => ({
@@ -57,7 +59,8 @@ export const catalogResource = (people: boolean, key: string, services: FoundryS
       categories: filters.categories?.split(",").filter(Boolean) as ProjectCategory[] | undefined,
       openness: filters.openness?.split(",").filter(Boolean) as OpennessKind[] | undefined,
       proficiency: filters.proficiency as Proficiency | undefined,
-      page: Math.max(1, Number(filters.page) || 1)
+      page: Math.max(1, Number(filters.page) || 1),
+      pageSize: DIRECTORY_PAGE_SIZE
     };
     return people ? services.catalog.people(query) : services.catalog.projects(query);
   },

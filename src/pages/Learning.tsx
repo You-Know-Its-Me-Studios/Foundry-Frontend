@@ -14,12 +14,14 @@ import { RelatedData } from "../app/data";
 import { BeginnerPaths } from "./BeginLearning";
 import { LearningEmpty } from "../courses/LearningEmpty";
 import { LearningNavigation } from "../courses/LearningNavigation";
-import { SessionCard } from "../components/SessionCard";
+import { ResourcesDirectory, SessionsDirectory } from "../components/LearningDirectory";
+import { PageNavigation } from "../components/PageNavigation";
+import { DIRECTORY_PAGE_SIZE } from "../app/pageResources";
 import { useEffect, useState } from "react";
 import { SponsoredSlot } from "../components/SponsoredSlot";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
-import { ArrowRight, ArrowUpRight, MagnifyingGlass, Plus } from "@/components/icons";
+import { ArrowUpRight, MagnifyingGlass, Plus } from "@/components/icons";
 import { useExpansion, expansionServices } from "../app/expansion";
 import { useApp, usePerson } from "../app/state";
 import {
@@ -45,7 +47,7 @@ type DirectoryRecord = RecordBase & {
 };
 import { categoryOptions } from "../components/ProfileFeatures";
 import { Field, PageHead, DateLabel } from "../components/ui";
-import { DataState, ResourceCard, label, recordPath, dollars } from "../components/ExpansionUI";
+import { DataState, label, recordPath, dollars } from "../components/ExpansionUI";
 export function Learning({
   kind = "resources",
   challenges = false
@@ -94,7 +96,7 @@ export function Learning({
     difficulty: get("difficulty"),
     tools: get("tools"),
     page: Number(params.get("page") || 1),
-    pageSize: 9,
+    pageSize: DIRECTORY_PAGE_SIZE,
     sort: params.get("sort") === "title" ? "title" : "recent"
   };
   const state = useExpansion(
@@ -293,15 +295,16 @@ export function Learning({
             />
           ) : (
             <>
-              <div
-                className={publicBrowse ? "browse-grid learning-catalog-grid" : "directory-list"}
-              >
-                {state.data.items.map((r: DirectoryRecord) =>
-                  kind === "resources" ? (
-                    <ResourceCard browse key={r.id} resource={r as LearningResource} />
-                  ) : kind === "sessions" ? (
-                    <SessionCard browse session={r as LearningSession} key={r.id} />
-                  ) : (
+              {kind === "resources" ? (
+                <ResourcesDirectory resources={state.data.items as LearningResource[]} />
+              ) : kind === "sessions" ? (
+                <SessionsDirectory
+                  sessions={state.data.items as LearningSession[]}
+                  challenges={challenges}
+                />
+              ) : (
+                <div className="directory-list">
+                  {state.data.items.map((r: DirectoryRecord) => (
                     <article key={r.id} className="record-row">
                       <div>
                         <div className="tags">
@@ -322,41 +325,22 @@ export function Learning({
                       </div>
                       <ArrowUpRight size={20} />
                     </article>
-                  )
-                )}
-              </div>
-              {state.data.total > state.data.pageSize && (
-                <nav className="pagination" aria-label="Results Pagination">
-                  <button
-                    className="button subtle"
-                    disabled={f.page === 1 || state.loading}
-                    onClick={() => {
-                      const n = new URLSearchParams(params);
-                      n.set("page", String((f.page || 1) - 1));
-                      setParams(n);
-                    }}
-                  >
-                    Previous
-                  </button>
-                  <span>
-                    Page {state.data.page} of {Math.ceil(state.data.total / state.data.pageSize)}
-                  </span>
-                  <button
-                    className="button subtle"
-                    disabled={
-                      state.data.page * state.data.pageSize >= state.data.total || state.loading
-                    }
-                    onClick={() => {
-                      const n = new URLSearchParams(params);
-                      n.set("page", String((f.page || 1) + 1));
-                      setParams(n);
-                    }}
-                  >
-                    Next
-                    <ArrowRight size={16} />
-                  </button>
-                </nav>
+                  ))}
+                </div>
               )}
+              <PageNavigation
+                page={state.data.page}
+                pageSize={state.data.pageSize}
+                total={state.data.total}
+                pending={state.loading}
+                label="Results Pagination"
+                onPage={value => {
+                  const next = new URLSearchParams(params);
+                  if (value > 1) next.set("page", String(value));
+                  else next.delete("page");
+                  setParams(next);
+                }}
+              />
             </>
           ))}
       </DataState>

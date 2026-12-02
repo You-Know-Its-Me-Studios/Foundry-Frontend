@@ -134,12 +134,12 @@ describe("PeopleDirectory", () => {
 
     await render(<PeopleDirectory people={[first, second]} />);
 
-    const rows = host.querySelectorAll<HTMLButtonElement>(".people-directory-row");
+    const rows = host.querySelectorAll<HTMLButtonElement>(".split-directory-row");
     expect(rows).toHaveLength(2);
     expect(rows[0].getAttribute("aria-current")).toBe("true");
     expect(rows[1].getAttribute("aria-current")).toBeNull();
 
-    const detail = host.querySelector(".people-directory-detail")!;
+    const detail = host.querySelector(".split-directory-detail")!;
     expect(detail.textContent).toContain("Ada Lovelace");
     expect(detail.textContent).toContain("@ada");
     expect(detail.textContent).toContain("Open to Projects");
@@ -147,7 +147,7 @@ describe("PeopleDirectory", () => {
     expect(detail.textContent).toContain("3 shipped works");
     expect(detail.textContent).toContain("Foundry Task Runner");
     expect(detail.textContent).toContain("Rust");
-    expect(detail.querySelector<HTMLAnchorElement>(".people-preview-actions a")?.getAttribute("href")).toBe(
+    expect(detail.querySelector<HTMLAnchorElement>(".split-preview-actions a")?.getAttribute("href")).toBe(
       "/people/ada-lovelace"
     );
 
@@ -159,9 +159,9 @@ describe("PeopleDirectory", () => {
     expect(rows[1].getAttribute("aria-current")).toBe("true");
     expect(detail.textContent).toContain("Josh Bradford");
     expect(detail.textContent).toContain("Creator of Foundry & Alloy");
-    expect(detail.querySelector(".people-preview-meta")).toBeNull();
-    expect(detail.querySelector(".people-preview-bio")).toBeNull();
-    expect(detail.querySelector(".people-preview-work")).toBeNull();
+    expect(detail.querySelector(".split-preview-meta")).toBeNull();
+    expect(detail.querySelector(".split-preview-body")).toBeNull();
+    expect(detail.querySelector(".split-preview-links")).toBeNull();
     expect(detail.textContent).not.toContain("0 Hours / Week");
   });
 
@@ -171,23 +171,23 @@ describe("PeopleDirectory", () => {
     const third = makeProfile({ id: "p-3", name: "Third Builder" });
 
     await render(<PeopleDirectory people={[first, second, third]} />);
-    const rows = host.querySelectorAll<HTMLButtonElement>(".people-directory-row");
+    const rows = host.querySelectorAll<HTMLButtonElement>(".split-directory-row");
 
     await act(async () => {
       rows[0].focus();
       rows[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     });
-    expect(host.querySelector(".people-directory-detail")?.textContent).toContain("Second Builder");
+    expect(host.querySelector(".split-directory-detail")?.textContent).toContain("Second Builder");
     expect(document.activeElement).toBe(rows[1]);
 
     await act(async () => {
       rows[1].dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
     });
-    expect(host.querySelector(".people-directory-detail")?.textContent).toContain("Third Builder");
+    expect(host.querySelector(".split-directory-detail")?.textContent).toContain("Third Builder");
     expect(document.activeElement).toBe(rows[2]);
 
     await render(<PeopleDirectory people={[first]} />);
-    expect(host.querySelector(".people-directory-detail")?.textContent).toContain("First Builder");
+    expect(host.querySelector(".split-directory-detail")?.textContent).toContain("First Builder");
   });
 
   it("opens a preview modal when tapping a row on narrow viewports", async () => {
@@ -195,14 +195,14 @@ describe("PeopleDirectory", () => {
     const person = makeProfile({ id: "p-mobile", name: "Mobile Contact" });
 
     await render(<PeopleDirectory people={[person]} />);
-    expect(host.querySelector("dialog.people-preview-modal")).toBeNull();
+    expect(host.querySelector("dialog.split-preview-modal")).toBeNull();
 
-    const row = host.querySelector<HTMLButtonElement>(".people-directory-row")!;
+    const row = host.querySelector<HTMLButtonElement>(".split-directory-row")!;
     await act(async () => {
       row.click();
     });
 
-    const dialog = host.querySelector<HTMLDialogElement>("dialog.people-preview-modal");
+    const dialog = host.querySelector<HTMLDialogElement>("dialog.split-preview-modal");
     expect(dialog).not.toBeNull();
     expect(dialog?.open).toBe(true);
     expect(dialog?.textContent).toContain("Mobile Contact");

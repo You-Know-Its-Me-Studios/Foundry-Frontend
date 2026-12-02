@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, CaretRight, ChatCircle, Clock } from "@/components/icons";
+import { ArrowRight, ChatCircle, Clock } from "@/components/icons";
 import { Link, useNavigate } from "./ApplicationNavigation";
-import { Avatar, Modal, SaveButton } from "./ui";
+import { SplitDirectory } from "./SplitDirectory";
+import { Avatar, SaveButton } from "./ui";
 import { usePerson } from "../app/state";
 import { SHARED_ELEMENTS, useSharedElements } from "../app/sharedElements";
 import { weeklySummary } from "../domain/collaboration";
@@ -10,9 +10,6 @@ import { enumLabel } from "../domain/labels";
 import type { Profile } from "../domain/models";
 import { profilePath } from "../domain/profile-path";
 import { openMessages } from "../messaging/Messages";
-import "./PeopleDirectory.css";
-
-const MOBILE_PREVIEW_QUERY = "(max-width: 859px)";
 
 function availabilityLabel(availability: Profile["availability"]): string {
   if (availability === "open") return "Open to Projects";
@@ -26,6 +23,12 @@ function availabilityShortLabel(availability: Profile["availability"]): string {
   if (availability === "limited") return "Limited";
   if (availability === "unavailable") return "Unavailable";
   return "";
+}
+
+function availabilityTone(availability: Profile["availability"]): string | undefined {
+  if (availability === "open") return "open";
+  if (availability === "limited") return "limited";
+  return undefined;
 }
 
 function formatWeeklyCommitment(person: Profile): string {
@@ -121,12 +124,12 @@ function PersonPreviewCard({
 
   return (
     <article
-      className={`people-preview-card${inModal ? " people-preview-card-modal" : ""}`}
+      className={`split-preview-card${inModal ? " split-preview-card-modal" : ""}`}
       aria-label={`${person.name} preview`}
     >
-      <div className="people-preview-head">
+      <div className="split-preview-head">
         <Link
-          className="people-preview-avatar"
+          className="split-preview-avatar"
           to={profilePath(person)}
           tabIndex={-1}
           aria-hidden="true"
@@ -138,45 +141,45 @@ function PersonPreviewCard({
             style={shared.element(SHARED_ELEMENTS.personAvatar)}
           />
         </Link>
-        <div className="people-preview-identity">
+        <div className="split-preview-identity">
           {!inModal && (
-            <h2 className="people-preview-name">
+            <h2 className="split-preview-name">
               <Link to={profilePath(person)} {...shared.link}>
                 {nameStyle ? <span style={nameStyle}>{person.name}</span> : person.name}
               </Link>
             </h2>
           )}
           {(handle || person.demo) && (
-            <div className="people-preview-submeta">
-              {handle && <span className="people-preview-handle">{handle}</span>}
-              {person.demo && <span className="people-preview-sample">Sample</span>}
+            <div className="split-preview-submeta">
+              {handle && <span>{handle}</span>}
+              {person.demo && <span className="split-preview-sample">Sample</span>}
             </div>
           )}
-          {headline && <p className="people-preview-headline">{headline}</p>}
+          {headline && <p className="split-preview-headline">{headline}</p>}
         </div>
-        <div className="people-preview-save">
+        <div className="split-preview-utility">
           <SaveButton kind="person" targetId={person.id} compact />
         </div>
       </div>
 
       {hasMetaStrip && (
-        <div className="people-preview-meta" aria-label="Availability and commitment">
+        <div className="split-preview-meta" aria-label="Availability and commitment">
           {availability && (
             <span
-              className="people-preview-status"
-              data-availability={person.availability}
+              className="split-preview-status"
+              data-tone={availabilityTone(person.availability)}
             >
               {availability}
             </span>
           )}
           {weekly && (
-            <span className="people-preview-fact">
+            <span className="split-preview-fact">
               <Clock size={14} />
               {weekly}
             </span>
           )}
           {shippedCount > 0 && (
-            <span className="people-preview-fact">
+            <span className="split-preview-fact">
               {shippedCount === 1 ? "1 shipped work" : `${shippedCount} shipped works`}
             </span>
           )}
@@ -184,16 +187,16 @@ function PersonPreviewCard({
       )}
 
       {showBio && (
-        <section className="people-preview-section">
+        <section className="split-preview-section">
           <h3>About</h3>
-          <p className="people-preview-bio">{bio}</p>
+          <p className="split-preview-body">{bio}</p>
         </section>
       )}
 
       {person.disciplines.length > 0 && (
-        <section className="people-preview-section">
+        <section className="split-preview-section">
           <h3>Disciplines</h3>
-          <ul className="people-preview-chips" aria-label="Disciplines">
+          <ul className="split-preview-chips" aria-label="Disciplines">
             {person.disciplines.map(discipline => (
               <li key={discipline}>{enumLabel(discipline)}</li>
             ))}
@@ -202,13 +205,13 @@ function PersonPreviewCard({
       )}
 
       {skillsAndTech.length > 0 && (
-        <section className="people-preview-section">
+        <section className="split-preview-section">
           <h3>Skills &amp; Tools</h3>
-          <ul className="people-preview-chips people-preview-chips-muted" aria-label="Skills and tools">
+          <ul className="split-preview-chips split-preview-chips-muted" aria-label="Skills and tools">
             {skillsAndTech.map(item => (
               <li key={item.key}>
                 {item.label}
-                {item.detail ? <span className="people-chip-detail"> · {item.detail}</span> : null}
+                {item.detail ? <span className="split-chip-detail"> · {item.detail}</span> : null}
               </li>
             ))}
           </ul>
@@ -216,24 +219,24 @@ function PersonPreviewCard({
       )}
 
       {opennessLabels.length > 0 && (
-        <section className="people-preview-section">
+        <section className="split-preview-section">
           <h3>Open To</h3>
-          <p className="people-preview-inline-list">{opennessLabels.join(" · ")}</p>
+          <p className="split-preview-inline-list">{opennessLabels.join(" · ")}</p>
         </section>
       )}
 
       {workSummary.length > 0 && (
-        <section className="people-preview-section">
+        <section className="split-preview-section">
           <h3>Selected Work</h3>
-          <ul className="people-preview-work">
+          <ul className="split-preview-links">
             {workSummary.map(work => (
               <li key={work.id}>
                 <Link to={`${profilePath(person)}#work-${work.id}`}>
-                  <span className="people-preview-work-title">{work.title}</span>
+                  <span className="split-preview-link-title">{work.title}</span>
                   {work.kind && (
-                    <span className="people-preview-work-kind">{enumLabel(work.kind)}</span>
+                    <span className="split-preview-link-meta">{enumLabel(work.kind)}</span>
                   )}
-                  <ArrowRight size={14} className="people-preview-work-arrow" />
+                  <ArrowRight size={14} className="split-preview-link-arrow" />
                 </Link>
               </li>
             ))}
@@ -241,7 +244,7 @@ function PersonPreviewCard({
         </section>
       )}
 
-      <div className="people-preview-actions">
+      <div className="split-preview-actions">
         <Link className="button" to={profilePath(person)} {...shared.link}>
           View Full Profile
           <ArrowRight size={16} />
@@ -263,115 +266,45 @@ function PersonPreviewCard({
 }
 
 export function PeopleDirectory({ people }: { people: Profile[] }) {
-  const [selectedId, setSelectedId] = useState<string>(() => people[0]?.id ?? "");
-  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
-  const rowRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
-
-  const selected = people.find(person => person.id === selectedId) ?? people[0];
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const media = window.matchMedia(MOBILE_PREVIEW_QUERY);
-    const onChange = (event: MediaQueryListEvent) => {
-      if (!event.matches) setMobilePreviewOpen(false);
-    };
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-
-  function selectPerson(personId: string, openMobileIfNarrow: boolean) {
-    setSelectedId(personId);
-    if (
-      openMobileIfNarrow &&
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia(MOBILE_PREVIEW_QUERY).matches
-    ) {
-      setMobilePreviewOpen(true);
-    }
-  }
-
-  function handleRowKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    let nextIndex: number | null = null;
-    if (event.key === "ArrowDown") nextIndex = Math.min(people.length - 1, index + 1);
-    else if (event.key === "ArrowUp") nextIndex = Math.max(0, index - 1);
-    else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = people.length - 1;
-    if (nextIndex === null || nextIndex === index) return;
-
-    event.preventDefault();
-    const nextPerson = people[nextIndex];
-    if (!nextPerson) return;
-    selectPerson(nextPerson.id, false);
-    rowRefs.current.get(nextPerson.id)?.focus();
-  }
-
-  if (!selected) return null;
-
   return (
-    <div className="people-directory">
-      <div className="people-directory-list-wrap">
-        <ul className="people-directory-list" aria-label="People">
-          {people.map((person, index) => {
-            const isSelected = person.id === selected.id;
-            const subtitle = rowSubtitle(person);
-            const shortStatus = availabilityShortLabel(person.availability);
-            return (
-              <li key={person.id} className="people-directory-item">
-                <button
-                  ref={node => {
-                    if (node) rowRefs.current.set(person.id, node);
-                    else rowRefs.current.delete(person.id);
-                  }}
-                  type="button"
-                  className={`people-directory-row${isSelected ? " is-selected" : ""}`}
-                  aria-current={isSelected ? "true" : undefined}
-                  onClick={() => selectPerson(person.id, true)}
-                  onKeyDown={event => handleRowKeyDown(event, index)}
+    <SplitDirectory
+      items={people}
+      listLabel="People"
+      detailLabel="Selected person details"
+      modalTitle={person => person.name}
+      renderRow={person => {
+        const subtitle = rowSubtitle(person);
+        const shortStatus = availabilityShortLabel(person.availability);
+        return (
+          <>
+            <span className="split-row-avatar" aria-hidden="true">
+              <Avatar person={person} size="small" />
+            </span>
+            <span className="split-row-body">
+              <span className="split-row-title-line">
+                <span className="split-row-name">{person.name}</span>
+                {person.demo && <span className="split-row-badge">Sample</span>}
+              </span>
+              {subtitle && <span className="split-row-sub">{subtitle}</span>}
+            </span>
+            {shortStatus && (
+              <span className="split-row-aside">
+                <span
+                  className="split-row-status"
+                  data-tone={availabilityTone(person.availability)}
+                  title={availabilityLabel(person.availability)}
                 >
-                  <span className="people-row-avatar" aria-hidden="true">
-                    <Avatar person={person} size="small" />
-                  </span>
-                  <span className="people-row-body">
-                    <span className="people-row-title-line">
-                      <span className="people-row-name">{person.name}</span>
-                      {person.demo && <span className="people-row-sample">Sample</span>}
-                    </span>
-                    {subtitle && <span className="people-row-sub">{subtitle}</span>}
-                  </span>
-                  <span className="people-row-aside">
-                    {shortStatus && (
-                      <span
-                        className="people-row-status"
-                        data-availability={person.availability}
-                        title={availabilityLabel(person.availability)}
-                      >
-                        <span className="people-row-status-dot" aria-hidden="true" />
-                        <span className="people-row-status-text">{shortStatus}</span>
-                      </span>
-                    )}
-                    <CaretRight size={15} className="people-row-caret" />
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-
-      <aside className="people-directory-detail" aria-label="Selected person details">
-        <PersonPreviewCard person={selected} />
-      </aside>
-
-      {mobilePreviewOpen && (
-        <Modal
-          title={selected.name}
-          onClose={() => setMobilePreviewOpen(false)}
-          className="people-preview-modal"
-        >
-          <PersonPreviewCard person={selected} inModal />
-        </Modal>
+                  <span className="split-row-status-dot" aria-hidden="true" />
+                  <span className="split-row-status-text">{shortStatus}</span>
+                </span>
+              </span>
+            )}
+          </>
+        );
+      }}
+      renderPreview={(person, { inModal }) => (
+        <PersonPreviewCard person={person} inModal={inModal} />
       )}
-    </div>
+    />
   );
 }

@@ -24,7 +24,9 @@ import {
 import { ActiveFilters } from "../components/LiveControls";
 import { Field, Empty } from "../components/ui";
 import { DataState } from "../components/ExpansionUI";
-import { MarketCard, MarketWishlistButton, marketLabel } from "../components/MarketplaceUI";
+import { marketLabel } from "../components/MarketplaceUI";
+import { MarketplaceDirectory } from "../components/MarketplaceDirectory";
+import { PageNavigation } from "../components/PageNavigation";
 import { marketplaceServices as market } from "../services/marketplace";
 import {
   CODING_AGENTS,
@@ -354,49 +356,26 @@ export function Marketplace() {
                 }
               />
             ) : (
-              <div className="browse-grid browse-grid-tiles">
-                {state.data?.items.map((p, index) => (
-                  <MarketCard
-                    variant="gallery"
-                    key={p.id}
-                    product={p}
-                    priority={index < 2}
-                    action={
-                      <MarketWishlistButton
-                        product={p}
-                        saved={!!state.data?.wishlistedIds?.includes(p.id)}
-                        onSaved={state.refresh}
-                      />
-                    }
-                    creator={creators.data?.profiles.find(profile => profile.id === p.ownerId)}
-                  />
-                ))}
-              </div>
+              <MarketplaceDirectory
+                products={state.data.items}
+                creators={creators.data?.profiles || []}
+                wishlistedIds={state.data.wishlistedIds || []}
+                onSaved={state.refresh}
+              />
             ))}
         </DataState>
         {state.data && !state.error && state.data.total < FEW_RESULTS && (
           <MarketplaceCreatorPrompt />
         )}
-        {state.data && state.data.total > 12 && (
-          <nav className="pagination" aria-label="Marketplace Pages">
-            <button
-              className="button subtle"
-              disabled={filters.page === 1}
-              onClick={() => page(filters.page! - 1)}
-            >
-              Previous
-            </button>
-            <span>
-              Page {filters.page} of {Math.ceil(state.data.total / 12)}
-            </span>
-            <button
-              className="button subtle"
-              disabled={filters.page! * 12 >= state.data.total}
-              onClick={() => page(filters.page! + 1)}
-            >
-              Next
-            </button>
-          </nav>
+        {state.data && (
+          <PageNavigation
+            page={state.data.page}
+            pageSize={state.data.pageSize}
+            total={state.data.total}
+            pending={state.loading}
+            onPage={page}
+            label="Marketplace Pages"
+          />
         )}
       </BrowseLayout>
     </PageFrame>

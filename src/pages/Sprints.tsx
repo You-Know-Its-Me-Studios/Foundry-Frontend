@@ -1,12 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "@/components/icons";
 import { useExpansion } from "../app/expansion";
+import { DIRECTORY_PAGE_SIZE } from "../app/pageResources";
 import { usePerson, useTask } from "../app/state";
 import { Link } from "../components/ApplicationNavigation";
 import { BrowseHeader, BrowseLayout } from "../components/browse/BrowseLayout";
 import { DataState } from "../components/ExpansionUI";
+import { SprintsDirectory } from "../components/LearningDirectory";
 import { PageFrame } from "../components/PageFrame";
+import { PageNavigation } from "../components/PageNavigation";
 import { ShareButton } from "../components/ShareButton";
 import { Badge, DateLabel, ErrorBox, Field, PageHead } from "../components/ui";
 import { SPRINTS_INTRO, SPRINTS_TITLE } from "../content/sprints-copy";
@@ -74,11 +77,19 @@ function SprintCard({ sprint }: { sprint: Sprint }) {
 
 export function SprintsPage() {
   const person = usePerson();
+  const [params, setParams] = useSearchParams();
   const list = useExpansion("sprints", () => sprintsApi.list());
   const hosting = useExpansion("sprints-hosting", () => sprintsApi.hosting(), {
     enabled: !!person
   });
   const drafts = (hosting.data?.items || []).filter(item => item.state === "draft");
+  const allSprints = list.data?.items || [];
+  const totalPages = Math.max(1, Math.ceil(allSprints.length / DIRECTORY_PAGE_SIZE));
+  const currentPage = Math.min(totalPages, Math.max(1, Number(params.get("page")) || 1));
+  const pagedSprints = allSprints.slice(
+    (currentPage - 1) * DIRECTORY_PAGE_SIZE,
+    currentPage * DIRECTORY_PAGE_SIZE
+  );
   return (
     <PageFrame className="browse-page browse-learning-page">
       <BrowseHeader
@@ -111,12 +122,23 @@ export function SprintsPage() {
           retry={() => void list.refresh()}
         >
           {list.data &&
-            (list.data.items.length ? (
-              <div className={styles.grid}>
-                {list.data.items.map(item => (
-                  <SprintCard key={item.id} sprint={item} />
-                ))}
-              </div>
+            (allSprints.length ? (
+              <>
+                <SprintsDirectory sprints={pagedSprints} />
+                <PageNavigation
+                  page={currentPage}
+                  pageSize={DIRECTORY_PAGE_SIZE}
+                  total={allSprints.length}
+                  pending={list.loading}
+                  label="Sprint Pages"
+                  onPage={value => {
+                    const next = new URLSearchParams(params);
+                    if (value > 1) next.set("page", String(value));
+                    else next.delete("page");
+                    setParams(next);
+                  }}
+                />
+              </>
             ) : (
               <p>No Sprints are scheduled yet.</p>
             ))}

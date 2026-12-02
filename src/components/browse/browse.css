@@ -1041,7 +1041,7 @@
 /* Mobile-only Learning tabs optimization (<720px):
  * Applies across Courses, Resources, Sessions, Challenges, and Sprints.
  * Keeps tabs on one horizontal line, fixes the indented sort select when no Filters button exists,
- * hides desktop-only authoring buttons/prompts, and upgrades cramped 76px rows into full-width cards. */
+ * and hides desktop-only authoring buttons/prompts. */
 @media (max-width: 719px) {
   .browse-learning-page .browse-mobile-hide-create,
   .browse-learning-page .browse-creator-prompt {
@@ -1130,91 +1130,5 @@
     margin: 4px 0 10px;
     font-size: 14px;
     color: var(--muted);
-  }
-  .browse-learning-page .browse-grid {
-    gap: 14px;
-  }
-  .browse-page.browse-learning-page .browse-card {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    padding: 14px;
-    border: 1px solid var(--foundry-line);
-    border-radius: var(--radius-card);
-    background: var(--foundry-nav);
-  }
-  .browse-learning-page .browse-card > .browse-media-frame {
-    grid-column: 1 / -1;
-  }
-  .browse-learning-page .browse-card .browse-media {
-    aspect-ratio: 16 / 9;
-    max-height: 190px;
-    border-radius: calc(var(--radius-card) - 4px);
-  }
-  .browse-learning-page .browse-card > .browse-card-main {
-    grid-column: 1 / -1;
-    gap: 6px;
-  }
-  .browse-learning-page .browse-card-title h2 {
-    font-size: 18px;
-    line-height: 1.22;
-  }
-  .browse-learning-page .browse-card-title a {
-    min-height: 0;
-  }
-  .browse-learning-page .browse-card-description {
-    font-size: 13.5px;
-    line-height: 1.45;
-    -webkit-line-clamp: 2;
-  }
-  .browse-learning-page .browse-card > .browse-card-aside {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
-    grid-column: 1 / -1;
-    padding-top: 10px;
-    border-top: var(--rule-hair);
-  }
-  .browse-learning-page .browse-card-price {
-    font-size: 16px;
-  }
-  .browse-learning-page .browse-facts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 10px;
-  }
-  .browse-learning-page .browse-facts > div {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .browse-learning-page .browse-facts dt {
-    display: none;
-  }
-  .browse-learning-page .browse-facts dd {
-    color: var(--muted);
-    font-size: 12.5px;
-    font-weight: 500;
-    line-height: 1.3;
-  }
-  .browse-learning-page .browse-card-actions {
-    flex: 1 1 100%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-top: 2px;
-  }
-  .browse-learning-page .browse-card-actions .text-link {
-    min-height: 36px;
-    font-size: 14px;
-  }
-  .browse-learning-page .browse-card-actions > :last-child:not(:first-child) {
-    margin-left: auto;
-  }
-  .browse-learning-page .browse-card .icon-button,
-  .browse-learning-page .browse-card .save-button {
-    min-width: 36px;
-    min-height: 36px;
   }
 }
