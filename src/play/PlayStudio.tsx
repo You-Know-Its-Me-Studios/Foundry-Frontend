@@ -1448,7 +1448,10 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
 function Payouts({ returning = false }: { returning?: boolean }) {
   const { toast } = useApp();
   const payouts = usePlayResource(() => studioApi.payouts(false), []);
-  const [country, setCountry] = useState("US"), [busy, setBusy] = useState(false);
+  const [country, setCountry] = useState("US"),
+    [busy, setBusy] = useState(false),
+    [consent, setConsent] = useState(false),
+    [accepting, setAccepting] = useState(false);
   const refreshed = useRef(false);
   const statusValue = payouts.value?.status;
   useEffect(() => {
@@ -1467,7 +1470,29 @@ function Payouts({ returning = false }: { returning?: boolean }) {
   if (needsSetup(payouts)) return <SetupRequired embedded />;
   if (payouts.error || !payouts.value)
     return <PlayError message={payouts.error || "Payouts couldn't load."} retry={payouts.retry} />;
-  const { status, available, countries } = payouts.value;
+  const { status, available, countries, requirements } = payouts.value;
+  const accountBlocked = requirements && !requirements.account.complete;
+  const needsAgreement = !accountBlocked && requirements && !requirements.agreement.complete;
+  const needsIdentity = !accountBlocked && !needsAgreement && requirements && !requirements.identity.complete;
+  const acceptAgreement = async () => {
+    const agreement = requirements?.agreement;
+    if (!agreement?.policyId || !agreement.version || !agreement.digest || !agreement.consentText || !consent) return;
+    setAccepting(true);
+    try {
+      await studioApi.acceptSellerAgreement({
+        policyId: agreement.policyId,
+        version: agreement.version,
+        digest: agreement.digest,
+        consentText: agreement.consentText,
+      });
+      setConsent(false);
+      payouts.retry();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "Could not save your acceptance. Try again.");
+    } finally {
+      setAccepting(false);
+    }
+  };
   const start = async () => {
     setBusy(true);
     try {
@@ -1475,6 +1500,7 @@ function Payouts({ returning = false }: { returning?: boolean }) {
     } catch (error) {
       toast(error instanceof Error ? error.message : "Payout setup couldn't open.");
       setBusy(false);
+      payouts.retry();
     }
   };
   return (
@@ -1486,8 +1512,76 @@ function Payouts({ returning = false }: { returning?: boolean }) {
       </p>
       {!available ? (
         <p className="play-muted">Payouts aren't available right now.</p>
-      ) : (
-        status !== "ready" && (
+      ) : status !== "ready" ? (
+        accountBlocked ? (
+          <div className="studio-payout-step" role="status">
+            <p>{requirements.account.message || "Your account is not currently eligible for paid payouts."}</p>
+            {requirements.account.message?.toLowerCase().includes("verify your email") && (
+              <div className="play-actions">
+                <Link className="play-button" to={playPath("/verify-email")}>
+                  Verify email
+                </Link>
+              </div>
+            )}
+          </div>
+        ) : needsAgreement ? (
+          <div className="studio-payout-step">
+            <h2 className="studio-payout-step-title">Accept the Marketplace Seller Agreement</h2>
+            <p className="play-muted">
+              Review and accept the Marketplace Seller Agreement before connecting Stripe payouts.
+              {requirements.agreement.version ? ` (Version ${requirements.agreement.version})` : ""}
+            </p>
+            <p>
+              <a
+                className="studio-link"
+                href={`${FOUNDRY_ORIGIN}/marketplace/seller-agreement`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Read the Marketplace Seller Agreement
+              </a>
+            </p>
+            <label className="play-check">
+              <input
+                type="checkbox"
+                checked={consent}
+                disabled={accepting}
+                onChange={event => setConsent(event.target.checked)}
+              />
+              <span>{requirements.agreement.consentText}</span>
+            </label>
+            <div className="play-actions">
+              <button
+                type="button"
+                className="play-button play-button-accent"
+                disabled={!consent || accepting}
+                onClick={() => void acceptAgreement()}
+              >
+                {accepting ? "Saving…" : "Accept Seller Agreement"}
+              </button>
+            </div>
+          </div>
+        ) : needsIdentity ? (
+          <div className="studio-payout-step">
+            <h2 className="studio-payout-step-title">Verify your identity</h2>
+            <p className="play-muted">
+              Verify your identity with a government-issued ID on Foundry before connecting Stripe payouts. This usually takes a few minutes.
+            </p>
+            <div className="play-actions">
+              <a
+                className="play-button play-button-accent"
+                href={`${FOUNDRY_ORIGIN}/security#identity`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Verify identity
+              </a>
+              <button type="button" className="play-button" onClick={payouts.retry}>
+                Check status
+              </button>
+            </div>
+          </div>
+        ) : (
           <div className="play-actions">
             {countries.length > 0 && (
               <label className="play-select">
@@ -1504,7 +1598,7 @@ function Payouts({ returning = false }: { returning?: boolean }) {
             </button>
           </div>
         )
-      )}
+      ) : null}
     </div>
   );
 }

@@ -407,6 +407,24 @@ export type StudioAnalytics = {
   daily: { day: string; plays: number; seconds: number; players: number; demoPlays: number }[];
 };
 type UploadStart = { id: string; partSize: number; partCount: number; parts: { number: number; etag: string }[]; state?: string };
+export type StudioPayoutAgreement = {
+  complete: boolean;
+  policyId?: string;
+  version?: string;
+  effectiveAt?: string;
+  digest?: string;
+  consentText?: string;
+};
+export type StudioPayouts = {
+  status: string;
+  available: boolean;
+  countries: string[];
+  requirements?: {
+    account: { complete: boolean; message?: string };
+    agreement: StudioPayoutAgreement;
+    identity: { complete: boolean };
+  };
+};
 const studio = (path: string) => `/play/studio${path}`;
 export const studioApi = {
   games: () => request<{ items: PlayGame[] }>(studio("/games")),
@@ -421,8 +439,10 @@ export const studioApi = {
   deleteGame: (gameId: string) => request<{ completed: true }>(studio(`/games/${id(gameId)}`), "DELETE"),
   analytics: (gameId: string, days: number) => request<StudioAnalytics>(studio(`/games/${id(gameId)}/analytics?days=${days}`)),
   storage: () => request<{ usedBytes: number; limitBytes: number | null; designation: string }>(studio("/storage")),
-  payouts: (refresh = false) => request<{ status: string; available: boolean; countries: string[] }>(studio(refresh ? "/payouts?refresh=1" : "/payouts")),
+  payouts: (refresh = false) => request<StudioPayouts>(studio(refresh ? "/payouts?refresh=1" : "/payouts")),
   startPayouts: (country?: string) => request<{ url: string; status: string }>(studio("/payouts"), "POST", country ? { country } : {}),
+  acceptSellerAgreement: (input: { policyId: string; version: string; digest: string; consentText: string }) =>
+    request<{ id: string; signedAt?: string }>("/marketplace/agreement/sign", "POST", { accepted: true, ...input }),
   startUpload: (gameId: string, slot: "build" | "demo", file: File, clientId: string, contentChanged?: boolean, notes?: string) =>
     request<UploadStart>(studio(`/games/${id(gameId)}/uploads/${slot}`), "POST", {
       name: file.name,
