@@ -25,6 +25,7 @@ import { usePageScroll } from "../app/usePageScroll";
 import { alloyPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { Avatar, ErrorNotice, Loading } from "./ui";
+import { AlloyWordmark } from "./AlloyBrand";
 import { errorText, useAction } from "./state";
 import {
   HOME_TAGS,
@@ -840,10 +841,10 @@ export function AlloyPublicHome({ signedIn }: { signedIn: boolean }) {
     <div className="alloy-app alloy-public-home" data-surface="alloy">
       <RootFlag name="alloySurface" />
       <header className="alloy-public-head">
-        <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
-          <img src="/media/alloy-mark.svg?v=copper" alt="" width={28} height={28} />
-          <span className="alloy-wordmark-name">
-            Alloy <span className="alloy-wordmark-powered">Powered by Foundry</span>
+        <Link className="alloy-wordmark" to={alloyPath("/alloy")} aria-label="Alloy, Powered by Foundry">
+          <AlloyWordmark decorative />
+          <span className="alloy-wordmark-powered" aria-hidden="true">
+            Powered by Foundry
           </span>
         </Link>
         {signedIn ? (

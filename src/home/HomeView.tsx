@@ -22,6 +22,7 @@ import {
 } from "@/components/icons";
 import { SectionLoader } from "../components/loading/Loaders";
 import { alloyPath, playUrl } from "../domain/origins";
+import { AlloyWordmark } from "../alloy/AlloyBrand";
 import { PlayWordmark } from "../play/brand";
 import { usePublicMetrics } from "./metrics";
 
@@ -116,8 +117,7 @@ function CollaborationExample({ compact = false }: { compact?: boolean }) {
       >
         <div className="foundry-example-toolbar">
           <span className="foundry-example-brand">
-            <img src="/media/alloy-mark.svg?v=copper" alt="" width="20" height="20" />
-            Alloy
+            <AlloyWordmark decorative />
           </span>
           <span className="foundry-example-project">Night Signal / Workbench</span>
         </div>
@@ -418,10 +418,7 @@ export function HomeView({
               rel="noopener noreferrer"
               suppressHydrationWarning
             >
-              <span className="front-family-alloy-mark">
-                <img src="/media/alloy-mark.svg?v=copper" alt="" width="34" height="34" />
-                Alloy
-              </span>
+              <AlloyWordmark decorative />
               <h3>Community feed, chat, and team workspaces.</h3>
               <p>
                 Share progress on Pulse, message builders directly, and run project Hubs with

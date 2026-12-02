@@ -9,10 +9,17 @@
   padding: 16px max(20px, calc((100vw - 1100px) / 2));
   border-bottom: 1px solid var(--line);
 }
-.setup-shell-header .brand img {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
+.setup-shell-header .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+.setup-shell-header .brand .alloy-brand-mark {
+  height: 24px;
+}
+.setup-shell-header .brand .alloy-brand-wordmark-text {
+  height: 17px;
 }
 .setup-page {
   max-width: 1240px;

@@ -451,8 +451,10 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 600 16px/1 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
-  letter-spacing: 0.02em;
+  color: #f1f5f8;
+}
+.foundry-example-brand .alloy-brand-wordmark {
+  height: 18px;
 }
 .foundry-example-project {
   color: #9daebf;
@@ -665,11 +667,8 @@
   background: #16202a;
   color: #f1f5f8;
 }
-.front-family-alloy-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font: 600 30px/1 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
+.front-family-alloy .alloy-brand-wordmark {
+  height: 36px;
 }
 .front-family-alloy h3 {
   color: #f1f5f8;
@@ -1008,13 +1007,8 @@
   .foundry-home-page .front-family-play .play-wordmark {
     height: 30px;
   }
-  .foundry-home-page .front-family-alloy-mark {
-    font-size: 24px;
-    gap: 8px;
-  }
-  .foundry-home-page .front-family-alloy-mark img {
-    width: 26px;
-    height: 26px;
+  .foundry-home-page .front-family-alloy .alloy-brand-wordmark {
+    height: 28px;
   }
   .foundry-home-page .front-family-set h3 {
     margin-top: 2px;

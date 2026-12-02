@@ -25,10 +25,8 @@
   margin-bottom: 4px;
   border-bottom: 1px solid color-mix(in srgb, var(--alloy-spine-ink) 18%, transparent);
 }
-.alloy-spine-brand img {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
+.alloy-spine-brand .alloy-brand-mark {
+  height: 20px;
 }
 .alloy-spine-modes {
   display: flex;
@@ -1008,19 +1006,24 @@
   .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     padding: 0 12px;
     overflow: hidden;
-    color: #ffffff;
-    font: 600 17px/1 var(--font-sans);
+    color: #f1f5f8;
     text-decoration: none;
     white-space: nowrap;
   }
-  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand img {
-    flex: none;
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand .alloy-spine-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+  .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand .alloy-brand-wordmark-text {
+    height: 14px;
   }
   .alloy-app:not([data-spine="collapsed"]) .alloy-spine-brand .alloy-wordmark-powered {
-    top: -0.65em;
+    top: -0.45em;
     color: var(--alloy-spine-ink);
     font-size: 9px;
   }

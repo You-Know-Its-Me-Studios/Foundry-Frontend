@@ -14,6 +14,7 @@ import {
   passwordRules
 } from "../domain/password";
 import { usePlaySurface } from "../play/surface";
+import { AlloyWordmark } from "../alloy/AlloyBrand";
 import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
 import { RootFlag } from "../app/rootFlags";
@@ -64,8 +65,7 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
             to={alloyPath("/alloy")}
             aria-label={`${name} Home`}
           >
-            <img src="/media/alloy-mark.svg?v=copper" alt="" />
-            <span>{name}</span>
+            <AlloyWordmark decorative />
           </Link>
           <div className="authentication-form-content">{children}</div>
           <FamilyOwnershipLine manageHref={`${FOUNDRY_ORIGIN}/workspace/account`} />

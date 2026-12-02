@@ -53,6 +53,7 @@ import {
   spaceTypeLabel
 } from "./ui";
 import { ShellPending } from "./ShellPending";
+import { AlloyMark, AlloyWordmark, AlloyWordmarkText } from "./AlloyBrand";
 import { Conversations, ConversationScreen, NewConversationScreen } from "./Conversation";
 import { AlloyPreferencesProvider, useAlloyPreferences } from "./preferences";
 import { AmityScreen, AmityUsageScreen } from "./Amity";
@@ -177,10 +178,10 @@ function AlloyContent() {
     return (
       <div className="alloy-app alloy-gate" data-surface="alloy">
         <RootFlag name="alloySurface" />
-        <Link className="alloy-wordmark" to={alloyPath("/alloy")}>
-          <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
-          <span className="alloy-wordmark-name">
-            Alloy <span className="alloy-wordmark-powered">Powered by Foundry</span>
+        <Link className="alloy-wordmark" to={alloyPath("/alloy")} aria-label="Alloy, Powered by Foundry">
+          <AlloyWordmark decorative />
+          <span className="alloy-wordmark-powered" aria-hidden="true">
+            Powered by Foundry
           </span>
         </Link>
         <Empty
@@ -716,9 +717,10 @@ function Shell() {
             (alloy-spine-name) are left to the tooltips. */}
         <aside className="alloy-spine" aria-label="Workspaces">
           <Link className="alloy-spine-brand" to={alloyPath("/alloy")} aria-label="Alloy">
-            <img src="/media/alloy-mark.svg?v=copper" alt="" width={26} height={26} />
+            <AlloyMark decorative />
             <span className="alloy-spine-name" aria-hidden="true">
-              Alloy <span className="alloy-wordmark-powered">Powered by Foundry</span>
+              <AlloyWordmarkText decorative />
+              <span className="alloy-wordmark-powered">Powered by Foundry</span>
             </span>
           </Link>
           <div className="alloy-spine-modes">

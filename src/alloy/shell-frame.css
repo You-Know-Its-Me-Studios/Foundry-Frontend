@@ -13,6 +13,17 @@
   background: var(--bg);
   color: var(--text);
 }
+.alloy-shell-brand {
+  grid-area: spine;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 100%;
+  height: var(--alloy-header-height);
+}
+.alloy-shell-brand .alloy-brand-mark {
+  height: 20px;
+}
 html[data-alloy-layout] body {
   background: var(--alloy-bg, #eef1f4);
 }

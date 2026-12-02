@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { PageLoader } from "../components/loading/Loaders";
 import { RootFlag } from "../app/rootFlags";
 import { treelessMode } from "./spineModes";
+import { AlloyMark } from "./AlloyBrand";
 import "./shell-frame.css";
 
 /** The same shell geometry before the lazy module or account is ready, with the tree left out where
@@ -16,9 +17,8 @@ export function ShellPending({ label, children }: { label: string; children?: Re
     >
       <RootFlag name="alloySurface" />
       <RootFlag name="alloyLayout" />
-      <span className="alloy-shell-brand">
-        <img src="/media/alloy-mark.svg?v=copper" alt="" width={32} height={32} />
-        <span>alloy</span>
+      <span className="alloy-shell-brand" aria-label="Alloy">
+        <AlloyMark decorative />
       </span>
       <div className="alloy-toolbar alloy-context-toolbar" aria-hidden="true" />
       <div className="alloy-sidebar" aria-hidden="true" />

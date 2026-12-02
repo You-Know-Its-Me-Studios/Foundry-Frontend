@@ -288,7 +288,7 @@ export default {
           .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
           .on('link[rel="icon"]', { element: element => {
             element.setAttribute("type", alloy ? "image/svg+xml" : "image/png");
-            element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png");
+            element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png");
           } })
           .transform(copy);
         return withSecurityHeaders(await discoveryDocument(request, env, titled), allowDevDelivery);
@@ -300,7 +300,7 @@ export default {
         .on("title", { element: element => { element.setInnerContent(alloy ? "Alloy" : brandedTitle(foundryPageLabel(url.pathname, url.search))); element.setAttribute("data-foundry-path", url.pathname); } })
         .on('link[rel="icon"]', { element: element => {
           element.setAttribute("type", alloy ? "image/svg+xml" : "image/png");
-          element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=copper" : "/media/foundry-f.png");
+          element.setAttribute("href", alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png");
         } })
         .transform(response);
     } else {

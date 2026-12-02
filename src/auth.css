@@ -26,15 +26,10 @@
   gap: 10px;
   width: fit-content;
   color: var(--text);
-  font-size: 23px;
-  font-weight: 600;
-  letter-spacing: normal;
   text-decoration: none;
 }
-.authentication-brand img {
-  width: 32px;
-  height: 36px;
-  object-fit: contain;
+.authentication-brand .alloy-brand-wordmark {
+  height: 30px;
 }
 .authentication-form-content {
   width: min(360px, 100%);

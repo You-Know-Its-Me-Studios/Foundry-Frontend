@@ -234,35 +234,33 @@
   background: var(--alloy-raised);
 }
 .alloy-app .alloy-wordmark {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  font-weight: 600;
+  gap: 8px;
+  color: var(--alloy-text);
+  text-decoration: none;
 }
-.alloy-app .alloy-wordmark img {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
+.alloy-app .alloy-wordmark .alloy-brand-wordmark {
+  height: 26px;
 }
 /* "Powered by Foundry" follows the name as a superscript: very small, and raised to the top of
- * the name's capitals. */
+ * the wordmark's capitals. */
 .alloy-app .alloy-wordmark-powered {
   position: relative;
-  top: -0.7em;
+  top: -0.55em;
   color: var(--alloy-muted);
   font-size: calc(10px * var(--alloy-font-scale, 1));
   font-weight: 400;
   letter-spacing: 0;
-  line-height: 0;
+  line-height: 1;
   white-space: nowrap;
 }
-/* No room beside the name at this width, so the line goes under it. */
+/* No room beside the wordmark at this width, so the line goes under it. */
 @media (max-width: 359px) {
-  .alloy-app .alloy-wordmark-name {
-    display: flex;
+  .alloy-app .alloy-wordmark {
     flex-direction: column;
-    line-height: 1.1;
+    align-items: flex-start;
+    gap: 2px;
   }
   .alloy-app .alloy-wordmark-powered {
     top: 0;

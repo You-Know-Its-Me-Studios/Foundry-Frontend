@@ -44,7 +44,7 @@ The owner supplied both images; they are used unedited.
 | `public/media/foundry-f.png` | 139 × 144 | Stylized F for the browser tab icon, the Stripe setup tab and the structured-data logo. |
 | `public/favicon.ico` | 16, 32 and 48 px | Converted from a copy of `foundry-f.png`, centered on a transparent square so it is not stretched. |
 
-Alloy keeps its own `alloy-mark.svg`. The previous Foundry mark files (`foundry-mark.svg`, `foundry-mark.webp`, `foundry-favicon.png` and the old `favicon.ico`) were removed.
+Alloy uses its interlocking copper-and-steel hexagonal bond mark (`public/media/alloy-mark.svg` for favicons and `src/alloy/AlloyBrand.tsx` for inline vector emblem and `ALLOY` wordmark lockups). The previous Foundry mark files (`foundry-mark.svg`, `foundry-mark.webp`, `foundry-favicon.png` and the old `favicon.ico`) were removed.
 
 IBM Plex Sans and IBM Plex Mono are bundled locally from Fontsource under SIL Open Font License 1.1. Their license is included at `public/fonts/OFL.txt`. Inter (regular and bold) remains solely for the Convert Profile to Resume PDF, with its license at `public/licenses/inter-ofl.txt`. Gochi Hand 5.3.0 is self-hosted from Fontsource for handwritten workshop notes under SIL Open Font License 1.1. Its license is included at `public/licenses/gochi-hand-ofl.txt`. No remote font service is used. Existing news imagery retains its approved source and attribution.
 

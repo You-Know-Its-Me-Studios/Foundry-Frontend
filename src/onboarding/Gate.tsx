@@ -8,6 +8,7 @@ import { safeAuthenticationDestination } from "../domain/authentication";
 import { authenticationPath, onboardingPath, setupReturnDestination } from "../domain/application";
 import { currentApplication } from "../services/application";
 import { alloyPath } from "../domain/origins";
+import { AlloyMark, AlloyWordmarkText } from "../alloy/AlloyBrand";
 import { RootFlag } from "../app/rootFlags";
 
 const permitted = new Set([
@@ -102,9 +103,11 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
         Skip to Content
       </a>
       <header className="setup-shell-header">
-        <span className="brand">
-          <img src="/media/alloy-mark.svg?v=copper" alt="" />
-          <span>Alloy</span>
+        <span className="brand" aria-label="Alloy">
+          <AlloyMark decorative />
+          <span>
+            <AlloyWordmarkText decorative />
+          </span>
         </span>
         <div className="actions">
           <button className="button subtle" disabled={pending} onClick={() => void logout()}>
