@@ -5187,8 +5187,12 @@
   }
   .studio-context-right {
     flex: 1 1 100%;
-    justify-content: space-between;
+    justify-content: flex-end;
+    gap: 8px 8px;
     margin-left: 0;
+  }
+  .studio-theme-switch {
+    margin-right: auto;
   }
 }
 
