@@ -10,6 +10,7 @@ import { GitHubLogo, GoogleLogo } from "../components/ProviderLogos";
 import { useApp, useTask } from "../app/state";
 import { AccountPage } from "../app/AccountLayout";
 import { AuthenticationPassword } from "../components/AuthenticationFrame";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { ErrorBox } from "../components/ui";
 import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
@@ -176,6 +177,11 @@ export function AccountSettings() {
                   Enable Email Sign-In
                 </Link>
               )}
+            </section>
+            <section className="account-form-section">
+              <h2>Appearance</h2>
+              <p className="muted">Choose how Foundry and Alloy look on this device.</p>
+              <ThemeToggle />
             </section>
             <ErrorBox error={task.error} />
             <SignedInDevices />

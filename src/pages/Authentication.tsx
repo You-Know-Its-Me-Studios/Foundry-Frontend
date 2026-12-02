@@ -251,7 +251,8 @@ export function Authentication({ register = false }: { register?: boolean }) {
           description={
             <>
               Enter the 6-digit code we sent to <strong>{pendingSignUp.email}</strong>. Your account is
-              created once the code is confirmed.
+              created once the code is confirmed. Check your spam or junk folder if you don't see it
+              within a minute.
             </>
           }
           verifyLabel="Create Account"

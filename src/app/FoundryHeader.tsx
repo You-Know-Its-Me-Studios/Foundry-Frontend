@@ -77,12 +77,13 @@ export const FoundryHeader = forwardRef<
         href={playUrl("/")}
         target="_blank"
         rel="noopener noreferrer"
+        className="play-entry"
         aria-label="Foundry Play, opens in a new tab"
         title="Open Foundry Play in a New Tab"
         suppressHydrationWarning
       >
         <span>Foundry Play</span>
-        <ArrowUpRight size={14} aria-hidden="true" />
+        <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
       </a>
       {alloy && (
         <a
@@ -94,7 +95,7 @@ export const FoundryHeader = forwardRef<
           title={unreadError || "Open Alloy in a New Tab"}
         >
           <span>Alloy</span>
-          <ArrowUpRight size={14} aria-hidden="true" />
+          <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           {unread > 0 && !unreadError && (
             <span className="alloy-entry-unread" aria-hidden="true">
               {unread > 99 ? "99+" : unread}

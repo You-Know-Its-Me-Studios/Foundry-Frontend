@@ -15,6 +15,12 @@ import {
 import { RefundRequest } from "./support";
 import { authClient, request } from "../services/api";
 import { playPath } from "../domain/origins";
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_REQUIREMENTS_MESSAGE,
+  passwordRequirementsError
+} from "../domain/password";
 import { dollars, playApi } from "./api";
 import { PlayError, usePlayResource } from "./PlayPages";
 import { usePlayMe, useSignIn } from "./PlayApp";
@@ -149,6 +155,11 @@ function PasswordForm() {
   const [current, setCurrent] = useState(""), [next, setNext] = useState(""), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const passwordError = passwordRequirementsError(next);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -173,7 +184,19 @@ function PasswordForm() {
       )}
       <label className="play-field">
         <span>{account?.hasPassword ? "New password" : "Choose a password"}</span>
-        <input type="password" autoComplete="new-password" value={next} onChange={event => setNext(event.target.value)} required />
+        <input
+          type="password"
+          autoComplete="new-password"
+          minLength={PASSWORD_MIN_LENGTH}
+          maxLength={PASSWORD_MAX_LENGTH}
+          value={next}
+          onChange={event => {
+            setNext(event.target.value);
+            if (error) setError("");
+          }}
+          required
+        />
+        <small className="play-muted">{PASSWORD_REQUIREMENTS_MESSAGE}</small>
       </label>
       {error && <p className="play-form-error" role="alert">{error}</p>}
       <button type="submit" className="play-button play-button-accent" disabled={busy}>{account?.hasPassword ? "Change password" : "Set password"}</button>

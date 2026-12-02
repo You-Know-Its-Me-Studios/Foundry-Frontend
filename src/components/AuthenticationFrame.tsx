@@ -1,11 +1,18 @@
-import { useState, type ReactNode } from "react";
-import { Eye, EyeSlash } from "@/components/icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, Eye, EyeSlash } from "@/components/icons";
 import { Link } from "./ApplicationNavigation";
 import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
 import { Field } from "./ui";
 import { FamilyOwnershipLine } from "./FamilyAccountCues";
 import { alloyPath, FOUNDRY_ORIGIN, playPath } from "../domain/origins";
+import {
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_REQUIREMENTS_MESSAGE,
+  passwordRequirementsError,
+  passwordRules
+} from "../domain/password";
 import { usePlaySurface } from "../play/surface";
 import { supportContactEmail } from "../content/legal-contact";
 import "../auth.css";
@@ -86,15 +93,22 @@ export function AuthenticationPassword({
   newPassword?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const rules = newPassword ? passwordRules(value) : [];
+  useEffect(() => {
+    if (!inputRef.current) return;
+    inputRef.current.setCustomValidity(newPassword ? passwordRequirementsError(value) : "");
+  }, [newPassword, value]);
   return (
-    <Field label={label} required hint={newPassword ? "At least 12 characters." : undefined}>
+    <Field label={label} required hint={newPassword ? PASSWORD_REQUIREMENTS_MESSAGE : undefined}>
       <div className="authentication-password">
         <input
+          ref={inputRef}
           type={visible ? "text" : "password"}
           value={value}
           onChange={event => onChange(event.target.value)}
-          minLength={newPassword ? 12 : undefined}
-          maxLength={128}
+          minLength={newPassword ? PASSWORD_MIN_LENGTH : undefined}
+          maxLength={PASSWORD_MAX_LENGTH}
           autoComplete={newPassword ? "new-password" : "current-password"}
           required
         />
@@ -108,6 +122,16 @@ export function AuthenticationPassword({
           {visible ? <EyeSlash size={19} /> : <Eye size={19} />}
         </button>
       </div>
+      {newPassword && (
+        <ul className="authentication-password-rules" aria-label="Password requirements">
+          {rules.map(rule => (
+            <li key={rule.id} data-met={rule.met}>
+              <Check size={13} weight="bold" aria-hidden="true" />
+              <span>{rule.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </Field>
   );
 }

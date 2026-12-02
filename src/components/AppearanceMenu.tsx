@@ -100,6 +100,7 @@ export function AppearanceMenu({
         ref={trigger}
         className={buttonClassName}
         aria-label={label ? undefined : "Appearance"}
+        title={label ? undefined : "Appearance (Light / Dark)"}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         disabled={disabled}
