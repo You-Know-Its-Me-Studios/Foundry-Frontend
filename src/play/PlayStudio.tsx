@@ -1445,10 +1445,24 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
   );
 }
 
-function Payouts() {
+function Payouts({ returning = false }: { returning?: boolean }) {
   const { toast } = useApp();
-  const payouts = usePlayResource(() => studioApi.payouts(), []);
+  const payouts = usePlayResource(() => studioApi.payouts(false), []);
   const [country, setCountry] = useState("US"), [busy, setBusy] = useState(false);
+  const refreshed = useRef(false);
+  const statusValue = payouts.value?.status;
+  useEffect(() => {
+    if (refreshed.current || !statusValue) return;
+    if (!returning && (statusValue === "ready" || statusValue === "not-started")) return;
+    refreshed.current = true;
+    let live = true;
+    studioApi.payouts(true).then(fresh => {
+      if (live) payouts.set(fresh);
+    }).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [returning, statusValue, payouts]);
   if (payouts.loading && !payouts.value) return <PlayLoader label="Loading payouts…" />;
   if (needsSetup(payouts)) return <SetupRequired embedded />;
   if (payouts.error || !payouts.value)
@@ -1712,14 +1726,15 @@ export function StudioPayoutsPage() {
   const { account } = useApp();
   const [params] = useSearchParams();
   if (!account) return <StudioSignedOut />;
+  const returning = params.get("payment") === "return";
   return (
     <StudioSheet title="Payouts" lede="Where the money from your paid games is sent.">
-      {params.get("payment") === "return" && (
+      {returning && (
         <p className="play-note" role="status">
           Back from payout setup. Your status below updates once Stripe confirms it.
         </p>
       )}
-      <Payouts />
+      <Payouts returning={returning} />
     </StudioSheet>
   );
 }

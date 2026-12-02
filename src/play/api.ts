@@ -421,7 +421,7 @@ export const studioApi = {
   deleteGame: (gameId: string) => request<{ completed: true }>(studio(`/games/${id(gameId)}`), "DELETE"),
   analytics: (gameId: string, days: number) => request<StudioAnalytics>(studio(`/games/${id(gameId)}/analytics?days=${days}`)),
   storage: () => request<{ usedBytes: number; limitBytes: number | null; designation: string }>(studio("/storage")),
-  payouts: () => request<{ status: string; available: boolean; countries: string[] }>(studio("/payouts")),
+  payouts: (refresh = false) => request<{ status: string; available: boolean; countries: string[] }>(studio(refresh ? "/payouts?refresh=1" : "/payouts")),
   startPayouts: (country?: string) => request<{ url: string; status: string }>(studio("/payouts"), "POST", country ? { country } : {}),
   startUpload: (gameId: string, slot: "build" | "demo", file: File, clientId: string, contentChanged?: boolean, notes?: string) =>
     request<UploadStart>(studio(`/games/${id(gameId)}/uploads/${slot}`), "POST", {
