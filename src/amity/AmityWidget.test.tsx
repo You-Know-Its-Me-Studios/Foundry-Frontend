@@ -24,11 +24,6 @@ vi.mock("../app/theme", () => ({
   useTheme: () => ({ value: 1, preference: "dark" })
 }));
 
-vi.mock("../alloy/access", () => ({
-  useAlloyAccess: () => ({ data: { access: "full", full: true } }),
-  hasAlloyWorkspace: (data?: { full?: boolean }) => Boolean(data?.full)
-}));
-
 vi.mock("../services/api", async importOriginal => ({
   ...(await importOriginal<object>()),
   request: (...args: unknown[]) => state.request(...args)

@@ -11,10 +11,6 @@ vi.mock("../services/data", async importOriginal => ({
   readData: mocks.readData
 }));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
-vi.mock("../alloy/access", async importOriginal => ({
-  ...(await importOriginal<typeof import("../alloy/access")>()),
-  useAlloyAccess: () => ({ data: undefined, enabled: true, refresh: async () => {} })
-}));
 import { AppContext, useApp, NotificationSummaryContext, WorkspaceSummaryContext, type AppState } from "./state";
 import type { WorkspaceSummary } from "../services/workspace";
 import { PageResourceCache } from "./resources";

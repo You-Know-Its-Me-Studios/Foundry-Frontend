@@ -18,7 +18,7 @@ Alloy has no separate sign-up. You sign in with your Foundry account, and Alloy 
 ## Getting to Alloy
 
 - Go to [alloy.joinfoundry.xyz](https://alloy.joinfoundry.xyz) and choose **Sign In to Alloy**. You sign in with your Foundry account and return to Alloy.
-- When your account has Alloy access, Foundry's main navigation shows an **Alloy** link. It opens Alloy in a new tab and shows how many messages are unread.
+- Foundry's header shows an **Alloy** link alongside **Foundry Play**. It opens Alloy in a new tab and, while signed in, shows how many messages are unread.
 - Inside Alloy, the **Foundry** link at the top opens Foundry in a new tab.
 
 Anyone can read Alloy Home, its posts and member profiles without signing in. Everything else needs a signed-in Foundry account.
@@ -42,27 +42,13 @@ The sidebar holds Alloy's main areas:
 
 ## Who Can Use What
 
-Foundry is free to join, and every member can use core Alloy features. Full Alloy access comes with **Plus**, **Pro**, and earlier paid memberships that included it. See [Pricing](/pricing) for current rates and plan details.
+Alloy is included on every Foundry plan, including **Free**. Anyone can read Pulse, its posts and member profiles without signing in; signing in with a verified email opens the full Alloy workspace (Pulse posting, Direct Messages, group conversations, Hubs, Rooms, Kanban Boards, Workbench and Search). See [Pricing](/pricing) for plan details on storage, Amity AI credits and Foundry tools.
 
 | | Free | Plus and Pro |
 | --- | --- | --- |
-| Read Alloy Home | Yes, even signed out | Yes |
-| Post, reply, spark, repost and follow on Home | Yes, with a verified email | Yes |
-| One-to-one messages | Yes, from Foundry's Messages button | Yes, in Alloy and in Foundry |
-| Group conversations | No | Yes |
-| Create, explore and join Hubs | No | Yes |
-| Dashboard, People and Search | No | Yes |
-| Rooms, Workbench and Kanban Board | Only for an active project collaboration or a Sprint team Hub | Yes |
+| Read Pulse (Alloy Home) | Yes, even signed out | Yes |
+| Post, reply, spark, repost and follow on Pulse | Yes, with a verified email | Yes |
+| Direct and group messages | Yes, in Alloy and in Foundry | Yes |
+| Create, explore and join Hubs (Rooms, Workbench, Kanban Board) | Yes | Yes |
+| Dashboard, People and Search | Yes | Yes |
 | Amity AI | Yes, with a verified email, in Fast mode | Yes, in Fast and Deep modes |
-
-### What Free Members Can Use
-
-When a Free member opens Alloy, they see a page linking to everything their account can reach:
-
-- **Alloy Home**, to read, post and follow people.
-- **Project collaborations.** After you accept an offer on a Foundry project and become an active member of its team, you can use that project's conversations, Rooms, work, files and Kanban Board in Alloy. A pending invitation isn't enough. See [Projects and Collaboration](/help/foundry/projects-and-collaboration).
-- **A Sprint team Hub.** Joining a team in a Foundry Sprint or Game Jam gives you that team's Hub, whatever your plan, until 7 days after the Sprint ends.
-- **Foundry recruitment and support.** Application and offer conversations continue in Foundry recruitment, and buyer and seller support stays in Foundry. Read-only history from a collaboration that ended is in Foundry's collaboration history.
-- **Your Amity AI conversation**, once your account email is verified.
-
-Upgrading to Plus or Pro opens the rest of Alloy. Direct messages you started from Foundry carry over, because they are already Alloy conversations.

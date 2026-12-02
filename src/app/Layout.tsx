@@ -50,7 +50,6 @@ import { OnboardingProvider } from "../onboarding/state";
 import { RouteDataProvider, RoutePages, useRouteData } from "./data";
 import { useApp, usePerson, useWorkspaceSummary } from "./state";
 
-import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
 import { PageLoadingScope } from "../components/loading/Loaders";
 import { alloyPath } from "../domain/origins";
@@ -153,8 +152,7 @@ function FoundryLayout() {
   const routeData = useRouteData();
   const alloyUnread = useAlloyUnread(),
     alloyUnreadError = useAlloyUnreadError();
-  // Undefined until the server confirms access, so the link never appears and then disappears.
-  const alloyEntry = hasAlloyWorkspace(useAlloyAccess().data) ? alloyPath("/alloy") : undefined;
+  const alloyEntry = alloyPath("/alloy");
   const person = usePerson();
   const {
     data,

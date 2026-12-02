@@ -9,14 +9,6 @@ import { PageResourceCache } from "./resources";
 import type { ViewData } from "../domain/models";
 
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
-vi.mock("../alloy/access", async importOriginal => ({
-  ...(await importOriginal<typeof import("../alloy/access")>()),
-  useAlloyAccess: () => ({
-    data: { full: true, active: false },
-    enabled: true,
-    refresh: async () => {}
-  })
-}));
 import { Layout } from "./Layout";
 
 let root: Root, container: HTMLDivElement, app: AppState, workspace: WorkspaceSummary;

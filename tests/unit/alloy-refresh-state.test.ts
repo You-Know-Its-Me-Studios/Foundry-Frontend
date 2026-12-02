@@ -7,15 +7,8 @@ const mocked = vi.hoisted(() => ({
   app: {
     data: { session: { profileId: "first" }, blockedPeople: [] },
     appLoading: false,
-    resources: { get: () => ({ snapshot: () => ({ data: mocked.access.data }) }) },
-    account: undefined
-  },
-  access: {
-    data: { full: true, active: false } as
-      undefined | { full: boolean; active: boolean; amityConversationId?: string },
-    error: undefined as Error | undefined,
-    enabled: true,
-    refresh: vi.fn(async () => {})
+    resources: { get: () => ({ snapshot: () => ({ data: undefined }) }) },
+    account: undefined as undefined | { emailVerified?: boolean; onboardingRequired?: boolean }
   },
   connections: 0,
   accountEvent: vi.fn(),
@@ -50,10 +43,6 @@ vi.mock("../../src/services/application", async importOriginal => ({
   ...(await importOriginal<typeof import("../../src/services/application")>()),
   currentApplication: () => "alloy",
   dispatchAccountEvent: mocked.accountEvent
-}));
-vi.mock("../../src/alloy/access", async importOriginal => ({
-  ...(await importOriginal<typeof import("../../src/alloy/access")>()),
-  useAlloyAccess: () => mocked.access
 }));
 vi.mock("../../src/alloy/live", () => ({
   connectAlloyLive: (
@@ -169,10 +158,7 @@ beforeEach(() => {
   mocked.liveExpired = undefined;
   mocked.liveDenied = undefined;
   mocked.connections = 0;
-  mocked.access.data = { full: true, active: false };
-  mocked.access.error = undefined;
-  mocked.access.enabled = true;
-  mocked.access.refresh.mockReset().mockResolvedValue(undefined);
+  mocked.app.account = undefined;
   mocked.accountEvent.mockReset();
   container = document.createElement("div");
   document.body.append(container);
@@ -461,20 +447,8 @@ const alloyRequests = () =>
   mocked.preferences.mock.calls.length +
   mocked.connections;
 
-it("waits for the access decision before contacting Alloy", async () => {
-  mocked.access.data = undefined;
-  await act(async () => render("/alloy/home"));
-  expect(alloyRequests()).toBe(0);
-  expect(state.loading).toBe(true);
-  expect(state.bootstrapLoading).toBe(true);
-  mocked.access.data = { full: true, active: false };
-  await act(async () => render("/alloy/home"));
-  expect(mocked.summary).toHaveBeenCalledTimes(1);
-  expect(mocked.connections).toBe(1);
-});
-
-it("keeps a Free member without a grant signed in and makes no Alloy request", async () => {
-  mocked.access.data = { full: false, active: false };
+it("keeps an unverified member signed in and makes no Alloy request until verified", async () => {
+  mocked.app.account = { emailVerified: false };
   await act(async () => render("/alloy/home"));
   await act(async () => {
     window.dispatchEvent(new Event("focus"));
@@ -485,43 +459,25 @@ it("keeps a Free member without a grant signed in and makes no Alloy request", a
   expect(state.bootstrapLoading).toBe(false);
   expect(state.error).toBe("");
   expect(mocked.accountEvent).not.toHaveBeenCalled();
+
+  mocked.app.account = { emailVerified: true };
+  await act(async () => render("/alloy/home"));
+  await act(async () => pendingBase.resolve(base()));
+  await act(async () => pendingNavigation.resolve(empty));
+  expect(mocked.summary).toHaveBeenCalledTimes(1);
+  expect(mocked.connections).toBe(1);
+  expect(state.home?.profileId).toBe("first");
+  expect(mocked.accountEvent).not.toHaveBeenCalled();
 });
 
-it.each([
-  ["Plus or Pro", { full: true, active: false }],
-  ["a Free project collaborator", { full: false, active: true }],
-  ["a retained Amity conversation", { full: false, active: false, amityConversationId: "amity" }]
-])("opens live delivery for %s", async (_label, access) => {
-  mocked.access.data = access;
+it("opens live delivery for any verified signed-in member", async () => {
+  mocked.app.account = { emailVerified: true };
   await act(async () => render("/alloy/home"));
   expect(mocked.summary).toHaveBeenCalledTimes(1);
   expect(mocked.connections).toBe(1);
 });
 
-it("treats a rejected live connection as lost access, never as an expired session", async () => {
-  await act(async () => render("/alloy/home"));
-  await act(async () => pendingBase.resolve(base()));
-  await act(async () => pendingNavigation.resolve(empty));
-  expect(state.home?.profileId).toBe("first");
-  const requests = alloyRequests();
-  mocked.access.refresh.mockImplementation(async () => {
-    mocked.access.data = { full: false, active: false };
-  });
-  await act(async () => mocked.liveDenied!());
-  expect(mocked.access.refresh).toHaveBeenCalledTimes(1);
-  expect(mocked.accountEvent).not.toHaveBeenCalled();
-  // The revoked grant arrives through the shared access read; Alloy settles without reloading.
-  await act(async () => render("/alloy/home"));
-  await act(async () => {
-    window.dispatchEvent(new Event("focus"));
-  });
-  expect(alloyRequests()).toBe(requests);
-  expect(state.home).toBeUndefined();
-  expect(state.loading).toBe(false);
-  expect(mocked.accountEvent).not.toHaveBeenCalled();
-});
-
-it("does not reconnect in a loop when a live rejection disagrees with the access read", async () => {
+it("does not reconnect in a loop or expire the session when a live connection is rejected", async () => {
   await act(async () => render("/alloy/home"));
   await act(async () => pendingBase.resolve(base()));
   await act(async () => pendingNavigation.resolve(empty));
@@ -541,17 +497,4 @@ it("ends the session only when the live connection reports expired authenticatio
   await act(async () => pendingBase.resolve(base()));
   await act(async () => mocked.liveExpired!());
   expect(mocked.accountEvent).toHaveBeenCalledWith("foundry-session-expired", "alloy");
-});
-
-it("starts delivery after an upgrade without remounting the application", async () => {
-  mocked.access.data = { full: false, active: false };
-  await act(async () => render("/alloy/home"));
-  expect(alloyRequests()).toBe(0);
-  mocked.access.data = { full: true, active: false };
-  await act(async () => render("/alloy/home"));
-  await act(async () => pendingBase.resolve(base()));
-  await act(async () => pendingNavigation.resolve(empty));
-  expect(mocked.connections).toBe(1);
-  expect(state.home?.profileId).toBe("first");
-  expect(mocked.accountEvent).not.toHaveBeenCalled();
 });

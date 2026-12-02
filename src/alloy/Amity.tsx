@@ -10,7 +10,6 @@ import { useAction, useAlloy, useResource } from "./state";
 import { watchAmityRequest, type AmityActivity, type AmityProgress } from "./amityStream";
 import type { TimelineMessage } from "./delivery";
 import { AMITY_PROFILE, AmityWordmark, Avatar, ErrorNotice, Loading } from "./ui";
-import { useAlloyAccess } from "./access";
 import { alloyApi, type AmityChange, type Message } from "./api";
 import "./settings.css";
 import { useAlloyBreadcrumbs } from "./PageContext";
@@ -437,8 +436,8 @@ const AMITY_USES = [
 function useAmityConversation() {
   const navigate = useNavigate(),
     action = useAction(),
-    access = useAlloyAccess();
-  const existing = access.data?.amityConversationId;
+    alloy = useAlloy();
+  const existing = alloy.home?.conversations.find(item => item.service === "amity")?.id;
   const open = () => {
     if (existing) {
       navigate(alloyPath(`/alloy/messages/${existing}`));

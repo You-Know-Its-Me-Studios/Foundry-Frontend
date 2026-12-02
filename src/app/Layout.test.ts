@@ -7,9 +7,7 @@ const state = vi.hoisted(() => ({
   workspace: { areas: [] as string[], stores: [] as any[] },
   appLoading: false,
   loadError: undefined as string | undefined,
-  mfaChallenge: undefined as { expiresAt: string; next: string } | undefined,
-  alloyAccess: undefined as
-    { full: boolean; active: boolean; amityConversationId?: string } | undefined
+  mfaChallenge: undefined as { expiresAt: string; next: string } | undefined
 }));
 vi.mock("./state", async () => ({
   AppContext: (await import("react")).createContext(null),
@@ -52,14 +50,6 @@ vi.mock("./expansion", () => ({
   useExpansion: () => ({ data: undefined, loading: false, refresh: async () => {} })
 }));
 vi.mock("../components/PolicyNotices", () => ({ PolicyNotices: () => null }));
-vi.mock("../alloy/access", async importOriginal => ({
-  ...(await importOriginal<typeof import("../alloy/access")>()),
-  useAlloyAccess: () => ({
-    data: state.alloyAccess,
-    enabled: !!state.person,
-    refresh: async () => {}
-  })
-}));
 import { Layout } from "./Layout";
 const render = (route: string, content = "Route Content") =>
   renderToStaticMarkup(
@@ -86,7 +76,6 @@ beforeEach(() => {
   state.appLoading = false;
   state.loadError = undefined;
   state.mfaChallenge = undefined;
-  state.alloyAccess = undefined;
 });
 it("keeps public navigation and anonymous account links available while the session resolves", () => {
   state.appLoading = true;
@@ -136,33 +125,14 @@ it("provides one primary navigation and one responsive control for public destin
 });
 const alloyLink =
   /<a(?=[^>]*href="https:\/\/alloy\.joinfoundry\.xyz")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")(?=[^>]*aria-label="Alloy, opens in a new tab")[^>]*>/;
-it("opens Alloy in a separate tab for qualifying access and removes the retired workspace inbox", () => {
+it("shows the Alloy link in the top header for all accounts and visitors, and removes the retired workspace inbox", () => {
+  expect(render("/projects")).toMatch(alloyLink);
+  expect(render("/projects")).toContain('class="site-products"');
   state.person = { id: "member", name: "Member", avatar: "", moderator: false };
-  for (const access of [
-    { full: true, active: false },
-    { full: false, active: true }
-  ]) {
-    state.alloyAccess = access;
-    const html = render("/workspace/notifications");
-    expect(html).toMatch(alloyLink);
-    expect(html).toContain('class="site-products"');
-    expect(html).not.toContain('href="/workspace/messages"');
-  }
-});
-it("keeps the Alloy application entry gated", () => {
-  expect(render("/projects")).not.toContain('href="https://alloy.joinfoundry.xyz"');
-  expect(render("/projects")).not.toContain('href="/alloy"');
-  state.person = { id: "member", name: "Member", avatar: "", moderator: false };
-  for (const access of [
-    undefined,
-    { full: false, active: false },
-    { full: false, active: false, amityConversationId: "retained" }
-  ]) {
-    state.alloyAccess = access;
-    const html = render("/projects");
-    expect(html).not.toMatch(alloyLink);
-    expect(html).not.toContain("alloy-entry");
-  }
+  const html = render("/workspace/notifications");
+  expect(html).toMatch(alloyLink);
+  expect(html).toContain('class="site-products"');
+  expect(html).not.toContain('href="/workspace/messages"');
 });
 it("uses a horizontal header without retaining the retired rail containers", () => {
   const html = render("/projects");

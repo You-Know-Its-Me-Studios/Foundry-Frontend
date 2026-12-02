@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useApp } from "../app/state";
 import { request } from "../services/api";
-import { hasAlloyWorkspace, useAlloyAccess } from "./access";
 
 // The unread count shown on links to Alloy. While Alloy is open its provider publishes the
 // count from live delivery; in Foundry, FoundryAlloyUnread reads it.
@@ -32,17 +31,16 @@ export function useAlloyUnreadError() {
 const countSummary = (signal: AbortSignal) =>
   request<{ profileId: string; unread: number; directUnread: number }>("/alloy/summary", "GET", undefined, { signal });
 
-/** Foundry reads only Alloy's unread count for its link, once the server confirms the grant,
+/** Foundry reads only Alloy's unread count for its link for verified signed-in members,
  * and again when the tab returns to view or the connection returns. */
 export function FoundryAlloyUnread() {
   const { data, appLoading, account } = useApp();
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
-  const access = useAlloyAccess();
-  const granted = access.data ? hasAlloyWorkspace(access.data) : undefined;
+  const verified = !!profileId && account?.emailVerified !== false;
   useEffect(() => {
     publishAlloyUnreadError("");
     publishAlloyUnread(0);
-    if (!profileId || appLoading || !granted) return;
+    if (!verified || appLoading) return;
     let cancelled = false,
       pending: Promise<void> | undefined,
       lastFetchedAt = 0;
@@ -79,6 +77,6 @@ export function FoundryAlloyUnread() {
       publishAlloyUnread(0);
       publishAlloyUnreadError("");
     };
-  }, [profileId, appLoading, granted]);
+  }, [verified, appLoading]);
   return null;
 }

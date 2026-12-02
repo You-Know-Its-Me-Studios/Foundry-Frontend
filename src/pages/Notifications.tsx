@@ -9,7 +9,6 @@ import { useNotificationRead } from "../components/useNotificationRead";
 import { NotificationEventIcon, notificationAge } from "../components/NotificationMenu";
 import { Empty, ErrorBox, PageHead, RefreshIndicator } from "../components/ui";
 import { useWorkspaceSummary } from "../app/state";
-import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import "./foundry-notifications.css";
 
 import { SectionLoader } from "../components/loading/Loaders";
@@ -22,12 +21,11 @@ function startHereDismissed(profileId: string) {
     return false;
   }
 }
-/** The Workspace landing for a new member (no projects and no products): three first
- * steps, plus connecting a coding agent when the account can use Alloy. It shows whatever
+/** The Workspace landing for a new member (no projects and no products): four first
+ * steps, including connecting a coding agent with Alloy Hubs. It shows whatever
  * notifications exist, until the member dismisses it on this device. */
 function StartHere() {
   const { workspace } = useWorkspaceSummary();
-  const alloy = hasAlloyWorkspace(useAlloyAccess().data);
   const [dismissed, setDismissed] = useState(() =>
     workspace ? startHereDismissed(workspace.profileId) : false
   );
@@ -72,12 +70,10 @@ function StartHere() {
           <strong>Share a Free Tool or Asset</strong>
           <span>List something you made for free. Free listings need no payout setup.</span>
         </Link>
-        {alloy && (
-          <Link className="start-here-card" to="/workspace/agents">
-            <strong>Connect Your Coding Agent</strong>
-            <span>Let your coding agent work with your Alloy Hubs.</span>
-          </Link>
-        )}
+        <Link className="start-here-card" to="/workspace/agents">
+          <strong>Connect Your Coding Agent</strong>
+          <span>Let your coding agent work with your Alloy Hubs.</span>
+        </Link>
       </div>
     </section>
   );

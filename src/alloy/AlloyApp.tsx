@@ -5,7 +5,6 @@ import {
   browserHostname,
   FOUNDRY_ORIGIN
 } from "../domain/origins";
-import { AlloyMembershipBoundary } from "./MembershipAccess";
 import { HomeScreen, LiveScreen } from "./AlloyHome";
 import { AlloyPublicHome, HomeFeedPage, HomeProfilePage, HomeThreadPage } from "./AlloyHomeFeed";
 import { isSharePath, shareReturnPath, shareValues } from "./homeShare";
@@ -60,7 +59,6 @@ import { AmityScreen, AmityUsageScreen } from "./Amity";
 import { directConversations, isDirectConversation } from "./conversations";
 import { type Community } from "./api";
 import { AlloyTooltips } from "./Tooltips";
-import { useAlloyAccess } from "./access";
 import { removeRetiredMessageDrafts } from "./retiredMessageDrafts";
 import { authClient } from "../services/api";
 import { authenticationPath } from "../domain/application";
@@ -205,9 +203,7 @@ function AlloyContent() {
     );
   return (
     <AlloyPreferencesProvider key={person.id}>
-      <AlloyMembershipBoundary>
-        <Shell />
-      </AlloyMembershipBoundary>
+      <Shell />
     </AlloyPreferencesProvider>
   );
 }
@@ -520,9 +516,7 @@ function Shell() {
   const recentDms = directConversations(home?.conversations || [])
     .filter(dm => dm.service !== "amity")
     .slice(0, 8);
-  const access = useAlloyAccess();
-  const amityId =
-    access.data?.amityConversationId || home?.conversations.find(c => c.service === "amity")?.id;
+  const amityId = home?.conversations.find(c => c.service === "amity")?.id;
   const dmRowCurrent = !sidebarCollapsed && recentDms.some(dm => dm.id === conversationId);
   const directMessagesCurrent = mode === "messages" && !dmRowCurrent;
   const foldedRooms = useRef(new Set<string>());

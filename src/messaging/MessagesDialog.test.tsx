@@ -10,10 +10,6 @@ const state = vi.hoisted(() => ({
   closeMessages: vi.fn()
 }));
 
-vi.mock("../alloy/access", () => ({
-  hasAlloyWorkspace: () => true,
-  useAlloyAccess: () => ({ data: { full: true, active: true } })
-}));
 vi.mock("../app/state", () => ({
   useApp: () => ({ data: { session: { profileId: "u1" }, profiles: [] } })
 }));

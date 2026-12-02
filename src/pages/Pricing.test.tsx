@@ -130,27 +130,26 @@ it("surfaces tier unlocks on plan cards, feature descriptions in comparison, and
   base.pricing.featureMatrix = [
     {
       id: "alloy",
-      minimum: "plus",
+      minimum: "free",
       title: "Alloy workspace access",
-      description: "Full Hubs, Kanban Boards, and Workbench review with $0 per-seat collaborator access."
+      description: "Pulse, direct and group messages, Hubs, Kanban Boards, and Workbench review."
     }
   ] as never;
   pricing.value = base;
   await render();
 
+  expect(card("FREE").textContent).toContain("Full Alloy workspace");
   expect(card("FREE").textContent).toContain("MCP server access for Claude Code, Cursor, and Codex");
-  expect(card("PLUS").textContent).toContain("Full Alloy workspace");
   expect(card("PLUS").textContent).toContain("Dedicated portfolio publishing with custom domain");
   expect(card("PLUS").textContent).toContain("Auto-generated live project presskit");
   expect(card("PLUS").textContent).toContain("Try-in-Browser asset previews");
-  expect(card("PLUS").textContent).toContain("$0 per extra seat");
   expect(card("PRO").textContent).toContain("Team chemistry, 24-hour timezone overlap, and skill bus-factor radar");
   expect(card("PRO").textContent).toContain("Provenance, Built With license clearance, and signed Studio Credit Roll exports");
   expect(card("PRO").textContent).toContain("Storefront bundles with Complete-the-Collection owned-item credit, discount codes, and scheduled sales");
 
   const desktopTable = host.querySelector(".commerce-wide-compare table")!;
   expect(desktopTable.textContent).toContain(
-    "Full Hubs, Kanban Boards, and Workbench review with $0 per-seat collaborator access."
+    "Pulse, direct and group messages, Hubs, Kanban Boards, and Workbench review."
   );
 
   const calculator = host.querySelector(".commerce-fee-calculator")!;

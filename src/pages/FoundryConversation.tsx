@@ -1,5 +1,5 @@
 import { FoundryTranscript } from "../components/FoundryTranscript";
-import { UpgradeLink, useMembership, useUpgradeDraft } from "../components/MembershipTools";
+import { useUpgradeDraft } from "../components/MembershipTools";
 import { useRef, useState, type ComponentProps } from "react";
 import { useParams } from "react-router-dom";
 import { Link } from "../components/ApplicationNavigation";
@@ -45,7 +45,6 @@ export function FoundryConversation() {
     [before, setBefore] = useState<string>(),
     client = useRef(crypto.randomUUID()),
     reply = useRef<HTMLTextAreaElement>(null);
-  const membership = useMembership();
   useUpgradeDraft(`recruitment-reply:${id}`, { body, mediaIds }, value => {
     setBody(value.body);
     setMediaIds(value.mediaIds);
@@ -140,28 +139,9 @@ export function FoundryConversation() {
               </button>
             </form>
             <p>
-              Alloy is included with Plus and Pro. Free members get project collaboration access
-              once an offer is accepted and they join the project. Buyer and seller support stays in
-              its own support thread.
+              Buyer and seller support stays in its own support thread.
             </p>
-            <Link
-              to={alloyPath("/alloy")}
-              onClick={event => {
-                if (
-                  !window.dispatchEvent(
-                    new Event("foundry:preserve-upgrade-draft", {
-                      cancelable: true
-                    })
-                  )
-                )
-                  event.preventDefault();
-              }}
-            >
-              Open Alloy
-            </Link>
-            {!membership.data?.features.alloy && (
-              <UpgradeLink feature="alloy">Full Alloy workspace · Plus</UpgradeLink>
-            )}
+            <Link to={alloyPath("/alloy")}>Open Alloy</Link>
           </>
         )}
       </DataState>

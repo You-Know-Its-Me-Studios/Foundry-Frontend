@@ -10,7 +10,6 @@ import {
   type KeyboardEvent
 } from "react";
 import { createPortal } from "react-dom";
-import { hasAlloyWorkspace, useAlloyAccess } from "../alloy/access";
 import { watchAmityRequest, type AmityActivity, type AmityProgress } from "../alloy/amityStream";
 import type { AmityChange, Conversation, Message } from "../alloy/api";
 import { useApp } from "../app/state";
@@ -278,8 +277,6 @@ function WidgetReplyRow({
 export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) {
   const { account } = useApp();
   const theme = useTheme();
-  const alloyAccess = useAlloyAccess();
-  const hasAlloy = hasAlloyWorkspace(alloyAccess.data);
   const titleId = useId();
   const opener = useRef<HTMLElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -571,7 +568,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
 
   const verifyHref = surface === "foundry" ? "/verify-email" : playPath("/verify-email");
   const pricingHref = surface === "foundry" ? "/pricing" : `${FOUNDRY_ORIGIN}/pricing`;
-  const usageHref = hasAlloy
+  const usageHref = verified
     ? surface === "foundry"
       ? alloyPath("/alloy/amity/usage")
       : `${ALLOY_ORIGIN}/amity/usage`
@@ -651,7 +648,7 @@ export function AmityWidgetDialog({ surface }: { surface: AmityWidgetSurface }) 
               <Plus size={13} aria-hidden="true" /> New Chat
             </button>
           )}
-          {hasAlloy && (
+          {verified && (
             <a
               className="amity-widget-open-alloy"
               href={alloyThreadHref}

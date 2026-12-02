@@ -21,12 +21,6 @@ import { connectionRecovery } from "../services/connection";
 import { useLocation } from "react-router-dom";
 import { alloyApi, type Bootstrap, type Community, type Conversation, type Home } from "./api";
 import { connectAlloyLive, type LiveBatch } from "./live";
-import {
-  ALLOY_ACCESS_KEY,
-  hasAlloyLive,
-  useAlloyAccess,
-  type AlloyAccess
-} from "./access";
 import { MessagingSession } from "./delivery";
 import { publishAlloyUnread, publishAlloyUnreadError } from "./unread";
 import {
@@ -192,12 +186,7 @@ export function AlloyProvider({ children }: { children: ReactNode }) {
   const active =
     location.pathname === alloyPath("/alloy") ||
     location.pathname.startsWith(alloyPath("/alloy/"));
-  // Nothing below contacts Alloy until the server confirms this account's live grant.
-  const access = useAlloyAccess(),
-    accessRefresh = useRef(access.refresh);
-  accessRefresh.current = access.refresh;
-  const granted = access.data ? hasAlloyLive(access.data) : undefined;
-  const accessSettled = !access.enabled || !!access.data || !!access.error;
+  const granted = !!profileId && account?.emailVerified !== false;
   // The public session identifies the account by profileId; logout/session
   // changes clear that identity and dispose its scoped messaging state.
   const messaging = useMemo(() => new MessagingSession(profileId || ""), [profileId]);
@@ -358,7 +347,7 @@ export function AlloyProvider({ children }: { children: ReactNode }) {
     if (!granted) {
       publishAlloyUnreadError("");
       publishAlloyUnread(0);
-      setState({ profileId, loading: !accessSettled, error: "" });
+      setState({ profileId, loading: false, error: "" });
       return;
     }
     messaging.resume();
@@ -845,23 +834,14 @@ export function AlloyProvider({ children }: { children: ReactNode }) {
                 });
                 dispatchAccountEvent("foundry-session-expired", application);
               },
-              // The member is still signed in. Re-read the grant; the session and this page stay as they are.
-              // The stopped connection stays assigned, so focus and retries cannot repeat a rejected request.
+              // The member is still signed in, but live delivery was rejected (for example, unverified email).
               () => {
                 if (cancelled) return;
-                void accessRefresh.current({ background: true }).then(() => {
-                  if (
-                    !cancelled &&
-                    hasAlloyLive(
-                      resources.get(ALLOY_ACCESS_KEY).snapshot().data as AlloyAccess | undefined
-                    )
-                  )
-                    setState(previous => ({
-                      ...previous,
-                      error:
-                        "Live updates stopped because your Alloy access changed. Reload Alloy to reconnect."
-                    }));
-                });
+                setState(previous => ({
+                  ...previous,
+                  error:
+                    "Live updates stopped because your Alloy access changed. Reload Alloy to reconnect."
+                }));
               }
             );
         } catch (error) {
@@ -921,8 +901,7 @@ export function AlloyProvider({ children }: { children: ReactNode }) {
     abortPages,
     application,
     resources,
-    granted,
-    accessSettled
+    granted
   ]);
   useEffect(() => {
     if (!active || !profileId || appLoading || !granted) {
@@ -1259,8 +1238,7 @@ export function AlloyProvider({ children }: { children: ReactNode }) {
     routeContext?.profileId === profileId && routeContext.route === location.pathname
       ? routeContext
       : undefined;
-  const bootstrapLoading =
-    !!profileId && !bootstrap && !bootstrapError && (granted === true || !accessSettled);
+  const bootstrapLoading = !!profileId && !bootstrap && !bootstrapError && granted;
   // Shared by every Alloy screen and the Foundry unread link; rerender them only on actual changes.
   const value = useMemo(
     () => ({

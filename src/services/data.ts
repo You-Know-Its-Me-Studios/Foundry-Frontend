@@ -72,11 +72,6 @@ export function subscribeMutations(listener: (mutation: DataMutation) => void) {
 
 /** Keep automatic refreshes within the feature whose persisted records changed. */
 export function resourceAffected(key: string, path: string) {
-  // Membership purchases, accepted offers, project membership and a first Amity conversation each change the grant.
-  if (key === "alloy-membership-access")
-    return /^\/(?:commerce|offers|projects|project-ownership-transfers|alloy\/amity)(?:\/|$)/.test(
-      path
-    );
   if (/^project-(?:ownership-transfers|membership-history):/.test(key))
     return /^\/(?:projects|project-ownership-transfers)(?:\/|$)/.test(path);
   if (/^(?:my-files:|file-folder-picker:|existing-files:)/.test(key))

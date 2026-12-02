@@ -249,9 +249,9 @@ export function Pricing() {
       return {
         heading: "Included on Free",
         items: [
+          "Full Alloy workspace (Pulse, Direct Messages, Hubs, Rooms, Kanban Boards, Workbench review, and Anchors)",
           "Profiles, work samples, PDF/Word resume export, and digital business card",
-          "MCP server access for Claude Code, Cursor, and Codex",
-          "Scoped Alloy access for accepted projects, Scoped Trials, and Sprints"
+          "MCP server access for Claude Code, Cursor, and Codex"
         ]
       };
     }
@@ -259,11 +259,9 @@ export function Pricing() {
       return {
         heading: "Everything in Free, plus",
         items: [
-          "Full Alloy workspace (Hubs, Rooms, Kanban Boards, Workbench review, and Anchors)",
           "Dedicated portfolio publishing with custom domain and SSL",
           "Auto-generated live project presskit and Markdown fact sheet",
           "Try-in-Browser asset previews (3D turntable, audio loop waveform, texture & sprite inspector)",
-          "Hired collaborators work in your Project Hub at $0 per extra seat",
           partnerLearningIncluded
             ? "Matching alerts, basic analytics, and included partner learning"
             : "Matching alerts and basic analytics"

@@ -22,7 +22,7 @@ Plans also differ in features:
 | --- | --- | --- | --- |
 | Profiles, projects, applications, free learning, and Marketplace buying and selling | Yes | Yes | Yes |
 | Saved searches | Yes | Yes | Yes |
-| Full Alloy workspace | No | Yes | Yes |
+| Full Alloy workspace (Pulse, messages, Hubs, Boards and Workbench) | Yes | Yes | Yes |
 | Matching alerts for saved searches | No | Yes | Yes |
 | Basic analytics for your profile, projects and storefront | No | Yes | Yes |
 | Dedicated portfolio with a custom domain | No | Yes | Yes |
@@ -30,7 +30,7 @@ Plans also differ in features:
 | Advanced reporting and CSV exports | No | No | Yes |
 | Storefront bundles, discount codes and scheduled sales | No | No | Yes |
 
-On Free you keep Foundry messaging and active project collaboration. Hubs, group conversations and the full Alloy workspace come with Plus or Pro; see [What Is Alloy](/help/alloy/what-is-alloy).
+Alloy (Pulse, direct and group messages, Hubs, Rooms, Kanban Boards and Workbench) is included on every plan, including Free; see [What Is Alloy](/help/alloy/what-is-alloy).
 
 ## Billing and Plan Changes
 
