@@ -206,7 +206,7 @@ it("preserves the project destination through registration and MFA", async () =>
 it("keeps the homepage usable while the project request loads or fails", async () => {
   mocks.route.loading = true;
   await render();
-  expect(container.querySelector('[role="status"]')?.textContent).toContain("Loading Open Roles");
+  expect(container.querySelector('.front-roles [role="status"]')?.textContent).toContain("Loading Open Roles");
   mocks.route.loading = false;
   mocks.route.error = new Error("Projects unavailable.");
   await render();

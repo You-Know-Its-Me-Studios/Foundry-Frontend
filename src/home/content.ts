@@ -1,7 +1,7 @@
 export const homeCopy = {
-  headline: "Find a teammate for the project you're building.",
+  headline: "Build indie games and software in one place.",
   introduction:
-    "Review live builds, open roles, and clear terms before you join. Work together in Alloy, publish browser builds on Foundry Play, and get verified credit on your profile when you ship.",
+    "Team up on real projects, take hands-on courses, and grab vetted tools and assets on Foundry. Collaborate in Alloy and play browser games on Foundry Play, all with one account.",
   description:
-    "Find teammates for indie games, dev tools, and software on Foundry. Work together in Alloy and publish browser builds on Foundry Play."
+    "Foundry is an indie builder ecosystem for games and software: team up on projects, take courses, get vetted tools and assets, collaborate in Alloy, and play browser games on Foundry Play."
 };

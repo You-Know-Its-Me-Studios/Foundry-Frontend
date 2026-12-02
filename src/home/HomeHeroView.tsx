@@ -2,7 +2,7 @@ import { Link } from "../components/ApplicationNavigation";
 import { ArrowRight } from "@/components/icons";
 import { homeCopy } from "./content";
 
-/** The front page's lead: two primary starter lanes plus secondary browse path. */
+/** The front page's lead: clear account creation or project start plus direct doors into the ecosystem. */
 export function HomeHeroView({
   start,
   resumeDraft
@@ -10,6 +10,7 @@ export function HomeHeroView({
   start: string;
   resumeDraft?: { id: string; name: string } | null;
 }) {
+  const signedOut = start.startsWith("/register");
   return (
     <section className="front-lead-copy" aria-labelledby="foundry-hero-title">
       <h1 id="foundry-hero-title">
@@ -23,17 +24,20 @@ export function HomeHeroView({
           </Link>
         ) : (
           <Link className="button large" to={start}>
-            Start a Project <ArrowRight size={18} aria-hidden="true" />
+            {signedOut ? "Create Free Account" : "Start a Project"}{" "}
+            <ArrowRight size={18} aria-hidden="true" />
           </Link>
         )}
-        <Link className="button subtle large" to="/projects?mode=match">
-          Find a Role <ArrowRight size={18} aria-hidden="true" />
+        <Link className="button subtle large" to="/marketplace">
+          Explore Marketplace <ArrowRight size={18} aria-hidden="true" />
         </Link>
-        <Link className="text-link" to="/projects">
-          Browse Foundry <ArrowRight size={18} aria-hidden="true" />
+        <Link className="text-link" to="/learning">
+          Browse Learning <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </div>
-      <p className="small muted">Save a private draft and preview what applicants will see before you publish.</p>
+      <p className="small muted">
+        One free account unlocks Foundry projects, courses, and tools, plus Alloy and Foundry Play.
+      </p>
     </section>
   );
 }

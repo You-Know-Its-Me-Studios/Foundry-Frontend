@@ -136,6 +136,63 @@
   align-items: start;
   gap: clamp(32px, 4.4vw, 72px);
 }
+/* Four core doors into Foundry (Projects, People, Marketplace, Learning). */
+.front-pillars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+@media (min-width: 640px) {
+  .front-pillars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1080px) {
+  .front-pillars {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+.front-pillar-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid var(--foundry-line);
+  border-radius: var(--radius-panel);
+  background: var(--foundry-nav);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+.front-pillar-card:hover {
+  border-color: var(--foundry-accent);
+  transform: translateY(-1px);
+}
+.front-pillar-card:focus-visible {
+  outline: 2px solid var(--foundry-accent);
+  outline-offset: 2px;
+}
+.front-pillar-card h3 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.15;
+}
+.front-pillar-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.front-pillar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: var(--foundry-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
 .front-roles,
 .front-dispatches {
   min-width: 0;
@@ -736,6 +793,16 @@
   }
   .foundry-home-page .front-totals ul {
     gap: 8px;
+  }
+  .foundry-home-page .front-pillar-card {
+    padding: 16px;
+    gap: 6px;
+  }
+  .foundry-home-page .front-pillar-card h3 {
+    font-size: 18px;
+  }
+  .foundry-home-page .front-pillar-card p {
+    font-size: 14px;
   }
   .foundry-home-page .front-totals a {
     display: inline-flex;

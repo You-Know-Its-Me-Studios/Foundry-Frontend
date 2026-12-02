@@ -21,7 +21,7 @@ import {
   Stack
 } from "@/components/icons";
 import { SectionLoader } from "../components/loading/Loaders";
-import { playUrl } from "../domain/origins";
+import { alloyPath, playUrl } from "../domain/origins";
 import { PlayWordmark } from "../play/brand";
 import { usePublicMetrics } from "./metrics";
 
@@ -235,6 +235,37 @@ function CollaborationExample({ compact = false }: { compact?: boolean }) {
   );
 }
 
+const ecosystemPillars = [
+  {
+    kicker: "Teams",
+    title: "Projects & Roles",
+    summary: "Post what you're building, set clear terms, and recruit collaborators with verified credit.",
+    to: "/projects",
+    label: "Explore Projects"
+  },
+  {
+    kicker: "Directory",
+    title: "People",
+    summary: "Find indie engineers, artists, designers, and audio creators open to teaming up.",
+    to: "/people",
+    label: "Meet Builders"
+  },
+  {
+    kicker: "Tools & Assets",
+    title: "Marketplace",
+    summary: "Free and paid dev tools, hooks, and game kits checked with Package X-Ray before delivery.",
+    to: "/marketplace",
+    label: "Browse Marketplace"
+  },
+  {
+    kicker: "Skills",
+    title: "Learning",
+    summary: "Practical courses, starter resources, sessions, and challenges built around shipping work.",
+    to: "/learning",
+    label: "Explore Learning"
+  }
+] as const;
+
 const dispatches = [
   {
     title: "Courses built around shipping work",
@@ -354,6 +385,86 @@ export function HomeView({
       <div className="front-sheet front-body">
         {nextSteps && <div className="front-next-steps">{nextSteps}</div>}
 
+        <section className="front-ecosystem" aria-labelledby="front-ecosystem-title">
+          <header className="front-section-head">
+            <h2 id="front-ecosystem-title">Everything inside Foundry</h2>
+            <Link className="text-link" to="/help/foundry/how-it-works">
+              How It Works <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </header>
+          <div className="front-pillars">
+            {ecosystemPillars.map(item => (
+              <Link className="front-pillar-card" key={item.to} to={item.to}>
+                <span className="foundry-kicker">{item.kicker}</span>
+                <h3>{item.title}</h3>
+                <p>{item.summary}</p>
+                <span className="front-pillar-link">
+                  {item.label} <ArrowRight size={15} aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="front-family" aria-labelledby="front-family-title">
+          <header className="front-section-head">
+            <h2 id="front-family-title">Two companion apps, one account</h2>
+          </header>
+          <div className="front-family-set">
+            <a
+              className="front-family-alloy"
+              href={alloyPath("/alloy")}
+              target="_blank"
+              rel="noopener noreferrer"
+              suppressHydrationWarning
+            >
+              <span className="front-family-alloy-mark">
+                <img src="/media/alloy-mark.svg?v=copper" alt="" width="34" height="34" />
+                Alloy
+              </span>
+              <h3>Community feed, chat, and team workspaces.</h3>
+              <p>
+                Share progress on Pulse, message builders directly, and run project Hubs with
+                Rooms, Kanban boards, and the Workbench.
+              </p>
+              <span className="front-family-link">
+                Open Alloy <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
+            </a>
+            <a
+              className="front-family-play"
+              href={playUrl("/")}
+              target="_blank"
+              rel="noopener noreferrer"
+              suppressHydrationWarning
+            >
+              <PlayWordmark decorative />
+              <h3>Indie games you play right in your browser.</h3>
+              <p>
+                Play free and paid browser games with zero downloads, or publish your own builds in
+                Play Studio.
+              </p>
+              <span className="front-family-link">
+                Open Foundry Play <ArrowUpRight size={16} aria-hidden="true" />
+              </span>
+            </a>
+          </div>
+        </section>
+
+        {peopleState.status !== "empty" && (
+          <section className="front-people" aria-labelledby="home-people">
+            <header className="front-section-head">
+              <h2 id="home-people">People on Foundry</h2>
+              <Link className="text-link" to="/people">
+                Explore People <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </header>
+            <div className="browse-grid browse-grid-tiles front-people-set">
+              <HomePeople state={peopleState} />
+            </div>
+          </section>
+        )}
+
         <section className="front-spread" aria-labelledby="foundry-discovery-title">
           <div className="front-roles">
             <header className="front-section-head">
@@ -415,20 +526,6 @@ export function HomeView({
           </aside>
         </section>
 
-        {peopleState.status !== "empty" && (
-          <section className="front-people" aria-labelledby="home-people">
-            <header className="front-section-head">
-              <h2 id="home-people">People on Foundry</h2>
-              <Link className="text-link" to="/people">
-                Explore People <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </header>
-            <div className="browse-grid browse-grid-tiles front-people-set">
-              <HomePeople state={peopleState} />
-            </div>
-          </section>
-        )}
-
         {/* With a project in the lead, the Workbench example moves down here with its explanation. */}
         {spotlight && (
           <section className="front-workbench" aria-labelledby="foundry-collaboration-heading">
@@ -447,45 +544,16 @@ export function HomeView({
             <CollaborationExample />
           </section>
         )}
-
-        <section className="front-family" aria-labelledby="front-family-title">
-          <header className="front-section-head">
-            <h2 id="front-family-title">The rest of Foundry</h2>
-          </header>
-          <div className="front-family-set">
-            <a className="front-family-play" href={playUrl("/")} suppressHydrationWarning>
-              <PlayWordmark decorative />
-              <h3>Indie games you play right in your browser.</h3>
-              <p>Free games, paid games and Play Pass, on the same account you use here.</p>
-              <span className="front-family-link">
-                Open Foundry Play <ArrowUpRight size={16} aria-hidden="true" />
-              </span>
-            </a>
-            <Link className="front-family-alloy" to="/help/foundry/how-it-works">
-              <span className="front-family-alloy-mark">
-                <img src="/media/alloy-mark.svg?v=copper" alt="" width="34" height="34" />
-                Alloy
-              </span>
-              <h3>A shared workspace for your project team.</h3>
-              <p>
-                Project Hubs with Rooms, a Kanban board, and the Workbench so team feedback stays
-                with your files.
-              </p>
-              <span className="front-family-link">
-                How Foundry and Alloy Work <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </Link>
-          </div>
-        </section>
       </div>
 
       <section className="front-closing" aria-labelledby="foundry-closing-heading">
         <div className="front-sheet">
-          <h2 id="foundry-closing-heading">Start a project or browse the marketplace.</h2>
-          <p>Use one account across Foundry, Alloy workspaces, and Foundry Play.</p>
+          <h2 id="foundry-closing-heading">Ready to build, learn, or play?</h2>
+          <p>Use one free account across Foundry, Alloy, and Foundry Play.</p>
           <div className="front-actions">
             <Link className="button large" to={start}>
-              Start a Project <ArrowRight size={18} aria-hidden="true" />
+              {start.startsWith("/register") ? "Create Free Account" : "Start a Project"}{" "}
+              <ArrowRight size={18} aria-hidden="true" />
             </Link>
             <Link className="text-link" to="/marketplace">
               Browse Marketplace <ArrowRight size={18} aria-hidden="true" />
