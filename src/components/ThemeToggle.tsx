@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { setThemePreference, useTheme, type ThemePreference } from "../app/theme";
 import styles from "./ThemeToggle.module.css";
 
@@ -7,16 +8,27 @@ const options: { value: ThemePreference; label: string }[] = [
   { value: "dark", label: "Dark" }
 ];
 
-/** The theme choice in the navbar Appearance panel (AppearanceMenu). System follows the device. */
-export function ThemeToggle({ disabled }: { disabled?: boolean }) {
+/** The theme choice (System, Light or Dark). System follows the device. */
+export function ThemeToggle({
+  disabled,
+  compact = false
+}: {
+  disabled?: boolean;
+  compact?: boolean;
+}) {
   const { preference } = useTheme();
+  const groupName = useId();
   return (
-    <div className={styles.segments} role="radiogroup" aria-label="Theme">
+    <div
+      className={compact ? `${styles.segments} ${styles.compact}` : styles.segments}
+      role="radiogroup"
+      aria-label="Theme"
+    >
       {options.map(option => (
         <label key={option.value} className={styles.segment}>
           <input
             type="radio"
-            name="foundry-theme"
+            name={groupName}
             value={option.value}
             checked={preference === option.value}
             disabled={disabled}

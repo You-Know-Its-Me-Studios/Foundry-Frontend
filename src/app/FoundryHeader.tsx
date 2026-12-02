@@ -4,6 +4,7 @@ import { ArrowUpRight, List, MagnifyingGlass, X } from "@/components/icons";
 import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { AppearanceMenu } from "../components/AppearanceMenu";
+import { ThemeToggle } from "../components/ThemeToggle";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { playUrl } from "../domain/origins";
 import { AlloyMark } from "../alloy/AlloyBrand";
@@ -174,15 +175,25 @@ export const FoundryHeader = forwardRef<
                   {products}
                 </nav>
               </div>
-              <div className="mobile-nav-utilities">
-                <AppearanceMenu buttonClassName="button subtle small mobile-nav-utility" disabled={!onToggle} label="Appearance" />
-                {signedIn && <FeedbackButton className="button subtle small mobile-nav-utility" label="Send Feedback" />}
+              <div className="site-drawer-theme">
+                <p className="site-drawer-heading">Appearance</p>
+                <ThemeToggle disabled={!onToggle} compact />
               </div>
+              {signedIn && (
+                <div className="mobile-nav-utilities">
+                  <FeedbackButton className="button subtle small mobile-nav-utility" label="Send Feedback" />
+                </div>
+              )}
             </div>
           </HeaderNavigation>
           <div className="header-actions" onFocusCapture={onAccountFocus}>
             <span className="notification-menu header-mobile-overflow-item">
-              <AppearanceMenu buttonClassName="icon-button notification-link" disabled={!onToggle} />
+              <AppearanceMenu
+                buttonClassName="button subtle small appearance-header-button"
+                iconSize={18}
+                disabled={!onToggle}
+                showThemeLabel
+              />
             </span>
             <HeaderAccountSlot>{account}</HeaderAccountSlot>
           </div>

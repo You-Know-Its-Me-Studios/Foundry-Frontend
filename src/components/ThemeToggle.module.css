@@ -10,6 +10,14 @@
   font: 500 14px/1.2 var(--body);
 }
 
+.compact {
+  font-size: 13px;
+}
+.compact .segment {
+  min-block-size: 30px;
+  padding: 0 9px;
+}
+
 .segment {
   position: relative;
   display: grid;

@@ -3,6 +3,7 @@ import { Link } from "./ApplicationNavigation";
 import { legalContactEmail } from "../content/legal-contact";
 import { useFleetingBoil } from "../app/fleetingBoil";
 import { AnalyticsConsent, openAnalyticsSettings } from "./AnalyticsConsent";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
   // A small hover Easter egg: the wordmark's ink boils only while the pointer is on it.
@@ -58,18 +59,24 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <small>
           © {new Date().getFullYear()} Foundry · A product of You Know Its Me Studios
         </small>
-        <div className="foundry-footer-social">
-          <a href="https://x.com/_ykims_" target="_blank" rel="noopener noreferrer">
-            X (@_ykims_)
-          </a>
-          {" · "}
-          <a
-            href="https://www.reddit.com/user/YouKnowItsMeStudios/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Reddit (YouKnowItsMeStudios)
-          </a>
+        <div className="foundry-footer-controls">
+          <div className="foundry-footer-theme" role="group" aria-label="Appearance">
+            <span className="foundry-footer-theme-label">Theme</span>
+            <ThemeToggle compact />
+          </div>
+          <div className="foundry-footer-social">
+            <a href="https://x.com/_ykims_" target="_blank" rel="noopener noreferrer">
+              X (@_ykims_)
+            </a>
+            {" · "}
+            <a
+              href="https://www.reddit.com/user/YouKnowItsMeStudios/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Reddit (YouKnowItsMeStudios)
+            </a>
+          </div>
         </div>
       </div>
     </footer>

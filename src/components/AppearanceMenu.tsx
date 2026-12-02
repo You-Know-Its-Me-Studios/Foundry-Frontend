@@ -2,23 +2,48 @@ import { Sun } from "@/components/icons";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { shouldDismissOnEscape } from "../app/keyboardShortcuts";
+import { useTheme } from "../app/theme";
 import { ThemeToggle } from "./ThemeToggle";
 import "./appearance-menu.css";
 
-/** The navbar's Appearance button and panel in Foundry and Alloy. The panel holds the only
- * theme choice (System, Light or Dark) in the navbar. */
+function MoonIcon({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M20.4 14.8A8.6 8.6 0 0 1 9.2 3.6a8.6 8.6 0 1 0 11.2 11.2Z" />
+    </svg>
+  );
+}
+
+/** The navbar's Appearance button and panel in Foundry and Alloy. The panel holds the
+ * theme choice (System, Light or Dark). */
 export function AppearanceMenu({
   buttonClassName,
   iconSize = 20,
   disabled = false,
-  label
+  label,
+  showThemeLabel = false
 }: {
   buttonClassName: string;
   iconSize?: number;
   disabled?: boolean;
   /** Visible text beside the icon, as in the phone navigation menu. */
   label?: string;
+  /** Show the active Light/Dark word beside the icon on desktop navbar triggers. */
+  showThemeLabel?: boolean;
 }) {
+  const { value } = useTheme();
+  const isDark = value === 1;
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
@@ -106,8 +131,12 @@ export function AppearanceMenu({
         disabled={disabled}
         onClick={() => setOpen(value => !value)}
       >
-        <Sun size={iconSize} aria-hidden={label ? true : undefined} />
-        {label}
+        {isDark ? (
+          <Sun size={iconSize} aria-hidden="true" />
+        ) : (
+          <MoonIcon size={iconSize} />
+        )}
+        {label || (showThemeLabel && <span className="appearance-trigger-label" aria-hidden="true">{isDark ? "Dark" : "Light"}</span>)}
       </button>
       {open && (
         <div
