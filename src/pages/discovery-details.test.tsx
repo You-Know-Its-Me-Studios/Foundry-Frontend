@@ -66,23 +66,31 @@ function person(change: Partial<Profile> = {}): Profile {
   };
 }
 describe("bounded truthful discovery evidence", () => {
-  // A project card's one line: its stage, then what it is recruiting. Full terms stay on the project page.
-  const footer = () => host.querySelector(".browse-card-footer")?.textContent;
+  const facts = () =>
+    Object.fromEntries(
+      Array.from(host.querySelectorAll(".browse-facts > div"), row => [
+        row.querySelector("dt")?.textContent,
+        row.querySelector("dd")?.textContent
+      ])
+    );
+  const seeking = () => host.querySelector(".browse-card-seeking")?.textContent;
   it("names a single open role and counts several from the supplied summary", async () => {
     await render(
       <ProjectCard project={project({ openRoleCount: 1, openRoleTitles: ["Interface designer"] })} />
     );
-    expect(footer()).toBe("Prototype · Seeking Interface designer");
+    expect(facts()).toEqual({ Stage: "Prototype", "Open roles": "1" });
+    expect(seeking()).toBe("Seeking Interface designer");
     await render(
       <ProjectCard
         project={project({
           openRoleCount: 5,
-          openRoleTitles: ["Interface designer", "Accessibility tester", "Build engineer"]
+          openRoleTitles: ["Interface designer", "Accessibility tester", "Build engineer", "Audio lead"]
         })}
       />
     );
-    expect(footer()).toBe("Prototype · 5 Open Roles");
-    expect(host.textContent).not.toMatch(/Interface designer|Build engineer/);
+    expect(facts()).toEqual({ Stage: "Prototype", "Open roles": "5" });
+    expect(seeking()).toBe("Seeking Interface designer · Accessibility tester · Build engineer");
+    expect(host.textContent).not.toContain("Audio lead");
   });
   it.each(["interest", "reviewing", "paused", "closed", "filled"] as const)(
     "does not advertise roles while recruitment is %s",
@@ -92,17 +100,20 @@ describe("bounded truthful discovery evidence", () => {
           project={project({ recruitment, openRoleCount: 3, openRoleTitles: ["Stale role title"] })}
         />
       );
-      expect(footer()).toBe("Prototype");
+      expect(facts()).toEqual({ Stage: "Prototype" });
+      expect(seeking()).toBeUndefined();
       expect(host.textContent).not.toContain("Stale role title");
     }
   );
   it("says nothing about roles when none accept applications", async () => {
     await render(<ProjectCard project={project({ openRoleCount: 0 })} />);
-    expect(footer()).toBe("Prototype");
+    expect(facts()).toEqual({ Stage: "Prototype" });
+    expect(seeking()).toBeUndefined();
     await render(
       <ProjectCard project={project({ applicationAccess: "invite-only", openRoleCount: 0 })} />
     );
-    expect(footer()).toBe("Prototype");
+    expect(facts()).toEqual({ Stage: "Prototype" });
+    expect(seeking()).toBeUndefined();
   });
   it("counts capacity-aware local roles without inventing titles for sparse summaries", async () => {
     const full = project();
@@ -118,9 +129,11 @@ describe("bounded truthful discovery evidence", () => {
       { ...data.memberships[0], id: "filled", roleId: "role-1", projectId: full.id }
     ];
     await render(<ProjectCard project={full} />);
-    expect(footer()).toBe("Prototype · Seeking Actual role 0");
+    expect(facts()).toEqual({ Stage: "Prototype", "Open roles": "1" });
+    expect(seeking()).toBe("Seeking Actual role 0");
     await render(<ProjectCard project={project({ id: "sparse", openRoleCount: 2 })} />);
-    expect(footer()).toBe("Prototype · 2 Open Roles");
+    expect(facts()).toEqual({ Stage: "Prototype", "Open roles": "2" });
+    expect(seeking()).toBeUndefined();
     expect(host.textContent).not.toContain("Actual role");
   });
   it("shows the supplied profile, not a stale cached copy, with at most three disciplines", async () => {
@@ -140,8 +153,9 @@ describe("bounded truthful discovery evidence", () => {
       disciplines.slice(0, 3).map(enumLabel)
     );
     expect(host.querySelector(".browse-person-availability")?.textContent).toBe(
-      "Open to Projects · 10 hrs/wk"
+      "Open to Projects"
     );
+    expect(facts()).toEqual({ Availability: "Open to Projects", Time: "10 hrs/wk" });
     // Skills and work stay on the profile page.
     expect(host.textContent).not.toMatch(/Stale|Actual prototype|Interface design/);
   });

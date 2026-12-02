@@ -77,5 +77,5 @@ it("tells the owner when an applicant has no showcased solution to the prep", as
   mocks.forProfile.mockResolvedValue({ items: [] });
   await render(<ApplicantPrep applicantId="applicant" ids={["c1"]} />);
   expect(mocks.forProfile).toHaveBeenCalledWith("applicant", ["c1"]);
-  expect(host.textContent).toContain("Applying never requires them.");
+  expect(host.textContent).toContain("Completing them isn't required to apply.");
 });

@@ -87,7 +87,7 @@ describe("creator analytics presentation with controlled API fixtures", () => {
     const firstScript = document.querySelector<HTMLScriptElement>('script[data-creator-charts="true"]');
     expect(firstScript?.src).toContain("/vendor/echarts/echarts.min.js");
     await act(async () => firstScript?.dispatchEvent(new Event("error")));
-    expect(host.querySelector('[role="alert"]')?.textContent).toContain("could not be loaded");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Couldn't load the chart");
     expect(host.textContent).toContain("Core page remains usable");
     browser.echarts = { init: () => chart, getInstanceByDom: () => chart };
     await act(async () => host.querySelector<HTMLButtonElement>(".creator-analytics-chart-failure button")?.click());

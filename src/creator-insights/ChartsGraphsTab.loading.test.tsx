@@ -153,7 +153,7 @@ it("reserves the same chart body space while data loads, arrives or is empty", a
     container.querySelector<HTMLButtonElement>('[aria-label="Refresh My audience"]')!.click()
   );
   expect(body.style.minHeight).toBe(reserved);
-  expect(body.textContent).toContain("No recorded results");
+  expect(body.textContent).toContain("No data for this report");
 });
 
 it("removes retained private reports when the server denies access", async () => {

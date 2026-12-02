@@ -230,7 +230,7 @@ it("keeps the shell mounted while a Hub's context resolves", async () => {
   };
   await rerender();
   expect(sidebar()).toBe(navigation);
-  expect(sidebar()?.querySelector('nav[aria-label="Orbit Crew navigation"]')).not.toBeNull();
+  expect(sidebar()?.getAttribute("aria-label")).toBe("Orbit Crew navigation");
   expect(main().querySelector("h1")?.textContent).toBe("Hub Screen");
 });
 

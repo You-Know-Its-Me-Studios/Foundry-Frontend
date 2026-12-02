@@ -168,6 +168,8 @@ it("a Retry-After beyond the budget does not prolong recovery or trigger another
   await rejected;
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(connectionRecovery.getSnapshot().status).toBe("failed");
+  // Background /ready self-heal is scheduled after failure and clears on explicit retry.
+  expect(connectionRecovery.retry()).toBe(true);
   expect(vi.getTimerCount()).toBe(0);
 });
 
@@ -198,14 +200,14 @@ it("counts initial fetch and a hanging response body inside the same 120 seconds
   expect(connectionRecovery.getSnapshot().status).toBe("failed");
 });
 
-it("retains one deadline across sequential reads sharing a scoped signal", async () => {
+it("resets the recovery deadline after an answered read across sequential scoped reads", async () => {
   let firstCalls = 0,
     firstCompleted = false;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
       if (url.endsWith("/ready"))
-        return json({ status: Date.now() >= 99000 ? "ready" : "starting" });
+        return json({ status: !firstCompleted && Date.now() >= 99000 ? "ready" : "starting" });
       if (url.endsWith("/first"))
         return ++firstCalls === 1 ? json({}, 503) : json({ session: true });
       return new Promise<Response>(() => {});
@@ -221,13 +223,16 @@ it("retains one deadline across sequential reads sharing a scoped signal", async
   });
   const rejection = expect(pending).rejects.toMatchObject({ code: "STORAGE" });
   await vi.advanceTimersByTimeAsync(120000);
-  await rejection;
   expect(firstCompleted).toBe(true);
+  // Answering /first proved reachability and reset the 120s deadline for /second.
+  await vi.advanceTimersByTimeAsync(120000);
+  await rejection;
   expect(connectionRecovery.getSnapshot().status).toBe("failed");
+  expect(connectionRecovery.retry()).toBe(true);
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it("latches exhaustion until one explicit Retry, with no background keepalive", async () => {
+it("latches exhaustion for reads while healing polls /ready until explicit Retry or readiness", async () => {
   const fetcher = vi.fn().mockRejectedValue(new TypeError("Network unavailable"));
   vi.stubGlobal("fetch", fetcher);
   const { fetchJsonWithRecovery, API_ROOT, connectionRecovery } = await import("./connection");
@@ -236,12 +241,16 @@ it("latches exhaustion until one explicit Retry, with no background keepalive", 
   });
   await vi.advanceTimersByTimeAsync(120000);
   await rejected;
-  const calls = fetcher.mock.calls.length;
+  const viewCallsBefore = fetcher.mock.calls.filter(([url]) => String(url).endsWith("/view")).length;
   await expect(fetchJsonWithRecovery(`${API_ROOT}/view`)).rejects.toMatchObject({
     code: "STORAGE"
   });
-  await vi.advanceTimersByTimeAsync(300000);
-  expect(fetcher).toHaveBeenCalledTimes(calls);
+  await vi.advanceTimersByTimeAsync(30000);
+  // No failed page reads are re-sent while latched; only /ready self-heal probes run.
+  expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith("/view"))).toHaveLength(
+    viewCallsBefore
+  );
+  expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith("/ready")).length).toBeGreaterThan(0);
   const listener = vi.fn(),
     unsubscribe = connectionRecovery.subscribeRetry(listener);
   expect(connectionRecovery.retry()).toBe(true);
@@ -309,7 +318,7 @@ it.each(["POST", "PUT", "PATCH", "DELETE"])(
       )
     ).rejects.toMatchObject({
       code: "STORAGE",
-      message: expect.stringContaining("outcome could not be confirmed")
+      message: expect.stringContaining("couldn't confirm whether this went through")
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);

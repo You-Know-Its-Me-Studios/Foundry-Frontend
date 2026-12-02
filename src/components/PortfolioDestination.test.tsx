@@ -116,7 +116,7 @@ it("leaves an ambiguous legacy destination unselected and retains every candidat
   vi.spyOn(portfolioDestination, "owner").mockResolvedValue(initial());
   await render();
   expect(host.querySelector("select")?.value).toBe("");
-  expect(host.textContent).toContain("will not choose a winner or delete the others");
+  expect(host.textContent).toContain("Nothing else will be deleted.");
   expect(host.querySelector('a[href="/workspace/portfolio/new"]')).toBeNull();
 });
 

@@ -243,7 +243,7 @@ describe("HTTP Service Boundary", () => {
     await expect(
       request("/commerce/checkout", "POST", { quoteId: "isolated" })
     ).rejects.toMatchObject({
-      message: expect.stringContaining("outcome could not be confirmed")
+      message: expect.stringContaining("couldn't confirm whether this went through")
     });
     expect(fetcher).toHaveBeenCalledTimes(2);
   });

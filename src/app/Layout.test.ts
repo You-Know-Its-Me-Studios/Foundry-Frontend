@@ -145,7 +145,7 @@ it("opens Alloy in a separate tab for qualifying access and removes the retired 
     state.alloyAccess = access;
     const html = render("/workspace/notifications");
     expect(html).toMatch(alloyLink);
-    expect(html.indexOf('href="/learning"')).toBeLessThan(html.indexOf('href="https://alloy.joinfoundry.xyz"'));
+    expect(html).toContain('class="site-products"');
     expect(html).not.toContain('href="/workspace/messages"');
   }
 });

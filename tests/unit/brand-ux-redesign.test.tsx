@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppContext } from "../../src/app/state";
+import { PageResourceCache } from "../../src/app/resources";
 import { ServiceError } from "../../src/domain/models";
 
 const brandingScript = readFileSync(resolve("public/application-branding.js"), "utf8");
@@ -182,6 +183,7 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
     const appValue = {
       account: { email: "creator@example.com", emailVerified: true },
       toast: vi.fn(),
+      resources: new PageResourceCache(),
       data: { session: { profileId: "owner-1" } },
     };
 
@@ -204,8 +206,7 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
     });
     await act(async () => {});
 
-    // Zero lime filled buttons before opening release review confirmation.
-    expect(host.querySelectorAll(".play-button-accent").length).toBe(0);
+    expect(host.querySelector('[role="dialog"]')).toBeNull();
     expect(host.textContent).toContain("Private draft");
     expect(host.textContent).toContain("Live public build");
     expect(host.textContent).toContain("Build 4");
@@ -214,12 +215,12 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
       btn => btn.textContent?.trim() === "Publish",
     )!;
     expect(publishBtn).toBeDefined();
-    expect(publishBtn.className).not.toContain("play-button-accent");
 
     await act(async () => {
       publishBtn.click();
     });
 
+    expect(studioApiMocks.publish).not.toHaveBeenCalled();
     const dialog = host.querySelector('[role="dialog"]');
     expect(dialog).not.toBeNull();
     expect(dialog?.textContent).toContain("Neon Drift");

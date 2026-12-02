@@ -326,7 +326,7 @@ it("attaches all Course Files only after inspection and preserves batch selectio
   );
   await openCourseFileUpload();
   const picker = uploadManager.getPicker("foundry", "owner")!;
-  expect(picker.hint).toContain("inspected and then attached to this course");
+  expect(picker.hint).toContain("scanned after upload before being added to this course");
   await act(async () =>
     picker.choose([
       new File(["first"], "New.png", { type: "image/png" }),

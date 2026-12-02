@@ -22,19 +22,20 @@ afterEach(() => {
 });
 
 const alloyApp = "https://alloy.joinfoundry.xyz";
-// The main navigation, then Alloy, then the More menu.
-const destinations = [
+const playApp = "/play/";
+// The nameplate product links, the section line navigation, then the drawer product links.
+const sectionDestinations = [
   "/projects",
   "/people",
   "/marketplace",
   "/learning",
   "/help/foundry/how-it-works",
   "/pricing",
-  alloyApp,
   "/blog",
   "/news",
   "/roadmap"
 ];
+const destinations = [playApp, alloyApp, ...sectionDestinations, playApp, alloyApp];
 
 it("keeps Alloy navigation gated on initial delivery", () => {
   for (const collapsed of [false, true]) {
@@ -54,7 +55,7 @@ it("keeps Alloy navigation gated on initial delivery", () => {
 });
 
 it("delivers the same complete navigation inventory on Home and ordinary pages", () => {
-  for (const pathname of destinations.filter(path => path !== alloyApp)) {
+  for (const pathname of sectionDestinations) {
     const host = document.createElement("div");
     host.innerHTML = renderToStaticMarkup(
       <MemoryRouter initialEntries={[pathname]}>

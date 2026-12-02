@@ -73,7 +73,7 @@ it("loads actual preferences, calculates the summary, edits and resets to the sa
   await render();
   expect(mock.get).toHaveBeenCalledOnce();
   // Four events (with Alloy Home Activity), each in-app and by email.
-  expect(host.textContent).toContain("6 of 8 optional deliveries enabled");
+  expect(host.textContent).toContain("6 of 8 optional notifications enabled");
   await act(async () => toggle("Messages: in-app").click());
   expect(host.textContent).toContain("Unsaved changes");
   expect(host.textContent).toContain("5 of 8");

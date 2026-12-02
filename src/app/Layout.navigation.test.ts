@@ -165,25 +165,14 @@ it("closes public navigation after a destination change and keeps the active des
   ).toBe("page");
 });
 
-it("retains a first-time editor's contextual activity and closes its disclosure with focus restored", async () => {
+it("retains a first-time editor's contextual activity without exposing unrelated management areas", async () => {
   await mount();
-  const trigger = button('[aria-controls="workspace-navigation-links"]');
-  expect(trigger.textContent).toContain("Your Content");
-  expect(
-    container
-      .querySelector('#workspace-navigation-links a[href="/workspace/creator"]')
-      ?.getAttribute("aria-current")
-  ).toBe("page");
+  const link = container.querySelector('#workspace-navigation-links a[href="/workspace/creator"]');
+  expect(link?.textContent).toContain("Your Content");
+  expect(link?.getAttribute("aria-current")).toBe("page");
   expect(
     container.querySelector('#workspace-navigation-links a[href="/workspace/storefront"]')
   ).toBeNull();
-  await click(trigger);
-  expect(trigger.getAttribute("aria-expanded")).toBe("true");
-  await act(async () =>
-    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
-  );
-  expect(trigger.getAttribute("aria-expanded")).toBe("false");
-  expect(document.activeElement).toBe(trigger);
 });
 
 it("opens account tools while closing public navigation and follows the existing settings route", async () => {

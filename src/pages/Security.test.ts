@@ -458,12 +458,13 @@ describe("Security Controls", () => {
       "temporarily unavailable"
     );
   });
-  it("keeps Security in the shared account navigation with its active destination", async () => {
+  it("keeps Security in the shared account destinations alongside Account & Sign-In", async () => {
+    const { accountDestinations, isAccountDestination } = await import("../app/AccountLayout");
+    expect(isAccountDestination("/workspace/security")).toBe(true);
+    expect(accountDestinations.map(([path]) => path)).toContain("/workspace/security");
+    expect(accountDestinations.map(([path]) => path)).toContain("/workspace/account");
     await render();
-    expect(
-      container.querySelector('a[href="/workspace/security"]')?.getAttribute("aria-current")
-    ).toBe("page");
-    expect(container.querySelector('a[href="/workspace/account"]')).not.toBeNull();
+    expect(container.querySelector("h1")?.textContent).toBe("Security");
   });
 });
 

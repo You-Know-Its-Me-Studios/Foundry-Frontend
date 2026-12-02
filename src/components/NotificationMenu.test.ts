@@ -173,7 +173,7 @@ it("navigates immediately while the independent read write is pending and expose
   await act(async () => reject(new Error("Read update unavailable")));
   await act(async () => bell().click());
   expect(host.textContent).toContain("Read update unavailable");
-  await act(async () => byText("Retry read update").click());
+  await act(async () => byText("Retry marking as read").click());
   expect(mock.read).toHaveBeenCalledTimes(2);
   expect(host.textContent).not.toContain("Read update unavailable");
 });

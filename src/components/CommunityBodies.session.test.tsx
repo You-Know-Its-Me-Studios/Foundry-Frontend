@@ -94,7 +94,7 @@ it("does not offer re-registration for a host-cancelled event", async () => {
     cancelledAt: "2026-11-03T10:00:00Z",
     booking: { state: "closed" }
   });
-  expect(host.textContent).toContain("Bookings are closed because the host canceled");
+  expect(host.textContent).toContain("The host canceled this Session. New bookings are closed.");
   expect(host.textContent).not.toContain("Register Again Free");
 });
 it("shows full booking state rather than a false registration action", async () => {

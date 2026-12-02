@@ -102,7 +102,7 @@ describe("recruitment checklist", () => {
           { ...p, evidence },
           d.roles.filter(r => r.projectId === p.id)
         )
-      ).toContainEqual(expect.stringContaining("public evidence artifact"));
+      ).toContainEqual(expect.stringContaining("public work sample"));
   });
   it("rejects whitespace-only stack and incomplete roles", () => {
     const d = makeSeed();

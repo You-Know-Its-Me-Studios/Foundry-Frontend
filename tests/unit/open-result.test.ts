@@ -44,7 +44,7 @@ it.each(["javascript:alert(1)", "https://user:password@example.test/file"])(
   "closes an unsafe destination: %s",
   async url => {
     const { tab, click } = reserveTab();
-    await expect(openResult(async () => ({ url }))).rejects.toThrow("unavailable");
+    await expect(openResult(async () => ({ url }))).rejects.toThrow("isn't available");
     expect(tab.close).toHaveBeenCalledOnce();
     expect(click).not.toHaveBeenCalled();
   }
