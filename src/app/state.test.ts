@@ -363,6 +363,16 @@ it("does not install mismatched session/view identities and recovers through a f
   expect(latest.data.session.profileId).toBe("member-a");
   expect(latest.loadError).toBeUndefined();
 });
+it("retries /view once when /auth/session adopts a sign-in while parallel /view returned anonymous", async () => {
+  mocks.user = "member-a";
+  mocks.view.mockResolvedValueOnce(view(null));
+  await mount();
+  expect(mocks.view).toHaveBeenCalledTimes(2);
+  expect(latest.appLoading).toBe(false);
+  expect(latest.loadError).toBeUndefined();
+  expect(latest.data.session.profileId).toBe("member-a");
+  expect(latest.account?.email).toBe("member-a@example.test");
+});
 it("exposes only the MFA challenge until authentication completes", async () => {
   mocks.session.mockResolvedValueOnce({
     ...session(null),

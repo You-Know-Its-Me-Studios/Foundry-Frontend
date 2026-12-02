@@ -42,7 +42,7 @@ import { ImageLightbox } from "../components/ImageLightbox";
 import { ProoflineMark } from "../components/BrandMarks";
 import { useApp, usePerson } from "../app/state";
 import { alloyPath } from "../domain/origins";
-import { authenticationPath } from "../domain/application";
+import { authenticationPath, onboardingPath } from "../domain/application";
 import { services } from "../services";
 import { useUploadDestination, useUploads } from "../uploads/hooks";
 import { uploadManager } from "../uploads/manager";
@@ -1119,6 +1119,18 @@ export function Composer({
 
   // Members the server would refuse never get a composer; the server still checks every post.
   if (!profileId) return <SignInPrompt>Sign in to post, reply and like.</SignInPrompt>;
+  if (account?.onboardingRequired)
+    return (
+      <div className="alloy-home-signin">
+        <p>Finish Alloy setup to post on Pulse.</p>
+        <Link
+          className="alloy-primary"
+          to={onboardingPath("alloy", location.pathname + location.search)}
+        >
+          Finish Setup
+        </Link>
+      </div>
+    );
   if (account && !account.emailVerified)
     return (
       <div className="alloy-home-signin">

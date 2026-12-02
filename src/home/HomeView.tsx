@@ -281,10 +281,10 @@ export function HomePeople({ state }: { state: HomePeopleState }) {
 }
 
 const totals = [
-  ["projects", "projects", "/projects"],
-  ["people", "people", "/people"],
-  ["products", "products", "/marketplace"],
-  ["learning", "courses and resources", "/learning"]
+  ["projects", "project", "projects", "/projects"],
+  ["people", "person", "people", "/people"],
+  ["products", "product", "products", "/marketplace"],
+  ["learning", "course or resource", "courses and resources", "/learning"]
 ] as const;
 const formatter = new Intl.NumberFormat("en-US");
 
@@ -298,10 +298,10 @@ function IndexTotals() {
     <nav className="front-totals" aria-label="On Foundry today">
       <span>On Foundry today</span>
       <ul>
-        {rows.map(([key, label, to]) => (
+        {rows.map(([key, singular, plural, to]) => (
           <li key={key}>
             <Link to={to}>
-              {formatter.format(data[key])} {label}
+              {formatter.format(data[key])} {data[key] === 1 ? singular : plural}
             </Link>
           </li>
         ))}

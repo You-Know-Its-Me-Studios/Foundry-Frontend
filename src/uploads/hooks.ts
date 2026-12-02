@@ -20,10 +20,19 @@ export async function selectUploadFiles(
   run: (work: () => Promise<boolean>) => Promise<boolean | undefined>,
   work: () => Promise<unknown>
 ) {
+  let failure: unknown;
+  let threw = false;
   const completed = await run(async () => {
-    await work();
-    return true;
+    try {
+      await work();
+      return true;
+    } catch (error) {
+      failure = error;
+      threw = true;
+      throw error;
+    }
   });
+  if (threw) throw failure;
   if (!completed)
     throw new Error(
       "The upload didn't finish. Check the upload queue, or choose the file again if it isn't listed."

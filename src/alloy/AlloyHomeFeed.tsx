@@ -354,8 +354,8 @@ const MEMBER_VIEWS: string[] = ["following", "activity", "bookmarks"];
  * signed-in members. As the share screen (`share`), its composer opens with the share link's text
  * and url; Cancel or Post returns to the feed. */
 export function HomeFeedPage({ share = false }: { share?: boolean }) {
-  const { data } = useApp(),
-    signedIn = !!data.session.profileId;
+  const { data, account } = useApp(),
+    signedIn = !!data.session.profileId && !account?.onboardingRequired;
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const shared = share ? shareDraft(shareValues(params)) : undefined;

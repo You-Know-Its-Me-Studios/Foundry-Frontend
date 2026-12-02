@@ -210,7 +210,14 @@ export function AppProvider({
                 setNotificationSummary(undefined);
                 install(undefined);
               }
-              const next = loaded;
+              let next = loaded;
+              // When /auth/session just adopted a cross-app sign-in (sharedSignIn) or received a
+              // brand-new login cookie, the parallel /view request can return anonymous (null).
+              // Re-read /view once with the established cookie before treating it as a mismatch.
+              if (nextSession?.profileId && next.session.profileId === null) {
+                next = await services.view(run.controller.signal);
+                if (!valid()) return;
+              }
               if (nextSession && nextSession.profileId !== next.session.profileId) {
                 accountGeneration.current++;
                 notificationGeneration.current++;

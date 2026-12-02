@@ -32,6 +32,7 @@ export type RequestOptions = {
   signal?: AbortSignal;
   safeRead?: boolean;
   keepalive?: boolean;
+  noStore?: boolean;
   scope?: ReadScope;
 };
 export type ConnectionSnapshot = { status: "idle" | "recovering" | "failed" };

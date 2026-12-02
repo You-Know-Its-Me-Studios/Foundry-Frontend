@@ -304,6 +304,7 @@ export async function request<T = void>(
       {
         method,
         credentials: "include",
+        ...(options.noStore ? { cache: "no-store" } : {}),
         ...(options.keepalive ? { keepalive: true } : {}),
         headers: {
           ...applicationHeaders(application),
@@ -837,7 +838,8 @@ export const authClient = {
 export class HttpFoundry implements FoundryServices {
   async view(signal?: AbortSignal) {
     return request<Awaited<ReturnType<FoundryServices["view"]>>>("/view", "GET", undefined, {
-      signal
+      signal,
+      noStore: true
     });
   }
 
