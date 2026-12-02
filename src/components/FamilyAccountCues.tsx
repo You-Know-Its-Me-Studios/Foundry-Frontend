@@ -46,7 +46,7 @@ export function FamilyAccountPortrait({
 
 /**
  * Family Cue #02: Switch product menu block placed directly below account identity.
- * Always ordered Foundry (A), Alloy (B), Foundry Play (C), with Play Studio nested under C.
+ * Always ordered Foundry (A), Alloy (B), Glint (C), with Glint Studio nested under C.
  */
 export function FamilySwitchProduct({
   current,
@@ -73,12 +73,12 @@ export function FamilySwitchProduct({
   }> = [
     { key: "foundry", label: "Foundry", purpose: "Creators, roles, Learning & Marketplace", href: foundryHref },
     { key: "alloy", label: "Alloy", purpose: "Private project rooms, board & reviews", href: alloyHref },
-    { key: "play", label: "Foundry Play", purpose: "Instant browser games", href: playHref },
+    { key: "play", label: "Glint", purpose: "Instant browser games", href: playHref },
     ...(showPublisher
       ? [
           {
             key: "play-studio" as const,
-            label: "Play Studio",
+            label: "Glint Studio",
             purpose: "Game builds & release register",
             href: studioHref,
             nested: true
@@ -122,7 +122,7 @@ export function FamilyOwnershipLine({
 }) {
   return (
     <div className="family-ownership-line">
-      <span>One account across Foundry, Alloy, Foundry Play &amp; Amity AI · A product of You Know Its Me Studios</span>
+      <span>One account across Foundry, Alloy, Glint &amp; Amity AI · A product of You Know Its Me Studios</span>
       <a href={manageHref} onClick={onNavigate}>
         Manage account
       </a>

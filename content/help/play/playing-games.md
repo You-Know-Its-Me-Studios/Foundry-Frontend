@@ -1,10 +1,10 @@
 ---
 title: "Playing Games"
-description: "How free play works on Foundry Play: the 5 free hours each month, how active time is counted, what never uses it, and how demos of paid games work."
+description: "How free play works on Glint: the 5 free hours each month, how active time is counted, what never uses it, and how demos of paid games work."
 keywords: [free hours, free time, playtime, meter, time left, reset, visitor cookie, library, continue playing, star rating]
 ---
 
-Foundry Play runs games in your browser with free monthly playtime, optional unlimited free play through Play Pass, and 15-minute demos of paid games.
+Glint runs games in your browser with free monthly playtime, optional unlimited free play through Glint Pass, and 15-minute demos of paid games.
 
 ## Free Hours Each Month
 
@@ -12,7 +12,7 @@ Playtime on free games is shared across all free games and resets on the 1st of 
 
 - **Signed out (guest):** 30 minutes of free play each month with no account required, tracked in your browser. Your saves and achievements carry over when you sign in.
 - **Free verified account:** 5 hours of free play every month across any device you sign in on, plus persistent cloud saves, achievements, leaderboards, a custom Play display name, and 15-minute paid-game demos.
-- **Play Pass:** Unlimited time on every free game.
+- **Glint Pass:** Unlimited time on every free game.
 
 ## Where to See Your Time
 
@@ -35,26 +35,26 @@ Your browser reports your active time at most once a minute.
 
 ## What Doesn't Use Free Hours
 
-- **Play Pass.** With Play Pass, every free game is unlimited. See [Play Pass](/help/play/play-pass-and-buying#play-pass).
+- **Glint Pass.** With Glint Pass, every free game is unlimited. See [Glint Pass](/help/play/play-pass-and-buying#glint-pass).
 - **Games you own.** Once you buy a paid game, playing it never uses free hours, even if it later becomes free.
 - **Demos.** A demo has its own 15 minutes, separate from free hours.
-- **Your own games.** When you make games in Play Studio, playing your own games, or games of a store you work on, is a preview and isn't timed.
+- **Your own games.** When you make games in Glint Studio, playing your own games, or games of a store you work on, is a preview and isn't timed.
 
-A creator can't make a free game unlimited for everyone. Only Play Pass removes the limit.
+A creator can't make a free game unlimited for everyone. Only Glint Pass removes the limit.
 
 ## When Your Free Hours Run Out
 
 When your time runs out, the game pauses briefly to sync your cloud saves, then closes:
 
-- **Signed out (30 minutes used):** Sign in with a free verified Foundry account for 5 hours every month (your guest saves and achievements carry over), or get Play Pass for unlimited play.
-- **Signed in (5 hours used):** Get Play Pass for unlimited free play, or wait for your hours to reset on the 1st.
+- **Signed out (30 minutes used):** Sign in with a free verified Foundry account for 5 hours every month (your guest saves and achievements carry over), or get Glint Pass for unlimited play.
+- **Signed in (5 hours used):** Get Glint Pass for unlimited free play, or wait for your hours to reset on the 1st.
 
 ## Demos of Paid Games
 
 A paid game can have a demo. Sign in with a free verified Foundry account and choose **Play the demo** on the game's page.
 
 - Each demo gives you 15 minutes of total playtime. That limit never resets, even if the creator uploads a new demo build.
-- Demo time is separate from your free hours, and Play Pass doesn't extend it.
+- Demo time is separate from your free hours, and Glint Pass doesn't extend it.
 - While you play, the bar under the game shows a countdown such as "Demo 12:34". Your Library shows the demo time left on each game.
 - Some demos end on their own at a point the creator chose, with "You've reached the end of this demo."
 - When the time is up, Play offers **Buy the full game**, and the demo button reads "Demo time used."
@@ -75,7 +75,7 @@ Signed in, you can follow creators from their pages. Play notifies you when a cr
 
 **Rooms**, in the bar at the bottom of Play, lists online games with the public rooms that have a seat open right now. Choose **Join** to open that game's page with the room selected, then **Join room**. To open a room of your own, pick a game under **Start a room**.
 
-Online multiplayer games on Foundry Play open with a docked **Room & Chat** sidebar on the right side of the fullscreen player:
+Online multiplayer games on Glint open with a docked **Room & Chat** sidebar on the right side of the fullscreen player:
 
 - **Accounts and guests:** Both signed-in players and guests can use text and voice chat. Guests get a temporary display name (such as `CobaltFox-42`) for the session.
 - **Hide the sidebar:** Collapse the Room & Chat sidebar from its top-right button to play at full width, and reopen it from the top-right **Room Chat** button (which also shows unread counts).
@@ -87,7 +87,7 @@ Online multiplayer games on Foundry Play open with a docked **Room & Chat** side
 Games that support controllers work with USB and Bluetooth gamepads, including Xbox, PlayStation, Nintendo Switch, and generic controllers:
 
 - **In-game remapping:** Click the **Controller** icon in the player bar to pause and rebind actions, adjust stick deadzone, or invert the Y-axis.
-- **Any controller layout:** In **Account** (`play.joinfoundry.xyz/account#controller`) or the **Controller layout & settings** tab in-game, you can test buttons and sticks live, calibrate sticks, pick Xbox, PlayStation, Nintendo, or generic button prompts, and remap any physical button on non-standard controllers.
+- **Any controller layout:** In **Account** (`glint.joinfoundry.xyz/account#controller`) or the **Controller layout & settings** tab in-game, you can test buttons and sticks live, calibrate sticks, pick Xbox, PlayStation, Nintendo, or generic button prompts, and remap any physical button on non-standard controllers.
 - **Synced across devices:** When signed in, your controller profiles and per-game button bindings save to your Play account automatically. Signed-out players keep mappings in their browser.
 
 ## Rating a Game

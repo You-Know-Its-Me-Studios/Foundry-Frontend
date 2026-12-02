@@ -1,10 +1,10 @@
 ---
 title: "Content Ratings and Identity Checks"
-description: "What the Everyone, Teen, Mature and Adult ratings and content tags on Foundry Play games mean, why Mature and Adult games ask you to verify your identity, and how to report a wrong rating."
+description: "What the Everyone, Teen, Mature and Adult ratings and content tags on Glint games mean, why Mature and Adult games ask you to verify your identity, and how to report a wrong rating."
 keywords: [content rating, age rating, mature, adult, teen, everyone, tags, verify identity, id check, age verification, didit, wrong rating]
 ---
 
-Every game on Foundry Play has a Foundry content rating and content tags that describe what's in it. Games rated Mature or Adult ask you to verify your identity before you play, try the demo or buy.
+Every game on Glint has a Foundry content rating and content tags that describe what's in it. Games rated Mature or Adult ask you to verify your identity before you play, try the demo or buy.
 
 ## The Four Ratings
 

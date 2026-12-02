@@ -37,14 +37,14 @@ it("preserves authorized initial titles and switches all four surfaces independe
   expect(document.documentElement.dataset.density).toBe("compact");
   expect(document.documentElement.dataset.theme).toBe("light");
 
-  // Product C Consumer Arcade is dark-only
-  apply()("/play", document, "Play");
+  // Product C Consumer Arcade (Glint) is dark-only
+  apply()("/play", document, "Glint");
   expect(document.documentElement.dataset.surface).toBe("play");
   expect(document.documentElement.dataset.theme).toBe("dark");
   expect(document.documentElement.hasAttribute("data-play")).toBe(true);
 
-  // Product C Publisher Portal (Play Studio) is a separate surface following OS system preference
-  apply()("/play/studio", document, "Play Studio");
+  // Product C Publisher Portal (Glint Studio) is a separate surface following OS system preference
+  apply()("/play/studio", document, "Glint Studio");
   expect(document.documentElement.dataset.surface).toBe("play-studio");
   expect(document.documentElement.dataset.theme).toBe("light");
   expect(document.documentElement.hasAttribute("data-play")).toBe(true);

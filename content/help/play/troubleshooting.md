@@ -1,10 +1,10 @@
 ---
 title: "Troubleshooting"
-description: "Fix common problems on Foundry Play: games that won't start, controls that don't respond, slow loading, lost progress, purchases still confirming, and how to report a broken game."
+description: "Fix common problems on Glint: games that won't start, controls that don't respond, slow loading, lost progress, purchases still confirming, and how to report a broken game."
 keywords: [not working, not loading, black screen, error, controls, keyboard, focus, fullscreen, saves, progress, lost signal, report a problem, support]
 ---
 
-Games on Foundry Play run in your browser. Most problems come from the game not having focus, a time limit being reached, or an old browser. Start here before you report a game.
+Games on Glint run in your browser. Most problems come from the game not having focus, a time limit being reached, or an old browser. Start here before you report a game.
 
 ## Use a Current Browser
 
@@ -18,8 +18,8 @@ Use a current version of Chrome, Edge, Firefox or Safari, and allow the page to 
 | "This game is unavailable." | The game isn't published right now, or the address is wrong. | Search for it on Play. |
 | "Buy this game to play it." | You haven't bought this paid game yet. | Sign in to buy it or try its demo. |
 | A Rated Mature or Rated Adult panel | The game needs a verified identity. | See [Content Ratings and Identity Checks](/help/play/content-ratings-and-identity). |
-| "Your 30 minutes of guest play are used up." | You reached this month's 30-minute guest limit. | Sign in with a free verified account for 5 hours a month, or get Play Pass for unlimited play. |
-| "Your free hours for this month are used up." | You've used this month's 5 hours on free games. | Get Play Pass, or wait for the reset on the 1st. |
+| "Your 30 minutes of guest play are used up." | You reached this month's 30-minute guest limit. | Sign in with a free verified account for 5 hours a month, or get Glint Pass for unlimited play. |
+| "Your free hours for this month are used up." | You've used this month's 5 hours on free games. | Get Glint Pass, or wait for the reset on the 1st. |
 | "Sign in with a free account to play this 15-minute demo." | Paid-game demos require a free verified Foundry account. | Sign in (and verify your email if needed) to play the demo. |
 | "You've played this demo's 15 minutes." or "Demo time used" | Your one-time 15-minute demo limit is over and does not reset. | Buy the full game to keep playing. |
 | "Lost the signal" | Play couldn't load the page. | Choose **Try again** and check your connection. |
@@ -47,13 +47,13 @@ Games marked **Opens full screen** need browser features that only work in Play'
 - Other games may keep progress only in your browser. Clearing your browser's site data, using a private window, or switching browser or device can lose it.
 - All games on Play share one site's browser storage, so data one game saves in your browser may be readable by another game. Only enter personal information in a game you trust.
 
-## Purchases and Play Pass
+## Purchases and Glint Pass
 
 - **"Your payment is still being confirmed."** The page updates when the payment lands. You can also refresh it.
-- **Play Pass still not active after paying.** The Play Pass page says "Finishing your subscription…" until Stripe confirms the payment, then updates.
-- **"Your last payment didn't go through."** Open **Play Pass** in your Play account and choose **Change card**.
+- **Glint Pass still not active after paying.** The Glint Pass page says "Finishing your subscription…" until Stripe confirms the payment, then updates.
+- **"Your last payment didn't go through."** Open **Glint Pass** in your Play account and choose **Change card**.
 
-For buying, refunds and cancelling, see [Play Pass, Demos and Buying](/help/play/play-pass-and-buying).
+For buying, refunds and cancelling, see [Glint Pass, Demos and Buying](/help/play/play-pass-and-buying).
 
 ## Multiplayer Invites
 

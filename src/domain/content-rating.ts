@@ -1,4 +1,4 @@
-/** Foundry's content ratings for Marketplace products and Foundry Play games. Creators never pick a
+/** Foundry's content ratings for Marketplace products and Glint games. Creators never pick a
  * rating: they answer the rating questions, which the backend serves with what each answer means
  * (Backend/src/content-rating.ts), and Foundry works out the rating and tags. */
 export type ContentRatingLevel = "everyone" | "teen" | "mature" | "adult";

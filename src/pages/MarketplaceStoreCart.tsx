@@ -31,12 +31,12 @@ import type { MediaAttachment } from "../domain/models";
 import { PROOFLINE_APPROVED_LABEL, ProoflineMark } from "../components/BrandMarks";
 import { useProfileProof } from "../components/MarketTrust";
 
-/** The creator's browser games, which live on Foundry Play, below the Marketplace listings. */
+/** The creator's browser games, which live on Glint, below the Marketplace listings. */
 function AlsoOnPlay({ games, only = false }: { games: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[]; only?: boolean }) {
   return (
     <section className={`storefront-play${only ? " storefront-play-only" : ""}`} aria-labelledby="also-on-play">
       <h2 id="also-on-play">Also on Play</h2>
-      <p className="muted">Browser games by this creator, played on Foundry Play.</p>
+      <p className="muted">Browser games by this creator, played on Glint.</p>
       <ul className="storefront-play-grid">
         {games.map(game => (
           <li key={game.id}>

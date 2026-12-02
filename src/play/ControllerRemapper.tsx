@@ -614,7 +614,7 @@ export function ControllerRemapper({
           {saving
             ? "Saving…"
             : signedIn
-              ? "Synced to your Play account across devices."
+              ? "Synced to your Glint account across devices."
               : "Saved in this browser. Sign in to sync controller mappings across devices."}
         </span>
         {mode === "account" && (

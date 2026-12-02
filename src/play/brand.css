@@ -1,7 +1,7 @@
-/* Foundry Play: two deliberately separate surfaces.
+/* Glint: two deliberately separate surfaces.
  * 1. The arcade ([data-surface="play"]): dark only. Night enamel, a lime action taken from the Play
  *    mark, and one hot-pink accent. Archivo for marquee type and DM Sans; Space Mono for codes.
- * 2. Play Studio ([data-surface="play-studio"]): a release log in celadon and deep green, or spruce
+ * 2. Glint Studio ([data-surface="play-studio"]): a release log in celadon and deep green, or spruce
  *    and mint. Archivo Narrow and Libre Franklin; Inconsolata for code and addresses. */
 
 /* --- Arcade fonts --- */
@@ -49,7 +49,7 @@
   font-display: swap;
 }
 
-/* --- Play Studio fonts --- */
+/* --- Glint Studio fonts --- */
 @font-face {
   font-family: "Archivo Narrow";
   src: url("/play/fonts/archivo-narrow-latin-600-normal.woff2") format("woff2");
@@ -189,7 +189,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ---------- Play Studio: celadon and deep green, or spruce and mint ---------- */
+/* ---------- Glint Studio: celadon and deep green, or spruce and mint ---------- */
 :root[data-surface="play-studio"],
 .play-studio-site {
   --play-bg: #edf4ee;
@@ -328,19 +328,91 @@
   display: none;
 }
 
-.play-wordmark {
+.glint-mark,
+.glint-wordmark {
+  --glint-lime-hi: #d4ff42;
+  --glint-lime-mid: #b6f018;
+  --glint-lime-base: #c8ff2e;
+  --glint-lime-lo: #9cd60e;
+  --glint-silver-hi: #fbf5ff;
+  --glint-silver-mid: #cfd9ea;
+  --glint-silver-base: #bcc8dc;
+  --glint-silver-lo: #8fa0bc;
+  --glint-pink: #ff70cc;
+  --glint-core: #fbf5ff;
+  --glint-letters: #fbf5ff;
   display: block;
+  flex: none;
   width: auto;
-  height: 34px;
   overflow: visible;
 }
-.play-wordmark-lines,
-.play-wordmark-letters {
-  stroke: var(--play-lime, #c8ff2e);
+.glint-mark {
+  height: 20px;
 }
-.play-studio-site .play-wordmark-lines,
-.play-studio-site .play-wordmark-letters {
-  stroke: var(--play-title);
+.glint-wordmark {
+  height: 36px;
+}
+.glint-facet-lime-hi {
+  fill: var(--glint-lime-hi);
+}
+.glint-facet-lime-mid {
+  fill: var(--glint-lime-mid);
+}
+.glint-facet-lime-base {
+  fill: var(--glint-lime-base);
+}
+.glint-facet-lime-lo {
+  fill: var(--glint-lime-lo);
+}
+.glint-facet-silver-hi {
+  fill: var(--glint-silver-hi);
+}
+.glint-facet-silver-mid {
+  fill: var(--glint-silver-mid);
+}
+.glint-facet-silver-base {
+  fill: var(--glint-silver-base);
+}
+.glint-facet-silver-lo {
+  fill: var(--glint-silver-lo);
+}
+.glint-facet-pink {
+  fill: var(--glint-pink);
+}
+.glint-facet-core {
+  fill: var(--glint-core);
+}
+.glint-wordmark-letters {
+  fill: var(--glint-letters);
+}
+
+/* Glint Studio light theme (celadon) uses deep spruce and forest facets for crisp contrast. */
+.play-studio-site :is(.glint-mark, .glint-wordmark) {
+  --glint-lime-hi: #218c5e;
+  --glint-lime-mid: #14593d;
+  --glint-lime-base: #1c7850;
+  --glint-lime-lo: #0f452e;
+  --glint-silver-hi: #6b8275;
+  --glint-silver-mid: #4c6356;
+  --glint-silver-base: #5b7265;
+  --glint-silver-lo: #384e42;
+  --glint-pink: #c94e8c;
+  --glint-core: #162b23;
+  --glint-letters: var(--play-title, #162b23);
+}
+:root[data-surface="play-studio"][data-theme="dark"] .play-studio-site :is(.glint-mark, .glint-wordmark),
+.play-studio-site[data-theme="dark"] :is(.glint-mark, .glint-wordmark) {
+  --glint-lime-hi: #9bf0be;
+  --glint-lime-mid: #72ce97;
+  --glint-lime-base: #82d8a5;
+  --glint-lime-lo: #5bb47f;
+  --glint-silver-hi: #e5f5e9;
+  --glint-silver-mid: #b5cebc;
+  --glint-silver-base: #a2bfa9;
+  --glint-silver-lo: #7d9b86;
+  --glint-pink: #e7bc72;
+  --glint-core: #e5f5e9;
+  --glint-letters: var(--play-title, #e5f5e9);
 }
 
 .play-signal {
@@ -447,11 +519,22 @@
     color-scheme: light dark;
     forced-color-adjust: auto;
   }
-  .play-wordmark-lines,
-  .play-wordmark-letters,
   .play-signal-arc {
     stroke: currentColor;
   }
+  .glint-facet-lime-hi,
+  .glint-facet-lime-mid,
+  .glint-facet-lime-base,
+  .glint-facet-lime-lo,
+  .glint-facet-pink {
+    fill: LinkText;
+  }
+  .glint-facet-silver-hi,
+  .glint-facet-silver-mid,
+  .glint-facet-silver-base,
+  .glint-facet-silver-lo,
+  .glint-facet-core,
+  .glint-wordmark-letters,
   .play-signal-dot {
     fill: currentColor;
   }

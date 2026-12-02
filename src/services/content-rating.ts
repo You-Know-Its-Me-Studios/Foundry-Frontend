@@ -3,7 +3,7 @@ import type { ContentRatingView, RatingAnswersInput, RatingQuestionnaire } from 
 
 let questions: Promise<RatingQuestionnaire> | null = null;
 
-/** The rating questions and a creator's answers. Play games are rated through Play Studio's API. */
+/** The rating questions and a creator's answers. Play games are rated through Glint Studio's API. */
 export const contentRatingApi = {
   questions: () =>
     (questions ??= request<RatingQuestionnaire>("/marketplace/content-rating/questions").catch(error => {

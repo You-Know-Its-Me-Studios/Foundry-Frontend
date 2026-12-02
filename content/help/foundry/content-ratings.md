@@ -4,7 +4,7 @@ description: "What Foundry's Everyone, Teen, Mature and Adult ratings mean on Ma
 keywords: [rating, age rating, mature, adult, teen, everyone, content tags, rating questions, wrong rating, age verification, not rated]
 ---
 
-Every Marketplace product has a Foundry content rating based on the seller's answers to a short questionnaire. It isn't an ESRB or IARC rating. Foundry Play games use the same ratings; see [Content Ratings and Identity on Play](/help/play/content-ratings-and-identity).
+Every Marketplace product has a Foundry content rating based on the seller's answers to a short questionnaire. It isn't an ESRB or IARC rating. Glint games use the same ratings; see [Content Ratings and Identity on Play](/help/play/content-ratings-and-identity).
 
 ## The Ratings
 

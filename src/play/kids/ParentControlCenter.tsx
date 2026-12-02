@@ -430,11 +430,11 @@ export function ParentControlCenter() {
         <header className="kids-topbar">
           <Link className="kids-brand" to={playPath("/kids")}>
             <Sparkle size={20} color="#0f766e" />
-            Foundry Play Kids
+            Glint Kids
             <span className="kids-brand-badge">Parents</span>
           </Link>
           <Link className="kids-btn kids-btn-sm" to={playPath("/")}>
-            <ArrowLeft size={15} /> Adult Foundry Play
+            <ArrowLeft size={15} /> Adult Glint
           </Link>
         </header>
         <div className="kids-container">
@@ -464,7 +464,7 @@ export function ParentControlCenter() {
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
           <Sparkle size={20} color="#0f766e" />
-          Foundry Play Kids
+          Glint Kids
           <span className="kids-brand-badge">Parent Control Center</span>
         </Link>
         <div className="kids-topbar-actions">
@@ -561,7 +561,7 @@ export function ParentControlCenter() {
               <label className="kids-check">
                 <input type="checkbox" checked={setupCoppa} onChange={e => setSetupCoppa(e.target.checked)} required />
                 <span>
-                  I am the parent or legal guardian, and I grant Verifiable Parental Consent for Foundry Play Kids to store
+                  I am the parent or legal guardian, and I grant Verifiable Parental Consent for Glint Kids to store
                   zero-PII developmental play metrics inside Foundry&apos;s first-party educational boundary (90-day raw event
                   retention, 1-click export &amp; deletion).
                 </span>
@@ -1108,7 +1108,7 @@ export function ParentControlCenter() {
               <div className="kids-stack">
                 <section className="kids-card">
                   <p className="kids-eyebrow">Anti-Dark-Pattern Constitution</p>
-                  <h2>The Foundry Play Kids Oath</h2>
+                  <h2>The Glint Kids Oath</h2>
                   <div className="kids-oath-list" style={{ marginTop: 14 }}>
                     {status.oath.map(item => (
                       <div className="kids-oath-item" key={item.number}>

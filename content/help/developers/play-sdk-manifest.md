@@ -4,7 +4,7 @@ description: "Every field of foundry-play.json version 1: type, whether it's req
 keywords: [foundry-play.json, manifest, schema, schemaVersion, json schema, engine, orientation, aspect ratio, capabilities, threads, multiplayer, devMock]
 ---
 
-`foundry-play.json` describes your game to Foundry Play: its name and version, engine, display and inputs, multiplayer settings and the browser features it needs. This page documents every field of version 1. The JSON Schema is published at [https://play.joinfoundry.xyz/schemas/play-manifest-v1.json](https://play.joinfoundry.xyz/schemas/play-manifest-v1.json).
+`foundry-play.json` describes your game to Glint: its name and version, engine, display and inputs, multiplayer settings and the browser features it needs. This page documents every field of version 1. The JSON Schema is published at [https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json](https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json).
 
 ## Where the File Goes
 
@@ -14,7 +14,7 @@ Add `$schema` so your editor can check and complete the file as you type:
 
 ```json
 {
-  "$schema": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
+  "$schema": "https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json",
   "schemaVersion": 1,
   "name": "My Game",
   "version": "1.0.0"
@@ -29,9 +29,9 @@ The manifest from the `multiplayer-ts` starter:
 
 ```json
 {
-  "$schema": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
+  "$schema": "https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json",
   "schemaVersion": 1,
-  "name": "Foundry Play Multiplayer Arena",
+  "name": "Glint Multiplayer Arena",
   "version": "1.0.0",
   "entry": "index.html",
   "engine": "vanilla",
@@ -79,7 +79,7 @@ The manifest from the `multiplayer-ts` starter:
 
 | Field | Type | Required | Allowed values | Default |
 | --- | --- | --- | --- | --- |
-| `$schema` | string (URL) | No | `https://play.joinfoundry.xyz/schemas/play-manifest-v1.json` | None |
+| `$schema` | string (URL) | No | `https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json` | None |
 | `schemaVersion` | number | Yes | `1` | None |
 | `name` | string | Yes | 2 to 120 characters | None |
 | `version` | string | Yes | Semantic version: `1.0.0`, or with a pre-release tag like `1.2.0-beta.1` | None |
@@ -196,7 +196,7 @@ Keep `threads` set to `false` unless the game can't run without threads. The val
 | `devMock.achievements` | array of strings | Up to 100 keys |
 | `devMock.leaderboards` | array of strings | Up to 20 keys |
 
-Each key starts with a lowercase letter or digit and has up to 64 lowercase letters, digits, hyphens or underscores, the same format as keys in Play Studio. The Local Emulator accepts any key whether or not it's listed here; on Play, a key works only after you define it in Play Studio. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
+Each key starts with a lowercase letter or digit and has up to 64 lowercase letters, digits, hyphens or underscores, the same format as keys in Glint Studio. The Local Emulator accepts any key whether or not it's listed here; on Play, a key works only after you define it in Glint Studio. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
 
 ```json
 {
@@ -213,7 +213,7 @@ Each key starts with a lowercase letter or digit and has up to 64 lowercase lett
 ## How Play Uses the Manifest
 
 - **On upload.** Play validates `foundry-play.json` while it checks a new build. An invalid manifest fails the upload with the reason, for example `foundry-play.json is invalid: ...`, and the current build keeps playing.
-- **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, its **Optimized for Mobile** tag from `inputs.mobileOptimized` (falling back to `touchPlayable`), and the advanced flag from `capabilities.threads`. After publishing, change these in Play Studio. A demo build's manifest doesn't change them. **Mobile Only** isn't part of the manifest: choose it under Where It Plays in Play Studio.
+- **Game settings.** For a game that hasn't been published yet, each new build's manifest sets the game's controls (`keyboard` and `mouse` become Keyboard, `gamepad` or `inputs.gamepad.enabled: true` becomes Controller, `touch` or `touchPlayable: true` becomes Touch), its orientation from `display.orientation`, its **Optimized for Mobile** tag from `inputs.mobileOptimized` (falling back to `touchPlayable`), and the advanced flag from `capabilities.threads`. After publishing, change these in Glint Studio. A demo build's manifest doesn't change them. **Mobile Only** isn't part of the manifest: choose it under Where It Plays in Glint Studio.
 - **Controller mapping.** Declared `inputs.gamepad.actions` appear under Controls on the game page and populate Play's in-game Controller remapper.
 - **Rooms.** `multiplayer.online.maxPlayers` and `allowSpectators` are the defaults for rooms your game creates.
 - **Everything else** is validated and stored with the build.

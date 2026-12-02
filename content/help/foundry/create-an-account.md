@@ -4,7 +4,7 @@ description: "Sign up for Foundry with email, Google or GitHub, confirm your sig
 keywords: [sign up, register, join, new account, onboarding, account setup, username]
 ---
 
-One free Foundry account works across Foundry, Alloy, and Foundry Play, with no credit card required.
+One free Foundry account works across Foundry, Alloy, and Glint, with no credit card required.
 
 ## Before You Start
 

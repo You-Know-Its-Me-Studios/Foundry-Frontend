@@ -4,7 +4,7 @@ description: "Sign in with email, Google, GitHub or a passkey, connect providers
 keywords: [login, log in, sign in, forgot password, reset password, change email, google, github, sessions, devices, sign out]
 ---
 
-One account signs you in to Foundry, Alloy, and Foundry Play. Manage your email, connected accounts, password, signed-in devices, and account deletion in [Account & Sign-In](/workspace/account). Authenticator, recovery, and passkey options are on the [Security](/workspace/security) page.
+One account signs you in to Foundry, Alloy, and Glint. Manage your email, connected accounts, password, signed-in devices, and account deletion in [Account & Sign-In](/workspace/account). Authenticator, recovery, and passkey options are on the [Security](/workspace/security) page.
 
 ## Ways to Sign In
 

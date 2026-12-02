@@ -66,7 +66,7 @@ export type PlayRoomRailProps = {
 };
 
 /**
- * Docked right-hand Room, Voice & Text Chat sidebar for Foundry Play multiplayer games.
+ * Docked right-hand Room, Voice & Text Chat sidebar for Glint multiplayer games.
  * Starts open on multiplayer-enabled games so creators never need to build chat or voice UI;
  * players playing solo can minimize it with one click.
  */

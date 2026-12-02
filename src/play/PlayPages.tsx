@@ -473,15 +473,15 @@ function PassBand() {
   if (!pass.value || pass.value.status.active) return null;
   const { offer } = pass.value;
   return (
-    <section className="play-band" aria-label="Play Pass">
+    <section className="play-band" aria-label="Glint Pass">
       <div className="play-band-copy">
         <h2>Unlimited time on free games</h2>
         <p>
-          Play Pass is <span className="play-num">{dollars(offer.monthly)}/month</span>. Paid games are separate purchases.
+          Glint Pass is <span className="play-num">{dollars(offer.monthly)}/month</span>. Paid games are separate purchases.
         </p>
       </div>
       <Link className="play-button" to={playPath("/play-pass")}>
-        See Play Pass
+        See Glint Pass
       </Link>
     </section>
   );
@@ -540,7 +540,7 @@ function Marquee({ game, genres }: { game: PlayCard; genres?: PlayGenre[] }) {
 const PLAY_TERMS = [
   ["As a guest", "15 minutes of play each month on any free game, without an account."],
   ["With a free account", "5 hours every month, with cloud saves, achievements and leaderboards."],
-  ["With Play Pass", "No limit on free games. Paid games are separate purchases."],
+  ["With Glint Pass", "No limit on free games. Paid games are separate purchases."],
 ] as const;
 
 /** The arcade before its first game: what Play is, how play time works, and where a game comes from. */
@@ -551,11 +551,11 @@ function EmptyArcade() {
         <div className="play-opening-copy">
           <h1 id="play-opening-title">No games published yet</h1>
           <p className="play-lede">
-            Nobody has published a game on Foundry Play yet. Check back soon, or publish the first one from Play Studio.
+            Nobody has published a game on Glint yet. Check back soon, or publish the first one from Glint Studio.
           </p>
           <div className="play-actions">
             <Link className="play-button play-button-accent play-button-large" to={playPath("/studio")}>
-              Open Play Studio
+              Open Glint Studio
             </Link>
             <Link className="play-button" to={playPath("/help")}>
               How Play works
@@ -611,7 +611,7 @@ export function PlayHome() {
       />
       <GameRow title="Rising Indie Releases" items={rising} more={`${playPath("/search")}?sort=new`} genres={genres} />
       <GameRow title="Top Rated" items={topRated} more={`${playPath("/search")}?sort=rating`} genres={genres} />
-      <GameWall title="New on Foundry Play" items={newest} more={playPath("/search")} genres={genres} />
+      <GameWall title="New on Glint" items={newest} more={playPath("/search")} genres={genres} />
       <GameRow title="Multiplayer" items={multiplayer} more={playPath("/rooms")} genres={genres} />
       <GameRow title="On Sale" items={onSale} more={`${playPath("/search")}?price=sale`} genres={genres} />
       <PassBand />
@@ -1077,13 +1077,13 @@ export function PlayCreator() {
           </div>
         </section>
       ) : mobileOnlyGames ? null : (
-        <PlayEmpty title="No games on Foundry Play yet" />
+        <PlayEmpty title="No games on Glint yet" />
       )}
       {mobileOnlyGames > 0 && (
         <p className="play-note" role="status">
           {mobileOnlyGames === 1
-            ? `${creator.name} has 1 Mobile Only game. Open Foundry Play on a phone or tablet to see it.`
-            : `${creator.name} has ${mobileOnlyGames} Mobile Only games. Open Foundry Play on a phone or tablet to see them.`}
+            ? `${creator.name} has 1 Mobile Only game. Open Glint on a phone or tablet to see it.`
+            : `${creator.name} has ${mobileOnlyGames} Mobile Only games. Open Glint on a phone or tablet to see them.`}
         </p>
       )}
       <Proofline proofline={creator.proofline} />
@@ -1105,12 +1105,12 @@ function libraryTags(item: PlayLibraryItem) {
   return tags;
 }
 
-/** Free-game time left this month and localized reset date, or Play Pass unlimited status. */
+/** Free-game time left this month and localized reset date, or Glint Pass unlimited status. */
 function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => void }) {
   if (meter.pass) {
     return (
       <section className="play-meter" aria-label="Free play">
-        <p className="play-eyebrow">Play Pass</p>
+        <p className="play-eyebrow">Glint Pass</p>
         <h2 className="play-meter-time">Unlimited free games</h2>
         <p className="play-muted">Included with your Pass. Paid games are separate purchases.</p>
       </section>
@@ -1141,7 +1141,7 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
             Sign in for free
           </button>{" "}
           to get 5 hours every month, cloud saves, achievements, leaderboards, and demos, or{" "}
-          <Link to={playPath("/play-pass")}>see Play Pass</Link>.
+          <Link to={playPath("/play-pass")}>see Glint Pass</Link>.
         </p>
       ) : meter.needsVerification ? (
         <p className="play-muted">
@@ -1152,7 +1152,7 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
         <p className="play-muted">
           {durationLabel(limit)} each month on free games. Resets{" "}
           {new Date(resetsAt).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })}.{" "}
-          <Link to={playPath("/play-pass")}>Get Play Pass for unlimited free games</Link>
+          <Link to={playPath("/play-pass")}>Get Glint Pass for unlimited free games</Link>
         </p>
       )}
     </section>
@@ -1224,7 +1224,7 @@ export function PlayLibrary() {
           action={
             account ? (
               <Link className="play-button play-button-accent" to={playPath("/")}>
-                Browse Foundry Play
+                Browse Glint
               </Link>
             ) : (
               <button type="button" className="play-button play-button-accent" onClick={signIn}>
@@ -1324,7 +1324,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     body: [
       "Play any free game without an account for 15 minutes each month. Sign in with a free verified Foundry account for 5 hours every month, cloud saves, achievements, leaderboards, and a custom Play display name. Hours reset on the 1st of the month (UTC).",
       "Only real play counts: time while the game's tab is open, the game is focused and you have used the keyboard, mouse, touch or a controller in the last minute.",
-      "Play Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
+      "Glint Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
     ],
   },
   {
@@ -1332,7 +1332,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     title: "Demos",
     guide: "/help/play/play-pass-and-buying",
     body: [
-      "Paid games can have a demo. Sign in with a free verified account to play each demo for 15 minutes in total, once per account. It doesn't use your free hours, and Play Pass doesn't extend it.",
+      "Paid games can have a demo. Sign in with a free verified account to play each demo for 15 minutes in total, once per account. It doesn't use your free hours, and Glint Pass doesn't extend it.",
       "When the demo's time is up, buy the full game to keep playing.",
     ],
   },
@@ -1342,15 +1342,15 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     guide: "/help/play/play-pass-and-buying",
     body: [
       "A game you buy is yours to keep in your Library, with no time limit. Updates from the creator are included.",
-      "Paid games are separate purchases and aren't part of Play Pass.",
+      "Paid games are separate purchases and aren't part of Glint Pass.",
     ],
   },
   {
     slug: "play-pass",
-    title: "Play Pass",
+    title: "Glint Pass",
     guide: "/help/play/play-pass-and-buying",
     body: [
-      "Play Pass gives you unlimited time on every free game. It's separate from Foundry Plus and Pro, and you can have it alongside either.",
+      "Glint Pass gives you unlimited time on every free game. It's separate from Foundry Plus and Pro, and you can have it alongside either.",
     ],
   },
   {
@@ -1377,7 +1377,7 @@ export function PlayHelp() {
               {topic.title}
             </a>
           ))}
-          <a href="#make-games">Make games for Foundry Play</a>
+          <a href="#make-games">Make games for Glint</a>
         </nav>
         <div className="play-help-topics">
           {HELP.map(topic => (
@@ -1396,12 +1396,12 @@ export function PlayHelp() {
             </section>
           ))}
           <section id="make-games" className="play-help-topic">
-            <h2>Make games for Foundry Play</h2>
-            <p>Publish your browser game with Play Studio. The Help Center covers everything from uploading your first build to payouts.</p>
+            <h2>Make games for Glint</h2>
+            <p>Publish your browser game with Glint Studio. The Help Center covers everything from uploading your first build to payouts.</p>
             <ul>
-              <li><a href={foundryUrl("/help/play/create-a-game")}>Create a game in Play Studio</a></li>
+              <li><a href={foundryUrl("/help/play/create-a-game")}>Create a game in Glint Studio</a></li>
               <li><a href={foundryUrl("/help/play/upload-a-build")}>Upload a build</a></li>
-              <li><a href={foundryUrl("/help/developers/play-sdk")}>Foundry Play SDK quickstart</a></li>
+              <li><a href={foundryUrl("/help/developers/play-sdk")}>Glint SDK quickstart</a></li>
               <li><a href={foundryUrl("/help/developers/play-sdk-api")}>JavaScript API reference</a></li>
             </ul>
           </section>
@@ -1414,7 +1414,7 @@ export function PlayHelp() {
   );
 }
 
-/** Play Pass: what it includes, exact billing toggle, price disclosure, and deliberate review before checkout. */
+/** Glint Pass: what it includes, exact billing toggle, price disclosure, and deliberate review before checkout. */
 export function PlayPassPage() {
   const { account, toast } = useApp(), signIn = useSignIn(), { reload } = usePlayMe();
   const [params] = useSearchParams();
@@ -1441,9 +1441,9 @@ export function PlayPassPage() {
     if (pass.value?.status.active) reload();
   }, [pass.value?.status.active, reload]);
 
-  if (pass.loading && !pass.value) return <PlayLoader label="Loading Play Pass…" />;
+  if (pass.loading && !pass.value) return <PlayLoader label="Loading Glint Pass…" />;
   if (pass.error || !pass.value)
-    return <PlayError message={pass.error || "Play Pass couldn't load."} retry={pass.retry} />;
+    return <PlayError message={pass.error || "Glint Pass couldn't load."} retry={pass.retry} />;
 
   const { offer, status } = pass.value;
   const amount = annual ? offer.annual : offer.monthly;
@@ -1479,20 +1479,20 @@ export function PlayPassPage() {
     <div className="play-page play-pass">
       <div className="play-pass-layout">
         <header className="play-pass-head">
-          <h1>Play Pass</h1>
+          <h1>Glint Pass</h1>
           <p className="play-lede">Unlimited time on free games. Paid games are separate purchases.</p>
         </header>
         {status.active ? (
           <section className="play-pass-ticket" role="status">
             <p className="play-eyebrow">Active</p>
-            <h2>You have Play Pass</h2>
+            <h2>You have Glint Pass</h2>
             <p>Every free game is unlimited for you.</p>
             <Link className="play-button" to={`${playPath("/account")}#play-pass`}>
-              Manage Play Pass
+              Manage Glint Pass
             </Link>
           </section>
         ) : (
-          <section className="play-pass-ticket play-pass-offer" aria-label="Choose Play Pass billing">
+          <section className="play-pass-ticket play-pass-offer" aria-label="Choose Glint Pass billing">
             {subscribed && (
               <p className="play-note" role="status">
                 {waited >= 20
@@ -1548,11 +1548,11 @@ export function PlayPassPage() {
                 onClick={openReview}
               >
                 {offer.available
-                  ? `Review Play Pass · ${dollars(amount)}/${interval}`
-                  : "Play Pass isn't available right now"}
+                  ? `Review Glint Pass · ${dollars(amount)}/${interval}`
+                  : "Glint Pass isn't available right now"}
               </button>
             ) : (
-              <div className="play-pass-confirm" role="region" aria-label="Confirm Play Pass subscription">
+              <div className="play-pass-confirm" role="region" aria-label="Confirm Glint Pass subscription">
                 <p className="play-muted">
                   Unlimited free-game access starts as soon as your payment is confirmed. Paid games
                   are separate purchases. Applicable tax is calculated at Stripe checkout. Review the{" "}
@@ -1563,11 +1563,11 @@ export function PlayPassPage() {
                 <PurchaseConfirmationBox
                   state={confirmation}
                   variant="play"
-                  itemTitle={`Foundry Play Pass (${annual ? "Annual" : "Monthly"})`}
+                  itemTitle={`Glint Pass (${annual ? "Annual" : "Monthly"})`}
                   priceLabel={`${dollars(amount)}/${interval} plus tax`}
                   accountEmail={account?.email}
                   recurring
-                  renewalLabel={`I agree that Play Pass renews automatically at ${dollars(amount)} plus applicable tax every ${interval} until I cancel anytime in Foundry Play > Account > Cancel Play Pass.`}
+                  renewalLabel={`I agree that Glint Pass renews automatically at ${dollars(amount)} plus applicable tax every ${interval} until I cancel anytime in Glint > Account > Cancel Glint Pass.`}
                 />
                 <div className="play-actions">
                   <button
@@ -1600,9 +1600,9 @@ export function PlayPassPage() {
   );
 }
 
-/** What Play Pass means for a creator's free game, said the same way wherever it appears. */
+/** What Glint Pass means for a creator's free game, said the same way wherever it appears. */
 export const PLAY_PASS_CREATOR_NOTE =
-  "Free games don't earn money from Play Pass. Play Pass pays for hosting free games and the tools behind Play. To earn from a game, sell it.";
+  "Free games don't earn money from Glint Pass. Glint Pass pays for hosting free games and the tools behind Play. To earn from a game, sell it.";
 
 export function PassDetails() {
   return (
@@ -1617,13 +1617,13 @@ export function PassDetails() {
       </section>
       <div className="play-table-wrap">
         <table className="play-table">
-          <caption className="sr-only">Guest, free account, and Play Pass comparison</caption>
+          <caption className="sr-only">Guest, free account, and Glint Pass comparison</caption>
           <thead>
             <tr>
               <th scope="col">Feature</th>
               <th scope="col">Guest</th>
               <th scope="col">Free account</th>
-              <th scope="col">Play Pass</th>
+              <th scope="col">Glint Pass</th>
             </tr>
           </thead>
           <tbody>

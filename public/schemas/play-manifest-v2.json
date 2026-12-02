@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://play.joinfoundry.xyz/schemas/play-manifest-v2.json",
-  "title": "Foundry Play Manifest v2 (Kids Branch Extension)",
+  "$id": "https://glint.joinfoundry.xyz/schemas/play-manifest-v2.json",
+  "title": "Glint Manifest v2 (Kids Branch Extension)",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "name", "version"],

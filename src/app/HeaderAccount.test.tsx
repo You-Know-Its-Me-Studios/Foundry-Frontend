@@ -76,13 +76,13 @@ it("opens from the avatar without navigating and exposes approved identity, prod
   const switchLabels = [...menu()!.querySelectorAll(".family-switch-item strong")].map(
     node => node.textContent
   );
-  expect(switchLabels).toEqual(["Foundry", "Alloy", "Foundry Play", "Play Studio"]);
+  expect(switchLabels).toEqual(["Foundry", "Alloy", "Glint", "Glint Studio"]);
   expect(menu()?.querySelector('.family-switch-item[aria-current="page"] strong')?.textContent).toBe(
     "Foundry"
   );
   // Family Cue #04: single account ownership line
   expect(menu()?.querySelector(".family-ownership-line")?.textContent).toContain(
-    "One account across Foundry, Alloy, Foundry Play & Amity AI"
+    "One account across Foundry, Alloy, Glint & Amity AI"
   );
   expect(
     [...menu()!.querySelectorAll("a:not(.family-switch-item):not(.family-ownership-line a)")].map(

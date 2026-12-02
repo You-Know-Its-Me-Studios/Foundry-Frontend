@@ -1,14 +1,14 @@
 ---
 title: "Rate and Publish Your Game"
-description: "Complete your game's content rating and AI disclosure in Play Studio, meet publishing requirements, and preview, publish, or unpublish your game."
+description: "Complete your game's content rating and AI disclosure in Glint Studio, meet publishing requirements, and preview, publish, or unpublish your game."
 keywords: [content rating, rating questions, rate your game, publish, unpublish, preview, ai disclosure, ai-generated, seller details, checklist, removed by foundry]
 ---
 
-Every game needs a content rating before it can be published. In Play Studio you answer a short set of questions, Foundry works out the rating, and then you publish when the game's page is complete.
+Every game needs a content rating before it can be published. In Glint Studio you answer a short set of questions, Foundry works out the rating, and then you publish when the game's page is complete.
 
 ## Rate Your Game
 
-Open your game in Play Studio and find **Rate your game** in the **Content rating** section.
+Open your game in Glint Studio and find **Rate your game** in the **Content rating** section.
 
 1. Answer each rating question using the provided examples.
 2. Review the calculated rating, badge, and content tags.
@@ -42,7 +42,7 @@ Answer **Yes** to the AI question if you used an AI tool to generate any part of
 
 ## New Builds and the Rating
 
-When you replace the build or demo of a rated game, Play Studio first asks "Did the content change in a way that affects the rating?"
+When you replace the build or demo of a rated game, Glint Studio first asks "Did the content change in a way that affects the rating?"
 
 - **No:** the upload goes live once it passes inspection.
 - **Yes:** for a published game, the build passes inspection but waits to go live until you retake the rating questions. For an unpublished game, you must retake them before publishing.
@@ -80,4 +80,4 @@ Choose **Publish** when you're ready. Your game then appears under New on Play, 
 > [!WARNING]
 > **Unpublish** hides the game from everyone except you and your staff, including players who bought it, until you publish it again.
 
-If Foundry takes a game down, Play Studio marks it **Removed by Foundry** and disables **Publish**. Foundry can unpublish or remove a game that breaks the Terms or Community Guidelines, or that doesn't work. Don't publish a game that's broken on purpose, a placeholder with nothing to play, or a page that only sends players elsewhere, and don't build a game to get around free hours or demo time. See [Reporting and Moderation](/help/foundry/reporting-and-moderation) for how to ask for a review.
+If Foundry takes a game down, Glint Studio marks it **Removed by Foundry** and disables **Publish**. Foundry can unpublish or remove a game that breaks the Terms or Community Guidelines, or that doesn't work. Don't publish a game that's broken on purpose, a placeholder with nothing to play, or a page that only sends players elsewhere, and don't build a game to get around free hours or demo time. See [Reporting and Moderation](/help/foundry/reporting-and-moderation) for how to ask for a review.

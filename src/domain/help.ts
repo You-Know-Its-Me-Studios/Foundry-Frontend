@@ -3,7 +3,7 @@
  * The edge renders /help, /help/<section> and /help/<section>/<slug> from those files, and the
  * browser reads the same files when it navigates. */
 export const HELP_TITLE = "Help Center";
-export const HELP_DESCRIPTION = "Guides and developer docs for Foundry, Alloy and Foundry Play: accounts, projects, the Marketplace, Play Studio, Foundry MCP and the Play SDK.";
+export const HELP_DESCRIPTION = "Guides and developer docs for Foundry, Alloy and Glint: accounts, projects, the Marketplace, Glint Studio, Foundry MCP and the Play SDK.";
 export const HELP_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** /help, /help/<section> or /help/<section>/<slug>. */
 export const HELP_PATH = /^\/help(?:\/([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/([a-z0-9]+(?:-[a-z0-9]+)*))?)?$/;

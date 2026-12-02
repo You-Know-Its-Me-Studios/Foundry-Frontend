@@ -36,7 +36,7 @@ export function HomeHeroView({
         </Link>
       </div>
       <p className="small muted">
-        One free account unlocks Foundry projects, courses, and tools, plus Alloy and Foundry Play.
+        One free account unlocks Foundry projects, courses, and tools, plus Alloy and Glint.
       </p>
     </section>
   );

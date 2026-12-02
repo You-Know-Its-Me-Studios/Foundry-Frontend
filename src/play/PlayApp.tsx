@@ -31,7 +31,7 @@ import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { durationLabel, playApi, type PlayMe } from "./api";
 import { kidsApi } from "./kids/api";
-import { PlayEmpty, PlayLoader, PlayWordmark } from "./brand";
+import { GlintWordmark, PlayEmpty, PlayLoader } from "./brand";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { PlaySurface } from "./surface";
 import "./play.css";
@@ -101,7 +101,7 @@ type MeState = { me: PlayMe | null; reload: () => void };
 const MeContext = createContext<MeState>({ me: null, reload: () => {} });
 export const usePlayMe = () => useContext(MeContext);
 
-/** Sends a signed-out player to Foundry Play sign-in, returning to their current path. */
+/** Sends a signed-out player to Glint sign-in, returning to their current path. */
 export function useSignIn() {
   const navigate = useNavigate(),
     location = useLocation();
@@ -114,7 +114,7 @@ export function useSignIn() {
   );
 }
 
-/** Play Studio's destinations. Releases also covers every game sheet under it. */
+/** Glint Studio's destinations. Releases also covers every game sheet under it. */
 const STUDIO_DESTINATIONS = [
   { to: "/studio", label: "Releases" },
   { to: "/studio/orders", label: "Orders" },
@@ -145,8 +145,8 @@ function ArcadeSearchStrip() {
   return (
     <header className="play-arcade-strip">
       <div className="play-arcade-strip-inner">
-        <Link className="play-top-brand" to={playPath("/")} aria-label="Foundry Play">
-          <PlayWordmark decorative />
+        <Link className="play-top-brand" to={playPath("/")} aria-label="Glint">
+          <GlintWordmark decorative />
           <span className="play-brand-powered">Powered by Foundry</span>
         </Link>
 
@@ -244,7 +244,7 @@ function ArcadeBottomDock() {
 
   return (
     <div className="play-dock-wrap" ref={dockRef}>
-      <nav className="play-dock" aria-label="Foundry Play navigation">
+      <nav className="play-dock" aria-label="Glint navigation">
         <NavLink className="play-dock-item" to={playPath("/")} end>
           <GameController size={20} aria-hidden="true" />
           <span>Games</span>
@@ -296,10 +296,10 @@ function ArcadeBottomDock() {
           <FamilySwitchProduct current="play" onSelect={() => setMenuOpen(false)} />
           <div className="play-menu-links">
             <Link role="menuitem" to={playPath("/kids/parent")}>
-              Foundry Play Kids (Parents)
+              Glint Kids (Parents)
             </Link>
             <Link role="menuitem" to={playPath("/account")}>
-              Play Account &amp; Pass
+              Glint Account &amp; Pass
             </Link>
             <Link role="menuitem" to={playPath("/notifications")}>
               Notifications{unread ? ` (${unread})` : ""}
@@ -316,7 +316,7 @@ function ArcadeBottomDock() {
 }
 
 /**
- * Play Studio's frame: a dark context strip (which studio, whose, the theme, the way back to the
+ * Glint Studio's frame: a dark context strip (which studio, whose, the theme, the way back to the
  * arcade), a utility line of its four destinations, and one register column underneath.
  */
 function StudioShell({ children }: { children: React.ReactNode }) {
@@ -353,7 +353,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
 
   const profile = me?.signedIn ? me.profile : null;
   const publisherName = profile?.foundryName || profile?.name || account?.email || null;
-  // Isolate Play Studio's theme switch from Foundry/Alloy's account theme preference.
+  // Isolate Glint Studio's theme switch from Foundry/Alloy's account theme preference.
   const [studioPref, setStudioPref] = useState<ThemePreference>(() => {
     try {
       const saved = window.localStorage.getItem("foundry.play-studio-theme");
@@ -397,8 +397,8 @@ function StudioShell({ children }: { children: React.ReactNode }) {
     >
       <header className="studio-context-strip">
         <div className="studio-context-inner">
-          <Link className="studio-brand" to={playPath("/studio")} aria-label="Foundry Play Studio">
-            <PlayWordmark decorative />
+          <Link className="studio-brand" to={playPath("/studio")} aria-label="Glint Studio">
+            <GlintWordmark decorative />
             <span className="studio-brand-title">Studio</span>
             <span className="play-brand-powered">Powered by Foundry</span>
           </Link>
@@ -409,7 +409,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
           )}
 
           <div className="studio-context-right">
-            <div className="studio-theme-switch" role="group" aria-label="Play Studio theme">
+            <div className="studio-theme-switch" role="group" aria-label="Glint Studio theme">
               {(["light", "dark", "system"] as const).map((pref: ThemePreference) => (
                 <button
                   key={pref}
@@ -424,7 +424,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <Link className="studio-live-link" to={playPath("/")}>
-              Foundry Play <ArrowUpRight size={15} aria-hidden="true" />
+              Glint <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
 
             <AmityHeaderButton surface="play-studio" />
@@ -477,7 +477,7 @@ function StudioShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <nav className="studio-utility-line" aria-label="Play Studio">
+      <nav className="studio-utility-line" aria-label="Glint Studio">
         <div className="studio-utility-inner">
           {STUDIO_DESTINATIONS.map(item => (
             <Link
@@ -505,15 +505,15 @@ function Footer() {
     <footer className="play-footer">
       <div className="play-footer-inner">
         <div className="play-footer-brand">
-          <PlayWordmark decorative />
+          <GlintWordmark decorative />
           <span className="play-footer-parent">
             Browser games that start in seconds. Nothing to install. · A product of You Know Its Me Studios.
           </span>
         </div>
-        <nav aria-label="About Foundry Play">
+        <nav aria-label="About Glint">
           <Link to={playPath("/search")}>All Games</Link>
           <Link to={playPath("/rooms")}>Rooms</Link>
-          <Link to={playPath("/play-pass")}>Play Pass</Link>
+          <Link to={playPath("/play-pass")}>Glint Pass</Link>
           <Link to={playPath("/studio")}>Publish a game</Link>
           <Link to={playPath("/help")}>Help</Link>
           <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
@@ -532,17 +532,17 @@ function NotFound() {
         title="Page not found"
         action={
           <Link className="play-button play-button-accent" to={playPath("/")}>
-            Back to Foundry Play
+            Back to Glint
           </Link>
         }
       >
-        <p>This page is not on Foundry Play. It may have moved, or the game may no longer be available.</p>
+        <p>This page is not on Glint. It may have moved, or the game may no longer be available.</p>
       </PlayEmpty>
     </div>
   );
 }
 
-/** Foundry Play: the arcade for players and Play Studio for the people who publish, on one Foundry session. */
+/** Glint: the arcade for players and Glint Studio for the people who publish, on one Foundry session. */
 export function PlayApp() {
   const { account } = useApp();
   const [me, setMe] = useState<PlayMe | null>(null);
@@ -596,11 +596,11 @@ export function PlayApp() {
   useEffect(() => {
     if (isFullscreenPlayer) return;
     if (isKidsRoute) {
-      document.title = "Foundry Play Kids";
+      document.title = "Glint Kids";
     } else if (isStudioRoute) {
-      document.title = "Foundry Play Studio";
+      document.title = "Glint Studio";
     } else if (!/^\/(?:play\/)?games\/[^/]+/i.test(location.pathname)) {
-      document.title = "Foundry Play";
+      document.title = "Glint";
     }
   }, [isFullscreenPlayer, isKidsRoute, isStudioRoute, location.pathname]);
 
@@ -608,7 +608,7 @@ export function PlayApp() {
     return (
       <PlaySurface.Provider value>
         <MeContext.Provider value={{ me, reload }}>
-          <Suspense fallback={<PlayLoader page label="Loading Foundry Play Kids…" />}>
+          <Suspense fallback={<PlayLoader page label="Loading Glint Kids…" />}>
             <Routes>
               <Route path="kids/*" element={<PlayKids />} />
             </Routes>

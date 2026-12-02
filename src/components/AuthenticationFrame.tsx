@@ -26,14 +26,14 @@ export function AuthenticationFrame({ children }: { children: ReactNode }) {
     name = alloy ? "Alloy" : "Foundry";
   if (play)
     return (
-      <section className="play-auth" aria-label="Play account">
+      <section className="play-auth" aria-label="Glint account">
         <div className="play-auth-body">{children}</div>
         <FamilyOwnershipLine manageHref={`${FOUNDRY_ORIGIN}/workspace/account`} />
         <nav className="play-auth-footer" aria-label="Account help">
           <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
           <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
           <Link to={playPath("/help")}>Help</Link>
-          <a href={`mailto:${supportContactEmail}?subject=Play%20Account`}>Contact Support</a>
+          <a href={`mailto:${supportContactEmail}?subject=Glint%20Account`}>Contact Support</a>
         </nav>
       </section>
     );

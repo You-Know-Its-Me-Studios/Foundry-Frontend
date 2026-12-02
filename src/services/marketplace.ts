@@ -289,7 +289,7 @@ export class HttpMarketplace implements MarketplaceServices {
         products: MarketPage<MarketProduct>;
         following: boolean;
         owner: { id: string; name: string; handle: string; avatar: string };
-        /** The store's games on Foundry Play, shown below its listings. */
+        /** The store's games on Glint, shown below its listings. */
         alsoOnPlay: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[];
       }
     >(`/marketplace/stores/${id}?${readQuery({ page, pageSize: 12, ...filters })}`);

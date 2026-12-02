@@ -35,7 +35,7 @@ export function applicationHostRedirect(request: Request): Response | undefined 
     return new Response(null, { status: 308, headers: { Location: url.href, "Cache-Control": "no-store" } });
   }
 }
-const PLAY_DESCRIPTION = "Indie games you play right in your browser. Free games, paid games and Play Pass.";
+const PLAY_DESCRIPTION = "Indie games you play right in your browser. Free games, paid games and Glint Pass.";
 const PLAY_META_PATH = /^\/(?:$|search$|play-pass$|help$|games\/[a-z0-9-]{3,48}(?:\/play)?$|creators\/[a-zA-Z0-9_.-]{1,60}$|genres\/[a-z0-9-]+$)/;
 const SAFE_IMAGE_PATH = /^\/presentation-images\/[a-zA-Z0-9_-]{1,160}\/[a-f0-9]{32}\/\d{1,4}\.webp$/;
 const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -82,9 +82,9 @@ function playHead(
   const imageAlt = escapeAttribute(resolved.imageAlt);
   const isStudio = /^\/(?:play\/)?studio(?:\/|$)/i.test(url.pathname);
   const parts = [
-    `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg" />`,
-    `<link rel="icon" type="image/png" sizes="32x32" href="/play/icon-32.png" />`,
-    `<link rel="apple-touch-icon" href="/play/apple-touch-icon.png" />`,
+    `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg?v=glint" />`,
+    `<link rel="icon" type="image/png" sizes="32x32" href="/play/icon-32.png?v=glint" />`,
+    `<link rel="apple-touch-icon" href="/play/apple-touch-icon.png?v=glint" />`,
     ...(isStudio
       ? [
           `<link rel="preload" href="/play/fonts/libre-franklin-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
@@ -98,7 +98,7 @@ function playHead(
         ]),
     `<meta name="description" content="${description}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
-    `<meta property="og:site_name" content="Foundry Play" />`,
+    `<meta property="og:site_name" content="Glint" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:type" content="website" />`,
@@ -120,9 +120,9 @@ function playHead(
   return parts.join("");
 }
 
-const PLAY_LLMS_TXT = `# Foundry Play SDK (llms.txt)
+const PLAY_LLMS_TXT = `# Glint SDK (llms.txt)
 
-Foundry Play (https://play.joinfoundry.xyz) hosts self-contained browser games on https://games.joinfoundry.xyz inside a strict zero-network sandbox.
+Glint (https://glint.joinfoundry.xyz) hosts self-contained browser games on https://games.joinfoundry.xyz inside a strict zero-network sandbox.
 
 ## Live Documentation & Studio Tools via Foundry MCP (Recommended for AI Agents)
 Connect to Foundry's public MCP endpoint (no sign-in required) to pull complete rules, CLI usage, publishing requirements, full TypeScript API signatures, engine guides, and error diagnostics:
@@ -140,7 +140,7 @@ Before scaffolding, validating, or publishing, verify you have the newest @found
 
 ## Core Constraints
 1. Bundle everything locally with relative paths (./assets/...). Zero external URLs, CDN scripts, Google Fonts, raw WebSockets, or WebRTC.
-2. Put index.html and foundry-play.json (schema: https://play.joinfoundry.xyz/schemas/play-manifest-v1.json) at the ZIP root.
+2. Put index.html and foundry-play.json (schema: https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json) at the ZIP root.
 3. Budgets: <= 2.0 MB compressed initial boot ("Loads Fast" badge; warning at 1.6 MB; excludes lazy-loaded 3D models/audio/textures), <= 30 MB hard initial boot cap, <= 500 MB total, <= 30 MB per file, <= 10,000 files, ready within 15s.
 4. Export uncompressed by default; Play repackages uploads (<= 128 MB) with Brotli automatically (quality 11 for text/code <= 2 MB, quality 6 for larger text, quality 9 for binary <= 256 KB, quality 5 for binary > 256 KB).
 5. Package X-Ray inspects every build: normal minified web-game JS bundles are allowed (not flagged as obfuscation), and URLs inside source code comments and Foundry's $schema are ignored.
@@ -149,7 +149,7 @@ Before scaffolding, validating, or publishing, verify you have the newest @found
 8. Use sdk.multiplayer (2-16 players + up to 32 spectators, 20 msg/s, 4 KB/msg, host-authoritative with onHostChange) for online multiplayer. Play automatically renders a collapsible Room, Text Chat, and Voice Chat sidebar beside the game iframe when multiplayer.online.enabled=true; do not build duplicate chat/voice UI, just handle live iframe resize smoothly.
 9. Keep capabilities.threads: false unless SharedArrayBuffer / multithreaded WASM is strictly required.
 10. Controller support & remapping: declare inputs.gamepad.actions in foundry-play.json (or call sdk.input.defineActions) and read remapped inputs with sdk.input.poll(0). Play provides an in-game Controller button and Play Account controller hub where players can use any USB/Bluetooth controller, remap physical buttons and sticks, rebind game actions, choose Xbox/PlayStation/Nintendo glyphs, and sync mappings across devices.
-11. Desktop + Mobile tag: a game stays playable on desktop unless its creator chooses Mobile Only in Play Studio. If your game also runs great on mobile screens and touch controls, set inputs.mobileOptimized: true (or --mobile-optimized true / Desktop and Mobile under Where It Plays in Play Studio) to display the Optimized for Mobile badge and include it in mobile filters.
+11. Desktop + Mobile tag: a game stays playable on desktop unless its creator chooses Mobile Only in Glint Studio. If your game also runs great on mobile screens and touch controls, set inputs.mobileOptimized: true (or --mobile-optimized true / Desktop and Mobile under Where It Plays in Glint Studio) to display the Optimized for Mobile badge and include it in mobile filters.
 
 ## CLI Workflow (Build, Validate, and Agent-Assisted Publish)
 - Scaffold: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play init [vanilla-ts|phaser|threejs|kaplay|multiplayer-ts|godot|unity] [dir]
@@ -160,7 +160,7 @@ Before scaffolding, validating, or publishing, verify you have the newest @found
 - Create/update a game, upload 16:10 (>= 640x400) cover & screenshots (or --skip-cover), and push a build: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish [dir] --create --title "..." --version "1.0.0" --description "..." --genres "..." --cover ./cover.png --json
 - Upload a build to an existing game: npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play upload [dir|zip] --game <id-or-slug> [--notes "..."] [--content-changed false]
 - Create a personal token (marketplace:write): https://joinfoundry.xyz/workspace/agents
-- Draft & waiting-to-publish games live in Play Studio at https://play.joinfoundry.xyz/studio (direct game page: https://play.joinfoundry.xyz/studio/games/<gameId>). Content rating, rights confirmation, paid seller setup, and final Publish are completed in Play Studio.
+- Draft & waiting-to-publish games live in Glint Studio at https://glint.joinfoundry.xyz/studio (direct game page: https://glint.joinfoundry.xyz/studio/games/<gameId>). Content rating, rights confirmation, paid seller setup, and final Publish are completed in Glint Studio.
 `;
 
 /** Play's host serves only its own app, open to search engines, under Play's own name, icons,
@@ -224,17 +224,17 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
 
   const roomCode = (url.searchParams.get("room") || "").trim().toUpperCase();
   const hasRoomInvite = /^[A-Z0-9]{4,8}$/.test(roomCode);
-  let title = meta?.title || "Foundry Play";
+  let title = meta?.title || "Glint";
   let description = meta?.description || PLAY_DESCRIPTION;
   if (hasRoomInvite && meta?.kind === "game" && meta.gameTitle) {
-    title = `Join ${meta.gameTitle} · Foundry Play`;
+    title = `Join ${meta.gameTitle} · Glint`;
     // Keep private room invite codes out of link-preview crawlers and social cards.
     description = `You're invited to play ${meta.gameTitle} together right in your browser.`;
   }
   const canonicalPath = meta?.canonicalPath || url.pathname;
   const canonical = `${url.origin}${canonicalPath}`;
   const validCover = typeof meta?.imagePath === "string" && SAFE_IMAGE_PATH.test(meta.imagePath) ? meta.imagePath : null;
-  const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/play/share-card.png`;
+  const image = validCover ? `${url.origin}${validCover}` : `${url.origin}/play/share-card.png?v=glint`;
   const imageWidth = validCover && meta?.imageWidth ? meta.imageWidth : 1200;
   const imageHeight = validCover && meta?.imageHeight ? meta.imageHeight : 630;
   const imageType = meta?.imageType || (validCover ? "image/webp" : "image/png");

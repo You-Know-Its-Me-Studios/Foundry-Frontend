@@ -205,11 +205,11 @@
     if (target === document) switchSurface(surface);
     const titleNode = target.querySelector("title");
     const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
-    target.title = alloy ? "Alloy" : title || initialTitle || (studio ? "Play Studio · Foundry Play" : play ? "Foundry Play" : "Foundry");
+    target.title = alloy ? "Alloy" : title || initialTitle || (studio ? "Glint Studio · Glint" : play ? "Glint" : "Foundry");
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
     const type = alloy || play || studio ? "image/svg+xml" : "image/png";
-    const href = play || studio ? "/play/favicon.svg" : alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png";
+    const href = play || studio ? "/play/favicon.svg?v=glint" : alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png";
     if (icon.rel !== "icon") icon.rel = "icon";
     if (icon.getAttribute("type") !== type) icon.type = type;
     if (icon.getAttribute("href") !== href) icon.href = href;

@@ -30,7 +30,7 @@ export function FoundryFooter({ marketing = false }: { marketing?: boolean }) {
         <Link to="/people">People</Link>
         <Link to="/learning">Learning</Link>
         <Link to="/marketplace">Marketplace</Link>
-        <a href="https://play.joinfoundry.xyz">Foundry Play</a>
+        <a href="https://glint.joinfoundry.xyz">Glint Games</a>
       </nav>
       <nav aria-label="About Foundry">
         <strong>Foundry</strong>

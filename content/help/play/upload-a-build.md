@@ -1,10 +1,10 @@
 ---
 title: "Upload a Build"
-description: "Package your game as a ZIP within Foundry Play's size limits, upload it in Play Studio, and understand Package X-Ray, Brotli repackaging, and the Loads Fast badge."
+description: "Package your game as a ZIP within Glint's size limits, upload it in Glint Studio, and understand Package X-Ray, Brotli repackaging, and the Loads Fast badge."
 keywords: [zip, build, upload, index.html, file size, budget, limits, brotli, compression, loads fast, performance score, package x-ray, demo build, inspection]
 ---
 
-A build is a single ZIP containing your playable game that Foundry Play serves directly to players' browsers.
+A build is a single ZIP containing your playable game that Glint serves directly to players' browsers.
 
 ## Package Your Build
 
@@ -29,7 +29,7 @@ Check a build before uploading with the SDK's validator. See [CLI](/help/develop
 
 ## Size and File Budgets
 
-Play Studio lists the 250 MB and 1,500-file budgets under the upload button, and the SDK's validator checks every budget below. The startup download is the validator's estimate of what a player downloads, compressed, before the game starts. Play Studio's upload check itself stops only at the hard limits in the last row.
+Glint Studio lists the 250 MB and 1,500-file budgets under the upload button, and the SDK's validator checks every budget below. The startup download is the validator's estimate of what a player downloads, compressed, before the game starts. Glint Studio's upload check itself stops only at the hard limits in the last row.
 
 | Budget | Limit | Checked by |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Play Studio lists the 250 MB and 1,500-file budgets under the upload button, and
 | Any single file | 30 MB | SDK validator |
 | Whole build, compressed | 250 MB | SDK validator |
 | Number of files | 1,500 | SDK validator |
-| Hard upload limits | 500 MB ZIP, 500 MB unzipped, 10,000 files | Play Studio |
+| Hard upload limits | 500 MB ZIP, 500 MB unzipped, 10,000 files | Glint Studio |
 
 Your build also counts toward your Foundry storage. See [Memberships and Storage](/help/foundry/memberships-and-storage).
 
@@ -47,13 +47,13 @@ Your build also counts toward your Foundry storage. See [Memberships and Storage
 
 Export from your engine without its own Brotli or gzip compression. Play then compresses the files for you. If you do upload Unity's `.br` or `.gz` files, Play keeps them as they are and serves them with their encoding. Engine-specific steps are in [Godot](/help/developers/play-sdk-godot), [Unity](/help/developers/play-sdk-unity) and [Web Engines](/help/developers/play-sdk-web-engines).
 
-## Upload From the CLI or Play Studio
+## Upload From the CLI or Glint Studio
 
 You can upload either from your terminal with the latest `@foundry-play/sdk` CLI or directly in the browser:
 
 - **From the CLI:** Set `FOUNDRY_API_TOKEN` using a personal token with `marketplace:write` access from [AI Agents settings](/workspace/agents), then run `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play publish <dir-or-zip> --interactive` (for a new or existing game with cover art and metadata) or `npx --yes --prefer-online -p @foundry-play/sdk@latest foundry-play upload <dir-or-zip> --game <id-or-slug>` (for a build update). Always verify you are on the latest `@foundry-play/sdk` release (`npm view @foundry-play/sdk version`).
-- **In Play Studio:**
-  1. Open **Play Studio** (`play.joinfoundry.xyz/studio`) and select your game under **Waiting to publish** or **Published games**.
+- **In Glint Studio:**
+  1. Open **Glint Studio** (`glint.joinfoundry.xyz/studio`) and select your game under **Waiting to publish** or **Published games**.
   2. In **Build**, choose **Upload build**, or **Replace build** if one is live.
   3. If the game is rated and already has a live build, first answer "Did the content change in a way that affects the rating?" See [New Builds and the Rating](/help/play/ratings-and-publishing#new-builds-and-the-rating).
   4. Select your ZIP file (choose **Cancel upload** to stop it early).
@@ -77,7 +77,7 @@ After inspection, Play repackages the build once:
 - HTML pages, including `index.html`, stay as they are so Play can add its small bridge script.
 - Images other than SVG, audio, video, WOFF fonts and existing `.br` or `.gz` files are stored as uploaded.
 
-When any files are compressed, the repackaged build replaces your upload, and Play Studio shows the count and savings, such as "Brotli-11: 42 files (3.1 MB saved)." Uploads over 128 MB aren't repackaged, and a build that can't be repackaged goes live as uploaded.
+When any files are compressed, the repackaged build replaces your upload, and Glint Studio shows the count and savings, such as "Brotli-11: 42 files (3.1 MB saved)." Uploads over 128 MB aren't repackaged, and a build that can't be repackaged goes live as uploaded.
 
 ## Loads Fast and the Performance Score
 

@@ -24,7 +24,7 @@ export const roadmap: RoadmapItem[] = [
   {
     id: "foundry-play",
     stage: "shipped",
-    title: "Foundry Play",
+    title: "Glint",
     summary:
       "Browser game hosting and distribution for Foundry creators, with free and paid games, live room chat and voice, cloud saves, achievements, leaderboards, an SDK and CLI, and MCP docs for coding agents.",
     area: "Play",
@@ -53,7 +53,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Passkeys",
     summary:
-      "Sign in to Foundry, Alloy and Foundry Play with a passkey: your fingerprint, face or device PIN instead of your password. Add up to 10 on the Security page, name each one, and remove any you no longer use. One passkey works on all three.",
+      "Sign in to Foundry, Alloy and Glint with a passkey: your fingerprint, face or device PIN instead of your password. Add up to 10 on the Security page, name each one, and remove any you no longer use. One passkey works on all three.",
     area: "Foundry",
     date: "2026-11-30"
   },
@@ -62,7 +62,7 @@ export const roadmap: RoadmapItem[] = [
     stage: "shipped",
     title: "Help Center and Developer Docs",
     summary:
-      "joinfoundry.xyz/help is now a searchable Help Center for Foundry, Alloy and Foundry Play, with developer docs for Foundry MCP and the Play SDK. Search every article, heading and error code with / or Cmd+K, browse by section, and jump around long pages with On This Page. Code examples have copy buttons and tabs for each engine and AI client. How It Works, Security & Trust and AI Agents & MCP now live there, and their old links still work.",
+      "joinfoundry.xyz/help is now a searchable Help Center for Foundry, Alloy and Glint, with developer docs for Foundry MCP and the Play SDK. Search every article, heading and error code with / or Cmd+K, browse by section, and jump around long pages with On This Page. Code examples have copy buttons and tabs for each engine and AI client. How It Works, Security & Trust and AI Agents & MCP now live there, and their old links still work.",
     area: "Foundry",
     date: "2026-11-27"
   },

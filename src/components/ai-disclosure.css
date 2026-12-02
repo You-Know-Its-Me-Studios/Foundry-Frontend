@@ -1,5 +1,5 @@
 /* Structured layout and visual hierarchy for AiDisclosureEditor on both
- * Play Studio (variant="play") and Foundry Marketplace (variant="foundry"). */
+ * Glint Studio (variant="play") and Foundry Marketplace (variant="foundry"). */
 .ai-disclosure-editor {
   --ai-rule: var(--line);
   --ai-heading: var(--text);

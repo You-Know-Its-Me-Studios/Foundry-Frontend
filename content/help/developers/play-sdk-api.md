@@ -1,6 +1,6 @@
 ---
 title: "JavaScript API Reference"
-description: "Every member of the Foundry Play SDK: FoundryPlay.init(), lifecycle, meter, demo, system and master mute, player, saves, achievements, leaderboards, multiplayer rooms, binary frames, host migration and local gamepads."
+description: "Every member of the Glint SDK: FoundryPlay.init(), lifecycle, meter, demo, system and master mute, player, saves, achievements, leaderboards, multiplayer rooms, binary frames, host migration and local gamepads."
 keywords: [FoundryPlay.init, sdk.lifecycle, ready, onPause, onResume, loadingProgress, sdk.saves, sdk.achievements, sdk.leaderboards, sdk.multiplayer, createRoom, joinRoom, quickJoin, onHostChange, Uint8Array, typescript, signatures]
 ---
 
@@ -27,7 +27,7 @@ const sdk = await FoundryPlay.init();
 </script>
 ```
 
-`foundry-play init` copies `foundry-play.js` into every starter. It's also in the package at `dist/foundry-play.js` (importable as `@foundry-play/sdk/browser`), and you can download it from `https://play.joinfoundry.xyz/sdk/foundry-play.js`. Ship the file inside your build: games can't load scripts from other hosts.
+`foundry-play init` copies `foundry-play.js` into every starter. It's also in the package at `dist/foundry-play.js` (importable as `@foundry-play/sdk/browser`), and you can download it from `https://glint.joinfoundry.xyz/sdk/foundry-play.js`. Ship the file inside your build: games can't load scripts from other hosts.
 
 All types (`FoundryPlaySdk`, `MultiplayerRoom`, `SaveSlotMeta` and the rest) are exported from the package for TypeScript.
 
@@ -137,7 +137,7 @@ sdk.meter.onUpdate(cb: (state: MeterState) => void): Unsubscribe;
 | `free` | A free game, using the player's monthly free hours. | Seconds left this month |
 | `demo` | A paid game's demo. | Seconds left of the 15 minutes |
 | `owned` | The player owns the game. | `null` |
-| `pass` | The player has Play Pass. | `null` |
+| `pass` | The player has Glint Pass. | `null` |
 | `preview` | The game's creator or staff previewing, or standalone mode. | `null` |
 
 Play sends updates while time is counting. Use them to warn the player before time runs out.
@@ -274,14 +274,14 @@ sdk.achievements.listUnlocked(): Promise<string[]>;
 sdk.achievements.unlock(key: string): Promise<{ newlyUnlocked: boolean }>;
 ```
 
-Define achievements in Play Studio first, up to 100 per game. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards). Keys use lowercase letters, digits, hyphens and underscores; the SDK trims and lowercases the key you pass.
+Define achievements in Glint Studio first, up to 100 per game. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards). Keys use lowercase letters, digits, hyphens and underscores; the SDK trims and lowercases the key you pass.
 
 | Member | What it does |
 | --- | --- |
 | `listUnlocked()` | The keys the player has unlocked in this game. |
-| `unlock(key)` | Unlocks the achievement. `newlyUnlocked` is `true` the first time; repeat calls return `false` without contacting Play again. A key that isn't defined in Play Studio rejects with an error. |
+| `unlock(key)` | Unlocks the achievement. `newlyUnlocked` is `true` the first time; repeat calls return `false` without contacting Play again. A key that isn't defined in Glint Studio rejects with an error. |
 
-When an achievement is newly unlocked, Play shows its own "Achievement unlocked" toast with the name and description from Play Studio, so you don't need your own. Guest unlocks move to the player's account when they sign in.
+When an achievement is newly unlocked, Play shows its own "Achievement unlocked" toast with the name and description from Glint Studio, so you don't need your own. Guest unlocks move to the player's account when they sign in.
 
 ```js
 const { newlyUnlocked } = await sdk.achievements.unlock("first_win");
@@ -311,7 +311,7 @@ sdk.leaderboards.getTop(boardKey: string, opts?: { scope?: LeaderboardScope; lim
 sdk.leaderboards.getPlayerRank(boardKey: string, opts?: { scope?: LeaderboardScope }): Promise<LeaderboardEntry | null>;
 ```
 
-Define each board in Play Studio first, up to 20 per game, with its sort order, lowest and highest allowed score, submissions per minute and minimum play time. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
+Define each board in Glint Studio first, up to 20 per game, with its sort order, lowest and highest allowed score, submissions per minute and minimum play time. See [Achievements and Leaderboards](/help/play/achievements-and-leaderboards).
 
 | Member | What it does |
 | --- | --- |
@@ -319,7 +319,7 @@ Define each board in Play Studio first, up to 20 per game, with its sort order, 
 | `getTop(boardKey, opts)` | The top entries for a scope. `scope` defaults to `"all"`; `limit` is 1 to 100 and defaults to 10. Ties go to the earlier submission. |
 | `getPlayerRank(boardKey, opts)` | The player's own entry and rank for a scope, or `null` if they have none. `entryId` is only set on `getTop()` entries. |
 
-`metadata` keys can be up to 40 characters, and values are numbers or strings of up to 80 characters. A board that isn't defined in Play Studio, or too many submissions in a minute, rejects with an error.
+`metadata` keys can be up to 40 characters, and values are numbers or strings of up to 80 characters. A board that isn't defined in Glint Studio, or too many submissions in a minute, rejects with an error.
 
 ```js
 const { accepted, rank } = await sdk.leaderboards.submit("high_score", score, { level: 3 });

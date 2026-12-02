@@ -1,6 +1,6 @@
 ---
 title: "Web Engines"
-description: "Set up a Foundry Play game with plain Canvas, Phaser, Three.js or KAPLAY: starters, bundler settings, a complete SDK integration for each, pause and mute handling, and packaging the build."
+description: "Set up a Glint game with plain Canvas, Phaser, Three.js or KAPLAY: starters, bundler settings, a complete SDK integration for each, pause and mute handling, and packaging the build."
 keywords: [canvas, vanilla javascript, typescript, phaser, phaser 3, three.js, threejs, kaplay, pixijs, vite, bundler, base path, webgl]
 ---
 
@@ -72,7 +72,7 @@ export default defineConfig({
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <title>Foundry Play Starter</title>
+  <title>Glint Starter</title>
   <style>
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0a1a; color: #f3f2ff; font-family: system-ui, sans-serif; }
     canvas { display: block; width: 100%; height: 100%; touch-action: none; }
@@ -417,7 +417,7 @@ npm run build
 npx foundry-play validate dist
 ```
 
-Then zip the contents of the folder you validated, so `index.html` and `foundry-play.json` are at the top level of the ZIP, and upload it in Play Studio. See [Upload a Build](/help/play/upload-a-build).
+Then zip the contents of the folder you validated, so `index.html` and `foundry-play.json` are at the top level of the ZIP, and upload it in Glint Studio. See [Upload a Build](/help/play/upload-a-build).
 
 > [!TIP]
 > A Vite build bundles the SDK into your script, and the SDK's standalone fallback uses `localStorage`, so `validate` shows warning [FP103](/help/developers/play-sdk-cli#fp103) even when your own code uses `sdk.saves`. You can ignore it in that case.

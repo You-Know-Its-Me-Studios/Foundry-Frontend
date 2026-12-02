@@ -1,14 +1,14 @@
 ---
 title: "Achievements and Leaderboards"
-description: "Define achievements and leaderboards for your game in Play Studio, set score bounds and anti-spam limits, and see how Play records unlocks and keeps each player's best scores."
+description: "Define achievements and leaderboards for your game in Glint Studio, set score bounds and anti-spam limits, and see how Play records unlocks and keeps each player's best scores."
 keywords: [achievements, leaderboards, high score, scores, unlock, trophy, ranking, weekly, daily, sdk]
 ---
 
-Define achievements and leaderboards in Play Studio, then unlock achievements and submit scores from your game through the Foundry Play SDK.
+Define achievements and leaderboards in Glint Studio, then unlock achievements and submit scores from your game through the Glint SDK.
 
 ## Before You Start
 
-Your game needs the Foundry Play SDK. Start with the [SDK quickstart](/help/developers/play-sdk). The calls your game makes are in the [SDK API reference](/help/developers/play-sdk-api). Both sections described below are on your game's page in Play Studio.
+Your game needs the Glint SDK. Start with the [SDK quickstart](/help/developers/play-sdk). The calls your game makes are in the [SDK API reference](/help/developers/play-sdk-api). Both sections described below are on your game's page in Glint Studio.
 
 ## Achievements
 
@@ -29,7 +29,7 @@ A game can have up to 100 achievements. Saving with a key that already exists up
 
 Your game unlocks an achievement with `sdk.achievements.unlock("key")`. Play then shows an **Achievement unlocked** notice over the game, with its title and description.
 
-- Only keys you've defined in Play Studio can be unlocked.
+- Only keys you've defined in Glint Studio can be unlocked.
 - Each player unlocks each achievement once. Unlocking it again does nothing.
 - A signed-out player's unlocks are kept for their browser, and move to their account when they sign in and play the game again.
 - Play shows players an achievement when they unlock it. It doesn't show a list of your game's achievements.
@@ -70,7 +70,7 @@ Leaderboards appear inside your game. Your game reads the top scores, up to 100 
 
 ## Test Before You Publish
 
-Use **Preview** on your game's page in Play Studio to play the game before it's published. Unlocks and scores from Preview are recorded like anyone else's.
+Use **Preview** on your game's page in Glint Studio to play the game before it's published. Unlocks and scores from Preview are recorded like anyone else's.
 
 > [!TIP]
 > To clear test scores before launch, delete the leaderboard and add it again with the same key. Your game keeps working because the key hasn't changed.

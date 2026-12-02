@@ -312,12 +312,12 @@ export function AmityChangeCard({ message }: { message: Message }) {
 }
 
 /** Foundry's own sites: the only places an answer may link to. */
-const FOUNDRY_SITES = ["https://joinfoundry.xyz", "https://alloy.joinfoundry.xyz", "https://play.joinfoundry.xyz"];
+const FOUNDRY_SITES = ["https://joinfoundry.xyz", "https://alloy.joinfoundry.xyz", "https://glint.joinfoundry.xyz"];
 /** Assistant output is a small text-markup vocabulary, never HTML or arbitrary URLs. */
 function amityInline(text: string) {
   return text
     .split(
-      /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]{1,160}\]\((?:https:\/\/joinfoundry\.xyz)?\/(?:alloy|projects|people|marketplace|learning|profiles)\/[^\s)]+\)|\[[^\]\n]{1,160}\]\(https:\/\/(?:alloy\.|play\.)?joinfoundry\.xyz\/[^\s)]*\))/g
+      /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]{1,160}\]\((?:https:\/\/joinfoundry\.xyz)?\/(?:alloy|projects|people|marketplace|learning|profiles)\/[^\s)]+\)|\[[^\]\n]{1,160}\]\(https:\/\/(?:alloy\.|glint\.)?joinfoundry\.xyz\/[^\s)]*\))/g
     )
     .map((piece, index) => {
       if (/^`[^`]+`$/.test(piece)) return <code key={index}>{piece.slice(1, -1)}</code>;
@@ -338,7 +338,7 @@ function amityInline(text: string) {
             </Link>
           );
       }
-      // Any other page on Foundry's own sites, such as a game's Play Studio page, opens in a new tab.
+      // Any other page on Foundry's own sites, such as a game's Glint Studio page, opens in a new tab.
       const site = piece.match(/^\[([^\]\n]{1,160})\]\((https:\/\/[^\s)]+)\)$/);
       if (site && URL.canParse(site[2])) {
         const target = new URL(site[2]);

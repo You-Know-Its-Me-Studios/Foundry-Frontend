@@ -637,10 +637,10 @@
 }
 .front-family-play {
   --play-lime: #c8ff2e;
-  background: #130a20;
+  background: #0a1224;
   color: #fbf5ff;
 }
-.front-family-play .play-wordmark {
+.front-family-play .glint-wordmark {
   height: 44px;
 }
 .front-family-play h3 {
@@ -1004,8 +1004,8 @@
   .foundry-home-page .front-family-play {
     --play-lime: #c8ff2e;
   }
-  .foundry-home-page .front-family-play .play-wordmark {
-    height: 30px;
+  .foundry-home-page .front-family-play .glint-wordmark {
+    height: 32px;
   }
   .foundry-home-page .front-family-alloy .alloy-brand-wordmark {
     height: 28px;

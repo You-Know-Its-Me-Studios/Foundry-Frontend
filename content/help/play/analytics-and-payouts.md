@@ -1,14 +1,14 @@
 ---
 title: "Analytics and Payouts"
-description: "Read your game's plays, active playtime, players, demo conversion and sales in Play Studio, set up payouts for paid games, and handle orders, refunds and storage."
+description: "Read your game's plays, active playtime, players, demo conversion and sales in Glint Studio, set up payouts for paid games, and handle orders, refunds and storage."
 keywords: [analytics, stats, plays, playtime, unique players, demo conversion, sales, payouts, stripe, orders, refunds, platform fee, storage]
 ---
 
-Play Studio shows how each game is played and sold, and is where you set up payouts and handle orders for paid games. Analytics are on each game's page. **Orders**, **Payouts** and **Storage** each have their own page, linked along the top of Play Studio.
+Glint Studio shows how each game is played and sold, and is where you set up payouts and handle orders for paid games. Analytics are on each game's page. **Orders**, **Payouts** and **Storage** each have their own page, linked along the top of Glint Studio.
 
 ## Game Analytics
 
-Open a game in Play Studio and find **Analytics**. Choose a period: the last 7, 30 or 90 days, counted in UTC days.
+Open a game in Glint Studio and find **Analytics**. Choose a period: the last 7, 30 or 90 days, counted in UTC days.
 
 | Number | What it counts |
 | --- | --- |
@@ -35,9 +35,9 @@ Playtime counts at most 4 hours per player per game per day. Players are counted
 
 You need payouts set up before you can publish a paid game. Free games don't need them. Only your store's owner can set them up.
 
-1. In Play Studio, open **Payouts**.
-2. Choose your country if Play Studio asks, then choose **Set up payouts**.
-3. Complete Stripe's setup, the same one Marketplace sellers use. It returns you to Play Studio.
+1. In Glint Studio, open **Payouts**.
+2. Choose your country if Glint Studio asks, then choose **Set up payouts**.
+3. Complete Stripe's setup, the same one Marketplace sellers use. It returns you to Glint Studio.
 
 Once Stripe confirms your account, the Payouts page updates to show you can publish paid games. If Stripe needs more details, choose **Finish payout setup**. If paid selling is temporarily paused, the page notes that payouts are unavailable.
 
@@ -49,7 +49,7 @@ Sales are charged on your own connected Stripe account, the same account Marketp
 
 ## Orders and Refunds
 
-**Orders** in Play Studio lists sales of your paid games: the game, the buyer's name, the date, the amount, and whether it was refunded or partly refunded. Buyers' refund and support requests appear under each order.
+**Orders** in Glint Studio lists sales of your paid games: the game, the buyer's name, the date, the amount, and whether it was refunded or partly refunded. Buyers' refund and support requests appear under each order.
 
 - **Messages** opens the conversation, where you can reply.
 - **Mark resolved** closes a request.
@@ -61,4 +61,4 @@ Buyers ask for refunds under the refund policy you chose in the game's **Price**
 
 ## Storage Use
 
-**Storage** in Play Studio shows how much you've used of your limit, across everything you store on Foundry. Game builds and demos count with everything else. See [Memberships and Storage](/help/foundry/memberships-and-storage).
+**Storage** in Glint Studio shows how much you've used of your limit, across everything you store on Foundry. Game builds and demos count with everything else. See [Memberships and Storage](/help/foundry/memberships-and-storage).

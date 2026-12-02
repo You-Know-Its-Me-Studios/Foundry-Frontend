@@ -4,14 +4,14 @@ description: "Turn on an authenticator app for your Foundry account, sign in wit
 keywords: [2fa, mfa, multi-factor authentication, two-step verification, authenticator, totp, recovery codes, lost phone]
 ---
 
-Two-factor authentication adds a 6-digit code from an authenticator app to every sign-in, so a stolen password alone can't open your account. It protects your one account across Foundry, Alloy and Foundry Play. The [Security](/workspace/security) page calls it **Multi-Factor Authentication** (MFA).
+Two-factor authentication adds a 6-digit code from an authenticator app to every sign-in, so a stolen password alone can't open your account. It protects your one account across Foundry, Alloy and Glint. The [Security](/workspace/security) page calls it **Multi-Factor Authentication** (MFA).
 
 ## What You Need
 
 - An authenticator app that supports time-based codes (TOTP), such as Google Authenticator or Microsoft Authenticator.
 - Your current password, or for accounts without a password, your connected Google or GitHub account.
 
-The same controls also appear in the account pages of Alloy and Foundry Play.
+The same controls also appear in the account pages of Alloy and Glint.
 
 ## Turn On Two-Factor Authentication
 

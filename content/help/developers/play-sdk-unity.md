@@ -1,10 +1,10 @@
 ---
 title: "Unity WebGL"
-description: "Publish a Unity WebGL game on Foundry Play: install FoundryPlay.jslib and FoundryPlay.cs, add the FoundryPlay component, use the Foundry WebGL template, build uncompressed, and call the SDK from C#."
+description: "Publish a Unity WebGL game on Glint: install FoundryPlay.jslib and FoundryPlay.cs, add the FoundryPlay component, use the Foundry WebGL template, build uncompressed, and call the SDK from C#."
 keywords: [unity, unity webgl, webgl template, jslib, csharp, c#, monobehaviour, compression format, disabled, brotli, gzip, il2cpp, managed stripping]
 ---
 
-The Unity adapter connects a Unity WebGL build to the Foundry Play SDK. It has a JavaScript plugin, a C# component you call from your scripts, and a WebGL template that loads the SDK before Unity starts.
+The Unity adapter connects a Unity WebGL build to the Glint SDK. It has a JavaScript plugin, a C# component you call from your scripts, and a WebGL template that loads the SDK before Unity starts.
 
 ## What's in the Adapter
 
@@ -216,7 +216,7 @@ foundry-play preview path/to/build
 foundry-play validate path/to/build
 ```
 
-Check that `index.html`, `foundry-play.js` and `foundry-play.json` are at the top of the build folder, then zip its contents with standard ZIP compression and upload it in Play Studio. See [Upload a Build](/help/play/upload-a-build).
+Check that `index.html`, `foundry-play.js` and `foundry-play.json` are at the top of the build folder, then zip its contents with standard ZIP compression and upload it in Glint Studio. See [Upload a Build](/help/play/upload-a-build).
 
 ## Size and Threads
 

@@ -20,7 +20,7 @@ You need to be signed in to report.
 | A Sprint | The Sprint page | Report This Sprint |
 | A Marketplace review | The review | Report Review |
 | A Marketplace product with a fraud, safety, security, rights or rating problem | The product page | Product Support / Report a Problem |
-| A broken Foundry Play game or a wrong rating | The game's page | Report a problem |
+| A broken Glint game or a wrong rating | The game's page | Report a problem |
 | An Alloy message, conversation, Room, or Home post or reply | In Alloy | See [Alloy Privacy and Safety](/help/alloy/privacy-and-safety) |
 
 Where there is no Report button, email [support@joinfoundry.xyz](mailto:support@joinfoundry.xyz) with the link and what happened. Send copyright and other rights reports to [legal@joinfoundry.xyz](mailto:legal@joinfoundry.xyz).

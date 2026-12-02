@@ -6,8 +6,8 @@ export const isAlloyHostname = (hostname: string) =>
   hostname.toLowerCase() === "alloy.joinfoundry.xyz";
 export const browserHostname = () =>
   typeof window === "undefined" ? "joinfoundry.xyz" : window.location.hostname;
-export const PLAY_ORIGIN = "https://play.joinfoundry.xyz";
-/** Play: a Foundry-account site on its own host (PLAY_ORIGIN). */
+export const PLAY_ORIGIN = "https://glint.joinfoundry.xyz";
+/** Glint: a Foundry-account browser-game site on its own host (PLAY_ORIGIN). */
 export const isPlayHostname = (hostname: string) =>
   hostname.toLowerCase() === new URL(PLAY_ORIGIN).hostname;
 /** Hosts that serve Play under /play, since they have no Play host of their own. */
@@ -48,7 +48,7 @@ export function canonicalDestination(value: string, hostname = browserHostname()
       "joinfoundry.xyz",
       "www.joinfoundry.xyz",
       "alloy.joinfoundry.xyz",
-      "play.joinfoundry.xyz"
+      "glint.joinfoundry.xyz"
     ].includes(hostname.toLowerCase())
   )
     return value;

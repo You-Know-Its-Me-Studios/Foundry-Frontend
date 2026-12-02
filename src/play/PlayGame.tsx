@@ -109,7 +109,7 @@ function PreviewFrameBanner({
       </div>
       <Link className="play-button play-button-small" to={studioHref}>
         <ArrowLeft size={15} aria-hidden="true" />
-        Return to Play Studio
+        Return to Glint Studio
       </Link>
     </div>
   );
@@ -907,7 +907,7 @@ function AccessActionBox({
         <p className="play-muted">
           {demoUsed
             ? "You've used this game's 15-minute demo. Paid games are separate purchases for online-only browser play."
-            : "One-time purchase for online-only browser play. Paid games are separate from Play Pass."}
+            : "One-time purchase for online-only browser play. Paid games are separate from Glint Pass."}
         </p>
       </div>
     );
@@ -938,7 +938,7 @@ function AccessActionBox({
                 Sign in for 5 free hours/month
               </button>
               <Link className="play-button" to={playPath("/play-pass")}>
-                {monthlyLabel ? `Get Play Pass · ${monthlyLabel}` : "See Play Pass"}
+                {monthlyLabel ? `Get Glint Pass · ${monthlyLabel}` : "See Glint Pass"}
               </Link>
             </>
           ) : freeMeter.needsVerification ? (
@@ -947,7 +947,7 @@ function AccessActionBox({
             </Link>
           ) : (
             <Link className="play-button play-button-accent play-button-large" to={playPath("/play-pass")}>
-              {monthlyLabel ? `Get Play Pass · ${monthlyLabel}` : "See Play Pass"}
+              {monthlyLabel ? `Get Glint Pass · ${monthlyLabel}` : "See Glint Pass"}
             </Link>
           )}
         </div>
@@ -956,7 +956,7 @@ function AccessActionBox({
     );
   }
 
-  // 5. Free game with allowance remaining or active Play Pass
+  // 5. Free game with allowance remaining or active Glint Pass
   return (
     <div className="play-access-box">
       {roomFullNotice && (
@@ -1025,7 +1025,7 @@ export function PlayGamePage() {
   });
 
   useEffect(() => {
-    if (page.value) document.title = `${page.value.game.title} · Foundry Play`;
+    if (page.value) document.title = `${page.value.game.title} · Glint`;
   }, [page.value]);
 
   useEffect(() => {
@@ -1074,7 +1074,7 @@ export function PlayGamePage() {
 
   const shareGame = async () => {
     const shareUrl = `${window.location.origin}${playPath(`/games/${game.slug}`)}`;
-    const outcome = await shareOrCopy(shareUrl, `${game.title} on Foundry Play`);
+    const outcome = await shareOrCopy(shareUrl, `${game.title} on Glint`);
     if (outcome === "copied") {
       setCopiedLink(true);
       toast("Game link copied.");
@@ -1575,7 +1575,7 @@ export function PlayFullScreen() {
       : `${window.location.origin}${playPath(`/games/${slug}`)}`;
     const outcome = await shareOrCopy(
       url,
-      activeCode ? `Join my game room (${activeCode}) on Foundry Play` : "Play this game on Foundry Play",
+      activeCode ? `Join my game room (${activeCode}) on Glint` : "Play this game on Glint",
     );
     if (outcome === "copied") {
       setCopiedShare(true);

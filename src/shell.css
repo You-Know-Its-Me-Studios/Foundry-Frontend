@@ -576,7 +576,7 @@
   }
 }
 @media (max-width: 719px) {
-  /* Keep sister apps (Foundry Play and Alloy) prominently reachable at the top of mobile
+  /* Keep sister apps (Glint and Alloy) prominently reachable at the top of mobile
    * pages in a compact bar that scrolls away cleanly while the section bar stays pinned. */
   .site-stuck-mark,
   .site-nameplate .site-brand-group,

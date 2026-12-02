@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://play.joinfoundry.xyz/schemas/play-manifest-v1.json",
-  "title": "Foundry Play Manifest v1",
+  "$id": "https://glint.joinfoundry.xyz/schemas/play-manifest-v1.json",
+  "title": "Glint Manifest v1",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "name", "version"],

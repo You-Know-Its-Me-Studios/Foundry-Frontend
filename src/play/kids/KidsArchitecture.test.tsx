@@ -13,7 +13,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-describe("Foundry Play Kids SDK Host Guardrails & UI Components", () => {
+describe("Glint Kids SDK Host Guardrails & UI Components", () => {
   it("hard-blocks purchase modals, leaderboards, and public multiplayer in Kid Sessions while bridging Kids v2 RPCs", async () => {
     vi.spyOn(playSdkApi, "boot").mockResolvedValue({
       gameId: "g-kids",

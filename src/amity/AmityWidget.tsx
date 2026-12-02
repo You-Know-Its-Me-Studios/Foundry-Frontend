@@ -79,7 +79,7 @@ export function AmityHeaderButton({ surface }: { surface: AmityWidgetSurface }) 
   );
 }
 
-/** Mounted once per host shell (Foundry, Play Arcade, or Play Studio). Renders the desktop
+/** Mounted once per host shell (Foundry, Play Arcade, or Glint Studio). Renders the desktop
  * bottom-right floating launcher and lazily mounts the dialog when opened. */
 export function AmityWidgetHost({ surface }: { surface: AmityWidgetSurface }) {
   const open = useAmityWidgetOpen();

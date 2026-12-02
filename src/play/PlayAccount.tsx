@@ -137,7 +137,7 @@ function ControllerSettingsCard() {
     <section className="play-card" id="controller" aria-label="Controller">
       <h2>Controller</h2>
       <p className="play-muted">
-        Set your button prompts and controller mappings for all games on Play.
+        Set your button prompts and controller mappings for all games on Glint.
       </p>
       <ControllerRemapper
         mode="account"
@@ -232,15 +232,15 @@ function EmailSettings() {
 }
 
 const longDate = (value: string) => new Date(value).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-/** Play Pass status, renewal date, the card it bills, and cancelling or keeping it. */
+/** Glint Pass status, renewal date, the card it bills, and cancelling or keeping it. */
 function PassManagement() {
   const { account, toast } = useApp(), { reload } = usePlayMe();
   const pass = usePlayResource(() => playApi.pass(), []);
   const [busy, setBusy] = useState(false);
   const [confirmResume, setConfirmResume] = useState(false);
   const confirmation = usePurchaseConfirmationState();
-  if (pass.loading && !pass.value) return <PlayLoader label="Loading Play Pass…" />;
-  if (pass.error || !pass.value) return <PlayError message={pass.error || "Play Pass couldn't load."} retry={pass.retry} />;
+  if (pass.loading && !pass.value) return <PlayLoader label="Loading Glint Pass…" />;
+  if (pass.error || !pass.value) return <PlayError message={pass.error || "Glint Pass couldn't load."} retry={pass.retry} />;
   const { status } = pass.value;
   const act = async (work: () => Promise<unknown>, done?: string) => {
     setBusy(true);
@@ -259,16 +259,16 @@ function PassManagement() {
   };
   const card = () => act(async () => window.location.assign((await playApi.passCard()).url));
   return (
-    <section className="play-card" id="play-pass" aria-label="Play Pass">
-      <h2>Play Pass</h2>
+    <section className="play-card" id="play-pass" aria-label="Glint Pass">
+      <h2>Glint Pass</h2>
       {"plan" in status && status.active ? (
         <>
           <p>
-            <strong>Play Pass</strong>
+            <strong>Glint Pass</strong>
             {status.amount !== null && <> · <span className="play-num">{dollars(status.amount)}</span> a {status.plan === "annual" ? "year" : "month"}</>}
           </p>
           <p className="play-muted">{status.cancelAtPeriodEnd ? `Ends ${longDate(status.periodEnd)}. You keep unlimited free games until then.` : `Renews ${longDate(status.periodEnd)}.`}</p>
-          {status.status === "past_due" && <p className="play-form-error">Your last payment didn't go through. Update your card to keep Play Pass.</p>}
+          {status.status === "past_due" && <p className="play-form-error">Your last payment didn't go through. Update your card to keep Glint Pass.</p>}
           <div className="play-actions">
             <button type="button" className="play-button play-button-lavender" disabled={busy} onClick={card}>Change card</button>
             {status.cancelAtPeriodEnd ? (
@@ -282,11 +282,11 @@ function PassManagement() {
                     setConfirmResume(true);
                   }}
                 >
-                  Keep Play Pass
+                  Keep Glint Pass
                 </button>
               )
             ) : (
-              <button type="button" className="play-button" disabled={busy} onClick={() => act(() => playApi.cancelPass(), "Play Pass will end at the end of this billing period.")}>Cancel Play Pass</button>
+              <button type="button" className="play-button" disabled={busy} onClick={() => act(() => playApi.cancelPass(), "Glint Pass will end at the end of this billing period.")}>Cancel Glint Pass</button>
             )}
           </div>
           {status.cancelAtPeriodEnd && confirmResume && (
@@ -294,7 +294,7 @@ function PassManagement() {
               <PurchaseConfirmationBox
                 state={confirmation}
                 variant="play"
-                itemTitle={`Foundry Play Pass (${status.plan === "annual" ? "Annual" : "Monthly"})`}
+                itemTitle={`Glint Pass (${status.plan === "annual" ? "Annual" : "Monthly"})`}
                 priceLabel={
                   status.amount !== null
                     ? `${dollars(status.amount)}/${status.plan === "annual" ? "year" : "month"} plus tax`
@@ -318,7 +318,7 @@ function PassManagement() {
                           renewalAccepted: true,
                           ...(payload.deviceFingerprint ? { deviceFingerprint: payload.deviceFingerprint } : {})
                         }),
-                      "Play Pass will keep renewing."
+                      "Glint Pass will keep renewing."
                     );
                   }}
                 >
@@ -341,8 +341,8 @@ function PassManagement() {
         </>
       ) : (
         <>
-          <p className="play-muted">You don't have Play Pass. It gives you unlimited time on every free game.</p>
-          <Link className="play-button play-button-accent" to={playPath("/play-pass")}>See Play Pass</Link>
+          <p className="play-muted">You don't have Glint Pass. It gives you unlimited time on every free game.</p>
+          <Link className="play-button play-button-accent" to={playPath("/play-pass")}>See Glint Pass</Link>
         </>
       )}
     </section>
@@ -372,7 +372,7 @@ function Purchases() {
           ))}
         </ul>
       ) : (
-        <p className="play-muted">Games you buy on Play show up here with their receipts.</p>
+        <p className="play-muted">Games you buy on Glint show up here with their receipts.</p>
       )}
     </section>
   );
@@ -381,7 +381,7 @@ function Purchases() {
 const ACCOUNT_SECTIONS = [
   ["profile", "Profile"],
   ["controller", "Controller"],
-  ["play-pass", "Play Pass"],
+  ["play-pass", "Glint Pass"],
   ["purchases", "Purchases"],
   ["password", "Password"],
   ["security", "Sign-in security"],
@@ -397,7 +397,7 @@ export function PlayAccount() {
     return (
       <div className="play-page">
         <PlayEmpty heading="h1" title="Account" action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}>
-          <p>Sign in to manage your Play account.</p>
+          <p>Sign in to manage your Glint account.</p>
         </PlayEmpty>
       </div>
     );

@@ -4,7 +4,7 @@ description: "Add a passkey to your Foundry account, sign in with your fingerpri
 keywords: [passkey, passwordless, webauthn, fingerprint, face id, touch id, windows hello, security key, biometric]
 ---
 
-A passkey lets you sign in with your fingerprint, face or device PIN instead of typing your password. Your device or password manager creates and keeps it. One passkey signs you in to Foundry, Alloy and Foundry Play.
+A passkey lets you sign in with your fingerprint, face or device PIN instead of typing your password. Your device or password manager creates and keeps it. One passkey signs you in to Foundry, Alloy and Glint.
 
 A passkey is an extra way to sign in. Your password, Google and GitHub sign-in keep working as before.
 
@@ -23,7 +23,7 @@ Passkey controls only appear in browsers that support them.
 4. If you turned on [two-factor authentication](/help/foundry/two-factor-authentication), enter a code from your authenticator app, or a recovery code.
 5. Follow your device's prompt to create the passkey.
 
-The same controls also appear in the account pages of Alloy and Foundry Play.
+The same controls also appear in the account pages of Alloy and Glint.
 
 ## Sign In With a Passkey
 

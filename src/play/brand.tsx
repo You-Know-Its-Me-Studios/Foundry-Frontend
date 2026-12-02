@@ -2,37 +2,60 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import "./brand.css";
 
-/** Approved Play mark: lime speed lines and play letters drawn as strokes so it never waits on a font. */
-export function PlayWordmark({ className = "", decorative = false }: { className?: string; decorative?: boolean }) {
+function GlintEmblemPaths() {
+  return (
+    <g>
+      <path className="glint-facet-lime-hi" d="M56.00 5.00L56.00 39.50L49.20 49.20L38.00 38.00Z" />
+      <path className="glint-facet-lime-mid" d="M5.00 56.00L38.00 38.00L49.20 49.20L39.50 56.00Z" />
+      <path className="glint-facet-lime-base" d="M107.00 56.00L74.00 74.00L62.80 62.80L72.50 56.00Z" />
+      <path className="glint-facet-lime-lo" d="M56.00 107.00L56.00 72.50L62.80 62.80L74.00 74.00Z" />
+      <path className="glint-facet-silver-hi" d="M56.00 5.00L74.00 38.00L62.80 49.20L56.00 39.50Z" />
+      <path className="glint-facet-silver-mid" d="M107.00 56.00L72.50 56.00L62.80 49.20L74.00 38.00Z" />
+      <path className="glint-facet-silver-base" d="M5.00 56.00L39.50 56.00L49.20 62.80L38.00 74.00Z" />
+      <path className="glint-facet-silver-lo" d="M56.00 107.00L38.00 74.00L49.20 62.80L56.00 72.50Z" />
+      <path className="glint-facet-pink" d="M74.00 38.00L68.96 28.76L65.94 46.06Z" />
+      <path
+        className="glint-facet-core"
+        d="M56.00 47.60L58.60 53.40L64.40 56.00L58.60 58.60L56.00 64.40L53.40 58.60L47.60 56.00L53.40 53.40Z"
+      />
+    </g>
+  );
+}
+
+/** Standalone Glint emblem: faceted four-point arcade D-pad prism spark. */
+export function GlintMark({ className = "", decorative = true }: { className?: string; decorative?: boolean }) {
   return (
     <svg
-      className={`play-wordmark ${className}`}
-      viewBox="0 0 176 60"
+      className={className ? `glint-mark ${className}` : "glint-mark"}
+      viewBox="0 0 112 112"
       role={decorative ? undefined : "img"}
-      aria-label={decorative ? undefined : "Foundry Play"}
+      aria-label={decorative ? undefined : "Glint"}
       aria-hidden={decorative ? true : undefined}
       focusable="false"
     >
-      <g className="play-wordmark-lines" strokeLinecap="round">
-        <path d="M6 22H38" strokeWidth="3.5" opacity=".55" />
-        <path d="M14 31H42" strokeWidth="4" opacity=".8" />
-        <path d="M2 40H36" strokeWidth="3.5" opacity=".55" />
-      </g>
-      <g
-        className="play-wordmark-letters"
-        transform="skewX(-12) translate(10 0)"
-        fill="none"
-        strokeWidth="10.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M58 18V56" />
-        <path d="M58 30.5a11 12.5 0 1 0 22 0a11 12.5 0 1 0-22 0" />
-        <path d="M92 5V43" />
-        <path d="M104 30.5a10.5 12.5 0 1 0 21 0a10.5 12.5 0 1 0-21 0" />
-        <path d="M125 18V43" />
-        <path d="M136 18l11 24" />
-        <path d="M159 18l-16 38" />
+      <GlintEmblemPaths />
+    </svg>
+  );
+}
+
+/** Full Glint horizontal lockup: faceted prism emblem + chamfered geometric GLINT wordmark. */
+export function GlintWordmark({ className = "", decorative = false }: { className?: string; decorative?: boolean }) {
+  return (
+    <svg
+      className={className ? `glint-wordmark ${className}` : "glint-wordmark"}
+      viewBox="0 0 366 112"
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : "Glint"}
+      aria-hidden={decorative ? true : undefined}
+      focusable="false"
+    >
+      <GlintEmblemPaths />
+      <g className="glint-wordmark-letters">
+        <path d="M135.00 29.00L166.00 29.00L175.00 38.00L175.00 44.00L163.60 44.00L163.60 41.20L160.40 39.40L140.60 39.40L137.40 42.60L137.40 69.40L140.60 72.60L160.40 72.60L163.60 69.40L163.60 61.50L151.50 61.50L151.50 51.50L175.00 51.50L175.00 74.00L166.00 83.00L135.00 83.00L126.00 74.00L126.00 38.00Z" />
+        <path d="M185.00 29.00L196.40 29.00L196.40 72.60L223.00 72.60L223.00 83.00L185.00 83.00Z" />
+        <path d="M233.00 39.50L244.40 29.00L244.40 83.00L233.00 83.00Z" />
+        <path d="M256.50 29.00L268.20 29.00L293.10 66.00L293.10 29.00L304.50 29.00L304.50 83.00L292.80 83.00L267.90 46.00L267.90 83.00L256.50 83.00Z" />
+        <path d="M313.50 29.00L360.50 29.00L360.50 39.40L342.70 39.40L342.70 83.00L331.30 83.00L331.30 39.40L313.50 39.40Z" />
       </g>
     </svg>
   );
@@ -64,7 +87,7 @@ export function SignalIcon({ className = "", pulse = false }: { className?: stri
   );
 }
 
-/** Loading indicator for Foundry Play and Play Studio. */
+/** Loading indicator for Glint and Glint Studio. */
 export function PlayLoader({ label, page = false }: { label: string; page?: boolean }) {
   return (
     <div className={`play-loader${page ? " play-loader-page" : ""}`} role="status" aria-live="polite">

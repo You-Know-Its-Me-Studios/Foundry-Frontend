@@ -887,7 +887,7 @@ export function SessionEnded({
               aria-disabled={!armed}
               onClick={event => !armed && event.preventDefault()}
             >
-              See Play Pass
+              See Glint Pass
             </a>
             <a className="play-button" href={playPath("/library")}>
               Back to library
@@ -923,7 +923,7 @@ export function SessionEnded({
               aria-disabled={!armed}
               onClick={event => !armed && event.preventDefault()}
             >
-              Get Play Pass
+              Get Glint Pass
             </a>
             <a className="play-button" href={playPath("/library")}>
               Back to library

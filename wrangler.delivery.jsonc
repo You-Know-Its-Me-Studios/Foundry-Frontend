@@ -17,7 +17,7 @@
     "LIVE_ORIGIN": "https://joinfoundry.xyz",
     // Origins whose backend may issue access links (each is still HMAC-signed with
     // the shared secret). Local development shares the production database.
-    "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://play.joinfoundry.xyz,http://localhost:5173,http://127.0.0.1:5173",
+    "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://glint.joinfoundry.xyz,http://localhost:5173,http://127.0.0.1:5173",
     "GAMES_HOST": "games.joinfoundry.xyz",
   },
   "env": {
@@ -34,7 +34,7 @@
       "vars": {
         "API_URL": "https://api.joinfoundry.xyz",
         "LIVE_ORIGIN": "https://joinfoundry.xyz",
-        "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://play.joinfoundry.xyz,https://dev-foundry-frontend.youknowitsmestudios.workers.dev",
+        "ALLOWED_ORIGINS": "https://joinfoundry.xyz,https://alloy.joinfoundry.xyz,https://glint.joinfoundry.xyz,https://dev-foundry-frontend.youknowitsmestudios.workers.dev",
       },
     },
   },

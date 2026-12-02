@@ -133,12 +133,12 @@ function StudioUnauthorized() {
               Switch account
             </button>
             <Link className="play-button" to={playPath("/")}>
-              Back to Play
+              Back to Glint
             </Link>
           </div>
         }
       >
-        <p>Sign in with the creator account that owns this game, or return to Foundry Play.</p>
+        <p>Sign in with the creator account that owns this game, or return to Glint.</p>
       </PlayEmpty>
     </div>
   );
@@ -175,10 +175,10 @@ function StudioSignedOut() {
     <div className="play-page">
       <PlayEmpty
         heading="h1"
-        title="Play Studio"
+        title="Glint Studio"
         action={<button type="button" className="play-button play-button-accent" onClick={signIn}>Sign In</button>}
       >
-        <p>Upload builds and manage your games on Foundry Play.</p>
+        <p>Upload builds and manage your games on Glint.</p>
       </PlayEmpty>
     </div>
   );
@@ -1426,7 +1426,7 @@ function Editor({ studio, onSaved }: { studio: StudioGame; onSaved: (value: Stud
         )}
         {draft.paid && (
           <p className="play-muted">
-            Players buy it once and keep it. Foundry's platform fee for your membership applies. Paid games are separate purchases and aren't part of Play Pass.
+            Players buy it once and keep it. Foundry's platform fee for your membership applies. Paid games are separate purchases and aren't part of Glint Pass.
           </p>
         )}
       </Section>
@@ -1639,7 +1639,7 @@ function OrderRow({ order, onChange }: { order: StudioOrder; onChange: () => voi
 
   const resolve = async (id: string) => {
     try {
-      await supportApi.resolve(id, "Resolved by the creator in Play Studio.");
+      await supportApi.resolve(id, "Resolved by the creator in Glint Studio.");
       onChange();
     } catch (error) {
       toast(error instanceof Error ? error.message : "That didn't work. Try again.");
@@ -2015,7 +2015,7 @@ function GameDocuments({ gameId }: { gameId: string }) {
   );
 }
 
-/** Play Studio Docs: the PDFs each game's page offers players. */
+/** Glint Studio Docs: the PDFs each game's page offers players. */
 export function StudioDocsPage() {
   const { account } = useApp();
   const [params, setParams] = useSearchParams();
@@ -2064,7 +2064,7 @@ export function StudioDocsPage() {
   );
 }
 
-/** Play Studio home: the release log. One row per game, newest change first, and a line to start a new one. */
+/** Glint Studio home: the release log. One row per game, newest change first, and a line to start a new one. */
 export function StudioHome() {
   const { account } = useApp(), navigate = useNavigate();
   const [params] = useSearchParams();
@@ -2183,7 +2183,7 @@ export function StudioHome() {
         <div className="studio-head-copy">
           <h1>Releases</h1>
           <p className="play-muted">
-            Upload builds, preview drafts, and publish games to Foundry Play.
+            Upload builds, preview drafts, and publish games to Glint.
           </p>
         </div>
         <form className="studio-new-entry" onSubmit={create}>
@@ -2274,7 +2274,7 @@ function PublishReviewModal({
           </button>
         </div>
         <p className="play-muted">
-          Check the details below before publishing to Foundry Play.
+          Check the details below before publishing to Glint.
         </p>
         <ul className="play-facts">
           <li><span>Target game</span><strong>{game.title}</strong></li>
@@ -2286,7 +2286,7 @@ function PublishReviewModal({
                 : "No build uploaded yet"}
             </span>
           </li>
-          <li><span>Visibility</span><span>Public on Foundry Play</span></li>
+          <li><span>Visibility</span><span>Public on Glint</span></li>
           <li><span>Public URL</span><code className="play-mono">/games/{game.slug}</code></li>
           <li><span>Price</span><span className="play-num">{game.price > 0 ? dollars(game.price) : "Free"}</span></li>
         </ul>
@@ -2297,7 +2297,7 @@ function PublishReviewModal({
             disabled={busy}
             onClick={onConfirm}
           >
-            {busy ? "Publishing…" : "Publish to Foundry Play"}
+            {busy ? "Publishing…" : "Publish to Glint"}
           </button>
           <button type="button" className="play-button" disabled={busy} onClick={onClose}>
             Cancel
@@ -2589,7 +2589,7 @@ export function StudioGamePage() {
         <PublishReviewModal
           game={game}
           busy={busy}
-          onConfirm={() => void act(() => studioApi.publish(game.id), "Published on Foundry Play.")}
+          onConfirm={() => void act(() => studioApi.publish(game.id), "Published on Glint.")}
           onClose={() => setReviewOpen(false)}
         />
       )}

@@ -39,7 +39,7 @@ Each release has a Version and a Changelog. Add files for each platform as a Ful
 
 When you publish a new release, choose Replace Previous Release, which frees the old files from your storage while buyers keep the downloads they're entitled to, or Keep Both Available. For a rated product you also answer whether the content changed in a way that affects the rating.
 
-Browser builds can't be attached to Marketplace products. Publish browser games on Foundry Play instead.
+Browser builds can't be attached to Marketplace products. Publish browser games on Glint instead.
 
 ### Coding Assistant Tools
 

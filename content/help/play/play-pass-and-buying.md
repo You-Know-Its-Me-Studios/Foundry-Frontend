@@ -1,17 +1,17 @@
 ---
-title: "Play Pass, Demos and Buying"
-description: "Try a paid game with its 15-minute demo, buy it to keep, ask the creator for a refund, and get unlimited time on free games with Play Pass."
+title: "Glint Pass, Demos and Buying"
+description: "Try a paid game with its 15-minute demo, buy it to keep, ask the creator for a refund, and get unlimited time on free games with Glint Pass."
 keywords: [play pass, subscription, buy, purchase, checkout, refund, receipt, demo, cancel, owned]
 ---
 
-Paid games on Foundry Play are bought once and kept. Many have a 15-minute demo you can try first. Play Pass is a separate subscription that removes the monthly limit on free games.
+Paid games on Glint are bought once and kept. Many have a 15-minute demo you can try first. Glint Pass is a separate subscription that removes the monthly limit on free games.
 
 ## Paid Game Demos
 
 A paid game can have a demo. On the game's page, choose **Play the demo**.
 
 - Each demo gives you 15 minutes of play in all, once, and it never resets.
-- Demo time is separate from your free hours. Play Pass doesn't extend it.
+- Demo time is separate from your free hours. Glint Pass doesn't extend it.
 - You can play a demo signed out. Your demo time is then kept for your browser.
 
 For how the countdown works, see [Demos of Paid Games](/help/play/playing-games#demos-of-paid-games).
@@ -35,7 +35,7 @@ Games rated Mature or Adult need a verified identity before you can buy them. Se
 - The game is yours to keep in your Library under **Owned**, with no time limit. It never uses free hours.
 - Updates the creator publishes are included. Play notifies you when a game you own gets a new version.
 - Your purchases and receipts are under **Purchases** in your Play account. Games bought on Play are listed only on Play, not in your Marketplace library on Foundry.
-- Paid games aren't part of Play Pass.
+- Paid games aren't part of Glint Pass.
 
 ## Refunds
 
@@ -49,41 +49,41 @@ Your request moves through four statuses: **Waiting for the creator**, **The cre
 
 If the creator hasn't answered seven days after your last message, **Ask Foundry support** appears on the request. Refunds go back through Stripe, and the order then shows Refunded or Partly refunded. If the full price is refunded, you no longer own the game. For more, see [Payouts and Refunds](/help/foundry/payouts-and-refunds).
 
-## Play Pass
+## Glint Pass
 
-Play Pass is a subscription that gives you unlimited time on every free game on Play. It's separate from Foundry Plus and Pro, and you can have it alongside either.
+Glint Pass is a subscription that gives you unlimited time on every free game on Play. It's separate from Foundry Plus and Pro, and you can have it alongside either.
 
-| | Guest (signed out) | Free verified account | With Play Pass |
+| | Guest (signed out) | Free verified account | With Glint Pass |
 | --- | --- | --- | --- |
 | Free games | 30 minutes a month | 5 hours a month | Unlimited |
 | Cloud saves & leaderboards | Migrates on sign-in | Included | Included |
 | Demos of paid games | Sign in required | 15 minutes each | 15 minutes each |
 | Paid games | Buy to play | Buy to play | Buy to play |
 
-The current monthly and annual prices are shown on the [Play Pass page](https://play.joinfoundry.xyz/play-pass). Taxes are calculated at checkout.
+The current monthly and annual prices are shown on the [Glint Pass page](https://glint.joinfoundry.xyz/play-pass). Taxes are calculated at checkout.
 
 ### For Game Creators
 
-Free games don't earn money from Play Pass. Play Pass pays for hosting free games and the tools behind Play. To earn from a game, sell it.
+Free games don't earn money from Glint Pass. Glint Pass pays for hosting free games and the tools behind Play. To earn from a game, sell it.
 
 ### Subscribing
 
-1. Sign in and open **Play Pass**.
+1. Sign in and open **Glint Pass**.
 2. Choose **Monthly** or **Annual**.
-3. Choose **Get Play Pass** and pay on Stripe's checkout page.
+3. Choose **Get Glint Pass** and pay on Stripe's checkout page.
 
-Once Stripe confirms payment, Play activates your Play Pass automatically.
+Once Stripe confirms payment, Play activates your Glint Pass automatically.
 
 ### Your Price
 
-Play Pass is $3.99 a month or $29.99 a year, the same for everyone, plus any tax. It renews automatically each month or year until you cancel.
+Glint Pass is $3.99 a month or $29.99 a year, the same for everyone, plus any tax. It renews automatically each month or year until you cancel.
 
 ### Managing or Cancelling
 
-Open **Play Pass** in your Play account to see your plan and renewal date.
+Open **Glint Pass** in your Play account to see your plan and renewal date.
 
 - **Change card** opens Stripe's billing page and brings you back to your account.
-- **Cancel Play Pass** stops renewal at the end of your current billing period. You keep unlimited free games until then.
-- **Keep Play Pass** turns renewal back on if you change your mind before it ends.
+- **Cancel Glint Pass** stops renewal at the end of your current billing period. You keep unlimited free games until then.
+- **Keep Glint Pass** turns renewal back on if you change your mind before it ends.
 
-Payments already made aren't refunded unless required by law. If a payment fails, update your card in your account to keep Play Pass. Deleting your Foundry account cancels any active Play Pass subscription.
+Payments already made aren't refunded unless required by law. If a payment fails, update your card in your account to keep Glint Pass. Deleting your Foundry account cancels any active Glint Pass subscription.

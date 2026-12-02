@@ -12,7 +12,7 @@ There are ten scopes, a Read and a Write for each of five areas. The consent pag
 
 | Area | Scope | What it allows |
 | --- | --- | --- |
-| Marketplace and stores | `marketplace:read` | Read your stores, listings with their stats, and your purchases and library. Also read the SDK setup of a game you manage in Play Studio. |
+| Marketplace and stores | `marketplace:read` | Read your stores, listings with their stats, and your purchases and library. Also read the SDK setup of a game you manage in Glint Studio. |
 | Marketplace and stores | `marketplace:write` | Create, edit, publish and unpublish your listings and releases, upload their files through the normal inspection and Package X-Ray, and edit your store profile. |
 | Learning | `learning:read` | Read your enrollments and progress, and the lessons of courses you are enrolled in or wrote. |
 | Learning | `learning:write` | Create and edit your courses, publish and unpublish them, and mark your own lesson progress. |

@@ -82,7 +82,7 @@
   border-color: var(--ok, #22c55e);
 }
 
-/* Foundry Play theme override (night enamel + lime, 0px arcade corners) */
+/* Glint theme override (night enamel + lime, 0px arcade corners) */
 .purchase-safeguard-box.is-play {
   border: 2px solid var(--play-control-edge, #93a0be);
   border-radius: 0;

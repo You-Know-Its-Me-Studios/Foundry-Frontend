@@ -68,7 +68,7 @@ export function BuyPanel({
           <p className="play-price-line"><span>Total</span><span className="play-num">{dollars(quote.total)}</span></p>
           {quote.tax > 0 && <p className="play-muted">Includes {dollars(quote.tax)} tax.</p>}
           <p className="play-muted">
-            Online-only browser game hosted on Foundry Play. Stays in your Library with creator updates;{" "}
+            Online-only browser game hosted on Glint. Stays in your Library with creator updates;{" "}
             <a href={foundryUrl("/terms")} target="_blank" rel="noopener noreferrer">Terms</a> cover our 90-day wind-down and refund commitment if hosted play ends without an offline build.
           </p>
           {quote.refundPolicy && (

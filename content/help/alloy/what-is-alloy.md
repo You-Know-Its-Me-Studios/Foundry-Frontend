@@ -18,7 +18,7 @@ Alloy has no separate sign-up. You sign in with your Foundry account, and Alloy 
 ## Getting to Alloy
 
 - Go to [alloy.joinfoundry.xyz](https://alloy.joinfoundry.xyz) and choose **Sign In to Alloy**. You sign in with your Foundry account and return to Alloy.
-- Foundry's header shows an **Alloy** link alongside **Foundry Play**. It opens Alloy in a new tab and, while signed in, shows how many messages are unread.
+- Foundry's header shows an **Alloy** link alongside **Glint**. It opens Alloy in a new tab and, while signed in, shows how many messages are unread.
 - Inside Alloy, the **Foundry** link at the top opens Foundry in a new tab.
 
 Anyone can read Alloy Home, its posts and member profiles without signing in. Everything else needs a signed-in Foundry account.

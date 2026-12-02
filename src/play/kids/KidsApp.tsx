@@ -71,7 +71,7 @@ function MagicPairScreen() {
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
           <Sparkle size={20} color="#0f766e" />
-          Foundry Play Kids
+          Glint Kids
           <span className="kids-brand-badge">Magic Pair</span>
         </Link>
         <Link className="kids-btn kids-btn-sm" to={playPath("/kids")}>
@@ -186,7 +186,7 @@ function KidsHomeView() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load Foundry Play Kids.");
+      setError(err instanceof Error ? err.message : "Could not load Glint Kids.");
     } finally {
       setLoading(false);
     }
@@ -232,7 +232,7 @@ function KidsHomeView() {
     return (
       <div className="kids-shell">
         <div className="kids-container">
-          <div className="kids-card">Opening Foundry Play Kids...</div>
+          <div className="kids-card">Opening Glint Kids...</div>
         </div>
       </div>
     );
@@ -300,7 +300,7 @@ function KidsHomeView() {
               <GameController size={42} color="#0f766e" style={{ margin: "0 auto" }} />
               <h2>Your Kids Adventure Shelf Is Ready!</h2>
               <p className="kids-muted" style={{ maxWidth: 520, margin: "0 auto" }}>
-                Foundry Play Kids games published for age bands {session.profile.approvedAgeBands.join(", ")} will
+                Glint Kids games published for age bands {session.profile.approvedAgeBands.join(", ")} will
                 appear right here automatically as soon as they launch.
               </p>
             </div>
@@ -377,7 +377,7 @@ function KidsHomeView() {
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
           <Sparkle size={20} color="#0f766e" />
-          Foundry Play Kids
+          Glint Kids
           <span className="kids-brand-badge">Calm &amp; Safe</span>
         </Link>
         <div className="kids-topbar-actions">
@@ -398,7 +398,7 @@ function KidsHomeView() {
             <p className="kids-eyebrow">Shared Family Device · Kiosk Switcher</p>
             <h1>Who Is Exploring Today?</h1>
             <p className="kids-muted">
-              Tap your avatar to enter Kids Mode. Exiting back to adult Foundry Play always requires the Parent Gate PIN.
+              Tap your avatar to enter Kids Mode. Exiting back to adult Glint always requires the Parent Gate PIN.
             </p>
             <div className="kids-avatar-grid">
               {kioskKids.map(kid => (
@@ -430,7 +430,7 @@ function KidsHomeView() {
             <p className="kids-eyebrow">Zero Ads · Zero Dark Patterns · COPPA 2026 Built-In</p>
             <h1>Play That Builds Real Minds</h1>
             <p className="kids-muted" style={{ maxWidth: 680 }}>
-              Foundry Play Kids lives strictly inside a Parent-Owned Household Graph: zero child emails, zero storefronts,
+              Glint Kids lives strictly inside a Parent-Owned Household Graph: zero child emails, zero storefronts,
               100% on-device sensor privacy, Diegetic Bedtime Sunset wind-downs, and 5-Layer Evidence-Centered insights for parents.
             </p>
             <div className="kids-row" style={{ marginTop: 20 }}>
@@ -447,7 +447,7 @@ function KidsHomeView() {
                 Pair This Child Device (6 Icons)
               </Link>
               <Link className="kids-btn" to={playPath("/")}>
-                Back to Foundry Play
+                Back to Glint
               </Link>
             </div>
           </div>
@@ -504,7 +504,7 @@ function KidsHomeView() {
   );
 }
 
-/** Isolated Foundry Play Kids branch (`/play/kids/*` or `play.joinfoundry.xyz/kids/*`). */
+/** Isolated Glint Kids branch (`/play/kids/*` or `glint.joinfoundry.xyz/kids/*`). */
 export function KidsApp() {
   return (
     <Routes>

@@ -78,11 +78,11 @@ export const FoundryHeader = forwardRef<
         target="_blank"
         rel="noopener noreferrer"
         className="play-entry"
-        aria-label="Foundry Play, opens in a new tab"
-        title="Open Foundry Play in a New Tab"
+        aria-label="Glint Games, opens in a new tab"
+        title="Open Glint Games in a New Tab"
         suppressHydrationWarning
       >
-        <span>Foundry Play</span>
+        <span>Glint Games</span>
         <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
       </a>
       {alloy && (

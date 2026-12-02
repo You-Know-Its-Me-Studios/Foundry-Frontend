@@ -23,7 +23,7 @@ import {
 import { SectionLoader } from "../components/loading/Loaders";
 import { alloyPath, playUrl } from "../domain/origins";
 import { AlloyWordmark } from "../alloy/AlloyBrand";
-import { PlayWordmark } from "../play/brand";
+import { GlintWordmark } from "../play/brand";
 import { usePublicMetrics } from "./metrics";
 
 const waveformBars = exampleWaveform.map((peak, index) => {
@@ -435,14 +435,14 @@ export function HomeView({
               rel="noopener noreferrer"
               suppressHydrationWarning
             >
-              <PlayWordmark decorative />
+              <GlintWordmark decorative />
               <h3>Indie games you play right in your browser.</h3>
               <p>
                 Play free and paid browser games with zero downloads, or publish your own builds in
-                Play Studio.
+                Glint Studio.
               </p>
               <span className="front-family-link">
-                Open Foundry Play <ArrowUpRight size={16} aria-hidden="true" />
+                Play on Glint <ArrowUpRight size={16} aria-hidden="true" />
               </span>
             </a>
           </div>
@@ -546,7 +546,7 @@ export function HomeView({
       <section className="front-closing" aria-labelledby="foundry-closing-heading">
         <div className="front-sheet">
           <h2 id="foundry-closing-heading">Ready to build, learn, or play?</h2>
-          <p>Use one free account across Foundry, Alloy, and Foundry Play.</p>
+          <p>Use one free account across Foundry, Alloy, and Glint.</p>
           <div className="front-actions">
             <Link className="button large" to={start}>
               {start.startsWith("/register") ? "Create Free Account" : "Start a Project"}{" "}

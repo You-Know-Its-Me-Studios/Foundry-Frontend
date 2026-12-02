@@ -88,7 +88,7 @@ Your progress is private. Other people only ever see whether you've earned Proof
 
 - Your Profile and Storefront.
 - The Package X-Ray card on each of your Marketplace products. See [Package X-Ray](/help/foundry/package-xray).
-- Next to your name in the Alloy Home feed, and on your creator page in Foundry Play.
+- Next to your name in the Alloy Home feed, and on your creator page in Glint.
 
 ## Block Someone
 

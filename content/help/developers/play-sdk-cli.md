@@ -86,7 +86,7 @@ Each pane is a separate player (Player 1, Player 2 and so on) with its own SDK c
 | Pause / Resume | Pauses with reason `host_overlay`, then resumes. |
 | + Spawn Player | Opens another pane. Its `getPendingInviteCode()` returns the most recent room code, so a game that joins pending invites joins that room. |
 | Drop Room Host | Closes the current host's connection to test host migration. |
-| Mode | Switches the meter between Free (5h/mo), Demo (15m), Owned and Play Pass, firing `sdk.meter.onUpdate`. |
+| Mode | Switches the meter between Free (5h/mo), Demo (15m), Owned and Glint Pass, firing `sdk.meter.onUpdate`. |
 | Latency | Adds 0, 60 or 150 ms to room messages. |
 | Signed-in | Whether panes opened from now on start signed in. |
 | Clear Saves | Empties the Emulator's saves. |
@@ -96,7 +96,7 @@ The side panel shows the sandbox status, the current saves and unlocked achievem
 ### What the Emulator Simulates
 
 - **Same as Play:** the Content Security Policy, the frame's sandbox and permissions, a separate origin for your game, the SDK handshake, pause, mute and meter events, and the room message format, including binary frames and host migration.
-- **Simplified:** saves, achievements and leaderboards live in memory, are shared by all panes and are cleared when the Emulator stops. Any achievement or leaderboard key works, defined in Play Studio or not. `demo.isDemo()` is `true` for panes that start while Demo mode is selected. Meter times don't count down. `openPurchaseModal()` resolves with `{ purchased: false }`.
+- **Simplified:** saves, achievements and leaderboards live in memory, are shared by all panes and are cleared when the Emulator stops. Any achievement or leaderboard key works, defined in Glint Studio or not. `demo.isDemo()` is `true` for panes that start while Demo mode is selected. Meter times don't count down. `openPurchaseModal()` resolves with `{ purchased: false }`.
 - **Not enforced:** the 15-second `ready()` limit, save slot and size limits, and the relay's rate and state size limits (the SDK's own 20-per-second and 4 KB checks on `send()` still apply). Locked rooms still accept joins, and `invite_only` rooms show up in quick join.
 - **Different:** room codes are 6 characters instead of 4, and a message sent to `"all"` also comes back to its sender. On Play, `"all"` reaches everyone except the sender.
 
@@ -113,7 +113,7 @@ The command exits with code 1 if there are errors, so you can use it in scripts 
 ### Report
 
 ```text
-Foundry Play Build Validation: PASS
+Glint Build Validation: PASS
 Target: /home/me/my-game
 Files: 4 / 1500 | Est. Initial Boot: 0.01 MB | Est. Total: 0.01 MB
 Performance Score: 100/100 | Loads Fast Badge: YES (<= 5 MB)
@@ -193,7 +193,7 @@ Codes from FP001 to FP014 are mostly errors; codes from FP101 to FP104 are alway
 foundry-play games [--token <fdy_...>] [--api <url>] [--json]
 ```
 
-Lists the browser games you own or manage in Play Studio (drafts and published), with each game's ID, slug, state, build status, and Play Studio URL. Requires a Foundry personal token (`fdy_...`) with `marketplace:read` or `marketplace:write` access, passed via `--token` or `FOUNDRY_API_TOKEN`. Create a token in [AI Agents settings](/workspace/agents).
+Lists the browser games you own or manage in Glint Studio (drafts and published), with each game's ID, slug, state, build status, and Glint Studio URL. Requires a Foundry personal token (`fdy_...`) with `marketplace:read` or `marketplace:write` access, passed via `--token` or `FOUNDRY_API_TOKEN`. Create a token in [AI Agents settings](/workspace/agents).
 
 ## `publish`
 
@@ -201,14 +201,14 @@ Lists the browser games you own or manage in Play Studio (drafts and published),
 foundry-play publish [dir|zip] [options]
 ```
 
-Creates a new Play Studio draft or updates an existing game, optionally uploads a 16:10 cover image and up to 8 screenshots, packages and uploads the build ZIP, and waits for Package X-Ray and Brotli-11 inspection. Designed for both interactive terminal use (`--interactive`) and coding agents (`--inspect --json` followed by flag-driven `--json`).
+Creates a new Glint Studio draft or updates an existing game, optionally uploads a 16:10 cover image and up to 8 screenshots, packages and uploads the build ZIP, and waits for Package X-Ray and Brotli-11 inspection. Designed for both interactive terminal use (`--interactive`) and coding agents (`--inspect --json` followed by flag-driven `--json`).
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--inspect` | Off | Inspects the project's `foundry-play.json`, build output, candidate cover/screenshot images (with pixel dimensions and 16:10 eligibility), and existing Play Studio games without modifying anything. |
-| `--interactive` | Auto in TTY with no target flags | Prompts step by step for new vs. existing game, title, version, description, genres, controls, price, and whether to pick a detected project image or upload manually on Foundry Play. |
-| `--create` | Off | Creates a new Play Studio draft game. |
-| `--game <id\|slug>` | None | Updates an existing Play Studio game by ID or slug. |
+| `--inspect` | Off | Inspects the project's `foundry-play.json`, build output, candidate cover/screenshot images (with pixel dimensions and 16:10 eligibility), and existing Glint Studio games without modifying anything. |
+| `--interactive` | Auto in TTY with no target flags | Prompts step by step for new vs. existing game, title, version, description, genres, controls, price, and whether to pick a detected project image or upload manually on Glint. |
+| `--create` | Off | Creates a new Glint Studio draft game. |
+| `--game <id\|slug>` | None | Updates an existing Glint Studio game by ID or slug. |
 | `--title <title>` | Manifest name | Sets the game title and syncs `foundry-play.json` when packaging a folder. |
 | `--version <semver>` | Manifest version | Sets the semver version (such as `1.0.0`) in `foundry-play.json` before zipping. |
 | `--slug <slug>` | Auto from title | Sets the game's URL slug before first publish. |
@@ -219,7 +219,7 @@ Creates a new Play Studio draft or updates an existing game, optionally uploads 
 | `--mobile-optimized <bool>` | `false` | Set `true` to add the **Optimized for Mobile** tag (the game stays playable on desktop). Also synced to `inputs.mobileOptimized` in `foundry-play.json`. |
 | `--price <value>` | `free` | `free`, a dollar price such as `4.99` (minimum `$0.50`), or integer cents. |
 | `--cover <file>` | None | Local PNG, JPEG, WebP, or GIF image (must be 16:10, at least `640x400`, up to 10 MB). Checked locally before uploading. |
-| `--skip-cover` | Off | Skips uploading a cover image so you can upload it manually in Play Studio. |
+| `--skip-cover` | Off | Skips uploading a cover image so you can upload it manually in Glint Studio. |
 | `--screenshots <f1,f2>` | None | Comma-separated list of up to 8 screenshot image files. |
 | `--notes <text>` | None | Patch / update notes shown under "What's new" on the game page. |
 | `--content-changed <bool>` | None | Required (`true` or `false`) when replacing a build on an already-rated game. |
@@ -229,7 +229,7 @@ Creates a new Play Studio draft or updates an existing game, optionally uploads 
 | `--api <url>` | `https://api.joinfoundry.xyz` | API base URL. |
 | `--json` | Off | Prints structured JSON output including `studioUrl` and `publishChecklist`. |
 
-New games are created as drafts. Finish rights confirmation, the content rating questionnaire, any missing cover art, and paid seller setup in Play Studio. When updating an already-published game (with `--content-changed false`), the new build goes live automatically once inspection and Brotli-11 repackaging pass.
+New games are created as drafts. Finish rights confirmation, the content rating questionnaire, any missing cover art, and paid seller setup in Glint Studio. When updating an already-published game (with `--content-changed false`), the new build goes live automatically once inspection and Brotli-11 repackaging pass.
 
 ## `upload`
 
@@ -237,11 +237,11 @@ New games are created as drafts. Finish rights confirmation, the content rating 
 foundry-play upload [dir|zip] --game <id|slug> [--token <fdy_...>] [--slot build|demo] [--notes <text>] [--content-changed true|false] [--no-wait] [--api <url>] [--json]
 ```
 
-Validates the build and stops on errors, zips a folder with standard compression (skipping `node_modules`, `.git` and OS junk), uploads it in parts to an existing game's `build` or `demo` slot using a personal token with `marketplace:write` access, and polls Play Studio until Package X-Ray and Brotli-11 repackaging finish (pass `--no-wait` to return immediately).
+Validates the build and stops on errors, zips a folder with standard compression (skipping `node_modules`, `.git` and OS junk), uploads it in parts to an existing game's `build` or `demo` slot using a personal token with `marketplace:write` access, and polls Glint Studio until Package X-Ray and Brotli-11 repackaging finish (pass `--no-wait` to return immediately).
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--game <id\|slug>` | Required | The game's ID or slug in Play Studio. |
+| `--game <id\|slug>` | Required | The game's ID or slug in Glint Studio. |
 | `--token <fdy_...>` | `FOUNDRY_API_TOKEN` | A Foundry personal token with `marketplace:write` access. |
 | `--slot` | `build` | `build` or `demo`. |
 | `--notes <text>` | None | Optional patch notes published with the build. |

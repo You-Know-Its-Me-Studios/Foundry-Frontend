@@ -1,9 +1,9 @@
-/* Foundry Play. Tokens and fonts are in brand.css.
+/* Glint. Tokens and fonts are in brand.css.
  * Order in this file:
  *   1. Shared structure: resets, buttons, fields, cards, tabs and chips, driven by the surface tokens.
  *   2. The arcade (.play-arcade-site): top strip, dock, marquee, shelves, walls and every player page.
  *   3. Shared widgets: sign-in and account forms, the player, rooms, purchases, ratings, the controller.
- *   4. Play Studio (.play-studio-site): the release log. */
+ *   4. Glint Studio (.play-studio-site): the release log. */
 
 .play-site {
   display: flex;
@@ -509,8 +509,8 @@
   gap: 2px;
   min-height: 44px;
 }
-.play-top-brand .play-wordmark {
-  height: 38px;
+.play-top-brand .glint-wordmark {
+  height: 36px;
 }
 /* "Powered by Foundry" follows the mark in the top bars as a superscript: very small, and raised
  * to the top of the letters. */
@@ -828,8 +828,8 @@
   flex-wrap: wrap;
   gap: 8px 18px;
 }
-.play-footer-brand .play-wordmark {
-  height: 30px;
+.play-footer-brand .glint-wordmark {
+  height: 28px;
 }
 .play-footer-parent {
   color: var(--play-muted);
@@ -1553,7 +1553,7 @@
   gap: 8px;
 }
 
-/* ---------- Play Pass band: an admission ticket ---------- */
+/* ---------- Glint Pass band: an admission ticket ---------- */
 .play-arcade-site .play-band {
   display: flex;
   align-items: center;
@@ -2371,7 +2371,7 @@
   }
 }
 
-/* ---------- Play Pass ---------- */
+/* ---------- Glint Pass ---------- */
 .play-pass-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2468,7 +2468,7 @@
   margin: 0;
 }
 
-/* Mobile-only (<720px) refinements for the Foundry Play arcade shell and homepage.
+/* Mobile-only (<720px) refinements for the Glint arcade shell and homepage.
  * Desktop (>=720px) arcade layouts stay untouched. */
 @media (max-width: 719px) {
   .play-arcade-site {
@@ -2485,8 +2485,8 @@
   .play-top-brand {
     min-height: 36px;
   }
-  .play-top-brand .play-wordmark {
-    height: 30px;
+  .play-top-brand .glint-wordmark {
+    height: 28px;
   }
   .play-top-brand .play-brand-powered {
     margin-top: 5px;
@@ -2736,7 +2736,7 @@
     font-size: 14.5px;
   }
 
-  /* Play Pass banner */
+  /* Glint Pass banner */
   .play-arcade-site .play-band {
     gap: 12px;
     padding: 14px 16px;
@@ -3155,7 +3155,7 @@
   .play-arcade-site .play-footer-brand {
     gap: 6px 12px;
   }
-  .play-arcade-site .play-footer-brand .play-wordmark {
+  .play-arcade-site .play-footer-brand .glint-wordmark {
     height: 24px;
   }
   .play-arcade-site .play-footer-parent {
@@ -4467,7 +4467,7 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-/* Play Studio Docs: one row per PDF with its title, file, status and Remove. */
+/* Glint Studio Docs: one row per PDF with its title, file, status and Remove. */
 .studio-docs-game {
   max-width: 420px;
   margin-bottom: 20px;
@@ -5054,12 +5054,19 @@
   color: var(--studio-strip-ink);
   text-decoration: none;
 }
-.studio-brand .play-wordmark {
+.studio-brand .glint-wordmark {
+  --glint-lime-hi: #9bf0be;
+  --glint-lime-mid: #72ce97;
+  --glint-lime-base: #82d8a5;
+  --glint-lime-lo: #5bb47f;
+  --glint-silver-hi: #e5f5e9;
+  --glint-silver-mid: #b5cebc;
+  --glint-silver-base: #a2bfa9;
+  --glint-silver-lo: #7d9b86;
+  --glint-pink: #e7bc72;
+  --glint-core: #e5f5e9;
+  --glint-letters: var(--studio-strip-mark, #e5f5e9);
   height: 28px;
-}
-.studio-brand .play-wordmark-lines,
-.studio-brand .play-wordmark-letters {
-  stroke: var(--studio-strip-mark);
 }
 .studio-brand-title {
   padding-left: 10px;

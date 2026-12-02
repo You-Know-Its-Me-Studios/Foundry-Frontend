@@ -1,10 +1,10 @@
 ---
 title: "Godot 4.3+"
-description: "Publish a Godot 4.3 or later game on Foundry Play: add the FoundryPlay.gd AutoLoad, use the single-threaded Web export preset and the Foundry shell, call the SDK from GDScript, and package an uncompressed export."
+description: "Publish a Godot 4.3 or later game on Glint: add the FoundryPlay.gd AutoLoad, use the single-threaded Web export preset and the Foundry shell, call the SDK from GDScript, and package an uncompressed export."
 keywords: [godot, godot 4, godot 4.3, gdscript, autoload, javascriptbridge, web export, html5 export, single-threaded, export preset, custom html shell, pck]
 ---
 
-The Godot adapter connects a Godot 4.3 or later Web export to the Foundry Play SDK. It has an AutoLoad script that you call from GDScript, a single-threaded export preset and an HTML shell that loads the SDK before the engine.
+The Godot adapter connects a Godot 4.3 or later Web export to the Glint SDK. It has an AutoLoad script that you call from GDScript, a single-threaded export preset and an HTML shell that loads the SDK before the engine.
 
 ## What's in the Adapter
 
@@ -15,7 +15,7 @@ foundry-play init godot godot-adapter
 | File | What it is |
 | --- | --- |
 | `FoundryPlay.gd` | The AutoLoad singleton. It talks to the SDK through Godot's `JavaScriptBridge`. |
-| `export_presets.cfg` | A Web export preset named "Foundry Play (Web Single-Threaded)". |
+| `export_presets.cfg` | A Web export preset named "Glint (Web Single-Threaded)". |
 | `foundry-shell.html` | The custom HTML shell for the export. |
 | `foundry-play.json` | A starter manifest with `"engine": "godot"` and `"webgl2": true`. |
 | `foundry-play.js` | The browser build of the SDK. |
@@ -31,12 +31,12 @@ Your scripts can now call `FoundryPlay` from anywhere. In the editor and on othe
 
 ## Use the Single-Threaded Export Preset
 
-Copy `export_presets.cfg` into your project (or merge its preset), then pick **Foundry Play (Web Single-Threaded)** in **Project > Export**. You need Godot's Web export templates installed. The preset's main settings:
+Copy `export_presets.cfg` into your project (or merge its preset), then pick **Glint (Web Single-Threaded)** in **Project > Export**. You need Godot's Web export templates installed. The preset's main settings:
 
 ```toml
 [preset.0]
 
-name="Foundry Play (Web Single-Threaded)"
+name="Glint (Web Single-Threaded)"
 platform="Web"
 runnable=true
 export_filter="all_resources"
@@ -209,7 +209,7 @@ See [Multiplayer Rooms](/help/developers/play-sdk-api#multiplayer-rooms) for wha
 
 ## Export and Package
 
-1. Export with the **Foundry Play (Web Single-Threaded)** preset. Godot writes `index.html`, the `.js`, `.wasm` and `.pck` files to `build/`.
+1. Export with the **Glint (Web Single-Threaded)** preset. Godot writes `index.html`, the `.js`, `.wasm` and `.pck` files to `build/`.
 2. Copy `foundry-play.js` and `foundry-play.json` into `build/`, next to `index.html`. The preset's include filter adds both files to the game's data, but the shell loads `foundry-play.js` from the export folder and Play reads `foundry-play.json` from the top of the ZIP. Without `foundry-play.js` there, `sdk_ready` never fires on the Web.
 3. Preview and validate the export:
 
@@ -218,7 +218,7 @@ foundry-play preview build
 foundry-play validate build
 ```
 
-4. Zip the contents of `build/` with standard ZIP compression and upload it in Play Studio. Don't pre-compress the exported files; Play compresses them with Brotli on upload. See [Uncompressed Export and Brotli Repackaging](/help/developers/play-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
+4. Zip the contents of `build/` with standard ZIP compression and upload it in Glint Studio. Don't pre-compress the exported files; Play compresses them with Brotli on upload. See [Uncompressed Export and Brotli Repackaging](/help/developers/play-sdk-platform-rules#uncompressed-export-and-brotli-repackaging).
 
 > [!NOTE]
 > The validator scans HTML and JavaScript, not GDScript inside the `.pck`. An online Godot game shows warning [FP014](/help/developers/play-sdk-cli#fp014) even when it handles `host_changed`.

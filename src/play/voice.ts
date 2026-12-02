@@ -1,8 +1,8 @@
 import { playSdkApi, type PlayRoomVoicePeer } from "./api";
 
 /**
- * Browser WebRTC client for host-managed Foundry Play room voice chat via Cloudflare Realtime SFU.
- * Runs exclusively on the outer `play.joinfoundry.xyz` page (never inside the game iframe), so
+ * Browser WebRTC client for host-managed Glint room voice chat via Cloudflare Realtime SFU.
+ * Runs exclusively on the outer `glint.joinfoundry.xyz` page (never inside the game iframe), so
  * player IPs stay private behind Cloudflare's edge and microphone access is strictly user-initiated.
  */
 export class PlayVoiceClient {

@@ -21,18 +21,18 @@ const checks = [
     validate: async (res) => res.status === 200 && (res.headers.get("content-type") || "").includes("text/html"),
   },
   {
-    name: "Foundry Play homepage (play.joinfoundry.xyz)",
-    url: process.env.SYNTH_PLAY_URL || "https://play.joinfoundry.xyz/",
+    name: "Foundry Play homepage (glint.joinfoundry.xyz)",
+    url: process.env.SYNTH_PLAY_URL || "https://glint.joinfoundry.xyz/",
     validate: async (res) => res.status === 200 && (await res.text()).includes("data-play"),
   },
   {
     name: "Play sitemap (/sitemap.xml)",
-    url: process.env.SYNTH_PLAY_SITEMAP || "https://play.joinfoundry.xyz/sitemap.xml",
+    url: process.env.SYNTH_PLAY_SITEMAP || "https://glint.joinfoundry.xyz/sitemap.xml",
     validate: async (res) => res.status === 200 && (res.headers.get("content-type") || "").includes("xml"),
   },
   {
     name: "Play room invite privacy headers (?room=ABCD)",
-    url: process.env.SYNTH_PLAY_ROOM || "https://play.joinfoundry.xyz/games/test-check?room=ABCD",
+    url: process.env.SYNTH_PLAY_ROOM || "https://glint.joinfoundry.xyz/games/test-check?room=ABCD",
     validate: async (res) => {
       const robots = (res.headers.get("x-robots-tag") || "").toLowerCase();
       const cc = (res.headers.get("cache-control") || "").toLowerCase();

@@ -74,7 +74,7 @@ What is kept:
 - Access for anyone who bought from you. Your listings close to new sales.
 - Identity verification and moderation records, as the Privacy Policy describes
 
-Your Foundry Play records are deleted too. A Play Pass that is still billing is cancelled, and payments already made aren't refunded. See [Playing Games](/help/play/playing-games).
+Your Glint records are deleted too. A Glint Pass that is still billing is cancelled, and payments already made aren't refunded. See [Playing Games](/help/play/playing-games).
 
 > [!WARNING]
 > Once the scheduled time passes, the deletion can't be stopped or undone. Export your data first if you want to keep it.

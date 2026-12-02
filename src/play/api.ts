@@ -36,7 +36,7 @@ export type PlayActiveSale = {
   startsAt?: string;
   live?: boolean;
 };
-/** A game as Play shows it: on tiles, pages and in Play Studio. */
+/** A game as Play shows it: on tiles, pages and in Glint Studio. */
 export type PlayGame = {
   id: string;
   ownerId: string;
@@ -210,7 +210,7 @@ export type PlayVoiceTracksResponse = {
   requiresImmediateRenegotiation: boolean;
   peers: PlayRoomVoicePeer[];
 };
-/** Free-game time this month, and whether Play Pass makes it unlimited. */
+/** Free-game time this month, and whether Glint Pass makes it unlimited. */
 export type PlayFreeMeter = {
   pass: boolean;
   guest?: boolean;
@@ -356,7 +356,7 @@ export type StudioUpload = {
   xray?: PlayXRay;
   updatedAt: string;
 };
-/** A listed PDF in Play Studio: "checking" until inspection passes; only "ready" ones appear on the game page. */
+/** A listed PDF in Glint Studio: "checking" until inspection passes; only "ready" ones appear on the game page. */
 export type StudioDocument = {
   id: string;
   title: string;

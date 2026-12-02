@@ -1,16 +1,16 @@
 ---
 title: "Platform Rules and Budgets"
-description: "The sandbox Foundry Play games run in, how a build ZIP must be laid out, the size and file budgets, automatic Brotli repackaging, and everything the validator and Play check."
+description: "The sandbox Glint games run in, how a build ZIP must be laid out, the size and file budgets, automatic Brotli repackaging, and everything the validator and Play check."
 keywords: [csp, content security policy, sandbox, zero network, relative paths, zip, budgets, size limit, brotli, loads fast, performance score, coop, coep, sharedarraybuffer, threads]
 ---
 
-Foundry Play runs every game in a strict, offline sandbox and checks each build before it goes live. This page lists the rules a build has to follow, the budgets the `foundry-play validate` command and Play enforce, and what Play does to a build when you upload it.
+Glint runs every game in a strict, offline sandbox and checks each build before it goes live. This page lists the rules a build has to follow, the budgets the `foundry-play validate` command and Play enforce, and what Play does to a build when you upload it.
 
 ## Where Games Run
 
 | Host | What it serves |
 | --- | --- |
-| `https://play.joinfoundry.xyz` | The Play store, game pages, Play Studio and the player that frames your game. |
+| `https://glint.joinfoundry.xyz` | The Play store, game pages, Glint Studio and the player that frames your game. |
 | `https://games.joinfoundry.xyz` | Your game's files, inside that frame. |
 
 A build is served from a path like `/<slug>/b/<hash>/index.html`, or `/<slug>/x/<hash>/index.html` for games in [advanced mode](#advanced-mode-for-threads). Play talks to your game through the SDK over a private message channel, so your game never needs its own network access.
@@ -102,8 +102,8 @@ The initial boot payload is what a player downloads before the first screen: `in
 | --- | --- |
 | Cloud saves | 4 slots per player per game, 1 MB in total across slots |
 | Save slot names | 1 to 32 letters, digits, hyphens or underscores |
-| Achievements | Up to 100 per game, defined in Play Studio |
-| Leaderboards | Up to 20 per game, defined in Play Studio |
+| Achievements | Up to 100 per game, defined in Glint Studio |
+| Leaderboards | Up to 20 per game, defined in Glint Studio |
 | Room players | 2 to 16 active players |
 | Room spectators | Up to 32 |
 | Room messages | 20 per second per player, 4 KB each |
@@ -124,7 +124,7 @@ Export your game uncompressed: no Brotli or Gzip build options in your engine, n
 - It skips media that is already compressed (PNG, JPEG, WebP, AVIF, GIF, MP3, OGG, M4A, MP4, WebM, WOFF2) and any `.br` or `.gz` file, so nothing is compressed twice.
 - ZIPs over 128 MB keep their original packaging.
 
-Play Studio shows how many files were compressed and how much space that saved. Files under the build path are cached by browsers for a year, so a returning player downloads nothing again.
+Glint Studio shows how many files were compressed and how much space that saved. Files under the build path are cached by browsers for a year, so a returning player downloads nothing again.
 
 ## Loads Fast and Performance Score
 
@@ -135,7 +135,7 @@ The CLI validator and Play's upload server both evaluate **Loads Fast** and **Pe
 | Loads Fast | No errors, and an estimated initial boot payload of 5 MB or less. | Initial boot payload of 5 MB or less compressed, 1,500 files or fewer, and no `.wav` or `.bmp` files over 256 KB. |
 | Performance Score starts at 100 | Minus 20 per error and 5 per warning; minus 15 if initial boot is over 15 MB (or 5 if over 5 MB); minus 5 for more than 500 files. | Minus 5 if initial boot is over 5 MB, 15 if over 15 MB, or 25 if over 30 MB; minus 5 for more than 500 files and 15 for more than 1,500 files; minus 5 per `.wav` or `.bmp` file over 256 KB, up to 20. |
 
-Play's result is the one players see: a game with the badge shows **Loads Fast** on its page, and Play Studio shows the badge and score for the live build. Use standard ZIP compression rather than storing files uncompressed in the ZIP.
+Play's result is the one players see: a game with the badge shows **Loads Fast** on its page, and Glint Studio shows the badge and score for the live build. Use standard ZIP compression rather than storing files uncompressed in the ZIP.
 
 ## Built-In Room Text and Voice Chat
 
@@ -145,7 +145,7 @@ When `multiplayer.online.enabled` is `true` in `foundry-play.json`, Play automat
 
 Games that need `SharedArrayBuffer` or multithreaded WebAssembly set `"capabilities": { "threads": true }` in `foundry-play.json`. Play then serves the game with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, and the game always opens full screen. Many browsers and devices handle single-threaded builds better, so leave `threads` off unless the game truly needs it. The validator fails a build that uses `SharedArrayBuffer` or `Atomics.wait` without the flag, and warns when the flag is on but nothing uses it ([FP012](/help/developers/play-sdk-cli#fp012)).
 
-For a game that hasn't been published yet, Play takes the advanced setting from the manifest of each uploaded build. After publishing, change it in Play Studio.
+For a game that hasn't been published yet, Play takes the advanced setting from the manifest of each uploaded build. After publishing, change it in Glint Studio.
 
 ## Runtime Behavior Play Expects
 
@@ -162,4 +162,4 @@ For a game that hasn't been published yet, Play takes the advanced setting from 
 
 ## What Play Checks on Upload
 
-When you upload a build (via the CLI or Play Studio), Play runs bounded file inspection and Package X-Ray, then checks the ZIP itself: `index.html` at the top level, supported file types only, standard compression, no encrypted files or links, no names that clash ignoring capitals, and the 500 MB and 10,000 file limits. It also rejects any file over 1 MB that expands to more than 1,000 times its compressed size. For Play builds, Package X-Ray treats standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) as normal packaging rather than obfuscation, and ignores URLs inside source code comments and Foundry's `$schema` URLs. If `foundry-play.json` is present, it must be valid; Play is stricter than the validator and rejects unknown fields at every level. A build that fails shows the reason in Play Studio, and the current build keeps playing. See [Upload a Build](/help/play/upload-a-build).
+When you upload a build (via the CLI or Glint Studio), Play runs bounded file inspection and Package X-Ray, then checks the ZIP itself: `index.html` at the top level, supported file types only, standard compression, no encrypted files or links, no names that clash ignoring capitals, and the 500 MB and 10,000 file limits. It also rejects any file over 1 MB that expands to more than 1,000 times its compressed size. For Play builds, Package X-Ray treats standard minified production JS bundles (Vite, Rollup, esbuild, Three.js, Unity, Godot, `foundry-play.js`) as normal packaging rather than obfuscation, and ignores URLs inside source code comments and Foundry's `$schema` URLs. If `foundry-play.json` is present, it must be valid; Play is stricter than the validator and rejects unknown fields at every level. A build that fails shows the reason in Glint Studio, and the current build keeps playing. See [Upload a Build](/help/play/upload-a-build).

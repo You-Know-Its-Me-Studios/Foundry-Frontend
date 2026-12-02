@@ -90,7 +90,7 @@ export type Conversation = {
 };
 export type AttachmentSummary = { name: string; mime: string; size: number };
 export type AmityChange = {
-  /** What the site calls the action, such as "Update Foundry Play Game Metadata". */
+  /** What the site calls the action, such as "Update Glint Game Metadata". */
   title: string;
   /** Amity AI's own sentence about the change. */
   summary: string;

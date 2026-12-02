@@ -72,7 +72,7 @@ export function HelpHome() {
       <div ref={root} className="help-home">
         <header className="help-hero">
           <h1>{HELP_TITLE}</h1>
-          <p className="lede">Guides for Foundry, Alloy and Foundry Play, and docs for developers building with Foundry MCP and the Play SDK.</p>
+          <p className="lede">Guides for Foundry, Alloy and Glint, and docs for developers building with Foundry MCP and the Play SDK.</p>
           <HelpSearchPanel index={value} inputRef={input} shortcutHint="/" />
         </header>
 
@@ -128,7 +128,7 @@ export function HelpHome() {
           <div className="help-support-grid">
             <article className="help-support-card">
               <h3>System Status</h3>
-              <p>See whether Foundry, Alloy and Foundry Play are running normally, and follow any incident.</p>
+              <p>See whether Foundry, Alloy and Glint are running normally, and follow any incident.</p>
               <a className="text-link" href={STATUS_URL} target="_blank" rel="noopener noreferrer">
                 Open the status page <ArrowUpRight size={14} aria-hidden="true" />
               </a>

@@ -4,7 +4,7 @@ description: "Ship and sell inspected packages, build with your team and coding 
 keywords: [getting started, overview, what is foundry, sell, collaborate, learn, alloy]
 ---
 
-Foundry is a platform for people building software, games, and digital assets. You can sell inspected packages, work with teammates and coding agents in Alloy, show verified activity from platform records, and take or publish practical courses. One free account covers Foundry, Alloy, and Foundry Play; start by [creating your account](/help/foundry/create-an-account).
+Foundry is a platform for people building software, games, and digital assets. You can sell inspected packages, work with teammates and coding agents in Alloy, show verified activity from platform records, and take or publish practical courses. One free account covers Foundry, Alloy, and Glint; start by [creating your account](/help/foundry/create-an-account).
 
 ## Ship & Sell With Package X-Ray
 

@@ -1,10 +1,10 @@
 ---
 title: "Tool Reference"
-description: "Every tool on Foundry's MCP server: what it does, its inputs, the scope it needs and whether it reads or changes something, including the public Foundry Play SDK tools."
+description: "Every tool on Foundry's MCP server: what it does, its inputs, the scope it needs and whether it reads or changes something, including the public Glint SDK tools."
 keywords: [tools, foundry_, play_sdk, tool list, inputs, requestId, userContent, readOnlyHint, destructiveHint, idempotent]
 ---
 
-Foundry's tools are named `foundry_...`, and the Foundry Play SDK tools are named `play_sdk_...` and `play_studio_game_config`. An agent only sees the tools its connection's scopes allow; the public tools are on both addresses.
+Foundry's tools are named `foundry_...`, and the Glint SDK tools are named `play_sdk_...` and `play_studio_game_config`. An agent only sees the tools its connection's scopes allow; the public tools are on both addresses.
 
 ## How the Tools Work
 
@@ -33,16 +33,16 @@ No sign-in and no scope. Every result shows what a signed-out visitor sees, so p
 
 ## Play SDK Tools
 
-Reference for building a Foundry Play game, on both addresses with no sign-in. How to use them while you build is in [Foundry Play SDK for AI Agents](/help/developers/play-sdk-ai-agents), and the SDK itself in [Foundry Play SDK](/help/developers/play-sdk).
+Reference for building a Glint game, on both addresses with no sign-in. How to use them while you build is in [Glint SDK for AI Agents](/help/developers/play-sdk-ai-agents), and the SDK itself in [Glint SDK](/help/developers/play-sdk).
 
 | Tool | What it does | Inputs | Access |
 | --- | --- | --- | --- |
-| `play_sdk_rules` | The SDK's constraints: size and rate budgets, Performance Score & Brotli repackaging tiers, Package X-Ray rules, the zero-network sandbox and CSP, multiplayer + built-in Room chat/voice rules, CLI installation/update flags (`@foundry-play/sdk@latest`), Play Studio publishing workflow, and the `foundry-play.json` v1 schema. Ask for one section or `all`. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` | Read |
+| `play_sdk_rules` | The SDK's constraints: size and rate budgets, Performance Score & Brotli repackaging tiers, Package X-Ray rules, the zero-network sandbox and CSP, multiplayer + built-in Room chat/voice rules, CLI installation/update flags (`@foundry-play/sdk@latest`), Glint Studio publishing workflow, and the `foundry-play.json` v1 schema. Ask for one section or `all`. | `section`: `all` (default), `limits`, `sandbox`, `manifest`, `multiplayer`, `cli` or `publishing` | Read |
 | `play_sdk_api` | Complete TypeScript signatures, behavior and copy-paste snippets for all modules (`all`) or one runtime module. | `topic`: `all`, `overview` (default), `lifecycle`, `meter`, `demo`, `system`, `player`, `saves`, `achievements`, `leaderboards`, `multiplayer` or `input` | Read |
 | `play_sdk_engine_guide` | Engine setup, the `@foundry-play/sdk@latest` starter template command, export settings, and common pitfalls. | `engine`: `vanilla` (default), `phaser`, `threejs`, `pixijs`, `kaplay`, `godot`, `unity` or `wasm` | Read |
 | `play_sdk_diagnose` | Explain a CLI validator code (`FP001`-`FP014`, `FP101`-`FP104`) or descriptive diagnostic key and return the fix. An unknown key returns the list of known keys. | `code`: e.g. `FP003` or `FP002_INVALID_MANIFEST` | Read |
 
-The authenticated Play Studio tools (`play_list_my_games`, `play_studio_game_config`, `play_create_game`, `play_update_game`, `play_upsert_achievement`, and `play_upsert_leaderboard`) use Marketplace scopes and are listed under [Marketplace and Stores](#marketplace-and-stores).
+The authenticated Glint Studio tools (`play_list_my_games`, `play_studio_game_config`, `play_create_game`, `play_update_game`, `play_upsert_achievement`, and `play_upsert_leaderboard`) use Marketplace scopes and are listed under [Marketplace and Stores](#marketplace-and-stores).
 
 ## Marketplace and Stores
 
@@ -54,12 +54,12 @@ Read tools need `marketplace:read`. Write tools need `marketplace:write`.
 | `foundry_list_my_listings` | List the listings in one of your stores, drafts included, newest change first, with each one's state, latest released version, completed downloads and the number of other members who own it. | `storeId`, `state` (`published` or `draft`), `query` and `page` optional | Read |
 | `foundry_get_my_listing` | Read one of your listings as its editor sees it: every field you can edit, its releases with their states and revisions, and its uploaded files with their inspection states. | `productId` | Read |
 | `foundry_list_my_purchases` | List the products you own or have access to. | `page` optional | Read |
-| `play_list_my_games` | List the browser games you own or manage in Foundry Play Studio, drafts and published included, with IDs, slugs, revisions, cover/build status, and Play Studio links. | None | Read |
-| `play_studio_game_config` | Read one game you manage in Play Studio: revision, editable metadata, achievement keys, leaderboard ids and bounds, live/pending build summary, Package X-Ray findings, and remaining `publishChecklist`. | `gameIdOrSlug` | Read |
-| `play_create_game` | Create a new draft browser game in Foundry Play Studio. Returns `gameId`, `slug`, `revision`, `studioUrl`, and `publishChecklist`. | `title`, `slug` optional | Write |
-| `play_update_game` | Update metadata for a Foundry Play game you manage (title, slug before first publish, description, genres, controls, orientation, advanced threads flag, price in cents, cover/screenshot media IDs, patch notes). Rights confirmation, content rating, and final publishing stay in Play Studio. | `gameIdOrSlug`, `revision` and editable fields optional | Write |
-| `play_upsert_achievement` | Create or update an achievement definition in Play Studio for `sdk.achievements.unlock(key)`. | `gameIdOrSlug`, `key`, `name`, `description`, `hidden` and `icon` optional | Write, repeat-safe |
-| `play_upsert_leaderboard` | Create or update a leaderboard definition in Play Studio for `sdk.leaderboards.submit(key, score)`. | `gameIdOrSlug`, `key`, `name`, `sort`, `minScore`, `maxScore`, `maxSubmissionsPerMinute`, `minRunSeconds` optional | Write, repeat-safe |
+| `play_list_my_games` | List the browser games you own or manage in Glint Studio, drafts and published included, with IDs, slugs, revisions, cover/build status, and Glint Studio links. | None | Read |
+| `play_studio_game_config` | Read one game you manage in Glint Studio: revision, editable metadata, achievement keys, leaderboard ids and bounds, live/pending build summary, Package X-Ray findings, and remaining `publishChecklist`. | `gameIdOrSlug` | Read |
+| `play_create_game` | Create a new draft browser game in Glint Studio. Returns `gameId`, `slug`, `revision`, `studioUrl`, and `publishChecklist`. | `title`, `slug` optional | Write |
+| `play_update_game` | Update metadata for a Glint game you manage (title, slug before first publish, description, genres, controls, orientation, advanced threads flag, price in cents, cover/screenshot media IDs, patch notes). Rights confirmation, content rating, and final publishing stay in Glint Studio. | `gameIdOrSlug`, `revision` and editable fields optional | Write |
+| `play_upsert_achievement` | Create or update an achievement definition in Glint Studio for `sdk.achievements.unlock(key)`. | `gameIdOrSlug`, `key`, `name`, `description`, `hidden` and `icon` optional | Write, repeat-safe |
+| `play_upsert_leaderboard` | Create or update a leaderboard definition in Glint Studio for `sdk.leaderboards.submit(key, score)`. | `gameIdOrSlug`, `key`, `name`, `sort`, `minScore`, `maxScore`, `maxSubmissionsPerMinute`, `minRunSeconds` optional | Write, repeat-safe |
 | `foundry_save_listing` | Create a draft listing in one of your stores, or edit one of your listings. `listing` holds every listing field as `foundry_get_my_listing` returns it, including licenses with prices in cents. Editing a published listing changes it live. | `storeId` to create or `productId` to edit, `listing` | Write |
 | `foundry_publish_listing` | Publish a draft listing. The site's publishing checks apply: a signed seller agreement, a passing release and complete fields. Needs the current Terms. | `productId` | Write, repeat-safe |
 | `foundry_unpublish_listing` | Remove a listing from the Marketplace. Buyers keep what they bought. Refused while the listing has open preorders. | `productId` | Write, destructive |
