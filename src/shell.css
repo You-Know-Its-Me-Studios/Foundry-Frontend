@@ -97,39 +97,67 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 13px;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--foundry-accent) 48%, var(--line));
-  background: color-mix(in srgb, var(--foundry-accent) 11%, var(--surface));
+  border: 1px solid var(--line);
+  background: var(--surface);
   color: var(--text);
-  font: 800 14.5px/1.15 var(--body);
+  font: 700 14px/1.15 var(--body);
   letter-spacing: -0.01em;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 .site-products a:hover {
   border-color: var(--foundry-accent);
-  background: var(--foundry-accent);
-  color: var(--foundry-ink);
+  background: color-mix(in srgb, var(--foundry-accent) 12%, var(--surface));
+  color: var(--text);
   text-decoration: none;
 }
 .site-products a:focus-visible {
   outline: 2px solid var(--foundry-accent);
   outline-offset: 2px;
 }
+.site-products .glint-mark {
+  height: 17px;
+}
+.site-products .alloy-brand-mark {
+  height: 14px;
+}
+:root:not([data-theme="dark"]) .site-products .alloy-brand-mark {
+  --alloy-brand-copper-base: #c4522c;
+  --alloy-brand-copper-upper: #de6e46;
+  --alloy-brand-copper-dark: #a13e1d;
+  --alloy-brand-copper-hook: #d05f37;
+  --alloy-brand-steel-base: #6f8396;
+  --alloy-brand-steel-lower: #536679;
+  --alloy-brand-steel-dark: #405264;
+  --alloy-brand-steel-hook: #607487;
+}
+:root:not([data-theme="dark"]) .site-products .glint-mark {
+  --glint-lime-hi: #55a608;
+  --glint-lime-mid: #3f8404;
+  --glint-lime-base: #4b9606;
+  --glint-lime-lo: #316902;
+  --glint-silver-hi: #64748b;
+  --glint-silver-mid: #475569;
+  --glint-silver-base: #526176;
+  --glint-silver-lo: #334155;
+  --glint-pink: #d9388e;
+  --glint-core: #1e293b;
+}
 .site-products svg {
-  color: var(--foundry-accent);
+  color: var(--muted);
   transition: color 140ms ease;
 }
 .site-products a:hover svg {
-  color: var(--foundry-ink);
+  color: var(--foundry-accent);
 }
 .site-products a:hover .alloy-entry-unread {
-  background: var(--foundry-ink);
-  color: var(--foundry-accent);
+  background: var(--foundry-accent);
+  color: var(--foundry-ink);
 }
 .alloy-entry-unread {
   display: inline-grid;
@@ -529,11 +557,21 @@
   border-radius: 0;
 }
 .site-header[data-navigation="collapsed"] .site-drawer-extras {
-  order: -1;
   display: grid;
-  gap: 12px;
-  padding: 12px 0 18px;
-  border-bottom: var(--rule-hair);
+  gap: 14px;
+  padding: 16px 0 8px;
+  border-top: var(--rule-hair);
+}
+.site-header[data-navigation="collapsed"] .site-drawer-apps {
+  display: grid;
+  gap: 8px;
+}
+.site-header[data-navigation="collapsed"] .site-drawer-heading {
+  margin: 0;
+  color: var(--muted);
+  font: 700 11.5px/1.2 var(--body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 .site-header[data-navigation="collapsed"] .site-drawer-extras .site-products {
   justify-content: flex-start;
@@ -555,7 +593,7 @@
 /* From 720px the nameplate still shows search and the sister products, so the drawer leaves
  * its copies out. */
 @media (min-width: 720px) {
-  .site-header[data-navigation="collapsed"] .site-drawer-extras :is(.site-drawer-search, .site-products) {
+  .site-header[data-navigation="collapsed"] .site-drawer-extras :is(.site-drawer-search, .site-drawer-apps) {
     display: none;
   }
 }
@@ -576,33 +614,9 @@
   }
 }
 @media (max-width: 719px) {
-  /* Keep sister apps (Glint and Alloy) prominently reachable at the top of mobile
-   * pages in a compact bar that scrolls away cleanly while the section bar stays pinned. */
-  .site-stuck-mark,
-  .site-nameplate .site-brand-group,
-  .site-nameplate .site-masthead-search {
+  .site-nameplate,
+  .site-stuck-mark {
     display: none;
-  }
-  .site-nameplate {
-    border-bottom: var(--rule-hair);
-  }
-  .site-nameplate-inner {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-  }
-  .site-nameplate .site-products {
-    width: 100%;
-    justify-content: flex-start;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .site-nameplate .site-products a {
-    flex: 1 1 0;
-    min-height: 34px;
-    padding: 0 12px;
-    font-size: 13.5px;
   }
   .site-header-inner {
     gap: 8px;

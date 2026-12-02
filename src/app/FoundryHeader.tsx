@@ -6,6 +6,8 @@ import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
 import { AppearanceMenu } from "../components/AppearanceMenu";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { playUrl } from "../domain/origins";
+import { AlloyMark } from "../alloy/AlloyBrand";
+import { GlintMark } from "../play/brand";
 
 function SearchForm({ id, className }: { id: string; className: string }) {
   return (
@@ -82,6 +84,7 @@ export const FoundryHeader = forwardRef<
         title="Open Glint Games in a New Tab"
         suppressHydrationWarning
       >
+        <GlintMark decorative />
         <span>Glint Games</span>
         <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
       </a>
@@ -94,6 +97,7 @@ export const FoundryHeader = forwardRef<
           aria-label={alloyLabel}
           title={unreadError || "Open Alloy in a New Tab"}
         >
+          <AlloyMark decorative />
           <span>Alloy</span>
           <ArrowUpRight size={14} weight="bold" aria-hidden="true" />
           {unread > 0 && !unreadError && (
@@ -164,9 +168,12 @@ export const FoundryHeader = forwardRef<
             {/* In the Sections drawer the nameplate's search, sister products and utilities come along. */}
             <div className="site-drawer-extras">
               <SearchForm id="foundry-drawer-search" className="site-drawer-search" />
-              <nav className="site-products" aria-label="More from Foundry">
-                {products}
-              </nav>
+              <div className="site-drawer-apps">
+                <p className="site-drawer-heading">Companion Apps</p>
+                <nav className="site-products" aria-label="More from Foundry">
+                  {products}
+                </nav>
+              </div>
               <div className="mobile-nav-utilities">
                 <AppearanceMenu buttonClassName="button subtle small mobile-nav-utility" disabled={!onToggle} label="Appearance" />
                 {signedIn && <FeedbackButton className="button subtle small mobile-nav-utility" label="Send Feedback" />}
