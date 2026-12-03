@@ -5,7 +5,7 @@ import { editorialGuide } from "./editorial-guides";
 import type { Breadcrumb, PublicFacts } from "../domain/public-facts";
 
 const origin = "https://joinfoundry.xyz";
-export const SOCIAL_IMAGE = `${origin}/media/foundry-share-card.png`;
+export const SOCIAL_IMAGE = `${origin}/media/foundry-share-card.png?v=ecosystem`;
 const publisher = {
   "@type": "Organization",
   "@id": `${origin}/#organization`,
