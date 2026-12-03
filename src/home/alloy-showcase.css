@@ -4,11 +4,14 @@
 
 .alloy-showcase {
   display: grid;
+  width: 100%;
   min-width: 0;
   margin: 0;
 }
 .alloy-showcase-frame {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
   overflow: hidden;
   border: 1px solid #263340;
   border-radius: 6px;
@@ -122,11 +125,13 @@
 }
 
 .alloy-showcase-pane {
+  box-sizing: border-box;
   min-width: 0;
-  min-height: 314px;
+  height: 404px;
   padding: 12px;
   display: grid;
-  align-content: start;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
 }
 .alloy-showcase-pane-head {
   display: flex;
@@ -156,7 +161,7 @@
   flex: none;
   min-height: 28px;
   padding: 0 11px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 3px;
   background: #f08c66;
   color: #1f0f08;
@@ -176,12 +181,16 @@
 /* ---------- Workbench Wipe Compare ---------- */
 .alloy-showcase-workbench {
   display: grid;
-  gap: 0;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
 }
 .alloy-showcase-stage {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 8.3;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
   border: 1px solid #263340;
   border-radius: 3px;
   background: #080d14;
@@ -299,6 +308,7 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: 10px;
+  min-height: 70px;
   margin-top: 10px;
   padding: 9px 11px;
   border: 1px solid #263340;
@@ -333,6 +343,9 @@
 /* ---------- Kanban Board ---------- */
 .alloy-showcase-board-wrap {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
 }
 .alloy-showcase-pill {
   padding: 3px 8px;
@@ -346,12 +359,16 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #354759 transparent;
 }
 .alloy-showcase-col {
   display: grid;
   align-content: start;
   gap: 6px;
-  min-height: 238px;
+  min-height: 100%;
   padding: 8px;
   border: 1px solid #263340;
   background: #111921;
@@ -404,11 +421,22 @@
 /* ---------- Room + /amity ---------- */
 .alloy-showcase-room {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
   gap: 8px;
+}
+.alloy-showcase-room .alloy-showcase-pane-head {
+  margin-bottom: 0;
 }
 .alloy-showcase-messages {
   display: grid;
-  gap: 8px;
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #354759 transparent;
 }
 .alloy-showcase-msg {
   display: grid;
@@ -511,15 +539,23 @@
 /* ---------- Pulse Feed ---------- */
 .alloy-showcase-pulse {
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
 }
 .alloy-showcase-feed {
   display: grid;
-  gap: 9px;
+  align-content: start;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #354759 transparent;
 }
 .alloy-showcase-post {
   display: grid;
-  gap: 7px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 9px 11px;
   border: 1px solid #263340;
   background: #131c25;
 }
@@ -544,6 +580,10 @@
 .alloy-showcase-tag.is-playtest {
   background: #1e2810;
   color: #c8ff2e;
+}
+.alloy-showcase-tag.is-devlog {
+  background: #142233;
+  color: #7fb8f5;
 }
 .alloy-showcase-post p {
   margin: 0;
@@ -645,10 +685,14 @@
     font-size: 11.5px;
     padding: 0 4px;
   }
+  .alloy-showcase-pane {
+    height: 420px;
+  }
   .alloy-showcase-columns {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
   }
   .alloy-showcase-col {
-    min-height: 0;
+    min-height: auto;
   }
 }

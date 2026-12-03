@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -294,7 +294,14 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
   const [accepted, setAccepted] = useState(false);
   const [tasks, setTasks] = useState<BoardTask[]>(INITIAL_TASKS);
   const [amityRan, setAmityRan] = useState(false);
-  const [liked, setLiked] = useState<Record<string, boolean>>({ p1: false, p2: false });
+  const [liked, setLiked] = useState<Record<string, boolean>>({ p1: false, p2: false, p3: false });
+  const messagesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (tab === "room" && amityRan && messagesRef.current) {
+      messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
+    }
+  }, [tab, amityRan]);
 
   const pin = WORKBENCH_PINS.find(item => item.id === activePin) || WORKBENCH_PINS[0];
 
@@ -497,7 +504,7 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
                     <span>Room thread · Amity AI enabled</span>
                   </div>
                 </div>
-                <div className="alloy-showcase-messages">
+                <div ref={messagesRef} className="alloy-showcase-messages">
                   <div className="alloy-showcase-msg">
                     <span className="alloy-showcase-avatar">M</span>
                     <div>
@@ -631,6 +638,25 @@ export function AlloyShowcase({ compact = false }: { compact?: boolean }) {
                         Play on Glint <ArrowUpRight size={13} aria-hidden="true" />
                       </a>
                     </div>
+                  </article>
+                  <article className="alloy-showcase-post">
+                    <div className="alloy-showcase-post-head">
+                      <strong>@eli</strong>
+                      <span className="alloy-showcase-tag is-devlog">Devlog</span>
+                    </div>
+                    <p>
+                      Uploaded 4-layer adaptive reactor stems to Workbench for the boss phase
+                      transition.
+                    </p>
+                    <button
+                      type="button"
+                      className={`alloy-showcase-like${liked.p3 ? " is-liked" : ""}`}
+                      aria-pressed={liked.p3}
+                      onClick={() => setLiked(cur => ({ ...cur, p3: !cur.p3 }))}
+                    >
+                      <Heart size={14} weight={liked.p3 ? "fill" : "regular"} aria-hidden="true" />
+                      {liked.p3 ? 13 : 12}
+                    </button>
                   </article>
                 </div>
               </div>
