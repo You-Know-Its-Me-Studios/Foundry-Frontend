@@ -1,10 +1,5 @@
-import exampleWaveform from "./example-waveform.json";
 import { FoundryFooter } from "../components/FoundryFooter";
 import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
   type ChangeEventHandler,
   type FormEventHandler,
   type ReactNode
@@ -13,227 +8,14 @@ import { Link } from "../components/ApplicationNavigation";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChatCircle,
-  CheckCircle,
-  MagnifyingGlass,
-  Play,
-  Pause,
-  Stack
+  MagnifyingGlass
 } from "@/components/icons";
 import { SectionLoader } from "../components/loading/Loaders";
 import { alloyPath, playUrl } from "../domain/origins";
 import { AlloyWordmark } from "../alloy/AlloyBrand";
 import { GlintWordmark } from "../play/brand";
+import { AlloyShowcase } from "./AlloyShowcase";
 import { usePublicMetrics } from "./metrics";
-
-const waveformBars = exampleWaveform.map((peak, index) => {
-  const height = 8 + peak * 108;
-  return (
-    <rect key={index} x={index * 8 + 1} y={(150 - height) / 2} width="3" height={height} rx="1.5" />
-  );
-});
-
-/** Owned sample audio and sample feedback, never a live member workspace. */
-function CollaborationExample({ compact = false }: { compact?: boolean }) {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [ready, setReady] = useState(false),
-    [playing, setPlaying] = useState(false),
-    [pending, setPending] = useState(false),
-    [error, setError] = useState("");
-  const played = useRef<SVGRectElement>(null),
-    playhead = useRef<SVGLineElement>(null),
-    seekTo = useRef<number | undefined>(undefined);
-  const clipId = `foundry-waveform-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const show = (progress: number) => {
-    const x = Math.min(1, Math.max(0, progress)) * 640;
-    played.current?.setAttribute("width", String(x));
-    playhead.current?.setAttribute("x1", String(x));
-    playhead.current?.setAttribute("x2", String(x));
-    playhead.current?.setAttribute("visibility", progress > 0 ? "visible" : "hidden");
-  };
-  const sync = () => {
-    const player = audio.current;
-    if (player && player.duration > 0) show(player.currentTime / player.duration);
-  };
-  useEffect(() => {
-    setReady(true);
-    const player = audio.current;
-    return () => {
-      if (player && !player.paused) player.pause();
-    };
-  }, []);
-  useEffect(() => {
-    if (!playing) return;
-    let frame = requestAnimationFrame(function tick() {
-      sync();
-      frame = requestAnimationFrame(tick);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [playing]);
-  const start = async () => {
-    const player = audio.current;
-    if (!player || pending) return;
-    setError("");
-    setPending(true);
-    try {
-      await player.play();
-    } catch {
-      setError("The sample audio could not play. Try again.");
-    } finally {
-      setPending(false);
-    }
-  };
-  const toggle = async () => {
-    const player = audio.current;
-    if (!player || pending) return;
-    if (!player.paused) {
-      player.pause();
-      return;
-    }
-    await start();
-  };
-  const seek = (clientX: number, target: SVGSVGElement) => {
-    const player = audio.current;
-    if (!player || !ready) return;
-    const box = target.getBoundingClientRect();
-    if (!box.width) return;
-    const ratio = Math.min(1, Math.max(0, (clientX - box.left) / box.width));
-    if (player.duration > 0) {
-      player.currentTime = ratio * player.duration;
-      show(ratio);
-      return;
-    }
-    seekTo.current = ratio;
-    void start();
-  };
-  return (
-    <figure className={`foundry-collaboration-example${compact ? " is-lead-plate" : ""}`}>
-      <div
-        className="foundry-example-frame"
-        data-surface="alloy"
-        data-theme="dark"
-        data-density="compact"
-        data-surface-scope=""
-      >
-        <div className="foundry-example-toolbar">
-          <span className="foundry-example-brand">
-            <AlloyWordmark decorative />
-          </span>
-          <span className="foundry-example-project">Night Signal / Workbench</span>
-        </div>
-        <div className="foundry-example-workspace">
-          {!compact && (
-            <div className="foundry-example-sidebar">
-              <span>
-                <ChatCircle size={16} />
-                Discussion
-              </span>
-              <span className="is-current">
-                <Stack size={16} />
-                Workbench
-              </span>
-              <span>
-                <CheckCircle size={16} />
-                Tasks
-              </span>
-            </div>
-          )}
-          <div className="foundry-example-main">
-            <div className="foundry-example-heading">
-              <span>Audio contribution</span>
-              <span>Iteration 2</span>
-            </div>
-            <div className="foundry-contribution">
-              <h3>Radio Room Ambience</h3>
-              <p>Dial layer + room tone</p>
-              <audio
-                ref={audio}
-                src="/media/foundry-example-ambience.wav"
-                preload="none"
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
-                onTimeUpdate={sync}
-                onLoadedMetadata={event => {
-                  const ratio = seekTo.current;
-                  seekTo.current = undefined;
-                  if (ratio !== undefined && event.currentTarget.duration > 0) {
-                    event.currentTarget.currentTime = ratio * event.currentTarget.duration;
-                    show(ratio);
-                  }
-                }}
-                onEnded={() => {
-                  setPlaying(false);
-                  show(0);
-                }}
-                onError={() => {
-                  setPlaying(false);
-                  seekTo.current = undefined;
-                  setError("The sample audio could not load. Try again.");
-                }}
-              />
-              <div className="foundry-example-player">
-                <button
-                  type="button"
-                  disabled={!ready || pending}
-                  aria-label={playing ? "Pause Sample Audio" : "Play Sample Audio"}
-                  aria-pressed={playing}
-                  onClick={() => void toggle()}
-                >
-                  {playing ? <Pause size={18} weight="fill" /> : <Play size={18} weight="fill" />}
-                </button>
-                <svg
-                  viewBox="0 0 640 150"
-                  preserveAspectRatio="none"
-                  role="img"
-                  aria-label="Audio waveform"
-                  onClick={event => seek(event.clientX, event.currentTarget)}
-                >
-                  <defs>
-                    <clipPath id={clipId}>
-                      <rect ref={played} x="0" y="0" width="0" height="150" />
-                    </clipPath>
-                  </defs>
-                  <line x1="0" x2="640" y1="75" y2="75" stroke="currentColor" opacity=".15" />
-                  {waveformBars}
-                  <g className="foundry-waveform-played" clipPath={`url(#${clipId})`}>
-                    {waveformBars}
-                  </g>
-                  <line
-                    ref={playhead}
-                    className="foundry-waveform-playhead"
-                    x1="0"
-                    x2="0"
-                    y1="0"
-                    y2="150"
-                    vectorEffect="non-scaling-stroke"
-                    visibility="hidden"
-                  />
-                </svg>
-              </div>
-              {error && (
-                <p className="foundry-example-audio-error" role="status">
-                  {error}
-                </p>
-              )}
-            </div>
-            <div className="foundry-contribution-feedback">
-              <ChatCircle size={18} />
-              <div>
-                <small>Anchored feedback</small>
-                <p>“Keep the dial clicks clear.”</p>
-                <span>The next iteration separates the dial layer from the room tone.</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <figcaption>
-        <strong>Example.</strong> Audio review in an Alloy Workbench, with feedback tied to a
-        specific iteration (sample audio).
-      </figcaption>
-    </figure>
-  );
-}
 
 const ecosystemPillars = [
   {
@@ -373,10 +155,10 @@ export function HomeView({
           {hero}
           <aside
             className={`front-plate${spotlight ? "" : " is-example"}`}
-            aria-label={spotlight ? "Recruiting Now" : "Workbench Example"}
+            aria-label={spotlight ? "Recruiting Now" : "Interactive Alloy Workspace Preview"}
           >
-            <p className="foundry-kicker">{spotlight ? "Recruiting now" : "Inside a team workspace"}</p>
-            {spotlight || <CollaborationExample compact />}
+            {spotlight && <p className="foundry-kicker">Recruiting now</p>}
+            {spotlight || <AlloyShowcase compact />}
           </aside>
         </div>
         <IndexTotals />
@@ -538,7 +320,7 @@ export function HomeView({
                 See How Foundry and Alloy Work <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
-            <CollaborationExample />
+            <AlloyShowcase />
           </section>
         )}
       </div>

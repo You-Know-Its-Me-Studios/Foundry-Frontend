@@ -58,12 +58,16 @@
   border-radius: var(--radius-panel);
   background: var(--foundry-nav);
 }
+.front-plate.is-example {
+  padding: 0;
+  background: transparent;
+}
 .front-plate > .foundry-kicker {
   margin: 0 0 12px;
 }
 @media (min-width: 960px) {
   .front-lead {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 }
 
@@ -413,188 +417,6 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 }
-.foundry-collaboration-example {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-  margin: 0;
-}
-.foundry-collaboration-example figcaption {
-  color: var(--muted);
-  font-size: 13.5px;
-  line-height: 1.5;
-}
-.foundry-collaboration-example figcaption strong {
-  color: var(--text);
-  font-weight: 700;
-}
-
-/* The example is drawn in Alloy's own night palette, as a picture of that app. */
-.foundry-example-frame {
-  overflow: hidden;
-  border: 1px solid #1c1814;
-  background: #0e141a;
-  color: #e7eef4;
-  font: 400 14px/1.45 "IBM Plex Sans", system-ui, sans-serif;
-}
-.foundry-example-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-bottom: 1px solid #263340;
-  background: #121a22;
-}
-.foundry-example-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #f1f5f8;
-}
-.foundry-example-brand .alloy-brand-wordmark {
-  height: 18px;
-}
-.foundry-example-project {
-  color: #9daebf;
-  font: 500 13px/1 "IBM Plex Sans", system-ui, sans-serif;
-}
-.foundry-example-workspace {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-}
-.foundry-collaboration-example.is-lead-plate .foundry-example-workspace {
-  grid-template-columns: minmax(0, 1fr);
-}
-.foundry-example-sidebar {
-  display: grid;
-  align-content: start;
-  gap: 2px;
-  padding: 12px 8px;
-  border-right: 1px solid #263340;
-  background: #121a22;
-}
-.foundry-example-sidebar span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  padding: 0 8px;
-  color: #9daebf;
-  font-weight: 500;
-}
-.foundry-example-sidebar span.is-current {
-  background: #1b2530;
-  box-shadow: inset 2px 0 0 #f08c66;
-  color: #e7eef4;
-}
-.foundry-example-main {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-  padding: 14px;
-}
-.foundry-example-heading {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: #9daebf;
-  font: 500 13px/1.4 "IBM Plex Sans", system-ui, sans-serif;
-}
-.foundry-contribution {
-  display: grid;
-  gap: 4px;
-  padding: 14px;
-  border: 1px solid #263340;
-  background: #121a22;
-}
-.foundry-contribution h3 {
-  margin: 0;
-  color: #e7eef4;
-  font: 600 19px/1.2 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
-  letter-spacing: 0.01em;
-}
-.foundry-contribution p {
-  margin: 0;
-  color: #9daebf;
-  font-size: 13px;
-}
-.foundry-example-player {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
-}
-.foundry-example-player button {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 3px;
-  background: #f08c66;
-  color: #1f0f08;
-  opacity: 1;
-}
-.foundry-example-player button:disabled {
-  border: 0;
-  background: #f08c66;
-  color: #1f0f08;
-}
-.foundry-example-player svg {
-  display: block;
-  width: 100%;
-  height: 56px;
-  color: #5d7083;
-  fill: currentColor;
-  cursor: pointer;
-}
-.foundry-example-player button svg {
-  width: auto;
-  height: auto;
-  color: inherit;
-}
-.foundry-waveform-played {
-  color: #f08c66;
-}
-.foundry-waveform-playhead {
-  stroke: #e7eef4;
-  stroke-width: 2;
-}
-.foundry-example-audio-error {
-  color: #f7a3b4;
-}
-.foundry-contribution-feedback {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 10px;
-  padding: 12px 14px;
-  background: #1b2530;
-  color: #c3b3f7;
-}
-.foundry-contribution-feedback small {
-  display: block;
-  font: 600 13px/1.5 "IBM Plex Sans", system-ui, sans-serif;
-}
-.foundry-contribution-feedback p {
-  margin: 2px 0;
-  color: #e7eef4;
-  font-weight: 600;
-}
-.foundry-contribution-feedback span {
-  color: #9daebf;
-  font-size: 13px;
-}
-/* On a phone the example keeps its content and gives up its side list. */
-@media (max-width: 599px) {
-  .foundry-example-workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .foundry-example-sidebar {
-    display: none;
-  }
-}
 
 /* ---------- The rest of Foundry: each sister product in its own colours ---------- */
 .front-family-set {
@@ -773,8 +595,6 @@
     padding: 0 18px;
     font-size: 15px;
   }
-  .foundry-home-page .front-plate.is-example,
-  .foundry-home-page .front-workbench,
   .foundry-home-page .front-closing {
     display: none;
   }

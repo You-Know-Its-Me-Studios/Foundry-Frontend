@@ -1,0 +1,654 @@
+/* Interactive Alloy workspace preview for the Foundry homepage. Drawn in Alloy's dark steel
+ * and copper instrument palette so visitors immediately feel how Workbench, Board, Rooms +
+ * Amity AI, and Pulse work together. */
+
+.alloy-showcase {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+.alloy-showcase-frame {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid #263340;
+  border-radius: 6px;
+  background: #0e141a;
+  color: #e7eef4;
+  font: 400 13.5px/1.45 "IBM Plex Sans", system-ui, sans-serif;
+  box-shadow: 0 18px 40px -22px #000000b3;
+}
+.alloy-showcase-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid #263340;
+  background: #0b1117;
+}
+.alloy-showcase-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #f1f5f8;
+}
+.alloy-showcase-brand .alloy-brand-wordmark {
+  height: 17px;
+}
+.alloy-showcase-hub {
+  padding-left: 9px;
+  border-left: 1px solid #263340;
+  color: #c9d4de;
+  font: 600 12.5px/1 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.alloy-showcase-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: #9daebf;
+  font: 500 11.5px/1 "IBM Plex Mono", ui-monospace, monospace;
+}
+.alloy-showcase-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #86d6ac;
+  box-shadow: 0 0 0 3px #86d6ac28;
+}
+
+.alloy-showcase-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.alloy-showcase:not(.is-lead-plate) .alloy-showcase-body {
+  grid-template-columns: 146px minmax(0, 1fr);
+}
+
+.alloy-showcase-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid #263340;
+  background: #111921;
+}
+.alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 2px;
+  padding: 8px;
+  border-right: 1px solid #263340;
+  border-bottom: 0;
+}
+.alloy-showcase-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #9daebf;
+  font: 600 12.5px/1 "IBM Plex Sans", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav button {
+  justify-content: flex-start;
+  border-radius: 3px;
+  padding: 0 10px;
+}
+.alloy-showcase-nav button:hover {
+  background: #17212b;
+  color: #e7eef4;
+}
+.alloy-showcase-nav button.is-active {
+  background: #1b2530;
+  color: #f1f5f8;
+  box-shadow: inset 0 -2px 0 #f08c66;
+}
+.alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav button.is-active {
+  box-shadow: inset 2px 0 0 #f08c66;
+}
+.alloy-showcase-nav button.is-active svg {
+  color: #f08c66;
+}
+
+.alloy-showcase-pane {
+  min-width: 0;
+  min-height: 314px;
+  padding: 12px;
+  display: grid;
+  align-content: start;
+}
+.alloy-showcase-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.alloy-showcase-pane-head > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.alloy-showcase-pane-head strong {
+  color: #f1f5f8;
+  font: 600 15.5px/1.15 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
+  letter-spacing: 0.01em;
+}
+.alloy-showcase-pane-head span {
+  color: #9daebf;
+  font-size: 12px;
+}
+.alloy-showcase-accept {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  min-height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 3px;
+  background: #f08c66;
+  color: #1f0f08;
+  font: 700 12px/1 "IBM Plex Sans", system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.alloy-showcase-accept:hover {
+  background: #f5a584;
+}
+.alloy-showcase-accept.is-accepted {
+  background: #14261d;
+  color: #86d6ac;
+  border: 1px solid #2b5a42;
+}
+
+/* ---------- Workbench Wipe Compare ---------- */
+.alloy-showcase-workbench {
+  display: grid;
+  gap: 0;
+}
+.alloy-showcase-stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 8.3;
+  border: 1px solid #263340;
+  border-radius: 3px;
+  background: #080d14;
+  user-select: none;
+}
+.alloy-showcase-layer {
+  position: absolute;
+  inset: 0;
+}
+.alloy-showcase-layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.alloy-showcase-badge {
+  position: absolute;
+  top: 8px;
+  z-index: 2;
+  padding: 3px 7px;
+  border: 1px solid #263340;
+  border-radius: 2px;
+  background: #0a1017d9;
+  color: #c9d4de;
+  font: 600 10.5px/1 "IBM Plex Mono", ui-monospace, monospace;
+  pointer-events: none;
+}
+.alloy-showcase-badge.is-left {
+  left: 8px;
+}
+.alloy-showcase-badge.is-right {
+  right: 8px;
+  border-color: #f08c6670;
+  color: #f5a584;
+}
+.alloy-showcase-metric {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: #0a1017cc;
+  color: #86d6ac;
+  font: 500 10px/1.2 "IBM Plex Mono", ui-monospace, monospace;
+  pointer-events: none;
+}
+.alloy-showcase-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 2px;
+  margin-left: -1px;
+  background: #f08c66;
+  box-shadow: 0 0 12px #f08c6688;
+  pointer-events: none;
+}
+.alloy-showcase-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #f08c66;
+  border-radius: 999px;
+  background: #0e141a;
+  color: #f5a584;
+  font: 700 11px/1 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: -1px;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 10px #00000099;
+}
+.alloy-showcase-slider {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.alloy-showcase-pin {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid #f1f5f8;
+  border-radius: 999px;
+  background: #16202a;
+  color: #f1f5f8;
+  font: 700 11px/1 "IBM Plex Mono", ui-monospace, monospace;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  box-shadow: 0 2px 8px #000000a6;
+  transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+.alloy-showcase-pin:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.alloy-showcase-pin.is-selected {
+  border-color: #1f0f08;
+  background: #f08c66;
+  color: #1f0f08;
+  box-shadow: 0 0 0 4px #f08c6644;
+}
+.alloy-showcase-pin-note {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border: 1px solid #263340;
+  border-left: 2px solid #f08c66;
+  background: #131c25;
+}
+.alloy-showcase-pin-tag {
+  padding: 2px 6px;
+  border-radius: 2px;
+  background: #3a2118;
+  color: #f5a584;
+  font: 700 11px/1.3 "IBM Plex Mono", ui-monospace, monospace;
+  white-space: nowrap;
+}
+.alloy-showcase-pin-note p {
+  margin: 0;
+  color: #e7eef4;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.alloy-showcase-role {
+  color: #9daebf;
+  font-weight: 500;
+}
+.alloy-showcase-pin-note small {
+  display: block;
+  margin-top: 2px;
+  color: #9daebf;
+  font: 400 11px/1.3 "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ---------- Kanban Board ---------- */
+.alloy-showcase-board-wrap {
+  display: grid;
+}
+.alloy-showcase-pill {
+  padding: 3px 8px;
+  border: 1px solid #263340;
+  border-radius: 3px;
+  background: #151e27;
+  color: #86d6ac;
+  font: 600 11px/1.2 "IBM Plex Mono", ui-monospace, monospace;
+}
+.alloy-showcase-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.alloy-showcase-col {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 238px;
+  padding: 8px;
+  border: 1px solid #263340;
+  background: #111921;
+}
+.alloy-showcase-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #9daebf;
+  font: 700 11px/1 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.alloy-showcase-cards {
+  display: grid;
+  gap: 6px;
+}
+.alloy-showcase-card {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #263340;
+  border-radius: 3px;
+  background: #18232e;
+  color: #e7eef4;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.alloy-showcase-card:hover {
+  border-color: #f08c66;
+  background: #1e2b38;
+}
+.alloy-showcase-card.is-done {
+  border-color: #264a37;
+  background: #12211a;
+}
+.alloy-showcase-card-title {
+  font: 600 12px/1.3 "IBM Plex Sans", system-ui, sans-serif;
+}
+.alloy-showcase-card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  color: #9daebf;
+  font: 500 10.5px/1 "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ---------- Room + /amity ---------- */
+.alloy-showcase-room {
+  display: grid;
+  gap: 8px;
+}
+.alloy-showcase-messages {
+  display: grid;
+  gap: 8px;
+}
+.alloy-showcase-msg {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 1px solid #1e2a36;
+  background: #131c25;
+}
+.alloy-showcase-msg.is-amity {
+  border-color: #3d3464;
+  background: #161829;
+}
+.alloy-showcase-msg img {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  object-fit: cover;
+}
+.alloy-showcase-avatar {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: #3a2118;
+  color: #f5a584;
+  font: 700 12px/1 "IBM Plex Sans", system-ui, sans-serif;
+}
+.alloy-showcase-avatar.is-alt {
+  background: #1b2f44;
+  color: #7fb8f5;
+}
+.alloy-showcase-msg p {
+  margin: 0;
+  color: #d6e0ea;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.alloy-showcase-msg-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px !important;
+}
+.alloy-showcase-msg-head strong {
+  color: #f1f5f8;
+  font-size: 12px;
+}
+.alloy-showcase-msg-head span {
+  color: #8496a8;
+  font: 400 10.5px/1 "IBM Plex Mono", ui-monospace, monospace;
+}
+.alloy-showcase-msg code {
+  padding: 1px 4px;
+  border-radius: 2px;
+  background: #232c3b;
+  color: #c3b3f7;
+  font: 500 11px/1 "IBM Plex Mono", ui-monospace, monospace;
+}
+.alloy-showcase-inline-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  padding: 3px 8px;
+  border: 1px solid #f08c6666;
+  border-radius: 3px;
+  background: #3a2118;
+  color: #f5a584;
+  font: 600 11px/1.2 "IBM Plex Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+.alloy-showcase-inline-chip:hover {
+  background: #4e2b1f;
+}
+.alloy-showcase-composer {
+  padding-top: 2px;
+}
+.alloy-showcase-amity-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid #5a4a9c;
+  border-radius: 3px;
+  background: #1c1931;
+  color: #d7ccff;
+  font: 600 12px/1 "IBM Plex Sans", system-ui, sans-serif;
+  cursor: pointer;
+}
+.alloy-showcase-amity-btn:hover {
+  background: #272245;
+}
+
+/* ---------- Pulse Feed ---------- */
+.alloy-showcase-pulse {
+  display: grid;
+}
+.alloy-showcase-feed {
+  display: grid;
+  gap: 9px;
+}
+.alloy-showcase-post {
+  display: grid;
+  gap: 7px;
+  padding: 10px 12px;
+  border: 1px solid #263340;
+  background: #131c25;
+}
+.alloy-showcase-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.alloy-showcase-post-head strong {
+  color: #f1f5f8;
+  font-size: 12.5px;
+}
+.alloy-showcase-tag {
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: #14261d;
+  color: #86d6ac;
+  font: 700 10px/1.2 "IBM Plex Mono", ui-monospace, monospace;
+  text-transform: uppercase;
+}
+.alloy-showcase-tag.is-playtest {
+  background: #1e2810;
+  color: #c8ff2e;
+}
+.alloy-showcase-post p {
+  margin: 0;
+  color: #c9d4de;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.alloy-showcase-post-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.alloy-showcase-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid #263340;
+  border-radius: 3px;
+  background: #18232e;
+  color: #9daebf;
+  font: 600 11.5px/1 "IBM Plex Mono", ui-monospace, monospace;
+  cursor: pointer;
+}
+.alloy-showcase-like.is-liked {
+  border-color: #f08c66;
+  color: #f08c66;
+}
+.alloy-showcase-glint-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid #3c4968;
+  border-radius: 2px;
+  background: #0a1224;
+  color: #c8ff2e;
+  font: 700 11px/1 "DM Sans", "IBM Plex Sans", sans-serif;
+  text-decoration: none;
+}
+.alloy-showcase-glint-chip .glint-mark {
+  height: 13px;
+}
+.alloy-showcase-glint-chip:hover {
+  border-color: #c8ff2e;
+}
+
+/* ---------- Showcase Footer ---------- */
+.alloy-showcase-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-top: 1px solid #263340;
+  background: #0b1117;
+  color: #9daebf;
+  font-size: 11.5px;
+}
+.alloy-showcase-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.alloy-showcase-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #f08c66;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.alloy-showcase-foot a:hover {
+  color: #f5a584;
+  text-decoration: underline;
+}
+
+@media (max-width: 719px) {
+  .alloy-showcase:not(.is-lead-plate) .alloy-showcase-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+    border-right: 0;
+    border-bottom: 1px solid #263340;
+  }
+  .alloy-showcase:not(.is-lead-plate) .alloy-showcase-nav button {
+    justify-content: center;
+    border-radius: 0;
+  }
+  .alloy-showcase-nav button {
+    gap: 4px;
+    font-size: 11.5px;
+    padding: 0 4px;
+  }
+  .alloy-showcase-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .alloy-showcase-col {
+    min-height: 0;
+  }
+}
