@@ -128,7 +128,7 @@ function gameType(path: string) {
   return type ? { type, encoding } : undefined;
 }
 const playPolicy =
-  "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
+  "default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'";
 type ZipEntry = { offset: number; dataOffset?: number; compressed: number; size: number; method: number };
 /** Index written inside repackaged Play builds listing entries pre-compressed with Brotli-11. */
 const PLAY_BROTLI_INDEX = ".foundry-play-br.json";

@@ -238,6 +238,7 @@ describe("Foundry Play edge & delivery fixes", () => {
     expect(partial.headers.get("X-Robots-Tag")).toBe("noindex");
     expect(partial.headers.get("Cross-Origin-Resource-Policy")).toBe("same-origin");
     expect(partial.headers.get("Content-Security-Policy")).toContain("worker-src 'self' blob:");
+    expect(partial.headers.get("Content-Security-Policy")).toContain("connect-src 'self' blob: data:");
     expect(await partial.text()).toBe("hero");
 
     const oob = await deliveryWorker.fetch(
