@@ -474,8 +474,11 @@ export function AppProvider({
     window.addEventListener("focus", focus);
     window.addEventListener("online", focus);
     document.addEventListener("visibilitychange", focus);
+    let expiryCycles = 0,
+      lastExpiryAt = 0;
     const accountChanged = (event: Event) => {
       if (!eventForApplication(event, application)) return;
+      const wasSignedIn = !!installed.current?.data.session.profileId;
       cancelApplicationRequests(application);
       resources.clear();
       sessionScope.current++;
@@ -489,6 +492,21 @@ export function AppProvider({
       setNotificationSummary(undefined);
       setNotificationSummaryError(undefined);
       summaryRun.current = undefined;
+      if (event.type === "foundry-session-expired") {
+        const now = Date.now();
+        if (now - lastExpiryAt > 15_000) expiryCycles = 0;
+        if (wasSignedIn) {
+          expiryCycles++;
+          lastExpiryAt = now;
+        }
+        if (expiryCycles >= 3) {
+          expiryCycles = 0;
+          reportError("Your session could not be confirmed. Please retry.");
+          return;
+        }
+      } else {
+        expiryCycles = 0;
+      }
       reportError();
       void requestRefresh();
     };
