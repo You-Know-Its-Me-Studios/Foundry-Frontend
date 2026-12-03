@@ -340,22 +340,17 @@ async function playGame(
     headers.append("Set-Cookie", accessCookie(grant));
     if (action === "renew") return new Response(null, { status: 204, headers });
     const mode = grant.advanced ? "x" : "b";
-    const prefix = grant.public ? `/${slug}/r/${mode}` : `/${slug}/${mode}`;
+    const prefix = grant.public ? `/${slug}/r2/${mode}` : `/${slug}/${mode}`;
     headers.set("Location", `${prefix}/${grant.hash}/${grant.entry.split("/").map(encodeURIComponent).join("/")}`);
     return new Response(null, { status: 302, headers });
   }
-  const file = /^\/([a-z0-9-]{3,48})\/(r\/)?(b|x)\/([a-f0-9]{24})\/(.*)$/.exec(url.pathname);
+  const file = /^\/([a-z0-9-]{3,48})\/(r2?\/)?(b|x)\/([a-f0-9]{24})\/(.*)$/.exec(url.pathname);
   if (!file) return new Response("Not Found", { status: 404, headers: playBase });
   const [, slug, publicPrefix, mode, hash, rest] = file;
   const isPublicRoute = !!publicPrefix;
   const rangeHeader = request.headers.get("Range");
   const cacheablePublicAsset = isPublicRoute && !rangeHeader && request.method === "GET";
   const edgeCache = typeof caches !== "undefined" ? (caches as unknown as { default?: Cache }).default : undefined;
-  const cacheKey = cacheablePublicAsset ? new Request(url.toString(), { method: "GET" }) : null;
-  if (cacheKey && edgeCache) {
-    const hit = await edgeCache.match(cacheKey);
-    if (hit) return hit;
-  }
   const grant = await launchGrant(cookieValue(request, ACCESS_COOKIE), env, allowed, slug).catch(() => {
     throw Error("Open this game from Foundry Play.");
   });
@@ -371,6 +366,15 @@ async function playGame(
   const encoding = kind.encoding || (entry.method === 0 && dir?.brotli.has(normalized) ? "br" : undefined);
   const page = kind.type === "text/html" && !encoding,
     headers = new Headers(playBase);
+  // Cloudflare's Cache API does not preserve encodeBody: "manual" (it strips Content-Encoding on
+  // HIT and serves raw Brotli/gzip bytes). Only cache uncompressed public assets in caches.default.
+  const cacheUrl = cacheablePublicAsset && !page && !encoding ? new URL(url.toString()) : null;
+  if (cacheUrl) cacheUrl.searchParams.set("__ec", "2");
+  const cacheKey = cacheUrl ? new Request(cacheUrl.toString(), { method: "GET" }) : null;
+  if (cacheKey && edgeCache) {
+    const hit = await edgeCache.match(cacheKey);
+    if (hit) return hit;
+  }
   headers.set("Content-Type", page ? "text/html; charset=utf-8" : kind.type);
   headers.set("Cross-Origin-Resource-Policy", page ? "same-site" : "same-origin");
   if (encoding) headers.set("Content-Encoding", encoding);
@@ -429,7 +433,7 @@ async function playGame(
   }
   if (!page) headers.set("Content-Length", String(wireLength));
   const response = new Response(body, { status: 200, headers, ...(encoding ? { encodeBody: "manual" as const } : {}) });
-  if (cacheKey && edgeCache && !page) {
+  if (cacheKey && edgeCache && !page && !encoding) {
     context.waitUntil(edgeCache.put(cacheKey, response.clone()));
   }
   return response;

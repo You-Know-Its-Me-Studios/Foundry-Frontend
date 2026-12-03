@@ -203,6 +203,41 @@ describe("Foundry Play edge & delivery fixes", () => {
       ctx,
     );
     expect(hidden.status).toBe(404);
+
+    // Public Brotli-11 assets must never be written to caches.default (which drops encodeBody: "manual"
+    // and strips Content-Encoding: br on HIT), while uncompressed public assets may still be cached.
+    const pubPayload = Buffer.from(JSON.stringify({
+      v: 1,
+      scope: "play-launch",
+      id: "launch-pub",
+      slug: "neon-drift",
+      key: "marketplace/game/pub.zip",
+      hash,
+      entry: "index.html",
+      advanced: false,
+      public: true,
+      origin: playOrigin,
+      exp: Math.floor(Date.now() / 1000) + 300,
+    })).toString("base64url");
+    const pubToken = `${pubPayload}.${createHmac("sha256", secret).update(pubPayload).digest("base64url")}`;
+    const pubCookie = `__Secure-foundry-play=${pubToken}`;
+    const putMock = vi.fn(async () => undefined);
+    const matchMock = vi.fn(async () => undefined);
+    const prevCaches = (globalThis as any).caches;
+    (globalThis as any).caches = { default: { match: matchMock, put: putMock } };
+    try {
+      const pubBr = await deliveryWorker.fetch(
+        new Request(`https://games.joinfoundry.xyz/neon-drift/r2/b/${hash}/assets/game.js`, { headers: { Cookie: pubCookie } }),
+        brEnv,
+        ctx,
+      );
+      expect(pubBr.status).toBe(200);
+      expect(pubBr.headers.get("Content-Encoding")).toBe("br");
+      expect(putMock).not.toHaveBeenCalled();
+      expect(matchMock).not.toHaveBeenCalled();
+    } finally {
+      (globalThis as any).caches = prevCaches;
+    }
   });
 
   it("serves Play SDK /llms.txt and passes through /schemas/ and /sdk/ on play.joinfoundry.xyz", async () => {
