@@ -1065,6 +1065,7 @@ export function PlayGamePage() {
   const buildLabel = `build ${buildParam || game.revision}`;
 
   const openInPlayerTab = (mode: "game" | "demo", withRoom = false) => {
+    if (session.launch) session.stop();
     const qs = new URLSearchParams({ mode });
     if (!game.advanced) qs.set("isolated", "0");
     if (withRoom && inviteCode) qs.set("room", inviteCode);
@@ -1074,8 +1075,14 @@ export function PlayGamePage() {
       qs.set("build", String(buildParam || game.revision));
     }
     const target = `${playPath(`/games/${game.slug}/play`)}?${qs.toString()}`;
-    const opened = window.open(target, "_blank", "noopener,noreferrer");
-    if (!opened) window.location.assign(target);
+    // Never pass "noopener" in window.open() features when checking the return value: per the HTML
+    // spec that always returns null even when the new tab opened, which would also navigate this tab.
+    const opened = window.open(target, "_blank");
+    if (opened) {
+      opened.opener = null;
+    } else {
+      window.location.assign(target);
+    }
   };
 
   const wish = async () => {
