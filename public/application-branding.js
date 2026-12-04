@@ -13,6 +13,7 @@
   const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|verify-email|forgot-password|reset-password|onboarding)\/?$/i;
 
   const onPlay = path => playHost || (playByPath && /^\/play(?:\/|$)/i.test(path));
+  const onPlayKids = path => onPlay(path) && /^\/(?:play\/)?kids(?:\/|$)/i.test(path);
   const onPlayStudio = path => onPlay(path) && /^\/(?:play\/)?studio(?:\/|$)/i.test(path);
   const onAlloy = (path, search = location.search) =>
     alloyHost ||
@@ -20,6 +21,7 @@
     (accountPath.test(path) && new URLSearchParams(search).get("app") === "alloy");
 
   function detectSurface(path, search = location.search) {
+    if (onPlayKids(path)) return "kids";
     if (onPlayStudio(path)) return "play-studio";
     if (onPlay(path)) return "play";
     if (onAlloy(path, search)) return "alloy";
@@ -31,7 +33,8 @@
     foundry: ["#f5efe3", "#16130f"],
     alloy: ["#eef1f4", "#0e141a"],
     play: ["#0a1224", "#0a1224"],
-    "play-studio": ["#edf4ee", "#0f1b16"]
+    "play-studio": ["#edf4ee", "#0f1b16"],
+    kids: ["#f6f2e8", "#f6f2e8"]
   };
 
   const cookieNameFor = surface =>
@@ -69,6 +72,7 @@
 
   function readPreference(surface) {
     if (surface === "play") return "dark";
+    if (surface === "kids") return "light";
     try {
       const cookie = document.cookie.match(new RegExp(`(?:^|;\\s*)${cookieNameFor(surface)}=([^;]*)`))?.[1];
       const shared = parse(cookie);
@@ -76,11 +80,14 @@
     } catch {
       // Cookie access can be restricted.
     }
-    return parse(fromStorage(storageKeyFor(surface)));
+    const stored = parse(fromStorage(storageKeyFor(surface)));
+    if (stored !== undefined) return stored;
+    if (surface === "play-studio") return parse(fromStorage("foundry.play-studio-theme"));
+    return undefined;
   }
 
   function persistPreference(surface, value) {
-    if (surface === "play") return;
+    if (surface === "play" || surface === "kids") return;
     const domain = shareDomain ? "; Domain=joinfoundry.xyz" : "";
     const secure = location.protocol === "https:" ? "; Secure" : "";
     try {
@@ -93,14 +100,14 @@
 
   let activeSurface = detectSurface(location.pathname, location.search);
   let persisted = readPreference(activeSurface);
-  let preference = persisted ?? (activeSurface === "play" ? "dark" : "system");
+  let preference = persisted ?? (activeSurface === "play" ? "dark" : activeSurface === "kids" ? "light" : "system");
   let snapshot;
   const subscribers = new Set();
   let started = false;
   let timer;
 
   function mark(dark) {
-    const play = activeSurface === "play" || activeSurface === "play-studio";
+    const play = activeSurface === "play" || activeSurface === "play-studio" || activeSurface === "kids";
     root.toggleAttribute("data-play", play);
     root.dataset.theme = dark ? "dark" : "light";
     root.dataset.surface = activeSurface;
@@ -117,7 +124,10 @@
   }
 
   function applyPreference(force = false) {
-    const dark = activeSurface === "play" || (preference === "system" ? !!darkQuery?.matches : preference === "dark");
+    const dark =
+      activeSurface === "kids"
+        ? false
+        : activeSurface === "play" || (preference === "system" ? !!darkQuery?.matches : preference === "dark");
     const value = dark ? 1 : 0;
     if (!force && snapshot?.preference === preference && snapshot.value === value && root.dataset.surface === activeSurface) return;
     mark(dark);
@@ -129,7 +139,7 @@
     if (next === activeSurface) return;
     activeSurface = next;
     persisted = readPreference(activeSurface);
-    preference = persisted ?? (activeSurface === "play" ? "dark" : "system");
+    preference = persisted ?? (activeSurface === "play" ? "dark" : activeSurface === "kids" ? "light" : "system");
     snapshot = undefined;
     applyPreference(true);
   }
@@ -148,7 +158,7 @@
     if (document.visibilityState !== "hidden") {
       const next = readPreference(activeSurface);
       if (next !== persisted) {
-        preference = next ?? (activeSurface === "play" ? "dark" : "system");
+        preference = next ?? (activeSurface === "play" ? "dark" : activeSurface === "kids" ? "light" : "system");
         persisted = next;
       }
       applyPreference();
@@ -179,7 +189,7 @@
       refresh();
     },
     setPreference(next) {
-      if (activeSurface === "play") return;
+      if (activeSurface === "play" || activeSurface === "kids") return;
       if (parse(next) !== next) return;
       preference = next;
       persistPreference(activeSurface, preference);
@@ -201,15 +211,18 @@
     const surface = detectSurface(path, target === document ? location.search : "");
     const alloy = surface === "alloy",
       play = surface === "play",
-      studio = surface === "play-studio";
+      studio = surface === "play-studio",
+      kids = surface === "kids";
     if (target === document) switchSurface(surface);
     const titleNode = target.querySelector("title");
     const initialTitle = titleNode?.getAttribute("data-foundry-path") === pathname ? target.title : undefined;
-    target.title = alloy ? "Alloy" : title || initialTitle || (studio ? "Glint Studio · Glint" : play ? "Glint" : "Foundry");
+    target.title = alloy
+      ? "Alloy"
+      : title || initialTitle || (kids ? "Glint Kids" : studio ? "Glint Studio · Glint" : play ? "Glint" : "Foundry");
     target.querySelector("title")?.setAttribute("data-foundry-path", pathname);
     const icon = target.querySelector('link[rel="icon"]') || target.head.appendChild(target.createElement("link"));
-    const type = alloy || play || studio ? "image/svg+xml" : "image/png";
-    const href = play || studio ? "/play/favicon.svg?v=glint" : alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png";
+    const type = alloy || play || studio || kids ? "image/svg+xml" : "image/png";
+    const href = play || studio || kids ? "/play/favicon.svg?v=glint" : alloy ? "/media/alloy-mark.svg?v=bond" : "/media/foundry-f.png";
     if (icon.rel !== "icon") icon.rel = "icon";
     if (icon.getAttribute("type") !== type) icon.type = type;
     if (icon.getAttribute("href") !== href) icon.href = href;

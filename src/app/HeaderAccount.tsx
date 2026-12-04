@@ -6,12 +6,15 @@ import {
   Bell,
   BookmarkSimple,
   Books,
+  ChartLine,
   CreditCard,
   Folder,
+  FolderOpen,
   Gear,
   Question,
   SignOut,
-  SquaresFour
+  SquaresFour,
+  Storefront
 } from "@/components/icons";
 import { HeaderSignedOut } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
@@ -28,15 +31,17 @@ import {
 import { authenticationPath } from "../domain/application";
 import type { Profile } from "../domain/models";
 import { authClient } from "../services/api";
-import { useApp, usePerson, useTask } from "./state";
+import { useApp, usePerson, useTask, useWorkspaceSummary } from "./state";
 import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import { profilePath } from "../domain/profile-path";
 
 const workspaceLinks = [
   { to: "/workspace", label: "Workspace", Icon: SquaresFour },
+  { to: "/workspace/store", label: "My Store", Icon: Storefront },
   { to: "/workspace/saved", label: "Bookmarks", Icon: BookmarkSimple },
   { to: "/workspace/files", label: "My Files", Icon: Folder },
-  { to: "/workspace/library", label: "Your Library", Icon: Books }
+  { to: "/workspace/library", label: "Your Library", Icon: Books },
+  { to: "/workspace/analytics", label: "Analytics", Icon: ChartLine }
 ];
 const accountLinks = [
   { to: "/workspace/billing", label: "Billing & Usage", Icon: CreditCard },
@@ -66,9 +71,18 @@ export function HeaderAccount() {
 
 function AccountMenu({ person }: { person: Profile }) {
   const { application, account } = useApp();
+  const { workspace } = useWorkspaceSummary();
   const location = useLocation(),
     navigate = useNavigate(),
     task = useTask();
+  const resolvedWorkspaceLinks = workspace?.areas.includes("content")
+    ? [
+        workspaceLinks[0],
+        workspaceLinks[1],
+        { to: "/workspace/creator", label: "Your Content", Icon: FolderOpen },
+        ...workspaceLinks.slice(2)
+      ]
+    : workspaceLinks;
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null),
     trigger = useRef<HTMLButtonElement>(null),
@@ -213,7 +227,7 @@ function AccountMenu({ person }: { person: Profile }) {
             </Link>
             <FamilySwitchProduct current="foundry" onSelect={() => close(true)} />
             {[
-              { label: "Workspace navigation", links: workspaceLinks },
+              { label: "Workspace navigation", links: resolvedWorkspaceLinks },
               { label: "Account and help", links: accountLinks }
             ].map(group => (
               <div

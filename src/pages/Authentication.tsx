@@ -46,7 +46,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
     task = useTask();
   const { application, refresh, mfaChallenge, providers, appLoading, loadError, turnstileSiteKey } = app;
   const play = usePlaySurface(),
-    appName = play ? "Play" : application === "alloy" ? "Alloy" : "Foundry",
+    appName = play ? "Glint" : application === "alloy" ? "Alloy" : "Foundry",
     next = safeApplicationDestination(params.get("next"), application),
     requestedNext =
       params.get("next") &&
@@ -288,7 +288,7 @@ export function Authentication({ register = false }: { register?: boolean }) {
       </h1>
       <p className="authentication-intro">
         {register
-          ? play ? "One account works across Play, Foundry and Alloy." : "Use one account for Foundry and Alloy."
+          ? play ? "One account works across Glint, Foundry, and Alloy." : "Use one account for Foundry, Alloy, and Glint."
           : play
             ? "Sign in to keep playing."
             : application === "foundry"
@@ -851,4 +851,3 @@ export function PasswordRecovery({ reset = false }: { reset?: boolean }) {
     </AuthenticationFrame>
   );
 }
-export { AccountSettings } from "./AccountSettings";

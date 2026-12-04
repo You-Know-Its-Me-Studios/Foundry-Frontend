@@ -35,7 +35,7 @@ import { useProfileProof } from "../components/MarketTrust";
 function AlsoOnPlay({ games, only = false }: { games: { id: string; title: string; slug: string; price: number; cover?: MediaAttachment }[]; only?: boolean }) {
   return (
     <section className={`storefront-play${only ? " storefront-play-only" : ""}`} aria-labelledby="also-on-play">
-      <h2 id="also-on-play">Also on Play</h2>
+      <h2 id="also-on-play">Also on Glint</h2>
       <p className="muted">Browser games by this creator, played on Glint.</p>
       <ul className="storefront-play-grid">
         {games.map(game => (
@@ -46,7 +46,7 @@ function AlsoOnPlay({ games, only = false }: { games: { id: string; title: strin
               </span>
               <span className="storefront-play-title">{game.title}</span>
               <span className="muted">
-                {game.price ? money(game.price) : "Free"} · View on Play
+                {game.price ? money(game.price) : "Free"} · View on Glint
               </span>
             </a>
           </li>

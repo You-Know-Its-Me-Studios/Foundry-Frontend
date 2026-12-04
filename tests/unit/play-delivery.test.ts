@@ -5,7 +5,7 @@ import appWorker from "../../worker/index";
 import deliveryWorker from "../../delivery-worker/index";
 
 const secret = "ab".repeat(32);
-const playOrigin = "https://play.joinfoundry.xyz";
+const playOrigin = "https://glint.joinfoundry.xyz";
 const hash = "a".repeat(24);
 
 function zip(files: { name: string; data: string | Buffer; compress?: boolean }[]) {
@@ -240,7 +240,7 @@ describe("Foundry Play edge & delivery fixes", () => {
     }
   });
 
-  it("serves Play SDK /llms.txt and passes through /schemas/ and /sdk/ on play.joinfoundry.xyz", async () => {
+  it("serves Glint SDK /llms.txt and passes through /schemas/ and /sdk/ on glint.joinfoundry.xyz", async () => {
     const assetFetch = vi.fn(async (req: Request) => new Response(`static:${new URL(req.url).pathname}`, { status: 200 }));
     const env: any = { ASSETS: { fetch: assetFetch } };
     for (const path of ["/schemas/play-manifest-v1.json", "/sdk/foundry-play.js"]) {
@@ -251,7 +251,7 @@ describe("Foundry Play edge & delivery fixes", () => {
     const llms = await appWorker.fetch(new Request(`${playOrigin}/llms.txt`), env, { waitUntil: vi.fn() } as any);
     expect(llms.status).toBe(200);
     const body = await llms.text();
-    expect(body).toContain("Foundry Play SDK");
+    expect(body).toContain("Glint SDK");
     expect(body).toContain("https://api.joinfoundry.xyz/mcp/public");
   });
 

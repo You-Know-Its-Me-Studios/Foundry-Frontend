@@ -1,4 +1,4 @@
-import { ALLOY_ORIGIN, isAlloyHostname, isPlayHostname } from "../src/domain/origins";
+import { ALLOY_ORIGIN, PLAY_ORIGIN, isAlloyHostname, isPlayHostname } from "../src/domain/origins";
 import { publicReadHeaders } from "./edge-identity";
 
 export interface ApplicationShellEnv {
@@ -23,14 +23,19 @@ interface PlayPublicMeta {
 }
 
 const accountPath = /^\/(?:sign-in(?:\/mfa)?|register|sign-up|verify-email|forgot-password|reset-password|onboarding)\/?$/;
+const playStaticAsset = /^\/play\/(?:fonts\/|.*\.(?:woff2?|svg|png|jpe?g|webp|ico|css|js|json|webmanifest)$)/i;
 export function applicationHostRedirect(request: Request): Response | undefined {
   const url = new URL(request.url), foundry = ["joinfoundry.xyz", "www.joinfoundry.xyz"].includes(url.hostname);
   if (foundry && (/^\/alloy(?:\/|$)/.test(url.pathname) || accountPath.test(url.pathname) && url.searchParams.get("app") === "alloy")) {
     const target = new URL(ALLOY_ORIGIN); target.pathname = url.pathname.replace(/^\/alloy(?=\/|$)/, "") || "/"; target.search = url.search;
     return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
   }
-  const prefix = isAlloyHostname(url.hostname) ? "/alloy" : undefined;
-  if (prefix && (url.pathname === prefix || url.pathname.startsWith(prefix + "/"))) {
+  if (foundry && /^\/play(?:\/|$)/.test(url.pathname) && !playStaticAsset.test(url.pathname)) {
+    const target = new URL(PLAY_ORIGIN); target.pathname = url.pathname.replace(/^\/play(?=\/|$)/, "") || "/"; target.search = url.search;
+    return new Response(null, { status: 308, headers: { Location: target.href, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+  }
+  const prefix = isAlloyHostname(url.hostname) ? "/alloy" : isPlayHostname(url.hostname) ? "/play" : undefined;
+  if (prefix && (url.pathname === prefix || url.pathname.startsWith(prefix + "/")) && !(prefix === "/play" && playStaticAsset.test(url.pathname))) {
     url.pathname = url.pathname.slice(prefix.length) || "/";
     return new Response(null, { status: 308, headers: { Location: url.href, "Cache-Control": "no-store" } });
   }
@@ -210,7 +215,7 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   ]);
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
-  const isPlayLaunchPage = /^\/games\/[a-z0-9-]{3,48}\/play$/.test(url.pathname);
+  const isPlayLaunchPage = /^\/(?:games\/[a-z0-9-]{3,48}\/play|kids\/play\/[a-z0-9-]{3,48})$/.test(url.pathname);
   if (isPlayLaunchPage) {
     response.headers.set(
       "Permissions-Policy",

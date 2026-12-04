@@ -1877,8 +1877,7 @@
 .alloy-app .alloy-home-composer,
 .alloy-app .alloy-home-post,
 .alloy-app .alloy-home-profile,
-.alloy-app .alloy-home-rail-card,
-.alloy-app .alloy-home-activity-row {
+.alloy-app .alloy-home-rail-card {
   border: 0;
   border-bottom: 1px solid var(--alloy-border);
   border-radius: 0;
@@ -1925,18 +1924,4 @@
   border-radius: 0;
   border-bottom: 1px solid var(--alloy-border);
   background: var(--alloy-sidebar);
-}
-
-/* Signed-out Alloy Public Bench Bar */
-.alloy-public-header {
-  height: 44px;
-  padding: 0 16px;
-  background: var(--alloy-sidebar);
-  border-bottom: 1px solid var(--alloy-border);
-}
-.alloy-public-header .alloy-primary,
-.alloy-public-header .alloy-secondary {
-  min-height: 32px;
-  border-radius: 3px;
-  font-size: 13px;
 }

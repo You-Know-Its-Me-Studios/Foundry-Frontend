@@ -1,4 +1,4 @@
-.alloy-app .alloy-home-layout {
+.alloy-app .alloy-home-page .alloy-home-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
   gap: 20px;
@@ -149,7 +149,7 @@
   color: var(--alloy-secondary);
 }
 @media (max-width: 1199px) {
-  .alloy-app .alloy-home-layout {
+  .alloy-app .alloy-home-page .alloy-home-layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .alloy-home-supporting {
@@ -196,7 +196,7 @@
   .alloy-app .alloy-home-page {
     padding: 14px 16px 24px;
   }
-  .alloy-app .alloy-home-layout {
+  .alloy-app .alloy-home-page .alloy-home-layout {
     gap: 14px;
   }
   .alloy-home-header {

@@ -220,7 +220,10 @@ export type PlayFreeMeter = {
 export type PlayReview = { id: string; rating: number; text: string; authorName: string; acquisition: string; createdAt: string; updatedAt: string };
 export type PlayLibraryItem = { game: PlayCard; owned: boolean; wishlisted: boolean; lastPlayedAt?: string; demoRemaining: number | null };
 export type PlayNotification = { id: string; kind: string; title: string; body: string; path: string; read: boolean; createdAt: string };
-export type PlayMe = ({ signedIn: false } | { signedIn: true; profile: PlayProfile | null; unread: number }) & { meter?: PlayFreeMeter };
+export type PlayMe = ({ signedIn: false } | { signedIn: true; profile: PlayProfile | null; unread: number }) & {
+  meter?: PlayFreeMeter;
+  kidsSession?: "active" | "paused" | null;
+};
 /** A purchase quote: the total and the exact consent wording the buyer agrees to. */
 export type PlayQuote = { id: string; total: number; subtotal: number; discount?: number; tax: number; immediateConsent: string; acceptanceText: string; expiresAt: string; refundPolicy: { title: string; text: string } | null };
 export type PlayPassOffer = { available: boolean; monthly: number; annual: number };

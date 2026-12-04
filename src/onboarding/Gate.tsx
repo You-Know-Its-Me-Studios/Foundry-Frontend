@@ -36,8 +36,7 @@ const permittedPrefixes = [
   "/blog",
   "/help",
   "/pricing",
-  "/about",
-  "/workspace/projects/new"
+  "/about"
 ];
 
 export function OnboardingGate({ children }: { children: ReactNode }) {

@@ -648,7 +648,7 @@ function UploadSlot({ studio, slot, onChange }: { studio: StudioGame; slot: "bui
       )}
 
       <p className="play-muted">
-        Up to 500 MB and 10,000 files ("Loads Fast" badge at &le; 2.0 MB compressed initial boot). Export uncompressed so Play applies Brotli-11 automatically; Unity .br and .gz files stay as-is.
+        Up to 500 MB and 10,000 files ("Loads Fast" badge at &le; 2.0 MB compressed initial boot). Export uncompressed so Glint applies Brotli-11 automatically; Unity .br and .gz files stay as-is.
       </p>
     </div>
   );
@@ -824,7 +824,7 @@ function StudioAchievements({ gameId }: { gameId: string }) {
   return (
     <Section title="Achievements" id="achievements">
       <p className="play-muted">
-        Unlock from your game via <code className="play-mono">sdk.achievements.unlock("key")</code>. Play displays the unlock toast.
+        Unlock from your game via <code className="play-mono">sdk.achievements.unlock("key")</code>. Glint displays the unlock toast.
       </p>
       {items.length > 0 ? (
         <ul className="play-sdk-list">
@@ -2379,6 +2379,7 @@ export function StudioGamePage() {
     ["media", "Cover"],
     ["plays", "How it plays"],
     ["rating", "Rating"],
+    ["ai-disclosure", "AI disclosure"],
     ["price", "Price"],
     ["save", "Save"],
     ...(paid ? ([["seller", "Seller"], ["sale", "Sale"]] as [string, string][]) : []),
@@ -2440,7 +2441,7 @@ export function StudioGamePage() {
           <div className="play-actions">
             <button
               type="button"
-              className="play-button play-button-accent"
+              className="play-button play-button-danger"
               disabled={busy}
               onClick={async () => {
                 setBusy(true);
@@ -2470,19 +2471,27 @@ export function StudioGamePage() {
           <span className="studio-step-num play-num">1</span>
           <span>Build</span>
         </li>
-        <li className={game.build && !pending ? "is-done" : pending ? "is-current" : ""}>
+        <li className={game.build && !pending ? "is-done" : game.build && pending ? "is-current" : ""}>
           <span className="studio-step-num play-num">2</span>
           <span>Checks</span>
         </li>
-        <li className={game.build ? "is-done" : ""}>
+        <li className={game.build && !pending ? "is-done" : ""}>
           <span className="studio-step-num play-num">3</span>
           <span>Preview</span>
         </li>
-        <li className={game.rightsConfirmed ? "is-done" : ""}>
+        <li className={game.rightsConfirmed ? "is-done" : game.build && !pending ? "is-current" : ""}>
           <span className="studio-step-num play-num">4</span>
           <span>Offer</span>
         </li>
-        <li className={game.state === "published" ? "is-done" : "is-current"}>
+        <li
+          className={
+            game.state === "published"
+              ? "is-done"
+              : game.build && !pending && game.rightsConfirmed
+                ? "is-current"
+                : ""
+          }
+        >
           <span className="studio-step-num play-num">5</span>
           <span>Release</span>
         </li>

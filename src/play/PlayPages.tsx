@@ -21,7 +21,7 @@ import {
   type PlayNotification,
   type PlaySort,
 } from "./api";
-import { usePlayMobileScreen } from "./surface";
+import { usePlayMobileScreen, usePlayTouchDevice } from "./surface";
 import { useSignIn, usePlayMe } from "./PlayApp";
 import { PlayEmpty, PlayLoader, SectionHead, SignalIcon } from "./brand";
 import { PurchaseConfirmationBox, usePurchaseConfirmationState } from "../components/PurchaseConfirmation";
@@ -558,7 +558,7 @@ function EmptyArcade() {
               Open Glint Studio
             </Link>
             <Link className="play-button" to={playPath("/help")}>
-              How Play works
+              How Glint works
             </Link>
           </div>
         </div>
@@ -665,7 +665,7 @@ export function PlayBrowse() {
     [q, genre, price, multiplayer, control, loadsFast, mobileOptimized, aiFilter, sort, page, cursor, screen],
   );
   const hasFilters = !!(price || multiplayer || control || loadsFast || mobileOptimized || aiFilter);
-  const isTouchDevice = typeof window !== "undefined" && Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+  const isTouchDevice = usePlayTouchDevice();
   const label = genre ? genreLabel(genres, genre) : q ? `Results for "${q}"` : "Browse games";
   const pages = results.value ? Math.max(1, Math.ceil(results.value.total / results.value.pageSize)) : 1;
   const total = results.value?.total;
@@ -1149,13 +1149,13 @@ function FreeMeter({ meter, onSignIn }: { meter: PlayFreeMeter; onSignIn: () => 
           <button type="button" className="play-link-button" onClick={onSignIn}>
             Sign in for free
           </button>{" "}
-          to get 5 hours every month, cloud saves, achievements, leaderboards, and demos, or{" "}
+          to get 5 hours every month, cloud saves, achievements, and leaderboards, or{" "}
           <Link to={playPath("/play-pass")}>see Glint Pass</Link>.
         </p>
       ) : meter.needsVerification ? (
         <p className="play-muted">
           {durationLabel(limit)} each month until your email is verified.{" "}
-          <Link to={playPath("/verify-email")}>Verify your email</Link> to get 5 hours every month and paid-game demos.
+          <Link to={playPath("/verify-email")}>Verify your email</Link> to unlock 5 hours every month on free games.
         </p>
       ) : (
         <p className="play-muted">
@@ -1332,7 +1332,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     title: "Free hours",
     guide: "/help/play/playing-games",
     body: [
-      "Play any free game without an account for 15 minutes each month. Sign in with a free verified Foundry account for 5 hours every month, cloud saves, achievements, leaderboards, and a custom Play display name. Hours reset on the 1st of the month (UTC).",
+      "Play any free game without an account for 15 minutes each month. Sign in with a free verified Foundry account for 5 hours every month, cloud saves, achievements, leaderboards, and a custom Glint display name. Hours reset on the 1st of the month (UTC).",
       "Only real play counts: time while the game's tab is open, the game is focused and you have used the keyboard, mouse, touch or a controller in the last minute.",
       "Glint Pass removes the limit on every free game. Games you bought before they became free don't use free hours either.",
     ],
@@ -1342,7 +1342,7 @@ const HELP: { slug: string; title: string; body: string[]; guide?: string }[] = 
     title: "Demos",
     guide: "/help/play/play-pass-and-buying",
     body: [
-      "Paid games can have a demo. Sign in with a free verified account to play each demo for 15 minutes in total, once per account. It doesn't use your free hours, and Glint Pass doesn't extend it.",
+      "Paid games can include a 15-minute demo you can try right away without signing in (Mature and Adult games still require a verified account). Demos don't use your free hours, and Glint Pass doesn't extend them.",
       "When the demo's time is up, buy the full game to keep playing.",
     ],
   },
@@ -1416,7 +1416,7 @@ export function PlayHelp() {
             </ul>
           </section>
           <p className="play-muted">
-            Still stuck? Email <a href={`mailto:${supportContactEmail}?subject=Foundry%20Play%20Help`}>{supportContactEmail}</a>.
+            Still stuck? Email <a href={`mailto:${supportContactEmail}?subject=Glint%20Help`}>{supportContactEmail}</a>.
           </p>
         </div>
       </div>
@@ -1612,7 +1612,7 @@ export function PlayPassPage() {
 
 /** What Glint Pass means for a creator's free game, said the same way wherever it appears. */
 export const PLAY_PASS_CREATOR_NOTE =
-  "Free games don't earn money from Glint Pass. Glint Pass pays for hosting free games and the tools behind Play. To earn from a game, sell it.";
+  "Free games don't earn money from Glint Pass. Glint Pass pays for hosting free games and the tools behind Glint. To earn from a game, sell it.";
 
 export function PassDetails() {
   return (
@@ -1639,7 +1639,7 @@ export function PassDetails() {
           <tbody>
             <tr><th scope="row">Free games</th><td>15 min / month</td><td>5 hours / month</td><td>Unlimited</td></tr>
             <tr><th scope="row">Cloud saves &amp; leaderboards</th><td>Migrates on sign-in</td><td>Included</td><td>Included</td></tr>
-            <tr><th scope="row">Demos of paid games</th><td>Sign in required</td><td>15 minutes each</td><td>15 minutes each</td></tr>
+            <tr><th scope="row">Demos of paid games</th><td>15 minutes each</td><td>15 minutes each</td><td>15 minutes each</td></tr>
             <tr><th scope="row">Paid games</th><td>Sign in required</td><td>Separate purchase</td><td>Separate purchase</td></tr>
           </tbody>
         </table>

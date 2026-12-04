@@ -94,9 +94,11 @@ it("opens from the avatar without navigating and exposes approved identity, prod
   ).toEqual([
     ["Avery Studio@averyView Profile", "/people/member"],
     ["Workspace", "/workspace"],
+    ["My Store", "/workspace/store"],
     ["Bookmarks", "/workspace/saved"],
     ["My Files", "/workspace/files"],
     ["Your Library", "/workspace/library"],
+    ["Analytics", "/workspace/analytics"],
     ["Billing & Usage", "/workspace/billing"],
     ["Profile & Account", "/workspace/settings"],
     ["Help & Docs", "/help"]
@@ -107,9 +109,11 @@ it("opens from the avatar without navigating and exposes approved identity, prod
 it.each([
   "/people/member",
   "/workspace",
+  "/workspace/store",
   "/workspace/saved",
   "/workspace/files",
   "/workspace/library",
+  "/workspace/analytics",
   "/workspace/billing",
   "/workspace/settings",
   "/help"

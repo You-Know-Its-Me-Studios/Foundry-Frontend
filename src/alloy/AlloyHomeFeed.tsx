@@ -832,7 +832,13 @@ export function HomeRoutes() {
 }
 
 /** Home for signed-out visitors and for members without Alloy access, in Alloy's look. */
-export function AlloyPublicHome({ signedIn }: { signedIn: boolean }) {
+export function AlloyPublicHome({
+  signedIn,
+  verifyRequired = false
+}: {
+  signedIn: boolean;
+  verifyRequired?: boolean;
+}) {
   const location = useLocation();
   // This frame stands in for the Alloy shell, whose scroll restore it would otherwise miss. The
   // page itself scrolls here, so Back returns to the reader's place on the window.
@@ -847,7 +853,14 @@ export function AlloyPublicHome({ signedIn }: { signedIn: boolean }) {
             Powered by Foundry
           </span>
         </Link>
-        {signedIn ? (
+        {verifyRequired ? (
+          <Link
+            className="alloy-primary"
+            to={authenticationPath("/verify-email", "alloy", location.pathname + location.search)}
+          >
+            Verify Email
+          </Link>
+        ) : signedIn ? (
           <Link className="alloy-secondary" to={alloyPath("/alloy/dashboard")}>
             Dashboard
           </Link>

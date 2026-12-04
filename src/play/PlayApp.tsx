@@ -20,17 +20,17 @@ import {
   UsersThree
 } from "@/components/icons";
 import { useApp } from "../app/state";
-import { useTheme, type ThemePreference } from "../app/theme";
+import { setThemePreference, useTheme, type ThemePreference } from "../app/theme";
 import {
   FamilyAccountPortrait,
   FamilyOwnershipLine,
   FamilySwitchProduct
 } from "../components/FamilyAccountCues";
+import { ServiceError } from "../domain/models";
 import { authClient } from "../services/api";
-import { FOUNDRY_ORIGIN, playPath } from "../domain/origins";
+import { foundryUrl, playPath } from "../domain/origins";
 import { authenticationPath } from "../domain/application";
 import { durationLabel, playApi, type PlayMe } from "./api";
-import { kidsApi } from "./kids/api";
 import { GlintWordmark, PlayEmpty, PlayLoader } from "./brand";
 import { AmityHeaderButton, AmityWidgetHost } from "../amity/AmityWidget";
 import { PlaySurface } from "./surface";
@@ -353,26 +353,11 @@ function StudioShell({ children }: { children: React.ReactNode }) {
 
   const profile = me?.signedIn ? me.profile : null;
   const publisherName = profile?.foundryName || profile?.name || account?.email || null;
-  // Isolate Glint Studio's theme switch from Foundry/Alloy's account theme preference.
-  const [studioPref, setStudioPref] = useState<ThemePreference>(() => {
-    try {
-      const saved = window.localStorage.getItem("foundry.play-studio-theme");
-      return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
-    } catch {
-      return "system";
-    }
-  });
+  const studioPref = theme.preference;
+  const resolvedTheme = theme.value === 1 ? "dark" : "light";
   const updateStudioPref = (next: ThemePreference) => {
-    setStudioPref(next);
-    try {
-      window.localStorage.setItem("foundry.play-studio-theme", next);
-    } catch {
-      // Ignore storage errors in private browsing.
-    }
+    setThemePreference(next);
   };
-  const systemDark = typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches;
-  const resolvedTheme =
-    studioPref === "dark" ? "dark" : studioPref === "light" ? "light" : systemDark || theme.value === 1 ? "dark" : "light";
   const studioPath = location.pathname.replace(/^\/play(?=\/)/, "");
   const current =
     STUDIO_DESTINATIONS.find(item => item.to !== "/studio" && studioPath.startsWith(item.to))?.to || "/studio";
@@ -516,8 +501,8 @@ function Footer() {
           <Link to={playPath("/play-pass")}>Glint Pass</Link>
           <Link to={playPath("/studio")}>Publish a game</Link>
           <Link to={playPath("/help")}>Help</Link>
-          <a href={`${FOUNDRY_ORIGIN}/terms`}>Terms</a>
-          <a href={`${FOUNDRY_ORIGIN}/privacy`}>Privacy</a>
+          <a href={foundryUrl("/terms")}>Terms</a>
+          <a href={foundryUrl("/privacy")}>Privacy</a>
         </nav>
       </div>
     </footer>
@@ -554,35 +539,46 @@ export function PlayApp() {
   const isFullscreenPlayer = /\/games\/[^/]+\/play$/.test(location.pathname);
   const isKidsRoute = /^\/(?:play\/)?kids(?:\/|$)/i.test(location.pathname);
   const isStudioRoute = /^\/(?:play\/)?studio(?:\/|$)/i.test(location.pathname);
+  const wasKidsRoute = useRef(isKidsRoute);
 
-  // Enforce Kids Mode boundary in the browser: if an active or paused Kid Session is present,
-  // redirect out of adult Play back into /kids so children cannot browse adult storefronts (H1).
+  // When leaving Glint Kids inside the SPA, refresh /play/me so active/paused kid sessions
+  // or server Kiosk locks redirect back into /kids without polling /play/kids/session on
+  // every adult navigation.
   useEffect(() => {
-    if (isKidsRoute) return;
-    let cancelled = false;
-    void kidsApi
-      .session()
-      .then(s => {
-        if (!cancelled && (s.state === "active" || s.state === "paused")) {
-          navigate(playPath("/kids"), { replace: true });
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [isKidsRoute, location.pathname, navigate]);
+    const leftKids = wasKidsRoute.current && !isKidsRoute;
+    wasKidsRoute.current = isKidsRoute;
+    if (leftKids) reload();
+  }, [isKidsRoute, reload]);
+
+  useEffect(() => {
+    if (!isKidsRoute && (me?.kidsSession === "active" || me?.kidsSession === "paused")) {
+      navigate(playPath("/kids"), { replace: true });
+    }
+  }, [isKidsRoute, me?.kidsSession, navigate]);
 
   useEffect(() => {
     const controller = new AbortController();
     playApi
       .me(controller.signal)
       .then(
-        value => !controller.signal.aborted && setMe(value),
-        () => !controller.signal.aborted && setMe({ signedIn: false })
+        value => {
+          if (controller.signal.aborted) return;
+          setMe(value);
+          if (!isKidsRoute && (value.kidsSession === "active" || value.kidsSession === "paused")) {
+            navigate(playPath("/kids"), { replace: true });
+          }
+        },
+        error => {
+          if (controller.signal.aborted) return;
+          if (!isKidsRoute && error instanceof ServiceError && error.fields?.reason === "kid_mode_locked") {
+            navigate(playPath("/kids"), { replace: true });
+            return;
+          }
+          setMe({ signedIn: false });
+        }
       );
     return () => controller.abort();
-  }, [account?.email, version]);
+  }, [account?.email, version, isKidsRoute, navigate]);
 
   // The document's surface (arcade or Studio) and theme follow the route before paint.
   useLayoutEffect(() => {

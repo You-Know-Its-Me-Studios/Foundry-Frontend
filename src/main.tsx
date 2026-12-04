@@ -155,7 +155,7 @@ const PasswordRecovery = lazyPage(() =>
   import("./pages/Authentication").then(module => ({ default: module.PasswordRecovery }))
 );
 const AccountSettings = lazyPage(() =>
-  import("./pages/Authentication").then(module => ({ default: module.AccountSettings }))
+  import("./pages/AccountSettings").then(module => ({ default: module.AccountSettings }))
 );
 const BusinessCardSettings = lazyPage(() =>
   import("./businessCard/BusinessCardSettings").then(module => ({ default: module.BusinessCardSettings }))
@@ -810,7 +810,7 @@ const applyBranding = (pathname: string, search: string) => {
   ).applyApplicationBranding?.(
     resolveApplication(pathname, search) === "alloy" ? "/alloy/messages" : pathname,
     document,
-    initial ? undefined : onPlay(pathname) ? "Play" : brandedTitle(foundryPageLabel(pathname, search))
+    initial ? undefined : onPlay(pathname) ? "Glint" : brandedTitle(foundryPageLabel(pathname, search))
   );
 };
 applyBranding(router.state.location.pathname, router.state.location.search);

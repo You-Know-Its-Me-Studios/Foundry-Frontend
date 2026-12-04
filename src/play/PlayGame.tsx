@@ -44,7 +44,7 @@ import {
   type PlaySaveMeta,
   type PlayXRay,
 } from "./api";
-import { usePlayMobileScreen } from "./surface";
+import { usePlayMobileScreen, usePlayTouchDevice } from "./surface";
 import { AchievementToast, GameFrame, InviteDialog, MuteIcon, SessionEnded, StageLoader, useGameSession } from "./player";
 import { ControllerModal } from "./ControllerRemapper";
 import { formatBindingLabel, type PlayGamepadActionDef } from "./controller";
@@ -1436,9 +1436,7 @@ export function PlayFullScreen() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toolbarFocused, setToolbarFocused] = useState(false);
   const [chromeVisible, setChromeVisible] = useState(true);
-  const [isCoarsePointer, setIsCoarsePointer] = useState<boolean>(() =>
-    typeof window !== "undefined" ? Boolean(window.matchMedia?.("(pointer: coarse)").matches) : false,
-  );
+  const isCoarsePointer = usePlayTouchDevice();
   const [railOpen, setRailOpen] = useState<boolean>(() =>
     typeof window !== "undefined" ? window.innerWidth >= 860 : true,
   );
@@ -1517,15 +1515,6 @@ export function PlayFullScreen() {
   useEffect(() => {
     void start(mode);
   }, [start, mode]);
-
-  useEffect(() => {
-    const mq = window.matchMedia?.("(pointer: coarse)");
-    if (!mq) return;
-    const sync = () => setIsCoarsePointer(mq.matches);
-    sync();
-    mq.addEventListener?.("change", sync);
-    return () => mq.removeEventListener?.("change", sync);
-  }, []);
 
   useEffect(() => {
     const syncFullscreen = () => {
@@ -1705,8 +1694,8 @@ export function PlayFullScreen() {
                         left: 0,
                         marginTop: "0.4rem",
                         padding: "0.65rem 0.85rem",
-                        background: "var(--play-surface, #121a2f)",
-                        border: "1px solid var(--play-border, rgba(255,255,255,0.16))",
+                        background: "var(--play-panel, #111b31)",
+                        border: "1px solid var(--play-rule, rgba(255,255,255,0.16))",
                         borderRadius: "6px",
                         width: "16rem",
                         zIndex: 20,

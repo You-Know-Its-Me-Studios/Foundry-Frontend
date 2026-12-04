@@ -180,7 +180,7 @@ export function AccountSettings() {
             </section>
             <section className="account-form-section">
               <h2>Appearance</h2>
-              <p className="muted">Choose how Foundry and Alloy look on this device.</p>
+              <p className="muted">Choose how Foundry looks on this device.</p>
               <ThemeToggle />
             </section>
             <ErrorBox error={task.error} />

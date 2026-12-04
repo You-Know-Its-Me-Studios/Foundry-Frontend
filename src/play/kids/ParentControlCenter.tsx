@@ -384,7 +384,7 @@ export function ParentControlCenter() {
     setError(null);
     try {
       const payload = await kidsApi.exportKidData(kid.id);
-      triggerJsonDownload(`foundry-play-kids-${kid.nickname.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-data.json`, payload);
+      triggerJsonDownload(`glint-kids-${kid.nickname.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-data.json`, payload);
       setNotice(`Downloaded complete JSON archive for ${kid.nickname}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not export child data.");
@@ -399,7 +399,7 @@ export function ParentControlCenter() {
       if (downloadFirst) {
         const payload = await kidsApi.exportKidData(deleteTarget.id);
         triggerJsonDownload(
-          `foundry-play-kids-${deleteTarget.nickname.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-final-export.json`,
+          `glint-kids-${deleteTarget.nickname.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-final-export.json`,
           payload,
         );
       }
@@ -439,7 +439,7 @@ export function ParentControlCenter() {
         </header>
         <div className="kids-container">
           <div className="kids-hero">
-            <p className="kids-eyebrow">Parent-Owned Household Graph</p>
+            <p className="kids-eyebrow">Family Household</p>
             <h1>Sign In With Your Parent Foundry Account</h1>
             <p className="kids-muted">
               Kids sub-accounts live strictly inside a verified parent household with zero child emails, zero storefronts,
@@ -478,7 +478,7 @@ export function ParentControlCenter() {
                 <Play size={14} /> Open Kiosk Switcher
               </Link>
               <Link className="kids-btn kids-btn-sm" to={playPath("/")}>
-                <ArrowLeft size={14} /> Adult Play
+                <ArrowLeft size={14} /> Adult Glint
               </Link>
             </>
           )}
@@ -903,7 +903,7 @@ export function ParentControlCenter() {
                         )}
                         <div className="kids-stack" style={{ gap: 8 }}>
                           <span className="kids-muted" style={{ fontSize: "0.84rem" }}>
-                            Open <code>/play/kids/pair</code> on the child&apos;s tablet and tap these 6 icons, or scan the QR code.
+                            Open <code>{playPath("/kids/pair")}</code> on the child&apos;s tablet and tap these 6 icons, or scan the QR code.
                           </span>
                           <button
                             type="button"
@@ -978,7 +978,7 @@ export function ParentControlCenter() {
                   <div className="kids-row">
                     <UsersThree size={22} color="#0f766e" />
                     <div>
-                      <p className="kids-eyebrow">Household-Only Asymmetric Co-Play</p>
+                      <p className="kids-eyebrow">Family Co-Play</p>
                       <h2>Active Family Worlds</h2>
                     </div>
                   </div>
@@ -1002,7 +1002,7 @@ export function ParentControlCenter() {
                           onClick={async () => {
                             try {
                               await kidsApi.parentJoinCoPlayRoom(room.slug, room.code);
-                              setNotice(`Joined ${room.kidNickname || "your child"}'s Co-Play room (${room.code}) as Parent Co-Pilot!`);
+                              setNotice(`Parent Co-Pilot slot reserved for ${room.kidNickname || "your child"}'s room (${room.code}). Open the game on your device to join.`);
                             } catch (err) {
                               setError(err instanceof Error ? err.message : "Could not join Co-Play room.");
                             }
@@ -1017,7 +1017,7 @@ export function ParentControlCenter() {
 
                 <section className="kids-card kids-stack">
                   <div>
-                    <p className="kids-eyebrow">Async Joint Media Engagement</p>
+                    <p className="kids-eyebrow">Parent Notes &amp; Clues</p>
                     <h2>Drop a Parent Breadcrumb</h2>
                     <p className="kids-muted" style={{ fontSize: "0.9rem" }}>
                       Leave a secret quest clue or cheerful note for your child&apos;s next adventure. Delivered in-world by their courier bird.

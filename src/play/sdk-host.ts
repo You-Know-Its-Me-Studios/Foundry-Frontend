@@ -19,6 +19,7 @@ import {
   type PlayGamepadActionDef,
   type PlayManifestGamepadConfig,
 } from "./controller";
+import { detectPlayDeviceClass, isPlayTouchDevice } from "./surface";
 
 export type HostKidContext = {
   sessionId: string;
@@ -83,16 +84,18 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 
 function detectSystemHints(muted: boolean) {
-  const ua = typeof navigator !== "undefined" ? navigator.userAgent : "";
-  const touch = typeof window !== "undefined" && ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0);
-  const mobile = /Android|iPhone|iPod/i.test(ua);
-  const tablet = /iPad|Tablet/i.test(ua);
-  const reducedMotion = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const device = detectPlayDeviceClass();
+  const touch =
+    typeof window !== "undefined" &&
+    ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0 || isPlayTouchDevice());
+  const mobile = device === "mobile";
+  const reducedMotion =
+    typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   return {
-    device: tablet ? "tablet" : mobile ? "mobile" : "desktop",
+    device,
     inputs: {
       touch,
-      mouse: typeof window !== "undefined" ? !window.matchMedia?.("(pointer: coarse)").matches : true,
+      mouse: !isPlayTouchDevice(),
       keyboard: !mobile,
       gamepad: typeof navigator !== "undefined" && typeof navigator.getGamepads === "function",
     },

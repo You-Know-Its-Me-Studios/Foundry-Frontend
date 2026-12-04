@@ -5,7 +5,7 @@ import {
   browserHostname,
   FOUNDRY_ORIGIN
 } from "../domain/origins";
-import { HomeScreen, LiveScreen } from "./AlloyHome";
+import { HomeScreen } from "./AlloyHome";
 import { AlloyPublicHome, HomeFeedPage, HomeProfilePage, HomeThreadPage } from "./AlloyHomeFeed";
 import { isSharePath, shareReturnPath, shareValues } from "./homeShare";
 import { isHomePath, treelessMode, type SpineMode } from "./spineModes";
@@ -146,7 +146,7 @@ function AlloyContent() {
   useLayoutEffect(() => {
     document.documentElement.removeAttribute("data-alloy-startup");
   }, []);
-  const { appLoading, loadError, refresh, mfaChallenge } = useApp();
+  const { appLoading, loadError, refresh, mfaChallenge, account } = useApp();
   const person = usePerson(),
     location = useLocation();
   const moved = foundryDestination(location.pathname);
@@ -161,6 +161,7 @@ function AlloyContent() {
         )}
       </ShellPending>
     );
+  const emailUnverified = !!person && account?.emailVerified === false;
   if (!person && !mfaChallenge && isSharePath(location.pathname))
     return (
       <Navigate
@@ -172,9 +173,9 @@ function AlloyContent() {
         )}
       />
     );
-  if (!person && !mfaChallenge && isHomePath(location.pathname))
-    return <AlloyPublicHome signedIn={false} />;
-  if (!person || mfaChallenge)
+  if ((!person || emailUnverified) && !mfaChallenge && isHomePath(location.pathname))
+    return <AlloyPublicHome signedIn={!!person} verifyRequired={emailUnverified} />;
+  if (!person || mfaChallenge || emailUnverified)
     return (
       <div className="alloy-app alloy-gate" data-surface="alloy">
         <RootFlag name="alloySurface" />
@@ -186,18 +187,30 @@ function AlloyContent() {
         </Link>
         <Empty
           icon={SignIn}
-          title={mfaChallenge ? "Complete Your Sign-in" : "A Place to Make Things Together"}
+          title={
+            emailUnverified
+              ? "Verify Your Email to Open Alloy"
+              : mfaChallenge
+                ? "Complete Your Sign-in"
+                : "A Place to Make Things Together"
+          }
         >
-          <p>Use your Foundry account to open Alloy.</p>
+          <p>
+            {emailUnverified
+              ? "Confirm your email address to unlock Alloy rooms, hubs, and direct messages."
+              : "Use your Foundry account to open Alloy."}
+          </p>
           <Link
             className="alloy-primary"
             to={
-              mfaChallenge
-                ? authenticationPath("/sign-in/mfa", "alloy", location.pathname + location.search)
-                : authenticationPath("/sign-in", "alloy", location.pathname + location.search)
+              emailUnverified
+                ? authenticationPath("/verify-email", "alloy", location.pathname + location.search)
+                : mfaChallenge
+                  ? authenticationPath("/sign-in/mfa", "alloy", location.pathname + location.search)
+                  : authenticationPath("/sign-in", "alloy", location.pathname + location.search)
             }
           >
-            Sign In to Alloy <ArrowUpRight size={18} />
+            {emailUnverified ? "Verify Email" : "Sign In to Alloy"} <ArrowUpRight size={18} />
           </Link>
         </Empty>
       </div>
@@ -1260,7 +1273,6 @@ function Shell() {
                     <Route path="settings/profile" element={<AlloySettings section="profile" />} />
                     <Route path="settings/agents" element={<AlloySettings section="agents" />} />
                     <Route path="invites/:inviteId" element={<InviteScreen />} />
-                    <Route path="live" element={<LiveScreen />} />
                     <Route path="search" element={<SearchScreen />} />
                     <Route
                       path="*"

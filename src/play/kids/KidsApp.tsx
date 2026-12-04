@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, Route, Routes, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -19,9 +19,12 @@ import {
   type KidSessionResponse,
 } from "./api";
 import { KidAvatarBadge, KidSymbolIcon, SYMBOL_META } from "./KidsIcons";
-import { KidsPlayer } from "./KidsPlayer";
-import { ParentControlCenter } from "./ParentControlCenter";
 import "./kids.css";
+
+const KidsPlayer = lazy(() => import("./KidsPlayer").then(module => ({ default: module.KidsPlayer })));
+const ParentControlCenter = lazy(() =>
+  import("./ParentControlCenter").then(module => ({ default: module.ParentControlCenter })),
+);
 
 const PASSCODE_ICONS = ["rocket", "frog", "star", "cloud", "acorn", "whale", "kite", "lantern"];
 const PAIR_ICONS = ["sun", "boat", "owl", "moon", "drum", "leaf", "star", "kite", "frog", "bell", "shell", "spark"];
@@ -238,6 +241,45 @@ function KidsHomeView() {
     );
   }
 
+  const parentGateModal = exitOpen ? (
+    <div className="kids-modal-backdrop" role="dialog" aria-modal="true" aria-label="Parent Gate">
+      <div className="kids-modal kids-stack">
+        <div className="kids-row-between">
+          <h2>Parent Gate</h2>
+          <button type="button" className="kids-btn kids-btn-sm" aria-label="Close" onClick={() => setExitOpen(false)}>
+            <X size={16} />
+          </button>
+        </div>
+        <p className="kids-muted">Enter your Parent Gate PIN to switch profiles, open Parent Controls, or leave Kids Mode.</p>
+        {error && <div className="kids-alert">{error}</div>}
+        <form className="kids-stack" onSubmit={e => void handleExitKidsMode(e)}>
+          <div className="kids-field">
+            <label htmlFor="exit-pin">Parent Gate PIN</label>
+            <input
+              id="exit-pin"
+              className="kids-input"
+              type="password"
+              inputMode="numeric"
+              pattern="[0-9]{4,8}"
+              maxLength={8}
+              value={exitPin}
+              onChange={e => setExitPin(e.target.value.replace(/\D/g, ""))}
+              required
+            />
+          </div>
+          <div className="kids-row">
+            <button type="submit" className="kids-btn kids-btn-primary" disabled={exitBusy}>
+              {exitBusy ? "Checking..." : "Exit Kids Mode"}
+            </button>
+            <button type="button" className="kids-btn" onClick={() => navigate(playPath("/kids/parent"))}>
+              Parent Control Center
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  ) : null;
+
   // 1. Paused-by-Parent state
   if (session?.state === "paused") {
     return (
@@ -259,6 +301,7 @@ function KidsHomeView() {
             </div>
           </div>
         </div>
+        {parentGateModal}
       </div>
     );
   }
@@ -329,44 +372,7 @@ function KidsHomeView() {
           )}
         </div>
 
-        {/* Cryptographic Parent Gate Exit Modal */}
-        {exitOpen && (
-          <div className="kids-modal-backdrop" role="dialog" aria-modal="true" aria-label="Parent Gate">
-            <div className="kids-modal kids-stack">
-              <div className="kids-row-between">
-                <h2>Parent Gate</h2>
-                <button type="button" className="kids-btn kids-btn-sm" aria-label="Close" onClick={() => setExitOpen(false)}>
-                  <X size={16} />
-                </button>
-              </div>
-              <p className="kids-muted">Enter your Parent Gate PIN to switch profiles, open Parent Controls, or leave Kids Mode.</p>
-              <form className="kids-stack" onSubmit={e => void handleExitKidsMode(e)}>
-                <div className="kids-field">
-                  <label htmlFor="exit-pin">Parent Gate PIN</label>
-                  <input
-                    id="exit-pin"
-                    className="kids-input"
-                    type="password"
-                    inputMode="numeric"
-                    pattern="[0-9]{4,8}"
-                    maxLength={8}
-                    value={exitPin}
-                    onChange={e => setExitPin(e.target.value.replace(/\D/g, ""))}
-                    required
-                  />
-                </div>
-                <div className="kids-row">
-                  <button type="submit" className="kids-btn kids-btn-primary" disabled={exitBusy}>
-                    {exitBusy ? "Checking..." : "Exit Kids Mode"}
-                  </button>
-                  <button type="button" className="kids-btn" onClick={() => navigate(playPath("/kids/parent"))}>
-                    Parent Control Center
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        )}
+        {parentGateModal}
       </div>
     );
   }
@@ -430,8 +436,8 @@ function KidsHomeView() {
             <p className="kids-eyebrow">Zero Ads · Zero Dark Patterns · COPPA 2026 Built-In</p>
             <h1>Play That Builds Real Minds</h1>
             <p className="kids-muted" style={{ maxWidth: 680 }}>
-              Glint Kids lives strictly inside a Parent-Owned Household Graph: zero child emails, zero storefronts,
-              100% on-device sensor privacy, Diegetic Bedtime Sunset wind-downs, and 5-Layer Evidence-Centered insights for parents.
+              Glint Kids keeps every child profile inside your family account: no child emails, no storefronts,
+              strict on-device privacy, gentle bedtime wind-downs, and clear learning summaries for parents.
             </p>
             <div className="kids-row" style={{ marginTop: 20 }}>
               {parentSignedIn ? (
@@ -507,13 +513,23 @@ function KidsHomeView() {
 /** Isolated Glint Kids branch (`/play/kids/*` or `glint.joinfoundry.xyz/kids/*`). */
 export function KidsApp() {
   return (
-    <Routes>
-      <Route index element={<KidsHomeView />} />
-      <Route path="pair" element={<MagicPairScreen />} />
-      <Route path="parent" element={<ParentControlCenter />} />
-      <Route path="play/:slug" element={<KidsPlayer />} />
-      <Route path="*" element={<KidsHomeView />} />
-    </Routes>
+    <Suspense
+      fallback={
+        <div className="kids-shell">
+          <div className="kids-container">
+            <div className="kids-card">Opening Glint Kids...</div>
+          </div>
+        </div>
+      }
+    >
+      <Routes>
+        <Route index element={<KidsHomeView />} />
+        <Route path="pair" element={<MagicPairScreen />} />
+        <Route path="parent" element={<ParentControlCenter />} />
+        <Route path="play/:slug" element={<KidsPlayer />} />
+        <Route path="*" element={<KidsHomeView />} />
+      </Routes>
+    </Suspense>
   );
 }
 export default KidsApp;

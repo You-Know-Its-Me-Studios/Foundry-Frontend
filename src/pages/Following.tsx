@@ -1,53 +1,11 @@
 import { PageNavigation } from "../components/PageNavigation";
 import { useState } from "react";
-import { ScopedData } from "../app/data";
-import { ActivityTimeline } from "../components/ActivityTimeline";
 import { Link } from "../components/ApplicationNavigation";
-import { useApp, usePerson, useTask } from "../app/state";
+import { usePerson, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices as market } from "../services/marketplace";
 import { DataState } from "../components/ExpansionUI";
 import { ErrorBox } from "../components/ui";
-
-export function FollowingActivity() {
-  return (
-    <ScopedData scope="library" query={{ collection: "activity", pageSize: 5 }}>
-      <FollowingActivityBody />
-    </ScopedData>
-  );
-}
-function FollowingActivityBody() {
-  const { data } = useApp();
-  const releases = data.notifications
-    .filter(n => n.kind === "updates" && n.id.startsWith("market:"))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 5);
-  return (
-    <section className="mt operational-section">
-      <div className="section-heading">
-        <h2>Creator Releases</h2>
-        <Link className="text-link" to="/workspace/saved?tab=following">
-          Manage Following
-        </Link>
-      </div>
-      {!releases.length && (
-        <p className="muted">New releases from creators you follow appear here.</p>
-      )}
-      <ActivityTimeline
-        entries={[
-          ...releases.map(n => ({
-            id: `release:${n.id}`,
-            at: n.createdAt,
-            title: n.title,
-            body: n.body,
-            label: "Release",
-            href: n.href
-          }))
-        ]}
-      />
-    </section>
-  );
-}
 
 export function FollowingCreators() {
   const person = usePerson()!,

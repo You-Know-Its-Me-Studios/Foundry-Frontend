@@ -97,7 +97,7 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
     apply("/play", document);
     expect(document.documentElement.dataset.surface).toBe("play");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(document.title).toBe("Foundry Play");
+    expect(document.title).toBe("Glint");
     expect(localStorage.getItem("foundry-theme")).toBe("light");
     expect(localStorage.getItem("alloy-theme")).toBe("dark");
     expect(localStorage.getItem("play-studio-theme")).toBe("light");
@@ -147,7 +147,7 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
 
     expect(host.textContent).toContain("You don't have access to this Studio page");
     expect(host.textContent).toContain("Switch account");
-    expect(host.textContent).toContain("Back to Play");
+    expect(host.textContent).toContain("Back to Glint");
     expect(host.textContent).not.toContain("secret-game-id");
   });
 
@@ -225,8 +225,8 @@ describe("Brand Architecture surface isolation and Play Studio release safety", 
     expect(dialog).not.toBeNull();
     expect(dialog?.textContent).toContain("Neon Drift");
     expect(dialog?.textContent).toContain("Build 4");
-    expect(dialog?.textContent).toContain("Public on Foundry Play");
+    expect(dialog?.textContent).toContain("Public on Glint");
     expect(dialog?.querySelectorAll(".play-button-accent").length).toBe(1);
-    expect(dialog?.querySelector(".play-button-accent")?.textContent).toContain("Publish to Foundry Play");
+    expect(dialog?.querySelector(".play-button-accent")?.textContent).toContain("Publish to Glint");
   });
 });

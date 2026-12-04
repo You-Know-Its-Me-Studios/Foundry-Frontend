@@ -23,6 +23,7 @@ import {
   Notebook,
   ShieldCheck,
   Signature,
+  Sparkle,
   Storefront,
   UserCircle,
   Wallet,
@@ -426,6 +427,7 @@ const accountIcons: Record<string, Icon> = {
   "/workspace/agreements": Signature,
   "/workspace/notifications/preferences": Bell,
   "/workspace/billing": Wallet,
+  "/workspace/agents": Sparkle,
   "/workspace/publishing": Notebook
 };
 /** Keeps the current link of a scrolling line in view without moving focus. */

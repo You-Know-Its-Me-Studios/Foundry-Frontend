@@ -556,7 +556,7 @@ export type ErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "PERMISSION"
-  | "SIMULATED"
+  | "UNEXPECTED"
   | "STORAGE";
 export class ServiceError extends Error {
   constructor(

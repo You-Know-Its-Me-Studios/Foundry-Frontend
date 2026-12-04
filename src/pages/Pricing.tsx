@@ -88,7 +88,7 @@ function SellerFeeCalculator({
           <h2 id="fee-calculator-heading">See when Plus or Pro pays for itself</h2>
           <p className="muted">
             Estimate monthly paid sales across Marketplace products, courses, sessions, and Foundry
-            Play games. Excludes standard Stripe card processing fees.
+            Glint games. Excludes standard Stripe card processing fees.
           </p>
         </div>
         {(plusBreakEven !== null || proVsPlusBreakEven !== null) && (
@@ -230,11 +230,11 @@ export function Pricing() {
             : `${plan.amityCredits.toLocaleString()} Amity AI credits per month (Fast & Deep modes${amityPending ? ", coming soon" : ""})`
         ]
       : []),
-    `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses, Marketplace, and Play`,
+    `${plan.storageBytes / 1e9} GB shared storage across Foundry, Alloy, courses, Marketplace, and Glint`,
     plan.paidProducts === null
       ? "Unlimited active paid products (free items always unlimited)"
       : `${plan.paidProducts} active paid products (free items always unlimited)`,
-    `${plan.productCommissionBps / 100}% Foundry fee on paid products, courses, sessions, and Play games`
+    `${plan.productCommissionBps / 100}% Foundry fee on paid products, courses, sessions, and Glint games`
   ];
 
   const comparison =
@@ -328,7 +328,7 @@ export function Pricing() {
         {
           id: "storage",
           label: "Shared storage",
-          note: "Foundry, Alloy, courses, Marketplace, and Play",
+          note: "Foundry, Alloy, courses, Marketplace, and Glint",
           value: (plan: MembershipBenefits) => `${plan.storageBytes / 1e9} GB`
         },
         {
@@ -341,7 +341,7 @@ export function Pricing() {
         {
           id: "platform-fee",
           label: "Foundry platform fee",
-          note: "Marketplace products, courses, sessions, and Play games",
+          note: "Marketplace products, courses, sessions, and Glint games",
           value: (plan: MembershipBenefits) => `${plan.productCommissionBps / 100}%`
         }
       ]
@@ -398,7 +398,7 @@ export function Pricing() {
     <PageFrame className="pricing-page commerce-pricing-page">
       <BrowseHeader
         title="Foundry memberships"
-        body="One membership for Foundry, Alloy, courses, Marketplace, and Play. Start free, and invite hired collaborators into your Project Hub at $0 per extra seat."
+        body="One membership for Foundry, Alloy, courses, Marketplace, and Glint. Start free, and invite hired collaborators into your Project Hub at $0 per extra seat."
       />
       <DataState
         variant="page"
@@ -753,7 +753,7 @@ export function Pricing() {
                         <small>one time</small>
                       </div>
                       <p className="commerce-plan-purpose">
-                        One-time top-up for extra Amity AI replies across Alloy, Foundry, and Play
+                        One-time top-up for extra Amity AI replies across Alloy, Foundry, and Glint
                         Studio ({`$${(pack.amount / 100 / pack.credits).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}/credit`}).
                         Credits never expire while Amity AI is active and are refunded pro-rata if
                         the service winds down.
@@ -814,7 +814,7 @@ export function Pricing() {
                   <summary>How does shared storage work?</summary>
                   <p>
                     Storage is shared across Foundry, Alloy, courses, Marketplace, and Foundry
-                    Play. When you publish a newer version of a Marketplace product and choose
+                    Glint. When you publish a newer version of a Marketplace product and choose
                     Replace Previous Release, old files stop counting toward your storage limit.
                   </p>
                 </details>

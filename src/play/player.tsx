@@ -13,6 +13,7 @@ import {
   type PlaySaveConflict,
 } from "./api";
 import { isPlayMobileScreen } from "./surface";
+import "./play.css";
 import {
   createPlaySdkHost,
   type HostPlayerIdentity,

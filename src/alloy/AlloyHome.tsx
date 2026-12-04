@@ -8,11 +8,8 @@ import { useAction, useAlloy, useResource } from "./state";
 import { alloyApi } from "./api";
 import { directConversations } from "./conversations";
 import {
-  Empty,
   ErrorNotice,
   Loading,
-  PageTitle,
-  ConversationCard,
   ConversationRow,
   ConversationAvatar,
   Status
@@ -369,28 +366,6 @@ export function HomeScreen() {
           </section>
         </aside>
       </div>
-    </div>
-  );
-}
-
-export function LiveScreen() {
-  const { home, loading } = useAlloy();
-  if (loading && !home) return <Loading page label="Opening Live…" />;
-  return (
-    <div className="alloy-page">
-      <PageTitle title="Live" />
-      <p className="alloy-lede">Voice, video, and screen sharing are not available yet.</p>
-      {home?.conversations.length ? (
-        <div className="alloy-card-grid">
-          {home.conversations.map(c => (
-            <ConversationCard key={c.id} conversation={c} />
-          ))}
-        </div>
-      ) : (
-        <Empty icon={ChatCircle} title="Your Conversations Will Appear Here">
-          <Link to={alloyPath("/alloy/messages")}>Start a Conversation</Link>
-        </Empty>
-      )}
     </div>
   );
 }

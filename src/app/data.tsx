@@ -281,7 +281,7 @@ function routeQuery(
     };
   }
   if (parts[0] !== "workspace") return undefined;
-  if (parts.length === 1) return { scope: "workspace-projects", query: { pageSize: 4 } };
+  if (parts.length === 1) return undefined;
   if (parts[1] === "analytics")
     return { scope: "workspace-projects", query: { ...query, collection: "owned" } };
   if (parts[1] === "projects")

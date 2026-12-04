@@ -50,9 +50,9 @@ function ProfileForm() {
       await updateProfile({ name: normalized });
       setName(normalized);
       reload();
-      toast("Your Play display name was saved.");
+      toast("Your Glint display name was saved.");
     } catch (failure) {
-      setError(failure instanceof ServiceError && failure.fields.name ? failure.fields.name : failure instanceof Error ? failure.message : "Your Play display name didn't save. Try again.");
+      setError(failure instanceof ServiceError && failure.fields.name ? failure.fields.name : failure instanceof Error ? failure.message : "Your Glint display name didn't save. Try again.");
     } finally {
       setBusy(false);
     }
@@ -60,7 +60,7 @@ function ProfileForm() {
   return (
     <section className="play-card play-profile-form" id="profile" aria-label="Profile">
       <h2>Profile</h2>
-      <p className="play-muted">Your Play display name appears across Play, separate from your Foundry and Alloy name. Your profile photo is shared across Play, Foundry, and Alloy.</p>
+      <p className="play-muted">Your Glint display name appears across Glint, separate from your Foundry and Alloy name. Your profile photo is shared across Glint, Foundry, and Alloy.</p>
       <ProfilePhotoField
         profile={{ ...person, name: currentPlayName }}
         actionLabel="Change Photo"
@@ -80,18 +80,18 @@ function ProfileForm() {
       />
       <form onSubmit={submit} noValidate>
         <label className="play-field">
-          <span>Play display name</span>
+          <span>Glint display name</span>
           <input value={name} minLength={2} maxLength={40} required autoComplete="nickname" aria-invalid={!!error} onChange={event => { setName(event.target.value); setError(""); }} />
         </label>
         {foundryName && (
           <p className="play-muted">
             {hasCustomPlayName
               ? `Separate from your Foundry and Alloy name (${foundryName}).`
-              : `Using your Foundry and Alloy name (${foundryName}) until you save a separate Play name.`}
+              : `Using your Foundry and Alloy name (${foundryName}) until you save a separate Glint name.`}
           </p>
         )}
         {error && <p className="play-form-error" role="alert">{error}</p>}
-        <button type="submit" className="play-button play-button-accent" disabled={busy || uploading || normalized.length < 2 || unchanged}>Save Play name</button>
+        <button type="submit" className="play-button play-button-accent" disabled={busy || uploading || normalized.length < 2 || unchanged}>Save Glint name</button>
       </form>
     </section>
   );

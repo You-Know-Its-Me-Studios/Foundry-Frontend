@@ -720,7 +720,7 @@ export function useTask() {
         e instanceof ServiceError
           ? e
           : new ServiceError(
-              "SIMULATED",
+              "UNEXPECTED",
               e instanceof Error ? e.message : "The action failed. Please retry."
             )
       );
