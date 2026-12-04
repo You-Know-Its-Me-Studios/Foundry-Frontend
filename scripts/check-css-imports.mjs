@@ -224,4 +224,46 @@ if (findings.size) {
   console.error("\nImport the stylesheet in the component that uses the class.");
   process.exit(1);
 }
-console.log(`CSS imports OK (${totalChecked} bundle checks across ${rootEntries.length} surface entries).`);
+
+// Verify heavy/quarantined modules never enter initial surface entry closures,
+// and KidsPlayer never pulls in ParentControlCenter or qrcode.
+const FORBIDDEN_INITIAL = [
+  "alloy/homeCode.ts",
+  "alloy/ModelTurntable.tsx",
+  "member-tools/resume/pdf.ts",
+  "play/kids/ParentControlCenter.tsx",
+  "play/kids/KidsPlayer.tsx",
+  "play/PlayStudio.tsx",
+  "play/PlayGame.tsx"
+];
+const isolationViolations = [];
+for (const rootEntry of rootEntries) {
+  const initialClosure = new Set([...closure(rootEntry)].map(relative));
+  for (const banned of FORBIDDEN_INITIAL) {
+    if (initialClosure.has(banned)) {
+      isolationViolations.push(`${relative(rootEntry)} statically imports isolated module ${banned}`);
+    }
+  }
+}
+const kidsPlayerPath = path.join(src, "play", "kids", "KidsPlayer.tsx");
+if (fs.existsSync(kidsPlayerPath)) {
+  const kidsPlayerClosure = new Set([...closure(kidsPlayerPath)].map(relative));
+  if (kidsPlayerClosure.has("play/kids/ParentControlCenter.tsx")) {
+    isolationViolations.push("play/kids/KidsPlayer.tsx statically imports play/kids/ParentControlCenter.tsx");
+  }
+}
+const parentControlPath = path.join(src, "play", "kids", "ParentControlCenter.tsx");
+if (fs.existsSync(parentControlPath)) {
+  const parentCode = stripComments(fs.readFileSync(parentControlPath, "utf8"));
+  if (/^\s*import\s+[^;]*["']qrcode["']/m.test(parentCode)) {
+    isolationViolations.push("play/kids/ParentControlCenter.tsx eagerly imports qrcode instead of lazy dynamic import()");
+  }
+}
+if (isolationViolations.length) {
+  console.error("Surface/bundle isolation violations:\n");
+  for (const violation of isolationViolations) console.error(`  - ${violation}`);
+  process.exit(1);
+}
+console.log(
+  `CSS imports & surface isolation OK (${totalChecked} bundle checks across ${rootEntries.length} surface entries).`
+);

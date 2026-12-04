@@ -223,7 +223,7 @@ export function KidsPlayer() {
 
   if (pausedByParent) {
     return (
-      <div className="kids-shell" data-phase="tuck_in">
+      <div className="kids-shell" data-surface="kids" data-theme="light" data-phase="tuck_in">
         <div className="kids-container">
           <div className="kids-hero" style={{ textAlign: "center" }}>
             <Sparkle size={42} color="#facc15" />
@@ -242,7 +242,7 @@ export function KidsPlayer() {
 
   if (tuckInReplay !== null) {
     return (
-      <div className="kids-shell" data-phase="tuck_in">
+      <div className="kids-shell" data-surface="kids" data-theme="light" data-phase="tuck_in">
         <div className="kids-container">
           <div className="kids-hero">
             <p className="kids-eyebrow">Bedtime Sunset Complete</p>
@@ -277,7 +277,7 @@ export function KidsPlayer() {
 
   if (error) {
     return (
-      <div className="kids-shell">
+      <div className="kids-shell" data-surface="kids" data-theme="light">
         <div className="kids-container">
           <div className="kids-card">
             <h2>Adventure Unavailable</h2>
@@ -295,7 +295,7 @@ export function KidsPlayer() {
 
   const phase = windDown?.phase || "active";
   return (
-    <div className="kids-shell kids-player-wrap" data-phase={phase}>
+    <div className="kids-shell kids-player-wrap" data-surface="kids" data-theme="light" data-phase={phase}>
       <div className="kids-player-bar">
         <div className="kids-row">
           <button type="button" className="kids-btn kids-btn-sm" onClick={() => void handleBackToShelf()}>

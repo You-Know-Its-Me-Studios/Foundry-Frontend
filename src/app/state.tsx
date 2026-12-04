@@ -54,6 +54,13 @@ export interface AppState {
   toast: (message: string) => void;
 }
 export const AppContext = createContext<AppState | null>(null);
+/** Scoped route/related view data, provided without shadowing AppContext.Provider. */
+export const ViewDataContext = createContext<ViewData | null>(null);
+/** Route-scoped refresh/act overrides from ScopedData, keeping AppContext single-root. */
+export const ScopedAppOverridesContext = createContext<{
+  refresh?: () => Promise<void>;
+  act?: AppState["act"];
+} | null>(null);
 /** The unread count changes often and only the notification menu shows it, so it has its own
  * context and an update never re-renders the rest of the app. */
 export interface NotificationSummaryState {
@@ -685,22 +692,54 @@ export function AppProvider({
   );
   return (
     <AppContext.Provider value={value}>
-      <NotificationSummaryContext.Provider value={summary}>
-        {children}
-        <div className={`toast ${notice ? "visible" : ""}`} role="status">
-          {notice}
-        </div>
-      </NotificationSummaryContext.Provider>
+      <ViewDataContext.Provider value={value.data}>
+        <NotificationSummaryContext.Provider value={summary}>
+          {children}
+          <div className={`toast ${notice ? "visible" : ""}`} role="status">
+            {notice}
+          </div>
+        </NotificationSummaryContext.Provider>
+      </ViewDataContext.Provider>
     </AppContext.Provider>
   );
 }
 export function useApp() {
   const c = useContext(AppContext);
   if (!c) throw new Error("AppProvider is missing");
-  return c;
+  const scopedData = useContext(ViewDataContext);
+  const overrides = useContext(ScopedAppOverridesContext);
+  const data = scopedData ?? c.data;
+  const refresh = overrides?.refresh ?? c.refresh;
+  const act = overrides?.act ?? c.act;
+  return useMemo(
+    () => (data === c.data && refresh === c.refresh && act === c.act ? c : { ...c, data, refresh, act }),
+    [c, data, refresh, act]
+  );
+}
+/** Explicit typed hook for reading the current route/merged ViewData without subscribing to unrelated shell actions. */
+export function useViewData(): ViewData {
+  const scoped = useContext(ViewDataContext);
+  const app = useContext(AppContext);
+  if (scoped) return scoped;
+  if (!app) throw new Error("AppProvider is missing");
+  return app.data;
+}
+/** Explicit typed hook for reading only the authenticated account/loading state without re-rendering on route data updates. */
+export function useSessionAccount() {
+  const app = useContext(AppContext);
+  if (!app) throw new Error("AppProvider is missing");
+  return { account: app.account, appLoading: app.appLoading, application: app.application };
+}
+export function useProfile(profileId?: string | null) {
+  const data = useViewData();
+  return profileId ? data.profiles.find(p => p.id === profileId) : undefined;
+}
+export function useProject(projectId?: string | null) {
+  const data = useViewData();
+  return projectId ? data.projects.find(p => p.id === projectId) : undefined;
 }
 export function usePerson() {
-  const { data } = useApp();
+  const data = useViewData();
   return data.profiles.find(p => p.id === data.session.profileId);
 }
 export function useTask() {

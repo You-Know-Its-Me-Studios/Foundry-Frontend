@@ -6,7 +6,13 @@ import { useNavigate } from "../components/ApplicationNavigation";
 import type { ViewData } from "../domain/models";
 import { readData, type DataPage, type DataQuery, type DataScope, type ScopedView } from "../services/data";
 import { workspaceServices } from "../services/workspace";
-import { AppContext, useApp, WorkspaceSummaryContext } from "./state";
+import {
+  ScopedAppOverridesContext,
+  useApp,
+  useViewData,
+  ViewDataContext,
+  WorkspaceSummaryContext
+} from "./state";
 import { useExpansion } from "./expansion";
 import { PageLoader } from "../components/loading/Loaders";
 import type { PageResourceCache } from "./resources";
@@ -171,7 +177,7 @@ export function ScopedData({
     },
     [toast]
   );
-  const value = useMemo(() => ({ ...app, data, refresh, act }), [app, data, refresh, act]);
+  const overrides = useMemo(() => ({ refresh, act }), [refresh, act]);
   const loading = active && !scoped && (appLoading || state.loading),
     refreshing = active && scoped !== undefined && state.refreshing;
   const error = active ? state.error : undefined,
@@ -192,26 +198,28 @@ export function ScopedData({
     [loading, refreshing, scoped, error, refresh, pages, counts, resolvedProfile]
   );
   return (
-    <AppContext.Provider value={value}>
-      <DataContext.Provider value={route}>
-        {wait && active && !scoped ? (
-          <div className="container section" aria-busy={state.loading}>
-            {state.error ? (
-              <p role="alert">{state.error.message}</p>
-            ) : (
-              <PageLoader label="Loading page…" />
-            )}
-            {state.error && (
-              <button className="button subtle" onClick={() => void state.refresh()}>
-                Retry
-              </button>
-            )}
-          </div>
-        ) : (
-          children
-        )}
-      </DataContext.Provider>
-    </AppContext.Provider>
+    <ViewDataContext.Provider value={data}>
+      <ScopedAppOverridesContext.Provider value={overrides}>
+        <DataContext.Provider value={route}>
+          {wait && active && !scoped ? (
+            <div className="container section" aria-busy={state.loading}>
+              {state.error ? (
+                <p role="alert">{state.error.message}</p>
+              ) : (
+                <PageLoader label="Loading page…" />
+              )}
+              {state.error && (
+                <button className="button subtle" onClick={() => void state.refresh()}>
+                  Retry
+                </button>
+              )}
+            </div>
+          ) : (
+            children
+          )}
+        </DataContext.Provider>
+      </ScopedAppOverridesContext.Provider>
+    </ViewDataContext.Provider>
   );
 }
 
@@ -223,10 +231,10 @@ export function RelatedData({
   related?: Partial<ViewData>;
   children: ReactNode;
 }) {
-  const app = useApp(),
-    data = useMemo(() => mergeView(app.data, related), [app.data, related]);
-  const value = useMemo(() => ({ ...app, data }), [app, data]);
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  const base = useViewData(),
+    data = useMemo(() => mergeView(base, related), [base, related]);
+  if (!related) return <>{children}</>;
+  return <ViewDataContext.Provider value={data}>{children}</ViewDataContext.Provider>;
 }
 
 const SAFE_ROUTE_ID = /^[a-zA-Z0-9_-]{1,100}$/;

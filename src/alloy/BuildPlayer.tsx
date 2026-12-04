@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowClockwise, ArrowsOut, MapPin, Play } from "@/components/icons";
+import { ArrowClockwise, ArrowsOut, ArrowUpRight, GameController, MapPin, Play } from "@/components/icons";
+import { playUrl } from "../domain/origins";
 import { alloyApi, type Anchor, type Annotation, type ArtifactVersion } from "./api";
 import { errorText, formatBytes, useAction } from "./state";
 import { ErrorNotice } from "./ui";
@@ -53,6 +54,9 @@ export function BuildPlayer({
       : []
   );
   const build = version.metadata?.build;
+  const promoteHref = build
+    ? playUrl(`/studio?promoteArtifact=${encodeURIComponent(artifactId)}&version=${encodeURIComponent(version.id)}`)
+    : undefined;
   const controls = link && (
     <div className={styles.buildControls}>
       {canObserve && (
@@ -79,6 +83,18 @@ export function BuildPlayer({
         <ArrowsOut size={17} />
         {fullscreen.active ? "Exit Fullscreen" : "Fullscreen"}
       </button>
+      {promoteHref && (
+        <a
+          className="alloy-secondary"
+          href={promoteHref}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <GameController size={17} aria-hidden="true" />
+          Promote to Glint Studio
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      )}
     </div>
   );
   return (
@@ -108,15 +124,29 @@ export function BuildPlayer({
           />
         ) : (
           <div className={styles.buildStart}>
-            <button
-              type="button"
-              className="alloy-primary"
-              disabled={opening.pending}
-              onClick={open}
-            >
-              <Play size={18} weight="fill" />
-              {opening.pending ? "Opening Build…" : "Play Build"}
-            </button>
+            <div className={styles.buildControls}>
+              <button
+                type="button"
+                className="alloy-primary"
+                disabled={opening.pending || !build}
+                onClick={open}
+              >
+                <Play size={18} weight="fill" />
+                {opening.pending ? "Opening Build…" : "Play Build"}
+              </button>
+              {promoteHref && (
+                <a
+                  className="alloy-secondary"
+                  href={promoteHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <GameController size={17} aria-hidden="true" />
+                  Promote to Glint Studio
+                  <ArrowUpRight size={15} aria-hidden="true" />
+                </a>
+              )}
+            </div>
             <p className="alloy-muted">
               {build
                 ? `${build.fileCount.toLocaleString()} ${build.fileCount === 1 ? "file" : "files"} · ${formatBytes(build.bytes)} · starts at ${build.entry}`

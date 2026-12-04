@@ -114,13 +114,12 @@ export function useSignIn() {
   );
 }
 
-/** Glint Studio's destinations. Releases also covers every game sheet under it. */
+/** Glint Studio's destinations. Releases also covers every game sheet (including per-game Manuals). */
 const STUDIO_DESTINATIONS = [
   { to: "/studio", label: "Releases" },
   { to: "/studio/orders", label: "Orders" },
   { to: "/studio/payouts", label: "Payouts" },
-  { to: "/studio/storage", label: "Storage" },
-  { to: "/studio/docs", label: "Docs" }
+  { to: "/studio/storage", label: "Storage" }
 ] as const;
 
 /** The arcade's top edge: the mark, search, free time left and notices. Destinations live in the dock. */

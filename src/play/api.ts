@@ -429,11 +429,35 @@ export type StudioPayouts = {
     identity: { complete: boolean };
   };
 };
+export type StudioAlloyBuildSummary = {
+  artifactId: string;
+  versionId: string;
+  title: string;
+  version: number;
+  notes: string;
+  fileName: string;
+  size: number;
+  fileCount: number;
+  bytes: number;
+  entry: string;
+  createdAt: string;
+};
 const studio = (path: string) => `/play/studio${path}`;
 export const studioApi = {
   games: () => request<{ items: PlayGame[] }>(studio("/games")),
   create: (title: string) => request<StudioGame>(studio("/games"), "POST", { title }),
   game: (gameId: string) => request<StudioGame>(studio(`/games/${id(gameId)}`)),
+  alloyBuild: (artifactId: string, versionId: string) =>
+    request<StudioAlloyBuildSummary>(studio(`/alloy-builds/${id(artifactId)}/${id(versionId)}`)),
+  importAlloyBuild: (
+    gameId: string,
+    input: { artifactId: string; versionId: string; slot?: "build" | "demo"; contentChanged?: boolean; notes?: string },
+  ) =>
+    request<{ upload: { id: string; state: string }; studio: StudioGame }>(
+      studio(`/games/${id(gameId)}/import-alloy-build`),
+      "POST",
+      input,
+    ),
   update: (gameId: string, input: StudioGameInput) => request<StudioGame>(studio(`/games/${id(gameId)}`), "PATCH", input),
   rate: (gameId: string, input: RatingAnswersInput) => request<StudioGame>(studio(`/games/${id(gameId)}/rating`), "POST", input),
   seller: (gameId: string, input: { supportEmail: string; sellerDisclosure: string }) => request<StudioGame>(studio(`/games/${id(gameId)}/seller`), "PUT", input),

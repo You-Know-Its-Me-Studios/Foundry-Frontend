@@ -1,0 +1,238 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowLeft, LockSimple } from "@/components/icons";
+import { clockLabel, dollars, durationLabel } from "../api";
+import { AchievementToast, GameFrame, InviteDialog, StageLoader, type useGameSession } from "../player";
+import { ControllerModal } from "../ControllerRemapper";
+
+export async function shareOrCopy(url: string, title: string): Promise<"shared" | "copied" | "failed"> {
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title, url });
+      return "shared";
+    } catch {
+      // User cancelled or share unavailable; fall back to clipboard copy.
+    }
+  }
+  if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      return "copied";
+    } catch {
+      return "failed";
+    }
+  }
+  return "failed";
+}
+
+/** Persistent outer frame shown outside the game viewport when previewing a Studio draft. */
+export function PreviewFrameBanner({ buildLabel, studioHref }: { buildLabel: string; studioHref: string }) {
+  return (
+    <div className="play-preview-banner" role="status">
+      <div className="play-preview-banner-info">
+        <span className="play-neutral-pill">
+          <LockSimple size={14} aria-hidden="true" />
+          Private preview · {buildLabel}
+        </span>
+        <span className="play-muted">Purchases disabled in preview</span>
+      </div>
+      <Link className="play-button play-button-small" to={studioHref}>
+        <ArrowLeft size={15} aria-hidden="true" />
+        Return to Glint Studio
+      </Link>
+    </div>
+  );
+}
+
+/** Shared meter timer, low-time threshold notice, and free-time refill popover used in both inline and fullscreen players. */
+export function MeterStatusControl({
+  session,
+  onBuy,
+}: {
+  session: ReturnType<typeof useGameSession>;
+  onBuy?: () => void;
+}) {
+  const [refillOpen, setRefillOpen] = useState(false);
+  const { launch, meter } = session;
+  if (!launch || !meter) return null;
+
+  const thresholdNotice = (() => {
+    if (meter.kind === "demo") {
+      if (meter.remaining <= 60) return "Under 1 minute left in this demo · saving checkpoint soon";
+      if (meter.remaining <= 180) return `${Math.ceil(meter.remaining / 60)} minutes left in this demo`;
+    }
+    if (meter.kind === "free") {
+      if (meter.remaining <= 60) return "Under 1 minute of free play left · saving checkpoint soon";
+      if (meter.remaining <= 1800) return `${Math.ceil(meter.remaining / 60)} minutes of free play left this month`;
+    }
+    return null;
+  })();
+
+  return (
+    <>
+      {meter.kind === "demo" && (
+        <>
+          <span className="play-timer play-num" aria-label="Demo time left">
+            Demo {clockLabel(meter.remaining)}
+          </span>
+          {onBuy && (
+            <button type="button" className="play-button play-button-small play-button-accent" onClick={onBuy}>
+              {launch.price && launch.price > 0 ? `Buy · ${dollars(launch.price)} once` : "Buy full game"}
+            </button>
+          )}
+        </>
+      )}
+      {meter.kind === "free" && (
+        <span className="play-refill-wrap">
+          <span className="play-num play-muted" aria-label="Free time left">
+            {durationLabel(meter.remaining)} free
+          </span>
+          <button
+            type="button"
+            className="play-link-button play-refill-trigger"
+            aria-expanded={refillOpen}
+            onClick={() => setRefillOpen(v => !v)}
+          >
+            When does this refill?
+          </button>
+          {refillOpen && (
+            <div className="play-refill-popover" role="status">
+              {meter.guest
+                ? "Guests get 15 minutes free. Sign in with a free verified account for 5 hours every month."
+                : `Refills ${new Date(meter.resetsAt).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })} (1st of each month UTC).`}
+            </div>
+          )}
+        </span>
+      )}
+      {thresholdNotice && (
+        <span className="play-timer play-threshold-notice" role="status" aria-live="polite">
+          {thresholdNotice}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * Single authoritative game canvas + session overlay stack shared by both inline PlayerStage
+ * and PlayFullScreen so neither playback mode ever silently drops save recovery, conflict
+ * resolution, session-superseded handling, controller remapping, or invites.
+ */
+export function GameSessionViewport({
+  slug,
+  title,
+  session,
+  signedIn,
+  onResume,
+  onLeave,
+  leaveLabel,
+  leaveHref,
+}: {
+  slug: string;
+  title: string;
+  session: ReturnType<typeof useGameSession>;
+  signedIn: boolean;
+  onResume: () => void;
+  onLeave?: () => void;
+  leaveLabel: string;
+  leaveHref?: string;
+}) {
+  const [conflictBusy, setConflictBusy] = useState(false);
+  const { launch } = session;
+  if (!launch) return null;
+
+  return (
+    <>
+      <GameFrame launch={launch} title={title} frame={session.frame} onLoad={session.onFrameLoad} />
+      <StageLoader progress={session.loadingProgress} visible={!session.gameReady} />
+      <AchievementToast achievement={session.achievementToast} />
+      <InviteDialog invite={session.roomInvite} onClose={session.dismissInvite} />
+      <ControllerModal
+        open={session.controllerOpen}
+        slug={slug}
+        gameTitle={title}
+        actions={session.gamepadActions}
+        settings={session.controllerSettings}
+        saving={session.controllerSaving}
+        signedIn={signedIn}
+        onChange={session.updateControllerSettings}
+        onClose={session.closeController}
+      />
+      {session.superseded && (
+        <div className="play-invite-backdrop" role="dialog" aria-modal="true" aria-label="Session paused">
+          <div className="play-invite-modal">
+            <h3>Session active in another tab</h3>
+            <p className="play-muted">
+              This game was opened in another tab or device, so this tab was paused to prevent double-counting your time.
+            </p>
+            <div className="play-actions">
+              <button type="button" className="play-button play-button-accent" onClick={onResume}>
+                Resume here
+              </button>
+              {leaveHref ? (
+                <a className="play-button" href={leaveHref}>
+                  {leaveLabel}
+                </a>
+              ) : onLeave ? (
+                <button type="button" className="play-button" onClick={onLeave}>
+                  {leaveLabel}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      )}
+      {session.saveRetryState && (
+        <div className="play-invite-backdrop" role="dialog" aria-modal="true" aria-label="Save failed">
+          <div className="play-invite-modal">
+            <h3>Could not confirm cloud save</h3>
+            <p className="play-muted">{session.saveRetryState.error}</p>
+            <div className="play-actions">
+              <button type="button" className="play-button play-button-accent" onClick={() => void session.retrySaveFlush()}>
+                Retry save
+              </button>
+              <button type="button" className="play-button" onClick={session.forceFinishWithoutSave}>
+                Finish without saving
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {session.saveConflicts.length > 0 && (
+        <div className="play-invite-backdrop" role="dialog" aria-modal="true" aria-label="Choose cloud save">
+          <div className="play-invite-modal">
+            <h3>Choose which progress to keep</h3>
+            <p className="play-muted">
+              Slot <strong>{session.saveConflicts[0].slot}</strong> has different guest and account progress. Pick the checkpoint
+              you want to keep.
+            </p>
+            <div className="play-actions">
+              <button
+                type="button"
+                className="play-button play-button-accent"
+                disabled={conflictBusy}
+                onClick={() => {
+                  setConflictBusy(true);
+                  void session.resolveSaveConflict(session.saveConflicts[0].slot, "guest").finally(() => setConflictBusy(false));
+                }}
+              >
+                Keep guest save ({new Date(session.saveConflicts[0].guestSave.updatedAt).toLocaleString()})
+              </button>
+              <button
+                type="button"
+                className="play-button"
+                disabled={conflictBusy}
+                onClick={() => {
+                  setConflictBusy(true);
+                  void session.resolveSaveConflict(session.saveConflicts[0].slot, "account").finally(() => setConflictBusy(false));
+                }}
+              >
+                Keep account save ({new Date(session.saveConflicts[0].accountSave.updatedAt).toLocaleString()})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

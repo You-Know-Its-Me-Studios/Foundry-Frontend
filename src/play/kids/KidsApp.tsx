@@ -70,7 +70,7 @@ function MagicPairScreen() {
   };
 
   return (
-    <div className="kids-shell">
+    <div className="kids-shell" data-surface="kids" data-theme="light">
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
           <Sparkle size={20} color="#0f766e" />
@@ -85,7 +85,7 @@ function MagicPairScreen() {
       <div className="kids-container" style={{ maxWidth: 640 }}>
         <div className="kids-card kids-stack">
           <div>
-            <p className="kids-eyebrow">Zero-Password Device Setup</p>
+            <p className="kids-eyebrow">Easy Device Setup</p>
             <h1>Tap Your 6 Magic Pair Icons</h1>
             <p className="kids-muted">
               Look at the 6 pictures on your parent&apos;s screen and tap them in order to pair this device safely.
@@ -233,7 +233,7 @@ function KidsHomeView() {
 
   if (loading) {
     return (
-      <div className="kids-shell">
+      <div className="kids-shell" data-surface="kids" data-theme="light">
         <div className="kids-container">
           <div className="kids-card">Opening Glint Kids...</div>
         </div>
@@ -283,7 +283,7 @@ function KidsHomeView() {
   // 1. Paused-by-Parent state
   if (session?.state === "paused") {
     return (
-      <div className="kids-shell" data-phase="tuck_in">
+      <div className="kids-shell" data-surface="kids" data-theme="light" data-phase="tuck_in">
         <div className="kids-container">
           <div className="kids-hero" style={{ textAlign: "center" }}>
             <KidAvatarBadge avatarId={session.kid.avatarId} size={86} />
@@ -310,7 +310,7 @@ function KidsHomeView() {
   if (session?.state === "active") {
     const minsLeft = Math.max(0, Math.ceil(session.windDown.remainingSeconds / 60));
     return (
-      <div className="kids-shell" data-phase={session.windDown.phase}>
+      <div className="kids-shell" data-surface="kids" data-theme="light" data-phase={session.windDown.phase}>
         <header className="kids-topbar">
           <div className="kids-brand">
             <KidAvatarBadge avatarId={session.profile.avatarId} size={40} />
@@ -379,7 +379,7 @@ function KidsHomeView() {
 
   // 3. Shared Family Device Kiosk Switcher (parent signed in) OR Child Device Welcome
   return (
-    <div className="kids-shell">
+    <div className="kids-shell" data-surface="kids" data-theme="light">
       <header className="kids-topbar">
         <Link className="kids-brand" to={playPath("/kids")}>
           <Sparkle size={20} color="#0f766e" />
@@ -433,7 +433,7 @@ function KidsHomeView() {
           </div>
         ) : (
           <div className="kids-hero">
-            <p className="kids-eyebrow">Zero Ads · Zero Dark Patterns · COPPA 2026 Built-In</p>
+            <p className="kids-eyebrow">No Ads · No Surprises · Built for Family Privacy</p>
             <h1>Play That Builds Real Minds</h1>
             <p className="kids-muted" style={{ maxWidth: 680 }}>
               Glint Kids keeps every child profile inside your family account: no child emails, no storefronts,
@@ -515,7 +515,7 @@ export function KidsApp() {
   return (
     <Suspense
       fallback={
-        <div className="kids-shell">
+        <div className="kids-shell" data-surface="kids" data-theme="light">
           <div className="kids-container">
             <div className="kids-card">Opening Glint Kids...</div>
           </div>
