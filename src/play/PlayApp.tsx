@@ -243,7 +243,8 @@ function ArcadeSearchStrip() {
             <MagnifyingGlass size={18} aria-hidden="true" />
             <input
               ref={inputRef}
-              type="search"
+              type="text"
+              inputMode="search"
               autoComplete="off"
               role="combobox"
               aria-autocomplete="list"

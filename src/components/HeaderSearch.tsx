@@ -75,7 +75,7 @@ const QUICK_DESTINATIONS = [
 
 function formatProductPrice(product: MarketProduct) {
   if (product.pricing === "free") return "Free";
-  const amounts = product.licenses.map(l => l.price || l.minimum).filter(n => n > 0);
+  const amounts = (product.licenses || []).map(l => l.price || l.minimum).filter(n => n > 0);
   if (!amounts.length) return "Free";
   return `$${(Math.min(...amounts) / 100).toFixed(2)}`;
 }
@@ -86,6 +86,7 @@ function formatGamePrice(cents: number) {
 
 export function HeaderSearch({ id, className }: { id: string; className: string }) {
   const app = useContext(AppContext);
+  const catalog = app?.services?.catalog;
   const navigate = useNavigate();
   const location = useLocation();
   const listboxId = useId();
@@ -134,41 +135,65 @@ export function HeaderSearch({ id, className }: { id: string; className: string 
 
     const seq = ++requestSeq.current;
     setLoading(true);
+
     const timer = window.setTimeout(() => {
-      void (async () => {
-        const [{ marketplaceServices }, { courseServices }, { playApi }] = await Promise.all([
-          import("../services/marketplace"),
-          import("../services/courses"),
-          import("../play/api")
-        ]);
-        if (seq !== requestSeq.current) return;
-        const catalog = app?.services.catalog;
-        const [projectsRes, peopleRes, marketRes, coursesRes, gamesRes] = await Promise.allSettled([
-          catalog
-            ? catalog.projects({ search: trimmed, page: 1, pageSize: 4 })
-            : Promise.resolve({ items: [] as Project[], total: 0 }),
-          catalog
-            ? catalog.people({ search: trimmed, page: 1, pageSize: 4 })
-            : Promise.resolve({ items: [] as Profile[], total: 0 }),
-          marketplaceServices.search({ q: trimmed, page: 1, pageSize: 4 }),
-          courseServices.list(1, false, { q: trimmed }),
-          playApi.list({ q: trimmed, page: 1 })
-        ]);
-        if (seq !== requestSeq.current) return;
-        setSnapshot({
-          projects: projectsRes.status === "fulfilled" ? projectsRes.value.items.slice(0, 4) : [],
-          people: peopleRes.status === "fulfilled" ? peopleRes.value.items.slice(0, 4) : [],
-          marketplace: marketRes.status === "fulfilled" ? marketRes.value.items.slice(0, 4) : [],
-          courses: coursesRes.status === "fulfilled" ? coursesRes.value.items.slice(0, 4) : [],
-          games: gamesRes.status === "fulfilled" ? gamesRes.value.items.slice(0, 4) : []
-        });
-        setActiveIndex(-1);
-        setLoading(false);
-      })();
-    }, 180);
+      if (seq !== requestSeq.current) return;
+      setSnapshot(EMPTY_SNAPSHOT);
+      let remaining = 5;
+      const done = () => {
+        remaining -= 1;
+        if (remaining <= 0 && seq === requestSeq.current) {
+          setLoading(false);
+        }
+      };
+
+      const run = <K extends keyof Snapshot>(key: K, task: () => Promise<Snapshot[K]>) => {
+        void Promise.resolve()
+          .then(task)
+          .then(items => {
+            if (seq !== requestSeq.current) return;
+            setSnapshot(current => ({ ...current, [key]: Array.isArray(items) ? items.slice(0, 4) : [] }));
+            setActiveIndex(-1);
+          })
+          .catch(() => {
+            // Keep other categories responsive if one catalog is unavailable.
+          })
+          .finally(done);
+      };
+
+      run("people", async () => {
+        if (!catalog) return [];
+        const res = await catalog.people({ search: trimmed, page: 1, pageSize: 4 });
+        return res.items || [];
+      });
+
+      run("projects", async () => {
+        if (!catalog) return [];
+        const res = await catalog.projects({ search: trimmed, page: 1, pageSize: 4 });
+        return res.items || [];
+      });
+
+      run("marketplace", async () => {
+        const { marketplaceServices } = await import("../services/marketplace");
+        const res = await marketplaceServices.search({ q: trimmed, page: 1, pageSize: 4 });
+        return res.items || [];
+      });
+
+      run("courses", async () => {
+        const { courseServices } = await import("../services/courses");
+        const res = await courseServices.list(1, false, { q: trimmed });
+        return res.items || [];
+      });
+
+      run("games", async () => {
+        const { playApi } = await import("../play/api");
+        const res = await playApi.list({ q: trimmed, page: 1 });
+        return res.items || [];
+      });
+    }, 150);
 
     return () => window.clearTimeout(timer);
-  }, [trimmed, app]);
+  }, [trimmed, catalog]);
 
   const groupedHits = useMemo(() => {
     const projectHits: SearchHit[] = snapshot.projects.map(project => ({
@@ -207,7 +232,7 @@ export function HeaderSearch({ id, className }: { id: string; className: string 
       key: `game:${game.id}`,
       group: "games",
       title: game.title,
-      meta: game.genres.length ? game.genres.join(" · ") : "Browser game on Glint",
+      meta: Array.isArray(game.genres) && game.genres.length ? game.genres.join(" · ") : "Browser game on Glint",
       tag: formatGamePrice(game.price),
       to: playUrl(`/games/${game.slug}`),
       external: true
@@ -312,7 +337,8 @@ export function HeaderSearch({ id, className }: { id: string; className: string 
           ref={inputRef}
           id={id}
           name="q"
-          type="search"
+          type="text"
+          inputMode="search"
           autoComplete="off"
           role="combobox"
           aria-autocomplete="list"
@@ -377,7 +403,7 @@ export function HeaderSearch({ id, className }: { id: string; className: string 
             </>
           ) : (
             <>
-              <div className={styles.scopes} role="tablist" aria-label="Filter search results">
+              <div className={styles.scopes} role="group" aria-label="Filter search results">
                 {SCOPES.map(item => {
                   const count = counts[item.id];
                   const active = scope === item.id;
@@ -385,8 +411,7 @@ export function HeaderSearch({ id, className }: { id: string; className: string 
                     <button
                       key={item.id}
                       type="button"
-                      role="tab"
-                      aria-selected={active}
+                      aria-pressed={active}
                       className={`${styles.scopeBtn}${active ? ` ${styles.scopeBtnActive}` : ""}`}
                       onMouseDown={event => event.preventDefault()}
                       onClick={() => {
@@ -395,7 +420,7 @@ export function HeaderSearch({ id, className }: { id: string; className: string 
                       }}
                     >
                       <span>{item.label}</span>
-                      {!loading && count > 0 && <span>({count})</span>}
+                      {count > 0 && <span>({count})</span>}
                     </button>
                   );
                 })}

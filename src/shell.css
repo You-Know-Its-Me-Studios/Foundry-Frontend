@@ -27,6 +27,8 @@
 
 /* ---------- Top bar ---------- */
 .site-nameplate {
+  position: relative;
+  z-index: 3;
   box-sizing: border-box;
   height: var(--site-nameplate-height);
 }
