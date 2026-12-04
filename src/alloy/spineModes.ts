@@ -4,12 +4,11 @@ import { alloyPath } from "../domain/origins";
  * tree; the other modes fill the page on their own. */
 export type SpineMode = "pulse" | "alloy" | "messages" | "hub" | "explore" | "create" | "settings";
 
-/** Pulse, a thread and an Alloy profile are public: they open without an account or Alloy access.
- * The share screen is Pulse with a draft, so members without Alloy access can share too. */
-export function isHomePath(pathname: string) {
+/** Dedicated Pulse routes (feed, share, thread, and Alloy profile). */
+export function isPulsePath(pathname: string) {
   const path = pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/";
   return (
-    path === "/" ||
+    path === "/pulse" ||
     path === "/home" ||
     path === "/share" ||
     /^\/posts\/[^/]+$/.test(path) ||
@@ -17,10 +16,17 @@ export function isHomePath(pathname: string) {
   );
 }
 
+/** Public Alloy destinations: Pulse, threads, profiles, and the bare `/` landing for signed-out
+ * visitors. Signed-in Alloy members opening `/` land directly on the Studio Floor. */
+export function isHomePath(pathname: string) {
+  const path = pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/";
+  return path === "/" || isPulsePath(pathname);
+}
+
 /** The modes the address decides on its own. None of them has a tree, so the shell shown while
  * Alloy loads can leave the tree out too. This module stays small: the main bundle imports it. */
 export function treelessMode(pathname: string): SpineMode | undefined {
-  if (isHomePath(pathname)) return "pulse";
+  if (isPulsePath(pathname)) return "pulse";
   if (pathname.startsWith(alloyPath("/alloy/settings"))) return "settings";
   if (pathname === alloyPath("/alloy/communities")) return "explore";
   if (pathname === alloyPath("/alloy/communities/new")) return "create";

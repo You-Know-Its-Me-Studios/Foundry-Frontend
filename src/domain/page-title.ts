@@ -51,6 +51,7 @@ export function foundryPageLabel(path: string, search = ""): string {
       tab === "portfolio" && parts[1] === "settings" ? "Work Samples" : tab ? words(tab) : "";
     return section ? `${section} · ${page}` : page;
   }
+  if (parts[0] === "search") return "Search Foundry";
   if (parts[0] === "manage") return `${words(parts[2] || "Overview")} · Project Management`;
   if (path === "/projects/new") return "Create a Project";
   if (parts[0] === "projects" && parts[2] === "edit") return "Edit Project";

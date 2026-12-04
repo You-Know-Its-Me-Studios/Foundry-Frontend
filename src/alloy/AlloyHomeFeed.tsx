@@ -823,6 +823,7 @@ export function HomeRoutes() {
   return (
     <Routes>
       <Route index element={<HomeFeedPage />} />
+      <Route path="pulse" element={<HomeFeedPage />} />
       <Route path="home" element={<HomeFeedPage />} />
       <Route path="share" element={<HomeFeedPage share />} />
       <Route path="posts/:postId" element={<HomeThreadPage />} />

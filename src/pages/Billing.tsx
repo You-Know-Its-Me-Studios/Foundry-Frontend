@@ -3,9 +3,12 @@ import {
   ArrowUpRight,
   CalendarBlank,
   FileText,
+  GameController,
   GraduationCap,
   ShoppingBag
 } from "@/components/icons";
+import { playUrl } from "../domain/origins";
+import { playApi, priceLabel } from "../play/api";
 import { useEffectEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { AccountPage } from "../app/AccountLayout";
@@ -319,6 +322,7 @@ export function Billing() {
                 )}
               </dl>
             </PricingCard>
+            <GlintPassSummary />
             <AmityCredits />
           </div>
         </TabPanel>
@@ -488,6 +492,7 @@ export function Billing() {
                   ))}
                 </div>
               )}
+              <GlintOrdersSection />
             </TabPanel>
             <TabPanel
               id="billing"
@@ -1061,5 +1066,142 @@ function AmityCredits() {
         </Link>
       )}
     </PricingCard>
+  );
+}
+
+function GlintPassSummary() {
+  const person = usePerson();
+  const state = useExpansion(`billing-glint-pass:${person?.id || "guest"}`, () => playApi.pass(), {
+    enabled: !!person
+  });
+  const status = state.data?.status;
+  const activeAmount = status?.active ? status.amount : undefined;
+  const offerMonthly = state.data?.offer?.monthly;
+  const hasPrice = Boolean(activeAmount || offerMonthly);
+  return (
+    <PricingCard
+      titleBadge={status?.active ? "Glint Pass" : "Glint Games"}
+      priceLabel={
+        activeAmount
+          ? `$${(activeAmount / 100).toFixed(2)}`
+          : offerMonthly
+            ? `$${(offerMonthly / 100).toFixed(2)}`
+            : status?.active
+              ? "Active"
+              : "Free"
+      }
+      valueKind={hasPrice ? "amount" : "text"}
+      priceSuffix={
+        !hasPrice
+          ? undefined
+          : status?.active
+            ? status.plan === "annual"
+              ? "/ year"
+              : "/ month"
+            : "/ month"
+      }
+      status={
+        status?.active ? (
+          <Badge tone="active">{status.plan === "annual" ? "Annual" : "Monthly"}</Badge>
+        ) : (
+          <Badge>Free Tier</Badge>
+        )
+      }
+      description={
+        status?.active
+          ? status.cancelAtPeriodEnd
+            ? "Auto-renewal is off. Unlimited free-game time stays active until your period ends."
+            : "Unlimited free-game play time on Glint across desktop and mobile."
+          : "Includes monthly free-game time on Glint. Upgrade to Glint Pass for unlimited play."
+      }
+      action={
+        <a
+          className="button subtle small"
+          href={playUrl(status?.active ? "/account" : "/pass")}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {status?.active ? "Manage on Glint" : "View Glint Pass"}{" "}
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      }
+    >
+      {status?.active && status.periodEnd && (
+        <dl className="billing-meta">
+          <div>
+            <dt>{status.cancelAtPeriodEnd ? "Access through" : "Renews"}</dt>
+            <dd>
+              <DateLabel value={status.periodEnd} />
+            </dd>
+          </div>
+        </dl>
+      )}
+    </PricingCard>
+  );
+}
+
+function GlintOrdersSection() {
+  const person = usePerson();
+  const state = useExpansion(
+    `billing-glint-orders:${person?.id || "guest"}`,
+    () => playApi.purchases(),
+    { enabled: !!person }
+  );
+  const items = state.data?.items || [];
+  if (!items.length) return null;
+  return (
+    <section className="panel form-stack" aria-labelledby="glint-orders-heading">
+      <div className="section-heading">
+        <h3 id="glint-orders-heading">Glint Game Orders</h3>
+        <a
+          className="text-link"
+          href={playUrl("/account")}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Manage on Glint <ArrowUpRight size={15} aria-hidden="true" />
+        </a>
+      </div>
+      <div className="order-list">
+        {items.map(order => (
+          <article className="order-row" key={order.id}>
+            <div className="commerce-order-item">
+              <span className="commerce-order-icon" aria-hidden="true">
+                <GameController size={24} />
+              </span>
+              <strong>{order.title}</strong>
+              <p className="small muted">Glint Game · {order.id.slice(-8)}</p>
+            </div>
+            <span className="commerce-order-date">
+              <DateLabel value={order.paidAt || order.createdAt} />
+            </span>
+            <Badge>{label(order.state)}</Badge>
+            <strong>{priceLabel(order.total)}</strong>
+            <div className="actions">
+              {order.path && (
+                <a
+                  className="text-link"
+                  href={playUrl(order.path)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open Game <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
+              {order.receiptUrl && (
+                <a
+                  className="text-link"
+                  href={order.receiptUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Receipt
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
   );
 }

@@ -37,7 +37,7 @@ export function safeApplicationDestination(
   application: Application
 ): string {
   const fallback = application === "alloy"
-    ? isAlloyHostname(browserHostname()) ? "/" : browserHostname() === DEV_PREVIEW_HOST ? "/alloy/home" : ALLOY_ORIGIN
+    ? isAlloyHostname(browserHostname()) ? "/" : browserHostname() === DEV_PREVIEW_HOST ? "/alloy" : ALLOY_ORIGIN
     : isPlayHostname(browserHostname()) ? "/" : "/workspace";
   if (
     !value ||
@@ -50,12 +50,10 @@ export function safeApplicationDestination(
   const parsed = new URL(value, "https://application.invalid");
   const path = canonicalPath(parsed.pathname);
   if (!path) return fallback;
-  // Old authentication returns still open the application's canonical home.
-  if (application === "alloy" && (path === "/alloy" || path === "/alloy/")) return fallback;
   if (isAuthenticationPath(path) || path === "/onboarding" || path === "/alloy/onboarding")
     return fallback;
   const alloy =
-    /^\/alloy\/.+/.test(path) ||
+    /^\/alloy(?:\/|$)/.test(path) ||
     (isAlloyHostname(browserHostname()) &&
       (path === "/" ||
         /^\/(?:messages|people|posts|dashboard|communities|settings|invites|search|analytics|amity|files|notifications|share)(?:\/|$)/.test(

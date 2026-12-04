@@ -25,7 +25,8 @@ import type { ProjectCategory } from "../domain/labels";
 import { useEffect, useState } from "react";
 import { useBlocker, useBeforeUnload, useSearchParams } from "react-router-dom";
 import { Link, Navigate } from "../components/ApplicationNavigation";
-import { ArrowRight, Plus } from "@/components/icons";
+import { ArrowRight, Briefcase, IdentificationCard, Notebook, Plus, UserCircle } from "@/components/icons";
+import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { useApp, usePerson, useTask } from "../app/state";
 import type { Profile } from "../domain/models";
 import { Badge, Empty, ErrorBox, Field, Modal, PageHead } from "../components/ui";
@@ -359,6 +360,16 @@ export function Settings() {
       className={`foundry-profile foundry-profile-${tab}`}
       footer={saveFooter}
     >
+      <SurfaceHubBar
+        label="Builder Presence"
+        ariaLabel="Builder Presence views"
+        items={[
+          { label: "Profile & Work Samples", to: "/workspace/settings", active: tab !== "experience", Icon: UserCircle },
+          { label: "Experience & Resume", to: "/workspace/settings?tab=experience", active: tab === "experience", Icon: Briefcase },
+          { label: "Published Portfolio", to: "/workspace/publishing", Icon: Notebook },
+          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard }
+        ]}
+      />
       {profileBlocker.state === "blocked" && (
         <Modal
           title="Leave Unsaved Profile Changes?"

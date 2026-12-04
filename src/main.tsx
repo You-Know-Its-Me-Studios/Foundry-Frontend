@@ -87,9 +87,6 @@ function SignUpRedirect() {
   return <Navigate replace to={`/register${location.search}${location.hash}`} />;
 }
 function LegacyAlloyRoute() {
-  const { "*": section } = useParams();
-  const location = useLocation();
-  if (!section) return <Navigate replace to={`/alloy/home${location.search}${location.hash}`} />;
   return (
     <OnboardingGate>
       <AlloyRoute />
@@ -213,6 +210,9 @@ function lazyPage<T extends React.ComponentType<any>>(load: () => Promise<{ defa
 }
 const AlloyApp = lazyPage(() =>
   import("./alloy/AlloyApp").then(module => ({ default: module.AlloyApp }))
+);
+const GlobalSearch = lazyPage(() =>
+  import("./pages/GlobalSearch").then(module => ({ default: module.GlobalSearch }))
 );
 const PlayApp = lazyPage(() => import("./play/PlayApp").then(module => ({ default: module.PlayApp })));
 /** Play's own shell. It needs only an account: Foundry's setup is never asked for here. */
@@ -577,6 +577,7 @@ const routes: RouteObject[] = [
             errorElement: <RouteError />,
             element: <ProjectEditor />
           },
+          { path: "search", element: <GlobalSearch /> },
           { path: "projects/:projectId", element: <ProjectDetail /> },
           { path: "projects/:projectId/presskit", element: <ProjectPresskit /> },
           { path: "projects/:projectId/roles/:roleId", element: <RoleDetail /> },

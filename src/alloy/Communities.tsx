@@ -1,7 +1,7 @@
-import { alloyPath, legacyAlloyPath } from "../domain/origins";
-import { useEffect, useRef, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
-import { Link, useNavigate } from "../components/ApplicationNavigation";
+import { alloyPath } from "../domain/origins";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Link } from "../components/ApplicationNavigation";
 import {
   CheckCircle,
   LockSimple,
@@ -12,10 +12,8 @@ import {
   UsersThree,
   X
 } from "@/components/icons";
-import { usePerson } from "../app/state";
 import { alloyApi } from "./api";
-import { useAction, useAlloy, useResource, errorText } from "./state";
-import { useAlloyPreferences } from "./preferences";
+import { useAction, useAlloy, useResource } from "./state";
 import {
   CommunityArtwork,
   Empty,
@@ -32,81 +30,9 @@ import {
 import { discoveryJoiningLabels } from "./communityShared";
 import "./hubs.css";
 
-function useHubsEntry() {
-  const location = useLocation(),
-    navigate = useNavigate(),
-    person = usePerson(),
-    { refresh } = useAlloy();
-  const personId = person?.id;
-  const { preferences } = useAlloyPreferences();
-  const initial = useRef({
-    profileId: personId,
-    completed: preferences.hubsEntryCompleted === true
-  });
-  if (initial.current.profileId !== personId)
-    initial.current = { profileId: personId, completed: preferences.hubsEntryCompleted === true };
-  const generic =
-    /^\/alloy\/communities\/?$/.test(legacyAlloyPath(location.pathname)) &&
-    !location.search &&
-    !location.hash;
-  const needed = generic && !initial.current.completed && !!personId;
-  const [attempt, setAttempt] = useState(0),
-    [state, setState] = useState({ loading: needed, error: "" });
-  const pending = useRef<{
-    profileId: string;
-    attempt: number;
-    promise: ReturnType<typeof alloyApi.enterHubs>;
-  } | null>(null);
-  useEffect(() => {
-    if (!needed || !personId) return;
-    let current = true;
-    setState({ loading: true, error: "" });
-    // Reuse only this mounted visit's request through Strict Mode effect replay.
-    // Server-side membership and the account marker remain authoritative.
-    if (
-      !pending.current ||
-      pending.current.profileId !== personId ||
-      pending.current.attempt !== attempt
-    )
-      pending.current = { profileId: personId, attempt, promise: alloyApi.enterHubs() };
-    const operation = pending.current;
-    void operation.promise.then(
-      result => {
-        if (initial.current.profileId === operation.profileId && result.entryCompleted)
-          initial.current.completed = true;
-        if (pending.current === operation) pending.current = null;
-        if (!current || initial.current.profileId !== operation.profileId) return;
-        setState({ loading: false, error: "" });
-        if (result.redirectCommunityId) {
-          navigate(
-            alloyPath(`/alloy/communities/${encodeURIComponent(result.redirectCommunityId)}`),
-            { replace: true }
-          );
-          void refresh();
-        }
-      },
-      error => {
-        if (current) setState({ loading: false, error: errorText(error) });
-      }
-    );
-    return () => {
-      current = false;
-    };
-  }, [needed, personId, attempt, navigate, refresh]);
-  return {
-    loading: needed && state.loading,
-    error: generic ? state.error : "",
-    retry: () => {
-      setState({ loading: true, error: "" });
-      setAttempt(value => value + 1);
-    }
-  };
-}
-
 export function Communities() {
   const { home, refresh } = useAlloy(),
     paging = useAction();
-  const entry = useHubsEntry();
   const [params, setParams] = useSearchParams();
   const query = params.get("q") || "",
     scope = params.get("view") === "joined" ? "joined" : "explore";
@@ -126,7 +52,7 @@ export function Communities() {
   const results = useResource(
     signal => alloyApi.navigation(collection, filters, signal),
     `alloy-search:hubs:${scope}:${query}:${filters.template || ""}:${filters.visibility || ""}`,
-    { searchOnly: true, enabled: !entry.loading }
+    { searchOnly: true }
   );
   useEffect(() => setInput(query), [query]);
   function updateFilter(key: string, value: string) {
@@ -152,13 +78,6 @@ export function Communities() {
     );
   }
   const hubs = results.data?.communities || [];
-  if (entry.loading)
-    return (
-      <div className="alloy-page alloy-hub-directory">
-        <PageTitle title="Hubs" />
-        <Loading page label="Opening Hubs…" />
-      </div>
-    );
   return (
     <div className="alloy-page alloy-hub-directory">
       <PageTitle
@@ -169,7 +88,6 @@ export function Communities() {
           <Plus size={18} /> Create a Hub
         </Link>
       </PageTitle>
-      <ErrorNotice error={entry.error} retry={entry.retry} />
       <div className="alloy-hub-directory-toolbar">
         <form
           className="alloy-hub-search"

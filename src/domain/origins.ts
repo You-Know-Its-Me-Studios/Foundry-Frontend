@@ -35,7 +35,7 @@ export function alloyPath(path: string) {
     // The dev preview serves Alloy under /alloy on its own host, as local development does.
     const local = ["localhost", "127.0.0.1", "[::1]", DEV_PREVIEW_HOST].includes(host);
     const browserDev = typeof window !== "undefined" && import.meta.env.DEV;
-    return local || browserDev ? "/alloy/home" : ALLOY_ORIGIN;
+    return local || browserDev ? "/alloy" : ALLOY_ORIGIN;
   }
   return path;
 }

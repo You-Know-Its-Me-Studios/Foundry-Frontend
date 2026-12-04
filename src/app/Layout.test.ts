@@ -180,47 +180,52 @@ it("keeps first-time editors correctly located without granting unrelated manage
   expect(html).not.toContain('href="/moderation"');
   expect(html.match(/aria-label="Notifications(?:, [^"]*)?"/g)).toHaveLength(1);
 });
-it("keeps project and store subsections under their workspace parents", () => {
+it("keeps workspace subsections and account pages accurately highlighted in the left sidebar", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
     areas: ["storefront"],
     stores: [{ owner: false, invitation: false }]
   };
   const html = render("/workspace/account");
-  expect(html).toMatch(/<a(?=[^>]*href="\/workspace\/settings")(?=[^>]*aria-current="page")[^>]*>/);
+  expect(html).toMatch(/<a(?=[^>]*href="\/workspace\/account")(?=[^>]*aria-current="page")[^>]*>/);
   expect(html).toContain("My Store");
+  expect(html).toContain("Glint Studio");
   expect(html).not.toContain('href="/workspace/storefront"');
   for (const path of ["/workspace/courses", "/workspace/storefront", "/workspace/marketplace/products/new"])
     expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/store")(?=[^>]*aria-current="page")[^>]*>/);
   for (const path of ["/workspace/recruitment", "/workspace/offers/offer-one"])
-    expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/projects")(?=[^>]*aria-current="page")[^>]*>/);
+    expect(render(path)).toMatch(/<a(?=[^>]*href="\/workspace\/recruitment")(?=[^>]*aria-current="page")[^>]*>/);
 });
-it("marks primary vs desktop-tier workspace tabs without omitting desktop links", () => {
+it("renders all five workspace groups and keeps every destination reachable on mobile via the workspace drawer", () => {
   state.person = { id: "member", name: "Member", avatar: "" };
   state.workspace = {
-    areas: ["projects", "learning", "storefront", "library"],
+    areas: ["projects", "learning", "storefront", "library", "content"],
     stores: []
   };
   const html = render("/workspace/notifications");
+  expect(html).toContain('class="workspace-shell"');
+  expect(html).toContain('class="workspace-mobile-toggle"');
+  for (const group of ["work", "studio", "library", "presence", "account"]) {
+    expect(html).toContain(`data-group="${group}"`);
+  }
   for (const path of [
     "/workspace/notifications",
     "/workspace/projects",
-    "/workspace/saved",
-    "/workspace/learning"
-  ]) {
-    expect(html).toMatch(
-      new RegExp(`<a(?=[^>]*href="${path.replace(/\//g, "\\/")}")(?=[^>]*data-mobile-nav="primary")[^>]*>`)
-    );
-  }
-  for (const path of [
-    "/workspace/store",
-    "/workspace/library",
+    "/workspace/recruitment",
+    "/workspace/learning",
     "/workspace/files",
+    "/workspace/store",
+    "/workspace/creator",
     "/workspace/analytics",
-    "/workspace/settings"
+    "/workspace/library",
+    "/workspace/saved",
+    "/workspace/settings",
+    "/workspace/publishing",
+    "/workspace/business-card",
+    "/workspace/account",
+    "/workspace/security",
+    "/workspace/billing"
   ]) {
-    expect(html).toMatch(
-      new RegExp(`<a(?=[^>]*href="${path.replace(/\//g, "\\/")}")(?=[^>]*data-mobile-nav="desktop")[^>]*>`)
-    );
+    expect(html).toContain(`href="${path}"`);
   }
 });

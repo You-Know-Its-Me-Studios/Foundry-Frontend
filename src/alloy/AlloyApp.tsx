@@ -75,6 +75,7 @@ import {
   FamilySwitchProduct
 } from "../components/FamilyAccountCues";
 import { ActionPopover } from "./ActionPopover";
+import { AlloyCommandPalette } from "./AlloyCommandPalette";
 import { AlloyPageContextSetter, type AlloyPageContext, type AlloyBreadcrumb } from "./PageContext";
 import { InlineLoader } from "../components/loading/Loaders";
 import { PageLoadingScope } from "../components/loading/Loaders";
@@ -393,6 +394,7 @@ function Shell() {
   const navigate = useNavigate(),
     location = useLocation();
   const [query, setQuery] = useState("");
+  const [commandOpen, setCommandOpen] = useState(false);
   const searchField = useRef<HTMLInputElement>(null);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [roomsOpen, setRoomsOpen] = useState(false);
@@ -468,8 +470,8 @@ function Shell() {
     (location.pathname === alloyPath("/alloy/search") &&
       new URLSearchParams(location.search).get("scope") === "messages");
   const routePath = legacyAlloyPath(location.pathname);
-  const pulseIndex = location.pathname === alloyPath("/alloy") || /^\/alloy\/?$/.test(routePath);
-  const dashboardRoute = /^\/alloy\/dashboard\/?$/.test(routePath);
+  const pulseIndex = /^\/alloy\/(?:pulse|home)\/?$/.test(routePath);
+  const dashboardRoute = /^\/alloy\/?(?:dashboard\/?)?$/.test(routePath);
   const amityRoute = /^\/alloy\/amity(?:\/|$)/.test(routePath) || current?.service === "amity";
   // Pulse, Settings, Explore Hubs and Create a Hub follow from the address alone. A conversation
   // that is still opening counts as a direct message, so the tree does not drop out and come back
@@ -483,41 +485,21 @@ function Shell() {
           ? "messages"
           : dashboardRoute ||
               privateConversation ||
-              /^\/alloy\/(?:people|search|live)\/?$/.test(routePath)
+              /^\/alloy\/(?:people|search)\/?$/.test(routePath)
             ? "alloy"
             : undefined));
   // A Hub's tree needs the Hub; one that cannot be opened has nothing to list.
   const treeShown =
     mode === "alloy" || mode === "messages" || (mode === "hub" && (!!community || contextPending));
-  const searchFocus = useRef<number | undefined>(undefined);
   const searchShortcut = usePrimaryShortcut({
     key: "k",
     scope: shell,
     allowFrom: searchField,
     invoke: () => {
-      // Without a tree there is no search field beside the page, so the shortcut opens Search.
-      if (!treeShown) {
-        navigate(alloyPath("/alloy/search"));
-        return true;
-      }
-      if (sidebarCollapsed && desktop()) {
-        collapseSidebar(false);
-      } else if (!searchField.current || searchField.current.disabled) return false;
-      if (window.matchMedia("(max-width:719px)").matches) setNavigationOpen(true);
-      if (searchFocus.current !== undefined) cancelAnimationFrame(searchFocus.current);
-      searchFocus.current = requestAnimationFrame(() => {
-        searchFocus.current = undefined;
-        searchField.current?.focus();
-      });
+      setCommandOpen(open => !open);
       return true;
     }
   });
-  useEffect(
-    () => () => {
-      if (searchFocus.current !== undefined) cancelAnimationFrame(searchFocus.current);
-    },
-    [location.key]
-  );
   const sidebarShortcut = usePrimaryShortcut({
     key: "\\",
     scope: shell,
@@ -741,15 +723,7 @@ function Shell() {
             <Link
               to={alloyPath("/alloy")}
               className="alloy-spine-item alloy-spine-mode"
-              aria-current={mode === "pulse" ? (pulseIndex ? "page" : "true") : undefined}
-            >
-              <Pulse size={20} aria-hidden="true" />
-              <span className="alloy-spine-label">Pulse</span>
-            </Link>
-            <Link
-              to={alloyPath("/alloy/dashboard")}
-              className="alloy-spine-item alloy-spine-mode"
-              aria-label="Alloy workspace"
+              aria-label="Alloy Studio Floor"
               aria-current={mode === "alloy" && !amityRoute ? (dashboardRoute ? "page" : "true") : undefined}
             >
               <SquaresFour size={20} aria-hidden="true" />
@@ -783,6 +757,14 @@ function Shell() {
               <span className="alloy-spine-name" aria-hidden="true">
                 Direct Messages
               </span>
+            </Link>
+            <Link
+              to={alloyPath("/alloy/pulse")}
+              className="alloy-spine-item alloy-spine-mode"
+              aria-current={mode === "pulse" ? (pulseIndex ? "page" : "true") : undefined}
+            >
+              <Pulse size={20} aria-hidden="true" />
+              <span className="alloy-spine-label">Pulse</span>
             </Link>
           </div>
           <nav className="alloy-spine-hubs" aria-label="Your Hubs">
@@ -850,7 +832,7 @@ function Shell() {
               </span>
             </button>
             <Link
-              to={alloyPath("/alloy/amity")}
+              to={alloyPath(amityId ? `/alloy/messages/${amityId}` : "/alloy/amity")}
               className="alloy-spine-item"
               aria-label="Amity AI"
               data-tooltip="Amity AI"
@@ -1149,12 +1131,12 @@ function Shell() {
                 ) : (
                   <nav className="alloy-workspace-nav" aria-label="Alloy">
                     <Link
-                      to={alloyPath("/alloy/dashboard")}
+                      to={alloyPath("/alloy")}
                       className={dashboardRoute ? "active" : undefined}
                       aria-current={dashboardRoute ? "page" : undefined}
                     >
                       <Stack size={16} aria-hidden="true" />
-                      <span>Dashboard</span>
+                      <span>Studio Floor</span>
                     </Link>
                     <NavLink to={alloyPath("/alloy/people")}>
                       <UsersThree size={16} aria-hidden="true" />
@@ -1213,6 +1195,16 @@ function Shell() {
           </nav>
           <div id="alloy-mobile-toolbar-actions" className="alloy-mobile-toolbar-actions" />
           <div className="alloy-context-actions">
+            <button
+              type="button"
+              className="alloy-icon"
+              aria-label="Search Alloy"
+              aria-keyshortcuts={searchShortcut}
+              data-tooltip={`Search Alloy (${searchShortcut?.replace("Control", "Ctrl") || "Ctrl+K"})`}
+              onClick={() => setCommandOpen(true)}
+            >
+              <MagnifyingGlass size={16} aria-hidden="true" />
+            </button>
             <FeedbackButton className="alloy-icon" size={16} />
             {foundryLink}
             <AppearanceMenu buttonClassName="alloy-icon" iconSize={16} />
@@ -1236,13 +1228,11 @@ function Shell() {
               {content || (
                 <Suspense fallback={<PagePending label="Opening…" />}>
                   <Routes>
-                    <Route index element={<HomeFeedPage />} />
-                    <Route path="share" element={<HomeFeedPage share />} />
-                    {/* Off Alloy's host (locally and on the dev preview) alloyPath("/alloy") links here. */}
-                    {!isAlloyHostname(browserHostname()) && (
-                      <Route path="home" element={<HomeFeedPage />} />
-                    )}
+                    <Route index element={<HomeScreen />} />
                     <Route path="dashboard" element={<HomeScreen />} />
+                    <Route path="pulse" element={<HomeFeedPage />} />
+                    <Route path="share" element={<HomeFeedPage share />} />
+                    <Route path="home" element={<HomeFeedPage />} />
                     <Route path="posts/:postId" element={<HomeThreadPage />} />
                     <Route path="people/:personId" element={<HomeProfilePage />} />
                     <Route path="amity" element={<AmityScreen />} />
@@ -1279,7 +1269,7 @@ function Shell() {
                       path="*"
                       element={
                         <Empty icon={LinkBreak} title="This Page Is Unavailable">
-                          <Link to={alloyPath("/alloy")}>Back to Pulse</Link>
+                          <Link to={alloyPath("/alloy")}>Back to Studio Floor</Link>
                         </Empty>
                       }
                     />
@@ -1289,6 +1279,13 @@ function Shell() {
             </PageLoadingScope>
           </main>
         </div>
+        <AlloyCommandPalette
+          open={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          communities={communities}
+          conversations={home?.conversations || []}
+          amityId={amityId}
+        />
         <UsageLimitNotice />
         <UploadManagerHost />
       </div>

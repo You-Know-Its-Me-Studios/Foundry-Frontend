@@ -1,5 +1,7 @@
 import { InlineLoader } from "../components/loading/Loaders";
 import { FeatureGate } from "../components/MembershipTools";
+import { Briefcase, IdentificationCard, Notebook, UserCircle } from "@/components/icons";
+import { SurfaceHubBar } from "../components/SurfaceHubBar";
 import { AccountPage } from "../app/AccountLayout";
 import { PageFrame } from "../components/PageFrame";
 import "./foundry-workspace.css";
@@ -223,6 +225,16 @@ function PortfolioPublishing() {
       body="Choose where your portfolio link points."
       className="portfolio-publishing"
     >
+      <SurfaceHubBar
+        label="Builder Presence"
+        ariaLabel="Builder Presence views"
+        items={[
+          { label: "Profile & Work Samples", to: "/workspace/settings", Icon: UserCircle },
+          { label: "Experience & Resume", to: "/workspace/settings?tab=experience", Icon: Briefcase },
+          { label: "Published Portfolio", to: "/workspace/publishing", active: true, Icon: Notebook },
+          { label: "Business Card", to: "/workspace/business-card", Icon: IdentificationCard }
+        ]}
+      />
       <PortfolioDestination
         onSaved={value => {
           setSelected(

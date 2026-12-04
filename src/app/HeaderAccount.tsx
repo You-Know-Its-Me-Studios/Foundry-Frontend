@@ -18,7 +18,6 @@ import {
 } from "@/components/icons";
 import { HeaderSignedOut } from "../components/HeaderAccountSlot";
 import { NotificationMenu } from "../components/NotificationMenu";
-import { ThemeToggle } from "../components/ThemeToggle";
 import { FeedbackButton } from "../platform/FeedbackButton";
 import { MessagesButton } from "../messaging/Messages";
 import { AmityHeaderButton } from "../amity/AmityWidget";
@@ -244,14 +243,6 @@ function AccountMenu({ person }: { person: Profile }) {
                 ))}
               </div>
             ))}
-            <div
-              className="header-account-group header-account-theme"
-              role="group"
-              aria-label="Appearance"
-            >
-              <span className="header-account-theme-label">Appearance</span>
-              <ThemeToggle compact />
-            </div>
             <div
               className="header-account-group header-account-sign-out"
               role="group"

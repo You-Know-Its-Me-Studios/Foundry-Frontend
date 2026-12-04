@@ -10,6 +10,9 @@ import { PageNavigation } from "../components/PageNavigation";
 import { SellingRequirements } from "../components/SellingRequirements";
 import { Badge, ErrorBox, Field, MediaImage, PageHead } from "../components/ui";
 import { storeInitials, type PublicMarketStore } from "../domain/marketplace";
+import { ChartLine, FolderOpen, GameController, Storefront } from "@/components/icons";
+import { SurfaceHubBar } from "../components/SurfaceHubBar";
+import { playUrl } from "../domain/origins";
 import { marketplaceServices as market } from "../services/marketplace";
 import {
   StoreBilling,
@@ -59,8 +62,12 @@ function DeleteStorefront({ store, onDeleted }: { store: PublicMarketStore; onDe
     <section className="panel">
       <h2>Delete Storefront</h2>
       <p className="muted">
-        Permanently deletes this storefront along with all its products and games. If anyone has
-        bought or claimed an item, this storefront can't be deleted; delist its products instead.
+        Permanently deletes this storefront along with all its products and Glint games. If anyone has
+        bought or claimed an item, this storefront can't be deleted; delist its products instead.{" "}
+        <a className="text-link" href={playUrl("/studio")} target="_blank" rel="noopener noreferrer">
+          Review your games in Glint Studio
+        </a>
+        .
       </p>
       <div className="actions">
         {confirming ? (
@@ -179,6 +186,16 @@ export function MarketplaceStudio() {
   const managing = !!selected && selected.permission !== "visitor";
   return (
     <div className="commerce-studio-page">
+      <SurfaceHubBar
+        label="Creator Studio"
+        ariaLabel="Creator Studio destinations"
+        items={[
+          { label: "Store & Courses", to: "/workspace/store", active: true, Icon: Storefront },
+          { label: "Resources & Promotions", to: "/workspace/creator", Icon: FolderOpen },
+          { label: "Analytics", to: "/workspace/analytics", Icon: ChartLine },
+          { label: "Glint Studio (Games)", to: playUrl("/studio"), external: true, Icon: GameController }
+        ]}
+      />
       <PageHead
         variant="operational"
         title={

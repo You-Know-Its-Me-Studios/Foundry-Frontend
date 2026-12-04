@@ -1,5 +1,4 @@
-import { legacyAlloyPath } from "../domain/origins";
-import { alloyPath } from "../domain/origins";
+import { alloyPath, browserHostname, isAlloyHostname, legacyAlloyPath } from "../domain/origins";
 import { reconcilePageResources } from "./pageResources";
 import { applyNavigationConversation, isDirectConversation } from "./conversations";
 import { accessFailure } from "../app/resources";
@@ -184,8 +183,9 @@ export function AlloyProvider({ children }: { children: ReactNode }) {
   const application = currentApplication();
   const profileId = account?.onboardingRequired ? null : data.session.profileId;
   const active =
-    location.pathname === alloyPath("/alloy") ||
-    location.pathname.startsWith(alloyPath("/alloy/"));
+    isAlloyHostname(browserHostname()) ||
+    location.pathname === "/alloy" ||
+    location.pathname.startsWith("/alloy/");
   const granted = !!profileId && account?.emailVerified !== false;
   // The public session identifies the account by profileId; logout/session
   // changes clear that identity and dispose its scoped messaging state.

@@ -35,7 +35,7 @@ export function AccountSettings() {
   return (
     <AccountPage
       title="Account & Sign-In"
-      body="Manage the account you use to sign in to Foundry and Alloy."
+      body="Manage the account you use to sign in to Foundry, Alloy, and Glint."
       className="foundry-account-settings"
     >
       {a ? (

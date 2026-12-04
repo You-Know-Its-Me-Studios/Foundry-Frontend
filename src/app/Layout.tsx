@@ -11,22 +11,29 @@ import { shouldDismissOnEscape } from "./keyboardShortcuts";
 import { usePageScroll } from "./usePageScroll";
 
 import {
+  ArrowUpRight,
   Bell,
   BookmarkSimple,
+  Books,
   Briefcase,
+  CaretLeft,
+  CaretRight,
   ChartLine,
   Folder,
   FolderOpen,
   Gear,
   GraduationCap,
   IdentificationCard,
+  List,
   Notebook,
   ShieldCheck,
   Signature,
   Sparkle,
+  SquaresFour,
   Storefront,
   UserCircle,
   Wallet,
+  X,
   type Icon
 } from "@/components/icons";
 import {
@@ -53,13 +60,14 @@ import { useApp, usePerson, useWorkspaceSummary } from "./state";
 
 import { useAlloyUnread, useAlloyUnreadError } from "../alloy/unread";
 import { PageLoadingScope } from "../components/loading/Loaders";
-import { alloyPath } from "../domain/origins";
+import { alloyPath, playUrl } from "../domain/origins";
 import { brandedTitle, foundryPageLabel } from "../domain/page-title";
 import { isListingPath } from "../domain/seo";
 import { MessagesHost } from "../messaging/Messages";
 import { AmityWidgetHost } from "../amity/AmityWidget";
 import { MaintenanceNotice } from "../platform/MaintenanceNotice";
-import { accountDestinations, isAccountDestination } from "./AccountLayout";
+import { GlintMark } from "../play/brand";
+import { isAccountDestination } from "./AccountLayout";
 import { updatePublicMetadata } from "./publicMetadata";
 export function Layout() {
   return (
@@ -305,6 +313,86 @@ function FoundryLayout() {
         <Outlet key={data.session.profileId || "public"} />
       </OnboardingShell>
     );
+  const showWorkspaceSidebar =
+    (initializing &&
+      (location.pathname.startsWith("/workspace") ||
+        location.pathname.startsWith("/manage/") ||
+        location.pathname === "/projects/new" ||
+        /^\/projects\/[^/]+\/edit/.test(location.pathname))) ||
+    (!!person &&
+      !mfaChallenge &&
+      (location.pathname.startsWith("/workspace") ||
+        location.pathname.startsWith("/manage/") ||
+        location.pathname === "/projects/new" ||
+        /^\/projects\/[^/]+\/edit/.test(location.pathname)));
+  const contentArea = (
+    <div
+      className={`app-content${isHome ? " foundry-home-content" : ""}`}
+      data-application={application}
+      data-layout={layoutFamily(location.pathname, location.search)}
+      data-workspace={workspaceRoute || undefined}
+    >
+      <main id="main" ref={main}>
+        {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
+        {account?.onboardingRequired &&
+          application === "alloy" &&
+          location.pathname !== "/onboarding" && (
+            <div className="container setup-return-navigation">
+              <Link
+                className="text-link"
+                to={
+                  setupReturnDestination(location.state, application, data.session.profileId) ||
+                  "/onboarding"
+                }
+              >
+                Back to Account Setup
+              </Link>
+            </div>
+          )}
+        {/* One persistent boundary: a router transition into a lazily loaded tool keeps the current page visible until it is ready. */}
+        <PageLoadingScope resetKey={location.pathname} label={`Loading ${pageLabel}…`}>
+          <Suspense fallback={<ContentLoading variant="page" label={`Loading ${pageLabel}…`} />}>
+            {isHome ? (
+              <Outlet />
+            ) : isAuthenticationPath(location.pathname) ||
+              location.pathname === "/onboarding" ||
+              account?.onboardingRequired ? (
+              <Outlet key={data.session.profileId || "public"} />
+            ) : initializing ? (
+              <PageFrame className="operational-page app-initialization" aria-busy={!loadError}>
+                <header className="page-head page-head-operational">
+                  <h1>{pendingTitle(location.pathname)}</h1>
+                </header>
+                {loadError ? (
+                  <>
+                    <ErrorBox error={loadError} />
+                    <button className="button subtle" onClick={() => void refresh()}>
+                      Retry
+                    </button>
+                  </>
+                ) : (
+                  <ContentLoading
+                    variant="page"
+                    label={`Loading ${pendingTitle(location.pathname)}…`}
+                  />
+                )}
+              </PageFrame>
+            ) : workspaceRoute ? (
+              <Outlet key={data.session.profileId || "public"} />
+            ) : (
+              <RouteContent>
+                <Outlet key={data.session.profileId || "public"} />
+                <div className="container">
+                  <RoutePages />
+                </div>
+              </RouteContent>
+            )}
+          </Suspense>
+        </PageLoadingScope>
+      </main>
+      {!isHome && !standalonePage && <FoundryFooter />}
+    </div>
+  );
   return (
     <>
       <a className="skip-link" href="#main">
@@ -335,246 +423,306 @@ function FoundryLayout() {
           }}
         />
       )}
-      {((initializing &&
-        (location.pathname.startsWith("/workspace") ||
-          location.pathname.startsWith("/manage/") ||
-          location.pathname === "/projects/new" ||
-          /^\/projects\/[^/]+\/edit/.test(location.pathname))) ||
-        (person &&
-          !mfaChallenge &&
-          (location.pathname.startsWith("/workspace") ||
-            location.pathname.startsWith("/manage/") ||
-            location.pathname === "/projects/new" ||
-            /^\/projects\/[^/]+\/edit/.test(location.pathname)))) && (
-        <WorkspaceNavigation pending={initializing} />
-      )}
-      <div
-        className={`app-content${isHome ? " foundry-home-content" : ""}`}
-        data-application={application}
-        data-layout={layoutFamily(location.pathname, location.search)}
-        data-workspace={workspaceRoute || undefined}
-      >
-        <main id="main" ref={main}>
-          {!account?.onboardingRequired && location.pathname !== "/onboarding" && <PolicyNotices />}
-          {account?.onboardingRequired &&
-            application === "alloy" &&
-            location.pathname !== "/onboarding" && (
-              <div className="container setup-return-navigation">
-                <Link
-                  className="text-link"
-                  to={
-                    setupReturnDestination(location.state, application, data.session.profileId) ||
-                    "/onboarding"
-                  }
-                >
-                  Back to Account Setup
-                </Link>
-              </div>
-            )}
-          {/* One persistent boundary: a router transition into a lazily loaded tool keeps the current page visible until it is ready. */}
-          <PageLoadingScope resetKey={location.pathname} label={`Loading ${pageLabel}…`}>
-            <Suspense fallback={<ContentLoading variant="page" label={`Loading ${pageLabel}…`} />}>
-              {isHome ? (
-                <Outlet />
-              ) : isAuthenticationPath(location.pathname) ||
-                location.pathname === "/onboarding" ||
-                account?.onboardingRequired ? (
-                <Outlet key={data.session.profileId || "public"} />
-              ) : initializing ? (
-                <PageFrame className="operational-page app-initialization" aria-busy={!loadError}>
-                  <header className="page-head page-head-operational">
-                    <h1>{pendingTitle(location.pathname)}</h1>
-                  </header>
-                  {loadError ? (
-                    <>
-                      <ErrorBox error={loadError} />
-                      <button className="button subtle" onClick={() => void refresh()}>
-                        Retry
-                      </button>
-                    </>
-                  ) : (
-                    <ContentLoading
-                      variant="page"
-                      label={`Loading ${pendingTitle(location.pathname)}…`}
-                    />
-                  )}
-                </PageFrame>
-              ) : workspaceRoute ? (
-                <Outlet key={data.session.profileId || "public"} />
-              ) : (
-                <RouteContent>
-                  <Outlet key={data.session.profileId || "public"} />
-                  <div className="container">
-                    <RoutePages />
-                  </div>
-                </RouteContent>
-              )}
-            </Suspense>
-          </PageLoadingScope>
-        </main>
-        {!isHome && !standalonePage && (
-          <FoundryFooter />
-        )}
-      </div>
+      <WorkspaceShellFrame active={showWorkspaceSidebar} pending={initializing}>
+        {contentArea}
+      </WorkspaceShellFrame>
     </>
   );
 }
-const accountIcons: Record<string, Icon> = {
-  "/workspace/settings": UserCircle,
-  "/workspace/business-card": IdentificationCard,
-  "/workspace/account": Gear,
-  "/workspace/security": ShieldCheck,
-  "/workspace/agreements": Signature,
-  "/workspace/notifications/preferences": Bell,
-  "/workspace/billing": Wallet,
-  "/workspace/agents": Sparkle,
-  "/workspace/publishing": Notebook
+
+type WorkspaceLinkItem = {
+  to: string;
+  label: string;
+  Icon?: Icon;
+  external?: boolean;
+  glint?: boolean;
 };
-/** Keeps the current link of a scrolling line in view without moving focus. */
-function revealCurrent(line: HTMLElement | null) {
-  const current = line?.querySelector<HTMLElement>('[aria-current]');
-  if (!line || !current || line.contains(document.activeElement)) return;
-  const area = line.getBoundingClientRect(),
-    item = current.getBoundingClientRect();
-  if (item.left < area.left) line.scrollLeft -= area.left - item.left + 16;
-  else if (item.right > area.right) line.scrollLeft += item.right - area.right + 16;
-}
-/** The desk line: a member's own areas as a cream strip under the header, with the current
- * area's sections on a second line. It scrolls sideways on narrow screens. */
-function WorkspaceNavigation({ pending: accountPending = false }: { pending?: boolean }) {
-  const { workspace, workspaceLoading } = useWorkspaceSummary(),
-    location = useLocation();
+
+type WorkspaceGroup = {
+  id: string;
+  label: string;
+  items: WorkspaceLinkItem[];
+};
+
+const WORKSPACE_RAIL_STORAGE_KEY = "foundry:workspace:sidebar-collapsed";
+
+/** Always-mounted shell wrapper so navigating between public routes and Workspace never
+ * changes the React tree depth of `<Suspense><Outlet /></Suspense>`. When `active` is true,
+ * renders the collapsible desktop left sidebar and complete mobile drawer. */
+function WorkspaceShellFrame({
+  active,
+  pending: accountPending = false,
+  children
+}: {
+  active: boolean;
+  pending?: boolean;
+  children: ReactNode;
+}) {
+  const { workspace, workspaceLoading } = useWorkspaceSummary();
+  const location = useLocation();
   const pending = accountPending || (!!workspaceLoading && !workspace);
-  const areas = useRef<HTMLElement>(null),
-    sections = useRef<HTMLElement>(null);
-  const core = [
-    ["/workspace/notifications", "Notifications", Bell, "notifications", "primary"],
-    ["/workspace/saved", "Bookmarks", BookmarkSimple, "saved", "primary"],
-    ["/workspace/files", "My Files", Folder, "files", "desktop"],
-    ["/workspace/analytics", "Analytics", ChartLine, "analytics", "desktop"],
-    ["/workspace/settings", "Profile & Account", Gear, "settings", "desktop"]
-  ] as const;
-  const activity = [
-    ["projects", "/workspace/projects", "Projects", Folder, "primary"],
-    ["learning", "/workspace/learning", "Learning Activity", GraduationCap, "primary"],
-    ["content", "/workspace/creator", "Your Content", FolderOpen, "desktop"],
-    ["storefront", "/workspace/store", "My Store", Storefront, "desktop"],
-    ["library", "/workspace/library", "Library", BookmarkSimple, "desktop"]
-  ] as const;
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return typeof localStorage !== "undefined" && localStorage.getItem(WORKSPACE_RAIL_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const drawerRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  const toggleCollapsed = () => {
+    setCollapsed(previous => {
+      const next = !previous;
+      try {
+        localStorage.setItem(WORKSPACE_RAIL_STORAGE_KEY, String(next));
+      } catch {
+        // Ignore unavailable storage.
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    drawerRef.current?.querySelector<HTMLAnchorElement>("a")?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMobileOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
   const context = workspaceContext(location.pathname);
-  const activeActivity = activity.filter(
-    ([area, path]) =>
-      area === "projects" ||
-      path === "/workspace/store" ||
-      workspace?.areas.includes(area) ||
-      context === path
-  );
-  const links = [
-    ...activeActivity.map(
-      ([area, path, title, icon, mobileTier]) =>
-        [path, title, icon, "activity", area, mobileTier] as const
-    ),
-    ...core.map(
-      ([path, title, icon, tabId, mobileTier]) =>
-        [path, title, icon, "account", tabId, mobileTier] as const
-    )
-  ];
-  const selected = isAccountDestination(location.pathname)
-    ? "/workspace/settings"
-    : context || links.find(([path]) => location.pathname.startsWith(path))?.[0] || "/workspace";
-  // Recruitment sits under Projects, and account pages list their sections under Profile & Account.
   const projectSection = workspaceProjectSection(location.pathname);
-  const accountCurrent = location.pathname.startsWith("/workspace/portfolio/")
-    ? "/workspace/publishing"
-    : location.pathname.replace(/\/+$/, "");
-  const subLinks: (readonly [string, string, Icon, boolean])[] =
-    selected === "/workspace/projects"
-      ? [
-          ["/workspace/projects", "Your Projects", Folder, projectSection === "list"],
-          ["/workspace/recruitment", "Recruitment", Briefcase, projectSection === "recruitment"]
-        ]
-      : selected === "/workspace/settings"
-        ? accountDestinations.map(
-            ([href, label]) => [href, label, accountIcons[href] || Gear, accountCurrent === href] as const
-          )
-        : [];
-  const selectedLabel = links.find(([path]) => path === selected)?.[1] || "Your Workspace";
-  useLayoutEffect(() => {
-    revealCurrent(areas.current);
-    revealCurrent(sections.current);
-  }, [selected, accountCurrent, projectSection, links.length, pending]);
+  const isAccount = isAccountDestination(location.pathname);
+
+  const activePath = isAccount
+    ? location.pathname.startsWith("/workspace/portfolio/")
+      ? "/workspace/publishing"
+      : normalizedPath
+    : projectSection === "recruitment"
+      ? "/workspace/recruitment"
+      : normalizedPath === "/workspace"
+        ? "/workspace"
+        : context || normalizedPath;
+
+  const hasContentArea =
+    workspace?.areas.includes("content") || context === "/workspace/creator" || normalizedPath === "/workspace/creator";
+
+  const groups: WorkspaceGroup[] = [
+    {
+      id: "work",
+      label: "Work",
+      items: [
+        { to: "/workspace", label: "Overview", Icon: SquaresFour },
+        { to: "/workspace/notifications", label: "Notifications", Icon: Bell },
+        { to: "/workspace/projects", label: "Projects", Icon: Folder },
+        { to: "/workspace/recruitment", label: "Recruitment", Icon: Briefcase },
+        { to: "/workspace/learning", label: "Learning Activity", Icon: GraduationCap },
+        { to: "/workspace/files", label: "My Files", Icon: FolderOpen }
+      ]
+    },
+    {
+      id: "studio",
+      label: "Creator Studio",
+      items: [
+        { to: "/workspace/store", label: "My Store", Icon: Storefront },
+        ...(hasContentArea
+          ? [{ to: "/workspace/creator", label: "Your Content", Icon: FolderOpen }]
+          : []),
+        { to: "/workspace/analytics", label: "Analytics", Icon: ChartLine },
+        { to: playUrl("/studio"), label: "Glint Studio", external: true, glint: true }
+      ]
+    },
+    {
+      id: "library",
+      label: "Library & Saved",
+      items: [
+        { to: "/workspace/library", label: "Library", Icon: Books },
+        { to: "/workspace/saved", label: "Bookmarks", Icon: BookmarkSimple }
+      ]
+    },
+    {
+      id: "presence",
+      label: "Builder Presence",
+      items: [
+        { to: "/workspace/settings", label: "Profile & Privacy", Icon: UserCircle },
+        { to: "/workspace/publishing", label: "Portfolio Publishing", Icon: Notebook },
+        { to: "/workspace/business-card", label: "Business Card", Icon: IdentificationCard }
+      ]
+    },
+    {
+      id: "account",
+      label: "Account",
+      items: [
+        { to: "/workspace/account", label: "Account & Sign-In", Icon: Gear },
+        { to: "/workspace/security", label: "Security", Icon: ShieldCheck },
+        { to: "/workspace/billing", label: "Billing & Usage", Icon: Wallet },
+        { to: "/workspace/notifications/preferences", label: "Notification Preferences", Icon: Bell },
+        { to: "/workspace/agents", label: "AI Agents", Icon: Sparkle },
+        { to: "/workspace/agreements", label: "Agreements", Icon: Signature }
+      ]
+    }
+  ];
+
+  const activeItem = groups
+    .flatMap(group => group.items)
+    .find(item => !item.external && item.to === activePath);
+  const currentTitle = activeItem?.label || "Your Workspace";
+
   const inert = (event: MouseEvent) => {
     if (pending) event.preventDefault();
   };
+
   return (
-    <section
-      className="workspace-navigation"
-      data-pending={pending || undefined}
-      data-account={isAccountDestination(location.pathname) || undefined}
-      aria-busy={pending || undefined}
+    <div
+      className={active ? "workspace-shell" : undefined}
+      data-collapsed={active && collapsed ? "" : undefined}
+      data-mobile-open={active && mobileOpen ? "" : undefined}
+      data-pending={active && pending ? "" : undefined}
     >
-      <div className="workspace-navigation-inner">
-        <Link
-          to="/workspace"
-          prefetch="intent"
-          className="workspace-label"
-          aria-disabled={pending || undefined}
-          tabIndex={pending ? -1 : undefined}
-          onClick={inert}
-        >
-          Your Workspace
-        </Link>
-        <nav
-          id="workspace-navigation-links"
-          ref={areas}
-          aria-label="Workspace"
-          aria-hidden={pending || undefined}
-        >
-          {links.map(([path, title, LinkIcon, group, tabId, mobileTier]) => (
-            <Link
-              key={path}
-              to={path}
-              prefetch="intent"
-              data-group={group}
-              data-workspace-tab={tabId}
-              data-mobile-nav={mobileTier}
-              className={selected === path ? "active" : undefined}
-              aria-current={selected === path ? "page" : undefined}
-              aria-disabled={pending || undefined}
-              tabIndex={pending ? -1 : undefined}
-              onClick={inert}
+      {active && (
+        <>
+          <div className="workspace-mobile-bar">
+            <button
+              ref={triggerRef}
+              type="button"
+              className="workspace-mobile-toggle"
+              aria-expanded={mobileOpen}
+              aria-controls="workspace-navigation-links"
+              onClick={() => setMobileOpen(open => !open)}
             >
-              <LinkIcon size={16} aria-hidden="true" />
-              <span>{title}</span>
-            </Link>
-          ))}
-        </nav>
-      </div>
-      {subLinks.length > 0 && (
-        <nav
-          className="workspace-subnavigation"
-          ref={sections}
-          aria-label={`${selectedLabel} sections`}
-          aria-hidden={pending || undefined}
-        >
-          {subLinks.map(([href, label, SubIcon, current]) => (
-            <Link
-              key={href}
-              to={href}
-              prefetch="intent"
-              className={current ? "current" : undefined}
-              aria-current={current ? "true" : undefined}
-              aria-disabled={pending || undefined}
-              tabIndex={pending ? -1 : undefined}
-              onClick={inert}
+              {mobileOpen ? <X size={17} aria-hidden="true" /> : <List size={17} aria-hidden="true" />}
+              <span>Workspace</span>
+            </button>
+            <span className="workspace-mobile-current">{currentTitle}</span>
+          </div>
+
+          {mobileOpen && (
+            <div
+              className="workspace-drawer-backdrop"
+              aria-hidden="true"
+              onClick={() => setMobileOpen(false)}
+            />
+          )}
+
+          <aside
+            ref={drawerRef}
+            className="workspace-sidebar"
+            aria-busy={pending || undefined}
+          >
+            <div className="workspace-sidebar-head">
+              <Link
+                to="/workspace"
+                prefetch="intent"
+                className="workspace-sidebar-title"
+                aria-disabled={pending || undefined}
+                tabIndex={pending ? -1 : undefined}
+                onClick={inert}
+              >
+                <SquaresFour size={17} aria-hidden="true" />
+                <span>Your Workspace</span>
+              </Link>
+              <button
+                type="button"
+                className="workspace-sidebar-collapse"
+                aria-label={collapsed ? "Expand Workspace Sidebar" : "Collapse Workspace Sidebar"}
+                aria-expanded={!collapsed}
+                title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+                onClick={toggleCollapsed}
+              >
+                {collapsed ? (
+                  <CaretRight size={16} aria-hidden="true" />
+                ) : (
+                  <CaretLeft size={16} aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                className="workspace-drawer-close"
+                aria-label="Close Workspace Menu"
+                onClick={() => {
+                  setMobileOpen(false);
+                  triggerRef.current?.focus();
+                }}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            <nav
+              id="workspace-navigation-links"
+              className="workspace-sidebar-nav"
+              aria-label="Workspace"
+              aria-hidden={pending || undefined}
             >
-              <SubIcon size={15} aria-hidden="true" />
-              <span>{label}</span>
-            </Link>
-          ))}
-        </nav>
+              {groups.map(group => (
+                <div className="workspace-sidebar-group" key={group.id} data-group={group.id}>
+                  <p className="workspace-sidebar-group-label">{group.label}</p>
+                  {group.items.map(item => {
+                    if (item.external) {
+                      return (
+                        <a
+                          key={item.to}
+                          href={item.to}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="workspace-sidebar-link is-external"
+                          title={collapsed ? `${item.label} (opens in a new tab)` : undefined}
+                          aria-disabled={pending || undefined}
+                          tabIndex={pending ? -1 : undefined}
+                        >
+                          {item.glint ? (
+                            <GlintMark decorative />
+                          ) : (
+                            item.Icon && <item.Icon size={17} aria-hidden="true" />
+                          )}
+                          <span className="workspace-sidebar-link-label">{item.label}</span>
+                          <ArrowUpRight size={13} className="workspace-sidebar-ext-icon" aria-hidden="true" />
+                        </a>
+                      );
+                    }
+                    const current = item.to === activePath;
+                    return (
+                      <Link
+                        key={item.to}
+                        to={item.to}
+                        prefetch="intent"
+                        className={`workspace-sidebar-link${current ? " active" : ""}`}
+                        title={collapsed ? item.label : undefined}
+                        aria-current={current ? "page" : undefined}
+                        aria-disabled={pending || undefined}
+                        tabIndex={pending ? -1 : undefined}
+                        onClick={event => {
+                          inert(event);
+                          if (!pending) setMobileOpen(false);
+                        }}
+                      >
+                        {item.Icon && <item.Icon size={17} aria-hidden="true" />}
+                        <span className="workspace-sidebar-link-label">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+          </aside>
+        </>
       )}
-    </section>
+
+      <div className={active ? "workspace-shell-body" : undefined}>{children}</div>
+    </div>
   );
 }
 export function WorkspaceLayout() {

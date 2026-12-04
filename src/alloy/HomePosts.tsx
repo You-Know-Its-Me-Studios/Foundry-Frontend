@@ -87,15 +87,15 @@ export const postPath = (id: string) => alloyPath(`/alloy/posts/${encodeURICompo
 /** Always the full /alloy form. On the Alloy host a bare /people/ path is a Foundry profile, so
  * the shared link helper would send it to Foundry; the /alloy form stays in Alloy everywhere. */
 export const personPath = (id: string) => `/alloy/people/${encodeURIComponent(id)}`;
-/** Home's feed with these filters. Local development and the dev preview serve it at /alloy/home. */
+/** Pulse feed with these filters. */
 export function feedPath(query: URLSearchParams | Record<string, string> = {}) {
   const search = new URLSearchParams(query).toString(),
-    path = alloyPath("/alloy");
+    path = alloyPath("/alloy/pulse");
   return search ? `${path}?${search}` : path;
 }
-/** Whether a path is Home's feed rather than a post or a profile. */
+/** Whether a path is Pulse's feed rather than a post or a profile. */
 export const isFeedPath = (pathname: string) =>
-  ["/", "/home"].includes(pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/");
+  ["/", "/home", "/pulse"].includes(pathname.replace(/^\/alloy(?=\/|$)/, "").replace(/\/+$/, "") || "/");
 export const tagPath = (tag: HomeTag) => feedPath({ tag });
 
 export function timeAgo(value: string) {

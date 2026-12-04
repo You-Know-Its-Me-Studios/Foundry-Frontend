@@ -1,5 +1,5 @@
-import { forwardRef, useEffect, useRef, type FocusEventHandler, type ReactNode, type Ref } from "react";
-import { Link } from "../components/ApplicationNavigation";
+import { forwardRef, useEffect, useRef, type FocusEventHandler, type FormEvent, type ReactNode, type Ref } from "react";
+import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowUpRight, List, MagnifyingGlass, X } from "@/components/icons";
 import { HeaderAboutNavigation, HeaderNavigation } from "./HeaderNavigation";
 import { HeaderAccountSlot } from "../components/HeaderAccountSlot";
@@ -11,13 +11,20 @@ import { AlloyMark } from "../alloy/AlloyBrand";
 import { GlintMark } from "../play/brand";
 
 function SearchForm({ id, className }: { id: string; className: string }) {
+  const navigate = useNavigate();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const q = String(form.get("q") || "").trim();
+    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+  };
   return (
-    <form action="/projects" method="get" className={`search-input ${className}`} role="search" aria-label="Search Foundry">
+    <form action="/search" method="get" onSubmit={handleSubmit} className={`search-input ${className}`} role="search" aria-label="Search Foundry">
       <MagnifyingGlass size={18} aria-hidden="true" />
       <label className="sr-only" htmlFor={id}>
         Search Foundry
       </label>
-      <input id={id} name="search" type="search" placeholder="Search projects, roles or tools" maxLength={200} />
+      <input id={id} name="q" type="search" placeholder="Search projects, people, tools, courses" maxLength={200} />
     </form>
   );
 }

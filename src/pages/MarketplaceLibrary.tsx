@@ -1,5 +1,8 @@
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
-import { ShoppingBag } from "@/components/icons";
+import { ArrowUpRight, GameController, GraduationCap, ShoppingBag } from "@/components/icons";
+import { SurfaceHubBar } from "../components/SurfaceHubBar";
+import { playUrl } from "../domain/origins";
+import { playApi, priceLabel } from "../play/api";
 import { PageNavigation } from "../components/PageNavigation";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -32,13 +35,22 @@ export function MarketplaceLibrary() {
     setParams(next);
   };
   const person = usePerson()!,
-    state = useExpansion(`market-library:${person.id}:${collection}:${page}:${orderId || ""}`, () =>
-      market.library({
-        collection,
-        page,
-        pageSize: 20,
-        targetId: orderId
-      })
+    isGlintTab = collection === "glint",
+    state = useExpansion(
+      `market-library:${person.id}:${collection}:${page}:${orderId || ""}`,
+      () =>
+        market.library({
+          collection,
+          page,
+          pageSize: 20,
+          targetId: orderId
+        }),
+      { enabled: !isGlintTab }
+    ),
+    glintLibrary = useExpansion(
+      `glint-library:${person.id}`,
+      () => playApi.library(false),
+      { enabled: isGlintTab }
     ),
     config = useExpansion("market-library-config", () => market.configuration()),
     task = useTask(),
@@ -61,9 +73,44 @@ export function MarketplaceLibrary() {
   }, [orderId]);
   return (
     <div className="commerce-library-page">
+      <SurfaceHubBar
+        label="Library"
+        ariaLabel="Library surfaces"
+        items={[
+          {
+            label: "Marketplace Products",
+            to: "/workspace/library",
+            active: !isGlintTab,
+            Icon: ShoppingBag,
+            onClick: isGlintTab
+              ? () => {
+                  const next = new URLSearchParams(params);
+                  next.set("collection", "entitlements");
+                  next.delete("page");
+                  setParams(next);
+                }
+              : undefined
+          },
+          { label: "Enrolled Courses", to: "/workspace/learning", Icon: GraduationCap },
+          {
+            label: "Glint Games",
+            to: "/workspace/library?collection=glint",
+            active: isGlintTab,
+            Icon: GameController,
+            onClick: () => {
+              const next = new URLSearchParams(params);
+              next.set("collection", "glint");
+              next.delete("page");
+              next.delete("order");
+              setParams(next);
+            }
+          },
+          { label: "Open Glint Library", to: playUrl("/library"), external: true, Icon: GameController }
+        ]}
+      />
       <PageHead
         variant="operational"
-        eyebrow="Marketplace"
+        eyebrow={isGlintTab ? "Glint" : "Marketplace"}
         title="Your Library"
         actions={
           <>
@@ -79,28 +126,98 @@ export function MarketplaceLibrary() {
           </>
         }
       />
-      <nav className="tab-bar" aria-label="Library History">
-        {[
-          ["entitlements", "Products"],
-          ["orders", "Orders & Preorders"],
-          ["legacyOrders", "Earlier Purchases"]
-        ].map(([key, title]) => (
-          <button
-            key={key}
-            className={collection === key ? "active" : ""}
-            aria-pressed={collection === key}
-            onClick={() => {
-              const next = new URLSearchParams(params);
-              next.set("collection", key);
-              next.delete("page");
-              next.delete("order");
-              setParams(next);
-            }}
-          >
-            {title}
-          </button>
-        ))}
-      </nav>
+      {isGlintTab ? (
+        <DataState
+          loading={glintLibrary.loading}
+          hasData={glintLibrary.data !== undefined}
+          error={glintLibrary.error}
+          retry={() => void glintLibrary.refresh()}
+        >
+          {glintLibrary.data &&
+            (!glintLibrary.data.items.length ? (
+              <Empty
+                icon="products"
+                title="No Glint Games Yet"
+                body="Games you own, play, or wishlist on Glint appear here."
+                action={
+                  <a className="button" href={playUrl("/")} target="_blank" rel="noopener noreferrer">
+                    Explore Glint Games <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                }
+              />
+            ) : (
+              <div className="market-library-grid">
+                {glintLibrary.data.items.map(item => (
+                  <article className="market-library-item commerce-library-card" key={item.game.id}>
+                    <div className="commerce-library-overview">
+                      <div className="commerce-library-media">
+                        {item.game.cover ? (
+                          <ResponsiveMedia
+                            mediaId={item.game.cover.id}
+                            media={item.game.cover}
+                            alt={item.game.title}
+                            sizes="(max-width: 600px) 100vw, 168px"
+                          />
+                        ) : (
+                          <GameController size={40} aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="commerce-library-summary">
+                        <div className="section-heading">
+                          <h2>{item.game.title}</h2>
+                          <div className="actions">
+                            {item.owned && <Badge>Owned</Badge>}
+                            {item.wishlisted && !item.owned && <Badge>Wishlisted</Badge>}
+                            <Badge>{priceLabel(item.game.price)}</Badge>
+                          </div>
+                        </div>
+                        <p className="small muted">by {item.game.creator.name}</p>
+                        {item.lastPlayedAt && (
+                          <p className="small muted">
+                            Last played <DateLabel value={item.lastPlayedAt} />
+                          </p>
+                        )}
+                        <div className="actions">
+                          <a
+                            className="button"
+                            href={playUrl(`/games/${encodeURIComponent(item.game.slug)}`)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Play on Glint <ArrowUpRight size={15} aria-hidden="true" />
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ))}
+        </DataState>
+      ) : (
+        <>
+          <nav className="tab-bar" aria-label="Library History">
+            {[
+              ["entitlements", "Products"],
+              ["orders", "Orders & Preorders"],
+              ["legacyOrders", "Earlier Purchases"]
+            ].map(([key, title]) => (
+              <button
+                key={key}
+                className={collection === key ? "active" : ""}
+                aria-pressed={collection === key}
+                onClick={() => {
+                  const next = new URLSearchParams(params);
+                  next.set("collection", key);
+                  next.delete("page");
+                  next.delete("order");
+                  setParams(next);
+                }}
+              >
+                {title}
+              </button>
+            ))}
+          </nav>
       <DataState
         loading={state.loading}
         hasData={state.data !== undefined}
@@ -405,6 +522,8 @@ export function MarketplaceLibrary() {
           />
         )}
       </DataState>
+        </>
+      )}
       <ErrorBox error={task.error} />
       {access && <MarketAccess {...access} onClose={() => setAccess(undefined)} />}{" "}
       {explore && (
