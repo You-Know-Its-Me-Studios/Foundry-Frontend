@@ -3,7 +3,7 @@ import { Check, Eye, EyeSlash } from "@/components/icons";
 import { Link } from "./ApplicationNavigation";
 import { useApp } from "../app/state";
 import { PageFrame } from "./PageFrame";
-import { Field } from "./ui";
+import { Field } from "./ui/field";
 import { FamilyOwnershipLine } from "./FamilyAccountCues";
 import { alloyPath, FOUNDRY_ORIGIN, playPath } from "../domain/origins";
 import {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { alloyPath } from "../domain/origins";
-import { UsageWarnings } from "../components/MembershipTools";
+import { UsageWarnings } from "../components/UsageWarnings";
 import { CourseInstruction } from "../courses/CourseInstruction";
 import { Link, useNavigate } from "../components/ApplicationNavigation";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";

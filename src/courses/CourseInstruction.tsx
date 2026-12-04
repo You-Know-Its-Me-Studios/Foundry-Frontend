@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import "./course-instruction.css";
 function inline(text: string): ReactNode[] {
   return text
     .split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g)

@@ -1,104 +1,9 @@
-/* Glint: two deliberately separate surfaces.
- * 1. The arcade ([data-surface="play"]): dark only. Night enamel, a lime action taken from the Play
- *    mark, and one hot-pink accent. Archivo for marquee type and DM Sans; Space Mono for codes.
- * 2. Glint Studio ([data-surface="play-studio"]): a release log in celadon and deep green, or spruce
- *    and mint. Archivo Narrow and Libre Franklin; Inconsolata for code and addresses. */
-
-/* --- Arcade fonts --- */
-@font-face {
-  font-family: "Archivo";
-  src: url("/play/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "DM Sans";
-  src: url("/play/fonts/dm-sans-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "DM Sans";
-  src: url("/play/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "DM Sans";
-  src: url("/play/fonts/dm-sans-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Space Mono";
-  src: url("/play/fonts/space-mono-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Space Mono";
-  src: url("/play/fonts/space-mono-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* --- Glint Studio fonts --- */
-@font-face {
-  font-family: "Archivo Narrow";
-  src: url("/play/fonts/archivo-narrow-latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Archivo Narrow";
-  src: url("/play/fonts/archivo-narrow-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Libre Franklin";
-  src: url("/play/fonts/libre-franklin-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Libre Franklin";
-  src: url("/play/fonts/libre-franklin-latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inconsolata";
-  src: url("/play/fonts/inconsolata-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inconsolata";
-  src: url("/play/fonts/inconsolata-latin-500-normal.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Inconsolata";
-  src: url("/play/fonts/inconsolata-latin-600-normal.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
+/* Glint: two rooms of the Foundry ecosystem sharing the unified 3-font studio family
+ * (Nunito + IBM Plex Sans + IBM Plex Mono) from styles/tokens.css:
+ * 1. Glint Arcade ([data-surface="play"]): dark-only night enamel, electric lime action,
+ *    hot-pink highlight, chamfered game-art cards.
+ * 2. Glint Studio ([data-surface="play-studio"]): warm Foundry workshop paper (light) or
+ *    deep slate-obsidian (dark) paired with Glint's emerald/lime publisher accent. */
 
 /* ---------- The arcade: night enamel, lime, hot pink ---------- */
 :root[data-play][data-surface="play"],
@@ -124,55 +29,72 @@
   --play-warning: #ffc470;
   --play-error: #ff96a8;
   --play-info: #8fd8ff;
-  --play-display: "Archivo", "DM Sans", system-ui, sans-serif;
-  --play-body: "DM Sans", system-ui, -apple-system, sans-serif;
-  --play-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
-  --play-radius-control: 0px;
-  --play-radius: 0px;
+  --play-display: var(--font-display);
+  --play-body: var(--font-sans);
+  --play-mono: var(--font-mono);
+  --play-radius-control: 6px;
+  --play-radius: 6px;
   --play-cut: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
   --play-cut-small: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-  --bg: var(--play-bg);
-  --surface: var(--play-panel);
-  --panel: var(--play-panel);
-  --panel2: var(--play-raised);
-  --text: var(--play-text);
-  --muted: var(--play-muted);
-  --line: var(--play-rule);
-  --border: var(--play-rule);
-  --control-boundary: var(--play-control-edge);
-  --accent: var(--play-lime);
-  --accent-hover: var(--play-lime-hover);
-  --accent-soft: var(--play-raised);
-  --ink: var(--play-on-lime);
-  --foundry-bg: var(--play-bg);
-  --foundry-text: var(--play-text);
-  --foundry-muted: var(--play-muted);
-  --foundry-line: var(--play-rule);
-  --foundry-panel: var(--play-raised);
-  --foundry-accent: var(--play-lime);
-  --foundry-accent-hover: var(--play-lime-hover);
-  --foundry-accent-pressed: var(--play-lime-pressed);
-  --foundry-ink: var(--play-on-lime);
-  --foundry-nav: var(--play-raised);
-  --foundry-floating: var(--play-raised);
-  --foundry-secondary-accent: var(--play-pink);
-  --foundry-selected: var(--play-raised);
-  --foundry-selected-text: var(--play-text);
-  --success: var(--play-success);
-  --warning: var(--play-warning);
-  --error: var(--play-error);
-  --info: var(--play-info);
+
+  /* Shared semantic contract */
+  --surface-canvas: var(--play-bg);
+  --surface-panel: var(--play-panel);
+  --surface-elevated: var(--play-raised);
+  --surface-nav: var(--play-raised);
+  --ink-primary: var(--play-text);
+  --ink-secondary: var(--play-muted);
+  --ink-on-accent: var(--play-on-lime);
+  --border-subtle: var(--play-rule);
+  --border-control: var(--play-control-edge);
+  --action-primary: var(--play-lime);
+  --action-primary-hover: var(--play-lime-hover);
+  --action-primary-pressed: var(--play-lime-pressed);
+  --action-primary-ink: var(--play-on-lime);
+  --accent-secondary: var(--play-pink);
+  --status-success: var(--play-success);
+  --status-warning: var(--play-warning);
+  --status-error: var(--play-error);
+  --status-info: var(--play-info);
+
+  /* Compatibility bridge for shared auth/security/dialog components */
+  --bg: var(--surface-canvas);
+  --surface: var(--surface-panel);
+  --panel: var(--surface-panel);
+  --panel2: var(--surface-elevated);
+  --text: var(--ink-primary);
+  --muted: var(--ink-secondary);
+  --line: var(--border-subtle);
+  --border: var(--border-subtle);
+  --control-boundary: var(--border-control);
+  --accent: var(--action-primary);
+  --accent-hover: var(--action-primary-hover);
+  --accent-soft: var(--surface-elevated);
+  --ink: var(--action-primary-ink);
+  --foundry-bg: var(--surface-canvas);
+  --foundry-text: var(--ink-primary);
+  --foundry-muted: var(--ink-secondary);
+  --foundry-line: var(--border-subtle);
+  --foundry-panel: var(--surface-elevated);
+  --foundry-accent: var(--action-primary);
+  --foundry-accent-hover: var(--action-primary-hover);
+  --foundry-accent-pressed: var(--action-primary-pressed);
+  --foundry-ink: var(--action-primary-ink);
+  --foundry-nav: var(--surface-elevated);
+  --foundry-floating: var(--surface-elevated);
+  --foundry-secondary-accent: var(--accent-secondary);
+  --foundry-selected: var(--surface-elevated);
+  --foundry-selected-text: var(--ink-primary);
+  --success: var(--status-success);
+  --warning: var(--status-warning);
+  --error: var(--status-error);
+  --info: var(--status-info);
   --success-bg: #12301f;
   --warning-bg: #33260f;
   --error-bg: #3a1620;
   --info-bg: #142a3a;
-  --rule-ink: 2px solid var(--play-control-edge);
-  --rule-hair: 1px solid var(--play-rule);
-  --font-display: var(--play-display);
-  --font-sans: var(--play-body);
-  --font-mono: var(--play-mono);
-  --display: var(--play-display);
-  --body: var(--play-body);
+  --rule-ink: 2px solid var(--border-control);
+  --rule-hair: 1px solid var(--border-subtle);
   --family-portrait-ground: var(--play-lime);
   --family-portrait-ink: var(--play-on-lime);
 }
@@ -185,111 +107,127 @@
   margin: 0;
   background: #0a1224;
   color: #fbf5ff;
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ---------- Glint Studio: celadon and deep green, or spruce and mint ---------- */
+/* ---------- Glint Studio: warm Foundry workshop light / slate-lime dark ---------- */
 :root[data-surface="play-studio"],
 .play-studio-site {
-  --play-bg: #edf4ee;
-  --play-panel: #e0ebe2;
-  --play-raised: #f8fcf7;
-  --play-plate: #f8fcf7;
-  --play-rule: #b5c8ba;
-  --play-control-edge: #586f60;
-  --play-title: #162b23;
-  --play-text: #162b23;
-  --play-muted: #3e594a;
-  --play-lime: #14593d;
-  --play-lime-hover: #104c34;
-  --play-lime-pressed: #0d3e2b;
-  --play-on-lime: #f6fff7;
-  --play-pink: #735016;
-  --play-red: #963940;
-  --play-on-red: #f6fff7;
+  --play-bg: #f5efe3;
+  --play-panel: #ece2d0;
+  --play-raised: #fdf9f1;
+  --play-plate: #fdf9f1;
+  --play-rule: #d7cbb5;
+  --play-control-edge: #85775f;
+  --play-title: #201c15;
+  --play-text: #201c15;
+  --play-muted: #5a4f43;
+  --play-lime: #1b6b3a;
+  --play-lime-hover: #14552e;
+  --play-lime-pressed: #0f4424;
+  --play-on-lime: #fff8ee;
+  --play-pink: #bf3b12;
+  --play-red: #a3242f;
+  --play-on-red: #fff8ee;
   --play-success: #245f3b;
-  --play-warning: #784d10;
-  --play-error: #963940;
-  --play-info: #305d79;
-  --play-display: "Archivo Narrow", "Libre Franklin", system-ui, sans-serif;
-  --play-body: "Libre Franklin", system-ui, -apple-system, sans-serif;
-  --play-mono: "Inconsolata", ui-monospace, SFMono-Regular, monospace;
-  --play-radius-control: 999px;
-  --play-radius: 0px;
+  --play-warning: #855309;
+  --play-error: #a3242f;
+  --play-info: #2b5c84;
+  --play-display: var(--font-display);
+  --play-body: var(--font-sans);
+  --play-mono: var(--font-mono);
+  --play-radius-control: 10px;
+  --play-radius: 12px;
   --play-cut: none;
   --play-cut-small: none;
-  --bg: var(--play-bg);
-  --surface: var(--play-raised);
-  --panel: var(--play-raised);
-  --panel2: var(--play-panel);
-  --text: var(--play-text);
-  --muted: var(--play-muted);
-  --line: var(--play-rule);
-  --border: var(--play-rule);
-  --control-boundary: var(--play-control-edge);
-  --accent: var(--play-lime);
-  --accent-hover: var(--play-lime-hover);
-  --accent-soft: var(--play-panel);
-  --ink: var(--play-on-lime);
-  --foundry-bg: var(--play-bg);
-  --foundry-text: var(--play-text);
-  --foundry-muted: var(--play-muted);
-  --foundry-line: var(--play-rule);
-  --foundry-panel: var(--play-raised);
-  --foundry-accent: var(--play-lime);
-  --foundry-accent-hover: var(--play-lime-hover);
-  --foundry-accent-pressed: var(--play-lime-pressed);
-  --foundry-ink: var(--play-on-lime);
-  --foundry-nav: var(--play-panel);
-  --foundry-floating: var(--play-raised);
-  --foundry-secondary-accent: var(--play-pink);
-  --foundry-selected: var(--play-panel);
-  --foundry-selected-text: var(--play-text);
-  --success: var(--play-success);
-  --warning: var(--play-warning);
-  --error: var(--play-error);
-  --info: var(--play-info);
-  --success-bg: #dcecdf;
-  --warning-bg: #f1e8d2;
-  --error-bg: #f3e0e0;
-  --info-bg: #dce9ee;
-  --rule-ink: 1px solid var(--play-text);
-  --rule-hair: 1px solid var(--play-rule);
-  --font-display: var(--play-display);
-  --font-sans: var(--play-body);
-  --font-mono: var(--play-mono);
-  --display: var(--play-display);
-  --body: var(--play-body);
+
+  /* Shared semantic contract */
+  --surface-canvas: var(--play-bg);
+  --surface-panel: var(--play-panel);
+  --surface-elevated: var(--play-raised);
+  --surface-nav: var(--play-panel);
+  --ink-primary: var(--play-text);
+  --ink-secondary: var(--play-muted);
+  --ink-on-accent: var(--play-on-lime);
+  --border-subtle: var(--play-rule);
+  --border-control: var(--play-control-edge);
+  --action-primary: var(--play-lime);
+  --action-primary-hover: var(--play-lime-hover);
+  --action-primary-pressed: var(--play-lime-pressed);
+  --action-primary-ink: var(--play-on-lime);
+  --accent-secondary: var(--play-pink);
+  --status-success: var(--play-success);
+  --status-warning: var(--play-warning);
+  --status-error: var(--play-error);
+  --status-info: var(--play-info);
+
+  --bg: var(--surface-canvas);
+  --surface: var(--surface-elevated);
+  --panel: var(--surface-elevated);
+  --panel2: var(--surface-panel);
+  --text: var(--ink-primary);
+  --muted: var(--ink-secondary);
+  --line: var(--border-subtle);
+  --border: var(--border-subtle);
+  --control-boundary: var(--border-control);
+  --accent: var(--action-primary);
+  --accent-hover: var(--action-primary-hover);
+  --accent-soft: var(--surface-panel);
+  --ink: var(--action-primary-ink);
+  --foundry-bg: var(--surface-canvas);
+  --foundry-text: var(--ink-primary);
+  --foundry-muted: var(--ink-secondary);
+  --foundry-line: var(--border-subtle);
+  --foundry-panel: var(--surface-elevated);
+  --foundry-accent: var(--action-primary);
+  --foundry-accent-hover: var(--action-primary-hover);
+  --foundry-accent-pressed: var(--action-primary-pressed);
+  --foundry-ink: var(--action-primary-ink);
+  --foundry-nav: var(--surface-panel);
+  --foundry-floating: var(--surface-elevated);
+  --foundry-secondary-accent: var(--accent-secondary);
+  --foundry-selected: var(--surface-panel);
+  --foundry-selected-text: var(--ink-primary);
+  --success: var(--status-success);
+  --warning: var(--status-warning);
+  --error: var(--status-error);
+  --info: var(--status-info);
+  --success-bg: #e3eee2;
+  --warning-bg: #f6ead0;
+  --error-bg: #f7e1dd;
+  --info-bg: #e2ebf1;
+  --rule-ink: 1px solid var(--ink-primary);
+  --rule-hair: 1px solid var(--border-subtle);
   --family-portrait-ground: var(--play-text);
   --family-portrait-ink: var(--play-bg);
 }
 :root[data-surface="play-studio"][data-theme="dark"],
 .play-studio-site[data-theme="dark"] {
-  --play-bg: #0f1b16;
-  --play-panel: #162820;
-  --play-raised: #1f352a;
-  --play-plate: #1f352a;
-  --play-rule: #2c4336;
-  --play-control-edge: #95b29e;
-  --play-title: #e5f5e9;
-  --play-text: #e5f5e9;
-  --play-muted: #b2cbba;
-  --play-lime: #82d8a5;
-  --play-lime-hover: #a2e6bd;
-  --play-lime-pressed: #6fc58f;
-  --play-on-lime: #0b2518;
-  --play-pink: #e7bc72;
-  --play-red: #f4a4a1;
-  --play-on-red: #0b2518;
-  --play-success: #8fe5a7;
-  --play-warning: #f4ca87;
-  --play-error: #f4a4a1;
-  --play-info: #a0d4e6;
-  --success-bg: #15301f;
-  --warning-bg: #2f2713;
-  --error-bg: #351c1c;
-  --info-bg: #142a31;
+  --play-bg: #101520;
+  --play-panel: #161d2c;
+  --play-raised: #1f283b;
+  --play-plate: #1f283b;
+  --play-rule: #2c3852;
+  --play-control-edge: #8d9ab5;
+  --play-title: #f4f1ea;
+  --play-text: #f4f1ea;
+  --play-muted: #b6c0d4;
+  --play-lime: #c8ff2e;
+  --play-lime-hover: #dbff73;
+  --play-lime-pressed: #a6de10;
+  --play-on-lime: #130f1e;
+  --play-pink: #ff7d4a;
+  --play-red: #ff808b;
+  --play-on-red: #130f1e;
+  --play-success: #7eecb9;
+  --play-warning: #ffc470;
+  --play-error: #ff96a8;
+  --play-info: #8fd8ff;
+  --success-bg: #12301f;
+  --warning-bg: #33260f;
+  --error-bg: #3a1620;
+  --info-bg: #142a3a;
 }
 :root[data-surface="play-studio"] {
   background: var(--play-bg);
@@ -302,7 +240,7 @@
   margin: 0;
   background: var(--play-bg);
   color: var(--play-text);
-  font-family: "Libre Franklin", system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 :root[data-play] ::selection {
@@ -386,33 +324,33 @@
   fill: var(--glint-letters);
 }
 
-/* Glint Studio light theme (celadon) uses deep spruce and forest facets for crisp contrast. */
+/* Glint Studio light theme (warm workshop) uses deep emerald and warm ink facets for crisp contrast. */
 .play-studio-site :is(.glint-mark, .glint-wordmark) {
-  --glint-lime-hi: #218c5e;
-  --glint-lime-mid: #14593d;
-  --glint-lime-base: #1c7850;
-  --glint-lime-lo: #0f452e;
-  --glint-silver-hi: #6b8275;
-  --glint-silver-mid: #4c6356;
-  --glint-silver-base: #5b7265;
-  --glint-silver-lo: #384e42;
-  --glint-pink: #c94e8c;
-  --glint-core: #162b23;
-  --glint-letters: var(--play-title, #162b23);
+  --glint-lime-hi: #278a4e;
+  --glint-lime-mid: #1b6b3a;
+  --glint-lime-base: #1f7a43;
+  --glint-lime-lo: #124d29;
+  --glint-silver-hi: #7a6d5c;
+  --glint-silver-mid: #5a4f43;
+  --glint-silver-base: #695d4f;
+  --glint-silver-lo: #3f372e;
+  --glint-pink: #bf3b12;
+  --glint-core: #201c15;
+  --glint-letters: var(--play-title, #201c15);
 }
 :root[data-surface="play-studio"][data-theme="dark"] .play-studio-site :is(.glint-mark, .glint-wordmark),
 .play-studio-site[data-theme="dark"] :is(.glint-mark, .glint-wordmark) {
-  --glint-lime-hi: #9bf0be;
-  --glint-lime-mid: #72ce97;
-  --glint-lime-base: #82d8a5;
-  --glint-lime-lo: #5bb47f;
-  --glint-silver-hi: #e5f5e9;
-  --glint-silver-mid: #b5cebc;
-  --glint-silver-base: #a2bfa9;
-  --glint-silver-lo: #7d9b86;
-  --glint-pink: #e7bc72;
-  --glint-core: #e5f5e9;
-  --glint-letters: var(--play-title, #e5f5e9);
+  --glint-lime-hi: #d4ff42;
+  --glint-lime-mid: #b6f018;
+  --glint-lime-base: #c8ff2e;
+  --glint-lime-lo: #9cd60e;
+  --glint-silver-hi: #f4f1ea;
+  --glint-silver-mid: #c8d1e0;
+  --glint-silver-base: #b6c0d4;
+  --glint-silver-lo: #8d9ab5;
+  --glint-pink: #ff7d4a;
+  --glint-core: #f4f1ea;
+  --glint-letters: var(--play-title, #f4f1ea);
 }
 
 .play-signal {

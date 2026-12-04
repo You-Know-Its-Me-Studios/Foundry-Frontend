@@ -17,7 +17,8 @@ import {
 } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useApp } from "../app/state";
-import { Modal, Field } from "../components/ui";
+import { Modal } from "../components/ui/core";
+import { Field } from "../components/ui/field";
 import { PolicyNotices } from "../components/PolicyNotices";
 import { authClient } from "../services/api";
 import { SellerSetup } from "./OnboardingSteps";

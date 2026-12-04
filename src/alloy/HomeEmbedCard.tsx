@@ -2,7 +2,7 @@ import { BookOpen, FileText, Package, UsersThree, X } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { ResponsiveMedia } from "../components/ResponsiveMedia";
 import { PackageXRayMark } from "../components/BrandMarks";
-import { usePublicApiBase } from "../app/publicPresentation";
+import { usePublicApiBase } from "../app/publicApiBase";
 import { courseFileUrl } from "../services/courses";
 import { pulseIsLive, pulseLabel } from "../domain/project-pulse";
 import type { FoundryEmbed } from "./homeApi";

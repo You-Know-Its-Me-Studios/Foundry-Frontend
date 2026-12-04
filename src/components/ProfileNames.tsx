@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../app/state";
 import { authClient } from "../services/api";
-import { Field } from "./ui";
+import { Field } from "./ui/field";
 export function ProfileNames({
   name,
   handle,

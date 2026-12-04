@@ -18,43 +18,43 @@
   opacity: 0.5;
 }
 .ui-button-default {
-  background: var(--bento-primary, var(--accent));
-  color: var(--bento-primary-foreground, var(--ink));
+  background: var(--action-primary, var(--accent));
+  color: var(--action-primary-ink, var(--ink));
 }
 .ui-button-default:hover {
   filter: brightness(0.9);
 }
 .ui-button-destructive {
   background: var(--error-border);
-  /* --foundry-ink is the label color application-branding.js keeps legible on accent and error fills. */
-  color: var(--foundry-ink);
+  /* --action-primary-ink stays legible on accent and error fills. */
+  color: var(--action-primary-ink, var(--ink));
 }
 .ui-button-destructive:hover {
   filter: brightness(0.9);
 }
 .ui-button-outline {
-  border-color: var(--bento-border, var(--line));
-  background: var(--bento-background, var(--panel));
-  color: var(--bento-foreground, var(--text));
+  border-color: var(--border-subtle, var(--line));
+  background: var(--surface-elevated, var(--panel));
+  color: var(--ink-primary, var(--text));
 }
 .ui-button-outline:hover,
 .ui-button-ghost:hover {
-  background: var(--bento-secondary, var(--panel2));
+  background: var(--surface-panel, var(--panel2));
 }
 .ui-button-secondary {
-  background: var(--bento-secondary, var(--panel2));
-  color: var(--bento-foreground, var(--text));
+  background: var(--surface-panel, var(--panel2));
+  color: var(--ink-primary, var(--text));
 }
 .ui-button-secondary:hover {
   filter: brightness(0.9);
 }
 .ui-button-ghost {
   background: transparent;
-  color: var(--bento-foreground, var(--text));
+  color: var(--ink-primary, var(--text));
 }
 .ui-button-link {
   background: transparent;
-  color: var(--bento-primary, var(--accent));
+  color: var(--action-primary, var(--accent));
   text-underline-offset: 4px;
 }
 .ui-button-link:hover {
@@ -66,38 +66,29 @@
   max-width: 100%;
   align-items: center;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius-small, 6px);
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
 }
 .ui-badge-default {
-  background: var(--bento-primary, var(--accent));
-  color: var(--bento-primary-foreground, var(--ink));
+  background: var(--action-primary, var(--accent));
+  color: var(--action-primary-ink, var(--ink));
 }
 .ui-badge-secondary {
-  background: var(--bento-secondary, var(--panel2));
-  color: var(--bento-foreground, var(--text));
+  background: var(--surface-panel, var(--panel2));
+  color: var(--ink-primary, var(--text));
 }
 .ui-badge-destructive {
   background: var(--error-border);
-  color: var(--text);
+  color: var(--ink-primary, var(--text));
 }
 .ui-badge-outline {
-  border-color: var(--bento-border, var(--line));
-  color: var(--bento-foreground, var(--text));
+  border-color: var(--border-subtle, var(--line));
+  color: var(--ink-primary, var(--text));
 }
 
-.alloy-app {
-  --bento-background: var(--alloy-surface);
-  --bento-foreground: var(--alloy-text);
-  --bento-muted: var(--alloy-secondary);
-  --bento-primary: var(--alloy-primary, #f5f2eb);
-  --bento-primary-foreground: var(--alloy-primary-ink, #fff);
-  --bento-secondary: var(--alloy-raised);
-  --bento-border: var(--alloy-border);
-}
 .bento-pricing {
   display: grid;
   min-width: 0;
@@ -111,10 +102,10 @@
   min-width: 0;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--bento-border, var(--line));
-  border-radius: 6px;
-  background: var(--bento-background, var(--panel));
-  color: var(--bento-foreground, var(--text));
+  border: 1px solid var(--border-subtle, var(--line));
+  border-radius: var(--radius-card, 12px);
+  background: var(--surface-elevated, var(--panel));
+  color: var(--ink-primary, var(--text));
 }
 .bento-pricing-card :is(p, h2, h3, ul) {
   margin-block: 0;
@@ -167,7 +158,7 @@
   letter-spacing: -0.025em;
 }
 .bento-price-amount {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: var(--font-mono);
   font-size: 36px;
   font-variant-numeric: tabular-nums;
 }
@@ -175,12 +166,12 @@
   font-size: 24px;
 }
 .bento-price-suffix {
-  color: var(--bento-muted, var(--muted));
+  color: var(--ink-secondary, var(--muted));
   font-size: 14px;
 }
 .bento-pricing-description {
   margin-top: 12px;
-  color: var(--bento-muted, var(--muted));
+  color: var(--ink-secondary, var(--muted));
   font-size: 14px;
   line-height: 1.6;
 }
@@ -191,7 +182,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  color: var(--bento-muted, var(--muted));
+  color: var(--ink-secondary, var(--muted));
   font-size: 14px;
 }
 .bento-pricing-features li {
@@ -213,8 +204,8 @@
   justify-content: center;
   margin-top: 2px;
   border-radius: 50%;
-  background: var(--bento-primary, var(--accent));
-  color: var(--bento-primary-foreground, var(--ink));
+  background: var(--action-primary, var(--accent));
+  color: var(--action-primary-ink, var(--ink));
 }
 .bento-pricing-content {
   position: relative;
@@ -230,9 +221,9 @@
 .bento-pricing-footer {
   position: relative;
   margin-top: auto;
-  border-top: 1px solid var(--bento-border, var(--line));
+  border-top: 1px solid var(--border-subtle, var(--line));
   padding: 16px;
-  color: var(--bento-muted, var(--muted));
+  color: var(--ink-secondary, var(--muted));
   font-size: 14px;
 }
 .bento-pricing-inline {

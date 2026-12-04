@@ -1,7 +1,5 @@
-/* Foundry takes its look from its own wordmark: cream, one terracotta and a dark outline, set in
- * heavy rounded letters. Headings and buttons are Nunito, reading text is Source Sans 3, and the
- * monospace face is kept for code. Corners are soft, grouping is done with space and a cream
- * inset instead of rules, and terracotta is kept for the action a page is asking for. */
+/* Foundry: warm workshop paper, terracotta action, soft rounded geometry.
+ * Typography, spacing, and motion come from styles/tokens.css (Nunito + IBM Plex Sans + IBM Plex Mono). */
 
 :root {
   /* Cream stock */
@@ -38,53 +36,14 @@
   --warning-border: var(--warning);
   --live-signal: var(--foundry-accent);
 
-  --font-display: "Nunito", "Nunito Fallback", "Source Sans 3", system-ui, sans-serif;
-  --font-sans: "Source Sans 3", "Source Sans 3 Fallback", system-ui, -apple-system, sans-serif;
-  --font-mono: "Source Code Pro", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --display: var(--font-display);
-  --body: var(--font-sans);
-  --heading: var(--font-display);
-
-  /* Aliases the rest of the Foundry stylesheets read. */
-  --bg: var(--foundry-bg);
-  --nav: var(--foundry-nav);
-  --surface: var(--foundry-panel);
-  --panel: var(--foundry-panel);
-  --panel2: var(--foundry-panel-raised);
-  --panel-alt: var(--foundry-nav);
-  --paper-alt: var(--foundry-nav);
-  --card-warm: var(--foundry-nav);
-  --note-paper: var(--foundry-nav);
-  --highlight-fill: var(--foundry-accent-soft);
-  --popover-bg: var(--foundry-floating);
-  --popover-border: var(--foundry-text);
-  --text: var(--foundry-text);
-  --outline: var(--foundry-text);
-  --muted: var(--foundry-muted);
-  --graphite: var(--foundry-muted);
-  --pencil: var(--control-boundary);
-  --line: var(--foundry-line);
-  --border: var(--foundry-line);
-  --accent: var(--foundry-accent);
-  --accent-hover: var(--foundry-accent-hover);
-  --accent-pressed: var(--foundry-accent-pressed);
-  --accent-soft: var(--foundry-accent-soft);
-  --ink: var(--foundry-ink);
-  --wood: var(--foundry-secondary-accent);
-  --wood-dark: var(--foundry-secondary-accent);
-  --amber-fill: var(--foundry-accent);
-  --amber-light: var(--foundry-accent-soft);
-  --on-amber: var(--foundry-text);
-  --rail-dots: var(--foundry-line);
-  --swatch-gray: var(--control-boundary);
-  --grid-line: transparent;
-
-  /* Semantic names shared by newer components. */
+  /* Shared semantic contract */
   --surface-canvas: var(--foundry-bg);
   --surface-panel: var(--foundry-nav);
   --surface-elevated: var(--foundry-panel);
+  --surface-nav: var(--foundry-nav);
   --ink-primary: var(--foundry-text);
   --ink-secondary: var(--foundry-muted);
+  --ink-on-accent: var(--foundry-ink);
   --border-subtle: var(--foundry-line);
   --border-control: var(--control-boundary);
   --action-primary: var(--foundry-accent);
@@ -97,7 +56,28 @@
   --status-error: var(--error);
   --status-info: var(--info);
 
-  /* Corners, by what the thing is: a control, a small tag, a tile of content, a whole inset. */
+  /* Compatibility aliases derived from the semantic layer */
+  --bg: var(--surface-canvas);
+  --nav: var(--surface-nav);
+  --surface: var(--surface-elevated);
+  --panel: var(--surface-elevated);
+  --panel2: var(--surface-panel);
+  --panel-alt: var(--surface-panel);
+  --highlight-fill: var(--foundry-accent-soft);
+  --popover-bg: var(--foundry-floating);
+  --popover-border: var(--ink-primary);
+  --text: var(--ink-primary);
+  --outline: var(--ink-primary);
+  --muted: var(--ink-secondary);
+  --line: var(--border-subtle);
+  --border: var(--border-subtle);
+  --accent: var(--action-primary);
+  --accent-hover: var(--action-primary-hover);
+  --accent-pressed: var(--action-primary-pressed);
+  --accent-soft: var(--foundry-accent-soft);
+  --ink: var(--action-primary-ink);
+
+  /* Corners, by role */
   --foundry-radius: 10px;
   --radius-control: 10px;
   --radius-button: 12px;
@@ -108,21 +88,11 @@
   --radius-modal: 20px;
   --control-radius: 10px;
   --popover-radius: 14px;
-  --shadow-sm: none;
-  --shadow: none;
-  --shadow-md: none;
-  --shadow-lg: none;
-  --shadow-xl: none;
   --foundry-control-height: 46px;
 
-  /* One hairline does every job a line still has: a row in a list, a table, a header edge. */
-  --rule-ink: 1px solid var(--foundry-line);
-  --rule-hair: 1px solid var(--foundry-line);
-
-  /* Motion */
-  --motion-editorial: 140ms;
-  --motion-disclosure: 180ms;
-  --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* Hairlines */
+  --rule-ink: 1px solid var(--border-subtle);
+  --rule-hair: 1px solid var(--border-subtle);
 
   --family-portrait-ground: var(--foundry-text);
   --family-portrait-ink: var(--foundry-bg);

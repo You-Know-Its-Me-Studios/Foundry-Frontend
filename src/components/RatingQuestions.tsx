@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { ContentRatingSummary, RatingBadge, ratingMeaning } from "./RatingBadge";
+import "./content-rating.css";
 import {
   contentRatingLabel,
   contentTagList,

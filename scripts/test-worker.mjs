@@ -256,15 +256,15 @@ try {
     assert.deepEqual(await readFile(`dist${source}`), await readFile(`node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${weight}-normal.woff2`), `Use the approved IBM Plex Sans ${weight} font`);
     checks++;
   }
-  // Text-first font preload policy (Three products, four interfaces): preload Foundry body/UI
-  // weights (Source Sans 3 400 and 600) ahead of display headings (Fraunces 600),
+  // Text-first font preload policy (Three Rooms of One House): preload body/UI
+  // weights (IBM Plex Sans 400 and 600) ahead of display headings (Nunito variable),
   // reusing the exact hashed Vite assets from CSS with font-display: swap.
   const fontPreloads = [...homeDocument.querySelectorAll('link[rel="preload"][as="font"]')];
   assert.equal(fontPreloads.length, 3, "Preload only the primary body, label and heading fonts");
   for (const [slug, label] of [
-    ["source-sans-3-latin-400-normal-", "Source Sans 3 400 body"],
-    ["source-sans-3-latin-600-normal-", "Source Sans 3 600 label"],
-    ["fraunces-latin-600-normal-", "Fraunces 600 display serif"],
+    ["ibm-plex-sans-latin-400-normal-", "IBM Plex Sans 400 body"],
+    ["ibm-plex-sans-latin-600-normal-", "IBM Plex Sans 600 label"],
+    ["nunito-latin-wght-normal-", "Nunito variable display"],
   ]) {
     const preload = fontPreloads.find(link => link.href.includes(slug));
     assert.ok(preload, `Preload ${label}`);
@@ -275,9 +275,9 @@ try {
   }
   assert.ok(
     faces
-      .filter(face => !/Fallback/.test(face) && /Source Sans 3|Fraunces|Barlow Semi Condensed|IBM Plex (?:Sans|Mono)|Source Code Pro/.test(face))
+      .filter(face => !/Fallback/.test(face) && /Nunito|IBM Plex (?:Sans|Mono)/.test(face))
       .every(face => /font-display:\s*swap/.test(face)),
-    "Foundry and Alloy text must remain visible while fonts download",
+    "Foundry, Alloy, and Glint text must remain visible while fonts download",
   );
   checks++;
   assert.ok(homeDocument.querySelector(".site-header .primary-navigation"));

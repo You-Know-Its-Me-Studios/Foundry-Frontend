@@ -216,7 +216,7 @@
 }
 
 .learning-start .journey-action {
-  --ink-fill: var(--card-warm);
+  --ink-fill: var(--surface-panel);
 }
 
 /* Guides are read, not scanned. From tablet width up their paragraphs and lists keep a reading

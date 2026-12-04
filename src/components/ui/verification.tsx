@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ErrorBox, Modal } from "../ui";
+import { Modal } from "./core";
+import { ErrorBox } from "./errors";
 import { Field } from "./field";
 import { CodeInput, FactorField } from "./code-input";
 import type { ServiceError } from "../../domain/models";

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-play>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Glint</title>
+    <meta name="description" content="Indie games you play right in your browser. Free games, paid games and Glint Pass." />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/svg+xml" href="/play/favicon.svg?v=glint" />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #0a1224;
+        color: #fbf5ff;
+      }
+      html[data-surface="play-studio"],
+      html[data-surface="play-studio"] body {
+        background: #f5efe3;
+        color: #201c15;
+      }
+      html[data-surface="play-studio"][data-theme="dark"],
+      html[data-surface="play-studio"][data-theme="dark"] body {
+        background: #101520;
+        color: #f4f1ea;
+      }
+      html[data-surface="kids"],
+      html[data-surface="kids"] body {
+        background: #f6f2e8;
+        color: #1f2933;
+      }
+    </style>
+    <script src="/application-branding.js?v=surfaces-v3"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/play/entry.tsx"></script>
+  </body>
+</html>

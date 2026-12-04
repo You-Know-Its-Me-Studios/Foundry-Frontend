@@ -1,11 +1,10 @@
-/* Self-hosted OFL type for Foundry and Alloy. Each surface loads only its own families:
- * - Foundry: Nunito (headings and buttons, variable weight), Source Sans 3 (reading and controls),
- *   Source Code Pro (code).
- * - Alloy: Barlow Semi Condensed (pane titles), IBM Plex Sans (controls and conversation), IBM Plex Mono
- *   (code, timestamps, identifiers).
- * Glint and Glint Studio load theirs in play/brand.css. */
+/* Unified self-hosted OFL typography across Foundry, Alloy, and Glint:
+ * - Nunito (variable weight): display headings, wordmark-matched studio titles, buttons.
+ * - IBM Plex Sans (400/500/600/700 + italics): reading copy, controls, dense workbenches, dark UI.
+ * - IBM Plex Mono (400/500): code, room codes, addresses, and technical metrics.
+ *
+ * Specialty faces (e.g. Gochi Hand for Business Cards) load strictly inside their own modules. */
 
-/* ---------- Foundry ---------- */
 @font-face {
   font-family: "Nunito";
   src: url("../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2")
@@ -21,106 +20,6 @@
   size-adjust: 101%;
   ascent-override: 99%;
   descent-override: 26%;
-}
-@font-face {
-  font-family: "Source Sans 3";
-  src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-normal.woff2")
-    format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Sans 3";
-  src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-400-italic.woff2")
-    format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Sans 3";
-  src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-600-normal.woff2")
-    format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Sans 3";
-  src: url("../node_modules/@fontsource/source-sans-3/files/source-sans-3-latin-700-normal.woff2")
-    format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Sans 3 Fallback";
-  src: local("Arial"), local("ArialMT"), local("Helvetica");
-  size-adjust: 97%;
-  ascent-override: 101%;
-  descent-override: 28%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Source Code Pro";
-  src: url("../node_modules/@fontsource/source-code-pro/files/source-code-pro-latin-400-normal.woff2")
-    format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Code Pro";
-  src: url("../node_modules/@fontsource/source-code-pro/files/source-code-pro-latin-500-normal.woff2")
-    format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Source Code Pro";
-  src: url("../node_modules/@fontsource/source-code-pro/files/source-code-pro-latin-600-normal.woff2")
-    format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ---------- Alloy ---------- */
-@font-face {
-  font-family: "Barlow Semi Condensed";
-  src: url("../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-500-normal.woff2")
-    format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Barlow Semi Condensed";
-  src: url("../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-600-normal.woff2")
-    format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Barlow Semi Condensed";
-  src: url("../node_modules/@fontsource/barlow-semi-condensed/files/barlow-semi-condensed-latin-700-normal.woff2")
-    format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Barlow Semi Condensed Fallback";
-  src: local("Arial Narrow"), local("Arial"), local("Helvetica");
-  font-weight: 500 700;
-  size-adjust: 92%;
-  ascent-override: 102%;
-  descent-override: 24%;
-  line-gap-override: 0%;
 }
 
 @font-face {
@@ -193,16 +92,6 @@
   src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
     format("woff2");
   font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Only the sketchbook business card uses the handwritten face; app chrome never does. */
-@font-face {
-  font-family: "Gochi Hand";
-  src: url("../node_modules/@fontsource/gochi-hand/files/gochi-hand-latin-400-normal.woff2")
-    format("woff2");
-  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }

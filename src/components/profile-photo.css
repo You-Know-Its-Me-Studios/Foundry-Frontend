@@ -1,5 +1,44 @@
-/* Single-image profile photo cropper shared by Foundry and Alloy. Colors come from the
-   dialog's theme tokens, so light, dark and Alloy dialogs need no separate rules. */
+/* Single-image profile photo cropper and field shared by Foundry, Alloy, and Glint.
+   Colors come from the active surface tokens so light, dark, Alloy, and Glint dialogs adapt cleanly. */
+.profile-photo-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.profile-photo-copy {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  min-width: 0;
+}
+.profile-photo-label {
+  font-size: var(--foundry-label-size, 14px);
+  font-weight: 600;
+}
+.profile-photo-copy small {
+  font-size: var(--type-help-size, 13px);
+  line-height: 1.5;
+  color: var(--muted, var(--play-muted));
+}
+.profile-photo-field > :not(.avatar):not(.profile-photo-copy) {
+  grid-column: 2;
+}
+.profile-photo-field[data-application="alloy"] {
+  --text: var(--alloy-text);
+  --muted: var(--alloy-muted);
+  --panel: var(--alloy-surface);
+  --panel2: var(--alloy-raised);
+  --line: var(--alloy-border);
+  --accent: var(--alloy-primary);
+}
+.profile-photo-field[data-application="alloy"] .avatar {
+  border-radius: 50%;
+  font: 600 18px/1 var(--body);
+}
+.profile-photo-field[data-application="alloy"] .profile-photo-label {
+  font-size: var(--alloy-body-size);
+}
 dialog.profile-photo-dialog {
   max-width: 440px;
 }
@@ -20,8 +59,8 @@ dialog.profile-photo-dialog {
 }
 .profile-photo-versions .button[aria-pressed="true"],
 .profile-photo-versions .button[aria-pressed="true"]:hover:not(:disabled) {
-  --ink-fill: var(--amber-light);
-  color: var(--on-amber);
+  --ink-fill: var(--accent-soft);
+  color: var(--ink-primary);
 }
 .profile-photo-stage,
 .profile-photo-empty {

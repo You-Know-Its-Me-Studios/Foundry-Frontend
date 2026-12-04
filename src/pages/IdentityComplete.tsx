@@ -1,7 +1,8 @@
 import { InlineLoader } from "../components/loading/Loaders";
 import { useEffect, useState } from "react";
 import { API_ROOT } from "../services/connection";
-import { ErrorBox } from "../components/ui";
+import { ErrorBox } from "../components/ui/errors";
+import "../onboarding/onboarding.css";
 
 type Confirmation = {
   status: "pending" | "verified" | "failed";

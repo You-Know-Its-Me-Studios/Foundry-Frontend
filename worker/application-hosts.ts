@@ -86,21 +86,16 @@ function playHead(
   const imageType = escapeAttribute(resolved.imageType);
   const imageAlt = escapeAttribute(resolved.imageAlt);
   const isStudio = /^\/(?:play\/)?studio(?:\/|$)/i.test(url.pathname);
+  const isKids = /^\/(?:play\/)?kids(?:\/|$)/i.test(url.pathname);
   const parts = [
     `<link rel="icon" type="image/svg+xml" href="/play/favicon.svg?v=glint" />`,
     `<link rel="icon" type="image/png" sizes="32x32" href="/play/icon-32.png?v=glint" />`,
     `<link rel="apple-touch-icon" href="/play/apple-touch-icon.png?v=glint" />`,
-    ...(isStudio
-      ? [
-          `<link rel="preload" href="/play/fonts/libre-franklin-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-          `<link rel="preload" href="/play/fonts/archivo-narrow-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-          `<meta name="theme-color" content="#edf4ee" />`,
-        ]
-      : [
-          `<link rel="preload" href="/play/fonts/dm-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-          `<link rel="preload" href="/play/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />`,
-          `<meta name="theme-color" content="#0a1224" />`,
-        ]),
+    ...(isKids
+      ? [`<meta name="theme-color" content="#f6f2e8" />`]
+      : isStudio
+        ? [`<meta name="theme-color" content="#f5efe3" />`]
+        : [`<meta name="theme-color" content="#0a1224" />`]),
     `<meta name="description" content="${description}" />`,
     ...(resolved.noindex ? [`<meta name="robots" content="noindex, follow" />`] : []),
     `<meta property="og:site_name" content="Glint" />`,
@@ -210,7 +205,7 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
   if (/^\/(?:assets|media|presentation-images|play|schemas|sdk)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   const [asset, meta] = await Promise.all([
-    assets.fetch(new Request(new URL("/index.html", url.origin), { headers: { Accept: "text/html" } })),
+    assets.fetch(new Request(new URL("/glint.html", url.origin), { headers: { Accept: "text/html" } })),
     fetchPlayMeta(request, url, env),
   ]);
   const response = new Response(asset.body, asset);
@@ -259,7 +254,6 @@ async function playShell(request: Request, assets: Fetcher, url: URL, env?: Appl
     .on("title", { element: element => { element.setInnerContent(title); element.setAttribute("data-foundry-path", url.pathname); } })
     .on('link[rel="icon"]', drop)
     .on('link[rel="apple-touch-icon"]', drop)
-    .on('link[rel="preload"][as="font"]', drop)
     .on('meta[name="theme-color"]', drop)
     .on('meta[name="description"]', drop)
     .on('meta[name="robots"]', drop)
@@ -291,7 +285,7 @@ export async function applicationShell(request: Request, assets: Fetcher, env?: 
   if (url.pathname === "/robots.txt") return new Response(request.method === "HEAD" ? null : "User-agent: *\nDisallow: /\n", { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=300" } });
   if (/^\/(?:assets|media|presentation-images|evidence|licenses)\/|^\/(?:application-branding\.js|favicon\.ico|manifest\.webmanifest)$/.test(url.pathname)) return;
   if (!["GET", "HEAD"].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-  const asset = await assets.fetch(new Request(new URL("/index.html", url.origin), { headers: { Accept: "text/html" } }));
+  const asset = await assets.fetch(new Request(new URL("/alloy.html", url.origin), { headers: { Accept: "text/html" } }));
   const response = new Response(asset.body, asset);
   response.headers.set("Cache-Control", "no-store"); response.headers.set("X-Robots-Tag", "noindex, nofollow"); response.headers.set("Referrer-Policy", "no-referrer"); response.headers.delete("ETag");
   const result = new HTMLRewriter().on("title", { element: element => { element.setInnerContent("Alloy"); } }).on('link[rel="icon"]', { element: element => { element.setAttribute("type", "image/svg+xml"); element.setAttribute("href", "/media/alloy-mark.svg?v=bond"); } }).on('link[rel="canonical"]', { element: element => { element.setAttribute("href", url.origin + url.pathname); } }).transform(response);

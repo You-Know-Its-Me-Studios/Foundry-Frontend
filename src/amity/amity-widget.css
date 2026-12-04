@@ -140,7 +140,7 @@
   --amity-radius: 0px;
   --amity-card-radius: 0px;
   --amity-control-radius: 0px;
-  --amity-font: "DM Sans", system-ui, sans-serif;
+  --amity-font: var(--font-sans);
   bottom: 92px;
   height: min(600px, calc(100dvh - 116px));
   border-width: 2px;
@@ -148,31 +148,32 @@
 }
 
 .amity-widget-panel[data-surface="play-studio"] {
-  --amity-bg: #edf4ee;
-  --amity-surface: #e0ebe2;
-  --amity-raised: #f8fcf7;
-  --amity-border: #b5c8ba;
-  --amity-control: #586f60;
-  --amity-text: #162b23;
-  --amity-muted: #3e594a;
-  --amity-accent: #14593d;
+  --amity-bg: #f5efe3;
+  --amity-surface: #ece2d0;
+  --amity-raised: #fdf9f1;
+  --amity-border: #d7cbb5;
+  --amity-control: #85775f;
+  --amity-text: #201c15;
+  --amity-muted: #5a4f43;
+  --amity-accent: #1b6b3a;
   --amity-on-accent: #f6fff7;
-  --amity-error: #963940;
-  --amity-radius: 0px;
-  --amity-card-radius: 4px;
-  --amity-control-radius: 999px;
-  --amity-font: "Libre Franklin", system-ui, sans-serif;
+  --amity-error: #a3242f;
+  --amity-radius: 14px;
+  --amity-card-radius: 10px;
+  --amity-control-radius: 10px;
+  --amity-font: var(--font-sans);
 }
 
 .amity-widget-panel[data-surface="play-studio"][data-theme="dark"] {
-  --amity-bg: #0f1b16;
-  --amity-surface: #162820;
-  --amity-raised: #1f352a;
-  --amity-border: #2c4336;
-  --amity-control: #95b29e;
-  --amity-text: #e5f5e9;
-  --amity-muted: #b2cbba;
-  --amity-accent: #82d8a5;
+  --amity-bg: #101520;
+  --amity-surface: #161d2c;
+  --amity-raised: #1f283b;
+  --amity-border: #2c3852;
+  --amity-control: #8d9ab5;
+  --amity-text: #f4f1ea;
+  --amity-muted: #b6c0d4;
+  --amity-accent: #c8ff2e;
+  --amity-on-accent: #130f1e;
   --amity-on-accent: #0b2518;
   --amity-error: #f4a4a1;
 }

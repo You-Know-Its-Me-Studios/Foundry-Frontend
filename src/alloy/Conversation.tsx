@@ -9,7 +9,7 @@ import {
   uploadFiles
 } from "../uploads/hooks";
 import { uploadManager } from "../uploads/manager";
-import { ExistingFilePicker } from "../files/MyFiles";
+import { ExistingFilePicker } from "../files/ExistingFilePicker";
 import type { MediaAttachment } from "../domain/models";
 import {
   Fragment,

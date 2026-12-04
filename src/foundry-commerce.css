@@ -350,7 +350,7 @@
   padding: 16px;
   display: grid;
   gap: 16px;
-  --ink-fill: var(--card-warm);
+  --ink-fill: var(--surface-panel);
 }
 /* Long license, team-seat and preorder controls scroll inside the panel on desktop. */
 @media (min-width: 1001px) {
@@ -703,8 +703,8 @@
   padding: 12px 16px;
   border: 2px solid var(--outline);
   border-radius: var(--radius-small, 8px);
-  background: var(--amber-light);
-  color: var(--on-amber);
+  background: var(--accent-soft);
+  color: var(--ink-primary);
 }
 .commerce-plan > p {
   margin: 0;
@@ -787,7 +787,7 @@
   gap: 16px;
   padding: 20px;
   min-width: 0;
-  --ink-fill: var(--card-warm);
+  --ink-fill: var(--surface-panel);
 }
 .commerce-library-overview {
   display: grid;
@@ -1154,7 +1154,7 @@
   max-height: 320px;
   margin-top: 8px;
   overflow: hidden;
-  background: var(--note-paper);
+  background: var(--surface-panel);
   border: 2.5px solid var(--outline);
   border-radius: var(--radius-card);
 }
@@ -1182,7 +1182,7 @@
   border: 2.5px solid var(--outline);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow);
-  background: var(--wood);
+  background: var(--accent-secondary);
   color: var(--ink);
 }
 /* Below a banner, the square logo badge overlaps the banner's lower edge. */
@@ -2205,7 +2205,7 @@
 }
 .membership-pricing-grid .commerce-plan > .commerce-plan-purpose {
   font: 400 15px/1.45 var(--body);
-  color: var(--graphite);
+  color: var(--ink-secondary);
 }
 .membership-pricing-grid .commerce-plan-price {
   font-size: clamp(30px, 3vw, 44px);
@@ -2349,7 +2349,7 @@
   padding: 14px 16px;
   border: 1px solid var(--strong-line, var(--line));
   border-radius: var(--foundry-radius, 8px);
-  background: var(--paper-alt, var(--panel));
+  background: var(--surface-panel, var(--panel));
 }
 .store-readiness-copy h2 {
   margin: 0;
@@ -2579,7 +2579,7 @@
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
-  background: var(--paper-alt, var(--panel));
+  background: var(--surface-panel, var(--panel));
   font-size: 13px;
   color: var(--muted);
 }
@@ -2663,7 +2663,7 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
-  background: var(--paper-alt, var(--panel2));
+  background: var(--surface-panel, var(--panel2));
 }
 .market-product-media > div > h3 {
   margin: 0;
@@ -2682,7 +2682,7 @@
   padding: 16px;
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
-  background: var(--paper-alt, var(--panel2));
+  background: var(--surface-panel, var(--panel2));
 }
 .market-first-package h3 {
   margin: 0;
@@ -2755,7 +2755,7 @@ html[data-input-mode="keyboard"] .market-pricing-card:has(input:focus-visible) {
   padding: 10px 14px;
   border: 1px solid var(--line);
   border-radius: var(--foundry-radius, 8px);
-  background: var(--paper-alt, var(--panel2));
+  background: var(--surface-panel, var(--panel2));
   font-size: 14px;
 }
 .market-more-details {

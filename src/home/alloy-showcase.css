@@ -44,7 +44,7 @@
   padding-left: 9px;
   border-left: 1px solid #263340;
   color: #c9d4de;
-  font: 600 12.5px/1 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
+  font: 700 12.5px/1 var(--font-display);
   letter-spacing: 0.02em;
   white-space: nowrap;
   overflow: hidden;
@@ -147,7 +147,7 @@
 }
 .alloy-showcase-pane-head strong {
   color: #f1f5f8;
-  font: 600 15.5px/1.15 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
+  font: 700 15.5px/1.15 var(--font-display);
   letter-spacing: 0.01em;
 }
 .alloy-showcase-pane-head span {
@@ -378,7 +378,7 @@
   justify-content: space-between;
   align-items: center;
   color: #9daebf;
-  font: 700 11px/1 "Barlow Semi Condensed", "IBM Plex Sans", sans-serif;
+  font: 700 11px/1 var(--font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -624,7 +624,7 @@
   border-radius: 2px;
   background: #0a1224;
   color: #c8ff2e;
-  font: 700 11px/1 "DM Sans", "IBM Plex Sans", sans-serif;
+  font: 700 11px/1 var(--font-sans);
   text-decoration: none;
 }
 .alloy-showcase-glint-chip .glint-mark {

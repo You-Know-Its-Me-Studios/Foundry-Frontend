@@ -33,7 +33,7 @@
     foundry: ["#f5efe3", "#16130f"],
     alloy: ["#eef1f4", "#0e141a"],
     play: ["#0a1224", "#0a1224"],
-    "play-studio": ["#edf4ee", "#0f1b16"],
+    "play-studio": ["#f5efe3", "#101520"],
     kids: ["#f6f2e8", "#f6f2e8"]
   };
 

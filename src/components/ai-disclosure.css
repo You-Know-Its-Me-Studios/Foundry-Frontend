@@ -37,6 +37,13 @@
   flex-direction: column;
   gap: 14px;
 }
+.commerce-product-notices {
+  border: 1px solid var(--line, var(--play-rule));
+  border-radius: var(--foundry-radius, var(--radius-control, 8px));
+  background: var(--panel, var(--play-surface));
+  padding: 0 14px;
+  margin-top: 14px;
+}
 
 .ai-disclosure-muted {
   color: var(--play-muted, var(--muted));

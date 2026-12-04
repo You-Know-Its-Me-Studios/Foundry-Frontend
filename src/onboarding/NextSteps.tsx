@@ -3,7 +3,7 @@ import { Check } from "@/components/icons";
 import { Link } from "../components/ApplicationNavigation";
 import { useApp, usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
-import { ErrorBox } from "../components/ui";
+import { ErrorBox } from "../components/ui/errors";
 import { request } from "../services/api";
 import { currentApplication } from "../services/application";
 import type { Application } from "../domain/application";

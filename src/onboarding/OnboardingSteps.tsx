@@ -1,12 +1,16 @@
-import { useEffect } from "react";
-import { Avatar, ErrorBox } from "../components/ui";
+import { lazy, Suspense, useEffect } from "react";
+import { Avatar } from "../components/ui/avatar";
+import { ErrorBox } from "../components/ui/errors";
 import { ProfilePhotoField } from "../components/ProfilePhotoField";
 import { usePerson } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { marketplaceServices } from "../services/marketplace";
-import { StorefrontForm } from "../pages/SellerSetup";
 import { SectionLoader } from "../components/loading/Loaders";
 import type { SetupDraft } from "./state";
+
+const StorefrontForm = lazy(() =>
+  import("../pages/SellerSetup").then(module => ({ default: module.StorefrontForm }))
+);
 export function SetupProfile({
   value,
   onChange,
@@ -174,21 +178,23 @@ export function SellerSetup({
       </>
     );
   return (
-    <StorefrontForm
-      onboarding
-      store={state.data.stores.find(store => store.permission === "owner")}
-      canCreate={!state.data.stores.some(store => store.permission === "owner")}
-      initialDraft={draft}
-      onDraftChange={onDraft}
-      beforeSave={beforeSave}
-      fieldErrors={errors}
-      setupError={error}
-      onPendingChange={onPendingChange}
-      onSaved={async () => {
-        await state.refresh();
-        await refresh();
-        await onContinue?.();
-      }}
-    />
+    <Suspense fallback={<SectionLoader label="Loading Seller Setup…" />}>
+      <StorefrontForm
+        onboarding
+        store={state.data.stores.find(store => store.permission === "owner")}
+        canCreate={!state.data.stores.some(store => store.permission === "owner")}
+        initialDraft={draft}
+        onDraftChange={onDraft}
+        beforeSave={beforeSave}
+        fieldErrors={errors}
+        setupError={error}
+        onPendingChange={onPendingChange}
+        onSaved={async () => {
+          await state.refresh();
+          await refresh();
+          await onContinue?.();
+        }}
+      />
+    </Suspense>
   );
 }

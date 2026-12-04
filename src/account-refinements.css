@@ -150,7 +150,7 @@
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--paper-alt);
+  background: var(--surface-panel);
 }
 .app-content[data-application="foundry"] .multi-select-group {
   min-width: 0;

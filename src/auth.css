@@ -79,7 +79,7 @@
 }
 :is(.authentication-form-content, .foundry-authentication-content)
   input:not([type="checkbox"], [type="radio"]) {
-  background: var(--paper-alt);
+  background: var(--surface-panel);
   border: 2px solid var(--control-boundary, #82897e);
   border-radius: var(--foundry-radius, 5px);
   min-height: 46px;
@@ -118,8 +118,8 @@
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-small);
-  background: var(--paper-alt);
-  color: var(--graphite);
+  background: var(--surface-panel);
+  color: var(--ink-secondary);
   font-size: 14px;
   line-height: 1.45;
 }

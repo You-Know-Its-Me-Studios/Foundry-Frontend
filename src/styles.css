@@ -22,7 +22,7 @@ html[data-alloy-layout] {
   --alloy-meter-hot: #a12f43;
   --alloy-meter-over: var(--error);
 
-  font-family: "Source Sans 3", "Source Sans 3 Fallback", system-ui, sans-serif;
+  font-family: var(--font-sans);
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -36,35 +36,20 @@ html[data-alloy-layout] {
   --section-space: 32px;
   --amber: var(--warning);
   --danger: var(--error);
-  --site-header-height: 133px;
+  --site-header-height: 55px;
   color-scheme: light;
   --foundry-label-size: 15px;
   --foundry-help-size: 14px;
-  --space-0: 0;
-  --space-0-5: 2px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
   --control-compact-height: 36px;
   --control-default-height: 44px;
   --control-large-height: 48px;
   --control-icon-size: 44px;
-  --control-radius: 2px;
   --type-meta-size: 13px;
   --type-meta-compact-size: 13px;
   --type-badge-size: 13px;
   --type-help-size: 14px;
   --type-count-size: 13px;
   --type-support-line: 1.43;
-  --focus-ring: #000000;
-  --popover-radius: 0px;
   --popover-gap: 8px;
   --popover-padding: 6px;
   --popover-bg: var(--panel);
@@ -1900,7 +1885,7 @@ dialog > .actions {
 }
 .tab-bar .count {
   font: 600 13.5px/1.4 var(--body);
-  background: var(--note-paper);
+  background: var(--surface-panel);
   color: var(--outline);
   border-radius: 6px;
 }

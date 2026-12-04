@@ -76,11 +76,11 @@ button.file {
 }
 button.file:hover,
 .folder:hover {
-  background: var(--card-warm, var(--panel));
+  background: var(--surface-panel, var(--panel));
 }
 button.file[aria-current="true"] {
-  background: var(--amber-light);
-  color: var(--on-amber, inherit);
+  background: var(--accent-soft);
+  color: var(--ink-primary, inherit);
   font-weight: 600;
 }
 .inert {

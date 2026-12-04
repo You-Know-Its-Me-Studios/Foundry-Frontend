@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { WarningCircle } from "@/components/icons";
 import { useLocation } from "react-router-dom";
 import { useApp } from "../app/state";
-import { Modal } from "../components/ui";
+import { Modal } from "../components/ui/core";
 import { request } from "../services/api";
 import { safeApplicationDestination } from "../domain/application";
 import type { UsageLimit, UsageMetric } from "../domain/usage-limits";

@@ -1,3 +1,12 @@
+@font-face {
+  font-family: "Gochi Hand";
+  src: url("../../node_modules/@fontsource/gochi-hand/files/gochi-hand-latin-400-normal.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* A 3.5 x 2 in business card. Type is sized in container units so the card reads the same at
  * any width; each line shrinks (--fit, measured in BusinessCardFace) to stay inside its zone:
  * names over the clear top band, everything else in the left 57% the artwork leaves free. */

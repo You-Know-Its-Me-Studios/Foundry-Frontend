@@ -55,7 +55,12 @@ const ALLOWED = {
   "components/ui/upload-field.tsx": ["hint"],
   "pages/CommunityEditor.tsx": ["hint"],
   "components/LiveControls.tsx": ["working-window-row"],
-  "components/CollaborationFields.tsx": ["is-bare"]
+  "components/CollaborationFields.tsx": ["is-bare"],
+  // Foundry-only header slot classes on components shared with Alloy and Glint.
+  "amity/AmityWidget.tsx": ["notification-menu", "notification-link"],
+  "platform/FeedbackButton.tsx": ["notification-link"],
+  // `<video preload="metadata">` attribute string picked up by static scanner.
+  "alloy/ConversationMessages.tsx": ["metadata"]
 };
 
 const files = [];
@@ -159,28 +164,51 @@ function closure(start) {
 }
 
 const relative = file => path.relative(src, file).split(path.sep).join("/");
-const main = path.join(src, "main.tsx");
-const global = closure(main);
-const entries = new Set([main]);
-for (const targets of dynamicImports.values()) for (const target of targets) entries.add(target);
+const rootEntries = [
+  path.join(src, "main.tsx"),
+  path.join(src, "alloy", "entry.tsx"),
+  path.join(src, "play", "entry.tsx")
+].filter(entry => fs.existsSync(entry));
+
+function reachableEntries(rootEntry) {
+  const seen = new Set();
+  const queue = [rootEntry];
+  while (queue.length) {
+    const current = queue.pop();
+    if (seen.has(current)) continue;
+    seen.add(current);
+    for (const mod of closure(current)) {
+      for (const next of dynamicImports.get(mod) || []) {
+        if (!seen.has(next)) queue.push(next);
+      }
+    }
+  }
+  return seen;
+}
 
 const findings = new Map();
-for (const entry of entries) {
-  const modules = closure(entry);
-  const available = new Set([...modules, ...global].filter(f => f.endsWith(".css")));
-  for (const module of modules) {
-    const used = usedClasses.get(module);
-    if (!used) continue;
-    const name = relative(module);
-    const allowed = ALLOWED[name];
-    for (const token of used) {
-      const sources = definedIn.get(token);
-      if (!sources || [...sources].some(f => available.has(f))) continue;
-      if (allowed === "*" || (Array.isArray(allowed) && allowed.includes(token))) continue;
-      const key = `${name} .${token}`;
-      if (!findings.has(key))
-        findings.set(key, { sources: [...sources].map(relative), entries: new Set() });
-      findings.get(key).entries.add(relative(entry));
+let totalChecked = 0;
+for (const rootEntry of rootEntries) {
+  const global = closure(rootEntry);
+  const entries = reachableEntries(rootEntry);
+  totalChecked += entries.size;
+  for (const entry of entries) {
+    const modules = closure(entry);
+    const available = new Set([...modules, ...global].filter(f => f.endsWith(".css")));
+    for (const module of modules) {
+      const used = usedClasses.get(module);
+      if (!used) continue;
+      const name = relative(module);
+      const allowed = ALLOWED[name];
+      for (const token of used) {
+        const sources = definedIn.get(token);
+        if (!sources || [...sources].some(f => available.has(f))) continue;
+        if (allowed === "*" || (Array.isArray(allowed) && allowed.includes(token))) continue;
+        const key = `${name} .${token}`;
+        if (!findings.has(key))
+          findings.set(key, { sources: [...sources].map(relative), entries: new Set() });
+        findings.get(key).entries.add(`${relative(rootEntry)} -> ${relative(entry)}`);
+      }
     }
   }
 }
@@ -196,4 +224,4 @@ if (findings.size) {
   console.error("\nImport the stylesheet in the component that uses the class.");
   process.exit(1);
 }
-console.log(`CSS imports OK (${entries.size} bundles checked).`);
+console.log(`CSS imports OK (${totalChecked} bundle checks across ${rootEntries.length} surface entries).`);

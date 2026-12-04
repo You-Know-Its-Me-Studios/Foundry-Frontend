@@ -193,7 +193,7 @@ html[data-theme="dark"] .creator-own-visits-switch > span {
   width: 27px;
   height: 3px;
   border-radius: 0 0 3px 3px;
-  background: var(--amber-fill);
+  background: var(--action-primary);
 }
 .creator-metric:has(.creator-metric-options) {
   z-index: 30;

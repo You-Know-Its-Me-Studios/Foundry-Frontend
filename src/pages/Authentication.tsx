@@ -10,7 +10,8 @@ import { authClient, type LoginResult, type PendingRegistration, type Registrati
 import { Turnstile } from "../components/Turnstile";
 import { VerificationCode } from "../components/ui/verification";
 import { ServiceError } from "../domain/models";
-import { ErrorBox, Field } from "../components/ui";
+import { ErrorBox } from "../components/ui/errors";
+import { Field } from "../components/ui/field";
 import { AuthenticationFrame, AuthenticationPassword } from "../components/AuthenticationFrame";
 import {
   authenticationPath,

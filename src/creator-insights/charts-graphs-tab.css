@@ -174,7 +174,7 @@
   cursor: pointer;
 }
 .charts-card-menu > div > button:hover:not(:disabled) {
-  background: var(--card-warm);
+  background: var(--surface-panel);
 }
 .charts-card-menu > div > button:disabled {
   opacity: 0.5;

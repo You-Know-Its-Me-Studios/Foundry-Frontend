@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { contentRatingLabel, contentTagList, type ContentRatingLevel, type ContentRatingView, type ContentTag } from "../domain/content-rating";
+import "./content-rating.css";
 
 type BadgeKey = ContentRatingLevel | "not-rated";
 type BadgeSize = "small" | "regular";

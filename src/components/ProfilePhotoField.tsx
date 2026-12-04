@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { services } from "../services";
-import { Avatar } from "./ui";
+import { Avatar } from "./ui/avatar";
+import "./profile-photo.css";
 import type { Profile } from "../domain/models";
 import type { MediaAttachment } from "../domain/models";
 import { useLocation } from "react-router-dom";

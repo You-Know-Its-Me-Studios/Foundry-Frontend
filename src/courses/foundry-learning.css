@@ -682,7 +682,7 @@
   font-style: italic;
 }
 .learning-syntax-number {
-  color: var(--wood-dark);
+  color: var(--accent-secondary);
 }
 .learning-check-result {
   padding: 10px 15px;
@@ -2223,7 +2223,7 @@
 
 .learning-course-overview .learning-course-outline,
 .course-outline-desktop .learning-reader-outline {
-  --ink-fill: var(--paper-alt);
+  --ink-fill: var(--surface-panel);
   --ink-shadow: none;
   padding: 16px;
 }

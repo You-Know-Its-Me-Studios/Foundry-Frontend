@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Alloy</title>
+    <meta name="description" content="Alloy: private project hubs, rooms, task boards, and artifact workbench reviews, powered by Foundry." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/media/alloy-mark.svg?v=bond" />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #eef1f4;
+        color: #16202a;
+      }
+      html[data-theme="dark"],
+      html[data-theme="dark"] body {
+        background: #0e141a;
+        color: #e7eef4;
+      }
+      html[data-alloy-startup],
+      html[data-alloy-startup] body {
+        overflow-x: clip;
+      }
+      html[data-alloy-startup] #root {
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .alloy-startup {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 24px;
+        font: 500 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+      }
+    </style>
+    <script src="/application-branding.js?v=surfaces-v3"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/alloy/entry.tsx"></script>
+  </body>
+</html>

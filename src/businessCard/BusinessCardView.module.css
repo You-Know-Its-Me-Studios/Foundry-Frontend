@@ -13,7 +13,7 @@
   padding: 18px;
   border: 2px solid var(--outline);
   border-radius: var(--radius-small, 8px);
-  background: var(--card-warm, var(--surface));
+  background: var(--surface-panel, var(--surface));
 }
 .person {
   display: flex;

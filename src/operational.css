@@ -170,8 +170,8 @@
   border-radius: 50%;
   font: 600 14px/1 var(--body);
   border: 2px solid var(--outline);
-  background: var(--amber-light);
-  color: var(--on-amber);
+  background: var(--accent-soft);
+  color: var(--ink-primary);
 }
 .seller-steps h2 {
   font: 600 18px/1.4 var(--body);

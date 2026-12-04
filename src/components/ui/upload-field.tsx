@@ -22,7 +22,7 @@ import {
   useUploads
 } from "../../uploads/hooks";
 import { uploadStatusLabel, uploadManager } from "../../uploads/manager";
-import { ExistingFilePicker } from "../../files/MyFiles";
+import { ExistingFilePicker } from "../../files/ExistingFilePicker";
 import { Field, useFieldControl } from "./field";
 import { ErrorBox } from "./errors";
 import { UploadDropZone } from "./upload-drop-zone";

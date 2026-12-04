@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowRight, CaretLeft, CaretRight, Check, Heart, Play, Star } from "@/components/icons";
 import { useApp } from "../app/state";
-import { Avatar } from "../components/ui/cards";
+import { Avatar } from "../components/ui/avatar";
 import { MediaImage } from "../components/ui/media";
 import { ServiceError } from "../domain/models";
 import { foundryUrl, playPath } from "../domain/origins";

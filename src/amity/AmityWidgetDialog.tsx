@@ -19,6 +19,7 @@ import { InlineLoader } from "../components/loading/Loaders";
 import { ALLOY_ORIGIN, FOUNDRY_ORIGIN, alloyPath, playPath } from "../domain/origins";
 import { ServiceError } from "../domain/models";
 import { AmityAnswerText } from "./AmityAnswerText";
+import "./amity-widget.css";
 import {
   amityWidgetApi,
   closeAmityWidget,

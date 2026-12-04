@@ -7,7 +7,7 @@ import {
   uploadFiles
 } from "../uploads/hooks";
 import { MY_FILES_DESTINATION } from "../domain/uploads";
-import { ExistingFilePicker } from "../files/MyFiles";
+import { ExistingFilePicker } from "../files/ExistingFilePicker";
 import { UploadDropZone } from "../components/ui/upload-drop-zone";
 import type { MediaAttachment } from "../domain/models";
 import { useSearchParams } from "react-router-dom";

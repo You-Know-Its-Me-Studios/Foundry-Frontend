@@ -1,9 +1,6 @@
-/* Alloy: steel and copper.
- * A dense instrument for a team at work. Cool steel panes sit flush against one another on
- * 1px seams; a dark spine holds the workspaces; copper (the Alloy mark) is the one warm colour
- * and is kept for the primary action, unread counts and the current selection's edge.
- * Barlow Semi Condensed labels panes, IBM Plex Sans sets controls and conversation,
- * IBM Plex Mono sets code, times and identifiers. */
+/* Alloy: steel and copper studio floor.
+ * Shares the unified Foundry typography (Nunito + IBM Plex Sans + IBM Plex Mono) from styles/tokens.css,
+ * paired with cool steel flush panes on 1px seams, a dark workspace spine, and copper actions. */
 
 [data-surface="alloy"],
 html[data-alloy-surface] body,
@@ -55,60 +52,14 @@ html[data-surface="alloy"] body,
   --foundry-selected: var(--alloy-selected);
   --foundry-selected-text: var(--alloy-text);
 
-  /* Shared components inside Alloy read Alloy's colours, never Foundry's paper and spot. */
-  --bg: var(--alloy-bg);
-  --nav: var(--alloy-sidebar);
-  --panel: var(--alloy-surface);
-  --panel2: var(--alloy-raised);
-  --surface: var(--alloy-surface);
-  --text: var(--alloy-text);
-  --outline: var(--alloy-text);
-  --muted: var(--alloy-muted);
-  --graphite: var(--alloy-muted);
-  --line: var(--alloy-border);
-  --border: var(--alloy-border);
-  --control-boundary: var(--alloy-border-hover);
-  --strong-line: var(--alloy-border-hover);
-  --accent: var(--alloy-accent);
-  --accent-hover: var(--alloy-accent-hover);
-  --accent-pressed: var(--alloy-accent-pressed);
-  --accent-soft: var(--alloy-accent-soft);
-  --foundry-bg: var(--alloy-bg);
-  --foundry-nav: var(--alloy-raised);
-  --foundry-panel: var(--alloy-surface);
-  --foundry-panel-raised: var(--alloy-raised);
-  --foundry-floating: var(--alloy-surface);
-  --foundry-text: var(--alloy-text);
-  --foundry-muted: var(--alloy-muted);
-  --foundry-line: var(--alloy-border);
-  --foundry-accent: var(--alloy-primary);
-  --foundry-accent-hover: var(--alloy-primary-hover);
-  --foundry-accent-pressed: var(--alloy-primary-pressed);
-  --foundry-accent-soft: var(--alloy-accent-soft);
-  --foundry-secondary-accent: var(--alloy-link);
-  --foundry-ink: var(--alloy-primary-ink);
-  --ink: var(--alloy-primary-ink);
-  --popover-bg: var(--alloy-surface);
-  --popover-border: var(--alloy-border-hover);
-  --success: var(--alloy-success);
-  --warning: var(--alloy-warning);
-  --error: var(--alloy-danger);
-  --info: var(--alloy-info);
-  --success-bg: #e2efe8;
-  --warning-bg: var(--alloy-warning-bg);
-  --error-bg: #f8e4e8;
-  --info-bg: #e2ecf5;
-  --wood: var(--alloy-link);
-  --wood-dark: var(--alloy-link);
-  --highlight-fill: var(--alloy-accent-soft);
-  --rule-ink: 1px solid var(--alloy-border-hover);
-  --rule-hair: 1px solid var(--alloy-border);
-
+  /* Shared semantic contract */
   --surface-canvas: var(--alloy-bg);
   --surface-panel: var(--alloy-raised);
   --surface-elevated: var(--alloy-surface);
+  --surface-nav: var(--alloy-sidebar);
   --ink-primary: var(--alloy-text);
   --ink-secondary: var(--alloy-secondary);
+  --ink-on-accent: var(--alloy-primary-ink);
   --border-subtle: var(--alloy-border);
   --border-control: var(--alloy-border-hover);
   --action-primary: var(--alloy-primary);
@@ -121,12 +72,51 @@ html[data-surface="alloy"] body,
   --status-error: var(--alloy-danger);
   --status-info: var(--alloy-info);
 
-  --font-display: "Barlow Semi Condensed", "Barlow Semi Condensed Fallback", "IBM Plex Sans", system-ui, sans-serif;
-  --font-sans: "IBM Plex Sans", "IBM Plex Sans Fallback", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --body: var(--font-sans);
-  --display: var(--font-display);
-  --heading: var(--font-display);
+  /* Shared component compatibility bridge */
+  --bg: var(--surface-canvas);
+  --nav: var(--surface-nav);
+  --panel: var(--surface-elevated);
+  --panel2: var(--surface-panel);
+  --surface: var(--surface-elevated);
+  --text: var(--ink-primary);
+  --outline: var(--ink-primary);
+  --muted: var(--ink-secondary);
+  --line: var(--border-subtle);
+  --border: var(--border-subtle);
+  --control-boundary: var(--border-control);
+  --strong-line: var(--border-control);
+  --accent: var(--action-primary);
+  --accent-hover: var(--action-primary-hover);
+  --accent-pressed: var(--action-primary-pressed);
+  --accent-soft: var(--alloy-accent-soft);
+  --foundry-bg: var(--surface-canvas);
+  --foundry-nav: var(--surface-panel);
+  --foundry-panel: var(--surface-elevated);
+  --foundry-panel-raised: var(--surface-panel);
+  --foundry-floating: var(--surface-elevated);
+  --foundry-text: var(--ink-primary);
+  --foundry-muted: var(--ink-secondary);
+  --foundry-line: var(--border-subtle);
+  --foundry-accent: var(--action-primary);
+  --foundry-accent-hover: var(--action-primary-hover);
+  --foundry-accent-pressed: var(--action-primary-pressed);
+  --foundry-accent-soft: var(--alloy-accent-soft);
+  --foundry-secondary-accent: var(--alloy-link);
+  --foundry-ink: var(--action-primary-ink);
+  --ink: var(--action-primary-ink);
+  --popover-bg: var(--surface-elevated);
+  --popover-border: var(--border-control);
+  --success: var(--status-success);
+  --warning: var(--status-warning);
+  --error: var(--status-error);
+  --info: var(--status-info);
+  --success-bg: #e2efe8;
+  --warning-bg: var(--alloy-warning-bg);
+  --error-bg: #f8e4e8;
+  --info-bg: #e2ecf5;
+  --highlight-fill: var(--alloy-accent-soft);
+  --rule-ink: 1px solid var(--border-control);
+  --rule-hair: 1px solid var(--border-subtle);
 
   /* Bench metrics: 4px unit, 32px controls for a fine pointer, 3px corners, square panes. */
   --alloy-font-scale: 1;

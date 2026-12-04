@@ -9,6 +9,7 @@ import { HomeScreen } from "./AlloyHome";
 import { AlloyPublicHome, HomeFeedPage, HomeProfilePage, HomeThreadPage } from "./AlloyHomeFeed";
 import { isSharePath, shareReturnPath, shareValues } from "./homeShare";
 import { isHomePath, treelessMode, type SpineMode } from "./spineModes";
+import "./theme.css";
 import "./alloy.css";
 import "./alloy-shell.css";
 import "./home.css";

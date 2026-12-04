@@ -1,6 +1,5 @@
 import { installAutocompletePolicy } from "./app/autocomplete";
 import { isAlloyHostname, isPlayHostname, servesPlayUnderPath } from "./domain/origins";
-import { PlayLoader } from "./play/brand";
 import type { RouteObject } from "react-router-dom";
 import { resolveApplication } from "./domain/application";
 import { UsageLimitNotice } from "./usage/UsageLimitNotice";
@@ -27,6 +26,7 @@ import {
 } from "react-router-dom";
 import { Link, Navigate } from "./components/ApplicationNavigation";
 import "./fonts.css";
+import "./styles/tokens.css";
 import "./styles/family.css";
 import "./styles/ui-primitives.css";
 import "./styles.css";
@@ -63,7 +63,6 @@ import "./components/notifications.css";
 import "./mobile.css";
 import "./operational.css";
 import "./foundry-theme.css";
-import "./alloy/theme.css";
 import "./foundry-layout.css";
 // Browser diagnostics are optional. A blocked collector must not block React's module graph.
 const browserSignals = import("./app/browserSignals").catch(() => null);
@@ -219,7 +218,23 @@ const PlayApp = lazyPage(() => import("./play/PlayApp").then(module => ({ defaul
 /** Play's own shell. It needs only an account: Foundry's setup is never asked for here. */
 function PlayRoute() {
   return (
-    <React.Suspense fallback={<PlayLoader page label="Tuning in…" />}>
+    <React.Suspense
+      fallback={
+        <div
+          style={{
+            display: "grid",
+            placeItems: "center",
+            minHeight: "100dvh",
+            background: "var(--play-bg, #0a1224)",
+            color: "var(--play-muted, #bdc6db)",
+            fontFamily: "var(--font-sans)",
+            fontWeight: 600
+          }}
+        >
+          Tuning in…
+        </div>
+      }
+    >
       <PlayApp />
     </React.Suspense>
   );

@@ -445,7 +445,7 @@
   color: var(--alloy-secondary);
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-panel-radius);
-  background: var(--paper-alt);
+  background: var(--surface-panel);
 }
 .alloy-app .alloy-empty > svg {
   color: var(--alloy-muted);

@@ -13,10 +13,16 @@ import {
   type PublicMarketStore
 } from "../domain/marketplace";
 import { PageNavigation } from "../components/PageNavigation";
-import { Field, ErrorBox, DateLabel, Confirm, MediaImage, Badge } from "../components/ui";
+import { Badge, Confirm, DateLabel } from "../components/ui/core";
+import { ErrorBox } from "../components/ui/errors";
+import { Field } from "../components/ui/field";
+import { MediaImage } from "../components/ui/media";
 import { UploadField } from "../components/ui/upload-field";
 import { InlineLoader, SectionLoader } from "../components/loading/Loaders";
 import { DIRECT_PAYMENTS_NOTE } from "../content/seller-payments";
+import "../foundry-commerce.css";
+import "../journeys.css";
+import "../marketplace.css";
 
 const storeBlank: StoreInput = {
   handle: "",

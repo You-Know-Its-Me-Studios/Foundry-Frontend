@@ -5001,15 +5001,19 @@
 .play-studio-site {
   --studio-column: 1160px;
   --studio-edge: 16px;
-  --studio-strip: #162b23;
-  --studio-strip-ink: #e5f5e9;
-  --studio-strip-muted: #a9c8b3;
-  --studio-strip-rule: #3c5a4a;
-  --studio-strip-mark: #9fe6ba;
+  --studio-strip: #1c1814;
+  --studio-strip-ink: #f4ecdd;
+  --studio-strip-muted: #c2b5a0;
+  --studio-strip-rule: #3d352b;
+  --studio-strip-mark: #c8ff2e;
   line-height: 1.55;
 }
 .play-studio-site[data-theme="dark"] {
-  --studio-strip: #08110d;
+  --studio-strip: #080c14;
+  --studio-strip-ink: #f4f1ea;
+  --studio-strip-muted: #b6c0d4;
+  --studio-strip-rule: #2c3852;
+  --studio-strip-mark: #c8ff2e;
 }
 @media (min-width: 640px) {
   .play-studio-site {
@@ -5075,17 +5079,17 @@
   text-decoration: none;
 }
 .studio-brand .glint-wordmark {
-  --glint-lime-hi: #9bf0be;
-  --glint-lime-mid: #72ce97;
-  --glint-lime-base: #82d8a5;
-  --glint-lime-lo: #5bb47f;
-  --glint-silver-hi: #e5f5e9;
-  --glint-silver-mid: #b5cebc;
-  --glint-silver-base: #a2bfa9;
-  --glint-silver-lo: #7d9b86;
-  --glint-pink: #e7bc72;
-  --glint-core: #e5f5e9;
-  --glint-letters: var(--studio-strip-mark, #e5f5e9);
+  --glint-lime-hi: #d4ff42;
+  --glint-lime-mid: #b6f018;
+  --glint-lime-base: #c8ff2e;
+  --glint-lime-lo: #9cd60e;
+  --glint-silver-hi: #f4ecdd;
+  --glint-silver-mid: #d7cbb5;
+  --glint-silver-base: #c2b5a0;
+  --glint-silver-lo: #8f826f;
+  --glint-pink: #ff7d4a;
+  --glint-core: #f4ecdd;
+  --glint-letters: var(--studio-strip-ink, #f4ecdd);
   height: 28px;
 }
 .studio-brand-title {
@@ -5122,7 +5126,7 @@
   min-height: 32px;
   padding: 0 12px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--play-radius-control);
   background: transparent;
   color: var(--studio-strip-muted);
   font: 600 13px/1 var(--play-body);
@@ -5153,7 +5157,7 @@
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--play-radius-control);
   background: transparent;
   cursor: pointer;
 }
@@ -5272,7 +5276,7 @@
   min-height: 40px;
   padding: 8px 18px;
   border: 1px solid var(--play-text);
-  border-radius: 999px;
+  border-radius: var(--play-radius-control);
   background: transparent;
   color: var(--play-title);
   font-size: 15px;
@@ -5332,7 +5336,7 @@
   height: 40px;
   min-height: 40px;
   border: 1px solid var(--play-control-edge);
-  border-radius: 999px;
+  border-radius: var(--play-radius-control);
   background: transparent;
   color: var(--play-title);
 }
@@ -5405,7 +5409,7 @@
   min-height: 36px;
   padding: 4px 14px;
   border: 1px solid var(--play-control-edge);
-  border-radius: 999px;
+  border-radius: var(--play-radius-control);
   background: transparent;
   color: var(--play-title);
   font-size: 14px;
@@ -5425,7 +5429,7 @@
   gap: 0;
   padding: 2px;
   border: 1px solid var(--play-text);
-  border-radius: 999px;
+  border-radius: var(--play-radius-control);
   background: transparent;
 }
 .play-studio-site .play-switch button {

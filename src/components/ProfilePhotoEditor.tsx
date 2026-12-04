@@ -9,7 +9,7 @@ import {
 } from "react";
 import { Minus, Plus } from "@/components/icons";
 import { renderFoundryPortrait } from "./foundryPortrait";
-import { Modal } from "./ui";
+import { Modal } from "./ui/core";
 import "./profile-photo.css";
 
 export const PROFILE_PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];

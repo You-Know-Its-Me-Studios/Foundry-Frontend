@@ -567,7 +567,7 @@
   margin: 0 calc(var(--alloy-content-padding) * -1);
   padding: 6px var(--alloy-content-padding);
   border-bottom: 1px solid var(--alloy-border);
-  background: var(--paper-alt, var(--alloy-bg));
+  background: var(--surface-panel, var(--alloy-bg));
 }
 .alloy-app .alloy-worktable-heading {
   display: flex;
@@ -1986,7 +1986,7 @@
   padding: 14px;
   border: 1px solid var(--alloy-border);
   border-radius: var(--alloy-panel-radius);
-  background: var(--card-warm);
+  background: var(--surface-panel);
   margin: 12px 24px;
   flex-shrink: 0;
 }
@@ -2185,10 +2185,10 @@
   background: var(--alloy-surface);
 }
 .alloy-app .alloy-worktable .alloy-contribution-main {
-  background: var(--paper-alt);
+  background: var(--surface-panel);
 }
 .alloy-app .alloy-board-column[data-column="in-review"] .alloy-task-card:not(.is-selected) {
-  background: var(--card-warm);
+  background: var(--surface-panel);
 }
 /* Where the viewer cannot go fullscreen itself (iOS Safari), it fills the window instead. */
 .alloy-app .alloy-viewer[data-fullscreen="true"] {

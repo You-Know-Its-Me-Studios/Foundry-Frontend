@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { ArrowRight, BookmarkSimple } from "@/components/icons";
 import { useRecruitment } from "../useRecruitment";
@@ -12,55 +12,17 @@ import {
   BrowseMedia
 } from "../browse/BrowseCard";
 import { weeklyLabel } from "../../domain/collaboration";
-import { enumLabel, uiLabel } from "../../domain/labels";
+import { enumLabel } from "../../domain/labels";
 import { Link, useNavigate } from "../ApplicationNavigation";
 import type { Id, Profile, Project, ProjectPulse } from "../../domain/models";
 import { pulseIsLive, pulseLabel } from "../../domain/project-pulse";
 import { useApp, usePerson, useTask } from "../../app/state";
-import { ResponsiveMedia } from "../ResponsiveMedia";
 import { MediaImage } from "./media";
 import { SHARED_ELEMENTS, useSharedElements } from "../../app/sharedElements";
 import { profilePath } from "../../domain/profile-path";
 import { openMessages } from "../../messaging/Messages";
-
-export const Arrow = () => <ArrowRight size={18} />;
-
-export function Avatar({
-  person,
-  size = "medium",
-  style
-}: {
-  person?: Pick<Profile, "name"> & Partial<Pick<Profile, "avatarMediaId" | "avatar">>;
-  size?: string;
-  style?: CSSProperties;
-}) {
-  const fallback = (
-    <span className={`avatar initials ${size}`} aria-hidden="true" style={style}>
-      {person?.name
-        .split(" ")
-        .map(s => s[0])
-        .slice(0, 2)
-        .join("") || "?"}
-    </span>
-  );
-  return person?.avatarMediaId || person?.avatar ? (
-    <ResponsiveMedia
-      mediaId={person.avatarMediaId}
-      src={person.avatar}
-      imageWidth={128}
-      sizes={size === "portrait" ? "56px" : size === "large" || size === "hero" ? "96px" : "40px"}
-      className={`avatar ${size}`}
-      alt=""
-      width={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40}
-      height={size === "portrait" ? 56 : size === "large" || size === "hero" ? 96 : 40}
-      fallback={fallback}
-      retryable={false}
-      style={style}
-    />
-  ) : (
-    fallback
-  );
-}
+import { Arrow, Avatar, controlLabel } from "./avatar";
+export { Arrow, Avatar, controlLabel };
 
 export function SaveButton({
   kind,
@@ -554,8 +516,4 @@ export function PersonCard({
       </BrowseCardAside>
     </article>
   );
-}
-
-export function controlLabel(value: ReactNode): ReactNode {
-  return typeof value === "string" ? uiLabel(value) : value;
 }

@@ -1,5 +1,5 @@
 import { useContext, useState, type ImgHTMLAttributes, type ReactNode } from "react";
-import { usePublicApiBase } from "../app/publicPresentation";
+import { usePublicApiBase } from "../app/publicApiBase";
 import { AppContext } from "../app/state";
 import type { MediaAttachment } from "../domain/models";
 import { API_BASE } from "../services/api";

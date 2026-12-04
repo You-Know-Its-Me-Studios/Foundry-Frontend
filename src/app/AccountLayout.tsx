@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Outlet } from "react-router-dom";
-import { PageHead } from "../components/ui";
+import { PageHead } from "../components/ui/core";
 import "./account-layout.css";
 
 /** Account sections, listed on the workspace desk line under Profile & Account. */

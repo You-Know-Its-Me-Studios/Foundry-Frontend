@@ -32,6 +32,11 @@ export default defineConfig(({ mode }) => {
     target: "es2022",
     outDir: "dist",
     rollupOptions: {
+      input: {
+        index: fileURLToPath(new URL("./index.html", import.meta.url)),
+        alloy: fileURLToPath(new URL("./alloy.html", import.meta.url)),
+        glint: fileURLToPath(new URL("./glint.html", import.meta.url)),
+      },
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "react-router-dom"],

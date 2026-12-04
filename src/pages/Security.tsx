@@ -12,7 +12,9 @@ import { useSearchParams } from "react-router-dom";
 import { Link, Navigate, useNavigate } from "../components/ApplicationNavigation";
 import QRCode from "qrcode";
 import { useApp } from "../app/state";
-import { ErrorBox, Field, PageHead } from "../components/ui";
+import { PageHead } from "../components/ui/core";
+import { ErrorBox } from "../components/ui/errors";
+import { Field } from "../components/ui/field";
 import {
   authClient,
   type MfaEnrollment,

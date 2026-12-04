@@ -113,7 +113,7 @@
   padding: 16px 22px 18px;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  background: var(--card-warm);
+  background: var(--surface-panel);
   box-shadow: var(--shadow);
 }
 .roadmap-building h2 {
@@ -186,7 +186,7 @@
 .roadmap-updates p {
   margin: 0;
   max-width: 70ch;
-  color: var(--graphite);
+  color: var(--ink-secondary);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -213,7 +213,7 @@
   padding: clamp(20px, 2.6vw, 28px);
   border: 1.5px solid var(--strong-line);
   border-radius: var(--radius-card);
-  background: var(--paper-alt);
+  background: var(--surface-panel);
   box-shadow: var(--shadow-sm);
 }
 .roadmap-suggest-heading {

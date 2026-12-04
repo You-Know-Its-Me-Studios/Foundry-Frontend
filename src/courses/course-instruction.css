@@ -1,0 +1,36 @@
+.course-instruction {
+  min-width: 0;
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+}
+.course-instruction > * + * {
+  margin-top: 1em;
+}
+.course-instruction > :is(h2, h3, h4) {
+  margin-top: 1.65em;
+  margin-bottom: 0.55em;
+  line-height: 1.35;
+}
+.course-instruction > :first-child {
+  margin-top: 0;
+}
+.course-instruction p {
+  white-space: pre-wrap;
+}
+.course-instruction :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+.course-instruction li + li {
+  margin-top: 0.5em;
+}
+.course-instruction pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 16px;
+  background: var(--panel2, var(--surface-sunken, transparent));
+  border: 1px solid var(--line, var(--border-subtle, currentColor));
+}
+.course-instruction code {
+  font-family: var(--font-mono, "IBM Plex Mono", monospace);
+}

@@ -32,7 +32,15 @@ vi.mock("../services/api", async importOriginal => ({
   applicationProfile: () => "me"
 }));
 vi.mock("../components/MembershipTools", () => ({ UsageWarnings: () => null }));
+vi.mock("../components/UsageWarnings", () => ({ UsageWarnings: () => null }));
 vi.mock("./StorageRetention", () => ({ StorageRetention: () => null }));
+vi.mock("../components/ui/core", () => ({
+  RequireSession: ({ children }: { children: ReactNode }) => children,
+  Modal: ({ children }: { children: ReactNode }) => children
+}));
+vi.mock("../components/ui/errors", () => ({
+  ErrorBox: ({ error }: { error?: Error }) => (error ? <p role="alert">{error.message}</p> : null)
+}));
 vi.mock("../components/ui", () => ({
   RequireSession: ({ children }: { children: ReactNode }) => children,
   Field: ({ children }: { children: ReactNode }) => children,

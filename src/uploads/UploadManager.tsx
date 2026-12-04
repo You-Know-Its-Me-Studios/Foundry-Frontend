@@ -11,7 +11,8 @@ import {
   ArrowUpRight
 } from "@/components/icons";
 import { useApp } from "../app/state";
-import { Modal, ErrorBox } from "../components/ui";
+import { Modal } from "../components/ui/core";
+import { ErrorBox } from "../components/ui/errors";
 import { safeApplicationDestination, type Application } from "../domain/application";
 import { MY_FILES_DESTINATION, type UploadDestination } from "../domain/uploads";
 import { useUploads, uploadFiles } from "./hooks";

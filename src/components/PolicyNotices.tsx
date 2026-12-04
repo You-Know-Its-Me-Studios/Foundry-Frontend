@@ -3,7 +3,8 @@ import { Link } from "./ApplicationNavigation";
 import { useApp, useTask } from "../app/state";
 import { useExpansion } from "../app/expansion";
 import { request } from "../services/api";
-import { DateLabel, ErrorBox } from "./ui";
+import { DateLabel } from "./ui/core";
+import { ErrorBox } from "./ui/errors";
 import { ConsentBox, ConsentStatement } from "./ConsentText";
 
 /** The statements the server records, word for word, when a member agrees to a revision. */

@@ -19,7 +19,7 @@ import {
   X,
 } from "@/components/icons";
 import { useApp } from "../app/state";
-import { Avatar } from "../components/ui/cards";
+import { Avatar } from "../components/ui/avatar";
 import { AiDisclosureSummary } from "../components/AiDisclosure";
 import { MediaImage } from "../components/ui/media";
 import type { MediaAttachment } from "../domain/models";

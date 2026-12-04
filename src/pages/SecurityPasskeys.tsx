@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { useApp } from "../app/state";
-import { Confirm, ErrorBox, Field } from "../components/ui";
+import { Confirm } from "../components/ui/core";
+import { ErrorBox } from "../components/ui/errors";
+import { Field } from "../components/ui/field";
 import { VerificationDialog } from "../components/ui/verification";
 import {
   authClient,

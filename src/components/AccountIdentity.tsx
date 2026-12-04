@@ -6,7 +6,7 @@ import { useExpansion } from "../app/expansion";
 import { useIdentitySync } from "../app/identity";
 import { request } from "../services/api";
 import { identityLabels, type IdentityStatus } from "../domain/identity";
-import { ErrorBox } from "./ui";
+import { ErrorBox } from "./ui/errors";
 import { DiditVerification, type VerificationSession } from "./DiditVerification";
 import { CheckCircle } from "@/components/icons";
 import styles from "./AccountIdentity.module.css";
